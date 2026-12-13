@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Datenschutzerklärung (App) — Mokun</title>
+    <meta
+      name="description"
+      content="Datenschutzerklärung für Mokun auf macOS, Windows und Linux sowie die iPhone-App Mokun Companion: welche Daten auf Ihrem Gerät bleiben und wohin Verbindungen gehen."
+    />
+    <link rel="canonical" href="https://mokun.app/de/app-datenschutz.html" />
+    <link rel="alternate" hreflang="de" href="https://mokun.app/de/app-datenschutz.html" />
+    <link rel="alternate" hreflang="en" href="https://mokun.app/app-privacy.html" />
+    <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        const theme = localStorage.getItem("mokun-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <script src="../assets/js/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Zum Inhalt springen</a>
+    <header class="site-header">
+      <div class="shell nav">
+        <a class="brand" href="./" aria-label="Mokun Startseite">
+          <img src="../assets/img/logo-256.png" alt="" width="34" height="34" />
+          Mokun
+        </a>
+        <div class="nav__actions">
+          <a class="lang" href="../app-privacy.html" hreflang="en" lang="en">English</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Design wechseln">
+            <svg
+              class="only-light"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg
+              class="only-dark"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="shell legal">
+      <article>
+        <h1>Datenschutzerklärung für die Mokun-Apps</h1>
+        <p class="legal__stand">Stand: 13. Dezember 2026</p>
+
+        <p>
+          Diese Erklärung gilt für <strong>Mokun</strong> auf macOS, Windows und Linux und für die
+          iPhone-App <strong>Mokun Companion</strong>. Die Browser-Erweiterung hat eine eigene
+          <a href="erweiterung-datenschutz.html">Erklärung</a>, die Website ebenfalls (<a
+            href="datenschutz.html"
+            >Datenschutz Website</a
+          >). Mokun ist freie Software (Apache 2.0); den Quelltext, aus dem sich jede Angabe unten
+          nachprüfen lässt, finden Sie auf
+          <a href="https://github.com/mokun-app/mokun" rel="noopener noreferrer">GitHub</a>.
+        </p>
+
+        <h2>1. Verantwortlicher und Kurzfassung</h2>
+        <p>
+          Nikias Herzhauser<br />
+          Mannheimer Straße 12<br />
+          69115 Heidelberg<br />
+          Deutschland<br />E-Mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a>
+        </p>
+        <ul>
+          <li>
+            <strong>Ich betreibe keinen Server, auf dem Mokun Ihre Daten sammelt.</strong> Es gibt
+            kein Konto, keine Anmeldung bei mir, keine Nutzungsstatistik, keine Absturzberichte,
+            keine Werbung und kein Tracking. Ich erhalte keine Daten aus der App.
+          </li>
+          <li>Ihre Chats, Dateien, Erinnerungen und Einstellungen liegen auf Ihrem Gerät.</li>
+          <li>
+            Mokun verbindet sich nur dann mit anderen Servern, wenn Sie eine Funktion nutzen, die
+            das braucht: ein Sprachmodell eines Anbieters, den Sie einrichten, die Websuche, ein
+            Konnektor, den Sie anschalten, oder ein Download. Abschnitt 4 nennt jede dieser
+            Verbindungen. An diese Dritten gehen Daten, auf die ich keinen Einfluss habe; sie sind
+            für ihre Verarbeitung selbst verantwortlich.
+          </li>
+          <li>
+            Mit einem lokalen Modell (LM Studio, Ollama, llama.cpp) auf Ihrem Rechner verlässt der
+            Inhalt Ihrer Chats das Gerät nicht.
+          </li>
+        </ul>
+
+        <h2>2. Was auf Ihrem Gerät bleibt</h2>
+        <p>Mokun speichert in seinem Datenordner und in den Projektordnern, die Sie öffnen:</p>
+        <ul>
+          <li>
+            Chats und Verläufe, Erinnerungen (SQLite-Datenbank), Suchindex und Vektordaten der
+            Wissensbasis, Artefakte, Einstellungen, Protokolle und Prüfpunkte zum Zurückspulen von
+            Änderungen.
+          </li>
+          <li>
+            API-Schlüssel und Anmeldedaten im Schlüsselspeicher Ihres Systems (macOS-Schlüsselbund
+            bzw. der Anmeldedaten- oder Geheimnisspeicher von Windows und Linux), nicht im Klartext
+            in den Einstellungen.
+          </li>
+          <li>
+            Sicherungen sind Dateien, die Sie selbst erzeugen (Einstellungen, Sicherung), auf Wunsch
+            mit Passwort. Eine Cloud-Synchronisation gibt es nicht.
+          </li>
+        </ul>
+        <p>
+          Der Datenordner liegt auf macOS unter <code>~/Library/Application Support/mokun</code>,
+          auf Windows unter <code>%APPDATA%\mokun</code>, auf Linux unter
+          <code>~/.config/mokun</code>; zusätzlich legt Mokun technische Dateien (etwa
+          Laufzeit-Kennungen) unter <code>~/.mokun</code> ab. Spracherkennung und Sprachausgabe
+          laufen auf dem Desktop mit mitgelieferten Modellen auf dem Gerät. Die Modelle für Suche,
+          Texterkennung und Sprache sind im Programm enthalten und werden nicht nachgeladen.
+        </p>
+
+        <h2>3. Berechtigungen</h2>
+        <p>
+          Mokun arbeitet in den Ordnern, die Sie öffnen oder freigeben, und fragt vor Änderungen und
+          Befehlen nach, wenn Sie es so eingestellt haben. Befehle laufen in der Sandbox des
+          Betriebssystems, standardmäßig ohne Netzwerk. Das Betriebssystem fragt Sie gesondert nach
+          Zugriff auf Mikrofon, Dateien oder Ordner.
+        </p>
+
+        <h2>4. Verbindungen, die Mokun aufbaut</h2>
+        <p>Alles, was nicht in dieser Liste steht, tut Mokun nicht.</p>
+
+        <h3>4.1 Sprachmodell-Anbieter, die Sie einrichten</h3>
+        <p>
+          Sie wählen, welches Modell antwortet. Bei einem Cloud-Anbieter (zum Beispiel OpenRouter,
+          Anthropic, OpenAI, Azure OpenAI, Google Gemini, DeepSeek, Mistral, xAI, Groq, Together,
+          Fireworks, Cerebras, SambaNova, DeepInfra, Novita, Nebius, Moonshot, Z.AI, Alibaba
+          DashScope, MiniMax, OpenCode Go oder ein eigener Endpunkt) sendet Mokun an dessen Server,
+          was für die Antwort nötig ist: Ihre Nachrichten, Anweisungen, Auszüge aus Dateien, die der
+          Assistent liest, Bilder und Ergebnisse von Werkzeugen, dazu Ihren API-Schlüssel. Wie der
+          Anbieter die Daten verwendet und speichert, regelt seine Datenschutzerklärung. Die
+          Anmeldung mit dem ChatGPT-Abonnement läuft über <code>auth.openai.com</code>; die
+          Zugangsdaten verbleiben auf Ihrem Gerät. Ein lokaler Server (LM Studio, Ollama, llama.cpp)
+          wird unter der Adresse angesprochen, die Sie eintragen; Mokun sucht laufende lokale Server
+          auf Ihrem Rechner auch selbst. Tragen Sie die Adresse eines entfernten Rechners ein, gehen
+          die Daten dorthin.
+        </p>
+
+        <h3>4.2 Modellkataloge</h3>
+        <p>
+          Um Fenstergrößen und Fähigkeiten eines Modells zu kennen, lädt Mokun den öffentlichen
+          Katalog
+          <code>models.dev</code> (bei Cloud-Anbietern) und fragt bei einem unbekannten Modellnamen
+          die <code>huggingface.co</code>-Schnittstelle nach dem Namen. Dabei erfahren die Betreiber
+          Ihre IP-Adresse und im zweiten Fall den Modellnamen, nicht den Inhalt Ihrer Chats.
+        </p>
+
+        <h3>4.3 Websuche und Webseiten</h3>
+        <p>
+          Wenn der Assistent im Web sucht, geht die Suchanfrage, die er formuliert (sie kann Teile
+          Ihres Gesprächs enthalten), standardmäßig an <strong>DuckDuckGo</strong>; fällt das aus,
+          an <strong>Exa</strong> (<code>mcp.exa.ai</code>). Haben Sie einen Brave-Schlüssel oder
+          einen SearXNG-Server eingetragen, geht sie dorthin. Bildersuche nutzt DuckDuckGo oder
+          Brave. Öffnet der Assistent eine Webseite, lädt Mokun sie von dem Server, dem sie gehört;
+          nur öffentliche Adressen, nicht Ihr lokales Netz. Der eingebaute Browser lädt die Seiten,
+          die Sie dort öffnen, und holt dazu beim ersten Gebrauch und danach in Abständen von
+          einigen Tagen Werbe-Filterlisten (uBlock Origin) von
+          <code>raw.githubusercontent.com</code>, <code>ublockorigin.github.io</code>,
+          <code>ublockorigin.pages.dev</code> und <code>cdn.jsdelivr.net</code>.
+        </p>
+
+        <h3>4.4 Konnektoren (MCP)</h3>
+        <p>
+          Konnektoren zu Diensten wie Google Drive oder Notion sind aus, bis Sie sie einschalten und
+          sich beim jeweiligen Dienst anmelden. Dann gehen die Anfragen des Assistenten an diesen
+          Dienst und unterliegen dessen Bedingungen.
+        </p>
+
+        <h3>4.5 Orte und Karten</h3>
+        <p>
+          Zeigt der Assistent Orte auf einer Karte, nutzt Mokun auf dem Mac den Kartendienst von
+          Apple (MapKit). Auf Windows und Linux fragt Mokun die Koordinaten bei
+          <code>nominatim.openstreetmap.org</code> (OpenStreetMap) ab und lädt Kartenkacheln von
+          <code>tiles.openfreemap.org</code>; die Abfrage der Koordinaten lässt sich in den
+          Einstellungen ausschalten.
+        </p>
+
+        <h3>4.6 Seiten, die der Assistent erstellt</h3>
+        <p>
+          HTML-Seiten und Vorschauen, die der Assistent schreibt, dürfen Skripte, Stile und
+          Schriften nur von <code>cdn.jsdelivr.net</code>, <code>cdnjs.cloudflare.com</code>,
+          <code>unpkg.com</code>, <code>esm.sh</code> und Google Fonts
+          (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>) nachladen; Bilder und
+          andere Anfragen nach außen sind gesperrt. Öffnen Sie eine solche Seite, sieht der
+          jeweilige Anbieter Ihre IP-Adresse.
+        </p>
+
+        <h3>4.7 Downloads von Komponenten</h3>
+        <ul>
+          <li>
+            Office-Paket (LibreOffice) für die Darstellung und Umwandlung von Office-Dateien: nur
+            wenn Sie zustimmen, nachdem die App die Größe gezeigt hat, von
+            <code>download.documentfoundation.org</code>, geprüft gegen eine fest hinterlegte
+            Prüfsumme.
+          </li>
+          <li>
+            Eine Komponente zum Lesen von Webseiten: beim ersten Webzugriff im Hintergrund von
+            <code>github.com</code> (Release-Datei, ebenfalls mit Prüfsumme).
+          </li>
+          <li>
+            Pakete, wenn der Assistent in der Sandbox Befehle wie <code>npm</code> oder
+            <code>pip</code> ausführt: von den üblichen Paketquellen (zum Beispiel
+            <code>registry.npmjs.org</code>, <code>pypi.org</code>, <code>github.com</code>), über
+            einen lokalen Filter, der nur diese Quellen zulässt.
+          </li>
+          <li>
+            Sprachserver für Programmiersprachen (LSP): nur wenn Sie in den Einstellungen die
+            Installation auslösen, per <code>npm</code> aus <code>registry.npmjs.org</code>.
+          </li>
+        </ul>
+
+        <h3>4.8 Updates (Windows)</h3>
+        <p>
+          Ist Mokun mit „Mokun Setup“ unter Windows installiert, fragt es 45 Sekunden nach dem Start
+          und danach alle sechs Stunden den Update-Server nach einer neuen Version
+          (<code>latest.json</code>) und lädt nur die geänderten Teile, geprüft gegen den
+          eingebauten Schlüssel. Die Adresse des Update-Servers wird beim Erstellen des Installers
+          festgelegt. Der Server sieht Ihre IP-Adresse und den Zeitpunkt; Ihre Version wird nicht
+          übermittelt. Auf macOS und Linux prüft Mokun nicht selbst auf Updates; Sie laden neue
+          Versionen von der Website oder von GitHub.
+        </p>
+
+        <h3>4.9 Diagnose</h3>
+        <p>
+          Mokun sendet keine Telemetrie. Nur wenn Sie selbst einen OTLP-Endpunkt in der Umgebung des
+          Programms eintragen (eine Funktion für Entwickler), exportiert es Ablaufdaten an diese
+          Adresse.
+        </p>
+
+        <h2>5. iPhone-App Mokun Companion</h2>
+        <p>
+          Die iPhone-App ist eine Fernbedienung für Mokun auf Ihrem Mac. Sie verbindet sich
+          ausschließlich mit den Macs, die Sie per QR-Code gekoppelt haben, über Ihr WLAN oder, wenn
+          Sie es einrichten, über Tailscale; die Verbindung ist per TLS mit festgelegtem Zertifikat
+          gesichert. Es gibt keinen Mokun-Server dazwischen. Chats laufen im Mac; die Texte, Fotos,
+          Kamerabilder und Dateien, die Sie am iPhone anhängen, gehen an Ihren Mac und von dort wie
+          in Abschnitt 4 an das Modell, das Sie dort gewählt haben.
+        </p>
+        <ul>
+          <li>
+            <strong>Auf dem iPhone gespeichert:</strong> die Kopplungs-Token im Schlüsselbund von
+            iOS; Adressen und Zertifikat-Fingerabdrücke Ihrer Macs in den App-Einstellungen; ein
+            schreibgeschützter Zwischenspeicher der Projekte und geöffneten Chats, damit Sie sie
+            auch bei nicht erreichbarem Mac sehen.
+          </li>
+          <li>
+            <strong>Kamera:</strong> nur zum Scannen des Kopplungs-QR-Codes und, wenn Sie es wählen,
+            für Anhänge.
+          </li>
+          <li><strong>Lokales Netzwerk:</strong> um Ihren Mac zu erreichen.</li>
+          <li>
+            <strong>Mikrofon und Spracherkennung:</strong> für Diktat und Sprechen mit Mokun. Die
+            Erkennung erledigt Apples Spracherkennung. Unterstützt Ihr iPhone die Erkennung auf dem
+            Gerät, verlässt die Aufnahme das Gerät nicht; sonst verarbeitet Apple sie nach seinen
+            Bedingungen. Der erkannte Text geht an Ihren Mac.
+          </li>
+          <li>
+            <strong>Teilen-Erweiterung:</strong> übergibt Text und Links, die Sie teilen, an einen
+            Chat.
+          </li>
+          <li>
+            <strong>Formeln:</strong> Für die Darstellung mathematischer Formeln lädt die App die
+            Bibliothek KaTeX von <code>cdn.jsdelivr.net</code>; der Anbieter sieht dabei Ihre
+            IP-Adresse, nicht den Inhalt Ihrer Chats.
+          </li>
+        </ul>
+        <p>
+          Die App verfolgt Sie nicht und teilt keine Daten zu Werbezwecken. Tailscale ist optional
+          und nicht Teil von Mokun; für Tailscale gelten dessen Bedingungen.
+        </p>
+
+        <h2>6. Weitergabe, Verkauf, Kinder</h2>
+        <p>
+          Ich verkaufe keine Daten und gebe keine Daten zu Werbe- oder Analysezwecken weiter, weil
+          ich keine erhalte. Mokun richtet sich nicht an Kinder.
+        </p>
+
+        <h2>7. Speicherdauer, Löschen und Widerruf</h2>
+        <p>
+          Die Daten bleiben auf Ihrem Gerät, bis Sie sie löschen. Zum Löschen entfernen Sie Chats
+          und Projekte in der App, löschen den Datenordner aus Abschnitt 2 oder deinstallieren die
+          App und entfernen den Ordner. Schlüssel entfernen Sie in den Einstellungen (und im
+          Schlüsselbund bzw. Anmeldedatenspeicher). Gekoppelte iPhones trennen Sie am Mac in den
+          Einstellungen zum iOS-Companion (Widerruf einzeln oder für alle); in der iPhone-App
+          entfernen Sie einen Mac, oder Sie löschen die App. Konnektoren und Websuche schalten Sie
+          in den Einstellungen aus. Wie lange Anbieter aus Abschnitt 4 Daten speichern und wie Sie
+          dort löschen lassen, regeln deren Erklärungen.
+        </p>
+
+        <h2>8. Fragen und Beschwerde</h2>
+        <p>
+          Fragen zu dieser Erklärung beantworte ich unter
+          <a href="mailto:hello@mokun.app">hello@mokun.app</a>. Da ich keine personenbezogenen Daten
+          aus der App erhalte, gibt es dort nichts, was ich auskunfts- oder löschpflichtig verwalte;
+          für Daten bei den Anbietern aus Abschnitt 4 wenden Sie sich an diese. Zuständige
+          Aufsichtsbehörde: Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit
+          Baden-Württemberg, Postfach 10 29 32, 70025 Stuttgart (Hausanschrift: Heilbronner Straße
+          35, 70191 Stuttgart),
+          <a
+            href="https://www.baden-wuerttemberg.datenschutz.de/beschwerde/"
+            rel="noopener noreferrer"
+            >Beschwerdeformular</a
+          >.
+        </p>
+
+        <h2>Änderungen</h2>
+        <p>
+          Ändert sich, wohin Mokun Verbindungen aufbaut, passe ich diese Erklärung an; das Datum
+          steht oben.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer">
+        <a class="brand" href="./">
+          <img src="../assets/img/logo-256.png" alt="" width="28" height="28" />
+          Mokun
+        </a>
+        <span>Open Source · Apache 2.0</span>
+        <nav aria-label="Rechtliches">
+          <a href="https://github.com/mokun-app/mokun">GitHub</a>
+          <a href="mailto:hello@mokun.app">Kontakt</a>
+          <a href="impressum.html">Impressum</a>
+          <a href="datenschutz.html">Datenschutz</a>
+          <a href="app-datenschutz.html">App-Datenschutz</a>
+          <a href="erweiterung-datenschutz.html">Datenschutz Erweiterung</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

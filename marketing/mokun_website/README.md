@@ -4,14 +4,14 @@ Static marketing site for Mokun, published to GitHub Pages by `.github/workflows
 every push to `main` that touches this folder. Plain HTML, CSS and a small script; every asset is
 local (fonts, icons, screenshots).
 
-| File             | Language | Purpose                                                             |
-| ---------------- | -------- | ------------------------------------------------------------------- |
-| `index.html`     | English  | Landing page (written by `tools/build-pages.mjs`)                   |
-| `de/index.html`  | German   | Landing page (written by `tools/build-pages.mjs`)                   |
-| `variant/`       | English  | Design variant “SaaS 2026”: dark, animated, not indexed             |
-| `hand/`          | English  | Design variant “Mokun”: the riso cup, Pagella headings, not indexed |
-| `impressum.html` | German   | Legal imprint (§ 5 DDG)                                             |
-| `privacy.html`   | German   | Privacy / DSGVO                                                     |
+| File                                                                                                     | Language | Purpose                                                                          |
+| -------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
+| `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`)                                |
+| `de/index.html`                                                                                          | German   | Landing page (written by `tools/build-pages.mjs`)                                |
+| `variant/`                                                                                               | English  | Design variant “SaaS 2026”: dark, animated, not indexed                          |
+| `hand/`                                                                                                  | English  | Design variant “Mokun”: the riso cup, Pagella headings, not indexed              |
+| `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`) |
+| `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones               |
 
 ## Editing the landing page
 
@@ -23,6 +23,12 @@ node marketing/mokun_website/tools/build-pages.mjs     # writes index.html and d
 ```
 
 Never edit the two `index.html` files by hand — the next build overwrites them.
+
+The legal pages work the same way: change the words in `tools/copy/legal-en.mjs` and `legal-de.mjs`
+(German first; it is the binding text), then `node marketing/mokun_website/tools/build-legal.mjs`.
+`tools/legal-pages.mjs` holds the file names and the footer links that both builds share. When the
+app starts or stops talking to a host, change section 4 of the app privacy page and the extension
+store copy in `apps/browser-extension/store/PRIVACY.md` in the same commit.
 
 ## Local preview
 
@@ -108,10 +114,12 @@ Read from the code, not from the docs — when one changes, change the copy:
 
 ## Before going public
 
-1. Fill the `[…]` placeholders in `impressum.html` and `privacy.html` with the real operator
-   details, and have the privacy text read by someone with GDPR experience.
-2. Make sure `hello@mokun.app` is a working address.
+1. Have the legal texts read by someone with GDPR experience; they were written from the code and from
+   the sources named in the commit that added them, not by a lawyer. Open points for the operator are
+   listed there too (update-feed host, e-mail reply path, the iPhone app's KaTeX request).
+2. Make sure `hello@mokun.app` is a working address that you can also reply from.
 3. Turn on Pages for the repository (Settings → Pages → Source: GitHub Actions). With a custom
-   domain, add a `CNAME` file here and change `SITE_URL` in `tools/build-pages.mjs` (canonical,
-   hreflang and `og:image` use it), then rebuild.
-4. When the iPhone app and the extension are in their stores, put their links into the copy files.
+   domain, add a `CNAME` file here and change `SITE_URL` in `tools/legal-pages.mjs` (canonical,
+   hreflang and `og:image` use it), then rebuild both builds.
+4. When the iPhone app and the extension are in their stores, put their links into the copy files and
+   into the privacy sections that say "once they are offered".

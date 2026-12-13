@@ -4,7 +4,7 @@
 
 1. Register a developer account at the Chrome Web Store developer dashboard (one-time fee of US$5, Google account with 2-step verification).
 2. Fill in the publisher contact and the trader status that the dashboard asks for (EU rules). A trader's address is shown on the listing.
-3. Publish `PRIVACY.md` at a public URL (for example on the Mokun website) and put the contact address in it. The dashboard needs that URL. Not done yet.
+3. The privacy policy page is built into the website: <https://mokun.app/extension-privacy.html> (source: `marketing/mokun_website/tools/copy/legal-en.mjs`; `PRIVACY.md` is its copy). Enter that address in the dashboard once the site is live. Chrome asks for a Limited Use statement on the homepage or one click away: the site footer links the page from every page.
 
 ## Each version
 

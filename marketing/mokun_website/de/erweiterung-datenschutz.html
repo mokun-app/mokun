@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Datenschutzerklärung (Browser-Erweiterung) — Mokun</title>
+    <meta
+      name="description"
+      content="Datenschutzerklärung der Mokun-Erweiterung für Chrome, Edge und Brave: welche Daten sie verarbeitet und warum sie nur mit der Mokun-App auf demselben Computer spricht."
+    />
+    <link rel="canonical" href="https://mokun.app/de/erweiterung-datenschutz.html" />
+    <link rel="alternate" hreflang="de" href="https://mokun.app/de/erweiterung-datenschutz.html" />
+    <link rel="alternate" hreflang="en" href="https://mokun.app/extension-privacy.html" />
+    <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        const theme = localStorage.getItem("mokun-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <script src="../assets/js/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Zum Inhalt springen</a>
+    <header class="site-header">
+      <div class="shell nav">
+        <a class="brand" href="./" aria-label="Mokun Startseite">
+          <img src="../assets/img/logo-256.png" alt="" width="34" height="34" />
+          Mokun
+        </a>
+        <div class="nav__actions">
+          <a class="lang" href="../extension-privacy.html" hreflang="en" lang="en">English</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Design wechseln">
+            <svg
+              class="only-light"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg
+              class="only-dark"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="shell legal">
+      <article>
+        <h1>Datenschutzerklärung für die Mokun-Browser-Erweiterung</h1>
+        <p class="legal__stand">Stand: 13. Dezember 2026</p>
+
+        <p>
+          Diese Erklärung gilt für die <strong>Mokun-Browser-Erweiterung</strong> für Chrome, Edge
+          und Brave. Für die Mokun-Desktop-App gilt die
+          <a href="app-datenschutz.html">Datenschutzerklärung der App</a>.
+        </p>
+
+        <h2>1. Verantwortlicher</h2>
+        <p>
+          Nikias Herzhauser<br />
+          Mannheimer Straße 12<br />
+          69115 Heidelberg<br />
+          Deutschland<br />E-Mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a>
+        </p>
+
+        <h2>2. Was die Erweiterung tut</h2>
+        <p>
+          Wenn die Mokun-App sich verbinden möchte, zeigt die Erweiterung Ihnen eine Seite, auf der
+          Sie wählen, welche Tabs die App nutzen darf. Nach Ihrer Zustimmung lässt die Erweiterung
+          die App in diesen Tabs arbeiten: Sie reicht die Befehle der App an die Tabs weiter und
+          gibt Seitendaten, die die App anfordert, an die App zurück. Dazu hängt sie den
+          Chrome-Debugger (Berechtigung
+          <code>debugger</code>) an die gewählten Tabs. Das ist ihr einziger Zweck:
+          <em
+            >die Mokun-App in Browser-Tabs arbeiten lassen, die Sie wählen, in Ihrem eigenen
+            Browserprofil.</em
+          >
+        </p>
+
+        <h2>3. Welche Daten sie verarbeitet</h2>
+        <ul>
+          <li>
+            Adresse, Titel und Symbol der offenen Tabs, um die Tabs aufzulisten, die Sie teilen
+            können, und anzuzeigen, was Mokun hat.
+          </li>
+          <li>
+            Inhalt der Tabs, die Sie geteilt haben (Seitentext, Bildschirmfotos, Cookies des
+            Profils, die die App über den Debugger liest), wenn die App ihn anfordert. Cookies zu
+            lesen gehört dazu, weil die App in angemeldeten Seiten arbeitet. Die Erweiterung
+            verweigert Befehle, die Cookies oder Websitedaten schreiben, Berechtigungen oder
+            Downloads ändern, den Browser schließen oder abstürzen lassen oder Tabs außerhalb der
+            geteilten anlegen oder umschalten.
+          </li>
+          <li>
+            Ein zufälliges Kopplungs-Token, das die Erweiterung in ihrem eigenen Speicher anlegt. Es
+            wird nur verwendet, wenn Sie „Mokun ohne Nachfrage verbinden“ ankreuzen, und wirkt wie
+            ein Passwort für die Verbindung. Es geht über die lokale Verbindung an die Mokun-App,
+            nie in eine Webadresse; „Kopplung widerrufen“ macht es unbrauchbar.
+          </li>
+          <li>
+            Das Symbol jedes Tabs, das Chrome aus seinem eigenen lokalen Symbolspeicher liefert;
+            dafür geht keine Anfrage an die Websites.
+          </li>
+          <li>
+            Die Kennungen der Tab-Gruppen von Mokun, die in <code>chrome.storage.session</code> bis
+            zum Schließen des Browsers bleiben.
+          </li>
+        </ul>
+
+        <h2>4. Wohin die Daten gehen</h2>
+        <p>
+          Nur an die Mokun-App auf demselben Computer, über eine WebSocket-Verbindung an die
+          Loopback-Adresse (127.0.0.1 oder [::1]), die die App für jede Verbindung öffnet. Die
+          Erweiterung lehnt jeden anderen Host ab. Sie hat keinen Server, stellt keine anderen
+          Netzwerkanfragen, enthält keine Analyse oder Werbung und lädt keinen Code aus dem Netz.
+        </p>
+        <p>
+          Was die App danach mit den Daten tut, etwa Seiteninhalt an das von Ihnen gewählte
+          Sprachmodell zu senden, regelt die
+          <a href="app-datenschutz.html">Datenschutzerklärung der App</a>. Mit einem lokalen Modell
+          verlässt nichts den Computer.
+        </p>
+
+        <h2>5. Einhaltung der Chrome Web Store User Data Policy (Limited Use)</h2>
+        <p>
+          Die Nutzung der Daten, die die Erweiterung von Google-APIs und aus dem Browser erhält,
+          entspricht der
+          <a
+            href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq"
+            rel="noopener noreferrer"
+            >Chrome Web Store User Data Policy</a
+          >
+          einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use). Das heißt: Die
+          Daten werden nur genutzt, um den oben beschriebenen einzigen Zweck bereitzustellen. Sie
+          werden nicht verkauft und nicht an Dritte übertragen, außer soweit das für diesen Zweck
+          nötig ist (an die lokale Mokun-App), um Gesetze zu befolgen oder bei Missbrauchsabwehr.
+          Sie werden nicht für personalisierte Werbung, nicht für unzusammenhängende Zwecke und
+          nicht zur Bewertung der Kreditwürdigkeit genutzt. Menschen lesen die Daten nicht; ich
+          erhalte sie gar nicht.
+        </p>
+
+        <h2>6. Speicherdauer und Kontrolle</h2>
+        <p>
+          Die Erweiterung speichert keine Browserdaten. Sie können die Verbindung jederzeit auf der
+          Seite „Verbindungen“ trennen und die Kopplung dort widerrufen. Das Entfernen der
+          Erweiterung löscht ihren Speicher.
+        </p>
+
+        <h2>7. Verkauf und Weitergabe, Kinder</h2>
+        <p>
+          Die Daten werden nicht verkauft, von der Erweiterung nicht an Dritte weitergegeben, nicht
+          für Werbung genutzt und nicht zur Bewertung der Kreditwürdigkeit. Die Erweiterung richtet
+          sich nicht an Kinder.
+        </p>
+
+        <h2>8. Kontakt, Beschwerde, Änderungen</h2>
+        <p>
+          Fragen: <a href="mailto:hello@mokun.app">hello@mokun.app</a>. Beschwerden können Sie an
+          die Aufsichtsbehörde richten: Der Landesbeauftragte für den Datenschutz und die
+          Informationsfreiheit Baden-Württemberg, Postfach 10 29 32, 70025 Stuttgart (Hausanschrift:
+          Heilbronner Straße 35, 70191 Stuttgart),
+          <a
+            href="https://www.baden-wuerttemberg.datenschutz.de/beschwerde/"
+            rel="noopener noreferrer"
+            >Beschwerdeformular</a
+          >. Änderungen dieser Erklärung veröffentliche ich unter dieser Adresse mit neuem Datum.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer">
+        <a class="brand" href="./">
+          <img src="../assets/img/logo-256.png" alt="" width="28" height="28" />
+          Mokun
+        </a>
+        <span>Open Source · Apache 2.0</span>
+        <nav aria-label="Rechtliches">
+          <a href="https://github.com/mokun-app/mokun">GitHub</a>
+          <a href="mailto:hello@mokun.app">Kontakt</a>
+          <a href="impressum.html">Impressum</a>
+          <a href="datenschutz.html">Datenschutz</a>
+          <a href="app-datenschutz.html">App-Datenschutz</a>
+          <a href="erweiterung-datenschutz.html">Datenschutz Erweiterung</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

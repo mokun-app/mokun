@@ -1318,6 +1318,39 @@ kbd {
   list-style: disc;
   padding-left: 1.3em;
 }
+.legal a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal__stand {
+  font-size: 14.5px;
+  color: var(--ink-3);
+}
+.legal h3 {
+  font-size: 19px;
+  margin-top: 28px;
+}
+.legal .table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.legal table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.legal th,
+.legal td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-2);
+}
+.legal th {
+  color: var(--ink);
+  font-weight: 600;
+}
 
 /* ---------- reveal on scroll ---------- */
 

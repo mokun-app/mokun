@@ -8,10 +8,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import en from "./copy/en.mjs";
 import de from "./copy/de.mjs";
+import { SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const SITE_URL = "https://mokun.app/";
-export const REPO = "mokun-app/mokun";
 
 const PAGES = [
   { copy: en, file: "index.html", base: "", suffix: "", other: { lang: "de", href: "de/" } },
@@ -359,8 +358,7 @@ ${scenes}
         <nav aria-label="${esc(c.footer.label)}">
           <a href="https://github.com/${REPO}">GitHub</a>
           <a href="mailto:hello@mokun.app">${c.footer.contact}</a>
-          <a href="${base}impressum.html">Impressum</a>
-          <a href="${base}privacy.html">Datenschutz</a>
+          ${legalFooterLinks(c.lang)}
         </nav>
       </div>
     </footer>
