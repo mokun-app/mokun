@@ -498,7 +498,7 @@ tao 0.35.3 - Apache-2.0
 tao-macros 0.1.4 - MIT OR Apache-2.0
 tar 0.4.46 - MIT OR Apache-2.0
 task-local 0.1.1 - MIT OR Apache-2.0
-tauri 2.11.5 - Apache-2.0 OR MIT
+tauri 2.11.6 - Apache-2.0 OR MIT
 tauri-codegen 2.6.3 - Apache-2.0 OR MIT
 tauri-macros 2.6.3 - Apache-2.0 OR MIT
 tauri-plugin-autostart 2.5.1 - Apache-2.0 OR MIT
@@ -53381,7 +53381,7 @@ Applies to: portable-atomic 1.15.0 (LICENSE-APACHE)
 Applies to: portable-atomic-util 0.2.8 (LICENSE-APACHE)
 Applies to: raw-window-handle 0.6.2 (LICENSE-APACHE.md)
 Applies to: sync_wrapper 1.0.2 (LICENSE)
-Applies to: tauri 2.11.5 (LICENSE_APACHE-2.0)
+Applies to: tauri 2.11.6 (LICENSE_APACHE-2.0)
 Applies to: tauri-codegen 2.6.3 (LICENSE_APACHE-2.0)
 Applies to: tauri-macros 2.6.3 (LICENSE_APACHE-2.0)
 Applies to: tauri-plugin-autostart 2.5.1 (LICENSE_APACHE-2.0)
@@ -71134,7 +71134,7 @@ at your option.
 
 ------------------------------------------------------------------------------
 
-Applies to: tauri 2.11.5 (LICENSE_MIT)
+Applies to: tauri 2.11.6 (LICENSE_MIT)
 Applies to: tauri-codegen 2.6.3 (LICENSE_MIT)
 Applies to: tauri-macros 2.6.3 (LICENSE_MIT)
 Applies to: tauri-plugin-autostart 2.5.1 (LICENSE_MIT)

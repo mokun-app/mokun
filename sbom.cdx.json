@@ -15603,11 +15603,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/tauri@2.11.5",
+      "bom-ref": "pkg:cargo/tauri@2.11.6",
       "name": "tauri",
-      "version": "2.11.5",
+      "version": "2.11.6",
       "scope": "required",
-      "purl": "pkg:cargo/tauri@2.11.5",
+      "purl": "pkg:cargo/tauri@2.11.6",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
