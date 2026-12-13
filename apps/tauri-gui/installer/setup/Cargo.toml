@@ -38,4 +38,4 @@ windows = { version = "0.61.3", features = [
 
 [build-dependencies]
 base64.workspace = true
-tauri-winres = "=0.3.6"
+tauri-winres = "=0.3.7"
