@@ -61,6 +61,7 @@ export {
 } from "./sandbox-runtime-config.js";
 export {
   isDarwin,
+  isInUserDataArea,
   isLinux,
   isOsSandboxHelperAvailable,
   isOsShellSandboxActive,

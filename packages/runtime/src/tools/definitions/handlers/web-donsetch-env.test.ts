@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { mokunConfigDir } from "../../document/config-dir.js";
 import { donsetchEnv, ensureGhostChromeLauncher } from "./web-donsetch.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
@@ -46,9 +47,7 @@ describe("donsetchEnv state control", () => {
   it("redirects the learning state into the Mokun app-data dir", () => {
     pin("MOKUN_DONSETCH_STATE_DIR", undefined);
     const env = donsetchEnv();
-    expect(env.HOME).toContain("Application Support");
-    expect(env.HOME).toContain("mokun");
-    expect(env.HOME).toContain("donsetch-home");
+    expect(env.HOME).toBe(path.join(mokunConfigDir(), "donsetch-home"));
   });
 
   it("honors an explicit state-dir override", () => {

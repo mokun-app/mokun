@@ -50,7 +50,7 @@ export async function analysisKernelsExited(): Promise<void> {
 }
 
 const ANALYSIS_HARNESS_FOLDER = ".analysis-harness";
-import { resolveShellSpawnPlan } from "./shell-sandbox/index.js";
+import { isInUserDataArea, resolveShellSpawnPlan } from "./shell-sandbox/index.js";
 import { watchProcessTreeMemory } from "./shell-sandbox/process-tree-memory.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
@@ -131,6 +131,12 @@ type Waiter = {
   detachAbort: () => void;
 };
 
+/** The interpreter's prefix as a read root, when it sits in a confined user-data area (a venv under the home). */
+function interpreterReadRoot(pythonBin: string): string[] {
+  const prefix = path.dirname(path.dirname(pythonBin));
+  return isInUserDataArea(prefix) ? [prefix] : [];
+}
+
 export class AnalysisKernel {
   readonly outDir: string;
   readonly readRoots: ReadonlySet<string>;
@@ -201,7 +207,7 @@ export class AnalysisKernel {
         kernelRoot ?? this.outDir,
         ...(config.cacheDir ? [config.cacheDir] : [])
       ],
-      readRoots: [...config.readRoots, path.dirname(path.dirname(config.pythonBin))],
+      readRoots: [...config.readRoots, ...interpreterReadRoot(config.pythonBin)],
       config: { fullNetwork: false, localServers: false, filesystem: "read-only" }
     });
     const binary = plan.argv[0];

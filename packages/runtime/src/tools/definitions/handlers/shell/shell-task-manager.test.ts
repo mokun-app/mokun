@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -151,22 +151,26 @@ describe.skipIf(process.platform === "win32")("ShellTaskManager.kill process tre
   it("stops the processes a task forked, not only the shell it started", async () => {
     const root = freshRoot();
     const manager = getShellManager(root);
-    const pidFile = path.join(root, "child.pid");
-    const task = manager.start(`sleep 300 & echo $! > child.pid; sleep 300`, 0);
-    await waitUntil(() => existsSync(pidFile) && readFileSync(pidFile, "utf8").trim() !== "");
-    const childPid = Number(readFileSync(pidFile, "utf8").trim());
-    const alive = (pid: number): boolean => {
-      try {
-        process.kill(pid, 0);
-        return true;
-      } catch {
-        return false;
-      }
-    };
-    expect(alive(childPid)).toBe(true);
+    const beat = path.join(root, "heartbeat");
+    // `$!` is a pid of the sandbox's own namespace, so the forked child is
+    // observed by what it keeps writing, not by a host pid.
+    const task = manager.start(
+      "(while :; do echo x >> heartbeat; sleep 0.05; done) & sleep 300",
+      0
+    );
+    const size = (): number => (existsSync(beat) ? statSync(beat).size : 0);
+    await waitUntil(() => size() > 0);
+    const started = size();
+    await waitUntil(() => size() > started);
 
     expect(manager.kill(task.id).ok).toBe(true);
-    await waitUntil(() => !alive(childPid), 5_000);
+    const deadline = Date.now() + 5_000;
+    for (;;) {
+      const before = size();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      if (size() === before) break;
+      expect(Date.now()).toBeLessThan(deadline);
+    }
   });
 });
 

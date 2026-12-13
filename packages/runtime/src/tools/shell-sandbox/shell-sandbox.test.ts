@@ -18,6 +18,7 @@ import {
   applyShellSandboxSettings,
   getShellSandboxRuntimeConfig,
   isOsSandboxHelperAvailable,
+  isInUserDataArea,
   isOsShellSandboxActive,
   isSandboxExecAvailable,
   resetShellSandboxRuntimeConfig,
@@ -26,6 +27,7 @@ import {
   setShellSandboxRuntimeConfig
 } from "./index.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
+import { posixShellCommandArgv } from "./agent-shell-path.js";
 import { getSkillStateRoot } from "../../skills/skill-paths.js";
 import {
   prepareWindowsSandboxSession,
@@ -223,6 +225,17 @@ describe("buildSeatbeltProfile", () => {
   });
 });
 
+describe("isInUserDataArea", () => {
+  it("counts a path in the platform's user-data areas, never a system tree", () => {
+    if (process.platform === "win32") return;
+    const home = process.platform === "darwin" ? "/Users/me/venv" : "/home/me/venv";
+    expect(isInUserDataArea(home)).toBe(true);
+    expect(isInUserDataArea("/usr")).toBe(false);
+    expect(isInUserDataArea("/usr/lib/python3")).toBe(false);
+    expect(isInUserDataArea(`${home.split("/").slice(0, 2).join("/")}x/venv`)).toBe(false);
+  });
+});
+
 describe("resolveShellSpawnPlan", () => {
   afterEach(() => {
     resetShellSandboxRuntimeConfig();
@@ -241,7 +254,7 @@ describe("resolveShellSpawnPlan", () => {
     expect(plan.containment).toBeUndefined();
     const shell = resolveAgentShellExecutable();
     expect(plan.argv[0]).toBe(shell);
-    expect(plan.argv).toEqual([shell, "-c", "echo hi"]);
+    expect(plan.argv).toEqual(posixShellCommandArgv(shell, "echo hi"));
   });
 
   it("wraps with sandbox-exec on darwin when available", () => {

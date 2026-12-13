@@ -6,8 +6,9 @@
 
 import { existsSync } from "node:fs";
 
-import { isBwrapAvailable } from "./linux-bwrap.js";
+import { LINUX_USER_DATA_ROOTS, isBwrapAvailable } from "./linux-bwrap.js";
 import { getCachedOsSandboxReadiness } from "./os-sandbox-readiness.js";
+import { DARWIN_USER_DATA_ROOTS } from "./profile-generator.js";
 import { getShellSandboxRuntimeConfig } from "./sandbox-runtime-config.js";
 import { isWindowsSandboxSessionReady } from "./windows-sandbox.js";
 
@@ -70,4 +71,21 @@ export function shellSandboxSettingsAreClosed(): boolean {
  */
 export function isOsShellSandboxClosed(): boolean {
   return isOsShellSandboxActive() && shellSandboxSettingsAreClosed();
+}
+
+/**
+ * True when `target` lies in a read-confined user-data area (`readRoots`): only
+ * there does a read root change what a command can read. A system tree stays
+ * readable without one, and a read root is also walked for credential files,
+ * which a toolchain tree under `/usr` has no use for. Windows has no such area
+ * list, so every path counts.
+ */
+export function isInUserDataArea(target: string): boolean {
+  const areas: readonly string[] = isDarwin()
+    ? DARWIN_USER_DATA_ROOTS
+    : isLinux()
+      ? LINUX_USER_DATA_ROOTS
+      : [];
+  if (areas.length === 0) return true;
+  return areas.some((area) => target === area || target.startsWith(`${area}/`));
 }

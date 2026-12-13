@@ -31,11 +31,17 @@ import {
   SESSIONS_JSON_IMPORT_MIGRATION_ID
 } from "./migrations-session-sweeps.js";
 
-/** A config dir with one project and a memory recorded under the raw-string hash of its root. */
+/**
+ * A config dir with one project and a memory recorded under the raw-string hash of its root.
+ * The root is a symlink, so its raw hash differs from the canonical one on every platform
+ * (a temp dir is only a symlinked path on macOS).
+ */
 function seed() {
   const configDir = makeTempDirSync("mokun-migrations-");
-  const root = path.join(configDir, "Chat Projects", "Projects", "research-350910");
-  mkdirSync(root, { recursive: true });
+  const real = path.join(configDir, "Chat Projects", "Projects", "research-350910");
+  mkdirSync(real, { recursive: true });
+  const root = path.join(configDir, "research-link");
+  symlinkSync(real, root);
   writeFileSync(
     path.join(configDir, "Chat Projects", "index.json"),
     JSON.stringify({ projects: [{ id: "p1", name: "Research", rootPath: root }] })
