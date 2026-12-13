@@ -137,10 +137,7 @@ function buildCommandTable(configDir: string, env: ModelCommandEnv): Map<string,
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  // Test runs spawn the CLI with the developer's real home: never take over their install.
-  if (!process.env.VITEST) {
-    await takeOverCodiqInstall({ homeDir: os.homedir(), log: (line) => console.error(line) });
-  }
+  await takeOverCodiqInstall({ homeDir: os.homedir(), log: (line) => console.error(line) });
   if (await dispatchStoreOnlyCommands(args)) return;
   await dispatchProcessCommands(args);
   const configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });

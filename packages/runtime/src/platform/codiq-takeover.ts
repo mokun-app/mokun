@@ -191,7 +191,10 @@ async function copyMissing(from: string, to: string): Promise<void> {
   if (process.platform === "darwin") {
     fs.mkdirSync(to, { recursive: true });
     // `-n` keeps existing files; cp then exits 1 without a message, so only messages count.
-    const result = spawnSync("/bin/cp", ["-cRn", `${from}/.`, `${to}/`], { encoding: "utf8" });
+    const result = spawnSync("/bin/cp", ["-cRn", `${from}/.`, `${to}/`], {
+      encoding: "utf8",
+      env: { PATH: "/usr/bin:/bin" }
+    });
     if (result.error) throw result.error;
     const message = result.stderr.trim();
     if (message) throw new Error(message.split("\n").slice(0, 3).join("; "));

@@ -172,6 +172,10 @@ const WORKSPACE_FILE_LOADERS = [
  */
 const REVIEWED_MKDIR = new Map<string, string>([
   [
+    "platform/codiq-takeover.ts",
+    "temporary Codiq takeover: mkdir targets the global config dir, its lock and copy destinations; a `.mokun` folder only arrives by renaming a copied `.codiq`"
+  ],
+  [
     "agent/kv-slot-endpoint-presence.ts",
     "mkdir targets ~/.mokun/run/endpoint-busy (the home run dir beside the leases), never a project"
   ],
