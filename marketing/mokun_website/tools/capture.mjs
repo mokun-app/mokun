@@ -92,100 +92,59 @@ const chat = (scene, theme, extra = {}) => ({
 });
 /** The chat column of a 1600 × 1000 window: the ask, the steps and the answer. */
 const TRANSCRIPT = { x: 280, y: 60, width: 1000, height: 720 };
+const THEMES = ["light", "dark"];
 
+// Every screen in both themes: the page shows the light set and switches to the dark set
+// with the visitor's theme. Names are `<screen>-<theme>[-de].webp`.
 const SHOTS = {
   chat: async () => {
-    for (const theme of ["light", "dark"]) {
+    for (const theme of THEMES) {
       await boot(chat("quotes", theme));
       await shot(`quotes-${theme}`);
+      await boot(chat("receipts", theme));
+      // The receipts answer is shorter than the window: no empty composer area below it.
+      await shot(`receipts-${theme}`, { clip: { ...TRANSCRIPT, height: 620 }, width: 2000 });
     }
-    // The receipts are sorted at night: dark only.
-    await boot(chat("receipts", "dark"));
-    await shot("receipts-crop-dark", { clip: TRANSCRIPT, width: 2000 });
   },
+  // The same chat in the Windows and Linux window chrome of the same client, 16:10 like the Mac.
   platforms: async () => {
-    // The same chat in the Windows and Linux window chrome of the same client; the Windows
-    // shot keeps its title bar and the answer at a size that reads on the page.
-    await boot(chat("quotes", "light", { platform: "windows" }), "/", { width: 1440, height: 900 });
-    await shot("quotes-windows-crop", {
-      clip: { x: 250, y: 0, width: 1190, height: 760 },
-      width: 2200
-    });
-    await boot(chat("quotes", "light", { platform: "linux" }), "/", { width: 1440, height: 900 });
-    await shot("quotes-linux", { width: 1800 });
+    for (const theme of THEMES) {
+      for (const platform of ["windows", "linux"]) {
+        await boot(chat("quotes", theme, { platform }), "/", { width: 1440, height: 900 });
+        await shot(`quotes-${platform}-${theme}`, { width: 2400 });
+      }
+    }
   },
   code: async () => {
-    await boot({
-      fixture: "site",
-      scene: "code",
-      surface: "code",
-      theme: "light",
-      workspace: CODE_WS
-    });
-    await shot("code-crop-light", { clip: TRANSCRIPT, width: 2000 });
+    for (const theme of THEMES) {
+      await boot({ fixture: "site", scene: "code", surface: "code", theme, workspace: CODE_WS });
+      await shot(`code-${theme}`, { clip: TRANSCRIPT, width: 2000 });
+    }
   },
   design: async () => {
-    await boot({ fixture: "design", surface: "design", theme: "light" });
-    await wait(900);
-    await restage(STAGE.design);
-    await wait(300);
-    await shot("design-crop-light", {
-      clip: { x: 300, y: 70, width: 1000, height: 720 },
-      width: 2000
-    });
-  },
-  "sub-agents": async () => {
-    await boot({ theme: "light" }, "/dev-harness/sub-agents.html");
-    await restage(STAGE.subAgents);
-    await shot("sub-agents-light", { clip: { x: 0, y: 0, width: 1340, height: 660 }, width: 1800 });
+    for (const theme of THEMES) {
+      await boot({ fixture: "design", surface: "design", theme });
+      await wait(900);
+      await restage(STAGE.design);
+      await wait(300);
+      await shot(`design-${theme}`, {
+        clip: { x: 300, y: 70, width: 1000, height: 720 },
+        width: 2000
+      });
+    }
   },
   automation: async () => {
-    await boot({ theme: "light", agent: "saved" }, "/dev-harness/agent-editor.html", {
-      width: 1280,
-      height: 860
-    });
-    await restage(STAGE.automation);
-    await shot("automation-light", { width: 2000 });
+    for (const theme of THEMES) {
+      await boot({ theme, agent: "saved" }, "/dev-harness/agent-editor.html", {
+        width: 1280,
+        height: 860
+      });
+      await restage(STAGE.automation);
+      await shot(`automation-${theme}`, { width: 2000 });
+    }
   },
   extension: async () => {
     await extensionShots();
-  },
-  // The dark variant page (variant/) shows every screen in the dark theme.
-  dark: async () => {
-    // Full windows in each platform's chrome, same 16:10 as the macOS shot, for the device frames.
-    for (const platform of ["windows", "linux"]) {
-      await boot(chat("quotes", "dark", { platform }), "/", { width: 1440, height: 900 });
-      await shot(`quotes-${platform}-dark`, { width: 2400 });
-    }
-    await boot(chat("quotes", "dark", { platform: "windows" }), "/", { width: 1440, height: 900 });
-    await shot("quotes-windows-crop-dark", {
-      clip: { x: 250, y: 0, width: 1190, height: 760 },
-      width: 2200
-    });
-    await boot({
-      fixture: "site",
-      scene: "code",
-      surface: "code",
-      theme: "dark",
-      workspace: CODE_WS
-    });
-    await shot("code-crop-dark", { clip: TRANSCRIPT, width: 2000 });
-    await boot({ fixture: "design", surface: "design", theme: "dark" });
-    await wait(900);
-    await restage(STAGE.design);
-    await shot("design-crop-dark", {
-      clip: { x: 300, y: 70, width: 1000, height: 720 },
-      width: 2000
-    });
-    await boot({ theme: "dark" }, "/dev-harness/sub-agents.html");
-    await restage(STAGE.subAgents);
-    await shot("sub-agents-dark", { clip: { x: 0, y: 0, width: 1340, height: 660 }, width: 1800 });
-    await boot({ theme: "dark", agent: "saved" }, "/dev-harness/agent-editor.html", {
-      width: 1280,
-      height: 860
-    });
-    await restage(STAGE.automation);
-    await shot("automation-dark", { width: 2000 });
   }
 };
 
@@ -244,7 +203,7 @@ async function extensionShots() {
     client: JSON.stringify({ name: "Mokun" })
   });
   try {
-    for (const theme of ["light", "dark"]) {
+    for (const theme of THEMES) {
       const ctx = await browser.newContext({
         viewport: { width: 760, height: 620 },
         colorScheme: theme,

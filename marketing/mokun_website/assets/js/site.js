@@ -1,33 +1,30 @@
-// Theme toggle, the hero's mode switch, the header hairline and reveal-on-scroll.
-// The page reads fully without this script.
+// The theme switch, the header rule, rise-on-scroll, the nav marker, the platform switch and the
+// release lookup. The page reads fully without this script; the theme itself is set before
+// paint by the inline script in each page's <head>.
 
 const root = document.documentElement;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
 
-function effectiveTheme() {
-  const set = root.dataset.theme;
-  if (set === "light" || set === "dark") return set;
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+function storedTheme() {
+  try {
+    const theme = localStorage.getItem("mokun-theme");
+    return theme === "light" || theme === "dark" ? theme : null;
+  } catch {
+    return null;
+  }
 }
 
 function syncToggle() {
-  const dark = effectiveTheme() === "dark";
+  const dark = root.dataset.theme === "dark";
   for (const button of document.querySelectorAll("[data-theme-toggle]")) {
     button.setAttribute("aria-pressed", String(dark));
-    const de = root.lang === "de";
-    const label = dark
-      ? de
-        ? "Helles Design"
-        : "Switch to light theme"
-      : de
-        ? "Dunkles Design"
-        : "Switch to dark theme";
-    button.setAttribute("aria-label", label);
   }
 }
 
 for (const button of document.querySelectorAll("[data-theme-toggle]")) {
   button.addEventListener("click", () => {
-    const next = effectiveTheme() === "dark" ? "light" : "dark";
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     const apply = () => {
       root.dataset.theme = next;
       try {
@@ -37,17 +34,74 @@ for (const button of document.querySelectorAll("[data-theme-toggle]")) {
       }
       syncToggle();
     };
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.startViewTransition(apply);
-    } else {
-      apply();
-    }
+    if (document.startViewTransition && !calm) document.startViewTransition(apply);
+    else apply();
   });
 }
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncToggle);
+systemDark.addEventListener("change", () => {
+  if (storedTheme()) return;
+  root.dataset.theme = systemDark.matches ? "dark" : "light";
+  syncToggle();
+});
 syncToggle();
 
-// Mode switch (WAI-ARIA tabs): click, arrow keys, Home / End.
+// The header gets its paper ground and rule once the hero has scrolled away.
+const header = document.querySelector(".top");
+if (header) {
+  let queued = false;
+  const onScroll = () => {
+    queued = false;
+    header.toggleAttribute("data-scrolled", scrollY > 40);
+  };
+  addEventListener(
+    "scroll",
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(onScroll);
+    },
+    { passive: true }
+  );
+  onScroll();
+}
+
+// Fade-and-rise as elements enter, staggered by their --i.
+const risers = document.querySelectorAll(".rise");
+if ("IntersectionObserver" in window) {
+  const riser = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute("data-in", "");
+        riser.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" }
+  );
+  for (const el of risers) riser.observe(el);
+
+  // The nav marks the section in view.
+  const navLinks = [...document.querySelectorAll(".top__links a[href^='#']")];
+  const sections = navLinks
+    .map((a) => document.querySelector(a.getAttribute("href")))
+    .filter(Boolean);
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const a of navLinks) {
+          a.setAttribute("aria-current", String(a.getAttribute("href") === `#${entry.target.id}`));
+        }
+      }
+    },
+    { rootMargin: "-45% 0px -50% 0px" }
+  );
+  for (const section of sections) spy.observe(section);
+} else {
+  for (const el of risers) el.setAttribute("data-in", "");
+}
+
+// The platform switch (WAI-ARIA tabs): click, arrow keys, Home / End.
 for (const list of document.querySelectorAll('[role="tablist"]')) {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
   const select = (tab, focus) => {
@@ -76,29 +130,6 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
     event.preventDefault();
     select(next, true);
   });
-}
-
-const header = document.querySelector(".site-header");
-if (header) {
-  const onScroll = () => header.toggleAttribute("data-scrolled", scrollY > 8);
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-}
-
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.setAttribute("data-shown", "");
-        observer.unobserve(entry.target);
-      }
-    },
-    { rootMargin: "0px 0px -8% 0px" }
-  );
-  for (const el of document.querySelectorAll(".reveal")) observer.observe(el);
-} else {
-  for (const el of document.querySelectorAll(".reveal")) el.setAttribute("data-shown", "");
 }
 
 // Downloads: the latest GitHub release fills each platform's links and the button for the
@@ -182,9 +213,7 @@ async function fillDownloads(section) {
     );
   }
   const status = section.querySelector("[data-download-status]");
-  const date = release.date
-    ? new Date(release.date).toLocaleDateString(document.documentElement.lang)
-    : "";
+  const date = release.date ? new Date(release.date).toLocaleDateString(root.lang) : "";
   if (status)
     status.textContent = labels.version.replace("{version}", release.tag).replace("{date}", date);
   const primary = section.querySelector("[data-download-primary]");
