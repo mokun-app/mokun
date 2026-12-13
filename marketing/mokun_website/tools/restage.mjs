@@ -2,23 +2,6 @@
 // harness page's own demo text (left, always English) for the invented story of the site
 // (right). The pages' UI chrome follows the browser locale on its own.
 
-const SUB_AGENT_KEYS = [
-  "Review the watering planner for bugs",
-  "Reading planner/schedule.py",
-  "Check the seed catalog importer",
-  "Check the importer.",
-  "Searching for CSV encodings",
-  "Fix the frost-date lookup",
-  "Fix it and run the tests.",
-  "Fixed: the frost-date lookup used the northern hemisphere table for every garden.",
-  "1. planner/frost.py:42 picks the table by latitude now.",
-  "2. Added a test for a southern garden.",
-  "All 38 planner tests pass.",
-  "Migrate the harvest log",
-  "Scan the docs for dead links",
-  "Searched the project"
-];
-
 const AUTOMATION_KEYS = [
   "Weekly report",
   "weekly-report",
@@ -62,22 +45,6 @@ const DESIGN_FORMATS_DE = [
 
 export const RESTAGE = {
   en: {
-    subAgents: zip(SUB_AGENT_KEYS, [
-      "Check every product page for missing photos",
-      "Reading src/pages/aprons.astro",
-      "Compare our parcel prices with three carriers",
-      "Compare parcel prices.",
-      "Searching the web for parcel rates",
-      "Translate the shop into German",
-      "Translate, then check every page.",
-      "Done: all 14 pages are translated and prices read 12,50 €.",
-      "1. The size table on the apron page kept inches — now centimetres.",
-      "2. Two product names stay English on purpose.",
-      "Every page checked in the built-in browser.",
-      "Resize the new product photos",
-      "Find dead links in the FAQ",
-      "Searched the shop"
-    ]),
     automation: zip(AUTOMATION_KEYS, [
       "Monday orders",
       "monday-orders",
@@ -105,22 +72,6 @@ export const RESTAGE = {
     }
   },
   de: {
-    subAgents: zip(SUB_AGENT_KEYS, [
-      "Alle Produktseiten auf fehlende Fotos prüfen",
-      "Liest src/pages/aprons.astro",
-      "Unsere Versandpreise mit drei Paketdiensten vergleichen",
-      "Versandpreise vergleichen.",
-      "Sucht im Web nach Paketpreisen",
-      "Den Shop ins Englische übersetzen",
-      "Übersetzen, dann jede Seite prüfen.",
-      "Fertig: alle 14 Seiten sind übersetzt, Preise stehen als €12.50 da.",
-      "1. Die Größentabelle der Schürze stand noch in Zentimetern — jetzt auch in Inches.",
-      "2. Zwei Produktnamen bleiben bewusst deutsch.",
-      "Jede Seite im eingebauten Browser geprüft.",
-      "Neue Produktfotos verkleinern",
-      "Tote Links in den FAQ finden",
-      "Shop durchsucht"
-    ]),
     automation: zip(AUTOMATION_KEYS, [
       "Montagsbestellungen",
       "montags-bestellungen",

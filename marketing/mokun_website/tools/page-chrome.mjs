@@ -1,0 +1,127 @@
+// The parts every page shares — <head>, header and footer — for the landing pages
+// (build-pages.mjs) and the legal pages (build-legal.mjs), so the two builds cannot drift.
+// Their words come from tools/copy/<lang>.mjs (nav, footer).
+import { REPO } from "./legal-pages.mjs";
+
+const esc = (text) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** The theme is set before the first paint: the stored choice, else the system's. */
+const THEME_SCRIPT = `<script>
+      document.documentElement.classList.add("js");
+      try {
+        const stored = localStorage.getItem("mokun-theme");
+        document.documentElement.dataset.theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {}
+    </script>`;
+
+/**
+ * @param {{ base: string, title: string, description: string, canonical: string,
+ *   alternates: [string, string][], og?: { description: string, image: string },
+ *   robots?: string }} page
+ */
+export function siteHead({ base, title, description, canonical, alternates, og }) {
+  return `<meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}" />
+    <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="${canonical}" />
+    ${alternates.map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n    ")}
+    ${
+      og
+        ? `<meta property="og:type" content="website" />
+    <meta property="og:url" content="${canonical}" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(og.description)}" />
+    <meta property="og:image" content="${og.image}" />
+    <meta name="twitter:card" content="summary_large_image" />`
+        : ""
+    }
+    <link rel="icon" href="${base}assets/img/hand/app-icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="${base}assets/img/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="${base}assets/img/apple-touch-icon.png" />
+    <link rel="preload" href="${base}assets/fonts/pagella-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="${base}assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    ${THEME_SCRIPT}
+    <link rel="stylesheet" href="${base}assets/css/site.css" />
+    <script src="${base}assets/js/site.js" defer></script>`;
+}
+
+const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>`;
+
+const brand = (base, label) =>
+  `<a class="brand" href="./"${label ? ` aria-label="${esc(label)}"` : ""}><img class="brand__icon" src="${base}assets/img/hand/app-icon.svg" alt="" width="32" height="32" /><span class="brand__word"${label ? "" : ' role="img" aria-label="Mokun"'}></span></a>`;
+
+/**
+ * @param {{ base: string, copy: { nav: Record<string, any> }, other: { lang: string, href: string },
+ *   links: [string, string][], download: string, home?: string }} options
+ * `home` prefixes the section links on pages other than the landing page.
+ */
+export function siteHeader({ base, copy, other, links, download, home = "" }) {
+  const nav = copy.nav;
+  return `<header class="top">
+      <div class="top__bar">
+        ${brand(base, nav.home)}
+        ${
+          links.length
+            ? `<nav class="top__links" aria-label="${esc(nav.label)}">
+          ${links.map(([href, text]) => `<a href="${home}${href}">${text}</a>`).join("\n          ")}
+        </nav>`
+            : ""
+        }
+        <div class="top__end">
+          <a class="lang" href="${other.href}" hreflang="${other.lang}" lang="${other.lang}">${nav.otherLanguage}</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="${esc(nav.theme)}">${MOON}</button>
+          <a class="btn btn--primary" href="${home}#download">${download}</a>
+        </div>
+      </div>
+    </header>`;
+}
+
+/**
+ * @param {{ base: string, copy: Record<string, string>, product: [string, string][],
+ *   legalLinks: string, home?: string }} options
+ */
+export function siteFooter({ base, copy, product, legalLinks, home = "" }) {
+  return `<footer class="foot grain">
+      <div class="shell">
+        <div class="foot__grid">
+          <div class="foot__brand">
+            ${brand(base)}
+            <p>${copy.tagline}</p>
+          </div>
+          <div>
+            <h2>${copy.product}</h2>
+            <ul>
+              ${product.map(([href, text]) => `<li><a href="${home}${href}">${text}</a></li>`).join("\n              ")}
+            </ul>
+          </div>
+          <div>
+            <h2>${copy.openSource}</h2>
+            <ul>
+              <li><a href="https://github.com/${REPO}">GitHub</a></li>
+              <li><a href="https://github.com/${REPO}/blob/main/LICENSE">${copy.license}</a></li>
+              <li><a href="https://github.com/${REPO}#quick-start">${copy.build}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>${copy.legal}</h2>
+            <nav aria-label="${esc(copy.legal)}">
+              <a href="mailto:hello@mokun.app">${copy.contact}</a>
+              ${legalLinks}
+            </nav>
+          </div>
+        </div>
+        <div class="foot__fine">
+          <span>${copy.fine}</span>
+        </div>
+      </div>
+    </footer>`;
+}
