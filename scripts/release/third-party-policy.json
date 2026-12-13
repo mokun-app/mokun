@@ -51,8 +51,8 @@
     },
     {
       "name": "elkjs",
-      "license": "EPL-2.0",
-      "why": "Layout engine pulled in by mermaid (Tauri client's npm closure).",
+      "license": "EPL-2.0 OR GPL-3.0-or-later",
+      "why": "Layout engine pulled in by mermaid (Tauri client's npm closure). Dual-licensed; Mokun takes it under EPL-2.0.",
       "demand": "File-level weak copyleft: ship the EPL-2.0 text; source of any modified EPL files must be made available (unmodified here)."
     },
     {

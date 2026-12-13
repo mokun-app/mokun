@@ -14,16 +14,16 @@
     "store:assets": "node scripts/store-assets.mjs"
   },
   "dependencies": {
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/chrome": "0.3.9",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.7",
-    "@vitejs/plugin-react": "6.1.1",
+    "@types/chrome": "0.3.10",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "typescript": "5.8.3",
-    "vite": "8.3.5",
+    "vite": "8.4.2",
     "vitest": "4.1.12"
   }
 }

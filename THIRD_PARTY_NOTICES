@@ -15,36 +15,36 @@ Components whose licence is not on the allowlist (copyleft, custom or unknown). 
     Bundled text-to-speech model (BigScience OpenRAIL-M); commercial use and redistribution allowed, with duties. Demands: Ship a copy of the license with the model; pass the Attachment A use-based restrictions to users as an enforceable provision (EULA or terms); keep notices; mark modified files (the int8 export); disclose machine-generated speech.
 * TeX Gyre Pagella unversioned: LicenseRef-GUST-Font-License  [custom; ships: tauri]
     Tauri client font; GUST Font License (LPPL-derived), text not in the repo. Demands: Ship the licence text with the fonts; a modified font must be renamed.
-* @img/sharp-libvips-darwin-arm64 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-darwin-arm64 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-darwin-x64 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-darwin-x64 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-linux-arm 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-linux-arm 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-linux-arm64 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-linux-arm64 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-linux-ppc64 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-linux-ppc64 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-linux-riscv64 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-linux-riscv64 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-linux-s390x 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-linux-s390x 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-linux-x64 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-linux-x64 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-linuxmusl-arm64 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-linuxmusl-arm64 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-libvips-linuxmusl-x64 1.3.4: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-libvips-linuxmusl-x64 1.3.5: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     libvips prebuilt shared library loaded by sharp, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-wasm32 0.35.5: Apache-2.0 AND LGPL-3.0-or-later AND MIT  [copyleft; ships: mac, tauri]
+* @img/sharp-wasm32 0.35.6: Apache-2.0 AND LGPL-3.0-or-later AND MIT  [copyleft; ships: mac, tauri]
     sharp's WebAssembly build embeds libvips (only for platforms without a native package). Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-win32-arm64 0.35.5: Apache-2.0 AND LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-win32-arm64 0.35.6: Apache-2.0 AND LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     sharp's Windows build embeds libvips. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-win32-ia32 0.35.5: Apache-2.0 AND LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-win32-ia32 0.35.6: Apache-2.0 AND LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     sharp's Windows build embeds libvips. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* @img/sharp-win32-x64 0.35.5: Apache-2.0 AND LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
+* @img/sharp-win32-x64 0.35.6: Apache-2.0 AND LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     sharp's Windows build embeds libvips. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
-* elkjs 0.9.3: EPL-2.0  [custom; ships: tauri]
-    Layout engine pulled in by mermaid (Tauri client's npm closure). Demands: File-level weak copyleft: ship the EPL-2.0 text; source of any modified EPL files must be made available (unmodified here).
+* elkjs 0.12.2: EPL-2.0 OR GPL-3.0-or-later  [custom/copyleft; ships: tauri]
+    Layout engine pulled in by mermaid (Tauri client's npm closure). Dual-licensed; Mokun takes it under EPL-2.0. Demands: File-level weak copyleft: ship the EPL-2.0 text; source of any modified EPL files must be made available (unmodified here).
 * enum-tools 0.13.0: LGPL-3.0-or-later  [copyleft; ships: mac, tauri]
     Bundled Python wheel (numbers-parser dependency), pure Python, unmodified. Demands: Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that).
 * matplotlib 3.11.1: LicenseRef-Matplotlib  [custom; ships: mac, tauri]
@@ -58,7 +58,7 @@ COMPONENTS
 ast-grep 0.51.1 - MIT
 ast-grep (Linux/Windows release build) 0.51.1 - MIT  (text: ships-with-artifact)
 Chromium (Playwright Chrome for Testing + headless shell) 153.0.8010.12 - BSD-3-Clause
-CPython (python-build-standalone) 3.13.15 - PSF-2.0
+CPython (python-build-standalone) 3.13.15 - PSF-2.0  (text: missing)
 EmbeddingGemma 2 ONNX (onnx-community/embeddinggemma-2-ONNX) daa72c51243991dfcaf9f9137d2c573d8f7790c0 - Apache-2.0
 FFmpeg (BtbN LGPL build) n8.1.3-9-g29e619e767 - LGPL-3.0-or-later  (text: ships-with-artifact)
 Geist (variable) unversioned - OFL-1.1
@@ -729,21 +729,22 @@ design pack: uswds (design system) 029d6d792241b3b4107a630590a27ee951a152b5 - CC
 design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text: ships-with-artifact)
 [npm]
 @antfu/install-pkg 2.1.0 - MIT
-@anthropic-ai/sandbox-runtime 0.0.81 - Apache-2.0
-@babel/helper-string-parser 7.29.13 - MIT
-@babel/helper-validator-identifier 7.29.7 - MIT
-@babel/parser 7.29.13 - MIT
-@babel/types 7.29.11 - MIT
-@borewit/text-codec 0.2.2 - MIT
+@anthropic-ai/sandbox-runtime 0.0.83 - Apache-2.0
+@babel/helper-string-parser 7.29.17 - MIT
+@babel/helper-validator-identifier 7.29.17 - MIT
+@babel/parser 7.29.19 - MIT
+@babel/types 7.29.18 - MIT
+@borewit/text-codec 0.2.3 - MIT
 @braintree/sanitize-url 7.1.2 - MIT
+@bufbuild/protobuf 2.17.0 - (Apache-2.0 AND BSD-3-Clause)  (text: missing)
 @cantoo/pdf-lib 2.11.1 - MIT
 @chevrotain/cst-dts-gen 13.2.0 - Apache-2.0
 @chevrotain/gast 13.2.0 - Apache-2.0
 @chevrotain/regexp-to-ast 13.2.0 - Apache-2.0
 @chevrotain/types 13.2.0 - Apache-2.0
 @chevrotain/utils 13.2.0 - Apache-2.0
-@codemirror/autocomplete 6.20.3 - MIT
-@codemirror/commands 6.11.0 - MIT
+@codemirror/autocomplete 6.20.4 - MIT
+@codemirror/commands 6.11.2 - MIT
 @codemirror/lang-angular 0.1.4 - MIT
 @codemirror/lang-cpp 6.0.3 - MIT
 @codemirror/lang-css 6.3.1 - MIT
@@ -765,13 +766,14 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @codemirror/lang-wast 6.0.2 - MIT
 @codemirror/lang-xml 6.1.0 - MIT
 @codemirror/lang-yaml 6.1.3 - MIT
-@codemirror/language 6.12.4 - MIT
+@codemirror/language 6.13.1 - MIT
 @codemirror/language-data 6.5.2 - MIT
 @codemirror/legacy-modes 6.5.4 - MIT
 @codemirror/lint 6.9.7 - MIT
-@codemirror/search 6.7.2 - MIT
-@codemirror/state 6.7.4 - MIT
-@codemirror/view 6.43.11 - MIT
+@codemirror/search 6.7.3 - MIT
+@codemirror/state 6.7.6 - MIT
+@codemirror/streamparser 6.0.0 - MIT
+@codemirror/view 6.44.3 - MIT
 @colbymchenry/codegraph 0.9.9 - MIT  (text: missing)
 @colbymchenry/codegraph-darwin-arm64 0.9.9 - MIT  (text: missing)
 @colbymchenry/codegraph-darwin-x64 0.9.9 - MIT  (text: missing)
@@ -812,44 +814,44 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @excel.js/unzipper 0.3.0 - MIT  (text: missing)
 @fast-csv/format 5.0.7 - MIT
 @fast-csv/parse 5.0.7 - MIT
-@ghostery/adblocker 2.18.2 - MPL-2.0
-@ghostery/adblocker-content 2.18.2 - MPL-2.0
-@ghostery/adblocker-extended-selectors 2.18.2 - MPL-2.0
-@ghostery/adblocker-playwright 2.18.2 - MPL-2.0
+@ghostery/adblocker 2.20.3 - MPL-2.0
+@ghostery/adblocker-content 2.20.3 - MPL-2.0
+@ghostery/adblocker-extended-selectors 2.20.3 - MPL-2.0
+@ghostery/adblocker-playwright 2.20.3 - MPL-2.0
 @ghostery/url-parser 1.3.1 - MPL-2.0
 @hono/node-server 2.1.8 - MIT
-@huggingface/jinja 0.5.10 - MIT
+@huggingface/jinja 0.5.13 - MIT
 @huggingface/tokenizers 0.2.0 - Apache-2.0
-@huggingface/transformers 4.3.1 - Apache-2.0
+@huggingface/transformers 4.3.2 - Apache-2.0
 @iconify/types 2.0.0 - MIT
 @iconify/utils 3.1.7 - MIT
 @img/colour 1.1.0 - MIT
-@img/sharp-darwin-arm64 0.35.5 - Apache-2.0
-@img/sharp-darwin-x64 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-freebsd-wasm32 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-libvips-darwin-arm64 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-darwin-x64 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-linux-arm 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-linux-arm64 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-linux-ppc64 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-linux-riscv64 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-linux-s390x 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-linux-x64 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-linuxmusl-arm64 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-libvips-linuxmusl-x64 1.3.4 - LGPL-3.0-or-later  (text: missing)
-@img/sharp-linux-arm 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-linux-arm64 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-linux-ppc64 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-linux-riscv64 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-linux-s390x 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-linux-x64 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-linuxmusl-arm64 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-linuxmusl-x64 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-wasm32 0.35.5 - Apache-2.0 AND LGPL-3.0-or-later AND MIT  (text: missing)
-@img/sharp-webcontainers-wasm32 0.35.5 - Apache-2.0  (text: missing)
-@img/sharp-win32-arm64 0.35.5 - Apache-2.0 AND LGPL-3.0-or-later  (text: missing)
-@img/sharp-win32-ia32 0.35.5 - Apache-2.0 AND LGPL-3.0-or-later  (text: missing)
-@img/sharp-win32-x64 0.35.5 - Apache-2.0 AND LGPL-3.0-or-later  (text: missing)
+@img/sharp-darwin-arm64 0.35.6 - Apache-2.0
+@img/sharp-darwin-x64 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-freebsd-wasm32 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-libvips-darwin-arm64 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-darwin-x64 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-linux-arm 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-linux-arm64 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-linux-ppc64 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-linux-riscv64 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-linux-s390x 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-linux-x64 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-linuxmusl-arm64 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-libvips-linuxmusl-x64 1.3.5 - LGPL-3.0-or-later  (text: missing)
+@img/sharp-linux-arm 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-linux-arm64 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-linux-ppc64 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-linux-riscv64 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-linux-s390x 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-linux-x64 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-linuxmusl-arm64 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-linuxmusl-x64 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-wasm32 0.35.6 - Apache-2.0 AND LGPL-3.0-or-later AND MIT  (text: missing)
+@img/sharp-webcontainers-wasm32 0.35.6 - Apache-2.0  (text: missing)
+@img/sharp-win32-arm64 0.35.6 - Apache-2.0 AND LGPL-3.0-or-later  (text: missing)
+@img/sharp-win32-ia32 0.35.6 - Apache-2.0 AND LGPL-3.0-or-later  (text: missing)
+@img/sharp-win32-x64 0.35.6 - Apache-2.0 AND LGPL-3.0-or-later  (text: missing)
 @jridgewell/gen-mapping 0.3.13 - MIT
 @jridgewell/remapping 2.3.5 - MIT
 @jridgewell/resolve-uri 3.1.2 - MIT
@@ -879,17 +881,17 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @mapbox/tiny-sdf 2.3.0 - BSD-2-Clause
 @mapbox/unitbezier 1.0.0 - BSD-2-Clause
 @mapbox/vector-tile 3.0.0 - BSD-3-Clause
-@maplibre/geojson-vt 6.3.0 - ISC
-@maplibre/maplibre-gl-style-spec 26.4.4 - ISC
-@maplibre/mlt 1.3.0 - (MIT OR Apache-2.0)
-@maplibre/vt-pbf 4.3.2 - MIT
+@maplibre/geojson-vt 7.0.1 - ISC
+@maplibre/maplibre-gl-style-spec 27.4.0 - ISC
+@maplibre/mlt 1.4.0 - (MIT OR Apache-2.0)
+@maplibre/vt-pbf 4.3.5 - MIT
 @marijn/find-cluster-break 1.0.4 - MIT
 @mermaid-js/parser 2.0.1 - MIT
 @mixmark-io/domino 2.2.0 - BSD-2-Clause
-@modelcontextprotocol/client 2.4.0 - Apache-2.0
-@modelcontextprotocol/core 2.4.0 - Apache-2.0
+@modelcontextprotocol/client 2.5.0 - Apache-2.0
+@modelcontextprotocol/core 2.5.0 - Apache-2.0
 @modelcontextprotocol/sdk 1.32.1 - MIT
-@modelcontextprotocol/server 2.4.0 - Apache-2.0
+@modelcontextprotocol/server 2.5.0 - Apache-2.0
 @mozilla/readability 0.6.0 - Apache-2.0
 @napi-rs/canvas 1.2.1 - MIT
 @napi-rs/canvas-android-arm64 1.2.1 - MIT  (text: missing)
@@ -903,6 +905,7 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @napi-rs/canvas-linux-x64-musl 1.2.1 - MIT  (text: missing)
 @napi-rs/canvas-win32-arm64-msvc 1.2.1 - MIT  (text: missing)
 @napi-rs/canvas-win32-x64-msvc 1.2.1 - MIT  (text: missing)
+@opentelemetry/api 1.9.1 - Apache-2.0
 @pondwader/socks5-server 1.0.10 - MIT
 @protobufjs/aspromise 1.1.2 - BSD-3-Clause
 @protobufjs/base64 1.1.2 - BSD-3-Clause
@@ -919,13 +922,14 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @remusao/smaz-compress 2.2.0 - MPL-2.0
 @remusao/smaz-decompress 2.2.0 - MPL-2.0
 @remusao/trie 2.1.0 - MPL-2.0
+@scip-code/scip 0.10.0 - Apache-2.0
 @sec-ant/readable-stream 0.4.1 - MIT
 @sindresorhus/merge-streams 4.0.0 - MIT
-@sourcegraph/scip-typescript 0.4.0 - Apache-2.0
+@sourcegraph/scip-typescript 0.6.2 - Apache-2.0
 @sveltejs/acorn-typescript 1.0.13 - MIT
 @tauri-apps/api 2.11.1 - Apache-2.0 OR MIT
 @tauri-apps/plugin-notification 2.4.0 - MIT OR Apache-2.0
-@tokenizer/inflate 0.5.1 - MIT
+@tokenizer/inflate 0.6.1 - MIT
 @tokenizer/token 0.3.0 - MIT  (text: missing)
 @types/body-parser 1.19.6 - MIT
 @types/connect 3.4.38 - MIT
@@ -975,7 +979,7 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @types/node 26.5.0 - MIT
 @types/qs 6.15.1 - MIT
 @types/range-parser 1.2.7 - MIT
-@types/react 19.2.18 - MIT
+@types/react 19.3.3 - MIT
 @types/send 1.2.1 - MIT
 @types/serve-static 2.2.0 - MIT
 @types/trusted-types 2.0.7 - MIT
@@ -985,15 +989,15 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @upsetjs/venn.js 2.0.0 - MIT
 @upstash/context7-mcp 3.2.5 - MIT
 @upstash/redis 1.38.4 - MIT
-@vue/compiler-core 3.5.44 - MIT
-@vue/compiler-dom 3.5.44 - MIT
-@vue/compiler-sfc 3.5.44 - MIT
-@vue/compiler-ssr 3.5.44 - MIT
-@vue/reactivity 3.5.44 - MIT
-@vue/runtime-core 3.5.44 - MIT
-@vue/runtime-dom 3.5.44 - MIT
-@vue/server-renderer 3.5.44 - MIT
-@vue/shared 3.5.44 - MIT
+@vue/compiler-core 3.5.47 - MIT
+@vue/compiler-dom 3.5.47 - MIT
+@vue/compiler-sfc 3.5.47 - MIT
+@vue/compiler-ssr 3.5.47 - MIT
+@vue/reactivity 3.5.47 - MIT
+@vue/runtime-core 3.5.47 - MIT
+@vue/runtime-dom 3.5.47 - MIT
+@vue/server-renderer 3.5.47 - MIT
+@vue/shared 3.5.47 - MIT
 @xmldom/xmldom 0.9.12 - MIT
 @xterm/addon-fit 0.11.0 - MIT
 @xterm/xterm 6.0.0 - MIT
@@ -1029,7 +1033,7 @@ clsx 2.1.1 - MIT
 comma-separated-tokens 2.0.3 - MIT
 commander 12.1.0 - MIT
 commander 13.1.0 - MIT
-commander 15.0.0 - MIT
+commander 15.1.0 - MIT
 commander 7.2.0 - MIT
 content-disposition 2.0.1 - MIT
 content-type 1.0.5 - MIT
@@ -1047,7 +1051,7 @@ crypto-random-string 4.0.0 - MIT
 css-select 7.0.0 - BSD-2-Clause
 css-what 8.0.0 - BSD-2-Clause
 cssomnom 0.1.11 - Apache-2.0
-csstype 3.2.3 - MIT
+csstype 3.2.4 - MIT
 culori 4.0.2 - MIT
 cytoscape 3.34.3 - MIT
 cytoscape-cose-bilkent 4.1.0 - MIT
@@ -1091,6 +1095,7 @@ dagre-d3-es 7.0.14 - MIT
 dayjs 1.11.23 - MIT
 debug 4.4.3 - MIT
 decode-named-character-reference 1.3.0 - MIT
+dedent-js 1.0.1 - MIT
 deep-eql 4.0.0 - MIT
 define-data-property 1.1.4 - MIT
 define-properties 1.2.1 - MIT
@@ -1098,7 +1103,7 @@ delaunator 5.1.0 - ISC
 depd 2.0.0 - MIT
 dequal 2.0.3 - MIT
 detect-libc 2.1.2 - Apache-2.0
-devalue 5.9.4 - MIT
+devalue 6.0.4 - MIT
 devlop 1.1.0 - MIT
 diff 9.0.0 - BSD-3-Clause
 docx 9.7.1 - MIT
@@ -1108,13 +1113,13 @@ domelementtype 2.3.0 - BSD-2-Clause
 domelementtype 3.0.0 - BSD-2-Clause
 domhandler 5.0.3 - BSD-2-Clause
 domhandler 6.0.1 - BSD-2-Clause
-dompurify 3.5.0 - (MPL-2.0 OR Apache-2.0)
+dompurify 3.5.1 - (MPL-2.0 OR Apache-2.0)
 domutils 3.2.2 - BSD-2-Clause
 domutils 4.0.2 - BSD-2-Clause
 dunder-proto 1.0.1 - MIT
 earcut 3.2.4 - ISC
 ee-first 1.1.1 - MIT
-elkjs 0.9.3 - EPL-2.0
+elkjs 0.12.2 - EPL-2.0 OR GPL-3.0-or-later
 encodeurl 2.0.0 - MIT
 entities 4.5.0 - BSD-2-Clause
 entities 7.0.1 - BSD-2-Clause
@@ -1130,7 +1135,7 @@ escape-html 1.0.3 - MIT
 escape-string-regexp 4.0.0 - MIT
 escape-string-regexp 5.0.0 - MIT
 esm-env 1.2.2 - MIT
-esrap 2.4.0 - MIT
+esrap 2.4.2 - MIT
 estree-util-is-identifier-name 3.0.0 - MIT
 estree-walker 2.0.2 - MIT
 etag 1.8.1 - MIT
@@ -1146,7 +1151,7 @@ fast-deep-equal 3.1.3 - MIT
 fast-uri 3.1.9 - BSD-3-Clause
 fflate 0.8.3 - MIT
 figures 6.1.0 - MIT
-file-type 22.2.0 - MIT
+file-type 22.3.0 - MIT
 finalhandler 2.1.1 - MIT
 flatbuffers 25.9.23 - Apache-2.0
 fontverter 2.0.0 - BSD-3-Clause
@@ -1161,7 +1166,6 @@ gifenc 1.0.3 - MIT
 gl-matrix 3.4.4 - MIT
 global-agent 4.1.3 - BSD-3-Clause
 globalthis 1.0.4 - MIT
-google-protobuf 3.21.4 - (BSD-3-Clause AND Apache-2.0)
 gopd 1.2.0 - MIT
 gpt-tokenizer 3.4.0 - MIT
 guid-typescript 1.0.9 - ISC  (text: missing)
@@ -1188,7 +1192,7 @@ iconv-lite 0.7.3 - MIT
 idb-keyval 6.3.0 - Apache-2.0
 ieee754 1.2.1 - BSD-3-Clause
 ignore 5.3.2 - MIT
-image-size 2.0.4 - MIT
+image-size 2.3.0 - MIT
 immediate 3.0.6 - MIT
 import-meta-resolve 4.2.0 - MIT
 inherits 2.0.4 - ISC
@@ -1239,7 +1243,7 @@ long 5.3.2 - Apache-2.0
 longest-streak 3.1.0 - MIT
 macos-version 6.0.0 - MIT
 magic-string 0.30.21 - MIT
-maplibre-gl 6.12.0 - BSD-3-Clause
+maplibre-gl 6.22.0 - BSD-3-Clause
 markdown-table 3.0.4 - MIT
 marked 16.4.2 - MIT
 matcher 4.0.0 - MIT
@@ -1262,7 +1266,7 @@ mdast-util-to-string 4.0.0 - MIT
 media-typer 1.1.1 - MIT
 merge-descriptors 2.0.0 - MIT
 merge-stream 2.0.0 - MIT
-mermaid 12.2.0 - MIT
+mermaid 12.4.1 - MIT
 micromark 4.0.2 - MIT
 micromark-core-commonmark 2.0.3 - MIT
 micromark-extension-gfm 3.0.0 - MIT
@@ -1312,7 +1316,7 @@ nth-check 3.0.1 - BSD-2-Clause
 object-assign 4.1.1 - MIT
 object-inspect 1.13.4 - MIT
 object-keys 1.1.1 - MIT
-officeparser 8.2.0 - MIT
+officeparser 8.9.0 - MIT
 on-finished 2.4.1 - MIT
 once 1.4.0 - ISC
 onetime 5.1.2 - MIT
@@ -1331,8 +1335,7 @@ path-data-parser 0.1.0 - MIT
 path-key 3.1.1 - MIT
 path-key 4.0.0 - MIT
 path-to-regexp 8.4.2 - MIT
-pbf 5.1.2 - BSD-3-Clause
-pdfjs-dist 6.2.108 - Apache-2.0
+pbf 5.2.1 - BSD-3-Clause
 pdfjs-dist 6.5.438 - Apache-2.0
 picocolors 1.1.1 - ISC
 picomatch 4.0.7 - MIT
@@ -1342,8 +1345,8 @@ playwright 1.63.0 - Apache-2.0
 playwright-core 1.63.0 - Apache-2.0
 points-on-curve 0.2.0 - MIT
 points-on-path 0.2.1 - MIT
-postal-mime 4.2.0 - MIT-0
-postcss 8.5.32 - MIT
+postal-mime 4.2.1 - MIT-0
+postcss 8.5.35 - MIT
 potpack 2.1.0 - ISC
 powershell-utils 0.2.1 - MIT
 pptxgenjs 4.0.1 - MIT
@@ -1358,8 +1361,8 @@ qs 6.16.1 - BSD-3-Clause
 quickselect 3.0.0 - ISC
 range-parser 1.3.0 - MIT
 raw-body 3.0.2 - MIT
-react 19.2.8 - MIT
-react-dom 19.2.8 - MIT
+react 19.3.1 - MIT
+react-dom 19.3.1 - MIT
 react-markdown 10.1.0 - MIT
 readable-stream 2.3.8 - MIT
 readdirp 5.1.1 - MIT
@@ -1369,7 +1372,6 @@ remark-parse 11.0.0 - MIT
 remark-rehype 11.1.2 - MIT
 remark-stringify 11.0.0 - MIT
 require-from-string 2.0.2 - MIT
-resolve-protobuf-schema 2.1.0 - MIT
 robust-predicates 3.0.3 - Unlicense
 roughjs 4.6.6 - MIT
 router 2.2.0 - MIT
@@ -1379,57 +1381,59 @@ safe-buffer 5.1.2 - MIT
 safer-buffer 2.1.2 - MIT
 sax 1.6.1 - BlueOak-1.0.0
 saxes 6.0.0 - ISC  (text: missing)
-scheduler 0.27.0 - MIT
-semver 7.8.5 - ISC
+scheduler 0.28.0 - MIT
+scule 1.3.0 - MIT
+semver 7.8.6 - ISC
 send 1.2.1 - MIT
 serialize-error 8.1.0 - MIT
 serve-static 2.2.1 - MIT
 setimmediate 1.0.5 - MIT
 setprototypeof 1.2.0 - ISC
-sharp 0.35.5 - Apache-2.0
+sharp 0.35.6 - Apache-2.0
 shebang-command 2.0.0 - MIT
 shebang-regex 3.0.0 - MIT
-sherpa-onnx-darwin-arm64 2.0.3 - Apache-2.0  (text: missing)
-sherpa-onnx-darwin-x64 2.0.3 - Apache-2.0  (text: missing)
-sherpa-onnx-linux-arm64 2.0.3 - Apache-2.0  (text: missing)
-sherpa-onnx-linux-x64 2.0.3 - Apache-2.0  (text: missing)
-sherpa-onnx-node 2.0.3 - Apache-2.0  (text: missing)
-sherpa-onnx-win-arm64 2.0.3 - Apache-2.0  (text: missing)
-sherpa-onnx-win-ia32 2.0.3 - Apache-2.0  (text: missing)
-sherpa-onnx-win-x64 2.0.3 - Apache-2.0  (text: missing)
+sherpa-onnx-darwin-arm64 2.0.4 - Apache-2.0  (text: missing)
+sherpa-onnx-darwin-x64 2.0.4 - Apache-2.0  (text: missing)
+sherpa-onnx-linux-arm64 2.0.4 - Apache-2.0  (text: missing)
+sherpa-onnx-linux-x64 2.0.4 - Apache-2.0  (text: missing)
+sherpa-onnx-node 2.0.4 - Apache-2.0  (text: missing)
+sherpa-onnx-win-arm64 2.0.4 - Apache-2.0  (text: missing)
+sherpa-onnx-win-ia32 2.0.4 - Apache-2.0  (text: missing)
+sherpa-onnx-win-x64 2.0.4 - Apache-2.0  (text: missing)
 side-channel 1.1.1 - MIT
 side-channel-list 1.0.1 - MIT
 side-channel-map 1.0.1 - MIT
 side-channel-weakmap 1.0.2 - MIT
 signal-exit 3.0.7 - ISC
 signal-exit 4.1.0 - ISC
-source-map-js 1.2.2 - BSD-3-Clause
+source-map-js 1.3.0 - BSD-3-Clause
 space-separated-tokens 2.0.2 - MIT
 statuses 2.0.2 - MIT
 string_decoder 1.1.1 - MIT
 stringify-entities 4.0.4 - MIT
 strip-final-newline 2.0.0 - MIT
 strip-final-newline 4.0.0 - MIT
-strtok3 10.6.2 - MIT
+strtok3 10.9.0 - MIT
 style-mod 4.1.3 - MIT
 style-to-js 1.1.21 - MIT
 style-to-object 1.0.14 - MIT
 stylis 4.4.0 - MIT
-subset-font 2.9.0 - BSD-3-Clause
+subset-font 2.10.0 - BSD-3-Clause
 subsume 4.0.0 - MIT
-svelte 5.57.3 - MIT
+svelte 5.60.2 - MIT
+svelte2tsx 0.7.65 - MIT
 system-architecture 0.1.0 - MIT
-tailwindcss 4.3.3 - MIT
+tailwindcss 4.3.5 - MIT
 tesseract.js 7.0.0 - Apache-2.0
 tesseract.js-core 7.0.0 - Apache-2.0
 tinyexec 1.3.1 - MIT
 tinyqueue 3.0.0 - ISC
-tldts 7.4.12 - MIT
-tldts-core 7.4.16 - MIT
-tldts-experimental 7.4.16 - MIT
+tldts 7.6.6 - MIT
+tldts-core 7.6.8 - MIT
+tldts-experimental 7.6.8 - MIT
 tmp 0.2.7 - MIT
 toidentifier 1.0.1 - MIT
-token-types 6.1.2 - MIT
+token-types 6.2.0 - MIT
 tr46 0.0.3 - MIT  (text: missing)
 tree-sitter-wasms 0.1.13 - Unlicense
 trim-lines 3.0.1 - MIT
@@ -1438,7 +1442,7 @@ ts-dedent 2.3.0 - MIT
 ts-toolbelt 9.6.0 - Apache-2.0
 ts-type 3.0.13 - ISC  (text: missing)
 tslib 2.8.1 - 0BSD
-turndown 7.2.4 - MIT
+turndown 7.2.5 - MIT
 type-detect 4.1.0 - MIT
 type-fest 0.20.2 - (MIT OR CC0-1.0)
 type-fest 1.4.0 - (MIT OR CC0-1.0)
@@ -1446,11 +1450,12 @@ type-fest 2.19.0 - (MIT OR CC0-1.0)  (text: missing)
 type-is 2.1.0 - MIT
 typedarray-dts 1.0.0 - MIT
 typescript 5.9.3 - Apache-2.0
+typescript 6.0.3 - Apache-2.0
 uhyphen 0.2.0 - ISC
 uint8array-extras 1.6.0 - MIT
 uncrypto 0.1.3 - MIT
 undici 7.30.1 - MIT
-undici 8.12.3 - MIT
+undici 8.14.1 - MIT
 undici-types 6.21.0 - MIT
 undici-types 7.24.6 - MIT
 undici-types 8.9.0 - MIT
@@ -1464,11 +1469,10 @@ unist-util-visit 5.1.0 - MIT
 unist-util-visit-parents 6.0.2 - MIT
 unpipe 1.0.0 - MIT
 util-deprecate 1.0.2 - MIT
-uuid 11.1.1 - MIT
 vary 1.1.2 - MIT
 vfile 6.0.3 - MIT
 vfile-message 4.0.3 - MIT
-vue 3.5.44 - MIT
+vue 3.5.47 - MIT
 w3c-keyname 2.2.8 - MIT
 wasm-feature-detect 1.9.0 - Apache-2.0
 wawoff2 2.0.1 - MIT
@@ -1479,7 +1483,7 @@ which 2.0.2 - ISC
 wikipedia-mcp 1.0.3 - MIT  (text: missing)
 woff2sfnt-sfnt2woff 1.0.0 - MIT  (text: missing)
 wrappy 1.0.2 - ISC
-ws 8.23.0 - MIT
+ws 8.23.2 - MIT
 xml 1.0.1 - MIT
 xml-js 1.6.11 - MIT
 xml2js 0.6.2 - MIT
@@ -1491,6 +1495,7 @@ zimmerframe 1.1.5 - MIT
 zlibjs 0.3.1 - MIT
 zod 4.6.7 - MIT
 zod-to-json-schema 3.25.2 - ISC
+zustand 5.1.0 - MIT
 zwitch 2.0.4 - MIT
 [pypi]
 beautifulsoup4 4.15.0 - MIT  (text: ships-with-artifact)
@@ -1557,7 +1562,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @anthropic-ai/sandbox-runtime 0.0.81 (LICENSE)
+Applies to: @anthropic-ai/sandbox-runtime 0.0.83 (LICENSE)
 
 Apache License
                            Version 2.0, January 2004
@@ -1763,9 +1768,9 @@ Apache License
 
 ------------------------------------------------------------------------------
 
-Applies to: @babel/helper-string-parser 7.29.13 (LICENSE)
-Applies to: @babel/helper-validator-identifier 7.29.7 (LICENSE)
-Applies to: @babel/types 7.29.11 (LICENSE)
+Applies to: @babel/helper-string-parser 7.29.17 (LICENSE)
+Applies to: @babel/helper-validator-identifier 7.29.17 (LICENSE)
+Applies to: @babel/types 7.29.18 (LICENSE)
 
 MIT License
 
@@ -1792,7 +1797,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @babel/parser 7.29.13 (LICENSE)
+Applies to: @babel/parser 7.29.19 (LICENSE)
 
 Copyright (C) 2012-2014 by various contributors (see AUTHORS)
 
@@ -1816,7 +1821,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @borewit/text-codec 0.2.2 (LICENSE.txt)
+Applies to: @borewit/text-codec 0.2.3 (LICENSE.txt)
 
 The MIT License (MIT)
 
@@ -1882,8 +1887,8 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @codemirror/autocomplete 6.20.3 (LICENSE)
-Applies to: @codemirror/commands 6.11.0 (LICENSE)
+Applies to: @codemirror/autocomplete 6.20.4 (LICENSE)
+Applies to: @codemirror/commands 6.11.2 (LICENSE)
 Applies to: @codemirror/lang-angular 0.1.4 (LICENSE)
 Applies to: @codemirror/lang-cpp 6.0.3 (LICENSE)
 Applies to: @codemirror/lang-css 6.3.1 (LICENSE)
@@ -1901,13 +1906,14 @@ Applies to: @codemirror/lang-sql 6.10.0 (LICENSE)
 Applies to: @codemirror/lang-vue 0.1.3 (LICENSE)
 Applies to: @codemirror/lang-wast 6.0.2 (LICENSE)
 Applies to: @codemirror/lang-xml 6.1.0 (LICENSE)
-Applies to: @codemirror/language 6.12.4 (LICENSE)
+Applies to: @codemirror/language 6.13.1 (LICENSE)
 Applies to: @codemirror/language-data 6.5.2 (LICENSE)
 Applies to: @codemirror/legacy-modes 6.5.4 (LICENSE)
 Applies to: @codemirror/lint 6.9.7 (LICENSE)
-Applies to: @codemirror/search 6.7.2 (LICENSE)
-Applies to: @codemirror/state 6.7.4 (LICENSE)
-Applies to: @codemirror/view 6.43.11 (LICENSE)
+Applies to: @codemirror/search 6.7.3 (LICENSE)
+Applies to: @codemirror/state 6.7.6 (LICENSE)
+Applies to: @codemirror/streamparser 6.0.0 (LICENSE)
+Applies to: @codemirror/view 6.44.3 (LICENSE)
 
 MIT License
 
@@ -2066,10 +2072,10 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @ghostery/adblocker 2.18.2 (LICENSE)
-Applies to: @ghostery/adblocker-content 2.18.2 (LICENSE)
-Applies to: @ghostery/adblocker-extended-selectors 2.18.2 (LICENSE)
-Applies to: @ghostery/adblocker-playwright 2.18.2 (LICENSE)
+Applies to: @ghostery/adblocker 2.20.3 (LICENSE)
+Applies to: @ghostery/adblocker-content 2.20.3 (LICENSE)
+Applies to: @ghostery/adblocker-extended-selectors 2.20.3 (LICENSE)
+Applies to: @ghostery/adblocker-playwright 2.20.3 (LICENSE)
 
 Copyright (c) 2017-present Ghostery GmbH. All rights reserved.
 
@@ -2855,7 +2861,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @huggingface/jinja 0.5.10 (LICENSE)
+Applies to: @huggingface/jinja 0.5.13 (LICENSE)
 
 MIT License
 
@@ -3020,8 +3026,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ------------------------------------------------------------------------------
 
-Applies to: @img/sharp-darwin-arm64 0.35.5 (LICENSE)
-Applies to: sharp 0.35.5 (LICENSE)
+Applies to: @img/sharp-darwin-arm64 0.35.6 (LICENSE)
+Applies to: sharp 0.35.6 (LICENSE)
 
 Apache License
 Version 2.0, January 2004
@@ -3745,7 +3751,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @maplibre/geojson-vt 6.3.0 (LICENSE)
+Applies to: @maplibre/geojson-vt 7.0.1 (LICENSE)
 
 The MIT License (MIT)
 
@@ -3789,7 +3795,7 @@ THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @maplibre/maplibre-gl-style-spec 26.4.4 (LICENSE.txt)
+Applies to: @maplibre/maplibre-gl-style-spec 27.4.0 (LICENSE.txt)
 
 Copyright (c) 2020, MapLibre contributors
 
@@ -3910,7 +3916,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @maplibre/mlt 1.3.0 (LICENSE.txt)
+Applies to: @maplibre/mlt 1.4.0 (LICENSE.txt)
 
 ===== MIT License =====
 MIT License
@@ -4146,7 +4152,7 @@ limitations under the License.
 
 ------------------------------------------------------------------------------
 
-Applies to: @maplibre/vt-pbf 4.3.2 (LICENSE)
+Applies to: @maplibre/vt-pbf 4.3.5 (LICENSE)
 
 The MIT License (MIT)
 
@@ -4288,9 +4294,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @modelcontextprotocol/client 2.4.0 (LICENSE)
-Applies to: @modelcontextprotocol/core 2.4.0 (LICENSE)
-Applies to: @modelcontextprotocol/server 2.4.0 (LICENSE)
+Applies to: @modelcontextprotocol/client 2.5.0 (LICENSE)
+Applies to: @modelcontextprotocol/core 2.5.0 (LICENSE)
+Applies to: @modelcontextprotocol/server 2.5.0 (LICENSE)
 
 The MCP project is undergoing a licensing transition from the MIT License to the Apache License, Version 2.0 ("Apache-2.0"). All new code and specification contributions to the project are licensed under Apache-2.0. Documentation contributions (excluding specifications) are licensed under CC-BY-4.0.
 
@@ -4714,7 +4720,7 @@ Applies to: escape-string-regexp 5.0.0 (license)
 Applies to: execa 5.1.1 (license)
 Applies to: execa 9.6.1 (license)
 Applies to: figures 6.1.0 (license)
-Applies to: file-type 22.2.0 (license)
+Applies to: file-type 22.3.0 (license)
 Applies to: get-stream 6.0.1 (license)
 Applies to: get-stream 9.0.1 (license)
 Applies to: is-docker 3.0.0 (license)
@@ -4786,7 +4792,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @tokenizer/inflate 0.5.1 (LICENSE)
+Applies to: @tokenizer/inflate 0.6.1 (LICENSE)
 
 Copyright (c) 2024, Borewit
 All rights reserved.
@@ -4881,16 +4887,16 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @vue/compiler-core 3.5.44 (LICENSE)
-Applies to: @vue/compiler-dom 3.5.44 (LICENSE)
-Applies to: @vue/compiler-sfc 3.5.44 (LICENSE)
-Applies to: @vue/compiler-ssr 3.5.44 (LICENSE)
-Applies to: @vue/reactivity 3.5.44 (LICENSE)
-Applies to: @vue/runtime-core 3.5.44 (LICENSE)
-Applies to: @vue/runtime-dom 3.5.44 (LICENSE)
-Applies to: @vue/server-renderer 3.5.44 (LICENSE)
-Applies to: @vue/shared 3.5.44 (LICENSE)
-Applies to: vue 3.5.44 (LICENSE)
+Applies to: @vue/compiler-core 3.5.47 (LICENSE)
+Applies to: @vue/compiler-dom 3.5.47 (LICENSE)
+Applies to: @vue/compiler-sfc 3.5.47 (LICENSE)
+Applies to: @vue/compiler-ssr 3.5.47 (LICENSE)
+Applies to: @vue/reactivity 3.5.47 (LICENSE)
+Applies to: @vue/runtime-core 3.5.47 (LICENSE)
+Applies to: @vue/runtime-dom 3.5.47 (LICENSE)
+Applies to: @vue/server-renderer 3.5.47 (LICENSE)
+Applies to: @vue/shared 3.5.47 (LICENSE)
+Applies to: vue 3.5.47 (LICENSE)
 
 The MIT License (MIT)
 
@@ -46737,11 +46743,13 @@ Applies to: @chevrotain/regexp-to-ast 13.2.0 (LICENSE.txt)
 Applies to: @chevrotain/types 13.2.0 (LICENSE.txt)
 Applies to: @chevrotain/utils 13.2.0 (LICENSE.txt)
 Applies to: @huggingface/tokenizers 0.2.0 (LICENSE)
-Applies to: @huggingface/transformers 4.3.1 (LICENSE)
-Applies to: @sourcegraph/scip-typescript 0.4.0 (LICENSE)
+Applies to: @huggingface/transformers 4.3.2 (LICENSE)
+Applies to: @opentelemetry/api 1.9.1 (LICENSE)
+Applies to: @scip-code/scip 0.10.0 (LICENSE)
+Applies to: @sourcegraph/scip-typescript 0.6.2 (LICENSE)
 Applies to: chevrotain 13.2.0 (LICENSE.txt)
 Applies to: cssomnom 0.1.11 (LICENSE)
-Applies to: dompurify 3.5.0 (LICENSE)
+Applies to: dompurify 3.5.1 (LICENSE)
 Applies to: flatbuffers 25.9.23 (LICENSE)
 Applies to: long 5.3.2 (LICENSE)
 
@@ -47046,7 +47054,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Applies to: commander 12.1.0 (LICENSE)
 Applies to: commander 13.1.0 (LICENSE)
-Applies to: commander 15.0.0 (LICENSE)
+Applies to: commander 15.1.0 (LICENSE)
 Applies to: commander 7.2.0 (LICENSE)
 
 (The MIT License)
@@ -47670,288 +47678,6 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-
-Applies to: CPython (python-build-standalone) 3.13.15 (LICENSE.txt)
-
-A. HISTORY OF THE SOFTWARE
-==========================
-
-Python was created in the early 1990s by Guido van Rossum at Stichting
-Mathematisch Centrum (CWI, see https://www.cwi.nl) in the Netherlands
-as a successor of a language called ABC.  Guido remains Python's
-principal author, although it includes many contributions from others.
-
-In 1995, Guido continued his work on Python at the Corporation for
-National Research Initiatives (CNRI, see https://www.cnri.reston.va.us)
-in Reston, Virginia where he released several versions of the
-software.
-
-In May 2000, Guido and the Python core development team moved to
-BeOpen.com to form the BeOpen PythonLabs team.  In October of the same
-year, the PythonLabs team moved to Digital Creations, which became
-Zope Corporation.  In 2001, the Python Software Foundation (PSF, see
-https://www.python.org/psf/) was formed, a non-profit organization
-created specifically to own Python-related Intellectual Property.
-Zope Corporation was a sponsoring member of the PSF.
-
-All Python releases are Open Source (see https://opensource.org for
-the Open Source Definition).  Historically, most, but not all, Python
-releases have also been GPL-compatible; the table below summarizes
-the various releases.
-
-    Release         Derived     Year        Owner       GPL-
-                    from                                compatible? (1)
-
-    0.9.0 thru 1.2              1991-1995   CWI         yes
-    1.3 thru 1.5.2  1.2         1995-1999   CNRI        yes
-    1.6             1.5.2       2000        CNRI        no
-    2.0             1.6         2000        BeOpen.com  no
-    1.6.1           1.6         2001        CNRI        yes (2)
-    2.1             2.0+1.6.1   2001        PSF         no
-    2.0.1           2.0+1.6.1   2001        PSF         yes
-    2.1.1           2.1+2.0.1   2001        PSF         yes
-    2.1.2           2.1.1       2002        PSF         yes
-    2.1.3           2.1.2       2002        PSF         yes
-    2.2 and above   2.1.1       2001-now    PSF         yes
-
-Footnotes:
-
-(1) GPL-compatible doesn't mean that we're distributing Python under
-    the GPL.  All Python licenses, unlike the GPL, let you distribute
-    a modified version without making your changes open source.  The
-    GPL-compatible licenses make it possible to combine Python with
-    other software that is released under the GPL; the others don't.
-
-(2) According to Richard Stallman, 1.6.1 is not GPL-compatible,
-    because its license has a choice of law clause.  According to
-    CNRI, however, Stallman's lawyer has told CNRI's lawyer that 1.6.1
-    is "not incompatible" with the GPL.
-
-Thanks to the many outside volunteers who have worked under Guido's
-direction to make these releases possible.
-
-
-B. TERMS AND CONDITIONS FOR ACCESSING OR OTHERWISE USING PYTHON
-===============================================================
-
-Python software and documentation are licensed under the
-Python Software Foundation License Version 2.
-
-Starting with Python 3.8.6, examples, recipes, and other code in
-the documentation are dual licensed under the PSF License Version 2
-and the Zero-Clause BSD license.
-
-Some software incorporated into Python is under different licenses.
-The licenses are listed with code falling under that license.
-
-
-PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2
---------------------------------------------
-
-1. This LICENSE AGREEMENT is between the Python Software Foundation
-("PSF"), and the Individual or Organization ("Licensee") accessing and
-otherwise using this software ("Python") in source or binary form and
-its associated documentation.
-
-2. Subject to the terms and conditions of this License Agreement, PSF hereby
-grants Licensee a nonexclusive, royalty-free, world-wide license to reproduce,
-analyze, test, perform and/or display publicly, prepare derivative works,
-distribute, and otherwise use Python alone or in any derivative version,
-provided, however, that PSF's License Agreement and PSF's notice of copyright,
-i.e., "Copyright (c) 2001-2024 Python Software Foundation; All Rights Reserved"
-are retained in Python alone or in any derivative version prepared by Licensee.
-
-3. In the event Licensee prepares a derivative work that is based on
-or incorporates Python or any part thereof, and wants to make
-the derivative work available to others as provided herein, then
-Licensee hereby agrees to include in any such work a brief summary of
-the changes made to Python.
-
-4. PSF is making Python available to Licensee on an "AS IS"
-basis.  PSF MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
-IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PSF MAKES NO AND
-DISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS
-FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF PYTHON WILL NOT
-INFRINGE ANY THIRD PARTY RIGHTS.
-
-5. PSF SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF PYTHON
-FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS AS
-A RESULT OF MODIFYING, DISTRIBUTING, OR OTHERWISE USING PYTHON,
-OR ANY DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
-
-6. This License Agreement will automatically terminate upon a material
-breach of its terms and conditions.
-
-7. Nothing in this License Agreement shall be deemed to create any
-relationship of agency, partnership, or joint venture between PSF and
-Licensee.  This License Agreement does not grant permission to use PSF
-trademarks or trade name in a trademark sense to endorse or promote
-products or services of Licensee, or any third party.
-
-8. By copying, installing or otherwise using Python, Licensee
-agrees to be bound by the terms and conditions of this License
-Agreement.
-
-
-BEOPEN.COM LICENSE AGREEMENT FOR PYTHON 2.0
--------------------------------------------
-
-BEOPEN PYTHON OPEN SOURCE LICENSE AGREEMENT VERSION 1
-
-1. This LICENSE AGREEMENT is between BeOpen.com ("BeOpen"), having an
-office at 160 Saratoga Avenue, Santa Clara, CA 95051, and the
-Individual or Organization ("Licensee") accessing and otherwise using
-this software in source or binary form and its associated
-documentation ("the Software").
-
-2. Subject to the terms and conditions of this BeOpen Python License
-Agreement, BeOpen hereby grants Licensee a non-exclusive,
-royalty-free, world-wide license to reproduce, analyze, test, perform
-and/or display publicly, prepare derivative works, distribute, and
-otherwise use the Software alone or in any derivative version,
-provided, however, that the BeOpen Python License is retained in the
-Software, alone or in any derivative version prepared by Licensee.
-
-3. BeOpen is making the Software available to Licensee on an "AS IS"
-basis.  BEOPEN MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
-IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, BEOPEN MAKES NO AND
-DISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS
-FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE SOFTWARE WILL NOT
-INFRINGE ANY THIRD PARTY RIGHTS.
-
-4. BEOPEN SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF THE
-SOFTWARE FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS
-AS A RESULT OF USING, MODIFYING OR DISTRIBUTING THE SOFTWARE, OR ANY
-DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
-
-5. This License Agreement will automatically terminate upon a material
-breach of its terms and conditions.
-
-6. This License Agreement shall be governed by and interpreted in all
-respects by the law of the State of California, excluding conflict of
-law provisions.  Nothing in this License Agreement shall be deemed to
-create any relationship of agency, partnership, or joint venture
-between BeOpen and Licensee.  This License Agreement does not grant
-permission to use BeOpen trademarks or trade names in a trademark
-sense to endorse or promote products or services of Licensee, or any
-third party.  As an exception, the "BeOpen Python" logos available at
-http://www.pythonlabs.com/logos.html may be used according to the
-permissions granted on that web page.
-
-7. By copying, installing or otherwise using the software, Licensee
-agrees to be bound by the terms and conditions of this License
-Agreement.
-
-
-CNRI LICENSE AGREEMENT FOR PYTHON 1.6.1
----------------------------------------
-
-1. This LICENSE AGREEMENT is between the Corporation for National
-Research Initiatives, having an office at 1895 Preston White Drive,
-Reston, VA 20191 ("CNRI"), and the Individual or Organization
-("Licensee") accessing and otherwise using Python 1.6.1 software in
-source or binary form and its associated documentation.
-
-2. Subject to the terms and conditions of this License Agreement, CNRI
-hereby grants Licensee a nonexclusive, royalty-free, world-wide
-license to reproduce, analyze, test, perform and/or display publicly,
-prepare derivative works, distribute, and otherwise use Python 1.6.1
-alone or in any derivative version, provided, however, that CNRI's
-License Agreement and CNRI's notice of copyright, i.e., "Copyright (c)
-1995-2001 Corporation for National Research Initiatives; All Rights
-Reserved" are retained in Python 1.6.1 alone or in any derivative
-version prepared by Licensee.  Alternately, in lieu of CNRI's License
-Agreement, Licensee may substitute the following text (omitting the
-quotes): "Python 1.6.1 is made available subject to the terms and
-conditions in CNRI's License Agreement.  This Agreement together with
-Python 1.6.1 may be located on the internet using the following
-unique, persistent identifier (known as a handle): 1895.22/1013.  This
-Agreement may also be obtained from a proxy server on the internet
-using the following URL: http://hdl.handle.net/1895.22/1013".
-
-3. In the event Licensee prepares a derivative work that is based on
-or incorporates Python 1.6.1 or any part thereof, and wants to make
-the derivative work available to others as provided herein, then
-Licensee hereby agrees to include in any such work a brief summary of
-the changes made to Python 1.6.1.
-
-4. CNRI is making Python 1.6.1 available to Licensee on an "AS IS"
-basis.  CNRI MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
-IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, CNRI MAKES NO AND
-DISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS
-FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF PYTHON 1.6.1 WILL NOT
-INFRINGE ANY THIRD PARTY RIGHTS.
-
-5. CNRI SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF PYTHON
-1.6.1 FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS AS
-A RESULT OF MODIFYING, DISTRIBUTING, OR OTHERWISE USING PYTHON 1.6.1,
-OR ANY DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
-
-6. This License Agreement will automatically terminate upon a material
-breach of its terms and conditions.
-
-7. This License Agreement shall be governed by the federal
-intellectual property law of the United States, including without
-limitation the federal copyright law, and, to the extent such
-U.S. federal law does not apply, by the law of the Commonwealth of
-Virginia, excluding Virginia's conflict of law provisions.
-Notwithstanding the foregoing, with regard to derivative works based
-on Python 1.6.1 that incorporate non-separable material that was
-previously distributed under the GNU General Public License (GPL), the
-law of the Commonwealth of Virginia shall govern this License
-Agreement only as to issues arising under or with respect to
-Paragraphs 4, 5, and 7 of this License Agreement.  Nothing in this
-License Agreement shall be deemed to create any relationship of
-agency, partnership, or joint venture between CNRI and Licensee.  This
-License Agreement does not grant permission to use CNRI trademarks or
-trade name in a trademark sense to endorse or promote products or
-services of Licensee, or any third party.
-
-8. By clicking on the "ACCEPT" button where indicated, or by copying,
-installing or otherwise using Python 1.6.1, Licensee agrees to be
-bound by the terms and conditions of this License Agreement.
-
-        ACCEPT
-
-
-CWI LICENSE AGREEMENT FOR PYTHON 0.9.0 THROUGH 1.2
---------------------------------------------------
-
-Copyright (c) 1991 - 1995, Stichting Mathematisch Centrum Amsterdam,
-The Netherlands.  All rights reserved.
-
-Permission to use, copy, modify, and distribute this software and its
-documentation for any purpose and without fee is hereby granted,
-provided that the above copyright notice appear in all copies and that
-both that copyright notice and this permission notice appear in
-supporting documentation, and that the name of Stichting Mathematisch
-Centrum or CWI not be used in advertising or publicity pertaining to
-distribution of the software without specific, written prior
-permission.
-
-STICHTING MATHEMATISCH CENTRUM DISCLAIMS ALL WARRANTIES WITH REGARD TO
-THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
-FITNESS, IN NO EVENT SHALL STICHTING MATHEMATISCH CENTRUM BE LIABLE
-FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
-OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
-ZERO-CLAUSE BSD LICENSE FOR CODE IN THE PYTHON DOCUMENTATION
-----------------------------------------------------------------------
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
-AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
-OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
 
@@ -49011,7 +48737,7 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Applies to: cssparser 0.36.0 (LICENSE)
 Applies to: cssparser-macros 0.6.1 (LICENSE)
-Applies to: dompurify 3.5.0 (LICENSE-MPL)
+Applies to: dompurify 3.5.1 (LICENSE-MPL)
 
 Mozilla Public License Version 2.0
 ==================================
@@ -49389,7 +49115,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 ------------------------------------------------------------------------------
 
-Applies to: csstype 3.2.3 (LICENSE)
+Applies to: csstype 3.2.4 (LICENSE)
 
 Copyright (c) 2017-2018 Fredrik Nicol
 
@@ -50428,6 +50154,30 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------
+
+Applies to: dedent-js 1.0.1 (LICENSE)
+
+Copyright (c) 2015 Martin Kolárik
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
@@ -52244,7 +51994,7 @@ GSA owns, reserves, and retains all rights, title, and interest in all trademark
 
 ------------------------------------------------------------------------------
 
-Applies to: devalue 5.9.4 (LICENSE)
+Applies to: devalue 6.0.4 (LICENSE)
 
 Copyright (c) 2018-19 [these people](https://github.com/rich-harris/devalue/graphs/contributors)
 
@@ -53322,7 +53072,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: elkjs 0.9.3 (LICENSE.md)
+Applies to: elkjs 0.12.2 (LICENSE.md)
 
 # Eclipse Public License - v 2.0
 
@@ -53576,8 +53326,7 @@ No third-party beneficiary rights are created under this Agreement.
 
 “This Source Code may also be made available under the following
 Secondary Licenses when the conditions for such availability set forth
-in the Eclipse Public License, v. 2.0 are satisfied: {name license(s),
-version(s), and exceptions or additional permissions here}.”
+in the Eclipse Public License, v. 2.0 are satisfied: GNU General Public License v3.0 or later”
 
 > Simply including a copy of this Agreement, including this Exhibit A is
 > not sufficient to license the Source Code under Secondary Licenses.
@@ -53651,8 +53400,6 @@ Applies to: time 0.3.55 (LICENSE-Apache)
 Applies to: time-core 0.1.9 (LICENSE-Apache)
 Applies to: time-macros 0.2.32 (LICENSE-Apache)
 Applies to: @tauri-apps/api 2.11.1 (LICENSE_APACHE-2.0)
-Applies to: google-protobuf 3.21.4 (LICENSE-asserts.md)
-Applies to: pdfjs-dist 6.2.108 (LICENSE)
 Applies to: pdfjs-dist 6.5.438 (LICENSE)
 
 Apache License
@@ -54342,7 +54089,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 ------------------------------------------------------------------------------
 
-Applies to: esrap 2.4.0 (LICENSE)
+Applies to: esrap 2.4.2 (LICENSE)
 
 Copyright (c) 2023-2025 [these people](https://github.com/sveltejs/esrap/graphs/contributors)
 
@@ -54824,7 +54571,7 @@ the following restrictions:
 ------------------------------------------------------------------------------
 
 Applies to: fontverter 2.0.0 (LICENSE)
-Applies to: subset-font 2.9.0 (LICENSE)
+Applies to: subset-font 2.10.0 (LICENSE)
 
 Copyright (c) 2012, Andreas Lind Petersen
 All rights reserved.
@@ -55790,40 +55537,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-------------------------------------------------------------------------------
-
-Applies to: google-protobuf 3.21.4 (LICENSE.md)
-
-BSD 3-Clause License
-
-Copyright (c) 2022, Google Inc.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its
-   contributors may be used to endorse or promote products derived from
-   this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
 
@@ -57654,7 +57367,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: image-size 2.0.4 (LICENSE)
+Applies to: image-size 2.3.0 (LICENSE)
 
 The MIT License (MIT)
 
@@ -58256,7 +57969,7 @@ THE SOFTWARE.
 
 Applies to: isexe 2.0.0 (LICENSE)
 Applies to: once 1.4.0 (LICENSE)
-Applies to: semver 7.8.5 (LICENSE)
+Applies to: semver 7.8.6 (LICENSE)
 Applies to: which 2.0.2 (LICENSE)
 Applies to: wrappy 1.0.2 (LICENSE)
 
@@ -60140,7 +59853,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ------------------------------------------------------------------------------
 
-Applies to: maplibre-gl 6.12.0 (LICENSE.txt)
+Applies to: maplibre-gl 6.22.0 (LICENSE.txt)
 
 Copyright (c) 2023, MapLibre contributors
 
@@ -60405,7 +60118,7 @@ THE SOFTWARE.
 ------------------------------------------------------------------------------
 
 Applies to: Mermaid (mermaid.min.js, with its bundled dependencies) 12.2.0 (LICENSE)
-Applies to: mermaid 12.2.0 (LICENSE)
+Applies to: mermaid 12.4.1 (LICENSE)
 
 The MIT License (MIT)
 
@@ -64410,7 +64123,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: officeparser 8.2.0 (LICENSE)
+Applies to: officeparser 8.9.0 (LICENSE)
 
 MIT License
 
@@ -65099,7 +64812,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: pbf 5.1.2 (LICENSE)
+Applies to: pbf 5.2.1 (LICENSE)
 
 Copyright (c) 2026, Mapbox
 All rights reserved.
@@ -66183,7 +65896,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: postal-mime 4.2.0 (LICENSE.txt)
+Applies to: postal-mime 4.2.1 (LICENSE.txt)
 
 Copyright (c) 2021-2025 Andris Reinman
 
@@ -66204,7 +65917,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: postcss 8.5.32 (LICENSE)
+Applies to: postcss 8.5.35 (LICENSE)
 
 The MIT License (MIT)
 
@@ -67304,7 +67017,6 @@ support library is itself covered by the above license.
 ------------------------------------------------------------------------------
 
 Applies to: protocol-buffers-schema 3.6.1 (LICENSE)
-Applies to: resolve-protobuf-schema 2.1.0 (LICENSE)
 
 The MIT License (MIT)
 
@@ -68030,9 +67742,9 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ------------------------------------------------------------------------------
 
-Applies to: react 19.2.8 (LICENSE)
-Applies to: react-dom 19.2.8 (LICENSE)
-Applies to: scheduler 0.27.0 (LICENSE)
+Applies to: react 19.3.1 (LICENSE)
+Applies to: react-dom 19.3.1 (LICENSE)
+Applies to: scheduler 0.28.0 (LICENSE)
 
 MIT License
 
@@ -69588,6 +69300,33 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
+Applies to: scule 1.3.0 (LICENSE)
+Applies to: uncrypto 0.1.3 (LICENSE)
+
+MIT License
+
+Copyright (c) Pooya Parsa <pooya@pi0.io>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+
 Applies to: secret-service 5.2.0 (LICENSE-MIT)
 
 Copyright (c) 2025 secret-service Developers
@@ -70403,7 +70142,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: source-map-js 1.2.2 (LICENSE)
+Applies to: source-map-js 1.3.0 (LICENSE)
 
 Copyright (c) 2009-2011, Mozilla Foundation and contributors
 All rights reserved.
@@ -70520,7 +70259,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: strtok3 10.6.2 (LICENSE.txt)
+Applies to: strtok3 10.9.0 (LICENSE.txt)
 
 MIT License
 
@@ -70898,15 +70637,41 @@ arbitrarily-targeted use).
 
 ------------------------------------------------------------------------------
 
-Applies to: svelte 5.57.3 (LICENSE.md)
+Applies to: svelte 5.60.2 (LICENSE.md)
 
-Copyright (c) 2016-2025 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
+Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------
+
+Applies to: svelte2tsx 0.7.65 (LICENSE)
+
+MIT License
+
+Copyright (c) 2019 David Pershouse
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ------------------------------------------------------------------------------
 
@@ -71181,7 +70946,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ------------------------------------------------------------------------------
 
-Applies to: tailwindcss 4.3.3 (LICENSE)
+Applies to: tailwindcss 4.3.5 (LICENSE)
 
 MIT License
 
@@ -71915,9 +71680,9 @@ freely, subject to the following restrictions:
 
 ------------------------------------------------------------------------------
 
-Applies to: tldts 7.4.12 (LICENSE)
-Applies to: tldts-core 7.4.16 (LICENSE)
-Applies to: tldts-experimental 7.4.16 (LICENSE)
+Applies to: tldts 7.6.6 (LICENSE)
+Applies to: tldts-core 7.6.8 (LICENSE)
+Applies to: tldts-experimental 7.6.8 (LICENSE)
 
 Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
 
@@ -71987,7 +71752,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: token-types 6.1.2 (LICENSE.txt)
+Applies to: token-types 6.2.0 (LICENSE.txt)
 
 The MIT License (MIT)
 
@@ -72996,7 +72761,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: turndown 7.2.4 (LICENSE)
+Applies to: turndown 7.2.5 (LICENSE)
 
 MIT License
 
@@ -73301,6 +73066,7 @@ MIT OR Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to: typescript 5.9.3 (LICENSE.txt)
+Applies to: typescript 6.0.3 (LICENSE.txt)
 
 Apache License
 
@@ -73406,34 +73172,8 @@ PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: uncrypto 0.1.3 (LICENSE)
-
-MIT License
-
-Copyright (c) Pooya Parsa <pooya@pi0.io>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-
 Applies to: undici 7.30.1 (LICENSE)
-Applies to: undici 8.12.3 (LICENSE)
+Applies to: undici 8.14.1 (LICENSE)
 Applies to: undici-types 6.21.0 (LICENSE)
 Applies to: undici-types 7.24.6 (LICENSE)
 Applies to: undici-types 8.9.0 (LICENSE)
@@ -73806,20 +73546,6 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-
-Applies to: uuid 11.1.1 (LICENSE.md)
-
-The MIT License (MIT)
-
-Copyright (c) 2010-2020 Robert Kieffer and other contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
@@ -75187,7 +74913,7 @@ Applies to: @types/node 25.9.5 (LICENSE)
 Applies to: @types/node 26.5.0 (LICENSE)
 Applies to: @types/qs 6.15.1 (LICENSE)
 Applies to: @types/range-parser 1.2.7 (LICENSE)
-Applies to: @types/react 19.2.18 (LICENSE)
+Applies to: @types/react 19.3.3 (LICENSE)
 Applies to: @types/send 1.2.1 (LICENSE)
 Applies to: @types/serve-static 2.2.0 (LICENSE)
 Applies to: @types/trusted-types 2.0.7 (LICENSE)
@@ -75554,7 +75280,7 @@ Creator: Person: Daniel Thompson-Yvetot
 
 ------------------------------------------------------------------------------
 
-Applies to: ws 8.23.0 (LICENSE)
+Applies to: ws 8.23.2 (LICENSE)
 
 Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
 Copyright (c) 2013 Arnout Kazemier and contributors
@@ -76299,6 +76025,32 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+
+Applies to: zustand 5.1.0 (LICENSE)
+
+MIT License
+
+Copyright (c) 2019 Paul Henschel
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ------------------------------------------------------------------------------
 

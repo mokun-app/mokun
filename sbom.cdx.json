@@ -167,7 +167,7 @@
         },
         {
           "name": "mokun:license-text",
-          "value": "included"
+          "value": "missing"
         },
         {
           "name": "mokun:pin",
@@ -23952,11 +23952,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40anthropic-ai/sandbox-runtime@0.0.81",
+      "bom-ref": "pkg:npm/%40anthropic-ai/sandbox-runtime@0.0.83",
       "name": "@anthropic-ai/sandbox-runtime",
-      "version": "0.0.81",
+      "version": "0.0.83",
       "scope": "required",
-      "purl": "pkg:npm/%40anthropic-ai/sandbox-runtime@0.0.81",
+      "purl": "pkg:npm/%40anthropic-ai/sandbox-runtime@0.0.83",
       "licenses": [
         {
           "license": {
@@ -23981,11 +23981,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40babel/helper-string-parser@7.29.13",
+      "bom-ref": "pkg:npm/%40babel/helper-string-parser@7.29.17",
       "name": "@babel/helper-string-parser",
-      "version": "7.29.13",
+      "version": "7.29.17",
       "scope": "required",
-      "purl": "pkg:npm/%40babel/helper-string-parser@7.29.13",
+      "purl": "pkg:npm/%40babel/helper-string-parser@7.29.17",
       "licenses": [
         {
           "license": {
@@ -24010,11 +24010,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40babel/helper-validator-identifier@7.29.7",
+      "bom-ref": "pkg:npm/%40babel/helper-validator-identifier@7.29.17",
       "name": "@babel/helper-validator-identifier",
-      "version": "7.29.7",
+      "version": "7.29.17",
       "scope": "required",
-      "purl": "pkg:npm/%40babel/helper-validator-identifier@7.29.7",
+      "purl": "pkg:npm/%40babel/helper-validator-identifier@7.29.17",
       "licenses": [
         {
           "license": {
@@ -24039,11 +24039,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40babel/parser@7.29.13",
+      "bom-ref": "pkg:npm/%40babel/parser@7.29.19",
       "name": "@babel/parser",
-      "version": "7.29.13",
+      "version": "7.29.19",
       "scope": "required",
-      "purl": "pkg:npm/%40babel/parser@7.29.13",
+      "purl": "pkg:npm/%40babel/parser@7.29.19",
       "licenses": [
         {
           "license": {
@@ -24068,11 +24068,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40babel/types@7.29.11",
+      "bom-ref": "pkg:npm/%40babel/types@7.29.18",
       "name": "@babel/types",
-      "version": "7.29.11",
+      "version": "7.29.18",
       "scope": "required",
-      "purl": "pkg:npm/%40babel/types@7.29.11",
+      "purl": "pkg:npm/%40babel/types@7.29.18",
       "licenses": [
         {
           "license": {
@@ -24097,11 +24097,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40borewit/text-codec@0.2.2",
+      "bom-ref": "pkg:npm/%40borewit/text-codec@0.2.3",
       "name": "@borewit/text-codec",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "scope": "required",
-      "purl": "pkg:npm/%40borewit/text-codec@0.2.2",
+      "purl": "pkg:npm/%40borewit/text-codec@0.2.3",
       "licenses": [
         {
           "license": {
@@ -24150,6 +24150,33 @@
         {
           "name": "mokun:license-text",
           "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40bufbuild/protobuf@2.17.0",
+      "name": "@bufbuild/protobuf",
+      "version": "2.17.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40bufbuild/protobuf@2.17.0",
+      "licenses": [
+        {
+          "expression": "(Apache-2.0 AND BSD-3-Clause)"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "missing"
         }
       ]
     },
@@ -24329,11 +24356,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40codemirror/autocomplete@6.20.3",
+      "bom-ref": "pkg:npm/%40codemirror/autocomplete@6.20.4",
       "name": "@codemirror/autocomplete",
-      "version": "6.20.3",
+      "version": "6.20.4",
       "scope": "required",
-      "purl": "pkg:npm/%40codemirror/autocomplete@6.20.3",
+      "purl": "pkg:npm/%40codemirror/autocomplete@6.20.4",
       "licenses": [
         {
           "license": {
@@ -24358,11 +24385,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40codemirror/commands@6.11.0",
+      "bom-ref": "pkg:npm/%40codemirror/commands@6.11.2",
       "name": "@codemirror/commands",
-      "version": "6.11.0",
+      "version": "6.11.2",
       "scope": "required",
-      "purl": "pkg:npm/%40codemirror/commands@6.11.0",
+      "purl": "pkg:npm/%40codemirror/commands@6.11.2",
       "licenses": [
         {
           "license": {
@@ -24996,11 +25023,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40codemirror/language@6.12.4",
+      "bom-ref": "pkg:npm/%40codemirror/language@6.13.1",
       "name": "@codemirror/language",
-      "version": "6.12.4",
+      "version": "6.13.1",
       "scope": "required",
-      "purl": "pkg:npm/%40codemirror/language@6.12.4",
+      "purl": "pkg:npm/%40codemirror/language@6.13.1",
       "licenses": [
         {
           "license": {
@@ -25112,11 +25139,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40codemirror/search@6.7.2",
+      "bom-ref": "pkg:npm/%40codemirror/search@6.7.3",
       "name": "@codemirror/search",
-      "version": "6.7.2",
+      "version": "6.7.3",
       "scope": "required",
-      "purl": "pkg:npm/%40codemirror/search@6.7.2",
+      "purl": "pkg:npm/%40codemirror/search@6.7.3",
       "licenses": [
         {
           "license": {
@@ -25141,11 +25168,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40codemirror/state@6.7.4",
+      "bom-ref": "pkg:npm/%40codemirror/state@6.7.6",
       "name": "@codemirror/state",
-      "version": "6.7.4",
+      "version": "6.7.6",
       "scope": "required",
-      "purl": "pkg:npm/%40codemirror/state@6.7.4",
+      "purl": "pkg:npm/%40codemirror/state@6.7.6",
       "licenses": [
         {
           "license": {
@@ -25170,11 +25197,40 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40codemirror/view@6.43.11",
-      "name": "@codemirror/view",
-      "version": "6.43.11",
+      "bom-ref": "pkg:npm/%40codemirror/streamparser@6.0.0",
+      "name": "@codemirror/streamparser",
+      "version": "6.0.0",
       "scope": "required",
-      "purl": "pkg:npm/%40codemirror/view@6.43.11",
+      "purl": "pkg:npm/%40codemirror/streamparser@6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40codemirror/view@6.44.3",
+      "name": "@codemirror/view",
+      "version": "6.44.3",
+      "scope": "required",
+      "purl": "pkg:npm/%40codemirror/view@6.44.3",
       "licenses": [
         {
           "license": {
@@ -26359,11 +26415,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker@2.18.2",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker@2.20.3",
       "name": "@ghostery/adblocker",
-      "version": "2.18.2",
+      "version": "2.20.3",
       "scope": "required",
-      "purl": "pkg:npm/%40ghostery/adblocker@2.18.2",
+      "purl": "pkg:npm/%40ghostery/adblocker@2.20.3",
       "licenses": [
         {
           "license": {
@@ -26388,11 +26444,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-content@2.18.2",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-content@2.20.3",
       "name": "@ghostery/adblocker-content",
-      "version": "2.18.2",
+      "version": "2.20.3",
       "scope": "required",
-      "purl": "pkg:npm/%40ghostery/adblocker-content@2.18.2",
+      "purl": "pkg:npm/%40ghostery/adblocker-content@2.20.3",
       "licenses": [
         {
           "license": {
@@ -26417,11 +26473,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.18.2",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
       "name": "@ghostery/adblocker-extended-selectors",
-      "version": "2.18.2",
+      "version": "2.20.3",
       "scope": "required",
-      "purl": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.18.2",
+      "purl": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
       "licenses": [
         {
           "license": {
@@ -26446,11 +26502,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-playwright@2.18.2",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-playwright@2.20.3",
       "name": "@ghostery/adblocker-playwright",
-      "version": "2.18.2",
+      "version": "2.20.3",
       "scope": "required",
-      "purl": "pkg:npm/%40ghostery/adblocker-playwright@2.18.2",
+      "purl": "pkg:npm/%40ghostery/adblocker-playwright@2.20.3",
       "licenses": [
         {
           "license": {
@@ -26533,11 +26589,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40huggingface/jinja@0.5.10",
+      "bom-ref": "pkg:npm/%40huggingface/jinja@0.5.13",
       "name": "@huggingface/jinja",
-      "version": "0.5.10",
+      "version": "0.5.13",
       "scope": "required",
-      "purl": "pkg:npm/%40huggingface/jinja@0.5.10",
+      "purl": "pkg:npm/%40huggingface/jinja@0.5.13",
       "licenses": [
         {
           "license": {
@@ -26591,11 +26647,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40huggingface/transformers@4.3.1",
+      "bom-ref": "pkg:npm/%40huggingface/transformers@4.3.2",
       "name": "@huggingface/transformers",
-      "version": "4.3.1",
+      "version": "4.3.2",
       "scope": "required",
-      "purl": "pkg:npm/%40huggingface/transformers@4.3.1",
+      "purl": "pkg:npm/%40huggingface/transformers@4.3.2",
       "licenses": [
         {
           "license": {
@@ -26707,11 +26763,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
       "name": "@img/sharp-darwin-arm64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
       "licenses": [
         {
           "license": {
@@ -26736,11 +26792,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
       "name": "@img/sharp-darwin-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
       "licenses": [
         {
           "license": {
@@ -26765,11 +26821,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
       "name": "@img/sharp-freebsd-wasm32",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
       "licenses": [
         {
           "license": {
@@ -26794,11 +26850,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
       "name": "@img/sharp-libvips-darwin-arm64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
       "licenses": [
         {
           "license": {
@@ -26823,11 +26879,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
       "name": "@img/sharp-libvips-darwin-x64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
       "licenses": [
         {
           "license": {
@@ -26852,11 +26908,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
       "name": "@img/sharp-libvips-linux-arm",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
       "licenses": [
         {
           "license": {
@@ -26881,11 +26937,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
       "name": "@img/sharp-libvips-linux-arm64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
       "licenses": [
         {
           "license": {
@@ -26910,11 +26966,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
       "name": "@img/sharp-libvips-linux-ppc64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
       "licenses": [
         {
           "license": {
@@ -26939,11 +26995,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
       "name": "@img/sharp-libvips-linux-riscv64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
       "licenses": [
         {
           "license": {
@@ -26968,11 +27024,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
       "name": "@img/sharp-libvips-linux-s390x",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
       "licenses": [
         {
           "license": {
@@ -26997,11 +27053,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
       "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
       "licenses": [
         {
           "license": {
@@ -27026,11 +27082,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
       "name": "@img/sharp-libvips-linuxmusl-arm64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
       "licenses": [
         {
           "license": {
@@ -27055,11 +27111,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
       "name": "@img/sharp-libvips-linuxmusl-x64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
       "licenses": [
         {
           "license": {
@@ -27084,11 +27140,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-arm@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
       "name": "@img/sharp-linux-arm",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-linux-arm@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27113,11 +27169,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
       "name": "@img/sharp-linux-arm64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27142,11 +27198,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-ppc64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
       "name": "@img/sharp-linux-ppc64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-linux-ppc64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27171,11 +27227,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-riscv64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
       "name": "@img/sharp-linux-riscv64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-linux-riscv64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27200,11 +27256,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-s390x@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
       "name": "@img/sharp-linux-s390x",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-linux-s390x@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27229,11 +27285,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
       "name": "@img/sharp-linux-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27258,11 +27314,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
       "name": "@img/sharp-linuxmusl-arm64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27287,11 +27343,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
       "name": "@img/sharp-linuxmusl-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27316,11 +27372,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.6",
       "name": "@img/sharp-wasm32",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.6",
       "licenses": [
         {
           "expression": "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
@@ -27343,11 +27399,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
       "name": "@img/sharp-webcontainers-wasm32",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
       "licenses": [
         {
           "license": {
@@ -27372,11 +27428,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
       "name": "@img/sharp-win32-arm64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
       "licenses": [
         {
           "expression": "Apache-2.0 AND LGPL-3.0-or-later"
@@ -27399,11 +27455,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-ia32@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
       "name": "@img/sharp-win32-ia32",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-win32-ia32@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
       "licenses": [
         {
           "expression": "Apache-2.0 AND LGPL-3.0-or-later"
@@ -27426,11 +27482,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
       "name": "@img/sharp-win32-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
-      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
       "licenses": [
         {
           "expression": "Apache-2.0 AND LGPL-3.0-or-later"
@@ -28294,11 +28350,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40maplibre/geojson-vt@6.3.0",
+      "bom-ref": "pkg:npm/%40maplibre/geojson-vt@7.0.1",
       "name": "@maplibre/geojson-vt",
-      "version": "6.3.0",
+      "version": "7.0.1",
       "scope": "required",
-      "purl": "pkg:npm/%40maplibre/geojson-vt@6.3.0",
+      "purl": "pkg:npm/%40maplibre/geojson-vt@7.0.1",
       "licenses": [
         {
           "license": {
@@ -28323,11 +28379,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40maplibre/maplibre-gl-style-spec@26.4.4",
+      "bom-ref": "pkg:npm/%40maplibre/maplibre-gl-style-spec@27.4.0",
       "name": "@maplibre/maplibre-gl-style-spec",
-      "version": "26.4.4",
+      "version": "27.4.0",
       "scope": "required",
-      "purl": "pkg:npm/%40maplibre/maplibre-gl-style-spec@26.4.4",
+      "purl": "pkg:npm/%40maplibre/maplibre-gl-style-spec@27.4.0",
       "licenses": [
         {
           "license": {
@@ -28352,11 +28408,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40maplibre/mlt@1.3.0",
+      "bom-ref": "pkg:npm/%40maplibre/mlt@1.4.0",
       "name": "@maplibre/mlt",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "scope": "required",
-      "purl": "pkg:npm/%40maplibre/mlt@1.3.0",
+      "purl": "pkg:npm/%40maplibre/mlt@1.4.0",
       "licenses": [
         {
           "expression": "(MIT OR Apache-2.0)"
@@ -28379,11 +28435,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40maplibre/vt-pbf@4.3.2",
+      "bom-ref": "pkg:npm/%40maplibre/vt-pbf@4.3.5",
       "name": "@maplibre/vt-pbf",
-      "version": "4.3.2",
+      "version": "4.3.5",
       "scope": "required",
-      "purl": "pkg:npm/%40maplibre/vt-pbf@4.3.2",
+      "purl": "pkg:npm/%40maplibre/vt-pbf@4.3.5",
       "licenses": [
         {
           "license": {
@@ -28495,11 +28551,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40modelcontextprotocol/client@2.4.0",
+      "bom-ref": "pkg:npm/%40modelcontextprotocol/client@2.5.0",
       "name": "@modelcontextprotocol/client",
-      "version": "2.4.0",
+      "version": "2.5.0",
       "scope": "required",
-      "purl": "pkg:npm/%40modelcontextprotocol/client@2.4.0",
+      "purl": "pkg:npm/%40modelcontextprotocol/client@2.5.0",
       "licenses": [
         {
           "license": {
@@ -28524,11 +28580,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40modelcontextprotocol/core@2.4.0",
+      "bom-ref": "pkg:npm/%40modelcontextprotocol/core@2.5.0",
       "name": "@modelcontextprotocol/core",
-      "version": "2.4.0",
+      "version": "2.5.0",
       "scope": "required",
-      "purl": "pkg:npm/%40modelcontextprotocol/core@2.4.0",
+      "purl": "pkg:npm/%40modelcontextprotocol/core@2.5.0",
       "licenses": [
         {
           "license": {
@@ -28582,11 +28638,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40modelcontextprotocol/server@2.4.0",
+      "bom-ref": "pkg:npm/%40modelcontextprotocol/server@2.5.0",
       "name": "@modelcontextprotocol/server",
-      "version": "2.4.0",
+      "version": "2.5.0",
       "scope": "required",
-      "purl": "pkg:npm/%40modelcontextprotocol/server@2.4.0",
+      "purl": "pkg:npm/%40modelcontextprotocol/server@2.5.0",
       "licenses": [
         {
           "license": {
@@ -28983,6 +29039,35 @@
         {
           "name": "mokun:license-text",
           "value": "missing"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opentelemetry/api@1.9.1",
+      "name": "@opentelemetry/api",
+      "version": "1.9.1",
+      "scope": "required",
+      "purl": "pkg:npm/%40opentelemetry/api@1.9.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
         }
       ]
     },
@@ -29452,6 +29537,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40scip-code/scip@0.10.0",
+      "name": "@scip-code/scip",
+      "version": "0.10.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40scip-code/scip@0.10.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40sec-ant/readable-stream@0.4.1",
       "name": "@sec-ant/readable-stream",
       "version": "0.4.1",
@@ -29510,11 +29624,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40sourcegraph/scip-typescript@0.4.0",
+      "bom-ref": "pkg:npm/%40sourcegraph/scip-typescript@0.6.2",
       "name": "@sourcegraph/scip-typescript",
-      "version": "0.4.0",
+      "version": "0.6.2",
       "scope": "required",
-      "purl": "pkg:npm/%40sourcegraph/scip-typescript@0.4.0",
+      "purl": "pkg:npm/%40sourcegraph/scip-typescript@0.6.2",
       "licenses": [
         {
           "license": {
@@ -29622,11 +29736,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40tokenizer/inflate@0.5.1",
+      "bom-ref": "pkg:npm/%40tokenizer/inflate@0.6.1",
       "name": "@tokenizer/inflate",
-      "version": "0.5.1",
+      "version": "0.6.1",
       "scope": "required",
-      "purl": "pkg:npm/%40tokenizer/inflate@0.5.1",
+      "purl": "pkg:npm/%40tokenizer/inflate@0.6.1",
       "licenses": [
         {
           "license": {
@@ -31072,11 +31186,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40types/react@19.2.18",
+      "bom-ref": "pkg:npm/%40types/react@19.3.3",
       "name": "@types/react",
-      "version": "19.2.18",
+      "version": "19.3.3",
       "scope": "required",
-      "purl": "pkg:npm/%40types/react@19.2.18",
+      "purl": "pkg:npm/%40types/react@19.3.3",
       "licenses": [
         {
           "license": {
@@ -31362,11 +31476,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/compiler-core@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/compiler-core@3.5.47",
       "name": "@vue/compiler-core",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/compiler-core@3.5.44",
+      "purl": "pkg:npm/%40vue/compiler-core@3.5.47",
       "licenses": [
         {
           "license": {
@@ -31391,11 +31505,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/compiler-dom@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/compiler-dom@3.5.47",
       "name": "@vue/compiler-dom",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/compiler-dom@3.5.44",
+      "purl": "pkg:npm/%40vue/compiler-dom@3.5.47",
       "licenses": [
         {
           "license": {
@@ -31420,11 +31534,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/compiler-sfc@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/compiler-sfc@3.5.47",
       "name": "@vue/compiler-sfc",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/compiler-sfc@3.5.44",
+      "purl": "pkg:npm/%40vue/compiler-sfc@3.5.47",
       "licenses": [
         {
           "license": {
@@ -31449,11 +31563,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/compiler-ssr@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/compiler-ssr@3.5.47",
       "name": "@vue/compiler-ssr",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/compiler-ssr@3.5.44",
+      "purl": "pkg:npm/%40vue/compiler-ssr@3.5.47",
       "licenses": [
         {
           "license": {
@@ -31478,11 +31592,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/reactivity@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/reactivity@3.5.47",
       "name": "@vue/reactivity",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/reactivity@3.5.44",
+      "purl": "pkg:npm/%40vue/reactivity@3.5.47",
       "licenses": [
         {
           "license": {
@@ -31507,11 +31621,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/runtime-core@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/runtime-core@3.5.47",
       "name": "@vue/runtime-core",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/runtime-core@3.5.44",
+      "purl": "pkg:npm/%40vue/runtime-core@3.5.47",
       "licenses": [
         {
           "license": {
@@ -31536,11 +31650,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/runtime-dom@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/runtime-dom@3.5.47",
       "name": "@vue/runtime-dom",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/runtime-dom@3.5.44",
+      "purl": "pkg:npm/%40vue/runtime-dom@3.5.47",
       "licenses": [
         {
           "license": {
@@ -31565,11 +31679,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/server-renderer@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/server-renderer@3.5.47",
       "name": "@vue/server-renderer",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/server-renderer@3.5.44",
+      "purl": "pkg:npm/%40vue/server-renderer@3.5.47",
       "licenses": [
         {
           "license": {
@@ -31594,11 +31708,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40vue/shared@3.5.44",
+      "bom-ref": "pkg:npm/%40vue/shared@3.5.47",
       "name": "@vue/shared",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/%40vue/shared@3.5.44",
+      "purl": "pkg:npm/%40vue/shared@3.5.47",
       "licenses": [
         {
           "license": {
@@ -32638,11 +32752,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/commander@15.0.0",
+      "bom-ref": "pkg:npm/commander@15.1.0",
       "name": "commander",
-      "version": "15.0.0",
+      "version": "15.1.0",
       "scope": "required",
-      "purl": "pkg:npm/commander@15.0.0",
+      "purl": "pkg:npm/commander@15.1.0",
       "licenses": [
         {
           "license": {
@@ -32657,7 +32771,7 @@
         },
         {
           "name": "mokun:ships",
-          "value": "tauri"
+          "value": "mac,tauri"
         },
         {
           "name": "mokun:license-text",
@@ -33160,11 +33274,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/csstype@3.2.3",
+      "bom-ref": "pkg:npm/csstype@3.2.4",
       "name": "csstype",
-      "version": "3.2.3",
+      "version": "3.2.4",
       "scope": "required",
-      "purl": "pkg:npm/csstype@3.2.3",
+      "purl": "pkg:npm/csstype@3.2.4",
       "licenses": [
         {
           "license": {
@@ -34436,6 +34550,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/dedent-js@1.0.1",
+      "name": "dedent-js",
+      "version": "1.0.1",
+      "scope": "required",
+      "purl": "pkg:npm/dedent-js@1.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/deep-eql@4.0.0",
       "name": "deep-eql",
       "version": "4.0.0",
@@ -34639,11 +34782,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/devalue@5.9.4",
+      "bom-ref": "pkg:npm/devalue@6.0.4",
       "name": "devalue",
-      "version": "5.9.4",
+      "version": "6.0.4",
       "scope": "required",
-      "purl": "pkg:npm/devalue@5.9.4",
+      "purl": "pkg:npm/devalue@6.0.4",
       "licenses": [
         {
           "license": {
@@ -34929,11 +35072,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dompurify@3.5.0",
+      "bom-ref": "pkg:npm/dompurify@3.5.1",
       "name": "dompurify",
-      "version": "3.5.0",
+      "version": "3.5.1",
       "scope": "required",
-      "purl": "pkg:npm/dompurify@3.5.0",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "licenses": [
         {
           "expression": "(MPL-2.0 OR Apache-2.0)"
@@ -35101,16 +35244,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/elkjs@0.9.3",
+      "bom-ref": "pkg:npm/elkjs@0.12.2",
       "name": "elkjs",
-      "version": "0.9.3",
+      "version": "0.12.2",
       "scope": "required",
-      "purl": "pkg:npm/elkjs@0.9.3",
+      "purl": "pkg:npm/elkjs@0.12.2",
       "licenses": [
         {
-          "license": {
-            "id": "EPL-2.0"
-          }
+          "expression": "EPL-2.0 OR GPL-3.0-or-later"
         }
       ],
       "properties": [
@@ -35563,11 +35704,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/esrap@2.4.0",
+      "bom-ref": "pkg:npm/esrap@2.4.2",
       "name": "esrap",
-      "version": "2.4.0",
+      "version": "2.4.2",
       "scope": "required",
-      "purl": "pkg:npm/esrap@2.4.0",
+      "purl": "pkg:npm/esrap@2.4.2",
       "licenses": [
         {
           "license": {
@@ -36027,11 +36168,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/file-type@22.2.0",
+      "bom-ref": "pkg:npm/file-type@22.3.0",
       "name": "file-type",
-      "version": "22.2.0",
+      "version": "22.3.0",
       "scope": "required",
-      "purl": "pkg:npm/file-type@22.2.0",
+      "purl": "pkg:npm/file-type@22.3.0",
       "licenses": [
         {
           "license": {
@@ -36443,33 +36584,6 @@
           "license": {
             "id": "MIT"
           }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/google-protobuf@3.21.4",
-      "name": "google-protobuf",
-      "version": "3.21.4",
-      "scope": "required",
-      "purl": "pkg:npm/google-protobuf@3.21.4",
-      "licenses": [
-        {
-          "expression": "(BSD-3-Clause AND Apache-2.0)"
         }
       ],
       "properties": [
@@ -37243,11 +37357,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/image-size@2.0.4",
+      "bom-ref": "pkg:npm/image-size@2.3.0",
       "name": "image-size",
-      "version": "2.0.4",
+      "version": "2.3.0",
       "scope": "required",
-      "purl": "pkg:npm/image-size@2.0.4",
+      "purl": "pkg:npm/image-size@2.3.0",
       "licenses": [
         {
           "license": {
@@ -38720,11 +38834,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/maplibre-gl@6.12.0",
+      "bom-ref": "pkg:npm/maplibre-gl@6.22.0",
       "name": "maplibre-gl",
-      "version": "6.12.0",
+      "version": "6.22.0",
       "scope": "required",
-      "purl": "pkg:npm/maplibre-gl@6.12.0",
+      "purl": "pkg:npm/maplibre-gl@6.22.0",
       "licenses": [
         {
           "license": {
@@ -39387,11 +39501,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/mermaid@12.2.0",
+      "bom-ref": "pkg:npm/mermaid@12.4.1",
       "name": "mermaid",
-      "version": "12.2.0",
+      "version": "12.4.1",
       "scope": "required",
-      "purl": "pkg:npm/mermaid@12.2.0",
+      "purl": "pkg:npm/mermaid@12.4.1",
       "licenses": [
         {
           "license": {
@@ -40835,11 +40949,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/officeparser@8.2.0",
+      "bom-ref": "pkg:npm/officeparser@8.9.0",
       "name": "officeparser",
-      "version": "8.2.0",
+      "version": "8.9.0",
       "scope": "required",
-      "purl": "pkg:npm/officeparser@8.2.0",
+      "purl": "pkg:npm/officeparser@8.9.0",
       "licenses": [
         {
           "license": {
@@ -41384,11 +41498,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/pbf@5.1.2",
+      "bom-ref": "pkg:npm/pbf@5.2.1",
       "name": "pbf",
-      "version": "5.1.2",
+      "version": "5.2.1",
       "scope": "required",
-      "purl": "pkg:npm/pbf@5.1.2",
+      "purl": "pkg:npm/pbf@5.2.1",
       "licenses": [
         {
           "license": {
@@ -41404,35 +41518,6 @@
         {
           "name": "mokun:ships",
           "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/pdfjs-dist@6.2.108",
-      "name": "pdfjs-dist",
-      "version": "6.2.108",
-      "scope": "required",
-      "purl": "pkg:npm/pdfjs-dist@6.2.108",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
         },
         {
           "name": "mokun:license-text",
@@ -41703,11 +41788,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/postal-mime@4.2.0",
+      "bom-ref": "pkg:npm/postal-mime@4.2.1",
       "name": "postal-mime",
-      "version": "4.2.0",
+      "version": "4.2.1",
       "scope": "required",
-      "purl": "pkg:npm/postal-mime@4.2.0",
+      "purl": "pkg:npm/postal-mime@4.2.1",
       "licenses": [
         {
           "license": {
@@ -41732,11 +41817,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/postcss@8.5.32",
+      "bom-ref": "pkg:npm/postcss@8.5.35",
       "name": "postcss",
-      "version": "8.5.32",
+      "version": "8.5.35",
       "scope": "required",
-      "purl": "pkg:npm/postcss@8.5.32",
+      "purl": "pkg:npm/postcss@8.5.35",
       "licenses": [
         {
           "license": {
@@ -42167,11 +42252,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/react@19.2.8",
+      "bom-ref": "pkg:npm/react@19.3.1",
       "name": "react",
-      "version": "19.2.8",
+      "version": "19.3.1",
       "scope": "required",
-      "purl": "pkg:npm/react@19.2.8",
+      "purl": "pkg:npm/react@19.3.1",
       "licenses": [
         {
           "license": {
@@ -42196,11 +42281,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/react-dom@19.2.8",
+      "bom-ref": "pkg:npm/react-dom@19.3.1",
       "name": "react-dom",
-      "version": "19.2.8",
+      "version": "19.3.1",
       "scope": "required",
-      "purl": "pkg:npm/react-dom@19.2.8",
+      "purl": "pkg:npm/react-dom@19.3.1",
       "licenses": [
         {
           "license": {
@@ -42486,35 +42571,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/resolve-protobuf-schema@2.1.0",
-      "name": "resolve-protobuf-schema",
-      "version": "2.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/resolve-protobuf-schema@2.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/robust-predicates@3.0.3",
       "name": "robust-predicates",
       "version": "3.0.3",
@@ -42776,11 +42832,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/scheduler@0.27.0",
+      "bom-ref": "pkg:npm/scheduler@0.28.0",
       "name": "scheduler",
-      "version": "0.27.0",
+      "version": "0.28.0",
       "scope": "required",
-      "purl": "pkg:npm/scheduler@0.27.0",
+      "purl": "pkg:npm/scheduler@0.28.0",
       "licenses": [
         {
           "license": {
@@ -42805,11 +42861,40 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/semver@7.8.5",
-      "name": "semver",
-      "version": "7.8.5",
+      "bom-ref": "pkg:npm/scule@1.3.0",
+      "name": "scule",
+      "version": "1.3.0",
       "scope": "required",
-      "purl": "pkg:npm/semver@7.8.5",
+      "purl": "pkg:npm/scule@1.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/semver@7.8.6",
+      "name": "semver",
+      "version": "7.8.6",
+      "scope": "required",
+      "purl": "pkg:npm/semver@7.8.6",
       "licenses": [
         {
           "license": {
@@ -42979,11 +43064,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sharp@0.35.5",
+      "bom-ref": "pkg:npm/sharp@0.35.6",
       "name": "sharp",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "required",
-      "purl": "pkg:npm/sharp@0.35.5",
+      "purl": "pkg:npm/sharp@0.35.6",
       "licenses": [
         {
           "license": {
@@ -43066,11 +43151,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sherpa-onnx-darwin-arm64@2.0.3",
+      "bom-ref": "pkg:npm/sherpa-onnx-darwin-arm64@2.0.4",
       "name": "sherpa-onnx-darwin-arm64",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "scope": "optional",
-      "purl": "pkg:npm/sherpa-onnx-darwin-arm64@2.0.3",
+      "purl": "pkg:npm/sherpa-onnx-darwin-arm64@2.0.4",
       "licenses": [
         {
           "license": {
@@ -43095,11 +43180,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sherpa-onnx-darwin-x64@2.0.3",
+      "bom-ref": "pkg:npm/sherpa-onnx-darwin-x64@2.0.4",
       "name": "sherpa-onnx-darwin-x64",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "scope": "optional",
-      "purl": "pkg:npm/sherpa-onnx-darwin-x64@2.0.3",
+      "purl": "pkg:npm/sherpa-onnx-darwin-x64@2.0.4",
       "licenses": [
         {
           "license": {
@@ -43124,11 +43209,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sherpa-onnx-linux-arm64@2.0.3",
+      "bom-ref": "pkg:npm/sherpa-onnx-linux-arm64@2.0.4",
       "name": "sherpa-onnx-linux-arm64",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "scope": "optional",
-      "purl": "pkg:npm/sherpa-onnx-linux-arm64@2.0.3",
+      "purl": "pkg:npm/sherpa-onnx-linux-arm64@2.0.4",
       "licenses": [
         {
           "license": {
@@ -43153,11 +43238,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sherpa-onnx-linux-x64@2.0.3",
+      "bom-ref": "pkg:npm/sherpa-onnx-linux-x64@2.0.4",
       "name": "sherpa-onnx-linux-x64",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "scope": "optional",
-      "purl": "pkg:npm/sherpa-onnx-linux-x64@2.0.3",
+      "purl": "pkg:npm/sherpa-onnx-linux-x64@2.0.4",
       "licenses": [
         {
           "license": {
@@ -43182,11 +43267,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sherpa-onnx-node@2.0.3",
+      "bom-ref": "pkg:npm/sherpa-onnx-node@2.0.4",
       "name": "sherpa-onnx-node",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "scope": "required",
-      "purl": "pkg:npm/sherpa-onnx-node@2.0.3",
+      "purl": "pkg:npm/sherpa-onnx-node@2.0.4",
       "licenses": [
         {
           "license": {
@@ -43211,11 +43296,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sherpa-onnx-win-arm64@2.0.3",
+      "bom-ref": "pkg:npm/sherpa-onnx-win-arm64@2.0.4",
       "name": "sherpa-onnx-win-arm64",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "scope": "optional",
-      "purl": "pkg:npm/sherpa-onnx-win-arm64@2.0.3",
+      "purl": "pkg:npm/sherpa-onnx-win-arm64@2.0.4",
       "licenses": [
         {
           "license": {
@@ -43240,11 +43325,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sherpa-onnx-win-ia32@2.0.3",
+      "bom-ref": "pkg:npm/sherpa-onnx-win-ia32@2.0.4",
       "name": "sherpa-onnx-win-ia32",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "scope": "optional",
-      "purl": "pkg:npm/sherpa-onnx-win-ia32@2.0.3",
+      "purl": "pkg:npm/sherpa-onnx-win-ia32@2.0.4",
       "licenses": [
         {
           "license": {
@@ -43269,11 +43354,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sherpa-onnx-win-x64@2.0.3",
+      "bom-ref": "pkg:npm/sherpa-onnx-win-x64@2.0.4",
       "name": "sherpa-onnx-win-x64",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "scope": "optional",
-      "purl": "pkg:npm/sherpa-onnx-win-x64@2.0.3",
+      "purl": "pkg:npm/sherpa-onnx-win-x64@2.0.4",
       "licenses": [
         {
           "license": {
@@ -43472,11 +43557,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/source-map-js@1.2.2",
+      "bom-ref": "pkg:npm/source-map-js@1.3.0",
       "name": "source-map-js",
-      "version": "1.2.2",
+      "version": "1.3.0",
       "scope": "required",
-      "purl": "pkg:npm/source-map-js@1.2.2",
+      "purl": "pkg:npm/source-map-js@1.3.0",
       "licenses": [
         {
           "license": {
@@ -43675,11 +43760,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/strtok3@10.6.2",
+      "bom-ref": "pkg:npm/strtok3@10.9.0",
       "name": "strtok3",
-      "version": "10.6.2",
+      "version": "10.9.0",
       "scope": "required",
-      "purl": "pkg:npm/strtok3@10.6.2",
+      "purl": "pkg:npm/strtok3@10.9.0",
       "licenses": [
         {
           "license": {
@@ -43820,11 +43905,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/subset-font@2.9.0",
+      "bom-ref": "pkg:npm/subset-font@2.10.0",
       "name": "subset-font",
-      "version": "2.9.0",
+      "version": "2.10.0",
       "scope": "required",
-      "purl": "pkg:npm/subset-font@2.9.0",
+      "purl": "pkg:npm/subset-font@2.10.0",
       "licenses": [
         {
           "license": {
@@ -43878,11 +43963,40 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/svelte@5.57.3",
+      "bom-ref": "pkg:npm/svelte@5.60.2",
       "name": "svelte",
-      "version": "5.57.3",
+      "version": "5.60.2",
       "scope": "required",
-      "purl": "pkg:npm/svelte@5.57.3",
+      "purl": "pkg:npm/svelte@5.60.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/svelte2tsx@0.7.65",
+      "name": "svelte2tsx",
+      "version": "0.7.65",
+      "scope": "required",
+      "purl": "pkg:npm/svelte2tsx@0.7.65",
       "licenses": [
         {
           "license": {
@@ -43936,11 +44050,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tailwindcss@4.3.3",
+      "bom-ref": "pkg:npm/tailwindcss@4.3.5",
       "name": "tailwindcss",
-      "version": "4.3.3",
+      "version": "4.3.5",
       "scope": "required",
-      "purl": "pkg:npm/tailwindcss@4.3.3",
+      "purl": "pkg:npm/tailwindcss@4.3.5",
       "licenses": [
         {
           "license": {
@@ -44081,11 +44195,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts@7.4.12",
+      "bom-ref": "pkg:npm/tldts@7.6.6",
       "name": "tldts",
-      "version": "7.4.12",
+      "version": "7.6.6",
       "scope": "required",
-      "purl": "pkg:npm/tldts@7.4.12",
+      "purl": "pkg:npm/tldts@7.6.6",
       "licenses": [
         {
           "license": {
@@ -44110,11 +44224,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts-core@7.4.16",
+      "bom-ref": "pkg:npm/tldts-core@7.6.8",
       "name": "tldts-core",
-      "version": "7.4.16",
+      "version": "7.6.8",
       "scope": "required",
-      "purl": "pkg:npm/tldts-core@7.4.16",
+      "purl": "pkg:npm/tldts-core@7.6.8",
       "licenses": [
         {
           "license": {
@@ -44139,11 +44253,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts-experimental@7.4.16",
+      "bom-ref": "pkg:npm/tldts-experimental@7.6.8",
       "name": "tldts-experimental",
-      "version": "7.4.16",
+      "version": "7.6.8",
       "scope": "required",
-      "purl": "pkg:npm/tldts-experimental@7.4.16",
+      "purl": "pkg:npm/tldts-experimental@7.6.8",
       "licenses": [
         {
           "license": {
@@ -44226,11 +44340,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/token-types@6.1.2",
+      "bom-ref": "pkg:npm/token-types@6.2.0",
       "name": "token-types",
-      "version": "6.1.2",
+      "version": "6.2.0",
       "scope": "required",
-      "purl": "pkg:npm/token-types@6.1.2",
+      "purl": "pkg:npm/token-types@6.2.0",
       "licenses": [
         {
           "license": {
@@ -44487,11 +44601,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/turndown@7.2.4",
+      "bom-ref": "pkg:npm/turndown@7.2.5",
       "name": "turndown",
-      "version": "7.2.4",
+      "version": "7.2.5",
       "scope": "required",
-      "purl": "pkg:npm/turndown@7.2.4",
+      "purl": "pkg:npm/turndown@7.2.5",
       "licenses": [
         {
           "license": {
@@ -44703,6 +44817,35 @@
         },
         {
           "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/typescript@6.0.3",
+      "name": "typescript",
+      "version": "6.0.3",
+      "scope": "required",
+      "purl": "pkg:npm/typescript@6.0.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
           "value": "mac,tauri"
         },
         {
@@ -44829,11 +44972,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/undici@8.12.3",
+      "bom-ref": "pkg:npm/undici@8.14.1",
       "name": "undici",
-      "version": "8.12.3",
+      "version": "8.14.1",
       "scope": "required",
-      "purl": "pkg:npm/undici@8.12.3",
+      "purl": "pkg:npm/undici@8.14.1",
       "licenses": [
         {
           "license": {
@@ -45235,35 +45378,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/uuid@11.1.1",
-      "name": "uuid",
-      "version": "11.1.1",
-      "scope": "required",
-      "purl": "pkg:npm/uuid@11.1.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/vary@1.1.2",
       "name": "vary",
       "version": "1.1.2",
@@ -45351,11 +45465,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/vue@3.5.44",
+      "bom-ref": "pkg:npm/vue@3.5.47",
       "name": "vue",
-      "version": "3.5.44",
+      "version": "3.5.47",
       "scope": "required",
-      "purl": "pkg:npm/vue@3.5.44",
+      "purl": "pkg:npm/vue@3.5.47",
       "licenses": [
         {
           "license": {
@@ -45670,11 +45784,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/ws@8.23.0",
+      "bom-ref": "pkg:npm/ws@8.23.2",
       "name": "ws",
-      "version": "8.23.0",
+      "version": "8.23.2",
       "scope": "required",
-      "purl": "pkg:npm/ws@8.23.0",
+      "purl": "pkg:npm/ws@8.23.2",
       "licenses": [
         {
           "license": {
@@ -46009,6 +46123,35 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/zustand@5.1.0",
+      "name": "zustand",
+      "version": "5.1.0",
+      "scope": "required",
+      "purl": "pkg:npm/zustand@5.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
