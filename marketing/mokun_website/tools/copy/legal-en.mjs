@@ -349,7 +349,6 @@ ${RIGHTS}
           <li><strong>Local network:</strong> to reach your Mac.</li>
           <li><strong>Microphone and speech recognition:</strong> for dictation and talking with Mokun. Apple’s speech recognition does the recognizing. If your iPhone supports on-device recognition, the recording does not leave the device; otherwise Apple processes it under its own terms. The recognized text goes to your Mac.</li>
           <li><strong>Share extension:</strong> hands text and links you share to a chat.</li>
-          <li><strong>Formulas:</strong> to display mathematical formulas the app loads the KaTeX library from <code>cdn.jsdelivr.net</code>; that provider sees your IP address, not the content of your chats.</li>
         </ul>
         <p>
           The app does not track you and shares no data for advertising. Tailscale is optional and not part

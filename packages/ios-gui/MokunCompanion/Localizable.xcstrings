@@ -26982,6 +26982,43 @@
           }
         }
       }
+    },
+    "Typesets math offline, with its fonts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setzt Formeln offline, samt Schriften."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compone fórmulas sin conexión, con sus fuentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met en forme les formules hors ligne, avec ses polices."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数式をオフラインで組版します。フォントも含まれています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离线排版数学公式，字体已内置。"
+          }
+        }
+      }
+    },
+    "KaTeX 0.19.1" : {
+      "shouldTranslate" : false
     }
   },
   "version" : "1.0"

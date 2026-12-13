@@ -5,7 +5,7 @@ Phone client for a Mac (or a Windows / Linux PC running the Tauri client) with t
 ## Build & run
 
 - Open `MokunCompanion.xcodeproj` in Xcode. Min deployment: **iOS 26**, iPhone only.
-- Before the first build, stage the offline Mermaid library: `./scripts/bundle-web-preview-assets.sh` (repo root). It copies `mermaid.min.js` into the gitignored `MokunCompanion/WebAssets/`; the synchronized project group puts it at the root of the app bundle, where `MermaidRenderer` loads it — no CDN. Without it a ` ```mermaid ` block shows its source with a muted note instead of a diagram.
+- Before the first build, stage the offline Mermaid and KaTeX libraries: `./scripts/bundle-web-preview-assets.sh` (repo root). It copies `mermaid.min.js` and KaTeX (script, stylesheet, woff2 fonts; `MathAssetSchemeHandler` serves them to the math page) into the gitignored `MokunCompanion/WebAssets/`; the synchronized project group puts it at the root of the app bundle, where `MermaidRenderer` loads it — no CDN. Without it a ` ```mermaid ` block shows its source with a muted note instead of a diagram.
 - Simulator: select any iPhone simulator and Run — no signing needed.
 - CLI check: `xcodebuild -project MokunCompanion.xcodeproj -scheme MokunCompanion -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO` (the scheme resolves the local `MokunGUIKit` package; a bare `-target` build cannot find that module)
 

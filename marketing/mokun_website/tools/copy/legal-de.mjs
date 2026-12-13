@@ -357,7 +357,6 @@ ${RIGHTS}
           <li><strong>Lokales Netzwerk:</strong> um Ihren Mac zu erreichen.</li>
           <li><strong>Mikrofon und Spracherkennung:</strong> für Diktat und Sprechen mit Mokun. Die Erkennung erledigt Apples Spracherkennung. Unterstützt Ihr iPhone die Erkennung auf dem Gerät, verlässt die Aufnahme das Gerät nicht; sonst verarbeitet Apple sie nach seinen Bedingungen. Der erkannte Text geht an Ihren Mac.</li>
           <li><strong>Teilen-Erweiterung:</strong> übergibt Text und Links, die Sie teilen, an einen Chat.</li>
-          <li><strong>Formeln:</strong> Für die Darstellung mathematischer Formeln lädt die App die Bibliothek KaTeX von <code>cdn.jsdelivr.net</code>; der Anbieter sieht dabei Ihre IP-Adresse, nicht den Inhalt Ihrer Chats.</li>
         </ul>
         <p>
           Die App verfolgt Sie nicht und teilt keine Daten zu Werbezwecken. Tailscale ist optional und nicht

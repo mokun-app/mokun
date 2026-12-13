@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # bundle-web-preview-assets.sh
 # Bundles Mermaid + KaTeX into the Swift app for offline markdown previews, and
-# the same mermaid.min.js into the iOS Companion (Mermaid only; its math path
-# still loads KaTeX from the network).
+# the same mermaid.min.js and KaTeX (JS, CSS, woff2 fonts) into the iOS Companion.
 #
 # Usage:
 #   ./scripts/bundle-web-preview-assets.sh
@@ -49,6 +48,9 @@ KATEX_AUTORENDER_OUT="$DEST/katex/contrib/auto-render.min.js"
 IOS_MERMAID_OUT="$IOS_DEST/mermaid.min.js"
 # The Companion's "Open-Source Licenses" screen shows this beside its own notice (mermaid.min.js embeds no banner).
 IOS_MERMAID_LICENSE="$IOS_DEST/mermaid-LICENSE.txt"
+IOS_KATEX_JS="$IOS_DEST/katex.min.js"
+IOS_KATEX_CSS="$IOS_DEST/katex.min.css"
+IOS_KATEX_LICENSE="$IOS_DEST/katex-LICENSE.txt"
 
 # One owner for the Companion copy: it is always the Mac's file, so both apps draw with the same Mermaid.
 stage_ios_mermaid() {
@@ -69,6 +71,28 @@ stage_ios_mermaid_license() {
   echo "warning: could not stage the Mermaid license for the iOS Companion" >&2
 }
 
+# The Companion serves KaTeX flat from the bundle root (`MathAssetSchemeHandler`): the Mac's script, its
+# stylesheet cut down to woff2 with the font urls made relative to the sheet, and the 20 woff2 fonts.
+stage_ios_katex() {
+  mkdir -p "$IOS_DEST"
+  local dist=""
+  for candidate in "$STAGE/node_modules/katex" "$ROOT/node_modules/katex"; do
+    if [[ -d "$candidate/dist/fonts" ]] && grep -q "\"version\": \"$KATEX_VERSION\"" "$candidate/package.json"; then
+      dist="$candidate"
+      break
+    fi
+  done
+  if [[ -z "$dist" || ! -f "$KATEX_JS_OUT" || ! -f "$KATEX_CSS_OUT" ]]; then
+    echo "warning: could not stage KaTeX for the iOS Companion" >&2
+    return 0
+  fi
+  cp -f "$KATEX_JS_OUT" "$IOS_KATEX_JS"
+  cp -f "$dist"/dist/fonts/*.woff2 "$IOS_DEST/"
+  sed -E 's#,url\(fonts/[^)]*\) format\("(woff|truetype)"\)##g; s#url\(fonts/#url(#g' "$KATEX_CSS_OUT" > "$IOS_KATEX_CSS"
+  cp -f "$dist/LICENSE" "$IOS_KATEX_LICENSE"
+  echo "  ✓ KaTeX (iOS Companion): $IOS_DEST"
+}
+
 # Each minified bundle carries its own `version:"x.y.z"` literal, so a version bump restages
 # without a stamp file the Xcode build phase would have to declare as an output.
 bundle_has_version() {
@@ -79,6 +103,7 @@ if bundle_has_version "$MERMAID_OUT" "$MERMAID_VERSION" && bundle_has_version "$
   && [[ -f "$KATEX_CSS_OUT" && -f "$KATEX_AUTORENDER_OUT" ]]; then
   bundle_has_version "$IOS_MERMAID_OUT" "$MERMAID_VERSION" || stage_ios_mermaid
   [[ -f "$IOS_MERMAID_LICENSE" ]] || stage_ios_mermaid_license
+  { bundle_has_version "$IOS_KATEX_JS" "$KATEX_VERSION" && [[ -f "$IOS_KATEX_CSS" && -f "$IOS_KATEX_LICENSE" && -f "$IOS_DEST/KaTeX_Main-Regular.woff2" ]]; } || stage_ios_katex
   echo "  ✓ Offline web preview assets already present; skipping rebuild"
   exit 0
 fi
@@ -115,6 +140,7 @@ fi
 
 [[ -f "$MERMAID_OUT" ]] && stage_ios_mermaid
 stage_ios_mermaid_license
+stage_ios_katex
 
 echo "  ✓ Mermaid: $DEST/mermaid/mermaid.min.js"
 echo "  ✓ KaTeX:   $DEST/katex/katex.min.js"

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What ships inside the iPhone app and needs a notice: the Companion's own
-/// Apache-2.0 licence, the bundled `mermaid.min.js` (MIT), two Phosphor glyphs (MIT) and the on-device voice
+/// Apache-2.0 licence, the bundled `mermaid.min.js` and KaTeX (MIT), two Phosphor glyphs (MIT) and the on-device voice
 /// engine (sherpa-onnx, Apache-2.0, with ONNX Runtime, MIT). The Companion links no other package; the full
 /// per-package list of the Mokun project is the repository's `THIRD_PARTY_NOTICES`.
 struct OpenSourceLicensesView: View {
@@ -9,6 +9,10 @@ struct OpenSourceLicensesView: View {
     /// nil in a build that did not run it.
     private static let mermaidLicense: String? = Bundle.main
         .url(forResource: "mermaid-LICENSE", withExtension: "txt")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+
+    private static let katexLicense: String? = Bundle.main
+        .url(forResource: "katex-LICENSE", withExtension: "txt")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
 
     private static let phosphorNotice = """
@@ -44,6 +48,17 @@ struct OpenSourceLicensesView: View {
                 block(title: String(localized: "Mermaid 12.2.0"), detail: "MIT") {
                     Text("Draws diagrams offline. The bundled file includes its own open-source dependencies.")
                     if let text = Self.mermaidLicense {
+                        Text(text)
+                            .companionFont(CompanionTheme.mono(CompanionType.sectionLabel))
+                            .textSelection(.enabled)
+                    } else {
+                        Text("The license text is not included in this build.")
+                            .foregroundStyle(CompanionTheme.inkMuted)
+                    }
+                }
+                block(title: String(localized: "KaTeX 0.19.1"), detail: "MIT") {
+                    Text("Typesets math offline, with its fonts.")
+                    if let text = Self.katexLicense {
                         Text(text)
                             .companionFont(CompanionTheme.mono(CompanionType.sectionLabel))
                             .textSelection(.enabled)

@@ -2,11 +2,10 @@ import SwiftUI
 import WebKit
 
 /// Renders a self-contained HTML snippet (math) in a transparent, self-sizing
-/// WKWebView. KaTeX loads from jsDelivr — the phone has internet even when it
-/// reaches the Mac over Tailscale — and that CDN is the only host the page may
-/// reach (`MermaidNetworkRule.resolveMath`). Without the rule list, or when the
-/// library can't load, the page shows the raw source. Mermaid diagrams have their
-/// own bundled engine (`MermaidRenderer`).
+/// WKWebView. KaTeX ships inside the app (`MathAssetSchemeHandler` serves it from the bundle) and the
+/// page loads behind the no-network rule list (`MermaidNetworkRule.resolve`). Without the rule list or
+/// the bundled library the page shows the raw source. Mermaid diagrams have their own bundled
+/// engine (`MermaidRenderer`).
 struct WebRenderView: UIViewRepresentable {
     let html: String
     /// Shown instead of `html` when the network rule could not be compiled.
@@ -16,6 +15,7 @@ struct WebRenderView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(context.coordinator, name: "height")
+        config.setURLSchemeHandler(MathAssetSchemeHandler(), forURLScheme: MathAssetSchemeHandler.scheme)
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = context.coordinator
         web.scrollView.isScrollEnabled = false
@@ -49,13 +49,14 @@ struct WebRenderView: UIViewRepresentable {
             lastFallback = fallback
             Task { @MainActor in
                 if !rulesAttached {
-                    if let rules = await MermaidNetworkRule.resolveMath() {
+                    if let rules = await MermaidNetworkRule.resolve() {
                         web.configuration.userContentController.add(rules)
                         rulesAttached = true
                     }
                 }
                 guard lastHTML == html else { return }
-                web.loadHTMLString(rulesAttached ? html : fallback, baseURL: nil)
+                let usable = rulesAttached && MathAssets.isBundled
+                web.loadHTMLString(usable ? html : fallback, baseURL: usable ? MathAssetSchemeHandler.baseURL : nil)
             }
         }
 
@@ -69,7 +70,9 @@ struct WebRenderView: UIViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void
         ) {
-            decisionHandler(MermaidNavigation.policy(for: navigationAction))
+            let url = navigationAction.request.url
+            let ownLoad = navigationAction.navigationType == .other && url == MathAssetSchemeHandler.baseURL
+            decisionHandler(ownLoad ? .allow : MermaidNavigation.policy(for: navigationAction))
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -142,8 +145,8 @@ enum MathMermaidHTML {
     static func math(_ latex: String) -> String {
         """
         <!doctype html><html><head>\(head)
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
-        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="katex.min.css">
+        <script defer src="katex.min.js"></script>
         </head><body><div id="m"></div>
         <script>
         \(reportHeight)
@@ -163,4 +166,44 @@ enum MathMermaidHTML {
         </script></body></html>
         """
     }
+}
+
+// MARK: - Bundled library
+
+/// KaTeX as staged by `scripts/bundle-web-preview-assets.sh` into the gitignored `WebAssets/` folder
+/// (script, stylesheet and woff2 fonts, flat at the root of the bundle).
+enum MathAssets {
+    static var isBundled: Bool { Bundle.main.url(forResource: "katex.min", withExtension: "js") != nil }
+}
+
+/// Serves the bundled KaTeX files to the math page under its own scheme, so the stylesheet's relative
+/// font urls resolve without the web view reading from the file system. Nothing outside the bundle root.
+final class MathAssetSchemeHandler: NSObject, WKURLSchemeHandler {
+    static let scheme = "mokun-math"
+    static let baseURL = URL(string: "\(scheme)://katex/")
+
+    private static let mimeTypes = [
+        "js": "text/javascript", "css": "text/css", "woff2": "font/woff2",
+    ]
+
+    func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
+        let name = task.request.url?.lastPathComponent ?? ""
+        let ext = (name as NSString).pathExtension
+        guard let mime = Self.mimeTypes[ext],
+              let file = Bundle.main.url(forResource: (name as NSString).deletingPathExtension, withExtension: ext),
+              let data = try? Data(contentsOf: file),
+              let url = task.request.url
+        else {
+            task.didFailWithError(URLError(.fileDoesNotExist))
+            return
+        }
+        let headers = ["Content-Type": mime, "Content-Length": String(data.count)]
+        if let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers) {
+            task.didReceive(response)
+        }
+        task.didReceive(data)
+        task.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {}
 }
