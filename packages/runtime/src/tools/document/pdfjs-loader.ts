@@ -38,7 +38,12 @@ export interface PdfjsFieldObject {
 
 interface PdfjsModule {
   GlobalWorkerOptions: { workerSrc: string };
-  getDocument(input: Record<string, unknown>): { promise: Promise<PdfjsDocument> };
+  getDocument(input: Record<string, unknown>): {
+    promise: Promise<
+      Omit<PdfjsDocument, "destroy" | "getFieldObjects"> & { getFieldObjects(): Promise<unknown> }
+    >;
+    destroy(): Promise<void>;
+  };
 }
 
 let loaded: Promise<{ lib: PdfjsModule; standardFontDataUrl: string }> | null = null;
@@ -59,12 +64,28 @@ async function load(): Promise<{ lib: PdfjsModule; standardFontDataUrl: string }
 export async function openPdfDocument(data: Uint8Array): Promise<PdfjsDocument> {
   loaded ??= load();
   const { lib, standardFontDataUrl } = await loaded;
-  return lib.getDocument({
+  const task = lib.getDocument({
     data,
     isEvalSupported: false,
     useSystemFonts: false,
     disableFontFace: true,
     standardFontDataUrl,
     verbosity: 0
-  }).promise;
+  });
+  const doc = await task.promise;
+  const rawFieldObjects = doc.getFieldObjects.bind(doc);
+  return Object.assign(doc, {
+    // The document proxy has no destroy of its own: the loading task owns the worker and the data.
+    destroy: () => task.destroy(),
+    getFieldObjects: async () => fieldObjectsRecord(await rawFieldObjects())
+  });
+}
+
+/** pdf.js hands the fields over as a Map (a plain object in older releases); callers get a record. */
+function fieldObjectsRecord(raw: unknown): Record<string, PdfjsFieldObject[]> | null {
+  if (raw instanceof Map) {
+    const fields = raw as Map<string, PdfjsFieldObject[]>;
+    return fields.size > 0 ? Object.fromEntries(fields) : null;
+  }
+  return raw && typeof raw === "object" ? (raw as Record<string, PdfjsFieldObject[]>) : null;
 }

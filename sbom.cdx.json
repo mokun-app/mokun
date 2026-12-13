@@ -28640,11 +28640,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas@1.2.1",
       "name": "@napi-rs/canvas",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas@1.2.1",
       "licenses": [
         {
           "license": {
@@ -28669,40 +28669,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas@1.0.8",
-      "name": "@napi-rs/canvas",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-android-arm64@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-android-arm64@1.2.1",
       "name": "@napi-rs/canvas-android-arm64",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-android-arm64@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-android-arm64@1.2.1",
       "licenses": [
         {
           "license": {
@@ -28727,40 +28698,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-android-arm64@1.0.8",
-      "name": "@napi-rs/canvas-android-arm64",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-android-arm64@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-darwin-arm64@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-darwin-arm64@1.2.1",
       "name": "@napi-rs/canvas-darwin-arm64",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-darwin-arm64@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-darwin-arm64@1.2.1",
       "licenses": [
         {
           "license": {
@@ -28785,40 +28727,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-darwin-arm64@1.0.8",
-      "name": "@napi-rs/canvas-darwin-arm64",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-darwin-arm64@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-darwin-x64@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-darwin-x64@1.2.1",
       "name": "@napi-rs/canvas-darwin-x64",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-darwin-x64@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-darwin-x64@1.2.1",
       "licenses": [
         {
           "license": {
@@ -28843,40 +28756,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-darwin-x64@1.0.8",
-      "name": "@napi-rs/canvas-darwin-x64",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-darwin-x64@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm-gnueabihf@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm-gnueabihf@1.2.1",
       "name": "@napi-rs/canvas-linux-arm-gnueabihf",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm-gnueabihf@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm-gnueabihf@1.2.1",
       "licenses": [
         {
           "license": {
@@ -28901,40 +28785,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm-gnueabihf@1.0.8",
-      "name": "@napi-rs/canvas-linux-arm-gnueabihf",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm-gnueabihf@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm64-gnu@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm64-gnu@1.2.1",
       "name": "@napi-rs/canvas-linux-arm64-gnu",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-gnu@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-gnu@1.2.1",
       "licenses": [
         {
           "license": {
@@ -28959,40 +28814,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm64-gnu@1.0.8",
-      "name": "@napi-rs/canvas-linux-arm64-gnu",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-gnu@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm64-musl@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm64-musl@1.2.1",
       "name": "@napi-rs/canvas-linux-arm64-musl",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-musl@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-musl@1.2.1",
       "licenses": [
         {
           "license": {
@@ -29017,40 +28843,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-arm64-musl@1.0.8",
-      "name": "@napi-rs/canvas-linux-arm64-musl",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-musl@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-riscv64-gnu@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-riscv64-gnu@1.2.1",
       "name": "@napi-rs/canvas-linux-riscv64-gnu",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-riscv64-gnu@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-riscv64-gnu@1.2.1",
       "licenses": [
         {
           "license": {
@@ -29075,40 +28872,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-riscv64-gnu@1.0.8",
-      "name": "@napi-rs/canvas-linux-riscv64-gnu",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-riscv64-gnu@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@1.2.1",
       "name": "@napi-rs/canvas-linux-x64-gnu",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@1.2.1",
       "licenses": [
         {
           "license": {
@@ -29133,40 +28901,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@1.0.8",
-      "name": "@napi-rs/canvas-linux-x64-gnu",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-x64-musl@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-x64-musl@1.2.1",
       "name": "@napi-rs/canvas-linux-x64-musl",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-musl@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-musl@1.2.1",
       "licenses": [
         {
           "license": {
@@ -29191,40 +28930,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-linux-x64-musl@1.0.8",
-      "name": "@napi-rs/canvas-linux-x64-musl",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-musl@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-win32-arm64-msvc@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-win32-arm64-msvc@1.2.1",
       "name": "@napi-rs/canvas-win32-arm64-msvc",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-win32-arm64-msvc@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-win32-arm64-msvc@1.2.1",
       "licenses": [
         {
           "license": {
@@ -29249,69 +28959,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-win32-arm64-msvc@1.0.8",
-      "name": "@napi-rs/canvas-win32-arm64-msvc",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-win32-arm64-msvc@1.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-win32-x64-msvc@0.1.100",
+      "bom-ref": "pkg:npm/%40napi-rs/canvas-win32-x64-msvc@1.2.1",
       "name": "@napi-rs/canvas-win32-x64-msvc",
-      "version": "0.1.100",
+      "version": "1.2.1",
       "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-win32-x64-msvc@0.1.100",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40napi-rs/canvas-win32-x64-msvc@1.0.8",
-      "name": "@napi-rs/canvas-win32-x64-msvc",
-      "version": "1.0.8",
-      "scope": "optional",
-      "purl": "pkg:npm/%40napi-rs/canvas-win32-x64-msvc@1.0.8",
+      "purl": "pkg:npm/%40napi-rs/canvas-win32-x64-msvc@1.2.1",
       "licenses": [
         {
           "license": {
@@ -41761,11 +41413,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/pdfjs-dist@4.10.38",
+      "bom-ref": "pkg:npm/pdfjs-dist@6.2.108",
       "name": "pdfjs-dist",
-      "version": "4.10.38",
+      "version": "6.2.108",
       "scope": "required",
-      "purl": "pkg:npm/pdfjs-dist@4.10.38",
+      "purl": "pkg:npm/pdfjs-dist@6.2.108",
       "licenses": [
         {
           "license": {
@@ -41790,11 +41442,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/pdfjs-dist@6.2.108",
+      "bom-ref": "pkg:npm/pdfjs-dist@6.5.438",
       "name": "pdfjs-dist",
-      "version": "6.2.108",
+      "version": "6.5.438",
       "scope": "required",
-      "purl": "pkg:npm/pdfjs-dist@6.2.108",
+      "purl": "pkg:npm/pdfjs-dist@6.5.438",
       "licenses": [
         {
           "license": {

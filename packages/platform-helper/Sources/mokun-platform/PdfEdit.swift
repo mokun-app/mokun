@@ -151,6 +151,10 @@ private func fillForm(_ document: PDFDocument, values: [String: Any]) -> (filled
         if annotation.widgetControlType == .checkBoxControl {
           let on = ["true", "yes", "ja", "1", "x", "on", "checked"].contains(text.lowercased())
           annotation.buttonWidgetState = on ? .onState : .offState
+          // PDFKit writes the state into /V only and keeps /AS at Off, so every viewer would still
+          // draw an empty box: set the appearance state to the on-state name as well.
+          let onName = annotation.buttonWidgetStateString.isEmpty ? "Yes" : annotation.buttonWidgetStateString
+          annotation.setValue(on ? onName : "Off", forAnnotationKey: .appearanceState)
           filled.insert(name)
         } else if annotation.widgetControlType == .radioButtonControl {
           let match = annotation.buttonWidgetStateString == text

@@ -43,7 +43,8 @@ async function firstImage(file: string) {
   pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(
     require.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs")
   ).href;
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(file)) }).promise;
+  const task = pdfjs.getDocument({ data: new Uint8Array(await readFile(file)) });
+  const doc = await task.promise;
   try {
     const page = await doc.getPage(1);
     const ops = await page.getOperatorList();
@@ -64,7 +65,7 @@ async function firstImage(file: string) {
       }
     };
   } finally {
-    await doc.destroy();
+    await task.destroy();
   }
 }
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T13:03:39.238Z",
+  "generatedAt": "2026-12-13T22:00:34.996Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.13.1",
@@ -188,8 +188,8 @@
       "tier": "A"
     },
     "pdfjs-dist": {
-      "version": "4.10.38",
-      "integrity": "sha512-/Y3fcFrXEAsMjJXeL9J8+ZG9U01LbuWaYypvDW2ycW1jL269L3js3DVBjDJ0Up9Np1uqDXsDrRihHANhZOlwdQ==",
+      "version": "6.5.438",
+      "integrity": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==",
       "tier": "A"
     },
     "picomatch": {
