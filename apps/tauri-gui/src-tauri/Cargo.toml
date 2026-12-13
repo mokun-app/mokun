@@ -47,7 +47,7 @@ mokun-install = { path = "../installer/engine" }
 # the interface addresses a phone could reach. Exact pins, no transitive
 # surprises (qrcodegen has no deps; if-addrs uses libc / windows-sys).
 qrcodegen = "=1.8.0"
-if-addrs = "=0.15.0"
+if-addrs = "=0.16.0"
 # Admin-route pinning (companion_admin.rs): SHA-256 of the DER certificate.
 sha2 = "=0.10.9"
 base64 = "=0.22.1"

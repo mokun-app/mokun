@@ -8236,11 +8236,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/if-addrs@0.15.0",
+      "bom-ref": "pkg:cargo/if-addrs@0.16.0",
       "name": "if-addrs",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "scope": "required",
-      "purl": "pkg:cargo/if-addrs@0.15.0",
+      "purl": "pkg:cargo/if-addrs@0.16.0",
       "licenses": [
         {
           "expression": "MIT OR BSD-3-Clause"

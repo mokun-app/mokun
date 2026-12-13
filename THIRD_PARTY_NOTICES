@@ -286,7 +286,7 @@ icu_provider 2.4.0 - Unicode-3.0
 ident_case 1.0.1 - MIT/Apache-2.0
 idna 1.1.0 - MIT OR Apache-2.0
 idna_adapter 1.2.2 - Apache-2.0 OR MIT
-if-addrs 0.15.0 - MIT OR BSD-3-Clause
+if-addrs 0.16.0 - MIT OR BSD-3-Clause
 indexmap 1.9.3 - Apache-2.0 OR MIT
 indexmap 2.14.2 - Apache-2.0 OR MIT
 infer 0.19.0 - MIT
@@ -57311,7 +57311,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 ------------------------------------------------------------------------------
 
-Applies to: if-addrs 0.15.0 (LICENSE-BSD)
+Applies to: if-addrs 0.16.0 (LICENSE-BSD)
 
 Copyright 2018 MaidSafe.net limited.
 Copyright 2020 messense
@@ -57328,7 +57328,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 ------------------------------------------------------------------------------
 
-Applies to: if-addrs 0.15.0 (LICENSE-MIT)
+Applies to: if-addrs 0.16.0 (LICENSE-MIT)
 
 Copyright 2018 MaidSafe.net limited.
 Copyright 2020 messense
