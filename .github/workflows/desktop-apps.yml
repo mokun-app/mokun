@@ -117,7 +117,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: "npm"
@@ -202,7 +202,7 @@ jobs:
 
       - name: Upload Mokun Setup
         if: matrix.bundles == 'setup'
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mokun-${{ matrix.name }}
           path: dist-artifacts/setup/*
@@ -212,7 +212,7 @@ jobs:
       # The feed folder as built: upload its contents to the update host as-is.
       - name: Upload update feed
         if: matrix.bundles == 'setup'
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mokun-${{ matrix.name }}-feed
           path: dist-setup/feed/
@@ -221,7 +221,7 @@ jobs:
 
       - name: Upload .deb
         if: contains(matrix.bundles, 'deb')
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mokun-${{ matrix.name }}-deb
           path: dist-artifacts/deb/*
@@ -230,7 +230,7 @@ jobs:
 
       - name: Upload .rpm
         if: contains(matrix.bundles, 'rpm')
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mokun-${{ matrix.name }}-rpm
           path: dist-artifacts/rpm/*
@@ -253,7 +253,7 @@ jobs:
       contents: write
     steps:
       - name: Download artifacts
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: release-assets
           merge-multiple: false
@@ -284,7 +284,7 @@ jobs:
       # otherwise the action falls back to the ref (refs/heads/main) and the
       # API rejects it.
       - name: Draft GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: desktop-build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
