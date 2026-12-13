@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T23:15:03.037Z",
+  "generatedAt": "2026-12-13T23:43:51.931Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.13.1",

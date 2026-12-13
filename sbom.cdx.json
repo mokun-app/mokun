@@ -167,7 +167,7 @@
         },
         {
           "name": "mokun:license-text",
-          "value": "missing"
+          "value": "included"
         },
         {
           "name": "mokun:pin",
@@ -33049,11 +33049,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/css-what@8.0.0",
+      "bom-ref": "pkg:npm/css-what@8.1.0",
       "name": "css-what",
-      "version": "8.0.0",
+      "version": "8.1.0",
       "scope": "required",
-      "purl": "pkg:npm/css-what@8.0.0",
+      "purl": "pkg:npm/css-what@8.1.0",
       "licenses": [
         {
           "license": {
