@@ -36632,11 +36632,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/gpt-tokenizer@3.4.0",
+      "bom-ref": "pkg:npm/gpt-tokenizer@4.1.2",
       "name": "gpt-tokenizer",
-      "version": "3.4.0",
+      "version": "4.1.2",
       "scope": "required",
-      "purl": "pkg:npm/gpt-tokenizer@3.4.0",
+      "purl": "pkg:npm/gpt-tokenizer@4.1.2",
       "licenses": [
         {
           "license": {

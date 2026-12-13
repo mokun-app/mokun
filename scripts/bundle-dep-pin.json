@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T23:07:37.637Z",
+  "generatedAt": "2026-12-13T23:15:03.037Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.13.1",
@@ -148,8 +148,8 @@
       "tier": "B"
     },
     "gpt-tokenizer": {
-      "version": "3.4.0",
-      "integrity": "sha512-wxFLnhIXTDjYebd9A9pGl3e31ZpSypbpIJSOswbgop5jLte/AsZVDvjlbEuVFlsqZixVKqbcoNmRlFDf6pz/UQ==",
+      "version": "4.1.2",
+      "integrity": "sha512-5GwcLcZd6IqCdrGTTPcoKqbJk8cCWHHsoTHR/uQGZKT29CFcnJEg69qisGbKesQpzxRq9yQO4lBgsaZ8SawcGQ==",
       "tier": "C"
     },
     "ignore": {
