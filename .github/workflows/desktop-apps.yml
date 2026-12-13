@@ -114,10 +114,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
           cache: "npm"
@@ -134,10 +134,12 @@ jobs:
             patchelf
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: apps/tauri-gui/src-tauri
           key: ${{ matrix.target }}
@@ -200,7 +202,7 @@ jobs:
 
       - name: Upload Mokun Setup
         if: matrix.bundles == 'setup'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: mokun-${{ matrix.name }}
           path: dist-artifacts/setup/*
@@ -210,7 +212,7 @@ jobs:
       # The feed folder as built: upload its contents to the update host as-is.
       - name: Upload update feed
         if: matrix.bundles == 'setup'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: mokun-${{ matrix.name }}-feed
           path: dist-setup/feed/
@@ -219,7 +221,7 @@ jobs:
 
       - name: Upload .deb
         if: contains(matrix.bundles, 'deb')
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: mokun-${{ matrix.name }}-deb
           path: dist-artifacts/deb/*
@@ -228,7 +230,7 @@ jobs:
 
       - name: Upload .rpm
         if: contains(matrix.bundles, 'rpm')
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: mokun-${{ matrix.name }}-rpm
           path: dist-artifacts/rpm/*
@@ -251,7 +253,7 @@ jobs:
       contents: write
     steps:
       - name: Download artifacts
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           path: release-assets
           merge-multiple: false
@@ -282,7 +284,7 @@ jobs:
       # otherwise the action falls back to the ref (refs/heads/main) and the
       # API rejects it.
       - name: Draft GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: desktop-build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}

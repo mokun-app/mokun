@@ -9,6 +9,9 @@ concurrency:
   group: build-macos-app-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-26
@@ -20,12 +23,12 @@ jobs:
       MOKUN_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 1
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -70,7 +73,7 @@ jobs:
           ls -la dist-mac
 
       - name: Upload Mokun.app and disk image
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: Mokun-${{ env.MOKUN_BASE_VERSION }}.${{ env.MOKUN_BUILD_NUMBER }}-${{ github.sha }}
           path: dist-mac/*

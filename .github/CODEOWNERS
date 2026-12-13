@@ -1,0 +1,17 @@
+# Review owners. Every path below needs the owner's review before it merges
+# (once branch protection requires code owner review).
+# Last matching pattern wins; the owner is the same everywhere.
+
+# CI, workflows, repository automation
+/.github/                                  @Schneckenhausmann
+
+# Release, signing and update code
+/scripts/release/                          @Schneckenhausmann
+/scripts/build-dmg.sh                      @Schneckenhausmann
+/apps/tauri-gui/installer/                 @Schneckenhausmann
+/apps/tauri-gui/src-tauri/src/app_update.rs @Schneckenhausmann
+/apps/tauri-gui/src-tauri/tauri.release.conf.json @Schneckenhausmann
+*.entitlements                             @Schneckenhausmann
+
+# Security policy
+/SECURITY.md                               @Schneckenhausmann

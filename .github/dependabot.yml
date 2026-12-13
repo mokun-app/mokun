@@ -1,0 +1,88 @@
+# Dependabot version updates: weekly, grouped, majors on their own.
+#
+# Why these settings (see docs/Development.md "Security Audit" and AGENTS.md):
+# - Direct dependencies are pinned to exact versions (`deps:open-range:ratchet`),
+#   so `versioning-strategy: increase` makes Dependabot rewrite the pinned
+#   version instead of adding a range.
+# - Runtime dependencies also live in scripts/bundle-package-lock.json, the
+#   lock the shipped app installs from. Dependabot cannot regenerate it: a PR
+#   that changes a package the runtime ships needs
+#   `npm run bundle:update-deps -- --lock-only` pushed onto its branch before
+#   merge, or the Security Audit bundle gate reports a stale staging lock.
+# - scripts/bundle-dep-pin.json (Node archive + sha256) and .nvmrc move only
+#   through `node scripts/update-node-pin.mjs`; Dependabot does not read them.
+# - Minor and patch updates form one PR per ecosystem; majors are one PR each.
+# - A new release waits a few days (cooldown) before it is proposed.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    cooldown:
+      default-days: 3
+    labels: [dependencies]
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Deliberate decisions, not drive-by bumps: Node major, TypeScript major.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: cargo
+    directory: /apps/tauri-gui/src-tauri
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    labels: [dependencies]
+    groups:
+      # Tauri crates move in lockstep with their @tauri-apps JS halves.
+      tauri:
+        patterns: ["tauri", "tauri-*"]
+      cargo-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /apps/tauri-gui/installer
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    labels: [dependencies]
+    groups:
+      cargo-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    labels: [dependencies]
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+
+  # Swift Package Manager: the Xcode projects keep their pins in
+  # Package.resolved. Dependabot reads Package.swift manifests only, not
+  # .xcodeproj package references, so the Mac app and Companion are not listed.
