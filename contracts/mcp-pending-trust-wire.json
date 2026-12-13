@@ -6,9 +6,7 @@
         "name": "github",
         "transport": "stdio",
         "command": "npx",
-        "args": [
-          "github-mcp"
-        ]
+        "args": ["github-mcp"]
       },
       "sourceKind": "project",
       "sourcePath": "/ws/.mokun/mcp.json",
@@ -32,9 +30,7 @@
         "name": "wikipedia",
         "transport": "stdio",
         "command": "node",
-        "args": [
-          "wiki.js"
-        ]
+        "args": ["wiki.js"]
       },
       "sourceKind": "fragment",
       "sourcePath": "/ws/.mokun/mcp.d/search.json",
