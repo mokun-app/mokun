@@ -41,6 +41,8 @@ extension EnvironmentValues {
 
 @main
 struct MokunApp: App {
+    /// First stored property, so it runs before any store below reads a preference.
+    private let codiqDefaultsTakeover: Void = MokunApp.takeOverCodiqDefaults()
     @State private var appState = MokunAppState()
     @State private var apiService = MokunAPIService.shared
     @State private var runtimeManager = RuntimeManager()
@@ -286,3 +288,27 @@ struct MokunApp: App {
     }
 }
 
+extension MokunApp {
+    /// Takeover of the app's former name, Codiq: copies its preferences once, keeping
+    /// every value Mokun already has. Removed before the public launch.
+    fileprivate static func takeOverCodiqDefaults() {
+        let defaults = UserDefaults.standard
+        let doneKey = "codiqDefaultsTakenOver"
+        guard !defaults.bool(forKey: doneKey) else { return }
+        defer { defaults.set(true, forKey: doneKey) }
+        let domain = "com.codiq.Codiq" as CFString
+        guard
+            let keys = CFPreferencesCopyKeyList(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String],
+            let values = CFPreferencesCopyMultiple(
+                keys as CFArray, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost
+            ) as? [String: Any]
+        else { return }
+        // Window and panel frames name the old app's view types; they are rebuilt on use.
+        for (key, value) in values where !key.hasPrefix("NS") {
+            let renamed = key
+                .replacingOccurrences(of: "codiq", with: "mokun")
+                .replacingOccurrences(of: "Codiq", with: "Mokun")
+            if defaults.object(forKey: renamed) == nil { defaults.set(value, forKey: renamed) }
+        }
+    }
+}

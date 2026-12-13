@@ -15,7 +15,10 @@ const MACOS_NOT_FOUND_EXIT = 44;
 const MACOS_DUPLICATE_EXIT = 45;
 
 /** macOS login Keychain through `/usr/bin/security`; values ride stdin (`-i`), never argv. */
-export function createMacosKeychainStore(run: SecretCommandRunner = defaultRunner): OsSecretStore {
+export function createMacosKeychainStore(
+  run: SecretCommandRunner = defaultRunner,
+  service: string = MOKUN_SECRET_SERVICE
+): OsSecretStore {
   const write = async (account: string, value: string, update: boolean): Promise<number> => {
     assertAccount(account);
     assertValue(value);
@@ -23,7 +26,7 @@ export function createMacosKeychainStore(run: SecretCommandRunner = defaultRunne
     const result = await run(
       MACOS_SECURITY,
       ["-i"],
-      `add-generic-password ${flags}-s ${MOKUN_SECRET_SERVICE} -a ${account} -w ${value}\n`
+      `add-generic-password ${flags}-s ${service} -a ${account} -w ${value}\n`
     );
     // `security -i` reports the failing command on stderr; its exit code is
     // the last command's status.
@@ -37,7 +40,7 @@ export function createMacosKeychainStore(run: SecretCommandRunner = defaultRunne
       const result = await run(MACOS_SECURITY, [
         "find-generic-password",
         "-s",
-        MOKUN_SECRET_SERVICE,
+        service,
         "-a",
         account,
         "-w"

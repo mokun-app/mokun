@@ -141,6 +141,14 @@ enum KeychainService {
             break
         }
 
+        // Takeover of the app's former name, Codiq: its whole bundle, stored under
+        // Mokun's own service. Removed before the public launch.
+        if let legacy = codiqCredentialBundle(), !legacy.isEmpty {
+            writeBundle(legacy)
+            cachedBundle.withLock { $0 = legacy }
+            return (legacy, true)
+        }
+
         // Migration: read the legacy per-provider items once, then consolidate.
         // The old items are deliberately NOT deleted — a downgrade to a build
         // without the bundle must still find its keys.
@@ -333,6 +341,22 @@ enum KeychainService {
     }
 
     // MARK: - Private
+
+    /// The credential bundle the app stored under its former name; macOS asks the user once.
+    private static func codiqCredentialBundle() -> [String: String]? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "com.codiq.Codiq",
+            kSecAttrAccount as String: "codiqCredentialBundle",
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        let json = (result as? Data).flatMap { String(data: $0, encoding: .utf8) }
+        guard case .loaded(let map) = classifyBundleRead(status: status, json: json) else { return nil }
+        return map
+    }
 
     private static func baseQuery(account: String) -> [String: Any] {
         [

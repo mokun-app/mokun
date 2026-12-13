@@ -41,12 +41,33 @@ pub trait OsSecretStore: Send + Sync {
 
 struct Keyring;
 
+/// Keyring service of the app's former name, Codiq. Removed before the public launch.
+const CODIQ_SERVICE: &str = "ai.codiq.desktop";
+
+impl Keyring {
+    /// A key the old app stored, copied under Mokun's service on first read; the old
+    /// entry stays. Any failure reads as "not stored", as before the takeover existed.
+    fn take_over_codiq(&self, key: &str) -> Option<String> {
+        if key == PROBE_KEY {
+            return None;
+        }
+        let value = keyring::Entry::new(CODIQ_SERVICE, key)
+            .ok()?
+            .get_password()
+            .ok()?;
+        if let Err(error) = self.set(key, &value) {
+            eprintln!("[credentials] could not copy the Codiq key {key}: {error}");
+        }
+        Some(value)
+    }
+}
+
 impl OsSecretStore for Keyring {
     fn get(&self, key: &str) -> Result<Option<String>, CredentialError> {
         let entry = keyring::Entry::new(SERVICE, key).map_err(map_keyring_error)?;
         match entry.get_password() {
             Ok(value) => Ok(Some(value)),
-            Err(keyring::Error::NoEntry) => Ok(None),
+            Err(keyring::Error::NoEntry) => Ok(self.take_over_codiq(key)),
             Err(error) => Err(map_keyring_error(error)),
         }
     }
