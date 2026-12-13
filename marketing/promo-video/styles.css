@@ -1,60 +1,33 @@
+/* Mokun promo — the Riso print look of the website (marketing/mokun_website/hand), the Windows
+   installer and the Mac disk image: flat apricot and paper, ink lines, hard offset prints,
+   paper grain, no blur and no gradients. The app captures stay as the app looks, framed. */
+
 @font-face {
-  font-family: "Geist Sans";
+  font-family: "Geist";
   src: url("../../apps/tauri-gui/src/ui/theme/fonts/GeistVariable.woff2") format("woff2-variations");
   font-weight: 100 900;
 }
 @font-face {
-  font-family: "Mokun Prose";
+  font-family: "Pagella";
   src: url("../../apps/tauri-gui/src/ui/theme/fonts/texgyrepagella-regular.otf");
   font-weight: 400;
 }
 @font-face {
-  font-family: "Mokun Prose";
-  src: url("../../apps/tauri-gui/src/ui/theme/fonts/texgyrepagella-bold.otf");
-  font-weight: 600 700;
-}
-@font-face {
-  font-family: "Mokun Prose";
+  font-family: "Pagella";
   src: url("../../apps/tauri-gui/src/ui/theme/fonts/texgyrepagella-italic.otf");
+  font-weight: 400;
   font-style: italic;
 }
 
-/* Palettes mirror apps/tauri-gui/src/ui/theme/palette-{light,dark}.generated.css */
-.light {
-  --bg: #f6f2eb;
-  --bg-2: #ece4d6;
-  --panel: #fffefc;
-  --muted: #f6f2e8;
-  --border: #d4c9b7;
-  --border-soft: #e1d8c9;
-  --accent: #be742e;
-  --accent-fill: #efb080;
-  --on-accent: #3e352b;
-  --success: #2a6840;
-  --danger: #9a4132;
-  --ink: #3e352b;
-  --ink2: #524a40;
-  --ink3: #7a7166;
-  --shadow: rgba(38, 29, 20, 0.2);
-  --glow: rgba(239, 176, 128, 0.42);
-}
-.dark {
-  --bg: #171412;
-  --bg-2: #0d0b0a;
-  --panel: #27211f;
-  --muted: #2f2925;
-  --border: #5b4a41;
-  --border-soft: #413732;
-  --accent: #e19350;
-  --accent-fill: #e19350;
-  --on-accent: #171412;
-  --success: #6bc285;
-  --danger: #df7a65;
-  --ink: #e4d8c9;
-  --ink2: #c4b5a7;
-  --ink3: #a0958b;
-  --shadow: rgba(0, 0, 0, 0.6);
-  --glow: rgba(225, 147, 80, 0.2);
+:root {
+  --apricot: #eba06a;
+  --paper: #ffffff;
+  --ink: #1f1410;
+  --ink-2: #4a372b;
+  --on-ink: #fbf3ea;
+  --serif: "Pagella", "Palatino", serif;
+  --sans: "Geist", system-ui, sans-serif;
+  --line: 3px solid var(--ink);
 }
 
 * {
@@ -66,600 +39,798 @@ html,
 body {
   width: 100%;
   height: 100%;
-  background: #0d0b0a;
   overflow: hidden;
+  background: #111;
 }
 body {
-  font-family: "Geist Sans", system-ui, sans-serif;
+  font-family: var(--sans);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
-}
-.mono {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-}
-.serif {
-  font-family: "Mokun Prose", Palatino, serif;
 }
 #stage {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1920px;
-  height: 1080px;
   overflow: hidden;
   transform-origin: 0 0;
-  background: #0d0b0a;
+  background: var(--paper);
 }
-#grain {
+
+/* ---------- grounds: one ink per scene, with the paper's grain ---------- */
+
+.scene,
+.persist {
   position: absolute;
   inset: 0;
-  width: 1920px;
-  height: 1080px;
-  opacity: 0.055;
-  mix-blend-mode: overlay;
+}
+.persist {
+  z-index: 5;
   pointer-events: none;
 }
-.scene {
-  position: absolute;
-  inset: 0;
-  display: none;
-  color: var(--ink);
+.ground-paper {
+  --ground: var(--paper);
+  --offset: var(--apricot);
+  --text: var(--ink);
   background:
-    radial-gradient(1200px 760px at var(--gx, 78%) var(--gy, 12%), var(--glow), transparent 70%),
-    linear-gradient(180deg, var(--bg), var(--bg-2));
-  transform-origin: 50% 50%;
+    var(--grain-ink) 0 0 / 900px 900px,
+    var(--paper);
 }
-.abs {
-  position: absolute;
+.ground-apricot {
+  --ground: var(--apricot);
+  --offset: var(--paper);
+  --text: var(--ink);
+  background:
+    var(--grain-paper) 0 0 / 900px 900px,
+    var(--apricot);
 }
-.ic {
-  display: inline-flex;
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.14em;
-  flex: none;
-}
-.ic svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.ground-ink {
+  --ground: var(--ink);
+  --offset: var(--apricot);
+  --text: var(--on-ink);
+  background:
+    var(--grain-paper) 0 0 / 900px 900px,
+    var(--ink);
+  color: var(--on-ink);
 }
 
 /* ---------- type ---------- */
-.eyebrow {
-  font-size: 19px;
-  font-weight: 620;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 22px;
-}
-/* The accent is 3.3:1 on cream; small caps need the deeper tone. */
-.light .eyebrow {
-  color: #96561a;
-}
-.headline {
-  font-family: "Mokun Prose", Palatino, serif;
-  font-weight: 700;
-  font-size: 84px;
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-}
-.headline em {
+
+.hook,
+.headline,
+.end__line {
+  position: absolute;
+  font-family: var(--serif);
   font-weight: 400;
-  color: var(--accent);
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  color: var(--text);
+}
+.hl {
+  position: relative;
+  font-style: italic;
+  letter-spacing: -0.01em;
 }
 .w-mask {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
-  padding: 0.08em 0.02em 0.16em;
-  margin: -0.08em -0.02em -0.16em;
+  /* room for descenders and the italic overhang, given back so the line box does not grow */
+  padding: 0 0.08em 0.16em 0.02em;
+  margin: 0 -0.08em -0.16em -0.02em;
 }
 .w {
   display: inline-block;
   will-change: transform;
 }
-.sub {
-  font-size: 27px;
-  line-height: 1.45;
-  color: var(--ink2);
-  margin-top: 26px;
-  font-weight: 400;
+.u {
+  position: absolute;
+  left: -3%;
+  bottom: -0.2em;
+  width: 104%;
+  height: 0.28em;
+  overflow: visible;
 }
-.fact {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  font-size: 23px;
-  color: var(--ink2);
-  padding: 13px 0;
-  border-top: 1px solid var(--border-soft);
+.u path,
+.pin path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
-.fact b {
-  font-family: "Mokun Prose", Palatino, serif;
-  font-size: 38px;
-  color: var(--ink);
-  min-width: 92px;
-  font-variant-numeric: tabular-nums;
-}
-.fact .ic {
-  color: var(--accent);
-  font-size: 26px;
-  align-self: center;
-  min-width: 34px;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.chip {
-  padding: 9px 17px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--ink2);
-  font-size: 19px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.chip.hot {
-  background: var(--accent-fill);
-  border-color: transparent;
-  color: var(--on-accent);
-  font-weight: 600;
+.u path {
+  stroke: var(--ink);
+  stroke-width: 9px;
 }
 
-/* ---------- captured app window ---------- */
-.win {
+.ask {
   position: absolute;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--bg);
-  box-shadow:
-    0 60px 140px -40px var(--shadow),
-    0 18px 40px -18px var(--shadow),
-    0 0 0 1px var(--border);
+  font: 500 48px/1.22 var(--sans);
+  letter-spacing: -0.012em;
+  color: var(--text);
 }
-.win.card {
-  border-radius: 22px;
+.ask__prompt {
+  font-weight: 700;
+  margin-right: 0.45em;
+  color: var(--ink);
+}
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.1em;
+  margin-left: 0.08em;
+  background: var(--ink);
+  vertical-align: baseline;
+}
+.sub {
+  position: absolute;
+  font: 500 32px/1.3 var(--sans);
+  color: var(--ink-2);
+}
+
+/* ---------- printed things: frames, chips, sheets ---------- */
+
+/* A capture in an ink frame, with a second print off register behind it (--o: 0..1). */
+.frame {
+  position: absolute;
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  isolation: isolate;
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--offset);
+  transform: translate(calc(var(--o, 1) * 18px), calc(var(--o, 1) * 18px));
+}
+.shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 21px;
+  background: var(--paper);
 }
 .cam {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 1000px;
   transform-origin: 0 0;
   will-change: transform;
 }
 .cap {
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
 }
-.focus {
+.pin {
   position: absolute;
-  border-radius: 12px;
-  box-shadow:
-    0 0 0 2.5px var(--accent),
-    0 0 0 9px color-mix(in srgb, var(--accent) 22%, transparent);
+  overflow: visible;
 }
-.note {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 20px 13px 16px;
-  border-radius: 14px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 21px;
-  font-weight: 540;
-  white-space: nowrap;
-  box-shadow: 0 22px 50px -18px var(--shadow);
+.pin.underline path {
+  stroke: var(--apricot);
+  stroke-width: 7px;
 }
-.note .ic {
-  font-size: 24px;
-  color: var(--accent-fill);
-}
-.note small {
-  font-size: 16px;
-  opacity: 0.7;
-  font-weight: 450;
-  margin-left: 4px;
+.pin.ring path {
+  stroke: var(--apricot);
+  stroke-width: 6px;
 }
 
-/* ---------- intro / outro ---------- */
-.center-col {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.greeting {
-  font-family: "Mokun Prose", Palatino, serif;
-  font-size: 92px;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-.caret {
-  display: inline-block;
-  width: 0.09em;
-  height: 0.95em;
-  background: var(--accent);
-  vertical-align: -0.12em;
-  margin-left: 0.06em;
-  border-radius: 2px;
-}
-.logo {
-  width: 210px;
-  height: 215px;
-  object-fit: contain;
-  filter: drop-shadow(0 34px 60px rgba(225, 147, 80, 0.4));
-}
-.wordmark {
-  font-family: "Mokun Prose", Palatino, serif;
-  font-weight: 700;
-  font-size: 148px;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  margin-top: 26px;
-}
-.tagline {
-  font-size: 33px;
-  color: var(--ink2);
-  margin-top: 22px;
-  max-width: 1100px;
-  line-height: 1.35;
-}
-.platforms {
-  display: flex;
-  gap: 14px;
-  margin-top: 44px;
-}
-
-/* ---------- mode pill ---------- */
-.modes {
+.chip {
   display: inline-flex;
-  padding: 7px;
-  gap: 4px;
-  border-radius: 26px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  box-shadow: 0 26px 60px -24px var(--shadow);
-  position: relative;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 24px 12px 20px;
+  border: var(--line);
+  border-radius: 999px;
+  font: 600 28px/1.1 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: calc(var(--o, 1) * 6px) calc(var(--o, 1) * 6px) 0 var(--ink);
+  white-space: nowrap;
 }
-.modes span {
+.chip.file::before {
+  content: "";
+  width: 20px;
+  height: 25px;
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--apricot), var(--apricot)) 4px 6px / 9px 3px no-repeat,
+    linear-gradient(var(--apricot), var(--apricot)) 4px 12px / 9px 3px no-repeat;
+}
+.chip.local {
+  background: var(--apricot);
+  box-shadow: calc(var(--o, 1) * 6px) calc(var(--o, 1) * 6px) 0 var(--on-ink);
+}
+.chip.tag {
+  background: var(--apricot);
+}
+
+/* The mode switch: the app's segmented control, printed. */
+.modes {
+  display: flex;
+}
+.modes__bar {
+  position: relative;
+  display: inline-flex;
+  padding: 6px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: calc(var(--o, 1) * 6px) calc(var(--o, 1) * 6px) 0 var(--ink);
+}
+.modes__seg {
   position: relative;
   z-index: 1;
-  width: 190px;
-  padding: 15px 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  font-size: 27px;
-  font-weight: 600;
-  color: var(--ink2);
+  padding: 10px 26px;
+  font: 600 28px/1.1 var(--sans);
+  color: var(--ink-2);
 }
-.modes .ind {
+.modes__seg.on {
+  color: var(--ink);
+}
+.modes__ind {
   position: absolute;
-  left: 7px;
-  top: 7px;
-  bottom: 7px;
-  width: 190px;
-  border-radius: 20px;
-  background: var(--accent-fill);
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--apricot);
 }
 
-/* ---------- evidence ledger ---------- */
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border-soft);
-  border-radius: 20px;
-  box-shadow: 0 40px 90px -40px var(--shadow);
-}
-.bubble {
-  display: inline-block;
-  position: relative;
-  background: var(--muted);
-  border: 1px solid var(--border-soft);
-  border-radius: 18px;
-  padding: 18px 26px;
-  font-family: "Mokun Prose", Palatino, serif;
-  font-size: 30px;
-}
-.strike {
+/* The pile: invented paperwork. */
+.pile {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 52%;
-  height: 3px;
-  background: var(--danger);
-  border-radius: 2px;
-  transform-origin: 0 50%;
 }
-.held {
+.sheet {
+  position: absolute;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 14px;
-  margin-top: 18px;
-  padding: 16px 22px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
-  color: color-mix(in srgb, var(--danger) 78%, white);
-  font-size: 22px;
-  font-weight: 560;
+  padding: 30px 30px 26px;
+  border: var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: calc(var(--o, 1) * 12px) calc(var(--o, 1) * 12px) 0 var(--ink);
 }
-.ledger-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 26px;
-  border-bottom: 1px solid var(--border-soft);
-  font-size: 19px;
-  color: var(--ink2);
-}
-.ledger-head b {
-  color: var(--ink);
-  font-weight: 620;
-}
-.ledger-head .hash {
-  margin-left: auto;
-  font-size: 16px;
-  color: var(--ink3);
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 15px 26px;
-  font-size: 23px;
-  border-bottom: 1px solid var(--border-soft);
-}
-.row:last-child {
-  border-bottom: 0;
-}
-.row .det {
-  margin-left: auto;
-  font-size: 17px;
-  color: var(--ink3);
-}
-.verdict {
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+.sheet b {
+  font: 700 19px/1 var(--sans);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 5px 11px;
-  border-radius: 7px;
-  color: var(--success);
-  background: color-mix(in srgb, var(--success) 16%, transparent);
-  min-width: 64px;
-  text-align: center;
+  color: var(--ink-2);
 }
-.stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 17px 30px;
-  border-radius: 999px;
-  background: var(--success);
-  color: #0f1f15;
-  font-size: 27px;
-  font-weight: 660;
-  box-shadow: 0 24px 54px -20px color-mix(in srgb, var(--success) 80%, transparent);
+.sheet span {
+  font: 400 38px/1.05 var(--serif);
 }
-.stamp .ic svg {
-  stroke-width: 2.8;
+.sheet i {
+  display: block;
+  height: 11px;
+  border-radius: 6px;
+  background: #e8ded6;
+}
+.sheet i.short {
+  width: 58%;
+}
+.sheet em {
+  margin-top: auto;
+  font: italic 400 32px/1 var(--serif);
 }
 .quote {
-  margin-top: 30px;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--ink3);
+  width: 340px;
+  height: 430px;
 }
-.quote span {
-  color: var(--ink2);
+.notes {
+  width: 330px;
+  height: 400px;
+  background:
+    repeating-linear-gradient(transparent 0 37px, #f1c9a8 37px 40px) 0 70px / 100% calc(100% - 70px)
+      no-repeat,
+    var(--paper);
+}
+.notes b {
+  font: italic 400 32px/1 var(--serif);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.notes i {
+  visibility: hidden;
+}
+.receipt {
+  width: 230px;
+  height: 380px;
+  border-radius: 2px;
+}
+.sticky {
+  width: 290px;
+  height: 260px;
+  justify-content: center;
+  border-radius: 4px;
+  font: italic 400 40px/1.12 var(--serif);
 }
 
-/* ---------- design canvas (drawn live over the captured workspace) ---------- */
-.canvas {
+/* Design: pages from the app's templates, printed over the brief. */
+.page {
   position: absolute;
-  left: 41.4%;
-  top: 11%;
-  width: 57.9%;
-  height: 87.3%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 26px;
-}
-.slide {
-  position: relative;
-  width: 720px;
-  height: 405px;
+  border: var(--line);
   border-radius: 10px;
+  background: var(--paper);
   overflow: hidden;
-  box-shadow:
-    0 24px 60px -24px rgba(38, 29, 20, 0.4),
-    0 0 0 1px rgba(38, 29, 20, 0.12);
+  box-shadow: calc(var(--o, 1) * 12px) calc(var(--o, 1) * 12px) 0 var(--apricot);
 }
-.variant {
+.page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* End card */
+.end {
   position: absolute;
   inset: 0;
-  padding: 54px 58px;
 }
-.variant .kick {
-  font-size: 13px;
-  letter-spacing: 0.22em;
-  font-weight: 650;
-}
-.variant h3 {
-  font-family: Georgia, serif;
-  font-weight: 600;
-  font-size: 92px;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  margin-top: 22px;
-}
-.variant p {
-  font-size: 19px;
-  line-height: 1.4;
-  margin-top: 24px;
-  max-width: 360px;
-}
-.variant .orb {
+/* The cup stands on a paper panel, as on the installer's stage, so its own apricot print shows. */
+.end__panel {
   position: absolute;
-  border-radius: 50%;
+  background:
+    var(--grain-ink) 0 0 / 900px 900px,
+    var(--paper);
 }
-.v-light {
-  background: #f6f3ea;
-  color: #14123a;
-}
-.v-light .kick {
-  color: #15803d;
-}
-.v-light p {
-  color: #555;
-}
-.v-dark {
-  background: #111026;
-  color: #f4f1ff;
-}
-.v-dark .kick {
-  color: #5eead4;
-}
-.v-dark p {
-  color: #b9b5d6;
-}
-.v-edit {
-  background: #e9e1d2;
-  color: #2a1d12;
-}
-.v-edit .kick {
-  color: #a2401f;
-}
-.v-edit h3 {
-  font-style: italic;
-  font-weight: 400;
-}
-.v-edit p {
-  color: #6a5a4a;
-}
-.strip {
-  display: flex;
-  gap: 12px;
-}
-.thumb {
-  width: 98px;
-  height: 55px;
-  border-radius: 6px;
-  background: #f6f3ea;
-  box-shadow: 0 0 0 1px rgba(38, 29, 20, 0.14);
-  padding: 9px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.thumb i {
+.end__cup,
+.end__word {
+  position: absolute;
   display: block;
-  height: 5px;
-  border-radius: 3px;
-  background: #cfc6b4;
 }
-.thumb i:first-child {
-  background: #312c85;
-  height: 8px;
+.end__text {
+  position: absolute;
 }
-.thumb.on {
-  box-shadow: 0 0 0 2.5px #be742e;
+.end__line {
+  position: static;
 }
-.vtabs {
-  display: flex;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 560;
-  color: #6a5f52;
+.end__url {
+  display: inline-block;
+  padding: 16px 34px 18px;
+  border: var(--line);
+  border-radius: 18px;
+  font: 600 48px/1 var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: calc(var(--o, 1) * 8px) calc(var(--o, 1) * 8px) 0 var(--paper);
 }
-.vtabs span {
-  padding: 6px 13px;
-  border-radius: 999px;
-  border: 1px solid #d4c9b7;
-  background: #fffefc;
-}
-.types {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-}
-.types .chip {
-  text-align: center;
-  font-size: 18px;
-  padding: 10px 8px;
-}
-.ext {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 17px;
-  border-radius: 12px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  font-size: 20px;
-  font-weight: 540;
+.end__meta {
+  font: 500 28px/1.3 var(--sans);
   color: var(--ink);
-  white-space: nowrap;
-}
-.ext b {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #fff;
-  border-radius: 5px;
-  padding: 3px 7px;
 }
 
-/* ---------- facts grid ---------- */
-.grid {
+/* One workspace: the three modes as prints of the real windows, and what comes with them. */
+.cards,
+.extras {
   position: absolute;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
 }
-.cell {
-  padding: 24px 26px 22px;
-  height: 196px;
+.card {
+  position: absolute;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: calc(var(--o, 1) * 12px) calc(var(--o, 1) * 12px) 0 var(--apricot);
 }
-.cell .fi {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 25px;
-}
-.cell b {
+.card img {
   display: block;
-  font-size: 24px;
-  font-weight: 620;
-  margin-top: 15px;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
 }
-.cell p {
-  font-size: 17.5px;
-  color: var(--ink2);
-  margin-top: 6px;
-  line-height: 1.36;
+.card .tag {
+  position: absolute;
+  left: 22px;
+  top: -26px;
+}
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.runners__label {
+  flex-basis: 100%;
+  font: 500 28px/1.2 var(--sans);
+  color: var(--on-ink);
+}
+.chip.cloud {
+  box-shadow: calc(var(--o, 1) * 6px) calc(var(--o, 1) * 6px) 0 var(--apricot);
+}
+.end__sub {
+  margin-top: 16px;
+  font: 500 34px/1.3 var(--sans);
+  color: var(--ink);
+}
+
+/* ================= wide: 1920 × 1080 ================= */
+/* Text keeps 120 px from the sides and 72 px from top and bottom (title-safe is 96 / 54). */
+
+.wide .hook {
+  left: 120px;
+  top: 300px;
+  width: 820px;
+  font-size: 156px;
+}
+.wide .pile {
+  left: 960px;
+  top: 70px;
+  width: 860px;
+  height: 940px;
+}
+.wide .s1 {
+  left: 40px;
+  top: 140px;
+}
+.wide .s2 {
+  left: 430px;
+  top: 70px;
+}
+.wide .s3 {
+  left: 250px;
+  top: 300px;
+}
+.wide .s4 {
+  left: 610px;
+  top: 380px;
+}
+.wide .s5 {
+  left: 70px;
+  top: 470px;
+}
+.wide .s6 {
+  left: 400px;
+  top: 580px;
+}
+
+.wide .modes {
+  left: 120px;
+  top: 72px;
+  right: auto;
+  bottom: auto;
+}
+.wide .ask {
+  left: 120px;
+  top: 214px;
+  width: 520px;
+}
+.wide .headline {
+  left: 120px;
+  bottom: 120px;
+  width: 540px;
+  font-size: 100px;
+}
+.wide #design .headline {
+  bottom: 220px;
+}
+.wide .sub {
+  left: 120px;
+  top: 890px;
+  width: 540px;
+}
+.wide .frame {
+  left: 700px;
+  top: 100px;
+  width: 1100px;
+  height: 860px;
+}
+.wide .files {
+  position: absolute;
+  left: 640px;
+  top: 900px;
+  display: flex;
+  gap: 18px;
+}
+
+.wide #design .frame {
+  height: 520px;
+}
+.wide .fan .page {
+  width: 520px;
+  height: 325px;
+}
+.wide .p1 {
+  left: 720px;
+  top: 600px;
+}
+.wide .p2 {
+  left: 1000px;
+  top: 640px;
+}
+.wide .p3 {
+  left: 1270px;
+  top: 580px;
+}
+.wide .fan .tag {
+  position: absolute;
+  left: 1340px;
+  top: 950px;
+}
+
+.wide .headline--local {
+  top: 130px;
+  bottom: auto;
+  width: 560px;
+}
+.wide .runners {
+  position: absolute;
+  left: 120px;
+  top: 520px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 560px;
+}
+
+.wide .end__panel {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 820px;
+  border-right: var(--line);
+}
+.wide .end__cup {
+  left: 150px;
+  top: 270px;
+  width: 520px;
+  height: 520px;
+}
+.wide .end__text {
+  left: 960px;
+  top: 290px;
+}
+.wide .end__word {
+  position: static;
+  height: 150px;
+  width: auto;
+}
+.wide .end__line {
+  margin-top: 34px;
+  font-size: 72px;
+}
+.wide .end__url {
+  margin-top: 40px;
+}
+.wide .end__meta {
+  margin-top: 30px;
+}
+
+.wide .headline--wide {
+  top: 100px;
+  bottom: auto;
+  width: 1500px;
+  font-size: 112px;
+}
+.wide .cards {
+  left: 120px;
+  top: 420px;
+}
+.wide .card {
+  width: 520px;
+  height: 325px;
+}
+.wide .c1 {
+  left: 0;
+  top: 0;
+}
+.wide .c2 {
+  left: 570px;
+  top: 30px;
+}
+.wide .c3 {
+  left: 1140px;
+  top: 0;
+}
+.wide .extras {
+  left: 120px;
+  top: 860px;
+  width: 1680px;
+}
+
+/* ================= tall: 1080 × 1920 ================= */
+/* Text stays inside the 9:16 safe area: clear of the top 220 px and the bottom 330 px
+   that Reels, Shorts and TikTok cover, and 80 px from the sides. */
+
+.tall .hook {
+  left: 80px;
+  top: 250px;
+  width: 920px;
+  font-size: 150px;
+}
+.tall .pile {
+  left: 30px;
+  top: 650px;
+  width: 960px;
+  height: 960px;
+  transform: scale(1.04);
+  transform-origin: 0 0;
+}
+.tall .s1 {
+  left: 30px;
+  top: 90px;
+}
+.tall .s2 {
+  left: 560px;
+  top: 40px;
+}
+.tall .s3 {
+  left: 300px;
+  top: 240px;
+}
+.tall .s4 {
+  left: 700px;
+  top: 380px;
+}
+.tall .s5 {
+  left: 60px;
+  top: 440px;
+}
+.tall .s6 {
+  left: 430px;
+  top: 560px;
+}
+
+.tall .modes {
+  left: 0;
+  right: 0;
+  top: 230px;
+  bottom: auto;
+  justify-content: center;
+}
+.tall .ask {
+  left: 80px;
+  top: 350px;
+  width: 920px;
+  font-size: 50px;
+}
+.tall .headline {
+  left: 80px;
+  top: 560px;
+  width: 940px;
+  font-size: 104px;
+}
+.tall .sub {
+  left: 80px;
+  top: 1480px;
+  width: 920px;
+}
+.tall .frame {
+  left: 70px;
+  top: 730px;
+  width: 930px;
+  height: 820px;
+}
+.tall .files {
+  position: absolute;
+  left: 50px;
+  top: 1450px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.tall #design .frame {
+  height: 560px;
+}
+.tall .fan .page {
+  width: 520px;
+  height: 325px;
+}
+.tall .p1 {
+  left: 60px;
+  top: 1120px;
+}
+.tall .p2 {
+  left: 300px;
+  top: 1170px;
+}
+.tall .p3 {
+  left: 500px;
+  top: 1100px;
+}
+.tall .fan .tag {
+  position: absolute;
+  left: 80px;
+  top: 1500px;
+}
+
+.tall .headline--local {
+  top: 250px;
+}
+.tall #models .frame {
+  top: 520px;
+  height: 720px;
+}
+.tall .runners {
+  position: absolute;
+  left: 80px;
+  top: 1290px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 920px;
+}
+
+.tall .end__panel {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 860px;
+  border-bottom: var(--line);
+}
+.tall .end__cup {
+  left: 300px;
+  top: 290px;
+  width: 480px;
+  height: 480px;
+}
+.tall .end__text {
+  left: 0;
+  right: 0;
+  top: 960px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.tall .end__word {
+  position: static;
+  height: 150px;
+  width: auto;
+}
+.tall .end__line {
+  margin-top: 36px;
+  font-size: 72px;
+}
+.tall .end__url {
+  margin-top: 40px;
+}
+.tall .end__meta {
+  margin-top: 30px;
+}
+
+.tall .headline--wide {
+  top: 250px;
+  bottom: auto;
+  width: 920px;
+  font-size: 92px;
+}
+.tall .cards {
+  left: 60px;
+  top: 640px;
+}
+.tall .card {
+  width: 640px;
+  height: 400px;
+}
+.tall .c1 {
+  left: 0;
+  top: 0;
+}
+.tall .c2 {
+  left: 300px;
+  top: 150px;
+}
+.tall .c3 {
+  left: 60px;
+  top: 300px;
+}
+.tall .extras {
+  left: 80px;
+  top: 1360px;
+  width: 920px;
+}
+.tall .end__sub {
+  font-size: 32px;
 }

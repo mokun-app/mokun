@@ -1,120 +1,141 @@
-// Soundtrack for the promo, synthesized from code: a warm pad, a soft plucked
-// arpeggio, a sub bass and a breath of noise at every scene change. No samples,
-// no randomness outside one seeded generator — the same input gives the same WAV.
+// Soundtrack for the promo, synthesized from code: a lo-fi electric piano over a soft kit at
+// 100 BPM, and foley that the timeline asks for — paper landing on the pile, a print landing,
+// a key going down. No samples; one seeded generator, so the same cues give the same WAV.
+// Loudness is set afterwards by render.mjs (EBU R128 loudnorm to −14 LUFS).
 
 const RATE = 48_000;
-const BEAT = 60 / 80; // 80 BPM
+const BEAT = 0.6; // 100 BPM: every scene cut sits on this grid
 const BAR = BEAT * 4;
+// The bar grid starts one half bar early, so the first cut (3.6 s) lands on a downbeat.
+const GRID = -1.2;
 
-// D major, four bars: Dmaj9 · Bm9 · Gmaj9 · A6/9 (MIDI notes).
+// Dmaj9 · Bm9 · Gmaj9 · A6/9sus — electric-piano voicings and bass roots (MIDI).
 const CHORDS = [
-  { root: 38, pad: [57, 61, 64, 66], arp: [62, 66, 69, 73, 76, 73, 69, 66] },
-  { root: 35, pad: [57, 59, 62, 66], arp: [59, 62, 66, 69, 73, 69, 66, 62] },
-  { root: 31, pad: [55, 59, 62, 66], arp: [59, 62, 67, 71, 74, 71, 67, 62] },
-  { root: 33, pad: [57, 59, 61, 66], arp: [57, 61, 64, 69, 71, 69, 64, 61] }
+  { root: 38, ep: [54, 57, 61, 64] },
+  { root: 35, ep: [57, 61, 62, 66] },
+  { root: 31, ep: [59, 62, 66, 69] },
+  { root: 33, ep: [55, 59, 62, 64] }
 ];
+const TONIC = { root: 38, ep: [54, 57, 61, 64, 69] };
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const smooth = (p) => p * p * (3 - 2 * p);
+const TAU = Math.PI * 2;
 
 function seeded(seed) {
   let state = seed;
   return () => (state = (state * 16807) % 2147483647) / 2147483647;
 }
 
-/** Adds one enveloped voice; `shape(phase)` returns the waveform in -1..1. */
-function voice(out, { start, length, freq, gain, pan, attack, release, shape }) {
-  const from = Math.max(0, Math.floor(start * RATE));
-  const to = Math.min(out.left.length, Math.floor((start + length) * RATE));
-  const left = gain * Math.cos((pan + 1) * (Math.PI / 4));
-  const right = gain * Math.sin((pan + 1) * (Math.PI / 4));
-  for (let i = from; i < to; i++) {
-    const t = i / RATE - start;
-    const env = smooth(clamp01(t / attack)) * smooth(clamp01((length - t) / release));
-    const sample = shape(t * freq) * env;
-    out.left[i] += sample * left;
-    out.right[i] += sample * right;
+function bus(samples) {
+  return { left: new Float32Array(samples), right: new Float32Array(samples) };
+}
+
+function put(out, i, sample, pan) {
+  if (i < 0 || i >= out.left.length) return;
+  out.left[i] += sample * Math.cos((pan + 1) * (Math.PI / 4));
+  out.right[i] += sample * Math.sin((pan + 1) * (Math.PI / 4));
+}
+
+/** One electric-piano note: two-operator FM with a decaying index and a short tine. */
+function epNote(out, { at, midi, length, gain, pan }) {
+  const f = hz(midi);
+  const from = Math.floor(at * RATE);
+  const n = Math.floor((length + 0.5) * RATE);
+  for (let k = 0; k < n; k++) {
+    const t = k / RATE;
+    const index = 1.6 * Math.exp(-t * 3.2) + 0.22;
+    const mod = Math.sin(TAU * f * t) * index;
+    const tine = Math.sin(TAU * f * 14 * t) * Math.exp(-t * 38) * 0.12;
+    const body = Math.sin(TAU * f * t + mod) + tine;
+    const env =
+      clamp01(t / 0.004) * Math.exp(-t * 1.1) * (t > length ? Math.exp(-(t - length) * 9) : 1);
+    const trem = 1 + 0.06 * Math.sin(TAU * 4.6 * t);
+    put(out, from + k, body * env * trem * gain, pan);
   }
 }
 
-const padShape = (phase) => {
-  const x = phase * 2 * Math.PI;
-  return (Math.sin(x) + 0.32 * Math.sin(2 * x) + 0.12 * Math.sin(3 * x)) / 1.44;
-};
-const sineShape = (phase) => Math.sin(phase * 2 * Math.PI);
-const pluckShape = (phase) => {
-  const x = phase * 2 * Math.PI;
-  return (Math.sin(x) + 0.25 * Math.sin(2 * x)) / 1.25;
-};
-
-function addPad(out, chord, start) {
-  chord.pad.forEach((note, n) => {
-    for (const detune of [-0.06, 0.06]) {
-      voice(out, {
-        start,
-        length: BAR + 0.9,
-        freq: hz(note + detune),
-        gain: 0.05,
-        pan: (n - 1.5) * 0.35 + detune * 4,
-        attack: 0.9,
-        release: 1.4,
-        shape: padShape
-      });
-    }
-  });
-  voice(out, {
-    start,
-    length: BAR + 0.3,
-    freq: hz(chord.root),
-    gain: 0.16,
-    pan: 0,
-    attack: 0.08,
-    release: 0.9,
-    shape: sineShape
+function chordHit(out, chord, at, length, velocity) {
+  chord.ep.forEach((midi, n) => {
+    epNote(out, {
+      at: at + n * 0.011,
+      midi,
+      length,
+      gain: 0.07 * velocity,
+      pan: (n / (chord.ep.length - 1) - 0.5) * 0.6
+    });
   });
 }
 
-function addArp(out, chord, start, notBefore) {
-  chord.arp.forEach((note, step) => {
-    const at = start + step * (BEAT / 2);
-    if (at < notBefore) return;
-    const length = 0.9;
-    const from = Math.floor(at * RATE);
-    const to = Math.min(out.left.length, Math.floor((at + length) * RATE));
-    const pan = step % 2 === 0 ? -0.4 : 0.4;
-    const gain = 0.075 * (step % 4 === 0 ? 1 : 0.72);
-    for (let i = Math.max(0, from); i < to; i++) {
-      const t = i / RATE - at;
-      const env = clamp01(t / 0.004) * Math.exp(-t * 6.5);
-      const sample = pluckShape(t * hz(note)) * env * gain;
-      out.left[i] += sample * Math.cos((pan + 1) * (Math.PI / 4));
-      out.right[i] += sample * Math.sin((pan + 1) * (Math.PI / 4));
-    }
-  });
+function bassNote(out, at, midi, length, gain) {
+  const f = hz(midi);
+  const from = Math.floor(at * RATE);
+  const n = Math.floor((length + 0.15) * RATE);
+  for (let k = 0; k < n; k++) {
+    const t = k / RATE;
+    const env =
+      clamp01(t / 0.01) * Math.exp(-t * 1.6) * (t > length ? Math.exp(-(t - length) * 25) : 1);
+    const s = Math.tanh(1.4 * (Math.sin(TAU * f * t) + 0.3 * Math.sin(TAU * 2 * f * t)));
+    put(out, from + k, s * env * gain, 0);
+  }
 }
 
-/** A soft filtered-noise swell that peaks on the cut. */
-function addWhoosh(out, at, rnd) {
-  const length = 1.1;
-  const from = Math.max(0, Math.floor((at - 0.6) * RATE));
-  const to = Math.min(out.left.length, from + Math.floor(length * RATE));
+function kick(out, at, gain) {
+  const from = Math.floor(at * RATE);
+  let phase = 0;
+  for (let k = 0; k < 0.45 * RATE; k++) {
+    const t = k / RATE;
+    phase += (TAU * (46 + 74 * Math.exp(-t * 32))) / RATE;
+    put(out, from + k, Math.sin(phase) * Math.exp(-t * 8.5) * clamp01(t / 0.002) * gain, 0);
+  }
+}
+
+/** Filtered noise burst: `hp` 0..1 how much low end to remove, `decay` per second. */
+function noise(out, rnd, { at, length, gain, decay, hp, pan = 0, tone = 0, toneDecay = 40 }) {
+  const from = Math.floor(at * RATE);
+  let prev = 0;
   let low = 0;
-  for (let i = from; i < to; i++) {
-    const p = (i - from) / (to - from);
-    const env = Math.sin(Math.PI * p) ** 2;
-    low += (rnd() * 2 - 1 - low) * (0.01 + 0.04 * p);
-    out.left[i] += low * env * 0.22;
-    out.right[i] += low * env * 0.22;
+  for (let k = 0; k < length * RATE; k++) {
+    const t = k / RATE;
+    const white = rnd() * 2 - 1;
+    low += (white - low) * 0.25;
+    const x = hp * (white - prev) + (1 - hp) * low;
+    prev = white;
+    const body = tone ? Math.sin(TAU * tone * t) * Math.exp(-t * toneDecay) : 0;
+    put(out, from + k, (x + body) * Math.exp(-t * decay) * clamp01(t / 0.001) * gain, pan);
   }
 }
 
-/** Two cross-fed delay lines: a little room without a reverb. */
+/** Paper landing on paper: a soft thump and a short slap. */
+function paper(out, rnd, at) {
+  noise(out, rnd, { at, length: 0.16, gain: 0.32, decay: 26, hp: 0.15, tone: 92, toneDecay: 34 });
+  noise(out, rnd, { at: at + 0.004, length: 0.06, gain: 0.09, decay: 70, hp: 0.9, pan: 0.2 });
+}
+
+/** A print landing: a dry tick. */
+function print(out, rnd, at) {
+  noise(out, rnd, {
+    at,
+    length: 0.04,
+    gain: 0.07,
+    decay: 120,
+    hp: 0.85,
+    tone: 1400,
+    toneDecay: 90
+  });
+}
+
+function key(out, rnd, at) {
+  const pan = (rnd() - 0.5) * 0.3;
+  noise(out, rnd, { at, length: 0.02, gain: 0.022 + rnd() * 0.01, decay: 220, hp: 0.7, pan });
+}
+
+/** Two cross-fed delay lines on the piano bus: a little room without a reverb. */
 function addSpace(out) {
-  const taps = [Math.floor(0.375 * RATE), Math.floor(0.5625 * RATE)];
+  const taps = [Math.floor(BEAT * 0.75 * RATE), Math.floor(BEAT * 1.25 * RATE)];
   for (let i = taps[1]; i < out.left.length; i++) {
-    out.left[i] += out.right[i - taps[0]] * 0.26;
-    out.right[i] += out.left[i - taps[1]] * 0.24;
+    out.left[i] += out.right[i - taps[0]] * 0.22;
+    out.right[i] += out.left[i - taps[1]] * 0.2;
   }
 }
 
@@ -123,7 +144,7 @@ function toWav({ left, right }) {
   for (let i = 0; i < left.length; i++) {
     peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
   }
-  const scale = 0.7 / peak; // −3 dBFS
+  const scale = 0.89 / peak;
   const data = Buffer.alloc(left.length * 4);
   for (let i = 0; i < left.length; i++) {
     data.writeInt16LE(Math.round(left[i] * scale * 32767), i * 4);
@@ -147,28 +168,91 @@ function toWav({ left, right }) {
 
 /**
  * @param {number} duration seconds
- * @param {number[]} cuts scene start times; each gets a swell
- * @param {number} arpFrom the arpeggio enters here (the logo reveal)
+ * @param {{kind: string, t: number, id?: string}[]} cues in output time: `cut` (with the
+ *   scene id), `paper`, `print`, `key`
  */
-export function synthesize(duration, cuts, arpFrom) {
+export function synthesize(duration, cues) {
   const samples = Math.ceil(duration * RATE);
-  const out = { left: new Float32Array(samples), right: new Float32Array(samples) };
+  const keys = bus(samples);
+  const kit = bus(samples);
+  const fx = bus(samples);
   const rnd = seeded(11);
-  const outro = duration - 7;
-  for (let bar = 0; bar * BAR < duration; bar++) {
-    const start = bar * BAR;
-    const chord = start >= outro ? CHORDS[0] : CHORDS[bar % CHORDS.length];
-    addPad(out, chord, start);
-    if (start < outro) addArp(out, chord, start, arpFrom);
+  const cuts = cues.filter((c) => c.kind === "cut");
+  const sceneAt = (t) => cuts.filter((c) => c.t <= t + 1e-6).at(-1)?.id ?? "";
+  const kitFrom = cuts.find((c) => c.id !== "pile")?.t ?? 0;
+  const endAt = cuts.find((c) => c.id === "end")?.t ?? duration;
+
+  // Piano and bass on the bar grid until the end card; then one tonic chord that rings out.
+  for (let bar = -1; GRID + bar * BAR < endAt; bar++) {
+    const at = GRID + bar * BAR;
+    const chord = CHORDS[((bar % 4) + 4) % 4];
+    for (const [beat, velocity, length] of [
+      [0, 1, BEAT * 2.2],
+      [2.5, 0.55, BEAT * 1.2]
+    ]) {
+      const when = at + beat * BEAT;
+      if (when >= 0 && when < endAt - 0.05) chordHit(keys, chord, when, length, velocity);
+    }
+    if (at + BAR > kitFrom) {
+      for (const [beat, note, length] of [
+        [0, chord.root, BEAT * 1.6],
+        [2.5, chord.root + 12, BEAT * 0.4],
+        [3.5, chord.root + 7, BEAT * 0.4]
+      ]) {
+        const when = at + beat * BEAT;
+        if (when >= kitFrom && when < endAt - 0.05) bassNote(kit, when, note, length, 0.2);
+      }
+    }
   }
-  cuts.filter((at) => at > 1).forEach((at) => addWhoosh(out, at, rnd));
-  addSpace(out);
-  const fadeIn = 1.2 * RATE;
-  const fadeOut = 3 * RATE;
+  chordHit(keys, TONIC, endAt, 3.2, 1.05);
+  bassNote(kit, endAt, TONIC.root, 2.4, 0.22);
+
+  // The kit: kick on 1 and 3, a soft rim on 2 and 4, swung eighth hats; the hats rest while
+  // the local scene plays, so that scene sits a little quieter.
+  for (let beat = 0; GRID + beat * BEAT < endAt; beat++) {
+    const at = GRID + beat * BEAT;
+    if (at < kitFrom - 1e-6) continue;
+    const inBar = ((beat % 4) + 4) % 4;
+    if (inBar === 0 || inBar === 2) kick(kit, at, 0.55);
+    if (inBar === 3 && beat % 8 === 7) kick(kit, at + BEAT * 0.5, 0.3);
+    if (inBar === 1 || inBar === 3) {
+      noise(kit, rnd, {
+        at,
+        length: 0.12,
+        gain: 0.1,
+        decay: 34,
+        hp: 0.6,
+        tone: 190,
+        toneDecay: 50
+      });
+    }
+    if (sceneAt(at) !== "local") {
+      noise(kit, rnd, { at, length: 0.05, gain: 0.028, decay: 90, hp: 1, pan: -0.25 });
+      noise(kit, rnd, {
+        at: at + BEAT * 0.58,
+        length: 0.05,
+        gain: 0.04,
+        decay: 80,
+        hp: 1,
+        pan: 0.25
+      });
+    }
+  }
+
+  for (const cue of cues) {
+    if (cue.kind === "paper") paper(fx, rnd, cue.t);
+    else if (cue.kind === "print") print(fx, rnd, cue.t);
+    else if (cue.kind === "key") key(fx, rnd, cue.t);
+  }
+
+  addSpace(keys);
+  const out = bus(samples);
+  const fadeIn = 0.04 * RATE;
+  const fadeOut = 2.4 * RATE;
   for (let i = 0; i < samples; i++) {
-    const gain = smooth(clamp01(i / fadeIn)) * smooth(clamp01((samples - i) / fadeOut));
-    out.left[i] = Math.tanh(out.left[i] * 1.4) * gain;
-    out.right[i] = Math.tanh(out.right[i] * 1.4) * gain;
+    const gain = clamp01(i / fadeIn) * Math.min(1, ((samples - i) / fadeOut) ** 1.5);
+    out.left[i] = Math.tanh((keys.left[i] + kit.left[i] + fx.left[i]) * 1.3) * gain;
+    out.right[i] = Math.tanh((keys.right[i] + kit.right[i] + fx.right[i]) * 1.3) * gain;
   }
   return toWav(out);
 }
