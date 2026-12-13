@@ -1,0 +1,101 @@
+import { describe, expect, it, vi } from "vitest";
+import { AgentStore } from "../../agent/agent-store.js";
+import { withSessionThinkingState } from "../../agent/agent-store-session-reducers.js";
+import type { AppSettings } from "../../agent/theme.js";
+import type { IpcServerDeps } from "../ipc-server-deps.js";
+import { handleSettingsAction } from "./settings-processor.js";
+import { hostKeyHandoff } from "../../provider/host-key-handoff.js";
+
+describe("setChatThinkingMode", () => {
+  it("drops the chat's own level even when the pick equals the app setting", async () => {
+    const store = new AgentStore({ sessionId: "s" });
+    store.setState((prev) => withSessionThinkingState(prev, "high"));
+    const updateSettings = vi.fn(async () => {});
+    const deps = {
+      store,
+      getSettings: () => ({ chatThinkingMode: "off" }) as AppSettings,
+      updateSettings
+    } as unknown as IpcServerDeps;
+
+    const broadcastState = vi.fn();
+    const outcome = await handleSettingsAction({ deps, broadcastState }, "setChatThinkingMode", {
+      mode: "off"
+    });
+
+    expect(outcome).toEqual({ handled: true, result: { success: true } });
+    expect(store.getState().chatThinkingMode).toBeUndefined();
+    expect(updateSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ chatThinkingMode: "off" })
+    );
+  });
+
+  it("ships a frame after the pick, since a chat without its own level moves no store", async () => {
+    const store = new AgentStore({ sessionId: "s" });
+    const order: string[] = [];
+    const deps = {
+      store,
+      getSettings: () => ({ chatThinkingMode: "auto" }) as AppSettings,
+      updateSettings: vi.fn(async () => {
+        order.push("save");
+      })
+    } as unknown as IpcServerDeps;
+    const broadcastState = vi.fn(() => order.push("broadcast"));
+
+    await handleSettingsAction({ deps, broadcastState }, "setChatThinkingMode", { mode: "high" });
+    await handleSettingsAction({ deps, broadcastState }, "setChatThinkingMode", { mode: "" });
+
+    expect(order).toEqual(["save", "broadcast"]);
+  });
+
+  it("remembers the pick for the model the chat runs on", async () => {
+    const store = new AgentStore({ sessionId: "s" });
+    store.setState((prev) => ({
+      ...prev,
+      activeModel: "harbour-7b",
+      activeProvider: "custom:lan"
+    }));
+    const updateSettings = vi.fn(async () => {});
+    const deps = {
+      store,
+      getSettings: () =>
+        ({
+          chatThinkingMode: "high",
+          chatThinkingModeByModel: { "opencodego|deepseek-flash": "low" }
+        }) as unknown as AppSettings,
+      updateSettings
+    } as unknown as IpcServerDeps;
+
+    await handleSettingsAction({ deps, broadcastState: vi.fn() }, "setChatThinkingMode", {
+      mode: "off"
+    });
+
+    expect(updateSettings).toHaveBeenCalledWith({
+      chatThinkingMode: "off",
+      chatThinkingModeByModel: {
+        "opencodego|deepseek-flash": "low",
+        "custom:lan|harbour-7b": "off"
+      }
+    });
+  });
+});
+
+describe("provider key hand-over", () => {
+  it("is released by a whole-settings write, never by a narrower setting route", async () => {
+    const received = vi.spyOn(hostKeyHandoff, "received");
+    const deps = {
+      store: new AgentStore({ sessionId: "s" }),
+      getSettings: () => ({ chatThinkingMode: "auto" }) as AppSettings,
+      updateSettings: vi.fn(async () => {})
+    } as unknown as IpcServerDeps;
+    const context = { deps, broadcastState: vi.fn() };
+
+    await handleSettingsAction(context, "setChatThinkingMode", { mode: "high" });
+    expect(received).not.toHaveBeenCalled();
+
+    await handleSettingsAction(context, "updateSettings", {
+      settings: { chatThinkingMode: "auto" }
+    });
+    expect(received).toHaveBeenCalledTimes(1);
+    received.mockRestore();
+  });
+});

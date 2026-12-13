@@ -1,0 +1,457 @@
+<!doctype html>
+<!--
+  Port of the "8-bit orbit" video template from OpenDesign (nexu-io/open-design, Apache-2.0): the GSAP
+  composition rebuilt as one paused Anime.js timeline registered with MokunMotion. Same look and beats.
+-->
+<html lang="en" data-duration="8.7">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>8-bit orbit</title>
+    <style>
+      @font-face {
+        font-family: "Press Start 2P";
+        src: url("assets/fonts/PressStart2P-400.woff") format("woff");
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-var.woff") format("woff");
+        font-weight: 100 900;
+      }
+      @layer defaults {
+        :root {
+          --design-system: initial;
+          --bg: #030a24;
+          --surface: #07133e;
+          --surface-warm: #f4b8d7;
+          --fg: #eeedfd;
+          --fg-2: #d9ecff;
+          --meta: #c6eeff;
+          --border: #1d3a74;
+          --accent: #5dd8ff;
+          --warn: #ffe75c;
+          --font-display: "Press Start 2P", monospace;
+          --font-body: "Inter", sans-serif;
+          --root-bg: var(--bg);
+          --root-fg: var(--fg);
+        }
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: var(--font-body);
+      }
+      #root {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1920px;
+        height: 1080px;
+        margin: -540px 0 0 -960px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .frame, .scanlines, .noise, .glow { pointer-events: none; }
+      .scene { position: absolute; inset: 0; opacity: 0; }
+      .scene.first { opacity: 1; }
+      /* Entrances start hidden: the timeline's first values are the same as the page's. */
+      .s1 .micro, .s1 .sub, .s1 .pill, .s2 .micro, .s2 .title, .s2 .line, .s2 .node, .s2 .item,
+      .s3 .micro, .s3-title, .bar-row { opacity: 0; }
+      .fill { clip-path: inset(0 100% 0 0); }
+      .frame {
+        position: absolute;
+        inset: 22px;
+        border: 2px solid color-mix(in oklab, var(--accent) 13%, transparent);
+        z-index: 20;
+      }
+      .scanlines {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(180deg, transparent 0 2px, color-mix(in oklab, var(--fg) 3%, transparent) 2px 4px);
+        mix-blend-mode: soft-light;
+        z-index: 55;
+      }
+      .noise {
+        position: absolute;
+        inset: 0;
+        z-index: 56;
+        opacity: 0.15;
+        background-image: radial-gradient(color-mix(in oklab, var(--fg) 9%, transparent) 0.6px, transparent 0.6px);
+        background-size: 3px 3px;
+      }
+      .glow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 420px;
+        height: 420px;
+        margin: -210px 0 0 -210px;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in oklab, var(--accent) 40%, transparent) 0%, color-mix(in oklab, var(--accent) 10%, transparent) 48%, transparent 78%);
+        z-index: 40;
+      }
+      .dots {
+        position: absolute;
+        top: 428px;
+        right: 56px;
+        z-index: 70;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .dots i {
+        position: relative;
+        width: 11px;
+        height: 11px;
+        border: 2px solid color-mix(in oklab, var(--accent) 35%, transparent);
+      }
+      .dots b { position: absolute; inset: -2px; background: color-mix(in oklab, var(--accent) 80%, var(--fg)); opacity: 0; }
+      .dots i:first-child b { opacity: 1; }
+      .pager-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 28px;
+        display: flex;
+        justify-content: center;
+        z-index: 70;
+      }
+      .pager {
+        display: grid;
+        padding: 6px 18px;
+        border: 2px solid var(--border);
+        background: color-mix(in oklab, var(--surface) 73%, transparent);
+        --pager-ink: var(--design-system) color-mix(in oklab, var(--accent) 25%, oklch(from var(--fg) round(l) 0 h));
+        color: var(--pager-ink, color-mix(in oklab, var(--accent) 80%, var(--fg)));
+        font-family: var(--font-display);
+        font-size: 14px;
+        letter-spacing: 0.12em;
+      }
+      .pager span { grid-area: 1 / 1; opacity: 0; }
+      .pager span:first-child { opacity: 1; }
+
+      .s1 { background: radial-gradient(circle at 50% 32%, color-mix(in oklab, var(--surface) 84%, var(--accent)) 0%, var(--surface) 44%, var(--bg) 100%); }
+      .s1-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(color-mix(in oklab, var(--accent) 13%, transparent) 1px, transparent 1px),
+          linear-gradient(90deg, color-mix(in oklab, var(--accent) 13%, transparent) 1px, transparent 1px);
+        background-size: 45px 45px;
+      }
+      .star {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: var(--fg);
+        box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 70%, var(--fg));
+      }
+      .s1-wrap { position: absolute; inset: 150px 0 0; text-align: center; color: var(--fg); }
+      .micro {
+        font-family: var(--font-display);
+        font-size: 14px;
+        letter-spacing: 0.25em;
+        color: var(--meta);
+      }
+      .hero {
+        margin-top: 52px;
+        font-family: var(--font-display);
+        font-size: 108px;
+        line-height: 1.06;
+        color: var(--accent);
+        text-shadow: var(--shadow-offset, 6px) var(--shadow-offset, 6px) 0 var(--warn);
+      }
+      .sub {
+        margin: 46px auto 0;
+        max-width: 860px;
+        font-size: 36px;
+        line-height: 1.4;
+        color: var(--fg-2);
+        font-weight: 500;
+      }
+      .pill-row { margin-top: 44px; display: flex; justify-content: center; gap: 16px; }
+      .pill {
+        border: 2px solid color-mix(in oklab, var(--warn) 75%, var(--fg));
+        color: color-mix(in oklab, var(--warn) 75%, var(--fg));
+        padding: 10px 18px;
+        font-family: var(--font-display);
+        font-size: 13px;
+      }
+
+      /* The light scenes swap the root's colours: ink on a pale panel whatever the system's polarity. */
+      .s2, .s3 {
+        --bg: var(--root-fg);
+        --fg: var(--root-bg);
+        --ink: color-mix(in oklab, var(--surface), var(--accent) 14%);
+        --ink-line: color-mix(in oklab, var(--surface), var(--accent) 21%);
+      }
+      .s2 .micro, .s3 .micro { color: var(--ink-line); }
+      .s2 { background: radial-gradient(circle at 15% 10%, color-mix(in oklab, var(--bg), var(--surface-warm) 12%) 0%, color-mix(in oklab, var(--bg), var(--surface-warm) 20%) 38%, color-mix(in oklab, var(--bg), var(--surface-warm) 28%) 100%); }
+      .s2-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(color-mix(in oklab, var(--ink-line) 25%, transparent) 1px, transparent 1px),
+          linear-gradient(90deg, color-mix(in oklab, var(--ink-line) 25%, transparent) 1px, transparent 1px);
+        background-size: 36px 36px;
+      }
+      .s2-body { position: absolute; inset: 130px 0 0; text-align: center; color: var(--ink); }
+      .title { margin-top: 26px; font-size: 92px; font-weight: 700; }
+      .timeline { position: relative; width: 980px; margin: 66px auto 0; height: 540px; }
+      .line {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        transform-origin: 50% 0;
+        margin-left: -2px;
+        background: repeating-linear-gradient(180deg, var(--ink-line) 0 16px, transparent 16px 28px);
+      }
+      .node {
+        position: absolute;
+        left: 50%;
+        margin-left: -13px;
+        width: 26px;
+        height: 26px;
+        background: var(--warn);
+        border: 4px solid var(--ink-line);
+      }
+      .node.cyan { background: var(--accent); }
+      .item { position: absolute; width: 380px; text-align: left; }
+      .item.right { left: 548px; }
+      .item.left { left: 54px; text-align: right; }
+      .tag {
+        display: inline-block;
+        padding: 5px 8px;
+        border: 2px solid var(--ink-line);
+        font-family: var(--font-display);
+        font-size: 11px;
+      }
+      .item h4 { margin-top: 12px; font-size: 36px; line-height: 1.1; }
+      .item p { margin-top: 10px; font-size: 22px; line-height: 1.3; opacity: 0.8; }
+
+      .s3 { background: radial-gradient(circle at 35% 0%, oklch(from var(--bg) calc(l + 0.025) c h) 0%, var(--bg) 50%, oklch(from var(--bg) calc(l - 0.02) c h) 100%); }
+      .s3-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(color-mix(in oklab, var(--ink-line) 12%, transparent) 1px, transparent 1px),
+          linear-gradient(90deg, color-mix(in oklab, var(--ink-line) 12%, transparent) 1px, transparent 1px);
+        background-size: 38px 38px;
+      }
+      .s3-body { position: absolute; inset: 180px 240px 120px; color: var(--ink); }
+      .s3-title { text-align: center; margin-top: 18px; font-size: 82px; font-weight: 700; }
+      .bars { margin-top: 70px; display: grid; gap: 26px; }
+      .bar-row {
+        display: grid;
+        grid-template-columns: 160px 1fr 72px;
+        align-items: center;
+        gap: 22px;
+        font-size: 28px;
+        font-weight: 600;
+      }
+      .track { height: 36px; background: color-mix(in oklab, var(--bg), var(--ink) 10%); position: relative; }
+      .fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 36px;
+        background: var(--ink-line);
+        border-right: 4px solid var(--warn);
+      }
+      .fill.cyan { background: var(--accent); }
+      .fill.pink { background: var(--surface-warm); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-mokun-stage>
+      <div class="glow" id="glow"></div>
+      <div class="frame"></div>
+      <div class="scanlines"></div>
+      <div class="noise"></div>
+      <div class="dots"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      <div class="pager-row"><div class="pager"><span>01 / 03</span><span>02 / 03</span><span>03 / 03</span></div></div>
+
+      <section class="scene first s1" id="s1">
+        <div class="s1-grid"></div>
+        <div id="stars"></div>
+        <div class="s1-wrap">
+          <div class="micro">PIXEL PERFECT PRESENTATION SYSTEM</div>
+          <div class="hero" id="s1-title">8-BIT<br />ORBIT</div>
+          <div class="sub">A retro-futuristic deck engine for bold storytellers. Built for arcades, engineered for boardrooms.</div>
+          <div class="pill-row">
+            <div class="pill">16 SLIDES</div>
+            <div class="pill">C88 NATIVE</div>
+            <div class="pill">ZERO DEPENDENCIES</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene s2" id="s2">
+        <div class="s2-grid"></div>
+        <div class="s2-body">
+          <div class="micro">CHRONOLOGY</div>
+          <div class="title">Development Roadmap</div>
+          <div class="timeline">
+            <div class="line"></div>
+            <div class="node" style="top: 48px"></div>
+            <div class="item left" style="top: 14px">
+              <div class="tag">Q1. 1986</div>
+              <h4>Concept &amp; Architecture</h4>
+              <p>Wireframes, palette selection, and core grid system established.</p>
+            </div>
+            <div class="node" style="top: 178px"></div>
+            <div class="item right" style="top: 148px">
+              <div class="tag">Q2. 1989</div>
+              <h4>Asset Generation</h4>
+              <p>Pixel components, iconography, and atmospheric effects coded.</p>
+            </div>
+            <div class="node cyan" style="top: 316px"></div>
+            <div class="item left" style="top: 284px">
+              <div class="tag">Q3. 1990</div>
+              <h4>Data Integration</h4>
+              <p>Charting engine, animated counters, and dynamic state binding.</p>
+            </div>
+            <div class="node cyan" style="top: 446px"></div>
+            <div class="item right" style="top: 414px">
+              <div class="tag">Q4. 2000</div>
+              <h4>Global Launch</h4>
+              <p>Public release with full documentation and community support.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene s3" id="s3">
+        <div class="s3-grid"></div>
+        <div class="s3-body">
+          <div class="micro" style="text-align: center">SYSTEM LOAD</div>
+          <div class="s3-title">Resource Allocation</div>
+          <div class="bars">
+            <div class="bar-row"><span>Compute</span><div class="track"><div class="fill" style="width: 88%"></div></div><span>88%</span></div>
+            <div class="bar-row"><span>Storage</span><div class="track"><div class="fill cyan" style="width: 72%"></div></div><span>72%</span></div>
+            <div class="bar-row"><span>Network</span><div class="track"><div class="fill pink" style="width: 85%"></div></div><span>85%</span></div>
+            <div class="bar-row"><span>Memory</span><div class="track"><div class="fill" style="width: 61%"></div></div><span>61%</span></div>
+            <div class="bar-row"><span>Graphics</span><div class="track"><div class="fill cyan" style="width: 44%"></div></div><span>44%</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="vendor/anime.umd.min.js"></script>
+    <script src="vendor/motion-kit.js"></script>
+    <script>
+      const { createTimeline, stagger } = anime;
+      const SECOND = 1000;
+      const T12 = 2.8 * SECOND; // scene cuts
+      const T23 = 5.6 * SECOND;
+      const FILM = 8.7 * SECOND;
+
+      // The stage is 1920x1080, centred and scaled to the window.
+      const root = document.getElementById("root");
+      const fit = () => {
+        root.style.transform = "scale(" + Math.min(innerWidth / 1920, innerHeight / 1080) + ")";
+      };
+      addEventListener("resize", fit);
+      fit();
+
+      const rand = MokunMotion.random(19860905);
+      const starsRoot = document.getElementById("stars");
+      for (let i = 0; i < 90; i++) {
+        const star = document.createElement("i");
+        star.className = "star";
+        star.style.left = Math.round(rand() * 1920) + "px";
+        star.style.top = Math.round(rand() * 1080) + "px";
+        star.style.opacity = (rand() * 0.9 + 0.1).toFixed(2);
+        star.style.transform = "scale(" + (rand() * 1.8 + 0.3).toFixed(2) + ")";
+        starsRoot.appendChild(star);
+      }
+
+      const tl = createTimeline({ autoplay: false, defaults: { ease: "outCubic" } });
+      tl.add({ duration: FILM }, 0); // the film's length
+
+      // Backdrop: a soft light drifting over the whole film, twinkling stars (a star twinkles in
+      // place, the twinkle phase and speed come from its index).
+      tl.add("#glow", { x: [700, 1250], y: [280, 760], duration: FILM, ease: "inOutSine" }, 0);
+      const twinkle = (k) => ({
+        to: (el, i) => (k % 2 ? 0.9 - (i % 5) * 0.1 : 0.25 + (i % 5) * 0.15),
+        duration: 700
+      });
+      tl.add(
+        ".star",
+        { opacity: Array.from({ length: 9 }, (_, k) => twinkle(k)), ease: "inOutSine" },
+        stagger(20, { start: 0 })
+      );
+
+      // Scene 1: the title punches in, the rest follows.
+      tl.label("scene:intro", 0);
+      tl.add(
+        "#s1-title",
+        { scale: [1.25, 1], y: [40, 0], duration: 900, ease: "outBack(1.4)" },
+        0
+      );
+      tl.add(
+        "#s1 .micro, #s1 .sub, #s1 .pill",
+        { opacity: [0, 1], y: [24, 0], duration: 500, ease: "outCubic" },
+        stagger(60, { start: 200 })
+      );
+      tl.add(
+        "#s1-title",
+        { "--shadow-offset": ["6px", "10px"], duration: 240 },
+        1400
+      );
+      tl.add(
+        "#s1-title",
+        { "--shadow-offset": "6px", duration: 240 },
+        1640
+      );
+
+      // Scene 2: roadmap. The new scene covers the old one on the cut; the old one fades under it.
+      tl.label("scene:roadmap", T12);
+      tl.add("#s1", { opacity: [1, 0], duration: 340, ease: "inOutQuad" }, T12 - 240);
+      tl.set("#s2", { opacity: 1 }, T12 - 60);
+      tl.add("#s2 .micro, #s2 .title", { opacity: [0, 1], y: [42, 0], duration: 460, ease: "outCubic" }, stagger(60, { start: T12 + 20 }));
+      tl.add("#s2 .line", { opacity: [0, 1], scaleY: [0, 1], duration: 650, ease: "outCubic" }, T12 + 180);
+      tl.add(
+        "#s2 .node",
+        { opacity: [0, 1], scale: [0, 1], rotate: [90, 0], duration: 300, ease: "outBack(1.9)" },
+        stagger(90, { start: T12 + 350 })
+      );
+      tl.add("#s2 .item", { opacity: [0, 1], x: [-34, 0], duration: 400, ease: "outQuad" }, stagger(80, { start: T12 + 450 }));
+
+      // Scene 3: bars fill.
+      tl.label("scene:load", T23);
+      tl.add("#s2", { opacity: 0, duration: 340, ease: "inOutQuad" }, T23 - 240);
+      tl.set("#s3", { opacity: 1 }, T23 - 60);
+      tl.add("#s3 .micro, #s3 .s3-title", { opacity: [0, 1], y: [36, 0], duration: 500, ease: "outCubic" }, stagger(80, { start: T23 + 20 }));
+      tl.add("#s3 .bar-row", { opacity: [0, 1], x: [-32, 0], duration: 350, ease: "outQuad" }, stagger(60, { start: T23 + 260 }));
+      tl.add(
+        "#s3 .fill",
+        { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"], duration: 850, ease: "outExpo" },
+        stagger(80, { start: T23 + 360 })
+      );
+      tl.add(".pager", { y: [0, -4], duration: 200, ease: "inOutQuad" }, T23 + 1400);
+      tl.add(".pager", { y: 0, duration: 200, ease: "inOutQuad" }, T23 + 1600);
+
+      // Pager and dots follow the scene.
+      const mark = (n) => [".dots i:nth-child(" + n + ") b", ".pager span:nth-child(" + n + ")"];
+      const turn = (from, to, at) => {
+        tl.add(mark(from), { opacity: 0, duration: 120, ease: "linear" }, at);
+        tl.add(mark(to), { opacity: 1, duration: 120, ease: "linear" }, at);
+      };
+      turn(1, 2, T12 - 60);
+      turn(2, 3, T23 - 60);
+
+      addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "r") tl.restart();
+        else if (e.key === " ") tl.paused ? tl.resume() : tl.pause();
+      });
+
+      MokunMotion.register(tl, { loop: true });
+    </script>
+  </body>
+</html>

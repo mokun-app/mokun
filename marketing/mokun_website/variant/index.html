@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mokun — your AI workspace, freshly brewed on your own machine</title>
+    <meta
+      name="description"
+      content="Mokun is a free, open-source AI workspace for your own computer: documents, research, design, code and automations, with the model you choose. Mac, Windows, Linux, iPhone and Chrome."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0f0c0a" />
+    <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
+    <link
+      rel="preload"
+      href="../assets/fonts/geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <link rel="stylesheet" href="../assets/css/variant.css" />
+    <script src="../assets/js/variant.js" defer></script>
+    <script src="../assets/js/site.js" defer></script>
+  </head>
+  <body>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="top">
+      <div class="top__bar">
+        <a class="brand" href="./"
+          ><img src="../assets/img/logo-256.png" alt="" width="28" height="28" />Mokun</a
+        >
+        <nav class="top__links" aria-label="Main">
+          <a href="#highlights">Highlights</a>
+          <a href="#features">Features</a>
+          <a href="#devices">Devices</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="btn btn--primary" href="#download">Download</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="shell">
+          <div class="cup rise">
+            <svg viewBox="0 0 46 46" aria-hidden="true">
+              <path d="M15 44c-4-6 4-9 0-16s4-10 0-16" />
+              <path d="M23 44c-4-6 4-9 0-16s4-10 0-16" />
+              <path d="M31 44c-4-6 4-9 0-16s4-10 0-16" />
+            </svg>
+            <img
+              src="../assets/img/logo-256.png"
+              alt="Mokun logo: a smiling coffee cup with a terminal prompt"
+              width="64"
+              height="64"
+            />
+          </div>
+          <a class="pill rise" style="--i: 1" href="#download"
+            ><b>Open source</b>Free under Apache 2.0<span class="pill__more"
+              >&nbsp;· first release brewing</span
+            ></a
+          >
+          <h1 class="rise" style="--i: 2">
+            Your AI workspace, <span class="shine">freshly brewed</span> on your machine.
+          </h1>
+          <p class="hero__lede rise" style="--i: 3">
+            Documents, research, slides, spreadsheets, code and jobs that run on a schedule — done
+            in your own folders, with the model you pick. Local or cloud, your call.
+          </p>
+          <div class="ctas rise" style="--i: 4">
+            <a class="btn btn--primary" href="#download">
+              <svg class="icon" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-download-simple" /></svg
+              >Download free
+            </a>
+            <a class="btn btn--glass" href="#highlights">See it work</a>
+          </div>
+          <p class="hero__meta rise" style="--i: 5">
+            macOS · Windows · Linux · iPhone · Chrome extension
+          </p>
+        </div>
+        <div class="stage rise" style="--i: 6">
+          <div class="stage__window">
+            <img
+              src="../assets/img/shots/quotes-dark.webp"
+              width="2400"
+              height="1500"
+              fetchpriority="high"
+              alt="Mokun comparing three laptop quotes in a table and recommending one, with the documents it wrote"
+            />
+          </div>
+          <div class="float float--toast" aria-hidden="true">
+            <div class="note">
+              <span class="note__dot">✓</span
+              ><span>Two documents written<small>Order and office note · 1 min 24 s</small></span>
+            </div>
+          </div>
+          <div class="float float--chip" aria-hidden="true">
+            <div class="note">
+              <span class="note__dot note__dot--live"></span
+              ><span>Running on this Mac<small>Local model · no cloud</small></span>
+            </div>
+          </div>
+          <div class="float float--phone">
+            <img
+              src="../assets/img/shots/phone-chat-dark.webp"
+              width="800"
+              height="1739"
+              alt="The same workspace on the iPhone, with a drafted email"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="roast" aria-labelledby="roast-title">
+        <div class="shell">
+          <h2 id="roast-title" class="rise">Pick your <em class="brew">roast</em>.</h2>
+          <p class="rise" style="--i: 1">27 model providers, local or cloud — switch per chat.</p>
+        </div>
+        <div class="marquee" aria-label="Supported model providers">
+          <div class="marquee__row">
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/lmstudio.svg);
+                  mask-image: url(../assets/img/providers/lmstudio.svg);
+                "
+              ></i
+              >LM Studio <i>local</i></span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/ollama.svg);
+                  mask-image: url(../assets/img/providers/ollama.svg);
+                "
+              ></i
+              >Ollama <i>local</i></span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/llamacpp.svg);
+                  mask-image: url(../assets/img/providers/llamacpp.svg);
+                "
+              ></i
+              >llama.cpp <i>local</i></span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/chatgpt.svg);
+                  mask-image: url(../assets/img/providers/chatgpt.svg);
+                "
+              ></i
+              >ChatGPT <i>your plan</i></span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/anthropic.svg);
+                  mask-image: url(../assets/img/providers/anthropic.svg);
+                "
+              ></i
+              >Anthropic</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/openai.svg);
+                  mask-image: url(../assets/img/providers/openai.svg);
+                "
+              ></i
+              >OpenAI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/gemini.svg);
+                  mask-image: url(../assets/img/providers/gemini.svg);
+                "
+              ></i
+              >Google Gemini</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/openrouter.svg);
+                  mask-image: url(../assets/img/providers/openrouter.svg);
+                "
+              ></i
+              >OpenRouter</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/deepseek.svg);
+                  mask-image: url(../assets/img/providers/deepseek.svg);
+                "
+              ></i
+              >DeepSeek</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/mistral.svg);
+                  mask-image: url(../assets/img/providers/mistral.svg);
+                "
+              ></i
+              >Mistral AI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/xai.svg);
+                  mask-image: url(../assets/img/providers/xai.svg);
+                "
+              ></i
+              >xAI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/groq.svg);
+                  mask-image: url(../assets/img/providers/groq.svg);
+                "
+              ></i
+              >Groq</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/azure.svg);
+                  mask-image: url(../assets/img/providers/azure.svg);
+                "
+              ></i
+              >Azure OpenAI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/lmstudio.svg);
+                  mask-image: url(../assets/img/providers/lmstudio.svg);
+                "
+              ></i
+              >LM Studio <i>local</i></span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/ollama.svg);
+                  mask-image: url(../assets/img/providers/ollama.svg);
+                "
+              ></i
+              >Ollama <i>local</i></span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/llamacpp.svg);
+                  mask-image: url(../assets/img/providers/llamacpp.svg);
+                "
+              ></i
+              >llama.cpp <i>local</i></span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/chatgpt.svg);
+                  mask-image: url(../assets/img/providers/chatgpt.svg);
+                "
+              ></i
+              >ChatGPT <i>your plan</i></span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/anthropic.svg);
+                  mask-image: url(../assets/img/providers/anthropic.svg);
+                "
+              ></i
+              >Anthropic</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/openai.svg);
+                  mask-image: url(../assets/img/providers/openai.svg);
+                "
+              ></i
+              >OpenAI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/gemini.svg);
+                  mask-image: url(../assets/img/providers/gemini.svg);
+                "
+              ></i
+              >Google Gemini</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/openrouter.svg);
+                  mask-image: url(../assets/img/providers/openrouter.svg);
+                "
+              ></i
+              >OpenRouter</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/deepseek.svg);
+                  mask-image: url(../assets/img/providers/deepseek.svg);
+                "
+              ></i
+              >DeepSeek</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/mistral.svg);
+                  mask-image: url(../assets/img/providers/mistral.svg);
+                "
+              ></i
+              >Mistral AI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/xai.svg);
+                  mask-image: url(../assets/img/providers/xai.svg);
+                "
+              ></i
+              >xAI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/groq.svg);
+                  mask-image: url(../assets/img/providers/groq.svg);
+                "
+              ></i
+              >Groq</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/azure.svg);
+                  mask-image: url(../assets/img/providers/azure.svg);
+                "
+              ></i
+              >Azure OpenAI</span
+            >
+          </div>
+          <div class="marquee__row marquee__row--back">
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/together.svg);
+                  mask-image: url(../assets/img/providers/together.svg);
+                "
+              ></i
+              >Together AI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/fireworks.svg);
+                  mask-image: url(../assets/img/providers/fireworks.svg);
+                "
+              ></i
+              >Fireworks AI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/cerebras.svg);
+                  mask-image: url(../assets/img/providers/cerebras.svg);
+                "
+              ></i
+              >Cerebras</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/sambanova.svg);
+                  mask-image: url(../assets/img/providers/sambanova.svg);
+                "
+              ></i
+              >SambaNova</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/deepinfra.svg);
+                  mask-image: url(../assets/img/providers/deepinfra.svg);
+                "
+              ></i
+              >DeepInfra</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/novita.svg);
+                  mask-image: url(../assets/img/providers/novita.svg);
+                "
+              ></i
+              >Novita AI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/nebius.svg);
+                  mask-image: url(../assets/img/providers/nebius.svg);
+                "
+              ></i
+              >Nebius</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/moonshot.svg);
+                  mask-image: url(../assets/img/providers/moonshot.svg);
+                "
+              ></i
+              >Moonshot AI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/zai.svg);
+                  mask-image: url(../assets/img/providers/zai.svg);
+                "
+              ></i
+              >Z.AI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/dashscope.svg);
+                  mask-image: url(../assets/img/providers/dashscope.svg);
+                "
+              ></i
+              >Alibaba Model Studio</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/minimax.svg);
+                  mask-image: url(../assets/img/providers/minimax.svg);
+                "
+              ></i
+              >MiniMax</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/edenai.svg);
+                  mask-image: url(../assets/img/providers/edenai.svg);
+                "
+              ></i
+              >Eden AI</span
+            >
+            <span
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/opencodego.svg);
+                  mask-image: url(../assets/img/providers/opencodego.svg);
+                "
+              ></i
+              >OpenCode Go</span
+            >
+            <span>Any OpenAI-compatible server</span>
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/together.svg);
+                  mask-image: url(../assets/img/providers/together.svg);
+                "
+              ></i
+              >Together AI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/fireworks.svg);
+                  mask-image: url(../assets/img/providers/fireworks.svg);
+                "
+              ></i
+              >Fireworks AI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/cerebras.svg);
+                  mask-image: url(../assets/img/providers/cerebras.svg);
+                "
+              ></i
+              >Cerebras</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/sambanova.svg);
+                  mask-image: url(../assets/img/providers/sambanova.svg);
+                "
+              ></i
+              >SambaNova</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/deepinfra.svg);
+                  mask-image: url(../assets/img/providers/deepinfra.svg);
+                "
+              ></i
+              >DeepInfra</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/novita.svg);
+                  mask-image: url(../assets/img/providers/novita.svg);
+                "
+              ></i
+              >Novita AI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/nebius.svg);
+                  mask-image: url(../assets/img/providers/nebius.svg);
+                "
+              ></i
+              >Nebius</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/moonshot.svg);
+                  mask-image: url(../assets/img/providers/moonshot.svg);
+                "
+              ></i
+              >Moonshot AI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/zai.svg);
+                  mask-image: url(../assets/img/providers/zai.svg);
+                "
+              ></i
+              >Z.AI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/dashscope.svg);
+                  mask-image: url(../assets/img/providers/dashscope.svg);
+                "
+              ></i
+              >Alibaba Model Studio</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/minimax.svg);
+                  mask-image: url(../assets/img/providers/minimax.svg);
+                "
+              ></i
+              >MiniMax</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/edenai.svg);
+                  mask-image: url(../assets/img/providers/edenai.svg);
+                "
+              ></i
+              >Eden AI</span
+            >
+            <span aria-hidden="true"
+              ><i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(../assets/img/providers/opencodego.svg);
+                  mask-image: url(../assets/img/providers/opencodego.svg);
+                "
+              ></i
+              >OpenCode Go</span
+            >
+            <span aria-hidden="true">Any OpenAI-compatible server</span>
+          </div>
+        </div>
+        <p class="roast__fine">
+          Logos are trademarks of their owners and only name the providers Mokun works with.
+        </p>
+      </section>
+
+      <section class="statement shell" aria-label="What Mokun promises">
+        <p>
+          Your files stay on your computer. You pick the model — local, cloud, or the ChatGPT plan
+          you already pay for. And nothing is called done until it has been
+          <span class="brew">checked</span>.
+        </p>
+      </section>
+
+      <section class="hl" id="highlights" aria-labelledby="hl-title">
+        <div class="hl__head">
+          <h2 id="hl-title" class="rise">Hand it the pile.<br />Get the work back.</h2>
+        </div>
+        <div class="hl__track" tabindex="0" aria-label="Highlights">
+          <article class="hl__card" aria-label="1 of 5">
+            <div class="hl__text">
+              <span class="kicker">Documents</span>
+              <h3>Three quotes in. One decision out.</h3>
+              <p>
+                It reads every PDF in the folder, finds what one firm left out, and writes the order
+                for you.
+              </p>
+            </div>
+            <div class="hl__shot">
+              <img
+                src="../assets/img/shots/quotes-windows-crop-dark.webp"
+                width="2200"
+                height="1405"
+                alt="Mokun comparing three laptop quotes and recommending one"
+                loading="lazy"
+              />
+            </div>
+            <div class="hl__chips" aria-hidden="true">
+              <div class="note">
+                <span class="note__dot">✓</span><span>Read 3 PDFs<small>Quotes/</small></span>
+              </div>
+              <div class="note">
+                <span class="note__dot note__dot--live"></span
+                ><span>Found a €375 setup fee<small>left out of one headline price</small></span>
+              </div>
+              <div class="note">
+                <span class="note__dot">✓</span
+                ><span>Wrote 2 documents<small>Order · note for the office</small></span>
+              </div>
+            </div>
+          </article>
+          <article class="hl__card" aria-label="2 of 5">
+            <div class="hl__text">
+              <span class="kicker">Design</span>
+              <h3>Describe it. Watch it take shape.</h3>
+              <p>
+                Slides, a shop page, a dashboard, an invoice — from one sentence, out as PowerPoint,
+                PDF or HTML.
+              </p>
+            </div>
+            <div class="hl__fan" aria-hidden="true">
+              <img
+                src="../assets/img/shots/template-finance-report.webp"
+                width="720"
+                height="450"
+                alt=""
+                loading="lazy"
+              />
+              <img
+                src="../assets/img/shots/template-html-ppt-taste-editorial.webp"
+                width="720"
+                height="450"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <div class="hl__shot">
+              <img
+                src="../assets/img/shots/design-crop-dark.webp"
+                width="2000"
+                height="1440"
+                alt="Design mode with the formats Mokun can make"
+                loading="lazy"
+              />
+            </div>
+            <div class="hl__chips" aria-hidden="true">
+              <div class="note">
+                <span class="note__dot">✓</span
+                ><span>147 templates<small>or your own design system</small></span>
+              </div>
+              <div class="note">
+                <span class="note__dot">✓</span
+                ><span>Export anywhere<small>PowerPoint · PDF · HTML · video</small></span>
+              </div>
+            </div>
+          </article>
+          <article class="hl__card" aria-label="3 of 5">
+            <div class="hl__text">
+              <span class="kicker">Code</span>
+              <h3>Fixed — and proven fixed.</h3>
+              <p>
+                It finds the cause, changes the code, runs the tests and clicks through the page
+                before it says done.
+              </p>
+            </div>
+            <div class="hl__shot">
+              <img
+                src="../assets/img/shots/code-crop-dark.webp"
+                width="2000"
+                height="1440"
+                alt="Code mode: the bug's cause, the changes and the checks that ran"
+                loading="lazy"
+              />
+            </div>
+            <div class="hl__chips" aria-hidden="true">
+              <div class="note">
+                <span class="note__dot note__dot--live"></span
+                ><span>Cause found<small>Safari before 16.4</small></span>
+              </div>
+              <div class="note">
+                <span class="note__dot">✓</span
+                ><span>9 tests passed<small>npm test -- price</small></span>
+              </div>
+              <div class="note">
+                <span class="note__dot">✓</span
+                ><span>Checkout clicked through<small>in its own browser</small></span>
+              </div>
+            </div>
+          </article>
+          <article class="hl__card" aria-label="4 of 5">
+            <div class="hl__text">
+              <span class="kicker">Automations</span>
+              <h3>Refills on a schedule.</h3>
+              <p>
+                Write it once. It runs every Monday, when a file lands in a folder, or when you call
+                it in any chat.
+              </p>
+            </div>
+            <div class="hl__shot">
+              <img
+                src="../assets/img/shots/automation-dark.webp"
+                width="2000"
+                height="1344"
+                alt="An automation that runs every Monday at 8:00"
+                loading="lazy"
+              />
+            </div>
+            <div class="hl__chips" aria-hidden="true">
+              <div class="note">
+                <span class="note__dot note__dot--live"></span
+                ><span>Every Monday · 8:00<small>runs on its own</small></span>
+              </div>
+              <div class="note">
+                <span class="note__dot">✓</span
+                ><span>Dry run first<small>see it before it acts</small></span>
+              </div>
+            </div>
+          </article>
+          <article class="hl__card" aria-label="5 of 5">
+            <div class="hl__text">
+              <span class="kicker">Private by default</span>
+              <h3>Your files never leave the house.</h3>
+              <p>
+                Fifty-two receipts sorted for the tax return by a model running on the Mac itself.
+                Offline and free.
+              </p>
+            </div>
+            <div class="hl__shot">
+              <img
+                src="../assets/img/shots/receipts-crop-dark.webp"
+                width="2000"
+                height="1440"
+                alt="Receipts sorted into categories with totals"
+                loading="lazy"
+              />
+            </div>
+            <div class="hl__chips" aria-hidden="true">
+              <div class="note">
+                <span class="note__dot">✓</span
+                ><span>52 files sorted<small>PDFs and phone photos</small></span>
+              </div>
+              <div class="note">
+                <span class="note__dot note__dot--live"></span
+                ><span>Running on this Mac<small>no cloud, no upload</small></span>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="hl__controls">
+          <div class="hl__dots" role="group" aria-label="Choose a highlight">
+            <button type="button" aria-label="Documents"></button>
+            <button type="button" aria-label="Design"></button>
+            <button type="button" aria-label="Code"></button>
+            <button type="button" aria-label="Automations"></button>
+            <button type="button" aria-label="Private by default"></button>
+          </div>
+          <button class="hl__play" type="button" aria-label="Pause">
+            <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true">
+              <rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor" />
+              <rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="shell" aria-label="Mokun in numbers">
+        <div class="stats">
+          <div class="rise"><b data-count="27">27</b><span>model providers</span></div>
+          <div class="rise" style="--i: 1">
+            <b data-count="77">77</b><span>connectors over MCP</span>
+          </div>
+          <div class="rise" style="--i: 2">
+            <b data-count="147">147</b><span>design templates</span>
+          </div>
+          <div class="rise" style="--i: 3">
+            <b data-count="16">16</b><span>sub-agents at once</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="features" aria-labelledby="features-title">
+        <div class="head head--center">
+          <h2 id="features-title" class="rise">Everything in one place.</h2>
+        </div>
+        <div class="bento">
+          <article class="tile tile--wide rise">
+            <div class="tile__text">
+              <span class="kicker">Sub-agents</span>
+              <h3>A double shot of help.</h3>
+              <p>
+                Hand off the side jobs — up to 16 helpers at once, each in its own git worktree.
+                Named Cortado, Latte and friends.
+              </p>
+            </div>
+            <div class="tile__media">
+              <img
+                src="../assets/img/shots/sub-agents-dark.webp"
+                width="1800"
+                height="887"
+                loading="lazy"
+                alt="Sub-agents at work and one report"
+              />
+            </div>
+          </article>
+          <article class="tile tile--tall rise" style="--i: 1">
+            <div class="tile__text">
+              <span class="kicker">iPhone</span>
+              <h3>Your workspace, to go.</h3>
+              <p>
+                The iPhone app talks to Mokun on your computer — same models, files and projects.
+                Type, dictate or just talk.
+              </p>
+            </div>
+            <div class="tile__phone">
+              <img
+                src="../assets/img/shots/phone-drawer-dark.webp"
+                width="800"
+                height="1739"
+                loading="lazy"
+                alt="The iPhone app's list of chats"
+              />
+            </div>
+          </article>
+          <article class="tile rise">
+            <div class="tile__text">
+              <span class="kicker">Done gate</span>
+              <h3>Done means checked.</h3>
+              <p>No “done” until fresh checks pass.</p>
+            </div>
+            <ul class="checks" aria-label="Checks before done">
+              <li style="--i: 0">Typecheck <small>0 errors</small></li>
+              <li style="--i: 1">Affected tests <small>9 passed</small></li>
+              <li style="--i: 2">Checkout clicked through <small>ok</small></li>
+            </ul>
+          </article>
+          <article class="tile tile--small rise" style="--i: 1">
+            <div class="tile__text">
+              <span class="kicker">Local models</span>
+              <h3>Made for the model on your laptop.</h3>
+              <p>It reuses what your local server already computed, so every turn stays quick.</p>
+            </div>
+            <div class="bars" aria-hidden="true">
+              <i style="--i: 0; --w: 34%; --hit: 0%"></i>
+              <i style="--i: 1; --w: 46%; --hit: 74%"></i>
+              <i style="--i: 2; --w: 61%; --hit: 75%"></i>
+              <i style="--i: 3; --w: 70%; --hit: 87%"></i>
+            </div>
+          </article>
+          <article class="tile tile--small rise" style="--i: 1">
+            <div class="tile__text">
+              <span class="kicker">Voice</span>
+              <h3>Talk it through.</h3>
+              <p>Dictate, have answers read aloud, or talk hands-free.</p>
+            </div>
+            <div class="wave" aria-hidden="true">
+              <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i
+              ><i style="--i: 3"></i><i style="--i: 4"></i><i style="--i: 5"></i
+              ><i style="--i: 6"></i><i style="--i: 7"></i><i style="--i: 8"></i
+              ><i style="--i: 9"></i><i style="--i: 10"></i><i style="--i: 11"></i>
+            </div>
+          </article>
+          <article class="tile tile--wide rise">
+            <div class="tile__text">
+              <span class="kicker">Design</span>
+              <h3>Start from 147 templates — or your own brand.</h3>
+              <p>
+                Import a design system from a website, a GitHub folder or Figma. Templates from the
+                open-source OpenDesign project.
+              </p>
+            </div>
+            <div class="belt" aria-hidden="true">
+              <div>
+                <img
+                  src="../assets/img/shots/template-html-ppt-taste-editorial.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-meeting-notes.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-finance-report.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-invoice.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-mobile-app.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-magazine-poster.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-html-ppt-taste-editorial.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-meeting-notes.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-finance-report.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-invoice.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-mobile-app.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+                <img
+                  src="../assets/img/shots/template-magazine-poster.webp"
+                  width="720"
+                  height="450"
+                  alt=""
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </article>
+          <article class="tile tile--wide rise">
+            <div class="tile__text">
+              <span class="kicker">Safety</span>
+              <h3>Safe by design.</h3>
+              <p>
+                Commands run in the operating system’s sandbox, offline by default. Every change is
+                a checkpoint you can rewind.
+              </p>
+            </div>
+            <div class="shield">
+              <span>OS sandbox</span><span>Secrets stay closed</span
+              ><span>Ask before edits — or full auto</span><span>Rewind any message</span
+              ><span>No account</span><span>No usage reporting</span>
+            </div>
+          </article>
+          <article class="tile rise" style="--i: 1">
+            <div class="tile__text">
+              <span class="kicker">Switch over</span>
+              <h3>Bring your chats.</h3>
+              <p>
+                Import your history from ChatGPT or Claude, and keep using your ChatGPT plan inside
+                Mokun.
+              </p>
+            </div>
+            <div class="move" aria-hidden="true">
+              <div class="src">
+                <span
+                  ><i
+                    class="logo"
+                    style="
+                      -webkit-mask-image: url(../assets/img/providers/chatgpt.svg);
+                      mask-image: url(../assets/img/providers/chatgpt.svg);
+                      width: 16px;
+                      height: 16px;
+                    "
+                  ></i
+                  >ChatGPT</span
+                >
+                <span
+                  ><i
+                    class="logo"
+                    style="
+                      -webkit-mask-image: url(../assets/img/providers/anthropic.svg);
+                      mask-image: url(../assets/img/providers/anthropic.svg);
+                      width: 16px;
+                      height: 16px;
+                    "
+                  ></i
+                  >Claude</span
+                >
+              </div>
+              <i class="flow"></i>
+              <img src="../assets/img/logo-256.png" alt="" width="54" height="54" />
+            </div>
+          </article>
+          <article class="tile tile--wide rise">
+            <div class="tile__text">
+              <span class="kicker">Your browser</span>
+              <h3>Works in your own Chrome.</h3>
+              <p>
+                The extension hands Mokun exactly the tabs you pick — signed in as you. Chrome, Edge
+                and Brave.
+              </p>
+            </div>
+            <div class="tile__media tile__media--short">
+              <img
+                src="../assets/img/shots/extension-dark.webp"
+                width="1520"
+                height="1240"
+                loading="lazy"
+                alt="The Mokun extension asking which tabs to share"
+              />
+            </div>
+          </article>
+          <article class="tile rise" style="--i: 1">
+            <div class="tile__text">
+              <span class="kicker">Open source</span>
+              <h3>Apache 2.0.</h3>
+              <p>
+                Every line on GitHub — plus <code>mokun exec</code> for scripts and CI, and an MCP
+                server for other agents.
+              </p>
+            </div>
+            <div class="term" aria-hidden="true">
+              <div>
+                <b>$</b> mokun exec <span class="typed">"sort the receipts in ./2026"</span
+                ><span class="caret"></span>
+              </div>
+              <small>✓ done · Receipts 2026.xlsx</small>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="family" id="devices" aria-labelledby="devices-title">
+        <div class="shell">
+          <h2 id="devices-title" class="rise">On your Mac, your PC and your phone.</h2>
+          <p class="rise" style="--i: 1">
+            One Mokun does the work. The same chats, projects and files wherever you open it — and
+            it can even work in your own browser.
+          </p>
+          <div class="os-switch rise" style="--i: 2" role="tablist" aria-label="Desktop platform">
+            <button role="tab" aria-selected="true" data-os="0">
+              <svg aria-hidden="true"><use href="../assets/img/icons.svg#i-apple-logo" /></svg>macOS
+            </button>
+            <button role="tab" aria-selected="false" data-os="1">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" rx="1.5" fill="currentColor" />
+                <rect x="13" y="3" width="8" height="8" rx="1.5" fill="currentColor" />
+                <rect x="3" y="13" width="8" height="8" rx="1.5" fill="currentColor" />
+                <rect x="13" y="13" width="8" height="8" rx="1.5" fill="currentColor" /></svg
+              >Windows
+            </button>
+            <button role="tab" aria-selected="false" data-os="2">
+              <svg aria-hidden="true"><use href="../assets/img/icons.svg#i-linux-logo" /></svg>Linux
+            </button>
+          </div>
+          <p
+            class="family__caption"
+            aria-live="polite"
+            data-captions='["The native app for Apple silicon and macOS 26.","The same app for Windows on x64 and ARM — one installer that keeps itself up to date.","The same app for Linux on x64 and ARM, as .deb or .rpm."]'
+          >
+            The native app for Apple silicon and macOS 26.
+          </p>
+          <div class="scene3">
+            <div class="laptop rise">
+              <div class="laptop__screen">
+                <div class="laptop__view">
+                  <img
+                    data-on
+                    src="../assets/img/shots/quotes-dark.webp"
+                    width="2400"
+                    height="1500"
+                    alt="Mokun on macOS"
+                    loading="lazy"
+                  />
+                  <img
+                    src="../assets/img/shots/quotes-windows-dark.webp"
+                    width="2400"
+                    height="1500"
+                    alt="Mokun on Windows"
+                    loading="lazy"
+                  />
+                  <img
+                    src="../assets/img/shots/quotes-linux-dark.webp"
+                    width="2400"
+                    height="1500"
+                    alt="Mokun on Linux"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+              <div class="laptop__base"></div>
+            </div>
+            <figure class="scene3__browser rise" style="--i: 1">
+              <div class="browser__clip">
+                <div class="browser__bar">
+                  <i></i><i></i><i></i><span>Mokun — choose the tabs it may use</span>
+                </div>
+                <img
+                  src="../assets/img/shots/extension-dark.webp"
+                  width="1520"
+                  height="1240"
+                  alt="The Mokun extension asking which tabs to share"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>Chrome · Edge · Brave</figcaption>
+            </figure>
+            <figure class="scene3__phone rise" style="--i: 2">
+              <img
+                src="../assets/img/shots/phone-chat-dark.webp"
+                width="800"
+                height="1739"
+                alt="Mokun on iPhone with a drafted email"
+                loading="lazy"
+              />
+              <figcaption>iPhone</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" aria-label="Download">
+        <div
+          class="download"
+          id="download"
+          data-repo="mokun-app/mokun"
+          data-labels='{"downloadFor":"Download for {os}","version":"Version {version} · {date}","os":{"mac":"macOS","windows":"Windows","linux":"Linux"},"arm":"ARM","x64":"x64"}'
+        >
+          <span class="kicker">Download</span>
+          <h2>Free. Open source. <em class="brew">Yours.</em></h2>
+          <p>
+            Open source under Apache 2.0. Desktop downloads come from the GitHub releases; the
+            iPhone app comes through the App Store.
+          </p>
+          <a
+            class="btn btn--primary"
+            data-download-primary
+            href="https://github.com/mokun-app/mokun/releases"
+          >
+            <svg class="icon" aria-hidden="true">
+              <use href="../assets/img/icons.svg#i-download-simple" /></svg
+            ><span data-download-primary-label>All releases on GitHub</span>
+          </a>
+          <p class="download__status" data-download-status>
+            The first release is almost ready. When it’s out, the right download for your computer
+            appears here.
+          </p>
+          <div class="download__art" aria-hidden="true">
+            <img
+              src="../assets/img/shots/phone-chat-dark.webp"
+              width="800"
+              height="1739"
+              alt=""
+              loading="lazy"
+            />
+          </div>
+          <ul class="platform-list">
+            <li data-platform="mac">
+              <svg class="os" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-apple-logo" />
+              </svg>
+              <h3>macOS</h3>
+              <p>Apple silicon, macOS 26</p>
+              <div class="links" data-links><span>Soon</span></div>
+            </li>
+            <li data-platform="windows">
+              <svg class="os" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" rx="1.5" fill="currentColor" />
+                <rect x="13" y="3" width="8" height="8" rx="1.5" fill="currentColor" />
+                <rect x="3" y="13" width="8" height="8" rx="1.5" fill="currentColor" />
+                <rect x="13" y="13" width="8" height="8" rx="1.5" fill="currentColor" />
+              </svg>
+              <h3>Windows</h3>
+              <p>x64 or ARM</p>
+              <div class="links" data-links><span>Soon</span></div>
+            </li>
+            <li data-platform="linux">
+              <svg class="os" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-linux-logo" />
+              </svg>
+              <h3>Linux</h3>
+              <p>.deb or .rpm, x64 or ARM</p>
+              <div class="links" data-links><span>Soon</span></div>
+            </li>
+            <li data-platform="iphone">
+              <svg class="os" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-device-mobile" />
+              </svg>
+              <h3>iPhone</h3>
+              <p>iOS 26, paired with your computer</p>
+              <div class="links" data-links><span>Soon on the App Store</span></div>
+            </li>
+            <li data-platform="chrome">
+              <svg class="os" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-browser" />
+              </svg>
+              <h3>Chrome extension</h3>
+              <p>Chrome, Edge or Brave</p>
+              <div class="links" data-links><span>Soon on the Chrome Web Store</span></div>
+            </li>
+          </ul>
+          <p class="download__source">
+            Prefer to build it yourself?
+            <a href="https://github.com/mokun-app/mokun"
+              >Source and build steps are on GitHub.</a
+            >
+          </p>
+        </div>
+      </section>
+
+      <section class="section shell" id="faq" aria-labelledby="faq-title" style="padding-top: 0">
+        <div class="head head--center">
+          <span class="kicker">FAQ</span>
+          <h2 id="faq-title">Questions, answered.</h2>
+        </div>
+        <div class="faq">
+          <details open>
+            <summary>What does it cost?</summary>
+            <p>
+              Nothing. Mokun is open source under Apache 2.0. A cloud model bills you for what you
+              use; your ChatGPT plan or a model on your own computer costs nothing extra.
+            </p>
+          </details>
+          <details>
+            <summary>Why not just ChatGPT?</summary>
+            <p>
+              For a quick answer, a chat app is fine. Mokun is for getting the work done: it works
+              in your folders, leaves finished files, runs on a schedule and checks its own result.
+              And it can use your ChatGPT plan.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need to know how to code?</summary>
+            <p>
+              No. Most of what people hand Mokun is documents, research, spreadsheets and email.
+              Code is one of its modes, not the point of it.
+            </p>
+          </details>
+          <details>
+            <summary>What do I need?</summary>
+            <p>
+              A Mac with Apple silicon and macOS 26, or a Windows or Linux PC (x64 or ARM) — plus
+              one way to a model: your ChatGPT plan, an API key, or a local model with LM Studio,
+              Ollama or llama.cpp.
+            </p>
+          </details>
+          <details>
+            <summary>What leaves my machine?</summary>
+            <p>
+              Only what you send to a model provider or a tool you switched on. No Mokun account, no
+              usage reporting.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="shell">
+        <div class="foot__grid">
+          <div class="foot__brand">
+            <a class="brand" href="./"
+              ><img src="../assets/img/logo-256.png" alt="" width="28" height="28" />Mokun</a
+            >
+            <p>Coffee first, then magic. An open-source AI workspace for your own computer.</p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="#highlights">Highlights</a></li>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#devices">Devices</a></li>
+              <li><a href="#download">Download</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Open source</h4>
+            <ul>
+              <li><a href="https://github.com/mokun-app/mokun">GitHub</a></li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun/blob/main/LICENSE"
+                  >Apache 2.0 license</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun#quick-start"
+                  >Build from source</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Company</h4>
+            <ul>
+              <li><a href="mailto:hello@mokun.app">Contact</a></li>
+              <li><a href="../impressum.html">Impressum</a></li>
+              <li><a href="../privacy.html">Datenschutz</a></li>
+              <li><a href="../">Classic page</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot__fine">
+          <span>© 2026 Mokun · Open source, Apache 2.0</span>
+          <span>Provider logos are trademarks of their owners. Gemini mark via svgstack.com.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

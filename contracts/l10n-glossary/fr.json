@@ -1,0 +1,423 @@
+{
+  "$comment": "French UI glossary for every client catalog (Mac/iOS String Catalogs, Tauri sections, runtime display catalog). `terms` and `style` guide translators; `checks` are enforced on every French string by scripts/release/l10n-glossary.inventory.test.mjs. See docs/Localization.md.",
+  "locale": "fr",
+  "register": "Formal \"vous\" everywhere, including the prompts the Design tab sends to the model on the user's behalf. Buttons and menu items are infinitives (\"Enregistrer\", \"Supprimer le chat\"); help text uses the vous imperative (\"Choisissez\").",
+  "style": [
+    "Sentence case. No English Title Case.",
+    "Typography: narrow no-break space U+202F before ; ? ! and inside « » ; no-break space U+00A0 (or U+202F) before :. Apostrophe ’ (never '). Ellipsis …. \"40 %\" and \"3 Go\" with U+00A0.",
+    "Counts are natural plurals (\"3 lignes · 5 colonnes\"), never label-colon workarounds. In String Catalogs use the same plural substitutions as English; CLDR \"many\" takes \"de\" (\"1 000 000 de fichiers\").",
+    "Developer terms stay English: runtime, hook, skill (masculine: le skill, les skills installés), worktree, diff, commit, prompt, stack, reranker, tokens (LLM).",
+    "Platform words: Mac/iPhone follow Apple (\"Réglages\", \"Retour\", \"Finder\"); the Tauri client on Windows/Linux says \"Paramètres\", \"Entrée\", \"Explorateur\"."
+  ],
+  "terms": [
+    {
+      "id": "chat",
+      "en": "chat",
+      "use": "chat (le)",
+      "notes": "Not \"conversation\"/\"discussion\"/\"session\" for the object; \"session\" only in technical budget text, \"conversation\" only for the message history."
+    },
+    {
+      "id": "session",
+      "en": "session",
+      "use": "session",
+      "notes": "Technical budget text only."
+    },
+    {
+      "id": "turn",
+      "en": "turn",
+      "use": "tour",
+      "notes": "Never \"étape\" (that is step). In hints prefer \"dès que la réponse en cours est terminée\"."
+    },
+    {
+      "id": ["step", "run"],
+      "en": "step / run",
+      "use": "étape / exécution"
+    },
+    {
+      "id": "steer",
+      "en": "steer (send a queued message into the running agent now)",
+      "use": "Envoyer maintenant · Envoi immédiat… · Impossible d’envoyer maintenant"
+    },
+    {
+      "id": "steer-verdict",
+      "en": "steer (harness verdict: steer / block / deny)",
+      "use": "Réorienter / bloquer / refuser"
+    },
+    {
+      "id": "queue",
+      "en": "queue / queued",
+      "use": "Mettre en file d’attente / En file d’attente",
+      "notes": "\"En attente\" is waiting."
+    },
+    {
+      "id": "follow-ups",
+      "en": "suggested follow-ups",
+      "use": "Suites suggérées"
+    },
+    {
+      "id": "composer",
+      "en": "composer",
+      "use": "champ de saisie",
+      "notes": "Never \"compositeur\" (a music composer)."
+    },
+    {
+      "id": "tool",
+      "en": "tool",
+      "use": "outil"
+    },
+    {
+      "id": "skill",
+      "en": "skill",
+      "use": "le skill (masculine)"
+    },
+    {
+      "id": "hook",
+      "en": "hook",
+      "use": "hook (le)"
+    },
+    {
+      "id": "runtime",
+      "en": "runtime",
+      "use": "runtime (le)"
+    },
+    {
+      "id": "sandbox",
+      "en": "sandbox",
+      "use": "bac à sable"
+    },
+    {
+      "id": "checkpoint",
+      "en": "checkpoint",
+      "use": "point de contrôle"
+    },
+    {
+      "id": "memory",
+      "en": "memory (feature) / a memory",
+      "use": "mémoire / souvenir"
+    },
+    {
+      "id": "connector",
+      "en": "connector / custom connector",
+      "use": "connecteur / connecteur personnalisé"
+    },
+    {
+      "id": ["project", "provider"],
+      "en": "project / provider",
+      "use": "projet / fournisseur"
+    },
+    {
+      "id": "artifact",
+      "en": "file",
+      "use": "fichier"
+    },
+    {
+      "id": "agent",
+      "en": "agent",
+      "use": "agent"
+    },
+    {
+      "id": "sub-agent",
+      "en": "sub-agent",
+      "use": "sous-agent"
+    },
+    {
+      "id": "automation",
+      "en": "automation",
+      "use": "automatisation / automatisations"
+    },
+    {
+      "id": "browser_pane",
+      "en": "browser pane",
+      "use": "panneau du navigateur",
+      "notes": "Pas « volet »."
+    },
+    {
+      "id": "browser_flow",
+      "en": "flow",
+      "use": "parcours / parcours"
+    },
+    {
+      "id": "browser_extension",
+      "en": "browser extension",
+      "use": "extension de navigateur"
+    },
+    {
+      "id": "pairing",
+      "en": "pairing",
+      "use": "association / associer",
+      "notes": "Révoquer : « Révoquer l’association »."
+    },
+    {
+      "id": "trigger",
+      "en": "trigger",
+      "use": "déclencheur"
+    },
+    {
+      "id": "grant",
+      "en": "allowed when unattended",
+      "use": "autorisé sans surveillance"
+    },
+    {
+      "id": "handle",
+      "en": "handle",
+      "use": "identifiant"
+    },
+    {
+      "id": "dry-run",
+      "en": "dry run",
+      "use": "Simulation",
+      "notes": "Short form « Simulation ». Never « Essai à blanc » or « Essai » alone: those read like the real test run."
+    },
+    {
+      "id": "test-run",
+      "en": "test run (real)",
+      "use": "Exécution de test (réelle)",
+      "notes": "Its side effects really happen; always distinct from « Simulation »."
+    },
+    {
+      "id": "approve",
+      "en": "approval / permission / trust",
+      "use": "approbation / autorisation / faire confiance"
+    },
+    {
+      "id": "permission-rules",
+      "en": "allow / ask / deny",
+      "use": "Autoriser / Confirmer / Refuser"
+    },
+    {
+      "id": "download",
+      "en": "download",
+      "use": "télécharger"
+    },
+    {
+      "id": "import-export",
+      "en": "import / export",
+      "use": "importer / exporter"
+    },
+    {
+      "id": "index",
+      "en": "searchable / indexed",
+      "use": "indexé / disponible dans la recherche",
+      "notes": "Not \"consultable\" (= viewable)."
+    },
+    {
+      "id": "check-tick",
+      "en": "check (tick a checkbox)",
+      "use": "cocher"
+    },
+    {
+      "id": "theme",
+      "en": "theme",
+      "use": "thème"
+    },
+    {
+      "id": "design-brief",
+      "en": "design brief",
+      "use": "brief"
+    },
+    {
+      "id": "keep-working",
+      "en": "keep working in Mokun",
+      "use": "Continuer dans Mokun"
+    },
+    {
+      "id": "save-to-project",
+      "en": "save to project / in project",
+      "use": "Enregistrer dans le projet / Enregistrer dans la bibliothèque (action) / Dans le projet, Dans la bibliothèque (état) / Seulement dans son chat",
+      "notes": "Jamais « conserver », « épingler » ni « copier »."
+    },
+    {
+      "id": "fork",
+      "en": "fork (a chat)",
+      "use": "Créer une branche"
+    },
+    {
+      "id": "discard",
+      "en": "discard",
+      "use": "Abandonner",
+      "notes": "\"Annuler\" is cancel/undo."
+    },
+    {
+      "id": "companion-pane",
+      "en": "iOS Companion (Mac settings pane)",
+      "use": "App compagnon iOS",
+      "notes": "The iPhone app's own name stays \"Mokun Companion\"."
+    },
+    {
+      "id": "tokens",
+      "en": "tokens (LLM)",
+      "use": "tokens",
+      "notes": "\"jeton\" only for access / pairing tokens; design tokens stay \"design tokens\"."
+    },
+    {
+      "id": "plan",
+      "en": "plan / plan mode",
+      "use": "plan / mode plan"
+    },
+    {
+      "id": "thinking",
+      "en": "thinking",
+      "use": "réflexion / Réfléchit…"
+    },
+    {
+      "id": "platform-edit",
+      "en": "undo / paste (menus)",
+      "use": "Annuler / Coller (Apple and Windows/Linux alike)"
+    },
+    {
+      "id": "platform-settings",
+      "en": "Settings / Return key",
+      "use": "Apple: Réglages, Retour · Windows/Linux: Paramètres, Entrée"
+    },
+    {
+      "en": "API key",
+      "use": "clé d’API"
+    },
+    {
+      "en": "duplicate",
+      "use": "Dupliquer"
+    },
+    {
+      "en": "split view",
+      "use": "Côte à côte"
+    },
+    {
+      "en": "bar chart",
+      "use": "Graphique à barres"
+    },
+    {
+      "en": "incognito",
+      "use": "chat incognito"
+    },
+    {
+      "en": "upload",
+      "use": "envoyer"
+    },
+    {
+      "en": "Local-first",
+      "use": "Priorité au local"
+    },
+    {
+      "en": "Not now",
+      "use": "Plus tard"
+    },
+    {
+      "en": "Rate limited",
+      "use": "Limite de débit atteinte"
+    },
+    {
+      "id": "open-source-licenses",
+      "en": "open-source licenses",
+      "use": "Licences open source"
+    },
+    {
+      "id": "board",
+      "en": "board",
+      "use": "tableau",
+      "notes": "Never „planche“. The whiteboard document is „tableau blanc“."
+    },
+    {
+      "id": "talk-mode",
+      "en": "talk mode",
+      "use": "mode conversation",
+      "notes": "Lire un message est « lecture à voix haute »."
+    },
+    {
+      "id": "model-terms",
+      "en": "terms for bundled models",
+      "use": "conditions des modèles fournis"
+    }
+  ],
+  "checks": [
+    {
+      "id": "dry-run-term",
+      "pattern": "(?<!\\p{L})essai à blanc(?!\\p{L})",
+      "flags": "iu",
+      "fix": "dry run = \"Simulation\"; the real test run is \"Exécution de test (réelle)\""
+    },
+    {
+      "id": "tutoiement",
+      "pattern": "(?<!\\p{L})(tu|toi|tes)(?!\\p{L})|(?<!\\p{L})t’|(?<!\\p{L})ton (approbation|projet|choix|dossier)|(?<!\\p{L})ta (demande|réponse)",
+      "flags": "u",
+      "fix": "vous / votre / vos"
+    },
+    {
+      "id": "composer-term",
+      "pattern": "compositeur",
+      "flags": "i",
+      "fix": "champ de saisie"
+    },
+    {
+      "id": "searchable-term",
+      "pattern": "consultable",
+      "flags": "i",
+      "fix": "indexé / disponible dans la recherche"
+    },
+    {
+      "id": "steer-term",
+      "pattern": "^Insérer$|Insertion…|d’insérer le message|en cours d’insertion|ne peuvent pas être insérées|Insérer dans le tour|^Orienter",
+      "fix": "Envoyer maintenant / Réorienter (verdict)"
+    },
+    {
+      "id": "skill-gender",
+      "pattern": "\\b(la|cette|une|de la) skill\\b|skills (installées|désactivées|activées)|toutes les skills",
+      "flags": "i",
+      "fix": "le skill (masculine)"
+    },
+    {
+      "id": "sandbox-term",
+      "pattern": "\\b(en|la|le|du|hors) sandbox\\b",
+      "flags": "i",
+      "fix": "bac à sable"
+    },
+    {
+      "id": "reranker-term",
+      "pattern": "reclasseur",
+      "flags": "i",
+      "fix": "reranker"
+    },
+    {
+      "id": "api-key",
+      "pattern": "clés? API\\b",
+      "fix": "clé d’API"
+    },
+    {
+      "id": "check-models",
+      "pattern": "Vérifiez des modèles|modèles vérifiés",
+      "fix": "cocher"
+    },
+    {
+      "id": "companion-label",
+      "pattern": "iOS Companion",
+      "fix": "App compagnon iOS"
+    },
+    {
+      "id": "tauri-settings",
+      "pattern": "Réglages",
+      "surfaces": ["tauri"],
+      "fix": "Windows/Linux: Paramètres"
+    },
+    {
+      "id": "tauri-return-key",
+      "pattern": "\\(Retour\\)",
+      "surfaces": ["tauri"],
+      "fix": "(Entrée)"
+    },
+    {
+      "id": "space-before-punct",
+      "pattern": "[^\\s\\u00a0\\u202f][ ][;?!»]|[^\\s\\u00a0\\u202f/][ ]:(\\s|$)|« ",
+      "except": "https?:|[{}]|\":",
+      "fix": "U+202F before ; ? ! » and after «, U+00A0 before :"
+    },
+    {
+      "id": "straight-apostrophe",
+      "pattern": "[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]",
+      "fix": "’"
+    },
+    {
+      "id": "ascii-ellipsis",
+      "pattern": "\\.\\.\\.",
+      "fix": "…"
+    }
+  ]
+}

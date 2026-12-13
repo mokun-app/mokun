@@ -1,0 +1,201 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach } from "vitest";
+import { ProvidersView } from "./ProvidersView.js";
+import type { ProviderActions, ProviderSettingsActions } from "./provider-actions.js";
+import type { ConnectedProviderRow } from "../../domain/connected-providers.js";
+
+afterEach(cleanup);
+
+const entry = (id: string, name: string, patch: Record<string, unknown> = {}) => ({
+  id,
+  name,
+  description: `${name} models`,
+  isLocal: false,
+  requiresApiKey: true,
+  defaultBaseUrl: "",
+  isActive: false,
+  keyedCredentials: true,
+  ...patch
+});
+
+const entries = [
+  entry("lmstudio", "LM Studio", { isLocal: true, isActive: true, keyedCredentials: undefined }),
+  entry("anthropic", "Anthropic")
+];
+
+const connected: ConnectedProviderRow[] = [
+  {
+    provider: "lmstudio",
+    label: "LM Studio",
+    kind: "local",
+    enabledModelCount: 2,
+    credential: "notRequired",
+    isLive: true
+  },
+  {
+    provider: "anthropic",
+    label: "Anthropic",
+    kind: "apiKey",
+    enabledModelCount: 1,
+    credential: "rejected",
+    isLive: false
+  }
+];
+
+function actions(patch: Partial<ProviderActions> = {}): ProviderActions {
+  return {
+    list: async () => entries,
+    test: async () => ({ success: true, models: ["m1"] }),
+    getModels: async () => ({ models: ["qwen", "gemma"] }),
+    discoverLocalServers: async () => [],
+    removeProvider: async () => ({ switchedTo: null }),
+    ...patch
+  };
+}
+
+function settings(
+  save = vi.fn(async (_next: Record<string, unknown>) => undefined)
+): ProviderSettingsActions {
+  return {
+    load: async () => ({
+      provider: "lmstudio",
+      lmStudioBaseUrl: "http://127.0.0.1:1234/v1",
+      enabledModels: [
+        { provider: "lmstudio", model: "qwen" },
+        { provider: "lmstudio", model: "gemma" },
+        { provider: "anthropic", model: "sonnet" }
+      ]
+    }),
+    save
+  };
+}
+
+function view(props: Partial<Parameters<typeof ProvidersView>[0]> = {}) {
+  return (
+    <ProvidersView
+      mode="light"
+      actions={actions()}
+      settingsActions={settings()}
+      credentialBridge={null}
+      platform="windows"
+      activeModel="qwen"
+      availableModels={["qwen"]}
+      connectedProviders={connected}
+      onChanged={() => {}}
+      {...props}
+    />
+  );
+}
+
+describe("ProvidersView", () => {
+  it("lists All models and the connected providers with their state in words", async () => {
+    render(view());
+    const list = await screen.findByRole("listbox", { name: "Providers" });
+    const options = within(list).getAllByRole("option");
+    expect(options.map((o) => o.getAttribute("aria-label"))).toEqual([
+      "All models, 3 models",
+      "LM Studio, On this PC · 2 models, In use, selected",
+      "Anthropic, Key rejected · 1 model paused"
+    ]);
+    expect(screen.queryByRole("button", { name: "Save provider settings" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Fetch models" })).toBeNull();
+  });
+
+  it("saves a valid address when focus leaves, and shows an invalid one without saving", async () => {
+    const save = vi.fn(async (_next: Record<string, unknown>) => undefined);
+    render(view({ settingsActions: settings(save) }));
+    const field = (await screen.findByLabelText("Base URL")) as HTMLInputElement;
+    fireEvent.change(field, { target: { value: "http://127.0.0.1:99999/v1" } });
+    fireEvent.blur(field);
+    expect(await screen.findByText(/Port must be between 1 and 65535/)).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: "http://127.0.0.1:8080/v1" } });
+    fireEvent.blur(field);
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0]?.[0]).toMatchObject({ lmStudioBaseUrl: "http://127.0.0.1:8080/v1" });
+  });
+
+  it("selects a provider with the arrow keys and shows its paused model", async () => {
+    const bridge = {
+      status: async (keys: string[]) =>
+        keys.map((key) => ({ key, present: true, persistent: true })),
+      set: async () => undefined,
+      clear: async () => undefined
+    };
+    render(view({ credentialBridge: bridge }));
+    const list = await screen.findByRole("listbox", { name: "Providers" });
+    const selected = within(list).getByRole("option", { selected: true });
+    fireEvent.keyDown(selected, { key: "ArrowDown" });
+    expect(await screen.findByText("Saved key was rejected")).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "sonnet, paused, needs key" })).toBeTruthy();
+    expect(screen.getByText("Paused")).toBeTruthy();
+  });
+
+  it("asks once before the model chats run on is turned off", async () => {
+    const save = vi.fn(async () => undefined);
+    render(
+      view({
+        settingsActions: settings(save),
+        modelChoices: [
+          { provider: "lmstudio", providerLabel: "LM Studio", model: "qwen" },
+          { provider: "lmstudio", providerLabel: "LM Studio", model: "gemma" }
+        ]
+      })
+    );
+    fireEvent.click(await screen.findByRole("switch", { name: "qwen" }));
+    expect(await screen.findByText("Chats run on this model")).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Turn off and switch" }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  });
+
+  it("removes a provider after the dialog: the runtime first, then its key", async () => {
+    const removeProvider = vi.fn(async () => ({ switchedTo: null }));
+    const clear = vi.fn(async () => undefined);
+    const bridge = {
+      status: async (keys: string[]) =>
+        keys.map((key) => ({ key, present: true, persistent: true })),
+      set: async () => undefined,
+      clear
+    };
+    render(view({ actions: actions({ removeProvider }), credentialBridge: bridge }));
+    const list = await screen.findByRole("listbox", { name: "Providers" });
+    fireEvent.keyDown(within(list).getByRole("option", { selected: true }), { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Anthropic" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(clear).toHaveBeenCalledTimes(1));
+    expect(removeProvider).toHaveBeenCalledWith("anthropic");
+    expect(removeProvider.mock.invocationCallOrder[0]).toBeLessThan(
+      clear.mock.invocationCallOrder[0]!
+    );
+  });
+
+  it("puts Remove in the header beside Check again and shows each All models group's logo", async () => {
+    render(view());
+    const list = await screen.findByRole("listbox", { name: "Providers" });
+    const header = (await screen.findByRole("heading", { name: "LM Studio" })).closest("header");
+    expect(within(header as HTMLElement).getByRole("button", { name: "Check again" })).toBeTruthy();
+    expect(
+      within(header as HTMLElement).getByRole("button", { name: "Remove LM Studio" })
+    ).toBeTruthy();
+    fireEvent.click(within(list).getAllByRole("option")[0] as HTMLElement);
+    const group = await screen.findByRole("region", { name: "LM Studio" });
+    // A monochrome logo is a masked span (ProviderIcon), a coloured one an img.
+    const logoSlot = group.querySelector("h3")?.previousElementSibling;
+    expect(logoSlot?.querySelector("img, svg, span[aria-hidden='true']")).toBeTruthy();
+  });
+
+  it("waits with the loading state until the runtime reports connectedProviders", async () => {
+    render(view({ connectedProviders: null }));
+    expect(await screen.findByRole("status", { name: "Loading providers" })).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("is the setup itself when nothing is connected", async () => {
+    render(view({ connectedProviders: [] }));
+    expect(await screen.findByText("Connect a model to start")).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+});

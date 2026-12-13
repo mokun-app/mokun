@@ -1,0 +1,40 @@
+{
+  "colors": {
+    "#111111": "bg",
+    "#1a1a18": "surface",
+    "#f0ece5": "fg",
+    "#ffffff": "fg",
+    "#888880": "muted",
+    "#505048": "meta",
+    "#e85d26": "accent",
+    "#282826": "border",
+    "#2a1810": "color-mix(in oklab, var(--bg), var(--accent) 15%)",
+    "#6e6e63": "color-mix(in oklab, var(--bg), var(--fg) 45%)",
+    "#4a4a41": "color-mix(in oklab, var(--bg), var(--fg) 28%)",
+    "#30302a": "color-mix(in oklab, var(--bg), var(--fg) 14%)"
+  },
+  "fonts": {
+    "Barlow": "display",
+    "IBM Plex Mono": "mono"
+  },
+  "contexts": {
+    ".pyr-level:nth-child(1)": {
+      "color": "system(on(color-mix(in srgb, var(--accent) 75%, var(--bg))), fg)"
+    },
+    ".pyr-desc": {
+      "var(--c-fg-2)": "system(fg-2, muted)"
+    },
+    ".img-caption": {
+      "opacity": "system(1, 0.5)"
+    },
+    ".orange .lead, .orange .body": {
+      "#111111@75%": "fade(accent-on, 75%)"
+    },
+    "[style*=\"rgba(17, 17, 17, 0.65)\"]": {
+      "#111111@65%": "fade(accent-on, 65%)"
+    },
+    ".compare-panel.panel-orange .bullet-list li": {
+      "#111111": "system(accent-on, bg)"
+    }
+  }
+}

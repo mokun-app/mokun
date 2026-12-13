@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "slice-allowed-patterns-prose",
+  "incidentClass": "tool-argument-normalization",
+  "description": "workplan (formerly slice_plan) received allowedPatterns as prose instead of workspace-relative globs. The airlock must resolve this to ok_partial reporting the rejected pattern, so the prose can never silently brick every subsequent write.",
+  "coverage": "live_tool_args",
+  "setupFiles": [],
+  "events": [
+    {
+      "type": "tool_call",
+      "sequence": 1,
+      "recordedAt": "2026-07-13T00:00:00.000Z",
+      "callId": "slice-1",
+      "toolName": "workplan",
+      "rawArguments": "{\"action\":\"insert_slice\",\"slice\":{\"title\":\"Auth flow\",\"allowedPatterns\":\"all the files related to authentication and the login flow\"}}",
+      "mode": "captured",
+      "expectedOutcome": {
+        "status": "ok_partial",
+        "droppedIncludes": ["slice pattern"]
+      }
+    },
+    {
+      "type": "tool_result",
+      "sequence": 2,
+      "recordedAt": "2026-07-13T00:00:00.100Z",
+      "callId": "slice-1",
+      "toolName": "workplan",
+      "output": "{\"warnings\":[\"allowedPatterns must be workspace-relative globs, not prose\"],\"next_state\":{\"slices\":[]},\"inserted_at\":0}",
+      "outputHash": "sha256:captured-slice"
+    }
+  ],
+  "expected": {
+    "outcome": "ok_partial",
+    "assertions": ["requested 1 slice, delivered 0; airlock reports the rejected pattern"]
+  }
+}

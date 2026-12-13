@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "mode": "baseline",
+  "generatedAt": "2026-10-23T15:38:02.781Z",
+  "repository": {
+    "revision": "671eea8ead7fc12a5d5a25e894d4cfc9b2563f59",
+    "dirty": true
+  },
+  "scope": {
+    "kind": "critical-subset",
+    "provider": "v8",
+    "testFiles": [
+      "packages/runtime/src/agent/permission-ask-policy.test.ts",
+      "packages/runtime/src/agent/permission-resolution.test.ts",
+      "packages/runtime/src/utils/unknown-error.test.ts",
+      "packages/runtime/src/tools/shell-safety-policy.test.ts",
+      "packages/runtime/src/tools/shell-allowlist-policy.test.ts",
+      "packages/runtime/src/permissions/policy-engine.test.ts",
+      "packages/cli/src/headless-permission.contract.test.ts",
+      "packages/cli/src/gui-server.permissions.test.ts",
+      "packages/runtime/src/utils/storage-kit.test.ts",
+      "packages/runtime/src/agent/workplan/store.test.ts",
+      "packages/runtime/src/ipc/protocol.test.ts",
+      "packages/runtime/src/ipc/parameter-validation.test.ts"
+    ],
+    "sourceFiles": [
+      "packages/runtime/src/agent/permission-ask-policy.ts",
+      "packages/runtime/src/agent/permission-resolution.ts",
+      "packages/runtime/src/tools/shell-safety-policy.ts",
+      "packages/runtime/src/tools/shell-allowlist-policy.ts",
+      "packages/runtime/src/permissions/policy-engine.ts",
+      "packages/runtime/src/utils/unknown-error.ts",
+      "packages/runtime/src/utils/storage-kit.ts",
+      "packages/runtime/src/agent/workplan/store.ts",
+      "packages/runtime/src/ipc/parameter-validation.ts"
+    ],
+    "totalsAreNotProjectWide": true
+  },
+  "total": {
+    "lines": 2.19,
+    "branches": 1.55,
+    "functions": 1.41
+  },
+  "critical": {
+    "packages/runtime/src/agent/permission-ask-policy.ts": {
+      "lines": 97.22,
+      "branches": 94.18,
+      "functions": 100
+    },
+    "packages/runtime/src/agent/permission-resolution.ts": {
+      "lines": 63.63,
+      "branches": 63.63,
+      "functions": 100
+    },
+    "packages/runtime/src/tools/shell-safety-policy.ts": {
+      "lines": 100,
+      "branches": 90.27,
+      "functions": 100
+    },
+    "packages/runtime/src/tools/shell-allowlist-policy.ts": {
+      "lines": 90.47,
+      "branches": 79.06,
+      "functions": 100
+    },
+    "packages/runtime/src/permissions/policy-engine.ts": {
+      "lines": 100,
+      "branches": 84.31,
+      "functions": 100
+    },
+    "packages/runtime/src/utils/unknown-error.ts": {
+      "lines": 81.48,
+      "branches": 76.19,
+      "functions": 100
+    },
+    "packages/runtime/src/utils/storage-kit.ts": {
+      "lines": 88.54,
+      "branches": 84.61,
+      "functions": 82.35
+    },
+    "packages/runtime/src/agent/workplan/store.ts": {
+      "lines": 87.67,
+      "branches": 66.66,
+      "functions": 88
+    },
+    "packages/runtime/src/ipc/parameter-validation.ts": {
+      "lines": 86.33,
+      "branches": 83.54,
+      "functions": 100
+    }
+  },
+  "tolerancePercent": 1
+}

@@ -1,0 +1,71 @@
+{
+  "colors": {
+    "#ffffff": "bg",
+    "#1c1410": "fg",
+    "#f5f2ef": "surface",
+    "#d8000f": "accent"
+  },
+  "fonts": {
+    "Shrikhand": "display",
+    "Libre Baskerville": "body",
+    "Space Grotesk": "mono"
+  },
+  "contexts": {
+    ".counter": {
+      "opacity": "system(1, .5)",
+      "color": "fade(fg, 50%, opacity)"
+    },
+    ".bullet-list li": {
+      "opacity": "system(1, .8)",
+      "color": "fade(fg, 80%, opacity)"
+    },
+    ".hero-meta": {
+      "opacity": "system(1, .6)",
+      "color": "fade(fg, 60%, opacity)"
+    },
+    ".summary-hl .hl-body": {
+      "opacity": "system(1, .75)",
+      "color": "fade(fg, 75%, opacity)"
+    },
+    ".fin-cell .fc-body": {
+      "opacity": "system(1, .8)",
+      "color": "fade(fg, 80%, opacity)"
+    },
+    ".fin-cell .fc-micro": {
+      "opacity": "system(1, .5)",
+      "color": "fade(fg, 50%, opacity)"
+    },
+    ".stat-context": {
+      "opacity": "system(1, .7)",
+      "color": "fade(fg, 70%, opacity)"
+    },
+    ".svc-card .svc-body": {
+      "opacity": "system(1, .8)",
+      "color": "fade(fg, 80%, opacity)"
+    },
+    ".svc-card .svc-bullets li": {
+      "opacity": "system(1, .7)",
+      "color": "fade(fg, 70%, opacity)"
+    },
+    ".rm-phase .rm-body": {
+      "opacity": "system(1, .65)",
+      "color": "fade(bg, 65%, opacity)"
+    },
+    ".rm-phase .rm-bullets li": {
+      "opacity": "system(1, .5)",
+      "color": "fade(bg, 50%, opacity)"
+    },
+    ".pillar .p-bullets li": {
+      "opacity": "system(1, .75)",
+      "color": "fade(fg, 75%, opacity)"
+    },
+    ".global-card .gc-body": {
+      "opacity": "system(1, .8)",
+      "color": "fade(fg, 80%, opacity)"
+    },
+    ".global-card .gc-stat": {
+      "opacity": "system(1, .6)",
+      "color": "fade(fg, 60%, opacity)"
+    }
+  }
+}

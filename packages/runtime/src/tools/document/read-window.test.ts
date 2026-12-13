@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+
+import type { DocumentArtifact, DocumentUnit } from "./types.js";
+import { readDocumentWindow } from "./read-window.js";
+import { runWithToolContextBudget } from "../tool-call-context.js";
+
+function unit(index: number, text: string): DocumentUnit {
+  return { kind: "section", index, text, ref: `section=${index}` };
+}
+
+function artifact(units: DocumentUnit[]): DocumentArtifact {
+  return {
+    filename: "memo.docx",
+    kind: "word",
+    units,
+    text: units.map((u) => u.text).join("\n"),
+    charCount: units.length,
+    truncated: false,
+    visionCapable: false,
+    extractionOutcome: "complete",
+    source: { declaredExtension: "docx", detectedMediaType: "x", sourceBytes: 1 }
+  };
+}
+
+describe("readDocumentWindow budget", () => {
+  const japanese = "契約書の確認".repeat(20);
+
+  it("fits as many Latin units as before", () => {
+    const units = [unit(1, "a".repeat(100)), unit(2, "b".repeat(100)), unit(3, "c".repeat(100))];
+    const text = readDocumentWindow(artifact(units), { file: "memo.docx", maxChars: 400 });
+    expect(text).toContain("a".repeat(100));
+    expect(text).toContain("c".repeat(100));
+    expect(text).not.toContain("[more:");
+  });
+
+  it("stops a Japanese window at the same token cost, not the same character count", () => {
+    const units = [unit(1, japanese), unit(2, `${japanese}終`)];
+    const text = readDocumentWindow(artifact(units), { file: "memo.docx", maxChars: 500 });
+    expect(text).toContain(japanese);
+    expect(text).not.toContain("終");
+    expect(text).toContain("section=2");
+  });
+
+  it("cuts an oversize unit on a grapheme boundary within the budget", () => {
+    const family = "👨‍👩‍👧";
+    const text = readDocumentWindow(artifact([unit(1, family.repeat(200))]), {
+      file: "memo.docx",
+      maxChars: 101
+    });
+    const shown = text.slice(text.indexOf(family), text.indexOf("\n[… unit cut"));
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.split(family).join("")).toBe("");
+    expect(shown.length / family.length).toBeLessThanOrEqual(20);
+  });
+});
+
+describe("readDocumentWindow window scaling", () => {
+  const rows = Array.from({ length: 1_200 }, (_, i) => `row-${i + 1}`).join("\n");
+  const shownLines = (budget: number | undefined) =>
+    runWithToolContextBudget(budget, () =>
+      readDocumentWindow(artifact([unit(1, rows)]), { file: "memo.docx", offset: 1 })
+    )
+      .split("\n")
+      .filter((line) => /^row-\d+$/.test(line)).length;
+
+  it("windows 400 lines at the default window and scales with the live one", () => {
+    expect(shownLines(undefined)).toBe(400);
+    expect(shownLines(131_072)).toBe(800);
+    expect(shownLines(32_768)).toBe(200);
+  });
+});

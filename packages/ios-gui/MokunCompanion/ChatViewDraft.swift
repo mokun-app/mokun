@@ -1,0 +1,84 @@
+import SwiftUI
+
+/// The chat that exists only on the phone: the first send asks the Mac for a chat in the chosen project (or an
+/// incognito one), sends into it, and the shell swaps the draft for the open chat.
+extension ChatView {
+    var isDraft: Bool { draft != nil }
+
+    /// The draft's own flag, or the focused chat's.
+    var showsIncognito: Bool { draft?.incognito ?? isIncognito }
+
+    var incognitoPillAction: () -> Void {
+        { if draft != nil { shell.setDraftIncognito(false) } else { shell.leaveChat() } }
+    }
+
+    func submitDraft(_ draft: DraftChat, text: String) {
+        guard !sendingDraft else { return }
+        Haptics.send()
+        sendingDraft = true
+        let typed = composerText
+        composerText = ""
+        composerNotice = nil
+        let servers = enabledMcpServers
+        Task {
+            await sendDraft(draft, text: text, typed: typed, servers: servers)
+            sendingDraft = false
+        }
+    }
+
+    private func sendDraft(_ draft: DraftChat, text: String, typed: String, servers: [String]) async {
+        guard let created = await createdSession(for: draft) else {
+            restoreDraft(typed, notice: String(localized: "Could not start the chat. Check the connection and try again."))
+            return
+        }
+        switch await uploadDraftAttachments(to: created) {
+        case .failure(let failure):
+            restoreDraft(typed, notice: failure.reason)
+            return
+        case .success(let ids):
+            let result = await api.sendMessage(text, attachmentIds: ids, chatMcpServers: servers)
+            if case .rejected(_, let reason, let missing) = result {
+                draftAttachments = DraftAttachmentUpload.clearingUploads(draftAttachments, missing: missing)
+                restoreDraft(typed, notice: reason)
+                return
+            }
+        }
+        api.setComposerAttachments([], for: created.id)
+        draftAttachments = []
+        shell.adopt(created)
+    }
+
+    private func createdSession(for draft: DraftChat) async -> SessionSummary? {
+        if let materialized { return materialized }
+        let request = ChatDraftPolicy.createRequest(for: draft)
+        let created = await api.createSession(
+            chatProjectId: request.chatProjectId, incognito: request.incognito,
+            projectName: draft.project?.name, projectId: draft.project?.id,
+            projectIcon: draft.project?.icon, projectColor: draft.project?.color
+        )
+        materialized = created
+        return created
+    }
+
+    /// Uploads what is not on the Mac yet; the first failure stops the send and keeps every chip.
+    private func uploadDraftAttachments(to created: SessionSummary) async -> Result<[String], PickedFileError> {
+        for index in draftAttachments.indices where draftAttachments[index].uploadedId == nil {
+            let item = draftAttachments[index]
+            switch await api.attach(data: item.data, filename: item.filename, sessionId: created.id) {
+            case .attached(let summary):
+                if let at = draftAttachments.firstIndex(where: { $0.id == item.id }) {
+                    draftAttachments[at].uploadedId = summary.id
+                }
+            case .rejected(_, let reason):
+                return .failure(PickedFileError(reason: "\(item.filename): \(reason)"))
+            }
+        }
+        return .success(draftAttachments.compactMap(\.uploadedId))
+    }
+
+    private func restoreDraft(_ text: String, notice: String) {
+        Haptics.warning()
+        composerText = ComposerTextMerge.restored(rejected: text, current: composerText)
+        composerNotice = notice
+    }
+}

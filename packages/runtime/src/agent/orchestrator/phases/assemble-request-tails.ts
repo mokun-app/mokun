@@ -1,0 +1,140 @@
+/**
+ * The small tail extras of a request (thinking-flip family hint, todo list,
+ * research latch), written append-only into history.
+ */
+
+import { messageContentText } from "../../../provider/openai-provider-types.js";
+import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
+import { deliverControlsToHistory, type ServedControl } from "../run-control-delivery.js";
+import { compareTailVolatility } from "../tail-volatility.js";
+import { EPHEMERAL_TAIL_BYTE_BUDGET, servedRunControlBytes } from "../run-control-pressure.js";
+import { prepareControlInjection } from "../control-injection.js";
+import { renderProviderControlBlock } from "../history-message-sanitizer.js";
+import { isImplementationActClass } from "../../task-harness-act-class.js";
+import type { UserActClass } from "../../task-harness-types.js";
+import type { AssembleContextBudgetInput } from "./assemble-request-context-budget.js";
+import type { OrchestratorHost } from "./types.js";
+import type { RunHandleHost } from "../host-run-state.js";
+
+export function shouldInjectResearchModeTail(input: {
+  researchOnlyTurn: boolean;
+  actClass?: UserActClass;
+}): boolean {
+  return input.researchOnlyTurn && !isImplementationActClass(input.actClass);
+}
+
+/**
+ * `[RESEARCH MODE]` tail. Names only web tools on this request's surface (code
+ * mode reaches collection through `web_fetch` mode "collect"); byte-stable for
+ * a stable tool block.
+ */
+export function formatResearchModeTail(offeredToolNames: ReadonlySet<string>): string {
+  const calls = ["web_search", "web_fetch", "web_collect"].filter((name) =>
+    offeredToolNames.has(name)
+  );
+  const collectVia =
+    !offeredToolNames.has("web_collect") && offeredToolNames.has("web_fetch")
+      ? ' (web_fetch mode "collect" for multi-page datasets)'
+      : "";
+  const how =
+    calls.length > 0
+      ? `Call ${calls.join(" / ")} when needed${collectVia}, then answer citing sources inline with their labels; the interface lists them, so add no source list. `
+      : "Answer citing sources inline with their labels; the interface lists them, so add no source list. ";
+  return (
+    "[RESEARCH MODE] This is a web/research answer — skip todo-list planning spam. " +
+    how +
+    "Implementation/build requests in the latest user message override this block."
+  );
+}
+
+export type TailInput = Pick<
+  AssembleContextBudgetInput,
+  "researchOnlyTurn" | "actClass" | "toolSpecs" | "modelFamilyTailHint"
+>;
+
+export type TailHost = Pick<
+  OrchestratorHost,
+  "acc" | "activeRunControls" | "buildTodoTailReminder"
+> &
+  RunHandleHost<"controlCanary"> &
+  Parameters<typeof deliverControlsToHistory>[0] &
+  Parameters<typeof servedRunControlBytes>[0];
+
+function asTailControl(
+  canary: string | null,
+  key: string,
+  content: string,
+  commanding: boolean
+): ServedControl {
+  return {
+    key,
+    message: renderProviderControlBlock({
+      kind: "control",
+      content: prepareControlInjection(content, { canary }),
+      source: "run-control"
+    }),
+    commanding
+  };
+}
+
+/** The tail extras this turn wants (family hint, todo list, research latch), most stable first. */
+function collectTailControls(host: TailHost, input: TailInput): ServedControl[] {
+  const { researchOnlyTurn, actClass, toolSpecs, modelFamilyTailHint } = input;
+  const tails: ServedControl[] = [];
+  const canary = host.run.controlCanary;
+  if (modelFamilyTailHint) {
+    tails.push(asTailControl(canary, "tail:model-family-hint", modelFamilyTailHint, true));
+  }
+  const effectiveResearchOnlyTurn = shouldInjectResearchModeTail({
+    researchOnlyTurn,
+    ...(actClass ? { actClass } : {})
+  });
+  const sessionContextEntry = host.activeRunControls.get("session-context");
+  const sessionContextHasTodos =
+    messageContentText(sessionContextEntry?.message.content).includes("todos:") ?? false;
+  const todoTailReminder = host.buildTodoTailReminder({
+    suppress: effectiveResearchOnlyTurn || sessionContextHasTodos
+  });
+  if (todoTailReminder) {
+    tails.push(asTailControl(canary, "tail:todos", todoTailReminder, false));
+  }
+  if (effectiveResearchOnlyTurn) {
+    const offeredToolNames = new Set([
+      ...(toolSpecs ?? []).map((tool) => tool.function.name),
+      ...host.acc.inbandTools.map((tool) => tool.name)
+    ]);
+    tails.push(
+      asTailControl(canary, "tail:research-mode", formatResearchModeTail(offeredToolNames), true)
+    );
+  }
+  return tails.sort((a, b) =>
+    compareTailVolatility(
+      { content: messageContentText(a.message.content) },
+      { content: messageContentText(b.message.content) }
+    )
+  );
+}
+
+/**
+ * The tail extras share `EPHEMERAL_TAIL_BYTE_BUDGET` with the run controls
+ * (TOOL CONTEXT is a named run control) and, like them, are written
+ * append-only into history once per content (`run-control-delivery.ts`),
+ * never re-served at the end.
+ */
+export function appendEphemeralTails(
+  host: TailHost,
+  input: TailInput,
+  base: ProviderMessage[]
+): ProviderMessage[] {
+  const tails = collectTailControls(host, input);
+  const remaining = Math.max(0, EPHEMERAL_TAIL_BYTE_BUDGET - servedRunControlBytes(host));
+  const kept: ServedControl[] = [];
+  let used = 0;
+  for (const tail of tails) {
+    const cost = messageContentText(tail.message.content).length;
+    if (used + cost > remaining) continue;
+    kept.push(tail);
+    used += cost;
+  }
+  return deliverControlsToHistory(host, base, kept);
+}

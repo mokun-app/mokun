@@ -1,0 +1,93 @@
+/* Catppuccin design tokens — values from https://github.com/catppuccin/palette (MIT) at 07d02aa and https://github.com/catppuccin/catppuccin (MIT) at d09787d; arranged into Mokun's token roles. */
+
+:root {
+  --bg: #eff1f5;
+  --surface: #e6e9ef;
+  --surface-warm: #ccd0da;
+
+  --fg: #4c4f69;
+  --fg-2: #5c5f77;
+  --muted: #6c6f85;
+  --meta: #8c8fa1;
+
+  --border: #bcc0cc;
+  --border-soft: #ccd0da;
+
+  --accent: #8839ef;
+  --accent-on: #eff1f5;
+  --accent-hover: color-mix(in oklab, var(--accent), var(--fg) 14%);
+  --accent-active: color-mix(in oklab, var(--accent), var(--fg) 24%);
+
+  --success: #40a02b;
+  --warn: #df8e1d;
+  --danger: #d20f39;
+
+  --font-display: "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-body: "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 44px;
+  --text-4xl: 60px;
+  --leading-body: 1.6;
+  --leading-tight: 1.2;
+  --tracking-display: -0.01em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+  --section-y-desktop: 96px;
+  --section-y-tablet: 64px;
+  --section-y-phone: 40px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 6px 20px rgba(76, 79, 105, 0.14);
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #7287fd, transparent 55%);
+
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --container-max: 1120px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 20px;
+  --container-gutter-phone: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #1e1e2e;
+  --surface: #181825;
+  --surface-warm: #313244;
+  --fg: #cdd6f4;
+  --fg-2: #bac2de;
+  --muted: #a6adc8;
+  --meta: #7f849c;
+  --border: #45475a;
+  --border-soft: #313244;
+  --accent: #cba6f7;
+  --accent-on: #1e1e2e;
+  --accent-hover: color-mix(in oklab, var(--accent), var(--fg) 14%);
+  --accent-active: color-mix(in oklab, var(--accent), var(--fg) 24%);
+  --success: #a6e3a1;
+  --warn: #f9e2af;
+  --danger: #f38ba8;
+  --elev-raised: 0 6px 20px rgba(17, 17, 27, 0.55);
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #b4befe, transparent 55%);
+}

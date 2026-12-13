@@ -1,0 +1,29 @@
+{
+  "colors": {
+    "#f3efe4": "bg",
+    "#0b0b0b": "fg",
+    "#ffffff": "surface",
+    "#ff7f2a": "accent",
+    "#f28cc2": "surface-warm",
+    "#f1cb3c": "warn",
+    "#188f5a": "success"
+  },
+  "fonts": {
+    "Inter": "body",
+    "Helvetica Neue": "body",
+    "Arial": "body",
+    "sans-serif": "body"
+  },
+  "displaySelectors": ["h1", ".num", ".ttl"],
+  "contexts": {
+    ".c3": {
+      "color": "system(warn-on, fg)"
+    },
+    ".b2": {
+      "color": "system(warn-on, fg)"
+    },
+    ".b3": {
+      "color": "system(accent-on, fg)"
+    }
+  }
+}

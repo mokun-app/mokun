@@ -1,0 +1,23 @@
+{
+  "colors": {
+    "#efece4": "bg",
+    "#ffffff": "surface",
+    "#232118": "fg",
+    "#76715f": "muted",
+    "#c66e3a": "accent",
+    "#e8a76e": "oklch(from var(--accent) 0.778 0.106 calc(h + 13))",
+    "#fcebd0": "oklch(from var(--accent) 0.947 0.04 calc(h + 30))",
+    "#1a1814": "oklch(from var(--fg) calc(l * 0.8) c h)",
+    "#1c1b1a": "fg",
+    "#fef9ee": "color-mix(in oklab, var(--surface) 70%, var(--bg))",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#ea4335": "danger",
+    "#fbbc05": "warn",
+    "#34a853": "success",
+    "#4285f4": "oklch(from var(--accent) 0.63 0.18 calc(h + 211))"
+  },
+  "fonts": {
+    "Iowan Old Style": "display",
+    "-apple-system": "body"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "colors": {
+    "#F5F2EA": "bg",
+    "#0E0E14": "fg",
+    "#2C2CDC": "accent",
+    "#1B1BB0": "oklch(from var(--accent) calc(l - 0.078) calc(c - 0.033) calc(h - 1))",
+    "#F2A03A": "warn",
+    "#E89321": "oklch(from var(--warn) calc(l - 0.037) calc(c + 0.005) calc(h - 1))",
+    "#E83A2A": "danger",
+    "#B7281C": "oklch(from var(--danger) calc(l - 0.103) calc(c - 0.031) h)",
+    "#F4E9D6": "surface",
+    "#111": "oklch(from var(--fg) 0.178 0 h)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Archivo Narrow": "body",
+    "system-ui": "body",
+    "sans-serif": "body",
+    "Alfa Slab One": "display",
+    "serif": "display",
+    "DM Mono": "mono",
+    "monospace": "mono",
+    "Caveat Brush": "--font-script",
+    "cursive": "--font-script"
+  },
+  "contexts": {
+    ".s-quote .avatar": {
+      "var(--orange)": "warn",
+      "color": "system(accent-on, warn)"
+    },
+    ".s-quote .stamp": {
+      "var(--orange)": "warn",
+      "color": "system(accent-on, warn)"
+    },
+    ".s-cover .title": {
+      "var(--orange)": "oklch(from color-mix(in oklab, oklch(from var(--warn) 0.771 c h), oklch(from var(--accent) l 0 0) 50%) clamp(0.2, min(max(0.771, 0.771 + 5 * ((2 * l - 0.771) - 0.45)), 0.97 - 38.5 * ((2 * l - 0.771) - 0.6)), 0.97) calc(c * 2) h)"
+    },
+    ".s-stat .num": {
+      "var(--orange)": "oklch(from color-mix(in oklab, oklch(from var(--warn) 0.771 c h), oklch(from var(--accent) l 0 0) 50%) clamp(0.2, min(max(0.771, 0.771 + 5 * ((2 * l - 0.771) - 0.45)), 0.97 - 38.5 * ((2 * l - 0.771) - 0.6)), 0.97) calc(c * 2) h)"
+    },
+    ".s-stat .desc h3 .accent": {
+      "var(--orange)": "oklch(from color-mix(in oklab, oklch(from var(--warn) 0.771 c h), oklch(from var(--accent) l 0 0) 50%) clamp(0.2, min(max(0.771, 0.771 + 5 * ((2 * l - 0.771) - 0.45)), 0.97 - 38.5 * ((2 * l - 0.771) - 0.6)), 0.97) calc(c * 2) h)"
+    },
+    ".s-stat .desc .source": {
+      "var(--orange)": "oklch(from color-mix(in oklab, oklch(from var(--warn) 0.771 c h), oklch(from var(--accent) l 0 0) 50%) clamp(0.2, min(max(0.771, 0.771 + 5 * ((2 * l - 0.771) - 0.45)), 0.97 - 38.5 * ((2 * l - 0.771) - 0.6)), 0.97) calc(c * 2) h)"
+    },
+    ".s-timeline .kpi.alt .v": {
+      "var(--orange)": "oklch(from color-mix(in oklab, oklch(from var(--warn) 0.771 c h), oklch(from var(--accent) l 0 0) 50%) clamp(0.2, min(max(0.771, 0.771 + 5 * ((2 * l - 0.771) - 0.45)), 0.97 - 38.5 * ((2 * l - 0.771) - 0.6)), 0.97) calc(c * 2) h)"
+    },
+    ".s-close .center .pre": {
+      "var(--orange)": "oklch(from color-mix(in oklab, oklch(from var(--warn) 0.771 c h), oklch(from var(--accent) l 0 0) 50%) clamp(0.2, min(max(0.771, 0.771 + 5 * ((2 * l - 0.771) - 0.45)), 0.97 - 38.5 * ((2 * l - 0.771) - 0.6)), 0.97) calc(c * 2) h)"
+    },
+    ".s-close .center h1": {
+      "var(--orange)": "oklch(from color-mix(in oklab, oklch(from var(--warn) 0.771 c h), oklch(from var(--accent) l 0 0) 50%) clamp(0.2, min(max(0.771, 0.771 + 5 * ((2 * l - 0.771) - 0.45)), 0.97 - 38.5 * ((2 * l - 0.771) - 0.6)), 0.97) calc(c * 2) h)"
+    },
+    ".s-close .signoff .b": {
+      "var(--orange)": "oklch(from color-mix(in oklab, oklch(from var(--warn) 0.771 c h), oklch(from var(--accent) l 0 0) 50%) clamp(0.2, min(max(0.771, 0.771 + 5 * ((2 * l - 0.771) - 0.45)), 0.97 - 38.5 * ((2 * l - 0.771) - 0.6)), 0.97) calc(c * 2) h)"
+    },
+    ".s-cover .meta-top": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-cover .footline": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-stat .topbar": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-close .top": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-cover .for": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-cover .sub": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-stat .num sup": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-stat .desc h3": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-stat .desc p": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-timeline .kpi.alt .label": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-close .url": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-close .signoff": {
+      "var(--cream)": "accent-on"
+    },
+    ".s-pillars .col.alt": {
+      "--orange": "system(accent-on, warn)",
+      "--cream": "system(accent-on, surface)"
+    },
+    ".s-compare .side.right": {
+      "--orange": "system(accent-on, warn)",
+      "--cream": "system(accent-on, surface)"
+    },
+    ".s-quote .quote": {
+      "var(--blue)": "system(warn-on, accent)"
+    },
+    ".s-quote .who .name": {
+      "var(--blue)": "system(warn-on, accent)"
+    },
+    ".s-quote .who .role": {
+      "var(--blue)": "system(warn-on, accent)"
+    }
+  }
+}

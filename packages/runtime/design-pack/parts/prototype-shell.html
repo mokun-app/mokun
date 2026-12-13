@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-motion="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Field notes — prototype starter</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <script type="application/json" id="mokun-tweaks">
+  {"tweaks":[
+    {"id":"accent","label":"Accent","kind":"color","var":"--accent"},
+    {"id":"corners","label":"Corners","kind":"toggle","var":"--radius","on":"18px","off":"6px"},
+    {"id":"motion","label":"Motion","kind":"toggle","attribute":"data-motion","on":"on","off":"off"}
+  ]}
+  </script>
+  <!--mokun:prototype-shell-->
+  <style>
+    /* Starter defaults: replace them with the brief's look; a project design system's stylesheet overrides them. */
+    @layer defaults {
+      :root {
+        --bg: #f6f4ef; --surface: #ffffff; --surface-warm: #e9e6df; --fg: #1d1c1a; --muted: #6a675f;
+        --border: #e3dfd6; --accent: #2f6f4e; --accent-on: #ffffff; --danger: #b3261e; --success: #2f6f4e;
+        --radius: 18px;
+        --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      }
+    }
+    body { margin: 0; background: var(--surface-warm); }
+    h2.ps-title { margin: 8px 0 16px; font-size: 32px; letter-spacing: -0.02em; }
+    .card { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 14px; margin-bottom: 10px; border: 0; border-radius: var(--radius); background: var(--surface); text-align: left; }
+    .card .dot { flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); display: grid; place-items: center; color: var(--accent); font-size: 20px; }
+    .card b { display: block; font-size: 17px; }
+    .card small { color: var(--muted); font-size: 13px; }
+    .detail-hero { margin: 4px 0 20px; height: 160px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); display: grid; place-items: center; color: var(--accent); font-size: 56px; }
+    .row-actions { display: grid; gap: 10px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+<main class="ps-stage">
+  <div class="ps-fit">
+    <div class="df-iphone">
+      <div class="df-status"><span>9:41</span><span class="df-signal"><span class="df-battery"></span></span></div>
+      <div class="df-island"></div>
+      <div class="df-screen ps-app">
+
+        <!-- Tab root 1: list → detail push -->
+        <section class="ps-screen" data-screen="notes" data-tab="notes" aria-label="Notes">
+          <div class="ps-body ps-bleed">
+            <h2 class="ps-title">Notes</h2>
+            <div id="note-list"></div>
+            <div class="ps-empty" data-show="!notes.length"><h3>No notes yet</h3><p>Add the first one.</p><button class="ps-btn" data-open="add-note">Add a note</button></div>
+          </div>
+        </section>
+
+        <!-- Tab root 2: model-bound search with an empty result -->
+        <section class="ps-screen" data-screen="search" data-tab="search" aria-label="Search">
+          <div class="ps-body ps-bleed">
+            <h2 class="ps-title">Search</h2>
+            <div class="ps-field"><label for="q">Find a note</label><input id="q" class="ps-input" type="search" data-model="query" placeholder="Title" /></div>
+            <div id="hits"></div>
+          </div>
+        </section>
+
+        <!-- Tab root 3: form with validation and a submit lifecycle -->
+        <section class="ps-screen" data-screen="account" data-tab="account" aria-label="Account">
+          <div class="ps-body ps-bleed">
+            <h2 class="ps-title">Account</h2>
+            <form data-form="account" novalidate>
+              <p class="ps-banner" data-form-error hidden></p>
+              <div class="ps-field"><label for="a-name">Name</label>
+                <input id="a-name" class="ps-input" name="name" value="Ana Kovač" required minlength="2" autocomplete="name" />
+                <p class="ps-error" data-error-for="name"></p></div>
+              <div class="ps-field"><label for="a-mail">Email</label>
+                <input id="a-mail" class="ps-input" name="email" type="email" value="ana@example.org" required autocomplete="email" />
+                <p class="ps-error" data-error-for="email"></p></div>
+              <button class="ps-btn" type="submit" data-needs-dirty>Save changes</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Pushed screen: no data-tab, it stacks on the current tab; params arrive in enter() -->
+        <section class="ps-screen" data-screen="note" data-params='{"id":1}' aria-label="Note">
+          <header class="ps-nav">
+            <button class="ps-back" data-back aria-label="Back">Notes</button>
+            <h1 data-bind="note.title"></h1>
+            <button class="ps-icon-btn" data-open="share" aria-label="Share"><i class="ph ph-export" aria-hidden="true"></i></button>
+          </header>
+          <div class="ps-body">
+            <div class="detail-hero"><i class="ph ph-notebook" aria-hidden="true"></i></div>
+            <p data-bind="note.text"></p>
+            <div class="row-actions">
+              <button class="ps-btn" data-do="delete-note">Delete note</button>
+            </div>
+          </div>
+        </section>
+
+        <nav class="ps-tabbar" aria-label="Main">
+          <button class="ps-tab" data-tab-btn="notes"><i class="ph ph-notebook" aria-hidden="true"></i><span>Notes</span></button>
+          <button class="ps-tab" data-tab-btn="search"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>Search</span></button>
+          <button class="ps-tab" data-tab-btn="account"><i class="ph ph-user-circle" aria-hidden="true"></i><span>Account</span></button>
+        </nav>
+
+        <!-- Layers: bottom sheet with a form, share sheet -->
+        <div class="ps-layer" data-layer="add-note" data-kind="sheet">
+          <div class="ps-scrim" data-close></div>
+          <div class="ps-sheet" role="dialog" aria-modal="true" aria-label="New note">
+            <div class="ps-grab"></div>
+            <form data-form="add-note" novalidate>
+              <div class="ps-field"><label for="n-title">Title</label>
+                <input id="n-title" class="ps-input" name="title" required maxlength="40" />
+                <p class="ps-error" data-error-for="title"></p></div>
+              <button class="ps-btn" type="submit">Save note</button>
+            </form>
+          </div>
+        </div>
+        <div class="ps-layer" data-layer="share" data-kind="sheet">
+          <div class="ps-scrim" data-close></div>
+          <div class="ps-sheet" role="dialog" aria-modal="true" aria-label="Share">
+            <div class="ps-grab"></div>
+            <ul class="ps-list">
+              <li><button class="ps-row" data-do="copy-link">Copy link</button></li>
+              <li><button class="ps-row" data-close>Cancel</button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="ps-toast" role="status" aria-live="polite"></div>
+
+      </div>
+      <div class="df-home"></div>
+    </div>
+  </div>
+</main>
+
+<!--mokun:prototype-shell-js-->
+<script>
+  const esc = Proto.esc;
+  Proto.set("notes", [
+    { id: 1, title: "Heron at the weir", text: "Grey heron, still, 07:40. Back again tomorrow." },
+    { id: 2, title: "Moss on the north wall", text: "Three kinds so far. Photograph in the rain." }
+  ]).set("query", "");
+
+  Proto.view("#note-list", (s) => s.notes.map((n) =>
+    `<button class="card" data-go="note" data-id="${n.id}"><span class="dot"><i class="ph ph-note" aria-hidden="true"></i></span><span><b>${esc(n.title)}</b><small>${esc(n.text.slice(0, 40))}…</small></span></button>`).join(""));
+  Proto.view("#hits", (s) => {
+    const hits = s.notes.filter((n) => n.title.toLowerCase().includes(String(s.query).toLowerCase()));
+    if (!hits.length) return `<div class="ps-empty"><h3>Nothing called “${esc(s.query)}”</h3><p>Try another word.</p></div>`;
+    return hits.map((n) => `<button class="card" data-go="note" data-id="${n.id}"><span><b>${esc(n.title)}</b></span></button>`).join("");
+  });
+
+  Proto.screen("note", { enter(params) {
+    const n = Proto.get("notes").find((x) => String(x.id) === String(params.id)) || Proto.get("notes")[0];
+    Proto.set("note", n || { title: "", text: "" });
+  } });
+  Proto.action("delete-note", () => {
+    const id = Proto.get("note.id");
+    Proto.update("notes", (list) => list.filter((n) => n.id !== id));
+    Proto.back().toast("Note deleted");
+  });
+  Proto.action("copy-link", () => { Proto.close().toast("Link copied"); });
+
+  Proto.submit("account", async () => { await Proto.wait(700); });
+  Proto.on("submitted:account", () => Proto.toast("Saved"));
+  Proto.submit("add-note", async (v) => {
+    await Proto.wait(400);
+    Proto.update("notes", (list) => [{ id: Date.now(), title: v.title, text: "New note." }, ...list]);
+  });
+  Proto.on("submitted:add-note", () => { Proto.form("add-note").reset(); Proto.close().toast("Note added"); });
+
+  Proto.start({ initial: "notes" });
+</script>
+</body>
+</html>

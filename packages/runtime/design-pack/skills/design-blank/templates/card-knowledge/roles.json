@@ -1,0 +1,58 @@
+{
+  "colors": {
+    "#f3eee5": "bg",
+    "#ffffff": "surface",
+    "#15140f": "fg",
+    "#3a2620": "fg-2",
+    "#fafaf7": "oklch(from var(--bg) calc(l + .05) c h)",
+    "#e9b94a": "accent",
+    "#e5e7eb": "border",
+    "#9ca3af": "meta",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#f7d2c2": "oklch(from var(--accent) 0.891 min(calc(c * 0.343), .1) calc(h - 40))",
+    "#f3a98a": "oklch(from var(--accent) 0.799 min(calc(c * 0.715), .1) calc(h - 41))",
+    "#fff7e6": "oklch(from var(--accent) 0.978 min(calc(c * 0.175), .1) calc(h + 1))",
+    "#ffe4b8": "oklch(from var(--accent) 0.93 min(calc(c * 0.467), .1) calc(h - 5))",
+    "#e8f0e3": "oklch(from var(--accent) 0.946 min(calc(c * 0.139), .1) calc(h + 48))",
+    "#bcd6b3": "oklch(from var(--accent) 0.847 min(calc(c * 0.401), .1) calc(h + 53))",
+    "#e7e8f5": "oklch(from var(--accent) 0.934 min(calc(c * 0.131), .1) calc(h + 198))",
+    "#bec1e8": "oklch(from var(--accent) 0.821 min(calc(c * 0.401), .1) calc(h + 197))",
+    "#fce7f0": "oklch(from var(--accent) 0.947 min(calc(c * 0.19), .1) calc(h + 265))",
+    "#f5b3ce": "oklch(from var(--accent) 0.836 min(calc(c * 0.613), .1) calc(h + 268))",
+    "#fff8e1": "oklch(from var(--accent) 0.979 min(calc(c * 0.226), .1) calc(h + 8))",
+    "#f7c99b": "oklch(from var(--accent) 0.865 min(calc(c * 0.584), .1) calc(h - 19))",
+    "#3a1d10": "oklch(from var(--accent) 0.268 min(calc(c * 0.372), .1) calc(h - 41))",
+    "#3a2e10": "oklch(from var(--accent) 0.307 min(calc(c * 0.35), .1) calc(h + 2))",
+    "#1f3a1f": "oklch(from var(--accent) 0.319 min(calc(c * 0.416), .1) calc(h + 59))",
+    "#1d1f4a": "oklch(from var(--accent) 0.264 min(calc(c * 0.569), .1) calc(h + 193))",
+    "#4a1b34": "oklch(from var(--accent) 0.302 min(calc(c * 0.569), .1) calc(h + 265))",
+    "#3a2210": "oklch(from var(--accent) 0.279 min(calc(c * 0.343), .1) calc(h - 29))",
+    "#9c2a25": "oklch(from var(--accent) 0.464 min(calc(c * 1.102), .1) calc(h - 58))"
+  },
+  "fonts": {
+    "Noto Sans SC": "body",
+    "sans-serif": "body",
+    "ui-sans-serif": "body",
+    "system-ui": "body",
+    "Inter": "body",
+    "Georgia": "display",
+    "serif": "display",
+    "ui-monospace": "mono",
+    "SFMono-Regular": "mono",
+    "Menlo": "mono",
+    "Monaco": "mono",
+    "Consolas": "mono",
+    "Liberation Mono": "mono",
+    "Courier New": "mono",
+    "monospace": "mono",
+    "Apple Color Emoji": "body",
+    "Segoe UI Emoji": "body",
+    "Segoe UI Symbol": "body",
+    "Noto Color Emoji": "body"
+  },
+  "contexts": {
+    "span[style*=\"#e9b94a\"]": {
+      "#15140f": "accent-on"
+    }
+  }
+}

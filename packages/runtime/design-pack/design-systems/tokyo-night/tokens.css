@@ -1,0 +1,93 @@
+/* Tokyo Night design tokens — values from https://github.com/folke/tokyonight.nvim (Apache-2.0) at cdc07ac; arranged into Mokun's token roles. */
+
+:root {
+  --bg: #e1e2e7;
+  --surface: #d0d5e3;
+  --surface-warm: #c4c8da;
+
+  --fg: #3760bf;
+  --fg-2: #6172b0;
+  --muted: #68709a;
+  --meta: #848cb5;
+
+  --border: #a8aecb;
+  --border-soft: #c4c8da;
+
+  --accent: #2e7de9;
+  --accent-on: #ffffff;
+  --accent-hover: #358aff;
+  --accent-active: color-mix(in oklab, var(--accent), var(--bg) 25%);
+
+  --success: #587539;
+  --warn: #8c6c3e;
+  --danger: #c64343;
+
+  --font-display: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 30px;
+  --text-3xl: 42px;
+  --text-4xl: 60px;
+  --leading-body: 1.55;
+  --leading-tight: 1.15;
+  --tracking-display: -0.02em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+  --section-y-desktop: 88px;
+  --section-y-tablet: 56px;
+  --section-y-phone: 40px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 8px 24px rgba(55, 96, 191, 0.16);
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #2e7de9, transparent 60%);
+
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --container-max: 1200px;
+  --container-gutter-desktop: 28px;
+  --container-gutter-tablet: 24px;
+  --container-gutter-phone: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #1a1b26;
+  --surface: #16161e;
+  --surface-warm: #292e42;
+  --fg: #c0caf5;
+  --fg-2: #a9b1d6;
+  --muted: #737aa2;
+  --meta: #565f89;
+  --border: #3b4261;
+  --border-soft: #292e42;
+  --accent: #7aa2f7;
+  --accent-on: #1a1b26;
+  --accent-hover: #8db0ff;
+  --accent-active: color-mix(in oklab, var(--accent), var(--bg) 25%);
+  --success: #9ece6a;
+  --warn: #e0af68;
+  --danger: #db4b4b;
+  --elev-raised: 0 8px 28px rgba(21, 22, 30, 0.6);
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #7aa2f7, transparent 55%);
+}

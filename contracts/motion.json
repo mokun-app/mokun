@@ -1,0 +1,23 @@
+{
+  "$comment": [
+    "Single source of every shared animation duration, curve and spring (Mac and Tauri). Edit this file, then run `npm run motion:generate`; see docs/Theming.md and docs/GUI-Design-Rules.md V4.",
+    "steps: the four timed steps. durationMs is the length in milliseconds; curve is a CSS cubic-bezier (x1, y1, x2, y2) — easeOut (0, 0, 0.58, 1) and easeInOut (0.42, 0, 0.58, 1) are what SwiftUI's own easeOut / easeInOut draw. quick: hover, press release, disclosure chevrons, small state flips. standard: expand / collapse, panels, layout changes, crossfades. fade: a card that leaves on its own (toast). zoom: a page growing out of its board tile and back.",
+    "springs: response is the period of the undamped spring in seconds, damping the damping fraction (1 = no overshoot), the same two numbers as SwiftUI's spring(response:dampingFraction:); the CSS clients get the same spring as a sampled linear() easing. press: a pressed control shrinks to `scale` and springs back. send: the composer's send moment, a little softer than press. Springs are for direct manipulation and these two named moments only (V4).",
+    "appear: an element entering on a quiet surface fades from 0 to 1 and rises `rise` points (px) over the `step` it names.",
+    "swap: content replaced in place cross-fades over the `step` it names, with no movement.",
+    "alive: the slow breathing of a live indicator (`breathPeriodS`, down to `minOpacity` and back) and the blink of a text caret (`caretPeriodS`)."
+  ],
+  "steps": {
+    "quick": { "durationMs": 120, "curve": [0, 0, 0.58, 1] },
+    "standard": { "durationMs": 180, "curve": [0.42, 0, 0.58, 1] },
+    "fade": { "durationMs": 350, "curve": [0, 0, 0.58, 1] },
+    "zoom": { "durationMs": 280, "curve": [0.42, 0, 0.58, 1] }
+  },
+  "springs": {
+    "press": { "response": 0.22, "damping": 0.7, "scale": 0.97 },
+    "send": { "response": 0.34, "damping": 0.82 }
+  },
+  "appear": { "step": "quick", "rise": 4 },
+  "swap": { "step": "quick" },
+  "alive": { "breathPeriodS": 2.8, "minOpacity": 0.25, "caretPeriodS": 1.6 }
+}

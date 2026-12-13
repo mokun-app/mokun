@@ -1,0 +1,84 @@
+/* Bootstrap design tokens — values from https://github.com/twbs/bootstrap (MIT) at 25aa8cc (v5.3.8); arranged into Mokun's token roles. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-warm: #f8f9fa;
+
+  --fg: #212529;
+  --fg-2: #595c5f;
+  --muted: #6c757d;
+  --meta: #909294;
+
+  --border: #dee2e6;
+  --border-soft: #e9ecef;
+
+  --accent: #0d6efd;
+  --accent-on: #ffffff;
+  --accent-hover: #0b5ed7;
+  --accent-active: #0a58ca;
+
+  --success: #198754;
+  --warn: #ffc107;
+  --danger: #dc3545;
+
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 40px;
+  --text-4xl: 56px;
+  --leading-body: 1.5;
+  --leading-tight: 1.2;
+  --tracking-display: 0;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+  --section-y-desktop: 96px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 24px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 50rem;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 .5rem 1rem rgba(0, 0, 0, .15);
+  --focus-ring: 0 0 0 .25rem rgba(13, 110, 253, .25);
+
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: ease-in-out;
+
+  --container-max: 1320px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 24px;
+  --container-gutter-phone: 24px;
+}
+
+[data-theme="dark"] {
+  --bg: #212529;
+  --surface: #212529;
+  --surface-warm: #2b3035;
+  --fg: #dee2e6;
+  --fg-2: #afb3b7;
+  --muted: #adb5bd;
+  --meta: #808488;
+  --border: #495057;
+  --border-soft: #343a40;
+}

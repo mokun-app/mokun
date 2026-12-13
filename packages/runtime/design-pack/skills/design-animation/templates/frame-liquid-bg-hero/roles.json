@@ -1,0 +1,26 @@
+{
+  "colors": {
+    "#1e1b4b": "bg",
+    "#fafaf8": "fg",
+    "#ffffff": "fg-2",
+    "#9ca3af": "meta",
+    "#e5e7eb": "border",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#7c5cff": "accent",
+    "#a78bfa": "accent-hover",
+    "#ec4899": "oklch(from var(--accent) 0.656 0.212 calc(h + 68))",
+    "#06b6d4": "oklch(from var(--accent) 0.715 0.126 calc(h - 71))"
+  },
+  "fonts": {
+    "Inter Tight": "body",
+    "Noto Sans SC": "body",
+    "Source Serif Pro": "display",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".text-diff": {
+      "#fafaf8": "system(oklch(from var(--fg) round(l) 0 h), fg)"
+    }
+  }
+}

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en" data-motion="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fennel — meal planner app</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <script type="application/json" id="mokun-tweaks">
+  {"tweaks":[
+    {"id":"accent","label":"Accent","kind":"color","var":"--accent"},
+    {"id":"corners","label":"Corners","kind":"toggle","var":"--radius","on":"20px","off":"8px"},
+    {"id":"motion","label":"Motion","kind":"toggle","attribute":"data-motion","on":"on","off":"off"}
+  ]}
+  </script>
+  <!--mokun:prototype-shell-->
+  <style>
+    @layer defaults {
+    :root {
+      --bg: #f6f1e7; --surface: #fffdf8; --fg: #23261c; --muted: #6a6c5a; --border: #e3dbc9;
+      --accent: #3e6b3a; --accent-on: #ffffff; --warn: #e2a62b; --danger: #b3402a; --success: #3e6b3a;
+      --radius: 20px;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    }
+    }
+    body { margin: 0; background: color-mix(in oklab, var(--bg), var(--fg) 12%); }
+    .display { margin: 4px 0 18px; font: 600 38px/1.02 var(--font-display); letter-spacing: -0.02em; }
+    .kicker { margin: 6px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .pic { position: relative; flex: none; border-radius: calc(var(--radius) - 6px); overflow: hidden; background:
+      radial-gradient(circle at 28% 32%, var(--c2) 0 22%, transparent 23%),
+      radial-gradient(circle at 70% 64%, var(--c2) 0 30%, transparent 31%), var(--c1); }
+    .pic::after { content: "photo"; position: absolute; right: 8px; bottom: 6px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in oklab, var(--fg) 35%, transparent); }
+    /* A system gets the role mixes; without one the swatches keep the photo tones they were drawn in. */
+    .pic[data-r="1"] { --s1: var(--design-system) color-mix(in oklab, var(--warn) 30%, var(--border)); --s2: var(--design-system) color-mix(in oklab, var(--warn) 58%, var(--muted)); --c1: var(--s1, oklch(from var(--warn) 0.8395 0.0537 calc(h + 7.85))); --c2: var(--s2, oklch(from var(--warn) 0.7469 0.0792 calc(h + 6.42))); }
+    .pic[data-r="2"] { --s1: var(--design-system) color-mix(in oklab, var(--warn) 25%, var(--bg)); --s2: var(--design-system) color-mix(in oklab, var(--warn) 85%, var(--danger)); --c1: var(--s1, oklch(from var(--warn) 0.8847 0.0657 calc(h + 13.99))); --c2: var(--s2, oklch(from var(--warn) 0.7653 0.1224 calc(h - 16.25))); }
+    .pic[data-r="3"] { --s1: var(--design-system) color-mix(in oklab, var(--warn) 26%, var(--surface)); --s2: var(--design-system) color-mix(in oklab, var(--warn) 78%, var(--muted)); --c1: var(--s1, oklch(from var(--warn) 0.8976 0.0398 calc(h + 6.02))); --c2: var(--s2, oklch(from var(--warn) 0.7368 0.103 calc(h + 1.05))); }
+    .pic[data-r="4"] { --s1: var(--design-system) color-mix(in oklab, var(--warn) 28%, var(--border)); --s2: var(--design-system) color-mix(in oklab, var(--warn) 45%, var(--danger)); --c1: var(--s1, oklch(from var(--warn) 0.8626 0.0594 calc(h + 2.92))); --c2: var(--s2, oklch(from var(--warn) 0.6186 0.1079 calc(h - 22.37))); }
+    .pic[data-r="5"] { --s1: var(--design-system) color-mix(in oklab, var(--border) 70%, var(--muted)); --s2: var(--design-system) color-mix(in oklab, var(--muted) 55%, var(--danger)); --c1: var(--s1, oklch(from var(--warn) 0.8458 0.0339 calc(h + 3.67))); --c2: var(--s2, oklch(from var(--warn) 0.5075 0.0497 calc(h - 93.31))); }
+    .pic[data-r="6"] { --s1: var(--design-system) color-mix(in oklab, var(--warn) 28%, var(--bg)); --s2: var(--design-system) color-mix(in oklab, var(--danger) 85%, var(--warn)); --c1: var(--s1, oklch(from var(--warn) 0.8692 0.052 calc(h + 0.45))); --c2: var(--s2, oklch(from var(--warn) 0.5864 0.1485 calc(h - 45.11))); }
+    .days { display: flex; gap: 6px; margin: 0 -4px 18px; }
+    .day { flex: 1; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1.5px solid transparent; border-radius: 16px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .day b { font: 600 19px var(--font-display); color: var(--fg); }
+    .day[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+    .day[aria-pressed="true"] b { color: var(--bg); }
+    .day i { width: 5px; height: 5px; border-radius: 50%; background: var(--warn); }
+    .slot { margin-bottom: 14px; }
+    .slot h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .meal { display: flex; gap: 14px; width: 100%; padding: 10px; border: 0; border-radius: var(--radius); background: var(--surface); text-align: left; align-items: center; box-shadow: 0 1px 0 var(--border); }
+    .meal .pic { width: 84px; height: 84px; }
+    .meal b { display: block; font: 600 19px/1.15 var(--font-display); }
+    .meal small, .rcard small { color: var(--muted); font-size: 13px; }
+    .meal .swap { margin-left: auto; align-self: flex-start; }
+    .empty-slot { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 84px; border: 1.5px dashed var(--border); border-radius: var(--radius); background: transparent; color: var(--accent); font-weight: 600; font-size: 16px; }
+    .chips { display: flex; gap: 8px; margin: 0 -20px 16px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips .ps-chip { flex: none; }
+    .rcard { position: relative; display: flex; margin-bottom: 12px; }
+    .rcard .main { display: flex; gap: 14px; width: 100%; padding: 10px 52px 10px 10px; border: 0; border-radius: var(--radius); background: var(--surface); text-align: left; align-items: center; box-shadow: 0 1px 0 var(--border); }
+    .rcard .pic { width: 76px; height: 76px; }
+    .rcard b { display: block; font: 600 18px/1.15 var(--font-display); margin-bottom: 4px; }
+    .tag { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); font-size: 11px; font-weight: 600; }
+    .heart { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 22px; display: grid; place-items: center; }
+    .heart[aria-pressed="true"] { color: var(--accent-on); background: var(--accent); }
+    .hero { height: 200px; margin: 0 -20px 18px; border-radius: 0; }
+    .meta { display: flex; gap: 18px; margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .stepper { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1.5px solid var(--border); border-radius: 99px; background: var(--surface); }
+    .stepper button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 20px; display: grid; place-items: center; }
+    .stepper output { min-width: 56px; text-align: center; font-weight: 600; }
+    .ing { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 16px; }
+    .ing span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    h3.sec { margin: 22px 0 6px; font: 600 22px var(--font-display); }
+    .aisle { margin: 18px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .check { display: flex; align-items: center; gap: 14px; min-height: 52px; border-bottom: 1px solid var(--border); font-size: 17px; }
+    .check input { width: 24px; height: 24px; margin: 10px; accent-color: var(--accent); }
+    .check input:checked + span { text-decoration: line-through; color: var(--muted); }
+    .check small { margin-left: auto; color: var(--muted); }
+    .progress { height: 6px; margin: 4px 0 8px; border-radius: 99px; background: var(--border); overflow: hidden; }
+    .progress i { display: block; height: 100%; width: calc(var(--pct, 0) * 1%); background: var(--accent); transition: width var(--ps-dur) var(--ps-ease); }
+    .sk { height: 96px; margin-bottom: 12px; border-radius: var(--radius); }
+    .cook-top { padding: calc(var(--ps-top) + 4px) 20px 0; display: flex; align-items: center; gap: 12px; }
+    .cook-top .ps-segments { flex: 1; color: var(--fg); }
+    .cook-slide { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 0 28px; }
+    .cook-slide .n { font: 600 14px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    .cook-slide p { margin: 12px 0 20px; font: 500 30px/1.18 var(--font-display); letter-spacing: -0.01em; }
+    .timer { align-self: flex-start; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--border); border-radius: 99px; background: var(--surface); font-weight: 600; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 8px; }
+    .timer[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: oklch(from var(--warn) 0.25 0.05 h); }
+    .cook-foot { padding: 12px 20px calc(var(--ps-home) + 8px); display: flex; gap: 12px; align-items: center; }
+    .cook-foot .ps-btn { flex: 1; }
+    .cook-foot .ps-btn.ps-ghost { flex: none; width: 56px; padding: 0; }
+    .tile { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tile div { flex: 1; padding: 14px; border-radius: var(--radius); background: var(--surface); box-shadow: 0 1px 0 var(--border); }
+    .tile b { display: block; font: 600 30px var(--font-display); }
+    .tile span { font-size: 13px; color: var(--muted); }
+    .setting { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 16px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 17px; }
+    .setting:last-child { border-bottom: 0; }
+    .setting .ps-grow { flex: 1; }
+    .setting small { display: block; font-size: 13px; color: var(--muted); }
+    .group { margin-bottom: 20px; border-radius: var(--radius); overflow: hidden; }
+    .pick-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; }
+    .pick-row .pic { width: 48px; height: 48px; }
+    .pick-row b { font: 600 17px var(--font-display); display: block; }
+    .pick-row small { color: var(--muted); }
+    .sheet-title { margin: 0 0 8px; font: 600 24px var(--font-display); }
+  </style>
+</head>
+<body>
+<main class="ps-stage">
+  <div class="ps-fit">
+    <div class="df-iphone">
+      <div class="df-status"><span>9:41</span><span class="df-signal"><span class="df-battery"></span></span></div>
+      <div class="df-island"></div>
+      <div class="df-screen ps-app">
+
+        <!-- TODAY -->
+        <section class="ps-screen" data-screen="today" data-tab="today" aria-label="Today">
+          <div class="ps-body ps-bleed">
+            <p class="kicker">Friday, 16 October</p>
+            <h2 class="display">What’s for<br />dinner?</h2>
+            <div class="days" id="days"></div>
+            <div id="slots"></div>
+          </div>
+        </section>
+
+        <!-- RECIPES -->
+        <section class="ps-screen" data-screen="recipes" data-tab="recipes" aria-label="Recipes">
+          <div class="ps-body ps-bleed">
+            <h2 class="display">Recipes</h2>
+            <div class="ps-field" style="margin-bottom: 12px">
+              <label class="sr-only" for="q">Search recipes</label>
+              <input id="q" class="ps-input" type="search" data-model="q" placeholder="Search recipes or ingredients" />
+            </div>
+            <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+            <div id="rlist"></div>
+          </div>
+        </section>
+
+        <!-- SHOPPING -->
+        <section class="ps-screen" data-screen="shopping" data-tab="shopping" aria-label="Shopping list">
+          <div class="ps-body ps-bleed">
+            <h2 class="display">Shopping</h2>
+            <div class="progress" aria-hidden="true"><i data-style="--pct:shop.pct"></i></div>
+            <p class="kicker" style="margin: 0 0 4px"><span data-bind="shop.done"></span> of <span data-bind="shop.total"></span> in the basket</p>
+            <div id="shop"></div>
+            <div style="display: grid; gap: 10px; margin-top: 22px">
+              <button class="ps-btn" data-open="add-item"><i class="ph ph-plus" aria-hidden="true"></i>Add an item</button>
+              <button class="ps-btn ps-ghost" data-do="clear-done" data-show="shop.done">Clear what’s in the basket</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- YOU -->
+        <section class="ps-screen" data-screen="you" data-tab="you" aria-label="You">
+          <div class="ps-body ps-bleed">
+            <h2 class="display">You &amp; the<br />household</h2>
+            <div class="tile">
+              <div><b data-bind="stats.planned"></b><span>meals planned</span></div>
+              <div><b data-bind="stats.saved"></b><span>saved recipes</span></div>
+              <div><b data-bind="cooked"></b><span>times cooked</span></div>
+            </div>
+            <p class="ps-label">Cooking for</p>
+            <div class="group" style="margin-top: 6px">
+              <div class="setting"><span class="ps-grow">People at the table<small>Scales every recipe</small></span>
+                <span class="stepper"><button data-do="serv" data-arg="-1" aria-label="One fewer person"><i class="ph ph-minus" aria-hidden="true"></i></button><output aria-live="polite"><span data-bind="servings"></span> people</output><button data-do="serv" data-arg="1" aria-label="One more person"><i class="ph ph-plus" aria-hidden="true"></i></button></span></div>
+            </div>
+            <p class="ps-label">Diet</p>
+            <div class="group" style="margin-top: 6px">
+              <label class="setting"><span class="ps-grow">Vegetarian only<small>Hides recipes with meat</small></span><span class="ps-switch"><input type="checkbox" role="switch" data-model="diet.veg" /><span></span></span></label>
+              <label class="setting"><span class="ps-grow">No tree nuts<small>Hides recipes with nuts</small></span><span class="ps-switch"><input type="checkbox" role="switch" data-model="diet.nuts" /><span></span></span></label>
+            </div>
+            <div class="group">
+              <label class="setting"><span class="ps-grow">Sunday planning reminder</span><span class="ps-switch"><input type="checkbox" role="switch" data-model="reminder" /><span></span></span></label>
+              <button class="setting ps-chev" style="width: 100%; border: 0; text-align: left" data-open="signout"><span class="ps-grow">Sign out</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RECIPE (pushed) -->
+        <section class="ps-screen" data-screen="recipe" data-params='{"id":3}' aria-label="Recipe">
+          <header class="ps-nav">
+            <button class="ps-back" data-back>Back</button>
+            <span></span>
+            <button class="heart" style="position: static" data-do="fav-now" data-attr="aria-pressed:favNow" aria-label="Save recipe"><i class="ph ph-heart" aria-hidden="true"></i></button>
+          </header>
+          <div class="ps-body" id="recipe-body"></div>
+        </section>
+
+        <!-- COOK (pushed, pager of steps) -->
+        <section class="ps-screen" data-screen="cook" data-params='{"id":3}' data-tabbar="off" aria-label="Cooking">
+          <div class="cook-top">
+            <div class="ps-segments" data-segments-for="steps"></div>
+            <button class="ps-icon-btn" data-back aria-label="Leave cooking mode"><i class="ph ph-x" aria-hidden="true"></i></button>
+          </div>
+          <div class="ps-pager" data-pager="steps" style="flex: 1">
+            <div class="ps-track" id="cook-track"></div>
+          </div>
+          <div class="cook-foot">
+            <button class="ps-btn ps-ghost" data-pager-prev="steps" aria-label="Previous step"><i class="ph ph-arrow-left" aria-hidden="true"></i></button>
+            <button class="ps-btn" data-pager-next="steps"><span data-show="!pager.steps.last">Next step</span><span data-show="pager.steps.last">All done</span></button>
+          </div>
+        </section>
+
+        <nav class="ps-tabbar" aria-label="Main">
+          <button class="ps-tab" data-tab-btn="today"><i class="ph ph-sun-horizon" aria-hidden="true"></i><span>Today</span></button>
+          <button class="ps-tab" data-tab-btn="recipes"><i class="ph ph-cooking-pot" aria-hidden="true"></i><span>Recipes</span></button>
+          <button class="ps-tab" data-tab-btn="shopping"><i class="ph ph-shopping-bag" aria-hidden="true"></i><span>Shopping</span><span class="ps-badge" data-show="shop.left" data-bind="shop.left"></span></button>
+          <button class="ps-tab" data-tab-btn="you"><i class="ph ph-user-circle" aria-hidden="true"></i><span>You</span></button>
+        </nav>
+
+        <!-- LAYERS -->
+        <div class="ps-layer" data-layer="pick" data-kind="sheet">
+          <div class="ps-scrim" data-close></div>
+          <div class="ps-sheet" role="dialog" aria-modal="true" aria-label="Choose a recipe">
+            <div class="ps-grab"></div>
+            <h2 class="sheet-title">Plan <span data-bind="pickLabel"></span></h2>
+            <div id="pick-list"></div>
+          </div>
+        </div>
+        <div class="ps-layer" data-layer="add-item" data-kind="sheet">
+          <div class="ps-scrim" data-close></div>
+          <div class="ps-sheet" role="dialog" aria-modal="true" aria-label="Add an item">
+            <div class="ps-grab"></div>
+            <h2 class="sheet-title">Add to the list</h2>
+            <form data-form="add-item" novalidate>
+              <div class="ps-field"><label for="i-name">Item</label>
+                <input id="i-name" class="ps-input" name="name" required maxlength="40" data-msg-required="Name the item first." />
+                <p class="ps-error" data-error-for="name"></p></div>
+              <div class="ps-field"><label for="i-aisle">Aisle</label>
+                <select id="i-aisle" class="ps-input" name="aisle"><option>Produce</option><option>Dairy</option><option>Pantry</option><option>Other</option></select></div>
+              <button class="ps-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+        <div class="ps-layer" data-layer="signout" data-kind="modal">
+          <div class="ps-scrim" data-close></div>
+          <div class="ps-sheet" role="alertdialog" aria-modal="true" aria-label="Sign out">
+            <h2 class="sheet-title">Sign out of Fennel?</h2>
+            <p style="color: var(--muted); margin: 0 0 20px">Your plan stays on this phone.</p>
+            <div style="display: grid; gap: 10px"><button class="ps-btn ps-danger" data-do="signout">Sign out</button><button class="ps-btn ps-ghost" data-close>Stay</button></div>
+          </div>
+        </div>
+        <div class="ps-toast" role="status" aria-live="polite"></div>
+
+      </div>
+      <div class="df-home"></div>
+    </div>
+  </div>
+  <aside class="ps-jump" aria-label="Screens"><h2>Screens</h2><div id="jump" style="display: contents"></div></aside>
+</main>
+
+<!--mokun:prototype-shell-js-->
+<script>
+  const esc = Proto.esc;
+  const DAYS = [["mon", "Mon", 12], ["tue", "Tue", 13], ["wed", "Wed", 14], ["thu", "Thu", 15], ["fri", "Fri", 16], ["sat", "Sat", 17], ["sun", "Sun", 18]];
+  const AISLE_ORDER = ["Produce", "Dairy", "Pantry", "Other"];
+  const RECIPES = [
+    { id: 1, title: "Charred leek & white bean gratin", min: 40, tags: ["veg", "ahead"], nuts: false,
+      ing: [["Leeks", 4, ""], ["White beans", 2, "tins"], ["Crème fraîche", 150, "g"], ["Parmesan", 40, "g"], ["Breadcrumbs", 50, "g"]], aisle: ["Produce", "Pantry", "Dairy", "Dairy", "Pantry"],
+      steps: [["Char the leeks", "Halve the leeks and sear them cut-side down in a hot, dry pan until blackened at the edges.", 8], ["Build the gratin", "Fold beans and crème fraîche together, lay the leeks over the top, and scatter parmesan and crumbs."], ["Bake", "Bake until the top is deep gold and the edges bubble.", 20]] },
+    { id: 2, title: "Fennel & orange salad with olives", min: 15, tags: ["veg", "quick"], nuts: true,
+      ing: [["Fennel", 2, "bulbs"], ["Oranges", 2, ""], ["Black olives", 60, "g"], ["Almonds", 30, "g"]], aisle: ["Produce", "Produce", "Pantry", "Pantry"],
+      steps: [["Slice thin", "Shave the fennel as thin as you can. Segment the oranges and keep the juice."], ["Dress", "Whisk the orange juice with olive oil and salt, toss through the fennel."], ["Finish", "Top with olives and toasted almonds. Eat within the hour."]] },
+    { id: 3, title: "Brown butter gnocchi with sage", min: 25, tags: ["veg", "quick"], nuts: false,
+      ing: [["Potato gnocchi", 500, "g"], ["Butter", 80, "g"], ["Sage", 1, "bunch"], ["Lemon", 1, ""]], aisle: ["Pantry", "Dairy", "Produce", "Produce"],
+      steps: [["Brown the butter", "Melt the butter over medium heat until it smells of toast and the foam settles.", 5], ["Crisp the sage", "Add the sage leaves and let them crackle for a minute, then lift them out."], ["Pan-fry the gnocchi", "Fry the gnocchi in the butter until golden on both sides.", 8], ["Plate", "Squeeze lemon over, return the sage, add black pepper."]] },
+    { id: 4, title: "Slow-roast chicken thighs with lemon", min: 55, tags: ["ahead"], nuts: false, meat: true,
+      ing: [["Chicken thighs", 8, ""], ["Lemons", 2, ""], ["Garlic", 1, "head"], ["Thyme", 1, "bunch"]], aisle: ["Other", "Produce", "Produce", "Produce"],
+      steps: [["Season", "Salt the thighs and rub them with garlic, thyme and lemon zest."], ["Roast low", "Roast skin-side up at 160°C until the meat pulls from the bone.", 45], ["Rest", "Rest for ten minutes in their juices before serving.", 10]] },
+    { id: 5, title: "Miso aubergine rice bowls", min: 35, tags: ["veg"], nuts: false,
+      ing: [["Aubergines", 2, ""], ["White miso", 3, "tbsp"], ["Short-grain rice", 300, "g"], ["Spring onions", 4, ""]], aisle: ["Produce", "Pantry", "Pantry", "Produce"],
+      steps: [["Score and glaze", "Halve the aubergines, score the flesh and brush with miso loosened with a little water."], ["Roast", "Roast cut-side up until collapsed and sticky.", 25], ["Serve", "Spoon over rice, scatter spring onions."]] },
+    { id: 6, title: "Tomato & chickpea stew", min: 30, tags: ["veg", "ahead", "quick"], nuts: false,
+      ing: [["Chickpeas", 2, "tins"], ["Tinned tomatoes", 400, "g"], ["Onion", 1, ""], ["Smoked paprika", 2, "tsp"]], aisle: ["Pantry", "Pantry", "Produce", "Pantry"],
+      steps: [["Soften", "Cook the onion slowly with the paprika until sweet.", 8], ["Simmer", "Add tomatoes and chickpeas and simmer until thick.", 15], ["Taste", "Finish with salt, a splash of vinegar and olive oil."]] }
+  ];
+  const byId = (id) => RECIPES.find((r) => r.id === Number(id));
+  const pic = (r, cls = "") => `<span class="pic ${cls}" data-r="${r.id}" aria-hidden="true"></span>`;
+  const qty = (n) => { const q = Math.round(n * 4) / 4; return q % 1 === 0 ? String(q) : q.toFixed(2).replace(/0$/, ""); };
+  const FILTERS = [["all", "All"], ["quick", "Under 30 min"], ["veg", "Vegetarian"], ["ahead", "Make-ahead"]];
+
+  let nextItem = 10;
+
+  Proto.derive("favNow", (s) => Boolean(s.favs[s.rid]));
+  Proto.derive("stats.saved", (s) => Object.values(s.favs).filter(Boolean).length);
+  Proto.derive("stats.planned", (s) => Object.values(s.plan).reduce((n, d) => n + Object.keys(d).length, 0));
+  Proto.derive("shop.total", (s) => s.shop.items.length);
+  Proto.derive("shop.done", (s) => s.shop.items.filter((i) => i.done).length);
+  Proto.derive("shop.left", (s) => s.shop.items.filter((i) => !i.done).length);
+
+  // TODAY
+  Proto.view("#days", (s) => DAYS.map(([id, label, n]) =>
+    `<button class="day" data-set="day=${id}" aria-pressed="${s.day === id}" aria-label="${label} ${n} October">${label}<b>${n}</b>${Object.keys(s.plan[id] || {}).length ? "<i></i>" : "<i style='opacity:0'></i>"}</button>`).join(""));
+  Proto.view("#slots", (s) => ["lunch", "dinner"].map((slot) => {
+    const r = byId((s.plan[s.day] || {})[slot]);
+    const body = r
+      ? `<div style="position:relative"><button class="meal" data-go="recipe" data-id="${r.id}">${pic(r)}<span><b>${esc(r.title)}</b><small>${r.min} min · serves ${s.servings}</small></span></button><button class="ps-icon-btn swap" style="position:absolute;top:2px;right:2px" data-do="pick-for" data-arg="${slot}" aria-label="Swap ${slot}"><i class="ph ph-arrows-left-right" aria-hidden="true"></i></button></div>`
+      : `<button class="empty-slot" data-do="pick-for" data-arg="${slot}"><i class="ph ph-plus" aria-hidden="true"></i>Plan ${slot}</button>`;
+    return `<div class="slot"><h3>${slot}</h3>${body}</div>`;
+  }).join(""));
+  Proto.action("pick-for", ({ arg }) => { Proto.set("pickSlot", arg).set("pickLabel", arg + " on " + DAYS.find((d) => d[0] === Proto.get("day"))[1]); Proto.open("pick"); });
+  Proto.view("#pick-list", (s) => RECIPES.filter((r) => allowed(r, s)).map((r) =>
+    `<button class="pick-row" data-do="assign" data-arg="${r.id}">${pic(r)}<span><b>${esc(r.title)}</b><small>${r.min} min</small></span></button>`).join(""));
+  Proto.action("assign", ({ arg }) => {
+    const day = Proto.get("day"), slot = Proto.get("pickSlot");
+    Proto.update("plan", (p) => ({ ...p, [day]: { ...(p[day] || {}), [slot]: Number(arg) } }));
+    Proto.close().toast(`${byId(arg).title} is on the plan`);
+  });
+
+  // RECIPES
+  function allowed(r, s) {
+    if (s.diet.veg && r.meat) return false;
+    if (s.diet.nuts && r.nuts) return false;
+    return true;
+  }
+  function matches(r, s) {
+    const q = String(s.q).trim().toLowerCase();
+    if (q && !(r.title + " " + r.ing.map((i) => i[0]).join(" ")).toLowerCase().includes(q)) return false;
+    if (s.filter === "quick") return r.min < 30;
+    if (s.filter === "all") return true;
+    return r.tags.includes(s.filter);
+  }
+  Proto.view("#chips", (s) => FILTERS.map(([id, label]) => `<button class="ps-chip" data-do="filter" data-arg="${id}" aria-pressed="${s.filter === id}">${label}</button>`).join(""));
+  Proto.action("filter", ({ arg }) => Proto.set("filter", arg));
+  Proto.action("clear-filters", () => Proto.set("filter", "all").set("q", ""));
+  Proto.view("#rlist", (s) => {
+    if (s.recipes.loading) return '<div class="ps-skeleton sk"></div>'.repeat(4);
+    const list = RECIPES.filter((r) => allowed(r, s) && matches(r, s));
+    if (!list.length) return `<div class="ps-empty"><h3>Nothing matches</h3><p>Try fewer filters${s.diet.veg || s.diet.nuts ? " — your diet settings hide some recipes" : ""}.</p><button class="ps-btn ps-ghost" data-do="clear-filters">Clear search and filters</button></div>`;
+    return list.map((r) => `<article class="rcard"><button class="main" data-go="recipe" data-id="${r.id}">${pic(r)}<span><b>${esc(r.title)}</b><small>${r.min} min</small><br />${r.tags.map((t) => `<span class="tag">${{ veg: "vegetarian", quick: "quick", ahead: "make-ahead" }[t]}</span>`).join("")}</span></button><button class="heart" data-do="fav" data-arg="${r.id}" aria-pressed="${Boolean(s.favs[r.id])}" aria-label="Save ${esc(r.title)}"><i class="ph ph-heart" aria-hidden="true"></i></button></article>`).join("");
+  });
+  Proto.on("enter:recipes", async () => {
+    if (Proto.get("recipes.loaded")) return;
+    Proto.set("recipes.loading", true);
+    await Proto.wait(800);
+    Proto.set("recipes.loading", false).set("recipes.loaded", true);
+  });
+  Proto.action("fav", ({ arg }) => Proto.update("favs", (f) => ({ ...f, [arg]: !f[arg] })));
+  Proto.action("fav-now", () => {
+    const id = Proto.get("rid"), on = !Proto.get("favs")[id];
+    Proto.update("favs", (f) => ({ ...f, [id]: on }));
+    Proto.toast(on ? "Saved to your recipes" : "Removed from saved");
+  });
+
+  // RECIPE
+  Proto.screen("recipe", { enter(p) { Proto.set("rid", Number(p.id)); } });
+  Proto.view("#recipe-body", (s) => {
+    const r = byId(s.rid);
+    const k = s.servings / 2;
+    return `${pic(r, "hero")}<h2 class="display" style="font-size:32px">${esc(r.title)}</h2>
+      <div class="meta"><span><i class="ph ph-clock" aria-hidden="true"></i>${r.min} min</span><span><i class="ph ph-users" aria-hidden="true"></i>${s.servings} people</span></div>
+      <div class="stepper"><button data-do="serv" data-arg="-1" aria-label="One fewer person"><i class="ph ph-minus" aria-hidden="true"></i></button><output aria-live="polite">${s.servings} people</output><button data-do="serv" data-arg="1" aria-label="One more person"><i class="ph ph-plus" aria-hidden="true"></i></button></div>
+      <h3 class="sec">Ingredients</h3>
+      ${r.ing.map(([n, q, u]) => `<div class="ing"><span>${esc(n)}</span><span>${qty(q * k)} ${esc(u)}</span></div>`).join("")}
+      <div style="display:grid;gap:10px;margin-top:22px"><button class="ps-btn ps-ghost" data-do="add-all"><i class="ph ph-shopping-bag" aria-hidden="true"></i>Add ingredients to the list</button><button class="ps-btn" data-go="cook" data-id="${r.id}" data-leads-to="cook">Start cooking</button></div>`;
+  });
+  Proto.action("serv", ({ arg }) => Proto.update("servings", (n) => Math.min(8, Math.max(1, n + Number(arg)))));
+  Proto.action("add-all", () => {
+    const r = byId(Proto.get("rid")), k = Proto.get("servings") / 2;
+    const have = new Set(Proto.get("shop.items").map((i) => i.name.toLowerCase()));
+    const fresh = r.ing.filter(([n]) => !have.has(n.toLowerCase()));
+    Proto.update("shop.items", (list) => [...list, ...fresh.map(([n, q, u]) => ({ id: nextItem++, name: n, qty: `${qty(q * k)} ${u}`.trim(), aisle: r.aisle[r.ing.findIndex((x) => x[0] === n)], done: false }))]);
+    Proto.toast(fresh.length ? `${fresh.length} added to the list` : "Everything is already on the list", { action: { label: "View", run: () => Proto.tab("shopping") } });
+  });
+
+  // SHOPPING
+  Proto.view("#shop", (s) => {
+    if (!s.shop.items.length) return '<div class="ps-empty"><h3>The list is empty</h3><p>Add ingredients from a recipe, or by hand.</p></div>';
+    return AISLE_ORDER.map((a) => {
+      const rows = s.shop.items.filter((i) => i.aisle === a);
+      return rows.length ? `<p class="aisle">${a}</p>${rows.map((i) => `<label class="check"><input type="checkbox" data-do="tick" data-arg="${i.id}" ${i.done ? "checked" : ""} /><span>${esc(i.name)}</span><small>${esc(i.qty)}</small></label>`).join("")}` : "";
+    }).join("");
+  });
+  Proto.derive("shop.pct", (s) => (s.shop.items.length ? Math.round((100 * s.shop.items.filter((i) => i.done).length) / s.shop.items.length) : 0));
+  Proto.action("tick", ({ arg }) => Proto.update("shop.items", (l) => l.map((i) => (String(i.id) === arg ? { ...i, done: !i.done } : i))));
+  Proto.action("clear-done", () => {
+    const gone = Proto.get("shop.items").filter((i) => i.done);
+    Proto.update("shop.items", (l) => l.filter((i) => !i.done));
+    Proto.toast(`${gone.length} cleared`, { action: { label: "Undo", run: () => Proto.update("shop.items", (l) => [...l, ...gone]) } });
+  });
+  Proto.submit("add-item", async (v) => {
+    await Proto.wait(350);
+    Proto.update("shop.items", (l) => [...l, { id: nextItem++, name: v.name.trim(), qty: "", aisle: v.aisle, done: false }]);
+  });
+  Proto.on("submitted:add-item", () => { Proto.form("add-item").reset(); Proto.close().toast("Added"); });
+
+  // COOK
+  let clock = 0;
+  Proto.screen("cook", { enter(p) {
+    const r = byId(p.id);
+    document.getElementById("cook-track").innerHTML = r.steps.map(([t, text, min], i) =>
+      `<section class="cook-slide"><span class="n">Step ${i + 1} of ${r.steps.length}</span><h3 class="sr-only">${esc(t)}</h3><p>${esc(text)}</p>${min ? `<button class="timer" data-do="timer" data-arg="${min}" aria-pressed="false"><i class="ph ph-clock" aria-hidden="true"></i><span>${min}:00</span></button>` : ""}</section>`).join("");
+    Proto.pager("steps").refresh();
+  }, leave() { clearInterval(clock); } });
+  Proto.action("timer", ({ el, arg }) => {
+    clearInterval(clock);
+    const label = el.querySelector("span");
+    if (el.getAttribute("aria-pressed") === "true") { el.setAttribute("aria-pressed", "false"); label.textContent = `${arg}:00`; return; }
+    let left = Number(arg) * 60;
+    el.setAttribute("aria-pressed", "true");
+    const tick = () => { label.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (left-- <= 0) { clearInterval(clock); Proto.toast("Time’s up"); } };
+    tick();
+    clock = setInterval(tick, 1000);
+  });
+  Proto.on("pager-end", (id) => {
+    if (id !== "steps") return;
+    Proto.update("cooked", (n) => n + 1);
+    Proto.back().toast("Nicely done — logged as cooked");
+  });
+
+  // YOU
+  Proto.action("signout", () => { Proto.close().toast("Signed out (demo)"); Proto.tab("today"); });
+
+  Proto.start({
+    initial: "today",
+    state: {
+      day: "fri", pickSlot: "lunch", pickLabel: "lunch", q: "", filter: "all", rid: 3, servings: 2, cooked: 0, reminder: true,
+      diet: { veg: false, nuts: false }, favs: { 3: true },
+      plan: { fri: { lunch: 2, dinner: 3 }, sat: { dinner: 1 } },
+      recipes: { loading: false, loaded: false },
+      shop: { items: [
+        { id: 1, name: "Lemons", qty: "2", aisle: "Produce", done: true },
+        { id: 2, name: "Sage", qty: "1 bunch", aisle: "Produce", done: false },
+        { id: 3, name: "Butter", qty: "250 g", aisle: "Dairy", done: false },
+        { id: 4, name: "Gnocchi", qty: "500 g", aisle: "Pantry", done: false }] }
+    }
+  });
+
+  // screen list beside the phone (reviewers jump straight to a screen)
+  document.getElementById("jump").innerHTML = Proto.screens().map((id) => `<button type="button" data-do="visit" data-arg="${id}" data-leads-to="${id}">${id}</button>`).join("");
+  Proto.action("visit", ({ arg }) => Proto.visit(arg));
+</script>
+</body>
+</html>

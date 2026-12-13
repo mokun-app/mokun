@@ -1,0 +1,179 @@
+{
+  "appName": {
+    "message": "Mokun"
+  },
+  "appDescription": {
+    "message": "Lets the Mokun app work in tabs of your own browser, with your sign-ins. Everything stays on this computer.",
+    "description": "Store and extensions page description, max 132 characters."
+  },
+  "badgeConnected": {
+    "message": "Connected to Mokun"
+  },
+  "connectPageTitle": {
+    "message": "Connect Mokun",
+    "description": "Title of the browser tab that asks for permission."
+  },
+  "managePageTitle": {
+    "message": "Mokun connections"
+  },
+  "manageLink": {
+    "message": "Connections"
+  },
+  "connectWants": {
+    "message": "$CLIENT$ wants to connect.",
+    "description": "$CLIENT$ is the name of the app asking to connect.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectWarning": {
+    "message": "Allowing gives access to the whole browser, including signed-in sessions, cookies and content in other tabs and windows."
+  },
+  "groupsTitle": {
+    "message": "Tab groups"
+  },
+  "tabsTitle": {
+    "message": "Tabs"
+  },
+  "groupUnnamed": {
+    "message": "Unnamed group"
+  },
+  "tabUntitled": {
+    "message": "Untitled"
+  },
+  "selectedNothing": {
+    "message": "Nothing selected. $CLIENT$ gets a new blank tab.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "selectedGroup": {
+    "message": "1 tab group selected."
+  },
+  "selectedTabOne": {
+    "message": "1 tab selected."
+  },
+  "selectedTabsOther": {
+    "message": "$COUNT$ tabs selected.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pairLabel": {
+    "message": "Let Mokun connect without asking from now on",
+    "description": "Check box next to the Allow button: later connections skip this page."
+  },
+  "allow": {
+    "message": "Allow",
+    "description": "Button that grants the connection."
+  },
+  "connected": {
+    "message": "$CLIENT$ connected.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectFailed": {
+    "message": "$CLIENT$ could not connect.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "errorRelayMissing": {
+    "message": "Mokun opens this page when it wants to use your browser. To get here, start the connection from Mokun.",
+    "description": "Shown when the connect page is opened by hand, without a request from Mokun."
+  },
+  "errorRelayInvalid": {
+    "message": "The relay address is not valid: $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "ws://example.invalid/"
+      }
+    }
+  },
+  "errorRelayNotLoopback": {
+    "message": "Only this computer can be reached (127.0.0.1 or [::1]), not $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.invalid"
+      }
+    }
+  },
+  "errorProtocolTooNew": {
+    "message": "This request needs a newer version of the browser extension (installed: $VERSION$). Update it.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "errorProtocolTooOld": {
+    "message": "This version of Mokun is too old for the browser extension. Update Mokun."
+  },
+  "errorRelayUnreachable": {
+    "message": "Mokun did not answer. Check that the app is running."
+  },
+  "errorGroupTaken": {
+    "message": "This tab group is already in use."
+  },
+  "errorTabTaken": {
+    "message": "A selected tab is already in use."
+  },
+  "errorRequestClosed": {
+    "message": "The request was closed. Try again."
+  },
+  "errorUnsupportedColor": {
+    "message": "This tab group color is not supported."
+  },
+  "connectionsTitle": {
+    "message": "Connections"
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "tabCountOne": {
+    "message": "1 tab"
+  },
+  "tabCountOther": {
+    "message": "$COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "nothingConnected": {
+    "message": "Nothing is connected."
+  },
+  "pairingTitle": {
+    "message": "Pairing"
+  },
+  "pairingOn": {
+    "message": "Mokun connects without asking."
+  },
+  "pairingOff": {
+    "message": "Mokun asks before it connects."
+  },
+  "revokePairing": {
+    "message": "Revoke pairing"
+  }
+}

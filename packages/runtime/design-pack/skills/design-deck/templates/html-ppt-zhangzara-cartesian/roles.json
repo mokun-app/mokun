@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "#ede8e0": "bg",
+    "#e2dbd1": "oklch(from var(--bg) calc(l - 0.038) calc(c * 1.29) calc(h - 3))",
+    "#1a1a1a": "fg",
+    "#5a5a5a": "fg-2",
+    "#8a8178": "accent",
+    "#b8b0a4": "border",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Playfair Display": "display",
+    "Inter": "body"
+  },
+  "contexts": {
+    ".slide-cards .card": {
+      "#ffffff@30%": "color-mix(in srgb, oklch(from var(--bg) clamp(0, (l - 0.5) * 1000, 1) 0 h) 30%, transparent)"
+    }
+  }
+}

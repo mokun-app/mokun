@@ -1,0 +1,58 @@
+{
+  "$comment": "Order of the companion's pairing addresses. The QR code carries entry one, so it must be the address the phone most likely shares: the default-route address first, then the other private LAN addresses (10/8, 172.16/12, 192.168/16), then the rest (VPN, tailnet). Loopback, link-local, unspecified addresses and duplicates are dropped. Label is `lan` for private addresses and `network` otherwise; clients localize it. Mac CompanionHostRanking (CompanionHostRankingTests) and Tauri host_candidates (companion_test.rs) must reproduce every case. Change both and this file together.",
+  "cases": [
+    {
+      "name": "a direct 10.x link ahead of the Wi-Fi LAN does not lead",
+      "addresses": ["10.10.10.1", "192.168.1.20", "100.100.1.10", "192.168.1.30"],
+      "primary": "192.168.1.20",
+      "expected": [
+        { "label": "lan", "address": "192.168.1.20" },
+        { "label": "lan", "address": "10.10.10.1" },
+        { "label": "lan", "address": "192.168.1.30" },
+        { "label": "network", "address": "100.100.1.10" }
+      ]
+    },
+    {
+      "name": "without a default route private addresses come first, each address once",
+      "addresses": [
+        "100.64.0.2",
+        "172.20.1.5",
+        "169.254.3.4",
+        "172.20.1.5",
+        "127.0.0.1",
+        "0.0.0.0"
+      ],
+      "primary": null,
+      "expected": [
+        { "label": "lan", "address": "172.20.1.5" },
+        { "label": "network", "address": "100.64.0.2" }
+      ]
+    },
+    {
+      "name": "a tailnet default route stays first as a network address",
+      "addresses": ["192.168.1.2", "100.100.1.10"],
+      "primary": "100.100.1.10",
+      "expected": [
+        { "label": "network", "address": "100.100.1.10" },
+        { "label": "lan", "address": "192.168.1.2" }
+      ]
+    },
+    {
+      "name": "172.16/12 boundaries",
+      "addresses": ["172.15.0.1", "172.16.0.1", "172.31.255.1", "172.32.0.1"],
+      "primary": null,
+      "expected": [
+        { "label": "lan", "address": "172.16.0.1" },
+        { "label": "lan", "address": "172.31.255.1" },
+        { "label": "network", "address": "172.15.0.1" },
+        { "label": "network", "address": "172.32.0.1" }
+      ]
+    },
+    {
+      "name": "only loopback leaves nothing",
+      "addresses": ["127.0.0.1"],
+      "primary": null,
+      "expected": []
+    }
+  ]
+}

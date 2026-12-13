@@ -1,0 +1,30 @@
+{
+  "colors": {
+    "#f7f6f2": "bg",
+    "#ffffff": "surface",
+    "#11141a": "fg",
+    "#1c1b1a": "fg",
+    "#5f6573": "muted",
+    "#e6e3dd": "border",
+    "#c8c2b6": "color-mix(in oklab, var(--border), var(--fg) 12%)",
+    "#1f6e8c": "accent",
+    "#e7f0f4": "color-mix(in oklch, var(--surface), var(--accent) 10%)",
+    "#2c98c5": "oklch(from var(--accent) calc(l + 0.1) c calc(h - 8))",
+    "#1f8c5c": "success",
+    "#b13b3b": "danger",
+    "#8a6912": "warn",
+    "#e7f4ee": "color-mix(in oklch, var(--surface), var(--success) 10%)",
+    "#fbf0d6": "color-mix(in oklch, var(--surface), var(--warn) 14%)",
+    "#f7e1e1": "color-mix(in oklch, var(--surface), var(--danger) 12%)"
+  },
+  "fonts": {
+    "Iowan Old Style": "display",
+    "-apple-system": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".badge.red": {
+      "var(--negative)": "system(color-mix(in oklab, var(--danger), on(var(--surface)) 58%), danger)"
+    }
+  }
+}

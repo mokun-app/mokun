@@ -1,0 +1,253 @@
+import { randomUUID } from "node:crypto";
+import { answeredUserInputStep } from "../agent/user-input-ask-queue.js";
+import { DEFAULT_APPROVAL_MODE } from "../permissions/approval-mode.js";
+import type { ComposerQueueState, AgentState } from "../agent/agent-store-types.js";
+import { resolveGenerationResumePolicy } from "../agent/generation-resume-policy.js";
+import {
+  appThinkingModeForModel,
+  resolveEffectiveThinkingLevel
+} from "../agent/thinking-mode-config.js";
+import { resolveChatThinkingCapabilities } from "../models/chat-thinking-capabilities.js";
+import { contextWindowScalars, generationOutcomeScalars } from "./state-snapshot-scalars.js";
+import { catalogSnapshotFields } from "./catalog-snapshot-fields.js";
+import { browserPaneClientState } from "./browser-pane-client-state.js";
+import type { IpcServerDeps } from "./ipc-server-deps.js";
+import { applyTranscriptViewport } from "./transcript-viewport.js";
+import type { SnapshotWireCaches } from "./state-snapshot-cache.js";
+import { projectSessionActivity } from "../agent/session-activity.js";
+import { capCumulativeStreamWire } from "../agent/live-reasoning-rail.js";
+import { resolveCompanionMood } from "../agent/presentation/companion-mood.js";
+import { WIRE_VIEWPORT_BYTE_BUDGET } from "./turn-fidelity-plane.js";
+import { deriveConversationOutline } from "../agent/presentation/conversation-outline.js";
+import { BASE_DISPLAY_LOCALE } from "../agent/presentation/display-locale.js";
+import {
+  permissionCardPhrases,
+  renderPermissionCard
+} from "../agent/presentation/permission-card.js";
+import {
+  messageActionsById,
+  runtimeSurface,
+  withMessageActions,
+  type MessageActionKind
+} from "../agent/presentation/message-actions.js";
+import type { StateSnapshot } from "./state-broadcaster.js";
+
+/** Stable empty queue so an idle store does not look changed to the patch differ. */
+const EMPTY_COMPOSER_QUEUE: ComposerQueueState[] = [];
+
+/**
+ * Identifies this runtime process. A reconnecting client compares it against the
+ * previous snapshot's id to tell a genuine runtime restart (fresh process, thin
+ * post-restart snapshot) from a deliberate state change.
+ */
+const RUNTIME_INSTANCE_ID = randomUUID();
+
+const actionsCache = new WeakMap<
+  object,
+  { key: string; actions: Map<string, MessageActionKind[]> }
+>();
+
+/** The actions of the whole transcript, held while the store keeps its messages array. */
+function transcriptActions(
+  deps: IpcServerDeps,
+  state: AgentState
+): Map<string, MessageActionKind[]> {
+  const surface = runtimeSurface(deps);
+  const incognito = state.incognito === true;
+  const key = `${surface}:${incognito}`;
+  const held = actionsCache.get(state.messages);
+  if (held && held.key === key) return held.actions;
+  const actions = messageActionsById(state.messages, { surface, incognito });
+  actionsCache.set(state.messages, { key, actions });
+  return actions;
+}
+
+function effectiveThinkingLevel(deps: IpcServerDeps, state: AgentState): string {
+  const provider = state.activeProvider || deps.getSettings?.().provider;
+  const discovered = deps.getReasoningCapability?.(state.activeModel);
+  const model = { modelId: state.activeModel, provider };
+  return resolveEffectiveThinkingLevel(
+    state,
+    appThinkingModeForModel(deps.getSettings?.() ?? {}, model),
+    {
+      modelId: state.activeModel,
+      ...(provider ? { provider } : {}),
+      ...(discovered ? { discovered } : {})
+    }
+  );
+}
+
+export function createStateSnapshot(deps: IpcServerDeps, wire: SnapshotWireCaches): StateSnapshot {
+  const { identity: snapshotIdentity } = wire;
+  const state = deps.store.getState();
+  const resumePolicy = resolveGenerationResumePolicy(state);
+  const projectedMessages = deps.turnFidelity
+    ? deps.turnFidelity.projectMessagesLight(state.messages)
+    : wire.untrusted.messages.project(state.messages);
+  const viewport = applyTranscriptViewport(projectedMessages, undefined, WIRE_VIEWPORT_BYTE_BUDGET);
+  const messages = withMessageActions(viewport.messages, transcriptActions(deps, state));
+  return {
+    runtimeInstanceId: RUNTIME_INSTANCE_ID,
+    uiLocale: BASE_DISPLAY_LOCALE,
+    messages,
+    transcriptOlderAvailable: viewport.olderAvailable,
+    attachments: snapshotIdentity.stable("attachments", state.attachments),
+    activeModel: state.activeModel,
+    activeProvider: state.activeProvider || deps.getSettings?.().provider || "",
+    chatThinkingMode: state.chatThinkingMode ?? null,
+    chatThinkingEffective: effectiveThinkingLevel(deps, state),
+    providerHealth: state.providerHealth,
+    mcpConnected: state.mcpConnected,
+    mcpTotal: state.mcpTotal,
+    generating: state.generating,
+    ...generationOutcomeScalars(state),
+    companionMood: resolveCompanionMood(state),
+    composerQueue: wire.untrusted.composerQueue.project(
+      state.composerQueue ?? EMPTY_COMPOSER_QUEUE
+    ),
+    submitTopic: state.submitTopic ?? null,
+    talk: state.talk ?? null,
+    approvalMode: state.approvalMode ?? DEFAULT_APPROVAL_MODE,
+    canResumeGeneration: resumePolicy.canResume,
+    resumeUnavailableReason: resumePolicy.unavailableReason,
+    activeSkills: snapshotIdentity.stable("activeSkills", state.activeSkills),
+    activeSubAgents: state.activeSubAgents,
+    todos: state.todos,
+    activeTodoObligationEpochId: state.activeTodoObligationEpochId,
+    isPaused: state.isPaused,
+    sessionId: state.sessionId,
+    incognito: state.incognito === true,
+    streamingText: capCumulativeStreamWire(state.streamingText),
+    streamingReasoning: capCumulativeStreamWire(state.streamingReasoning),
+    liveTurnPresentation: deps.turnFidelity
+      ? deps.turnFidelity.projectLiveTurnLight(state.liveTurnPresentation)
+      : state.liveTurnPresentation,
+    toolCallRecords: wire.toolCallRecords.project(state.toolCallRecords),
+    harnessObservability: state.harnessObservability,
+    harnessInlineNotice: state.harnessInlineNotice,
+    promptProgress: state.promptProgress,
+    tokensPerSecond: state.tokensPerSecond,
+    cacheHitRatio: state.cacheHitRatio,
+    completionTokens: state.completionTokens,
+    taskBudget: state.taskBudget,
+    usageLedger: snapshotIdentity.stable("usageLedger", state.usageLedger),
+    isLoading: state.isLoading,
+    currentView: state.currentView,
+    ...contextWindowScalars(state),
+    activeTool: state.activeTool,
+    activeToolCallId: state.activeToolCallId,
+    skillsVersion: state.skillsVersion,
+    availableModels: snapshotIdentity.stable("availableModels", deps.getAvailableModels()),
+    ...catalogSnapshotFields(deps, snapshotIdentity),
+    workspaceSummary: deps.getWorkspaceSummary(),
+    workspaceRoot: deps.workspaceRoot,
+    workspaceFilesRevision: deps.getWorkspaceFilesRevision?.() ?? 0,
+    folderIndexProgress: deps.getFolderIndexProgress?.() ?? null,
+    designSystemImportProgress: deps.getDesignSystemImportProgress?.() ?? null,
+    workingFolder: deps.getWorkingFolder?.() ?? null,
+    sessionChatMcpServers: snapshotIdentity.stable(
+      "sessionChatMcpServers",
+      deps.getSessionChatPins?.().chatMcpServers ?? []
+    ),
+    memoryEnabled: !!deps.memoryService,
+    toolDiagnostics: snapshotIdentity.stable(
+      "toolDiagnostics",
+      deps.agentController.getToolDiagnostics()
+    ),
+    sessionActivity: snapshotIdentity.stable("sessionActivity", {
+      ...deps.externalSessionActivity?.(),
+      ...projectSessionActivity(deps.liveSessionStores?.() ?? [deps.store])
+    }),
+    unseenCompletions: snapshotIdentity.stable(
+      "unseenCompletions",
+      deps.unseenCompletions?.() ?? []
+    ),
+    gitStrip: snapshotIdentity.stable("gitStrip", deps.getGitStrip?.() ?? null),
+    browserPane: snapshotIdentity.stable(
+      "browserPane",
+      browserPaneClientState(deps, deps.getBrowserPane?.())
+    ),
+    conversationOutline: snapshotIdentity.stable(
+      "conversationOutline",
+      deriveConversationOutline(state.messages)
+    ),
+    agentsStatus: snapshotIdentity.stable("agentsStatus", deps.agents?.getAgentsStatus() ?? null),
+    chatThinkingCapabilities: snapshotIdentity.stable(
+      "chatThinkingCapabilities",
+      resolveChatThinkingCapabilities(
+        state.activeModel,
+        deps.getReasoningCapability?.(state.activeModel),
+        state.activeProvider || deps.getSettings?.().provider
+      )
+    ),
+    pendingPermission: snapshotIdentity.stable(
+      "pendingPermission",
+      pendingPermissionWire(state.pendingPermission)
+    ),
+    pendingUserInput: snapshotIdentity.stable(
+      "pendingUserInput",
+      state.pendingUserInput
+        ? {
+            id: state.pendingUserInput.id,
+            ...(state.pendingUserInput.kind ? { kind: state.pendingUserInput.kind } : {}),
+            question: state.pendingUserInput.question,
+            ...(state.pendingUserInput.reason ? { reason: state.pendingUserInput.reason } : {}),
+            options: state.pendingUserInput.options,
+            allowFreeform: state.pendingUserInput.allowFreeform,
+            ...(state.pendingUserInput.multiSelect ? { multiSelect: true } : {}),
+            ...(state.pendingUserInput.placeholder
+              ? { placeholder: state.pendingUserInput.placeholder }
+              : {}),
+            ...(state.pendingUserInput.tree ? { tree: state.pendingUserInput.tree } : {}),
+            ...(state.pendingUserInput.allowFiles !== undefined
+              ? { allowFiles: state.pendingUserInput.allowFiles }
+              : {}),
+            ...(state.pendingUserInput.allowDirectories !== undefined
+              ? { allowDirectories: state.pendingUserInput.allowDirectories }
+              : {}),
+            ...(state.pendingUserInput.formFields
+              ? { formFields: state.pendingUserInput.formFields }
+              : {}),
+            stepIndex: state.pendingUserInput.stepIndex,
+            stepCount: state.pendingUserInput.steps.length,
+            ...answeredWire(state.pendingUserInput)
+          }
+        : undefined
+    )
+  };
+}
+
+/** The visible step's earlier answer, without its step id (the wire names only the visible step). */
+function answeredWire(pending: NonNullable<AgentState["pendingUserInput"]>): {
+  answered?: NonNullable<NonNullable<StateSnapshot["pendingUserInput"]>["answered"]>;
+} {
+  const entry = answeredUserInputStep(pending);
+  if (!entry) return {};
+  const { stepId: _stepId, ...answered } = entry;
+  return { answered };
+}
+
+function pendingPermissionWire(
+  pending: AgentState["pendingPermission"]
+): StateSnapshot["pendingPermission"] {
+  if (!pending) return undefined;
+  return {
+    toolCallId: pending.toolCallId,
+    toolName: pending.toolName,
+    reason: pending.reason,
+    ...(pending.command ? { command: pending.command } : {}),
+    ...(pending.commandSegments ? { commandSegments: pending.commandSegments } : {}),
+    ...(pending.suggestedPrefixes ? { suggestedPrefixes: pending.suggestedPrefixes } : {}),
+    // The safety verdict has to reach the dialog, or the warning exists
+    // only in the runtime and the user sees the same prompt as always.
+    ...(pending.safetyWarning ? { safetyWarning: pending.safetyWarning } : {}),
+    ...(pending.rememberPathPrefix ? { rememberPathPrefix: pending.rememberPathPrefix } : {}),
+    ...(pending.requestedBy ? { requestedBy: pending.requestedBy } : {}),
+    ...(pending.safetyLevel ? { safetyLevel: pending.safetyLevel } : {}),
+    ...(pending.purpose ? { purpose: pending.purpose } : {}),
+    ...(pending.rememberRule ? { rememberRule: pending.rememberRule } : {}),
+    ...(pending.batch ? { toolCallIds: pending.batch.toolCallIds } : {}),
+    ...(pending.dryRun ? { dryRun: pending.dryRun.hint ? { hint: pending.dryRun.hint } : {} } : {}),
+    presentation: renderPermissionCard(permissionCardPhrases(pending))
+  };
+}

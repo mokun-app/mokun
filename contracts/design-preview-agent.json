@@ -1,0 +1,447 @@
+{
+  "$comment": "Wire of the design preview agent (packages/runtime/src/design-preview-agent/protocol.ts): the script the runtime injects into a design page served by GET /api/artifacts/<sessionId>/<ref>?view=design[&version=<runId>], and the client hosting the native view (Mac WKWebView, Tauri iframe). Agent → host: window.webkit.messageHandlers[channel].postMessage(msg) when present, else window.parent.postMessage({ [channel]: msg }, \"*\"). Host → agent: Mac evaluateJavaScript(\"window.\" + channel + \".receive(<json>)\"); iframe hosts postMessage({ [hostKey]: msg }, \"*\") to the frame. Every message is untrusted page data; the runtime re-validates what it stores or admits. A plain click picks, selects the element (outlined) and ends the mode (the agent is back at \"none\"); a Shift-, Cmd- or Ctrl-click in edit or reference mode instead adds the element to the selection or takes it out of it and leaves the mode on, up to selectionMaxElements (a comment pins one element and never collects). Every picked message carries elements, the whole selection with the primary (the first, the one that was selected first) first, and the primary again as element / selector / label (and style in edit mode, for the primary); each element carries computedStyles, the pickedStyleProperties as getComputedStyle returns them, a property that holds its initial value (empty, none, normal, auto, 0px, a transparent color) left out. An edit pick of an image (an img, or a picture holding one) also carries image { selector, src, currentSrc?, alt?, objectFit, srcset, inPicture } for the primary: selector is the img's own selector (the one editDesignPage kind image / attribute takes; for a picked picture it differs from selector), src the attribute as the source writes it, alt absent when the attribute is, an empty string for a decorative image, objectFit the computed fit (fill when unset), srcset true when the page chooses the file by srcset or picture sources (a replacement drops them). A collected selection that shrinks to nothing is reported as selectionRect null, no picked. setSelection with a selector replaces the selection by that one element and setSelection with null clears all of it, the elements a Shift-click collected included; a host sends admitDesignElementReference the picked message's elements (and view) to refer to the whole selection. While a mode is on or a selector is set (setSelection) the page is held: clicks, touches and keys other than Esc never reach the page's own handlers, and the browser's response to them is cancelled outside the element being typed into; Esc while a mode is on ends it and sends escape; Esc with no mode on is left to the page and also sends escape, so a host (Present) hears a key typed into the frame. setPreviewAttributes carries the whole set of unsaved <html> attribute tweaks (editDesignPage preview answer `attributes`; a name -> value, null removes the attribute; only data-* names a page declares as tweaks, never data-mokun-*); an attribute left out of a later message gets the page's own value back and null restores them all. A deck page (the Mokun deck stage) additionally reports its shown slide as deck { index, total } (zero-based) after load and after every change, and obeys deckGo (next, prev, goto { index } zero-based, clamped to the deck); other pages never send deck and ignore deckGo. A motion page (one that registered a timeline with the motion kit, window.__mokunMotion) reports its film as motion { duration, scenes, time, playing } (seconds; scenes = the timeline's scene:<id> labels sorted by time; time while playing at most four times a second, exact after a seek, play or pause) once the page registered and after every change, and obeys motionGo (seek { time } in seconds, clamped to the film, which also pauses it; play, which restarts a film that has ended; pause); other pages never send motion and ignore motionGo. A comment pinned on a motion page carries the moment: the host adds at (the motion time when the pin was placed) and scene (the id of the last scene whose at is <= that time, omitted before the first) to the updateArtifactComments add op; parseDesignPreviewMotionState and designPreviewMotionSceneAt in protocol.ts do both reads. setTextEditing names the leaf element its selector names as the one the page types into and shows `text` in it when given and different; it only arms the element, so a click on it selects it like a box (drag, spacing and resize work) and nothing is editable yet. A double-click on the selected element (the caret goes where the pointer is) or Enter (no modifier, outside IME composition and outside a field of the page) while it is armed makes it editable in place (plain text); a double-click that reaches the selected element before the host named it starts the typing when the host does. The agent answers every change the user types there with textEdited { selector, text } (trimmed); null ends the editing and keeps what was typed shown until the written page reloads (a host that drops the draft sends the old text first). Enter (without Shift, outside IME composition) or Tab while typing sends textDone { selector } (the typed element's selector) and writes no line break nor moves the focus: the host ends the typing with setTextEditing null and writes it at once, the agent never ends it by itself; Shift+Enter writes nothing; Esc keeps its meaning. The runtime test design-preview-agent/protocol.test.ts decodes every example back to itself; Mac and Tauri decode this file in their tests. A picked message carries collecting: true when the click added or removed an element and the mode stays on. setDirectEdit { enabled } switches the gestures on the selected element on (default off): the host sends true while it is in Edit mode with a selection and false otherwise, and again after every load (the agent forgets it); the gestures also need no pick mode on (a sticky edit mode with a selection works like none: its click picks, its drag moves, and a press that does not move past the drag threshold stays a click) and no text being typed (setTextEditing); no hover outline shows while a gesture runs, and the click that ends a drag picks nothing. With one element selected, a drag of its body reorders it among its siblings (a drop line shows where), the handles on its box set the spacing of one side (margin outside the edge, padding inside, in px) or its width / height (east, south, south-east); with several elements of one parent selected, an align button row appears above them. While the pointer is down the page shows the result by itself (a reorder only on release: the element moves in the shown document); on release the agent sends ONE directEdit { edit, selection? } and nothing before it. edit is exactly the edit of the runtime method editDesignPage (kinds reorder, spacing, resize, align; shapes in packages/runtime/src/design/design-direct-edit.ts; lengths are px strings, align carries the parent's computed display and flex-direction) - the host passes it on as it is with the page's expectedModifiedAtMs and reloads the page when the write fails (stale included); a successful answer carries css, the saved rules, which the host shows with setPreviewStyles (that also drops the agent's own gesture preview). selection (a reorder) is the selector the moved element has now, which the host keeps as its selection. Esc during a gesture cancels it without sending. Sticky edit mode (setMode edit with sticky true): a plain click picks and the mode stays on, so a host keeps selecting without a tool; a hover outlines and a plain click picks what the user sees: the page's backdrop (html, body, a deck's stage or slide, a box of the same size as one of them) is nothing - no outline, and a plain click there sends deselected - and a box without own text or paint names its nearest ancestor that has some; the hover outline goes when the pointer leaves the page, and when the host sends pointerLeft because the pointer moved onto a native control drawn over the page (a web view's own tracking still sees the pointer there; the host stops passing it moves until it is back on the page); Esc with a selection or text being typed sends escape and the mode stays on; with nothing selected and no text being typed the page keeps its own keys (a deck's arrows) while pointer presses are still captured. Presses inside the element being typed into always reach the browser (caret, word double-click), in every mode. Text runs: an element whose child elements are all inline (b strong i em u s small mark span a code sup sub br) and that has its own non-whitespace text is typed into as runs: picked style carries runs (its own text nodes in order) instead of text, setTextEditing with runs shows them while the child elements stay as they are, and textEdited carries the runs after each change; the write is editDesignPage {kind: \"text\", selector, runs: [{from, to}]}. pageKey { key } forwards a bare letter key (lowercased; no Ctrl, Meta, Alt or Shift, no repeat, no IME composition) typed while a pick mode is on (edit or comment, sticky or not), never in mode none, never while text is being typed (setTextEditing) nor when the key reached an input, textarea, select or contenteditable of the page; the agent holds no key table, the host maps the letter to a mode, and the key reaches the page by the same rules as any other key (held while a selection is set or a non-sticky mode is on).",
+  "channel": "mokunDesignPreview",
+  "hostKey": "mokunDesignPreviewHost",
+  "scriptAttribute": "data-mokun-design-preview",
+  "draftMinIntervalMs": 700,
+  "selectionMaxElements": 12,
+  "pickedStyleProperties": [
+    "color",
+    "background-color",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "line-height",
+    "padding",
+    "margin",
+    "gap",
+    "border-radius",
+    "border",
+    "box-shadow",
+    "display",
+    "width",
+    "height"
+  ],
+  "route": {
+    "path": "/api/artifacts/<sessionId>/<ref>",
+    "tokenHeader": "X-Mokun-Token",
+    "view": "design",
+    "versionParameter": "version",
+    "versionSource": "listDesignPageVersions versions[].runId"
+  },
+  "paintProbe": {
+    "$comment": "A host reveals a page once it has painted: it sends probePaint every pollIntervalMs after the agent's ready and reveals the page when a paint report says state is not loading and visible or text is above zero, or after budgetMs anyway. The agent answers after two animation frames. Mac measures the same facts with its own script (DesignPaintProbe); Tauri uses these messages.",
+    "visibleCap": 3,
+    "scanLimit": 2000,
+    "pollIntervalMs": 120,
+    "budgetMs": 4000,
+    "hostToAgent": { "type": "probePaint" },
+    "agentToHost": { "type": "paint", "state": "interactive", "visible": 3, "text": 120 }
+  },
+  "agentToHost": [
+    {
+      "type": "ready",
+      "url": "http://127.0.0.1:51234/api/artifacts/2026-10-10-landing/artifacts/landing/index.html?view=design",
+      "title": "Landing",
+      "scroll": { "x": 0, "y": 240 },
+      "viewport": { "width": 1280, "height": 800 }
+    },
+    { "type": "scroll", "x": 0, "y": 512 },
+    {
+      "type": "picked",
+      "purpose": "edit",
+      "element": {
+        "tag": "button",
+        "role": "button",
+        "name": "Start free trial",
+        "id": "cta",
+        "classes": ["btn", "btn-primary"],
+        "attributes": { "type": "button", "aria-label": "Start free trial" },
+        "text": "Start free trial",
+        "textTruncated": false,
+        "html": "<button id=\"cta\" class=\"btn btn-primary\" type=\"button\" aria-label=\"Start free trial\">Start free trial</button>",
+        "htmlTruncated": false,
+        "rect": { "x": 540, "y": 380, "width": 200, "height": 48 },
+        "viewport": { "width": 1280, "height": 800 },
+        "shadow": false,
+        "computedStyles": {
+          "color": "rgb(255, 255, 255)",
+          "background-color": "rgb(37, 99, 235)",
+          "font-family": "Inter, sans-serif",
+          "font-size": "16px",
+          "font-weight": "600",
+          "padding": "12px 24px",
+          "border-radius": "8px",
+          "display": "inline-block",
+          "width": "200px",
+          "height": "48px"
+        },
+        "path": [{ "tag": "button", "id": "cta", "idUnique": true, "nthOfType": 1, "ofType": 2 }]
+      },
+      "selector": "#cta",
+      "label": "button · Start free trial",
+      "style": {
+        "text": "Start free trial",
+        "style": { "color": "rgb(255, 255, 255)", "font-size": "16px", "padding": "12px 24px" }
+      },
+      "elements": [
+        {
+          "tag": "button",
+          "role": "button",
+          "name": "Start free trial",
+          "id": "cta",
+          "classes": ["btn", "btn-primary"],
+          "attributes": { "type": "button", "aria-label": "Start free trial" },
+          "text": "Start free trial",
+          "textTruncated": false,
+          "html": "<button id=\"cta\" class=\"btn btn-primary\" type=\"button\" aria-label=\"Start free trial\">Start free trial</button>",
+          "htmlTruncated": false,
+          "rect": { "x": 540, "y": 380, "width": 200, "height": 48 },
+          "viewport": { "width": 1280, "height": 800 },
+          "shadow": false,
+          "computedStyles": {
+            "color": "rgb(255, 255, 255)",
+            "background-color": "rgb(37, 99, 235)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "16px",
+            "font-weight": "600",
+            "padding": "12px 24px",
+            "border-radius": "8px",
+            "display": "inline-block",
+            "width": "200px",
+            "height": "48px"
+          },
+          "path": [{ "tag": "button", "id": "cta", "idUnique": true, "nthOfType": 1, "ofType": 2 }]
+        }
+      ]
+    },
+    {
+      "type": "picked",
+      "purpose": "edit",
+      "element": {
+        "tag": "img",
+        "classes": ["hero-photo"],
+        "attributes": {
+          "src": "images/team.jpg",
+          "alt": "The team at the offsite"
+        },
+        "text": "",
+        "textTruncated": false,
+        "html": "<img class=\"hero-photo\" src=\"images/team.jpg\" alt=\"The team at the offsite\">",
+        "htmlTruncated": false,
+        "rect": {
+          "x": 120,
+          "y": 240,
+          "width": 640,
+          "height": 360
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "shadow": false,
+        "computedStyles": {
+          "width": "640px",
+          "height": "360px"
+        },
+        "path": [
+          {
+            "tag": "img",
+            "nthOfType": 1,
+            "ofType": 1
+          },
+          {
+            "tag": "section",
+            "id": "hero",
+            "idUnique": true,
+            "nthOfType": 1,
+            "ofType": 1
+          },
+          {
+            "tag": "body",
+            "nthOfType": 1,
+            "ofType": 1
+          }
+        ]
+      },
+      "selector": "#hero > img",
+      "label": "img",
+      "style": {
+        "style": {
+          "color": "rgb(0, 0, 0)",
+          "object-fit": "cover"
+        }
+      },
+      "image": {
+        "selector": "#hero > img",
+        "src": "images/team.jpg",
+        "currentSrc": "http://127.0.0.1:51234/api/artifacts/2026-10-10-landing/artifacts/landing/images/team.jpg",
+        "alt": "The team at the offsite",
+        "objectFit": "cover",
+        "srcset": false,
+        "inPicture": false
+      },
+      "elements": [
+        {
+          "tag": "img",
+          "classes": ["hero-photo"],
+          "attributes": {
+            "src": "images/team.jpg",
+            "alt": "The team at the offsite"
+          },
+          "text": "",
+          "textTruncated": false,
+          "html": "<img class=\"hero-photo\" src=\"images/team.jpg\" alt=\"The team at the offsite\">",
+          "htmlTruncated": false,
+          "rect": {
+            "x": 120,
+            "y": 240,
+            "width": 640,
+            "height": 360
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "shadow": false,
+          "computedStyles": {
+            "width": "640px",
+            "height": "360px"
+          },
+          "path": [
+            {
+              "tag": "img",
+              "nthOfType": 1,
+              "ofType": 1
+            },
+            {
+              "tag": "section",
+              "id": "hero",
+              "idUnique": true,
+              "nthOfType": 1,
+              "ofType": 1
+            },
+            {
+              "tag": "body",
+              "nthOfType": 1,
+              "ofType": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "picked",
+      "purpose": "comment",
+      "element": {
+        "tag": "h1",
+        "classes": [],
+        "attributes": {},
+        "text": "Ship faster",
+        "textTruncated": false,
+        "html": "<h1>Ship faster</h1>",
+        "htmlTruncated": false,
+        "rect": { "x": 120, "y": 160, "width": 640, "height": 72 },
+        "viewport": { "width": 1280, "height": 800 },
+        "shadow": false,
+        "path": [
+          { "tag": "h1", "nthOfType": 1, "ofType": 1 },
+          { "tag": "header", "nthOfType": 1, "ofType": 1 },
+          { "tag": "body", "nthOfType": 1, "ofType": 1 }
+        ]
+      },
+      "selector": "body > header > h1",
+      "label": "h1 · Ship faster",
+      "elements": [
+        {
+          "tag": "h1",
+          "classes": [],
+          "attributes": {},
+          "text": "Ship faster",
+          "textTruncated": false,
+          "html": "<h1>Ship faster</h1>",
+          "htmlTruncated": false,
+          "rect": { "x": 120, "y": 160, "width": 640, "height": 72 },
+          "viewport": { "width": 1280, "height": 800 },
+          "shadow": false,
+          "path": [
+            { "tag": "h1", "nthOfType": 1, "ofType": 1 },
+            { "tag": "header", "nthOfType": 1, "ofType": 1 },
+            { "tag": "body", "nthOfType": 1, "ofType": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "picked",
+      "purpose": "reference",
+      "collecting": true,
+      "element": {
+        "tag": "h1",
+        "classes": [],
+        "attributes": {},
+        "text": "Ship faster",
+        "textTruncated": false,
+        "html": "<h1>Ship faster</h1>",
+        "htmlTruncated": false,
+        "rect": { "x": 120, "y": 160, "width": 640, "height": 72 },
+        "viewport": { "width": 1280, "height": 800 },
+        "shadow": false,
+        "computedStyles": { "color": "rgb(17, 24, 39)", "font-size": "48px", "font-weight": "700" },
+        "path": [
+          { "tag": "h1", "nthOfType": 1, "ofType": 1 },
+          { "tag": "header", "nthOfType": 1, "ofType": 1 },
+          { "tag": "body", "nthOfType": 1, "ofType": 1 }
+        ]
+      },
+      "selector": "body > header > h1",
+      "label": "h1 · Ship faster",
+      "elements": [
+        {
+          "tag": "h1",
+          "classes": [],
+          "attributes": {},
+          "text": "Ship faster",
+          "textTruncated": false,
+          "html": "<h1>Ship faster</h1>",
+          "htmlTruncated": false,
+          "rect": { "x": 120, "y": 160, "width": 640, "height": 72 },
+          "viewport": { "width": 1280, "height": 800 },
+          "shadow": false,
+          "computedStyles": {
+            "color": "rgb(17, 24, 39)",
+            "font-size": "48px",
+            "font-weight": "700"
+          },
+          "path": [
+            { "tag": "h1", "nthOfType": 1, "ofType": 1 },
+            { "tag": "header", "nthOfType": 1, "ofType": 1 },
+            { "tag": "body", "nthOfType": 1, "ofType": 1 }
+          ]
+        },
+        {
+          "tag": "p",
+          "classes": ["lead"],
+          "attributes": {},
+          "text": "Every release, in one click.",
+          "textTruncated": false,
+          "html": "<p class=\"lead\">Every release, in one click.</p>",
+          "htmlTruncated": false,
+          "rect": { "x": 120, "y": 240, "width": 640, "height": 28 },
+          "viewport": { "width": 1280, "height": 800 },
+          "shadow": false,
+          "computedStyles": {
+            "color": "rgb(75, 85, 99)",
+            "font-size": "20px",
+            "line-height": "28px"
+          },
+          "path": [
+            { "tag": "p", "nthOfType": 1, "ofType": 1 },
+            { "tag": "header", "nthOfType": 1, "ofType": 1 },
+            { "tag": "body", "nthOfType": 1, "ofType": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "selectionRect",
+      "rect": { "x": 540, "y": 140, "width": 200, "height": 48 },
+      "viewport": { "width": 1280, "height": 800 }
+    },
+    { "type": "selectionRect", "rect": null, "viewport": { "width": 1280, "height": 800 } },
+    { "type": "escape" },
+    { "type": "deselected" },
+    { "type": "zoomKey", "key": "in" },
+    { "type": "zoomKey", "key": "out" },
+    { "type": "zoomKey", "key": "reset" },
+    { "type": "zoomKey", "key": "fit" },
+    { "type": "historyKey", "direction": "undo" },
+    { "type": "historyKey", "direction": "redo" },
+    { "type": "pageKey", "key": "v" },
+    { "type": "deck", "index": 2, "total": 12 },
+    {
+      "type": "motion",
+      "duration": 12,
+      "scenes": [
+        { "id": "hook", "at": 0 },
+        { "id": "reveal", "at": 3.2 },
+        { "id": "outro", "at": 9.5 }
+      ],
+      "time": 3.25,
+      "playing": false
+    },
+    { "type": "pickRefused", "purpose": "edit", "reason": "shadow" },
+    { "type": "textEdited", "selector": "#cta", "text": "Start now" },
+    { "type": "textEdited", "selector": "#line", "text": "Identity: Explore", "runs": ["Explore"] },
+    { "type": "textDone", "selector": "#cta" },
+    {
+      "type": "directEdit",
+      "edit": {
+        "kind": "reorder",
+        "selector": "body > ul > li:nth-of-type(3)",
+        "relativeTo": "body > ul > li:nth-of-type(1)",
+        "position": "before"
+      },
+      "selection": ["body > ul > li:nth-of-type(1)"]
+    },
+    {
+      "type": "directEdit",
+      "edit": {
+        "kind": "spacing",
+        "selector": "#cta",
+        "margin": { "top": "24px" },
+        "padding": { "left": "16px", "right": "16px" }
+      }
+    },
+    {
+      "type": "directEdit",
+      "edit": { "kind": "resize", "selector": "#cta", "width": "240px", "height": "56px" }
+    },
+    {
+      "type": "directEdit",
+      "edit": {
+        "kind": "align",
+        "selectors": ["body > div > div:nth-of-type(1)", "body > div > div:nth-of-type(2)"],
+        "axis": "y",
+        "mode": "center",
+        "container": { "display": "flex", "direction": "row" }
+      }
+    }
+  ],
+  "hostToAgent": [
+    { "type": "setMode", "mode": "reference" },
+    { "type": "setMode", "mode": "edit" },
+    { "type": "setMode", "mode": "edit", "sticky": true },
+    { "type": "setMode", "mode": "comment" },
+    { "type": "setMode", "mode": "none" },
+    {
+      "type": "setMarkers",
+      "markers": [
+        { "n": 1, "selector": "#cta", "label": "Make the button bigger" },
+        { "n": 2, "selector": "body > header > h1" }
+      ]
+    },
+    { "type": "setSelection", "selector": "#cta" },
+    { "type": "setSelection", "selector": null },
+    { "type": "setPreviewStyles", "css": "#cta { font-size: 18px !important; }" },
+    { "type": "setPreviewStyles", "css": null },
+    {
+      "type": "setPreviewAttributes",
+      "attributes": { "data-hero": "centered", "data-motion": null }
+    },
+    { "type": "setPreviewAttributes", "attributes": null },
+    { "type": "scrollTo", "x": 0, "y": 240 },
+    { "type": "deckGo", "command": "next" },
+    { "type": "deckGo", "command": "prev" },
+    { "type": "deckGo", "command": "goto", "index": 4 },
+    { "type": "motionGo", "command": "seek", "time": 3.2 },
+    { "type": "motionGo", "command": "play" },
+    { "type": "motionGo", "command": "pause" },
+    { "type": "setTextEditing", "selector": "#cta", "text": "Start now" },
+    { "type": "setTextEditing", "selector": "#line", "runs": ["Explore"] },
+    { "type": "setTextEditing", "selector": null },
+    { "type": "setDirectEdit", "enabled": true },
+    { "type": "setDirectEdit", "enabled": false },
+    { "type": "pointerLeft" }
+  ]
+}

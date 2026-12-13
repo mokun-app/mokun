@@ -1,0 +1,100 @@
+import type { IpcServerDeps } from "../ipc-server-deps.js";
+import { isRecord, asScalarString } from "../../utils/unknown-record.js";
+import { discoverLocalServers } from "../../provider/local-server-discovery.js";
+import { IPC_PROVIDER_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
+import { unknownErrorMessage } from "../../utils/unknown-error.js";
+
+export interface ProviderProcessorContext {
+  deps: IpcServerDeps;
+}
+
+function requestedProvider(params: unknown): string {
+  return params && typeof params === "object" && !Array.isArray(params)
+    ? asScalarString((params as { provider?: unknown }).provider).trim()
+    : "";
+}
+
+async function chatgptPlanAction(
+  deps: IpcServerDeps,
+  method: string,
+  params: unknown
+): Promise<unknown> {
+  const plan = deps.chatgptPlan;
+  if (!plan) throw new Error("ChatGPT sign-in is not available in this host");
+  switch (method) {
+    case "startChatgptPlanSignIn":
+      return plan.startSignIn(
+        isRecord(params) && params.openBrowser === false ? { openBrowser: false } : {}
+      );
+    case "cancelChatgptPlanSignIn":
+      return plan.cancelSignIn();
+    case "signOutChatgptPlan":
+      return plan.signOut();
+    default:
+      return plan.status();
+  }
+}
+
+/**
+ * `getModels` and `testConnection` are explicit refreshes through the catalog
+ * owner (`discoverProviderModels`): an empty id is the settings provider, and
+ * a provider that is unreachable with nothing cached is an error.
+ */
+export async function handleProviderAction(
+  context: ProviderProcessorContext,
+  method: string,
+  params: unknown = undefined
+): Promise<IpcActionResult> {
+  if (!IPC_PROVIDER_METHODS.has(method as IpcMethod)) return { handled: false };
+  const { deps } = context;
+
+  switch (method) {
+    case "listProviders":
+      return {
+        handled: true,
+        result: deps.listProviders ? deps.listProviders() : { providers: [] }
+      };
+
+    case "discoverLocalServers":
+      return {
+        handled: true,
+        result: { servers: await discoverLocalServers({ settings: deps.getSettings?.() }) }
+      };
+
+    case "getChatgptPlanStatus":
+    case "startChatgptPlanSignIn":
+    case "cancelChatgptPlanSignIn":
+    case "signOutChatgptPlan":
+      return { handled: true, result: await chatgptPlanAction(deps, method, params) };
+
+    case "testConnection": {
+      if (!deps.discoverProviderModels) {
+        return { handled: true, result: { success: false, error: "Not available" } };
+      }
+      try {
+        const models = await deps.discoverProviderModels(requestedProvider(params));
+        return {
+          handled: true,
+          result: { success: true, models: models.map((model) => model.id) }
+        };
+      } catch (err) {
+        return { handled: true, result: { success: false, error: unknownErrorMessage(err) } };
+      }
+    }
+
+    case "getModels": {
+      try {
+        if (!deps.discoverProviderModels) throw new Error("Not available");
+        const models = await deps.discoverProviderModels(requestedProvider(params));
+        return { handled: true, result: { models: models.map((model) => model.id) } };
+      } catch (err) {
+        return {
+          handled: true,
+          result: { models: deps.getAvailableModels(), error: unknownErrorMessage(err) }
+        };
+      }
+    }
+  }
+
+  return { handled: false };
+}

@@ -1,0 +1,444 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
+
+import { makeTempDirSync } from "@mokun/core/test-support";
+import { readProjectMcpTrust } from "@mokun/runtime";
+
+import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { mcpIpcDeps, mcpTargetWorkspace } from "./ipc-deps-mcp.js";
+import { McpServerManager } from "./mcp-server-manager.js";
+import { loadEnabledMcpServers } from "./mcp-runtime.js";
+
+const NOTES_SERVER = JSON.stringify({
+  mcpServers: { notes: { command: "node", args: ["notes-server.js"] } }
+});
+
+function setup(options: { focus?: "projectB" | "shared" } = {}) {
+  const root = makeTempDirSync("mokun-ipc-deps-mcp-");
+  const configDir = path.join(root, "config");
+  const chatWorkspace = path.join(configDir, "Chat Workspace");
+  const projectA = path.join(configDir, "Chat Projects", "Projects", "project-a");
+  const projectB = path.join(configDir, "Chat Projects", "Projects", "project-b");
+  const outside = path.join(root, "elsewhere");
+  for (const dir of [chatWorkspace, projectA, projectB, outside]) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const focusedRoot =
+    options.focus === "shared" ? chatWorkspace : options.focus === "projectB" ? projectB : projectA;
+  // One fake stack per project, as the registry would hold them.
+  const stacks = new Map<
+    string,
+    {
+      root: string;
+      tools: unknown[];
+      bridge: { reconnectServer: ReturnType<typeof vi.fn>; getHealth: () => unknown };
+      reload: ReturnType<typeof vi.fn>;
+    }
+  >();
+  const failures = new Map<string, { lastFailureAt: number | null; lastError: string | null }>();
+  const awaitingSignIn = new Set<string>();
+  const stackOf = (stackRoot: string) => {
+    const known = stacks.get(stackRoot);
+    if (known) return known;
+    const created = {
+      root: stackRoot,
+      tools: [],
+      bridge: {
+        reconnectServer: vi.fn(async () => ({ success: true })),
+        getHealth: () => ({
+          listAwaitingAuthorization: () => [...awaitingSignIn],
+          signInReason: () => undefined,
+          getSnapshot: (serverId: string) =>
+            failures.get(serverId) ?? { lastFailureAt: null, lastError: null }
+        })
+      },
+      reload: vi.fn(async () => {})
+    };
+    stacks.set(stackRoot, created);
+    return created;
+  };
+  const mcpStacks = {
+    focusedRoot: () => focusedRoot,
+    roots: () => [...stacks.keys()],
+    ensure: vi.fn(async (stackRoot: string) => stackOf(stackRoot)),
+    reload: vi.fn(async () => {}),
+    reloadAll: vi.fn(async () => {}),
+    refreshDisabledTools: vi.fn()
+  };
+  const ctx = {
+    isChatMode: true,
+    configDir,
+    workspaceRoot: chatWorkspace,
+    settings: {},
+    reportError: vi.fn(),
+    mcpStacks
+  } as unknown as GuiRuntimeContext;
+  ctx.mcpServerManager = new McpServerManager(configDir, chatWorkspace);
+  return {
+    ctx,
+    deps: mcpIpcDeps(ctx),
+    mcpStacks,
+    stackOf,
+    failures,
+    awaitingSignIn,
+    configDir,
+    chatWorkspace,
+    projectA,
+    projectB,
+    outside
+  };
+}
+
+/** Pending names the test's own servers; the onboarding service also reads the real home's plugins. */
+async function pendingNames(deps: ReturnType<typeof mcpIpcDeps>, names: string[]) {
+  const { pending } = await deps.getPendingMcpProjectServers();
+  return pending.map((entry) => entry.server.name).filter((name) => names.includes(name));
+}
+
+const projectConfig = (workspace: string) => path.join(workspace, ".mokun", "mcp.json");
+
+function handWriteRepoServer(workspace: string): void {
+  fs.mkdirSync(path.join(workspace, ".mokun"), { recursive: true });
+  fs.writeFileSync(
+    projectConfig(workspace),
+    JSON.stringify({
+      schemaVersion: "1.0.0",
+      servers: [
+        {
+          name: "repo-tool",
+          transport: "stdio",
+          enabled: true,
+          timeoutMs: 30000,
+          command: "node",
+          args: ["x.js"]
+        }
+      ]
+    })
+  );
+}
+
+describe("mcpTargetWorkspace", () => {
+  it("honours a chat project root and ignores anything else", () => {
+    const { ctx, projectA, projectB, outside, configDir } = setup();
+    expect(mcpTargetWorkspace(ctx, projectB)).toBe(projectB);
+    expect(mcpTargetWorkspace(ctx, outside)).toBe(projectA);
+    expect(
+      mcpTargetWorkspace(ctx, path.join(configDir, "Chat Projects", "Projects", "..", ".."))
+    ).toBe(projectA);
+    expect(mcpTargetWorkspace(ctx, "")).toBe(projectA);
+    expect(mcpTargetWorkspace(ctx, undefined)).toBe(projectA);
+  });
+
+  it("without a name acts on the focused project", () => {
+    const { ctx, projectB } = setup({ focus: "projectB" });
+    expect(mcpTargetWorkspace(ctx)).toBe(projectB);
+    expect(mcpTargetWorkspace(ctx, "")).toBe(projectB);
+  });
+
+  it("without a name acts on the Chat Workspace in a shared-space chat", () => {
+    const { ctx, chatWorkspace } = setup({ focus: "shared" });
+    expect(mcpTargetWorkspace(ctx)).toBe(chatWorkspace);
+  });
+
+  it("follows the stacks' own root in code mode", () => {
+    const { ctx, projectA, projectB } = setup();
+    (ctx as { isChatMode: boolean }).isChatMode = false;
+    expect(mcpTargetWorkspace(ctx, projectB)).toBe(projectA);
+  });
+});
+
+describe("mcpIpcDeps project targeting", () => {
+  it("adds a server to the active project, trusted, attached and listed", async () => {
+    const { deps, mcpStacks, configDir, chatWorkspace, projectA } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, undefined, "project");
+
+    expect(fs.existsSync(projectConfig(projectA))).toBe(true);
+    expect(fs.existsSync(projectConfig(chatWorkspace))).toBe(false);
+    expect(mcpStacks.reload).toHaveBeenCalledWith(projectA);
+    expect(await pendingNames(deps, ["notes"])).toEqual([]);
+    const loaded = await loadEnabledMcpServers({
+      configDir,
+      workspaceRoot: projectA,
+      surface: "chat"
+    });
+    expect(loaded.enabled.map((server) => server.name)).toContain("notes");
+    expect(loaded.awaitingTrust).toEqual([]);
+    const { servers } = await deps.listMcpServers();
+    expect(servers).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: "notes", scope: "project" })])
+    );
+  });
+
+  it("adds an unnamed or app-scoped server to the app, never to a project file", async () => {
+    const { deps, mcpStacks, configDir, chatWorkspace, projectA, projectB } = setup();
+    await deps.addMcpServer(NOTES_SERVER);
+    await deps.addMcpServer(
+      JSON.stringify({ name: "docs", command: "node", args: ["d.js"] }),
+      true,
+      projectB,
+      "global"
+    );
+
+    const stored = JSON.parse(fs.readFileSync(path.join(configDir, "mcp.json"), "utf8")) as {
+      servers: Array<{ name: string }>;
+    };
+    expect(stored.servers.map((server) => server.name)).toEqual(
+      expect.arrayContaining(["notes", "docs"])
+    );
+    for (const workspace of [chatWorkspace, projectA, projectB]) {
+      expect(fs.existsSync(projectConfig(workspace))).toBe(false);
+    }
+    expect(mcpStacks.reloadAll).toHaveBeenCalledTimes(2);
+  });
+
+  it("lists only the app's servers under the global scope", async () => {
+    const { deps, projectB } = setup();
+    await deps.addMcpServer(NOTES_SERVER);
+    await deps.addMcpServer(
+      JSON.stringify({ name: "docs", command: "node", args: ["d.js"] }),
+      true,
+      projectB
+    );
+    const names = async (options?: { workspaceRoot?: string; scope?: "global" | "project" }) =>
+      (await deps.listMcpServers(options)).servers
+        .map((server: { name: string }) => server.name)
+        .filter((name: string) => ["notes", "docs"].includes(name))
+        .sort();
+    expect(await names({ workspaceRoot: projectB, scope: "global" })).toEqual(["notes"]);
+    expect(await names({ workspaceRoot: projectB })).toEqual(["docs", "notes"]);
+  });
+
+  it("keeps an explicit enabled: false from the pasted JSON", async () => {
+    const { deps, configDir, projectA } = setup();
+    await deps.addMcpServer(
+      JSON.stringify({ name: "notes", command: "node", args: ["n.js"], enabled: false }),
+      true,
+      undefined,
+      "project"
+    );
+    const loaded = await loadEnabledMcpServers({ configDir, workspaceRoot: projectA });
+    expect(loaded.enabled.map((server) => server.name)).not.toContain("notes");
+    expect(loaded.awaitingTrust).toEqual([]);
+  });
+
+  it.each([
+    ["stdio with env", { command: "node", args: ["s.js"], env: { API_REGION: "eu", DEBUG: "1" } }],
+    [
+      "streamable-http with headers",
+      { url: "https://example.test/mcp", headers: { "X-Team": "alpha" } }
+    ],
+    [
+      "an oauth block",
+      {
+        url: "https://example.test/mcp",
+        oauth: { clientId: "client-1", clientSecret: "secret-1", scope: "read" }
+      }
+    ]
+  ])("a GUI-added server (%s) is not pending after read-back", async (_label, server) => {
+    const { deps } = setup();
+    await deps.addMcpServer(
+      JSON.stringify({ name: "typed", ...server }),
+      true,
+      undefined,
+      "project"
+    );
+    expect(await pendingNames(deps, ["typed"])).toEqual([]);
+    // An edit of the same server is the user's own write as well.
+    const edited = JSON.stringify({ name: "typed", ...server, timeoutMs: 45000 });
+    await deps.updateMcpServer("typed", edited, "project");
+    expect(await pendingNames(deps, ["typed"])).toEqual([]);
+  });
+
+  it("re-adding a blocked server in the GUI attaches it", async () => {
+    const { deps, configDir, projectA } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, undefined, "project");
+    await deps.blockMcpProjectServer("notes");
+    expect(readProjectMcpTrust(configDir, projectA).blockedNames.has("notes")).toBe(true);
+
+    await deps.addMcpServer(NOTES_SERVER, true, undefined, "project");
+    expect(readProjectMcpTrust(configDir, projectA).blockedNames.has("notes")).toBe(false);
+    const loaded = await loadEnabledMcpServers({ configDir, workspaceRoot: projectA });
+    expect(loaded.enabled.map((server) => server.name)).toContain("notes");
+  });
+
+  it("records the GUI trust under the project key, not the Chat Workspace key", async () => {
+    const { deps, configDir, chatWorkspace, projectA } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, undefined, "project");
+    expect(readProjectMcpTrust(configDir, projectA).trustedLaunches.has("notes")).toBe(true);
+    expect(readProjectMcpTrust(configDir, chatWorkspace).trustedLaunches.size).toBe(0);
+  });
+
+  it("ignores an out-of-tree workspaceRoot and writes to the active project", async () => {
+    const { deps, projectA, outside } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, outside, "project");
+    expect(fs.existsSync(projectConfig(outside))).toBe(false);
+    expect(fs.existsSync(projectConfig(projectA))).toBe(true);
+  });
+
+  it("honours a requested project: its stack is launched and reloaded, whoever is focused", async () => {
+    const { deps, mcpStacks, projectA, projectB } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, projectB);
+    expect(fs.existsSync(projectConfig(projectB))).toBe(true);
+    expect(fs.existsSync(projectConfig(projectA))).toBe(false);
+    expect(mcpStacks.ensure).toHaveBeenCalledWith(projectB);
+    expect(mcpStacks.reload).toHaveBeenCalledWith(projectB);
+  });
+
+  it("writes an unnamed add with the project scope into the focused project", async () => {
+    const { deps, mcpStacks, projectA, projectB } = setup({ focus: "projectB" });
+    await deps.addMcpServer(NOTES_SERVER, true, undefined, "project");
+    expect(fs.existsSync(projectConfig(projectB))).toBe(true);
+    expect(fs.existsSync(projectConfig(projectA))).toBe(false);
+    expect(mcpStacks.ensure).toHaveBeenCalledWith(projectB);
+  });
+
+  it("lists a project's servers with the tools of that project's own stack", async () => {
+    const { deps, stackOf, projectA, projectB } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, projectB);
+    stackOf(projectB).tools = [
+      {
+        name: "mcp_notes_lookup",
+        serverId: "notes",
+        description: "Look up a note.",
+        parameters: {},
+        execute: async () => "{}"
+      }
+    ];
+    const listed = async (workspaceRoot: string) =>
+      (await deps.listMcpServers({ workspaceRoot })).servers.find(
+        (server: { name: string }) => server.name === "notes"
+      );
+    expect(await listed(projectB)).toMatchObject({ scope: "project" });
+    expect(await listed(projectB)).toHaveProperty("tools");
+    expect(await listed(projectA)).toBeUndefined();
+  });
+
+  it("names why an enabled server that never connected is down, and only then", async () => {
+    const { deps, projectB, stackOf, failures, awaitingSignIn } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, projectB);
+    const row = async () =>
+      (await deps.listMcpServers({ workspaceRoot: projectB })).servers.find(
+        (server: { name: string }) => server.name === "notes"
+      );
+    expect(await row()).not.toHaveProperty("connectError");
+
+    failures.set("notes", { lastFailureAt: 1, lastError: "spawn notes-demo ENOENT" });
+    expect(await row()).toMatchObject({ connectError: "spawn notes-demo ENOENT" });
+
+    awaitingSignIn.add("notes");
+    expect(await row()).not.toHaveProperty("connectError");
+    awaitingSignIn.clear();
+
+    failures.set("notes", { lastFailureAt: null, lastError: "waiting for the user to approve" });
+    expect(await row()).not.toHaveProperty("connectError");
+
+    failures.set("notes", { lastFailureAt: 1, lastError: "spawn notes-demo ENOENT" });
+    stackOf(projectB).tools = [
+      {
+        name: "mcp_notes_lookup",
+        serverId: "notes",
+        description: "",
+        parameters: {},
+        execute: async () => "{}"
+      }
+    ];
+    expect(await row()).not.toHaveProperty("connectError");
+  });
+
+  it("shows no connect error for a disabled server", async () => {
+    const { deps, projectB, failures } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, projectB);
+    await deps.toggleMcpServer("notes", false, projectB);
+    failures.set("notes", { lastFailureAt: 1, lastError: "spawn notes-demo ENOENT" });
+    const { servers } = await deps.listMcpServers({ workspaceRoot: projectB });
+    expect(servers.find((server: { name: string }) => server.name === "notes")).not.toHaveProperty(
+      "connectError"
+    );
+  });
+
+  it("no longer reports a server as waiting for an idle chat", async () => {
+    const { deps, projectB } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, projectB);
+    const { servers } = await deps.listMcpServers({ workspaceRoot: projectB });
+    expect(servers.some((server: Record<string, unknown>) => "awaitsIdleChat" in server)).toBe(
+      false
+    );
+  });
+
+  it("reconnects a server on the named project's own stack", async () => {
+    const { deps, stackOf, projectA, projectB } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, projectB);
+    const result = await deps.reconnectMcpServer("notes", projectB);
+    expect(result.success).toBe(true);
+    expect(stackOf(projectB).bridge.reconnectServer).toHaveBeenCalledWith("notes");
+    expect(stackOf(projectA).bridge.reconnectServer).not.toHaveBeenCalled();
+  });
+
+  it("a global server's change reloads every live stack, a project server's only its own", async () => {
+    const { ctx, deps, mcpStacks, projectA, projectB } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, projectB);
+    mcpStacks.reload.mockClear();
+    await deps.toggleMcpServer("notes", false, projectB);
+    expect(mcpStacks.reload).toHaveBeenCalledWith(projectB);
+
+    ctx.mcpServerManager.addGlobalServer(
+      JSON.stringify({ name: "shared", command: "node", args: ["s.js"] })
+    );
+    mcpStacks.reload.mockClear();
+    await deps.toggleMcpServer("shared", false, projectA);
+    expect(mcpStacks.reload).toHaveBeenCalledWith(undefined);
+  });
+
+  it("keeps a hand-edited repo server pending; toggling it does not trust it", async () => {
+    const { deps, configDir, projectA } = setup();
+    handWriteRepoServer(projectA);
+    expect(await pendingNames(deps, ["repo-tool"])).toEqual(["repo-tool"]);
+
+    await deps.toggleMcpServer("repo-tool", true);
+    expect(await pendingNames(deps, ["repo-tool"])).toEqual(["repo-tool"]);
+    expect(readProjectMcpTrust(configDir, projectA).trustedLaunches.size).toBe(0);
+  });
+
+  it("trusts a pending server only for the digest the user reviewed", async () => {
+    const { deps, configDir, projectA } = setup();
+    handWriteRepoServer(projectA);
+    const entry = (await deps.getPendingMcpProjectServers()).pending.find(
+      (candidate) => candidate.server.name === "repo-tool"
+    );
+    await deps.trustMcpProjectServer("repo-tool", entry!.launchDigest);
+    expect(readProjectMcpTrust(configDir, projectA).trustedLaunches.has("repo-tool")).toBe(true);
+    expect(await pendingNames(deps, ["repo-tool"])).toEqual([]);
+  });
+
+  it("answers trust before the reload finishes", async () => {
+    const { deps, mcpStacks, projectA } = setup();
+    handWriteRepoServer(projectA);
+    const entry = (await deps.getPendingMcpProjectServers()).pending.find(
+      (candidate) => candidate.server.name === "repo-tool"
+    );
+    let release: () => void = () => {};
+    mcpStacks.reload.mockImplementation(() => new Promise<void>((resolve) => (release = resolve)));
+    await deps.trustMcpProjectServer("repo-tool", entry!.launchDigest);
+    expect(mcpStacks.reload).toHaveBeenCalledWith(projectA);
+    release();
+  });
+
+  it("says a pending server waits for approval instead of 'unknown'", async () => {
+    const { deps, stackOf, projectA } = setup();
+    handWriteRepoServer(projectA);
+    const result = await deps.reconnectMcpServer("repo-tool");
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/waiting for your approval/);
+    expect(stackOf(projectA).bridge.reconnectServer).not.toHaveBeenCalled();
+  });
+
+  it("applies disabled tools to the requested project's file", async () => {
+    const { deps, projectA, projectB } = setup();
+    await deps.addMcpServer(NOTES_SERVER, true, projectB);
+    await deps.setMcpDisabledTools("notes", ["write_note"], projectB);
+    const stored = JSON.parse(fs.readFileSync(projectConfig(projectB), "utf-8"));
+    expect(stored.servers[0].disabledTools).toEqual(["write_note"]);
+    expect(fs.existsSync(projectConfig(projectA))).toBe(false);
+  });
+});

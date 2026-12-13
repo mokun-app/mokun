@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-duration="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat-world explainer</title>
+<style>
+  @layer defaults {
+    :root { --bg: #0e0631; --fg: #ffffff; --accent: #32baee; --design-system: initial; --surface: #1a1442; --letterbox: var(--design-system) var(--bg); }
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--letterbox, var(--surface)); }
+  body { display: grid; place-items: center; }
+  #film { position: relative; }
+  #c { display: block; max-width: 100vw; max-height: 100vh; }
+  #controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity 0.2s; }
+  body:hover #controls, #controls:focus-within { opacity: 1; }
+  #controls button { font: 600 14px/1 system-ui, sans-serif; padding: 8px 14px; border: 0; border-radius: 8px; color: var(--bg); background: color-mix(in oklab, var(--fg) 78%, transparent); cursor: pointer; }
+  #controls button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<!--
+  Flat-world explainer. A glowing flat planet on a deep night sky is the concept; every point is a satellite node. `enter`
+  makes the camera dive into one satellite until its colour fills the screen, then pull out of a new planet of that colour:
+  "what is inside". Something is always moving gently.
+  The whole film is the spec below, drawn on the canvas by vendor/clip (grammar y1_kurzgesagt).
+  Points after an `enter` belong to the new layer; write their `at` after enter.at + 1.6 (the dive takes 1.6 s).
+  Scenes: title, layer-1, dive-1, layer-2, focus-1.
+-->
+<div id="film" data-mokun-stage data-width="1920" data-height="1080">
+  <canvas id="c" width="1920" height="1080" role="img" aria-label="Flat-world explainer"></canvas>
+</div>
+<div id="controls">
+  <button id="toggle" type="button">Pause</button>
+  <button id="replay" type="button">Replay</button>
+</div>
+
+<script type="application/json" id="clip-spec">
+{
+  "grammar": "y1_kurzgesagt",
+  "duration": 10,
+  "pace": 1,
+  "fps": 30,
+  "data": { "center": "Model", "flow": false },
+  "cues": [
+    { "at": 0.0, "kind": "title", "text": "What is inside a language model?" },
+    { "at": 1.4, "kind": "point", "text": "Billions of parameters" },
+    { "at": 2.3, "kind": "point", "text": "Dozens of layers" },
+    { "at": 3.2, "kind": "point", "text": "A vocabulary" },
+    { "at": 4.2, "kind": "enter", "text": "One layer", "data": { "index": 1 } },
+    { "at": 6.2, "kind": "point", "text": "Attention" },
+    { "at": 7.0, "kind": "point", "text": "Feed-forward" },
+    { "at": 8.0, "kind": "highlight", "data": { "index": 0 } }
+  ]
+}
+</script>
+
+<script src="vendor/anime.umd.min.js"></script>
+<script src="vendor/motion-kit.js"></script>
+<script src="vendor/clip/lib/util.js"></script>
+<script src="vendor/clip/lib/paint.js"></script>
+<script src="vendor/clip/lib/palette.js"></script>
+<script src="vendor/clip/lib/kit.js"></script>
+<script src="vendor/clip/lib/motion.js"></script>
+<script src="vendor/clip/lib/camera.js"></script>
+<script src="vendor/clip/lib/diagram.js"></script>
+<script src="vendor/clip/lib/typo.js"></script>
+<script src="vendor/clip/lib/chart.js"></script>
+<script src="vendor/clip/lib/ui.js"></script>
+<script src="vendor/clip/lib/collage.js"></script>
+<script src="vendor/clip/lib/shapes.js"></script>
+<script src="vendor/clip/clip.js"></script>
+<script src="vendor/clip/grammars/y1_kurzgesagt.js"></script>
+<script>
+  const tl = anime.createTimeline({ autoplay: false });
+  CLIP.mount({ id: 'film', tl });
+  MokunMotion.register(tl);
+
+  const toggle = document.getElementById('toggle');
+  toggle.addEventListener('click', () => {
+    if (tl.paused) { tl.resume(); toggle.textContent = 'Pause'; } else { tl.pause(); toggle.textContent = 'Play'; }
+  });
+  document.getElementById('replay').addEventListener('click', () => { tl.restart(); toggle.textContent = 'Pause'; });
+</script>
+</body>
+</html>

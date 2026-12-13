@@ -1,0 +1,221 @@
+<!doctype html>
+<!--
+  Port of the "After hours" editorial video template from OpenDesign (nexu-io/open-design, Apache-2.0): the GSAP
+  composition rebuilt as one paused Anime.js timeline registered with MokunMotion. Same look and beats.
+-->
+<html lang="en" data-duration="8.4">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>After hours</title>
+    <style>
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-var.woff") format("woff");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "Cormorant Garamond";
+        src: url("assets/fonts/CormorantGaramond-500.woff") format("woff");
+        font-weight: 400 700;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Cormorant Garamond";
+        src: url("assets/fonts/CormorantGaramond-500i.woff") format("woff");
+        font-weight: 400 700;
+        font-style: italic;
+      }
+      @layer defaults {
+        :root {
+          --bg: #0a090f;
+          --fg: #f4f1f6;
+          --muted: #8f8698;
+          --accent: #ff4ea2;
+          --border: #26232d;
+          --border-soft: #2b2734;
+          --font-display: "Cormorant Garamond", serif;
+          --font-body: Inter, sans-serif;
+        }
+      }
+      * { box-sizing:border-box; margin:0; padding:0; }
+      html,body { width:100%; height:100%; overflow:hidden; font-family:var(--font-body); background:var(--bg); color:var(--fg); }
+      #root { position:absolute; left:50%; top:50%; width:1920px; height:1080px; margin:-540px 0 0 -960px; overflow:hidden; background:radial-gradient(1700px 780px at 50% 50%, color-mix(in oklab, var(--fg) 9%, var(--bg)) 0%, color-mix(in oklab, var(--fg) 2%, var(--bg)) 55%, oklch(from var(--bg) calc(l - 0.02) c h) 100%); }
+      .vignette { position:absolute; inset:-2%; z-index:92; box-shadow:inset 0 0 240px oklch(from var(--bg) calc(l - 0.35) c h / 0.9), inset 0 0 10px oklch(from var(--bg) calc(l - 0.35) c h); }
+      .grain { position:absolute; inset:0; z-index:90; opacity:.09; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.86'/%3E%3C/svg%3E"); mix-blend-mode:soft-light; }
+      .cursor-light { position:absolute; left:0; top:0; width:560px; height:560px; margin:-280px 0 0 -280px; border-radius:50%; z-index:6; opacity:.24; background:radial-gradient(circle,color-mix(in oklab, var(--accent) 50%, transparent) 0%,color-mix(in oklab, var(--accent) 14%, transparent) 32%,transparent 76%); }
+      .frame { position:absolute; inset:18px; border:1px solid var(--border); z-index:15; }
+      .frame::before,.frame::after { content:""; position:absolute; width:14px; height:14px; border:1px solid color-mix(in oklab, var(--fg) 21%, transparent); }
+      .frame::before { top:10px; left:10px; border-right:none; border-bottom:none; }
+      .frame::after { right:10px; bottom:10px; border-left:none; border-top:none; }
+      .hud { position:absolute; top:32px; left:42px; right:42px; z-index:30; font-size:20px; text-transform:uppercase; letter-spacing:.28em; color:color-mix(in oklab, var(--fg) 64%, var(--bg)); display:flex; justify-content:space-between; }
+      .swap { display:grid; }
+      .swap b { grid-area:1 / 1; justify-self:end; font-weight:inherit; opacity:0; white-space:nowrap; }
+      .swap b:first-child { opacity:1; }
+      .pager { position:absolute; right:50px; bottom:38px; z-index:30; font-size:32px; letter-spacing:.22em; font-weight:700; color:var(--accent); }
+      .grain, .frame, .vignette, .cursor-light, .wipe, .wipe i { pointer-events:none; }
+      .scene { position:absolute; inset:0; opacity:0; padding:54px 64px; display:grid; }
+      .scene.first { opacity:1; }
+      .serif { font-family:var(--font-display); font-style:italic; }
+      .accent { color:var(--accent); }
+      .chapter-tag { writing-mode:vertical-rl; text-orientation:mixed; font-size:20px; letter-spacing:.42em; color:color-mix(in oklab, var(--fg) 62%, var(--bg)); text-transform:uppercase; }
+      .wipe { position:absolute; inset:0; opacity:0; z-index:70; display:grid; grid-template-columns:repeat(5,1fr); }
+      .wipe i { transform:translateY(-100%); background:linear-gradient(180deg,color-mix(in oklab, var(--fg) 3%, var(--bg)),color-mix(in oklab, var(--fg) 11%, var(--bg)),color-mix(in oklab, var(--fg) 6%, var(--bg))); border-right:1px solid color-mix(in oklab, var(--fg) 6%, var(--bg)); }
+
+      /* Entrances start hidden: the timeline's first values are the same as the page's. */
+      .s1-top span, .s1-meta > div, .chapter-tag, .chapter-no, .kicker, .s2-headline, .s2-copy,
+      .quote-mark, .quote, .author, .rule, .s3-foot span { opacity:0; }
+
+      .s1 { grid-template-rows:auto 1fr auto; padding-top:78px; }
+      .s1-top { display:flex; justify-content:space-between; align-items:center; font-size:18px; letter-spacing:.38em; color:color-mix(in oklab, var(--fg) 61%, var(--bg)); text-transform:uppercase; }
+      .s1-title { align-self:center; justify-self:center; text-align:center; line-height:.82; font-size:156px; font-weight:500; letter-spacing:.01em; text-shadow:0 0 38px color-mix(in oklab, var(--accent) 25%, transparent); }
+      .s1-title .accent { text-shadow:0 0 var(--glow, 56px) color-mix(in oklab, var(--accent) var(--glow-alpha, 35%), transparent); }
+      .s1-meta { display:grid; grid-template-columns:repeat(4,1fr); gap:34px; border-top:1px solid var(--border-soft); padding-top:20px; font-size:21px; letter-spacing:.24em; color:color-mix(in oklab, var(--fg) 68%, var(--bg)); text-transform:uppercase; }
+      .s1-meta strong { display:block; margin-top:12px; color:var(--fg); letter-spacing:.02em; font-size:54px; font-weight:500; font-family:var(--font-display); font-style:italic; text-transform:none; }
+
+      .s2 { grid-template-columns:52% 48%; align-items:center; }
+      .s2-left { display:grid; grid-template-columns:80px 1fr; gap:28px; align-items:center; }
+      .chapter-no { font-family:var(--font-display); font-size:262px; line-height:.8; color:var(--accent); }
+      .s2-right { padding:50px 34px; border-left:1px solid var(--border); }
+      .kicker { color:color-mix(in oklab, var(--fg) 65%, var(--bg)); letter-spacing:.36em; text-transform:uppercase; font-size:22px; }
+      .s2-headline { margin-top:24px; font-size:90px; font-weight:500; line-height:.82; text-shadow:0 0 40px var(--bg); }
+      .s2-copy { margin-top:24px; max-width:680px; color:color-mix(in oklab, var(--fg) 74%, var(--bg)); font-size:39px; line-height:1.2; font-family:var(--font-display); }
+
+      .s3 { grid-template-rows:1fr auto; }
+      .quote-wrap { align-self:center; display:grid; grid-template-columns:95px 1fr; gap:34px; }
+      .quote-mark { font-family:var(--font-display); font-size:200px; color:var(--accent); line-height:.65; }
+      .quote { font-size:86px; line-height:.9; max-width:1480px; text-shadow:0 0 42px var(--bg); }
+      .author { margin-top:30px; font-size:52px; letter-spacing:.01em; }
+      .author .meta { font-family:var(--font-body); font-style:normal; color:color-mix(in oklab, var(--accent) 40%, var(--muted)); letter-spacing:.25em; font-size:24px; text-transform:uppercase; margin-left:16px; }
+      .rule { width:100%; height:1px; margin-top:18px; background:linear-gradient(90deg,var(--accent) 0%,color-mix(in oklab, var(--accent) 30%, var(--border)) 48%,transparent 100%); }
+      .s3-foot { display:flex; justify-content:space-between; padding-right:230px; color:color-mix(in oklab, var(--fg) 58%, var(--bg)); letter-spacing:.3em; text-transform:uppercase; font-size:22px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-mokun-stage>
+      <div class="cursor-light" id="cursorLight"></div>
+      <div class="grain"></div>
+      <div class="frame"></div>
+      <div class="vignette"></div>
+      <div class="hud"><span>Maison Nocturne</span><span class="swap"><b>Vol. XIV · A/W 2026</b><b>Chapter 02 · Movements</b><b>Chapter 06 · Voices</b></span></div>
+      <div class="pager swap"><b>01 / 03</b><b>02 / 03</b><b>03 / 03</b></div>
+      <div class="wipe" id="wipe"><i></i><i></i><i></i><i></i><i></i></div>
+
+      <section class="scene first s1" id="s1">
+        <div class="s1-top"><span>A field report on late-night couture</span><span>Edition 14</span></div>
+        <h1 class="s1-title serif"><span class="accent">After</span><br />Hours.</h1>
+        <div class="s1-meta">
+          <div>Edition<strong>No. 14</strong></div>
+          <div>Director<strong>L. Marchetti</strong></div>
+          <div>Locale<strong>Paris · 11e</strong></div>
+          <div>Date<strong><span class="accent">May</span> 2026</strong></div>
+        </div>
+      </section>
+
+      <section class="scene s2" id="s2">
+        <div class="s2-left">
+          <div class="chapter-tag">Maison Nocturne Vol. XIV</div>
+          <div class="chapter-no serif">02</div>
+        </div>
+        <div class="s2-right">
+          <div class="kicker">Movements</div>
+          <h2 class="s2-headline serif">A study<br />in cuts<br />&amp; color.</h2>
+          <p class="s2-copy">Three silhouettes carry the season - the column, the cape, and the cinch. Each is annotated in the chapters that follow.</p>
+        </div>
+      </section>
+
+      <section class="scene s3" id="s3">
+        <div class="quote-wrap">
+          <div class="quote-mark serif">"</div>
+          <div>
+            <div class="quote serif">The house dresses you for an <span class="accent">evening</span> that has not begun. You leave the fitting and somewhere a room is already <span class="accent">waiting</span>.</div>
+            <div class="author serif">- Camille Aubry <span class="meta">Editor-in-Chief · Le Soir Parisien</span></div>
+            <div class="rule"></div>
+          </div>
+        </div>
+        <div class="s3-foot"><span>Voices · Le Soir Parisien</span><span>Issue 14</span></div>
+      </section>
+    </div>
+
+    <script src="vendor/anime.umd.min.js"></script>
+    <script src="vendor/motion-kit.js"></script>
+    <script>
+      const { createTimeline, stagger } = anime;
+      const SECOND = 1000;
+      const T12 = 2.72 * SECOND; // chapter cuts
+      const T23 = 5.44 * SECOND;
+      const FILM = 8.4 * SECOND;
+
+      // The stage is 1920x1080, centred and scaled to the window.
+      const root = document.getElementById("root");
+      const fit = () => {
+        root.style.transform = "scale(" + Math.min(innerWidth / 1920, innerHeight / 1080) + ")";
+      };
+      addEventListener("resize", fit);
+      fit();
+
+      // A property tweened twice on one element: the first tween may state its start, later ones
+      // only their end value (they start where the one before ended).
+      const tl = createTimeline({ autoplay: false });
+      tl.add({ duration: FILM }, 0); // the film's length
+
+      tl.add("#cursorLight", { x: [760, 1160], y: [420, 660], duration: FILM, ease: "inOutSine" }, 0);
+      tl.add("#cursorLight", { opacity: 0.32, duration: 340, ease: "inOutSine" }, 1450);
+      tl.add("#cursorLight", { opacity: 0.24, duration: 340, ease: "inOutSine" }, 1790);
+
+      // Chapter 1: house name.
+      tl.label("scene:house", 0);
+      tl.add("#s1 .s1-top span", { opacity: [0, 1], y: [-28, 0], duration: 360, ease: "outCubic" }, stagger(60, { start: 0 }));
+      tl.add("#s1 .s1-title", { opacity: [0.25, 1], y: [90, 0], scale: [0.95, 1], duration: 720, ease: "outExpo" }, 0);
+      tl.add("#s1 .s1-meta > div", { opacity: [0, 1], y: [34, 0], duration: 360, ease: "outQuad" }, stagger(70, { start: 450 }));
+      tl.add("#s1 .s1-title", { scale: 1.045, duration: 1720, ease: "inOutSine" }, 1000); // the title breathes until the cut
+      tl.add(".s1-title .accent", { "--glow": ["56px", "72px"], "--glow-alpha": ["35%", "60%"], duration: 300 }, 1240);
+      tl.add(".s1-title .accent", { "--glow": "56px", "--glow-alpha": "35%", duration: 300 }, 1540);
+
+      // A five-column wipe covers the cut, the scenes swap behind it. Columns come in, hold, leave.
+      const mark = (n) => ".hud b:nth-child(" + n + "), .pager b:nth-child(" + n + ")";
+      function cut(at, from, to, reveal) {
+        tl.set("#wipe", { opacity: 1 }, at - 30);
+        tl.set(".wipe i", { y: "-100%" }, at - 20);
+        tl.add(".wipe i", { y: "0%", duration: 200, ease: "inCubic" }, stagger(30, { start: at }));
+        const swap = at + 325;
+        tl.set("#s" + from, { opacity: 0 }, swap);
+        tl.set("#s" + to, { opacity: 1 }, swap);
+        tl.add(mark(from), { opacity: 0, duration: 1 }, swap);
+        tl.add(mark(to), { opacity: 1, duration: 1 }, swap);
+        tl.add(".wipe i", { y: "100%", duration: 220, ease: "outCubic" }, stagger(30, { start: at + 330 }));
+        tl.set("#wipe", { opacity: 0 }, at + 700);
+        reveal(at + 400);
+      }
+
+      // Chapter 2: movements.
+      tl.label("scene:movements", T12);
+      cut(T12, 1, 2, (at) => {
+        tl.add("#s2 .chapter-tag", { opacity: [0, 1], y: [30, 0], duration: 300, ease: "outQuad" }, at + 80);
+        tl.add("#s2 .chapter-no", { opacity: [0, 1], scale: [0.75, 1], duration: 600, ease: "outExpo" }, at + 20);
+        tl.add("#s2 .kicker, #s2 .s2-headline, #s2 .s2-copy", { opacity: [0, 1], x: [55, 0], duration: 420, ease: "outCubic" }, stagger(100, { start: at + 180 }));
+        tl.add("#s2 .chapter-no", { scale: 1.06, duration: 250 }, at + 900);
+        tl.add("#s2 .chapter-no", { scale: 1, duration: 250 }, at + 1150);
+      });
+
+      // Chapter 3: voices.
+      tl.label("scene:voices", T23);
+      cut(T23, 2, 3, (at) => {
+        tl.add("#s3 .quote-mark", { opacity: [0, 1], scale: [0.5, 1], duration: 450, ease: "outBack(2.2)" }, at + 80);
+        tl.add("#s3 .quote", { opacity: [0, 1], y: [44, 0], duration: 480, ease: "outQuad" }, at + 120);
+        tl.add("#s3 .author, #s3 .rule, #s3 .s3-foot span", { opacity: [0, 1], y: [20, 0], duration: 360, ease: "outQuad" }, stagger(80, { start: at + 420 }));
+        tl.add("#s3 .accent", { filter: ["brightness(1)", "brightness(1.45)"], duration: 230 }, at + 680);
+        tl.add("#s3 .accent", { filter: "brightness(1)", duration: 230 }, at + 910);
+        tl.add(".pager", { y: [0, -4], duration: 200, ease: "inOutQuad" }, at + 950);
+        tl.add(".pager", { y: 0, duration: 200, ease: "inOutQuad" }, at + 1150);
+      });
+
+      addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "r") tl.restart();
+        else if (e.key === " ") tl.paused ? tl.resume() : tl.pause();
+      });
+
+      MokunMotion.register(tl, { loop: true });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,196 @@
+// ---------------------------------------------------------------------------
+// Shared utilities — shared between CLI and GUI
+// ---------------------------------------------------------------------------
+export {
+  ImagePasteManager,
+  type ClipboardImageAttachment,
+  type PasteResult
+} from "./utils/image-paste-manager.js";
+export { readPidStartTime, readPidStartTimeAsync } from "./utils/process-identity.js";
+export { MediaService } from "./utils/media-service.js";
+export { foldLatinDiacritics } from "./utils/text-segmentation.js";
+export { AttachmentRegistry } from "./attachments/attachment-registry.js";
+export {
+  toStoreAttachment,
+  type AttachmentOrigin,
+  type AttachmentRegistryDeps,
+  type AttachmentSummary,
+  type ReadmitFailure,
+  type ReadmitResult,
+  type ResolvedAttachmentSet
+} from "./attachments/attachment-types.js";
+export {
+  createAttachmentStoreLayout,
+  CODE_ATTACHMENT_DIR
+} from "./attachments/attachment-layout.js";
+export { isToolScreenshotPath } from "./tools/browser-verify/verify-screenshots.js";
+export type { AttachmentStoreLayout } from "./attachments/attachment-durable-store.js";
+export { ATTACHMENT_LIMITS, AttachmentAdmissionError } from "./attachments/attachment-limits.js";
+export {
+  noteSuppressedError,
+  toError,
+  unknownErrorCode,
+  unknownErrorMessage,
+  unknownErrorStderr
+} from "./utils/unknown-error.js";
+export { asRecord, isRecord } from "./utils/unknown-record.js";
+export { startEventLoopLagMonitor } from "./utils/event-loop-lag.js";
+export { opClass, recordDuration, resolveDeadline } from "./utils/learned-deadline.js";
+export { sessionTimingEnabled, timeSessionOp, timeSessionOpAsync } from "./utils/session-timing.js";
+export type { SessionTimingContext } from "./utils/session-timing.js";
+export {
+  formatRuntimeLogLine,
+  installRuntimeLogStamp,
+  logRuntimeEvent,
+  resolveRuntimeLogFormat
+} from "./utils/runtime-log.js";
+export type {
+  RuntimeLogFields,
+  RuntimeLogFormat,
+  RuntimeLogRecord,
+  RuntimeLogStampOptions,
+  RuntimeLogStream
+} from "./utils/runtime-log.js";
+export {
+  loadProjectSettings,
+  saveProjectSettings,
+  saveProjectSettingsOrThrow,
+  saveProjectScopedSettingsOrThrow,
+  clearProjectScopedSettingsOrThrow,
+  loadStoredProjectScopedSettings,
+  readLegacySwitches,
+  projectSettingsStamp,
+  PROJECT_SCOPED_SETTING_KEYS,
+  getProjectSettingsPath
+} from "./utils/settings-persistence.js";
+export {
+  GLOBAL_PROVIDER_SETTINGS_FILE,
+  GLOBAL_PROVIDER_SETTING_KEYS,
+  LEGACY_CUSTOM_SLOT_ID,
+  CUSTOM_PROVIDER_PREFIX,
+  getGlobalProviderSettingsPath,
+  hasGlobalProviderSettings,
+  pickGlobalProviderSettings,
+  stripGlobalProviderSettings,
+  mergeGlobalProviderSettings,
+  loadGlobalProviderSettings,
+  saveGlobalProviderSettings,
+  resolveSettingsWithGlobalProvider,
+  seedProjectFromGlobal,
+  GLOBAL_SEEDED_PROJECT_KEYS,
+  GLOBAL_PROJECT_DEFAULT_KEYS,
+  customProviderWireId,
+  parseCustomSlotId,
+  isCustomProviderId,
+  listCustomProviderSlots,
+  resolveCustomSlot,
+  declareEnabledModelOverrides,
+  enabledModelsForPicker,
+  migrateProviderCatalog
+} from "./utils/global-provider-settings.js";
+export {
+  loadGlobalProjectDefaults,
+  pickGlobalProjectDefaults,
+  resolveGlobalProjectDefaults,
+  updateGlobalProjectDefaults,
+  type GlobalProjectDefaultKey
+} from "./utils/global-project-defaults.js";
+export {
+  API_KEY_FIELDS,
+  redactSessionRecordForPersistence,
+  redactSettingsForPersistence
+} from "./utils/settings-redaction.js";
+export {
+  exportMokunBackup,
+  importMokunBackup,
+  type ExportMokunBackupInput,
+  type ExportMokunBackupResult,
+  type ImportMokunBackupInput,
+  type ImportMokunBackupResult
+} from "./backup/mokun-backup.js";
+export { recoverInterruptedRestore } from "./backup/backup-restore.js";
+export {
+  exportSetupBundle,
+  listSetupExportCandidates,
+  type SetupExportCandidates,
+  type SetupSkillCandidate
+} from "./backup/setup-bundle-export.js";
+export { importSetupBundle, previewSetupBundle } from "./backup/setup-bundle-import.js";
+export type { SetupMcpServer } from "./backup/setup-bundle-format.js";
+export type { ClaudePluginPort, SetupSharePort } from "./backup/setup-share-port.js";
+export {
+  BACKUP_MANIFEST_NAME,
+  BACKUP_SCHEMA_VERSION,
+  redactBackupJsonValue,
+  shouldSkipBackupExport,
+  type BackupIncludeOptions,
+  type MokunBackupManifest
+} from "./backup/backup-include.js";
+export {
+  settingsAreEquivalent,
+  providerConnectionChanged,
+  normalizeSettingsForCompare
+} from "./utils/settings-equivalence.js";
+export { updateFileAtomic, writeFileAtomic } from "./utils/atomic-write.js";
+export {
+  SQLITE_BUSY_TIMEOUT_MS,
+  isReadOnlyHandle,
+  openGuardedSqlite,
+  recordStorageEvent
+} from "./utils/sqlite-file.js";
+export {
+  readJsonStore,
+  writeJsonStore,
+  quarantineFile,
+  capLog,
+  type VersionedDoc,
+  type JsonStoreOptions,
+  type JsonStoreReadResult
+} from "./utils/json-store.js";
+export {
+  CheckpointManager,
+  type CheckpointRunInfo,
+  type RewindResult
+} from "./checkpoints/checkpoint-manager.js";
+export { loadProjectInstructions, type ProjectInstructions } from "./agent/project-instructions.js";
+export {
+  runPostEditDiagnostics,
+  analyzeSourceDiagnostics,
+  isDiagnosable,
+  type PostEditDiagnosticResult
+} from "./diagnostics/post-edit-diagnostics.js";
+export { CodeRepairSession } from "./diagnostics/code-repair-session.js";
+export {
+  initializeSymbolIndex,
+  getIndexedSymbols,
+  reindexSymbolFile,
+  getSymbolRange,
+  applySymbolReplacements,
+  applySymbolRename,
+  isSupportedSymbolExtension
+} from "./symbols/index.js";
+export {
+  INVALID_REPAIR_ATTEMPTS_BEFORE_STALL,
+  MAX_BEST_CANDIDATE_BYTES,
+  MAX_BEST_CANDIDATE_FILES
+} from "./diagnostics/code-repair-policy.js";
+export { extractDocumentText, type ExtractedDocument } from "./tools/document-extractor.js";
+export {
+  extractDocumentArtifact,
+  discloseDocumentArtifact,
+  renderDocumentVisionPages,
+  DOCUMENT_VISION_LONG_EDGE,
+  DOCUMENT_VISION_MAX_IMAGES,
+  type DocumentArtifact,
+  type DocumentDisclosure,
+  type DocumentKind,
+  type DocumentUnit
+} from "./tools/document/index.js";
+export { copyFileWithUniqueName, safeUploadFilename } from "./chat/upload-files.js";
+export { exportDiagnosticsBundle } from "./support/diagnostics-export.js";
+export { IpcRequestError } from "./ipc/ipc-request-error.js";
+export type { IpcClientIdentity } from "./ipc/companion-access.js";
+export type { IpcRouteExtension, IpcRouteServer } from "./ipc/route-extension.js";
+export { readIpcActionBody } from "./ipc/ipc-http.js";
+export { COMPANION_GATEWAY_METHODS } from "./ipc/method-risk-map.js";
+export { COMPANION_APPROVAL_METHODS, approvalAuditDetail } from "./ipc/companion-access.js";

@@ -1,0 +1,112 @@
+[package]
+name = "mokun-tauri"
+version = "0.1.0"
+description = "Mokun desktop shell (Tauri) — thin native layer over the shared runtime IPC backend"
+license = "Apache-2.0"
+publish = false
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "mokun_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[dependencies]
+# `tray-icon`: the tray module (src/tray).
+tauri = { version = "2.11.5", features = ["tray-icon"] }
+tauri-plugin-dialog = "2.7.3"
+tauri-plugin-opener = "2.5.5"
+tauri-plugin-window-state = "2.4.1"
+tauri-plugin-single-instance = "2.4.4"
+# `mokun://agent/run?…` links from outside the app (deep_link.rs): the shell
+# only forwards the URL to the webview. 2.4.10 is the newest release that
+# builds against the locked tauri 2.11.
+tauri-plugin-deep-link = "=2.4.10"
+# "Start at login" (default off); Rust-only, driven by the `tray` commands.
+tauri-plugin-autostart = "=2.5.1"
+# OS notifications for prompts waiting while the window is unfocused
+# (renderer: @tauri-apps/plugin-notification 2.4.0, same minor).
+tauri-plugin-notification = "=2.4.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Decodes the embedded tray PNG frames (the version tray-icon already resolves).
+png = "=0.18.1"
+thiserror = "2"
+# keyring 4 `v1` feature (default) selects the OS store per target:
+# apple keychain / windows credential manager / linux secret service.
+keyring = "4.2.0"
+uuid = { version = "1", features = ["v4"] }
+url = "2"
+dirs = "7"
+# Versioned install layout of `mokun-setup` installs and the in-app updater.
+mokun-install = { path = "../installer/engine" }
+# iOS companion pairing (companion.rs): QR matrix for the pairing payload and
+# the interface addresses a phone could reach. Exact pins, no transitive
+# surprises (qrcodegen has no deps; if-addrs uses libc / windows-sys).
+qrcodegen = "=1.8.0"
+if-addrs = "=0.15.0"
+# Admin-route pinning (companion_admin.rs): SHA-256 of the DER certificate.
+sha2 = "=0.10.9"
+base64 = "=0.22.1"
+futures-util = "0.3"
+tokio = { version = "1", features = [
+  "rt-multi-thread",
+  "macros",
+  "process",
+  "io-util",
+  "time",
+  "sync",
+  "net",
+  "fs",
+] }
+reqwest = { version = "0.12", default-features = false, features = [
+  "json",
+  "stream",
+  "rustls-tls",
+] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = [
+  "connect",
+  "handshake",
+] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# Safe Job Object API for final descendant cleanup (process lifetime, not a
+# security boundary — workspace confinement stays in the runtime sandbox).
+win32job = "2.0.3"
+# WebView2 settings Tauri does not expose (browser accelerator keys, `desktop.rs`);
+# the versions tauri / wry already resolve.
+webview2-com = "=0.38.2"
+windows-core = "=0.61.2"
+# Mica behind the main window with a result (`desktop.rs`): tauri's `set_effects` drops the
+# error Windows 10 returns. The version tauri already resolves.
+window-vibrancy = "=0.6.0"
+# The window's system menu (`window_menu.rs`); the version tauri / wry already resolve,
+# so `Window::hwnd()` hands out this crate's HWND.
+windows = { version = "=0.61.3", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The WebKitGTK handle `with_webview` hands out (design_preview.rs registers
+# the `mokun-design` scheme as CORS-enabled; `media_permission.rs` switches media capture
+# on); the version tauri/wry already use. `v2_8`: the audio / video split of a user-media request.
+webkit2gtk = { version = "=2.0.2", features = ["v2_8"] }
+# Tray module: StatusNotifierWatcher / Host detection and the XDG Background
+# portal over the session bus. Same version keyring's secret-service store
+# already resolves; blocking API only, no extra executor.
+zbus = "=5.19.0"
+# StatusNotifierItem tray on Linux (symbolic icon name + theme path + pixmap
+# fallback, which tauri's tray-icon cannot pass). Blocking API on zbus's
+# async-io executor, like the rest of the module.
+ksni = { version = "=0.3.7", default-features = false, features = ["async-io", "blocking"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

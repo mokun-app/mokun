@@ -1,0 +1,173 @@
+{
+  "appName": {
+    "message": "Mokun"
+  },
+  "appDescription": {
+    "message": "Lässt die Mokun-App in Tabs deines eigenen Browsers arbeiten, mit deinen Anmeldungen. Alles bleibt auf diesem Computer."
+  },
+  "badgeConnected": {
+    "message": "Mit Mokun verbunden"
+  },
+  "connectPageTitle": {
+    "message": "Mokun verbinden"
+  },
+  "managePageTitle": {
+    "message": "Mokun-Verbindungen"
+  },
+  "manageLink": {
+    "message": "Verbindungen"
+  },
+  "connectWants": {
+    "message": "$CLIENT$ möchte sich verbinden.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectWarning": {
+    "message": "Erlaubst du das, hat die Verbindung Zugriff auf den gesamten Browser, auch auf angemeldete Sitzungen, Cookies und Inhalte in anderen Tabs und Fenstern."
+  },
+  "groupsTitle": {
+    "message": "Tab-Gruppen"
+  },
+  "tabsTitle": {
+    "message": "Tabs"
+  },
+  "groupUnnamed": {
+    "message": "Gruppe ohne Namen"
+  },
+  "tabUntitled": {
+    "message": "Ohne Titel"
+  },
+  "selectedNothing": {
+    "message": "Nichts ausgewählt. $CLIENT$ bekommt einen neuen leeren Tab.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "selectedGroup": {
+    "message": "1 Tab-Gruppe ausgewählt."
+  },
+  "selectedTabOne": {
+    "message": "1 Tab ausgewählt."
+  },
+  "selectedTabsOther": {
+    "message": "$COUNT$ Tabs ausgewählt.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pairLabel": {
+    "message": "Mokun ab jetzt ohne Nachfrage verbinden lassen"
+  },
+  "allow": {
+    "message": "Erlauben"
+  },
+  "connected": {
+    "message": "$CLIENT$ ist verbunden.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectFailed": {
+    "message": "$CLIENT$ konnte sich nicht verbinden.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "errorRelayMissing": {
+    "message": "Mokun öffnet diese Seite, wenn es deinen Browser verwenden möchte. Starte die Verbindung dafür in Mokun."
+  },
+  "errorRelayInvalid": {
+    "message": "Die Relay-Adresse ist ungültig: $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "ws://example.invalid/"
+      }
+    }
+  },
+  "errorRelayNotLoopback": {
+    "message": "Nur dieser Computer ist erreichbar (127.0.0.1 oder [::1]), nicht $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.invalid"
+      }
+    }
+  },
+  "errorProtocolTooNew": {
+    "message": "Die Anfrage braucht eine neuere Version der Browser-Erweiterung (installiert: $VERSION$). Aktualisiere sie.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "errorProtocolTooOld": {
+    "message": "Diese Version von Mokun ist zu alt für die Browser-Erweiterung. Aktualisiere Mokun."
+  },
+  "errorRelayUnreachable": {
+    "message": "Mokun antwortet nicht. Prüfe, ob die App läuft."
+  },
+  "errorGroupTaken": {
+    "message": "Diese Tab-Gruppe wird bereits verwendet."
+  },
+  "errorTabTaken": {
+    "message": "Ein ausgewählter Tab wird bereits verwendet."
+  },
+  "errorRequestClosed": {
+    "message": "Die Anfrage wurde geschlossen. Versuche es erneut."
+  },
+  "errorUnsupportedColor": {
+    "message": "Diese Farbe für Tab-Gruppen wird nicht unterstützt."
+  },
+  "connectionsTitle": {
+    "message": "Verbindungen"
+  },
+  "disconnect": {
+    "message": "Trennen"
+  },
+  "tabCountOne": {
+    "message": "1 Tab"
+  },
+  "tabCountOther": {
+    "message": "$COUNT$ Tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "nothingConnected": {
+    "message": "Nichts ist verbunden."
+  },
+  "pairingTitle": {
+    "message": "Kopplung"
+  },
+  "pairingOn": {
+    "message": "Mokun verbindet sich ohne Nachfrage."
+  },
+  "pairingOff": {
+    "message": "Mokun fragt vor jeder Verbindung nach."
+  },
+  "revokePairing": {
+    "message": "Kopplung widerrufen"
+  }
+}

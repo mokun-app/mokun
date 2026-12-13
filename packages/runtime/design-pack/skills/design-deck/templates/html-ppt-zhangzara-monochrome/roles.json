@@ -1,0 +1,28 @@
+{
+  "colors": {
+    "#fafadf": "bg",
+    "#1a1a16": "fg",
+    "#5e5e54": "fg-2",
+    "#8a8a80": "muted",
+    "#f2f2d2": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#f0f0d4": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#f5f0e4": "color-mix(in oklab, var(--bg), var(--fg) 3%)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Jost": "body",
+    "Lora": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".pyr-level:nth-child(2)": {
+      "color": "system(on(color-mix(in srgb, var(--fg) 68%, var(--bg))), bg)"
+    },
+    ".pyr-level:nth-child(3)": {
+      "color": "system(on(color-mix(in srgb, var(--fg) 46%, var(--bg))), fg)"
+    },
+    ".pyr-level:nth-child(4)": {
+      "color": "system(on(color-mix(in srgb, var(--fg) 28%, var(--bg))), fg)"
+    }
+  }
+}

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mokun Promo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="stage">
+      <!-- 1 · Cold open -->
+      <section
+        class="scene dark"
+        id="intro"
+        data-start="0"
+        data-end="6.3"
+        style="--gx: 50%; --gy: 46%"
+      >
+        <div class="center-col" data-in="0.2" data-anim="fade" data-out="2.55">
+          <p class="greeting">
+            <span data-type="0.5,20">Coffee first, then magic.</span
+            ><span class="caret" id="introCaret"></span>
+          </p>
+        </div>
+        <div class="center-col">
+          <img
+            class="logo"
+            src="../../logo/mokun_logo.png"
+            alt=""
+            data-in="2.85"
+            data-anim="pop"
+            data-dur="0.9"
+          />
+          <h1 class="wordmark" data-words="3.15">Mokun</h1>
+          <p class="tagline" data-in="3.6">
+            A coding, chat and design companion<br />that runs on your computer.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2 · Three modes -->
+      <section
+        class="scene dark"
+        id="modes"
+        data-start="5.8"
+        data-end="12.4"
+        style="--gx: 50%; --gy: 0%"
+      >
+        <div class="abs" style="left: 0; right: 0; top: 64px; text-align: center">
+          <div class="modes" data-in="6.1" data-anim="pop">
+            <div class="ind" id="modeInd"></div>
+            <span id="m0"><i class="ic" data-i="code"></i>Code</span>
+            <span id="m1"><i class="ic" data-i="chat"></i>Chat</span>
+            <span id="m2"><i class="ic" data-i="palette"></i>Design</span>
+          </div>
+          <h2 class="headline" style="font-size: 76px; margin-top: 34px" data-words="6.4">
+            One app. <em>Three</em> ways to work.
+          </h2>
+        </div>
+        <div
+          class="win"
+          style="left: 330px; top: 340px; width: 1260px; height: 787px"
+          data-in="6.6"
+          data-anim="rise"
+          data-dur="1.1"
+        >
+          <div class="cam" data-cam="6:0.5,0.5,1; 8.4:0.5,0.5,1; 10.6:0.5,0.6,1.5">
+            <img class="cap" src="captures/welcome-dark.png" alt="" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · Local-first -->
+      <section
+        class="scene light"
+        id="local"
+        data-start="11.9"
+        data-end="20.6"
+        style="--gx: 12%; --gy: 10%"
+      >
+        <div class="abs" style="left: 110px; top: 190px; width: 540px">
+          <div class="eyebrow" data-in="12.2">Local-first</div>
+          <h2 class="headline" data-words="12.3">Your machine. Your <em>models.</em></h2>
+          <div style="margin-top: 40px">
+            <div class="fact" data-in="13.3">
+              <i class="ic" data-i="cpu"></i
+              ><span>LM Studio, Ollama, llama.cpp, vLLM, Jan — found on their own</span>
+            </div>
+            <div class="fact" data-in="13.7">
+              <b data-count="13.7,1.2,0,26,0">0</b
+              ><span>providers, local and cloud. Switch any time.</span>
+            </div>
+            <div class="fact" data-in="16.6">
+              <i class="ic" data-i="lock"></i><span>No Mokun account. No usage reporting.</span>
+            </div>
+            <div class="fact" data-in="17.0">
+              <i class="ic" data-i="key"></i
+              ><span>Keys live in your system’s credential store.</span>
+            </div>
+          </div>
+        </div>
+        <div
+          class="win"
+          style="left: 710px; top: 176px; width: 1130px; height: 706px"
+          data-in="12.4"
+          data-anim="left"
+          data-dur="1"
+        >
+          <div
+            class="cam"
+            data-cam="12:0.5,0.5,1; 13.4:0.5,0.5,1; 15:0.5,0.42,1.55; 16.3:0.5,0.42,1.55; 17.6:0.577,0.37,1.75; 20.6:0.577,0.38,1.75"
+          >
+            <img class="cap" src="captures/onboarding-model.png" alt="" />
+            <img
+              class="cap"
+              src="captures/settings-privacy.png"
+              alt=""
+              data-in="16.3"
+              data-anim="fade"
+              data-dur="0.6"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · Code -->
+      <section
+        class="scene light"
+        id="code"
+        data-start="20.1"
+        data-end="34.2"
+        style="--gx: 85%; --gy: 0%"
+      >
+        <div class="abs" style="left: 256px; top: 40px; width: 1408px">
+          <div class="eyebrow" style="margin-bottom: 10px" data-in="20.4">Code</div>
+          <h2 class="headline" style="font-size: 62px" data-words="20.5">
+            Point it at a repo. It reads, edits, <em>runs.</em>
+          </h2>
+        </div>
+        <div
+          class="win"
+          style="left: 256px; top: 180px; width: 1408px; height: 880px"
+          data-in="20.6"
+          data-anim="rise"
+          data-dur="1.1"
+        >
+          <div
+            class="cam"
+            data-cam="20:0.5,0.5,1; 22.4:0.5,0.5,1; 23.9:0.5,0.28,1.75; 26.8:0.5,0.38,1.75; 28.6:0.5,0.6,1.6; 30.6:0.5,0.6,1.6; 31.8:0.5,0.9,1.65; 34.2:0.5,0.9,1.72"
+          >
+            <img class="cap" src="captures/code-light.png" alt="" />
+            <img
+              class="cap"
+              src="captures/code-steps-light.png"
+              alt=""
+              data-in="23.3"
+              data-anim="fade"
+              data-dur="0.5"
+            />
+          </div>
+        </div>
+        <div
+          class="note"
+          style="left: 1150px; top: 470px"
+          data-in="24.6"
+          data-out="28.3"
+          data-anim="left"
+        >
+          <i class="ic" data-i="tool"></i>98 built-in tools
+          <small>read · search · edit · shell · git</small>
+        </div>
+        <div
+          class="note"
+          style="left: 1150px; top: 548px"
+          data-in="25.6"
+          data-out="28.3"
+          data-anim="left"
+        >
+          <i class="ic" data-i="tree"></i>Symbol-aware edits in 13 languages
+        </div>
+        <div
+          class="note"
+          style="left: 1150px; top: 626px"
+          data-in="26.6"
+          data-out="28.3"
+          data-anim="left"
+        >
+          <i class="ic" data-i="rewind"></i>A checkpoint before every write
+        </div>
+        <div
+          class="note"
+          style="left: 330px; top: 905px"
+          data-in="29.2"
+          data-out="31.2"
+          data-anim="up"
+        >
+          <i class="ic" data-i="spark"></i>It explains what changed — and why
+        </div>
+        <div class="note" style="left: 1130px; top: 846px" data-in="32.2" data-anim="up">
+          <i class="ic" data-i="shield"></i>You set the leash
+          <small>Ask before edits · Accept edits · Full auto · Plan</small>
+        </div>
+      </section>
+
+      <!-- 5 · Evidence -->
+      <section
+        class="scene dark"
+        id="verify"
+        data-start="33.7"
+        data-end="41.8"
+        style="--gx: 78%; --gy: 20%"
+      >
+        <div class="abs" style="left: 130px; top: 300px; width: 740px">
+          <div class="eyebrow" data-in="34.0">Evidence, not vibes</div>
+          <h2 class="headline" data-words="34.1">“Done” has to be <em>proven.</em></h2>
+          <p class="sub" data-in="34.7">
+            A model saying “finished” is not a finish. Mokun holds the answer until fresh checks
+            pass — pinned to the exact contents of the files it changed.
+          </p>
+          <p class="quote mono" data-in="38.2">
+            And when they don’t pass, it says so:<br /><span
+              >“Verification still failing after 2 attempts — not claiming done.”</span
+            >
+          </p>
+        </div>
+        <div class="abs" style="left: 980px; top: 236px; width: 800px">
+          <div data-in="34.9">
+            <div class="bubble">
+              All done — the fix is in!
+              <div class="strike" data-grow="35.7,0.35"></div>
+            </div>
+          </div>
+          <div class="held" data-in="35.9">
+            <i class="ic" data-i="shield"></i>Done held · no fresh evidence for
+            <span class="mono" style="font-size: 19px">src/client/retry.ts</span>
+          </div>
+          <div class="card" style="margin-top: 22px" data-in="36.3">
+            <div class="ledger-head">
+              <i class="ic" data-i="list"></i><b>Evidence ledger</b
+              ><span class="hash mono">retry.ts · sha256 9f2c…e41a</span>
+            </div>
+            <div class="row">
+              <span class="verdict" data-in="36.9" data-anim="pop" data-dur="0.4">pass</span
+              >Typecheck<span class="det mono">tsc · 0 errors</span>
+            </div>
+            <div class="row">
+              <span class="verdict" data-in="37.3" data-anim="pop" data-dur="0.4">pass</span
+              >Tests<span class="det mono">6 passed · 50× in a loop</span>
+            </div>
+            <div class="row">
+              <span class="verdict" data-in="37.7" data-anim="pop" data-dur="0.4">pass</span
+              >Contract<span class="det mono">exports unchanged</span>
+            </div>
+            <div class="row">
+              <span class="verdict" data-in="38.1" data-anim="pop" data-dur="0.4">pass</span
+              >Integration<span class="det mono">callers still compile</span>
+            </div>
+            <div class="row">
+              <span class="verdict" data-in="38.5" data-anim="pop" data-dur="0.4">pass</span>Quality
+              scan<span class="det mono">no new findings</span>
+            </div>
+          </div>
+          <div style="margin-top: 26px" data-in="39.1" data-anim="pop">
+            <span class="stamp"><i class="ic" data-i="check"></i>Verified. Now it’s done.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · Sub-agents -->
+      <section
+        class="scene dark"
+        id="agents"
+        data-start="41.3"
+        data-end="48.3"
+        style="--gx: 20%; --gy: 90%"
+      >
+        <div class="abs" style="left: 210px; top: 56px; width: 1500px">
+          <div class="eyebrow" style="margin-bottom: 10px" data-in="41.6">Sub-agents</div>
+          <h2 class="headline" style="font-size: 62px" data-words="41.7">
+            Delegate. In <em>parallel.</em>
+          </h2>
+          <p class="sub" style="margin-top: 16px" data-in="42.3">
+            Explorers and builders, each in its own git worktree — up to 16 at once.
+            <span style="color: var(--ink3)" data-in="44.4" data-anim="fade"
+              >Yes, they’re named after coffee.</span
+            >
+          </p>
+        </div>
+        <div
+          class="win card"
+          style="left: 210px; top: 300px; width: 1500px; height: 739px"
+          data-in="41.9"
+          data-anim="rise"
+          data-dur="1.1"
+        >
+          <div
+            class="cam"
+            data-cam="41:0.5,0.5,1; 44.6:0.5,0.5,1; 46.2:0.76,0.3,2.05; 48.3:0.76,0.52,2.05"
+          >
+            <img class="cap" src="captures/sub-agents-dark.png" alt="" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · Chat -->
+      <section
+        class="scene light"
+        id="chat"
+        data-start="47.8"
+        data-end="59.8"
+        style="--gx: 88%; --gy: 85%"
+      >
+        <div
+          class="win"
+          style="left: 80px; top: 176px; width: 1150px; height: 719px"
+          data-in="48.1"
+          data-anim="right"
+          data-dur="1"
+        >
+          <div
+            class="cam"
+            data-cam="47:0.5,0.5,1; 49.6:0.5,0.5,1; 51:0.5,0.26,1.75; 53:0.5,0.3,1.75; 54.4:0.62,0.36,1.29; 59.8:0.62,0.5,1.29"
+          >
+            <img class="cap" src="captures/chat-light.png" alt="" />
+            <img
+              class="cap"
+              src="captures/chat-overview.png"
+              alt=""
+              data-in="53.2"
+              data-anim="fade"
+              data-dur="0.6"
+            />
+          </div>
+        </div>
+        <div class="abs" style="left: 1300px; top: 176px; width: 530px">
+          <div class="eyebrow" data-in="48.1">Chat</div>
+          <h2 class="headline" style="font-size: 78px" data-words="48.2">
+            Ask anything. Get <em>real files.</em>
+          </h2>
+          <div style="margin-top: 36px">
+            <div class="fact" data-in="50.6">
+              <i class="ic" data-i="globe"></i><span>Web research with sources you can check</span>
+            </div>
+            <div class="fact" data-in="53.4">
+              <i class="ic" data-i="doc"></i
+              ><span>Word, Excel, PowerPoint, PDF — written and edited in place</span>
+            </div>
+            <div class="fact" data-in="54.6">
+              <i class="ic" data-i="chart"></i
+              ><span>Dashboards, planners, trackers, whiteboards</span>
+            </div>
+            <div class="fact" data-in="55.8">
+              <i class="ic" data-i="clip"></i
+              ><span>Reads PDFs, scans, e-mail, audio and video</span>
+            </div>
+          </div>
+        </div>
+        <div
+          class="win card"
+          style="left: 830px; top: 690px; width: 430px; height: 335px"
+          data-in="56.8"
+          data-anim="pop"
+          data-base="rotate(2.5deg)"
+        >
+          <img class="cap" src="captures/places.png" alt="" />
+        </div>
+      </section>
+
+      <!-- 8a · Design start -->
+      <section
+        class="scene light"
+        id="design"
+        data-start="59.3"
+        data-end="67"
+        style="--gx: 15%; --gy: 0%"
+      >
+        <div class="abs" style="left: 256px; top: 40px; width: 1408px">
+          <div class="eyebrow" style="margin-bottom: 10px" data-in="59.6">Design</div>
+          <h2 class="headline" style="font-size: 62px" data-words="59.7">
+            Describe it. Watch it <em>take shape.</em>
+          </h2>
+        </div>
+        <div
+          class="win"
+          style="left: 256px; top: 180px; width: 1408px; height: 880px"
+          data-in="59.8"
+          data-anim="rise"
+          data-dur="1.1"
+        >
+          <div
+            class="cam"
+            data-cam="59:0.5,0.5,1; 61.6:0.5,0.5,1; 63.2:0.5,0.5,1.72; 67:0.5,0.56,1.8"
+          >
+            <img class="cap" src="captures/design-start-light.png" alt="" />
+          </div>
+        </div>
+        <div class="note" style="left: 300px; top: 950px" data-in="63.8" data-anim="up">
+          <i class="ic" data-i="layers"></i>147 templates · 74 design systems
+        </div>
+        <div class="note" style="left: 925px; top: 950px" data-in="64.6" data-anim="up">
+          <i class="ic" data-i="plug"></i>Or bring yours
+          <small>Figma · PowerPoint · a website · your codebase</small>
+        </div>
+      </section>
+
+      <!-- 8b · Design workspace -->
+      <section
+        class="scene light"
+        id="deck"
+        data-start="66.5"
+        data-end="78"
+        style="--gx: 85%; --gy: 100%"
+      >
+        <div class="abs" style="left: 256px; top: 40px; width: 1408px">
+          <div class="eyebrow" style="margin-bottom: 10px" data-in="66.8">Design</div>
+          <h2 class="headline" style="font-size: 62px" data-words="66.9">
+            From one sentence to a <em>deck.</em>
+          </h2>
+        </div>
+        <div
+          class="win"
+          style="left: 256px; top: 180px; width: 1408px; height: 880px"
+          data-in="66.9"
+          data-anim="fade"
+          data-dur="0.6"
+        >
+          <div
+            class="cam"
+            data-cam="66:0.5,0.5,1; 68.2:0.5,0.5,1; 69.8:0.59,0.4,1.2; 78:0.59,0.4,1.23"
+          >
+            <img class="cap" src="captures/design-workspace.png" alt="" />
+            <div class="canvas">
+              <div class="vtabs" data-in="70.4" data-anim="fade">
+                <span>VIAD</span><span>VIAD (Dark)</span><span>VIAD (Editorial)</span>
+              </div>
+              <div class="slide" data-in="68.4" data-anim="pop" data-dur="0.7">
+                <div class="variant v-light">
+                  <div class="kick" data-in="68.9">SEED ROUND · 2026</div>
+                  <h3 data-in="69.1">Ride<br />Vienna</h3>
+                  <p data-in="69.4">Shared bikes for the last mile — 400 stations by spring.</p>
+                  <div
+                    class="orb"
+                    style="
+                      right: -70px;
+                      bottom: -110px;
+                      width: 330px;
+                      height: 330px;
+                      background: #312c85;
+                    "
+                    data-in="69.3"
+                    data-anim="pop"
+                  ></div>
+                  <div
+                    class="orb"
+                    style="
+                      right: 150px;
+                      bottom: 60px;
+                      width: 96px;
+                      height: 96px;
+                      background: #16a34a;
+                    "
+                    data-in="69.6"
+                    data-anim="pop"
+                  ></div>
+                </div>
+                <div class="variant v-dark" data-in="71.6" data-anim="fade" data-dur="0.5">
+                  <div class="kick">SEED ROUND · 2026</div>
+                  <h3>Ride<br />Vienna</h3>
+                  <p>Shared bikes for the last mile — 400 stations by spring.</p>
+                  <div
+                    class="orb"
+                    style="
+                      right: -70px;
+                      bottom: -110px;
+                      width: 330px;
+                      height: 330px;
+                      background: #4f46e5;
+                    "
+                  ></div>
+                  <div
+                    class="orb"
+                    style="
+                      right: 150px;
+                      bottom: 60px;
+                      width: 96px;
+                      height: 96px;
+                      background: #5eead4;
+                    "
+                  ></div>
+                </div>
+                <div class="variant v-edit" data-in="73.2" data-anim="fade" data-dur="0.5">
+                  <div class="kick">SEED ROUND · 2026</div>
+                  <h3>Ride<br />Vienna</h3>
+                  <p>Shared bikes for the last mile — 400 stations by spring.</p>
+                  <div
+                    class="orb"
+                    style="right: 60px; top: 60px; width: 210px; height: 210px; background: #a2401f"
+                  ></div>
+                </div>
+              </div>
+              <div class="strip">
+                <div class="thumb on" data-in="69.8" data-anim="pop">
+                  <i></i><i style="width: 70%"></i>
+                </div>
+                <div class="thumb" data-in="69.9" data-anim="pop">
+                  <i></i><i></i><i style="width: 55%"></i>
+                </div>
+                <div class="thumb" data-in="70.0" data-anim="pop">
+                  <i></i><i style="width: 80%"></i><i style="width: 40%"></i>
+                </div>
+                <div class="thumb" data-in="70.1" data-anim="pop"><i></i><i></i></div>
+                <div class="thumb" data-in="70.2" data-anim="pop">
+                  <i></i><i style="width: 60%"></i><i></i>
+                </div>
+                <div class="thumb" data-in="70.3" data-anim="pop">
+                  <i></i><i style="width: 75%"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="note"
+          style="left: 284px; top: 610px"
+          data-in="71.9"
+          data-out="74.6"
+          data-anim="up"
+        >
+          <i class="ic" data-i="layers"></i>Variants, side by side
+        </div>
+        <div class="note" style="left: 284px; top: 610px" data-in="74.8" data-anim="up">
+          <i class="ic" data-i="comment"></i>Comment, tweak, present
+        </div>
+        <div
+          class="abs"
+          style="left: 284px; top: 684px; display: flex; gap: 10px; flex-wrap: wrap; width: 360px"
+        >
+          <span class="ext" data-in="75.2" data-anim="pop"
+            ><b style="background: #c0512b">PPTX</b>Editable PowerPoint</span
+          >
+          <span class="ext" data-in="75.35" data-anim="pop"
+            ><b style="background: #9a4132">PDF</b>PDF</span
+          >
+          <span class="ext" data-in="75.5" data-anim="pop"
+            ><b style="background: #2a6840">MP4</b>Video</span
+          >
+          <span class="ext" data-in="75.65" data-anim="pop"
+            ><b style="background: #55708f">GIF</b>GIF</span
+          >
+          <span class="ext" data-in="75.8" data-anim="pop"
+            ><b style="background: #6a5f52">HTML</b>Single page</span
+          >
+          <span class="ext" data-in="75.95" data-anim="pop"
+            ><b style="background: #8a6a2a">PNG</b>Image</span
+          >
+        </div>
+      </section>
+
+      <!-- 9 · Automations -->
+      <section
+        class="scene light"
+        id="auto"
+        data-start="77.5"
+        data-end="84.8"
+        style="--gx: 10%; --gy: 90%"
+      >
+        <div class="abs" style="left: 110px; top: 190px; width: 560px">
+          <div class="eyebrow" data-in="77.8">Automations</div>
+          <h2 class="headline" data-words="77.9">Jobs that run <em>themselves.</em></h2>
+          <div style="margin-top: 40px">
+            <div class="fact" data-in="78.8">
+              <i class="ic" data-i="clock"></i><span>On a schedule — hourly, weekdays, cron</span>
+            </div>
+            <div class="fact" data-in="79.2">
+              <i class="ic" data-i="folder"></i><span>When a file lands in a folder</span>
+            </div>
+            <div class="fact" data-in="79.6">
+              <i class="ic" data-i="at"></i><span>Or call one with @ in any chat</span>
+            </div>
+            <div class="fact" data-in="80.0">
+              <i class="ic" data-i="shield"></i
+              ><span>Dry run first. It asks before it changes anything.</span>
+            </div>
+          </div>
+        </div>
+        <div
+          class="win card"
+          style="left: 730px; top: 176px; width: 1110px; height: 694px"
+          data-in="78"
+          data-anim="left"
+          data-dur="1"
+        >
+          <div
+            class="cam"
+            data-cam="77:0.5,0.25,1.4; 80.8:0.5,0.36,1.4; 82:0.5,0.5,1.5; 84.8:0.5,0.5,1.54"
+          >
+            <img class="cap" src="captures/automation.png" alt="" />
+            <img
+              class="cap"
+              src="captures/automation-schedule.png"
+              alt=""
+              data-in="81.2"
+              data-anim="fade"
+              data-dur="0.5"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 · Connected -->
+      <section
+        class="scene light"
+        id="connect"
+        data-start="84.3"
+        data-end="91.3"
+        style="--gx: 50%; --gy: 0%"
+      >
+        <div class="abs" style="left: 0; right: 0; top: 70px; text-align: center">
+          <div class="eyebrow" data-in="84.6">Connected</div>
+          <h2 class="headline" style="font-size: 76px" data-words="84.7">
+            Plugged into <em>your</em> world.
+          </h2>
+        </div>
+        <div
+          class="win card"
+          style="left: 110px; top: 300px; width: 830px; height: 519px"
+          data-in="85"
+          data-anim="rise"
+        >
+          <div class="cam" data-cam="84:0.5,0.33,1.75; 91.3:0.5,0.38,1.75">
+            <img class="cap" src="captures/onboarding-connectors.png" alt="" />
+          </div>
+        </div>
+        <div
+          class="win card"
+          style="left: 980px; top: 300px; width: 830px; height: 519px"
+          data-in="85.25"
+          data-anim="rise"
+        >
+          <div class="cam" data-cam="84:0.41,0.34,1.2; 91.3:0.41,0.46,1.2">
+            <img class="cap" src="captures/browser-launchpad.png" alt="" />
+          </div>
+        </div>
+        <p
+          class="sub abs"
+          style="left: 110px; top: 836px; width: 830px; margin: 0; font-size: 24px"
+          data-in="85.8"
+        >
+          <b style="color: var(--ink)">70+ connectors over MCP.</b> One click, the app’s own
+          sign-in.
+        </p>
+        <p
+          class="sub abs"
+          style="left: 980px; top: 836px; width: 830px; margin: 0; font-size: 24px"
+          data-in="86.1"
+        >
+          <b style="color: var(--ink)">A built-in browser</b> the agent drives — while you watch.
+        </p>
+        <div class="chips abs" style="left: 0; right: 0; top: 946px; justify-content: center">
+          <span class="chip" data-in="87.2" data-anim="pop">Skills · SKILL.md</span>
+          <span class="chip" data-in="87.35" data-anim="pop">Claude Code plugins</span>
+          <span class="chip" data-in="87.5" data-anim="pop"
+            >AGENTS.md · CLAUDE.md · .cursorrules</span
+          >
+          <span class="chip hot" data-in="87.65" data-anim="pop">Mokun is an MCP server too</span>
+        </div>
+      </section>
+
+      <!-- 11 · Under the hood -->
+      <section
+        class="scene dark"
+        id="hood"
+        data-start="90.8"
+        data-end="99.6"
+        style="--gx: 50%; --gy: 100%"
+      >
+        <div class="abs" style="left: 0; right: 0; top: 120px; text-align: center">
+          <h2 class="headline" style="font-size: 72px" data-words="91.1">
+            And a lot more <em>in the cup.</em>
+          </h2>
+        </div>
+        <div class="grid" style="left: 130px; top: 290px; width: 1660px" id="grid"></div>
+      </section>
+
+      <!-- 12 · Outro -->
+      <section
+        class="scene dark"
+        id="outro"
+        data-start="99.1"
+        data-end="106.5"
+        style="--gx: 50%; --gy: 46%"
+      >
+        <div class="center-col">
+          <img
+            class="logo"
+            src="../../logo/mokun_logo.png"
+            alt=""
+            data-in="99.5"
+            data-anim="pop"
+            data-dur="0.9"
+          />
+          <h1 class="wordmark" data-words="99.8">Mokun</h1>
+          <p class="tagline" data-in="100.3">Brewed locally. Proven before it’s done.</p>
+          <div class="platforms">
+            <span class="chip hot" data-in="101.0" data-anim="pop">macOS · native</span>
+            <span class="chip" data-in="101.15" data-anim="pop">Windows</span>
+            <span class="chip" data-in="101.3" data-anim="pop">Linux</span>
+            <span class="chip" data-in="101.45" data-anim="pop">iPhone Companion</span>
+          </div>
+        </div>
+      </section>
+
+      <canvas id="grain" width="960" height="540"></canvas>
+    </div>
+    <script src="engine.js"></script>
+    <script src="scenes.js"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+[package]
+name = "mokun-pack"
+description = "Builds Mokun release feeds and offline installers from a built app"
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "mokun-pack"
+path = "src/main.rs"
+
+[dependencies]
+mokun-install = { path = "../engine" }
+serde.workspace = true
+serde_json.workspace = true
+ring.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

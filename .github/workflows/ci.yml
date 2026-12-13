@@ -1,0 +1,141 @@
+# Required checks for every pull request and every push to main.
+#
+# Linux runners only: the TypeScript packages and the Tauri web client are
+# platform-neutral, and macOS minutes cost ten times as much. Swift builds
+# and the full release gates stay in the manual Release Readiness workflow.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request supersedes its running check; pushes to a
+# branch each finish, so every commit on main keeps its own result.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Typecheck, lint, format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-aware lint ratchet
+        run: npm run lint:type-aware:ratchet
+
+      - name: Open dependency range ratchet
+        run: npm run deps:open-range:ratchet
+
+  test:
+    name: Tests (runtime, cli, core)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install tools the tests drive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ripgrep zsh bubblewrap
+          # Ubuntu 24.04 blocks unprivileged user namespaces, which the
+          # bubblewrap shell sandbox needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
+
+  tauri:
+    name: Tauri web client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared core package
+        run: npx tsc -b packages/core
+
+      - name: Typecheck
+        run: npm run tauri:typecheck
+
+      - name: Unit and component tests
+        run: npm run tauri:test
+
+  browser-extension:
+    name: Browser extension
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run ext:typecheck
+
+      - name: Tests
+        run: npm run ext:test
+
+      - name: Build
+        run: npm run ext:build

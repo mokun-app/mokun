@@ -1,0 +1,1972 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mokun Setup</title>
+    <style>
+      /* The website's hand-printed look (marketing/mokun_website, Mokun variant): flat apricot
+         and paper, ink lines, hard offset prints, no blur and no gradients. Faces are the app's
+         own (apps/tauri-gui/src/ui/theme/fonts), inlined by build.rs. */
+      @font-face {
+        font-family: "Geist Sans";
+        src: url("../../../src/ui/theme/fonts/GeistVariable.woff2") format("woff2-variations");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "Prose";
+        src: url("../../../src/ui/theme/fonts/texgyrepagella-regular.otf") format("opentype");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Prose";
+        src: url("../../../src/ui/theme/fonts/texgyrepagella-italic.otf") format("opentype");
+        font-weight: 400;
+        font-style: italic;
+      }
+      :root {
+        --apricot: #eba06a;
+        --paper: #ffffff;
+        --print: #1f1410;
+        --heart: #e8684f;
+        /* Ground, text and the offset print behind buttons and cards. */
+        --ground: var(--apricot);
+        --ink: var(--print);
+        --ink-2: #4a372b;
+        --offset: var(--paper);
+        --button: var(--print);
+        --on-button: var(--paper);
+        --line: var(--print);
+        --fill: var(--print);
+        --track: var(--paper);
+        --danger: #9a4132;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: var(--print);
+          --ink: #fbf3ea;
+          --ink-2: #dccbbb;
+          --offset: var(--apricot);
+          --button: var(--apricot);
+          --on-button: var(--print);
+          --line: #fbf3ea;
+          --fill: var(--apricot);
+          --track: transparent;
+          --danger: #df7a65;
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        font-family: "Geist Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--ground);
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        cursor: default;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      /* Riso paper: the specks of the Mac disk image's background (packages/swift-gui/dmg). */
+      .grain {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      /* The cup's own print is apricot: in light it stands on paper, in dark on the ink ground. */
+      .stage {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 380px;
+        background: var(--paper);
+        border-right: 2px solid var(--print);
+      }
+      @media (prefers-color-scheme: dark) {
+        .stage {
+          display: none;
+        }
+        .cup .cup-wisp {
+          fill: var(--ink-2) !important;
+        }
+      }
+
+      /* Title bar */
+      .titlebar {
+        position: relative;
+        z-index: 5;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        padding-left: 30px;
+      }
+      .titlebar .drag {
+        position: absolute;
+        inset: 0 96px 0 0;
+      }
+      .wordmark {
+        position: relative;
+        width: 72px;
+        height: 20px;
+        margin-top: 10px;
+        background: var(--ink);
+        -webkit-mask: url("../../../../../marketing/mokun_website/assets/img/hand/wordmark.svg")
+          left center / contain no-repeat;
+        pointer-events: none;
+      }
+      .window-buttons {
+        margin-left: auto;
+        display: flex;
+        height: 100%;
+        position: relative;
+      }
+      .window-buttons button {
+        width: 46px;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        transition: background 0.15s;
+      }
+      .window-buttons button:hover {
+        background: color-mix(in srgb, var(--ink) 10%, transparent);
+      }
+      .window-buttons button.close:hover {
+        background: #c42b1c;
+        color: #fff;
+      }
+      .window-buttons svg {
+        width: 10px;
+        height: 10px;
+      }
+
+      /* Stage */
+      main {
+        position: relative;
+        z-index: 1;
+        height: calc(100% - 44px);
+      }
+      .screen {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        padding: 0 48px 40px 30px;
+        gap: 78px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition:
+          opacity 0.5s ease,
+          transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+          visibility 0s 0.5s;
+      }
+      .screen.active {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition:
+          opacity 0.5s ease 0.1s,
+          transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s,
+          visibility 0s;
+      }
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+      }
+      h1,
+      .card h2,
+      .percent {
+        font-family: "Prose", "Palatino Linotype", Palatino, serif;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+      h1 {
+        font-size: 46px;
+        line-height: 1.08;
+      }
+      /* The emphasized word: italic with a hand-drawn underline (script adds the stroke). */
+      h1 .accent {
+        position: relative;
+        display: inline-block;
+        font-style: italic;
+        letter-spacing: 0;
+      }
+      .accent .u {
+        position: absolute;
+        left: -3%;
+        bottom: -0.12em;
+        width: 106%;
+        height: 0.3em;
+        overflow: visible;
+      }
+      .accent .u path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3px;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+      }
+      .lede {
+        margin-top: 16px;
+        font-size: 15.5px;
+        line-height: 1.5;
+        color: var(--ink-2);
+        max-width: 440px;
+      }
+      .actions {
+        margin-top: 30px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      /* Buttons: an ink line and a hard print offset, pressed flat on click. */
+      .primary,
+      .secondary {
+        height: 46px;
+        padding: 0 22px;
+        border: 2px solid var(--print);
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.15s cubic-bezier(0.2, 0.75, 0.2, 1),
+          box-shadow 0.15s cubic-bezier(0.2, 0.75, 0.2, 1);
+      }
+      .primary {
+        color: var(--on-button);
+        background: var(--button);
+        box-shadow: 3px 3px 0 var(--offset);
+      }
+      .secondary {
+        color: var(--print);
+        background: var(--paper);
+      }
+      .primary:hover,
+      .secondary:hover {
+        transform: translate(-1px, -1px);
+      }
+      .primary:hover {
+        box-shadow: 4px 4px 0 var(--offset);
+      }
+      .secondary:hover {
+        box-shadow: 3px 3px 0 var(--print);
+      }
+      .primary:active,
+      .secondary:active {
+        transform: translate(3px, 3px);
+        box-shadow: 0 0 0 var(--offset);
+      }
+      .primary.danger {
+        color: var(--paper);
+        background: var(--danger);
+      }
+      :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .check {
+        margin-top: 24px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .check input {
+        appearance: none;
+        flex: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 2px solid var(--line);
+        background: var(--track);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .check input:checked {
+        background: var(--fill);
+        border-color: var(--fill);
+      }
+      .check input:checked::after {
+        content: "";
+        width: 9px;
+        height: 5px;
+        border: 2px solid var(--on-button);
+        border-top: 0;
+        border-right: 0;
+        transform: translateY(-1px) rotate(-45deg);
+      }
+      .fine {
+        margin-top: 26px;
+        font-size: 12.5px;
+        color: var(--ink-2);
+        line-height: 1.5;
+      }
+      .version-flow {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 14px;
+        font-size: 13.5px;
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .version-flow b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      /* Cup: the website's riso cup (marketing/mokun_website/assets/img/hand/cup.svg), drawn in
+         parts so it can act out each step: idle, installing, celebrating, failed, sleeping. */
+      .cup-wrap {
+        width: 290px;
+        height: 290px;
+        position: relative;
+      }
+      .cup {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        display: block;
+        cursor: pointer;
+        --steam: 3.2s;
+      }
+      .cup * {
+        transform-box: view-box;
+      }
+      .cup-body {
+        transform-origin: 43px 94px;
+      }
+      .cup--idle .cup-body,
+      .cup--sleeping .cup-body {
+        animation: cup-breathe 2.8s ease-in-out infinite;
+      }
+      .cup--sleeping .cup-body {
+        animation-duration: 4.2s;
+      }
+      .cup--installing {
+        --steam: 1.5s;
+      }
+      .cup--installing .cup-body {
+        animation: cup-hop 0.9s ease-in-out infinite alternate;
+      }
+      .cup--celebrating {
+        --steam: 1.4s;
+      }
+      .cup--celebrating .cup-body {
+        animation:
+          cup-jump 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) 1,
+          cup-breathe 2.8s ease-in-out 0.6s infinite;
+      }
+      .cup--failed .cup-body {
+        transform: rotate(7deg);
+        transition: transform 0.5s ease;
+      }
+      .cup.cup--pat .cup-body {
+        animation: cup-squish 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) 1;
+      }
+      .cup-wisp {
+        opacity: 0;
+        animation: cup-steam var(--steam) linear infinite;
+      }
+      .cup-wisp + .cup-wisp {
+        animation-delay: calc(var(--steam) * -0.5);
+      }
+      .cup--installing .cup-cursor {
+        animation: cup-cursor 0.8s steps(1) infinite;
+      }
+      .cup--failed .cup-steam,
+      .cup--sleeping .cup-steam,
+      .cup-heart,
+      .cup-zs {
+        display: none;
+      }
+      .cup--celebrating .cup-heart,
+      .cup--sleeping .cup-zs {
+        display: inline;
+      }
+      .cup-heart {
+        transform-origin: 82px 22px;
+        animation:
+          cup-heart-pop 1s cubic-bezier(0.2, 0.8, 0.3, 1) 0.35s both,
+          cup-float 2.8s ease-in-out 1.35s infinite;
+      }
+      .cup-zs {
+        font-family: "Prose", "Palatino Linotype", Palatino, serif;
+        font-style: italic;
+        font-size: 14px;
+        fill: var(--ink);
+      }
+      .cup-z {
+        opacity: 0;
+        animation: cup-z 3s linear infinite;
+      }
+      .cup-z:nth-child(2) {
+        animation-delay: -1s;
+      }
+      .cup-z:nth-child(3) {
+        animation-delay: -2s;
+      }
+      .cup-pat-heart {
+        animation: cup-pat-heart 0.9s ease-out both;
+      }
+      @keyframes cup-breathe {
+        0%,
+        100% {
+          transform: scale(1, 0.985);
+        }
+        50% {
+          transform: scale(0.995, 1.015);
+        }
+      }
+      @keyframes cup-hop {
+        to {
+          transform: translateY(-2.5px);
+        }
+      }
+      @keyframes cup-jump {
+        0% {
+          transform: translateY(0) scale(1.05, 0.92);
+        }
+        45% {
+          transform: translateY(-9px) scale(0.97, 1.05);
+        }
+        100% {
+          transform: none;
+        }
+      }
+      @keyframes cup-squish {
+        25% {
+          transform: scale(1.07, 0.88);
+        }
+        55% {
+          transform: scale(0.98, 1.04);
+        }
+      }
+      @keyframes cup-steam {
+        0% {
+          opacity: 0;
+          transform: translateY(2px);
+        }
+        40% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-7px);
+        }
+      }
+      @keyframes cup-cursor {
+        50% {
+          opacity: 0;
+        }
+      }
+      @keyframes cup-heart-pop {
+        0% {
+          transform: scale(0);
+        }
+        40% {
+          transform: scale(1.25);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes cup-float {
+        50% {
+          transform: translateY(-2px) scale(1.05);
+        }
+      }
+      @keyframes cup-z {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0);
+        }
+        30% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(12px, -22px);
+        }
+      }
+      @keyframes cup-pat-heart {
+        0% {
+          opacity: 1;
+          transform: translate(0, 0) scale(0.5);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--dx), var(--dy)) scale(1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cup *,
+        .bar i {
+          animation: none !important;
+          transition: none !important;
+        }
+        .cup-wisp {
+          opacity: 1;
+        }
+      }
+      .percent {
+        margin-top: -6px;
+        text-align: center;
+        font-size: 40px;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .percent small {
+        font-size: 22px;
+        margin-left: 2px;
+      }
+
+      /* Tour */
+      .tour {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+      }
+      .tour-cards {
+        position: relative;
+        height: 360px;
+      }
+      .card {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        transform: translateX(30px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        pointer-events: none;
+      }
+      .card.active {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
+      .card.leaving {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      /* A paper frame with a second print slightly off register behind it. Inside, the
+         paper keeps the light print colours in both schemes. */
+      .vignette {
+        --ink: var(--print);
+        --ink-2: #4a372b;
+        --ink-3: #6b5747;
+        --line: var(--print);
+        --panel-solid: var(--paper);
+        --accent: #b45a1e;
+        --on-accent: var(--print);
+        --success: #2a6840;
+        --danger: #9a4132;
+        --code-key: #b45a1e;
+        --code-str: #2a6840;
+        --code-fn: #5e5aa8;
+        color: var(--ink);
+        height: 232px;
+        margin-right: 8px;
+        border: 2px solid var(--print);
+        border-radius: 18px;
+        background: var(--paper);
+        box-shadow:
+          8px 8px 0 -2px var(--offset),
+          8px 8px 0 0 var(--print);
+        position: relative;
+        overflow: hidden;
+      }
+      .card h2 {
+        margin-top: 24px;
+        font-size: 26px;
+      }
+      .card p {
+        margin-top: 6px;
+        font-size: 14.5px;
+        line-height: 1.5;
+        color: var(--ink-2);
+        max-width: 470px;
+      }
+      .dots {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .dots button {
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
+        border: 2px solid var(--line);
+        background: var(--track);
+        transition: width 0.35s ease;
+        cursor: pointer;
+      }
+      .dots button.on {
+        width: 26px;
+        border-color: var(--fill);
+        background: var(--fill);
+      }
+
+      .status {
+        margin-top: 18px;
+      }
+      .bar {
+        height: 14px;
+        border-radius: 7px;
+        border: 2px solid var(--line);
+        background: var(--track);
+        overflow: hidden;
+        position: relative;
+      }
+      .bar i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0%;
+        background: var(--fill);
+        transition: width 0.5s ease;
+      }
+      .status-line {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        font-size: 12.5px;
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+        gap: 16px;
+      }
+      .status-line span:first-child {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Vignettes */
+      .v-chat {
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .bubble {
+        max-width: 78%;
+        padding: 10px 14px;
+        border-radius: 14px;
+        font-size: 13px;
+        line-height: 1.4;
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      .bubble.me {
+        align-self: flex-end;
+        background: var(--apricot);
+        border: 1.5px solid var(--line);
+        border-bottom-right-radius: 4px;
+      }
+      .bubble.ai {
+        background: var(--panel-solid);
+        border: 1.5px solid var(--line);
+        border-bottom-left-radius: 4px;
+      }
+      .typing {
+        display: inline-flex;
+        gap: 4px;
+      }
+      .typing i {
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--ink-3);
+        animation: bounce 1s infinite;
+      }
+      .typing i:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .typing i:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      @keyframes bounce {
+        0%,
+        60%,
+        100% {
+          transform: none;
+          opacity: 0.5;
+        }
+        30% {
+          transform: translateY(-4px);
+          opacity: 1;
+        }
+      }
+      .filecard {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--panel-solid);
+        border: 1.5px solid var(--line);
+        width: 240px;
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+      }
+      .filecard .ico {
+        width: 30px;
+        height: 36px;
+        border-radius: 5px;
+        background: #2b579a;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      .filecard b {
+        font-size: 13px;
+        font-weight: 600;
+        display: block;
+      }
+      .filecard span {
+        font-size: 11.5px;
+        color: var(--ink-3);
+      }
+      .card.active .s1 {
+        animation: rise 0.5s ease forwards 0.3s;
+      }
+      .card.active .s2 {
+        animation: rise 0.5s ease forwards 1.3s;
+      }
+      .bubble.ai.s2 {
+        display: grid;
+      }
+      .bubble.ai.s2 > * {
+        grid-area: 1 / 1;
+      }
+      .bubble.ai.s2 .answer {
+        opacity: 0;
+      }
+      .card.active .bubble.ai.s2 .typing {
+        animation: fade-out 0.3s ease forwards 2.5s;
+      }
+      .card.active .bubble.ai.s2 .answer {
+        animation: rise 0.4s ease forwards 2.6s;
+      }
+      @keyframes fade-out {
+        to {
+          opacity: 0;
+        }
+      }
+      .card.active .s4 {
+        animation: rise 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) forwards 3.3s;
+      }
+      @keyframes rise {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .v-code {
+        padding: 18px 20px;
+        font-family: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
+        font-size: 12.5px;
+        line-height: 1.75;
+      }
+      .v-code .ln {
+        display: block;
+        white-space: pre;
+        opacity: 0;
+      }
+      .v-code .k {
+        color: var(--code-key);
+      }
+      .v-code .s {
+        color: var(--code-str);
+      }
+      .v-code .f {
+        color: var(--code-fn);
+      }
+      .v-code .c {
+        color: var(--ink-3);
+      }
+      .v-code .add {
+        background: color-mix(in srgb, var(--success) 16%, transparent);
+        margin: 0 -20px;
+        padding: 0 20px;
+      }
+      .v-code .del {
+        background: color-mix(in srgb, var(--danger) 14%, transparent);
+        margin: 0 -20px;
+        padding: 0 20px;
+        text-decoration: line-through;
+        text-decoration-color: color-mix(in srgb, var(--danger) 50%, transparent);
+      }
+      .card.active .v-code .ln {
+        animation: rise 0.35s ease forwards;
+      }
+      .tests {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-family: "Segoe UI", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--success);
+        background: color-mix(in srgb, var(--success) 14%, var(--panel-solid));
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      .card.active .tests {
+        animation: rise 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) forwards 3.2s;
+      }
+
+      .v-design {
+        display: grid;
+        place-items: center;
+      }
+      .artboard {
+        width: 300px;
+        height: 176px;
+        border-radius: 10px;
+        background: var(--panel-solid);
+        border: 1.5px solid var(--line);
+        position: relative;
+        overflow: hidden;
+      }
+      .artboard > * {
+        position: absolute;
+      }
+      .ab-hero {
+        left: 16px;
+        top: 16px;
+        width: 120px;
+        height: 14px;
+        border-radius: 4px;
+        background: var(--ink);
+        opacity: 0.85;
+      }
+      .ab-sub {
+        left: 16px;
+        top: 38px;
+        width: 160px;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--ink-3);
+        opacity: 0.45;
+      }
+      .ab-btn {
+        left: 16px;
+        top: 60px;
+        width: 70px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--apricot);
+      }
+      .ab-img {
+        right: 16px;
+        top: 16px;
+        width: 110px;
+        height: 110px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--apricot);
+      }
+      .ab-row {
+        left: 16px;
+        bottom: 16px;
+        width: 268px;
+        height: 34px;
+        display: flex;
+        gap: 8px;
+      }
+      .ab-row i {
+        flex: 1;
+        border-radius: 7px;
+        background: color-mix(in srgb, var(--ink) 8%, transparent);
+      }
+      .card.active .ab-img {
+        animation: settle-img 4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate;
+      }
+      .card.active .ab-btn {
+        animation: settle-btn 4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate;
+      }
+      @keyframes settle-img {
+        0%,
+        15% {
+          transform: translate(-90px, 30px) rotate(-8deg) scale(0.7);
+        }
+        55%,
+        100% {
+          transform: none;
+        }
+      }
+      @keyframes settle-btn {
+        0%,
+        25% {
+          transform: translate(60px, 50px);
+          background: var(--ink-3);
+        }
+        65%,
+        100% {
+          transform: none;
+        }
+      }
+      .selection {
+        position: absolute;
+        inset: -4px;
+        border: 1.5px solid var(--accent);
+        border-radius: 14px;
+      }
+      .selection::before,
+      .selection::after {
+        content: "";
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        background: var(--panel-solid);
+        border: 1.5px solid var(--accent);
+        border-radius: 2px;
+      }
+      .selection::before {
+        left: -4px;
+        top: -4px;
+      }
+      .selection::after {
+        right: -4px;
+        bottom: -4px;
+      }
+      .pointer {
+        width: 18px;
+        height: 18px;
+        position: absolute;
+        right: 22px;
+        top: 108px;
+      }
+      .card.active .pointer {
+        animation: settle-img 4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate;
+      }
+
+      .v-research {
+        padding: 22px;
+      }
+      .search {
+        height: 36px;
+        border-radius: 10px;
+        border: 1.5px solid var(--line);
+        background: var(--panel-solid);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        font-size: 13px;
+        color: var(--ink-2);
+      }
+      .search .q {
+        overflow: hidden;
+        white-space: nowrap;
+        width: 0;
+        border-right: 2px solid var(--accent);
+      }
+      .card.active .search .q {
+        animation: type 1.6s steps(34) forwards 0.3s;
+      }
+      @keyframes type {
+        to {
+          width: 250px;
+        }
+      }
+      .sources {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .src {
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        background: var(--panel-solid);
+        border: 1.5px solid var(--line);
+        opacity: 0;
+        transform: translateY(8px);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .src b {
+        color: var(--accent);
+      }
+      .card.active .src:nth-child(1) {
+        animation: rise 0.4s ease forwards 2s;
+      }
+      .card.active .src:nth-child(2) {
+        animation: rise 0.4s ease forwards 2.3s;
+      }
+      .card.active .src:nth-child(3) {
+        animation: rise 0.4s ease forwards 2.6s;
+      }
+      .report {
+        margin-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .report i {
+        height: 8px;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--ink) 12%, transparent);
+        width: 0;
+      }
+      .card.active .report i {
+        animation: grow 0.7s ease forwards;
+      }
+      .card.active .report i:nth-child(1) {
+        animation-delay: 3.1s;
+        --w: 92%;
+      }
+      .card.active .report i:nth-child(2) {
+        animation-delay: 3.3s;
+        --w: 84%;
+      }
+      .card.active .report i:nth-child(3) {
+        animation-delay: 3.5s;
+        --w: 60%;
+      }
+      @keyframes grow {
+        to {
+          width: var(--w);
+        }
+      }
+      .cite {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-left: 4px;
+      }
+
+      .v-models {
+        display: grid;
+        place-items: center;
+      }
+      .orbit {
+        width: 200px;
+        height: 200px;
+        position: relative;
+      }
+      .core {
+        position: absolute;
+        inset: 62px;
+        border: 2px solid var(--line);
+        border-radius: 22px;
+        background: var(--apricot);
+        display: grid;
+        place-items: center;
+        box-shadow: 4px 4px 0 var(--line);
+      }
+      .core svg {
+        width: 40px;
+        height: 40px;
+      }
+      .ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1.5px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+        animation: spin 24s linear infinite;
+      }
+      .ring.r2 {
+        inset: 22px;
+        animation-duration: 16s;
+        animation-direction: reverse;
+      }
+      .chip {
+        position: absolute;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: var(--panel-solid);
+        border: 1.5px solid var(--line);
+        white-space: nowrap;
+      }
+      .ring .chip {
+        animation: spin 24s linear infinite reverse;
+      }
+      .ring.r2 .chip {
+        animation: spin 16s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .v-projects {
+        display: grid;
+        place-items: center;
+      }
+      .folder {
+        width: 150px;
+        height: 112px;
+        position: relative;
+      }
+      .folder .back {
+        position: absolute;
+        inset: 14px 0 0 0;
+        border-radius: 12px;
+        background: var(--apricot);
+      }
+      .folder .tab {
+        position: absolute;
+        left: 0;
+        top: 4px;
+        width: 60px;
+        height: 24px;
+        border-radius: 8px 8px 0 0;
+        background: var(--apricot);
+      }
+      .folder .front {
+        position: absolute;
+        inset: 34px 0 0 0;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        background: var(--apricot);
+      }
+      .sheet {
+        position: absolute;
+        left: 30px;
+        top: 0;
+        width: 90px;
+        height: 100px;
+        border-radius: 8px;
+        background: var(--panel-solid);
+        border: 1.5px solid var(--line);
+        transform-origin: 50% 100%;
+      }
+      .card.active .sheet.a {
+        animation: fan-a 3.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate;
+      }
+      .card.active .sheet.b {
+        animation: fan-b 3.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate;
+      }
+      .card.active .sheet.c {
+        animation: fan-c 3.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate;
+      }
+      @keyframes fan-a {
+        30%,
+        100% {
+          transform: translate(-56px, -40px) rotate(-16deg);
+        }
+      }
+      @keyframes fan-b {
+        30%,
+        100% {
+          transform: translate(0, -62px);
+        }
+      }
+      @keyframes fan-c {
+        30%,
+        100% {
+          transform: translate(56px, -40px) rotate(16deg);
+        }
+      }
+      .sheet::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 14px;
+        height: 6px;
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--ink) 14%, transparent);
+        box-shadow:
+          0 14px 0 color-mix(in srgb, var(--ink) 10%, transparent),
+          0 28px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+      }
+      .spark {
+        position: absolute;
+        right: -24px;
+        top: -36px;
+        width: 26px;
+        height: 26px;
+        color: var(--accent);
+        animation: twinkle 2.4s ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        50% {
+          transform: scale(1.25) rotate(20deg);
+          opacity: 0.7;
+        }
+      }
+
+      .error-box {
+        margin-top: 18px;
+        padding: 12px 14px;
+        border: 2px solid var(--print);
+        border-radius: 12px;
+        background: var(--paper);
+        color: var(--print);
+        font-size: 12.5px;
+        line-height: 1.5;
+        max-height: 120px;
+        overflow: auto;
+        user-select: text;
+        font-family: "Cascadia Mono", Consolas, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="grain" aria-hidden="true">
+      <defs>
+        <filter id="paper" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.06  6 0 0 0 -4.1"
+          />
+        </filter>
+        <!-- A slight hand wobble for the strokes drawn here beside the traced cup. -->
+        <filter id="wobble" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.25" numOctaves="2" seed="3" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            scale="1.2"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <path
+          id="riso-heart"
+          d="M70 22 c-2.4 -3.6 -8 -1.6 -6 2.6 c1.2 2.4 4.4 4.4 6 6.2 c1.6 -1.8 4.8 -3.8 6 -6.2 c2 -4.2 -3.6 -6.2 -6 -2.6 Z"
+        />
+      </defs>
+      <rect width="100%" height="100%" filter="url(#paper)" opacity="0.4" />
+    </svg>
+
+    <div class="stage" aria-hidden="true"></div>
+    <header class="titlebar">
+      <div class="drag" data-drag></div>
+      <div class="wordmark" aria-hidden="true"></div>
+      <div class="window-buttons">
+        <button data-action="minimize" aria-label="Minimize">
+          <svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" /></svg>
+        </button>
+        <button class="close" data-action="close" aria-label="Close">
+          <svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Welcome / update / uninstall confirm -->
+      <section class="screen" id="welcome">
+        <div class="hero"><div class="cup-wrap" data-cup></div></div>
+        <div class="copy">
+          <h1 data-t-html="welcomeTitle"></h1>
+          <p class="lede" data-t="welcomeLede"></p>
+          <div class="version-flow" data-version-flow hidden></div>
+          <div class="actions">
+            <button class="primary" data-action="start" data-t="installButton"></button>
+          </div>
+          <label class="check" data-option="desktop"
+            ><input type="checkbox" id="opt-desktop" checked /><span data-t="desktopShortcut"></span
+          ></label>
+          <label class="check" data-option="removeData" hidden
+            ><input type="checkbox" id="opt-remove-data" /><span data-t="removeData"></span
+          ></label>
+          <p class="fine" data-fine></p>
+        </div>
+      </section>
+
+      <!-- Installing -->
+      <section class="screen installing" id="progress">
+        <div class="hero">
+          <div class="cup-wrap" data-cup></div>
+          <div class="percent" data-percent>0<small>%</small></div>
+        </div>
+        <div class="tour">
+          <div class="tour-cards" data-cards></div>
+          <div class="dots" data-dots></div>
+          <div class="status">
+            <div class="bar"><i data-bar></i></div>
+            <div class="status-line"><span data-phase></span><span data-eta></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Done -->
+      <section class="screen done" id="done">
+        <div class="hero"><div class="cup-wrap" data-cup></div></div>
+        <div class="copy">
+          <h1 data-t-html="doneTitle"></h1>
+          <p class="lede" data-t="doneLede"></p>
+          <div class="actions">
+            <button class="primary" data-action="launch" data-t="launchButton"></button>
+            <button class="secondary" data-action="close" data-t="closeButton"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error -->
+      <section class="screen" id="error">
+        <div class="hero"><div class="cup-wrap" data-cup></div></div>
+        <div class="copy">
+          <h1 data-t="errorTitle"></h1>
+          <p class="lede" data-t="errorLede"></p>
+          <div class="error-box" data-error></div>
+          <div class="actions">
+            <button class="primary" data-action="retry" data-t="retryButton"></button>
+            <button class="secondary" data-action="close" data-t="closeButton"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- The website's riso cup (marketing/mokun_website/assets/img/hand/cup.svg) in parts: body,
+         face, steam and heart, so each step can pose it. The extra faces are drawn here. -->
+    <template id="cup-template">
+      <svg class="cup cup--idle" viewBox="0 0 100 100" aria-hidden="true">
+        <g class="cup-body">
+          <g transform="translate(-8.06 -7.12) scale(1.136)">
+            <path
+              d="M71.4 40.1 C72.0 40.2 72.0 40.7 72.2 41.0 C72.5 41.3 72.8 41.6 73.1 41.9 C73.3 42.3 73.5 42.6 73.8 42.9 C74.0 43.3 74.3 43.6 74.5 43.9 C74.8 44.3 75.0 44.6 75.2 45.0 C75.4 45.4 75.6 45.7 75.8 46.1 C76.1 46.4 76.2 46.8 76.4 47.2 C76.6 47.5 76.8 47.9 77.0 48.3 C77.2 48.7 77.3 49.0 77.4 49.4 C77.6 49.8 77.8 50.2 77.9 50.6 C78.1 51.0 78.2 51.4 78.3 51.8 C78.4 52.2 78.5 52.6 78.6 53.0 C78.7 53.4 78.8 53.8 78.9 54.2 C79.0 54.6 79.1 55.0 79.2 55.4 C79.2 55.8 79.3 56.3 79.3 56.7 C79.4 57.1 79.4 57.5 79.5 57.9 C79.5 58.3 79.5 58.8 79.5 59.2 C79.6 59.6 79.6 60.0 79.6 60.4 C79.6 60.8 79.6 61.2 79.6 61.7 C79.6 62.1 79.6 62.5 79.5 62.9 C79.5 63.3 79.4 63.7 79.4 64.2 C79.4 64.6 79.3 65.0 79.3 65.4 C79.2 65.8 79.1 66.2 79.0 66.6 C79.0 67.0 78.9 67.4 78.8 67.8 C78.7 68.3 78.6 68.7 78.4 69.1 C78.3 69.5 78.2 69.9 78.1 70.3 C78.0 70.7 77.8 71.0 77.6 71.4 C77.5 71.8 77.3 72.2 77.2 72.6 C77.0 73.0 76.8 73.3 76.6 73.7 C76.4 74.1 76.2 74.5 76.0 74.8 C75.8 75.2 75.6 75.6 75.4 75.9 C75.1 76.3 74.9 76.6 74.7 77.0 C74.5 77.3 74.2 77.7 73.9 78.0 C73.7 78.3 73.5 78.7 73.2 79.0 C72.9 79.3 72.6 79.6 72.4 79.9 C72.1 80.3 71.8 80.6 71.6 80.9 C71.3 81.2 71.0 81.5 70.7 81.8 C70.4 82.1 70.1 82.4 69.8 82.7 C69.5 82.9 69.2 83.2 68.8 83.5 C68.5 83.7 68.2 84.0 67.9 84.3 C67.6 84.5 67.2 84.8 66.9 85.0 C66.6 85.3 66.3 85.5 65.9 85.8 C65.6 86.0 65.2 86.2 64.9 86.4 C64.5 86.6 64.2 86.9 63.8 87.1 C63.4 87.3 63.1 87.5 62.7 87.6 C62.3 87.8 62.0 88.0 61.6 88.2 C61.2 88.4 60.8 88.5 60.4 88.7 C60.0 88.8 59.6 89.0 59.3 89.1 C58.9 89.3 58.5 89.4 58.1 89.5 C57.7 89.6 57.3 89.8 56.9 89.9 C56.5 90.0 56.0 90.1 55.6 90.1 C55.2 90.2 54.8 90.3 54.4 90.4 C54.0 90.5 53.6 90.5 53.2 90.6 C52.7 90.6 52.3 90.7 51.9 90.7 C51.5 90.8 51.1 90.8 50.7 90.8 C50.2 90.8 49.8 90.8 49.4 90.9 C49.0 90.9 48.6 90.8 48.1 90.8 C47.7 90.8 47.3 90.8 46.9 90.8 C46.5 90.7 46.1 90.6 45.6 90.6 C45.2 90.5 44.8 90.5 44.4 90.4 C44.0 90.4 43.6 90.2 43.2 90.1 C42.8 90.1 42.3 90.0 41.9 89.9 C41.5 89.8 41.2 89.6 40.8 89.5 C40.4 89.3 40.0 89.2 39.6 89.1 C39.2 88.9 38.8 88.8 38.4 88.6 C38.1 88.4 37.7 88.3 37.3 88.1 C36.9 87.9 36.6 87.7 36.2 87.5 C35.8 87.3 35.5 87.1 35.1 86.9 C34.8 86.7 34.4 86.5 34.1 86.3 C33.7 86.0 33.4 85.8 33.0 85.6 C32.7 85.4 32.4 85.1 32.0 84.9 C31.7 84.6 31.4 84.4 31.1 84.1 C30.7 83.9 30.4 83.6 30.1 83.3 C29.8 83.1 29.5 82.8 29.2 82.5 C28.9 82.3 28.6 82.0 28.3 81.7 C28.0 81.4 27.7 81.1 27.4 80.8 C27.1 80.5 26.9 80.2 26.6 79.9 C26.4 79.5 26.1 79.2 25.8 78.9 C25.6 78.6 25.4 78.2 25.1 77.9 C24.9 77.6 24.6 77.2 24.4 76.9 C24.2 76.5 24.0 76.2 23.8 75.8 C23.6 75.5 23.4 75.1 23.2 74.8 C23.0 74.4 22.8 74.0 22.7 73.7 C22.5 73.3 22.3 72.9 22.1 72.5 C22.0 72.2 21.9 71.8 21.7 71.4 C21.6 71.0 21.4 70.6 21.3 70.2 C21.2 69.9 21.1 69.5 21.0 69.1 C20.9 68.7 20.7 68.3 20.6 67.9 C20.5 67.5 20.5 67.1 20.4 66.7 C20.3 66.3 20.2 65.9 20.2 65.5 C20.1 65.1 20.1 64.7 20.0 64.3 C20.0 63.9 19.9 63.5 19.9 63.0 C19.8 62.6 19.8 62.2 19.8 61.8 C19.8 61.4 19.8 61.0 19.8 60.6 C19.7 60.2 19.8 59.8 19.8 59.4 C19.8 58.9 19.8 58.5 19.8 58.1 C19.9 57.7 19.9 57.3 20.0 56.9 C20.0 56.5 20.1 56.1 20.2 55.7 C20.2 55.3 20.3 54.9 20.4 54.5 C20.5 54.1 20.6 53.7 20.7 53.3 C20.8 52.9 20.9 52.5 21.0 52.1 C21.1 51.7 21.2 51.3 21.3 50.9 C21.5 50.5 21.6 50.1 21.8 49.7 C21.9 49.4 22.1 49.0 22.2 48.6 C22.4 48.2 22.6 47.8 22.7 47.5 C22.9 47.1 23.1 46.7 23.3 46.3 C23.5 46.0 23.7 45.6 23.9 45.2 C24.1 44.9 24.3 44.5 24.5 44.2 C24.7 43.8 24.9 43.5 25.2 43.1 C25.4 42.8 25.6 42.4 25.9 42.1 C26.1 41.7 26.4 41.4 26.7 41.1 C26.9 40.8 26.9 40.3 27.4 40.1 C28.0 40.0 29.1 40.1 30.0 40.1 C30.9 40.1 31.7 40.1 32.6 40.1 C33.4 40.1 34.3 40.1 35.2 40.1 C36.0 40.1 36.9 40.1 37.8 40.2 C38.6 40.2 39.5 40.2 40.4 40.2 C41.2 40.2 42.1 40.2 43.0 40.2 C43.8 40.2 44.7 40.2 45.5 40.2 C46.4 40.2 47.3 40.2 48.1 40.2 C49.0 40.2 49.8 40.2 50.7 40.2 C51.5 40.2 52.4 40.2 53.3 40.2 C54.1 40.2 55.0 40.2 55.8 40.2 C56.7 40.2 57.6 40.2 58.4 40.2 C59.3 40.2 60.2 40.2 61.0 40.2 C61.9 40.1 62.7 40.1 63.6 40.1 C64.5 40.1 65.4 40.1 66.2 40.1 C67.1 40.1 68.0 40.0 68.8 40.0 C69.7 40.0 70.9 39.9 71.4 40.1 Z"
+              style="fill: #eba06a"
+            />
+            <path
+              d="M77.5 51.3 C78.1 52.3 78.2 51.0 78.4 50.9 C78.7 50.8 78.9 50.8 79.1 50.7 C79.3 50.7 79.6 50.6 79.8 50.6 C80.0 50.5 80.3 50.5 80.5 50.5 C80.8 50.4 81.0 50.4 81.3 50.4 C81.6 50.4 81.9 50.4 82.2 50.4 C82.5 50.5 82.8 50.5 83.1 50.6 C83.4 50.7 83.7 50.9 84.0 51.0 C84.3 51.2 84.6 51.4 84.8 51.6 C85.1 51.8 85.4 52.0 85.7 52.3 C85.9 52.6 86.2 52.9 86.4 53.2 C86.5 53.5 86.6 54.0 86.6 54.3 C86.6 54.7 86.6 55.1 86.5 55.5 C86.5 55.9 86.4 56.2 86.4 56.6 C86.3 57.0 86.2 57.3 86.1 57.6 C86.0 58.0 85.8 58.3 85.7 58.6 C85.6 58.9 85.4 59.2 85.2 59.5 C85.0 59.8 84.8 60.0 84.6 60.3 C84.4 60.5 84.2 60.7 84.0 60.9 C83.8 61.1 83.5 61.3 83.3 61.5 C83.1 61.6 82.9 61.8 82.6 61.9 C82.4 62.1 82.2 62.2 81.9 62.3 C81.7 62.4 81.5 62.5 81.2 62.6 C81.0 62.7 80.8 62.7 80.5 62.8 C80.3 62.9 80.0 62.9 79.8 62.9 C79.5 63.0 79.3 63.0 79.0 63.0 C78.8 63.0 78.5 63.0 78.2 62.9 C77.9 62.9 77.8 61.7 77.3 62.6 C76.7 63.4 75.2 67.1 75.0 68.1 C74.9 69.1 75.9 68.5 76.4 68.7 C76.9 68.9 77.5 69.1 78.1 69.2 C78.6 69.3 79.2 69.4 79.8 69.5 C80.4 69.5 81.0 69.5 81.6 69.4 C82.1 69.3 82.7 69.2 83.3 69.0 C83.9 68.9 84.4 68.6 85.0 68.4 C85.5 68.1 86.0 67.8 86.5 67.4 C87.0 67.1 87.4 66.7 87.8 66.2 C88.2 65.8 88.6 65.3 88.9 64.8 C89.2 64.4 89.5 63.8 89.8 63.3 C90.0 62.8 90.2 62.2 90.4 61.7 C90.6 61.1 90.7 60.6 90.8 60.0 C90.9 59.4 90.9 58.9 90.9 58.3 C90.9 57.7 90.9 57.2 90.8 56.6 C90.8 56.0 90.6 55.5 90.5 55.0 C90.3 54.4 90.1 53.9 89.9 53.4 C89.7 53.0 89.4 52.5 89.2 52.0 C89.0 51.5 88.9 51.0 88.7 50.5 C88.6 50.0 88.3 49.5 88.1 49.0 C87.8 48.6 87.5 48.1 87.1 47.7 C86.8 47.2 86.4 46.8 86.0 46.4 C85.6 46.0 85.2 45.6 84.7 45.3 C84.3 45.0 83.8 44.6 83.2 44.4 C82.7 44.1 82.1 43.9 81.6 43.7 C81.0 43.6 80.4 43.5 79.8 43.4 C79.2 43.4 78.6 43.4 78.0 43.5 C77.4 43.5 76.7 43.7 76.2 43.9 C75.6 44.0 74.5 43.2 74.8 44.5 C75.0 45.7 76.9 50.2 77.5 51.3 Z"
+              style="fill: #eba06a"
+            />
+            <path
+              d="M67.8 37.7 C68.4 37.9 68.4 38.4 68.6 38.7 C68.9 39.0 69.2 39.3 69.4 39.6 C69.7 39.9 69.9 40.3 70.1 40.6 C70.4 41.0 70.6 41.3 70.8 41.6 C71.1 42.0 71.3 42.4 71.5 42.7 C71.7 43.1 71.9 43.4 72.1 43.8 C72.3 44.1 72.5 44.5 72.6 44.9 C72.8 45.2 73.0 45.6 73.2 46.0 C73.4 46.4 73.5 46.7 73.6 47.1 C73.8 47.5 74.0 47.9 74.1 48.3 C74.2 48.7 74.4 49.1 74.5 49.4 C74.6 49.8 74.7 50.2 74.8 50.6 C75.0 51.0 75.0 51.4 75.1 51.8 C75.2 52.2 75.3 52.6 75.4 53.0 C75.5 53.4 75.5 53.8 75.6 54.2 C75.6 54.6 75.7 55.1 75.7 55.5 C75.8 55.9 75.8 56.3 75.8 56.7 C75.8 57.1 75.8 57.5 75.8 57.9 C75.8 58.3 75.8 58.8 75.8 59.2 C75.7 59.6 75.7 60.0 75.7 60.4 C75.7 60.8 75.6 61.2 75.5 61.6 C75.5 62.0 75.4 62.5 75.4 62.9 C75.3 63.3 75.2 63.7 75.1 64.1 C75.0 64.5 75.0 64.9 74.9 65.3 C74.7 65.7 74.6 66.1 74.5 66.5 C74.4 66.9 74.3 67.3 74.2 67.6 C74.0 68.0 73.9 68.4 73.7 68.8 C73.6 69.2 73.4 69.6 73.3 69.9 C73.1 70.3 72.9 70.7 72.8 71.1 C72.6 71.4 72.4 71.8 72.3 72.2 C72.1 72.5 71.9 72.9 71.7 73.2 C71.4 73.6 71.3 74.0 71.0 74.3 C70.8 74.7 70.6 75.0 70.4 75.3 C70.1 75.7 69.9 76.0 69.7 76.3 C69.4 76.7 69.1 77.0 68.9 77.3 C68.6 77.6 68.4 77.9 68.1 78.3 C67.8 78.6 67.5 78.8 67.2 79.1 C66.9 79.4 66.6 79.7 66.3 80.0 C66.0 80.3 65.7 80.5 65.4 80.8 C65.1 81.1 64.8 81.4 64.4 81.6 C64.1 81.9 63.8 82.1 63.4 82.3 C63.1 82.6 62.8 82.8 62.4 83.1 C62.1 83.3 61.7 83.5 61.3 83.7 C61.0 83.9 60.6 84.1 60.3 84.3 C59.9 84.5 59.5 84.7 59.2 84.9 C58.8 85.0 58.4 85.2 58.0 85.4 C57.7 85.6 57.3 85.7 56.9 85.9 C56.5 86.0 56.1 86.2 55.7 86.3 C55.3 86.4 54.9 86.5 54.5 86.7 C54.1 86.8 53.8 86.9 53.4 87.0 C53.0 87.1 52.5 87.2 52.1 87.2 C51.7 87.3 51.3 87.4 50.9 87.5 C50.5 87.5 50.1 87.6 49.7 87.6 C49.3 87.7 48.9 87.7 48.5 87.8 C48.1 87.8 47.6 87.8 47.2 87.8 C46.8 87.8 46.4 87.8 46.0 87.8 C45.6 87.8 45.2 87.8 44.8 87.8 C44.4 87.7 43.9 87.7 43.5 87.7 C43.1 87.7 42.7 87.6 42.3 87.6 C41.9 87.5 41.5 87.5 41.1 87.4 C40.7 87.4 40.3 87.3 39.9 87.2 C39.5 87.1 39.1 87.1 38.7 87.0 C38.3 86.9 37.9 86.8 37.5 86.6 C37.1 86.5 36.7 86.5 36.3 86.3 C35.9 86.2 35.5 86.1 35.1 85.9 C34.7 85.8 34.3 85.7 33.9 85.5 C33.5 85.3 33.1 85.2 32.8 85.0 C32.4 84.8 32.0 84.7 31.6 84.5 C31.2 84.3 30.9 84.0 30.5 83.8 C30.2 83.6 29.8 83.4 29.4 83.2 C29.1 83.0 28.7 82.7 28.4 82.5 C28.1 82.3 27.7 82.0 27.4 81.8 C27.0 81.5 26.7 81.2 26.4 81.0 C26.1 80.7 25.8 80.4 25.5 80.2 C25.1 79.9 24.9 79.6 24.6 79.3 C24.3 79.0 24.0 78.7 23.7 78.4 C23.4 78.1 23.1 77.7 22.9 77.4 C22.6 77.1 22.3 76.8 22.1 76.5 C21.8 76.1 21.6 75.8 21.3 75.4 C21.1 75.1 20.8 74.8 20.6 74.4 C20.4 74.1 20.2 73.7 19.9 73.3 C19.7 73.0 19.5 72.6 19.3 72.3 C19.1 71.9 18.9 71.5 18.7 71.1 C18.6 70.8 18.4 70.4 18.2 70.0 C18.0 69.6 17.9 69.2 17.7 68.8 C17.6 68.4 17.4 68.1 17.3 67.7 C17.1 67.3 17.0 66.9 16.9 66.5 C16.8 66.1 16.7 65.7 16.6 65.2 C16.5 64.8 16.4 64.4 16.3 64.0 C16.3 63.6 16.2 63.2 16.1 62.8 C16.0 62.4 16.0 62.0 16.0 61.5 C15.9 61.1 15.8 60.7 15.8 60.3 C15.8 59.9 15.8 59.5 15.8 59.1 C15.8 58.6 15.7 58.2 15.7 57.8 C15.7 57.4 15.8 57.0 15.8 56.5 C15.8 56.1 15.8 55.7 15.9 55.3 C15.9 54.9 16.0 54.5 16.0 54.1 C16.1 53.6 16.1 53.2 16.2 52.8 C16.2 52.4 16.4 52.0 16.4 51.6 C16.5 51.2 16.6 50.8 16.7 50.4 C16.8 50.0 16.9 49.6 17.1 49.2 C17.2 48.8 17.3 48.4 17.4 48.0 C17.6 47.6 17.8 47.2 17.9 46.8 C18.1 46.4 18.2 46.0 18.4 45.7 C18.6 45.3 18.8 44.9 19.0 44.6 C19.2 44.2 19.4 43.8 19.6 43.5 C19.8 43.1 20.0 42.8 20.2 42.4 C20.5 42.1 20.7 41.7 20.9 41.4 C21.2 41.1 21.4 40.7 21.7 40.4 C21.9 40.1 22.2 39.8 22.4 39.4 C22.7 39.1 23.0 38.8 23.3 38.5 C23.5 38.2 23.5 37.8 24.1 37.6 C24.7 37.5 25.8 37.6 26.7 37.6 C27.6 37.7 28.4 37.7 29.3 37.7 C30.1 37.7 31.0 37.6 31.8 37.6 C32.7 37.6 33.6 37.6 34.4 37.6 C35.3 37.6 36.1 37.6 37.0 37.6 C37.8 37.6 38.7 37.6 39.6 37.6 C40.4 37.6 41.3 37.6 42.1 37.6 C43.0 37.6 43.9 37.6 44.7 37.6 C45.6 37.6 46.4 37.6 47.3 37.6 C48.2 37.6 49.0 37.6 49.9 37.6 C50.7 37.5 51.6 37.5 52.5 37.5 C53.3 37.5 54.2 37.5 55.0 37.5 C55.9 37.6 56.8 37.6 57.6 37.6 C58.5 37.6 59.3 37.6 60.2 37.6 C61.0 37.6 61.9 37.7 62.7 37.7 C63.6 37.7 64.4 37.7 65.3 37.7 C66.1 37.7 67.3 37.6 67.8 37.7 Z"
+              style="fill: #ffffff"
+            />
+            <path
+              d="M65.8 38.2 C65.8 38.4 65.6 38.6 65.3 38.8 C65.0 39.0 64.6 39.2 64.0 39.4 C63.5 39.6 62.8 39.7 62.0 39.9 C61.2 40.1 60.2 40.2 59.2 40.4 C58.2 40.5 57.1 40.6 55.9 40.7 C54.7 40.9 53.4 40.9 52.1 41.0 C50.8 41.1 49.4 41.1 48.1 41.1 C46.7 41.2 45.3 41.2 43.9 41.1 C42.6 41.1 41.2 41.1 39.9 41.0 C38.6 40.9 37.3 40.9 36.1 40.7 C34.9 40.6 33.8 40.5 32.8 40.4 C31.8 40.2 30.8 40.1 30.0 39.9 C29.2 39.7 28.5 39.6 28.0 39.4 C27.4 39.2 27.0 39.0 26.7 38.8 C26.4 38.6 26.2 38.4 26.2 38.2 C26.2 37.9 26.4 37.7 26.7 37.5 C27.0 37.3 27.4 37.1 28.0 36.9 C28.5 36.7 29.2 36.6 30.0 36.4 C30.8 36.2 31.8 36.1 32.8 35.9 C33.8 35.8 34.9 35.7 36.1 35.6 C37.3 35.4 38.6 35.4 39.9 35.3 C41.2 35.2 42.6 35.2 43.9 35.2 C45.3 35.1 46.7 35.1 48.1 35.2 C49.4 35.2 50.8 35.2 52.1 35.3 C53.4 35.4 54.7 35.4 55.9 35.6 C57.1 35.7 58.2 35.8 59.2 35.9 C60.2 36.1 61.2 36.2 62.0 36.4 C62.8 36.6 63.5 36.7 64.0 36.9 C64.6 37.1 65.0 37.3 65.3 37.5 C65.6 37.7 65.8 37.9 65.8 38.2 Z"
+              style="fill: #7a4a30"
+            />
+            <ellipse cx="29.7" cy="67.8" rx="4.6" ry="2.6" style="fill: #f29989" />
+            <ellipse cx="64.7" cy="67.8" rx="4.6" ry="2.6" style="fill: #f29989" />
+            <circle cx="61.7" cy="84.0" r="0.4" style="fill: #ffffff" />
+            <circle cx="75.3" cy="71.5" r="0.4" style="fill: #ffffff" />
+            <circle cx="75.6" cy="70.4" r="0.3" style="fill: #ffffff" />
+            <circle cx="54.1" cy="86.3" r="0.3" style="fill: #ffffff" />
+            <circle cx="55.4" cy="89.2" r="0.3" style="fill: #ffffff" />
+            <circle cx="69.0" cy="81.2" r="0.5" style="fill: #ffffff" />
+            <circle cx="43.6" cy="87.5" r="0.5" style="fill: #ffffff" />
+            <circle cx="77.2" cy="70.1" r="0.4" style="fill: #ffffff" />
+            <circle cx="71.2" cy="75.3" r="0.4" style="fill: #ffffff" />
+            <circle cx="29.2" cy="77.8" r="0.4" style="fill: #ffffff" />
+            <circle cx="39.2" cy="86.0" r="0.4" style="fill: #ffffff" />
+            <circle cx="73.7" cy="70.1" r="0.3" style="fill: #ffffff" />
+            <circle cx="36.3" cy="84.9" r="0.4" style="fill: #ffffff" />
+            <circle cx="43.0" cy="87.5" r="0.4" style="fill: #ffffff" />
+            <circle cx="28.6" cy="80.5" r="0.3" style="fill: #ffffff" />
+            <circle cx="43.7" cy="88.0" r="0.5" style="fill: #ffffff" />
+            <circle cx="33.5" cy="82.4" r="0.5" style="fill: #ffffff" />
+            <circle cx="73.3" cy="74.4" r="0.5" style="fill: #ffffff" />
+            <circle cx="72.1" cy="76.7" r="0.3" style="fill: #ffffff" />
+            <circle cx="36.5" cy="86.6" r="0.4" style="fill: #ffffff" />
+            <circle cx="26.2" cy="74.6" r="0.4" style="fill: #ffffff" />
+            <circle cx="42.2" cy="87.9" r="0.4" style="fill: #ffffff" />
+            <circle cx="25.5" cy="78.3" r="0.4" style="fill: #ffffff" />
+            <circle cx="38.1" cy="84.1" r="0.4" style="fill: #ffffff" />
+            <circle cx="37.6" cy="88.2" r="0.5" style="fill: #ffffff" />
+            <circle cx="64.7" cy="83.4" r="0.4" style="fill: #ffffff" />
+            <path
+              d="M67.8 37.8 C67.9 37.9 68.3 38.4 68.5 38.7 C68.8 39.0 69.1 39.3 69.3 39.7 C69.6 40.0 69.8 40.3 70.0 40.7 C70.3 41.0 70.5 41.3 70.7 41.7 C70.9 42.0 71.1 42.4 71.3 42.8 C71.5 43.1 71.7 43.5 71.9 43.8 C72.1 44.2 72.3 44.6 72.4 44.9 C72.6 45.3 72.8 45.7 72.9 46.1 C73.1 46.4 73.2 46.8 73.3 47.2 C73.5 47.6 73.6 48.0 73.7 48.4 C73.8 48.8 73.9 49.2 74.0 49.6 C74.1 49.9 74.2 50.3 74.3 50.7 C74.4 51.1 74.4 51.5 74.5 51.9 C74.5 52.3 74.6 52.7 74.7 53.1 C74.7 53.5 74.7 53.9 74.8 54.3 C74.8 54.7 74.9 55.1 74.9 55.5 C74.9 55.9 74.9 56.3 74.9 56.7 C74.9 57.1 74.9 57.5 74.9 57.9 C74.9 58.3 74.8 58.7 74.8 59.1 C74.8 59.5 74.7 59.9 74.7 60.3 C74.6 60.7 74.5 61.1 74.4 61.5 C74.4 61.9 74.3 62.3 74.2 62.7 C74.2 63.0 74.1 63.4 74.0 63.8 C73.9 64.2 73.8 64.6 73.7 65.0 C73.6 65.3 73.5 65.7 73.4 66.1 C73.3 66.5 73.2 66.9 73.0 67.2 C72.9 67.6 72.8 68.0 72.6 68.3 C72.5 68.7 72.3 69.1 72.2 69.4 C72.0 69.8 71.8 70.2 71.7 70.5 C71.5 70.9 71.3 71.2 71.1 71.6 C70.9 71.9 70.7 72.2 70.5 72.6 C70.3 72.9 70.1 73.3 69.9 73.6 C69.7 73.9 69.4 74.2 69.2 74.5 C68.9 74.8 68.7 75.2 68.5 75.5 C68.2 75.8 68.0 76.1 67.7 76.4 C67.5 76.7 67.2 77.0 67.0 77.3 C66.7 77.5 66.4 77.8 66.1 78.1 C65.8 78.3 65.5 78.6 65.3 78.9 C65.0 79.1 64.6 79.4 64.3 79.6 C64.0 79.8 63.7 80.1 63.4 80.3 C63.1 80.5 62.8 80.7 62.4 81.0 C62.1 81.2 61.8 81.4 61.5 81.6 C61.2 81.8 60.8 82.0 60.5 82.2 C60.2 82.4 59.8 82.6 59.5 82.8 C59.1 83.0 58.8 83.2 58.4 83.3 C58.1 83.5 57.8 83.7 57.4 83.9 C57.0 84.0 56.7 84.2 56.3 84.3 C55.9 84.5 55.6 84.6 55.2 84.7 C54.8 84.9 54.5 85.0 54.1 85.1 C53.7 85.2 53.3 85.3 53.0 85.4 C52.6 85.5 52.2 85.6 51.8 85.6 C51.4 85.7 51.1 85.8 50.7 85.9 C50.3 86.0 49.9 86.0 49.5 86.1 C49.1 86.1 48.7 86.2 48.3 86.3 C48.0 86.3 47.6 86.3 47.2 86.4 C46.8 86.4 46.4 86.4 46.0 86.4 C45.6 86.5 45.2 86.4 44.8 86.4 C44.4 86.4 44.0 86.4 43.6 86.4 C43.2 86.4 42.9 86.3 42.5 86.3 C42.1 86.3 41.7 86.3 41.3 86.2 C40.9 86.2 40.5 86.1 40.1 86.0 C39.7 85.9 39.3 85.9 38.9 85.8 C38.5 85.7 38.2 85.6 37.8 85.5 C37.4 85.4 37.0 85.4 36.6 85.3 C36.2 85.1 35.9 85.0 35.5 84.9 C35.1 84.7 34.7 84.6 34.3 84.5 C34.0 84.3 33.6 84.2 33.2 84.0 C32.9 83.8 32.5 83.7 32.1 83.5 C31.8 83.3 31.4 83.1 31.1 82.9 C30.7 82.7 30.4 82.5 30.0 82.3 C29.7 82.1 29.4 81.9 29.0 81.6 C28.7 81.4 28.3 81.2 28.0 81.0 C27.7 80.8 27.4 80.5 27.0 80.3 C26.7 80.0 26.4 79.8 26.1 79.5 C25.7 79.3 25.5 79.0 25.2 78.7 C24.9 78.4 24.5 78.2 24.2 77.9 C24.0 77.6 23.7 77.3 23.4 77.0 C23.2 76.7 22.9 76.4 22.6 76.1 C22.4 75.7 22.2 75.4 21.9 75.0 C21.7 74.7 21.5 74.4 21.2 74.0 C21.0 73.7 20.8 73.3 20.6 73.0 C20.4 72.6 20.2 72.3 20.0 71.9 C19.8 71.6 19.7 71.2 19.5 70.8 C19.3 70.4 19.1 70.1 19.0 69.7 C18.8 69.3 18.7 68.9 18.6 68.6 C18.4 68.2 18.3 67.8 18.1 67.4 C18.0 67.0 17.9 66.6 17.8 66.2 C17.7 65.8 17.6 65.4 17.5 65.0 C17.4 64.6 17.4 64.2 17.3 63.8 C17.2 63.4 17.1 63.0 17.1 62.6 C17.0 62.2 17.0 61.8 16.9 61.4 C16.9 61.0 16.8 60.6 16.8 60.2 C16.8 59.8 16.8 59.4 16.8 59.0 C16.7 58.6 16.7 58.2 16.7 57.8 C16.7 57.4 16.8 57.0 16.8 56.6 C16.9 56.2 16.9 55.8 16.9 55.4 C17.0 55.0 17.1 54.6 17.1 54.2 C17.2 53.8 17.3 53.4 17.4 53.0 C17.5 52.6 17.6 52.3 17.7 51.9 C17.8 51.5 17.9 51.1 18.0 50.7 C18.1 50.4 18.3 50.0 18.4 49.6 C18.5 49.2 18.7 48.9 18.8 48.5 C19.0 48.1 19.1 47.8 19.3 47.4 C19.5 47.0 19.6 46.7 19.8 46.3 C20.0 46.0 20.2 45.6 20.4 45.3 C20.6 44.9 20.7 44.6 20.9 44.3 C21.1 43.9 21.4 43.6 21.6 43.3 C21.8 42.9 22.0 42.6 22.2 42.3 C22.4 42.0 22.7 41.7 22.9 41.3 C23.2 41.0 23.4 40.7 23.6 40.4 C23.9 40.1 24.2 39.7 24.4 39.5 C24.5 39.2 24.4 39.0 24.6 38.9 C24.8 38.8 25.1 38.9 25.4 38.9 C25.8 38.9 26.4 38.9 26.9 38.9 C27.4 38.9 27.8 38.9 28.3 38.9 C28.8 38.9 29.3 38.9 29.7 39.0 C30.2 39.0 30.7 39.0 31.2 39.0 C31.6 39.0 32.1 39.0 32.6 39.0 C33.1 39.0 33.5 39.0 34.0 39.0 C34.5 39.0 34.9 39.0 35.4 39.0 C35.9 39.0 36.4 39.0 36.8 39.0 C37.3 39.0 37.8 39.0 38.2 39.0 C38.7 38.9 39.2 38.9 39.6 38.9 C40.1 38.9 40.6 38.9 41.1 38.9 C41.5 38.9 42.0 38.8 42.5 38.8 C42.9 38.8 43.4 38.8 43.9 38.8 C44.3 38.7 44.8 38.7 45.3 38.7 C45.8 38.7 46.2 38.7 46.7 38.7 C47.2 38.6 47.6 38.6 48.1 38.6 C48.6 38.6 49.1 38.6 49.5 38.6 C50.0 38.6 50.5 38.6 50.9 38.6 C51.4 38.6 51.9 38.6 52.4 38.6 C52.8 38.6 53.3 38.5 53.8 38.5 C54.2 38.5 54.7 38.5 55.2 38.5 C55.7 38.5 56.1 38.5 56.6 38.5 C57.1 38.4 57.5 38.4 58.0 38.4 C58.5 38.4 59.0 38.4 59.4 38.3 C59.9 38.3 60.4 38.3 60.8 38.3 C61.3 38.2 61.8 38.2 62.3 38.2 C62.7 38.2 63.2 38.2 63.7 38.2 C64.1 38.1 64.6 38.1 65.1 38.1 C65.5 38.1 66.0 38.1 66.5 38.1 C66.9 38.0 67.7 37.9 67.7 37.8 C67.8 37.8 66.9 37.4 66.8 37.5 C66.7 37.6 66.8 38.4 67.0 38.3 C67.2 38.3 68.2 37.6 68.1 37.4 C68.0 37.2 67.0 37.2 66.5 37.1 C66.0 37.1 65.6 37.1 65.1 37.1 C64.6 37.1 64.1 37.1 63.7 37.0 C63.2 37.0 62.7 37.0 62.3 37.0 C61.8 37.0 61.3 36.9 60.8 36.9 C60.4 36.9 59.9 36.9 59.4 36.9 C59.0 36.8 58.5 36.8 58.0 36.8 C57.6 36.8 57.1 36.7 56.6 36.7 C56.1 36.7 55.7 36.7 55.2 36.7 C54.7 36.6 54.3 36.6 53.8 36.6 C53.3 36.6 52.9 36.6 52.4 36.6 C51.9 36.6 51.4 36.5 51.0 36.5 C50.5 36.5 50.0 36.5 49.6 36.5 C49.1 36.5 48.6 36.4 48.1 36.4 C47.7 36.4 47.2 36.4 46.7 36.4 C46.2 36.3 45.8 36.3 45.3 36.3 C44.8 36.3 44.3 36.3 43.9 36.3 C43.4 36.2 42.9 36.2 42.4 36.2 C42.0 36.2 41.5 36.2 41.0 36.2 C40.6 36.2 40.1 36.2 39.6 36.2 C39.1 36.2 38.7 36.2 38.2 36.2 C37.7 36.2 37.3 36.2 36.8 36.2 C36.3 36.2 35.9 36.2 35.4 36.2 C34.9 36.2 34.5 36.2 34.0 36.2 C33.5 36.2 33.1 36.2 32.6 36.2 C32.1 36.2 31.6 36.2 31.2 36.2 C30.7 36.2 30.2 36.3 29.8 36.3 C29.3 36.3 28.8 36.3 28.3 36.3 C27.9 36.3 27.4 36.3 26.9 36.3 C26.4 36.3 26.1 36.3 25.5 36.2 C24.9 36.2 24.0 35.9 23.5 36.1 C22.9 36.3 22.4 37.0 22.0 37.4 C21.6 37.8 21.4 38.0 21.1 38.4 C20.9 38.7 20.6 39.1 20.3 39.4 C20.1 39.7 19.8 40.1 19.5 40.5 C19.3 40.8 19.1 41.2 18.9 41.6 C18.6 42.0 18.4 42.3 18.2 42.7 C18.0 43.1 17.8 43.5 17.6 43.9 C17.5 44.3 17.3 44.7 17.1 45.1 C16.9 45.5 16.8 45.9 16.6 46.3 C16.5 46.7 16.3 47.1 16.2 47.5 C16.1 47.9 15.9 48.4 15.8 48.8 C15.7 49.2 15.6 49.6 15.5 50.0 C15.4 50.5 15.3 50.9 15.2 51.3 C15.2 51.8 15.1 52.2 15.0 52.6 C15.0 53.0 14.9 53.5 14.9 53.9 C14.8 54.3 14.8 54.8 14.8 55.2 C14.7 55.6 14.7 56.1 14.7 56.5 C14.7 56.9 14.7 57.4 14.7 57.8 C14.7 58.2 14.8 58.7 14.8 59.1 C14.8 59.5 14.8 60.0 14.9 60.4 C14.9 60.8 15.0 61.2 15.0 61.7 C15.1 62.1 15.2 62.5 15.2 63.0 C15.3 63.4 15.4 63.8 15.5 64.2 C15.7 64.6 15.7 65.1 15.9 65.5 C16.0 65.9 16.1 66.3 16.3 66.7 C16.4 67.1 16.5 67.5 16.7 67.9 C16.9 68.3 17.0 68.7 17.2 69.1 C17.4 69.5 17.5 69.9 17.7 70.3 C17.9 70.7 18.1 71.0 18.3 71.4 C18.4 71.8 18.6 72.2 18.8 72.6 C19.0 72.9 19.3 73.3 19.5 73.7 C19.7 74.0 19.9 74.4 20.1 74.7 C20.4 75.1 20.6 75.4 20.9 75.8 C21.1 76.1 21.4 76.5 21.6 76.8 C21.9 77.1 22.2 77.5 22.4 77.8 C22.7 78.1 23.0 78.5 23.2 78.8 C23.5 79.1 23.8 79.4 24.1 79.8 C24.4 80.1 24.7 80.4 25.0 80.7 C25.3 81.0 25.6 81.3 25.9 81.6 C26.3 81.9 26.6 82.2 26.9 82.4 C27.3 82.7 27.6 82.9 28.0 83.2 C28.3 83.4 28.7 83.7 29.0 83.9 C29.4 84.2 29.8 84.4 30.1 84.6 C30.5 84.8 30.9 85.0 31.2 85.2 C31.6 85.4 32.0 85.6 32.4 85.8 C32.8 86.0 33.2 86.2 33.6 86.3 C33.9 86.5 34.3 86.7 34.7 86.8 C35.1 87.0 35.5 87.2 35.9 87.3 C36.3 87.5 36.7 87.6 37.1 87.7 C37.6 87.9 38.0 88.0 38.4 88.1 C38.8 88.3 39.2 88.3 39.6 88.4 C40.0 88.5 40.5 88.7 40.9 88.7 C41.3 88.8 41.7 88.9 42.2 88.9 C42.6 89.0 43.0 89.1 43.4 89.1 C43.9 89.2 44.3 89.2 44.7 89.2 C45.1 89.2 45.6 89.3 46.0 89.3 C46.4 89.3 46.9 89.3 47.3 89.2 C47.7 89.2 48.2 89.3 48.6 89.2 C49.0 89.2 49.5 89.1 49.9 89.1 C50.3 89.1 50.7 89.0 51.2 89.0 C51.6 88.9 52.0 88.8 52.4 88.7 C52.9 88.7 53.3 88.6 53.7 88.5 C54.1 88.4 54.5 88.3 55.0 88.1 C55.4 88.0 55.8 87.9 56.2 87.8 C56.6 87.7 57.0 87.5 57.4 87.4 C57.9 87.2 58.3 87.1 58.7 86.9 C59.1 86.8 59.5 86.6 59.9 86.4 C60.3 86.2 60.7 86.1 61.1 85.9 C61.5 85.7 61.9 85.5 62.3 85.2 C62.6 85.0 63.0 84.8 63.4 84.6 C63.8 84.3 64.1 84.0 64.5 83.8 C64.8 83.5 65.2 83.3 65.5 83.0 C65.8 82.7 66.2 82.4 66.5 82.1 C66.8 81.8 67.1 81.5 67.4 81.2 C67.7 80.8 68.0 80.5 68.3 80.2 C68.6 79.9 68.9 79.6 69.2 79.2 C69.4 78.9 69.7 78.5 69.9 78.2 C70.2 77.8 70.5 77.5 70.7 77.2 C71.0 76.8 71.2 76.5 71.4 76.1 C71.7 75.7 71.9 75.4 72.2 75.0 C72.4 74.7 72.6 74.3 72.8 73.9 C73.0 73.5 73.2 73.2 73.4 72.8 C73.6 72.4 73.7 72.0 73.9 71.6 C74.1 71.2 74.3 70.8 74.5 70.4 C74.6 70.1 74.8 69.6 74.9 69.2 C75.1 68.8 75.3 68.5 75.4 68.0 C75.6 67.6 75.7 67.2 75.8 66.8 C75.9 66.4 76.0 66.0 76.1 65.6 C76.2 65.2 76.3 64.7 76.4 64.3 C76.5 63.9 76.6 63.5 76.6 63.0 C76.7 62.6 76.7 62.2 76.7 61.8 C76.7 61.3 76.8 60.9 76.8 60.5 C76.8 60.1 76.8 59.6 76.7 59.2 C76.7 58.8 76.7 58.4 76.7 57.9 C76.7 57.5 76.6 57.1 76.6 56.7 C76.6 56.2 76.6 55.8 76.5 55.4 C76.5 55.0 76.4 54.6 76.3 54.1 C76.2 53.7 76.2 53.3 76.1 52.9 C76.0 52.5 75.9 52.1 75.8 51.7 C75.7 51.3 75.6 50.8 75.5 50.4 C75.4 50.0 75.2 49.6 75.1 49.2 C75.0 48.8 74.8 48.4 74.7 48.0 C74.5 47.6 74.4 47.3 74.2 46.9 C74.0 46.5 73.9 46.1 73.7 45.7 C73.5 45.3 73.3 45.0 73.1 44.6 C72.9 44.2 72.7 43.9 72.5 43.5 C72.3 43.1 72.0 42.8 71.8 42.5 C71.6 42.1 71.4 41.7 71.1 41.4 C70.9 41.1 70.6 40.7 70.4 40.4 C70.1 40.1 69.9 39.8 69.6 39.4 C69.4 39.1 69.1 38.8 68.8 38.5 C68.5 38.2 68.1 37.7 68.0 37.6 C67.8 37.4 67.7 37.6 67.8 37.8 Z"
+              style="fill: #4a2a1c"
+            />
+            <path
+              d="M67.2 37.1 C66.9 37.1 67.0 37.4 67.0 37.5 C67.0 37.6 67.2 37.6 67.1 37.6 C67.1 37.7 66.9 37.8 66.8 37.9 C66.7 38.0 66.6 38.1 66.4 38.3 C66.2 38.4 65.9 38.5 65.7 38.6 C65.5 38.7 65.2 38.8 64.9 38.9 C64.6 39.0 64.2 39.1 63.9 39.2 C63.5 39.3 63.2 39.4 62.8 39.5 C62.4 39.6 62.0 39.6 61.5 39.7 C61.1 39.8 60.7 39.9 60.2 40.0 C59.7 40.1 59.1 40.1 58.6 40.2 C58.1 40.3 57.6 40.3 57.1 40.4 C56.5 40.4 55.9 40.5 55.3 40.5 C54.7 40.6 54.2 40.7 53.6 40.7 C53.0 40.7 52.3 40.8 51.7 40.8 C51.1 40.8 50.5 40.9 49.9 40.9 C49.2 40.9 48.6 41.0 47.9 41.0 C47.3 41.0 46.6 41.0 46.0 41.0 C45.4 41.0 44.7 41.0 44.1 40.9 C43.4 40.9 42.8 40.9 42.2 40.9 C41.6 40.8 41.0 40.8 40.4 40.7 C39.7 40.7 39.1 40.7 38.5 40.6 C37.9 40.6 37.4 40.5 36.8 40.4 C36.3 40.4 35.7 40.3 35.1 40.3 C34.6 40.2 34.1 40.1 33.6 40.1 C33.1 40.0 32.5 39.9 32.0 39.8 C31.6 39.8 31.2 39.7 30.7 39.6 C30.3 39.5 29.8 39.4 29.4 39.3 C29.0 39.2 28.7 39.1 28.3 39.0 C28.0 38.9 27.6 38.8 27.3 38.7 C27.0 38.6 26.8 38.5 26.5 38.4 C26.3 38.3 26.0 38.2 25.8 38.1 C25.6 38.0 25.6 37.9 25.4 37.8 C25.3 37.7 25.2 37.6 25.2 37.5 C25.1 37.4 25.3 37.3 25.3 37.4 C25.4 37.4 25.4 37.5 25.4 37.6 C25.4 37.6 25.4 37.7 25.3 37.7 C25.3 37.8 25.2 37.7 25.2 37.6 C25.2 37.6 25.3 37.4 25.4 37.3 C25.6 37.2 25.6 37.1 25.8 37.0 C26.0 36.9 26.3 36.8 26.5 36.7 C26.8 36.6 27.0 36.5 27.3 36.4 C27.6 36.3 28.0 36.2 28.3 36.1 C28.7 36.0 29.0 35.9 29.4 35.8 C29.8 35.7 30.3 35.6 30.8 35.5 C31.2 35.5 31.6 35.4 32.1 35.3 C32.6 35.2 33.1 35.1 33.7 35.1 C34.2 35.0 34.7 34.9 35.2 34.8 C35.8 34.8 36.4 34.7 36.9 34.7 C37.5 34.6 38.1 34.6 38.7 34.6 C39.3 34.5 39.9 34.5 40.5 34.5 C41.1 34.4 41.7 34.4 42.3 34.4 C42.9 34.4 43.5 34.4 44.2 34.4 C44.8 34.4 45.4 34.3 46.0 34.3 C46.6 34.3 47.2 34.3 47.9 34.3 C48.5 34.3 49.1 34.3 49.7 34.4 C50.4 34.4 51.0 34.4 51.6 34.4 C52.2 34.5 52.8 34.5 53.4 34.5 C54.0 34.6 54.6 34.6 55.2 34.7 C55.7 34.7 56.3 34.7 56.9 34.8 C57.4 34.8 57.9 34.9 58.4 35.0 C59.0 35.0 59.5 35.1 60.0 35.2 C60.5 35.2 60.9 35.3 61.4 35.4 C61.8 35.5 62.3 35.6 62.7 35.6 C63.1 35.7 63.4 35.8 63.8 35.9 C64.1 36.0 64.5 36.1 64.8 36.2 C65.1 36.3 65.3 36.4 65.6 36.5 C65.8 36.6 66.2 36.8 66.3 36.9 C66.5 37.0 66.6 37.1 66.7 37.2 C66.8 37.3 67.0 37.4 67.0 37.5 C67.1 37.6 67.0 37.7 67.0 37.7 C67.0 37.7 67.0 37.7 67.1 37.7 C67.1 37.6 66.8 37.4 67.0 37.5 C67.3 37.6 68.4 38.3 68.7 38.3 C69.0 38.3 69.0 37.7 69.0 37.4 C69.0 37.2 68.7 36.9 68.6 36.8 C68.4 36.6 68.4 36.4 68.2 36.3 C68.0 36.2 67.7 36.1 67.5 36.0 C67.3 35.8 67.2 35.7 66.9 35.6 C66.7 35.5 66.3 35.5 66.0 35.4 C65.7 35.3 65.5 35.2 65.2 35.1 C64.8 35.0 64.4 34.9 64.0 34.8 C63.7 34.7 63.3 34.7 62.9 34.6 C62.5 34.5 62.0 34.4 61.5 34.4 C61.1 34.3 60.6 34.2 60.2 34.1 C59.7 34.1 59.1 34.0 58.6 33.9 C58.0 33.9 57.5 33.8 57.0 33.7 C56.4 33.7 55.8 33.7 55.2 33.6 C54.7 33.6 54.1 33.5 53.5 33.5 C52.9 33.4 52.2 33.4 51.6 33.4 C51.0 33.4 50.4 33.4 49.8 33.4 C49.1 33.4 48.5 33.4 47.9 33.4 C47.2 33.4 46.6 33.4 46.0 33.4 C45.4 33.4 44.8 33.4 44.2 33.4 C43.5 33.4 42.9 33.4 42.3 33.4 C41.7 33.5 41.1 33.5 40.5 33.5 C39.8 33.5 39.2 33.5 38.6 33.6 C38.0 33.6 37.5 33.6 36.9 33.7 C36.3 33.7 35.7 33.7 35.1 33.8 C34.6 33.8 34.1 33.9 33.5 33.9 C33.0 34.0 32.4 34.0 31.9 34.0 C31.4 34.1 31.0 34.2 30.5 34.2 C30.1 34.3 29.6 34.4 29.1 34.5 C28.7 34.5 28.4 34.6 28.0 34.7 C27.6 34.8 27.2 34.9 26.9 35.0 C26.5 35.0 26.3 35.1 26.0 35.2 C25.7 35.3 25.4 35.4 25.1 35.5 C24.8 35.6 24.7 35.7 24.5 35.8 C24.2 35.9 24.0 36.0 23.8 36.2 C23.6 36.3 23.4 36.5 23.3 36.7 C23.1 36.9 22.9 37.3 22.9 37.6 C22.9 37.8 23.1 38.2 23.3 38.4 C23.4 38.6 23.6 38.8 23.8 38.9 C24.0 39.1 24.2 39.2 24.5 39.3 C24.7 39.4 24.8 39.5 25.1 39.6 C25.4 39.7 25.7 39.8 26.0 39.9 C26.3 40.0 26.5 40.1 26.9 40.1 C27.2 40.2 27.6 40.3 28.0 40.4 C28.4 40.5 28.7 40.6 29.1 40.6 C29.5 40.7 30.0 40.8 30.5 40.8 C31.0 40.9 31.4 41.0 31.9 41.1 C32.4 41.1 32.9 41.2 33.4 41.2 C34.0 41.3 34.5 41.3 35.0 41.4 C35.6 41.4 36.2 41.5 36.7 41.5 C37.3 41.5 37.9 41.6 38.5 41.6 C39.1 41.7 39.7 41.7 40.3 41.7 C40.9 41.7 41.5 41.8 42.2 41.8 C42.8 41.8 43.4 41.8 44.1 41.8 C44.7 41.8 45.4 41.8 46.0 41.8 C46.6 41.8 47.3 41.8 47.9 41.8 C48.6 41.8 49.2 41.8 49.9 41.8 C50.5 41.8 51.1 41.7 51.8 41.7 C52.4 41.7 53.0 41.7 53.6 41.6 C54.2 41.6 54.8 41.6 55.4 41.5 C56.0 41.5 56.6 41.4 57.2 41.4 C57.7 41.3 58.2 41.3 58.7 41.2 C59.3 41.1 59.8 41.1 60.3 41.0 C60.8 40.9 61.2 40.9 61.7 40.8 C62.2 40.7 62.6 40.6 63.1 40.6 C63.5 40.5 63.8 40.4 64.2 40.3 C64.6 40.2 65.0 40.1 65.3 40.0 C65.6 39.9 65.9 39.8 66.1 39.7 C66.4 39.7 66.8 39.6 67.0 39.5 C67.3 39.4 67.4 39.3 67.6 39.1 C67.8 39.0 68.1 38.9 68.3 38.8 C68.5 38.6 68.6 38.4 68.7 38.3 C68.8 38.1 69.1 38.1 68.8 38.0 C68.6 37.8 67.5 37.2 67.2 37.1 Z"
+              style="fill: #4a2a1c"
+            />
+            <path
+              d="M73.0 45.8 C73.2 45.9 73.4 45.7 73.6 45.7 C73.8 45.7 74.0 45.7 74.2 45.7 C74.4 45.7 74.6 45.7 74.8 45.7 C75.0 45.7 75.2 45.7 75.4 45.7 C75.5 45.7 75.7 45.8 75.9 45.8 C76.1 45.8 76.3 45.8 76.4 45.9 C76.6 45.9 76.8 46.0 76.9 46.0 C77.1 46.1 77.3 46.1 77.4 46.2 C77.6 46.2 77.7 46.3 77.9 46.3 C78.1 46.3 78.3 46.3 78.4 46.4 C78.6 46.4 78.7 46.5 78.9 46.5 C79.1 46.6 79.3 46.6 79.4 46.7 C79.6 46.7 79.7 46.8 79.9 46.9 C80.1 47.0 80.2 47.0 80.4 47.1 C80.6 47.2 80.7 47.3 80.9 47.4 C81.0 47.5 81.2 47.6 81.3 47.7 C81.5 47.8 81.6 48.0 81.8 48.1 C81.9 48.2 82.1 48.3 82.2 48.5 C82.3 48.6 82.5 48.8 82.6 48.9 C82.7 49.1 82.9 49.2 83.0 49.4 C83.1 49.5 83.2 49.7 83.3 49.9 C83.4 50.1 83.5 50.2 83.6 50.4 C83.7 50.6 83.7 50.8 83.8 51.0 C83.8 51.2 83.9 51.4 83.9 51.6 C83.9 51.8 83.9 52.0 84.0 52.2 C84.0 52.4 84.0 52.6 84.0 52.8 C84.0 53.0 84.0 53.2 84.0 53.4 C84.0 53.6 84.0 53.8 84.0 54.0 C84.0 54.2 83.9 54.4 83.9 54.6 C83.8 54.8 83.8 55.0 83.8 55.2 C83.7 55.4 83.7 55.6 83.6 55.7 C83.5 55.9 83.5 56.1 83.4 56.3 C83.4 56.5 83.3 56.6 83.2 56.8 C83.1 57.0 83.1 57.2 83.0 57.3 C82.9 57.5 82.8 57.7 82.7 57.8 C82.6 58.0 82.5 58.2 82.4 58.3 C82.3 58.5 82.2 58.6 82.1 58.7 C82.0 58.9 81.9 59.0 81.8 59.2 C81.6 59.3 81.5 59.4 81.4 59.6 C81.3 59.7 81.2 59.8 81.0 59.9 C80.9 60.1 80.7 60.2 80.6 60.3 C80.5 60.4 80.4 60.5 80.2 60.6 C80.1 60.7 79.9 60.8 79.8 60.9 C79.6 60.9 79.5 61.0 79.3 61.1 C79.2 61.2 79.0 61.2 78.9 61.3 C78.7 61.4 78.6 61.5 78.4 61.5 C78.3 61.6 78.1 61.6 77.9 61.6 C77.8 61.7 77.6 61.8 77.5 61.9 C77.3 62.0 77.1 62.0 77.0 62.0 C76.8 62.1 76.6 62.2 76.5 62.2 C76.3 62.3 76.1 62.3 75.9 62.3 C75.8 62.3 75.6 62.4 75.4 62.4 C75.2 62.4 75.0 62.4 74.8 62.4 C74.6 62.4 74.4 62.4 74.2 62.4 C74.0 62.4 73.9 62.3 73.7 62.3 C73.5 62.2 73.2 62.0 73.0 62.1 C72.9 62.3 72.7 62.8 72.7 63.0 C72.7 63.2 73.1 63.2 73.2 63.3 C73.4 63.4 73.6 63.6 73.8 63.7 C74.0 63.8 74.2 63.9 74.5 64.0 C74.7 64.0 74.9 64.2 75.1 64.2 C75.3 64.3 75.6 64.4 75.8 64.4 C76.0 64.5 76.2 64.5 76.5 64.6 C76.7 64.6 77.0 64.6 77.2 64.7 C77.4 64.7 77.7 64.7 77.9 64.7 C78.2 64.7 78.4 64.7 78.7 64.7 C78.9 64.6 79.2 64.6 79.4 64.5 C79.6 64.4 79.8 64.3 80.1 64.2 C80.3 64.2 80.5 64.1 80.8 64.0 C81.0 63.9 81.2 63.7 81.4 63.6 C81.6 63.5 81.8 63.3 82.0 63.2 C82.3 63.0 82.4 62.9 82.6 62.7 C82.8 62.5 83.0 62.4 83.2 62.2 C83.4 62.0 83.5 61.8 83.7 61.7 C83.9 61.5 84.0 61.3 84.2 61.1 C84.3 60.9 84.5 60.7 84.6 60.4 C84.7 60.2 84.9 60.0 85.0 59.8 C85.1 59.6 85.2 59.3 85.3 59.1 C85.4 58.9 85.5 58.6 85.6 58.4 C85.7 58.2 85.7 57.9 85.8 57.7 C85.8 57.4 85.9 57.2 85.9 56.9 C86.0 56.7 86.0 56.4 86.0 56.2 C86.0 55.9 86.1 55.7 86.1 55.5 C86.1 55.2 86.1 55.0 86.1 54.7 C86.0 54.5 86.1 54.2 86.0 54.0 C86.0 53.8 86.0 53.5 85.9 53.3 C85.9 53.0 85.9 52.8 85.8 52.6 C85.8 52.3 85.7 52.1 85.6 51.9 C85.5 51.7 85.5 51.4 85.4 51.2 C85.3 51.0 85.2 50.8 85.1 50.6 C85.0 50.3 85.0 50.1 84.9 49.9 C84.8 49.7 84.7 49.5 84.6 49.2 C84.6 49.0 84.5 48.8 84.4 48.6 C84.3 48.4 84.2 48.2 84.1 47.9 C84.0 47.7 83.8 47.5 83.7 47.3 C83.6 47.1 83.4 46.9 83.3 46.7 C83.2 46.5 83.0 46.3 82.9 46.1 C82.7 46.0 82.5 45.8 82.4 45.6 C82.2 45.4 82.0 45.3 81.9 45.1 C81.7 44.9 81.5 44.8 81.3 44.7 C81.1 44.5 80.9 44.3 80.7 44.2 C80.5 44.1 80.3 44.0 80.0 43.9 C79.8 43.7 79.6 43.6 79.4 43.5 C79.1 43.4 78.9 43.3 78.7 43.3 C78.4 43.2 78.2 43.1 77.9 43.1 C77.7 43.1 77.4 43.1 77.2 43.1 C76.9 43.1 76.7 43.1 76.5 43.2 C76.2 43.2 76.0 43.3 75.7 43.3 C75.5 43.4 75.3 43.4 75.0 43.5 C74.8 43.6 74.6 43.7 74.4 43.8 C74.2 43.9 73.9 44.0 73.7 44.1 C73.5 44.2 73.3 44.4 73.2 44.5 C73.0 44.7 72.7 44.7 72.6 44.9 C72.6 45.1 72.8 45.7 73.0 45.8 Z"
+              style="fill: #4a2a1c"
+            />
+            <g data-face="open">
+              <path
+                d="M35.8 52.8 C35.8 53.0 36.1 53.3 36.3 53.6 C36.4 53.8 36.6 54.1 36.8 54.3 C36.9 54.6 37.1 54.9 37.2 55.1 C37.4 55.3 37.7 55.5 37.9 55.7 C38.1 55.8 38.3 56.0 38.6 56.1 C38.8 56.3 39.0 56.5 39.3 56.6 C39.5 56.8 39.7 56.9 40.0 57.1 C40.2 57.3 40.4 57.4 40.7 57.6 C40.9 57.7 41.1 57.9 41.4 58.0 C41.6 58.2 42.0 58.5 42.1 58.5 C42.1 58.5 41.7 58.2 41.7 58.0 C41.6 57.8 42.0 57.3 41.9 57.3 C41.8 57.2 41.5 57.6 41.2 57.8 C41.0 57.9 40.8 58.1 40.6 58.3 C40.3 58.5 40.1 58.6 39.9 58.8 C39.7 59.0 39.4 59.1 39.2 59.3 C39.0 59.5 38.8 59.6 38.5 59.8 C38.3 60.0 38.1 60.1 37.9 60.3 C37.6 60.5 37.4 60.7 37.3 60.9 C37.1 61.2 36.9 61.4 36.7 61.7 C36.6 61.9 36.4 62.1 36.2 62.4 C36.0 62.6 35.7 62.8 35.7 63.1 C35.7 63.3 36.1 63.8 36.3 63.9 C36.5 64.0 36.9 63.7 37.1 63.6 C37.4 63.5 37.7 63.4 38.0 63.4 C38.3 63.3 38.6 63.2 38.8 63.1 C39.1 63.0 39.4 62.8 39.6 62.7 C39.8 62.6 40.1 62.4 40.3 62.2 C40.5 62.0 40.7 61.9 41.0 61.7 C41.2 61.5 41.4 61.4 41.7 61.2 C41.9 61.0 42.1 60.9 42.3 60.7 C42.6 60.6 42.8 60.4 43.0 60.2 C43.3 60.1 43.4 60.1 43.7 59.7 C44.1 59.4 45.4 58.5 45.3 58.0 C45.3 57.5 44.0 56.8 43.6 56.5 C43.2 56.1 43.1 56.1 42.9 55.9 C42.7 55.8 42.5 55.6 42.3 55.4 C42.0 55.2 41.8 55.1 41.6 54.9 C41.4 54.7 41.2 54.5 40.9 54.4 C40.7 54.2 40.5 54.0 40.3 53.8 C40.0 53.7 39.8 53.5 39.6 53.3 C39.3 53.2 39.1 53.0 38.8 52.9 C38.6 52.8 38.3 52.7 38.0 52.7 C37.7 52.6 37.4 52.5 37.1 52.4 C36.8 52.4 36.4 52.1 36.2 52.2 C36.0 52.3 35.8 52.6 35.8 52.8 Z"
+                style="fill: #4a2a1c"
+              />
+              <path
+                class="cup-cursor"
+                d="M48.0 65.5 C48.2 65.7 48.6 66.0 48.9 66.2 C49.1 66.4 49.4 66.7 49.7 66.8 C50.0 66.9 50.2 66.8 50.5 66.8 C50.8 66.8 51.1 66.8 51.4 66.8 C51.6 66.8 51.9 66.8 52.2 66.8 C52.5 66.8 52.7 66.8 53.0 66.8 C53.3 66.8 53.5 66.9 53.8 66.9 C54.1 66.9 54.4 66.9 54.6 66.9 C54.9 66.9 55.2 66.9 55.5 66.9 C55.7 66.9 56.0 67.0 56.3 66.9 C56.6 66.8 56.8 66.5 57.1 66.3 C57.4 66.1 57.8 66.0 57.9 65.7 C58.1 65.3 58.1 64.7 57.9 64.3 C57.8 64.0 57.4 63.9 57.1 63.7 C56.8 63.5 56.6 63.2 56.3 63.1 C56.0 63.0 55.7 63.1 55.5 63.1 C55.2 63.1 54.9 63.1 54.6 63.1 C54.4 63.1 54.1 63.1 53.8 63.1 C53.5 63.1 53.3 63.2 53.0 63.2 C52.7 63.2 52.5 63.2 52.2 63.2 C51.9 63.2 51.6 63.2 51.4 63.2 C51.1 63.2 50.8 63.2 50.5 63.2 C50.2 63.2 50.0 63.1 49.7 63.2 C49.4 63.3 49.1 63.6 48.9 63.8 C48.6 64.0 48.2 64.3 48.0 64.5 C47.9 64.8 47.9 65.2 48.0 65.5 Z"
+                style="fill: #4a2a1c"
+              />
+            </g>
+            <g
+              fill="none"
+              stroke="#4A2A1C"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              filter="url(#wobble)"
+            >
+              <path data-face="happy" d="M35.6 61 L40.6 54.2 L45.6 61" />
+              <path data-face="failed" d="M36.2 53.6 L45 62.4 M45 53.6 L36.2 62.4" />
+              <path data-face="sleep" d="M35.6 57 Q40.6 62.4 45.6 57" />
+            </g>
+          </g>
+        </g>
+        <g class="cup-steam">
+          <g transform="translate(-8.06 -7.12) scale(1.136)">
+            <path
+              class="cup-wisp"
+              d="M39.8 29.8 C40.1 29.8 40.4 29.5 40.7 29.3 C41.0 29.1 41.4 28.9 41.7 28.6 C41.9 28.4 42.2 28.2 42.4 27.9 C42.6 27.6 42.7 27.2 42.8 26.8 C42.8 26.4 42.8 26.0 42.7 25.7 C42.7 25.3 42.7 25.0 42.6 24.6 C42.4 24.3 42.2 24.0 42.0 23.7 C41.8 23.4 41.7 23.1 41.5 22.8 C41.3 22.5 41.0 22.3 40.8 22.0 C40.6 21.7 40.4 21.5 40.2 21.2 C39.9 21.0 39.7 20.7 39.5 20.5 C39.3 20.2 39.1 20.0 38.9 19.7 C38.7 19.5 38.6 19.2 38.4 19.0 C38.3 18.7 38.1 18.5 38.1 18.3 C38.0 18.1 38.0 17.8 38.0 17.6 C37.9 17.4 37.9 17.3 37.9 17.1 C37.9 16.9 38.0 16.8 38.0 16.6 C38.0 16.4 37.8 16.2 37.8 16.0 C37.8 15.7 37.9 15.5 37.9 15.2 C38.0 15.0 38.2 14.6 38.1 14.3 C38.0 14.1 37.5 13.8 37.3 13.9 C37.0 13.9 36.8 14.3 36.6 14.5 C36.4 14.8 36.1 15.0 35.9 15.3 C35.7 15.6 35.6 15.9 35.5 16.3 C35.4 16.6 35.4 17.0 35.4 17.3 C35.5 17.7 35.7 18.0 35.8 18.3 C35.9 18.6 36.0 18.9 36.2 19.2 C36.4 19.5 36.7 19.8 36.9 20.0 C37.1 20.3 37.2 20.6 37.4 20.8 C37.6 21.1 37.9 21.4 38.1 21.6 C38.3 21.9 38.5 22.1 38.7 22.4 C38.9 22.6 39.1 22.9 39.3 23.1 C39.4 23.4 39.6 23.6 39.7 23.9 C39.8 24.1 39.9 24.4 39.9 24.6 C40.0 24.8 40.1 25.0 40.1 25.2 C40.1 25.4 40.0 25.5 39.9 25.7 C39.9 25.9 39.9 26.0 39.9 26.2 C39.8 26.3 39.6 26.4 39.6 26.6 C39.5 26.9 39.7 27.2 39.6 27.4 C39.6 27.7 39.5 28.0 39.4 28.3 C39.4 28.7 39.1 29.1 39.2 29.4 C39.2 29.6 39.5 29.9 39.8 29.8 Z"
+              style="fill: #4a2a1c"
+            />
+            <path
+              class="cup-wisp"
+              d="M55.4 27.3 C55.5 27.1 55.3 26.7 55.2 26.4 C55.2 26.1 55.1 25.7 55.0 25.4 C54.9 25.1 54.7 24.8 54.5 24.5 C54.3 24.2 54.0 23.9 53.8 23.7 C53.6 23.4 53.4 23.2 53.2 22.9 C53.0 22.6 52.8 22.4 52.6 22.1 C52.5 21.9 52.4 21.6 52.3 21.4 C52.2 21.2 52.0 20.9 52.0 20.7 C51.9 20.5 52.0 20.3 52.0 20.1 C52.0 19.9 51.9 19.8 52.0 19.6 C52.0 19.4 52.1 19.3 52.2 19.1 C52.2 18.9 52.2 18.7 52.3 18.5 C52.4 18.3 52.6 18.2 52.7 17.9 C52.8 17.7 53.0 17.5 53.1 17.2 C53.3 17.0 53.5 16.7 53.7 16.5 C53.9 16.2 54.1 15.9 54.3 15.6 C54.5 15.4 54.7 15.1 54.9 14.8 C55.0 14.5 55.2 14.1 55.3 13.7 C55.4 13.4 55.5 13.1 55.5 12.7 C55.6 12.4 55.8 12.0 55.7 11.8 C55.5 11.6 55.1 11.4 54.8 11.4 C54.6 11.5 54.4 11.9 54.2 12.1 C54.0 12.3 53.8 12.5 53.6 12.7 C53.4 12.9 53.1 13.1 52.9 13.3 C52.6 13.5 52.4 13.8 52.2 14.0 C52.0 14.3 51.8 14.5 51.6 14.8 C51.4 15.1 51.1 15.4 50.9 15.7 C50.7 15.9 50.6 16.2 50.4 16.5 C50.2 16.8 49.9 17.1 49.8 17.5 C49.7 17.8 49.6 18.1 49.6 18.5 C49.5 18.8 49.4 19.2 49.4 19.5 C49.4 19.9 49.6 20.2 49.7 20.5 C49.8 20.9 49.8 21.2 50.0 21.5 C50.1 21.8 50.4 22.1 50.6 22.4 C50.7 22.6 50.9 22.9 51.1 23.2 C51.3 23.5 51.5 23.7 51.8 24.0 C52.0 24.3 52.2 24.6 52.4 24.8 C52.6 25.1 52.7 25.4 52.9 25.6 C53.2 25.9 53.4 26.1 53.7 26.3 C53.9 26.5 54.0 26.7 54.2 26.9 C54.4 27.1 54.7 27.5 54.9 27.6 C55.1 27.7 55.4 27.5 55.4 27.3 Z"
+              style="fill: #4a2a1c"
+            />
+          </g>
+        </g>
+        <g class="cup-heart">
+          <g transform="translate(-8.06 -7.12) scale(1.136)">
+            <use href="#riso-heart" transform="translate(9.2 1.4)" fill="#E8684F" />
+          </g>
+        </g>
+        <g class="cup-zs">
+          <text class="cup-z" x="70" y="30">z</text>
+          <text class="cup-z" x="70" y="30">z</text>
+          <text class="cup-z" x="70" y="30">z</text>
+        </g>
+        <g data-pats></g>
+      </svg>
+    </template>
+
+    <script>
+      "use strict";
+      const STRINGS = {
+        en: {
+          windowTitle: "Mokun Setup",
+          welcomeTitle: 'Your AI workspace,<br>freshly <span class="accent">brewed</span>.',
+          welcomeLede:
+            "Chat, code, research and design with the models you choose – all in one app on your PC.",
+          updateTitle: 'A fresh cup<br>of <span class="accent">Mokun</span>.',
+          updateLede: "Your chats, projects and settings stay exactly where they are.",
+          uninstallTitle: "Remove Mokun?",
+          uninstallLede:
+            "The app is removed from this PC. Your chats and projects stay unless you choose otherwise.",
+          installButton: "Install",
+          updateButton: "Update",
+          uninstallButton: "Uninstall",
+          desktopShortcut: "Add a shortcut to the desktop",
+          removeData: "Also delete my chats, projects and settings",
+          fineInstall: "Installs for you only – no administrator rights needed. {size} on disk.",
+          phaseUnpack: "Unpacking {component}",
+          phaseReuse: "Keeping {component}",
+          phaseFinish: "Finishing up…",
+          phaseRemove: "Removing Mokun…",
+          phasePrepare: "Getting ready…",
+          eta: "about {time} left",
+          etaSoon: "almost done",
+          doneTitle: 'Mokun is <span class="accent">ready</span>.',
+          doneLede: "Find Mokun in the Start menu any time. Enjoy your first cup.",
+          updatedTitle: 'All <span class="accent">up to date</span>.',
+          updatedLede: "Mokun {version} is installed. Everything you had is still there.",
+          removedTitle: "Mokun was removed.",
+          removedLede: "Thanks for trying it. You can install it again any time.",
+          launchButton: "Start Mokun",
+          closeButton: "Close",
+          errorTitle: "Something went wrong",
+          errorLede: "Nothing was changed on your PC. You can try again.",
+          retryButton: "Try again",
+          runningNote: "Mokun is open – the new version starts the next time you open it.",
+          components: {
+            shell: "the app",
+            "runtime-code": "the runtime",
+            "design-pack": "design templates",
+            "runtime-deps": "libraries",
+            node: "Node.js",
+            models: "on-device models",
+            python: "Python",
+            ffmpeg: "video tools",
+            tools: "tools",
+            chromium: "the browser",
+            app: "app files"
+          },
+          tour: [
+            [
+              "chat",
+              "A chat that gets work done",
+              "Ask, research and let Mokun create files – Word, Excel, PowerPoint and PDF appear right in the chat."
+            ],
+            [
+              "code",
+              "Code mode",
+              "An agent that reads, builds and tests in your project and shows every change as a diff – with terminal and Git."
+            ],
+            [
+              "design",
+              "Design on a canvas",
+              "Pages, slides and animations from templates or your own design system, edited right on the canvas."
+            ],
+            [
+              "research",
+              "Research with sources",
+              "Web research that cites where every fact comes from, summed up in a report you can keep."
+            ],
+            [
+              "models",
+              "Your models, your choice",
+              "Cloud providers or models running on your own machine – you decide where your data goes."
+            ],
+            [
+              "projects",
+              "Projects that remember",
+              "Projects keep files, chats and knowledge together, and memories carry what matters into the next chat."
+            ]
+          ]
+        },
+        de: {
+          windowTitle: "Mokun-Setup",
+          welcomeTitle: 'Dein KI-Arbeitsplatz,<br>frisch <span class="accent">aufgebrüht</span>.',
+          welcomeLede:
+            "Chatten, programmieren, recherchieren und gestalten – mit den Modellen deiner Wahl, in einer App auf deinem PC.",
+          updateTitle: 'Eine frische Tasse<br><span class="accent">Mokun</span>.',
+          updateLede: "Deine Chats, Projekte und Einstellungen bleiben genau, wo sie sind.",
+          uninstallTitle: "Mokun entfernen?",
+          uninstallLede:
+            "Die App wird von diesem PC entfernt. Deine Chats und Projekte bleiben erhalten, wenn du nichts anderes wählst.",
+          installButton: "Installieren",
+          updateButton: "Aktualisieren",
+          uninstallButton: "Deinstallieren",
+          desktopShortcut: "Verknüpfung auf dem Desktop anlegen",
+          removeData: "Auch meine Chats, Projekte und Einstellungen löschen",
+          fineInstall: "Wird nur für dich installiert – ohne Administratorrechte. Belegt {size}.",
+          phaseUnpack: "Entpacke {component}",
+          phaseReuse: "Übernehme {component}",
+          phaseFinish: "Schließe ab…",
+          phaseRemove: "Entferne Mokun…",
+          phasePrepare: "Bereite vor…",
+          eta: "noch etwa {time}",
+          etaSoon: "gleich fertig",
+          doneTitle: 'Mokun ist <span class="accent">bereit</span>.',
+          doneLede: "Du findest Mokun jederzeit im Startmenü. Genieß die erste Tasse.",
+          updatedTitle: 'Alles <span class="accent">aktuell</span>.',
+          updatedLede: "Mokun {version} ist installiert. Alles, was du hattest, ist noch da.",
+          removedTitle: "Mokun wurde entfernt.",
+          removedLede: "Danke fürs Ausprobieren. Du kannst Mokun jederzeit wieder installieren.",
+          launchButton: "Mokun starten",
+          closeButton: "Schließen",
+          errorTitle: "Da ist etwas schiefgegangen",
+          errorLede: "An deinem PC wurde nichts verändert. Du kannst es noch einmal versuchen.",
+          retryButton: "Noch einmal versuchen",
+          runningNote:
+            "Mokun ist geöffnet – die neue Version startet, wenn du Mokun das nächste Mal öffnest.",
+          components: {
+            shell: "die App",
+            "runtime-code": "die Runtime",
+            "design-pack": "Design-Vorlagen",
+            "runtime-deps": "Bibliotheken",
+            node: "Node.js",
+            models: "lokale Modelle",
+            python: "Python",
+            ffmpeg: "Video-Tools",
+            tools: "Tools",
+            chromium: "den Browser",
+            app: "App-Dateien"
+          },
+          tour: [
+            [
+              "chat",
+              "Ein Chat, der mitarbeitet",
+              "Frag, recherchiere und lass Mokun Dateien erstellen – Word, Excel, PowerPoint und PDF entstehen direkt im Chat."
+            ],
+            [
+              "code",
+              "Code-Modus",
+              "Ein Agent, der in deinem Projekt liest, baut und testet und jede Änderung als Diff zeigt – mit Terminal und Git."
+            ],
+            [
+              "design",
+              "Gestalten auf der Leinwand",
+              "Seiten, Folien und Animationen aus Vorlagen oder deinem eigenen Design-System, direkt auf der Leinwand bearbeitet."
+            ],
+            [
+              "research",
+              "Recherche mit Quellen",
+              "Web-Recherche, die zu jeder Aussage die Quelle nennt, zusammengefasst in einem Bericht zum Behalten."
+            ],
+            [
+              "models",
+              "Deine Modelle, deine Wahl",
+              "Cloud-Anbieter oder Modelle auf deinem eigenen Rechner – du entscheidest, wohin deine Daten gehen."
+            ],
+            [
+              "projects",
+              "Projekte mit Gedächtnis",
+              "Projekte halten Dateien, Chats und Wissen zusammen, und Erinnerungen tragen das Wichtige in den nächsten Chat."
+            ]
+          ]
+        }
+      };
+
+      const config = Object.assign(
+        {
+          mode: "install",
+          toVersion: "",
+          fromVersion: "",
+          toBuild: 0,
+          fromBuild: 0,
+          sizeBytes: 0,
+          running: false
+        },
+        window.__MOKUN_SETUP__ || {}
+      );
+      const lang = (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+      const T = STRINGS[lang];
+      document.documentElement.lang = lang;
+      const fmt = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+      const send = (message) =>
+        window.ipc ? window.ipc.postMessage(JSON.stringify(message)) : console.log("ipc", message);
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+      const numberFormat = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+      function bytes(n) {
+        const gb = n / 1e9;
+        return gb >= 1
+          ? `${numberFormat.format(gb)} GB`
+          : `${numberFormat.format(Math.max(n / 1e6, 0.1))} MB`;
+      }
+      function duration(seconds) {
+        if (seconds < 60)
+          return lang === "de"
+            ? `${Math.max(5, Math.round(seconds / 5) * 5)} Sek.`
+            : `${Math.max(5, Math.round(seconds / 5) * 5)} sec`;
+        const m = Math.round(seconds / 60);
+        return lang === "de" ? `${m} Min.` : `${m} min`;
+      }
+
+      // Cups: the riso cup stamped into every hero.
+      const template = $("#cup-template");
+      $$("[data-cup]").forEach((slot) => {
+        const svg = template.content.firstElementChild.cloneNode(true);
+        svg.addEventListener("click", () => pat(svg));
+        slot.appendChild(svg);
+      });
+      const FACES = {
+        idle: "open",
+        installing: "open",
+        celebrating: "happy",
+        sleeping: "sleep",
+        failed: "failed"
+      };
+      function setPose(screen, pose) {
+        const svg = $(".cup", screen);
+        svg.classList.remove(
+          "cup--idle",
+          "cup--installing",
+          "cup--celebrating",
+          "cup--failed",
+          "cup--sleeping"
+        );
+        svg.classList.add(`cup--${pose}`);
+        $$("[data-face]", svg).forEach((face) =>
+          face.setAttribute("display", face.dataset.face === FACES[pose] ? "inline" : "none")
+        );
+      }
+      /** A click pats the cup: it squishes and three hearts fly out. */
+      function pat(svg) {
+        svg.classList.remove("cup--pat");
+        void svg.getBoundingClientRect();
+        svg.classList.add("cup--pat");
+        const holder = $("[data-pats]", svg);
+        holder.innerHTML = "";
+        for (const angle of [-125, -90, -55]) {
+          const spot = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          spot.setAttribute("transform", "translate(43 20) scale(0.6) translate(-70 -24)");
+          const heart = document.createElementNS("http://www.w3.org/2000/svg", "use");
+          heart.setAttribute("href", "#riso-heart");
+          heart.setAttribute("fill", "#E8684F");
+          heart.setAttribute("class", "cup-pat-heart");
+          heart.style.setProperty("--dx", `${Math.cos((angle * Math.PI) / 180) * 28}px`);
+          heart.style.setProperty("--dy", `${Math.sin((angle * Math.PI) / 180) * 28}px`);
+          spot.appendChild(heart);
+          holder.appendChild(spot);
+        }
+        setTimeout(() => svg.classList.remove("cup--pat"), 900);
+      }
+      $$(".screen").forEach((screen) => setPose(screen, "idle"));
+      setPose($("#progress"), config.mode === "uninstall" ? "idle" : "installing");
+      setPose($("#done"), "celebrating");
+      setPose($("#error"), "failed");
+      // The emphasized word gets the website's hand-drawn underline.
+      function underline(root) {
+        $$(".accent", root).forEach((word) =>
+          word.insertAdjacentHTML(
+            "beforeend",
+            '<svg class="u" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5"/></svg>'
+          )
+        );
+      }
+
+      // Static strings.
+      $$("[data-t]").forEach((el) => (el.textContent = T[el.dataset.t] ?? ""));
+      $$("[data-t-html]").forEach((el) => (el.innerHTML = T[el.dataset.tHtml] ?? ""));
+      underline(document);
+      document.title = T.windowTitle;
+
+      const welcome = $("#welcome");
+      const primary = $("[data-action=start]", welcome);
+      if (config.mode === "update") {
+        $("h1", welcome).innerHTML = T.updateTitle;
+        underline(welcome);
+        $(".lede", welcome).textContent = T.updateLede;
+        primary.textContent = T.updateButton;
+        const flow = $("[data-version-flow]");
+        if (config.fromVersion) {
+          flow.hidden = false;
+          // A build of the same version names its build, or the line would read "0.1.0 → 0.1.0".
+          const sameVersion = config.fromVersion === config.toVersion;
+          const label = (version, build) =>
+            sameVersion && build ? `${version} (${build})` : version;
+          flow.innerHTML = `<span>${label(config.fromVersion, config.fromBuild)}</span><span aria-hidden="true">→</span><b>${label(config.toVersion, config.toBuild)}</b>`;
+        }
+        $("[data-option=desktop]").hidden = true;
+      } else if (config.mode === "uninstall") {
+        $("h1", welcome).textContent = T.uninstallTitle;
+        $(".lede", welcome).textContent = T.uninstallLede;
+        primary.textContent = T.uninstallButton;
+        primary.classList.add("danger");
+        $("[data-option=desktop]").hidden = true;
+        $("[data-option=removeData]").hidden = false;
+      }
+      if (config.mode === "install" && config.sizeBytes)
+        $("[data-fine]").textContent = fmt(T.fineInstall, { size: bytes(config.sizeBytes) });
+
+      // Tour.
+      const VIGNETTES = {
+        chat: `<div class="vignette v-chat">
+      <div class="bubble me s1">${lang === "de" ? "Mach aus den Quartalszahlen eine Präsentation" : "Turn the quarterly numbers into a deck"}</div>
+      <div class="bubble ai s2"><span class="typing"><i></i><i></i><i></i></span><span class="answer">${lang === "de" ? "Fertig – 8 Folien mit Diagrammen:" : "Done – 8 slides with charts:"}</span></div>
+      <div class="filecard s4"><div class="ico" style="background:#C43E1C">PPT</div><div><b>${lang === "de" ? "Quartal Q3.pptx" : "Q3 Review.pptx"}</b><span>8 ${lang === "de" ? "Folien" : "slides"} · 1,2 MB</span></div></div>
+    </div>`,
+        code: `<div class="vignette v-code">
+      <span class="ln" style="animation-delay:.2s"><span class="k">export function</span> <span class="f">total</span>(items) {</span>
+      <span class="ln del" style="animation-delay:.6s">  <span class="k">return</span> items.reduce((a, b) =&gt; a + b);</span>
+      <span class="ln add" style="animation-delay:1.1s">  <span class="k">return</span> items.reduce((sum, i) =&gt; sum + i.price, <span class="s">0</span>);</span>
+      <span class="ln" style="animation-delay:1.5s">}</span>
+      <span class="ln c" style="animation-delay:2.0s">$ npm test</span>
+      <span class="ln" style="animation-delay:2.6s"><span class="s">✓</span> 24 passed</span>
+      <div class="tests">✓ ${lang === "de" ? "Tests grün" : "Tests pass"}</div>
+    </div>`,
+        design: `<div class="vignette v-design"><div class="artboard">
+      <div class="ab-hero"></div><div class="ab-sub"></div><div class="ab-btn"></div>
+      <div class="ab-img"><div class="selection"></div></div>
+      <div class="ab-row"><i></i><i></i><i></i></div>
+    </div></div>`,
+        research: `<div class="vignette v-research">
+      <div class="search"><svg width="14" height="14" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.6"/></svg><span class="q">${lang === "de" ? "Wie effizient sind Wärmepumpen im Altbau?" : "How efficient are heat pumps in old houses?"}</span></div>
+      <div class="sources"><div class="src"><b>1</b> energy-agency.example</div><div class="src"><b>2</b> study-2026.example</div><div class="src"><b>3</b> field-test.example</div></div>
+      <div class="report"><i></i><i></i><i></i></div>
+    </div>`,
+        models: `<div class="vignette v-models"><div class="orbit">
+      <div class="ring"><span class="chip" style="left:50%;top:-12px;transform:translateX(-50%)">Cloud</span><span class="chip" style="left:50%;bottom:-12px;transform:translateX(-50%)">${lang === "de" ? "Lokal" : "Local"}</span></div>
+      <div class="ring r2"><span class="chip" style="left:-30px;top:50%">API</span><span class="chip" style="right:-30px;top:50%">GPU</span></div>
+      <div class="core"><svg viewBox="0 0 24 24" fill="none" stroke="var(--on-accent)" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
+    </div></div>`,
+        projects: `<div class="vignette v-projects"><div class="folder">
+      <div class="tab"></div><div class="back"></div>
+      <div class="sheet a"></div><div class="sheet b"></div><div class="sheet c"></div>
+      <div class="front"></div>
+      <svg class="spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.6L22 11l-7.6 2.4L12 21l-2.4-7.6L2 11l7.6-2.4z"/></svg>
+    </div></div>`
+      };
+      const cards = $("[data-cards]");
+      const dots = $("[data-dots]");
+      T.tour.forEach(([kind, title, text], i) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `${VIGNETTES[kind]}<h2></h2><p></p>`;
+        $("h2", card).textContent = title;
+        $("p", card).textContent = text;
+        cards.appendChild(card);
+        const dot = document.createElement("button");
+        dot.setAttribute("aria-label", title);
+        dot.addEventListener("click", () => showCard(i, true));
+        dots.appendChild(dot);
+      });
+      let cardIndex = -1;
+      let tourTimer = 0;
+      function showCard(next, manual) {
+        const all = $$(".card", cards);
+        all.forEach((card, i) => {
+          card.classList.toggle("leaving", i === cardIndex && i !== next);
+          // Restart the vignette's animations by re-inserting the active card.
+          if (i === next) {
+            card.classList.remove("active");
+            void card.offsetWidth;
+            card.classList.add("active");
+          } else card.classList.remove("active");
+        });
+        $$("button", dots).forEach((dot, i) => dot.classList.toggle("on", i === next));
+        cardIndex = next;
+        clearTimeout(tourTimer);
+        tourTimer = setTimeout(() => showCard((cardIndex + 1) % all.length), manual ? 9000 : 6500);
+      }
+
+      // Screens.
+      function show(id) {
+        $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+        if (id === "progress" && cardIndex < 0 && config.mode !== "uninstall") showCard(0);
+        if (id !== "progress") clearTimeout(tourTimer);
+      }
+      show("welcome");
+
+      // Progress.
+      const bar = $("[data-bar]");
+      const percent = $("[data-percent]");
+      const phaseEl = $("[data-phase]");
+      const etaEl = $("[data-eta]");
+      let started = 0;
+      let shown = 0;
+      function onProgress({ phase, component, done, total }) {
+        const fraction = total > 0 ? done / total : 0;
+        shown = Math.max(shown, fraction);
+        bar.style.width = `${(shown * 100).toFixed(1)}%`;
+        percent.innerHTML = `${Math.floor(shown * 100)}<small>%</small>`;
+        const name = T.components[component] || component;
+        phaseEl.textContent =
+          phase === "unpack"
+            ? fmt(T.phaseUnpack, { component: name }) + ` · ${bytes(done)} / ${bytes(total)}`
+            : phase === "reuse"
+              ? fmt(T.phaseReuse, { component: name })
+              : phase === "remove"
+                ? T.phaseRemove
+                : phase === "finish"
+                  ? T.phaseFinish
+                  : T.phasePrepare;
+        if (!started && done > 0) started = performance.now() - 1;
+        if (started && shown > 0.03 && shown < 1) {
+          const elapsed = (performance.now() - started) / 1000;
+          const remaining = elapsed / shown - elapsed;
+          etaEl.textContent = remaining < 8 ? T.etaSoon : fmt(T.eta, { time: duration(remaining) });
+        } else etaEl.textContent = "";
+      }
+
+      function onDone({ version, running }) {
+        const done = $("#done");
+        if (config.mode === "update") {
+          $("h1", done).innerHTML = T.updatedTitle;
+          underline(done);
+          $(".lede", done).textContent = running
+            ? T.runningNote
+            : fmt(T.updatedLede, { version: version || config.toVersion });
+        } else if (config.mode === "uninstall") {
+          $("h1", done).textContent = T.removedTitle;
+          $(".lede", done).textContent = T.removedLede;
+          $("[data-action=launch]", done).hidden = true;
+          setPose(done, "sleeping");
+        }
+        bar.style.width = "100%";
+        setTimeout(() => show("done"), config.mode === "uninstall" ? 300 : 700);
+      }
+
+      function onError({ message }) {
+        $("[data-error]").textContent = message;
+        show("error");
+      }
+
+      window.mokun = {
+        emit(event) {
+          if (event.type === "progress") onProgress(event);
+          else if (event.type === "done") onDone(event);
+          else if (event.type === "error") onError(event);
+        }
+      };
+
+      function start() {
+        started = 0;
+        shown = 0;
+        onProgress({ phase: "prepare", component: "", done: 0, total: 1 });
+        show("progress");
+        if (config.mode === "uninstall") {
+          cards.style.display = "none";
+          dots.style.display = "none";
+          send({ type: "uninstall", removeData: $("#opt-remove-data").checked });
+        } else {
+          send({ type: "install", desktopShortcut: $("#opt-desktop").checked });
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const action = e.target.closest("[data-action]")?.dataset.action;
+        if (!action) return;
+        if (action === "start" || action === "retry") start();
+        else send({ type: action });
+      });
+      $("[data-drag]").addEventListener("mousedown", (e) => {
+        if (e.button === 0) send({ type: "drag" });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && $("#welcome").classList.contains("active")) start();
+        if (e.key === "Escape" && !$("#progress").classList.contains("active"))
+          send({ type: "close" });
+      });
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      // The window keeps the 920 × 600 layout and scales it down on small screens.
+      function fitToWindow() {
+        const zoom = Math.min(1, innerWidth / 920, innerHeight / 600);
+        document.documentElement.style.zoom = zoom < 0.999 ? String(zoom) : "";
+      }
+      addEventListener("resize", fitToWindow);
+      fitToWindow();
+    </script>
+  </body>
+</html>

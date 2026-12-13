@@ -1,0 +1,345 @@
+/**
+ * Copyright (c) Microsoft Corporation.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Modified for Mokun: see NOTICE.
+ */
+
+/* Colors come from the Mokun palette (theme.ts imports it); this file holds layout only. */
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    "Noto Sans",
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--mokun-ink);
+  background-color: var(--mokun-window-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  box-sizing: border-box;
+  max-width: 672px;
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 8px;
+}
+
+.page-logo {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.page-header-link {
+  color: var(--mokun-accent);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.page-header-link:hover {
+  text-decoration: underline;
+}
+
+.section-title {
+  margin: 8px 4px -4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.card {
+  background-color: var(--mokun-panel-background);
+  border: 1px solid var(--mokun-border-soft);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.card-body {
+  padding: 0 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--mokun-border-soft);
+  background-color: var(--mokun-chrome-fill);
+}
+
+.card-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.muted {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--mokun-ink-muted);
+}
+
+.status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 20px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.status-banner.error,
+.status-banner.connected,
+.status-banner.empty {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.status-banner.empty {
+  color: var(--mokun-ink-muted);
+}
+
+.status-banner .octicon {
+  margin: 2px 0 0;
+}
+
+.warning-banner {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  background-color: color-mix(in srgb, var(--mokun-warning-soft) 45%, transparent);
+  border: 1px solid var(--mokun-warning-soft);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.warning-banner .octicon {
+  margin: 2px 0 0;
+  color: var(--mokun-warning);
+}
+
+.button {
+  box-sizing: border-box;
+  height: 32px;
+  min-width: 88px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--mokun-border);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+}
+
+.button.default {
+  background-color: var(--mokun-secondary-fill);
+  color: var(--mokun-ink);
+}
+
+.button.default:hover:not(:disabled) {
+  background-color: var(--mokun-toolbar-hover);
+}
+
+.button.primary {
+  background-color: var(--mokun-accent-fill);
+  border-color: transparent;
+  color: var(--mokun-on-accent);
+}
+
+.button.primary:hover {
+  background-color: var(--mokun-accent-fill-bottom);
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.button:focus-visible,
+.tab-item:focus-within,
+.check-row:focus-within {
+  outline: 2px solid var(--mokun-focus-ring);
+  outline-offset: 1px;
+}
+
+.list-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--mokun-ink-muted);
+}
+
+.list {
+  border: 1px solid var(--mokun-border-soft);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.card > .list {
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.tab-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 8px 12px;
+}
+
+.card > .list > .tab-item {
+  padding: 8px 20px;
+}
+
+.tab-item + .tab-item {
+  border-top: 1px solid var(--mokun-border-soft);
+}
+
+.tab-item.clickable {
+  cursor: pointer;
+}
+
+.tab-item.clickable:hover {
+  background-color: var(--mokun-hover-fill);
+}
+
+.tab-item.selected,
+.tab-item.selected:hover {
+  background-color: var(--mokun-row-selected);
+}
+
+.tab-checkbox,
+.check-row input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+  accent-color: var(--mokun-accent);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.tab-favicon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--mokun-ink-muted);
+}
+
+.group-dot {
+  width: 12px;
+  height: 12px;
+  margin: 2px;
+  border-radius: 50%;
+}
+
+.tab-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.tab-title {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-url {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--mokun-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.octicon {
+  display: inline-block;
+  overflow: visible;
+  vertical-align: text-bottom;
+  fill: currentColor;
+  margin-right: 7px;
+  flex: none;
+}
+
+.color-icon-success {
+  color: var(--mokun-success);
+}
+
+.color-text-danger {
+  color: var(--mokun-danger);
+}

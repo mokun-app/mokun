@@ -1,0 +1,281 @@
+import { restoreSessionMessages, restoreTodosFromSession } from "../../agent/session-restore.js";
+import {
+  exportSessionJson,
+  exportSessionTranscript,
+  normalizeExportFormat
+} from "../../agent/session-export.js";
+import { toProviderHistoryMessages } from "../../utils/history-utils.js";
+import {
+  findTurnInMessages,
+  findTurnInSession,
+  findMessageReasoningInMessages,
+  findMessageReasoningInSession,
+  projectMessagesForWire,
+  WIRE_VIEWPORT_BYTE_BUDGET
+} from "../turn-fidelity-plane.js";
+import {
+  applyTranscriptViewport,
+  selectOlderMessagePage,
+  WIRE_MESSAGE_VIEWPORT,
+  WIRE_OLDER_MESSAGES_PAGE
+} from "../transcript-viewport.js";
+import type { StoreMessage } from "../../agent/agent-store-types.js";
+import {
+  messageActionsById,
+  runtimeSurface,
+  withMessageActions,
+  type MessageActionScope
+} from "../../agent/presentation/message-actions.js";
+import { withFullStepDetail } from "../step-detail-fetch.js";
+import type { SessionProcessorContext } from "./session-processor-types.js";
+
+export function handlePeekSession(context: SessionProcessorContext, params: unknown): unknown {
+  const { deps } = context;
+  const { id } = params as { id: string };
+  // A live chat (focused or running in the background) is read from its
+  // store: its file lags the run (autosave is debounced, the final text
+  // streams in place).
+  const liveStore =
+    id === deps.store.getState().sessionId ? deps.store : deps.sessionDeps?.(id)?.store;
+  if (liveStore) {
+    const live = liveStore.getState().messages;
+    const { messages, olderAvailable } = applyTranscriptViewport(
+      projectMessagesForWire(live, Boolean(deps.turnFidelity)),
+      WIRE_MESSAGE_VIEWPORT,
+      WIRE_VIEWPORT_BYTE_BUDGET
+    );
+    return { success: true, messages, olderAvailable };
+  }
+  if (deps.loadRestoredSessionMessagePage) {
+    const selected = deps.loadRestoredSessionMessagePage(
+      id,
+      Number.POSITIVE_INFINITY,
+      WIRE_MESSAGE_VIEWPORT,
+      `peek-${id}`
+    );
+    if (!selected) throw new Error(`Session not found: ${id}`);
+    const light = projectMessagesForWire(selected.messages, Boolean(deps.turnFidelity));
+    return {
+      success: true,
+      messages: light,
+      olderAvailable: selected.olderAvailable
+    };
+  }
+  const read = deps.readSession ?? deps.loadSession;
+  if (!read) {
+    throw new Error("Session loading is not available in this runtime");
+  }
+  const session = read(id);
+  if (!session) throw new Error(`Session not found: ${id}`);
+  const restored = restoreSessionMessages(session.messages, `peek-${id}`);
+  // Turn-Fidelity Plane + viewport: peek matches the open snapshot budget.
+  const light = projectMessagesForWire(restored, Boolean(deps.turnFidelity));
+  const { messages, olderAvailable } = applyTranscriptViewport(
+    light,
+    WIRE_MESSAGE_VIEWPORT,
+    WIRE_VIEWPORT_BYTE_BUDGET
+  );
+  return { success: true, messages, olderAvailable };
+}
+
+export function handleFetchTurnDetails(context: SessionProcessorContext, params: unknown): unknown {
+  const { deps } = context;
+  const { id, turnId } = (params ?? {}) as { id?: string; turnId?: string };
+  if (!id || !turnId) throw new Error("fetchTurnDetails requires id and turnId");
+  // Fast path: the loaded session's store holds the full, un-projected turn.
+  const state = deps.store.getState();
+  if (state.sessionId === id) {
+    const found = findTurnInMessages(state.messages, turnId);
+    if (found) return { success: true, turn: found };
+    // The live rail is projected on the open snapshot. Full episode text
+    // stays on the store object until the turn commits onto a message.
+    const live = state.liveTurnPresentation;
+    if (live && live.turnId === turnId && live.steps.length > 0) {
+      const { bodiesDeferred: _deferred, ...full } = live;
+      return {
+        success: true,
+        turn: {
+          turnId,
+          assistantMessageId: "",
+          turnPresentation: full
+        }
+      };
+    }
+  }
+  // Disk path: another session, or the store does not hold this turn.
+  if (!deps.loadSession) {
+    throw new Error("Session loading is not available in this runtime");
+  }
+  const session = deps.loadSession(id);
+  if (!session) throw new Error(`Session not found: ${id}`);
+  const found = findTurnInSession(session, turnId);
+  if (!found) throw new Error(`Turn not found: ${turnId}`);
+  return { success: true, turn: found };
+}
+
+export function handleFetchMessageDetails(
+  context: SessionProcessorContext,
+  params: unknown
+): unknown {
+  const { deps } = context;
+  const { id, messageId } = (params ?? {}) as { id?: string; messageId?: string };
+  if (!id || !messageId) throw new Error("fetchMessageDetails requires id and messageId");
+  const state = deps.store.getState();
+  if (state.sessionId === id) {
+    const found = findMessageReasoningInMessages(state.messages, messageId);
+    if (found) return { success: true, message: withFullStepDetail(found, state.messages) };
+  }
+  if (!deps.loadSession) {
+    throw new Error("Session loading is not available in this runtime");
+  }
+  const session = deps.loadSession(id);
+  if (!session) throw new Error(`Session not found: ${id}`);
+  const found = findMessageReasoningInSession(session, messageId);
+  if (!found) throw new Error(`Message not found: ${messageId}`);
+  return { success: true, message: withFullStepDetail(found, session.messages) };
+}
+
+export function handleFetchOlderMessages(
+  context: SessionProcessorContext,
+  params: unknown
+): unknown {
+  const { deps } = context;
+  const { id, beforeOrder, limit } = (params ?? {}) as {
+    id?: string;
+    beforeOrder?: number;
+    limit?: number;
+  };
+  if (!id || typeof beforeOrder !== "number") {
+    throw new Error("fetchOlderMessages requires id and beforeOrder");
+  }
+  const pageLimit =
+    typeof limit === "number" && limit > 0
+      ? Math.min(limit, WIRE_OLDER_MESSAGES_PAGE * 2)
+      : WIRE_OLDER_MESSAGES_PAGE;
+
+  const state = deps.store.getState();
+  const scope = {
+    surface: runtimeSurface(deps),
+    incognito: state.sessionId === id && state.incognito === true
+  } as const;
+  const activeMessages = state.sessionId === id ? state.messages : null;
+  if (!activeMessages && deps.loadRestoredSessionMessagePage) {
+    const selected = deps.loadRestoredSessionMessagePage(id, beforeOrder, pageLimit, `older-${id}`);
+    if (!selected) throw new Error(`Session not found: ${id}`);
+    return olderPageResult(deps.turnFidelity, selected, scope);
+  }
+  let messages = activeMessages;
+  if (!messages) {
+    if (deps.loadRestoredSessionMessages) {
+      messages = deps.loadRestoredSessionMessages(id, `older-${id}`);
+      if (!messages) throw new Error(`Session not found: ${id}`);
+    } else if (!deps.loadSession) {
+      throw new Error("Session loading is not available in this runtime");
+    } else {
+      const session = deps.loadSession(id);
+      if (!session) throw new Error(`Session not found: ${id}`);
+      messages = restoreSessionMessages(session.messages, `older-${id}`);
+    }
+  }
+  return olderPageResult(
+    deps.turnFidelity,
+    selectOlderMessagePage(messages, beforeOrder, pageLimit),
+    scope
+  );
+}
+
+/**
+ * An older page on the wire: light rows, and within the same byte budget as the
+ * open window. Rows the budget drops are the page's oldest — the client's next
+ * `beforeOrder` is the oldest row it received, so they come with the next page.
+ */
+function olderPageResult(
+  turnFidelity: SessionProcessorContext["deps"]["turnFidelity"],
+  selected: { messages: StoreMessage[]; olderAvailable: boolean },
+  scope: Pick<MessageActionScope, "surface" | "incognito">
+): { success: true; messages: StoreMessage[]; olderAvailable: boolean } {
+  const light = projectMessagesForWire(selected.messages, Boolean(turnFidelity));
+  const bounded = applyTranscriptViewport(light, light.length, WIRE_VIEWPORT_BYTE_BUDGET);
+  // A page always has newer rows after it; rows before it exist while history remains.
+  const actions = messageActionsById(selected.messages, {
+    ...scope,
+    earlierRows: selected.olderAvailable,
+    laterRows: true
+  });
+  return {
+    success: true,
+    messages: withMessageActions(bounded.messages, actions),
+    olderAvailable: selected.olderAvailable || bounded.olderAvailable
+  };
+}
+
+export function handleLoadSession(context: SessionProcessorContext, params: unknown): unknown {
+  const { deps } = context;
+  const { id } = params as { id: string };
+  if (deps.switchSession) {
+    deps.switchSession(id);
+    return { success: true };
+  }
+  if (!deps.loadSession) {
+    throw new Error("Session loading is not available in this runtime");
+  }
+  const session = deps.loadSession(id);
+  if (!session) throw new Error(`Session not found: ${id}`);
+  const restored = restoreSessionMessages(session.messages, `session-${id}`);
+  deps.store.beginSession({
+    sessionId: id,
+    // Headless fallback: no settings to resolve the chat's pick against.
+    modelPick: null,
+    messages: restored,
+    todos: restoreTodosFromSession(session, restored),
+    activeTodoObligationEpochId:
+      typeof (session as { activeTodoObligationEpochId?: unknown }).activeTodoObligationEpochId ===
+      "string"
+        ? (session as { activeTodoObligationEpochId: string }).activeTodoObligationEpochId
+        : null
+  });
+  const restoredNotice = { session: id.slice(0, 18), messages: restored.length };
+  deps.store.applyNotice("session_restored", restoredNotice, "control");
+  deps.agentController.restoreHistory(
+    toProviderHistoryMessages(
+      { ...deps.store.getState(), messages: restored },
+      Number.MAX_SAFE_INTEGER
+    )
+  );
+  if (session.contextEpoch) {
+    deps.agentController.hydrateContextEpoch(session.contextEpoch);
+  }
+  return { success: true };
+}
+
+export function handleExportSession(context: SessionProcessorContext, params: unknown): unknown {
+  const { deps } = context;
+  const { id, format } = (params ?? {}) as { id?: string; format?: string };
+  const sessionId =
+    typeof id === "string" && id.trim() ? id.trim() : deps.store.getState().sessionId;
+  const live = deps.store.getState();
+  const record =
+    sessionId === live.sessionId
+      ? null
+      : (deps.readSession?.(sessionId) ?? deps.loadSession?.(sessionId) ?? null);
+  const messages = sessionId === live.sessionId ? live.messages : (record?.messages ?? []);
+  if (format === "json") {
+    // Full fidelity for analysis: stored-form messages plus the record's
+    // columns — the archive envelope, regenerated from the database.
+    const exported = exportSessionJson({
+      id: sessionId,
+      ...(record?.title ? { title: record.title } : {}),
+      messages: messages.map((message) => ({ ...message })),
+      record: record ? { ...record } : null
+    });
+    return { success: true, ...exported };
+  }
+  const exported = exportSessionTranscript(
+    {
+      ...(record?.title ? { title: record.title } : {}),
+      messages
+    },
+    normalizeExportFormat(format)
+  );
+  return { success: true, ...exported };
+}

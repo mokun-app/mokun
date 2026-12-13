@@ -1,0 +1,195 @@
+import path from "node:path";
+import {
+  killInspectorShellTask,
+  listInspectorShellTasks,
+  readInspectorShellTask,
+  resizeInspectorShellTask,
+  shellTaskRoots,
+  startInspectorShellTask,
+  writeInspectorShellTask
+} from "../inspector-shell-tasks.js";
+import {
+  writeWorkspaceFileForUser,
+  type WorkspaceUserWriteResult
+} from "../../tools/workspace-user-write.js";
+import type { IpcServerDeps } from "../ipc-server-deps.js";
+import { renderDocumentPreview } from "../document-preview.js";
+import { fileChangePreview } from "../file-change-preview.js";
+import { readMediaTranscript } from "../media-transcript.js";
+import { readTablePreview } from "../table-preview.js";
+import { resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
+
+/** The caller's last `revision` of the git changes list, when it sent one. */
+function gitChangesRevision(params: unknown): string | undefined {
+  const { ifRevisionNot } = (params ?? {}) as { ifRevisionNot?: unknown };
+  return typeof ifRevisionNot === "string" ? ifRevisionNot : undefined;
+}
+
+const GIT_UNAVAILABLE = { success: false, error: "Workspace git inspector not available" };
+const PATH_REQUIRED = { success: false, error: "path is required" };
+
+export function startShellTask(deps: IpcServerDeps, params: unknown) {
+  const { cols, rows } = params as { cols?: number; rows?: number };
+  return startInspectorShellTask(deps.workspaceRoot, {
+    ...(typeof cols === "number" ? { cols } : {}),
+    ...(typeof rows === "number" ? { rows } : {})
+  });
+}
+
+export async function readShellTask(deps: IpcServerDeps, params: unknown, signal?: AbortSignal) {
+  const { taskId, offset, waitMs } = params as {
+    taskId?: string;
+    offset?: number;
+    waitMs?: number;
+  };
+  return await readInspectorShellTask(
+    shellTaskRoots(deps),
+    taskId ?? "",
+    typeof offset === "number" ? offset : 0,
+    {
+      ...(typeof waitMs === "number" ? { waitMs } : {}),
+      ...(signal ? { signal } : {})
+    }
+  );
+}
+
+export function listShellTasks(deps: IpcServerDeps, params: unknown) {
+  const { origin } = params as { origin?: "exec" | "start" | "inspector" };
+  return listInspectorShellTasks(shellTaskRoots(deps), origin ? { origin } : undefined);
+}
+
+export function writeShellTask(deps: IpcServerDeps, params: unknown) {
+  const { taskId, input } = params as { taskId?: string; input?: string };
+  return writeInspectorShellTask(shellTaskRoots(deps), taskId ?? "", input ?? "");
+}
+
+export function killShellTask(deps: IpcServerDeps, params: unknown) {
+  const { taskId } = params as { taskId?: string };
+  return killInspectorShellTask(shellTaskRoots(deps), taskId ?? "");
+}
+
+export function resizeShellTask(deps: IpcServerDeps, params: unknown) {
+  const { taskId, cols, rows } = params as { taskId?: string; cols?: number; rows?: number };
+  if (typeof cols !== "number" || typeof rows !== "number") {
+    return { success: false, error: "cols and rows are required" };
+  }
+  return resizeInspectorShellTask(shellTaskRoots(deps), taskId ?? "", cols, rows);
+}
+
+export async function loadGitChanges(deps: IpcServerDeps, params: unknown) {
+  return deps.loadWorkspaceGitChanges
+    ? await deps.loadWorkspaceGitChanges(gitChangesRevision(params))
+    : GIT_UNAVAILABLE;
+}
+
+export async function discardGitFile(deps: IpcServerDeps, params: unknown) {
+  const { path: filePath, isUntracked } = params as { path?: string; isUntracked?: boolean };
+  if (!filePath?.trim()) return PATH_REQUIRED;
+  if (!deps.discardWorkspaceGitFile) return GIT_UNAVAILABLE;
+  return await deps.discardWorkspaceGitFile(filePath.trim(), isUntracked === true);
+}
+
+export async function discardGitHunk(deps: IpcServerDeps, params: unknown) {
+  const { path: filePath, patchBody } = params as { path?: string; patchBody?: string };
+  if (!filePath?.trim() || !patchBody?.trim()) {
+    return { success: false, error: "path and patchBody are required" };
+  }
+  if (!deps.discardWorkspaceGitHunk) return GIT_UNAVAILABLE;
+  return await deps.discardWorkspaceGitHunk(filePath.trim(), patchBody);
+}
+
+export async function documentPreview(deps: IpcServerDeps, params: unknown) {
+  const {
+    path: filePath,
+    sessionId,
+    images
+  } = params as { path?: string; sessionId?: string; images?: number[] };
+  if (!filePath?.trim()) return PATH_REQUIRED;
+  return await renderDocumentPreview(
+    deps.workspaceRoot,
+    chatPreviewPath(deps, filePath.trim(), sessionId),
+    deps.getPreviewRoots?.(sessionId) ?? [],
+    images
+  );
+}
+
+export async function tablePreview(deps: IpcServerDeps, params: unknown) {
+  const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
+  if (!filePath?.trim()) return PATH_REQUIRED;
+  return await readTablePreview(
+    deps.workspaceRoot,
+    chatPreviewPath(deps, filePath.trim(), sessionId),
+    deps.getPreviewRoots?.(sessionId) ?? []
+  );
+}
+
+export async function changePreview(deps: IpcServerDeps, params: unknown) {
+  const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
+  if (!filePath?.trim()) return PATH_REQUIRED;
+  return await fileChangePreview(
+    deps.workspaceRoot,
+    chatPreviewPath(deps, filePath.trim(), sessionId),
+    deps.getPreviewRoots?.(sessionId) ?? [],
+    deps.checkpointManager ?? undefined
+  );
+}
+
+export async function mediaTranscript(deps: IpcServerDeps, params: unknown) {
+  const { path: filePath, sessionId } = params as { path?: string; sessionId?: string };
+  if (!filePath?.trim()) return PATH_REQUIRED;
+  return await readMediaTranscript(
+    deps.workspaceRoot,
+    chatPreviewPath(deps, filePath.trim(), sessionId),
+    deps.getPreviewRoots?.(sessionId) ?? []
+  );
+}
+
+export async function writeWorkspaceFileAction(
+  deps: IpcServerDeps,
+  params: unknown
+): Promise<WorkspaceUserWriteResult> {
+  const {
+    path: filePath,
+    content,
+    expectedModifiedAtMs,
+    expectedContent,
+    force
+  } = params as {
+    path?: string;
+    content?: string;
+    expectedModifiedAtMs?: number;
+    expectedContent?: string;
+    force?: boolean;
+  };
+  if (!filePath?.trim() || typeof content !== "string") {
+    return { success: false, error: "path and content are required" };
+  }
+  return writeWorkspaceFileForUser({
+    workspaceRoot: deps.workspaceRoot,
+    relativePath: filePath.trim(),
+    content,
+    ...(typeof expectedModifiedAtMs === "number" ? { expectedModifiedAtMs } : {}),
+    ...(typeof expectedContent === "string" ? { expectedContent } : {}),
+    ...(force === true ? { force: true } : {}),
+    ...(deps.checkpointManager ? { checkpointManager: deps.checkpointManager } : {})
+  });
+}
+
+/**
+ * Chat: a relative preview path is a chat file ref (`artifacts/x.docx`,
+ * `library/…`) of the session's folder, not of the process root.
+ */
+function chatPreviewPath(
+  deps: IpcServerDeps,
+  requested: string,
+  sessionId: string | undefined
+): string {
+  if (!sessionId || path.isAbsolute(requested)) return requested;
+  const roots = deps.resolveChatProjectRoots?.(sessionId) ?? [];
+  if (roots.length === 0) return requested;
+  try {
+    return resolveChatFileAcrossRoots(roots, sessionId, requested).abs;
+  } catch {
+    return requested;
+  }
+}

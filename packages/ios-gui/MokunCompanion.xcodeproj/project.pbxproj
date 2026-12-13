@@ -1,0 +1,586 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 70;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		271DC2213073622A0026FAE3 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
+		C0DE000000000000000000B8 /* MokunShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C0DE000000000000000000A5 /* MokunShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		GUIKITBF0001 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
+		GUIKITBF0002 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
+		SHERPABF0001 /* sherpa-onnx in Frameworks */ = {isa = PBXBuildFile; productRef = SHERPAPR0001 /* sherpa-onnx */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C0DE000000000000000000E2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0DE000000000000000000E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0DE000000000000000000C2;
+			remoteInfo = MokunShare;
+		};
+		COMPTESTPRX1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0DE000000000000000000E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0DE000000000000000000C1;
+			remoteInfo = MokunCompanion;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C0DE000000000000000000B7 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C0DE000000000000000000B8 /* MokunShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		C0DE000000000000000000A2 /* MokunCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MokunCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0DE000000000000000000A5 /* MokunShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MokunShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		COMPTESTPRD1 /* MokunCompanionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MokunCompanionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C0DE000000000000000000E4 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C0DE000000000000000000C2 /* MokunShare */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C0DE000000000000000000A1 /* MokunCompanion */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MokunCompanion; sourceTree = "<group>"; };
+		C0DE000000000000000000A4 /* MokunShare */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C0DE000000000000000000E4 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = MokunShare; sourceTree = "<group>"; };
+		COMPTESTGRP1 /* MokunCompanionTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MokunCompanionTests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C0DE000000000000000000B2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				GUIKITBF0001 /* MokunGUIKit in Frameworks */,
+				SHERPABF0001 /* sherpa-onnx in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE000000000000000000B5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				GUIKITBF0002 /* MokunGUIKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		COMPTESTFRM1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				271DC2213073622A0026FAE3 /* MokunGUIKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C0DE000000000000000000A0 = {
+			isa = PBXGroup;
+			children = (
+				C0DE000000000000000000A1 /* MokunCompanion */,
+				C0DE000000000000000000A4 /* MokunShare */,
+				COMPTESTGRP1 /* MokunCompanionTests */,
+				C0DE000000000000000000A3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C0DE000000000000000000A3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C0DE000000000000000000A2 /* MokunCompanion.app */,
+				C0DE000000000000000000A5 /* MokunShare.appex */,
+				COMPTESTPRD1 /* MokunCompanionTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C0DE000000000000000000C1 /* MokunCompanion */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0DE000000000000000000D1 /* Build configuration list for PBXNativeTarget "MokunCompanion" */;
+			buildPhases = (
+				C0DE000000000000000000B1 /* Sources */,
+				C0DE000000000000000000B2 /* Frameworks */,
+				C0DE000000000000000000B3 /* Resources */,
+				C0DE000000000000000000B7 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0DE000000000000000000E3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0DE000000000000000000A1 /* MokunCompanion */,
+			);
+			name = MokunCompanion;
+			packageProductDependencies = (
+				GUIKITPR0001 /* MokunGUIKit */,
+				SHERPAPR0001 /* sherpa-onnx */,
+			);
+			productName = MokunCompanion;
+			productReference = C0DE000000000000000000A2 /* MokunCompanion.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C0DE000000000000000000C2 /* MokunShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0DE000000000000000000D2 /* Build configuration list for PBXNativeTarget "MokunShare" */;
+			buildPhases = (
+				C0DE000000000000000000B4 /* Sources */,
+				C0DE000000000000000000B5 /* Frameworks */,
+				C0DE000000000000000000B6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0DE000000000000000000A4 /* MokunShare */,
+			);
+			name = MokunShare;
+			packageProductDependencies = (
+				GUIKITPR0001 /* MokunGUIKit */,
+			);
+			productName = MokunShare;
+			productReference = C0DE000000000000000000A5 /* MokunShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		COMPTESTTGT1 /* MokunCompanionTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = COMPTESTCFGL1 /* Build configuration list for PBXNativeTarget "MokunCompanionTests" */;
+			buildPhases = (
+				COMPTESTSRS1 /* Sources */,
+				COMPTESTFRM1 /* Frameworks */,
+				COMPTESTRES1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				COMPTESTDEP1 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				COMPTESTGRP1 /* MokunCompanionTests */,
+			);
+			name = MokunCompanionTests;
+			packageProductDependencies = (
+				GUIKITPR0001 /* MokunGUIKit */,
+			);
+			productName = MokunCompanionTests;
+			productReference = COMPTESTPRD1 /* MokunCompanionTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C0DE000000000000000000E1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					C0DE000000000000000000C1 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					C0DE000000000000000000C2 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					COMPTESTTGT1 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = C0DE000000000000000000C1;
+					};
+				};
+			};
+			buildConfigurationList = C0DE000000000000000000D0 /* Build configuration list for PBXProject "MokunCompanion" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				de,
+				es,
+				fr,
+				ja,
+				"zh-Hans",
+			);
+			mainGroup = C0DE000000000000000000A0;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				GUIKITPKG0001 /* XCLocalSwiftPackageReference "../MokunGUIKit" */,
+				SHERPAPKG0001 /* XCRemoteSwiftPackageReference "sherpa-onnx" */,
+			);
+			productRefGroup = C0DE000000000000000000A3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C0DE000000000000000000C1 /* MokunCompanion */,
+				C0DE000000000000000000C2 /* MokunShare */,
+				COMPTESTTGT1 /* MokunCompanionTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C0DE000000000000000000B3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE000000000000000000B6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		COMPTESTRES1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C0DE000000000000000000B1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE000000000000000000B4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		COMPTESTSRS1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C0DE000000000000000000E3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0DE000000000000000000C2 /* MokunShare */;
+			targetProxy = C0DE000000000000000000E2 /* PBXContainerItemProxy */;
+		};
+		COMPTESTDEP1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0DE000000000000000000C1 /* MokunCompanion */;
+			targetProxy = COMPTESTPRX1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		C0DE000000000000000000F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		C0DE000000000000000000F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C0DE000000000000000000F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MokunCompanion/MokunCompanion.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = R27F5N28FB;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the pairing QR code shown in Mokun on your Mac.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Mokun Companion connects to the Mokun runtime on your Mac over your local network or Tailscale.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone is used for voice dictation into the chat and for talking with Mokun out loud.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech recognition turns your voice into chat text.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.mokun.companion;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C0DE000000000000000000F4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MokunCompanion/MokunCompanion.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = R27F5N28FB;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the pairing QR code shown in Mokun on your Mac.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Mokun Companion connects to the Mokun runtime on your Mac over your local network or Tailscale.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone is used for voice dictation into the chat and for talking with Mokun out loud.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech recognition turns your voice into chat text.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.mokun.companion;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C0DE000000000000000000F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = MokunShare/MokunShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = R27F5N28FB;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MokunShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Mokun;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.mokun.companion.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C0DE000000000000000000F6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = MokunShare/MokunShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = R27F5N28FB;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MokunShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Mokun;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.mokun.companion.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		COMPTESTDBG1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.mokun.companion.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MokunCompanion.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MokunCompanion";
+			};
+			name = Debug;
+		};
+		COMPTESTREL1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.mokun.companion.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MokunCompanion.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MokunCompanion";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C0DE000000000000000000D0 /* Build configuration list for PBXProject "MokunCompanion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE000000000000000000F1 /* Debug */,
+				C0DE000000000000000000F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0DE000000000000000000D1 /* Build configuration list for PBXNativeTarget "MokunCompanion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE000000000000000000F3 /* Debug */,
+				C0DE000000000000000000F4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0DE000000000000000000D2 /* Build configuration list for PBXNativeTarget "MokunShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE000000000000000000F5 /* Debug */,
+				C0DE000000000000000000F6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		COMPTESTCFGL1 /* Build configuration list for PBXNativeTarget "MokunCompanionTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				COMPTESTDBG1 /* Debug */,
+				COMPTESTREL1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		GUIKITPKG0001 /* XCLocalSwiftPackageReference "../MokunGUIKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../MokunGUIKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		SHERPAPKG0001 /* XCRemoteSwiftPackageReference "sherpa-onnx" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/k2-fsa/sherpa-onnx";
+			requirement = {
+				kind = exactVersion;
+				version = 2.0.4;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		GUIKITPR0001 /* MokunGUIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = GUIKITPKG0001 /* XCLocalSwiftPackageReference "../MokunGUIKit" */;
+			productName = MokunGUIKit;
+		};
+		SHERPAPR0001 /* sherpa-onnx */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = SHERPAPKG0001 /* XCRemoteSwiftPackageReference "sherpa-onnx" */;
+			productName = "sherpa-onnx";
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C0DE000000000000000000E1 /* Project object */;
+}

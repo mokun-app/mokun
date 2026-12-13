@@ -1,0 +1,39 @@
+{
+  "colors": {
+    "#EFE56A": "bg",
+    "#1F3A8A": "fg",
+    "#F5ECA0": "surface-warm",
+    "#F8F1D6": "surface",
+    "#E8D85A": "oklch(from var(--bg) calc(l - 0.034) c calc(h - 3))",
+    "#FBE6A4": "oklch(from var(--bg) calc(l + 0.021) calc(c - 0.057) calc(h - 12))",
+    "#C9A66B": "oklch(from var(--bg) calc(l - 0.163) calc(c - 0.057) calc(h - 25))",
+    "#2D4FB8": "accent",
+    "#3457C4": "oklch(from var(--accent) calc(l + 0.029) calc(c + 0.004) h)",
+    "#0E1430": "oklch(from var(--fg) calc(l - 0.175) calc(c - 0.081) calc(h + 6))",
+    "#C2342B": "danger",
+    "#6B7A2E": "success",
+    "#D8702A": "warn",
+    "#1a1a1a": "oklch(from var(--fg) 0.218 0 h)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "Space Grotesk": "body",
+    "Helvetica Neue": "body",
+    "Arial": "body",
+    "sans-serif": "body",
+    "DM Mono": "mono",
+    "ui-monospace": "mono",
+    "monospace": "mono",
+    "Caveat": "display",
+    "cursive": "display"
+  },
+  "contexts": {
+    ".s-notice .col .src": {
+      "opacity": "system(1, 0.75)"
+    },
+    ".s-cta .pane.l .super": {
+      "opacity": "system(1, 0.8)"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "#f7f6ea": "bg",
+    "#161616": "fg",
+    "#5d5a51": "muted",
+    "#171717": "color-mix(in oklab, var(--fg), var(--bg) 1%)",
+    "#595959": "color-mix(in oklab, var(--fg), var(--bg) 30%)",
+    "#8b8b84": "color-mix(in oklab, var(--fg), var(--bg) 52%)",
+    "#c8c8bf": "color-mix(in oklab, var(--fg), var(--bg) 79%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "Inter": "body"
+  },
+  "displaySelectors": ["h1", "h2"]
+}

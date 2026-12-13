@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "#111111": "fg",
+    "#e3000f": "accent",
+    "#888888": "muted",
+    "#cfcfcf": "border",
+    "#d8d8d8": "bg",
+    "#ffffff": "surface",
+    "#444444": "fg-2",
+    "#333333": "color-mix(in oklab, var(--fg) 70%, var(--fg-2))"
+  },
+  "fonts": {
+    "Helvetica Neue": "body"
+  },
+  "displaySelectors": [".name", ".headline"]
+}

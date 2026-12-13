@@ -1,0 +1,49 @@
+{
+  "colors": {
+    "oklch(98.5% 0.008 80)": "bg",
+    "oklch(96% 0.012 78)": "surface-warm",
+    "oklch(18% 0.012 70)": "fg",
+    "oklch(38% 0.010 70)": "fg-2",
+    "oklch(56% 0.008 70)": "muted",
+    "oklch(86% 0.008 75)": "border",
+    "oklch(48% 0.18 28)": "accent",
+    "oklch(72% 0.12 78)": "warn",
+    "oklch(45% 0.07 200)": "oklch(from var(--accent) 0.45 0.07 calc(h + 172))",
+    "oklch(48% 0.16 28)": "danger",
+    "oklch(45% 0.10 165)": "success",
+    "oklch(98% 0.005 80)": "surface",
+    "oklch(94% 0.008 75)": "color-mix(in oklab, var(--bg), var(--fg) 6%)",
+    "oklch(96% 0.04 78)": "color-mix(in oklab, var(--bg), var(--warn) 14%)",
+    "oklch(72% 0.012 75)": "color-mix(in oklab, var(--fg), var(--bg) 72%)",
+    "oklch(14% 0.012 70)": "oklch(from var(--fg) 0.14 c h)",
+    "oklch(20% 0.012 70)": "oklch(from var(--fg) 0.2 c h)",
+    "oklch(90% 0.02 85)": "oklch(from var(--warn) 0.9 0.02 h)",
+    "oklch(22% 0.04 55)": "oklch(from var(--warn) 0.22 0.04 h)",
+    "oklch(35% 0.03 70)": "oklch(from var(--warn) 0.35 0.03 h)",
+    "oklch(96% 0.03 85)": "oklch(from var(--warn) 0.96 0.03 h)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Iowan Old Style": "display",
+    "system-ui": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".alt.recommended": {
+      "--ink": "oklch(from var(--fg) min(l, 0.26) c h)",
+      "--paper": "oklch(from var(--bg) max(l, 0.93) c h)"
+    },
+    ".alt.recommended .stat .k": {
+      "oklch(72% 0.012 75)": "color-mix(in oklab, oklch(from var(--bg) max(l, 0.93) c h), oklch(from var(--fg) min(l, 0.26) c h) 28%)"
+    },
+    ".alt.recommended .pc .col h4": {
+      "oklch(72% 0.012 75)": "color-mix(in oklab, oklch(from var(--bg) max(l, 0.93) c h), oklch(from var(--fg) min(l, 0.26) c h) 28%)"
+    },
+    ".alt.recommended .badge": {
+      "var(--gold)": "system(oklch(from var(--bg) max(l, 0.93) c h), warn)"
+    },
+    ".demo-pill": {
+      "color": "system(fg, accent)"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "U.S. Web Design System",
+  "category": "Open-source system",
+  "license": "CC0-1.0",
+  "repo": "uswds/uswds",
+  "revision": "029d6d792241b3b4107a630590a27ee951a152b5",
+  "copyright": "None claimed: work of the United States Government, in the public domain in the United States; GSA waives copyright and related rights worldwide under the CC0 1.0 Universal dedication (LICENSE.md).",
+  "note": "Version 3.14.0. LICENSE.md says the project's own files, including the design tokens read here (packages/uswds-core/src/styles/settings and tokens), are CC0; third-party parts keep their own licenses (Source Sans Pro, Merriweather and Public Sans under SIL OFL 1.1, Roboto Mono and Material Icons under Apache-2.0, normalize files under MIT/CC0) and none of them is included. Fonts are named in stacks only. No logos, seals or identifiers are included; the GSA trademark reservation at the end of LICENSE.md applies."
+}

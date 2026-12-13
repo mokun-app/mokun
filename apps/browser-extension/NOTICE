@@ -1,0 +1,16 @@
+Mokun browser extension, licensed under the Apache License, Version 2.0 (../../LICENSE).
+
+This extension is a modification of the browser extension of Playwright:
+
+  Project:    microsoft/playwright, packages/extension
+  Copyright:  (c) Microsoft Corporation
+  License:    Apache License, Version 2.0
+  Forked at:  f0d64ab8bfb9f6854bb26766d7b6d1beae705f0c
+
+Files that derive from it keep Microsoft's copyright and license header and name the
+change ("Modified for Mokun"): the service worker in src/ (background, broker, registry,
+tab picker, tab groups, client session, channel, CDP policy, listeners, types), the pages
+src/ui/{connect,manage,tabItem,icons}.tsx and design.md. Mokun changed the branding, the
+texts (chrome.i18n in six languages), the look (Mokun palette), the pairing message
+`mokun.paired`, the group defaults and the permissions. The wire protocol (version 2) is
+unchanged.

@@ -1,0 +1,92 @@
+import type { McpProbeTarget, McpStdioProbeTarget } from "../mcp/mcp-preflight.js";
+import type { PendingMcpServerWire } from "../mcp/project-trust.js";
+import type { ProjectHooksPayload } from "../hooks/project-hooks.js";
+import type { SkillHookApproval } from "../skills/skill-hook-consent.js";
+import type { SkillExportResult } from "../skills/skill-exporter.js";
+import type { ClaudePluginPort, SetupSharePort } from "../backup/setup-share-port.js";
+import type { SkillFileContent, SkillFileNode } from "../skills/skill-files.js";
+import type { SkillService } from "../skills/service.js";
+import type { SkillInstallWireResult, SkillWireDetail, SkillWireRow } from "./skill-wire.js";
+import type { ProjectWorkspaceOp, ScopedProjectOp, WithProjectRoot } from "./project-op-types.js";
+import type { IpcSwitchScope, IpcSwitchesWire } from "./switch-wire.js";
+
+/** One connector row of `listMcpServers`: its config fields plus the live state the host adds. */
+type McpServerRow = Record<string, unknown> & { name: string };
+
+/** Skills, project and skill hooks, and MCP connectors. */
+export interface IpcExtensionDeps {
+  skillService?: SkillService | null;
+  /** The skill methods take a chat project root; without one they act on the focused chat's project. */
+  listSkills?: ScopedProjectOp<[], SkillWireRow[]>;
+  switchesOf?: (workspaceRoot?: string, scope?: IpcSwitchScope) => IpcSwitchesWire;
+  installSkill?: (
+    params: WithProjectRoot<{ path: string; scope?: "global" | "project" }>
+  ) => Promise<SkillInstallWireResult>;
+  getSkill?: ProjectWorkspaceOp<[id: string], SkillWireDetail | null>;
+  listSkillFiles?: ProjectWorkspaceOp<[id: string], { files: SkillFileNode[] }>;
+  readSkillFile?: ProjectWorkspaceOp<[id: string, relativePath: string], SkillFileContent>;
+  exportSkill?: (
+    params: WithProjectRoot<{ id: string; destinationPath?: string }>
+  ) => Promise<SkillExportResult>;
+  deleteSkill?: ProjectWorkspaceOp<[id: string], { success: boolean; error?: string }>;
+  searchSkillRegistry?: (params: {
+    query?: string;
+    category?: string;
+    page?: number;
+    pageSize?: number;
+  }) => Promise<unknown>;
+  getRegistrySkill?: (params: { namespace: string; slug: string }) => Promise<unknown>;
+  installFromRegistry?: (
+    params: WithProjectRoot<{
+      namespace: string;
+      slug: string;
+      scope?: "global" | "project";
+      acknowledgedRisks: boolean;
+    }>
+  ) => Promise<unknown>;
+  /** "Share my setup" bundles (`backup/setup-share-port.ts`). */
+  setupShare?: SetupSharePort;
+  /** Claude Code plugins Mokun installs from a GitHub URL. */
+  claudePlugins?: ClaudePluginPort;
+  /** Markdown command files of the workspace (offered as `/<name>`). */
+  listCommandFiles?: () => readonly import("../agent/command-files.js").CommandFile[];
+  /** Connected MCP servers' prompt templates (offered as `/mcp__<server>__<prompt>`). */
+  listMcpPromptCommands?: () => Promise<import("../mcp/mcp-tool-bridge.js").McpPromptCommand[]>;
+  /** `.mokun/hooks.json` plus whether the user approved it (hooks run only then). */
+  getProjectHooks?: () => ProjectHooksPayload;
+  /** A local user's Settings save — writes the file AND records consent to it. */
+  updateProjectHooks?: (json: string) => Promise<ProjectHooksPayload> | ProjectHooksPayload;
+  /** A local user approved the imported Claude hooks shown with `hooksHash`. */
+  trustImportedHooks?: (hooksHash: string) => Promise<ProjectHooksPayload> | ProjectHooksPayload;
+  /** Skill-hook approvals for the current workspace (Mokun's config dir, never a repo file). */
+  listSkillHookTrust?: () => SkillHookApproval[];
+  /** Withdraw one skill's hook approval; running hooks stop, the next activation asks again. */
+  revokeSkillHookTrust?: (skillId: string) => { revoked: boolean };
+  /** Persist MCP tool names to the always-allow list and update the live lookup. */
+  addMcpAllowedTools?: (toolNames: string[]) => void;
+  listMcpServers?: (options?: {
+    /** List this chat project's servers (its `.mokun/mcp.json`) instead of the active workspace's. */
+    workspaceRoot?: string;
+    scope?: IpcSwitchScope;
+  }) => { servers: McpServerRow[] } | Promise<{ servers: McpServerRow[] }>;
+  addMcpServer?: ScopedProjectOp<[json: string, waitForAttach?: boolean]>;
+  addMcpServerGlobal?: (json: string, waitForAttach?: boolean) => void | Promise<void>;
+  toggleMcpServer?: ProjectWorkspaceOp<[name: string, enabled: boolean]>;
+  reconnectMcpServer?: ProjectWorkspaceOp<[name: string], { success: boolean; error?: string }>;
+  updateMcpServer?: ProjectWorkspaceOp<[name: string, json: string, scope?: "global" | "project"]>;
+  removeMcpServer?: ProjectWorkspaceOp<[name: string]>;
+  setMcpDisabledTools?: ProjectWorkspaceOp<[name: string, disabledTools: string[]]>;
+  /** MCP Apps host (`mcp/mcp-app-view.ts`): live bridge + view tool policy. */
+  mcpAppHost?: import("../mcp/mcp-app-view.js").McpAppHost;
+  getPendingMcpProjectServers?: (options?: {
+    workspaceRoot?: string;
+  }) => { pending: PendingMcpServerWire[] } | Promise<{ pending: PendingMcpServerWire[] }>;
+  trustMcpProjectServer?: (
+    name: string,
+    launchDigest: string,
+    workspaceRoot?: string
+  ) => void | Promise<void>;
+  blockMcpProjectServer?: (name: string, workspaceRoot?: string) => void | Promise<void>;
+  /** Resolve pasted server JSON to a probe target with the add-server parser (`probeMcpServer`). */
+  resolveMcpProbeTarget?: (json: string) => McpProbeTarget | McpStdioProbeTarget;
+}

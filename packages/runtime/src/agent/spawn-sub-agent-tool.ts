@@ -1,0 +1,125 @@
+/**
+ * Schemas of the two sub-agent tools. Both are executed by the orchestrator's
+ * sub-agent batch (`orchestrator/sub-agent-spawn-turn.ts`), which owns the
+ * sessions, the parent brief and the write accounting — so the descriptors'
+ * own `execute` only answers a call that reached them outside that loop.
+ *
+ * The how-to-delegate guidance lives in these descriptions on purpose: the
+ * tools are on the wire only while the user enabled sub-agents, so no prompt
+ * text has to change with that setting.
+ */
+
+import type { SubAgentDefinition } from "./sub-agent/agent-definitions.js";
+import { truncateWithin } from "../utils/text-utils.js";
+import type { ToolDescriptor } from "./sub-agent/types.js";
+
+const NOT_IN_LOOP =
+  "[error] Sub-agent tools run inside the main agent loop only; do the work directly here.";
+
+const SPAWN_DESCRIPTION =
+  "Delegate one self-contained task to an autonomous sub-agent with its own context window. " +
+  "It explores the workspace (and any folder granted to this chat) itself, works until done and returns a report — you see only that report. " +
+  "Use it for independent work that would flood your context (broad investigation, a separable module, a review, many documents) " +
+  "or to run independent tasks in parallel (several calls in one response). Do the work yourself when it is small or tightly coupled to what you are editing.\n\n" +
+  "How: {prompt, description, agent_type, background}. `prompt` is the full brief: goal, relevant paths and constraints, and what the report must contain — the sub-agent does not see this conversation. " +
+  '`agent_type`: "explore" (read-only: locate, trace, review, plan) or "general" (can edit, run commands and verify). ' +
+  "Many files: give each explore agent one group of files and ask for every finding with its ref (Licenses.xlsx#Costs!C5, Report.pdf#p=4) so you can cite and check it. " +
+  "Research with several independent angles (products to compare, separate sub-questions): spawn one explore agent per angle in the same response, so they run side by side. Each brief is self-contained and asks for a short finding with its source links; synthesize the findings yourself. A single lookup needs no sub-agent. " +
+  "`background: true` returns at once; the report arrives later as a notice. " +
+  "The result names an agent id — continue that agent with subagent_task (its context is kept).";
+
+const TASK_DESCRIPTION =
+  "Talk to sub-agents you spawned. " +
+  'action="message" with agent_id + message: a finished agent resumes with its context and returns a new report; a running one reads the message at its next turn. ' +
+  'action="wait" (optional agent_id): block until a background agent finishes; returns every report ready by then and names the agents still running. ' +
+  'action="stop" with agent_id: cancel a running agent. action="list": every agent with id, type and status.';
+
+const MAX_CATALOG_DESCRIPTION_CHARS = 160;
+
+/** The project's named agents, appended to the spawn description (fixed per conversation). */
+function agentCatalog(definitions: readonly SubAgentDefinition[]): string {
+  if (definitions.length === 0) return "";
+  const lines = definitions.map((definition) => {
+    const text = definition.description.replace(/\s+/g, " ");
+    const short = truncateWithin(text, MAX_CATALOG_DESCRIPTION_CHARS);
+    return `- ${definition.name}: ${short}`;
+  });
+  return `\n\nProject agents — pass the name as \`agent_type\` to use one (it brings its own instructions and tools):\n${lines.join("\n")}`;
+}
+
+/**
+ * `spawn_subagent` and `subagent_task` — pass both or neither to the tool
+ * surface. `definitions` (project / user / imported agent files) are read
+ * once per conversation, so the schema stays byte-stable for its lifetime.
+ */
+export function createSubAgentToolDescriptors(
+  definitions: readonly SubAgentDefinition[] = []
+): ToolDescriptor[] {
+  return [
+    {
+      name: "spawn_subagent",
+      description: `${SPAWN_DESCRIPTION}${agentCatalog(definitions)}`,
+      parameters: {
+        type: "object",
+        properties: {
+          prompt: {
+            type: "string",
+            description:
+              "Full brief for the sub-agent: goal, relevant paths/symbols, constraints, and what its report must contain."
+          },
+          description: {
+            type: "string",
+            description: "3–7 word label shown to the user (e.g. 'Trace auth token refresh')."
+          },
+          agent_type: {
+            type: "string",
+            enum: ["explore", "general", ...definitions.map((definition) => definition.name)],
+            description:
+              definitions.length > 0
+                ? '"explore" = read-only investigation; "general" = may edit and verify; or a project agent name.'
+                : '"explore" = read-only investigation; "general" = may edit and verify.'
+          },
+          background: {
+            type: "boolean",
+            description: "true = return immediately and deliver the report later as a notice."
+          },
+          ctx_files: {
+            type: "array",
+            items: { type: "string" },
+            description:
+              "Workspace files the sub-agent needs. Their current content is embedded in the brief within its context budget; the rest are listed for it to open."
+          }
+        },
+        required: ["prompt", "agent_type"]
+      },
+      execute: () => Promise.resolve(NOT_IN_LOOP)
+    },
+    {
+      name: "subagent_task",
+      description: TASK_DESCRIPTION,
+      parameters: {
+        type: "object",
+        properties: {
+          action: {
+            type: "string",
+            enum: ["message", "wait", "stop", "list"]
+          },
+          agent_id: {
+            type: "string",
+            description: "Sub-agent id (or name) from spawn_subagent / list."
+          },
+          message: {
+            type: "string",
+            description: "action=message: follow-up, answer to its question, or a correction."
+          },
+          background: {
+            type: "boolean",
+            description: "action=message on a finished agent: resume in the background."
+          }
+        },
+        required: ["action"]
+      },
+      execute: () => Promise.resolve(NOT_IN_LOOP)
+    }
+  ];
+}

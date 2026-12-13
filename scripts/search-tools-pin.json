@@ -1,0 +1,141 @@
+{
+  "comment": "ripgrep and ast-grep for the Linux / Windows app (workspace search, structural search); macOS copies them from Homebrew (scripts/bundle-native-tools.sh). Official release assets, unmodified. scripts/stage-search-tools.mjs downloads each archive, verifies its sha256, extracts ONLY the executable (and the licence files it carries), each sha256-checked, into resources/tools/bin. Rewrite with `node scripts/update-search-tools-pin.mjs <ripgrep-version> <ast-grep-version>`.",
+  "tools": [
+    {
+      "name": "ripgrep",
+      "repo": "BurntSushi/ripgrep",
+      "version": "16.0.0",
+      "tag": "16.0.0",
+      "binary": "rg",
+      "license": "Unlicense OR MIT",
+      "targets": {
+        "x86_64-unknown-linux-gnu": {
+          "asset": "ripgrep-16.0.0-x86_64-unknown-linux-gnu.tar.gz",
+          "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-gnu.tar.gz",
+          "sha256": "165451eaf35f977c0bd6cff1fb93e4fcce0ebd87e90a4b5e976507baf50f4a03",
+          "binaryPath": "ripgrep-16.0.0-x86_64-unknown-linux-gnu/rg",
+          "binarySha256": "a2c6a7a2f19cb267c2f61de8599c025e0f401d3eeb804c595143ba92507b7892",
+          "licenses": [
+            {
+              "path": "ripgrep-16.0.0-x86_64-unknown-linux-gnu/UNLICENSE",
+              "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+            },
+            {
+              "path": "ripgrep-16.0.0-x86_64-unknown-linux-gnu/LICENSE-MIT",
+              "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
+            },
+            {
+              "path": "ripgrep-16.0.0-x86_64-unknown-linux-gnu/COPYING",
+              "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
+            }
+          ]
+        },
+        "aarch64-unknown-linux-gnu": {
+          "asset": "ripgrep-16.0.0-aarch64-unknown-linux-gnu.tar.gz",
+          "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-unknown-linux-gnu.tar.gz",
+          "sha256": "0b0bddcfaf42be1f3c56bf929d70defd1a2d96f2577aecbd7029a3734ddb4740",
+          "binaryPath": "ripgrep-16.0.0-aarch64-unknown-linux-gnu/rg",
+          "binarySha256": "f27e3e91d65cb9c31bbc607444a9d315ad5657ac4f2794991832d5d1f9e8b2f7",
+          "licenses": [
+            {
+              "path": "ripgrep-16.0.0-aarch64-unknown-linux-gnu/UNLICENSE",
+              "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+            },
+            {
+              "path": "ripgrep-16.0.0-aarch64-unknown-linux-gnu/LICENSE-MIT",
+              "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
+            },
+            {
+              "path": "ripgrep-16.0.0-aarch64-unknown-linux-gnu/COPYING",
+              "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
+            }
+          ]
+        },
+        "x86_64-pc-windows-msvc": {
+          "asset": "ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+          "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+          "sha256": "f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931",
+          "binaryPath": "ripgrep-16.0.0-x86_64-pc-windows-msvc/rg.exe",
+          "binarySha256": "a140ac0ec5346e6aa59e13bdb09f001237632bafcede54c13b885e08efcecf64",
+          "licenses": [
+            {
+              "path": "ripgrep-16.0.0-x86_64-pc-windows-msvc/UNLICENSE",
+              "sha256": "640514163b17f977adc997cb16f51871122cfb0555ebad1a3f01e167b7ba8857"
+            },
+            {
+              "path": "ripgrep-16.0.0-x86_64-pc-windows-msvc/LICENSE-MIT",
+              "sha256": "970813655a1bf777d2ead189cef71ab73ab92ce04dc864027d61a45de03e6728"
+            },
+            {
+              "path": "ripgrep-16.0.0-x86_64-pc-windows-msvc/COPYING",
+              "sha256": "dfe7d0a6134a17d3de7409762e08dc02133303912875cab40a74ba07a390f85a"
+            }
+          ]
+        },
+        "aarch64-pc-windows-msvc": {
+          "asset": "ripgrep-16.0.0-aarch64-pc-windows-msvc.zip",
+          "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-pc-windows-msvc.zip",
+          "sha256": "3302ede09745d33ca2b287bf3c6434c54cb35c3b408a7d3a265939961add5a1a",
+          "binaryPath": "ripgrep-16.0.0-aarch64-pc-windows-msvc/rg.exe",
+          "binarySha256": "ce4647f65e8b7470eff4915df928d4a1760b5f6ed0a35e24d3b1e28b5db61eb9",
+          "licenses": [
+            {
+              "path": "ripgrep-16.0.0-aarch64-pc-windows-msvc/UNLICENSE",
+              "sha256": "640514163b17f977adc997cb16f51871122cfb0555ebad1a3f01e167b7ba8857"
+            },
+            {
+              "path": "ripgrep-16.0.0-aarch64-pc-windows-msvc/LICENSE-MIT",
+              "sha256": "970813655a1bf777d2ead189cef71ab73ab92ce04dc864027d61a45de03e6728"
+            },
+            {
+              "path": "ripgrep-16.0.0-aarch64-pc-windows-msvc/COPYING",
+              "sha256": "dfe7d0a6134a17d3de7409762e08dc02133303912875cab40a74ba07a390f85a"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ast-grep",
+      "repo": "ast-grep/ast-grep",
+      "version": "0.51.1",
+      "tag": "0.51.1",
+      "binary": "ast-grep",
+      "license": "MIT",
+      "targets": {
+        "x86_64-unknown-linux-gnu": {
+          "asset": "app-x86_64-unknown-linux-gnu.zip",
+          "url": "https://github.com/ast-grep/ast-grep/releases/download/0.51.1/app-x86_64-unknown-linux-gnu.zip",
+          "sha256": "42514f77ae0c8a25d7d32154d31d3e7e16f3ab894f8ce76ce417de234ee49157",
+          "binaryPath": "ast-grep",
+          "binarySha256": "c4c1970bf0da5a4a81b37b682b7feb1f00d623e23ec40bbf1546fe9bf65c7306"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "asset": "app-aarch64-unknown-linux-gnu.zip",
+          "url": "https://github.com/ast-grep/ast-grep/releases/download/0.51.1/app-aarch64-unknown-linux-gnu.zip",
+          "sha256": "db02fae2d8eace5fc40c55242068882452dd03eab38a1d950d5fd981cf112926",
+          "binaryPath": "ast-grep",
+          "binarySha256": "bf31aeda9584b14dedff1e3c9a501fed449b48635da2f40f676851a3b3e9982f"
+        },
+        "x86_64-pc-windows-msvc": {
+          "asset": "app-x86_64-pc-windows-msvc.zip",
+          "url": "https://github.com/ast-grep/ast-grep/releases/download/0.51.1/app-x86_64-pc-windows-msvc.zip",
+          "sha256": "12a0cefb77498820ef6fb302ed8758cbda39be87d4c15120dc74c1dea968a50d",
+          "binaryPath": "ast-grep.exe",
+          "binarySha256": "910dbbfcf09ed7873296a66fce5934f0069cf55726eff947f92649194ce833df"
+        },
+        "aarch64-pc-windows-msvc": {
+          "asset": "app-aarch64-pc-windows-msvc.zip",
+          "url": "https://github.com/ast-grep/ast-grep/releases/download/0.51.1/app-aarch64-pc-windows-msvc.zip",
+          "sha256": "8b3f8fed40e99e0fa4df050859d2897fce454cba262d903486dc12a464237126",
+          "binaryPath": "ast-grep.exe",
+          "binarySha256": "da2d5c5b00a31d27f8a0031151fcb6464f119ce7065c7ddc9b17a6b3fd6b93c6"
+        }
+      },
+      "licenseText": {
+        "url": "https://raw.githubusercontent.com/ast-grep/ast-grep/0.51.1/LICENSE",
+        "sha256": "81471889c77b2161a3e4dcdb1b2e6ca382e485766132d92d5fe1d7497e7dd2d9"
+      }
+    }
+  ]
+}

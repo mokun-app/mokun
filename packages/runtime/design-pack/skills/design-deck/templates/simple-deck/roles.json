@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "#fafaf9": "bg",
+    "#1c1b1a": "fg",
+    "#6b6964": "muted",
+    "#c96442": "accent",
+    "#ffffff": "surface",
+    "#e6e4e0": "border"
+  },
+  "fonts": {
+    "-apple-system": "body",
+    "ui-monospace": "mono",
+    "Georgia": "display"
+  },
+  "contexts": {
+    ".slide.title .body": {
+      "#fafaf9@70%": "fade(bg, 70%)"
+    }
+  }
+}

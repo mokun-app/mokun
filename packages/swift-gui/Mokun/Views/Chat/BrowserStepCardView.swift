@@ -1,0 +1,105 @@
+import SwiftUI
+
+/// A stretch of browser calls as one card in the rail: a header with the run's state, the page in a small
+/// browser window (live while the pane streams it), the last steps, and "Open in browser". The window opens the
+/// page in the pane; the step toggle, the flow save and the button are controls of their own.
+struct BrowserStepCardView: View {
+    let card: BrowserStepCard
+    var startsExpanded = false
+    @Environment(MokunAPIService.self) private var apiService
+
+    var body: some View {
+        BrowserStepCardBody(card: card, client: apiService, startsExpanded: startsExpanded)
+    }
+}
+
+struct BrowserStepCardBody: View {
+    let card: BrowserStepCard
+    @State private var save: BrowserFlowSaveModel
+    @State private var expanded: Bool
+    @State private var isHovered = false
+    @Environment(\.chatFontSize) private var fontSize
+    @Environment(MokunAPIService.self) private var apiService
+
+    static let maxWidth: CGFloat = 480
+
+    init(card: BrowserStepCard, client: BrowserFlowSaveClient?, startsExpanded: Bool = false) {
+        self.card = card
+        _expanded = State(initialValue: startsExpanded)
+        _save = State(initialValue: BrowserFlowSaveModel(stepIds: card.stepIds, client: client))
+    }
+
+    private var title: String { BrowserCardPresentation.title(card, tabs: apiService.workspace.browserPane?.tabs ?? []) }
+    private var address: String? { BrowserCardPresentation.address(card, title: "") }
+    private var pageTitle: String? { title == address || title == card.host ? nil : title }
+    private var canShow: Bool { card.show != nil && BrowserPaneChatRouter.show != nil }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BrowserCardHeader(card: card)
+            window
+            VStack(alignment: .leading, spacing: 14) {
+                if let pageTitle {
+                    Text(verbatim: pageTitle)
+                        .font(MokunType.chatUi(fontSize + 1, weight: .semibold))
+                        .foregroundStyle(MokunTheme.ink)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                BrowserStepList(card: card, expanded: $expanded)
+                if canShow || BrowserFlowSaveModel.canOffer(card) { actions }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 16)
+            if save.phase != .idle, !save.isNaming {
+                MokunDivider()
+                BrowserFlowOutcomeLine(model: save)
+                    .padding(12)
+            }
+        }
+        .frame(maxWidth: Self.maxWidth, alignment: .leading)
+        .background(MokunTheme.panelBackground, in: shape)
+        .overlay(shape.stroke(MokunTheme.borderSoft.opacity(isHovered && canShow ? MokunOpacity.strong : MokunOpacity.nearSolid), lineWidth: 1))
+        .mokunElevation(.raised)
+        .onHover { isHovered = $0 }
+        .animation(MokunMotion.quick, value: isHovered)
+        .browserFlowNameSheet(save)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// The page in a small window: the whole window opens the page in the pane.
+    @ViewBuilder
+    private var window: some View {
+        if canShow {
+            Button { BrowserPaneChatRouter.show?(card.show) } label: { BrowserCardWindow(card: card, address: address) }
+                .buttonStyle(.plain)
+                .pointerStyle(.link)
+                .accessibilityLabel(Text(verbatim: accessibilityLabel))
+                .accessibilityHint(Text("Open in browser"))
+                .padding(.horizontal, 16)
+        } else {
+            BrowserCardWindow(card: card, address: address)
+                .padding(.horizontal, 16)
+        }
+    }
+
+    private var actions: some View {
+        HStack(spacing: 8) {
+            if canShow {
+                Button("Open in browser") { BrowserPaneChatRouter.show?(card.show) }
+                    .buttonStyle(MokunPrimaryButtonStyle(size: .compact))
+            }
+            if BrowserFlowSaveModel.canOffer(card) {
+                Button("Save as flow") { save.beginNaming() }
+                    .buttonStyle(MokunSecondaryButtonStyle(size: .compact))
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var accessibilityLabel: String {
+        [title, address, BrowserCardStatus.plainText(card)].compactMap { $0 }.joined(separator: ", ")
+    }
+}

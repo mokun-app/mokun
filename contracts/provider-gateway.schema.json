@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mokun.app/schemas/provider-gateway.schema.json",
+  "title": "Provider Gateway Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "eventType", "requestId", "timestamp", "payload"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "provider.request.started",
+        "provider.request.succeeded",
+        "provider.request.failed",
+        "provider.circuit.open"
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

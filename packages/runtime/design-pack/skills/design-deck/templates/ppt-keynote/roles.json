@@ -1,0 +1,40 @@
+{
+  "colors": {
+    "#fafaf7": "bg",
+    "#0a0a0a": "fg",
+    "#15140f": "color-mix(in oklab, var(--fg), var(--bg) 6%)",
+    "#c96442": "accent",
+    "#e9b94a": "warn",
+    "#ffffff": "accent-on",
+    "#f4f1ec": "surface-warm",
+    "#e7e5e0": "border",
+    "#e5e7eb": "color-mix(in oklab, var(--border), var(--bg) 20%)",
+    "#9ca3af": "muted",
+    "#3b82f6": "oklch(from var(--accent) l c h)"
+  },
+  "fonts": {
+    "Inter Tight": "body",
+    "Georgia": "display",
+    "JetBrains Mono": "mono",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".slide.dark": {
+      "#15140f": "oklch(from color-mix(in oklab, var(--fg), var(--bg) 6%) min(l, 0.26) c h)",
+      "#fafaf7": "oklch(from var(--bg) max(l, 0.95) c h)"
+    },
+    ".slide.dark [style*=\"#e9b94a\"]": {
+      "#e9b94a": "system(oklch(from var(--warn) max(l, 0.82) c h), var(--warn))"
+    },
+    ".slide .eyebrow": {
+      "opacity": "system(1, 0.65)"
+    },
+    ".card[style*=\"color:#15140f\"]": {
+      "#15140f": "system(fg, color-mix(in oklab, var(--fg), var(--bg) 6%))"
+    },
+    ".card > div[style*=\"opacity:0.7\"]": {
+      "style:opacity": "system(1, 0.7)"
+    }
+  }
+}

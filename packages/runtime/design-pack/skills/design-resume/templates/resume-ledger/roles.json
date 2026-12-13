@@ -1,0 +1,12 @@
+{
+  "colors": {
+    "#111111": "fg",
+    "#1a4f8b": "accent",
+    "#333333": "muted",
+    "#888888": "meta"
+  },
+  "fonts": {
+    "Latin Modern Roman": "body"
+  },
+  "displaySelectors": ["header h1"]
+}

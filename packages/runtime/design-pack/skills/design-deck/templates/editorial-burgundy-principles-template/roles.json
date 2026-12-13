@@ -1,0 +1,49 @@
+{
+  "colors": {
+    "#f8d8de": "bg",
+    "#5a1f2e": "fg",
+    "#7f2b43": "fg-2",
+    "#e4cd74": "accent",
+    "#f4c5ce": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#f7c4d0": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#f0cad2": "color-mix(in oklab, var(--bg), var(--fg) 6%)",
+    "#f3d7de": "color-mix(in oklab, var(--bg), var(--fg) 1%)",
+    "#f5d2da": "color-mix(in oklab, var(--bg), var(--fg) 3%)"
+  },
+  "fonts": {
+    "Inter": "body",
+    "Georgia": "display"
+  },
+  "contexts": {
+    ".kicker": {
+      "var(--gold)": "system(bg, accent)"
+    },
+    ".desc h3, .bars h3": {
+      "var(--gold)": "system(bg, accent)"
+    },
+    ".pill.a": {
+      "var(--gold)": "system(bg, accent)"
+    },
+    ".pill.c": {
+      "var(--gold)": "system(bg, accent)"
+    },
+    ".pill.e": {
+      "var(--gold)": "system(bg, accent)"
+    },
+    ".pill.g": {
+      "var(--gold)": "system(bg, accent)"
+    },
+    ".pill.i": {
+      "var(--gold)": "system(bg, accent)"
+    },
+    ".pill.k": {
+      "var(--gold)": "system(bg, accent)"
+    },
+    ".idx": {
+      "opacity": "system(1, .7)"
+    },
+    ".card p": {
+      "opacity": "system(1, .9)"
+    }
+  }
+}

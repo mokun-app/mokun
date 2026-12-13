@@ -1,0 +1,29 @@
+# Mokun Companion (iOS)
+
+Phone client for a Mac (or a Windows / Linux PC running the Tauri client) with the Mokun companion runtime enabled. **User setup:** [docs/ios-companion-setup.md](../../docs/ios-companion-setup.md). Contributor notes: `docs/tracker/ios-companion-plan.md`, `docs/tracker/ios-companion-build-log.md` (internal).
+
+## Build & run
+
+- Open `MokunCompanion.xcodeproj` in Xcode. Min deployment: **iOS 26**, iPhone only.
+- Before the first build, stage the offline Mermaid library: `./scripts/bundle-web-preview-assets.sh` (repo root). It copies `mermaid.min.js` into the gitignored `MokunCompanion/WebAssets/`; the synchronized project group puts it at the root of the app bundle, where `MermaidRenderer` loads it — no CDN. Without it a ` ```mermaid ` block shows its source with a muted note instead of a diagram.
+- Simulator: select any iPhone simulator and Run — no signing needed.
+- CLI check: `xcodebuild -project MokunCompanion.xcodeproj -scheme MokunCompanion -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO` (the scheme resolves the local `MokunGUIKit` package; a bare `-target` build cannot find that module)
+
+## Personal install (free Apple ID)
+
+1. Xcode → Settings → Accounts → add your Apple ID.
+2. Target `MokunCompanion` → Signing & Capabilities → check "Automatically manage signing", pick your Personal Team, and change the bundle id to something unique (e.g. `dev.<yourname>.mokun-companion`).
+3. Plug in the iPhone, select it as run destination, Run. On the phone: Settings → General → VPN & Device Management → trust your developer certificate.
+4. Free-profile caveat: the app expires after ~7 days — re-run from Xcode to re-sign. TestFlight needs the paid Developer Program.
+
+## Before an App Store release
+
+- **EULA addendum for the speech model.** The Companion ships Supertonic 3 (BigScience OpenRAIL-M, see `docs/License-Inventory.md`). Section 4(a) of that licence needs its Attachment A use restrictions in an agreement that governs use; Apple's standard EULA has no such clause. In App Store Connect → the app → App Information → License Agreement, add a custom EULA (or an addendum to the standard one) with the same paragraph the in-app model terms show (runtime display catalog, „Bedingungen für mitgelieferte Modelle“). Have someone with legal background read it once.
+
+## Connect
+
+Mac Settings → iOS Companion → enable, allow other devices, then scan the one-time pairing QR in the app's "Add Mac" sheet (or paste its link). The QR carries the Mac's certificate fingerprint; every connection (HTTP, WebSocket, artifact web views) pins it in `CertificatePinning.swift`, no CA is trusted. `Info.plist` carries one ATS exception, for `ts.net`: ATS lets the self-signed certificate through on private addresses only, so a Mac reached over Tailscale is reached by its MagicDNS name (the pin still decides). A Mac saved by an older build shows "Pair again".
+
+## Contract
+
+`Fixtures/` holds golden JSON captured from a live companion (`/api/state`, `listSessions`, `peekSession`). Regenerate when `IPC_PROTOCOL_VERSION` bumps; `CompanionModels.swift` must decode them.

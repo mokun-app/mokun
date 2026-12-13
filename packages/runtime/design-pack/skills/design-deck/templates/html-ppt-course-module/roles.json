@@ -1,0 +1,51 @@
+{
+  "colors": {
+    "#ffffff": "surface",
+    "#f7f7f8": "surface-warm",
+    "#f2f2f4": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#111216": "oklch(from var(--fg) l c h)",
+    "#55596a": "oklch(from var(--fg-2) l c h)",
+    "#8a8f9e": "oklch(from var(--muted) l c h)",
+    "#3b6cff": "accent",
+    "#7a5cff": "oklch(from var(--accent) l c calc(h + 17))",
+    "#ff5c8a": "oklch(from var(--accent) calc(l + 0.1) c calc(h + 97))",
+    "#1aaf6c": "success",
+    "#f5a524": "warn",
+    "#e0445a": "danger",
+    "#121828": "oklch(from var(--fg) l c h)",
+    "#eef2ff": "color-mix(in oklab, var(--bg), var(--accent) 7%)",
+    "#f5ecff": "oklch(from var(--accent) 0.95 0.03 calc(h + 17))",
+    "#ffeef5": "oklch(from var(--accent) 0.96 0.02 calc(h + 97))",
+    "#14161e": "color-mix(in oklab, var(--fg), var(--bg) 2%)",
+    "#e8ebf4": "color-mix(in oklab, var(--bg), var(--fg) 2%)",
+    "#0a0c12": "oklch(from var(--fg) calc(l - 0.05) c h)",
+    "#fbfaf6": "bg",
+    "#f4f1e8": "surface-warm",
+    "#f6f3ea": "color-mix(in oklab, var(--surface-warm), var(--bg) 40%)",
+    "#3c2d14": "oklch(from var(--fg) l c h)",
+    "#2a2418": "fg",
+    "#5a5140": "fg-2",
+    "#8a7f68": "muted",
+    "#2d7d6e": "accent",
+    "#d88a3a": "warn",
+    "#c4593f": "danger",
+    "#4ea893": "color-mix(in oklab, var(--accent), var(--bg) 25%)",
+    "#fff8ed": "color-mix(in oklab, var(--bg), var(--warn) 8%)",
+    "#e8a770": "color-mix(in oklab, var(--warn), var(--bg) 20%)",
+    "#8ec6b2": "color-mix(in oklab, var(--accent), var(--bg) 45%)"
+  },
+  "fonts": {
+    "Inter": "body",
+    "Playfair Display": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".tpl-course-module .code .kw": {
+      "#e8a770": "system(on(var(--fg)), color-mix(in oklab, var(--warn), var(--bg) 20%))"
+    },
+    ".tpl-course-module .code .str": {
+      "#8ec6b2": "system(bg, color-mix(in oklab, var(--accent), var(--bg) 45%))"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Bootstrap",
+  "category": "Open-source system",
+  "license": "MIT",
+  "repo": "twbs/bootstrap",
+  "revision": "25aa8cc0b32f0d1a54be575347e6d84b70b1acd7",
+  "copyright": "Copyright (c) 2011-2025 The Bootstrap Authors",
+  "note": "Release v5.3.8 (the default branch is a v6 alpha and was not used). Values read from scss/_variables.scss, scss/_variables-dark.scss, scss/_root.scss and scss/_functions.scss at this revision; tint, shade and mix colors were computed with the definitions in _functions.scss. The 12px, 20px and 80px spacing steps, the 12px type step, the section rhythm and the dark-mode fg/muted mapping are Mokun's pairing. Logos and the Bootstrap name as a mark are not used."
+}

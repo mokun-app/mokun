@@ -1,0 +1,160 @@
+/**
+ * The Design preview bar's buttons and their folded rows. Which of them show,
+ * and in what order, is the contract's (`ui/actions/ui-bars.ts`); this file
+ * only draws one entry by id. A button without its page yet stays, disabled.
+ */
+
+import type { JSX } from "react";
+import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
+import type { MenuEntry } from "../../ui/primitives/Menu.js";
+import type { ThemeMode } from "../../ui/theme/tokens.js";
+import type { BarEntryId } from "../../ui/actions/ui-bars.js";
+import { uiAction } from "../../ui/actions/ui-actions.js";
+import { uiText } from "../../i18n/ui-text.js";
+import { shortcutLabel } from "../../application/app-menu-model.js";
+import type { DesktopPlatform } from "../../domain/capabilities.js";
+import type { DesignBarVerb, DesignPreviewBarProps } from "./DesignPreviewBar.js";
+
+export function notesLabel(shown: boolean): string {
+  return uiText(shown ? "designNotes.hide" : "designNotes.show");
+}
+
+/** The page's zoom chords for the tooltip: in, out, reset. */
+function zoomChords(platform: DesktopPlatform): string {
+  return ["+", "−", "0"].map((key) => shortcutLabel({ mods: ["mod"], key }, platform)).join(" ");
+}
+
+export interface BarButtonContext {
+  mode: ThemeMode;
+  platform: DesktopPlatform;
+  props: DesignPreviewBarProps;
+  /** The buttons show no words at this width. */
+  iconsOnly: boolean;
+  /** Which menu of the bar is open (its button reads expanded). */
+  openMenu: string | undefined;
+  onMenu: (id: "device" | "present", target: HTMLElement) => void;
+}
+
+/** One of the bar's buttons by contract id; null for an id that is no button or an optional one the page lacks. */
+export function BarButton(props: { id: BarEntryId; ctx: BarButtonContext }): JSX.Element | null {
+  const { ctx } = props;
+  const { mode } = ctx;
+  const text = (label: string): string | undefined => (ctx.iconsOnly ? undefined : label);
+  const bar = ctx.props;
+  switch (props.id) {
+    case "device": {
+      const device = bar.device;
+      const label = device?.text ?? uiText("design.menus.fit");
+      return (
+        <ToolbarButton
+          mode={mode}
+          label={uiText("design.bar.device", { name: label })}
+          title={uiText("design.bar.deviceHelp", { keys: zoomChords(ctx.platform) })}
+          glyph={device?.glyph ?? "grid-corners"}
+          text={text(label)}
+          menu
+          disabled={!device}
+          aria-expanded={ctx.openMenu === "device"}
+          onClick={(event) => ctx.onMenu("device", event.currentTarget)}
+        />
+      );
+    }
+    case "undo": {
+      const { undo } = bar;
+      return (
+        <ToolbarButton
+          mode={mode}
+          label={uiText("designRefine.history.undo")}
+          glyph="arrow-u-up-left"
+          disabled={!undo || undo.disabled}
+          onClick={undo?.onUndo}
+        />
+      );
+    }
+    case "redo": {
+      const { redo } = bar;
+      return (
+        <ToolbarButton
+          mode={mode}
+          label={uiText("designRefine.history.redo")}
+          glyph="arrow-u-up-right"
+          disabled={!redo || redo.disabled}
+          onClick={redo?.onRedo}
+        />
+      );
+    }
+    case "design.present": {
+      const { present } = bar;
+      const label = present?.disabledReason ?? uiAction("design.present").label;
+      return (
+        <ToolbarButton
+          mode={mode}
+          label={label}
+          glyph={uiAction("design.present").glyph}
+          text={text(uiAction("design.present").label)}
+          pressed={present?.pressed ?? false}
+          disabled={!present || Boolean(present.disabledReason)}
+          {...(present?.menu ? { "aria-haspopup": "menu" as const } : {})}
+          onClick={(event) =>
+            present?.menu ? ctx.onMenu("present", event.currentTarget) : present?.onClick()
+          }
+        />
+      );
+    }
+    default:
+      return null;
+  }
+}
+
+function verbEntry(id: string, label: string, icon: string, verb: DesignBarVerb): MenuEntry {
+  return {
+    kind: "item",
+    id: `verb:${id}`,
+    label: verb.pressed ? uiText("design.bar.verbOn", { label }) : label,
+    icon,
+    disabled: Boolean(verb.disabledReason),
+    onSelect: verb.onClick
+  };
+}
+
+/** The rows a folded button leaves in the "…" menu (none for a button the page lacks). */
+export function foldedRows(id: BarEntryId, bar: DesignPreviewBarProps): MenuEntry[] {
+  switch (id) {
+    case "device":
+      return bar.device
+        ? [
+            { kind: "header", id: "verb:device", label: uiText("design.bar.menuDevice") },
+            ...bar.device.entries
+          ]
+        : [];
+    case "design.present":
+      if (!bar.present) return [];
+      return bar.present.menu
+        ? bar.present.menu
+        : [
+            verbEntry(
+              "present",
+              uiAction("design.present").label,
+              uiAction("design.present").glyph,
+              bar.present
+            )
+          ];
+    default:
+      return [];
+  }
+}
+
+/** The overflow's Notes row: shows or hides a deck's speaker notes; none for a page that is no deck. */
+export function notesRow(bar: DesignPreviewBarProps): MenuEntry[] {
+  const { notes } = bar;
+  if (!notes) return [];
+  return [
+    {
+      kind: "item",
+      id: "verb:notes",
+      label: notesLabel(notes.shown),
+      icon: "note-pencil",
+      onSelect: notes.onToggle
+    }
+  ];
+}

@@ -1,0 +1,231 @@
+/**
+ * MCP wire model (`listMcpServers` / connector catalog rows), the action
+ * port `McpView` consumes, and the defensive readers + JSON validation the
+ * add/edit panels share. Malformed rows are dropped, never guessed.
+ */
+import { isRecord } from "../../domain/is-record.js";
+import { uiText } from "../../i18n/ui-text.js";
+
+export interface McpToolEntry {
+  name: string;
+  description: string;
+  enabled: boolean;
+}
+
+export interface McpServerEntry {
+  name: string;
+  transport: string;
+  enabled: boolean;
+  scope?: string;
+  bundled: boolean;
+  connected?: boolean;
+  /** A stored sign-in cannot be used and nobody asked for a new one (wire `needsSignIn`). */
+  needsSignIn?: boolean;
+  /** Why: `not_signed_in`, `token_rejected` or `key_store_locked`. */
+  signInReason?: string;
+  /** Why an enabled server is not connected, from the runtime's health record (wire `connectError`). */
+  connectError?: string;
+  /** A project's server held back until the running chat finishes (wire `awaitsIdleChat`). */
+  awaitsIdleChat?: boolean;
+  url?: string;
+  command?: string;
+  /** Stdio server starts in the project folder (`startInProject` in the user's mcp.json). */
+  startInProject?: boolean;
+  /** Bundled surface allow-list (`["code"]` → CODE badge, Swift `isCodeOnlyBundled`). */
+  surfaces?: string[];
+  /** Per-tool deny list (server config, runtime `setMcpDisabledTools`). */
+  disabledTools?: string[];
+  /** Live tool inventory + leftover deny-listed names (`mcp-tool-policy`). */
+  tools?: McpToolEntry[];
+}
+
+export interface McpConnectorEntry {
+  id: string;
+  /** mcp.json server name (Swift `McpConnectorCatalogEntry.name`). */
+  name: string;
+  title: string;
+  subtitle: string;
+  vendor: string;
+  auth: string;
+  kind: string;
+  json: string;
+  /** Official vendor mark SVG from the runtime connector catalog. */
+  iconSvg?: string;
+}
+
+export interface McpActions {
+  list: () => Promise<McpServerEntry[]>;
+  toggle: (name: string, enabled: boolean) => Promise<boolean>;
+  /** Explicit per-server reconnect (canonical `reconnectMcpServer` IPC). */
+  reconnect: (name: string) => Promise<boolean>;
+  /** Canonical `updateMcpServer` — JSON + scope of the edited server. */
+  update: (name: string, json: string, scope?: string) => Promise<boolean>;
+  /** Canonical `setMcpDisabledTools` per-tool deny list (bundled included). */
+  setDisabledTools: (name: string, disabledTools: string[]) => Promise<boolean>;
+  addJson: (
+    json: string,
+    scope: "global" | "project",
+    options?: { waitForAttach?: boolean }
+  ) => Promise<boolean>;
+  remove: (name: string) => Promise<boolean>;
+  connectors: () => Promise<McpConnectorEntry[]>;
+  /** Side-effect-free `probeMcpServer` ("Test connection") for pasted JSON. */
+  probe?: (json: string) => Promise<McpProbeSummary>;
+}
+
+/** Runtime presentation scalars of a probe (`mcp-preflight-summary.ts`) — rendered verbatim. */
+export interface McpProbeSummary {
+  headline: string;
+  tone: "ok" | "attention" | "error";
+  lines: string[];
+}
+
+export function readMcpProbeSummary(value: unknown): McpProbeSummary | null {
+  if (!isRecord(value) || typeof value.headline !== "string") return null;
+  const tone = value.tone === "ok" || value.tone === "attention" ? value.tone : "error";
+  const lines = Array.isArray(value.lines)
+    ? value.lines.filter((line): line is string => typeof line === "string")
+    : [];
+  return { headline: value.headline, tone, lines };
+}
+
+/** The one quiet status of a connector that needs a sign-in; null for every other row (Swift `signInStatus`). */
+export function mcpSignInStatus(server: McpServerEntry): string | null {
+  if (server.needsSignIn !== true) return null;
+  return uiText(
+    server.signInReason === "key_store_locked"
+      ? "mcp.rows.signInUnavailable"
+      : "mcp.rows.needsSignIn"
+  );
+}
+
+/** Enabled, but the live bridge lists nothing and no sign-in is pending — the one state a reconnect can fix (Swift `needsReconnect`). */
+export function mcpNeedsReconnect(server: McpServerEntry): boolean {
+  return server.enabled && server.connected === false && server.needsSignIn !== true;
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+export function readMcpServer(value: unknown): McpServerEntry | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.name !== "string" || value.name.length === 0) return null;
+  return {
+    name: value.name,
+    transport: typeof value.transport === "string" ? value.transport : "stdio",
+    enabled: value.enabled === true,
+    bundled: value.bundled === true,
+    ...(optionalString(value.scope) ? { scope: value.scope as string } : {}),
+    ...(typeof value.connected === "boolean" ? { connected: value.connected } : {}),
+    ...(value.awaitsIdleChat === true ? { awaitsIdleChat: true } : {}),
+    ...(value.needsSignIn === true ? { needsSignIn: true } : {}),
+    ...(optionalString(value.signInReason) ? { signInReason: value.signInReason as string } : {}),
+    ...(optionalString(value.connectError) ? { connectError: value.connectError as string } : {}),
+    ...(optionalString(value.url) ? { url: value.url as string } : {}),
+    ...(optionalString(value.command) ? { command: value.command as string } : {}),
+    ...(value.startInProject === true ? { startInProject: true } : {}),
+    ...(Array.isArray(value.surfaces)
+      ? {
+          surfaces: (value.surfaces as unknown[]).filter(
+            (surface): surface is string => typeof surface === "string"
+          )
+        }
+      : {}),
+    ...(Array.isArray(value.disabledTools)
+      ? {
+          disabledTools: (value.disabledTools as unknown[]).filter(
+            (tool): tool is string => typeof tool === "string"
+          )
+        }
+      : {}),
+    ...(Array.isArray(value.tools) ? { tools: readMcpTools(value.tools) } : {})
+  };
+}
+
+function readMcpTools(raw: unknown[]): McpToolEntry[] {
+  return raw
+    .filter(isRecord)
+    .filter((entry) => typeof entry.name === "string")
+    .map((entry) => ({
+      name: entry.name as string,
+      description: typeof entry.description === "string" ? entry.description : "",
+      enabled: entry.enabled === true
+    }));
+}
+
+export function readMcpConnector(value: unknown): McpConnectorEntry | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.id !== "string" || typeof value.title !== "string") return null;
+  if (typeof value.json !== "string" || value.json.length === 0) return null;
+  return {
+    id: value.id,
+    name: typeof value.name === "string" && value.name.length > 0 ? value.name : value.id,
+    title: value.title,
+    subtitle: typeof value.subtitle === "string" ? value.subtitle : "",
+    vendor: typeof value.vendor === "string" ? value.vendor : "",
+    auth: typeof value.auth === "string" ? value.auth : "",
+    kind: typeof value.kind === "string" ? value.kind : "",
+    json: value.json,
+    ...(typeof value.iconSvg === "string" && value.iconSvg.trim().startsWith("<svg")
+      ? { iconSvg: value.iconSvg }
+      : {})
+  };
+}
+
+/**
+ * Prefill for the edit sheet (Swift `McpServerInfo.editableJSON`): the single
+ * server object in the paste-accepted format the manager re-normalises.
+ */
+export function editableServerJson(server: McpServerEntry): string {
+  const config: Record<string, unknown> = { transport: server.transport };
+  if (server.command) config.command = server.command;
+  if (server.url) config.url = server.url;
+  if (server.startInProject) config.startInProject = true;
+  if (server.disabledTools && server.disabledTools.length > 0) {
+    config.disabledTools = server.disabledTools;
+  }
+  return JSON.stringify({ mcpServers: { [server.name]: config } }, null, 2);
+}
+
+function parseFirstServer(
+  json: string
+): { document: unknown; config: Record<string, unknown> } | null {
+  try {
+    const document: unknown = JSON.parse(json);
+    if (!isRecord(document) || !isRecord(document.mcpServers)) return null;
+    const first = Object.values(document.mcpServers)[0];
+    return isRecord(first) ? { document, config: first } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether the edited server JSON asks to start in the project folder. */
+export function readStartInProject(json: string): boolean {
+  return parseFirstServer(json)?.config.startInProject === true;
+}
+
+/** The edited JSON with `startInProject` set or removed; unparseable JSON comes back unchanged. */
+export function withStartInProject(json: string, on: boolean): string {
+  const parsed = parseFirstServer(json);
+  if (!parsed) return json;
+  if (on) parsed.config.startInProject = true;
+  else delete parsed.config.startInProject;
+  return JSON.stringify(parsed.document, null, 2);
+}
+
+/** Validate an add-server payload before it reaches the runtime. */
+export function validateServerJson(json: string): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return uiText("mcp.validation.invalidJson");
+  }
+  if (!isRecord(parsed) || !isRecord(parsed.mcpServers)) {
+    return uiText("mcp.validation.expectedMap");
+  }
+  if (Object.keys(parsed.mcpServers).length === 0) return uiText("mcp.validation.noServers");
+  return null;
+}

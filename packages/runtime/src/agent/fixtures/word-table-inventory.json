@@ -1,0 +1,335 @@
+{
+  "reviewed": "2026-10-07",
+  "files": {
+    "agent/chat-language-quality.ts": {
+      "count": 6,
+      "kind": "language-id",
+      "note": "detectTextLanguage function words — output locale only"
+    },
+    "agent/context-epoch/sources/folder.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/contracts/scanner.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/formatters/tool-results.ts": {
+      "count": 2,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/greenfield-task-detection.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/harness-stop.ts": {
+      "count": 2,
+      "kind": "harness-vocabulary",
+      "note": "Mokun's own stop lines and their arg decoder (exact inverse of the HARNESS_STOP_* renderers, round-trip pinned) — reviewed 2026-10-10"
+    },
+    "agent/orchestrator/context-bridge-render.ts": {
+      "count": 1,
+      "kind": "harness-vocabulary",
+      "note": "bridge section format the harness asks for"
+    },
+    "agent/orchestrator/context-bridge.ts": {
+      "count": 2,
+      "kind": "harness-vocabulary",
+      "note": "bridge section format the harness asks for"
+    },
+    "agent/orchestrator/control-notice-heads.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "the harness's own notice-head tokens, kept equal to the source by control-markers.inventory.test.ts"
+    },
+    "agent/orchestrator/discovery-craft-policy.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/orchestrator/phases/done-check-baseline.ts": {
+      "count": 2,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/orchestrator/provider-context-rejection.ts": {
+      "count": 1,
+      "kind": "tool-output",
+      "note": "provider context-overflow errors"
+    },
+    "agent/orchestrator/recovery-mode-builders.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/orchestrator/sub-agent-partial.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/orchestrator/tool-progress-classes.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool-name lists (the workspace discovery / research / mutation classes)"
+    },
+    "agent/orchestrator/tool-result-budget.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/orchestrator/turn-state-machine.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/parameter-description-shortener.ts": {
+      "count": 1,
+      "kind": "harness-vocabulary",
+      "note": "Mokun's own English tool descriptions"
+    },
+    "agent/presentation/display-catalog/step-phrases.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "the step display field names (title / subtitle / summary) — reviewed 2026-10-10"
+    },
+    "agent/project-map/map-path-sanitizer.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "build-output directory names (node_modules / .next / dist / build) — spec markers retired 2026-10-07"
+    },
+    "agent/project-map/stack-profiles.ts": {
+      "count": 5,
+      "kind": "code-or-enum",
+      "note": "project file paths per stack (App.xcodeproj/project.pbxproj is one file, not a directory) — reviewed 2026-11-28"
+    },
+    "agent/provenance/artifact-network-policy.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/provenance/shell-retrieval.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "curl/wget retrieval flag list (CLI tokens, not words) — reviewed 2026-10-08"
+    },
+    "agent/provenance/shell-sink-hosts.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "curl/wget option names that take a value (CLI tokens, not words) — reviewed 2026-10-30"
+    },
+    "agent/session-manifest.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool names the peer line may name (send_session_message, read_session)"
+    },
+    "agent/sub-agent/sub-agent-executor-turns.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/workplan/store.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "design/design-project.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "design output type ids (deck / website / dashboard …) — identifiers, reviewed 2026-10-10"
+    },
+    "embeddings/calibrate-contrastive-intent.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "calibration runner rows, not runtime"
+    },
+    "hooks/hook-script-option-specs.ts": {
+      "count": 3,
+      "kind": "code-or-enum",
+      "note": "command-line option and subcommand tokens of interpreters, wrappers and launchers"
+    },
+    "ipc/artifact-files.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "models/vision-serving-capability.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "project-knowledge/project-knowledge-chunking.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "provider/provider-errors.ts": {
+      "count": 1,
+      "kind": "tool-output",
+      "note": "provider error strings"
+    },
+    "provider/wire-support-evidence.ts": {
+      "count": 1,
+      "kind": "tool-output",
+      "note": "provider field names"
+    },
+    "replay/redaction.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "skills/skill-build-recovery.ts": {
+      "count": 2,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/browser-pane/browser-pane-snapshot.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "ARIA role tokens of the Playwright aria snapshot — reviewed 2026-10-31"
+    },
+    "tools/deck-table-script.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "NON_TEXT: DOM tag names of non-text elements, which keep a cell from being native table text"
+    },
+    "tools/definitions/artifact-create-tool-schemas.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/definitions/artifact-spec-schemas.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/definitions/edit-document-tools.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/definitions/handlers/project-knowledge-tool-handlers.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/definitions/handlers/shell/shell-result-interpretation.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/definitions/handlers/web-fetch-engine.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/definitions/presentation-tools.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/definitions/workplan-tools.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/document-block-fields.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/document-block-inventory.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/document/deliverable-figures-check.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "anchor-line tokens extractDocumentArtifact writes itself ([table=1], [slide …]) — tool output, reviewed 2026-11-01"
+    },
+    "tools/git-workflow-policy.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/office-edit/pdf-ops.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/phosphor-icon-names.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/presentation-ooxml-extras.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/presentation-spec-normalizer.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/shell-governance.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/shell-live-probe.ts": {
+      "count": 2,
+      "kind": "code-or-enum",
+      "note": "curl option names and docker / kubectl verbs: CLI tokens, no human language — reviewed 2026-11-13"
+    },
+    "tools/runnable-preflight.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "python -W ignore -m compileall argv: CLI tokens and source folder names, no human language — reviewed 2026-11-28"
+    },
+    "tools/shell-sandbox/denial-signatures.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "literal denial output of named tools (libc, JDK, Go, npm, pip, git, RubyGems) — reviewed 2026-11-12"
+    },
+    "tools/stack-bootstrap/executor-ecosystems.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/test-environment.ts": {
+      "count": 3,
+      "kind": "code-or-enum",
+      "note": "program names and process / daemon / .NET host runtime error output — tool output only, never user text — reviewed 2026-11-28"
+    },
+    "tools/tool-arg-text-keys.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "tools/tool-effects-read-only.ts": {
+      "count": 2,
+      "kind": "code-or-enum",
+      "note": "builtin tool names: the file-listing search tools and the read-only tools whose output carries no file content (tool identifiers, not human words) — reviewed 2026-11-07"
+    },
+    "tools/workspace-asset-integration-check.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    },
+    "agent/presentation/turn-presentation-reconstruct.ts": {
+      "count": 1,
+      "kind": "harness-vocabulary",
+      "note": "legacy Mokun placeholders"
+    },
+    "tools/project-verify-result.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
+    }
+  }
+}

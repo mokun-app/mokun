@@ -1,0 +1,55 @@
+{
+  "colors": {
+    "#ffffff": "bg",
+    "#1a1714": "fg",
+    "#6c6660": "muted",
+    "#ebe6dd": "border",
+    "#e98425": "accent",
+    "#ff6b3d": "accent-hover",
+    "#f5efe4": "surface-warm",
+    "#fef9ee": "color-mix(in oklab, var(--surface-warm) 60%, var(--bg))",
+    "#0e0d0c": "oklch(from var(--fg) calc(l * 0.7) c h)",
+    "#050403": "oklch(from var(--fg) calc(l * 0.25) c h)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#211d18": "color-mix(in oklab, var(--fg) 96%, var(--bg))",
+    "#2b251f": "color-mix(in oklab, var(--fg) 93%, var(--bg))",
+    "#ff7a52": "oklch(from var(--accent) 0.728 0.172 calc(h - 20))",
+    "#f0b54a": "oklch(from var(--accent) 0.809 0.139 calc(h + 22))",
+    "#b08bf2": "oklch(from var(--accent) 0.713 0.15 calc(h + 242))",
+    "#6cba5b": "oklch(from var(--accent) 0.717 0.151 calc(h + 83))",
+    "#e76aae": "oklch(from var(--accent) 0.694 0.172 calc(h + 292))",
+    "#4a86e9": "oklch(from var(--accent) 0.629 0.162 calc(h + 203))",
+    "#ffe1d9": "color-mix(in oklab, oklch(from var(--accent) 0.728 0.172 calc(h - 20)) 22%, var(--bg))",
+    "#ffe9bf": "color-mix(in oklab, oklch(from var(--accent) 0.809 0.139 calc(h + 22)) 28%, var(--bg))",
+    "#f3e6ff": "color-mix(in oklab, oklch(from var(--accent) 0.713 0.15 calc(h + 242)) 18%, var(--bg))",
+    "#d2eecb": "color-mix(in oklab, oklch(from var(--accent) 0.717 0.151 calc(h + 83)) 28%, var(--bg))",
+    "#ffd6f1": "color-mix(in oklab, oklch(from var(--accent) 0.694 0.172 calc(h + 292)) 24%, var(--bg))",
+    "#d6e7ff": "color-mix(in oklab, oklch(from var(--accent) 0.629 0.162 calc(h + 203)) 22%, var(--bg))",
+    "#ffd2bb": "color-mix(in oklab, oklch(from var(--accent) 0.728 0.172 calc(h - 20)) 36%, var(--bg))"
+  },
+  "fonts": {
+    "Instrument Serif": "display",
+    "Inter": "body",
+    "IBM Plex Mono": "mono"
+  },
+  "contexts": {
+    ".cover .eyebrow": {
+      "#fef9ee@60%": "fade(color-mix(in oklab, var(--surface-warm) 60%, var(--bg)), 60%)"
+    },
+    ".cover p.lede": {
+      "#fef9ee@62%": "fade(color-mix(in oklab, var(--surface-warm) 60%, var(--bg)), 62%)"
+    },
+    ".cover .tip b": {
+      "#fef9ee@70%": "fade(color-mix(in oklab, var(--surface-warm) 60%, var(--bg)), 70%)"
+    },
+    ".cover .next-peek": {
+      "#fef9ee@60%": "fade(color-mix(in oklab, var(--surface-warm) 60%, var(--bg)), 60%)"
+    },
+    ".cover h1 .accent": {
+      "var(--accent)": "system(color-mix(in oklab, var(--accent), var(--bg) 70%), accent)"
+    },
+    ".q .meta": {
+      "opacity": "system(1, 0.7)"
+    }
+  }
+}

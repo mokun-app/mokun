@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "redaction": {
+    "content": "omitted",
+    "secrets": "omitted",
+    "imageBytes": "omitted",
+    "source": "Provider-Wire-Layout-Audit-2026-08-14"
+  },
+  "replays": [
+    {
+      "id": "strict-local-mid-history-system",
+      "sourceSession": "00000000-0000-4000-8000-000000000001",
+      "provider": "local-serving-stack",
+      "model": "strict-local-model",
+      "endpoint": "http://redacted/v1",
+      "roles": ["system", "user", "assistant", "system", "user", "assistant"],
+      "controlRows": ["resume-marker", "provider-error"],
+      "messageCount": 6,
+      "toolCount": 20,
+      "payloadBytes": { "observedMin": 37000, "observedMax": 39000 },
+      "validation": {
+        "result": "rejected-by-provider",
+        "errorClass": "late-system-message"
+      }
+    },
+    {
+      "id": "payload-pressure-97-messages",
+      "sourceSession": "00000000-0000-4000-8000-000000000002",
+      "provider": "local-serving-stack",
+      "model": "local-model",
+      "endpoint": "http://redacted/v1",
+      "roles": ["system", "user", "assistant", "tool"],
+      "messageCount": 97,
+      "toolCount": 0,
+      "payloadBytes": { "observedExact": 225000 },
+      "validation": { "result": "not-recorded" }
+    },
+    {
+      "id": "payload-pressure-99-messages",
+      "sourceSession": "00000000-0000-4000-8000-000000000002",
+      "provider": "local-serving-stack",
+      "model": "local-model",
+      "endpoint": "http://redacted/v1",
+      "roles": ["system", "user", "assistant", "tool"],
+      "messageCount": 99,
+      "toolCount": 0,
+      "payloadBytes": { "observedExact": 220000 },
+      "validation": { "result": "not-recorded" }
+    },
+    {
+      "id": "image-transport-pressure",
+      "sourceSession": "00000000-0000-4000-8000-000000000003",
+      "provider": "hosted-openai-compatible",
+      "model": "multimodal-model",
+      "endpoint": "https://redacted/v1",
+      "roles": ["system", "user"],
+      "messageCount": 3,
+      "toolCount": 0,
+      "image": {
+        "count": 1,
+        "mediaType": "image/jpeg",
+        "encodedBytesObserved": 823000,
+        "bytes": "omitted"
+      },
+      "payloadBytes": { "observedExact": 823000 },
+      "validation": { "result": "not-recorded" }
+    }
+  ],
+  "baseline": {
+    "providerRejectionCounts": {
+      "status": "partial",
+      "knownLayoutRejections": 1,
+      "evidence": "The audit confirms one strict-template rejection; no complete capture is available."
+    },
+    "streamRetries": {
+      "status": "blocked",
+      "value": null,
+      "missingEvidence": "A fresh single-process provider capture with retry telemetry."
+    },
+    "promptBytes": {
+      "status": "partial",
+      "observedPayloadBytes": [37000, 39000, 160000, 203000, 220000, 225000, 262000, 268000, 823000]
+    },
+    "cacheReuse": {
+      "status": "blocked",
+      "value": null,
+      "missingEvidence": "A fresh KV truth capture before the provider-layout changes."
+    }
+  }
+}

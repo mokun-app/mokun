@@ -1,0 +1,207 @@
+import {
+  PROVIDER_REGISTRY,
+  providerFieldLayout,
+  chatgptPlanSession,
+  customProviderWireId,
+  listCustomProviderSlots,
+  LEGACY_CUSTOM_SLOT_ID,
+  buildResetSettings,
+  defaultProviderId,
+  removeProviderFromSettings,
+  describeProjectHooks,
+  saveTrustedProjectHooksJson,
+  trustImportedHooks,
+  loadCommandFiles,
+  listSkillHookApprovals,
+  revokeSkillHookApproval,
+  type IpcServerDeps
+} from "@mokun/runtime";
+import { permissionRulesIpcDeps } from "./permission-settings-wiring.js";
+import { setupShareIpcDeps } from "./setup-share-wiring.js";
+import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { clearSwitchOverrides } from "./app-switches.js";
+import {
+  projectSettingsFor,
+  projectSettingsRoot,
+  switchOverrideRoot
+} from "./provider-bootstrap.js";
+import type { SettingsUpdater } from "./settings-apply.js";
+
+type SettingsCallOptions = Parameters<NonNullable<IpcServerDeps["updateSettings"]>>[1];
+
+/**
+ * The project folder a settings call stores its project-scoped keys for;
+ * undefined is the app. A named chat project is a project unless the call says
+ * `scope: "global"`; the shared space and the code workspace are a project
+ * only when the call says `scope: "project"`.
+ */
+function settingsProject(ctx: GuiRuntimeContext, options: SettingsCallOptions): string | undefined {
+  if (options?.scope === "global") return undefined;
+  if (options?.scope !== "project") return projectSettingsRoot(ctx, options?.workspaceRoot);
+  const project = switchOverrideRoot(ctx, explicitProjectRoot(ctx, options.workspaceRoot));
+  if (!project) throw new Error('scope "project" needs the project it belongs to (workspaceRoot)');
+  return project;
+}
+
+/** A code runtime serves one project: `scope: "project"` without a root is that workspace. */
+function explicitProjectRoot(ctx: GuiRuntimeContext, root: string | undefined): string | undefined {
+  return root || (ctx.isChatMode ? undefined : ctx.workspaceRoot);
+}
+
+function providerFieldRows(meta: (typeof PROVIDER_REGISTRY)[keyof typeof PROVIDER_REGISTRY]) {
+  const layout = providerFieldLayout(meta);
+  if (layout.fields.length === 0) return {};
+  return {
+    credentialFields: layout.fields,
+    ...(layout.notice ? { providerNotice: layout.notice } : {})
+  };
+}
+
+function listProviderRows(ctx: GuiRuntimeContext) {
+  const settings = ctx.settings;
+  const live = defaultProviderId(settings);
+  const registry = Object.values(PROVIDER_REGISTRY).map((p) => ({
+    id: p.id,
+    name: p.name,
+    description: p.description,
+    isLocal: p.isLocal,
+    requiresApiKey: p.requiresApiKey,
+    defaultBaseUrl: p.defaultBaseUrl,
+    docsUrl: p.docsUrl ?? null,
+    isActive: live === p.id || (p.id === "custom" && live === "custom"),
+    ...(p.keyedCredentials ? { keyedCredentials: true } : {}),
+    ...(p.signIn ? { signIn: p.signIn } : {}),
+    ...(p.baseUrlChoices ? { baseUrlChoices: p.baseUrlChoices } : {}),
+    ...providerFieldRows(p)
+  }));
+  const extras = listCustomProviderSlots(settings)
+    .filter((slot) => slot.id !== LEGACY_CUSTOM_SLOT_ID)
+    .map((slot) => {
+      const id = customProviderWireId(slot.id);
+      return {
+        id,
+        name: slot.name || "Custom",
+        description: "Any OpenAI-compatible endpoint",
+        isLocal: false,
+        requiresApiKey: false,
+        defaultBaseUrl: slot.baseUrl,
+        docsUrl: null as string | null,
+        isActive: live === id
+      };
+    });
+  return { providers: [...registry, ...extras] };
+}
+
+/** Settings reads and serialized updates, providers, project hooks, permission rules, setup share. */
+export function settingsIpcDeps(
+  ctx: GuiRuntimeContext,
+  settingsUpdater: SettingsUpdater
+): Pick<
+  IpcServerDeps,
+  | "getSettings"
+  | "updateSettings"
+  | "resetSettings"
+  | "removeProvider"
+  | "gatewayForProvider"
+  | "discoverProviderModels"
+  | "getProjectHooks"
+  | "listCommandFiles"
+  | "updateProjectHooks"
+  | "trustImportedHooks"
+  | "listSkillHookTrust"
+  | "revokeSkillHookTrust"
+  | "listProviders"
+  | "chatgptPlan"
+  | "getPermissionRules"
+  | "editPermissionRule"
+  | "setupShare"
+  | "claudePlugins"
+> {
+  let settingsUpdateQueue: Promise<void> = Promise.resolve();
+  const enqueueUpdate = async (apply: () => Promise<void>): Promise<void> => {
+    const run = settingsUpdateQueue.then(apply, apply);
+    settingsUpdateQueue = run.then(
+      () => undefined,
+      () => undefined
+    );
+    await run;
+  };
+  return {
+    getSettings: (options) => {
+      settingsUpdater.syncInMemorySettingsFromGlobalProvider();
+      const root =
+        options?.scope === "global"
+          ? undefined
+          : options?.scope === "project"
+            ? explicitProjectRoot(ctx, options.workspaceRoot)
+            : options?.workspaceRoot;
+      return { ...projectSettingsFor(ctx, root) };
+    },
+    updateSettings: (nextSettings, options) => {
+      const project = settingsProject(ctx, options);
+      return enqueueUpdate(async () => {
+        await (project
+          ? settingsUpdater.applyProjectSettingsUpdate(project, nextSettings, options)
+          : settingsUpdater.applySettingsUpdate(nextSettings, options));
+        // After the save: a cleared override must not be stored again by the settings it came with.
+        if (project && options?.clearOverrides?.length) {
+          clearSwitchOverrides(ctx, project, options.clearOverrides);
+        }
+      });
+    },
+    resetSettings: async () => {
+      const next = buildResetSettings(ctx.settings);
+      await enqueueUpdate(() =>
+        settingsUpdater.applySettingsUpdate(next, { replaceAllowedCommands: true })
+      );
+      return { ...ctx.settings };
+    },
+    removeProvider: async (provider) => {
+      let switchedTo: { provider: string; model: string } | null = null;
+      await enqueueUpdate(async () => {
+        settingsUpdater.syncInMemorySettingsFromGlobalProvider();
+        const before = ctx.settings;
+        await settingsUpdater.applySettingsUpdate(removeProviderFromSettings(before, provider));
+        const live = {
+          provider: defaultProviderId(ctx.settings),
+          model: (ctx.settings.defaultModel ?? "").trim()
+        };
+        const moved =
+          live.provider !== defaultProviderId(before) ||
+          live.model !== (before.defaultModel ?? "").trim();
+        switchedTo = moved && live.provider && live.model ? live : null;
+      });
+      return { switchedTo };
+    },
+    gatewayForProvider: (provider: string) => ctx.roleGateways.gatewayForProvider(provider),
+    discoverProviderModels: async (provider: string) =>
+      (await ctx.modelDiscovery.discover({ provider, trigger: "explicit" })).models,
+    getProjectHooks: () => describeProjectHooks(ctx.configDir, ctx.workspaceRoot),
+    ...permissionRulesIpcDeps(ctx),
+    ...setupShareIpcDeps(ctx),
+    listCommandFiles: () =>
+      ctx.isChatMode
+        ? []
+        : loadCommandFiles({ workspaceRoot: ctx.workspaceRoot, configDir: ctx.configDir }),
+    // A Settings save is the user's consent to exactly the saved hooks config
+    // (local clients only — `updateProjectHooks` is high-risk for companions).
+    updateProjectHooks: (json: string) => {
+      const payload = saveTrustedProjectHooksJson(ctx.configDir, ctx.workspaceRoot, json);
+      ctx.hookRunner?.reload();
+      return payload;
+    },
+    // The local user approved the imported Claude hooks they were shown.
+    trustImportedHooks: (hooksHash: string) => {
+      const payload = trustImportedHooks(ctx.configDir, ctx.workspaceRoot, hooksHash);
+      ctx.hookRunner?.reload();
+      return payload;
+    },
+    // Skill-hook approvals live in the user's config dir, keyed by the hook
+    // runner's workspace (revoke is high-risk for companions).
+    listSkillHookTrust: () => listSkillHookApprovals(ctx.workspaceRoot, ctx.configDir),
+    revokeSkillHookTrust: (skillId: string) =>
+      revokeSkillHookApproval(ctx.workspaceRoot, skillId, ctx.configDir),
+    listProviders: () => listProviderRows(ctx),
+    chatgptPlan: chatgptPlanSession()
+  };
+}

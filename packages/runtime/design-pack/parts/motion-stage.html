@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-duration="7">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Film title</title>
+<style>
+  @layer defaults {
+    :root {
+      /* The stage size: the only place to change it (1080 × 1920 portrait, 1080 × 1080 square). */
+      --stage-w: 1920px;
+      --stage-h: 1080px;
+      --bg: #101216;
+      --fg: #f5f3ee;
+      --accent: #ff8a3d;
+      --font-body: system-ui, sans-serif; /* the film's own font */
+    }
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: oklch(from var(--bg) 0 0 h); }
+  /* Never shrinks, never reflows: the fit script scales it about its top-left corner. */
+  #stage {
+    position: absolute; left: 0; top: 0;
+    width: var(--stage-w); height: var(--stage-h);
+    transform-origin: 0 0; overflow: hidden;
+    background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  }
+  #world, .scene, .center, #dots { position: absolute; inset: 0; }
+  /* The wrapper centres; Anime.js animates the inner element, so its transform never replaces the centring.
+     Centre with this grid (or margins), never with translate(-50%) on an element the timeline moves. */
+  .center { display: grid; place-items: center; text-align: center; }
+  /* Scenes after the first start hidden here; the first scene is the poster and is visible at frame 0. */
+  #s2 { opacity: 0; }
+  .title { margin: 0; font-size: 150px; line-height: 1.05; font-weight: 700; text-wrap: balance; }
+  .stat { font-size: 360px; font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .caption { margin: 24px 0 0; font-size: 48px; }
+  .logo { position: absolute; left: 80px; top: 64px; height: 72px; } /* delete this line when the brief has no logo */
+  .controls { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 8px; opacity: 0; }
+  body:hover .controls, .controls:focus-within { opacity: 1; }
+  .controls button { font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--fg); color: var(--bg); cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="stage" data-mokun-stage>
+  <!-- Camera target: MokunMotion.camera(document.getElementById("world"), { width: 1920, height: 1080 }) -->
+  <canvas id="dots" width="1920" height="1080"></canvas> <!-- a canvas layer: drawn from the timeline's time (script below) -->
+  <div id="world">
+    <section class="scene" id="s1">
+      <!-- .center only centres. Animate the inner element (.title), never this wrapper. -->
+      <div class="center"><h1 class="title">The headline of the film</h1></div>
+    </section>
+    <section class="scene" id="s2">
+      <div class="center">
+        <div><div class="stat"><span id="count">0</span>+</div><p class="caption">What the number stands for</p></div>
+      </div>
+    </section>
+  </div>
+  <!-- Put the attached logo file in assets/ and name it here. -->
+  <img class="logo" src="assets/logo.svg" alt="" />
+</div>
+<div class="controls">
+  <button type="button" id="toggle" aria-label="Pause or resume">Pause</button>
+  <button type="button" id="replay" aria-label="Replay from the start">Replay</button>
+</div>
+
+<script src="vendor/anime.umd.min.js"></script>
+<script src="vendor/motion-kit.js"></script>
+<script>
+  const stage = document.getElementById("stage");
+  const W = stage.offsetWidth, H = stage.offsetHeight;
+  const fit = () => {
+    const k = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = "translate(" + (innerWidth - W * k) / 2 + "px, " + (innerHeight - H * k) / 2 + "px) scale(" + k + ")";
+  };
+  addEventListener("resize", fit);
+  fit();
+
+  // One paused timeline, times in ms. Replace the two scenes with the film's own.
+  const tl = anime.createTimeline({ autoplay: false });
+  tl.label("scene:intro", 0)
+    .add(".title", { y: [40, 0], duration: 900, ease: "outExpo" }, 0)
+    .add("#s1", { opacity: [1, 0], duration: 400, ease: "inQuad" }, 2600)
+    .label("scene:proof", 3000)
+    .add("#s2", { opacity: [0, 1], duration: 500 }, 3000)
+    // A counter runs on the timeline; a clock-driven one breaks the video export.
+    .add("#count", { innerHTML: [0, 1200], modifier: anime.utils.round(0), duration: 2000, ease: "outExpo" }, 3200)
+    .add({ duration: 1800 }); // closing hold: the length includes it
+
+  // A canvas is drawn by the clock: draw(t) is a pure function of the film's time t in seconds, with
+  // seeded random values made once outside it. No requestAnimationFrame loop, no Math.random().
+  const ctx = document.getElementById("dots").getContext("2d");
+  const rand = MokunMotion.random(7);
+  const dots = Array.from({ length: 60 }, () => ({ x: rand() * W, y: rand() * H, r: 4 + rand() * 10, v: 20 + rand() * 40 }));
+  MokunMotion.clock(tl, (t) => {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255, 138, 61, 0.35)"; // the --accent colour
+    for (const d of dots) {
+      ctx.beginPath();
+      ctx.arc(d.x, (d.y - d.v * t + H) % H, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }, tl.duration / 1000);
+
+  MokunMotion.register(tl); // last line of the build
+
+  document.getElementById("toggle").onclick = (e) => {
+    if (tl.paused) tl.resume(); else tl.pause();
+    e.target.textContent = tl.paused ? "Play" : "Pause";
+  };
+  document.getElementById("replay").onclick = () => tl.restart();
+</script>
+</body>
+</html>

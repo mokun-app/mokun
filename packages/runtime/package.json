@@ -1,0 +1,85 @@
+{
+  "name": "@mokun/runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ipc/browser": {
+      "types": "./dist/ipc/browser.d.ts",
+      "default": "./dist/ipc/browser.js"
+    }
+  },
+  "dependencies": {
+    "@anthropic-ai/sandbox-runtime": "0.0.81",
+    "@cantoo/pdf-lib": "2.11.1",
+    "@mokun/core": "0.1.0",
+    "@ghostery/adblocker-playwright": "2.18.2",
+    "@huggingface/jinja": "0.5.10",
+    "@huggingface/transformers": "4.3.1",
+    "@kenjiuno/msgreader": "1.28.0",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@mozilla/readability": "0.6.0",
+    "ajv": "8.20.0",
+    "chardet": "2.2.0",
+    "chokidar": "^5.0.0",
+    "clipboardy": "5.3.2",
+    "diff": "9.0.0",
+    "docx": "^9.7.1",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
+    "gifenc": "1.0.3",
+    "gpt-tokenizer": "^3.4.0",
+    "ignore": "5.3.2",
+    "image-size": "2.0.4",
+    "jsonrepair": "^3.15.0",
+    "linkedom": "0.18.15",
+    "onnxruntime-node": "1.30.0",
+    "pdfjs-dist": "^4.10.38",
+    "picomatch": "4.0.7",
+    "postal-mime": "4.2.0",
+    "pptxgenjs": "4.0.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "semver": "7.8.5",
+    "sharp": "0.35.5",
+    "sherpa-onnx-node": "2.0.3",
+    "subset-font": "2.9.0",
+    "svelte": "5.57.3",
+    "tailwindcss": "4.3.3",
+    "tldts": "7.4.12",
+    "tree-sitter-wasms": "^0.1.13",
+    "turndown": "7.2.4",
+    "undici": "8.12.3",
+    "vue": "3.5.44",
+    "web-tree-sitter": "^0.25.10",
+    "ws": "8.23.0"
+  },
+  "optionalDependencies": {
+    "@colbymchenry/codegraph": "^0.9.9",
+    "@excel.js/exceljs": "0.15.0",
+    "@sourcegraph/scip-typescript": "^0.4.0",
+    "@upstash/context7-mcp": "^3.2.4",
+    "epub2": "^3.0.2",
+    "node-pty": "1.2.0-beta.18",
+    "officeparser": "8.2.0",
+    "playwright": "1.63.0",
+    "wikipedia-mcp": "^1.0.3"
+  },
+  "scripts": {
+    "build": "tsc -b && cp src/tools/hash-anchors.dict dist/tools/",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "devDependencies": {
+    "@types/picomatch": "4.0.3",
+    "@types/semver": "7.8.0",
+    "@types/turndown": "5.0.6",
+    "fast-check": "4.10.2"
+  }
+}

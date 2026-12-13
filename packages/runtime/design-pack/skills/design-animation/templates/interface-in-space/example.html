@@ -1,0 +1,301 @@
+<!doctype html>
+<!--
+  Interface in space: an invented product UI (Kestrel, a release board) rebuilt in HTML and cut into layers that
+  lift apart in depth. One CSS 3D camera (MokunMotion.space) swings in, drifts, pushes into a comment and lands on the
+  flat layout; pieces that change are real elements, so text stays sharp at any distance. Built on Anime.js and
+  the motion kit after the "ui-space" template of huashu-motion (MIT).
+  Swap the product, its text and its colours; rebuild the product's own screens, never draw grey placeholders.
+-->
+<html lang="en" data-duration="11">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interface in space</title>
+    <style>
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-var.woff") format("woff");
+        font-weight: 100 900;
+      }
+      @layer defaults {
+        :root {
+          --bg: #f3f0e8;
+          --fg: #1b2a2f;
+          --muted: #6c7a7a;
+          --accent: #e4572e;
+          --success: #2a9d8f;
+          --surface: #fbfaf6;
+          --border: #e3dfd3;
+          --border-soft: #dfdbcd;
+          --font-body: "Inter", sans-serif;
+          --design-system: initial;
+        }
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+      #film {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1920px;
+        height: 1080px;
+        margin: -540px 0 0 -960px;
+        overflow: hidden;
+        color: var(--fg);
+        font-family: var(--font-body);
+        background: radial-gradient(1400px 900px at 50% 40%, oklch(from var(--bg) calc(l + 0.04) c h), var(--bg) 70%);
+      }
+      /* The world holds every layer, placed with translate3d; the camera moves the world. */
+      #world, #app, .layer, #overlay { transform-style: preserve-3d; }
+      #app { position: absolute; left: 160px; top: 40px; width: 1600px; height: 1000px; }
+      .base {
+        position: absolute;
+        inset: 0;
+        border-radius: 14px;
+        background: color-mix(in oklab, var(--fg) 4%, var(--bg));
+        box-shadow: 0 60px 120px -40px color-mix(in oklab, var(--fg) 35%, transparent), 0 0 0 1px color-mix(in oklab, var(--fg) 8%, transparent);
+      }
+      .topbar { position: absolute; left: 0; top: 0; width: 1600px; height: 48px; display: flex; align-items: center; padding: 0 18px; gap: 8px; }
+      .topbar i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in oklab, var(--fg) 20%, var(--bg)); }
+      .topbar b { position: absolute; left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+      .rail { position: absolute; left: 0; top: 48px; width: 48px; height: 820px; display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 18px; }
+      .rail i { width: 22px; height: 22px; border-radius: 7px; background: color-mix(in oklab, var(--fg) 20%, var(--bg)); }
+      .rail i:first-child { background: var(--accent); }
+      /* Planes that meet in the flat end state sit a few px apart (the translate property, which the
+         timeline's transform leaves alone), so their order is never a tie. */
+      .slot { position: absolute; background: var(--border-soft); translate: 0 0 1px; }
+      .layer {
+        position: absolute;
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: 0 40px 80px -30px color-mix(in oklab, var(--fg) 40%, transparent), 0 0 0 1px color-mix(in oklab, var(--fg) 10%, transparent);
+      }
+      .clip { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; }
+      #stage { left: 48px; top: 48px; width: 1232px; height: 819px; }
+      #inspector { left: 1281px; top: 48px; width: 319px; height: 819px; }
+      #timeline { left: 0; top: 868px; width: 1600px; height: 132px; border-radius: 0 0 14px 14px; }
+
+      /* The board */
+      .head { position: absolute; left: 22px; top: 22px; right: 22px; height: 84px; }
+      .head h2 { font-size: 34px; font-weight: 720; letter-spacing: -0.02em; }
+      .head p { margin-top: 6px; font-size: 17px; color: var(--muted); }
+      .head .chips { position: absolute; right: 0; top: 4px; display: flex; gap: 10px; }
+      .chip { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); font-size: 15px; font-weight: 600; color: var(--muted); background: oklch(from var(--surface) calc(l + 0.03) c h); }
+      .col { position: absolute; top: 124px; width: 380px; }
+      .colhead { height: 36px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); }
+      .colhead i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in oklab, var(--fg) 20%, var(--bg)); }
+      .colhead em { font-style: normal; font-weight: 600; color: color-mix(in oklab, var(--muted) 67%, var(--bg)); }
+      .kc { position: relative; height: 130px; margin-top: 16px; padding: 20px 22px; border-radius: 12px; background: oklch(from var(--surface) calc(l + 0.03) c h); border: 1px solid var(--border); }
+      .kc h4 { font-size: 22px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; }
+      .tag { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: color-mix(in oklab, var(--success) 6%, var(--surface)); color: color-mix(in oklab, var(--muted) 45%, var(--fg)); }
+      .meta { position: absolute; left: 22px; right: 22px; bottom: 18px; height: 30px; display: flex; align-items: center; justify-content: space-between; }
+      .due { position: relative; display: grid; padding: 0 12px; height: 30px; border-radius: 8px; background: var(--bg); font-size: 15px; font-weight: 650; }
+      .due span { grid-area: 1 / 1; align-self: center; white-space: nowrap; }
+      .due .new { opacity: 0; color: var(--success); }
+      .av { width: 28px; height: 28px; border-radius: 50%; background: color-mix(in oklab, var(--success) 25%, var(--bg)); }
+      .av.b { background: color-mix(in oklab, var(--accent) 25%, var(--bg)); }
+      .av.c { background: color-mix(in oklab, var(--muted) 30%, var(--bg)); }
+
+      /* The inspector */
+      .insp { position: absolute; inset: 0; padding: 26px 24px; }
+      .insp h3 { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+      .insp .sub { margin-top: 8px; font-size: 15px; color: var(--muted); }
+      .field { margin-top: 26px; }
+      .field label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in oklab, var(--muted) 75%, var(--bg)); }
+      .field .box { margin-top: 8px; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); font-size: 17px; font-weight: 600; background: oklch(from var(--surface) calc(l + 0.03) c h); }
+      .field .box .due { background: transparent; padding: 0; height: auto; font-size: 17px; }
+      .bar { margin-top: 10px; height: 8px; border-radius: 4px; background: color-mix(in oklab, var(--fg) 4%, var(--bg)); overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 64%; background: var(--success); }
+
+      /* The timeline */
+      .tl { position: absolute; inset: 0; padding: 20px 28px; }
+      .tl .ticks { position: absolute; left: 28px; right: 28px; top: 18px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: color-mix(in oklab, var(--muted) 75%, var(--bg)); }
+      .tl .row { position: absolute; left: 28px; height: 22px; border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--surface); padding: 0 10px; line-height: 22px; }
+      .tl .now { position: absolute; left: 980px; top: 12px; bottom: 12px; width: 2px; background: var(--accent); }
+
+      /* Rebuilt in code: the comment, sharp at any distance */
+      #overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; translate: 0 0 2px; }
+      .pin { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px oklch(from var(--surface) calc(l + 0.03) c h), 0 10px 24px rgba(0, 0, 0, 0.3); opacity: 0; translate: 0 0 6px; }
+      .ring { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 5px solid var(--accent); opacity: 0; translate: 0 0 3px; }
+      .note { position: absolute; width: 420px; padding: 22px 26px 24px; border-radius: 16px; background: oklch(from var(--surface) calc(l + 0.03) c h); transform-origin: 40px 0; opacity: 0; box-shadow: 0 40px 70px -24px color-mix(in oklab, var(--fg) 45%, transparent), 0 0 0 1px color-mix(in oklab, var(--fg) 6%, transparent); }
+      .note .who { display: flex; gap: 10px; align-items: center; font-size: 17px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
+      .note .who i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+      .note .say { margin-top: 14px; font-size: 38px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+      .note .done { margin-top: 18px; display: inline-flex; gap: 10px; align-items: center; padding: 9px 16px; border-radius: 99px; background: color-mix(in oklab, var(--success) 12%, var(--surface)); --done-ink: var(--design-system) var(--fg); color: var(--done-ink, color-mix(in oklab, var(--success) 65%, var(--fg))); font-size: 22px; font-weight: 600; opacity: 0; }
+      .note .done b { font-weight: 800; }
+      .cursor path { fill: var(--fg); stroke: var(--surface); }
+      .cursor { position: absolute; width: 74px; height: 74px; margin: -8px 0 0 -14px; opacity: 0; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.3)); }
+
+      .type { position: absolute; left: 1940px; top: 290px; width: 820px; }
+      .type .rule { width: 150px; height: 12px; background: var(--accent); margin-bottom: 48px; transform-origin: 0 50%; opacity: 0; }
+      .type h1 { white-space: nowrap; font-size: 188px; line-height: 1; letter-spacing: -8px; font-weight: 760; opacity: 0; }
+      .type p { margin-top: 40px; font-weight: 700; font-size: 80px; line-height: 1.25; opacity: 0; }
+      #endframe { position: absolute; left: 60px; top: 40px; width: 2760px; height: 1000px; }
+    </style>
+  </head>
+  <body>
+    <div id="film" data-mokun-stage>
+      <div id="world">
+        <div id="app">
+          <div class="base">
+            <div class="topbar"><i></i><i></i><i></i><b>Kestrel &middot; Release 4.2</b></div>
+            <div class="rail"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <!-- Where the layers were: their slots stay behind when a layer lifts off. -->
+          <div class="slot" style="left: 48px; top: 48px; width: 1232px; height: 819px; border-radius: 8px"></div>
+          <div class="slot" style="left: 1281px; top: 48px; width: 319px; height: 819px; border-radius: 8px"></div>
+          <div class="slot" style="left: 0; top: 868px; width: 1600px; height: 132px; border-radius: 0 0 14px 14px"></div>
+
+          <div class="layer" id="timeline">
+            <div class="clip" style="border-radius: 0 0 14px 14px">
+              <div class="tl">
+                <div class="ticks"><span>Mon 9</span><span>Tue 10</span><span>Wed 11</span><span>Thu 12</span><span>Fri 13</span><span>Mon 16</span><span>Tue 17</span></div>
+                <div class="row" style="top: 52px; width: 520px; background: color-mix(in oklab, var(--muted) 45%, var(--fg))">Beta feedback</div>
+                <div class="row" style="top: 52px; left: 590px; width: 380px; background: var(--success)">Docs</div>
+                <div class="row" style="top: 88px; left: 330px; width: 640px; background: color-mix(in oklab, color-mix(in oklab, var(--muted), var(--success) 40%), var(--bg) 35%)">Onboarding v2</div>
+                <div class="row" style="top: 88px; left: 1010px; width: 400px; background: var(--accent)">Launch</div>
+                <div class="now"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer" id="inspector">
+            <div class="clip">
+              <div class="insp">
+                <h3>Ship onboarding v2</h3>
+                <p class="sub">Growth &middot; 8 subtasks</p>
+                <div class="field"><label>Status</label><div class="box">In review</div></div>
+                <div class="field"><label>Owner</label><div class="box"><span class="av b"></span>Mara Quill</div></div>
+                <div class="field"><label>Due</label><div class="box"><span class="due"><span class="old">Thu 12</span><span class="new">Fri 13</span></span></div></div>
+                <div class="field"><label>Progress</label><div class="bar"><i></i></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer" id="stage">
+            <div class="clip">
+              <div class="head">
+                <h2>Release 4.2</h2>
+                <p>9 items &middot; 3 owners &middot; ships next week</p>
+                <div class="chips"><span class="chip">Filter</span><span class="chip">Group: Status</span></div>
+              </div>
+              <div class="col" style="left: 22px">
+                <div class="colhead"><i></i>Planned <em>3</em></div>
+                <div class="kc"><h4>Audit empty states</h4><span class="tag">Design</span><div class="meta"><span class="due"><span>Mon 9</span></span><span class="av"></span></div></div>
+                <div class="kc"><h4>Rewrite the changelog</h4><span class="tag">Docs</span><div class="meta"><span class="due"><span>Tue 10</span></span><span class="av c"></span></div></div>
+                <div class="kc"><h4>Offline sync spike</h4><span class="tag">Eng</span><div class="meta"><span class="due"><span>Wed 11</span></span><span class="av b"></span></div></div>
+              </div>
+              <div class="col" style="left: 426px">
+                <div class="colhead"><i style="background: var(--accent)"></i>In review <em>3</em></div>
+                <div class="kc"><h4>Billing page polish</h4><span class="tag">Design</span><div class="meta"><span class="due"><span>Wed 11</span></span><span class="av"></span></div></div>
+                <div class="kc"><h4>Ship onboarding v2</h4><span class="tag">Growth</span><div class="meta"><span class="due"><span class="old">Thu 12</span><span class="new">Fri 13</span></span><span class="av b"></span></div></div>
+                <div class="kc"><h4>Fix export timezone</h4><span class="tag">Eng</span><div class="meta"><span class="due"><span>Thu 12</span></span><span class="av c"></span></div></div>
+              </div>
+              <div class="col" style="left: 830px">
+                <div class="colhead"><i style="background: var(--success)"></i>Shipped <em>3</em></div>
+                <div class="kc"><h4>Dark mode toggle</h4><span class="tag">Design</span><div class="meta"><span class="due"><span>Done</span></span><span class="av"></span></div></div>
+                <div class="kc"><h4>Team invites</h4><span class="tag">Growth</span><div class="meta"><span class="due"><span>Done</span></span><span class="av b"></span></div></div>
+                <div class="kc"><h4>CSV import</h4><span class="tag">Eng</span><div class="meta"><span class="due"><span>Done</span></span><span class="av c"></span></div></div>
+              </div>
+            </div>
+            <div id="overlay">
+              <div class="ring" id="ring"></div>
+              <div class="pin" id="pin"></div>
+              <div class="note" id="note">
+                <div class="who"><i></i>You &middot; just now</div>
+                <div class="say">Move this to Friday</div>
+                <div class="done" id="done"><b>&#10003;</b><span>Moved: Thu 12 &rarr; Fri 13</span></div>
+              </div>
+              <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path stroke-width="1.2" stroke-linejoin="round" d="M5 3l14 8-6 1.5L10 19z" /></svg>
+            </div>
+          </div>
+        </div>
+        <div class="type">
+          <div class="rule"></div>
+          <h1>Kestrel</h1>
+          <p>Every release,<br />on one board.</p>
+        </div>
+        <div id="endframe"></div>
+      </div>
+    </div>
+
+    <script src="vendor/anime.umd.min.js"></script>
+    <script src="vendor/motion-kit.js"></script>
+    <script>
+      const { createTimeline } = anime;
+      const S = 1000;
+      const FILM = 11 * S; // 9.6 s of film + a 1.4 s hold on the last frame
+
+      // The stage is 1920x1080, centred and scaled to the window.
+      const film = document.getElementById("film");
+      const fit = () => {
+        film.style.transform = "scale(" + Math.min(innerWidth / 1920, innerHeight / 1080) + ")";
+      };
+      addEventListener("resize", fit);
+      fit();
+
+      // The point you click: the due date of one card, in stage-layer pixels. World position of the
+      // comment: app (160, 40) + stage (48, 48) + the point + its lift in z.
+      const P = { x: 498, y: 419 };
+      const NOTE = { x: P.x - 40, y: 618 }; // under the cards, so the comment hides none of them
+      const world = (x, y, z) => [160 + 48 + x, 40 + 48 + y, z];
+      const NOTE_AT = world(NOTE.x + 210, (P.y + NOTE.y + 110) / 2, 230 + 170);
+      for (const [id, x, y] of [["ring", P.x, P.y], ["pin", P.x, P.y], ["cursor", P.x, P.y], ["note", NOTE.x, NOTE.y]]) {
+        const el = document.getElementById(id);
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+      }
+
+      const tl = createTimeline({ autoplay: false, defaults: { ease: "outExpo" } });
+      tl.add({ duration: FILM }, 0); // the film's length
+
+      // The layers stand off the base; they arrive in the first second and collapse at 6.1 s.
+      // A property tweened twice on one element: the first tween states its start, later ones only their end.
+      // A layer that starts after 0 gets its first frame from a set at 0.
+      const Z = { stage: 230, inspector: 290, timeline: 340, flat: 3 };
+      tl.label("scene:explode", 0);
+      tl.add("#stage", { z: [520, Z.stage], duration: 1300 }, 0);
+      tl.set("#inspector", { z: 600, x: 120 }, 0);
+      tl.add("#inspector", { z: Z.inspector, x: 0, duration: 1500 }, 60);
+      tl.set("#timeline", { z: 560, y: 90 }, 0);
+      tl.add("#timeline", { z: Z.timeline, y: 0, duration: 1400 }, 120);
+
+      // One camera. Every move is a full pose, planned in time order.
+      const cam = MokunMotion.space(document.getElementById("world"), { perspective: 1600, width: 1920, height: 1080 });
+      cam.set({ target: [900, 560, 260], distance: 1500, yaw: -34, pitch: 20, roll: -3 }); // frame zero: close, oblique
+      cam.to(tl, 0, { target: [900, 580, 160], distance: 1950, yaw: -20, pitch: 14, roll: 0, duration: 1.8, ease: "outExpo" });
+      cam.to(tl, 1.8, { target: [900, 580, 160], distance: 1900, yaw: 14, pitch: 9, roll: 0, duration: 1.5, ease: "inOutSine" });
+
+      // Point, comment, done.
+      tl.label("scene:point", 2.4 * S);
+      tl.add("#cursor", { opacity: [0, 1], x: [520, 0], y: [-260, 0], z: [260, 24], duration: 1000, ease: "inOutExpo" }, 2.4 * S);
+      tl.add("#cursor", { scale: [1, 0.86], duration: 100, ease: "inQuad" }, 3.4 * S);
+      tl.add("#cursor", { scale: 1, duration: 250 }, 3.5 * S);
+      tl.add("#ring", { scale: [0.2, 1.8], opacity: [{ to: 1, duration: 1 }, { to: 0, duration: 800 }], duration: 800 }, 3.42 * S);
+      tl.add("#pin", { opacity: [0, 1], scale: [0, 1], duration: 600, ease: MokunMotion.spring({ damping: 9 }) }, 3.45 * S);
+      tl.add("#note", { opacity: [0, 1], scale: [0.4, 1], z: [0, 170], duration: 800, ease: MokunMotion.spring({ damping: 12 }) }, 3.55 * S);
+      tl.add("#cursor", { x: 60, y: 150, z: 60, duration: 900, ease: "inOutCubic" }, 3.9 * S);
+      tl.add("#done", { opacity: [0, 1], y: [14, 0], duration: 500 }, 5.15 * S);
+      tl.add(".due .old", { opacity: 0, duration: 300, ease: "linear" }, 5.2 * S);
+      tl.add(".due .new", { opacity: 1, duration: 300, ease: "linear" }, 5.2 * S);
+      cam.to(tl, 3.45, { target: NOTE_AT, distance: 900, yaw: 6, pitch: 4, roll: 0, duration: 1.2, ease: "inOutExpo" });
+      cam.to(tl, 4.65, { target: NOTE_AT, distance: 820, yaw: -4, pitch: 4, roll: 0, duration: 1.4, ease: "inOutSine" });
+
+      // Collapse to the flat interface, then pan to the title.
+      tl.label("scene:flat", 6.1 * S);
+      tl.add("#stage", { z: Z.flat, duration: 1100, ease: "inOutExpo" }, 6.1 * S);
+      tl.add("#inspector", { z: Z.flat, duration: 1100, ease: "inOutExpo" }, 6.16 * S);
+      tl.add("#timeline", { z: Z.flat, duration: 1100, ease: "inOutExpo" }, 6.22 * S);
+      tl.add("#note", { z: 0, duration: 1100, ease: "inOutExpo" }, 6.1 * S);
+      tl.add("#cursor", { z: 0, duration: 1100, ease: "inOutExpo" }, 6.1 * S);
+      cam.to(tl, 6.1, { flat: true, duration: 1.2, ease: "inOutExpo" });
+      tl.label("scene:end", 7.5 * S);
+      cam.to(tl, 7.5, { fit: "#endframe", pad: 0, duration: 1.3, ease: "inOutExpo" });
+      tl.add(".type .rule", { opacity: [0, 1], scaleX: [0, 1], duration: 800, ease: "inOutExpo" }, 8.0 * S);
+      tl.add(".type h1", { opacity: [0, 1], y: [40, 0], duration: 900 }, 8.1 * S);
+      tl.add(".type p", { opacity: [0, 1], y: [30, 0], duration: 800 }, 8.35 * S);
+
+      MokunMotion.register(tl);
+    </script>
+  </body>
+</html>

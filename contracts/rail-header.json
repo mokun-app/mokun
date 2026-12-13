@@ -1,0 +1,365 @@
+{
+  "description": "What the header of a folded tool-rail group prints, shared by the Mac/Companion (MokunGUIKit) and Tauri clients. Input: the runtime group's `headlineText` (absent or blank = none) and `chips` in order (`key` = `phrase.key`, `text`, `failed`), `runningThoughtLabel` (the client's own clock text for a thought in flight; null when none runs) whether the group is `expanded` and whether it `hasFoldedRows` (rows hidden behind the \"N earlier steps\" row). (1) The time chip is the first chip whose key is in `timeKeys`; the running-thought chip has the key `runningThoughtKey` and is never printed as text. The activity chips are all other chips, in order. (2) `clock` (drawn right after the title, on the leading side) is `runningThoughtLabel` while a thought runs, unless it is the title itself (4); otherwise null. `trailing` (drawn at the header's trailing edge) is the time chip's text, else null, and null while a thought runs: the clock already says the time; a thought's own duration (`thoughtTimeKeys`) is not printed while the group is expanded with every row visible, because its thought row says it. (3) With a headline, `title` is the headline followed by the failed activity chips; a running thought never replaces the headline. `chipsLine` (the first line under an expanded header) lists every activity chip, but only while the group has folded rows: the chips say what the hidden rows did, and visible rows say it themselves. It is empty while the group is folded, has no folded rows or has no activity chips. (4) Without a headline, `title` is the activity chips and `chipsLine` is empty. With no activity chips either, the running thought's label, else the time chip, becomes the `title`, and `clock` and `trailing` are null. With no chips at all `title` is empty and the client prints its own step count. Parts list `text` and `failed` (true only for a failed chip). (5) `showsDiff` says whether the header draws the summed diff of its steps beside `trailing`: true while the group is folded or has folded rows, false once every row is visible, because each row then shows its own diff.",
+  "timeKeys": [
+    "collapse.worked",
+    "collapse.thought_for",
+    "collapse.thought_for_minutes",
+    "collapse.thought_briefly"
+  ],
+  "runningThoughtKey": "collapse.thinking",
+  "cases": [
+    {
+      "name": "a plan item heads a settled group; its time trails",
+      "headlineText": "Check the seed inventory",
+      "chips": [
+        {
+          "key": "collapse.worked",
+          "text": "Worked 3m 40s"
+        },
+        {
+          "key": "explore.searches",
+          "text": "9 searches"
+        },
+        {
+          "key": "explore.commands",
+          "text": "8 commands"
+        }
+      ],
+      "runningThoughtLabel": null,
+      "expanded": false,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "Check the seed inventory",
+          "failed": false
+        }
+      ],
+      "clock": null,
+      "trailing": "Worked 3m 40s",
+      "chipsLine": [],
+      "showsDiff": true
+    },
+    {
+      "name": "expanded with folded rows, the activity chips are the first line under the headline",
+      "headlineText": "Check the seed inventory",
+      "chips": [
+        {
+          "key": "collapse.worked",
+          "text": "Worked 3m 40s"
+        },
+        {
+          "key": "explore.searches",
+          "text": "9 searches"
+        },
+        {
+          "key": "explore.commands",
+          "text": "8 commands"
+        }
+      ],
+      "runningThoughtLabel": null,
+      "expanded": true,
+      "hasFoldedRows": true,
+      "title": [
+        {
+          "text": "Check the seed inventory",
+          "failed": false
+        }
+      ],
+      "clock": null,
+      "trailing": "Worked 3m 40s",
+      "chipsLine": [
+        {
+          "text": "9 searches",
+          "failed": false
+        },
+        {
+          "text": "8 commands",
+          "failed": false
+        }
+      ],
+      "showsDiff": true
+    },
+    {
+      "name": "expanded with every row visible, no chips line",
+      "headlineText": "Check the seed inventory",
+      "chips": [
+        {
+          "key": "collapse.worked",
+          "text": "Worked 3m 40s"
+        },
+        {
+          "key": "explore.searches",
+          "text": "9 searches"
+        },
+        {
+          "key": "explore.commands",
+          "text": "8 commands"
+        }
+      ],
+      "runningThoughtLabel": null,
+      "expanded": true,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "Check the seed inventory",
+          "failed": false
+        }
+      ],
+      "clock": null,
+      "trailing": "Worked 3m 40s",
+      "chipsLine": [],
+      "showsDiff": false
+    },
+    {
+      "name": "a thought in flight keeps the headline and puts its clock right after it",
+      "headlineText": "Check the seed inventory",
+      "chips": [
+        {
+          "key": "collapse.thinking",
+          "text": "Thinking…"
+        },
+        {
+          "key": "explore.searches",
+          "text": "9 searches"
+        }
+      ],
+      "runningThoughtLabel": "Thinking for 2m 12s",
+      "expanded": false,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "Check the seed inventory",
+          "failed": false
+        }
+      ],
+      "clock": "Thinking for 2m 12s",
+      "trailing": null,
+      "chipsLine": [],
+      "showsDiff": true
+    },
+    {
+      "name": "a failed chip stays beside the headline and in the chips line",
+      "headlineText": "Water the beds",
+      "chips": [
+        {
+          "key": "collapse.worked",
+          "text": "Worked 48s"
+        },
+        {
+          "key": "explore.edited",
+          "text": "Edited 2 files"
+        },
+        {
+          "key": "collapse.failed_count",
+          "text": "1 failed",
+          "failed": true
+        }
+      ],
+      "runningThoughtLabel": null,
+      "expanded": true,
+      "hasFoldedRows": true,
+      "title": [
+        {
+          "text": "Water the beds",
+          "failed": false
+        },
+        {
+          "text": "1 failed",
+          "failed": true
+        }
+      ],
+      "clock": null,
+      "trailing": "Worked 48s",
+      "chipsLine": [
+        {
+          "text": "Edited 2 files",
+          "failed": false
+        },
+        {
+          "text": "1 failed",
+          "failed": true
+        }
+      ],
+      "showsDiff": true
+    },
+    {
+      "name": "without a headline the activity chips are the title",
+      "chips": [
+        {
+          "key": "collapse.worked",
+          "text": "Worked 48s"
+        },
+        {
+          "key": "explore.read",
+          "text": "Explored 3 files"
+        },
+        {
+          "key": "explore.searches",
+          "text": "2 searches"
+        }
+      ],
+      "runningThoughtLabel": null,
+      "expanded": true,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "Explored 3 files",
+          "failed": false
+        },
+        {
+          "text": "2 searches",
+          "failed": false
+        }
+      ],
+      "clock": null,
+      "trailing": "Worked 48s",
+      "chipsLine": [],
+      "showsDiff": false
+    },
+    {
+      "name": "a thought in flight beside the activity chips: the chips stay the title, the clock follows them",
+      "chips": [
+        {
+          "key": "explore.read",
+          "text": "Explored 3 files"
+        },
+        {
+          "key": "explore.searches",
+          "text": "2 searches"
+        },
+        {
+          "key": "collapse.thinking",
+          "text": "Thinking"
+        }
+      ],
+      "runningThoughtLabel": "Thinking for 14s",
+      "expanded": true,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "Explored 3 files",
+          "failed": false
+        },
+        {
+          "text": "2 searches",
+          "failed": false
+        }
+      ],
+      "clock": "Thinking for 14s",
+      "trailing": null,
+      "chipsLine": [],
+      "showsDiff": false
+    },
+    {
+      "name": "a blank headline counts as none",
+      "headlineText": "   ",
+      "chips": [
+        {
+          "key": "explore.commands",
+          "text": "2 commands"
+        }
+      ],
+      "runningThoughtLabel": null,
+      "expanded": false,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "2 commands",
+          "failed": false
+        }
+      ],
+      "clock": null,
+      "trailing": null,
+      "chipsLine": [],
+      "showsDiff": true
+    },
+    {
+      "name": "only a time chip: it is the title, nothing trails",
+      "chips": [
+        {
+          "key": "collapse.thought_for",
+          "text": "Thought for 9s"
+        }
+      ],
+      "runningThoughtLabel": null,
+      "expanded": false,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "Thought for 9s",
+          "failed": false
+        }
+      ],
+      "clock": null,
+      "trailing": null,
+      "chipsLine": [],
+      "showsDiff": true
+    },
+    {
+      "name": "only a thought in flight: its clock is the title",
+      "chips": [
+        {
+          "key": "collapse.thinking",
+          "text": "Thinking…"
+        }
+      ],
+      "runningThoughtLabel": "Thinking for 4s",
+      "expanded": false,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "Thinking for 4s",
+          "failed": false
+        }
+      ],
+      "clock": null,
+      "trailing": null,
+      "chipsLine": [],
+      "showsDiff": true
+    },
+    {
+      "name": "no chips at all: the client prints its own count",
+      "chips": [],
+      "runningThoughtLabel": null,
+      "expanded": false,
+      "hasFoldedRows": false,
+      "title": [],
+      "clock": null,
+      "trailing": null,
+      "chipsLine": [],
+      "showsDiff": true
+    },
+    {
+      "name": "an open group with every row visible leaves a thought's duration to its thought row",
+      "headlineText": "Check the seed inventory",
+      "chips": [
+        {
+          "key": "collapse.thought_briefly",
+          "text": "Thought briefly"
+        },
+        {
+          "key": "explore.searches",
+          "text": "2 searches"
+        }
+      ],
+      "runningThoughtLabel": null,
+      "expanded": true,
+      "hasFoldedRows": false,
+      "title": [
+        {
+          "text": "Check the seed inventory",
+          "failed": false
+        }
+      ],
+      "clock": null,
+      "trailing": null,
+      "chipsLine": [],
+      "showsDiff": false
+    }
+  ],
+  "thoughtTimeKeys": [
+    "collapse.thought_for",
+    "collapse.thought_for_minutes",
+    "collapse.thought_briefly"
+  ]
+}

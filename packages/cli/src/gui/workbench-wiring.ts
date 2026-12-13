@@ -1,0 +1,151 @@
+// ── Workbench wiring ───────────────────────────────────────────────────────
+// Host side of the surfaces beside the chat: the git strip of the code
+// session a view shows (runtime `GitStripMonitor`), the change signal for it and the
+// per-session browser panes, and starting a suggested side task as a new
+// background conversation. Policy (what a strip button asks, what a side
+// task is) stays in the runtime; this only resolves scopes and roots.
+import {
+  BrowserPaneCookieJar,
+  browserPaneCookieJarPath,
+  GitStripMonitor,
+  sharedOsSecretStore,
+  unknownErrorMessage,
+  workspaceChangeFeed,
+  type IpcServerDeps
+} from "@mokun/runtime";
+
+import type { FocusCell } from "./focus-cell.js";
+import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { openBackgroundSession } from "./ipc-session-deps.js";
+import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
+
+interface WorkbenchHub {
+  readonly listeners: Set<() => void>;
+  notify(): void;
+  /** One strip per client view: the window and the phone may show different repos. */
+  readonly strips: WeakMap<FocusCell, GitStripMonitor>;
+  cookies?: BrowserPaneCookieJar;
+}
+
+const hubs = new WeakMap<GuiRuntimeContext, WorkbenchHub>();
+
+/** One change signal per runtime: strip updates and every session's browser pane. */
+export function workbenchHub(ctx: GuiRuntimeContext): WorkbenchHub {
+  let hub = hubs.get(ctx);
+  if (!hub) {
+    const listeners = new Set<() => void>();
+    hub = {
+      listeners,
+      strips: new WeakMap(),
+      notify: () => {
+        for (const listener of listeners) listener();
+      }
+    };
+    hubs.set(ctx, hub);
+  }
+  return hub;
+}
+
+/**
+ * The browser panes' one cookie profile for this runtime: every chat's pane
+ * signs in with it (incognito chats excepted — `session-scope.ts`).
+ */
+export function browserPaneCookieJar(ctx: GuiRuntimeContext): BrowserPaneCookieJar {
+  const hub = workbenchHub(ctx);
+  hub.cookies ??= new BrowserPaneCookieJar({
+    filePath: browserPaneCookieJarPath(ctx.configDir),
+    store: sharedOsSecretStore()
+  });
+  return hub.cookies;
+}
+
+/** Root of the code session a view shows, or null (chat mode, nothing focused). */
+function focusedCodeRoot(ctx: GuiRuntimeContext, focus: FocusCell): string | null {
+  if (ctx.isChatMode || !focus.hasFocus()) return null;
+  return getEffectiveWorkspaceRoot(ctx, focus.focused());
+}
+
+function startGitStrip(
+  ctx: GuiRuntimeContext,
+  hub: WorkbenchHub,
+  focus: FocusCell
+): GitStripMonitor {
+  const strip = new GitStripMonitor({
+    resolveRoot: () => focusedCodeRoot(ctx, focus),
+    onChange: () => hub.notify()
+  });
+  // Disk changes of the focused root (re-subscribed when focus moves to another root),
+  // focus itself, and run activity (a commit or push changes no watched file).
+  let watchedRoot: string | null = null;
+  let unwatch: (() => void) | null = null;
+  const follow = () => {
+    const root = focusedCodeRoot(ctx, focus);
+    if (root !== watchedRoot) {
+      unwatch?.();
+      watchedRoot = root;
+      unwatch = root ? workspaceChangeFeed(root).onSettled(() => strip.refresh()) : null;
+    }
+    strip.refresh();
+  };
+  focus.onChange(follow);
+  ctx.sessionHost.onActivityChange(() => strip.refresh());
+  follow();
+  return strip;
+}
+
+export function workbenchIpcDeps(
+  ctx: GuiRuntimeContext,
+  focus: FocusCell
+): Required<
+  Pick<
+    IpcServerDeps,
+    "getGitStrip" | "refreshGitStripPullRequest" | "subscribeWorkbenchState" | "startSideTask"
+  >
+> {
+  const hub = workbenchHub(ctx);
+  const strip = () => {
+    let monitor = hub.strips.get(focus);
+    if (!monitor) hub.strips.set(focus, (monitor = startGitStrip(ctx, hub, focus)));
+    return monitor;
+  };
+  return {
+    getGitStrip: () => strip().current(),
+    refreshGitStripPullRequest: () => strip().refreshPullRequest(),
+    subscribeWorkbenchState: (listener) => {
+      strip();
+      hub.listeners.add(listener);
+      return () => hub.listeners.delete(listener);
+    },
+    startSideTask: ({ prompt, fromSessionId }) => {
+      const from = ctx.sessionHost.get(fromSessionId);
+      const workspace = from?.workspaceOverride ?? undefined;
+      // A git checkout gets its own worktree, so the side task never edits
+      // the files the current chat is working on.
+      const inGit = !ctx.isChatMode && strip().current() !== null;
+      const created = ctx.doCreateSession(false, workspace, {
+        background: true,
+        ...(inGit ? { useWorktree: true } : {})
+      });
+      const opened = openBackgroundSession(ctx, created.sessionId);
+      if (!opened) throw new Error("The new conversation could not be opened.");
+      const { agentController, store } = opened.deps;
+      try {
+        // The prompt is model-written, so the new chat treats it as outside content.
+        void agentController
+          .sendComposer(prompt, { untrustedInput: { text: prompt } })
+          .catch((error: unknown) => {
+            console.error("[workbench] side task failed to start:", error);
+            store.setState((prev) => ({ ...prev, generating: false, isLoading: false }));
+            store.applyNotice("start_failed", {
+              source: "side_task",
+              detail: unknownErrorMessage(error)
+            });
+          });
+      } finally {
+        opened.release();
+      }
+      ctx.ipcServer.broadcastSessionListUpdated();
+      return Promise.resolve({ sessionId: created.sessionId });
+    }
+  };
+}

@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "#232e26": "bg",
+    "#2e3d30": "oklch(from var(--bg) calc(l + 0.054) calc(c * 1.43) calc(h - 5))",
+    "#1e2820": "oklch(from var(--bg) calc(l - 0.024) calc(c * 0.97) calc(h - 3))",
+    "#f0e8d2": "fg",
+    "#ede6d0": "oklch(from var(--fg) calc(l - 0.007) calc(c * 0.99) calc(h + 2))",
+    "#e4dac4": "oklch(from var(--fg) calc(l - 0.041) calc(c * 1.03) calc(h - 4))",
+    "#c07030": "accent",
+    "#7a4e24": "oklch(from var(--accent) calc(l - 0.158) calc(c * 0.65) calc(h + 6))",
+    "#503214": "oklch(from var(--accent) calc(l - 0.276) calc(c * 0.48) calc(h + 7))",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)",
+    "#f0e8d2@58%": "var(--fg-2, color-mix(in srgb, var(--fg) 58%, transparent))"
+  },
+  "fonts": {
+    "Bricolage Grotesque": "display",
+    "DM Sans": "body",
+    "DM Mono": "mono"
+  }
+}

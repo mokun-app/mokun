@@ -1,0 +1,169 @@
+/**
+ * "Export diagnostics": one zip with the runtime log window, host facts and a
+ * redacted settings snapshot, so a latency outlier can be correlated offline.
+ * Nothing in the bundle is read from a provider or the network.
+ */
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import { getGlobalConfigDirFromEnv, isPathInsideOrSame } from "@mokun/core";
+
+import { withoutPersonalizationText } from "../agent/personalization.js";
+import type { AppSettings } from "../agent/theme.js";
+import { zipDirectory } from "../backup/mokun-backup.js";
+import { ReplayRedactor } from "../replay/redaction.js";
+import { loadGlobalProviderSettings } from "../utils/global-provider-settings.js";
+import { redactSettingsForPersistence } from "../utils/settings-redaction.js";
+import { unknownErrorCode } from "../utils/unknown-error.js";
+import { redactDiagnosticText } from "./diagnostic-redaction.js";
+import { readLogTimeline, renderTimeline } from "./log-timeline.js";
+import { collectSystemInfo } from "./system-info.js";
+import { makeHostStagingDir } from "../platform/host-staging.js";
+
+/**
+ * Milliseconds in an hour.
+ * @provenance derived
+ */
+const HOUR_MS = 60 * 60 * 1000;
+/**
+ * Hours of log timeline an export covers unless the caller asks for another window.
+ * @provenance design
+ */
+export const DEFAULT_DIAGNOSTICS_WINDOW_HOURS = 24;
+
+export interface DiagnosticsEnvironment {
+  platform?: NodeJS.Platform;
+  homeDir?: string;
+  env?: NodeJS.ProcessEnv;
+}
+
+export interface ExportDiagnosticsInput extends DiagnosticsEnvironment {
+  outDir: string;
+  sinceHours?: number;
+  /** Defaults to `MOKUN_LOG_DIR`, else `<global config dir>/logs`. */
+  logDir?: string;
+  now?: Date;
+  /** The build identity of the running app (resolved by the CLI, which owns the bundle manifest). */
+  buildHash?: string;
+}
+
+function resolveConfigDir(environment: Required<DiagnosticsEnvironment>): string {
+  return getGlobalConfigDirFromEnv({
+    platform: environment.platform,
+    homeDir: environment.homeDir,
+    env: environment.env
+  });
+}
+
+/** Where the runtime writes `runtime.log`: the app's `MOKUN_LOG_DIR`, else the global config dir. */
+export function resolveDiagnosticsLogDir(environment: DiagnosticsEnvironment = {}): string {
+  const resolved = withDefaults(environment);
+  return resolved.env.MOKUN_LOG_DIR || path.join(resolveConfigDir(resolved), "logs");
+}
+
+function withDefaults(environment: DiagnosticsEnvironment): Required<DiagnosticsEnvironment> {
+  return {
+    platform: environment.platform ?? process.platform,
+    homeDir: environment.homeDir ?? os.homedir(),
+    env: environment.env ?? process.env
+  };
+}
+
+function stampForFilename(date: Date): string {
+  return date
+    .toISOString()
+    .replace(/\.\d+Z$/, "Z")
+    .replace(/[-:]/g, "");
+}
+
+function settingsSnapshot(configDir: string, redactor: ReplayRedactor): string {
+  const slice = loadGlobalProviderSettings(configDir);
+  const safe = withoutPersonalizationText(redactSettingsForPersistence(slice as AppSettings));
+  return `${JSON.stringify(redactor.redact(safe), null, 2)}\n`;
+}
+
+function readme(input: {
+  now: Date;
+  sinceMs: number;
+  entries: number;
+  logFiles: string[];
+}): string {
+  return [
+    "Mokun diagnostics bundle",
+    `Created: ${input.now.toISOString()}`,
+    `Log window: ${new Date(input.sinceMs).toISOString()} .. ${input.now.toISOString()}`,
+    "",
+    "timeline.log  runtime log lines in time order across the rotated files",
+    `              (${input.entries} entries from ${input.logFiles.join(", ") || "no log files"})`,
+    "system.json   OS, CPU, memory, load, Node versions, diagnostic env flags",
+    "settings.json provider settings with API keys removed",
+    "",
+    "API keys, bearer tokens, URL credentials, e-mail addresses and home-folder",
+    "names were replaced before writing. Redaction is pattern based: look through",
+    "the files before sharing them.",
+    ""
+  ].join("\n");
+}
+
+async function zipOrExplain(stagingDir: string, zipPath: string): Promise<void> {
+  try {
+    await zipDirectory(stagingDir, zipPath);
+  } catch (error) {
+    if (unknownErrorCode(error) === "ENOENT") {
+      throw new Error("The `zip` command is not installed; it is needed to build the bundle");
+    }
+    throw error;
+  }
+}
+
+/** Writes `mokun-diagnostics-<timestamp>.zip` into `outDir` and returns its path. */
+export async function exportDiagnosticsBundle(input: ExportDiagnosticsInput): Promise<string> {
+  const environment = withDefaults(input);
+  const now = input.now ?? new Date();
+  const sinceHours = input.sinceHours ?? DEFAULT_DIAGNOSTICS_WINDOW_HOURS;
+  if (!Number.isFinite(sinceHours) || sinceHours <= 0) {
+    throw new Error("sinceHours must be a positive number");
+  }
+  const logDir = path.resolve(input.logDir ?? resolveDiagnosticsLogDir(environment));
+  const outDir = path.resolve(input.outDir);
+  if (isPathInsideOrSame(logDir, outDir)) {
+    throw new Error("The diagnostics bundle must be written outside the log folder");
+  }
+  const sinceMs = now.getTime() - sinceHours * HOUR_MS;
+  const timeline = await readLogTimeline({ logDir, sinceMs, now: now.getTime() });
+
+  const redactor = new ReplayRedactor();
+  const redact = (text: string): string =>
+    redactDiagnosticText(text, { homeDir: environment.homeDir, redactor });
+  const system = collectSystemInfo({
+    env: environment.env,
+    now,
+    ...(input.buildHash ? { buildHash: input.buildHash } : {})
+  });
+  const files: Array<[string, string]> = [
+    ["timeline.log", redact(renderTimeline(timeline))],
+    ["system.json", redact(`${JSON.stringify(system, null, 2)}\n`)],
+    ["settings.json", redact(settingsSnapshot(resolveConfigDir(environment), redactor))],
+    [
+      "README.txt",
+      readme({
+        now,
+        sinceMs,
+        entries: timeline.groups.length,
+        logFiles: timeline.files
+      })
+    ]
+  ];
+
+  await mkdir(outDir, { recursive: true });
+  const zipPath = path.join(outDir, `mokun-diagnostics-${stampForFilename(now)}.zip`);
+  const stagingDir = await makeHostStagingDir("mokun-diagnostics-");
+  try {
+    for (const [name, content] of files) await writeFile(path.join(stagingDir, name), content);
+    await zipOrExplain(stagingDir, zipPath);
+    return zipPath;
+  } finally {
+    await rm(stagingDir, { recursive: true, force: true });
+  }
+}

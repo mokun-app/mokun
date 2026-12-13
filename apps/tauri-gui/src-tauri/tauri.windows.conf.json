@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "windows": [
+      {
+        "title": "Mokun",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 640,
+        "minHeight": 600,
+        "decorations": false,
+        "shadow": true,
+        "transparent": true
+      }
+    ]
+  }
+}

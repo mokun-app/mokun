@@ -1,0 +1,9 @@
+{
+  "name": "Material 3",
+  "category": "Open-source system",
+  "license": "Apache-2.0",
+  "repo": "material-components/material-web",
+  "revision": "5a95667bb70ca5be8785b762fb0303737c3b4ac1",
+  "copyright": "Copyright 2018-2023 Google, Inc.",
+  "note": "Baseline light and dark schemes, shape, type scale, elevation, motion and component sizes read from tokens/ and tokens/versions/v0_192 in material-web. Success and warning are not Material roles: they are custom colors harmonized to the baseline primary with customColor from material-foundation/material-color-utilities at dd62982dfdefdfc9232ce8d76e122fb1c6d188ae (Apache-2.0, Copyright 2021 Google LLC), from the design hues #2e7d32 and #f9a825 chosen for Mokun. Its LICENSE follows the material-web one in the LICENSE file. Roboto is named in font stacks only; no font files, icons or logos are included."
+}

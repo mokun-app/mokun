@@ -1,0 +1,194 @@
+// ── Agent run hub ───────────────────────────────────────────────────────────
+// One per runtime: the ledger, its follow of the session host's activity, and
+// the cached `agentsStatus` clients receive by push. The status is recomputed
+// on a ledger or activity change and when a definition is saved or deleted,
+// never per state snapshot.
+import {
+  finalAnswerOf,
+  isTerminalStatus,
+  noteSuppressedError,
+  sessionActivityOf,
+  sessionStoredExists,
+  type AgentDiagnosticWire,
+  type AgentsStatusWire,
+  type AgentTriggerDiagnosticWire
+} from "@mokun/runtime";
+
+import type { GuiRuntimeContext } from "../gui-runtime-context.js";
+import { bootedAt, processIsAlive, processStartedAt } from "../process-liveness.js";
+import { workbenchHub } from "../workbench-wiring.js";
+import { clearRunPowers } from "./agent-run-grants.js";
+import { AgentRunLedger } from "./agent-run-ledger.js";
+import {
+  composeAgentsStatus,
+  scanTriggers,
+  titleKey,
+  type PreflightChecks,
+  type TriggerView
+} from "./agent-status.js";
+
+export interface AgentRunHub {
+  readonly ledger: AgentRunLedger;
+  status(): AgentsStatusWire;
+  /** Settle runs whose process died or whose chat is gone (startup and every scheduler tick). */
+  sweepOrphans(): Promise<void>;
+  /** Display title and chat project id of the agent a ledger run belongs to. */
+  describeRun(projectRoot: string, agent: string): { title: string; projectId: string };
+  /** A definition file changed: rescan triggers, publish the status, tell the listeners. */
+  invalidateCatalog(): void;
+  /** Rescan triggers and publish the status only (next runs moved on). */
+  rescanStatus(): void;
+  /** Called after every `invalidateCatalog` — the scheduler and folder triggers re-read. */
+  onCatalogChange(listener: () => void): () => void;
+  /** Folder triggers that cannot work right now; replaces the previous list. */
+  setTriggerDiagnostics(list: AgentTriggerDiagnosticWire[]): void;
+  /** The result of the latest preflight of an agent under a definition fingerprint. */
+  noteCheck(
+    projectRoot: string,
+    agent: string,
+    configKey: string,
+    problems: AgentDiagnosticWire[]
+  ): void;
+  /** What the latest preflight found, while the definition is still the one it checked. */
+  diagnosticsOf(projectRoot: string, agent: string, configKey: string): AgentDiagnosticWire[];
+}
+
+/** Two values that would go over the wire as the same JSON. */
+function sameWire(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/**
+ * `ps` children running at once during a sweep.
+ * @provenance cap
+ */
+const PS_CONCURRENCY = 8;
+
+const hubs = new WeakMap<GuiRuntimeContext, AgentRunHub>();
+
+/** The hub if this runtime already runs agents; the sweep settles whatever it missed. */
+export function existingAgentRunHub(ctx: GuiRuntimeContext): AgentRunHub | undefined {
+  return hubs.get(ctx);
+}
+
+export function agentRunHub(ctx: GuiRuntimeContext): AgentRunHub {
+  const existing = hubs.get(ctx);
+  if (existing) return existing;
+  const ledger = new AgentRunLedger(ctx.configDir);
+  const settleOrphans = async (): Promise<void> => {
+    // `ps` is asked first, asynchronously, for the other processes' runs; the settle itself is synchronous.
+    const pids = [...new Set(ledger.active().flatMap((run) => (run.pid ? [run.pid] : [])))].filter(
+      (pid) => processIsAlive(pid)
+    );
+    const starts = new Map<number, number | undefined>();
+    for (let i = 0; i < pids.length; i += PS_CONCURRENCY) {
+      await Promise.all(
+        pids.slice(i, i + PS_CONCURRENCY).map(async (pid) => {
+          starts.set(pid, await processStartedAt(pid));
+        })
+      );
+    }
+    ledger.settleOrphans({
+      isAlive: processIsAlive,
+      startedAtOf: (pid) => starts.get(pid),
+      ownPid: process.pid,
+      bootedAt: bootedAt(),
+      chatExists: (id) => ctx.sessionHost.get(id) !== undefined || sessionStoredExists(id)
+    });
+  };
+  // Callers fire and forget: a failed sweep is noted, never an unhandled rejection.
+  const sweepOrphans = (): Promise<void> =>
+    settleOrphans().catch((error: unknown) =>
+      noteSuppressedError("agent-run-hub.sweepOrphans", error, "best-effort")
+    );
+  void sweepOrphans();
+  // The permission engine tells which session grant allowed a call; a run chat is a ledger run.
+  ctx.permissionPolicy.setSessionGrantObserver((sessionId, rule) =>
+    ledger.noteGrantUsed(sessionId, rule)
+  );
+  let view: TriggerView | null = null;
+  let cached: AgentsStatusWire | null = null;
+  let diagnostics: AgentTriggerDiagnosticWire[] = [];
+  const catalogListeners = new Set<() => void>();
+  const checks: PreflightChecks = new Map();
+
+  const compute = (): AgentsStatusWire => {
+    view ??= scanTriggers(ctx, new Date(), checks, ledger);
+    return composeAgentsStatus(ctx, ledger, view, diagnostics);
+  };
+  const publish = () => {
+    const before = cached;
+    cached = compute();
+    if (before && sameWire(before, cached)) return;
+    // Clients get the status as a state patch: the workbench signal is that wire.
+    workbenchHub(ctx).notify();
+  };
+
+  const followActivity = () => {
+    for (const run of ledger.active()) {
+      const scope = ctx.sessionHost.get(run.sessionId);
+      if (!scope) {
+        // A queued run whose chat is no longer open here lost its queue (an item that had started would hold its process).
+        if (run.queuedItemId) ledger.settleReleasedQueue(run.sessionId);
+        continue;
+      }
+      const state = scope.store.getState();
+      ledger.applyActivity(
+        run.sessionId,
+        sessionActivityOf(state),
+        Date.now(),
+        () => finalAnswerOf(state.messages),
+        run.queuedItemId ? scope.controller.flushItems.phase(run.queuedItemId) : undefined
+      );
+      // A run that just settled keeps no power: its chat asks like any other from here on.
+      const settled = ledger.get(run.sessionId);
+      if (settled && isTerminalStatus(settled.status)) clearRunPowers(ctx, run.sessionId);
+    }
+    publish();
+  };
+  ctx.sessionHost.onActivityChange(followActivity);
+  ledger.onChange(publish);
+
+  const hub: AgentRunHub = {
+    ledger,
+    status: () => (cached ??= compute()),
+    sweepOrphans,
+    describeRun: (projectRoot, agent) => {
+      view ??= scanTriggers(ctx, new Date(), checks, ledger);
+      return {
+        title: view.titles.get(titleKey(projectRoot, agent)) ?? agent,
+        projectId: view.projectIds.get(projectRoot) ?? ""
+      };
+    },
+    rescanStatus: () => {
+      view = null;
+      publish();
+    },
+    invalidateCatalog: () => {
+      hub.rescanStatus();
+      for (const listener of catalogListeners) listener();
+    },
+    onCatalogChange: (listener) => {
+      catalogListeners.add(listener);
+      return () => catalogListeners.delete(listener);
+    },
+    noteCheck: (projectRoot, agent, configKey, problems) => {
+      const key = titleKey(projectRoot, agent);
+      const before = checks.get(key);
+      if (before?.configKey === configKey && sameWire(before.problems, problems)) return;
+      checks.set(key, { configKey, problems });
+      hub.rescanStatus();
+    },
+    diagnosticsOf: (projectRoot, agent, configKey) => {
+      const found = checks.get(titleKey(projectRoot, agent));
+      return found?.configKey === configKey ? found.problems : [];
+    },
+    setTriggerDiagnostics: (list) => {
+      if (sameWire(list, diagnostics)) return;
+      diagnostics = list;
+      publish();
+    }
+  };
+  hubs.set(ctx, hub);
+  return hub;
+}

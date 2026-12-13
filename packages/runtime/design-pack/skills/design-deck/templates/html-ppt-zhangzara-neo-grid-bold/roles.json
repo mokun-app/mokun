@@ -1,0 +1,131 @@
+{
+  "colors": {
+    "#ecece8": "bg",
+    "#f5f4ef": "surface",
+    "#0a0a0a": "fg",
+    "#e6ff3d": "accent",
+    "#8a8a85": "muted",
+    "#111111": "color-mix(in oklab, oklch(from var(--fg) 0 0 h), oklch(from var(--fg) 1 0 h) 18%)",
+    "#1f1f1f": "color-mix(in oklab, oklch(from var(--fg) 0 0 h), oklch(from var(--fg) 1 0 h) 24%)",
+    "#2a2a2a": "color-mix(in oklab, oklch(from var(--fg) 0 0 h), oklch(from var(--fg) 1 0 h) 29%)",
+    "#0b0b0b": "color-mix(in oklab, oklch(from var(--fg) 0 0 h), oklch(from var(--fg) 1 0 h) 15%)",
+    "#1a1a1a": "color-mix(in oklab, oklch(from var(--fg) 0 0 h), oklch(from var(--fg) 1 0 h) 22%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Space Grotesk": "body",
+    "JetBrains Mono": "mono"
+  },
+  "displaySelectors": [
+    ".display",
+    ".title",
+    ".subtitle",
+    ".stat-num",
+    ".stat-num.sm",
+    ".s-toc .head h1",
+    ".s-stats .copy h2",
+    ".s-stats .stat-big .v",
+    ".s-features .head h2",
+    ".s-chart .pane-l h2",
+    ".s-section .pane-num .n",
+    ".s-section .pane-title h2",
+    ".s-cta .head h2",
+    ".s-chart2 .pane-l h2",
+    ".s-process2 .head h2",
+    ".s-matrix2 .head h2",
+    ".s-system .head h2"
+  ],
+  "contexts": {
+    ".s-cover .panel-mid": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-cover .panel-titletile": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-stats .accent-l": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-stats .stat-big": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-quote .attr": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-cta .head": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-consult .col.b": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-chart2 .pane-l": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-process2 .node.n2": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-process2 .node.n4": {
+      "--ink": "accent-on",
+      "color": "accent-on"
+    },
+    ".s-chart .pane-l h2 em": {
+      "color": "oklch(from color-mix(in oklab, oklch(from var(--accent) 0.95 c h), var(--fg) 50%) clamp(0.42, 3.512 + -3.533 * l, 0.95) calc(c * 2) h)"
+    },
+    ".label": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-chart .pane-l .yearlabel": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-chart2 .pane-r .yhead": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-matrix2 .head .sub": {
+      "opacity": "system(1, 0.75)"
+    },
+    ".s-matrix2 .pill.note": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-cta .step.c .num": {
+      "style:opacity": "system(1, 0.7)",
+      "style:color": "fade(surface, 70%, opacity)"
+    },
+    ".s-cta .step.c p": {
+      "style:opacity": "system(1, 0.85)",
+      "style:color": "fade(surface, 85%, opacity)"
+    },
+    ".s-toc .row p": {
+      "opacity": "system(1, 0.82)"
+    },
+    ".s-consult .col .src": {
+      "opacity": "system(1, 0.65)"
+    },
+    ".s-consult .head .tag": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-process2 .head .sub": {
+      "opacity": "system(1, 0.75)"
+    },
+    ".card.ink .num": {
+      "style:opacity": "system(1, 0.75)"
+    },
+    ".card.ink p": {
+      "style:opacity": "system(1, 0.85)"
+    },
+    ".s-process2 .node.out .n": {
+      "style:opacity": "system(1, 0.7)"
+    },
+    ".s-process2 .node.out p": {
+      "style:opacity": "system(1, 0.85)"
+    }
+  }
+}

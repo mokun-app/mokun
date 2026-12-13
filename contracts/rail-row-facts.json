@@ -1,0 +1,122 @@
+{
+  "description": "What one collapsed tool-rail row prints besides its title, shared by the Mac/Companion and Tauri clients: a row says each fact once. Input: the row's `title`, its one-line `detail` (subtitle / targets; absent = none), the `programs` of its steps in order (a shell step's `program`; steps without one contribute nothing), its `outcome` (absent = none) and whether the row is `running`, `failed` or `merged` (stands for more than one step). Text is compared case-insensitively after collapsing runs of whitespace; a word is a maximal run of letters, digits, `.`, `_` and `-`. (1) `detail` is null when it is blank or when the title contains it. (2) `programs` lists the distinct programs in order, without any that already stands as a whole word in the title or in the kept detail; at most `maxPrograms` are listed and `morePrograms` counts the rest. (3) `outcome` is null when the row is running, failed or merged, when it is blank, or when the title or the kept detail contains it. Output: `detail` (string or null), `programs`, `morePrograms`, `outcome` (string or null).",
+  "maxPrograms": 3,
+  "cases": [
+    {
+      "name": "a verb title, a target and a result all differ: everything shows",
+      "title": "Searched web",
+      "detail": "compost for raised beds",
+      "programs": [],
+      "outcome": "8 results",
+      "running": false,
+      "failed": false,
+      "merged": false,
+      "expect": {
+        "detail": "compost for raised beds",
+        "programs": [],
+        "morePrograms": 0,
+        "outcome": "8 results"
+      }
+    },
+    {
+      "name": "a title that already names the target drops the detail",
+      "title": "Read inventory.csv",
+      "detail": "inventory.csv",
+      "programs": [],
+      "running": false,
+      "failed": false,
+      "merged": false,
+      "expect": { "detail": null, "programs": [], "morePrograms": 0, "outcome": null }
+    },
+    {
+      "name": "comparison ignores case and spacing",
+      "title": "Checked  the Seed  Folder",
+      "detail": "seed folder",
+      "programs": [],
+      "running": false,
+      "failed": false,
+      "merged": false,
+      "expect": { "detail": null, "programs": [], "morePrograms": 0, "outcome": null }
+    },
+    {
+      "name": "a described shell step keeps its program",
+      "title": "Lists the seed folder",
+      "programs": ["ls"],
+      "running": false,
+      "failed": false,
+      "merged": false,
+      "expect": { "detail": null, "programs": ["ls"], "morePrograms": 0, "outcome": null }
+    },
+    {
+      "name": "a program the title already names as a word is not repeated",
+      "title": "Run pytest on the planner",
+      "programs": ["pytest"],
+      "outcome": "exit 1",
+      "running": false,
+      "failed": false,
+      "merged": false,
+      "expect": { "detail": null, "programs": [], "morePrograms": 0, "outcome": "exit 1" }
+    },
+    {
+      "name": "a program inside a longer word still shows",
+      "title": "Installs the packages",
+      "programs": ["install"],
+      "running": false,
+      "failed": false,
+      "merged": false,
+      "expect": { "detail": null, "programs": ["install"], "morePrograms": 0, "outcome": null }
+    },
+    {
+      "name": "a merged row lists distinct programs and no outcome",
+      "title": "Ran a command",
+      "programs": ["npm", "pytest", "npm", "git", "ls", "node"],
+      "outcome": "exit 1",
+      "running": false,
+      "failed": false,
+      "merged": true,
+      "expect": {
+        "detail": null,
+        "programs": ["npm", "pytest", "git"],
+        "morePrograms": 2,
+        "outcome": null
+      }
+    },
+    {
+      "name": "an outcome the detail already states is not repeated",
+      "title": "Listed",
+      "detail": "beds (9 entries)",
+      "programs": [],
+      "outcome": "9 entries",
+      "running": false,
+      "failed": false,
+      "merged": false,
+      "expect": { "detail": "beds (9 entries)", "programs": [], "morePrograms": 0, "outcome": null }
+    },
+    {
+      "name": "a running row has no outcome but keeps its program",
+      "title": "Running a command",
+      "programs": ["npm"],
+      "outcome": "exit 0",
+      "running": true,
+      "failed": false,
+      "merged": false,
+      "expect": { "detail": null, "programs": ["npm"], "morePrograms": 0, "outcome": null }
+    },
+    {
+      "name": "a failed row shows its reason as the detail and no outcome",
+      "title": "Couldn’t finish the command",
+      "detail": "missing script: build",
+      "programs": ["npm"],
+      "outcome": "exit 1",
+      "running": false,
+      "failed": true,
+      "merged": false,
+      "expect": {
+        "detail": "missing script: build",
+        "programs": ["npm"],
+        "morePrograms": 0,
+        "outcome": null
+      }
+    }
+  ]
+}

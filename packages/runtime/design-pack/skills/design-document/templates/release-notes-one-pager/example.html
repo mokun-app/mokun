@@ -1,0 +1,477 @@
+<!doctype html>
+<!--
+  Port of the "Release notes one-pager" template from OpenDesign (nexu-io/open-design, Apache-2.0): the same page
+  structure and styles, filled with sample content for an invented product (Driftwood) so the empty state becomes a
+  finished release note.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Driftwood 2.3.1 release notes</title>
+    <style>
+      @layer defaults {
+        :root {
+          --bg: #fafaf7;
+          --surface: #ffffff;
+          --fg: #1a1916;
+          --muted: #6b6964;
+          --border: #e8e5df;
+          --accent: #c96442;
+          --font-display: "Iowan Old Style", "Charter", Georgia, "Times New Roman", serif;
+          --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+          --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font: 16px/1.55 var(--font-body);
+        color: var(--fg);
+        background: var(--bg);
+      }
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .section {
+        padding: 72px 0;
+      }
+      .section[data-tpl-id="hero"] {
+        padding: 64px 0 56px;
+      }
+      .section + .section[data-tpl-id="highlights"] {
+        padding: 0 0 72px;
+        border-top: 0;
+      }
+      .section + .section {
+        border-top: 1px solid var(--border);
+      }
+      .topnav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(10px);
+      }
+      .topnav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+      }
+      .logo {
+        font: 600 19px/1.1 var(--font-display);
+        letter-spacing: -0.01em;
+      }
+      nav {
+        display: flex;
+        gap: 24px;
+      }
+      nav a {
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      nav a:hover {
+        color: var(--fg);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        font: 500 15px/1 var(--font-body);
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--surface);
+        border-color: var(--accent);
+      }
+      .hero {
+        text-align: center;
+        max-width: 80ch;
+        margin: 0 auto;
+      }
+      .eyebrow {
+        margin: 0 0 14px;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font: 12px/1.2 var(--font-mono);
+      }
+      h1 {
+        margin: 0 auto 20px;
+        max-width: 16ch;
+        font: 600 clamp(40px, 6vw, 66px)/1.05 var(--font-display);
+        letter-spacing: -0.02em;
+      }
+      .lead {
+        margin: 0 auto;
+        color: var(--muted);
+        font-size: 19px;
+        max-width: 40ch;
+      }
+      .row-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      h2 {
+        margin: 0;
+        font: 600 clamp(30px, 4vw, 44px)/1.1 var(--font-display);
+        letter-spacing: -0.015em;
+      }
+      .meta {
+        color: var(--muted);
+        font: 13px/1.4 var(--font-mono);
+      }
+      .log-row {
+        display: grid;
+        grid-template-columns: 120px 1fr 140px;
+        gap: 24px;
+        align-items: baseline;
+        padding: 18px 0;
+        border-top: 1px solid var(--border);
+      }
+      .log-row h3 {
+        margin: 0;
+        font-size: 19px;
+        letter-spacing: -0.005em;
+      }
+      .log-row p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .pull {
+        text-align: right;
+      }
+      .list {
+        margin: 16px 0 0;
+        padding: 0 0 0 18px;
+      }
+      .list li {
+        margin: 8px 0;
+      }
+      .cta {
+        text-align: center;
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      .cta p {
+        color: var(--muted);
+        margin: 14px 0 28px;
+      }
+      .pagefoot {
+        border-top: 1px solid var(--border);
+        padding: 28px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .pagefoot .row-between {
+        flex-wrap: wrap;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        font-family: var(--font-mono);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+      }
+      .card .meta {
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 12px;
+      }
+      .card h3 {
+        margin: 10px 0 8px;
+        font: 600 22px/1.2 var(--font-display);
+        letter-spacing: -0.01em;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .callout {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 10px;
+        padding: 20px 24px;
+        margin-top: 16px;
+      }
+      .callout h3 {
+        margin: 0;
+        font-size: 19px;
+      }
+      .callout p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .callout code,
+      .list code,
+      .log-row code {
+        font: 13px/1 var(--font-mono);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 2px 6px;
+        color: var(--fg);
+      }
+      .none {
+        margin: 0;
+        color: var(--muted);
+      }
+      @media (max-width: 920px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        .log-row {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .pull {
+          text-align: left;
+        }
+        nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topnav" data-tpl-id="topnav">
+      <div class="container topnav-inner">
+        <span class="logo">Driftwood</span>
+        <nav>
+          <a href="#highlights">Highlights</a>
+          <a href="#added">Added</a>
+          <a href="#fixed">Fixed</a>
+          <a href="#breaking-changes">Breaking changes</a>
+          <a href="#upgrade-note">Upgrade note</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="section" data-tpl-id="hero">
+        <div class="container hero">
+          <p class="eyebrow">
+            Release notes &middot; Version: v2.3.1 &middot; Date: 14 October 2026
+          </p>
+          <h1>Driftwood 2.3.1</h1>
+          <p class="lead">
+            Boards now work offline, search gets filters, and five sync and editor bugs are gone.
+            One webhook change needs a look before you upgrade.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="highlights" data-tpl-id="highlights">
+        <div class="container cards">
+          <article class="card">
+            <span class="meta">Sync</span>
+            <h3>Work offline, merge later</h3>
+            <p>
+              Edit and reorder boards on a plane or a train; changes merge cleanly on reconnect.
+            </p>
+          </article>
+          <article class="card">
+            <span class="meta">Search</span>
+            <h3>Filters in quick search</h3>
+            <p>Owner, label and due date are one keystroke away in the command palette.</p>
+          </article>
+          <article class="card">
+            <span class="meta">Export</span>
+            <h3>Boards as Markdown</h3>
+            <p>One file per board with checklists, labels and comments intact.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="added" data-tpl-id="added">
+        <div class="container">
+          <div class="row-between" style="margin-bottom: 24px">
+            <h2>Added</h2>
+            <span class="meta">4 items</span>
+          </div>
+          <article class="log-row">
+            <span class="meta num">Sync</span>
+            <div>
+              <h3>Offline boards</h3>
+              <p>
+                Open, edit and reorder boards without a connection; changes merge when the device is
+                back online.
+              </p>
+            </div>
+            <span class="pull meta">DW-1184</span>
+          </article>
+          <article class="log-row">
+            <span class="meta num">Search</span>
+            <div>
+              <h3>Filters in quick search</h3>
+              <p>
+                Narrow results by owner, label or due date straight from the
+                <code>Cmd K</code> palette.
+              </p>
+            </div>
+            <span class="pull meta">DW-1201</span>
+          </article>
+          <article class="log-row">
+            <span class="meta num">Export</span>
+            <div>
+              <h3>Markdown export for boards</h3>
+              <p>
+                Each board exports as one Markdown file with checklists, labels and comment threads
+                preserved.
+              </p>
+            </div>
+            <span class="pull meta">DW-1226</span>
+          </article>
+          <article class="log-row">
+            <span class="meta num">Shortcuts</span>
+            <div>
+              <h3>Custom key bindings</h3>
+              <p>Rebind any shortcut in Settings and share the set with your workspace.</p>
+            </div>
+            <span class="pull meta">DW-1237</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="fixed" data-tpl-id="fixed">
+        <div class="container">
+          <div class="row-between" style="margin-bottom: 24px">
+            <h2>Fixed</h2>
+            <span class="meta">5 items</span>
+          </div>
+          <article class="log-row">
+            <span class="meta num">Sync</span>
+            <div>
+              <h3>Duplicate cards after a failed upload</h3>
+              <p>
+                A retry no longer creates a second copy of a card that already reached the server.
+              </p>
+            </div>
+            <span class="pull meta">DW-1169</span>
+          </article>
+          <article class="log-row">
+            <span class="meta num">Editor</span>
+            <div>
+              <h3>Cursor jump while typing in comments</h3>
+              <p>The caret stays in place when a teammate&rsquo;s edit arrives mid-sentence.</p>
+            </div>
+            <span class="pull meta">DW-1175</span>
+          </article>
+          <article class="log-row">
+            <span class="meta num">Mobile</span>
+            <div>
+              <h3>Share sheet closing on rotate</h3>
+              <p>Rotating the device while sharing a board keeps the sheet open.</p>
+            </div>
+            <span class="pull meta">DW-1190</span>
+          </article>
+          <article class="log-row">
+            <span class="meta num">Search</span>
+            <div>
+              <h3>Archived cards missing from results</h3>
+              <p>
+                Archived cards appear again when the &ldquo;Include archived&rdquo; filter is on.
+              </p>
+            </div>
+            <span class="pull meta">DW-1212</span>
+          </article>
+          <article class="log-row">
+            <span class="meta num">Import</span>
+            <div>
+              <h3>CSV import dropped the last row</h3>
+              <p>Files without a trailing newline are read to the end.</p>
+            </div>
+            <span class="pull meta">DW-1219</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="breaking-changes" data-tpl-id="breaking-changes">
+        <div class="container">
+          <div class="row-between" style="margin-bottom: 16px">
+            <h2>Breaking changes</h2>
+            <span class="meta">1 item</span>
+          </div>
+          <div class="callout">
+            <h3>Webhook payloads use ISO 8601 timestamps</h3>
+            <p>
+              <code>created_at</code> and <code>due_at</code> are now strings such as
+              <code>2026-10-14T09:30:00Z</code> instead of Unix seconds. What to do: parse the new
+              format in your receiver before upgrading the workspace; the old format stays available
+              as <code>created_at_unix</code> until 3.0.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="known-issues" data-tpl-id="known-issues">
+        <div class="container">
+          <div class="row-between" style="margin-bottom: 16px">
+            <h2>Known issues</h2>
+            <span class="meta">2 items</span>
+          </div>
+          <ul class="list">
+            <li>
+              Large boards (over 5,000 cards) can take several seconds to open on first sync after
+              an offline session. A fix is planned for 2.3.2.
+            </li>
+            <li>
+              Custom key bindings do not yet apply inside the comment composer. Use the default
+              shortcuts there for now.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="upgrade-note" data-tpl-id="upgrade-note">
+        <div class="container">
+          <div class="row-between" style="margin-bottom: 16px">
+            <h2>Upgrade note</h2>
+            <span class="meta">Read before updating</span>
+          </div>
+          <p class="none">
+            Update the desktop app from the menu (<span class="num"
+              >Driftwood &rsaquo; Check for updates</span
+            >); mobile apps update through the store. The first launch re-indexes search and takes
+            about a minute on large workspaces. Webhook owners should read the breaking change above
+            before upgrading.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pagefoot" data-tpl-id="footer">
+      <div class="container row-between">
+        <span>&copy; 2026 Driftwood Labs</span>
+        <span class="meta">Release notes &middot; v2.3.1</span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,426 @@
+{
+  "$comment": "Spanish UI glossary for every client catalog (Mac/iOS String Catalogs, Tauri sections, runtime display catalog). One neutral Spanish for Spain and Latin America. `terms` and `style` guide translators; `checks` are enforced on every Spanish string by scripts/release/l10n-glossary.inventory.test.mjs. See docs/Localization.md.",
+  "locale": "es",
+  "register": "Informal \"tú\", never \"usted\" or \"vosotros\". Buttons and menu items are infinitives (\"Guardar\", \"Eliminar chat\"); help text uses the tú imperative (\"Elige\").",
+  "style": [
+    "Neutral Spanish: avoid words that are regional or rude elsewhere (ordenador → equipo, coger → tomar, vídeo → video, chincheta, \"a por ello\", \"a tope\", \"chis\"). Preterite for completed failures (\"No se pudo…\"), not the Spain-only perfect (\"No se ha podido…\").",
+    "Sentence case. ¿…? and ¡…! always. Quotes «…». Ellipsis …. \"40 %\" with U+00A0.",
+    "Between clauses use \": \" or a full stop, not the English em dash \" — \".",
+    "Counts are natural plurals (\"3 filas · 5 columnas\"), never label-colon workarounds. In String Catalogs use the same plural substitutions as English.",
+    "Gender agreement with an unknown %@ noun: rephrase (\"Se eliminó %@\", \"Listo: %@\") instead of \"%@ eliminado\".",
+    "Developer terms stay English: runtime, hook, skill (masculine: el skill, los skills), worktree, diff, commit, prompt, reranker, token, sandbox (feminine: la sandbox).",
+    "Platform words: Mac/iPhone follow Apple (\"Retorno\", \"Finder\"); the Tauri client on Windows/Linux says \"Intro\", \"Explorador\"."
+  ],
+  "terms": [
+    {
+      "id": "chat",
+      "en": "chat",
+      "use": "chat (el)",
+      "notes": "\"sesión\" only for signing in (\"iniciar sesión\") and technical budget text."
+    },
+    {
+      "id": "session",
+      "en": "session",
+      "use": "sesión",
+      "notes": "Only signing in („iniciar sesión“) and budget text."
+    },
+    {
+      "id": ["turn", "step", "run"],
+      "en": "turn / step / run",
+      "use": "turno / paso / ejecución"
+    },
+    {
+      "id": "steer",
+      "en": "steer (send a queued message into the running agent now)",
+      "use": "Enviar ya · Enviando ya… · No se pudo enviar ya el mensaje"
+    },
+    {
+      "id": "steer-verdict",
+      "en": "steer (harness verdict: steer / block / deny)",
+      "use": "Redirigir / bloquear / denegar"
+    },
+    {
+      "id": ["queue", "follow-ups"],
+      "en": "queue / queued / follow-up message",
+      "use": "Poner en cola / En cola / mensaje de seguimiento",
+      "notes": "Suggested follow-ups = \"Preguntas sugeridas\"."
+    },
+    {
+      "id": "composer",
+      "en": "composer",
+      "use": "campo de mensaje",
+      "notes": "Never \"compositor\" (a music composer)."
+    },
+    {
+      "id": "tool",
+      "en": "tool",
+      "use": "herramienta"
+    },
+    {
+      "id": "skill",
+      "en": "skill",
+      "use": "el skill / los skills"
+    },
+    {
+      "id": "hook",
+      "en": "hook",
+      "use": "hook (el)"
+    },
+    {
+      "id": "runtime",
+      "en": "runtime",
+      "use": "runtime (el)"
+    },
+    {
+      "id": "sandbox",
+      "en": "sandbox",
+      "use": "la sandbox"
+    },
+    {
+      "id": "checkpoint",
+      "en": "checkpoint",
+      "use": "punto de control"
+    },
+    {
+      "id": "memory",
+      "en": "memory (feature) / a memory",
+      "use": "memoria / recuerdo"
+    },
+    {
+      "id": "connector",
+      "en": "connector / custom connector",
+      "use": "conector / conector personalizado"
+    },
+    {
+      "id": "artifact",
+      "en": "file",
+      "use": "archivo"
+    },
+    {
+      "id": "project",
+      "en": "project / working folder",
+      "use": "proyecto / carpeta de trabajo",
+      "notes": "Nunca «espacio de trabajo». «Carpeta» solo para una carpeta real del disco."
+    },
+    {
+      "id": "provider",
+      "en": "provider",
+      "use": "proveedor"
+    },
+    {
+      "id": "agent",
+      "en": "agent",
+      "use": "agente"
+    },
+    {
+      "id": "sub-agent",
+      "en": "sub-agent",
+      "use": "subagente"
+    },
+    {
+      "id": "automation",
+      "en": "automation",
+      "use": "automatización / automatizaciones"
+    },
+    {
+      "id": "browser_pane",
+      "en": "browser pane",
+      "use": "panel del navegador"
+    },
+    {
+      "id": "browser_flow",
+      "en": "flow",
+      "use": "flujo / flujos"
+    },
+    {
+      "id": "browser_extension",
+      "en": "browser extension",
+      "use": "extensión del navegador"
+    },
+    {
+      "id": "pairing",
+      "en": "pairing",
+      "use": "vinculación / vincular",
+      "notes": "Revocar: «Revocar vinculación»."
+    },
+    {
+      "id": "trigger",
+      "en": "trigger",
+      "use": "disparador"
+    },
+    {
+      "id": "grant",
+      "en": "allowed when unattended",
+      "use": "permitido sin supervisión"
+    },
+    {
+      "id": "handle",
+      "en": "handle",
+      "use": "identificador"
+    },
+    {
+      "id": "dry-run",
+      "en": "dry run",
+      "use": "Simulación",
+      "notes": "Short form «Simulación». Never «Simulacro», «Ensayo» or «Prueba» alone: those read like the real test run."
+    },
+    {
+      "id": "test-run",
+      "en": "test run (real)",
+      "use": "Ejecución de prueba (real)",
+      "notes": "Its side effects really happen; always distinct from «Simulación»."
+    },
+    {
+      "id": "approve",
+      "en": "approve / approval / request changes",
+      "use": "aprobar / aprobación / Pedir cambios"
+    },
+    {
+      "id": "permission-rules",
+      "en": "allow / ask / deny",
+      "use": "Permitir / Preguntar / Denegar",
+      "notes": "Rule nouns: reglas de permiso / de confirmación / de denegación."
+    },
+    {
+      "id": "download",
+      "en": "download",
+      "use": "descargar"
+    },
+    {
+      "id": "import-export",
+      "en": "import / export",
+      "use": "importar / exportar"
+    },
+    {
+      "id": "index",
+      "en": "index / indexing / searchable",
+      "use": "indexar / índice / Listo para buscar"
+    },
+    {
+      "id": "check-tick",
+      "en": "check (a checkbox)",
+      "use": "marcar"
+    },
+    {
+      "id": "theme",
+      "en": "theme",
+      "use": "tema"
+    },
+    {
+      "id": "design-brief",
+      "en": "design brief",
+      "use": "briefing"
+    },
+    {
+      "id": "keep-working",
+      "en": "keep working in Mokun",
+      "use": "Seguir trabajando en Mokun"
+    },
+    {
+      "id": "save-to-project",
+      "en": "save to project / in project",
+      "use": "Guardar en el proyecto / Guardar en la biblioteca (acción) / En el proyecto, En la biblioteca (estado) / Solo en su chat",
+      "notes": "Nunca «conservar», «fijar» ni «copiar»."
+    },
+    {
+      "id": "fork",
+      "en": "fork (a chat)",
+      "use": "bifurcar"
+    },
+    {
+      "id": "discard",
+      "en": "discard",
+      "use": "descartar"
+    },
+    {
+      "id": "companion-pane",
+      "en": "iOS Companion (Mac settings pane)",
+      "use": "App complementaria de iOS",
+      "notes": "The iPhone app's own name stays \"Mokun Companion\"."
+    },
+    {
+      "id": "tokens",
+      "en": "tokens",
+      "use": "tokens"
+    },
+    {
+      "id": "plan",
+      "en": "plan / plan mode",
+      "use": "plan / modo plan",
+      "notes": "The approval-mode button is „Planificar“."
+    },
+    {
+      "id": "thinking",
+      "en": "thinking",
+      "use": "Pensando… / Pensó durante %@",
+      "notes": "The settings option name is \"Razonamiento\"."
+    },
+    {
+      "id": "platform-edit",
+      "en": "undo / paste (menus)",
+      "use": "Deshacer / Pegar (Apple and Windows/Linux alike)"
+    },
+    {
+      "id": "platform-settings",
+      "en": "Settings / Return key",
+      "use": "Ajustes everywhere · Apple: Retorno · Windows/Linux: Intro"
+    },
+    {
+      "en": "computer",
+      "use": "equipo",
+      "notes": "On macOS text: \"este Mac\"."
+    },
+    {
+      "en": "done",
+      "use": "Listo"
+    },
+    {
+      "en": "todos",
+      "use": "Tareas"
+    },
+    {
+      "en": "reload / rename / unpin",
+      "use": "Recargar / Renombrar / Dejar de fijar"
+    },
+    {
+      "en": "running",
+      "use": "En ejecución"
+    },
+    {
+      "en": "live",
+      "use": "en vivo"
+    },
+    {
+      "en": "video / tablet",
+      "use": "Video / Tablet"
+    },
+    {
+      "en": "searched web",
+      "use": "Búsqueda web"
+    },
+    {
+      "en": "evening",
+      "use": "noche",
+      "notes": "\"tarde\" is afternoon."
+    },
+    {
+      "en": "Local-first",
+      "use": "Prioridad local"
+    },
+    {
+      "id": "open-source-licenses",
+      "en": "open-source licenses",
+      "use": "Licencias de código abierto"
+    },
+    {
+      "id": "board",
+      "en": "board",
+      "use": "pizarra",
+      "notes": "The Design board; the whiteboard document is „pizarra“ too, so say „el tablero de diseño“ only if a sentence needs both."
+    },
+    {
+      "id": "talk-mode",
+      "en": "talk mode",
+      "use": "modo de conversación",
+      "notes": "Leer un mensaje es „leer en voz alta“."
+    },
+    {
+      "id": "model-terms",
+      "en": "terms for bundled models",
+      "use": "condiciones de los modelos incluidos"
+    }
+  ],
+  "checks": [
+    {
+      "id": "dry-run-term",
+      "pattern": "Simulacro|Ensayo",
+      "flags": "i",
+      "fix": "dry run = \"Simulación\"; the real test run is \"Ejecución de prueba (real)\""
+    },
+    {
+      "id": "vosotros",
+      "pattern": "\\b(podéis|trabajáis|tenéis|queréis|habéis|sois|estáis|vuestr[oa]s?)\\b",
+      "flags": "i",
+      "fix": "tú / impersonal"
+    },
+    {
+      "id": "usted",
+      "pattern": "\\busted(es)?\\b",
+      "flags": "i",
+      "fix": "tú"
+    },
+    {
+      "id": "composer-term",
+      "pattern": "compositor",
+      "flags": "i",
+      "fix": "campo de mensaje"
+    },
+    {
+      "id": "computer-term",
+      "pattern": "ordenador",
+      "flags": "i",
+      "fix": "equipo"
+    },
+    {
+      "id": "reranker-term",
+      "pattern": "reordenador",
+      "flags": "i",
+      "fix": "reranker"
+    },
+    {
+      "id": "regional",
+      "pattern": "\\bcog(er|iendo|e|ido)\\b|\\bvídeo|chincheta|a por ello|\\ba tope\\b|^Chis\\.",
+      "flags": "i",
+      "fix": "neutral Spanish"
+    },
+    {
+      "id": "perfect-tense-failure",
+      "pattern": "No se ha podido|Algo ha salido mal",
+      "fix": "No se pudo… / Algo salió mal"
+    },
+    {
+      "id": "steer-term",
+      "pattern": "en curso de envío|Redirigiendo|^Guiar",
+      "fix": "Enviar ya / Redirigir (verdict only)"
+    },
+    {
+      "id": "skill-gender",
+      "pattern": "\\b(la|una|esta|las|unas|estas|de esta) skills?\\b|skills (activas|instaladas|desactivadas|nuevas)|todas desactivadas",
+      "flags": "i",
+      "fix": "el skill / los skills"
+    },
+    {
+      "id": "sandbox-gender",
+      "pattern": "\\b(el|del|un) sandbox\\b",
+      "flags": "i",
+      "fix": "la sandbox"
+    },
+    {
+      "id": "companion-label",
+      "pattern": "iOS Companion",
+      "fix": "App complementaria de iOS"
+    },
+    {
+      "id": "tauri-return-key",
+      "pattern": "Retorno",
+      "surfaces": ["tauri"],
+      "fix": "Intro"
+    },
+    {
+      "id": "em-dash",
+      "pattern": " — ",
+      "fix": "\": \" or a new sentence",
+      "except": "^[\\s/%@·—]+$"
+    },
+    {
+      "id": "english-quotes",
+      "pattern": "“",
+      "fix": "«…»"
+    },
+    {
+      "id": "ascii-ellipsis",
+      "pattern": "\\.\\.\\.",
+      "fix": "…"
+    }
+  ]
+}

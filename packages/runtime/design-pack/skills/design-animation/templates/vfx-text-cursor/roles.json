@@ -1,0 +1,21 @@
+{
+  "colors": {
+    "#06070a": "bg",
+    "#f5f5f7": "fg",
+    "#ffffff": "fg-2",
+    "#9ca3af": "meta",
+    "#e5e7eb": "border",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#ff3b6f": "accent",
+    "#00d4ff": "oklch(from var(--accent) 0.804 0.146 calc(h + 208.2))",
+    "#ffb547": "warn",
+    "#000000": "oklch(from var(--bg) calc(l - 0.45) c h)"
+  },
+  "fonts": {
+    "Inter Tight": "body",
+    "Noto Sans SC": "body",
+    "JetBrains Mono": "mono",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  }
+}

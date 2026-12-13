@@ -1,0 +1,66 @@
+/* GENERATED from contracts/palette.json by scripts/design/generate-palette.mjs — do not edit; run `npm run palette:generate`. */
+[data-theme="dark"] {
+  --mokun-window-background: #232221;
+  --mokun-sidebar-background: #222220;
+  --mokun-sidebar-shelf: #1d1c1b;
+  --mokun-panel-background: #2a2a27;
+  --mokun-row-selected-fill: #32322f;
+  --mokun-panel-muted: #2d2d2c;
+  --mokun-inline-code-fill: #323230;
+  --mokun-chrome-fill: #2d2d2c;
+  --mokun-chrome-raised: #2a2a27;
+  --mokun-border: #434340;
+  --mokun-border-soft: #333331;
+  --mokun-accent: #f2a268;
+  --mokun-accent-soft: #bb8558;
+  --mokun-accent-fill: #f7a066;
+  --mokun-accent-fill-top: #ffb67f;
+  --mokun-accent-fill-bottom: #f58a45;
+  --mokun-on-accent: #2b1404;
+  --mokun-success: #6bc285;
+  --mokun-danger: #df7a65;
+  --mokun-danger-soft: #6f382d;
+  --mokun-warning: #e3b855;
+  --mokun-warning-soft: #5e4819;
+  --mokun-ink: #ebe9e5;
+  --mokun-ink-secondary: #cecbc6;
+  --mokun-ink-muted: #aca8a2;
+  --mokun-rail-ink: #a19d97;
+  --mokun-shadow-ink: #000000;
+  --mokun-scrim: rgba(0, 0, 0, 0.26);
+  --mokun-hover-fill: rgba(235, 233, 229, 0.07);
+  --mokun-scrollbar-thumb: rgba(235, 233, 229, 0.2);
+  --mokun-scrollbar-thumb-hover: rgba(235, 233, 229, 0.34);
+  --mokun-focus-ring: #f2a268;
+  --mokun-window-close: #c42b1c;
+  --mokun-window-close-pressed: rgba(196, 43, 28, 0.9);
+  --mokun-field-focus-stroke: rgba(242, 162, 104, 0.34);
+  --mokun-selection: rgba(242, 162, 104, 0.36);
+  --mokun-row-selected: rgba(242, 162, 104, 0.24);
+  --mokun-primary-disabled: rgba(247, 160, 102, 0.4);
+  --mokun-primary-label-disabled: rgba(43, 20, 4, 0.75);
+  --mokun-primary-shadow: rgba(242, 162, 104, 0.12);
+  --mokun-primary-shadow-pressed: rgba(242, 162, 104, 0.05);
+  --mokun-secondary-fill: rgba(42, 42, 39, 0.9);
+  --mokun-secondary-pressed: rgba(42, 42, 39, 0.55);
+  --mokun-icon-fill: rgba(42, 42, 39, 0.58);
+  --mokun-icon-pressed: rgba(45, 45, 44, 0.9);
+  --mokun-icon-stroke-pressed: rgba(51, 51, 49, 0.88);
+  --mokun-danger-icon-pressed: rgba(111, 56, 45, 0.55);
+  --mokun-danger-label-pressed: rgba(223, 122, 101, 0.9);
+  --mokun-toolbar-hover: rgba(45, 45, 44, 0.75);
+  --mokun-toolbar-active-pressed: rgba(242, 162, 104, 0.2);
+  --mokun-backdrop-blur: 7px;
+  --mokun-elevation-raised: 0 2px 6px rgba(0, 0, 0, 0.2);
+  --mokun-elevation-float: 0 6px 18px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --mokun-elevation-overlay: 0 8px 18px rgba(0, 0, 0, 0.4);
+  --mokun-elevation-popover: 0 14px 36px rgba(0, 0, 0, 0.46), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --mokun-elevation-modal: 0 20px 48px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+/* First paint, before document-theme.ts stamps `data-theme` (globals.css reads the ground var). */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    --mokun-window-background: #232221;
+    --mokun-sidebar-background: #222220;
+  }
+}

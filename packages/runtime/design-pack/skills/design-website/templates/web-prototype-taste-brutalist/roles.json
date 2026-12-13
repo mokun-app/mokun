@@ -1,0 +1,21 @@
+{
+  "colors": {
+    "#f4f4f0": "bg",
+    "#eae8e3": "surface-warm",
+    "#060606": "fg",
+    "#1a1a18": "fg-2",
+    "#e61919": "accent"
+  },
+  "fonts": {
+    "Archivo Black": "display",
+    "Neue Haas Grotesk": "display",
+    "Archivo": "body",
+    "Inter": "body",
+    "system-ui": "body",
+    "sans-serif": "body",
+    "JetBrains Mono": "mono",
+    "IBM Plex Mono": "mono",
+    "ui-monospace": "mono",
+    "monospace": "mono"
+  }
+}

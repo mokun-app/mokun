@@ -1,0 +1,189 @@
+/**
+ * Git strip projection — the runtime `gitStrip` scalar
+ * (`packages/runtime/src/ipc/workspace-git-strip.ts` `GitStripSnapshot`)
+ * decoded tolerantly, plus the strip's button rules. The runtime reads git
+ * and `gh`; the client only renders the snapshot and sends
+ * `runGitStripAction` (actions in `ipc/git-strip-actions.ts`).
+ */
+
+import { isRecord } from "./is-record.js";
+import { uiText } from "../i18n/ui-text.js";
+import { formatLocale } from "./ui-locale.js";
+
+export type GitStripAction = "commit" | "commit_push" | "create_pr" | "create_draft_pr" | "fix_ci";
+export type GitStripCheckState = "none" | "pending" | "passing" | "failing";
+export type GitStripPrState = "open" | "draft" | "merged" | "closed";
+
+export interface GitStripChecksView {
+  state: GitStripCheckState;
+  total: number;
+  passed: number;
+  failed: number;
+  pending: number;
+  failing: Array<{ name: string; url?: string }>;
+}
+
+export interface GitStripPullRequestView {
+  number: number;
+  url: string;
+  title: string;
+  state: GitStripPrState;
+  branch: string;
+  checks: GitStripChecksView;
+}
+
+export interface GitStripView {
+  root: string;
+  repoName: string;
+  /** null = detached HEAD. */
+  branch: string | null;
+  additions: number;
+  deletions: number;
+  changedFiles: number;
+  hasRemote: boolean;
+  ahead: number | null;
+  ghAvailable: boolean;
+  pullRequest: GitStripPullRequestView | null;
+}
+
+const CHECK_STATES: ReadonlySet<string> = new Set(["none", "pending", "passing", "failing"]);
+const PR_STATES: ReadonlySet<string> = new Set(["open", "draft", "merged", "closed"]);
+
+function count(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+}
+
+function readChecks(value: unknown): GitStripChecksView {
+  const raw = isRecord(value) ? value : {};
+  const failing = Array.isArray(raw.failing)
+    ? raw.failing.flatMap((entry) => {
+        if (!isRecord(entry) || typeof entry.name !== "string") return [];
+        return [
+          typeof entry.url === "string"
+            ? { name: entry.name, url: entry.url }
+            : { name: entry.name }
+        ];
+      })
+    : [];
+  return {
+    state:
+      typeof raw.state === "string" && CHECK_STATES.has(raw.state)
+        ? (raw.state as GitStripCheckState)
+        : "none",
+    total: count(raw.total),
+    passed: count(raw.passed),
+    failed: count(raw.failed),
+    pending: count(raw.pending),
+    failing
+  };
+}
+
+function readPullRequest(value: unknown): GitStripPullRequestView | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.number !== "number" || typeof value.url !== "string") return null;
+  return {
+    number: value.number,
+    url: value.url,
+    title: typeof value.title === "string" ? value.title : "",
+    state:
+      typeof value.state === "string" && PR_STATES.has(value.state)
+        ? (value.state as GitStripPrState)
+        : "open",
+    branch: typeof value.branch === "string" ? value.branch : "",
+    checks: readChecks(value.checks)
+  };
+}
+
+/** The strip snapshot, or null when there is nothing to show (or it is malformed). */
+export function readGitStrip(value: unknown): GitStripView | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.root !== "string" || typeof value.repoName !== "string") return null;
+  const ahead = value.ahead;
+  return {
+    root: value.root,
+    repoName: value.repoName,
+    branch: typeof value.branch === "string" && value.branch.length > 0 ? value.branch : null,
+    additions: count(value.additions),
+    deletions: count(value.deletions),
+    changedFiles: count(value.changedFiles),
+    hasRemote: value.hasRemote === true,
+    ahead: typeof ahead === "number" && Number.isFinite(ahead) ? ahead : null,
+    ghAvailable: value.ghAvailable === true,
+    pullRequest: readPullRequest(value.pullRequest)
+  };
+}
+
+const ACTION_LABELS: Record<GitStripAction, string> = {
+  commit: uiText("app.domain.git.commit"),
+  commit_push: uiText("app.domain.git.commitPush"),
+  create_pr: uiText("app.domain.git.createPr"),
+  create_draft_pr: uiText("app.domain.git.createDraftPr"),
+  fix_ci: uiText("app.domain.git.fixCi")
+};
+
+export function gitStripActionLabel(action: GitStripAction): string {
+  return ACTION_LABELS[action];
+}
+
+export type GitStripPrimary =
+  | { kind: "action"; action: GitStripAction; label: string }
+  | { kind: "open"; url: string; label: string };
+
+function prIsLive(pr: GitStripPullRequestView): boolean {
+  return pr.state === "open" || pr.state === "draft";
+}
+
+/** Whether PR creation can work at all (a remote to push to and the `gh` CLI). */
+export function canCreatePullRequest(strip: GitStripView): boolean {
+  return strip.hasRemote && strip.ghAvailable;
+}
+
+/** The split button's primary action for the current repository state. */
+export function resolveGitStripPrimary(strip: GitStripView): GitStripPrimary {
+  const pr = strip.pullRequest;
+  if (pr) {
+    if (prIsLive(pr) && pr.checks.state === "failing") {
+      return { kind: "action", action: "fix_ci", label: ACTION_LABELS.fix_ci };
+    }
+    return { kind: "open", url: pr.url, label: uiText("app.domain.git.viewPr") };
+  }
+  if (canCreatePullRequest(strip)) {
+    return { kind: "action", action: "create_pr", label: ACTION_LABELS.create_pr };
+  }
+  return { kind: "action", action: "commit", label: ACTION_LABELS.commit };
+}
+
+export interface GitStripMenuItem {
+  id: GitStripAction | "view_pr";
+  label: string;
+  disabled: boolean;
+}
+
+/** The chevron menu: every action that applies, PR items locked without a remote or `gh`. */
+export function gitStripMenuItems(strip: GitStripView): GitStripMenuItem[] {
+  const pr = strip.pullRequest;
+  const prPossible = canCreatePullRequest(strip);
+  const item = (id: GitStripAction, disabled = false): GitStripMenuItem => ({
+    id,
+    label: ACTION_LABELS[id],
+    disabled
+  });
+  const items: GitStripMenuItem[] = [item("commit"), item("commit_push", !strip.hasRemote)];
+  if (!pr) items.push(item("create_pr", !prPossible), item("create_draft_pr", !prPossible));
+  if (pr && prIsLive(pr) && pr.checks.state === "failing") items.push(item("fix_ci"));
+  if (pr) items.push({ id: "view_pr", label: uiText("app.domain.git.viewPr"), disabled: false });
+  return items;
+}
+
+/** Thousands separators per locale (`1,234` / `1.234`). */
+export function formatDiffCount(value: number, locale: string = formatLocale): string {
+  return new Intl.NumberFormat(locale).format(value);
+}
+
+/** Keeps both ends of a long branch name (`feature/very…-fix-login`). */
+export function truncateMiddle(text: string, max = 32): string {
+  if (text.length <= max) return text;
+  const keep = max - 1;
+  const head = Math.ceil(keep / 2);
+  return `${text.slice(0, head)}…${text.slice(text.length - (keep - head))}`;
+}

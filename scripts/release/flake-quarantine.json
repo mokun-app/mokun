@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-08-31",
+  "notes": "Phase 4 flake quarantine register. Empty means no undated unconditional skips are approved; prefer skipIf for environment gates.",
+  "quarantines": []
+}

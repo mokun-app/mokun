@@ -1,0 +1,123 @@
+import { editAgentGrants } from "../../agent/agent-runs/grant-edit.js";
+import { describeAgentGrantsForEditor } from "../../agent/agent-runs/grant-sections.js";
+import type { PermissionCatalogServerWire } from "../../agent/agent-runs/permission-catalog.js";
+import { previewTrigger } from "../../agent/agent-runs/trigger-summary.js";
+import { listAgentTemplates } from "../../agent/agent-runs/agent-templates.js";
+import { getProviderConnectionInfo } from "../../provider/provider-factory.js";
+import { resolveModelServingSlots, servingLane } from "../../provider/serving-slots.js";
+import { hostTimeZone } from "../../agent/agent-runs/host-time-zone.js";
+import { unknownErrorMessage } from "../../utils/unknown-error.js";
+import { IpcRequestError } from "../ipc-request-error.js";
+import type { IpcClientAuthTier } from "../method-risk-map.js";
+import type { IpcServerDeps } from "../ipc-server-deps.js";
+import {
+  IPC_AGENT_METHODS,
+  type IpcActionResult,
+  type IpcMethod,
+  type IpcMethodMap
+} from "../protocol.js";
+
+export interface AgentsProcessorContext {
+  deps: IpcServerDeps;
+  /** The caller's tier; a companion (phone) may not start a script agent. */
+  clientAuthTier?: IpcClientAuthTier;
+}
+
+async function servingSlots(
+  deps: IpcServerDeps,
+  params: IpcMethodMap["getModelServingSlots"]["params"]
+) {
+  const settings = deps.getSettings?.();
+  // The pick's own provider, not the app default: the endpoint the run would hit.
+  const connection = settings
+    ? getProviderConnectionInfo({ ...settings, provider: params.provider }, { redact: false })
+    : { baseUrl: "", apiKey: "" };
+  const serving = await resolveModelServingSlots({
+    provider: params.provider,
+    baseUrl: connection.baseUrl,
+    apiKey: connection.apiKey
+  });
+  return { ...serving, ...servingLane(serving) };
+}
+
+/** The connections the editor offers; none when no agent host runs. */
+function catalogServers(host: IpcServerDeps["agents"]): PermissionCatalogServerWire[] {
+  return host?.listAgentPermissionCatalog()?.servers ?? [];
+}
+
+export async function handleAgentsAction(
+  context: AgentsProcessorContext,
+  method: string,
+  params: unknown
+): Promise<IpcActionResult> {
+  if (!IPC_AGENT_METHODS.has(method as IpcMethod)) return { handled: false };
+  const { deps } = context;
+  if (method === "getModelServingSlots") {
+    const result = await servingSlots(
+      deps,
+      params as IpcMethodMap["getModelServingSlots"]["params"]
+    );
+    return { handled: true, result };
+  }
+  if (method === "listAgentTemplates") {
+    const locale = (params as IpcMethodMap["listAgentTemplates"]["params"])?.locale;
+    return { handled: true, result: { success: true, templates: listAgentTemplates(locale) } };
+  }
+  if (method === "previewAgentTrigger") {
+    const { trigger, count, locale } = params as IpcMethodMap["previewAgentTrigger"]["params"];
+    const preview = previewTrigger(trigger, {
+      ...(count !== undefined ? { count } : {}),
+      ...(locale !== undefined ? { locale } : {}),
+      ...(hostTimeZone() ? { timeZone: hostTimeZone()! } : {})
+    });
+    return { handled: true, result: { success: true, ...preview } };
+  }
+  const host = deps.agents;
+  if (method === "describeAgentGrants") {
+    const { grants, locale, lastUsed } = params as IpcMethodMap["describeAgentGrants"]["params"];
+    const rules = grants.filter((rule): rule is string => typeof rule === "string");
+    const catalog = catalogServers(host);
+    const described = describeAgentGrantsForEditor(rules, locale, { catalog, lastUsed });
+    return { handled: true, result: { success: true, ...described } };
+  }
+  if (method === "editAgentGrants") {
+    const { grants, change } = params as IpcMethodMap["editAgentGrants"]["params"];
+    const rules = grants.filter((rule): rule is string => typeof rule === "string");
+    try {
+      const next = editAgentGrants(rules, change, catalogServers(host));
+      return { handled: true, result: { success: true, grants: next } };
+    } catch (error) {
+      return { handled: true, result: { success: false, error: unknownErrorMessage(error) } };
+    }
+  }
+  if (!host) {
+    if (method === "getAgentsStatus") {
+      return {
+        handled: true,
+        result: {
+          waiting: [],
+          unreadCount: 0,
+          paused: false,
+          nextRuns: [],
+          agents: [],
+          keepAlive: false,
+          tray: { waiting: [], agents: [], pausedAll: false }
+        }
+      };
+    }
+    return { handled: true, result: { success: false, error: "Automations are not available" } };
+  }
+  if (method === "runAgent" && context.clientAuthTier === "companion") {
+    const { name, projectId } = params as IpcMethodMap["runAgent"]["params"];
+    if (host.agentMode({ name, ...(projectId ? { projectId } : {}) }) === "script") {
+      throw new IpcRequestError(403, "A script automation can only be started on this Mac");
+    }
+  }
+  try {
+    const call = host[method as keyof typeof host] as (p: unknown) => unknown;
+    return { handled: true, result: await call.call(host, params) };
+  } catch (error) {
+    if (method === "getAgentsStatus") throw error;
+    return { handled: true, result: { success: false, error: unknownErrorMessage(error) } };
+  }
+}

@@ -1,0 +1,92 @@
+/* Ant Design design tokens — values from https://github.com/ant-design/ant-design (MIT) at d9d0159, palette derivation from https://github.com/ant-design/ant-design-colors (MIT); arranged into Mokun's token roles. */
+
+:root {
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --surface-warm: #fafafa;
+
+  --fg: #1f1f1f;
+  --fg-2: #595959;
+  --muted: #8c8c8c;
+  --meta: #bfbfbf;
+
+  --border: #d9d9d9;
+  --border-soft: #f0f0f0;
+
+  --accent: #1677ff;
+  --accent-on: #ffffff;
+  --accent-hover: #4096ff;
+  --accent-active: #0958d9;
+
+  --success: #52c41a;
+  --warn: #faad14;
+  --danger: #ff4d4f;
+
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 38px;
+  --leading-body: 1.5714;
+  --leading-tight: 1.21;
+  --tracking-display: 0;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+  --section-y-desktop: 64px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 9999px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  --focus-ring: 0 0 0 2px rgba(5, 145, 255, 0.1);
+
+  --motion-fast: 100ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  --container-max: 1200px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 12px;
+}
+
+[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #141414;
+  --surface-warm: #1f1f1f;
+  --fg: #dcdcdc;
+  --fg-2: #adadad;
+  --muted: #7e7e7e;
+  --meta: #4f4f4f;
+  --border: #424242;
+  --border-soft: #303030;
+  --accent: #1668dc;
+  --accent-hover: #3c89e8;
+  --accent-active: #1554ad;
+  --success: #49aa19;
+  --warn: #d89614;
+  --danger: #dc4446;
+  --elev-raised: 0 6px 16px 0 rgba(255, 255, 255, 0.016), 0 3px 6px -4px rgba(255, 255, 255, 0.024), 0 9px 28px 8px rgba(255, 255, 255, 0.01);
+  --focus-ring: 0 0 0 2px rgba(23, 117, 249, 0.31);
+}

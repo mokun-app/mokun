@@ -1,0 +1,59 @@
+/** The requirement/check/evidence triad used by verification gates. */
+export interface Requirement {
+  id: string;
+  subject: string[];
+  checkRefs: string[];
+  origin: "user" | "harness" | "model";
+}
+
+export interface CheckSpec {
+  id: string;
+  runner: string;
+  args: unknown;
+  version: string;
+}
+
+/**
+ * `skip` is a waiver (infrastructure unavailable, fixation / loop cap).
+ * `unknown` is a check that ran but produced no readable verdict — it satisfies
+ * nothing and is not a product failure either.
+ */
+export type EvidenceOutcome = "pass" | "fail" | "partial" | "skip" | "unknown";
+
+export interface EvidenceIdentity {
+  subjectHashes: Record<string, string>;
+  checkArgsHash: string;
+  epoch: string;
+  ttl?: number;
+}
+
+export interface EvidenceRecord {
+  id: string;
+  checkId: string;
+  checkVersion: string;
+  subject: string[];
+  outcome: EvidenceOutcome;
+  summary: string;
+  /**
+   * The check failed, but every failure line predates this run. The outcome
+   * stays `partial`; the run's own gates read the record as satisfied
+   * (`recordCountsAsPass`) while the ledger never claims a pass.
+   */
+  preexisting?: true;
+  /** Runner-owned test identifiers, kept structured for cross-run regression comparison. */
+  failingTests?: string[];
+  artifacts?: string[];
+  identity: EvidenceIdentity;
+  at: number;
+  /** Sub-agent / orchestrator that produced this evidence. */
+  agentId?: string;
+  /** Parent agent when recorded by a spawned sub-agent. */
+  parentId?: string;
+}
+
+export interface EvidenceQuery {
+  checkIds: readonly string[];
+  subject: readonly string[];
+  identity: Pick<EvidenceIdentity, "subjectHashes" | "checkArgsHash" | "epoch">;
+  now?: number;
+}

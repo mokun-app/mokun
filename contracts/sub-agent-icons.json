@@ -1,0 +1,102 @@
+{
+  "description": "Icons of spawned sub-agents. The runtime names each sub-agent from SUB_AGENT_NAMES (agent/sub-agent/name-generator.ts) in this order and sends the lowercase name as `icon` on the run record; every client maps that key to its asset. The canonical full-colour SVGs live in design/sub-agent-icons/<key>.svg and are copied into the Mac and iOS asset catalogs (sub-agent-<key>) and Tauri public/sub-agent-icons/ by scripts/sync-sub-agent-icons.mjs. `fallback` is the key a client draws for an unknown key.",
+  "fallback": "espresso",
+  "icons": [
+    {
+      "name": "Espresso",
+      "key": "espresso"
+    },
+    {
+      "name": "Ristretto",
+      "key": "ristretto"
+    },
+    {
+      "name": "Lungo",
+      "key": "lungo"
+    },
+    {
+      "name": "Doppio",
+      "key": "doppio"
+    },
+    {
+      "name": "Cortado",
+      "key": "cortado"
+    },
+    {
+      "name": "Macchiato",
+      "key": "macchiato"
+    },
+    {
+      "name": "Latte",
+      "key": "latte"
+    },
+    {
+      "name": "Cappuccino",
+      "key": "cappuccino"
+    },
+    {
+      "name": "Affogato",
+      "key": "affogato"
+    },
+    {
+      "name": "Americano",
+      "key": "americano"
+    },
+    {
+      "name": "Breve",
+      "key": "breve"
+    },
+    {
+      "name": "Piccolo",
+      "key": "piccolo"
+    },
+    {
+      "name": "Galao",
+      "key": "galao"
+    },
+    {
+      "name": "Corretto",
+      "key": "corretto"
+    },
+    {
+      "name": "Romano",
+      "key": "romano"
+    },
+    {
+      "name": "Cafezinho",
+      "key": "cafezinho"
+    },
+    {
+      "name": "Marocchino",
+      "key": "marocchino"
+    },
+    {
+      "name": "Cortadito",
+      "key": "cortadito"
+    },
+    {
+      "name": "Bombon",
+      "key": "bombon"
+    },
+    {
+      "name": "Mazagran",
+      "key": "mazagran"
+    },
+    {
+      "name": "Frappe",
+      "key": "frappe"
+    },
+    {
+      "name": "Freddo",
+      "key": "freddo"
+    },
+    {
+      "name": "Dalgona",
+      "key": "dalgona"
+    },
+    {
+      "name": "Espressino",
+      "key": "espressino"
+    }
+  ]
+}

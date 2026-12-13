@@ -1,0 +1,21 @@
+{
+  "colors": {
+    "#f7f7f8": "bg",
+    "#ffffff": "surface",
+    "#e3e3e6": "color-mix(in oklab, var(--bg), var(--fg) 8%)",
+    "#d4d4d9": "color-mix(in oklab, var(--bg), var(--fg) 13%)",
+    "#cfcfd5": "color-mix(in oklab, var(--bg), var(--fg) 15%)",
+    "#dddde1": "color-mix(in oklab, var(--bg), var(--fg) 10%)",
+    "#c9c9cf": "border",
+    "#ededf0": "border-soft",
+    "#1c1b1a": "fg",
+    "#6c6c72": "muted",
+    "#3a3a3c": "fg-2",
+    "#b9b9bf": "color-mix(in oklab, var(--bg), var(--fg) 24%)",
+    "#2f6df0": "accent"
+  },
+  "fonts": {
+    "Inter": "body",
+    "IBM Plex Mono": "mono"
+  }
+}

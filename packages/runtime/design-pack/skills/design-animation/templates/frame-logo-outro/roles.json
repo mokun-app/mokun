@@ -1,0 +1,18 @@
+{
+  "colors": {
+    "#08090c": "bg",
+    "#1a1535": "color-mix(in oklab, var(--bg), var(--accent) 15%)",
+    "#f5f5f7": "fg",
+    "#ffffff": "fg-2",
+    "#9ca3af": "meta",
+    "#e5e7eb": "border",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#7c5cff": "accent"
+  },
+  "fonts": {
+    "Inter Tight": "body",
+    "Noto Sans SC": "body",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  }
+}

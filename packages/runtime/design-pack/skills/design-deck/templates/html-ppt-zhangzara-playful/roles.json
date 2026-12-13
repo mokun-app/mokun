@@ -1,0 +1,45 @@
+{
+  "colors": {
+    "#f0c8a0": "bg",
+    "#f7dec6": "surface",
+    "#1a1a1a": "fg",
+    "#e8b88e": "color-mix(in oklab, var(--bg), var(--fg) 7%)"
+  },
+  "fonts": {
+    "Syne": "display",
+    "Space Grotesk": "body"
+  },
+  "contexts": {
+    ".slide-2 .section-label": {
+      "opacity": "system(1, .7)"
+    },
+    ".slide-3 .body-text": {
+      "opacity": "system(1, .9)"
+    },
+    ".slide-5 .team-sub": {
+      "opacity": "system(1, .7)"
+    },
+    ".team-card .role": {
+      "opacity": "system(1, .7)"
+    },
+    ".service-block .block-desc": {
+      "opacity": "system(1, .8)"
+    },
+    ".step-desc": {
+      "opacity": "system(1, .7)"
+    },
+    ".stat-label": {
+      "opacity": "system(1, .8)"
+    },
+    ".slide-9 .gallery-sub": {
+      "opacity": "system(1, .7)"
+    },
+    ".gallery-placeholder": {
+      "opacity": "system(1, .5)",
+      "color": "fade(fg, 50%, opacity)"
+    },
+    ".slide-10 .closing-sub": {
+      "opacity": "system(1, .8)"
+    }
+  }
+}

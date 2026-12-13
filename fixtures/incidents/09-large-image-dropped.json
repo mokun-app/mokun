@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "large-image-dropped",
+  "incidentClass": "attachment-fidelity",
+  "description": "A large image was dropped while request messages were rebuilt.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "baseline-recorded",
+    "assertions": [
+      "image-attachment-context.test.ts + payload accounting: oversized attachments surface an explicit error instead of silently dropping (L1)"
+    ]
+  }
+}

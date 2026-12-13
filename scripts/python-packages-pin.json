@@ -1,0 +1,340 @@
+{
+  "comment": "Wheels preinstalled into the bundled run_analysis CPython. Exact pins — same supply-chain class as bundle-dep-pin.json. Pure-Python packages carry one `wheel`; native packages carry `wheels` keyed by target triple (cp313, matching python-runtime-pin.json). Digests are PyPI sha256s, re-checked against the PyPI JSON API and the downloaded bytes by scripts/stage-python-runtime.mjs (hard fail on drift or tamper).",
+  "packages": {
+    "pandas": {
+      "version": "3.0.5",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "pandas-3.0.5-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "b86765f268b56f7e665b93bce9d5df69dee7f99e595cf8fb839483ab315942a3"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "pandas-3.0.5-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "4b11c36e218331d0387cbe3a0a5f75162357a1d92d57b2b08a336ff94b19b2be"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "pandas-3.0.5-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "c597ecf5616b5c420372c1d4d4c00dbbfba7398bea857dcc984347e1ea48417b"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "pandas-3.0.5-cp313-cp313-win_amd64.whl",
+          "sha256": "0d298e951f23016ce4699951d044ae6418dbc91bf68cefca0f77666fcbb4e5c6"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "pandas-3.0.5-cp313-cp313-win_arm64.whl",
+          "sha256": "66266d3442a5e8b3c90274c2b8b230bee42dd1c286bc822cc2f9f2c7e12b883e"
+        }
+      }
+    },
+    "numpy": {
+      "version": "2.5.2",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "numpy-2.5.2-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "52c808f96484f5571a5cc863775ce50247c17dfb3b0361f8ed6b4b0456f80080"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "numpy-2.5.2-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "29b86ff8a6cc556b47ec6b64b194815cc80e6bf5eedcc6cddfd65318cb0b4eee"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "numpy-2.5.2-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "0aadf13b60048d501e05fa699efaf7734e2494f3498a4c2a5521d822640324f3"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "numpy-2.5.2-cp313-cp313-win_amd64.whl",
+          "sha256": "85aaccb24182c25df891ad0ec333585967e115269d5f1b17f2c9ae005bc96657"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "numpy-2.5.2-cp313-cp313-win_arm64.whl",
+          "sha256": "bd68ece1553d2023c09a4226d9e41c586ad2d20594d1a456186c33513d2cb3f2"
+        }
+      }
+    },
+    "openpyxl": {
+      "version": "3.1.5",
+      "wheel": "openpyxl-3.1.5-py2.py3-none-any.whl",
+      "sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2"
+    },
+    "python-dateutil": {
+      "version": "2.9.0.post0",
+      "wheel": "python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+      "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427"
+    },
+    "six": {
+      "version": "1.17.0",
+      "wheel": "six-1.17.0-py2.py3-none-any.whl",
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+    },
+    "et-xmlfile": {
+      "version": "2.0.0",
+      "wheel": "et_xmlfile-2.0.0-py3-none-any.whl",
+      "sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa"
+    },
+    "matplotlib": {
+      "version": "3.11.1",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "matplotlib-3.11.1-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "2abdee5ffa2fe11b2d19f7a5c63b785fb7c28cc46c7bc1814156341d9d1a33e1"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "matplotlib-3.11.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "sha256": "b0a19dcf73406d3746d25a5ed42d713604c9a3e024d129b102852b0d941cb9f3"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "matplotlib-3.11.1-cp313-cp313-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "7389b77ed2ab0552f46d9a90b81b7b8e6dfcdc42adc36c37a0865799843e0e3e"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "matplotlib-3.11.1-cp313-cp313-win_amd64.whl",
+          "sha256": "68408341f2312836fbbdf6b3c78047f65b2d8752f5fd221c3e72d348f5b34f8b"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "matplotlib-3.11.1-cp313-cp313-win_arm64.whl",
+          "sha256": "0c1f44890d435c1b4ef52f701ad5828cb450ea97bcc83918fda6be74965d6cd2"
+        }
+      }
+    },
+    "contourpy": {
+      "version": "1.3.3",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "contourpy-1.3.3-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "d002b6f00d73d69333dac9d0b8d5e84d9724ff9ef044fd63c5986e62b7c9e1b1"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "contourpy-1.3.3-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "4debd64f124ca62069f313a9cb86656ff087786016d76927ae2cf37846b006c9"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "contourpy-1.3.3-cp313-cp313-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "348ac1f5d4f1d66d3322420f01d42e43122f43616e0f194fc1c9f5d830c5b286"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "contourpy-1.3.3-cp313-cp313-win_amd64.whl",
+          "sha256": "1cadd8b8969f060ba45ed7c1b714fe69185812ab43bd6b86a9123fe8f99c3263"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "contourpy-1.3.3-cp313-cp313-win_arm64.whl",
+          "sha256": "fd914713266421b7536de2bfa8181aa8c699432b6763a0ea64195ebe28bff6a9"
+        }
+      }
+    },
+    "cycler": {
+      "version": "0.12.1",
+      "wheel": "cycler-0.12.1-py3-none-any.whl",
+      "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
+    },
+    "fonttools": {
+      "version": "4.64.0",
+      "wheel": "fonttools-4.64.0-py3-none-any.whl",
+      "sha256": "4a05783ff54ce4c7a28f18e5772efdf63c219374bd9ffc55452182e1cef8be60"
+    },
+    "kiwisolver": {
+      "version": "1.5.1",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "kiwisolver-1.5.1-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "77a4c8187a5948d7f8795adb765a3c7b553d07d86d88e43038fc32fc1fb9a3f3"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "kiwisolver-1.5.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "sha256": "74ad5c3dad54a4641b4c28cd15ded70899d04459c6c7aeacafea716be97cce6d"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "kiwisolver-1.5.1-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "21e46b23a2da695c364124817bc01d970effd5483147f8d66a6a7167e3f6b851"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "kiwisolver-1.5.1-cp313-cp313-win_amd64.whl",
+          "sha256": "dc23390afe9f4ef9ac3bcc72a03a56eebbde03f4c571a32cb38f859cff9a6524"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "kiwisolver-1.5.1-cp313-cp313-win_arm64.whl",
+          "sha256": "186884a58486651e3c217b6acea0a53eaa9498fdd472057c46f2f0fb5c25aad5"
+        }
+      }
+    },
+    "packaging": {
+      "version": "26.3",
+      "wheel": "packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+    },
+    "pillow": {
+      "version": "12.3.0",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "pillow-12.3.0-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "d69141514cc30b774ceea5e3ed3a6635c8d8a96edf664689b890f4089111fb35"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "pillow-12.3.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "0847a763afefb695bc912d7c131e7e0632d4edc1d8698f58ddabec8e46b8b6d3"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "pillow-12.3.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "f7401aebd7f581d7f83a439d87d474999317ee099218e5ad25d125290990ba65"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "pillow-12.3.0-cp313-cp313-win_amd64.whl",
+          "sha256": "1cca606cd25738df4ed873d5ad46bbdb3d83b5cbca291f6b4ff13a4df6b0bbe8"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "pillow-12.3.0-cp313-cp313-win_arm64.whl",
+          "sha256": "b629de27fda84b42cde7edef0d85f13b958b47f6e9bbcbba9b673c562a89bd8b"
+        }
+      }
+    },
+    "pyparsing": {
+      "version": "3.3.2",
+      "wheel": "pyparsing-3.3.2-py3-none-any.whl",
+      "sha256": "850ba148bd908d7e2411587e247a1e4f0327839c40e2e5e6d05a007ecc69911d"
+    },
+    "numbers-parser": {
+      "version": "4.19.0",
+      "wheel": "numbers_parser-4.19.0-py3-none-any.whl",
+      "sha256": "775df068ff3bc14d643b15d54e2f85877020f9164de45a9ff4e021d19afa0d5d"
+    },
+    "compact-json": {
+      "version": "1.8.2",
+      "wheel": "compact_json-1.8.2-py3-none-any.whl",
+      "sha256": "b894ab1519e6fe7813351fa96962449f821051b8b5178c609bdda2eabd07abb0"
+    },
+    "cramjam": {
+      "version": "2.13.0",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "cramjam-2.13.0-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "88aaa062023b7d04a42d56616f901b989d526f27490c6033e65acdf32b10bfcf"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "cramjam-2.13.0-cp313-cp313-manylinux_2_28_x86_64.whl",
+          "sha256": "a69f837d1dd96e20ceb67b82a576b53a67d1a9f111be3411e432b06c6cdc373f"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "cramjam-2.13.0-cp313-cp313-manylinux_2_28_aarch64.whl",
+          "sha256": "65f30901d9b791abe3725a6ba62c13a95fbfc9f48dcdc4cb8a1ca1e6fdb233f6"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "cramjam-2.13.0-cp313-cp313-win_amd64.whl",
+          "sha256": "47c1fc2be8ff5a45f574c6f97bb2f5a97cf51e38b0d17dfaef1fd5348f09e304"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "cramjam-2.13.0-cp313-cp313-win_arm64.whl",
+          "sha256": "8bc6e0f8337815dd0978a974c2003a702d831cfddb7446ba7b80dc0cc08b7cb1"
+        }
+      }
+    },
+    "enum-tools": {
+      "version": "0.13.0",
+      "wheel": "enum_tools-0.13.0-py3-none-any.whl",
+      "sha256": "e0112b16767dd08cb94105844b52770eae67ece6f026916a06db4a3d330d2a95"
+    },
+    "importlib-resources": {
+      "version": "7.1.0",
+      "wheel": "importlib_resources-7.1.0-py3-none-any.whl",
+      "sha256": "1bd7b48b4088eddb2cd16382150bb515af0bd2c70128194392725f82ad2c96a1"
+    },
+    "protobuf": {
+      "version": "7.36.2",
+      "wheel": "protobuf-7.36.2-py3-none-any.whl",
+      "sha256": "bdb3a345d48db958e6ce1f18e508beb0cc981d64f24088427549c866cd039f1e"
+    },
+    "pygments": {
+      "version": "2.21.0",
+      "wheel": "pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+    },
+    "python-snappy": {
+      "version": "0.7.3",
+      "wheel": "python_snappy-0.7.3-py3-none-any.whl",
+      "sha256": "074c0636cfcd97e7251330f428064050ac81a52c62ed884fc2ddebbb60ed7f50"
+    },
+    "setuptools": {
+      "version": "84.0.0",
+      "wheel": "setuptools-84.0.0-py3-none-any.whl",
+      "sha256": "51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670"
+    },
+    "sigfig": {
+      "version": "1.4.0",
+      "wheel": "sigfig-1.4.0-py3-none-any.whl",
+      "sha256": "e83b34779a66b492067a2fff63532c810dc5e68184ae8d98b666fad4397d2823"
+    },
+    "typing-extensions": {
+      "version": "4.16.0",
+      "wheel": "typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    },
+    "wcwidth": {
+      "version": "0.9.1",
+      "wheel": "wcwidth-0.9.1-py3-none-any.whl",
+      "sha256": "e0c3a1c45c5b9550c6919a4449e95f5b177f6e165786376981db8f1addae9b21"
+    },
+    "tabulate": {
+      "version": "0.10.0",
+      "wheel": "tabulate-0.10.0-py3-none-any.whl",
+      "sha256": "f0b0622e567335c8fabaaa659f1b33bcb6ddfe2e496071b743aa113f8774f2d3"
+    },
+    "beautifulsoup4": {
+      "version": "4.15.0",
+      "wheel": "beautifulsoup4-4.15.0-py3-none-any.whl",
+      "sha256": "d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9"
+    },
+    "soupsieve": {
+      "version": "2.9.2",
+      "wheel": "soupsieve-2.9.2-py3-none-any.whl",
+      "sha256": "8089a26fd974ca7a1f30276d3d8492ab266ab15af581642dfe8aa162e0c1c823"
+    },
+    "pyyaml": {
+      "version": "6.0.3",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "pyyaml-6.0.3-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "2283a07e2c21a2aa78d9c4442724ec1eb15f5e42a723b99cb3d822d48f5f7ad1"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "0f29edc409a6392443abf94b9cf89ce99889a1dd5376d94316ae5145dfedd5d6"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "pyyaml-6.0.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "ee2922902c45ae8ccada2c5b501ab86c36525b883eff4255313a253a3160861c"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "pyyaml-6.0.3-cp313-cp313-win_amd64.whl",
+          "sha256": "79005a0d97d5ddabfeeea4cf676af11e647e41d81c9a7722a193022accdb6b7c"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "pyyaml-6.0.3-cp313-cp313-win_arm64.whl",
+          "sha256": "5498cd1645aa724a7c71c8f378eb29ebe23da2fc0d7a08071d89469bf1d2defb"
+        }
+      }
+    },
+    "rapidfuzz": {
+      "version": "3.14.6",
+      "wheels": {
+        "aarch64-apple-darwin": {
+          "wheel": "rapidfuzz-3.14.6-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "bba0e9fad4dbea80227cde9cef3aaa984a934a84aec5f7505532e19838b14769"
+        },
+        "x86_64-unknown-linux-gnu": {
+          "wheel": "rapidfuzz-3.14.6-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "6bb896f89a387219c671ebc33c4a636b222010cc3c5c83884a7fc8707bf0bbf9"
+        },
+        "aarch64-unknown-linux-gnu": {
+          "wheel": "rapidfuzz-3.14.6-cp313-cp313-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+          "sha256": "0b34b7ee4f4f760690d6477163aabbec05705b5dd764cb6c3a6ba95aa1fffc42"
+        },
+        "x86_64-pc-windows-msvc": {
+          "wheel": "rapidfuzz-3.14.6-cp313-cp313-win_amd64.whl",
+          "sha256": "c69fb0e064d10c79908dcda76d7ca8ecdf8393a39acbb74dbad3f709f2c60e95"
+        },
+        "aarch64-pc-windows-msvc": {
+          "wheel": "rapidfuzz-3.14.6-cp313-cp313-win_arm64.whl",
+          "sha256": "a0c8bef04f6b1d9fdbb319576350af53151a64692d477db7d4844c220bc8e212"
+        }
+      }
+    }
+  }
+}

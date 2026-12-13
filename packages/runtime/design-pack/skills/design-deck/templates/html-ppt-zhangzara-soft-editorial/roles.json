@@ -1,0 +1,123 @@
+{
+  "colors": {
+    "#f2eedf": "bg",
+    "#2a241b": "fg",
+    "#5c5345": "fg-2",
+    "#e1a4c2": "accent",
+    "#d6dd63": "warn",
+    "#e8c9b6": "surface-warm",
+    "#b7c7a8": "success",
+    "#c9bedc": "danger",
+    "#ece6d2": "color-mix(in oklab, var(--bg), var(--fg) 3%)",
+    "#1a1a1a": "oklch(from var(--fg) 0 0 h)",
+    "#ffffff": "surface",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "Cormorant Garamond": "display",
+    "Work Sans": "body"
+  },
+  "contexts": {
+    ".s-method .step.pink": {
+      "--ink": "system(accent-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--accent-on) 92%, transparent), fg-2)",
+      "color": "system(accent-on, fg)"
+    },
+    ".s-method .step.lemon": {
+      "--ink": "system(warn-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--warn-on) 92%, transparent), fg-2)",
+      "color": "system(warn-on, fg)"
+    },
+    ".s-method .step.sage": {
+      "--ink": "system(success-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--success-on) 92%, transparent), fg-2)",
+      "color": "system(success-on, fg)"
+    },
+    ".s-insights .card.pink": {
+      "--ink": "system(accent-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--accent-on) 92%, transparent), fg-2)",
+      "color": "system(accent-on, fg)"
+    },
+    ".s-insights .card.lemon": {
+      "--ink": "system(warn-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--warn-on) 92%, transparent), fg-2)",
+      "color": "system(warn-on, fg)"
+    },
+    ".s-next .item.pink": {
+      "--ink": "system(accent-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--accent-on) 92%, transparent), fg-2)",
+      "color": "system(accent-on, fg)"
+    },
+    ".s-next .item.lemon": {
+      "--ink": "system(warn-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--warn-on) 92%, transparent), fg-2)",
+      "color": "system(warn-on, fg)"
+    },
+    ".s-process .node.n1": {
+      "--ink": "system(accent-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--accent-on) 92%, transparent), fg-2)",
+      "color": "system(accent-on, fg)"
+    },
+    ".s-process .node.n3": {
+      "--ink": "system(warn-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--warn-on) 92%, transparent), fg-2)",
+      "color": "system(warn-on, fg)"
+    },
+    ".s-process .node.n4": {
+      "--ink": "system(success-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--success-on) 92%, transparent), fg-2)",
+      "color": "system(success-on, fg)"
+    },
+    ".s-process .node.n5": {
+      "--ink": "system(danger-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--danger-on) 92%, transparent), fg-2)",
+      "color": "system(danger-on, fg)"
+    },
+    ".s-numbers .a": {
+      "--ink": "system(warn-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--warn-on) 92%, transparent), fg-2)",
+      "color": "system(warn-on, fg)"
+    },
+    ".s-numbers .b": {
+      "--ink": "system(accent-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--accent-on) 92%, transparent), fg-2)",
+      "color": "system(accent-on, fg)"
+    },
+    ".s-system .pal .sw.s2": {
+      "--ink": "system(accent-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--accent-on) 92%, transparent), fg-2)",
+      "color": "system(accent-on, fg)"
+    },
+    ".s-system .pal .sw.s3": {
+      "--ink": "system(warn-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--warn-on) 92%, transparent), fg-2)",
+      "color": "system(warn-on, fg)"
+    },
+    ".s-system .pal .sw.s5": {
+      "--ink": "system(success-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--success-on) 92%, transparent), fg-2)",
+      "color": "system(success-on, fg)"
+    },
+    ".s-system .corners .box.r1": {
+      "--ink": "system(warn-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--warn-on) 92%, transparent), fg-2)",
+      "color": "system(warn-on, fg)"
+    },
+    ".s-system .corners .box.r3": {
+      "--ink": "system(success-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--success-on) 92%, transparent), fg-2)",
+      "color": "system(success-on, fg)"
+    },
+    ".s-matrix .pill.yes": {
+      "color": "system(warn-on, fg)"
+    },
+    ".s-matrix .pill.no": {
+      "color": "system(accent-on, fg)"
+    },
+    ".s-consult .action": {
+      "--ink": "system(warn-on, fg)",
+      "--ink-soft": "system(color-mix(in srgb, var(--warn-on) 92%, transparent), fg-2)",
+      "color": "system(warn-on, fg)"
+    }
+  }
+}

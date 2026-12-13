@@ -1,0 +1,48 @@
+{
+  "colors": {
+    "#0a0e27": "bg",
+    "#ffffff": "fg",
+    "#0f1b3d": "color-mix(in oklab, var(--bg), var(--accent) 12%)",
+    "#5edcf4": "accent",
+    "#f0a6ca": "oklch(from var(--accent) calc(l - 0.03) calc(c * 0.85) calc(h + 137))",
+    "#f4d03f": "oklch(from var(--accent) calc(l + 0.03) calc(c * 1.38) calc(h + 242))",
+    "#e2d5f2": "oklch(from var(--accent) calc(l + 0.06) calc(c * 0.37) calc(h + 94))"
+  },
+  "fonts": {
+    "Tektur": "display",
+    "Chakra Petch": "body",
+    "Space Mono": "mono"
+  },
+  "contexts": {
+    ".timeline-text .date": {
+      "var(--neon-cyan)": "oklch(from color-mix(in oklab, oklch(from var(--accent) 0.833 c h), var(--fg) 50%) calc(-0.81 + 1.793 * l) calc(c * 2) h)"
+    },
+    ".pixel-label": {
+      "var(--neon-yellow)": "system(oklch(from color-mix(in oklab, oklch(from var(--accent) 0.864 calc(c * 1.38) calc(h + 242)), var(--fg) 50%) calc(-0.912 + 1.905 * l) calc(c * 2) h), var(--neon-yellow))"
+    },
+    ".pixel-label[style*=\"var(--neon-cyan)\"]": {
+      "var(--neon-cyan)": "oklch(from color-mix(in oklab, oklch(from var(--accent) 0.833 c h), var(--fg) 50%) calc(-0.81 + 1.793 * l) calc(c * 2) h)"
+    },
+    ".pixel-btn.pink-btn": {
+      "color": "system(on(oklch(from var(--accent) calc(l - 0.03) calc(c * 0.85) calc(h + 137))), var(--deep-navy))"
+    },
+    ".pixel-label[style*=\"var(--neon-pink)\"]": {
+      "var(--neon-pink)": "system(oklch(from color-mix(in oklab, oklch(from var(--accent) 0.8 calc(c * 0.85) calc(h + 137)), var(--fg) 50%) calc(-0.78 + 1.76 * l) calc(c * 2) h), var(--neon-pink))"
+    },
+    ".tier-card.featured .tier-name[style*=\"var(--neon-yellow)\"]": {
+      "var(--neon-yellow)": "system(oklch(from color-mix(in oklab, oklch(from var(--accent) 0.864 calc(c * 1.38) calc(h + 242)), var(--fg) 50%) calc(-0.912 + 1.905 * l) calc(c * 2) h), var(--neon-yellow))"
+    },
+    ".tier-card.featured .tier-price[style*=\"var(--neon-pink)\"]": {
+      "var(--neon-pink)": "system(oklch(from color-mix(in oklab, oklch(from var(--accent) 0.8 calc(c * 0.85) calc(h + 137)), var(--fg) 50%) calc(-0.78 + 1.76 * l) calc(c * 2) h), var(--neon-pink))"
+    },
+    ".pixel-btn": {
+      "color": "system(accent-on, var(--deep-navy))"
+    },
+    ".tier-card.featured .tier-price span": {
+      "color": "system(fg-2, color-mix(in srgb, var(--fg) 50%, transparent))"
+    },
+    ".tier-card.featured .tier-desc": {
+      "color": "system(fg-2, color-mix(in srgb, var(--fg) 60%, transparent))"
+    }
+  }
+}

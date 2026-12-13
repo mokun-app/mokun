@@ -1,0 +1,97 @@
+/* The shared motion patterns, from the contract's variables (`motion.generated.css`).
+   - press   `:active` scales every pressable to --mokun-press-scale on the press spring. The
+             transition term lives in --cx-press-transition; each pressable's own `transition`
+             list names it once (globals.css).
+   - appear  `.cx-row-in`: a row that arrives on a quiet surface fades in with a rise
+             (`data-arrive="send"`: the user's own message, on the send spring).
+   - swap    `.cx-fade-in` / `.cx-xfade-in`: content replaced in place cross-fades.
+   - alive   the running dot's breath and the caret's blink.
+   Reduced motion: opacity only, no transform, no breathing (end of file). */
+
+:root {
+  --cx-press-transition: scale var(--mokun-spring-press-duration) var(--mokun-spring-press);
+}
+
+.cx-btn-primary:active:not(:disabled),
+.cx-btn-secondary:active:not(:disabled),
+.cx-btn-icon:active:not(:disabled),
+.cx-btn-danger-icon:active:not(:disabled),
+.cx-press:active:not(:disabled),
+.cx-chip:active:not(:disabled),
+.cx-composer-ctl:active:not(:disabled),
+.cx-chrome-btn:active:not(:disabled),
+.cx-picker-row:active:not(:disabled),
+.cx-launch-tile:active:not(:disabled),
+button.cx-rail-line:active:not(:disabled) {
+  scale: var(--mokun-press-scale);
+}
+button.cx-rail-line {
+  transition:
+    var(--cx-press-transition),
+    background var(--mokun-duration-quick) ease-out;
+}
+
+.cx-row-in {
+  animation: cx-appear var(--mokun-appear-duration) var(--mokun-appear-ease) backwards;
+}
+.cx-row-in[data-arrive="send"] {
+  animation-duration: var(--mokun-spring-send-duration);
+  animation-timing-function: var(--mokun-spring-send);
+}
+@keyframes cx-appear {
+  from {
+    opacity: 0;
+    transform: translateY(var(--mokun-appear-rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cx-fade-in {
+  animation: cx-fade-in var(--mokun-swap-duration) var(--mokun-swap-ease) both;
+}
+.cx-xfade-in {
+  animation: cx-fade-in var(--cx-xfade, var(--mokun-swap-duration) var(--mokun-swap-ease)) both;
+}
+
+@keyframes cx-breathe-dot {
+  0%,
+  100% {
+    opacity: var(--mokun-alive-min-opacity);
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.cx-pulse-dot[data-pulsing="true"][data-calm="true"] {
+  animation: cx-breathe-dot var(--mokun-alive-breath) var(--mokun-ease-standard) infinite;
+}
+.cx-agent-blink {
+  animation: cx-agent-blink var(--mokun-alive-caret) steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+      .cx-btn-primary,
+      .cx-btn-secondary,
+      .cx-btn-icon,
+      .cx-btn-danger-icon,
+      .cx-press,
+      .cx-chip,
+      .cx-composer-ctl,
+      .cx-chrome-btn,
+      .cx-picker-row,
+      .cx-launch-tile,
+      button.cx-rail-line
+    ):active:not(:disabled) {
+    scale: none;
+  }
+  .cx-row-in,
+  .cx-row-in[data-arrive="send"],
+  .cx-fade-in,
+  .cx-xfade-in {
+    animation: none !important;
+  }
+}

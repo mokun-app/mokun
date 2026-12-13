@@ -1,0 +1,85 @@
+// ── Run wire shapes ─────────────────────────────────────────────────────────
+// Ledger runs as clients read them: one agent's history and the cross-agent
+// inbox. Unread and problem are derived by the runtime's run policy, never stored.
+import {
+  isProblemRun,
+  isUnreadRun,
+  type AgentInboxFilter,
+  type AgentInboxRunWire,
+  type AgentRunWire
+} from "@mokun/runtime";
+
+import type { GuiRuntimeContext } from "../gui-runtime-context.js";
+import { resolveAgentProject, sharedAgentProject } from "./agent-catalog.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import type { LedgerRun } from "./agent-run-ledger.js";
+
+/** @provenance cap Rows one inbox answer carries when the client names no limit. */
+const DEFAULT_INBOX_LIMIT = 100;
+/** @provenance cap Most rows one inbox answer carries. */
+const MAX_INBOX_LIMIT = 500;
+
+export function runWire(run: LedgerRun): AgentRunWire {
+  return {
+    sessionId: run.sessionId,
+    // Skipped and blocked records carry a synthetic id: there is no chat to open.
+    hasChat: run.status !== "skipped" && run.status !== "blocked",
+    agent: run.agent,
+    trigger: run.trigger,
+    startedAt: run.startedAt,
+    status: run.status,
+    ...(run.endedAt !== undefined ? { endedAt: run.endedAt } : {}),
+    ...(run.openedAt !== undefined ? { openedAt: run.openedAt } : {}),
+    ...(run.archived ? { archived: true } : {}),
+    ...(run.scheduledFor ? { scheduledFor: run.scheduledFor } : {}),
+    ...(run.error ? { error: run.error } : {}),
+    ...(run.quiet ? { quiet: true } : {}),
+    ...(run.skipCount && run.skipCount > 1 ? { skipCount: run.skipCount } : {}),
+    ...(run.notifyMode ? { notifyMode: run.notifyMode } : {}),
+    ...(run.problems ? { problems: run.problems } : {}),
+    ...(run.deliveredFile ? { deliveredFile: run.deliveredFile } : {}),
+    ...(run.deliveryError ? { deliveryError: run.deliveryError } : {}),
+    ...(run.usedGrants && run.usedGrants.length > 0 ? { usedGrants: run.usedGrants } : {}),
+    ...(run.dryRun ? { dryRun: true } : {}),
+    ...(run.wouldDo && run.wouldDo.length > 0 ? { wouldDo: run.wouldDo } : {}),
+    ...(run.neededGrants && run.neededGrants.length > 0 ? { neededGrants: run.neededGrants } : {})
+  };
+}
+
+function inboxWire(ctx: GuiRuntimeContext, run: LedgerRun): AgentInboxRunWire {
+  const { error, ...rest } = runWire(run);
+  const reason = error ?? rest.deliveryError;
+  const { title, projectId } = agentRunHub(ctx).describeRun(run.projectRoot, run.agent);
+  return {
+    ...rest,
+    title,
+    projectId,
+    unread: isUnreadRun(run),
+    problem: isProblemRun(run),
+    ...(reason ? { reason } : {})
+  };
+}
+
+const FILTERS: Record<AgentInboxFilter, (run: LedgerRun) => boolean> = {
+  all: () => true,
+  unread: isUnreadRun,
+  problems: isProblemRun
+};
+
+/** Newest first by the time the run settled (else started). */
+export function listInbox(
+  ctx: GuiRuntimeContext,
+  params: { projectId?: string; filter: AgentInboxFilter; limit?: number }
+): AgentInboxRunWire[] {
+  const visible = params.projectId
+    ? new Set([resolveAgentProject(ctx, params.projectId).root, sharedAgentProject(ctx).root])
+    : undefined;
+  const limit = Math.min(Math.max(params.limit ?? DEFAULT_INBOX_LIMIT, 1), MAX_INBOX_LIMIT);
+  const keep = FILTERS[params.filter];
+  return agentRunHub(ctx)
+    .ledger.all()
+    .filter((run) => keep(run) && (!visible || visible.has(run.projectRoot)))
+    .sort((a, b) => (b.endedAt ?? b.startedAt) - (a.endedAt ?? a.startedAt))
+    .slice(0, limit)
+    .map((run) => inboxWire(ctx, run));
+}

@@ -1,0 +1,23 @@
+{
+  "colors": {
+    "#fde8df": "bg",
+    "#1a1410": "fg",
+    "#e8835a": "accent-hover",
+    "#e8522a": "accent-active",
+    "#f5a623": "warn",
+    "#2d6a4f": "success",
+    "#c4a99a": "border",
+    "#000000": "oklch(from var(--fg) calc(l - .1) c h)",
+    "#ffffff": "oklch(from var(--bg) calc(l + .03) c h)"
+  },
+  "fonts": {
+    "DM Sans": "body",
+    "Syne": "display",
+    "sans-serif": "body"
+  },
+  "contexts": {
+    ".form-row button": {
+      "var(--btn-label)": "accent-on"
+    }
+  }
+}

@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+
+import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
+import {
+  findRecentSubstantialAssistantAnswer,
+  isSubstantialAssistantAnswer,
+  isThinkingOnlyTurn,
+  resolveGracefulStopAnswer,
+  resolveExecuteReturnAnswer,
+  shouldGracefullyStopOnEmptyResponses,
+  splitThinkingContent,
+  synthesizeWriteOnlyCompletionAnswer
+} from "./empty-turn-policy.js";
+
+describe("empty turn policy", () => {
+  it("detects thinking-only turns", () => {
+    expect(isThinkingOnlyTurn("", "Analyzing dependencies…")).toBe(true);
+    expect(isThinkingOnlyTurn("  ", "  reasoning  ")).toBe(true);
+    expect(isThinkingOnlyTurn("<think>reasoning</think>")).toBe(true);
+    expect(isThinkingOnlyTurn("reasoning only</think>")).toBe(true);
+    expect(isThinkingOnlyTurn("done", "reasoning")).toBe(false);
+    expect(isThinkingOnlyTurn("<think>reasoning</think>\nvisible")).toBe(false);
+    expect(isThinkingOnlyTurn("", "")).toBe(false);
+  });
+
+  it("splits Qwen-style thinking markup from visible content", () => {
+    expect(splitThinkingContent("<think>first pass</think>\nAnswer now")).toEqual({
+      visibleContent: "Answer now",
+      reasoningContent: "first pass",
+      hadThinkingMarkup: true
+    });
+    expect(splitThinkingContent("first pass</think>\nAnswer now")).toEqual({
+      visibleContent: "Answer now",
+      reasoningContent: "first pass",
+      hadThinkingMarkup: true
+    });
+  });
+
+  it("splits gpt-oss Harmony analysis and final channels", () => {
+    expect(
+      splitThinkingContent(
+        "<|channel|>analysis<|message|>work it out<|end|><|start|>assistant<|channel|>final<|message|>Answer"
+      )
+    ).toEqual({
+      visibleContent: "Answer",
+      reasoningContent: "work it out",
+      hadThinkingMarkup: true
+    });
+    expect(isThinkingOnlyTurn("<|channel|>analysis<|message|>still thinking<|end|>")).toBe(true);
+  });
+
+  it("splits Gemma-style XML-ish thought and final channels", () => {
+    expect(
+      splitThinkingContent("<channel>thought\nNeed sources\n<channel>final\nHere you go")
+    ).toEqual({
+      visibleContent: "Here you go",
+      reasoningContent: "Need sources",
+      hadThinkingMarkup: true
+    });
+    expect(
+      splitThinkingContent(
+        "<channel>analysis<message>Need sources</message></channel><channel>final<message>Here you go</message></channel>"
+      )
+    ).toEqual({
+      visibleContent: "Here you go",
+      reasoningContent: "Need sources",
+      hadThinkingMarkup: true
+    });
+    expect(isThinkingOnlyTurn("<channel>thought\nNeed sources")).toBe(true);
+  });
+
+  it("splits Gemma's asymmetric channel-token leak", () => {
+    expect(splitThinkingContent("<|channel>thought\n<channel|>Na klar!")).toEqual({
+      visibleContent: "Na klar!",
+      reasoningContent: "",
+      hadThinkingMarkup: true
+    });
+    expect(splitThinkingContent("<|channel>thought\nNeed sources\n<channel|>Antwort")).toEqual({
+      visibleContent: "Antwort",
+      reasoningContent: "Need sources",
+      hadThinkingMarkup: true
+    });
+  });
+
+  it("preserves visible prose before leaked XML-ish channel markers", () => {
+    const content = [
+      "Ja, ich weiß das sehr genau. Ich bin Mokun.",
+      "",
+      "<channel>analysis<message>Need sources</message></channel><channel>final<message></message></channel>"
+    ].join("\n");
+
+    expect(splitThinkingContent(content)).toEqual({
+      visibleContent: "Ja, ich weiß das sehr genau. Ich bin Mokun.",
+      reasoningContent: "Need sources",
+      hadThinkingMarkup: true
+    });
+    expect(isThinkingOnlyTurn(content)).toBe(false);
+  });
+
+  it("requires substantial length for final answers", () => {
+    expect(isSubstantialAssistantAnswer("x".repeat(199))).toBe(false);
+    expect(isSubstantialAssistantAnswer("x".repeat(200))).toBe(true);
+    expect(isSubstantialAssistantAnswer("Maximum turn limit reached (50).")).toBe(false);
+  });
+
+  it("finds recent substantial assistant answer after last user turn", () => {
+    const answer = "Ready to run:\n" + "npm run dev\n".repeat(30);
+    const messages: ProviderMessage[] = [
+      { role: "user", content: "build neon drift" },
+      { role: "assistant", content: answer },
+      { role: "system", content: "[QA GATE] run checks" }
+    ];
+    expect(findRecentSubstantialAssistantAnswer(messages)).toBe(answer);
+    expect(shouldGracefullyStopOnEmptyResponses(messages)).toBe(true);
+  });
+
+  it("falls back to accumulated run output when history dropped the final turn", () => {
+    const output = "Neon Drift is ready.\n" + "details ".repeat(40);
+    expect(resolveGracefulStopAnswer([{ role: "user", content: "build" }], output)).toBe(
+      output.trim()
+    );
+  });
+
+  it("ignores tool-call assistant rows and pre-user answers", () => {
+    const messages: ProviderMessage[] = [
+      { role: "assistant", content: "old answer " + "x".repeat(220) },
+      { role: "user", content: "continue" },
+      {
+        role: "assistant",
+        content: "",
+        tool_calls: [
+          {
+            id: "1",
+            type: "function",
+            function: { name: "workspace_read", arguments: "{}" }
+          }
+        ]
+      }
+    ];
+    expect(findRecentSubstantialAssistantAnswer(messages)).toBeUndefined();
+    expect(shouldGracefullyStopOnEmptyResponses(messages)).toBe(false);
+  });
+
+  it("synthesizes a minimal completion line after write-only code runs", () => {
+    expect(synthesizeWriteOnlyCompletionAnswer([])).toBeUndefined();
+    expect(synthesizeWriteOnlyCompletionAnswer(["notes/2026-07.md", "notes/index.md"])).toContain(
+      "notes/2026-07.md"
+    );
+    expect(
+      resolveExecuteReturnAnswer({
+        totalOutput: "",
+        filesModifiedThisSession: ["notes/index.md"],
+        responseMode: "code"
+      })
+    ).toMatch(/^Done — updated notes\/index\.md\.$/);
+    expect(
+      resolveExecuteReturnAnswer({
+        totalOutput: "",
+        filesModifiedThisSession: ["a.js"],
+        responseMode: "chat"
+      })
+    ).toBe("");
+  });
+});

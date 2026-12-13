@@ -1,0 +1,122 @@
+/**
+ * A chat project's home: its four tabs, the sections of the two that hold a section list, and the
+ * section each project's tab was left on (kept while the app runs, never persisted). Swift twin:
+ * `ProjectHomeSection.swift` / `ProjectHomeNavigation.swift`. Pure; the shell holds the state.
+ */
+
+import type { CustomizePaneId } from "./shell-modal.js";
+
+export type ProjectHomeTab = "chats" | "files" | "changes" | "knowledge" | "settings";
+
+export const PROJECT_HOME_TABS: readonly ProjectHomeTab[] = [
+  "chats",
+  "files",
+  "knowledge",
+  "settings"
+];
+
+/** A code workspace's home: its Changes stand where a chat project has its Files. */
+export const CODE_HOME_TABS: readonly ProjectHomeTab[] = [
+  "chats",
+  "changes",
+  "knowledge",
+  "settings"
+];
+
+export type ProjectHomeSection =
+  | "instructions"
+  | "sources"
+  | "memories"
+  | "general"
+  | "mcp"
+  | "skills"
+  | "memorySearch"
+  | "design"
+  | "storage"
+  | "danger"
+  | "subAgents"
+  | "shell"
+  | "docsync";
+
+const SECTIONS: Readonly<Record<ProjectHomeTab, readonly ProjectHomeSection[]>> = {
+  chats: [],
+  files: [],
+  changes: [],
+  knowledge: ["instructions", "sources", "memories"],
+  settings: ["general", "mcp", "skills", "memorySearch", "design", "storage", "danger"]
+};
+
+/** A code workspace has no project record (no design system, storage card or danger zone) but a shell, sub-agents and DocSync. */
+const CODE_SETTINGS: readonly ProjectHomeSection[] = [
+  "general",
+  "mcp",
+  "skills",
+  "memorySearch",
+  "subAgents",
+  "shell",
+  "docsync"
+];
+
+/** The sections `tab`'s left list offers; empty for the tabs that are one page. */
+export function sectionsOfTab(
+  tab: ProjectHomeTab,
+  kind: "chat" | "code" = "chat"
+): readonly ProjectHomeSection[] {
+  return kind === "code" && tab === "settings" ? CODE_SETTINGS : SECTIONS[tab];
+}
+
+export function tabOfSection(section: ProjectHomeSection): ProjectHomeTab {
+  return PROJECT_HOME_TABS.find((tab) => SECTIONS[tab].includes(section)) ?? "settings";
+}
+
+/** Section of each (project, tab) the user chose. */
+export type ProjectHomeSections = Readonly<Record<string, ProjectHomeSection>>;
+
+const keyOf = (projectId: string, tab: ProjectHomeTab): string => `${projectId}\u0000${tab}`;
+
+/** The remembered section of `tab`, else its first; undefined for a tab without sections. */
+export function sectionOf(
+  memory: ProjectHomeSections,
+  projectId: string,
+  tab: ProjectHomeTab
+): ProjectHomeSection | undefined {
+  return memory[keyOf(projectId, tab)] ?? SECTIONS[tab][0];
+}
+
+export function sectionSelected(
+  memory: ProjectHomeSections,
+  projectId: string,
+  section: ProjectHomeSection
+): ProjectHomeSections {
+  const key = keyOf(projectId, tabOfSection(section));
+  return memory[key] === section ? memory : { ...memory, [key]: section };
+}
+
+/**
+ * Where a project pane of the retired "This project" settings group lives now; no pane (the
+ * "Project Settings…" entry) lands on General.
+ */
+export function sectionForPane(pane: CustomizePaneId | null): ProjectHomeSection {
+  switch (pane) {
+    case "memory":
+    case "index":
+      return "memorySearch";
+    case "mcp":
+      return "mcp";
+    case "skills":
+      return "skills";
+    default:
+      return "general";
+  }
+}
+
+/** The tab control's label: Chats and Files carry how many they hold, unless none. */
+export function projectHomeTabLabel(
+  tab: ProjectHomeTab,
+  title: string,
+  counts: { chats: number; files: number },
+  format: (count: number) => string
+): string {
+  const count = tab === "chats" ? counts.chats : tab === "files" ? counts.files : 0;
+  return count > 0 ? `${title} ${format(count)}` : title;
+}

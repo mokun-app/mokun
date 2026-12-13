@@ -1,0 +1,14 @@
+{
+  "colors": {
+    "#fafaf9": "bg",
+    "#ffffff": "accent-on",
+    "#1c1b1a": "fg",
+    "#6b6964": "muted",
+    "#e6e4e0": "border",
+    "#c96442": "accent",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "-apple-system": "body"
+  }
+}

@@ -1,0 +1,33 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { SlashCommandMenu } from "./SlashCommandMenu.js";
+import type { ComposerCommandView } from "../../domain/composer-commands.js";
+
+const items: ComposerCommandView[] = [
+  { id: "review", label: "Review", category: "Code", detail: "Find bugs" },
+  { id: "research", label: "Research", category: "Analyze", detail: "Gather sources" }
+];
+
+describe("SlashCommandMenu", () => {
+  it("renders items, marks the active one, and selects on press", () => {
+    const onSelect = vi.fn();
+    render(<SlashCommandMenu mode="light" items={items} activeIndex={1} onSelect={onSelect} />);
+    expect(screen.getByRole("listbox")).toBeDefined();
+    expect(screen.getByRole("option", { name: /review/ }).getAttribute("aria-selected")).toBe(
+      "false"
+    );
+    expect(screen.getByRole("option", { name: /research/ }).getAttribute("aria-selected")).toBe(
+      "true"
+    );
+    fireEvent.mouseDown(screen.getByRole("option", { name: /review/ }));
+    expect(onSelect).toHaveBeenCalledWith(items[0]);
+  });
+
+  it("renders nothing when there are no items", () => {
+    const { container } = render(
+      <SlashCommandMenu mode="dark" items={[]} activeIndex={0} onSelect={() => {}} />
+    );
+    expect(container.firstChild).toBeNull();
+  });
+});

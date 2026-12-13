@@ -1,0 +1,1463 @@
+{
+  "$comment": "Shared shell layout table. Swift MainShellLayout (MainShellLayoutContractTests) and Tauri resolveShellLayout (shell-layout.test.ts) must reproduce every metric and case. Change both resolvers and this file together. The browser companion uses the canvas width rules with its own browserMin/DefaultWidth metrics. In the chat surface the Canvas and browser retire even a forced inspector; the code surface keeps it while the split fits. An inspector the user reopened beside the open companion stays (inspectorBesideCompanion) and only yields to the split minimum. windowAxisOffset is how far the window center lies right of the middle column center: centered content (transcript, composer, start pages) sits on the same axis as the window-centered mode switch, so a sidebar or inspector toggle does not move it. A companion splits the content, so the chat centers in its own column (0).",
+  "metrics": {
+    "minimumWindowWidth": 640,
+    "minimumWindowHeight": 600,
+    "minimumDetailWidth": 420,
+    "comfortableDetailWidth": 720,
+    "minimumInspectorWindowWidth": 760,
+    "hideLeftBelowWidth": 780,
+    "sidebarMinWidth": 220,
+    "sidebarDefaultWidth": 272,
+    "sidebarMaxWidth": 380,
+    "inspectorMinWidth": 280,
+    "inspectorDefaultWidth": 320,
+    "inspectorMaxWidth": 480,
+    "companionChatMinWidth": 380,
+    "canvasMinWidth": 420,
+    "canvasDefaultWidth": 560,
+    "editorMinWidth": 380,
+    "editorDefaultWidth": 520,
+    "browserMinWidth": 420,
+    "browserDefaultWidth": 560,
+    "resizeHandleHitWidth": 8,
+    "titlebarHeight": 56,
+    "terminalMaxHeightRatio": 0.3,
+    "terminalMaxHeightCap": 600,
+    "compactPanelMaxHeight": 720
+  },
+  "cases": [
+    {
+      "name": "minimum window: no columns, detail fills",
+      "input": {
+        "windowWidth": 640,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": false,
+        "widthAllowsInspector": false,
+        "leftWidth": 0,
+        "inspectorWidth": 0,
+        "middleWidth": 640,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 640,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "default window 1200: sidebar only, inspector would squeeze the chat",
+      "input": {
+        "windowWidth": 1200,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 928,
+        "windowAxisOffset": -136,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 928,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "13-inch 1470: both columns",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 878,
+        "windowAxisOffset": 24,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 878,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "14-inch 1512: both columns",
+      "input": {
+        "windowWidth": 1512,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 920,
+        "windowAxisOffset": 24,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 920,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "27-inch 2560: both columns",
+      "input": {
+        "windowWidth": 2560,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 1968,
+        "windowAxisOffset": 24,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 1968,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "inspector hidden by user",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "hidden",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1198,
+        "windowAxisOffset": -136,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 1198,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "sidebar hidden by user gives the room to the inspector",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "hidden",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 0,
+        "inspectorWidth": 320,
+        "middleWidth": 1150,
+        "windowAxisOffset": 160,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 1150,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "forced inspector wins over navigation while the detail minimum holds",
+      "input": {
+        "windowWidth": 1000,
+        "inspectorMode": "shown",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 0,
+        "inspectorWidth": 320,
+        "middleWidth": 680,
+        "windowAxisOffset": 160,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 680,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "forced inspector yields when even that fails",
+      "input": {
+        "windowWidth": 700,
+        "inspectorMode": "shown",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": false,
+        "widthAllowsInspector": false,
+        "leftWidth": 0,
+        "inspectorWidth": 0,
+        "middleWidth": 700,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 700,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "empty chat keeps the auto inspector closed",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": false,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1198,
+        "windowAxisOffset": -136,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 1198,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "forced inspector shows even when empty",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "shown",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": false,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 878,
+        "windowAxisOffset": 24,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 878,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "host without inspector",
+      "input": {
+        "windowWidth": 1600,
+        "inspectorMode": "shown",
+        "surface": "code",
+        "supportsInspector": false,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": false,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1328,
+        "windowAxisOffset": -136,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 1328,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "non-chat detail minimum 600",
+      "input": {
+        "windowWidth": 1100,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 600,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 828,
+        "windowAxisOffset": -136,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 828,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "user widths are clamped to the metric ranges",
+      "input": {
+        "windowWidth": 2000,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 900,
+        "inspectorWidth": 100,
+        "companion": "none",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 380,
+        "inspectorWidth": 280,
+        "middleWidth": 1340,
+        "windowAxisOffset": -50,
+        "companion": {
+          "presentation": "none",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 1340,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "13-inch canvas: auto inspector retires, chat and canvas split",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1198,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 638,
+          "companionWidth": 560,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "chat: canvas retires even a forced inspector",
+      "input": {
+        "windowWidth": 1512,
+        "inspectorMode": "shown",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1240,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 680,
+          "companionWidth": 560,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "chat: browser retires even a forced inspector",
+      "input": {
+        "windowWidth": 1512,
+        "inspectorMode": "shown",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1240,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 680,
+          "companionWidth": 560,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "chat: an inspector reopened beside the Canvas stays",
+      "input": {
+        "windowWidth": 1512,
+        "inspectorMode": "shown",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": true
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 920,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 540,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "chat: a reopened inspector still yields when the split cannot fit",
+      "input": {
+        "windowWidth": 1200,
+        "inspectorMode": "shown",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": true
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 928,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 548,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "chat: an auto inspector reopened beside the browser stays",
+      "input": {
+        "windowWidth": 1512,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": true
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 920,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 540,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "default window canvas: split, canvas yields to the chat minimum",
+      "input": {
+        "windowWidth": 1200,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 928,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 548,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "900 canvas: sidebar yields too, canvas shrinks to keep the chat",
+      "input": {
+        "windowWidth": 900,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 0,
+        "inspectorWidth": 0,
+        "middleWidth": 900,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 520,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "700 canvas: too narrow to split, exclusive canvas",
+      "input": {
+        "windowWidth": 700,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": false,
+        "widthAllowsInspector": false,
+        "leftWidth": 0,
+        "inspectorWidth": 0,
+        "middleWidth": 700,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "exclusive",
+          "showsChat": false,
+          "showsCompanion": true,
+          "chatWidth": 0,
+          "companionWidth": 700,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "700 canvas focused on chat",
+      "input": {
+        "windowWidth": 700,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "chat",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": false,
+        "widthAllowsInspector": false,
+        "leftWidth": 0,
+        "inspectorWidth": 0,
+        "middleWidth": 700,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "exclusive",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 700,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "canvas full screen keeps the collapsed columns",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": true,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1198,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "exclusive",
+          "showsChat": false,
+          "showsCompanion": true,
+          "chatWidth": 0,
+          "companionWidth": 1198,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "browser full screen fills the detail like the canvas",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": true,
+        "companionFocus": "companion",
+        "companionWidth": 620,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1198,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "exclusive",
+          "showsChat": false,
+          "showsCompanion": true,
+          "chatWidth": 0,
+          "companionWidth": 1198,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "forced inspector yields to a canvas that cannot split otherwise",
+      "input": {
+        "windowWidth": 1200,
+        "inspectorMode": "shown",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 928,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 548,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "32-inch 6K canvas keeps navigation",
+      "input": {
+        "windowWidth": 3008,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 900,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 2736,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 1836,
+          "companionWidth": 900,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "stored canvas width larger than the room is clamped",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "chat",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "canvas",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 2000,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1198,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 818,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "13-inch editor keeps the explorer inspector",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "editor",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 520,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 878,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 498,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "default window editor: split",
+      "input": {
+        "windowWidth": 1200,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "editor",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 520,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 928,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 408,
+          "companionWidth": 520,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "720 editor: exclusive editor",
+      "input": {
+        "windowWidth": 720,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "editor",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 520,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": false,
+        "widthAllowsInspector": false,
+        "leftWidth": 0,
+        "inspectorWidth": 0,
+        "middleWidth": 720,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "exclusive",
+          "showsChat": false,
+          "showsCompanion": true,
+          "chatWidth": 0,
+          "companionWidth": 720,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "browser pane (sized like canvas): 13-inch canvas: auto inspector retires, chat and canvas split",
+      "input": {
+        "windowWidth": 1470,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1198,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 638,
+          "companionWidth": 560,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "code: browser with a forced inspector keeps it while the split fits",
+      "input": {
+        "windowWidth": 1512,
+        "inspectorMode": "shown",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": true,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 320,
+        "middleWidth": 920,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 540,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "browser pane (sized like canvas): default window canvas: split, canvas yields to the chat minimum",
+      "input": {
+        "windowWidth": 1200,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": true,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 928,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 548,
+          "allowsSplit": true
+        }
+      }
+    },
+    {
+      "name": "browser pane (sized like canvas): 700 canvas: too narrow to split, exclusive canvas",
+      "input": {
+        "windowWidth": 700,
+        "inspectorMode": "auto",
+        "surface": "code",
+        "supportsInspector": true,
+        "inspectorHasContent": true,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 560,
+        "inspectorBesideCompanion": false
+      },
+      "expected": {
+        "showsLeftSidebar": false,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": false,
+        "widthAllowsInspector": false,
+        "leftWidth": 0,
+        "inspectorWidth": 0,
+        "middleWidth": 700,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "exclusive",
+          "showsChat": false,
+          "showsCompanion": true,
+          "chatWidth": 0,
+          "companionWidth": 700,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "design 1000: the tree stays, the preview goes exclusive",
+      "input": {
+        "windowWidth": 1000,
+        "inspectorMode": "hidden",
+        "surface": "chat",
+        "supportsInspector": false,
+        "inspectorHasContent": false,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 2000,
+        "inspectorBesideCompanion": false,
+        "sidebarOutranksCompanion": true
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": false,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 728,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "exclusive",
+          "showsChat": false,
+          "showsCompanion": true,
+          "chatWidth": 0,
+          "companionWidth": 728,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "design 1000 focused on chat: the tree stays",
+      "input": {
+        "windowWidth": 1000,
+        "inspectorMode": "hidden",
+        "surface": "chat",
+        "supportsInspector": false,
+        "inspectorHasContent": false,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "chat",
+        "companionWidth": 2000,
+        "inspectorBesideCompanion": false,
+        "sidebarOutranksCompanion": true
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": false,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 728,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "exclusive",
+          "showsChat": true,
+          "showsCompanion": false,
+          "chatWidth": 728,
+          "companionWidth": 0,
+          "allowsSplit": false
+        }
+      }
+    },
+    {
+      "name": "design 1300: tree and split both fit",
+      "input": {
+        "windowWidth": 1300,
+        "inspectorMode": "hidden",
+        "surface": "chat",
+        "supportsInspector": false,
+        "inspectorHasContent": false,
+        "sidebarMode": "auto",
+        "detailMinimumWidth": 420,
+        "sidebarWidth": 272,
+        "inspectorWidth": 320,
+        "companion": "browser",
+        "companionExpanded": false,
+        "companionFocus": "companion",
+        "companionWidth": 2000,
+        "inspectorBesideCompanion": false,
+        "sidebarOutranksCompanion": true
+      },
+      "expected": {
+        "showsLeftSidebar": true,
+        "showsRightInspector": false,
+        "widthAllowsLeftSidebar": true,
+        "widthAllowsInspector": false,
+        "leftWidth": 272,
+        "inspectorWidth": 0,
+        "middleWidth": 1028,
+        "windowAxisOffset": 0,
+        "companion": {
+          "presentation": "split",
+          "showsChat": true,
+          "showsCompanion": true,
+          "chatWidth": 380,
+          "companionWidth": 648,
+          "allowsSplit": true
+        }
+      }
+    }
+  ]
+}

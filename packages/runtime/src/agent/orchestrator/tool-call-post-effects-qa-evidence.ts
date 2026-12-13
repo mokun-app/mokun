@@ -1,0 +1,150 @@
+/**
+ * QA/evidence cluster of applyRegularToolPostEffects: mark QA-relevant tool
+ * calls, record verification evidence, track shell-touched paths (with
+ * out-of-slice remediation), skill-build recovery state, and the
+ * `project_map` "check" action result.
+ */
+
+import {
+  isPassingGreenProgressCheck,
+  recordVerificationEvidence
+} from "../evidence/verification-evidence.js";
+import { markPathsAfterWrites } from "../project-map/index.js";
+import { parseShellEffects } from "../../tools/shell-effects.js";
+import {
+  evaluateSkillBuildRecoveryState,
+  extractShellResultExitCode,
+  shellResultOutputText
+} from "../../skills/skill-build-recovery.js";
+import { remediateOutOfSliceShellEffects } from "./shell-slice-remediation.js";
+import { isToolError } from "./tool-executor.js";
+import { type PostEffectContext, SHELL_TOOLS } from "./tool-call-post-effects-context.js";
+import { dynamicEvidenceScope, RECOVERY_EVIDENCE_SCOPE } from "./recovery-evidence-scope.js";
+import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { hashEvidenceSubjects, hashEvidenceValue } from "../evidence/evidence-ledger.js";
+import { noteModelFactCheckRecords } from "./phases/finalize-turn-recovery-obligations.js";
+
+/** Record QA marks, evidence, shell-touched paths, and skill-build recovery state. */
+export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Promise<void> {
+  const { regularCalls, results, loopCtx, workspaceRoot, sink } = ctx;
+
+  const verificationRecords = await recordVerificationEvidence({
+    ledger: loopCtx.evidenceLedger,
+    workspaceRoot,
+    subjects: [...loopCtx.filesModifiedThisSession.keys()],
+    results: regularCalls.map((tc, index) => ({
+      name: tc.function.name,
+      content: results[index]?.content ?? ""
+    })),
+    ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
+    ...(ctx.parentId ? { parentId: ctx.parentId } : {})
+  });
+  noteModelFactCheckRecords(loopCtx.qaGateState, verificationRecords, loopCtx.writeEpoch());
+  for (const result of results) {
+    const failingTests = result.structuredEvidence?.failingTests;
+    if (!failingTests?.length) continue;
+    const subject = [...loopCtx.filesModifiedThisSession.keys()].sort();
+    loopCtx.evidenceLedger.append({
+      checkId: "shell_test_failure_catalog",
+      checkVersion: "1",
+      subject,
+      outcome: "fail",
+      summary: `Failing tests: ${JSON.stringify(failingTests)}`,
+      failingTests: [...failingTests],
+      identity: {
+        subjectHashes: await hashEvidenceSubjects(workspaceRoot, subject),
+        checkArgsHash: hashEvidenceValue({ tool: result.name, failingTests }),
+        epoch: ctx.traceSubmitId ?? "shell-test-run"
+      },
+      ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
+      ...(ctx.parentId ? { parentId: ctx.parentId } : {})
+    });
+  }
+  await loopCtx.flushEvidence();
+
+  const greenProgress = results.some((res) => isPassingGreenProgressCheck(res.name, res.content));
+  if (greenProgress) {
+    loopCtx.verify.noteHarnessVerified();
+    if (loopCtx.activeRecoveryMode?.requiredNextAction === "write_known_path") {
+      loopCtx.clearRecoveryMode();
+      sink.retireRunControl?.("recovery-mode");
+    }
+  }
+
+  const shellTouchedPaths: string[] = [];
+  for (let i = 0; i < regularCalls.length; i++) {
+    const tc = regularCalls[i]!;
+    const res = results[i];
+    if (!res || !SHELL_TOOLS.has(tc.function.name)) continue;
+    const effects = parseShellEffects(res.content);
+    if (!effects) continue;
+    for (const touchedPath of effects.touched) {
+      loopCtx.noteFileWrite(touchedPath, tc.function.name);
+      shellTouchedPaths.push(touchedPath);
+    }
+    for (const deletedPath of effects.deleted) {
+      loopCtx.noteFileWrite(deletedPath, tc.function.name);
+      shellTouchedPaths.push(deletedPath);
+    }
+    if (loopCtx.plan.slicePlanState) {
+      const remediation = remediateOutOfSliceShellEffects({
+        workspaceRoot,
+        slicePlanState: loopCtx.plan.slicePlanState,
+        effects
+      });
+      if (remediation.control) {
+        sink.addStructuredControl("slice-scope", remediation.control, { oneShot: true });
+      }
+    }
+  }
+  if (shellTouchedPaths.length > 0) {
+    // Shell-authored writes (heredoc, git apply) change the workspace
+    // the same way WRITE_TOOLS do — reset the repetition rings so the next
+    // identical verify is not treated as a loop.
+    ctx.loopGuard?.notchWorkspaceMutation();
+    loopCtx.verify.noteWorkspaceChanged();
+    await markPathsAfterWrites(workspaceRoot, [...new Set(shellTouchedPaths)]);
+  }
+
+  for (let i = 0; i < regularCalls.length; i++) {
+    const tc = regularCalls[i]!;
+    const res = results[i];
+    if (!res || !SHELL_TOOLS.has(tc.function.name) || isToolError(res.content)) continue;
+    const args = parseNormalizedToolArguments(tc.function.arguments) as { command?: unknown };
+    const command = typeof args.command === "string" ? args.command : "";
+    if (!command) continue;
+    const exitCode = extractShellResultExitCode(res.content) ?? 0;
+    const output = shellResultOutputText(res.content);
+    const recovery = evaluateSkillBuildRecoveryState(command, exitCode, output);
+    if (recovery.blockingOpen) {
+      loopCtx.qaGateState.skillBuildRecoveryOpen = true;
+      loopCtx.qaGateState.skillBuildRecoveryScript = recovery.scriptKey;
+      if (recovery.summary) {
+        loopCtx.qaGateState.skillBuildRecoverySummary = recovery.summary;
+      }
+      sink.addStructuredControl?.("skill-build-recovery", {
+        kind: "advisory",
+        family: "verification_follow_up",
+        summary: "A skill build/verify script reported blocking issues.",
+        requiredNextAction:
+          "fix the source under `skill_output/` per SKILL.md, rerun the build/verify script, then continue",
+        forbiddenPatterns: ["declaring done while this recovery is open"],
+        allowedToolFamilies: ["repair edit", "targeted verification"],
+        exitCondition: "the blocking skill build recovery is cleared",
+        evidenceScope: recovery.summary
+          ? dynamicEvidenceScope([recovery.summary])
+          : RECOVERY_EVIDENCE_SCOPE.skillBuildVerification
+      });
+    } else if (
+      recovery.cleared &&
+      loopCtx.qaGateState.skillBuildRecoveryOpen &&
+      loopCtx.qaGateState.skillBuildRecoveryScript === recovery.scriptKey
+    ) {
+      // Only a clean rerun of the script that opened the obligation is evidence.
+      loopCtx.qaGateState.skillBuildRecoveryOpen = false;
+      delete loopCtx.qaGateState.skillBuildRecoverySummary;
+      delete loopCtx.qaGateState.skillBuildRecoveryScript;
+      sink.retireRunControl?.("skill-build-recovery");
+    }
+  }
+}

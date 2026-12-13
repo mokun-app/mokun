@@ -1,0 +1,288 @@
+/* The being (TalkBeing.tsx). Art file: the apricot orb draws its own fixed colors, same in light and
+   dark (see ART_FILES in ui/theme/tokens.test.ts). Ambient loops are art timing, not UI motion
+   steps; held-pose changes use the standard step. Everything is sized in design units of the
+   210-unit orb: --u is one unit. */
+
+.cx-being {
+  --u: calc(var(--tb-size, 210px) / 210);
+  position: relative;
+  width: var(--tb-size, 210px);
+  height: var(--tb-size, 210px);
+  flex: none;
+}
+
+.cx-being-pose {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--tb-scale, 1));
+  transition: transform var(--mokun-duration-standard, 180ms)
+    var(--mokun-ease-standard, ease-in-out);
+}
+
+.cx-being-tilt,
+.cx-being-body {
+  position: absolute;
+  inset: 0;
+}
+
+.cx-being-shape {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 48% 52% 55% 45% / 50% 46% 54% 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #ffe1c2 0%,
+    #ffb67f 30%,
+    #f58a45 72%,
+    #e07434 100%
+  );
+  box-shadow:
+    0 calc(var(--u) * 30) calc(var(--u) * 70) rgba(245, 138, 69, 0.35),
+    inset calc(var(--u) * -14) calc(var(--u) * -20) calc(var(--u) * 40) rgba(161, 80, 14, 0.25);
+}
+
+/* Only a thinking being has a sheen; it is a band 2.5x the orb wide that slides across. */
+.cx-being-sheen {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 250%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 244, 230, 0.55) 50%,
+    transparent 65%
+  );
+  transform: translateX(-96%);
+}
+.cx-being[data-phase="thinking"] .cx-being-sheen {
+  display: block;
+}
+
+.cx-being-eyes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 30);
+}
+.cx-being-look {
+  display: block;
+  transform: translateY(calc(var(--u) * var(--tb-eye-lift, 7) * -1));
+  transition: transform var(--mokun-duration-standard, 180ms)
+    var(--mokun-ease-standard, ease-in-out);
+}
+.cx-being-eye {
+  display: block;
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * var(--tb-eye-h, 20));
+  border-radius: calc(var(--u) * 8);
+  background: #3a1d08;
+  transition: height var(--mokun-duration-standard, 180ms) var(--mokun-ease-standard, ease-in-out);
+}
+
+.cx-being-ring {
+  position: absolute;
+  inset: calc(var(--u) * -5);
+  border: 2px solid #ebc593;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.cx-being-bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffb67f;
+}
+/* Centres at (+79, -67), (+99.5, -92.5), (+117, -125) units from the orb centre. */
+.cx-being-bubble-1 {
+  left: calc(50% + var(--u) * 74);
+  top: calc(50% + var(--u) * -72);
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+}
+.cx-being-bubble-2 {
+  left: calc(50% + var(--u) * 92);
+  top: calc(50% + var(--u) * -100);
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+}
+.cx-being-bubble-3 {
+  left: calc(50% + var(--u) * 106);
+  top: calc(50% + var(--u) * -136);
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cx-being-shape {
+    animation: cx-being-morph 9s ease-in-out infinite;
+  }
+  .cx-being-eye {
+    animation: cx-being-blink 5s infinite;
+  }
+  .cx-being[data-phase="idle"] .cx-being-body,
+  .cx-being[data-phase="listening"] .cx-being-body {
+    animation: cx-being-breathe 4s ease-in-out infinite;
+  }
+  .cx-being-ring {
+    animation: cx-being-ring 2.4s ease-out infinite;
+  }
+  .cx-being-ring-late {
+    animation-delay: 1.2s;
+  }
+
+  .cx-being[data-phase="thinking"] .cx-being-tilt {
+    animation: cx-being-tilt 3.6s ease-in-out infinite;
+  }
+  .cx-being[data-phase="thinking"] .cx-being-look {
+    animation: cx-being-ponder 3.6s ease-in-out infinite;
+  }
+  .cx-being[data-phase="thinking"] .cx-being-eye {
+    animation: none;
+  }
+  .cx-being[data-phase="thinking"] .cx-being-sheen {
+    animation: cx-being-sheen 2.2s linear infinite;
+  }
+  .cx-being-bubble {
+    animation: cx-being-bubble 2.4s ease-in-out infinite;
+  }
+  .cx-being-bubble-2 {
+    animation-delay: 0.4s;
+  }
+  .cx-being-bubble-3 {
+    animation-delay: 0.8s;
+  }
+
+  .cx-being[data-phase="speaking"] .cx-being-shape {
+    animation-duration: 3s;
+  }
+  .cx-being[data-phase="speaking"] .cx-being-body {
+    animation: cx-being-talk 0.9s ease-in-out infinite;
+  }
+  /* The audio level takes over the rhythm: scale follows the voice. */
+  .cx-being[data-phase="speaking"][data-level="live"] .cx-being-body {
+    animation: none;
+    transform: scale(calc(1 + var(--tb-level, 0) * 0.1), calc(1 + var(--tb-level, 0) * 0.06));
+    transition: transform 70ms linear;
+  }
+  .cx-being[data-phase="interrupted"] .cx-being-shape {
+    animation-duration: 9s;
+  }
+}
+
+/* Reduced motion: the phase reads through the held pose. Thinking looks up-right, bubbles stay. */
+@media (prefers-reduced-motion: reduce) {
+  .cx-being[data-phase="thinking"] .cx-being-look {
+    transform: translate(
+      calc(var(--u) * 7),
+      calc(var(--u) * -3 - var(--u) * var(--tb-eye-lift, 13))
+    );
+  }
+}
+
+@keyframes cx-being-morph {
+  0%,
+  100% {
+    border-radius: 48% 52% 55% 45% / 50% 46% 54% 50%;
+  }
+  33% {
+    border-radius: 55% 45% 48% 52% / 45% 55% 45% 55%;
+  }
+  66% {
+    border-radius: 45% 55% 52% 48% / 55% 48% 52% 45%;
+  }
+}
+@keyframes cx-being-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes cx-being-talk {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.08, 1.02);
+  }
+  45% {
+    transform: scale(1.02, 1.07);
+  }
+  70% {
+    transform: scale(1.1, 1.04);
+  }
+}
+@keyframes cx-being-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes cx-being-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes cx-being-ponder {
+  0%,
+  100% {
+    transform: translate(calc(var(--u) * -7), calc(var(--u) * var(--tb-eye-lift, 13) * -1));
+  }
+  45%,
+  55% {
+    transform: translate(
+      calc(var(--u) * 7),
+      calc(var(--u) * -3 - var(--u) * var(--tb-eye-lift, 13))
+    );
+  }
+}
+@keyframes cx-being-tilt {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes cx-being-sheen {
+  from {
+    transform: translateX(-96%);
+  }
+  to {
+    transform: translateX(36%);
+  }
+}
+@keyframes cx-being-bubble {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1) translateY(-6px);
+  }
+}

@@ -1,0 +1,273 @@
+[
+  {
+    "screen": "welcome",
+    "swift": "00-welcome.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 2.312075751910934,
+    "changedPercent": 3.4811710701229646,
+    "stronglyChangedPercent": 1.781686191425723,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "chat-populated",
+    "swift": "03-code-inspector.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 2.1875851611831174,
+    "changedPercent": 3.8207772515785976,
+    "stronglyChangedPercent": 1.587996427384513,
+    "bgDelta": 1,
+    "pinDelta": 12.884098726725126
+  },
+  {
+    "screen": "chat-empty",
+    "swift": "01-code-main.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 1.5984958319485987,
+    "changedPercent": 3.0043203722166836,
+    "stronglyChangedPercent": 1.3966434031239614,
+    "bgDelta": 1,
+    "pinDelta": 12.884098726725126
+  },
+  {
+    "screen": "switcher-popover",
+    "swift": "09-switcher-popover.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 1.9036543148332778,
+    "changedPercent": 3.3295426221335993,
+    "stronglyChangedPercent": 1.6357697740112993,
+    "bgDelta": 1,
+    "pinDelta": 12.884098726725126
+  },
+  {
+    "screen": "providers",
+    "swift": "10-providers.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 2.2139624529190205,
+    "changedPercent": 5.401296111665005,
+    "stronglyChangedPercent": 2.1597706879361915,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "mcp",
+    "swift": "11-mcp.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 3.610702614379085,
+    "changedPercent": 6.424943918245265,
+    "stronglyChangedPercent": 3.396633017613825,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "memory",
+    "swift": "12-memory.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 3.404270521768029,
+    "changedPercent": 6.0140931372549025,
+    "stronglyChangedPercent": 3.285248421402459,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "skills",
+    "swift": "13-skills.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 4.304360702614379,
+    "changedPercent": 7.863856347623795,
+    "stronglyChangedPercent": 4.357396560319042,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "docsync",
+    "swift": "14-docsync.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 1.1379509042317493,
+    "changedPercent": 2.0981846128281822,
+    "stronglyChangedPercent": 1.1021103356596875,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "settings",
+    "swift": "16-settings-models.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 2.8103048493408664,
+    "changedPercent": 5.171984047856431,
+    "stronglyChangedPercent": 2.5923271851113325,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "settings-appearance",
+    "swift": "46-dark-settings.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 2.2149113423618036,
+    "changedPercent": 3.7346294449983386,
+    "stronglyChangedPercent": 2.1204615320704554,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "code-no-inspector",
+    "swift": "02-code-no-inspector.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 1.057864600642517,
+    "changedPercent": 2.2023512794948488,
+    "stronglyChangedPercent": 0.8761735626453971,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "chat-transcript",
+    "swift": "33-chat-surface-main.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 5.510006265924449,
+    "changedPercent": 7.838983050847458,
+    "stronglyChangedPercent": 5.310838318378199,
+    "bgDelta": 1,
+    "pinDelta": 4.358898943540674
+  },
+  {
+    "screen": "dark-chat-transcript",
+    "swift": "49-dark-chat-scrolled.png",
+    "theme": "dark",
+    "status": "CLOSE",
+    "meanAbsolute": 6.635875360031018,
+    "changedPercent": 14.036795862412763,
+    "stronglyChangedPercent": 5.628375290794284,
+    "bgDelta": 1,
+    "pinDelta": 29.732137494637012
+  },
+  {
+    "screen": "find-in-thread",
+    "swift": "40-find-in-thread.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 2.4271721294449984,
+    "changedPercent": 3.7623587570621466,
+    "stronglyChangedPercent": 2.1830342306414092,
+    "bgDelta": 1,
+    "pinDelta": 4.358898943540674
+  },
+  {
+    "screen": "skills-popover",
+    "swift": "36-skills-popover.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 2.780661660850781,
+    "changedPercent": 4.589564639415088,
+    "stronglyChangedPercent": 2.6970650548354937,
+    "bgDelta": 1,
+    "pinDelta": 4.358898943540674
+  },
+  {
+    "screen": "mcp-popover",
+    "swift": "37-mcp-popover.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 2.2953971419076105,
+    "changedPercent": 3.9839855433698905,
+    "stronglyChangedPercent": 2.2040648886673315,
+    "bgDelta": 1,
+    "pinDelta": 4.358898943540674
+  },
+  {
+    "screen": "chat-tools-popover",
+    "swift": "38-chat-tools-popover.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 3.1144218386507143,
+    "changedPercent": 5.125249252243271,
+    "stronglyChangedPercent": 3.062271518777002,
+    "bgDelta": 1,
+    "pinDelta": 4.358898943540674
+  },
+  {
+    "screen": "inspector-files",
+    "swift": "04-inspector-tab-0.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 1.4155625138473469,
+    "changedPercent": 2.7835244267198402,
+    "stronglyChangedPercent": 1.230475240943835,
+    "bgDelta": 1,
+    "pinDelta": 12.884098726725126
+  },
+  {
+    "screen": "inspector-runlog",
+    "swift": "05-inspector-tab-1.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 1.256196168439127,
+    "changedPercent": 2.528923645729478,
+    "stronglyChangedPercent": 1.094840478564307,
+    "bgDelta": 1,
+    "pinDelta": 12.884098726725126
+  },
+  {
+    "screen": "inspector-overview",
+    "swift": "06-inspector-tab-2.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 1.618746884346959,
+    "changedPercent": 3.0345941342638754,
+    "stronglyChangedPercent": 1.4068212030574943,
+    "bgDelta": 1,
+    "pinDelta": 12.884098726725126
+  },
+  {
+    "screen": "inspector-media-code",
+    "swift": "07-inspector-tab-3.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 1.2880281031904288,
+    "changedPercent": 2.631844051179794,
+    "stronglyChangedPercent": 1.1164423396477234,
+    "bgDelta": 1,
+    "pinDelta": 12.884098726725126
+  },
+  {
+    "screen": "projects",
+    "swift": "34-projects.png",
+    "theme": "light",
+    "status": "CLOSE",
+    "meanAbsolute": 4.815178423064141,
+    "changedPercent": 8.00977276503822,
+    "stronglyChangedPercent": 4.557473413094051,
+    "bgDelta": 0,
+    "pinDelta": 0
+  },
+  {
+    "screen": "dark-chat",
+    "swift": "47-dark-chat-empty.png",
+    "theme": "dark",
+    "status": "CLOSE",
+    "meanAbsolute": 2.1059637061039105,
+    "changedPercent": 3.47255109670987,
+    "stronglyChangedPercent": 1.96400382186773,
+    "bgDelta": 1,
+    "pinDelta": 29.732137494637012
+  },
+  {
+    "screen": "chat-surface-main",
+    "status": "UNPAIRED",
+    "tauri": "tauri/chat-surface-main.png",
+    "theme": "light",
+    "reason": "No light Swift baseline exists for the same empty Chat-mode state."
+  }
+]

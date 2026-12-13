@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mokun — ein KI-Arbeitsplatz auf deinem eigenen Computer</title>
+    <meta
+      name="description"
+      content="Mokun ist ein kostenloser Open-Source-KI-Arbeitsplatz auf deinem eigenen Computer: Er liest deine Dateien, recherchiert, schreibt Dokumente und Folien, repariert Code und erledigt Aufgaben nach Zeitplan — mit dem Modell deiner Wahl. Mac, Windows, Linux, iPhone und dein Chrome."
+    />
+    <meta name="theme-color" content="#fde2c6" />
+    <link rel="canonical" href="https://mokun.app/de/" />
+    <link rel="alternate" hreflang="en" href="https://mokun.app/" />
+    <link rel="alternate" hreflang="de" href="https://mokun.app/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://mokun.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mokun.app/de/" />
+    <meta property="og:title" content="Mokun — ein KI-Arbeitsplatz auf deinem eigenen Computer" />
+    <meta
+      property="og:description"
+      content="Kostenlos und Open Source. Liest deine Dateien, recherchiert, schreibt, baut und prüft — mit dem Modell deiner Wahl. Mac, Windows, Linux, iPhone und dein Chrome."
+    />
+    <meta
+      property="og:image"
+      content="https://mokun.app/assets/img/og-de.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/img/logo-256.png" />
+    <link
+      rel="preload"
+      href="../assets/fonts/pagella-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="../assets/fonts/geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        const theme = localStorage.getItem("mokun-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <script src="../assets/js/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Zum Inhalt springen</a>
+
+    <header class="site-header">
+      <div class="shell nav">
+        <a class="brand" href="./" aria-label="Mokun Startseite">
+          <img src="../assets/img/logo-256.png" alt="" width="34" height="34" />
+          Mokun
+        </a>
+        <nav aria-label="Hauptnavigation">
+          <ul class="nav__links">
+            <li><a href="#day">Ein Tag damit</a></li>
+            <li><a href="#why">Warum kein Chat</a></li>
+            <li><a href="#need">Was du brauchst</a></li>
+            <li><a href="#open">Open Source</a></li>
+          </ul>
+        </nav>
+        <div class="nav__actions">
+          <a class="lang" href="../" hreflang="en" lang="en">English</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Design wechseln">
+            <svg
+              class="only-light"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg
+              class="only-dark"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"
+              />
+            </svg>
+          </button>
+          <a class="btn btn--primary btn--small" href="#download">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="shell hero__grid">
+          <div class="hero__text">
+            <div class="hero__mark">
+              <img
+                src="../assets/img/logo-256.png"
+                alt="Mokun-Logo: eine lächelnde Kaffeetasse mit einem Terminal-Prompt"
+                width="64"
+                height="64"
+              />
+            </div>
+            <h1 id="hero-title">
+              Ein <span style="white-space: nowrap">KI-Arbeitsplatz</span> auf deinem eigenen
+              Computer.
+            </h1>
+            <p class="hero__lede">
+              Gib ihm einen Ordner, eine Frage oder eine lästige Aufgabe. Mokun liest deine Dateien,
+              schlägt nach, schreibt den Brief, die Tabelle oder die Folien, repariert den Code und
+              erledigt Aufgaben nach Zeitplan — mit dem Modell deiner Wahl, auf deinem Rechner oder
+              in der Cloud. Kostenlos und Open Source.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn--primary" href="#download"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="../assets/img/icons.svg#i-download-simple" /></svg
+                >Download</a
+              >
+              <a class="btn btn--ghost" href="#day"
+                >Einen Tag ansehen<svg class="icon" aria-hidden="true">
+                  <use href="../assets/img/icons.svg#i-arrow-right" /></svg
+              ></a>
+            </div>
+            <p class="hero__where">
+              Mac, Windows und Linux. Eine iPhone-App. Eine Erweiterung für dein eigenes Chrome.
+            </p>
+          </div>
+          <div class="asks" aria-label="Was Leute Mokun fragen">
+            <p class="ask">
+              Was hat sich zwischen diesen zwei Fassungen des Mietvertrags geändert?
+            </p>
+            <p class="ask">Sortier meine Belege für die Steuererklärung.</p>
+            <p class="ask">Welches der drei Laptop-Angebote soll die Schule nehmen?</p>
+            <p class="ask">Such mir Fliesenläden in der Nähe, die samstags aufhaben.</p>
+            <p class="ask">Der Bestellknopf tut auf älteren iPhones nichts.</p>
+            <p class="ask">Trag jeden Montag die Bestellungen der Woche in die Tabelle ein.</p>
+            <p class="ask">Mach aus den Notizen von heute Abend eine Mail an die anderen Eltern.</p>
+            <p class="ask">Mach zehn Folien aus diesem Bericht für Donnerstag.</p>
+            <p class="ask">Vergleich unsere Versandpreise mit drei Paketdiensten.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell day-head reveal" id="day">
+        <div class="eyebrow">Ein Tag mit Mokun</div>
+        <h2>Maras Montag, in der Reihenfolge, in der sie ihn abgegeben hat.</h2>
+        <p>
+          Mara unterrichtet eine vierte Klasse und hilft im Leinen-Shop ihres Partners. Die
+          Screenshots zeigen die echte App; Mara, der Shop und alle Zahlen darin sind erfunden.
+        </p>
+      </div>
+
+      <section class="scene" data-hour="morning" aria-label="7:48, Schul-Laptop">
+        <div class="shell">
+          <div class="scene__head reveal">
+            <div>
+              <div class="scene__meta">
+                <span class="scene__time">7:48</span><span>Schul-Laptop · Windows</span>
+              </div>
+              <p class="scene__ask">
+                Die drei Angebote für die neuen Klassen-Laptops liegen in Angebote/. Welches nehmen
+                wir? Schreib dann die Bestellung an den Gewinner.
+              </p>
+            </div>
+            <div>
+              <p class="scene__note">
+                Mokun liest die drei PDFs, rechnet die Einrichtungsgebühr dazu, die eine Firma im
+                Gesamtpreis weggelassen hat, und begründet, warum es trotzdem 120 € mehr für ein
+                anderes zahlen würde.
+              </p>
+              <p class="scene__note">
+                Bestellung und Notiz fürs Sekretariat liegen im Projekt, bevor es klingelt.
+              </p>
+            </div>
+          </div>
+          <div class="scene__media reveal">
+            <div class="scene__shot">
+              <img
+                src="../assets/img/shots/quotes-windows-crop-de.webp"
+                width="2200"
+                height="1405"
+                loading="lazy"
+                alt="Mokun unter Windows: eine Vergleichstabelle von drei Laptop-Angeboten, eine Empfehlung und die zwei erstellten Dokumente"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="scene" data-hour="morning" aria-label="8:00, die Montagsaufgabe">
+        <div class="shell">
+          <div class="scene__head reveal">
+            <div>
+              <div class="scene__meta">
+                <span class="scene__time">8:00</span><span>Läuft von allein · jeden Montag</span>
+              </div>
+              <p class="scene__ask">
+                Geh die Bestellungen der letzten Woche im Shop-Postfach durch, trag sie in
+                Bestellungen.xlsx ein und sag mir, welche Produkte knapp werden.
+              </p>
+            </div>
+            <div>
+              <p class="scene__note">
+                Einmal geschrieben, läuft sie jetzt von allein — nach Zeitplan, wenn eine Datei in
+                einem Ordner landet, oder wenn sie in irgendeinem Chat
+                <code>@montags-bestellungen</code> tippt.
+              </p>
+              <p class="scene__note">
+                Der Probelauf hat gezeigt, was passieren würde, bevor die Tabelle angefasst wurde.
+              </p>
+            </div>
+          </div>
+          <div class="scene__media reveal">
+            <div class="scene__shot">
+              <img
+                src="../assets/img/shots/automation-light-de.webp"
+                width="2000"
+                height="1344"
+                loading="lazy"
+                alt="Eine Automation namens Montagsbestellungen, geplant für montags um 8:00, mit ihren Anweisungen"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="scene" data-hour="noon" aria-label="12:35, Folien">
+        <div class="shell">
+          <div class="scene__head reveal">
+            <div>
+              <div class="scene__meta">
+                <span class="scene__time">12:35</span><span>Mac · Mittagspause</span>
+              </div>
+              <p class="scene__ask">
+                Mach Folien aus meinen Notizen zur Lesestunde für die Teamsitzung am Donnerstag.
+                Ruhig, und die Zahlen groß.
+              </p>
+            </div>
+            <div>
+              <p class="scene__note">
+                Der Design-Modus baut sie neben dem Chat. Sie zeigt auf eine Folie und sagt, was
+                anders sein soll, schaut sich eine dunklere Variante an und nimmt eine
+                PowerPoint-Datei mit in die Sitzung.
+              </p>
+              <p class="scene__note">
+                Derselbe Modus macht eine Shop-Seite, ein Dashboard, ein Formular oder eine
+                Rechnung.
+              </p>
+            </div>
+          </div>
+          <div class="scene__media reveal">
+            <div class="scene__shot">
+              <img
+                src="../assets/img/shots/design-crop-light-de.webp"
+                width="2000"
+                height="1440"
+                loading="lazy"
+                alt="Design-Modus: ein Feld für die Beschreibung und die Formate, die Mokun erstellen kann, von Folien bis HTML-Mail"
+              />
+            </div>
+            <div class="templates">
+              <ul>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-html-ppt-taste-editorial.webp"
+                    width="720"
+                    height="450"
+                    loading="lazy"
+                    alt="Vorlage für redaktionelle Folien"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-meeting-notes.webp"
+                    width="720"
+                    height="450"
+                    loading="lazy"
+                    alt="Vorlage für Besprechungsnotizen"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-finance-report.webp"
+                    width="720"
+                    height="450"
+                    loading="lazy"
+                    alt="Vorlage für einen Finanzbericht"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-invoice.webp"
+                    width="720"
+                    height="450"
+                    loading="lazy"
+                    alt="Vorlage für eine Rechnung"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-mobile-app.webp"
+                    width="720"
+                    height="450"
+                    loading="lazy"
+                    alt="Vorlage für einen Handy-Bildschirm"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-magazine-poster.webp"
+                    width="720"
+                    height="450"
+                    loading="lazy"
+                    alt="Vorlage für ein Magazin-Plakat"
+                  />
+                </li>
+              </ul>
+              <p>
+                Ein paar der 147 Vorlagen, von denen Design ausgeht — oder es folgt deinem eigenen
+                Designsystem. Vorlagen aus dem Open-Source-Projekt OpenDesign.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="scene" data-hour="afternoon" aria-label="16:10, im eigenen Chrome">
+        <div class="shell">
+          <div class="scene__head reveal">
+            <div>
+              <div class="scene__meta">
+                <span class="scene__time">16:10</span
+                ><span>Ihr eigenes Chrome · Mokun-Erweiterung</span>
+              </div>
+              <p class="scene__ask">Druck die Paketlabels für die Bestellungen von heute.</p>
+            </div>
+            <div>
+              <p class="scene__note">
+                Die Paket-Website hat keine Schnittstelle, und sie ist dort schon angemeldet. Mit
+                der Mokun-Erweiterung gibt sie genau die Tabs frei, die sie auswählt — hier die
+                Shop-Gruppe — und sieht zu, wie Mokun sich durchklickt.
+              </p>
+              <p class="scene__note">Das geht in Chrome, Edge und Brave.</p>
+            </div>
+          </div>
+          <div class="scene__media reveal">
+            <div class="scene__shot scene__shot--narrow">
+              <img
+                src="../assets/img/shots/extension-light-de.webp"
+                width="1520"
+                height="1240"
+                loading="lazy"
+                alt="Die Mokun-Erweiterung fragt, welche Tabs sie freigeben soll: die Tab-Gruppe Shop ist ausgewählt"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="scene" data-hour="afternoon" aria-label="17:45, der Code des Shops">
+        <div class="shell">
+          <div class="scene__head reveal">
+            <div>
+              <div class="scene__meta">
+                <span class="scene__time">17:45</span><span>Mac · der Code des Shops</span>
+              </div>
+              <p class="scene__ask">
+                Zwei Kundinnen schreiben, dass der Bestellknopf auf ihrem iPhone nichts tut. Bei mir
+                geht er. Finde heraus, warum, und behebe es.
+              </p>
+            </div>
+            <div>
+              <p class="scene__note">
+                Mokun findet eine Zeile, die Safari vor Version 16.4 nicht lesen kann, ersetzt sie,
+                lässt die Tests laufen und klickt sich im eigenen Browser durch den Checkout, bevor
+                es die Aufgabe für erledigt erklärt.
+              </p>
+              <p class="scene__note">
+                Nebenbei prüfen Sub-Agenten — benannt nach Kaffeesorten — die Produktfotos und die
+                Versandpreise.
+              </p>
+            </div>
+          </div>
+          <div class="scene__media reveal">
+            <div class="scene__shot">
+              <img
+                src="../assets/img/shots/code-crop-light-de.webp"
+                width="2000"
+                height="1440"
+                loading="lazy"
+                alt="Code-Modus: die Ursache des Fehlers, die geänderten Dateien, der Code und die Prüfungen"
+              />
+            </div>
+            <div class="scene__shot scene__aside">
+              <img
+                src="../assets/img/shots/sub-agents-light-de.webp"
+                width="1800"
+                height="887"
+                loading="lazy"
+                alt="Die Sub-Agenten Cortado und Bombon laufen, Latte ist fertig und hat berichtet"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="scene scene--phone" data-hour="dusk" aria-label="19:05, in der Straßenbahn">
+        <div class="shell scene__head">
+          <div class="reveal">
+            <div class="phone">
+              <img
+                src="../assets/img/shots/phone-chat-dark-de.webp"
+                width="800"
+                height="1739"
+                loading="lazy"
+                alt="Die Mokun-iPhone-App mit der entworfenen Mail an die Eltern der Klasse 4b"
+              />
+            </div>
+          </div>
+          <div class="reveal">
+            <div class="scene__meta">
+              <span class="scene__time">19:05</span
+              ><span>iPhone · in der Straßenbahn nach Hause</span>
+            </div>
+            <p class="scene__ask">
+              Mach aus meinen Notizen vom Elternabend eine kurze Mail an die anderen Eltern.
+              Freundlich, und ohne Namen von Kindern.
+            </p>
+            <p class="scene__note" style="margin-top: 20px">
+              Die iPhone-App spricht mit Mokun auf ihrem Computer zu Hause, deshalb hat das Handy
+              dieselben Modelle, Dateien und Projekte. Sie kann tippen, diktieren oder in den
+              Sprechmodus wechseln und einfach reden.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="scene" data-hour="night" aria-label="21:02, am Küchentisch">
+        <div class="shell">
+          <div class="scene__head reveal">
+            <div>
+              <div class="scene__meta">
+                <span class="scene__time">21:02</span><span>Mac · am Küchentisch</span>
+              </div>
+              <p class="scene__ask">
+                Hier ist mein Belege-Ordner von diesem Jahr. Sortier ihn für die Steuererklärung und
+                sag mir, was fehlt.
+              </p>
+            </div>
+            <div>
+              <p class="scene__note">
+                Aus 52 PDFs und Handyfotos wird eine Tabelle, mit einem eigenen Blatt für die fünf,
+                die sich nicht zuordnen ließen.
+              </p>
+              <p class="scene__note">
+                Keiner davon hat den Mac verlassen: Das Modell läuft auf ihm.
+              </p>
+            </div>
+          </div>
+          <div class="scene__media reveal">
+            <div class="scene__shot">
+              <img
+                src="../assets/img/shots/receipts-crop-dark-de.webp"
+                width="2000"
+                height="1440"
+                loading="lazy"
+                alt="Belege in fünf Kategorien sortiert, mit Anzahl und Summen"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="why" aria-labelledby="why-title">
+        <div class="versus">
+          <h2 id="why-title" class="reveal">Warum nicht einfach ChatGPT?</h2>
+          <div class="versus__body reveal">
+            <p>
+              Wenn du eine Frage beantwortet haben willst, reicht eine Chat-App. Mokun ist für den
+              Fall, dass die Arbeit erledigt sein soll: Es öffnet den Ordner auf deinem Computer,
+              liest die vierzig Dateien darin und legt ein fertiges Dokument, eine Tabelle oder den
+              reparierten Code dahin, wo du ihn brauchst — keine Antwort, die du aus einem Fenster
+              kopierst.
+            </p>
+            <p>
+              Es macht auch ohne dich weiter. Aufgaben laufen nach Zeitplan oder sobald eine Datei
+              in einem Ordner landet, es kann in deinen eigenen, angemeldeten Browser-Tabs arbeiten,
+              und bevor es „fertig“ sagt, prüft es sein eigenes Ergebnis.
+            </p>
+            <p>
+              Und du wählst das Modell. Ein kostenloses, das auf deinem eigenen Computer läuft,
+              eines der großen Cloud-Modelle, oder <strong>dein bestehendes ChatGPT-Abo</strong> —
+              melde dich damit an, und Mokun arbeitet damit.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="section shell"
+        id="everywhere"
+        aria-labelledby="everywhere-title"
+        style="padding-top: 0"
+      >
+        <div class="section-head reveal">
+          <div class="eyebrow">Jeder Bildschirm, den sie hat</div>
+          <h2 id="everywhere-title">
+            Derselbe Arbeitsplatz auf dem Mac, dem PC, dem Handy und in Chrome.
+          </h2>
+          <p>
+            Ein Mokun macht die Arbeit; jedes Gerät ist ein Zugang. Chats, Projekte und Dateien sind
+            dieselben, wo immer sie sie öffnet.
+          </p>
+        </div>
+        <div class="everywhere">
+          <figure class="everywhere__mac reveal">
+            <img
+              class="only-light"
+              src="../assets/img/shots/quotes-light-de.webp"
+              width="2400"
+              height="1500"
+              loading="lazy"
+              alt="Mokun unter macOS"
+            />
+            <img
+              class="only-dark"
+              src="../assets/img/shots/quotes-dark-de.webp"
+              width="2400"
+              height="1500"
+              loading="lazy"
+              alt="Mokun unter macOS"
+            />
+            <figcaption><b>macOS</b>Die native App, für Apple Silicon und macOS 26.</figcaption>
+          </figure>
+          <figure class="everywhere__phone reveal">
+            <div class="phone">
+              <img
+                class="only-light"
+                src="../assets/img/shots/phone-drawer-light-de.webp"
+                width="800"
+                height="1739"
+                loading="lazy"
+                alt="Die Chat-Liste der iPhone-App"
+              />
+              <img
+                class="only-dark"
+                src="../assets/img/shots/phone-drawer-dark-de.webp"
+                width="800"
+                height="1739"
+                loading="lazy"
+                alt="Die Chat-Liste der iPhone-App"
+              />
+            </div>
+            <figcaption><b>iPhone</b>Koppelt sich per QR-Code mit deinem Computer.</figcaption>
+          </figure>
+          <figure class="reveal">
+            <img
+              src="../assets/img/shots/quotes-linux-de.webp"
+              width="1800"
+              height="1125"
+              loading="lazy"
+              alt="Mokun unter Linux"
+            />
+            <figcaption><b>Windows und Linux</b>Dieselbe App, für x64 und ARM.</figcaption>
+          </figure>
+          <figure class="reveal">
+            <img
+              class="only-light"
+              src="../assets/img/shots/extension-light-de.webp"
+              width="1520"
+              height="1240"
+              loading="lazy"
+              alt="Die Mokun-Erweiterung für Chrome"
+            />
+            <img
+              class="only-dark"
+              src="../assets/img/shots/extension-dark-de.webp"
+              width="1520"
+              height="1240"
+              loading="lazy"
+              alt="Die Mokun-Erweiterung für Chrome"
+            />
+            <figcaption>
+              <b>Chrome, Edge, Brave</b>Lässt Mokun in Tabs arbeiten, die du auswählst, angemeldet
+              als du.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="under" id="local" aria-labelledby="local-title">
+        <div class="section shell">
+          <div class="section-head reveal">
+            <div class="eyebrow">Deine Modelle</div>
+            <h2 id="local-title">
+              Es läuft mit dem Modell, das du wählst — auch mit dem auf deinem Laptop.
+            </h2>
+            <p>
+              LM Studio, Ollama oder llama.cpp auf deinem eigenen Rechner, oder OpenAI, Anthropic,
+              Gemini und zwei Dutzend andere Anbieter. Du kannst pro Chat wechseln.
+            </p>
+          </div>
+          <div class="cache">
+            <figure
+              class="cache__chart reveal"
+              aria-label="Illustration: Mit einem gleichbleibenden Prompt nutzt der Server bei jedem Schritt wieder, was er schon berechnet hat, und liest nur das Neue"
+            >
+              <div class="cache__row">
+                <span>Schritt 1</span>
+                <div class="cache__bar"><span class="new" style="--new: 34%"></span></div>
+              </div>
+              <div class="cache__row">
+                <span>Schritt 2</span>
+                <div class="cache__bar">
+                  <span class="hit" style="--hit: 34%"></span
+                  ><span class="new" style="--new: 12%"></span>
+                </div>
+              </div>
+              <div class="cache__row">
+                <span>Schritt 3</span>
+                <div class="cache__bar">
+                  <span class="hit" style="--hit: 46%"></span
+                  ><span class="new" style="--new: 15%"></span>
+                </div>
+              </div>
+              <div class="cache__row">
+                <span>Schritt 4</span>
+                <div class="cache__bar">
+                  <span class="hit" style="--hit: 61%"></span
+                  ><span class="new" style="--new: 9%"></span>
+                </div>
+              </div>
+              <div class="cache__row">
+                <span>Schritt 5</span>
+                <div class="cache__bar">
+                  <span class="hit" style="--hit: 70%"></span
+                  ><span class="new" style="--new: 18%"></span>
+                </div>
+              </div>
+              <figcaption class="cache__legend">
+                <span><i></i>Aus dem Cache des Servers</span>
+                <span><i class="new"></i>In diesem Schritt gelesen</span>
+              </figcaption>
+            </figure>
+            <div class="cache__text reveal">
+              <p>
+                <strong>Kleine lokale Modelle schaffen echte Arbeit.</strong> Mokun hält das, was es
+                ans Modell schickt, von Schritt zu Schritt Byte für Byte gleich. So nutzt ein
+                lokaler Server wieder, was er schon berechnet hat, statt das ganze Gespräch neu zu
+                lesen.
+              </p>
+              <p>
+                Es passt an, wie eng es das Modell führt, je nachdem, welches Modell vor ihm sitzt,
+                und findet die Server auf deinem Rechner, ohne dass du sie eintragen musst:
+              </p>
+              <p class="servers">
+                LM Studio · Ollama · llama.cpp · vLLM · Jan · KoboldCpp · GPT4All
+              </p>
+            </div>
+          </div>
+          <div class="claims" id="trust">
+            <h2 class="reveal">Was deins bleibt.</h2>
+            <dl class="reveal">
+              <div>
+                <dt>Deine Dateien</dt>
+                <dd>
+                  Chats, Gedächtnis und die Suche über deine Dokumente liegen auf deiner Festplatte.
+                  Kein Mokun-Konto, keine Nutzungsdaten.
+                </dd>
+              </div>
+              <div>
+                <dt>Deine Schlüssel</dt>
+                <dd>
+                  API-Schlüssel liegen im Schlüsselspeicher deines Systems. Geheime Dateien wie
+                  <code>.env</code> bleiben für den Agenten zu, bis du eine öffnest.
+                </dd>
+              </div>
+              <div>
+                <dt>Dein Wort</dt>
+                <dd>
+                  Befehle laufen in der Sandbox des Betriebssystems, standardmäßig offline. Du
+                  entscheidest, ob es vor Änderungen fragt oder einfach arbeitet.
+                </dd>
+              </div>
+              <div>
+                <dt>Dein Zurück</dt>
+                <dd>
+                  Jede Änderung ist ein Wiederherstellungspunkt. Geh eine Datei zurück, oder zu
+                  jeder Nachricht im Chat.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="need" aria-labelledby="need-title">
+        <div class="section-head reveal">
+          <div class="eyebrow">Was du brauchst</div>
+          <h2 id="need-title">Einen Computer, und einen Weg zu einem Modell.</h2>
+          <p>
+            Bei Mokun musst du dich nirgends anmelden. Wähle den Computer, dann, wo gedacht wird.
+          </p>
+        </div>
+        <div class="need reveal">
+          <div>
+            <h3>Einen Computer</h3>
+            <ul>
+              <li><b>Mac</b> mit Apple Silicon und macOS 26</li>
+              <li><b>Windows</b> auf x64 oder ARM</li>
+              <li><b>Linux</b> auf x64 oder ARM, als .deb oder .rpm</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Ein Modell — eins von dreien</h3>
+            <ul>
+              <li><b>Dein ChatGPT-Abo.</b> Melde dich damit an; kein API-Schlüssel nötig.</li>
+              <li>
+                <b>Ein API-Schlüssel</b> von OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek oder
+                einem anderen Anbieter. Du bezahlst dort, was du nutzt.
+              </li>
+              <li>
+                <b>Ein Modell auf deinem eigenen Rechner</b> mit LM Studio, Ollama oder llama.cpp.
+                Kostenlos und ganz offline; es braucht genug Arbeitsspeicher für das Modell — LM
+                Studio zeigt, welche passen.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Optional</h3>
+            <ul>
+              <li><b>iPhone</b> mit iOS 26, gekoppelt mit deinem Computer</li>
+              <li><b>Chrome, Edge oder Brave</b> für die Erweiterung</li>
+              <li><b>Konnektoren</b> zu den Diensten, die du schon nutzt</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="open" aria-labelledby="open-title" style="padding-top: 0">
+        <div class="open">
+          <div class="reveal">
+            <div class="eyebrow">Open Source</div>
+            <h2 id="open-title">Kostenlos, Apache 2.0, und offen entwickelt.</h2>
+            <p>
+              Der komplette Quellcode von Mokun liegt unter der Apache-2.0-Lizenz auf GitHub: der
+              Agent, die Apps für Mac, Windows, Linux und iPhone, und die Chrome-Erweiterung. Lies
+              ihn, bau ihn, ändere ihn.
+            </p>
+            <p>
+              Für Entwickler ist es auch eine Grundlage zum Weiterbauen: ein MCP-Server für andere
+              Agenten, <code>mokun exec</code> für Skripte und CI, Hooks um jedes Werkzeug, und
+              deine <code>AGENTS.md</code>, Skills und Claude-Code-Plugins, wie sie sind.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn--ghost" href="https://github.com/mokun-app/mokun"
+                >Quellcode auf GitHub<svg class="icon" aria-hidden="true">
+                  <use href="../assets/img/icons.svg#i-arrow-right" /></svg
+              ></a>
+            </div>
+          </div>
+          <pre
+            class="dev reveal"
+            aria-label="Beispiel: Mokun von der Kommandozeile"
+          ><code><span class="c"># eine Aufgabe, ohne Fenster, aus einem Skript oder CI</span>
+<span class="k">mokun exec</span> "behebe den fehlschlagenden Test in src/cart und lass alle Tests laufen"
+
+<span class="c"># andere Agenten können Mokun per MCP Arbeit geben</span>
+<span class="k">mokun mcp</span></code></pre>
+        </div>
+      </section>
+
+      <section class="section shell" aria-labelledby="more-title" style="padding-top: 0">
+        <div class="section-head reveal">
+          <h2 id="more-title">Der Rest des Werkzeugkastens</h2>
+        </div>
+        <div class="more reveal">
+          <p>
+            Es recherchiert mit Quellen, liest die Seiten und verknüpft jede Aussage mit ihrer
+            Herkunft. Es schreibt Word-, Excel-, PowerPoint- und PDF-Dateien oder bearbeitet deine
+            direkt. Es merkt sich, was du ihm sagst, und findet es auf deinem eigenen Rechner
+            wieder.
+          </p>
+          <p>
+            Projekte halten Anweisungen, Dokumente und Ergebnisse zusammen. Du kannst diktieren, dir
+            Antworten vorlesen lassen oder freihändig mit ihm reden. 77 Konnektoren erreichen die
+            Dienste, die du nutzt, angemeldet mit deren eigenem Login.
+          </p>
+          <p>
+            Du kannst deinen Verlauf aus ChatGPT oder Claude mitnehmen. Es spricht Deutsch,
+            Englisch, Spanisch, Französisch, Chinesisch und Japanisch. Ein Backup ist eine Datei auf
+            deiner Festplatte, auf Wunsch mit Passwort.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="download"
+        id="download"
+        aria-labelledby="download-title"
+        data-repo="mokun-app/mokun"
+        data-labels='{"downloadFor":"Download für {os}","version":"Version {version} · {date}","pending":"Das erste Release wird gerade fertig. Sobald es da ist, erscheint hier der passende Download für deinen Computer.","os":{"mac":"macOS","windows":"Windows","linux":"Linux"},"arm":"ARM","x64":"x64"}'
+      >
+        <div class="section shell">
+          <div class="section-head reveal">
+            <div class="eyebrow" style="color: #8a4a12">Download</div>
+            <h2 id="download-title">Kostenlos. Für jeden Computer, den du hast.</h2>
+            <p>
+              Mokun ist Open Source unter Apache 2.0. Die Downloads kommen aus den GitHub-Releases
+              des Projekts; die iPhone-App kommt über den App Store.
+            </p>
+          </div>
+          <div class="download__primary reveal">
+            <a
+              class="btn btn--primary"
+              data-download-primary
+              href="https://github.com/mokun-app/mokun/releases"
+              ><svg class="icon" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-download-simple" /></svg
+              ><span data-download-primary-label>Alle Releases auf GitHub</span></a
+            >
+            <p class="download__status" data-download-status>
+              Das erste Release wird gerade fertig. Sobald es da ist, erscheint hier der passende
+              Download für deinen Computer.
+            </p>
+          </div>
+          <ul class="platform-list reveal">
+            <li data-platform="mac">
+              <h3>macOS</h3>
+              <p>Apple Silicon, macOS 26</p>
+              <div class="links" data-links><span>Mit dem ersten Release</span></div>
+            </li>
+            <li data-platform="windows">
+              <h3>Windows</h3>
+              <p>x64 oder ARM</p>
+              <div class="links" data-links><span>Mit dem ersten Release</span></div>
+            </li>
+            <li data-platform="linux">
+              <h3>Linux</h3>
+              <p>.deb oder .rpm, x64 oder ARM</p>
+              <div class="links" data-links><span>Mit dem ersten Release</span></div>
+            </li>
+            <li data-platform="iphone">
+              <h3>iPhone</h3>
+              <p>iOS 26, gekoppelt mit deinem Computer</p>
+              <div class="links" data-links><span>Bald im App Store</span></div>
+            </li>
+            <li data-platform="chrome">
+              <h3>Chrome-Erweiterung</h3>
+              <p>Chrome, Edge oder Brave</p>
+              <div class="links" data-links><span>Bald im Chrome Web Store</span></div>
+            </li>
+          </ul>
+          <p class="download__source reveal">
+            Lieber selbst bauen?
+            <a href="https://github.com/mokun-app/mokun"
+              >Quellcode und Bauanleitung liegen auf GitHub.</a
+            >
+          </p>
+        </div>
+      </section>
+
+      <section class="section shell" id="faq" aria-labelledby="faq-title">
+        <div class="section-head">
+          <h2 id="faq-title">Fragen</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Was kostet es?</summary>
+            <p>
+              Nichts. Mokun ist Open Source unter Apache 2.0. Wenn du ein Cloud-Modell nutzt,
+              rechnet der Anbieter ab, was du verbrauchst; dein ChatGPT-Abo oder ein Modell auf
+              deinem eigenen Computer kostet nichts extra.
+            </p>
+          </details>
+          <details>
+            <summary>Muss ich programmieren können?</summary>
+            <p>
+              Nein. Das meiste, was Leute Mokun geben, sind Dokumente, Recherche, Tabellen und
+              E-Mails. Code ist einer seiner Modi, nicht sein Zweck.
+            </p>
+          </details>
+          <details>
+            <summary>Braucht es Internet?</summary>
+            <p>
+              Nicht mit einem Modell auf deinem eigenen Computer. Der Agent, sein Gedächtnis und die
+              Suche über deine Dateien laufen lokal. Cloud-Modelle, Websuche und Konnektoren sind
+              da, wenn du sie einschaltest.
+            </p>
+          </details>
+          <details>
+            <summary>Was verlässt meinen Rechner?</summary>
+            <p>
+              Nur, was du an einen Modell-Anbieter oder ein Werkzeug schickst, das du eingeschaltet
+              hast. Es gibt kein Mokun-Konto und keine Nutzungsdaten.
+            </p>
+          </details>
+          <details>
+            <summary>Wann kann ich es haben?</summary>
+            <p>
+              Mit dem ersten Release, das gerade fertig wird. Die Downloads oben schalten sich von
+              selbst frei, sobald es da ist; die iPhone-App folgt im App Store.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section class="section shell closing" aria-labelledby="closing-title" style="padding-top: 0">
+        <img src="../assets/img/logo-256.png" alt="" width="96" height="96" />
+        <h2 id="closing-title">Erst Kaffee, dann Magie.</h2>
+        <p>Kostenlos und Open Source, für Mac, Windows, Linux und das iPhone.</p>
+        <div class="cta-row">
+          <a class="btn btn--primary" href="#download"
+            ><svg class="icon" aria-hidden="true">
+              <use href="../assets/img/icons.svg#i-download-simple" /></svg
+            >Download</a
+          >
+          <a class="btn btn--ghost" href="https://github.com/mokun-app/mokun"
+            >Auf GitHub ansehen</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer">
+        <a class="brand" href="./">
+          <img src="../assets/img/logo-256.png" alt="" width="28" height="28" />
+          Mokun
+        </a>
+        <span>Open Source · Apache 2.0</span>
+        <nav aria-label="Rechtliches">
+          <a href="https://github.com/mokun-app/mokun">GitHub</a>
+          <a href="mailto:hello@mokun.app">Kontakt</a>
+          <a href="../impressum.html">Impressum</a>
+          <a href="../privacy.html">Datenschutz</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

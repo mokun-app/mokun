@@ -1,0 +1,31 @@
+{
+  "result": {
+    "sessions": [
+      {
+        "id": "2d6159ae-e596-4a4e-86cb-db1b190c0e05",
+        "updatedAt": 1784565999852,
+        "messageCount": 2,
+        "preview": "Day one starts with the harbour market.",
+        "title": "Please plan a three-week countryside trip with lodging…",
+        "projectName": "travel-planner-demo",
+        "workspaceRoot": "/Users/dev/Library/Application Support/mokun/Chat Projects/Projects/travel-planner-demo"
+      },
+      {
+        "id": "616c445f-992a-46cc-8870-e2ffc731748a",
+        "updatedAt": 1784565639547,
+        "messageCount": 2,
+        "title": "wie funktioniert eigentlich eine wärmepumpe?",
+        "projectName": "Chat Workspace",
+        "workspaceRoot": "/Users/dev/Library/Application Support/mokun/Chat Workspace"
+      },
+      {
+        "id": "aaa770ca-241d-49f7-a47f-e8865d1872d3",
+        "updatedAt": 1784452051000,
+        "messageCount": 3,
+        "title": "Wie lange dauert es, die Grundlagen von Python zu lern…",
+        "projectName": "Chat Workspace",
+        "workspaceRoot": "/Users/dev/Library/Application Support/mokun/Chat Workspace"
+      }
+    ]
+  }
+}

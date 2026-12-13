@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-28T00:00:00.000Z",
+  "note": "Accepted high/critical advisories in the bundled dependency graph with no fix release available upstream. Each entry is re-evaluated at every release: the moment a fix ships, remove the entry and let the gate fail until bundle:update-deps lands the fix. Audit stage is rebuilt live from scripts/bundle-package-lock.json (see check-bundle-freshness.mjs buildLiveAuditStage) — entries match the packageName of the advisory.",
+  "packages": {
+    "picomatch": "GHSA-fc5q-39xc-vjpf (ReDoS through repeated extglobs, <=4.0.7, no fix released). Unreachable: both runtime call sites compile with noext: true (permission-path-match.ts, agent-runs/folder-pattern.ts), so extglob syntax is plain text."
+  }
+}

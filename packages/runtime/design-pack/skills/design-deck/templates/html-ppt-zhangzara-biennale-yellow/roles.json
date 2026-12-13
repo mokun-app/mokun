@@ -1,0 +1,37 @@
+{
+  "colors": {
+    "#e9e5db": "bg",
+    "#1b2566": "fg",
+    "#f1ee2e": "accent",
+    "#e26b4a": "oklch(from var(--accent) calc(l - 0.26) calc(c * 0.8) calc(h - 71))",
+    "#f0da7c": "oklch(from var(--accent) calc(l - 0.04) calc(c * 0.6) calc(h - 12))",
+    "#f8f39b": "oklch(from var(--accent) calc(l + 0.01) calc(c * 0.6) calc(h - 3))",
+    "#dcd6c4": "color-mix(in oklab, var(--bg), var(--fg) 7%)",
+    "#0a0a0a": "oklch(from var(--fg) 0.14 0 h)",
+    "#e9e5db@0": "color-mix(in srgb, var(--bg) 0%, transparent)",
+    "#f1ee2e@0": "color-mix(in srgb, var(--accent) 0%, transparent)",
+    "#e26b4a@0": "color-mix(in srgb, oklch(from var(--accent) calc(l - 0.26) calc(c * 0.8) calc(h - 71)) 0%, transparent)"
+  },
+  "fonts": {
+    "Archivo": "body",
+    "Instrument Serif": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".pagenum": {
+      "opacity": "system(1, 0.75)"
+    },
+    ".s-data .stat .v sup": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-quote .qattr .role": {
+      "opacity": "system(1, 0.75)"
+    },
+    ".s-cal .row .dur": {
+      "opacity": "system(1, 0.78)"
+    },
+    ".s-programme .left": {
+      "--ink": "system(accent-on, fg)"
+    }
+  }
+}

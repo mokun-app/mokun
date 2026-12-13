@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "hollow-docx-tables",
+  "incidentClass": "artifact-fidelity",
+  "description": "create_document requested 4 DOCX tables; the handler delivered 0 while returning success. The airlock must resolve this to ok_partial with the dropped tables reported, never ok.",
+  "coverage": "live_tool_args",
+  "setupFiles": [],
+  "events": [
+    {
+      "type": "tool_call",
+      "sequence": 1,
+      "recordedAt": "2026-07-13T00:00:00.000Z",
+      "callId": "docx-1",
+      "toolName": "create_document",
+      "rawArguments": "{\"format\":\"docx\",\"path\":\"report.docx\",\"blocks\":[{\"heading\":\"Q3 Report\"},{\"paragraph\":\"Summary of results.\"},{\"table\":{\"columns\":[{\"key\":\"metric\",\"label\":\"Metric\"},{\"key\":\"value\",\"label\":\"Value\"}],\"rows\":[{\"metric\":\"Revenue\",\"value\":\"1.2M\"}]}},{\"table\":{\"columns\":[\"A\",\"B\"],\"rows\":[[\"1\",\"2\"]]}},{\"table\":{\"columns\":[\"X\"],\"rows\":[[\"y\"]]}},{\"table\":{\"columns\":[\"P\"],\"rows\":[[\"q\"]]}}]}",
+      "mode": "captured",
+      "expectedOutcome": {
+        "status": "ok_partial",
+        "droppedIncludes": ["4 tables"]
+      }
+    },
+    {
+      "type": "tool_result",
+      "sequence": 2,
+      "recordedAt": "2026-07-13T00:00:00.100Z",
+      "callId": "docx-1",
+      "toolName": "create_document",
+      "output": "{\"success\":true,\"path\":\"report.docx\",\"warning\":\"4 tables were dropped: table rows must be arrays of cells\",\"_fidelity\":{\"requested\":{\"tables\":4,\"blocks\":6},\"delivered\":{\"tables\":0,\"blocks\":6}}}",
+      "outputHash": "sha256:captured-docx"
+    }
+  ],
+  "expected": {
+    "outcome": "ok_partial",
+    "assertions": ["requested tables (4) exceed delivered tables (0); airlock reports the drop"]
+  }
+}

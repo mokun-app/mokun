@@ -1,0 +1,22 @@
+{
+  "colors": {
+    "#192b1b": "bg",
+    "#1e3221": "oklch(from var(--bg) calc(l + 0.026) calc(c * 1.06) calc(h + 1))",
+    "#d4cfbf": "fg",
+    "#e8e4d6": "oklch(from var(--fg) calc(l + 0.064) calc(c * 0.86) calc(h + 1))",
+    "#dedad0": "oklch(from var(--fg) calc(l + 0.035) calc(c * 0.63) calc(h - 4))",
+    "#c8524a": "accent",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Playfair Display": "display",
+    "Jost": "body",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".slide.light": {
+      "--c-accent": "system(on(var(--c-bg-light)), accent)",
+      "--c-fg-light": "system(color-mix(in oklab, var(--bg), on(var(--c-bg-light)) 30%), bg)"
+    }
+  }
+}

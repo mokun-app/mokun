@@ -1,0 +1,9 @@
+{
+  "name": "Tokyo Night",
+  "category": "Open-source system",
+  "license": "Apache-2.0",
+  "repo": "folke/tokyonight.nvim",
+  "revision": "cdc07ac78467a233fd62c493de29a17e0cf2b2b6",
+  "copyright": "No copyright line in the upstream LICENSE (unmodified Apache License 2.0 text); project by folke",
+  "note": "Night and Day colors read from extras/lua/tokyonight_night.lua and tokyonight_day.lua (the resolved palettes, Day being derived by inversion in lua/tokyonight/colors/day.lua); syntax roles from lua/tokyonight/groups/base.lua. The editor theme is a port of enkia/tokyo-night-vscode-theme, which is not vendored here. Values were converted into CSS custom properties and arranged into Mokun's token roles (modified work). Storm and Moon, logos and the editor plugin code are left out. The page/surface assignment, accent-on color on Day, fonts, type scale, spacing, radii, shadows, motion and the press mix are Mokun's pairing."
+}

@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import {
+  EMPTY_PERMISSION_RULES,
+  isPermissionRuleEditable,
+  permissionRuleDraftBlockedReason,
+  permissionRuleSourceLabel,
+  permissionRuleSourceMayGrant,
+  readPermissionRules
+} from "./permission-rules.js";
+
+describe("readPermissionRules", () => {
+  it("reads the runtime PermissionRulesPayload", () => {
+    expect(
+      readPermissionRules({
+        files: [
+          {
+            path: "/Library/Application Support/Mokun/managed-permissions.json",
+            source: "managed",
+            exists: false
+          },
+          { path: "/ws/.claude/settings.json", source: "claude-import", exists: true }
+        ],
+        editableLayers: [
+          { source: "user", path: "/cfg/permissions.json", allowHonored: true },
+          { source: "local", path: "/ws/.mokun/permissions.local.json", allowHonored: false },
+          { source: "future", path: "/x.json", allowHonored: true },
+          { source: "user", path: "" }
+        ],
+        rules: [
+          { raw: "Read(./secrets/**)", decision: "deny", source: "project" },
+          { raw: "Bash(npm test:*)", decision: "allow", source: "user" }
+        ],
+        ignoredAllowRules: ["Bash(rm:*)"],
+        defaultMode: "plan",
+        errors: ["/ws/.mokun/permissions.json: Unexpected token"]
+      })
+    ).toEqual({
+      files: [
+        {
+          path: "/Library/Application Support/Mokun/managed-permissions.json",
+          source: "managed",
+          exists: false
+        },
+        { path: "/ws/.claude/settings.json", source: "claude-import", exists: true }
+      ],
+      editableLayers: [
+        { source: "user", path: "/cfg/permissions.json", allowHonored: true },
+        { source: "local", path: "/ws/.mokun/permissions.local.json", allowHonored: false }
+      ],
+      rules: [
+        { raw: "Read(./secrets/**)", decision: "deny", source: "project" },
+        { raw: "Bash(npm test:*)", decision: "allow", source: "user" }
+      ],
+      ignoredAllowRules: ["Bash(rm:*)"],
+      defaultMode: "plan",
+      errors: ["/ws/.mokun/permissions.json: Unexpected token"]
+    });
+  });
+
+  it("reads missing or malformed fields as empty and drops unknown rows", () => {
+    expect(readPermissionRules(null)).toEqual(EMPTY_PERMISSION_RULES);
+    expect(readPermissionRules([])).toEqual(EMPTY_PERMISSION_RULES);
+    expect(
+      readPermissionRules({
+        files: [
+          { path: "/a.json", source: "user" },
+          { path: "", source: "user", exists: true },
+          { path: "/b.json", source: "future-layer", exists: true },
+          "garbage"
+        ],
+        rules: [
+          { raw: "Bash(ls)", decision: "ask", source: "session" },
+          { raw: "Bash(x)", decision: "maybe", source: "user" },
+          { decision: "deny", source: "user" }
+        ],
+        ignoredAllowRules: ["Edit", 3],
+        defaultMode: "yolo",
+        errors: "not a list"
+      })
+    ).toEqual({
+      files: [{ path: "/a.json", source: "user", exists: false }],
+      editableLayers: [],
+      rules: [{ raw: "Bash(ls)", decision: "ask", source: "session" }],
+      ignoredAllowRules: ["Edit"],
+      errors: []
+    });
+  });
+
+  it("marks editable rows and blocks a dead allow rule before sending", () => {
+    const view = readPermissionRules({
+      editableLayers: [
+        { source: "user", path: "/cfg/permissions.json", allowHonored: true },
+        { source: "local", path: "/ws/.mokun/permissions.local.json", allowHonored: false }
+      ]
+    });
+    expect(isPermissionRuleEditable(view, { raw: "Bash", decision: "deny", source: "local" })).toBe(
+      true
+    );
+    expect(
+      isPermissionRuleEditable(view, { raw: "Bash", decision: "deny", source: "project" })
+    ).toBe(false);
+    expect(permissionRuleDraftBlockedReason(view, "allow", "local")).toMatch(/ignored/);
+    expect(permissionRuleDraftBlockedReason(view, "allow", "user")).toBeUndefined();
+    expect(permissionRuleDraftBlockedReason(view, "deny", "local")).toBeUndefined();
+  });
+
+  it("labels sources and marks only user / managed as granting", () => {
+    expect(permissionRuleSourceLabel("claude-import")).toBe("Claude Code");
+    expect(permissionRuleSourceMayGrant("managed")).toBe(true);
+    expect(permissionRuleSourceMayGrant("user")).toBe(true);
+    expect(permissionRuleSourceMayGrant("project")).toBe(false);
+    expect(permissionRuleSourceMayGrant("claude-import")).toBe(false);
+  });
+});

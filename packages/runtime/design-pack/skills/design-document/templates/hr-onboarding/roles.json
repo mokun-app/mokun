@@ -1,0 +1,23 @@
+{
+  "colors": {
+    "#fbf9f4": "bg",
+    "#ffffff": "surface",
+    "#14110e": "fg",
+    "#6b6760": "muted",
+    "#ece6d8": "border",
+    "#c2521a": "accent",
+    "#fbe6d6": "color-mix(in oklab, var(--bg), var(--accent) 16%)",
+    "#2c8a4f": "success",
+    "#ec8b5b": "oklch(from var(--accent) calc(l + 0.14) c h)"
+  },
+  "fonts": {
+    "Georgia": "display",
+    "-apple-system": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".cover .meta": {
+      "color": "fade(surface, 74%)"
+    }
+  }
+}

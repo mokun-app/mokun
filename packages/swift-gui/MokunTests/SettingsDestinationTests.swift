@@ -1,0 +1,246 @@
+import XCTest
+@testable import Mokun
+
+final class SettingsDestinationTests: XCTestCase {
+    func testSecurityPaneIsTheProjectSegmentOfShell() {
+        XCTAssertEqual(SettingsPairs.category(for: .security), .shell)
+        XCTAssertEqual(SettingsPairs.pane(for: .shell), .security)
+        XCTAssertNil(SettingsPairs.pane(for: .providers))
+        XCTAssertNil(SettingsPairs.category(for: .memory))
+    }
+
+    func testNoSurfaceOffersAProjectShellSegmentInTheWindow() {
+        XCTAssertNil(SettingsPairs.offeredPane(for: .shell, mode: .code), "Code's project shell pane sits on the workspace home")
+        XCTAssertNil(SettingsPairs.offeredPane(for: .shell, mode: .chat), "Chat offers no project shell pane")
+        XCTAssertNil(SettingsPairs.offeredPane(for: .providers, mode: .code))
+    }
+
+    func testPairedPaneHasNoEntryInTheProjectGroup() {
+        for mode in MokunSurfaceMode.allCases {
+            XCTAssertFalse(SettingsProjectGroup.panes(for: mode).contains(.security))
+        }
+        XCTAssertEqual(SettingsProjectGroup.panes(for: .chat, onDesignTab: true), [.memory, .index, .mcp, .skills])
+        XCTAssertEqual(SettingsProjectGroup.panes(for: .code), [], "a code workspace's panes sit on its home")
+    }
+
+    func testOnlyAnOpenDesignListsAProjectGroup() {
+        XCTAssertEqual(SettingsProjectGroup.panes(for: .chat), [])
+        XCTAssertNil(SettingsProjectGroup.firstLanding(for: .chat))
+        XCTAssertTrue(SettingsProjectGroup.panes(for: .code).isEmpty)
+        XCTAssertFalse(SettingsProjectGroup.panes(for: .chat, onDesignTab: true).isEmpty)
+    }
+
+    func testProjectPaneLandsOnItsOwnPage() {
+        let landing = SettingsLanding.project(.mcp)
+        XCTAssertEqual(landing.destination, .project(.mcp))
+        XCTAssertEqual(landing.scope, .thisProject)
+    }
+
+    func testPairedPaneLandsOnTheProjectSegmentOfItsCategory() {
+        let landing = SettingsLanding.project(.security)
+        XCTAssertEqual(landing.destination, .app(.shell))
+        XCTAssertEqual(landing.scope, .thisProject)
+    }
+
+    func testAppCategoryLandsOnAllProjects() {
+        XCTAssertEqual(SettingsLanding.app(.shell), SettingsLanding(destination: .app(.shell), scope: .allProjects))
+    }
+
+    func testCustomizeEntryOpensTheFirstProjectPane() {
+        XCTAssertNil(SettingsProjectGroup.firstLanding(for: .code))
+        XCTAssertEqual(SettingsProjectGroup.firstLanding(for: .chat, onDesignTab: true), .project(.memory))
+    }
+
+    func testSearchHitsLandOnTheirGroupAndSegment() {
+        let sandbox = SettingsSearchIndex.customizeHits(matching: "sandbox", panes: CustomizePane.codePanes)
+        XCTAssertEqual(sandbox.first?.landing, SettingsLanding(destination: .app(.shell), scope: .thisProject))
+        let rerank = SettingsSearchIndex.customizeHits(matching: "reranker", panes: CustomizePane.codePanes)
+        XCTAssertEqual(rerank.first?.landing, SettingsLanding(destination: .project(.index), scope: .thisProject))
+        let prefix = SettingsSearchIndex.hits(matching: "allowlist")
+        XCTAssertEqual(prefix.first?.landing, SettingsLanding(destination: .app(.shell), scope: .allProjects))
+    }
+
+    func testPairedPageSubtitleFollowsTheSegment() {
+        XCTAssertEqual(SettingsCategory.shell.subtitle(scope: .allProjects), SettingsCategory.shell.subtitle)
+        XCTAssertEqual(SettingsCategory.shell.subtitle(scope: .thisProject), CustomizePane.security.subtitle)
+        XCTAssertEqual(SettingsCategory.voice.subtitle(scope: .thisProject), SettingsCategory.voice.subtitle)
+    }
+
+    func testProjectNameFollowsTheSidebarHeader() {
+        XCTAssertEqual(
+            SettingsProjectGroup.projectName(mode: .code, openDesign: nil, chatProject: "Ignored", workspaceRoot: "/work/atlas-app"),
+            "atlas-app"
+        )
+        XCTAssertEqual(
+            SettingsProjectGroup.projectName(mode: .chat, openDesign: nil, chatProject: "Garden plans", workspaceRoot: "/work/atlas-app"),
+            "Garden plans"
+        )
+        XCTAssertEqual(
+            SettingsProjectGroup.projectName(mode: .chat, openDesign: "Landing page", chatProject: "Garden plans", workspaceRoot: nil),
+            "Landing page"
+        )
+        XCTAssertNil(SettingsProjectGroup.projectName(mode: .code, openDesign: nil, chatProject: nil, workspaceRoot: ""))
+        XCTAssertNil(SettingsProjectGroup.projectName(mode: .chat, openDesign: nil, chatProject: "", workspaceRoot: "/work"))
+    }
+
+    func testGroupLabelNamesTheProjectOrFallsBack() {
+        XCTAssertTrue(SettingsProjectGroup.label(projectName: "atlas-app").contains("atlas-app"))
+        XCTAssertEqual(SettingsProjectGroup.label(projectName: nil), SettingsScope.thisProject.title)
+    }
+
+    @MainActor
+    func testPresentCustomizeLeavesALandingForTheWindow() {
+        let state = MokunAppState()
+        // The state reads the machine's defaults: a remembered code folder would open its home instead of the window.
+        let savedPath = state.lastCodeWorkspacePath
+        let savedMode = state.surfaceMode
+        defer {
+            state.lastCodeWorkspacePath = savedPath
+            state.surfaceMode = savedMode
+        }
+        state.lastCodeWorkspacePath = nil
+        state.surfaceMode = .chat
+        state.presentCustomize(.security)
+        XCTAssertEqual(state.presentedModal, .settings)
+        XCTAssertEqual(state.settingsLanding, .project(.security))
+        state.settingsLanding = nil
+        state.presentCustomize()
+        XCTAssertEqual(state.settingsLanding, .project(.memory))
+        state.settingsLanding = nil
+        state.presentSettings(.voice)
+        XCTAssertEqual(state.settingsLanding, .app(.voice))
+    }
+
+    func testResumedKeepsAPageTheSurfaceOffersAndDropsOthers() {
+        XCTAssertNil(SettingsLanding.resumed(nil, mode: .code))
+        XCTAssertEqual(SettingsLanding.resumed(.app(.voice), mode: .code), .app(.voice))
+        let pane = SettingsProjectGroup.panes(for: .chat, onDesignTab: true).first!
+        XCTAssertEqual(SettingsLanding.resumed(.project(pane), mode: .chat), .project(pane))
+        let foreign = Set(CustomizePane.chatPanes).subtracting(CustomizePane.codePanes).first
+        if let foreign { XCTAssertNil(SettingsLanding.resumed(.project(foreign), mode: .code)) }
+    }
+
+    @MainActor
+    func testPresentSettingsWithoutCategoryReopensWhereTheUserWas() {
+        let state = MokunAppState()
+        state.presentSettings()
+        XCTAssertNil(state.settingsLanding, "first open: the window's own first page")
+        state.lastSettingsLanding = .app(.voice)
+        state.presentSettings()
+        XCTAssertEqual(state.settingsLanding, .app(.voice))
+        state.presentSettings(.keyboard)
+        XCTAssertEqual(state.settingsLanding, .app(.keyboard))
+    }
+
+    // MARK: Skills, Connectors, Memory & search
+
+    func testTheThreePagesSitBetweenPersonalizationAndContext() {
+        let all = SettingsCategory.allCases
+        XCTAssertEqual(Array(all.prefix(6)), [.providers, .personalization, .skills, .connectors, .memory, .context])
+        XCTAssertEqual(all.filter(\.speaksForApp), [.skills, .connectors])
+        XCTAssertEqual(all.filter(\.speaksForSharedSpace), [.memory])
+        XCTAssertEqual(all.filter(\.hasOwnColumn), [.skills, .connectors, .memory])
+    }
+
+    func testEntryPointsWithoutAProjectMapToThePageOfTheirConcept() {
+        XCTAssertEqual(SettingsCategory.appPage(for: .skills), .skills)
+        XCTAssertEqual(SettingsCategory.appPage(for: .mcp), .connectors)
+        XCTAssertEqual(SettingsCategory.appPage(for: .memory), .memory)
+        XCTAssertEqual(SettingsCategory.appPage(for: .index), .memory)
+        XCTAssertEqual(SettingsCategory.appPage(for: nil), .memory)
+    }
+
+    @MainActor
+    func testTheAppScopeHoldsOnSkillsAndConnectorsOnEveryTab() {
+        let savedMode = MokunAppState().surfaceMode
+        defer { MokunAppState().surfaceMode = savedMode }
+        for mode in [MokunSurfaceMode.chat, .code] {
+            let state = MokunAppState()
+            state.surfaceMode = mode
+            XCTAssertFalse(state.settingsSpeaksForApp)
+            state.presentSettings(.skills)
+            XCTAssertTrue(state.settingsSpeaksForApp, "\(mode)")
+            XCTAssertFalse(state.settingsSpeaksForSharedSpace)
+            state.presentSettings(.connectors)
+            XCTAssertTrue(state.settingsSpeaksForApp)
+            state.presentSettings(.providers)
+            XCTAssertFalse(state.settingsSpeaksForApp, "another page restores the normal scope")
+            state.presentSettings(.skills)
+            state.dismissModal()
+            XCTAssertFalse(state.settingsSpeaksForApp, "closing the window restores the normal scope")
+            state.presentSettings(landing: .project(.skills))
+            XCTAssertFalse(state.settingsSpeaksForApp, "a project's own pane is not the app's")
+        }
+    }
+
+    @MainActor
+    func testTheSharedScopeHoldsOnlyOnTheMemoryPageOfTheChatTab() {
+        let savedMode = MokunAppState().surfaceMode
+        defer { MokunAppState().surfaceMode = savedMode }
+        let chat = MokunAppState()
+        chat.surfaceMode = .chat
+        XCTAssertFalse(chat.settingsSpeaksForSharedSpace)
+        chat.presentSettings(.memory)
+        XCTAssertTrue(chat.settingsSpeaksForSharedSpace)
+        chat.presentSettings(.skills)
+        XCTAssertFalse(chat.settingsSpeaksForSharedSpace)
+        chat.dismissModal()
+        chat.settingsPage = .app(.memory)
+        XCTAssertFalse(chat.settingsSpeaksForSharedSpace, "a stale page without the window changes nothing")
+
+        let code = MokunAppState()
+        code.surfaceMode = .code
+        code.presentSettings(.memory)
+        XCTAssertFalse(code.settingsSpeaksForSharedSpace, "the code runtime cannot answer for the shared space")
+    }
+
+    func testMemoryIsLiveOnTheChatTabOnceItsRuntimeServesAndTheCodeTabPointsToTheProject() {
+        XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .chat, runtimeServesChat: true), .live)
+        XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .chat, runtimeServesChat: false), .starting)
+        XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .code, runtimeServesChat: false), .keepsOwnMemory)
+        XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .code, runtimeServesChat: true), .keepsOwnMemory,
+                       "a warm chat runtime beside the code one is not the one the window talks to")
+    }
+
+    @MainActor
+    func testTheCodeTabMemoryNoteOpensTheCodeProjectsMemory() {
+        let state = MokunAppState()
+        let saved = state.lastCodeWorkspacePath
+        let savedMode = state.surfaceMode
+        defer {
+            state.lastCodeWorkspacePath = saved
+            state.surfaceMode = savedMode
+        }
+        state.surfaceMode = .code
+        state.lastCodeWorkspacePath = "/Users/user/Developer/notes-app"
+        state.presentSettings(.memory)
+        state.presentCustomize(.memory)
+        let home = SessionListCatalog.standardizedRoot("/Users/user/Developer/notes-app")
+        XCTAssertNil(state.presentedModal, "Settings closes")
+        XCTAssertEqual(state.projectHomeId, home)
+        XCTAssertEqual(state.projectHomeSections.section(of: .settings, in: home), .memorySearch)
+    }
+
+    func testSettingsSearchFindsTheNewPages() {
+        let expectations: [(String, SettingsCategory)] = [
+            ("scripts", .skills), ("mcp", .connectors), ("connector", .connectors), ("integration", .connectors),
+            ("remember", .memory), ("documents", .memory), ("knowledge", .memory)
+        ]
+        for (query, category) in expectations {
+            XCTAssertTrue(SettingsSearchIndex.categories(matching: query).contains(category), query)
+        }
+    }
+
+    func testTheWindowResumesOnTheNewPagesInEveryMode() {
+        for mode in MokunSurfaceMode.allCases {
+            for page in [SettingsCategory.skills, .connectors, .memory] {
+                XCTAssertEqual(SettingsLanding.resumed(.app(page), mode: mode), .app(page))
+            }
+        }
+    }
+
+    func testThePrivacyMemoryButtonNamesThePageWhenNoProjectIsOpen() {
+        XCTAssertEqual(SettingsPrivacyPane.memoryButtonTitle(hasProject: true), "Memory for this project…")
+        XCTAssertEqual(SettingsPrivacyPane.memoryButtonTitle(hasProject: false), "Memory & search…")
+    }
+}

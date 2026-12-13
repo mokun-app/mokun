@@ -1,0 +1,76 @@
+/**
+ * The editor's runtime lookups, as plain async functions over
+ * `application/agents-api.ts`: the grants sentence and their edits,
+ * trigger previews (validation, wording, next runs — the client keeps no cron
+ * parser) and the describe -> draft call. Every failure is a null: the editor
+ * degrades to what it can show without the answer.
+ */
+
+import { useMemo } from "react";
+import type { AgentsApi, GrantsDescriptionView } from "../application/agents-api.js";
+import type { GrantChange } from "../domain/agent-grant-sections.js";
+import type { TriggerPreviewView } from "../domain/agent-dry-run.js";
+import type { AgentSkillChoice } from "../domain/agent-skills.js";
+import type { AgentDraftView } from "../domain/agent-draft-view.js";
+import type { AgentTrigger } from "../domain/agents.js";
+
+export interface AgentEditorServices {
+  describeGrants: (grants: readonly string[]) => Promise<GrantsDescriptionView | null>;
+  /** One edit of a grant list, applied by the runtime; `{ error }` is the runtime's refusal in words, null an unreadable failure. */
+  editGrants: (
+    grants: readonly string[],
+    change: GrantChange
+  ) => Promise<string[] | { error: string } | null>;
+  previewTrigger: (trigger: AgentTrigger) => Promise<TriggerPreviewView | null>;
+  /** The installed skills; null on a failure. */
+  listSkills: () => Promise<AgentSkillChoice[] | null>;
+  /** Names of the saved Abläufe; null on a failure. */
+  listFlows: () => Promise<string[] | null>;
+  /** A model draft of the description; null means "use the plain pre-fill". */
+  draftFromText: (text: string) => Promise<AgentDraftView | null>;
+  /** A valid, unique handle for a title (the runtime's); null when the route cannot answer. */
+  suggestName: (title: string) => Promise<string | null>;
+}
+
+export function createAgentEditorServices(
+  api: AgentsApi,
+  projectId: string | null
+): AgentEditorServices {
+  return {
+    describeGrants: async (grants) => {
+      const result = await api.describeGrants(grants);
+      return result.ok ? result.value : null;
+    },
+    editGrants: async (grants, change) => {
+      const result = await api.editGrants(grants, change);
+      return result.ok ? result.value : { error: result.error };
+    },
+    previewTrigger: async (trigger) => {
+      const result = await api.previewTrigger(trigger);
+      return result.ok ? result.value : null;
+    },
+    listSkills: async () => {
+      const result = await api.skills();
+      return result.ok ? result.value : null;
+    },
+    listFlows: async () => {
+      const result = await api.flows();
+      return result.ok ? result.value : null;
+    },
+    draftFromText: async (text) => {
+      const result = await api.draft(text, projectId);
+      return result.ok ? result.value : null;
+    },
+    suggestName: async (title) => {
+      const result = await api.suggestName(title, projectId);
+      return result.ok ? result.value : null;
+    }
+  };
+}
+
+export function useAgentEditorServices(
+  api: AgentsApi,
+  projectId: string | null
+): AgentEditorServices {
+  return useMemo(() => createAgentEditorServices(api, projectId), [api, projectId]);
+}

@@ -1,0 +1,83 @@
+{
+  "sources": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "kind": "trace",
+      "legacyBlockingControls": 26
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "kind": "code_session"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "kind": "code_session"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "kind": "code_session"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "kind": "code_session"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "kind": "code_session"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "kind": "code_session"
+    }
+  ],
+  "userCases": [
+    {
+      "source": "00000000-0000-4000-8000-000000000002",
+      "text": "using code, build a short animated scene of two robots racing. At the finish one robot shouts: is that all you have. Polish it and make it look great.",
+      "occupancy": "empty",
+      "legacyActClass": "ask",
+      "expectedActClass": "greenfield_build",
+      "judgment": "correct: quoted dialogue must not override the explicit build request"
+    },
+    {
+      "source": "00000000-0000-4000-8000-000000000003",
+      "text": "baue einen partikelsimulator der auf meinem laptop flüssig läuft und lege ein paar startszenen an",
+      "occupancy": "empty",
+      "legacyActClass": "greenfield_build",
+      "expectedActClass": "greenfield_build",
+      "judgment": "correct: explicit empty-folder build remains greenfield"
+    },
+    {
+      "source": "00000000-0000-4000-8000-000000000004",
+      "text": "please create a neon space shooter game in retro arcade style with 4 stages",
+      "occupancy": "empty",
+      "legacyActClass": "greenfield_build",
+      "expectedActClass": "greenfield_build",
+      "judgment": "correct: explicit empty-folder build remains greenfield"
+    },
+    {
+      "source": "00000000-0000-4000-8000-000000000005",
+      "text": "bitte nutze den polish skill um die landingpage zu verbessern",
+      "occupancy": "existing",
+      "legacyActClass": "bounded_act",
+      "expectedActClass": "bounded_act",
+      "judgment": "correct: improvement on an existing tree is a bounded action"
+    },
+    {
+      "source": "00000000-0000-4000-8000-000000000006",
+      "text": "using javascript html css code, create an animated sunrise scene. A narrator says where does the light go. Add soft effects and improve it.",
+      "occupancy": "empty",
+      "legacyActClass": "ask",
+      "expectedActClass": "greenfield_build",
+      "judgment": "correct: quoted story text must not demote an explicit build"
+    },
+    {
+      "source": "00000000-0000-4000-8000-000000000007",
+      "text": "Bitte bau eine Website für diese Bäckerei. Die neue Website soll statisch, modular, modern und schlicht sein.",
+      "occupancy": "empty",
+      "legacyActClass": "greenfield_build",
+      "expectedActClass": "greenfield_build",
+      "judgment": "correct: explicit empty-folder build remains greenfield"
+    }
+  ]
+}

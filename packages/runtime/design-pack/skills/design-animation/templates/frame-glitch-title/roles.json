@@ -1,0 +1,38 @@
+{
+  "colors": {
+    "#0d0e10": "bg",
+    "#f5f5f7": "fg",
+    "#ffffff": "fg-2",
+    "#9ca3af": "meta",
+    "#e5e7eb": "border",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#000000": "oklch(from var(--bg) calc(l - 0.45) c h)",
+    "#00f0ff": "accent",
+    "#ff2bd6": "danger",
+    "#ffb547": "warn",
+    "#00ffb4": "success"
+  },
+  "fonts": {
+    "Space Grotesk": "display",
+    "JetBrains Mono": "mono",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".opacity-50": {
+      "opacity": "system(1, .5)",
+      "color": "fade(fg, 50%, opacity)"
+    },
+    ".opacity-60": {
+      "opacity": "system(1, .6)",
+      "color": "fade(fg, 60%, opacity)"
+    },
+    ".opacity-70": {
+      "opacity": "system(1, .7)",
+      "color": "fade(fg, 70%, opacity)"
+    },
+    "p.mt-10 > span[style*=\"#ffb547\"]": {
+      "#ffb547": "system(fg-2, warn)"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{"kind":"turn_start","turn":1,"model":"gpt-oss-120b","recordedAt":"2026-08-04T00:00:20.000Z"}
+{"kind":"chunk","turn":1,"seq":1,"chunk":{"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"frag-1","type":"function","function":{"name":"workspace_read","arguments":"{\"path\":\"src/"}}]},"finish_reason":null}]}}
+{"kind":"chunk","turn":1,"seq":2,"chunk":{"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"a.ts\"}"}}]},"finish_reason":null}]}}
+{"kind":"chunk","turn":1,"seq":3,"chunk":{"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}}
+{"kind":"turn_end","turn":1}
+{"kind":"turn_start","turn":2,"model":"gpt-oss-120b","recordedAt":"2026-08-04T00:00:21.000Z"}
+{"kind":"chunk","turn":2,"seq":1,"chunk":{"choices":[{"index":0,"delta":{"content":"Read the file and finished cleanly."},"finish_reason":null}]}}
+{"kind":"chunk","turn":2,"seq":2,"chunk":{"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}}
+{"kind":"turn_end","turn":2}

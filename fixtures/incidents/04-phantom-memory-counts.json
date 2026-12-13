@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "phantom-memory-counts",
+  "incidentClass": "evidence-integrity",
+  "description": "Visible memory counts were not grounded in persisted memory state.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "behavior-asserted",
+    "assertions": [
+      "incident-behaviors.test.ts: soft-deleted memories vanish from totals and category counts (live view is the single read path, L6)"
+    ]
+  }
+}

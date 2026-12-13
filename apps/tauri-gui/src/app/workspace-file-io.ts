@@ -1,0 +1,260 @@
+/**
+ * Workspace file IO adapters over the runtime IPC (`executeRaw`): listing,
+ * text + base64 reads, checkpointed writes, runtime-owned fuzzy search and
+ * checkpointed file operations. One decoding owner for the explorer, the
+ * editor and Quick Open — the runtime stays the authority for containment,
+ * ignore rules, ranking and undo checkpoints.
+ */
+
+import type { ChatStore } from "../application/chat-store.js";
+import { isRecord } from "../domain/is-record.js";
+import { readWorkingFolderStatus, type WorkingFolderStatus } from "../domain/working-folder.js";
+import { uiText } from "../i18n/ui-text.js";
+
+type Executor = Pick<ChatStore, "executeRaw">;
+
+export interface WorkspaceListing {
+  entries: Array<{ path: string; name: string; isDirectory: boolean }>;
+  truncated: boolean;
+}
+
+export type WorkspaceReadOutcome =
+  | { ok: true; content: string; modifiedAtMs: number; sizeBytes?: number }
+  | { ok: false; error: string; sizeBytes?: number };
+
+export type WorkspaceBinaryReadOutcome =
+  | { ok: true; contentBase64: string; mimeType: string; modifiedAtMs: number; sizeBytes: number }
+  | { ok: false; error: string; sizeBytes?: number };
+
+export type WorkspaceWriteOutcome =
+  | { ok: true; modifiedAtMs?: number }
+  | { ok: false; conflict?: boolean; error?: string };
+
+export interface WorkspaceSearchHit {
+  path: string;
+  score: number;
+  positions: number[];
+}
+
+export type WorkspaceFileOp = "createFile" | "createFolder" | "rename" | "duplicate" | "delete";
+
+/** Which tree a file call addresses: the chat/code workspace, or the chat's attached working folder. */
+export type WorkspaceFileRoot = "workspace" | "working-folder";
+
+export type WorkspaceOpOutcome =
+  | {
+      ok: true;
+      path: string;
+      runId: string | null;
+      /** Working folder only: the `revertCheckpointFile` path of the result. */
+      undoPath?: string;
+    }
+  | { ok: false; error: string };
+
+export interface WorkspaceFileIO {
+  /** `depth` defaults to 4; `includeHidden` mirrors the Swift explorer. */
+  listDir(
+    path: string,
+    options?: { depth?: number; includeHidden?: boolean }
+  ): Promise<WorkspaceListing>;
+  readFile(path: string, options?: { maxBytes?: number }): Promise<WorkspaceReadOutcome>;
+  readFileBase64(
+    path: string,
+    options?: { maxBytes?: number }
+  ): Promise<WorkspaceBinaryReadOutcome>;
+  writeFile(
+    path: string,
+    content: string,
+    expectedModifiedAtMs: number,
+    force?: boolean
+  ): Promise<WorkspaceWriteOutcome>;
+  searchFiles(query: string, limit?: number): Promise<WorkspaceSearchHit[]>;
+  fileOperation(
+    op: WorkspaceFileOp,
+    path: string,
+    extra?: { newPath?: string; content?: string }
+  ): Promise<WorkspaceOpOutcome>;
+  /** The same calls addressing another tree (the Folder tab uses `"working-folder"`). */
+  forRoot(root: WorkspaceFileRoot): WorkspaceFileIO;
+  /** The displayed chat's working folder; null when none is attached. Throws when the call fails. */
+  workingFolderStatus(): Promise<WorkingFolderStatus | null>;
+}
+
+function failure(
+  outcome: Awaited<ReturnType<ChatStore["executeRaw"]>>,
+  result: unknown,
+  fallback: string
+): string {
+  if (isRecord(result) && typeof result.error === "string" && result.error.length > 0) {
+    return result.error;
+  }
+  return outcome.kind === "ok" ? fallback : outcome.message;
+}
+
+function sizeOf(result: unknown): { sizeBytes?: number } {
+  return isRecord(result) && typeof result.sizeBytes === "number"
+    ? { sizeBytes: result.sizeBytes }
+    : {};
+}
+
+async function fetchWorkingFolderStatus(store: Executor): Promise<WorkingFolderStatus | null> {
+  const outcome = await store.executeRaw("workingFolderStatus", {});
+  const result = outcome.kind === "ok" ? outcome.result : null;
+  if (!isRecord(result) || result.success !== true) {
+    throw new Error(failure(outcome, result, uiText("app.errors.listFiles")));
+  }
+  return readWorkingFolderStatus(result);
+}
+
+/**
+ * `root: "working-folder"` sends the enum on every call that takes it, so the
+ * runtime resolves the displayed chat's own folder grant; `writeFile` is the
+ * editor's and always addresses the workspace.
+ */
+export function createWorkspaceFileIO(
+  store: Executor,
+  root: WorkspaceFileRoot = "workspace"
+): WorkspaceFileIO {
+  const rootParam = root === "workspace" ? {} : { root };
+  return {
+    forRoot: (other) => createWorkspaceFileIO(store, other),
+
+    async listDir(path, options) {
+      const outcome = await store.executeRaw("listWorkspaceFiles", {
+        path,
+        depth: options?.depth ?? 4,
+        ...(options?.includeHidden === true ? { includeHidden: true } : {}),
+        ...rootParam
+      });
+      const result = outcome.kind === "ok" ? outcome.result : null;
+      if (!isRecord(result) || result.success !== true || !Array.isArray(result.entries)) {
+        throw new Error(failure(outcome, result, uiText("app.errors.listFiles")));
+      }
+      const entries = result.entries.flatMap((entry) =>
+        isRecord(entry) &&
+        typeof entry.path === "string" &&
+        typeof entry.name === "string" &&
+        typeof entry.isDirectory === "boolean"
+          ? [{ path: entry.path, name: entry.name, isDirectory: entry.isDirectory }]
+          : []
+      );
+      return { entries, truncated: result.truncated === true };
+    },
+
+    async readFile(path, options) {
+      const outcome = await store.executeRaw("readWorkspaceFile", {
+        path,
+        ...(options?.maxBytes !== undefined ? { maxBytes: options.maxBytes } : {}),
+        ...rootParam
+      });
+      const result = outcome.kind === "ok" ? outcome.result : null;
+      if (!isRecord(result) || result.success !== true || typeof result.content !== "string") {
+        return {
+          ok: false,
+          error: failure(outcome, result, uiText("app.errors.readFile")),
+          ...sizeOf(result)
+        };
+      }
+      return {
+        ok: true,
+        content: result.content,
+        modifiedAtMs: typeof result.modifiedAtMs === "number" ? result.modifiedAtMs : 0,
+        ...sizeOf(result)
+      };
+    },
+
+    async readFileBase64(path, options) {
+      const outcome = await store.executeRaw("readWorkspaceFile", {
+        path,
+        encoding: "base64",
+        ...(options?.maxBytes !== undefined ? { maxBytes: options.maxBytes } : {}),
+        ...rootParam
+      });
+      const result = outcome.kind === "ok" ? outcome.result : null;
+      if (
+        !isRecord(result) ||
+        result.success !== true ||
+        typeof result.contentBase64 !== "string"
+      ) {
+        return {
+          ok: false,
+          error: failure(outcome, result, uiText("app.errors.readFile")),
+          ...sizeOf(result)
+        };
+      }
+      return {
+        ok: true,
+        contentBase64: result.contentBase64,
+        mimeType:
+          typeof result.mimeType === "string" ? result.mimeType : "application/octet-stream",
+        modifiedAtMs: typeof result.modifiedAtMs === "number" ? result.modifiedAtMs : 0,
+        sizeBytes: typeof result.sizeBytes === "number" ? result.sizeBytes : 0
+      };
+    },
+
+    async writeFile(path, content, expectedModifiedAtMs, force) {
+      const outcome = await store.executeRaw("writeWorkspaceFile", {
+        path,
+        content,
+        expectedModifiedAtMs,
+        ...(force === true ? { force: true } : {})
+      });
+      const result = outcome.kind === "ok" ? outcome.result : null;
+      if (!isRecord(result) || result.success !== true) {
+        if (isRecord(result) && result.conflict === true) return { ok: false, conflict: true };
+        return { ok: false, error: failure(outcome, result, uiText("app.errors.save")) };
+      }
+      return {
+        ok: true,
+        ...(typeof result.modifiedAtMs === "number" ? { modifiedAtMs: result.modifiedAtMs } : {})
+      };
+    },
+
+    async searchFiles(query, limit) {
+      const outcome = await store.executeRaw("searchWorkspaceFiles", {
+        query,
+        ...(limit !== undefined ? { limit } : {}),
+        ...rootParam
+      });
+      const result = outcome.kind === "ok" ? outcome.result : null;
+      if (!isRecord(result) || result.success !== true || !Array.isArray(result.results)) {
+        throw new Error(failure(outcome, result, uiText("app.errors.search")));
+      }
+      return result.results.flatMap((hit) =>
+        isRecord(hit) && typeof hit.path === "string"
+          ? [
+              {
+                path: hit.path,
+                score: typeof hit.score === "number" ? hit.score : 0,
+                positions: Array.isArray(hit.positions)
+                  ? hit.positions.filter((value): value is number => typeof value === "number")
+                  : []
+              }
+            ]
+          : []
+      );
+    },
+
+    async fileOperation(op, path, extra) {
+      const outcome = await store.executeRaw("workspaceFileOperation", {
+        op,
+        path,
+        ...(extra?.newPath !== undefined ? { newPath: extra.newPath } : {}),
+        ...(extra?.content !== undefined ? { content: extra.content } : {}),
+        ...rootParam
+      });
+      const result = outcome.kind === "ok" ? outcome.result : null;
+      if (!isRecord(result) || result.success !== true) {
+        return { ok: false, error: failure(outcome, result, uiText("app.errors.fileOperation")) };
+      }
+      return {
+        ok: true,
+        path: typeof result.path === "string" ? result.path : (extra?.newPath ?? path),
+        runId: typeof result.runId === "string" ? result.runId : null,
+        ...(typeof result.undoPath === "string" ? { undoPath: result.undoPath } : {})
+      };
+    },
+
+    workingFolderStatus: () => fetchWorkingFolderStatus(store)
+  };
+}

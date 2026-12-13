@@ -1,0 +1,81 @@
+{
+  "colors": {
+    "#f5f4ed": "bg",
+    "#faf9f5": "surface",
+    "#e8e6dc": "border",
+    "#e5e3d8": "border-soft",
+    "#141413": "fg",
+    "#3d3d3a": "fg-2",
+    "#504e49": "color-mix(in oklab, var(--fg-2), var(--muted) 41%)",
+    "#6b6a64": "muted",
+    "#1B365D": "accent",
+    "#2D5A8A": "accent-hover",
+    "#EEF2F7": "color-mix(in oklab, var(--bg), var(--accent) 7%)",
+    "#E4ECF5": "color-mix(in oklab, var(--bg), var(--accent) 13%)",
+    "#D0DCE9": "color-mix(in oklab, var(--bg), var(--accent) 22%)",
+    "#B5C8DC": "color-mix(in oklch, var(--accent), var(--surface) 62%)"
+  },
+  "fonts": {
+    "Source Serif 4": "display",
+    "Source Sans 3": "body",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".slide.dark .slide-chrome": {
+      "#faf9f5@55%": "fade(accent-on, 55%)"
+    },
+    ".slide.dark .slide-chrome b": {
+      "var(--ivory)": "accent-on"
+    },
+    ".slide.dark .slide-foot": {
+      "#faf9f5@55%": "fade(accent-on, 55%)"
+    },
+    ".slide.dark .slide-foot .counter": {
+      "var(--ivory)": "accent-on",
+      "#faf9f5@8%": "system(color-mix(in srgb, var(--accent-on) 0%, transparent), color-mix(in srgb, var(--accent-on) 8%, transparent))",
+      "#faf9f5@22%": "fade(accent-on, 22%)"
+    },
+    ".s-cover .eyebrow": {
+      "#faf9f5@65%": "fade(accent-on, 65%)"
+    },
+    ".s-cover .tagline": {
+      "#faf9f5@75%": "fade(accent-on, 75%)"
+    },
+    ".s-cover .meta": {
+      "#faf9f5@60%": "fade(accent-on, 60%)"
+    },
+    ".s-chapter .num": {
+      "#faf9f5@55%": "fade(accent-on, 55%)"
+    },
+    ".s-chapter .lede": {
+      "#faf9f5@70%": "fade(accent-on, 70%)"
+    },
+    ".s-end .colophon": {
+      "#faf9f5@65%": "fade(accent-on, 65%)"
+    },
+    ".s-cover h1 .hl": {
+      "#B5C8DC": "system(accent-on, color-mix(in oklch, var(--accent), var(--accent-on) 62%))"
+    },
+    ".s-end .word .hl": {
+      "#B5C8DC": "system(accent-on, color-mix(in oklch, var(--accent), var(--accent-on) 62%))"
+    },
+    ".s-cover h1": {
+      "var(--ivory)": "accent-on"
+    },
+    ".s-chapter h2": {
+      "var(--ivory)": "accent-on"
+    },
+    ".s-content .tag": {
+      "var(--brand)": "system(fg-2, accent)"
+    },
+    ".slide-chrome .mark": {
+      "opacity": "system(1, 0.85)"
+    },
+    ".s-end .word": {
+      "var(--ivory)": "accent-on"
+    },
+    ".s-content .body code": {
+      "var(--brand)": "system(fg-2, accent)"
+    }
+  }
+}

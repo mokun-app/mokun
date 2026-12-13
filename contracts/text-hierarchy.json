@@ -1,0 +1,16 @@
+{
+  "$comment": [
+    "The text ladder of a content panel (inspector, project home, library lists) on every client; see docs/GUI-Design-Rules.md S8. The sidebar keeps its own ladder (S7), a settings page its own (S2).",
+    "tiers: top to bottom. role names a text role (Mac `MokunTextRole`, Tauri `textRoles`) for the size, weight overrides the role's weight, ink names a palette ink. No tier may be larger, heavier or darker than the one above it, and each differs from it in at least one of the three: a heading always outranks what it heads.",
+    "title: the panel's name in its header. section: a section that spans rows. row: one entry of a list (file, source, plan step). group: a label that only sorts the rows of a section; it ranks below the rows it sorts, as Apple's list group labels do. detail: a row's second line and a header's count.",
+    "inkOrder: palette inks from darkest to lightest, the order the ladder is checked in. Mac: `MokunTier` (App/MokunPanelList.swift); Tauri: `hierarchyTiers` (ui/theme/type-roles.ts). apps/tauri-gui/src/ui/theme/tokens.test.ts pins both against this file."
+  ],
+  "inkOrder": ["ink", "inkSecondary", "inkMuted"],
+  "tiers": [
+    { "tier": "title", "role": "body", "weight": "semibold", "ink": "ink" },
+    { "tier": "section", "role": "label", "weight": "semibold", "ink": "ink" },
+    { "tier": "row", "role": "label", "weight": "medium", "ink": "ink" },
+    { "tier": "group", "role": "badge", "weight": "medium", "ink": "inkMuted" },
+    { "tier": "detail", "role": "badge", "weight": "regular", "ink": "inkMuted" }
+  ]
+}

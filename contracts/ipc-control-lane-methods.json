@@ -1,0 +1,10 @@
+{
+  "$comment": "IPC control-lane methods (IPC_CONTROL_LANE_METHODS in packages/runtime/src/ipc/ipc-action-deadline.ts): short synchronous controls the user waits on. Clients send them over a separate HTTP connection pool with a short timeout so they never queue behind slow actions; the runtime holds them to IPC_CONTROL_ACTION_DEADLINE_MS. Runtime, Mac and iOS clients assert against this file.",
+  "methods": [
+    "cancel",
+    "resolvePermission",
+    "resolveUserInput",
+    "steerComposerQueue",
+    "clearComposerQueue"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "colors": {
+    "#ffffff": "surface",
+    "#9ca3af": "meta",
+    "#3b82f6": "var(--accent)",
+    "#e5e7eb": "border-soft",
+    "#102027": "fg",
+    "#667085": "muted",
+    "#f3f7f4": "bg",
+    "#dbe5dd": "border",
+    "#16865a": "success",
+    "#b7791f": "warn",
+    "#2563eb": "accent",
+    "#e5ebe7": "color-mix(in oklab, var(--bg), var(--fg) 6%)",
+    "#e8f8ef": "color-mix(in oklab, var(--surface), var(--success) 9%)",
+    "#eefbf4": "color-mix(in oklab, var(--surface), var(--success) 7%)",
+    "#fff7e6": "color-mix(in oklab, var(--surface), var(--warn) 9%)",
+    "#eef2ff": "color-mix(in oklab, var(--surface), var(--accent) 8%)"
+  },
+  "fonts": {
+    "Inter": "body",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".text-\\[var\\(--blue\\)\\]": {
+      "var(--blue)": "system(color-mix(in oklab, var(--accent), color(from var(--surface) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 25%), var(--blue))"
+    }
+  }
+}

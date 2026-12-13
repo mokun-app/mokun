@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "failed-verify-never-replanned",
+  "incidentClass": "recovery-transition",
+  "description": "A failed project verification did not trigger a new plan or repair.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "behavior-asserted",
+    "assertions": [
+      "incident-behaviors.test.ts + harness-check-plan.test.ts: a failed workspace_verify_project stays planned until a fresh pass exists (L7)"
+    ]
+  }
+}

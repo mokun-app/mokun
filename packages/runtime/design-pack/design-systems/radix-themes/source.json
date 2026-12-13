@@ -1,0 +1,9 @@
+{
+  "name": "Radix Themes",
+  "category": "Open-source system",
+  "license": "MIT",
+  "repo": "radix-ui/themes",
+  "revision": "1faff10ac26ae17f09944d418c6949b93fc6b566",
+  "copyright": "Copyright (c) 2023 WorkOS",
+  "note": "Second source: radix-ui/colors at dbdb85470547c7d34b9001f48fddb08ded335979 (MIT, Copyright (c) 2021-2022 Modulz, Copyright (c) 2022-Present WorkOS) for the indigo, slate, green, amber and red steps; its LICENSE follows the Radix Themes one in the LICENSE file. Defaults read from packages/radix-ui-themes/src (indigo accent, slate gray, medium radius, 100% scaling). The Radix logos and social images in both repositories are not included, and no icons or fonts are bundled."
+}

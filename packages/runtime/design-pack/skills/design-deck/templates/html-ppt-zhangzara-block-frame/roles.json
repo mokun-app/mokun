@@ -1,0 +1,123 @@
+{
+  "colors": {
+    "#fffdf5": "bg",
+    "#000000": "fg",
+    "#ffffff": "surface",
+    "#fe90e8": "accent",
+    "#c0f7fe": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.108) calc(c * 0.57) calc(h - 125)), var(--bg) 40%)",
+    "#99e885": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.032) calc(c * 1.48) calc(h + 166)), var(--bg) 40%)",
+    "#f7cb46": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%)",
+    "#ffdc8b": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.051) calc(c * 1.02) calc(h + 112)), var(--bg) 40%)"
+  },
+  "fonts": {
+    "Space Grotesk": "mono",
+    "Inter": "body"
+  },
+  "contexts": {
+    ".nb-label-pink": {
+      "color": "on(var(--accent))"
+    },
+    ".slide-3 .icon-pink": {
+      "color": "on(var(--accent))"
+    },
+    ".slide-6 .split-visual .visual-box": {
+      "color": "on(var(--accent))"
+    },
+    ".slide-7 .timeline-step:nth-child(2)": {
+      "color": "on(var(--accent))"
+    },
+    ".nb-label-blue": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.108) calc(c * 0.57) calc(h - 125)), var(--bg) 40%))"
+    },
+    ".slide-3 .icon-blue": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.108) calc(c * 0.57) calc(h - 125)), var(--bg) 40%))"
+    },
+    ".slide-8": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.108) calc(c * 0.57) calc(h - 125)), var(--bg) 40%))"
+    },
+    ".slide-7 .timeline-step:first-child": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.108) calc(c * 0.57) calc(h - 125)), var(--bg) 40%))"
+    },
+    ".nb-label-green": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.032) calc(c * 1.48) calc(h + 166)), var(--bg) 40%))"
+    },
+    ".slide-3 .icon-green": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.032) calc(c * 1.48) calc(h + 166)), var(--bg) 40%))"
+    },
+    ".slide-6 .split-visual .visual-label": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.032) calc(c * 1.48) calc(h + 166)), var(--bg) 40%))"
+    },
+    ".slide-7 .timeline-step:nth-child(3)": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.032) calc(c * 1.48) calc(h + 166)), var(--bg) 40%))"
+    },
+    ".nb-label-yellow": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%))"
+    },
+    ".nb-btn": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%))"
+    },
+    ".slide-2 .stat-pill": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%))"
+    },
+    ".slide-6 .content-list .list-num": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%))"
+    },
+    ".slide-10 .close-btn": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%))"
+    },
+    ".slide-1 .deco-yellow-bar": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%))"
+    },
+    ".slide-7 .timeline-step:nth-child(4)": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%))"
+    },
+    ".slide-10 .close-subtitle": {
+      "var(--cream)": "system(color-mix(in oklab, var(--bg), color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%) 22%), var(--cream))"
+    },
+    ".slide-8 .stat-card": {
+      "color": "fg"
+    },
+    ".slide-9 .team-avatar": {
+      "color": "on(var(--accent))"
+    },
+    ".slide-9 .team-card:nth-child(2) .team-avatar": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.108) calc(c * 0.57) calc(h - 125)), var(--bg) 40%))"
+    },
+    ".slide-9 .team-card:nth-child(3) .team-avatar": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.032) calc(c * 1.48) calc(h + 166)), var(--bg) 40%))"
+    },
+    ".slide-9 .team-card:nth-child(4) .team-avatar": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.030) calc(c * 1.46) calc(h + 115)), var(--bg) 40%))"
+    },
+    ".slide-9 .team-card:nth-child(6) .team-avatar": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.108) calc(c * 0.57) calc(h - 125)), var(--bg) 40%))"
+    },
+    ".slide-9 .team-card:nth-child(5) .team-avatar": {
+      "color": "on(var(--accent))"
+    },
+    ".nb-label-cream": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.051) calc(c * 1.02) calc(h + 112)), var(--bg) 40%))"
+    },
+    ".slide-4 .data-box": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.051) calc(c * 1.02) calc(h + 112)), var(--bg) 40%))"
+    },
+    ".slide-2": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.108) calc(c * 0.57) calc(h - 125)), var(--bg) 40%))"
+    },
+    ".slide-2 .intro-card": {
+      "color": "fg"
+    },
+    ".slide-9": {
+      "color": "on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.051) calc(c * 1.02) calc(h + 112)), var(--bg) 40%))"
+    },
+    ".slide-9 .team-card": {
+      "color": "fg"
+    },
+    ".slide-6 .split-visual .visual-box > span": {
+      "var(--black)": "on(var(--accent))"
+    },
+    ".slide-7 .step-num": {
+      "opacity": "system(1, 0.6)"
+    }
+  }
+}

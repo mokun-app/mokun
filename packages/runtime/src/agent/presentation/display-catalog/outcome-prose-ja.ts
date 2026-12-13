@@ -1,0 +1,18 @@
+/** Outcome prose in Japanese (display catalog). */
+
+import type { OutcomeProseTable } from "./outcome-prose-en.js";
+
+export const OUTCOME_PROSE_JA: OutcomeProseTable = {
+  "outcome.results": (a) => `結果 ${a.count} 件`,
+  "outcome.matches": (a) => `一致 ${a.count} 件`,
+  "outcome.files": (a) => `ファイル ${a.count} 個`,
+  "outcome.entries": (a) => `項目 ${a.count} 件`,
+  "outcome.errors": (a) => `エラー ${a.count} 件`,
+  "outcome.warnings": (a) => `警告 ${a.count} 件`,
+  "outcome.findings": (a) => `検出 ${a.count} 件`,
+  "outcome.records": (a) => `レコード ${a.count} 件`,
+  "outcome.pages": (a) => `${a.count} ページ`,
+  "outcome.checks_passed": "{total} 件中 {passed} 件が合格",
+  "outcome.checks_all_passed": "{total} 件すべて合格",
+  "outcome.exit_code": "終了コード {code}"
+};

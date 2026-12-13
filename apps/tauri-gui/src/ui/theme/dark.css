@@ -1,0 +1,6 @@
+/* Palette and interaction variables come from contracts/palette.json via the generated file. */
+@import "./palette-dark.generated.css";
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}

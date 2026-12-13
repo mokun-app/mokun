@@ -1,0 +1,23 @@
+{
+  "colors": {
+    "#0e0d12": "bg",
+    "#19171f": "surface",
+    "#221f2a": "surface-warm",
+    "#f4f0e6": "fg",
+    "#a09aaf": "muted",
+    "#2c2935": "border",
+    "#ffcc4d": "accent",
+    "#b388ff": "oklch(from var(--accent) 0.72 0.16 calc(h + 210))",
+    "#ff6f91": "danger",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Inter": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".big-num": {
+      "#b388ff": "system(fg, oklch(from var(--accent) 0.72 0.16 calc(h + 210)))"
+    }
+  }
+}

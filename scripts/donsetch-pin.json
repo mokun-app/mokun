@@ -1,0 +1,11 @@
+{
+  "repo": "dondai44423/donsetch",
+  "tag": "v3.4.4",
+  "targets": {
+    "darwin-arm64": {
+      "asset": "donsetch-darwin-arm64.tar.gz",
+      "sha256": "7edb92ef3d686b2e2fac3c6925e61117edf71cfa5413b0be55afacfeee49f49f"
+    }
+  },
+  "note": "Not shipped: the runtime downloads https://github.com/<repo>/releases/download/<tag>/<asset> on first web use and verifies sha256 (of the release tarball) before it runs anything. Bump tag and every target's asset/sha256 together, only with a Mokun release after testing; a target missing here stays on the built-in reader."
+}

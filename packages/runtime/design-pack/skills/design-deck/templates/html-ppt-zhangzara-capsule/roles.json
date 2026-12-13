@@ -1,0 +1,90 @@
+{
+  "colors": {
+    "#f5f5f0": "bg",
+    "#1a1a1a": "fg",
+    "#ffffff": "surface",
+    "#e85d4e": "accent",
+    "#1e1e1e": "color-mix(in oklab, var(--fg), var(--bg) 6%)",
+    "#c4d94e": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.105) calc(c * 1.52) calc(h + 89)), var(--bg) 40%)",
+    "#c8d94e": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.111) calc(c * 1.51) calc(h + 87)), var(--bg) 40%)",
+    "#c5b5e0": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.034) calc(c * 0.62) calc(h - 88)), var(--bg) 40%)",
+    "#8bb4f7": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.023) calc(c * 1.03) calc(h - 128)), var(--bg) 40%)",
+    "#a06ce8": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.233) calc(c * 1.76) calc(h - 88)), var(--bg) 40%)",
+    "#f2d160": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.145) calc(c * 1.27) calc(h + 64)), var(--bg) 40%)",
+    "#f5d160": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.150) calc(c * 1.28) calc(h + 62)), var(--bg) 40%)",
+    "#f5b895": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.083) calc(c * 0.80) calc(h + 21)), var(--bg) 40%)",
+    "#a8e6cf": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.160) calc(c * 0.66) calc(h + 143)), var(--bg) 40%)",
+    "#f5d160@15%": "color-mix(in srgb, color-mix(in oklab, oklch(from var(--accent) calc(l + 0.150) calc(c * 1.28) calc(h + 62)), var(--bg) 40%) 15%, transparent)"
+  },
+  "fonts": {
+    "Bodoni Moda": "display",
+    "Space Grotesk": "body"
+  },
+  "contexts": {
+    ".pill-coral": {
+      "color": "system(accent-on, fg)"
+    },
+    ".slide-3 .slide-header .header-pill": {
+      "color": "system(on(var(--lavender)), fg)"
+    },
+    ".slide-1 .title-pill": {
+      "color": "system(on(var(--yellow)), fg)"
+    },
+    ".slide-10 .closing-pill": {
+      "color": "system(on(var(--yellow)), fg)"
+    },
+    ".slide-5 .statement-box .quote-highlight": {
+      "color": "system(on(var(--lime)), fg)"
+    },
+    ".slide-5 .statement-box .quote-highlight.alt": {
+      "color": "system(on(var(--sky)), fg)"
+    },
+    ".pill-peach": {
+      "color": "system(on(var(--peach)), fg)"
+    },
+    ".pill-lime": {
+      "color": "system(on(var(--lime)), fg)"
+    },
+    ".pill-lavender": {
+      "color": "system(on(var(--lavender)), fg)"
+    },
+    ".pill-sky": {
+      "color": "system(on(var(--sky)), fg)"
+    },
+    ".pill-violet": {
+      "color": "system(on(var(--violet)), fg)"
+    },
+    ".pill-yellow": {
+      "color": "system(on(var(--yellow)), fg)"
+    },
+    ".pill-mint": {
+      "color": "system(on(var(--mint)), fg)"
+    },
+    ".slide-6 .timeline-step .step-node": {
+      "color": "fg"
+    },
+    ".slide-8 .diagram-node": {
+      "color": "fg",
+      "var(--lime)": "system(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.105) calc(c * 1.52) calc(h + 89)), var(--bg) 82%), var(--lime))"
+    },
+    ".slide-3 .pillar-card p": {
+      "opacity": "system(1, .65)",
+      "color": "fade(fg, 65%, opacity)"
+    },
+    ".pill-white": {
+      "color": "system(on(var(--surface)), fg)"
+    },
+    ".c-pill.pill-peach": {
+      "style:opacity": "system(1, 0.7)"
+    },
+    ".slide-7 .stat-pill .stat-label": {
+      "opacity": "system(1, 0.6)"
+    },
+    ".slide-2 .right-visual .orbit-center": {
+      "color": "system(on(var(--lime)), fg)"
+    },
+    ".stat-number[style*=\"var(--violet)\"]": {
+      "var(--violet)": "system(fg, var(--violet))"
+    }
+  }
+}

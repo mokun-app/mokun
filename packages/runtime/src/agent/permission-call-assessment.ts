@@ -1,0 +1,285 @@
+/**
+ * What the permission plane concludes about one call before it asks anyone:
+ * the judged call, its policy and path-boundary verdicts, the owed and
+ * data-flow asks, and the ask preflight. One owner for the question, so the
+ * middleware that parks it and the batch that groups it read the same answer.
+ */
+
+import { hostContextForCall } from "./permission-browser-ask.js";
+import { currentToolWorkspace } from "../tools/tool-workspace-scope.js";
+import {
+  chatShellSandboxFacts,
+  downgradedEscalation,
+  type SessionShellGrants
+} from "../permissions/session-shell-grants.js";
+import { withWorkflowSteps } from "../tools/browser-pane/browser-pane-permission.js";
+import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
+import {
+  DEFAULT_APPROVAL_MODE,
+  planModeRefusal,
+  type ApprovalMode
+} from "../permissions/approval-mode.js";
+import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
+import type {
+  PermissionPolicyEngine,
+  PolicyEvaluation,
+  RiskTier
+} from "../permissions/policy-engine.js";
+import type { PathBoundaryVerdict } from "./policy/path-boundary-policy.js";
+import { callRiskOf, denialOf, evaluateToolCall } from "./permission-call-evaluation.js";
+import { callPathSubject, resolveWriteReadBoundary } from "./permission-call-subject.js";
+import {
+  resolvePermissionAskPreflight,
+  type PermissionAskHostContext,
+  type PermissionAskPreflight
+} from "./permission-ask-policy.js";
+import type { UntrustedFlowCheck } from "./provenance/data-flow-ask.js";
+import type { DisplayPhrase } from "./presentation/types.js";
+import { renderBasePhrase } from "./presentation/display-catalog/render-phrase.js";
+import { askPhrases, owedAskOf, type OwedAsk } from "./permission-owed-asks.js";
+import { pathPrefixForRemembering } from "./permission-remember-prefix.js";
+
+/** What an assessment reads beyond the call: the engine, the host's live facts and the chat's grants. */
+export interface AssessmentDeps {
+  engine: PermissionPolicyEngine;
+  toolRiskMap: Record<string, RiskTier>;
+  resolveToolRisk: Parameters<typeof callRiskOf>[3];
+  sessionWorkspaceRoot: string | undefined;
+  getAllowedPathPrefixes: (() => string[]) | undefined;
+  getPermissionAskContext: (() => PermissionAskHostContext) | undefined;
+  isHookAllowed: ((toolCallId: string, finalArguments: string) => boolean) | undefined;
+  getUntrustedFlow: UntrustedFlowCheck | undefined;
+  getReadRoots: (() => string[]) | undefined;
+  getWriteRoots: (() => string[]) | undefined;
+  sessionGrants: SessionShellGrants;
+}
+
+export interface AssessedCall {
+  madeCall: ProviderToolCall;
+  /** The call with a sandbox escalation the chat's grants already cover removed; undefined when untouched. */
+  downgraded: ProviderToolCall | undefined;
+  /** The call as the plane judges it. */
+  toolCall: ProviderToolCall;
+  risk: RiskTier;
+  workspaceRoot: string | undefined;
+  hostContext: PermissionAskHostContext | undefined;
+  approvalMode: ApprovalMode;
+  targetPath: string | undefined;
+  subjectAccess: "read" | "write";
+  owedAsk: OwedAsk | undefined;
+  untrustedFlowPhrase: DisplayPhrase | undefined;
+  evaluation: PolicyEvaluation;
+  boundary: PathBoundaryVerdict | undefined;
+}
+
+/** A refusal the plane answers itself (plan mode, a policy or boundary deny): the decision's reason and the call's answer. */
+export type Assessment =
+  | { refusal: { toolCall: ProviderToolCall; reason: string; answer: string } }
+  | { assessed: AssessedCall };
+
+/** Plan mode's refusal of a call that is not declared read-only, or undefined. */
+function planRefusalOf(
+  approvalMode: ApprovalMode,
+  toolCall: ProviderToolCall,
+  hostContext: PermissionAskHostContext | undefined
+): string | undefined {
+  const { name, arguments: args } = toolCall.function;
+  return planModeRefusal(
+    approvalMode,
+    name,
+    args,
+    hostContext?.isMcpToolReadOnly ? { isMcpToolReadOnly: hostContext.isMcpToolReadOnly } : {}
+  );
+}
+
+/** A `run_workflow` call as the plane judges it: with the stored steps in its arguments. */
+async function judgedCall(
+  call: ProviderToolCall,
+  workspaceRoot: string | undefined
+): Promise<ProviderToolCall> {
+  if (call.function.name !== "browser") return call;
+  const args = parseNormalizedToolArguments(call.function.arguments ?? "", { toolName: "browser" });
+  const judged = await withWorkflowSteps(args, workspaceRoot);
+  return judged === args
+    ? call
+    : { ...call, function: { ...call.function, arguments: JSON.stringify(judged) } };
+}
+
+/**
+ * Judge one call: plan mode, owed and data-flow asks, the policy verdict and
+ * the path boundary. Records nothing; the caller reports the decision.
+ */
+export async function assessCall(
+  deps: AssessmentDeps,
+  madeCall: ProviderToolCall
+): Promise<Assessment> {
+  const workspaceRoot = currentToolWorkspace()?.root ?? deps.sessionWorkspaceRoot;
+  const hostContext = hostContextForCall(deps.getPermissionAskContext?.(), madeCall);
+  const downgraded = downgradedEscalation(madeCall, deps.sessionGrants, hostContext);
+  const toolCall = await judgedCall(downgraded ?? madeCall, workspaceRoot);
+  const toolName = toolCall.function.name;
+  const risk = callRiskOf(
+    toolCall,
+    workspaceRoot,
+    deps.toolRiskMap,
+    deps.resolveToolRisk,
+    hostContext
+  );
+  // The write target and every path the call touches (`pathPrefix` rules must cover all).
+  const { targetPath, readPaths, subject, subjectAccess } = callPathSubject(
+    toolName,
+    toolCall.function.arguments
+  );
+  const approvalMode = hostContext?.approvalMode ?? DEFAULT_APPROVAL_MODE;
+  // Plan mode refuses mutating calls before any rule or dialog.
+  const planRefusal = planRefusalOf(approvalMode, toolCall, hostContext);
+  if (planRefusal) return { refusal: { toolCall, reason: "plan_mode", answer: planRefusal } };
+
+  // Data-flow provenance and owed asks (`permission-owed-asks.ts`): the user's answer.
+  const owedAsk = owedAskOf(toolName, toolCall.function.arguments, workspaceRoot, risk);
+  const untrustedFlowPhrase = askPhrases(
+    await deps.getUntrustedFlow?.(toolCall, chatShellSandboxFacts(deps.sessionGrants, hostContext)),
+    owedAsk?.phrase
+  );
+  const evaluation = evaluateToolCall({
+    engine: deps.engine,
+    toolCall,
+    risk,
+    subject,
+    targetPath,
+    workspaceRoot,
+    hostContext,
+    approvalMode,
+    hookAllowed: deps.isHookAllowed?.(toolCall.id, toolCall.function.arguments) === true
+  });
+  // Path boundary: this layer owns the ASK. A stored allow-rule wins, except for a
+  // consent-bearing config among the write paths (`alwaysAsk`): the user answers that per call.
+  const boundary = resolveWriteReadBoundary({
+    toolName,
+    toolArgumentsJson: toolCall.function.arguments,
+    readPaths,
+    storedRuleCoversPaths: evaluation.coversPaths === true,
+    workspaceRoot,
+    getAllowedPathPrefixes: deps.getAllowedPathPrefixes,
+    getReadRoots: deps.getReadRoots,
+    getWriteRoots: deps.getWriteRoots
+  });
+  const denial = denialOf(boundary, evaluation);
+  if (denial) return { refusal: { toolCall, reason: denial.reason, answer: denial.answer } };
+  return {
+    assessed: {
+      madeCall,
+      downgraded,
+      toolCall,
+      risk,
+      workspaceRoot,
+      hostContext,
+      approvalMode,
+      targetPath,
+      subjectAccess,
+      owedAsk,
+      untrustedFlowPhrase,
+      evaluation,
+      boundary
+    }
+  };
+}
+
+/** Whether the call must be put to the user at all: a data-flow hit, a policy ask or a boundary ask. */
+export function assessedAsks(a: AssessedCall): boolean {
+  return (
+    a.untrustedFlowPhrase !== undefined ||
+    a.evaluation.decision === "ask" ||
+    a.boundary?.decision === "ask"
+  );
+}
+
+/**
+ * A path-boundary ask that only the user answers: a credential read or a
+ * consent-bearing write (`alwaysAsk`), and any write outside the workspace.
+ * An outside READ of an ordinary file keeps the approval mode's auto-allow.
+ */
+export function boundaryAskIsForced(
+  boundary: PathBoundaryVerdict | undefined,
+  access: "read" | "write"
+): boolean {
+  if (boundary?.decision !== "ask") return false;
+  return boundary.alwaysAsk === true || access === "write";
+}
+
+/** What the dialog says and which folder it may offer to remember, for one ask. */
+function askPresentation(a: AssessedCall): {
+  reasonPhrase: DisplayPhrase | undefined;
+  reason: string;
+  rememberablePathPrefix?: string;
+} {
+  const { untrustedFlowPhrase, boundary, targetPath } = a;
+  if (untrustedFlowPhrase) {
+    // A forced answer also approves the boundary subject, so the dialog names it.
+    const phrase =
+      boundary?.decision === "ask"
+        ? (askPhrases(untrustedFlowPhrase, boundary.messagePhrase) ?? untrustedFlowPhrase)
+        : untrustedFlowPhrase;
+    return { reasonPhrase: phrase, reason: renderBasePhrase(phrase) };
+  }
+  if (boundary?.decision !== "ask") {
+    return { reasonPhrase: undefined, reason: a.evaluation.reason };
+  }
+  // The path the verdict is about: a batch's outside file, not its first file.
+  const subjectPath = boundary.path ?? targetPath;
+  const prefix = boundary.alwaysAsk
+    ? undefined
+    : subjectPath
+      ? pathPrefixForRemembering(subjectPath)
+      : boundary.rememberPrefix;
+  return {
+    reasonPhrase: boundary.messagePhrase,
+    reason: boundary.message,
+    ...(prefix ? { rememberablePathPrefix: prefix } : {})
+  };
+}
+
+export interface PreparedAsk {
+  reason: string;
+  reasonPhrase: DisplayPhrase | undefined;
+  rememberablePathPrefix: string | undefined;
+  /** Nothing auto-answers it: a data-flow hit, a settings `ask` rule or a boundary ask no mode may answer. */
+  forcedDialog: boolean;
+  preflight: PermissionAskPreflight;
+}
+
+/** The ask preflight of an assessed call: allow, deny, or the question as the dialog shows it. */
+export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
+  const { toolCall, evaluation, boundary, hostContext, workspaceRoot, approvalMode } = a;
+  const { reasonPhrase, reason, rememberablePathPrefix } = askPresentation(a);
+  const forcedDialog =
+    a.untrustedFlowPhrase !== undefined ||
+    (evaluation.fromSettingsRule === true && evaluation.decision === "ask") ||
+    boundaryAskIsForced(boundary, a.subjectAccess);
+  const { sessionGrants } = deps;
+  const preflight = resolvePermissionAskPreflight({
+    toolName: toolCall.function.name,
+    toolArgumentsJson: toolCall.function.arguments,
+    askReason: reason,
+    ...(reasonPhrase ? { askReasonPhrase: reasonPhrase } : {}),
+    ...(rememberablePathPrefix ? { rememberPathPrefix: rememberablePathPrefix } : {}),
+    workspaceRoot: workspaceRoot ?? "",
+    ...(hostContext?.browserPage ? { browserPage: hostContext.browserPage } : {}),
+    ...(hostContext?.devServerOrigins ? { devServerOrigins: hostContext.devServerOrigins } : {}),
+    ...(hostContext?.ownedResources ? { ownedResources: hostContext.ownedResources } : {}),
+    ...(hostContext?.ownScratchFolder ? { ownScratchFolder: hostContext.ownScratchFolder } : {}),
+    osSandboxActive: hostContext?.osSandboxActive === true,
+    ...(hostContext?.shellReach ? { shellReach: hostContext.shellReach } : {}),
+    shellAutoApprove: hostContext?.shellAutoApprove === true,
+    allowedCommands: hostContext?.allowedCommands ?? [],
+    approvalMode,
+    forced: forcedDialog,
+    pathRulesGuardReads: workspaceRoot !== undefined && deps.engine.guardsPaths(workspaceRoot),
+    sessionEscalationPrefixes: sessionGrants.prefixes(),
+    sessionGitGrants: sessionGrants.gitGrants(),
+    sessionBrowserSites: [...sessionGrants.browserSites],
+    pendingSandboxWidening: (command) => sessionGrants.pending(command),
+    credentialWidened: sessionGrants.granted().credentialFiles.length > 0
+  });
+  return { reason, reasonPhrase, rememberablePathPrefix, forcedDialog, preflight };
+}

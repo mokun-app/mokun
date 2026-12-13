@@ -1,0 +1,21 @@
+{
+  "colors": {
+    "#f3eee2": "bg",
+    "#1f1c17": "fg",
+    "#6e6a5d": "muted",
+    "#d3cdbe": "border",
+    "#b85a3a": "accent",
+    "#ece5d3": "surface-warm"
+  },
+  "fonts": {
+    "Playfair Display": "display",
+    "Iowan Old Style": "body",
+    "Charter": "body",
+    "Georgia": "body",
+    "serif": "body",
+    "IBM Plex Mono": "mono",
+    "ui-monospace": "mono",
+    "JetBrains Mono": "mono",
+    "monospace": "mono"
+  }
+}

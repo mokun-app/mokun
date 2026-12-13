@@ -1,0 +1,292 @@
+/**
+ * Inspector Files tab — layout replica of `InspectorFilesPanel.swift`
+ * ("Explorer" header with workspace name + project-map summary, 30 pt filter
+ * field, hairline, workspace tree) grown to the
+ * VS Code explorer: New File / New Folder / Refresh / Collapse All, inline
+ * create + rename, confirmed + undoable delete, duplicate, drag/drop moves,
+ * git-tinted names with changed-folder dots, runtime fuzzy filter, live
+ * refresh on `workspaceFilesRevision`, and auto-reveal of the editor's file.
+ * The explorer is the app's single file tree; the editor has none. A chat's
+ * attached working folder is the same tree with a `folder` profile: its own
+ * header, "new" / "changed" marks from what this chat did there, no project
+ * map, git or editor, and file operations only while the grant is writable.
+ */
+
+import { Divider } from "../../ui/primitives/Divider.js";
+import { useCallback, useState, type JSX } from "react";
+import type { FolderMark } from "../../domain/working-folder.js";
+import type { FolderActivity } from "../../domain/working-folder-activity.js";
+import { folderDisplayName } from "../../domain/working-folder.js";
+import { uiText } from "../../i18n/ui-text.js";
+import type { WorkspaceFileEvents } from "../../domain/workspace-file-events.js";
+import { type ThemeMode } from "../../ui/theme/tokens.js";
+import { createTargetDir, type TreeEntry } from "./explorer-tree.js";
+import { ExplorerFilterField, ExplorerNotice } from "./ExplorerChrome.js";
+import {
+  ExplorerMenu,
+  ExplorerTopBar,
+  useExplorerDecorations,
+  useExplorerReveals,
+  type MenuState
+} from "./ExplorerPanelParts.js";
+import {
+  ExplorerSearchResults,
+  useExplorerSearch,
+  type SearchFiles
+} from "./ExplorerSearchResults.js";
+import { ExplorerDeleteDialog } from "./ExplorerDeleteDialog.js";
+import { explorerStatus, explorerStatusCopy } from "./explorer-status.js";
+import { ExplorerTreeView } from "./ExplorerTreeView.js";
+import { EmptyState } from "../../ui/primitives/EmptyState.js";
+import { useExplorerOps, type FileOperation } from "./use-explorer-ops.js";
+import { useExplorerTree, type ListDir } from "./use-explorer-tree.js";
+
+/** A chat's working folder as the explorer's root (`WorkingFolderPanel` builds it). */
+export interface ExplorerFolderProfile {
+  access: "read" | "write";
+  /** "new" / "changed" by folder-relative path (what this chat did there). */
+  marks: ReadonlyMap<string, FolderMark>;
+  /** Folders with a mark somewhere below (the roll-up dot). */
+  changedDirs: ReadonlySet<string>;
+  changedCount: number;
+  /** A change that just appeared: the tree expands to it, selects it and scrolls it into view. */
+  fresh: { path: string; nonce: number } | null;
+  /** The row flashing after `fresh`. */
+  highlightPath: string | null;
+  /** The file Mokun reads or writes right now, and the folders above it. */
+  activity: FolderActivity;
+  onChangeFolder: () => void;
+  /** Re-reads the folder's status next to the tree's own refresh. */
+  onRefresh: () => void;
+}
+
+export interface ExplorerPanelProps {
+  mode: ThemeMode;
+  workspaceRoot: string | null;
+  listDir: ListDir;
+  /** Runtime fuzzy file search (`searchWorkspaceFiles`). */
+  searchFiles: SearchFiles;
+  /** Porcelain status by workspace-relative path (from the git plane). */
+  gitStatus: Readonly<Record<string, string>>;
+  /** Present: `workspaceRoot` is the chat's working folder, not the code workspace. */
+  folder?: ExplorerFolderProfile | undefined;
+  /** Opens a file in the editor; `pinned: false` = preview tab. */
+  onOpenFile?: ((path: string, options: { pinned: boolean }) => void) | undefined;
+  /** Opens an absolute path with the OS default app (Rust containment-validated). */
+  onOpenExternal?: ((absolutePath: string) => void) | undefined;
+  /** Reveals an absolute path in the OS file manager (Rust containment-validated). */
+  onReveal?: ((absolutePath: string) => void) | undefined;
+  /** Capability-plane `revealInFileManagerLabel`. */
+  revealLabel?: string | undefined;
+  /** Code workspace only: pins an HTML page (absolute path) in the Canvas, the one design viewer. */
+  onOpenInCanvas?: ((absolutePath: string) => void) | undefined;
+  /** Code workspace only: asks the Open in Design dialog for an HTML page (its workspace-relative `/` path). */
+  onOpenInDesign?: ((seedPage: string) => void) | undefined;
+  /** Runtime `workspaceFilesRevision` (live refresh). */
+  filesRevision?: number;
+  /** Checkpointed `workspaceFileOperation`; absent = read-only explorer. */
+  fileOperation?: FileOperation | undefined;
+  /** Undo = `revertCheckpointFile(runId, path)`. */
+  onUndoOperation?: ((runId: string, path: string) => Promise<boolean>) | undefined;
+  fileEvents?: WorkspaceFileEvents | undefined;
+  /** File shown in the editor (highlighted + auto-revealed). */
+  activePath?: string | null;
+  /** Explicit reveal (editor breadcrumb / tab menu): expand, select, focus. */
+  revealRequest?: { path: string; nonce: number } | null;
+}
+
+export function ExplorerPanel({
+  mode,
+  workspaceRoot,
+  listDir,
+  searchFiles,
+  gitStatus,
+  folder,
+  onOpenFile,
+  onOpenExternal,
+  onReveal,
+  revealLabel = uiText("inspector.artifact.reveal"),
+  onOpenInDesign,
+  onOpenInCanvas,
+  filesRevision = 0,
+  fileOperation,
+  onUndoOperation,
+  fileEvents,
+  activePath = null,
+  revealRequest = null
+}: ExplorerPanelProps): JSX.Element {
+  const tree = useExplorerTree({
+    workspaceRoot,
+    rootKind: folder ? "working-folder" : "workspace",
+    listDir,
+    filesRevision
+  });
+  const readOnly = folder !== undefined && folder.access !== "write";
+  const ops = useExplorerOps({
+    tree,
+    fileOperation: readOnly ? undefined : fileOperation,
+    onUndoOperation,
+    fileEvents,
+    onOpenFile
+  });
+  const [filter, setFilter] = useState("");
+  const [menu, setMenu] = useState<MenuState | null>(null);
+  const [treeFocus, setTreeFocus] = useState(0);
+  const [resultsFocus, setResultsFocus] = useState(0);
+  const search = useExplorerSearch(filter, searchFiles, filesRevision);
+  const filterInputId = "explorer-filter";
+
+  const clearFilter = useCallback(() => setFilter(""), []);
+  const focusTree = useCallback(() => setTreeFocus((value) => value + 1), []);
+  useExplorerReveals({
+    reveal: tree.reveal,
+    activePath,
+    revealRequest,
+    fresh: folder?.fresh ?? null,
+    clearFilter,
+    focusTree
+  });
+  const { badgeFor, changed } = useExplorerDecorations(folder, gitStatus);
+  const workspaceName = workspaceRoot
+    ? folderDisplayName(workspaceRoot)
+    : uiText("inspector.explorer.noFolder");
+  const selectedEntry = tree.rows.find((row) => row.path === tree.selected) ?? null;
+
+  const openMenu = useCallback(
+    (entry: TreeEntry | null, x: number, y: number, keyboard: boolean) =>
+      setMenu({ entry, x, y, keyboard }),
+    []
+  );
+
+  const beginRename = (entry: TreeEntry): void => {
+    if (filter.trim().length === 0) {
+      ops.startRename(entry);
+      return;
+    }
+    setFilter("");
+    void tree.reveal(entry.path).then(() => ops.startRename(entry));
+  };
+
+  const beginCreate = (kind: "createFile" | "createFolder", dir: string): void => {
+    setFilter("");
+    ops.startCreate(kind, dir);
+  };
+
+  const query = filter.trim();
+  const status = explorerStatus({
+    hasRoot: Boolean(workspaceRoot),
+    query,
+    results: search.results,
+    searchFailed: search.failed,
+    root: tree.cache.get("")
+  });
+  const statusCopy = status ? explorerStatusCopy(status) : null;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
+      <ExplorerTopBar
+        mode={mode}
+        folder={folder}
+        workspaceRoot={workspaceRoot}
+        workspaceName={workspaceName}
+        readOnly={readOnly}
+        canEdit={ops.enabled && Boolean(workspaceRoot)}
+        onNew={(kind) => beginCreate(kind, createTargetDir(selectedEntry))}
+        onRefreshTree={tree.refresh}
+        onCollapseAll={tree.collapseAll}
+      />
+      <ExplorerFilterField
+        mode={mode}
+        id={filterInputId}
+        value={filter}
+        onChange={setFilter}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && (search.results?.length ?? 0) > 0) {
+            event.preventDefault();
+            setResultsFocus((value) => value + 1);
+          } else if (event.key === "Enter" && search.results?.[0]) {
+            event.preventDefault();
+            onOpenFile?.(search.results[0].path, { pinned: true });
+          } else if (event.key === "Escape" && filter.length > 0) {
+            event.preventDefault();
+            event.stopPropagation();
+            setFilter("");
+          }
+        }}
+      />
+      <Divider mode={mode} strength="section" />
+      {ops.error ? (
+        <ExplorerNotice mode={mode} tone="danger" onDismiss={ops.dismissError}>
+          {ops.error}
+        </ExplorerNotice>
+      ) : null}
+
+      {statusCopy ? (
+        <EmptyState mode={mode} {...statusCopy} />
+      ) : query.length > 0 ? (
+        <ExplorerSearchResults
+          mode={mode}
+          results={search.results ?? []}
+          badgeFor={badgeFor}
+          activePath={activePath}
+          focusNonce={resultsFocus}
+          onOpenFile={onOpenFile}
+          onMenu={openMenu}
+          onExitTop={() => document.getElementById(filterInputId)?.focus()}
+        />
+      ) : (
+        <ExplorerTreeView
+          mode={mode}
+          tree={tree}
+          ops={ops}
+          badgeFor={badgeFor}
+          changedFolders={changed}
+          activePath={activePath}
+          highlightPath={folder?.highlightPath ?? null}
+          {...(folder ? { activity: folder.activity, referenceDrag: true } : {})}
+          onOpenFile={onOpenFile}
+          onMenu={openMenu}
+          focusNonce={treeFocus}
+        />
+      )}
+
+      {ops.undo ? (
+        <ExplorerNotice
+          mode={mode}
+          tone="info"
+          action={{ label: uiText("inspector.explorer.undo"), onSelect: () => void ops.undoLast() }}
+          onDismiss={ops.dismissUndo}
+        >
+          {ops.undo.message}
+        </ExplorerNotice>
+      ) : null}
+      {menu && workspaceRoot ? (
+        <ExplorerMenu
+          mode={mode}
+          menu={menu}
+          workspaceRoot={workspaceRoot}
+          revealLabel={revealLabel}
+          isFolder={folder !== undefined}
+          readOnly={readOnly}
+          ops={ops}
+          onOpenFile={onOpenFile}
+          onOpenExternal={onOpenExternal}
+          onReveal={onReveal}
+          openInDesign={onOpenInDesign}
+          openInCanvas={onOpenInCanvas}
+          beginCreate={beginCreate}
+          beginRename={beginRename}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
+      {ops.confirmDelete ? (
+        <ExplorerDeleteDialog
+          mode={mode}
+          target={ops.confirmDelete}
+          onCancel={ops.cancelDelete}
+          onConfirm={() => void ops.confirmDeleteNow()}
+        />
+      ) : null}
+    </div>
+  );
+}

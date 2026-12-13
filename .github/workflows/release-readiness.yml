@@ -1,0 +1,74 @@
+name: Release Readiness
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release-readiness-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Mokun ships macOS-only (Tahoe 26+ / Apple Silicon). Linux/Windows matrix
+  # jobs duplicated failure modes (missing rg, CRLF) without product signal.
+  readiness-macos:
+    runs-on: macos-26
+    env:
+      MOKUN_HARNESS_EVIDENCE_CI_DIFF: "1"
+      MOKUN_RELEASE_CHANNEL: "beta"
+      MOKUN_ENABLE_MACOS_SIGNING: "false"
+      MOKUN_ENABLE_WINDOWS_SIGNING: "false"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 200
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: "npm"
+
+      - name: Install CI prerequisites
+        run: brew install ripgrep ast-grep cmake
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Run release prepare pipeline
+        run: node scripts/release/ci-gates.mjs run node-check,node-build,bundle-freshness,quality-artifact,signing-config npm run release:prepare
+
+      - name: Bundle runtime for macOS app
+        run: ./scripts/bundle-runtime.sh --skip-install
+
+      - name: Run Swift CI gates
+        run: node scripts/release/ci-gates.mjs run swift-macos,swift-gui-kit,swift-companion bash scripts/release/swift-ci.sh
+
+      - name: Verify the final bundle and refresh its manifest
+        run: |
+          node scripts/release/ci-gates.mjs run bundle-freshness npm run release:bundle:freshness
+          npm run release:manifest
+
+      - name: Write final readiness artifact
+        run: |
+          npm run release:readiness:artifact
+          npm run release:manifest
+
+      - name: Compose CI gate artifact
+        run: node scripts/release/ci-gates.mjs
+
+      - name: Upload release artifacts
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: mokun-release-readiness-macos
+          path: |
+            artifacts/release-manifest.json
+            artifacts/beta-readiness.json
+            artifacts/code-quality-evidence.json
+            artifacts/code-quality-evidence.md
+            artifacts/ci-gates.json
+            artifacts/ci-gate-results.json

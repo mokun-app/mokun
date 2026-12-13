@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en" data-motion="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Halden — settings and profile</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <script type="application/json" id="mokun-tweaks">
+  {"tweaks":[
+    {"id":"accent","label":"Accent","kind":"color","var":"--accent"},
+    {"id":"corners","label":"Corners","kind":"toggle","var":"--radius","on":"14px","off":"4px"},
+    {"id":"motion","label":"Motion","kind":"toggle","attribute":"data-motion","on":"on","off":"off"}
+  ]}
+  </script>
+  <!--mokun:prototype-shell-->
+  <style>
+    @layer defaults {
+      :root {
+        --bg: #f1f2f4; --surface: #ffffff; --fg: #16181d; --muted: #6b7280; --border: #e1e3e8;
+        --accent: #0f766e; --accent-on: #ffffff; --warn: #d9a21b; --danger: #c0372b; --success: #1d7f4e;
+        --radius: 14px; --ts: 100; --ps-system: var(--design-system) 1;
+        --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      }
+      :root[data-theme="dark"] { --bg: #0e1013; --surface: #1a1d23; --fg: #eceef2; --muted: #9aa1ad; --border: #2a2e37; --danger: #ff7a6b; --success: #5fd49a; }
+      @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --bg: #0e1013; --surface: #1a1d23; --fg: #eceef2; --muted: #9aa1ad; --border: #2a2e37; --danger: #ff7a6b; --success: #5fd49a; } }
+    }
+    body { margin: 0; background: var(--bg); color: var(--fg); transition: background-color 0.3s; }
+    .big { margin: 6px 0 16px; font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; }
+    .me { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+    .avatar { flex: none; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-on); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .me b { display: block; font-size: 21px; letter-spacing: -0.02em; }
+    .me small { color: var(--muted); font-size: 14px; }
+    .plan { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); --plan-ink: var(--design-system) color-mix(in oklab, var(--accent), oklch(from var(--fg) round(l) 0 h) 70%); color: var(--plan-ink, var(--accent)); font-size: 12px; font-weight: 700; }
+    .grp-title { margin: 20px 16px 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .grp { margin: 0; padding: 0; list-style: none; border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .grp > li { border-bottom: 1px solid var(--border); margin-left: 58px; }
+    .grp > li > * { margin-left: -58px; padding-left: 16px; width: calc(100% + 58px); box-sizing: border-box; }
+    .grp > li:last-child { border-bottom: 0; }
+    .grp.plain > li { margin-left: 0; }
+    .grp.plain > li > * { margin-left: 0; width: 100%; }
+    .r { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 6px 16px 6px 16px; box-sizing: border-box; border: 0; background: none; text-align: left; font-size: calc(17px * var(--ts) / 100); color: var(--fg); --dim: var(--design-system) color-mix(in oklab, var(--muted), var(--fg) 25%); --danger-ink: var(--design-system) color-mix(in oklab, var(--danger), oklch(from var(--fg) round(l) 0 h) 55%); }
+    .r .ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--accent); color: var(--accent-on); font-size: 18px; }
+    .r .ic.grey { background: color-mix(in oklab, var(--muted), var(--bg) 12%); } .r .ic.red { background: var(--danger); color: var(--accent-on); }
+    .r .v { margin-left: auto; color: var(--dim, var(--muted)); font-size: 16px; }
+    .r.danger { color: var(--danger-ink, var(--danger)); }
+    .r small { display: block; color: var(--dim, var(--muted)); font-size: 13px; }
+    .r .grow { flex: 1; min-width: 0; }
+    .foot-note { margin: 8px 16px 0; font-size: 13px; color: var(--muted); }
+    textarea.ps-input { min-height: 96px; padding: 12px 14px; resize: none; line-height: 1.4; }
+    .counter { align-self: flex-end; font-size: 12px; color: var(--muted); }
+    .meter { height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+    .meter i { display: block; height: 100%; width: calc(var(--s, 0) * 1%); background: var(--danger); transition: width var(--ps-dur), background-color var(--ps-dur); }
+    .meter.ok i { background: var(--warn); } .meter.strong i { background: var(--success); }
+    .row-time { display: flex; gap: 10px; align-items: center; padding: 8px 16px; }
+    .row-time input { flex: 1; min-height: 44px; }
+    .swatches { display: flex; gap: 12px; padding: 12px 16px; }
+    .sw { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--border); }
+    .sw[aria-checked="true"] { box-shadow: 0 0 0 3px var(--fg); }
+    .preview { margin: 10px 0; padding: 16px; border-radius: var(--radius); background: var(--surface); font-size: calc(17px * var(--ts) / 100); line-height: 1.4; }
+    .check-row[aria-checked="true"]::after { content: ""; width: 16px; height: 9px; border: solid var(--accent); border-width: 0 0 3px 3px; transform: rotate(-45deg) translateY(-3px); }
+    .warn { display: flex; gap: 12px; padding: 14px; margin-bottom: 18px; border-radius: var(--radius); background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); font-size: 15px; line-height: 1.35; }
+    .warn i { font-size: 24px; flex: none; }
+    .bye { display: grid; place-items: center; text-align: center; flex: 1; padding: 0 32px 40px; }
+    .bye i { font-size: 64px; color: var(--accent); }
+    .bye h2 { margin: 12px 0 8px; font-size: 30px; letter-spacing: -0.03em; }
+    .bye p { margin: 0 0 24px; color: var(--muted); }
+    .sheet-t { margin: 4px 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    .hint { font-size: 12px; line-height: 1.5; margin-top: 10px; }
+    .hint code { padding: 1px 5px; border-radius: 5px; --code-bg: var(--design-system) color-mix(in oklab, var(--border), var(--bg) 70%); background: var(--code-bg, var(--border)); color: var(--fg); }
+    .ps-jump { color: var(--muted); }
+  </style>
+</head>
+<body>
+<main class="ps-stage">
+  <div class="ps-fit">
+    <div class="df-iphone">
+      <div class="df-status"><span>9:41</span><span class="df-signal"><span class="df-battery"></span></span></div>
+      <div class="df-island"></div>
+      <div class="df-screen ps-app">
+
+        <!-- SETTINGS (root) -->
+        <section class="ps-screen" data-screen="profile" aria-label="Settings">
+          <div class="ps-body ps-bleed">
+            <h2 class="big">Settings</h2>
+            <div class="me">
+              <span class="avatar" aria-hidden="true" data-bind="me.initials"></span>
+              <span><b data-bind="me.full"></b><small data-bind="me.email"></small><br /><span class="plan">Studio plan</span></span>
+            </div>
+            <p class="grp-title">Account</p>
+            <ul class="grp">
+              <li><button class="r" data-go="edit"><span class="ic"><i class="ph ph-user" aria-hidden="true"></i></span><span class="grow">Edit profile</span><span class="ps-chev"></span></button></li>
+              <li><button class="r" data-go="password"><span class="ic grey"><i class="ph ph-key" aria-hidden="true"></i></span><span class="grow">Password</span><span class="ps-chev"></span></button></li>
+              <li><button class="r" data-do="photo"><span class="ic grey"><i class="ph ph-camera" aria-hidden="true"></i></span><span class="grow">Change photo</span></button></li>
+            </ul>
+            <p class="grp-title">Preferences</p>
+            <ul class="grp">
+              <li><button class="r" data-go="notifications"><span class="ic red"><i class="ph ph-bell" aria-hidden="true"></i></span><span class="grow">Notifications</span><span class="v" data-bind="notifLine"></span><span class="ps-chev"></span></button></li>
+              <li><button class="r" data-go="appearance"><span class="ic"><i class="ph ph-circle-half" aria-hidden="true"></i></span><span class="grow">Appearance</span><span class="v" data-bind="themeLabel"></span><span class="ps-chev"></span></button></li>
+              <li><button class="r" data-go="language"><span class="ic grey"><i class="ph ph-translate" aria-hidden="true"></i></span><span class="grow">Language</span><span class="v" data-bind="lang"></span><span class="ps-chev"></span></button></li>
+            </ul>
+            <p class="grp-title">Privacy</p>
+            <ul class="grp">
+              <li><label class="r"><span class="ic grey"><i class="ph ph-chart-bar" aria-hidden="true"></i></span><span class="grow">Share usage analytics<small>Helps us fix what is slow</small></span><span class="ps-switch"><input type="checkbox" role="switch" data-model="analytics" /><span></span></span></label></li>
+              <li><button class="r" data-do="export" data-attr="disabled:exporting"><span class="ic grey"><i class="ph ph-download-simple" aria-hidden="true"></i></span><span class="grow">Export my data<small data-show="exporting">Preparing your archive…</small></span><span class="ps-spinner" data-show="exporting"></span></button></li>
+            </ul>
+            <ul class="grp plain" style="margin-top: 22px">
+              <li><button class="r danger" data-open="logout"><span class="grow">Log out</span></button></li>
+              <li><button class="r danger" data-go="delete"><span class="grow">Delete account</span><span class="ps-chev"></span></button></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- EDIT PROFILE: full form lifecycle -->
+        <section class="ps-screen" data-screen="edit" aria-label="Edit profile">
+          <header class="ps-nav"><button class="ps-back" data-back>Settings</button><h1>Edit profile</h1><span></span></header>
+          <div class="ps-body">
+            <form data-form="edit" novalidate>
+              <p class="ps-banner" data-form-error role="alert" hidden></p>
+              <div class="ps-field"><label for="e-first">First name</label>
+                <input id="e-first" class="ps-input" name="first" value="Imani" required minlength="2" autocomplete="given-name" data-msg-required="Your first name is required." data-msg-minlength="Use at least 2 letters." />
+                <p class="ps-error" data-error-for="first"></p></div>
+              <div class="ps-field"><label for="e-last">Last name</label>
+                <input id="e-last" class="ps-input" name="last" value="Okafor" autocomplete="family-name" /></div>
+              <div class="ps-field"><label for="e-mail">Email</label>
+                <input id="e-mail" class="ps-input" name="email" type="email" value="imani@example.org" required autocomplete="email" inputmode="email" data-msg-required="We need an email to reach you." data-msg-email="That doesn’t look like an email address." />
+                <p class="ps-error" data-error-for="email"></p></div>
+              <div class="ps-field"><label for="e-user">Username</label>
+                <input id="e-user" class="ps-input" name="user" value="imani_o" required autocomplete="username" data-rule="username" />
+                <p class="ps-error" data-error-for="user"></p></div>
+              <div class="ps-field"><label for="e-bio">Short bio</label>
+                <textarea id="e-bio" class="ps-input" name="bio" maxlength="120" placeholder="One line about what you make">Product designer, mostly maps and forms.</textarea>
+                <span class="counter" aria-live="polite"><span data-bind="bioLen"></span> / 120</span></div>
+              <button class="ps-btn" type="submit" data-needs-dirty>Save changes</button>
+              <p class="foot-note" data-show="forms.edit.dirty">You have unsaved changes.</p>
+            </form>
+          </div>
+        </section>
+
+        <!-- PASSWORD -->
+        <section class="ps-screen" data-screen="password" aria-label="Change password">
+          <header class="ps-nav"><button class="ps-back" data-back>Settings</button><h1>Password</h1><span></span></header>
+          <div class="ps-body">
+            <form data-form="password" novalidate>
+              <p class="ps-banner" data-form-error role="alert" hidden></p>
+              <div class="ps-field"><label for="p-cur">Current password</label>
+                <div class="ps-input-wrap"><input id="p-cur" class="ps-input" name="current" type="password" required autocomplete="current-password" data-msg-required="Enter your current password." /><button class="ps-reveal" type="button" data-reveal="current" aria-label="Show current password"><i class="ph ph-eye" aria-hidden="true"></i></button></div>
+                <p class="ps-error" data-error-for="current"></p></div>
+              <div class="ps-field"><label for="p-new">New password</label>
+                <div class="ps-input-wrap"><input id="p-new" class="ps-input" name="next" type="password" required minlength="8" autocomplete="new-password" data-msg-required="Choose a new password." data-msg-minlength="Use at least 8 characters." /><button class="ps-reveal" type="button" data-reveal="next" aria-label="Show new password"><i class="ph ph-eye" aria-hidden="true"></i></button></div>
+                <div class="meter" data-class="ok:pw.score=3; strong:pw.score=4" data-style="--s:pw.pct" aria-hidden="true"><i></i></div>
+                <p class="ps-help" aria-live="polite" data-bind="pw.label"></p>
+                <p class="ps-error" data-error-for="next"></p></div>
+              <div class="ps-field"><label for="p-rep">Repeat new password</label>
+                <input id="p-rep" class="ps-input" name="repeat" type="password" required autocomplete="new-password" data-match="next" data-msg-required="Repeat the new password." data-msg-match="The two passwords differ." />
+                <p class="ps-error" data-error-for="repeat"></p></div>
+              <button class="ps-btn" type="submit">Update password</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="ps-screen" data-screen="notifications" aria-label="Notifications">
+          <header class="ps-nav"><button class="ps-back" data-back>Settings</button><h1>Notifications</h1><span></span></header>
+          <div class="ps-body">
+            <ul class="grp plain">
+              <li><label class="r"><span class="grow"><b>Allow notifications</b><small>The master switch for everything below</small></span><span class="ps-switch"><input type="checkbox" role="switch" data-model="n.all" /><span></span></span></label></li>
+            </ul>
+            <p class="grp-title">What to send</p>
+            <ul class="grp plain">
+              <li><label class="r"><span class="grow">Mentions and replies</span><span class="ps-switch"><input type="checkbox" role="switch" data-model="n.mentions" data-attr="disabled:!n.all" /><span></span></span></label></li>
+              <li><label class="r"><span class="grow">Weekly summary</span><span class="ps-switch"><input type="checkbox" role="switch" data-model="n.summary" data-attr="disabled:!n.all" /><span></span></span></label></li>
+              <li><label class="r"><span class="grow">Product news</span><span class="ps-switch"><input type="checkbox" role="switch" data-model="n.news" data-attr="disabled:!n.all" /><span></span></span></label></li>
+            </ul>
+            <p class="foot-note" data-show="!n.all">Everything is paused. Turn the master switch on to choose again.</p>
+            <div data-show="n.all">
+              <p class="grp-title">Quiet hours</p>
+              <ul class="grp plain"><li><div class="row-time"><label class="sr-only" for="q-from">From</label><input id="q-from" class="ps-input" type="time" data-model="quiet.from" /><span>to</span><label class="sr-only" for="q-to">To</label><input id="q-to" class="ps-input" type="time" data-model="quiet.to" /></div></li></ul>
+              <p class="grp-title">Email digest</p>
+              <div class="ps-seg" role="radiogroup" aria-label="Email digest"><label><input type="radio" name="digest" value="daily" data-model="digest" />Daily</label><label><input type="radio" name="digest" value="weekly" data-model="digest" />Weekly</label><label><input type="radio" name="digest" value="never" data-model="digest" />Never</label></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- APPEARANCE: changes the whole app live -->
+        <section class="ps-screen" data-screen="appearance" aria-label="Appearance">
+          <header class="ps-nav"><button class="ps-back" data-back>Settings</button><h1>Appearance</h1><span></span></header>
+          <div class="ps-body">
+            <div class="ps-seg" role="radiogroup" aria-label="Theme"><label><input type="radio" name="theme" value="light" data-model="theme" />Light</label><label><input type="radio" name="theme" value="dark" data-model="theme" />Dark</label><label><input type="radio" name="theme" value="auto" data-model="theme" />Auto</label></div>
+            <p class="grp-title">Accent</p>
+            <ul class="grp plain"><li><div class="swatches" role="radiogroup" aria-label="Accent colour" id="swatches"></div></li></ul>
+            <p class="grp-title">Text size</p>
+            <ul class="grp plain"><li><div style="padding: 4px 16px"><label class="sr-only" for="ts">Text size</label><input id="ts" type="range" min="90" max="130" step="5" data-model="ts" /></div></li></ul>
+            <div class="preview">The quick brown fox keeps its drafts in a drawer. This is how your text reads at <b><span data-bind="ts"></span>%</b>.</div>
+          </div>
+        </section>
+
+        <!-- LANGUAGE: pick one, pop back -->
+        <section class="ps-screen" data-screen="language" aria-label="Language">
+          <header class="ps-nav"><button class="ps-back" data-back>Settings</button><h1>Language</h1><span></span></header>
+          <div class="ps-body"><ul class="grp plain" id="langs"></ul></div>
+        </section>
+
+        <!-- DELETE: type to confirm, then a modal -->
+        <section class="ps-screen" data-screen="delete" aria-label="Delete account">
+          <header class="ps-nav"><button class="ps-back" data-back>Settings</button><h1>Delete account</h1><span></span></header>
+          <div class="ps-body">
+            <div class="warn"><i class="ph ph-warning" aria-hidden="true"></i><span>This removes your projects, comments and shared links after 30 days. You can restore the account until then.</span></div>
+            <div class="ps-field"><label for="d-word">Type DELETE to confirm</label>
+              <input id="d-word" class="ps-input" data-model="confirmWord" autocapitalize="characters" autocomplete="off" /></div>
+            <button class="ps-btn ps-danger" data-open="confirm-delete" data-attr="disabled:!confirmOk">Delete my account</button>
+          </div>
+        </section>
+
+        <!-- END STATE: signed out / scheduled for deletion -->
+        <section class="ps-screen" data-screen="bye" aria-label="Done">
+          <div class="bye"><div><i class="ph ph-check-circle" aria-hidden="true"></i><h2 data-bind="bye.title"></h2><p data-bind="bye.text"></p><button class="ps-btn" data-do="back-in" data-leads-to="profile" data-bind="bye.cta"></button></div></div>
+        </section>
+
+        <div class="ps-layer" data-layer="logout" data-kind="sheet">
+          <div class="ps-scrim" data-close></div>
+          <div class="ps-sheet" role="dialog" aria-modal="true" aria-label="Log out">
+            <div class="ps-grab"></div>
+            <h2 class="sheet-t">Log out of Halden?</h2>
+            <p class="foot-note" style="margin: 0 0 16px">You can sign back in any time with your email.</p>
+            <div style="display: grid; gap: 8px"><button class="ps-btn ps-danger" data-do="logout" data-leads-to="bye">Log out</button><button class="ps-btn ps-ghost" data-close>Cancel</button></div>
+          </div>
+        </div>
+        <div class="ps-layer" data-layer="discard" data-kind="modal">
+          <div class="ps-scrim" data-close></div>
+          <div class="ps-sheet" role="alertdialog" aria-modal="true" aria-label="Discard changes">
+            <h2 class="sheet-t">Discard your changes?</h2>
+            <p class="foot-note" style="margin: 0 0 16px">The edits to your profile haven’t been saved.</p>
+            <div style="display: grid; gap: 8px"><button class="ps-btn ps-danger" data-do="discard">Discard changes</button><button class="ps-btn ps-ghost" data-close>Keep editing</button></div>
+          </div>
+        </div>
+        <div class="ps-layer" data-layer="confirm-delete" data-kind="modal">
+          <div class="ps-scrim" data-close></div>
+          <div class="ps-sheet" role="alertdialog" aria-modal="true" aria-label="Delete account">
+            <h2 class="sheet-t">Delete for real?</h2>
+            <p class="foot-note" style="margin: 0 0 16px">Your account is scheduled for removal in 30 days.</p>
+            <div style="display: grid; gap: 8px"><button class="ps-btn ps-danger" data-do="delete-now" data-leads-to="bye">Delete account</button><button class="ps-btn ps-ghost" data-close>Cancel</button></div>
+          </div>
+        </div>
+        <div class="ps-toast" role="status" aria-live="polite"></div>
+      </div>
+      <div class="df-home"></div>
+    </div>
+  </div>
+  <aside class="ps-jump" aria-label="Screens"><h2>Screens</h2><div id="jump" style="display: contents"></div>
+    <p class="hint">Form states to try in Edit profile:<br />email <code>taken@example.org</code> → a field error from the server; <code>offline@example.org</code> → a failed save with retry; username <code>admin</code> → taken. Password: current <code>wrong</code> is rejected.</p></aside>
+</main>
+
+<!--mokun:prototype-shell-js-->
+<script>
+  const LANGS = ["English", "Deutsch", "Français", "Español", "Português"];
+  const BASE = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  const WITH_SYSTEM = getComputedStyle(document.documentElement).getPropertyValue("--ps-system").trim() !== "";
+  const turn = (deg) => `oklch(from ${BASE} l c calc(h + ${deg}))`;
+  const tone = (l, c, deg) => `oklch(from ${BASE} ${l} ${c} calc(h + ${deg}))`;
+  const ACCENTS = WITH_SYSTEM
+    ? [["Accent", BASE], ["Analogous", turn(40)], ["Triad", turn(120)], ["Complement", turn(180)], ["Graphite", `color-mix(in oklab, ${BASE} 12%, var(--fg-2))`]]
+    : [["Teal", BASE], ["Indigo", tone(0.5106, 0.2301, 90.57)], ["Berry", tone(0.5136, 0.1838, 175.52)], ["Amber", tone(0.5553, 0.1455, -137.39)], ["Graphite", tone(0.3729, 0.0306, 73.34)]];
+  const THEME = { light: "Light", dark: "Dark", auto: "Automatic" };
+
+  Proto.derive("me.full", (s) => `${s.me.first} ${s.me.last}`.trim());
+  Proto.derive("me.initials", (s) => (s.me.first[0] || "") + (s.me.last[0] || ""));
+  Proto.derive("themeLabel", (s) => THEME[s.theme]);
+  Proto.derive("notifLine", (s) => (s.n.all ? [s.n.mentions, s.n.summary, s.n.news].filter(Boolean).length + " on" : "Off"));
+  Proto.derive("confirmOk", (s) => s.confirmWord.trim().toUpperCase() === "DELETE");
+  Proto.derive("bioLen", (s) => s.bioText.length);
+  Proto.derive("pw.pct", (s) => s.pw.score * 25);
+
+  // theme and text size apply to the whole app
+  Proto.on("render", () => {
+    const t = Proto.get("theme");
+    const root = document.documentElement;
+    if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+    root.style.setProperty("--ts", Proto.get("ts"));
+  });
+  Proto.view("#swatches", (s) => ACCENTS.map(([n, c]) => `<button class="sw" role="radio" style="background:${c}" aria-checked="${s.accent === c}" aria-label="${n}" data-do="accent" data-arg="${c}"></button>`).join(""));
+  Proto.action("accent", ({ arg }) => { Proto.set("accent", arg); document.documentElement.style.setProperty("--accent", arg); });
+  Proto.view("#langs", (s) => LANGS.map((l) => `<li><button class="r check-row" role="radio" aria-checked="${s.lang === l}" data-do="lang" data-arg="${l}"><span class="grow">${l}</span></button></li>`).join(""));
+  Proto.action("lang", ({ arg }) => { Proto.set("lang", arg); Proto.back(); Proto.toast(arg === "English" ? "Language: English" : `${arg} will load after a restart`); });
+
+  Proto.action("photo", () => Proto.toast("The photo picker opens here (placeholder)"));
+  Proto.action("export", async () => {
+    Proto.set("exporting", true);
+    await Proto.wait(1800);
+    Proto.set("exporting", false);
+    Proto.toast("Your archive is ready", { action: { label: "Download", run: () => Proto.toast("Download starts (placeholder)") } });
+  });
+
+  // EDIT
+  Proto.rule("username", (v) => !/^[A-Za-z0-9_]{3,16}$/.test(v) ? "Use 3–16 letters, digits or underscores." : ["admin", "root"].includes(v.toLowerCase()) ? "That username is taken." : "");
+  Proto.submit("edit", async (v) => {
+    await Proto.wait(900);
+    if (v.email === "offline@example.org") throw new Error("We couldn’t reach the server. Check your connection and try again.");
+    if (v.email === "taken@example.org") throw Object.assign(new Error("Fix the highlighted field and save again."), { fields: { email: "That email already has an account." } });
+    Proto.set("me", { first: v.first.trim(), last: v.last.trim(), email: v.email, user: v.user });
+    Proto.set("bioText", v.bio);
+  });
+  Proto.on("submitted:edit", () => { Proto.back(); Proto.toast("Profile saved"); });
+  Proto.on("input", (form, field, value) => { if (form === "edit" && field === "bio") Proto.set("bioText", value); });
+  Proto.guard("edit", () => {
+    if (Proto.get("forms.edit.dirty") !== true) return true;
+    Proto.open("discard");
+    return false;
+  });
+  Proto.action("discard", () => { const f = Proto.form("edit").revert(); Proto.set("bioText", f.values().bio); Proto.closeAll(); Proto.back(); });
+
+  // PASSWORD
+  const PW = ["Too short", "Weak", "Fair", "Good", "Strong"];
+  Proto.on("input", (form, field, value) => {
+    if (form !== "password" || field !== "next") return;
+    const score = value.length < 8 ? 0 : 1 + (/[a-z]/.test(value) && /[A-Z]/.test(value)) + /\d/.test(value) + /[^A-Za-z0-9]/.test(value);
+    Proto.set("pw.score", score).set("pw.label", value ? PW[score] : "At least 8 characters");
+  });
+  Proto.submit("password", async (v) => {
+    await Proto.wait(800);
+    if (v.current === "wrong") throw Object.assign(new Error("Your current password is incorrect."), { fields: { current: "That isn’t your current password." } });
+  });
+  Proto.on("submitted:password", () => { Proto.form("password").reset(); Proto.set("pw", { score: 0, label: "At least 8 characters" }); Proto.back(); Proto.toast("Password updated"); });
+
+  // END STATES
+  Proto.action("logout", () => { Proto.closeAll(); Proto.set("bye", { title: "You’re logged out", text: "Your drafts stay on this device.", cta: "Log back in" }); Proto.reset("bye"); });
+  Proto.action("delete-now", () => { Proto.closeAll(); Proto.set("bye", { title: "Deletion scheduled", text: "Your account disappears in 30 days. Changed your mind? Restore it until then.", cta: "Restore my account" }); Proto.set("confirmWord", ""); Proto.reset("bye"); });
+  Proto.action("back-in", () => { Proto.reset("profile"); Proto.toast("Welcome back, " + Proto.get("me.first")); });
+  Proto.action("visit", ({ arg }) => Proto.visit(arg));
+
+  Proto.start({ initial: "profile", state: {
+    me: { first: "Imani", last: "Okafor", email: "imani@example.org", user: "imani_o" }, bioText: "Product designer, mostly maps and forms.",
+    theme: "light", accent: BASE, ts: 100, lang: "English", analytics: true, exporting: false, confirmWord: "",
+    n: { all: true, mentions: true, summary: true, news: false }, quiet: { from: "22:00", to: "07:00" }, digest: "weekly",
+    pw: { score: 0, label: "At least 8 characters" }, bye: { title: "", text: "", cta: "" }
+  } });
+  document.getElementById("jump").innerHTML = Proto.screens().map((id) => `<button type="button" data-do="visit" data-arg="${id}" data-leads-to="${id}">${id}</button>`).join("");
+</script>
+</body>
+</html>

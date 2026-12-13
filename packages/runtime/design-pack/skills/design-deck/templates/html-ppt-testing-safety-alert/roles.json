@@ -1,0 +1,58 @@
+{
+  "colors": {
+    "#ffffff": "bg",
+    "#f7f7f8": "surface-warm",
+    "#f2f2f4": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#111216": "oklch(from var(--fg) l c h)",
+    "#55596a": "oklch(from var(--fg-2) l c h)",
+    "#8a8f9e": "oklch(from var(--muted) l c h)",
+    "#3b6cff": "accent",
+    "#7a5cff": "oklch(from var(--accent) l c calc(h + 17))",
+    "#ff5c8a": "oklch(from var(--accent) calc(l + 0.1) c calc(h + 97))",
+    "#1aaf6c": "oklch(from var(--success) l c h)",
+    "#f5a524": "warn",
+    "#e0445a": "oklch(from var(--danger) l c h)",
+    "#121828": "oklch(from var(--fg) l c h)",
+    "#eef2ff": "color-mix(in oklab, var(--bg), var(--accent) 7%)",
+    "#f5ecff": "oklch(from var(--accent) 0.95 0.03 calc(h + 17))",
+    "#ffeef5": "oklch(from var(--accent) 0.96 0.02 calc(h + 97))",
+    "#14161e": "color-mix(in oklab, var(--fg), var(--bg) 2%)",
+    "#e8ebf4": "color-mix(in oklab, var(--bg), var(--fg) 2%)",
+    "#0a0c12": "oklch(from var(--fg) calc(l - 0.05) c h)",
+    "#fffaf7": "bg",
+    "#14141a": "fg",
+    "#111318": "oklch(from var(--fg) l c h)",
+    "#4a4955": "fg-2",
+    "#8a8892": "muted",
+    "#e0314a": "danger",
+    "#d97706": "oklch(from var(--warn) 0.66 0.16 h)",
+    "#067647": "success",
+    "#ffecee": "color-mix(in oklab, var(--bg), var(--danger) 10%)",
+    "#fff5e6": "color-mix(in oklab, var(--bg), var(--warn) 10%)",
+    "#e8f8ee": "color-mix(in oklab, var(--bg), var(--success) 10%)",
+    "#141418": "system(oklch(from color-mix(in oklab, var(--fg), var(--bg) 2%) min(l, 0.26) c h), color-mix(in oklab, var(--fg), var(--bg) 2%))",
+    "#fff5ea": "system(oklch(from color-mix(in oklab, var(--bg), var(--warn) 6%) max(l, 0.93) c h), color-mix(in oklab, var(--bg), var(--warn) 6%))",
+    "#7a756d": "system(oklch(from var(--muted) max(l, 0.66) c h), oklch(from var(--muted) l c h))",
+    "#ffb38a": "oklch(from var(--warn) 0.8 0.1 h)",
+    "#b3e6c2": "oklch(from var(--success) 0.87 0.07 h)",
+    "#ff9aa8": "oklch(from var(--danger) 0.78 0.11 h)",
+    "#eaecf3": "border"
+  },
+  "fonts": {
+    "Inter": "body",
+    "Playfair Display": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".tpl-testing-safety-alert .ts-alert-tag.green": {
+      "color": "system(success-on, bg)"
+    },
+    ".tpl-testing-safety-alert .ts-alert-tag": {
+      "color": "system(danger-on, bg)"
+    },
+    ".tpl-testing-safety-alert .ts-highlight-red": {
+      "color": "system(danger-on, bg)"
+    }
+  }
+}

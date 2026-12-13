@@ -1,0 +1,86 @@
+# Run one Mokun task headless in CI (`mokun exec`). Built in-repo, not
+# published to the Marketplace (Harness-SOTA-Gap Phase 14, HS6).
+#
+# Exit codes: 0 = the run completed, 1 = the harness stopped it (blocked /
+# cancelled), 2 = harness or usage error. Nobody answers a dialog: every
+# permission ask is refused — grant what the task needs with `allowed-tools`
+# (Claude rule syntax) and `permission-mode`. Shell commands run inside the OS
+# sandbox when the runner has one (macOS Seatbelt, Linux bwrap); without one,
+# only commands an `allowed-tools` rule names run (unsandboxed), every other
+# command is refused — the GUI's shell auto-approve never applies headless
+# outside the sandbox. `dangerously-skip-sandbox: "true"` turns the OS sandbox
+# off for the whole run and answers every permission ask with allow.
+#
+# Every input reaches the shell through `env:` — never interpolated into the
+# script — so a crafted input cannot inject commands.
+name: Mokun exec
+description: Run a Mokun agent task headless and fail the job when it does not complete.
+inputs:
+  prompt:
+    description: The task.
+    required: true
+  workspace:
+    description: Workspace directory.
+    default: ${{ github.workspace }}
+  permission-mode:
+    description: ask | accept-edits | full-auto | plan
+    default: accept-edits
+  allowed-tools:
+    description: 'Allow rules, e.g. "Bash(npm test:*),Edit(src/**)".'
+    default: ""
+  disallowed-tools:
+    description: Deny rules.
+    default: ""
+  output-format:
+    description: text | json | stream-json
+    default: json
+  dangerously-skip-sandbox:
+    description: '"true" turns the OS sandbox off for the run and answers every permission ask with allow.'
+    default: "false"
+  mokun-version:
+    description: npm version of the Mokun CLI to install (built from this repo when "local").
+    default: local
+outputs:
+  result-file:
+    description: Path of the captured stdout (the result protocol).
+    value: ${{ steps.run.outputs.result-file }}
+runs:
+  using: composite
+  steps:
+    - name: Install Mokun CLI
+      shell: bash
+      env:
+        MOKUN_VERSION: ${{ inputs.mokun-version }}
+      run: |
+        if [ "$MOKUN_VERSION" = "local" ]; then
+          repo="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
+          # The real build (runtime copies non-TS assets such as hash-anchors.dict).
+          (cd "$repo" && npm ci && npm run build -w packages/runtime && npm run build -w packages/cli)
+          echo "MOKUN_BIN=node $repo/packages/cli/dist/bin.js" >> "$GITHUB_ENV"
+        else
+          npm install -g "@mokun/cli@$MOKUN_VERSION"
+          echo "MOKUN_BIN=mokun" >> "$GITHUB_ENV"
+        fi
+    - name: Run task
+      id: run
+      shell: bash
+      env:
+        MOKUN_PROMPT: ${{ inputs.prompt }}
+        MOKUN_WORKSPACE: ${{ inputs.workspace }}
+        MOKUN_OUTPUT_FORMAT: ${{ inputs.output-format }}
+        MOKUN_PERMISSION_MODE: ${{ inputs.permission-mode }}
+        MOKUN_ALLOWED_TOOLS: ${{ inputs.allowed-tools }}
+        MOKUN_DISALLOWED_TOOLS: ${{ inputs.disallowed-tools }}
+        MOKUN_SKIP_SANDBOX: ${{ inputs.dangerously-skip-sandbox }}
+      run: |
+        out="$RUNNER_TEMP/mokun-exec-result.txt"
+        args=(exec --workspace "$MOKUN_WORKSPACE" --output-format "$MOKUN_OUTPUT_FORMAT"
+              --permission-mode "$MOKUN_PERMISSION_MODE")
+        if [ -n "$MOKUN_ALLOWED_TOOLS" ]; then args+=(--allowed-tools "$MOKUN_ALLOWED_TOOLS"); fi
+        if [ -n "$MOKUN_DISALLOWED_TOOLS" ]; then args+=(--disallowed-tools "$MOKUN_DISALLOWED_TOOLS"); fi
+        if [ "$MOKUN_SKIP_SANDBOX" = "true" ]; then args+=(--dangerously-skip-sandbox); fi
+        echo "result-file=$out" >> "$GITHUB_OUTPUT"
+        # MOKUN_BIN may be "node <path>": split on purpose. `-p` keeps a prompt
+        # that starts with "--" from being read as a flag.
+        $MOKUN_BIN "${args[@]}" -p "$MOKUN_PROMPT" | tee "$out"
+        exit "${PIPESTATUS[0]}"

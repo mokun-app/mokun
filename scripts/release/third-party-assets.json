@@ -1,0 +1,305 @@
+{
+  "note": "Everything that ships and is not in a lockfile. version / versionFrom (file under scripts/ '#' dotted path) / brew (formula: installed version and licence files from the build machine). textFiles are searched in order: repo:<path>, res:<path under packages/swift-gui/Mokun/Resources>, brew:<formula>, node:<file beside the generating Node>, swiftpm:<checkout>. A component with no readable text is listed as missing; its text then has to come from the shipped artifact itself (textShips). licenseOverrides names the licence of an npm package whose package.json and lockfile entry declare none (read from the package's own licence file).",
+  "components": [
+    {
+      "name": "ripgrep",
+      "brew": "ripgrep",
+      "license": "Unlicense",
+      "type": "application",
+      "ships": ["mac"],
+      "source": "https://github.com/BurntSushi/ripgrep",
+      "textFiles": ["brew:ripgrep"]
+    },
+    {
+      "name": "ast-grep",
+      "brew": "ast-grep",
+      "license": "MIT",
+      "type": "application",
+      "ships": ["mac"],
+      "source": "https://github.com/ast-grep/ast-grep",
+      "textFiles": ["brew:ast-grep"]
+    },
+    {
+      "name": "pcre2",
+      "brew": "pcre2",
+      "license": "BSD-3-Clause",
+      "type": "library",
+      "ships": ["mac"],
+      "source": "https://github.com/PCRE2Project/pcre2",
+      "textFiles": ["brew:pcre2"]
+    },
+    {
+      "name": "whisper.cpp (whisper-cli)",
+      "versionFrom": "whisper-pin.json#version",
+      "pin": "whisper-pin.json",
+      "license": "MIT",
+      "type": "application",
+      "ships": ["mac", "tauri"],
+      "source": "https://github.com/ggml-org/whisper.cpp",
+      "textFiles": []
+    },
+    {
+      "name": "Node.js",
+      "versionFrom": "bundle-dep-pin.json#node.version",
+      "pin": "bundle-dep-pin.json",
+      "license": "MIT",
+      "type": "application",
+      "ships": ["mac", "tauri"],
+      "source": "https://nodejs.org",
+      "textFiles": ["node:LICENSE"],
+      "note": "Node's LICENSE also lists the licences of the libraries built into it (V8, OpenSSL, ICU, ...); the official tarball's LICENSE file is the text to ship."
+    },
+    {
+      "name": "CPython (python-build-standalone)",
+      "versionFrom": "python-runtime-pin.json#pythonVersion",
+      "pin": "python-runtime-pin.json",
+      "license": "PSF-2.0",
+      "type": "application",
+      "ships": ["mac", "tauri"],
+      "source": "https://github.com/astral-sh/python-build-standalone",
+      "textFiles": ["res:python/lib/python3.13/LICENSE.txt"],
+      "note": "The standalone distribution statically builds further libraries (OpenSSL, SQLite, zlib, ...); their notices are not listed individually."
+    },
+    {
+      "name": "Chromium (Playwright Chrome for Testing + headless shell)",
+      "versionFrom": "chromium-pin.json#browserVersion",
+      "pin": "chromium-pin.json",
+      "license": "BSD-3-Clause",
+      "type": "application",
+      "ships": ["mac", "tauri"],
+      "source": "https://www.chromium.org",
+      "textFiles": [
+        "res:ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/LICENSE.headless_shell"
+      ],
+      "note": "Chromium embeds many third-party components under their own licences (Chrome's own credits page lists them); that list is not reproduced here."
+    },
+    {
+      "name": "Playwright ffmpeg (ms-playwright/ffmpeg-1011)",
+      "version": "1011",
+      "license": "LGPL-2.1-or-later",
+      "type": "application",
+      "ships": ["mac"],
+      "source": "https://github.com/microsoft/playwright",
+      "textFiles": ["res:ms-playwright/ffmpeg-1011/COPYING.LGPLv2.1"],
+      "note": "Installed by 'playwright install chromium'; the licence text ships beside the executable."
+    },
+    {
+      "name": "donsetch",
+      "versionFrom": "donsetch-pin.json#tag",
+      "pin": "donsetch-pin.json",
+      "license": "AGPL-3.0-only",
+      "type": "application",
+      "ships": [],
+      "source": "https://github.com/dondai44423/donsetch",
+      "textFiles": [],
+      "note": "Not shipped: the runtime downloads the pinned upstream release from GitHub on first use (see docs/License-Inventory.md); it is listed so the pin stays visible."
+    },
+    {
+      "name": "FFmpeg (BtbN LGPL build)",
+      "versionFrom": "ffmpeg-pin.json#ffmpegVersion",
+      "pin": "ffmpeg-pin.json",
+      "license": "LGPL-3.0-or-later",
+      "type": "application",
+      "ships": ["tauri"],
+      "source": "https://github.com/BtbN/FFmpeg-Builds",
+      "textFiles": [],
+      "textShips": "resources/ffmpeg/LICENSE.txt and NOTICE.txt are staged beside the executable (scripts/stage-ffmpeg.mjs)"
+    },
+    {
+      "name": "ripgrep (rg, Linux/Windows release build)",
+      "versionFrom": "search-tools-pin.json#tools.0.version",
+      "pin": "search-tools-pin.json",
+      "license": "Unlicense OR MIT",
+      "type": "application",
+      "ships": ["tauri"],
+      "source": "https://github.com/BurntSushi/ripgrep",
+      "textFiles": [],
+      "textShips": "resources/tools/licenses/ripgrep/ (UNLICENSE, LICENSE-MIT, COPYING from the release archive) is staged beside the executable (scripts/stage-search-tools.mjs)"
+    },
+    {
+      "name": "ast-grep (Linux/Windows release build)",
+      "versionFrom": "search-tools-pin.json#tools.1.version",
+      "pin": "search-tools-pin.json",
+      "license": "MIT",
+      "type": "application",
+      "ships": ["tauri"],
+      "source": "https://github.com/ast-grep/ast-grep",
+      "textFiles": [],
+      "textShips": "resources/tools/licenses/ast-grep/LICENSE (the repository's LICENSE at the release tag, sha256-pinned) is staged beside the executable (scripts/stage-search-tools.mjs)"
+    },
+    {
+      "name": "EmbeddingGemma 2 ONNX (onnx-community/embeddinggemma-2-ONNX)",
+      "versionFrom": "embedding-model-pin.json#revision",
+      "pin": "embedding-model-pin.json",
+      "license": "Apache-2.0",
+      "type": "machine-learning-model",
+      "ships": ["mac", "tauri"],
+      "source": "https://huggingface.co/onnx-community/embeddinggemma-2-ONNX",
+      "textFiles": ["repo:packages/runtime/design-pack/licenses/Apache-2.0.txt"],
+      "note": "Model card at the pinned revision: licence apache-2.0, base model google/embeddinggemma-2 (card: Apache 2.0)."
+    },
+    {
+      "name": "Qwen3-Reranker 0.6B ONNX (onnx-community/Qwen3-Reranker-0.6B-ONNX)",
+      "versionFrom": "reranker-model-pin.json#revision",
+      "pin": "reranker-model-pin.json",
+      "license": "Apache-2.0",
+      "type": "machine-learning-model",
+      "ships": ["mac", "tauri"],
+      "source": "https://huggingface.co/onnx-community/Qwen3-Reranker-0.6B-ONNX",
+      "textFiles": ["repo:packages/runtime/design-pack/licenses/Apache-2.0.txt"],
+      "note": "Model card at the pinned revision: licence apache-2.0, base model Qwen/Qwen3-Reranker-0.6B."
+    },
+    {
+      "name": "PP-OCRv5 ONNX (monkt/paddleocr-onnx)",
+      "versionFrom": "ocr-model-pin.json#revision",
+      "pin": "ocr-model-pin.json",
+      "license": "Apache-2.0",
+      "type": "machine-learning-model",
+      "ships": ["mac", "tauri"],
+      "source": "https://huggingface.co/monkt/paddleocr-onnx",
+      "textFiles": ["repo:packages/runtime/design-pack/licenses/Apache-2.0.txt"],
+      "note": "Model card at the pinned revision: licence apache-2.0, converted from PaddlePaddle PP-OCRv5."
+    },
+    {
+      "name": "Whisper ggml-base-q5_1 weights (ggerganov/whisper.cpp)",
+      "versionFrom": "whisper-pin.json#model.revision",
+      "pin": "whisper-pin.json",
+      "license": "MIT",
+      "type": "machine-learning-model",
+      "ships": ["mac", "tauri"],
+      "source": "https://huggingface.co/ggerganov/whisper.cpp",
+      "textFiles": [],
+      "note": "Model card at the pinned revision: licence mit (OpenAI Whisper weights)."
+    },
+    {
+      "name": "Supertonic 3 int8 (Supertone/supertonic-3, sherpa-onnx export)",
+      "versionFrom": "speech-model-pin.json#engines.supertonic.archive.top",
+      "pin": "speech-model-pin.json",
+      "license": "LicenseRef-OpenRAIL-M",
+      "type": "machine-learning-model",
+      "ships": ["mac", "tauri"],
+      "source": "https://huggingface.co/Supertone/supertonic-3",
+      "textFiles": ["repo:scripts/licenses/Supertonic-3-OpenRAIL-M.txt"],
+      "note": "BigScience OpenRAIL-M. The int8 files are a modification (section 4c): quantized by k2-fsa/sherpa-onnx, listed in models/speech/supertonic/NOTICE.txt. The full licence text also ships as models/speech/supertonic/LICENSE (scripts/stage-speech-models.mjs, sha256-pinned in speech-model-pin.json; the repo copy is the same bytes)."
+    },
+    {
+      "name": "Kokoro-82M v1.1-zh int8 (hexgrad/Kokoro-82M-v1.1-zh, sherpa-onnx export)",
+      "versionFrom": "speech-model-pin.json#engines.kokoro-zh.archive.top",
+      "pin": "speech-model-pin.json",
+      "license": "Apache-2.0",
+      "type": "machine-learning-model",
+      "ships": ["mac", "tauri"],
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh",
+      "textFiles": ["repo:packages/runtime/design-pack/licenses/Apache-2.0.txt"],
+      "note": "Model card at revision 01e7505: licence apache-2.0. The 100 Chinese voices are trained on data the card calls freely and permissively granted by LongMaoData; no separate licence text exists for it."
+    },
+    {
+      "name": "Silero VAD (sherpa-onnx export)",
+      "version": "asr-models-2025-07-11",
+      "pin": "speech-model-pin.json",
+      "license": "MIT",
+      "type": "machine-learning-model",
+      "ships": ["mac", "tauri"],
+      "source": "https://github.com/snakers4/silero-vad",
+      "textFiles": ["repo:scripts/licenses/Silero-VAD-MIT.txt"],
+      "note": "LICENSE of snakers4/silero-vad at commit 63d4a2a (v6.3) is MIT; the README badge alt text says CC BY-NC 4.0 but links the MIT file."
+    },
+    {
+      "name": "Phosphor icon font",
+      "version": "unversioned",
+      "license": "MIT",
+      "type": "font",
+      "ships": ["mac", "tauri"],
+      "source": "https://phosphoricons.com",
+      "textFiles": [],
+      "note": "Licence read from the font's name table; no licence file in the repo."
+    },
+    {
+      "name": "Geist (variable)",
+      "version": "unversioned",
+      "license": "OFL-1.1",
+      "type": "font",
+      "ships": ["tauri"],
+      "source": "https://github.com/vercel/geist-font",
+      "textFiles": ["repo:apps/tauri-gui/src/ui/theme/fonts/GEIST-LICENSE.txt"]
+    },
+    {
+      "name": "TeX Gyre Pagella",
+      "version": "unversioned",
+      "license": "LicenseRef-GUST-Font-License",
+      "type": "font",
+      "ships": ["tauri"],
+      "source": "https://www.gust.org.pl/projects/e-foundry/tex-gyre",
+      "textFiles": ["repo:apps/tauri-gui/src/ui/theme/fonts/NOTICE.txt"],
+      "note": "Only a short notice is in the repo; the GUST Font License text itself is not."
+    },
+    {
+      "name": "Mermaid (mermaid.min.js, with its bundled dependencies)",
+      "version": "12.2.0",
+      "license": "MIT",
+      "type": "library",
+      "ships": ["mac"],
+      "source": "https://github.com/mermaid-js/mermaid",
+      "textFiles": ["repo:node_modules/mermaid/LICENSE"],
+      "note": "The minified file embeds its own npm dependencies (d3, dagre, cytoscape, ...); they are covered by the Tauri client's npm list of the same packages, not separately for the Mac file."
+    },
+    {
+      "name": "KaTeX (JS, CSS, fonts)",
+      "version": "0.19.1",
+      "license": "MIT",
+      "type": "library",
+      "ships": ["mac"],
+      "source": "https://github.com/KaTeX/KaTeX",
+      "textFiles": ["repo:node_modules/katex/LICENSE"],
+      "note": "The KaTeX_* font files carry their own upstream licences (not read here)."
+    }
+  ],
+  "swift": {
+    "linked": ["swiftterm"],
+    "licenses": {
+      "swiftterm": "MIT",
+      "swift-png": "Apache-2.0",
+      "h": "Apache-2.0",
+      "swift-argument-parser": "Apache-2.0"
+    }
+  },
+  "python": {
+    "ships": ["mac", "tauri"],
+    "licenses": {
+      "pandas": "BSD-3-Clause",
+      "numpy": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "openpyxl": "MIT",
+      "python-dateutil": "Apache-2.0 OR BSD-3-Clause",
+      "six": "MIT",
+      "et-xmlfile": "MIT",
+      "matplotlib": "LicenseRef-Matplotlib",
+      "contourpy": "BSD-3-Clause",
+      "cycler": "BSD-3-Clause",
+      "fonttools": "MIT",
+      "kiwisolver": "BSD-3-Clause",
+      "packaging": "Apache-2.0 OR BSD-2-Clause",
+      "pillow": "MIT-CMU",
+      "pyparsing": "MIT",
+      "numbers-parser": "MIT",
+      "compact-json": "MIT",
+      "cramjam": "MIT",
+      "enum-tools": "LGPL-3.0-or-later",
+      "importlib-resources": "Apache-2.0",
+      "protobuf": "BSD-3-Clause",
+      "pygments": "BSD-2-Clause",
+      "python-snappy": "BSD-3-Clause",
+      "setuptools": "MIT",
+      "sigfig": "MIT",
+      "typing-extensions": "PSF-2.0",
+      "wcwidth": "MIT",
+      "tabulate": "MIT",
+      "beautifulsoup4": "MIT",
+      "soupsieve": "MIT",
+      "pyyaml": "MIT",
+      "rapidfuzz": "MIT"
+    }
+  },
+  "licenseOverrides": {
+    "khroma@2.1.0": "MIT"
+  }
+}

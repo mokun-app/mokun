@@ -1,0 +1,323 @@
+import { agentAwarePermissionController, dryRunOf } from "./agent-runs/agent-dry-run.js";
+import { browserPagesOf } from "./chrome-browser-pane.js";
+import { ensurePermissionSettings, rememberUserAllowRule } from "./permission-settings-wiring.js";
+import {
+  PermissionPolicyEngine,
+  devServerOriginsOfSession,
+  ownedResourcesOfSession,
+  sessionScratchRel,
+  prepareShellSandboxForWorkspace,
+  isOsShellSandboxActive,
+  loadAllowedPathEntries,
+  pathAllowRuleId,
+  rememberedProjectFor,
+  resolveGrantedReadRoots,
+  resolveWriteSandboxRoots,
+  saveAllowedPathEntries,
+  type AgentControllerDeps
+} from "@mokun/runtime";
+
+import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import type { SessionScope } from "./session-scope.js";
+import { effectiveWorkingFolder, projectRootOf } from "./project-context.js";
+import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
+import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
+import { applyEffectiveShellSandbox, effectiveShellAutoApprove } from "./shell-sandbox-wiring.js";
+import { addGlobalMcpServer } from "./wire-agent-controller-mcp.js";
+import { prepareServingWithReasoning } from "./model-catalog-wiring.js";
+import {
+  buildServingContext,
+  gatewayForRoleIn,
+  mainConnectionOf,
+  mainGatewayOf,
+  mainPickOf,
+  resolveGuiMaxContextMessages,
+  resolveMaxPromptTokens,
+  resolveServedContextWindow
+} from "./wire-agent-controller-serving.js";
+import { sessionWorkspaceGrants } from "./wire-builtin-tool-executor.js";
+
+type McpSurface = ReturnType<ReturnType<GuiRuntimeContext["mcpStacks"]["stackFor"]>["surface"]>;
+
+/**
+ * "Always allow this folder" answered in a chat: persisted and seeded as a rule
+ * for the project it was answered in, not for every project.
+ */
+function rememberPermissionPath(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  permissionPolicy: PermissionPolicyEngine,
+  pathPrefix: string,
+  access: "read" | "write"
+): void {
+  const project = rememberedProjectFor(pathPrefix, access, projectRootOf(ctx, scope));
+  const entries = loadAllowedPathEntries(ctx.configDir);
+  const known = entries.some(
+    (entry) =>
+      entry.pathPrefix === pathPrefix && entry.access === access && entry.project === project
+  );
+  if (!known) {
+    saveAllowedPathEntries(ctx.configDir, [
+      ...entries,
+      { pathPrefix, access, ...(project ? { project } : {}) }
+    ]);
+  }
+  permissionPolicy.addRule({
+    id: pathAllowRuleId(pathPrefix, access, project),
+    decision: "allow",
+    pathPrefix,
+    access,
+    ...(project ? { project } : {})
+  });
+}
+
+/** Every folder a read opens without a question: the session's grants and its readable skill packages. */
+function sessionReadRoots(ctx: GuiRuntimeContext, scope: SessionScope): string[] {
+  return resolveGrantedReadRoots(
+    sessionWorkspaceGrants(ctx, scope),
+    scope.skillService.getReadableSkillPaths()
+  );
+}
+
+/** What this conversation created itself: its containers and its scratch folder. */
+function sessionOwnedOf(sessionId: string) {
+  return {
+    ownedResources: ownedResourcesOfSession(sessionId),
+    ownScratchFolder: sessionScratchRel(sessionId)
+  };
+}
+
+/** The serving stack this conversation's pick resolves to: gateways, window, budgets. */
+export function servingDeps(
+  ctx: GuiRuntimeContext,
+  store: SessionScope["store"]
+): Pick<
+  AgentControllerDeps,
+  | "gateway"
+  | "gatewayForRole"
+  | "getProviderBaseUrl"
+  | "getProviderApiKey"
+  | "getSettingsProvider"
+  | "getMaxPromptTokens"
+  | "getServedContextTokens"
+  | "prepareServingModel"
+  | "getServingContext"
+  | "getReasoningCapability"
+  | "getMaxContextMessages"
+> {
+  return {
+    gateway: mainGatewayOf(ctx, store),
+    gatewayForRole: (role) => gatewayForRoleIn(ctx, store, role),
+    getProviderBaseUrl: () => mainConnectionOf(ctx, store).baseUrl,
+    // Slot save/restore must send the real bearer, not the display redaction.
+    getProviderApiKey: () => mainConnectionOf(ctx, store, { redact: false }).apiKey || undefined,
+    getSettingsProvider: () => mainPickOf(ctx, store).provider,
+    getMaxPromptTokens: () => resolveMaxPromptTokens(ctx, store),
+    // The window the server actually loaded — the completion budget is sized
+    // against this so `prompt + max_tokens` can never exceed what exists.
+    getServedContextTokens: (role, modelId) =>
+      resolveServedContextWindow(ctx, store, role, modelId),
+    prepareServingModel: (role, modelId, options) =>
+      prepareServingWithReasoning(ctx, store, role, modelId, options),
+    // Serving-stack advisories: what the KV/context/profile signals need from this root.
+    getServingContext: () => buildServingContext(ctx, store),
+    getReasoningCapability: (modelId: string) =>
+      ctx.reasoningCapabilityCache.get(modelId, mainConnectionOf(ctx, store).baseUrl),
+    getMaxContextMessages: () => resolveGuiMaxContextMessages(ctx, store)
+  };
+}
+
+/** This conversation's MCP surface and the consent paths that reach it. */
+export function mcpDeps(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  mcpRoot: string,
+  mcp: McpSurface
+): Pick<
+  AgentControllerDeps,
+  | "mcpTools"
+  | "getMcpAllowedTools"
+  | "renderMcpPrompt"
+  | "pinnedMcpToolNames"
+  | "mcpConfiguredServerNames"
+  | "mcpDisabledServerNames"
+  | "mcpDisabledToolsByServer"
+  | "mcpConnectedServerNames"
+  | "getMcpUnavailableServers"
+  | "getMcpServerFailures"
+  | "cancelSideEffects"
+  | "getChatMcpServers"
+  | "connectMcpConnector"
+> {
+  return {
+    mcpTools: mcp.tools,
+    getMcpAllowedTools: () => ctx.mcpAllowedTools,
+    renderMcpPrompt: (server, prompt, words) =>
+      ctx.mcpStacks.renderPrompt(mcpRoot, server, prompt, words),
+    pinnedMcpToolNames: mcp.pinned,
+    mcpConfiguredServerNames: mcp.configured,
+    mcpDisabledServerNames: mcp.disabledNames,
+    mcpDisabledToolsByServer: mcp.disabledTools,
+    mcpConnectedServerNames: mcp.connected,
+    getMcpUnavailableServers: () => ctx.mcpStacks.unavailableServers(mcpRoot),
+    getMcpServerFailures: () => ctx.mcpStacks.failedServers(mcpRoot),
+    // Stop must tear down MCP stdio children, not only abort the agent loop —
+    // otherwise orphaned MCP servers outlive the cancelled turn. Servers are
+    // pooled across projects: leave them up while another chat is running.
+    cancelSideEffects: () => {
+      const othersRunning = ctx.sessionHost
+        .liveScopes()
+        .some((other) => other !== scope && other.store.getState().generating);
+      if (!othersRunning) void ctx.mcpStacks.disconnectAll();
+    },
+    // Session composer MCP pins — not AppSettings.
+    getChatMcpServers: () => (ctx.isChatMode ? scope.pins.chatMcpServers : []),
+    // `call_mcp_tool` connector consent (approved in this chat): the catalog
+    // tile's add path. Read through ctx — the MCP lifecycle is wired after this.
+    connectMcpConnector: async (connector) => addGlobalMcpServer(ctx, connector.json, false)
+  };
+}
+
+/** Grants, the permission policy and the ask context of this conversation. */
+export function permissionDeps(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  mcpRoot: string
+): Pick<
+  AgentControllerDeps,
+  | "getPathGrants"
+  | "getReadRoots"
+  | "getWriteRoots"
+  | "sessionShellGrants"
+  | "permissionPolicy"
+  | "onRememberPermissionPath"
+  | "onRememberPermissionRule"
+  | "getWriteReviewMode"
+  | "getModelReliabilityTierOverride"
+  | "permissionController"
+  | "getDryRun"
+  | "getPermissionAskContext"
+> {
+  const { store } = scope;
+  const permissionPolicy = ctx.permissionPolicy;
+  return {
+    getPathGrants: () => sessionWorkspaceGrants(ctx, scope),
+    getReadRoots: () => sessionReadRoots(ctx, scope),
+    getWriteRoots: () => resolveWriteSandboxRoots({ grants: sessionWorkspaceGrants(ctx, scope) }),
+    sessionShellGrants: scope.shellGrants,
+    // Seeded with the folders the user has already approved out of workspace.
+    // Without these rules the path boundary re-asks every single call —
+    // and before B4 there was no way to answer it even once.
+    permissionPolicy: permissionPolicy.forProject(projectRootOf(ctx, scope), scope.sessionId),
+    onRememberPermissionPath: (pathPrefix, access) =>
+      rememberPermissionPath(ctx, scope, permissionPolicy, pathPrefix, access),
+    onRememberPermissionRule: (rule: string) => rememberUserAllowRule(ctx, rule),
+    getWriteReviewMode: () => ctx.settings.writeReviewMode ?? "off",
+    getModelReliabilityTierOverride: () => ctx.settings.modelReliabilityTierOverride,
+    permissionController: agentAwarePermissionController(ctx, scope),
+    // The run chat of a dry run simulates its write- and delete-class tools.
+    getDryRun: () => dryRunOf(ctx, scope.sessionId),
+    getPermissionAskContext: () => {
+      applyEffectiveShellSandbox(ctx);
+      const root = getEffectiveWorkspaceRoot(ctx, scope);
+      const loaded = ensurePermissionSettings(ctx, root);
+      // A settings defaultMode seeds a chat that has not picked a mode yet.
+      const seededMode = loaded?.defaultMode;
+      if (store.getState().approvalMode === undefined && seededMode) {
+        store.setState((prev) => ({ ...prev, approvalMode: seededMode }));
+      }
+      const approvalMode = store.getState().approvalMode;
+      const osSandboxActive = isOsShellSandboxActive();
+      return {
+        osSandboxActive,
+        shellAutoApprove: effectiveShellAutoApprove(ctx, osSandboxActive),
+        allowedCommands: ctx.settings.allowedCommands ?? [],
+        // Plan mode runs an MCP tool only when its server declared it read-only.
+        isMcpToolReadOnly: (toolName: string) => ctx.mcpStacks.isReadOnly(mcpRoot, toolName),
+        ...(approvalMode ? { approvalMode } : {}),
+        ...browserPagesOf(scope),
+        devServerOrigins: devServerOriginsOfSession(root, scope.sessionId),
+        ...sessionOwnedOf(scope.sessionId)
+      };
+    }
+  };
+}
+
+/**
+ * What every submit of this chat waits for after admission, bounded
+ * (`submit-readiness.ts`); read through ctx at call time — the MCP lifecycle
+ * is wired after the controller.
+ */
+function submitReadinessGates(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  mcpRoot: string
+): NonNullable<AgentControllerDeps["submitReadiness"]> {
+  return [
+    { name: "mcp", wait: async () => void (await ctx.mcpStacks.ensure(mcpRoot)) },
+    {
+      name: "workspace-boundary",
+      // The boot boundary, then this chat's own project (built on first use).
+      wait: async () => {
+        await ctx.ensureWorkspaceBoundaryReady();
+        if (ctx.isChatMode) await ctx.projects.ready(projectRootOf(ctx, scope));
+      }
+    },
+    {
+      // The OS sandbox this chat's commands run in: the permission check reads
+      // "active" synchronously, and a Windows session that is still starting
+      // would make the first command ask as if no sandbox were there.
+      name: "shell-sandbox",
+      wait: async () =>
+        void (await prepareShellSandboxForWorkspace(getEffectiveWorkspaceRoot(ctx, scope)))
+    }
+  ];
+}
+
+/** What the model learns about the workspace and folder before it answers. */
+export function workspaceDeps(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  mcpRoot: string
+): Pick<
+  AgentControllerDeps,
+  | "searchProjectKnowledge"
+  | "getWorkspaceSummary"
+  | "submitReadiness"
+  | "getFolderFacts"
+  | "getWorkingFolder"
+> {
+  return {
+    // Pre-localization reads through a getter, not a captured reference: the
+    // knowledge index is created and torn down by settings changes, so a
+    // reference captured at wire time would go stale (or keep a closed DB alive).
+    // Chat: narrowed to this chat's project and folder (the index is shared
+    // by every project this runtime serves).
+    searchProjectKnowledge: async (query, maxResults, options) => {
+      const index = knowledgeIndexOf(ctx, scope);
+      return index ? index.search(query, maxResults, options) : [];
+    },
+    // The working folder is NOT part of the summary (it would rewrite msg0 on
+    // attach): its facts reach the model as the `mokun/folder` history notice.
+    getWorkspaceSummary: () => ctx.getWorkspaceSummary(scope),
+    submitReadiness: submitReadinessGates(ctx, scope, mcpRoot),
+    getFolderFacts: async () => {
+      const folder = ctx.isChatMode ? (effectiveWorkingFolder(ctx, scope)?.path ?? null) : null;
+      if (!folder) return null;
+      const progress = ctx.projectKnowledgeFreshness?.progress() ?? null;
+      return {
+        root: folder,
+        manifest: await ctx.folderManifestCache.get(folder),
+        coverage:
+          progress && progress.totalFiles > 0
+            ? {
+                searchable: progress.searchableFiles,
+                total: progress.totalFiles,
+                ready: progress.stage === "ready"
+              }
+            : null
+      };
+    },
+    getWorkingFolder: () => effectiveWorkingFolder(ctx, scope)?.path ?? null
+  };
+}

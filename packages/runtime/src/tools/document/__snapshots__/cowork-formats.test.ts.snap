@@ -1,0 +1,57 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`new formats (golden) > Numbers (bundled numbers-parser): one addressed sheet per table 1`] = `
+"[Sheet 1: Kalkulation · #Kalkulation!A1:B4]
+
+| Row | A | B |
+| --- | --- | --- |
+| 1 | Posten | Betrag |
+| 2 | Server | 2450 |
+| 3 | Lizenzen | 13800 |
+| 4 | Summe | 16250 |"
+`;
+
+exports[`new formats (golden) > eml matches its golden extraction 1`] = `
+"[Section 1: Angebot Wartungsvertrag 2026 · #msg=1]
+
+Subject: Angebot Wartungsvertrag 2026
+From: Jürgen Müller <juergen@example.de>
+To: einkauf@example.de
+Date: Tue, 03 Mar 2026 09:15:00 +0100
+
+Guten Tag,
+anbei das Angebot für den Wartungsvertrag: 2.450 EUR netto pro Jahr.
+
+[attachment 1: Positionen.csv (text/csv, 1 KB) — ref msg=1&att=1]
+
+[Section 2: Attachment: Positionen.csv · #msg=1&att=1]
+
+[Sheet 1: Positionen.csv · #A1:B3]
+
+[utf-8 · delimiter ";" · decimal comma]
+| Row | A | B |
+| --- | --- | --- |
+| 1 | Position | Betrag |
+| 2 | Serverwartung | 1.800,00 |
+| 3 | Rufbereitschaft | 650,00 |"
+`;
+
+exports[`new formats (golden) > form matches its golden extraction 1`] = `
+"[Page 1: Antrag auf Homeoffice · #p=1]
+
+Antrag auf Homeoffice
+
+[form fields]
+Name (text) = "Petra Schmidt"
+Vollzeit (checkbox) = on"
+`;
+
+exports[`new formats (golden) > msg matches its golden extraction 1`] = `
+"[Section 1: Rückfrage zur Rechnung 4711 · #msg=1]
+
+Subject: Rückfrage zur Rechnung 4711
+From: Petra Schmidt <petra@example.de>
+To: Buchhaltung <buchhaltung@example.de>
+
+Hallo, ist die Rechnung 4711 über 2.450 EUR schon bezahlt?"
+`;

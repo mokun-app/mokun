@@ -1,0 +1,37 @@
+{
+  "colors": {
+    "#f5f3ee": "bg",
+    "#ffffff": "surface",
+    "#1a1a1c": "fg",
+    "#2d2d30": "fg-2",
+    "#6b6964": "muted",
+    "#e2dfd7": "border",
+    "#e8e5dd": "border-soft",
+    "#c96442": "accent",
+    "#4a7a3f": "success",
+    "#a83a2a": "danger",
+    "#2c4d6e": "oklch(from var(--accent) calc(l - 0.2) calc(c * 0.5) calc(h + 212))"
+  },
+  "fonts": {
+    "Source Serif 4": "display",
+    "Inter": "body",
+    "IBM Plex Mono": "mono"
+  },
+  "contexts": {
+    ".tag-keep": {
+      "color": "system(success-on, surface)"
+    },
+    ".tag-fix": {
+      "color": "system(warn-on, surface)"
+    },
+    ".tag-qw": {
+      "color": "system(on(oklch(from var(--accent) calc(l - 0.2) calc(c * 0.5) calc(h + 212))), surface)"
+    },
+    ".dim-evidence code": {
+      "color": "system(on(var(--border)), fg-2)"
+    },
+    ".list-head.qw": {
+      "#2c4d6e": "system(fg-2, oklch(from var(--accent) calc(l - 0.2) calc(c * 0.5) calc(h + 212)))"
+    }
+  }
+}

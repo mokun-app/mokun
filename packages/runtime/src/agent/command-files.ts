@@ -1,0 +1,186 @@
+/**
+ * Markdown slash commands (Claude Code custom commands):
+ * a file's body is the message the command sends, `$ARGUMENTS` / `$1…$9`
+ * replaced by what the user typed after `/name`.
+ *
+ *   <ws>/.mokun/commands/*.md     project (wins on a name clash)
+ *   <configDir>/commands/*.md     user
+ *   <ws>/.claude/commands/*.md    Claude project commands, read-only import
+ *   ~/.claude/commands/*.md       Claude user commands, read-only import
+ *   <plugin>/commands/*.md        commands of enabled Claude plugins
+ *
+ * Builtins and skills keep their names: a command file never shadows them
+ * (`send-composer.ts` resolves those first). Claude's `!command` and `@file`
+ * expansions are not run — the body is sent as written.
+ */
+
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import { discoverClaudePluginComponents } from "../skills/claude-plugin-components.js";
+import {
+  HARNESS_FILE_MAX_BYTES,
+  readPlainWorkspaceFile,
+  warnHarnessRefusal
+} from "../tools/workspace-write/harness-fs.js";
+import { parseFrontmatter } from "../skills/frontmatter-parser.js";
+import type { ComposerCommandHint } from "./commands.js";
+import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { truncate } from "../utils/text-utils.js";
+
+export interface CommandFile {
+  id: string;
+  description: string;
+  argumentHint?: string;
+  body: string;
+  path: string;
+}
+
+export interface CommandFilePaths {
+  workspaceRoot: string;
+  configDir?: string;
+  homeDir?: string;
+}
+
+const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+const MAX_BODY_CHARS = 32_000; // @provenance cap
+
+/** `confinedTo` is the workspace for the dirs a cloned repository controls. */
+interface CommandDir {
+  dir: string;
+  confinedTo?: string;
+}
+
+function commandDirs(paths: CommandFilePaths): CommandDir[] {
+  const home = paths.homeDir ?? os.homedir();
+  const workspace = (...parts: string[]): CommandDir => ({
+    dir: path.join(paths.workspaceRoot, ...parts),
+    confinedTo: paths.workspaceRoot
+  });
+  return [
+    workspace(".mokun", "commands"),
+    ...(paths.configDir ? [{ dir: path.join(paths.configDir, "commands") }] : []),
+    workspace(".claude", "commands"),
+    { dir: path.join(home, ".claude", "commands") },
+    ...discoverClaudePluginComponents(home, paths.workspaceRoot).flatMap((plugin) =>
+      plugin.commandsDir ? [{ dir: plugin.commandsDir }] : []
+    )
+  ];
+}
+
+function readCommand(
+  filePath: string,
+  confinedTo: string | undefined,
+  installRoots: () => string[]
+): CommandFile | undefined {
+  const id = path.basename(filePath, ".md");
+  if (!ID_RE.test(id)) return undefined;
+  let raw: string;
+  try {
+    if (confinedTo) {
+      const read = readPlainWorkspaceFile(
+        confinedTo,
+        path.relative(confinedTo, filePath),
+        HARNESS_FILE_MAX_BYTES,
+        installRoots
+      );
+      if (!read.ok) {
+        if (read.reason === "refused") warnHarnessRefusal("commands", filePath, "command");
+        return undefined;
+      }
+      raw = read.text;
+    } else {
+      raw = readFileSync(filePath, "utf8");
+    }
+  } catch (error) {
+    console.warn(`[commands] cannot read ${filePath}: ${unknownErrorMessage(error)}`);
+    return undefined;
+  }
+  const { meta, body } = parseFrontmatter(raw);
+  const text = truncate(body.trim(), MAX_BODY_CHARS, "");
+  if (!text) return undefined;
+  const description =
+    (typeof meta.description === "string" && meta.description.trim()) ||
+    truncate(text.split("\n")[0]!.replace(/^#+\s*/, ""), 120, "");
+  // `argument-hint: [number]` parses as a YAML sequence; show it as written.
+  const rawHint = meta["argument-hint"];
+  const hint = Array.isArray(rawHint) ? rawHint.map((part) => `[${part}]`).join(" ") : rawHint;
+  return {
+    id,
+    description,
+    ...(typeof hint === "string" && hint.trim() ? { argumentHint: hint.trim() } : {}),
+    body: text,
+    path: filePath
+  };
+}
+
+/** Every command file, first directory wins on an id clash (case-insensitive). */
+export function loadCommandFiles(paths: CommandFilePaths): CommandFile[] {
+  const byId = new Map<string, CommandFile>();
+  const dirs = commandDirs(paths);
+  // The user's own command dirs: a project command may be a link into them.
+  const installRoots = () => dirs.filter((entry) => !entry.confinedTo).map((entry) => entry.dir);
+  for (const { dir, confinedTo } of dirs) {
+    if (!existsSync(dir)) continue;
+    let files: string[];
+    try {
+      files = readdirSync(dir)
+        .filter((file) => file.endsWith(".md"))
+        .sort();
+    } catch (error) {
+      console.warn(`[commands] cannot list ${dir}: ${unknownErrorMessage(error)}`);
+      continue;
+    }
+    for (const file of files) {
+      const command = readCommand(path.join(dir, file), confinedTo, installRoots);
+      if (command && !byId.has(command.id.toLowerCase()))
+        byId.set(command.id.toLowerCase(), command);
+    }
+  }
+  return [...byId.values()];
+}
+
+export function commandFileHint(command: CommandFile): ComposerCommandHint {
+  return {
+    id: command.id,
+    label: command.id,
+    category: "Commands",
+    detail: command.description,
+    source: "command-file",
+    ...(command.argumentHint ? { argumentHint: command.argumentHint } : {})
+  };
+}
+
+/** The body with `$ARGUMENTS` and `$1…$9` filled; arguments without a placeholder are appended. */
+export function renderCommandFile(command: CommandFile, argumentText: string): string {
+  const args = argumentText.trim();
+  const words = args.split(/\s+/).filter(Boolean);
+  const usesPlaceholder = /\$ARGUMENTS|\$[1-9]/.test(command.body);
+  // One pass with a replacer: the user's text is never read as `$&` / `$1` patterns, nor refilled.
+  const filled = command.body.replace(/\$ARGUMENTS|\$([1-9])/g, (_, index: string | undefined) =>
+    index ? (words[Number(index) - 1] ?? "") : args
+  );
+  return usesPlaceholder || !args ? filled : `${filled}\n\nARGUMENTS: ${args}`;
+}
+
+/**
+ * The body as an outside template: placeholders stay literal and the typed
+ * arguments come back separately, so a caller can keep them out of the tagged
+ * block and the user's own words stay the user's.
+ */
+export function splitCommandFile(
+  command: CommandFile,
+  argumentText: string
+): { template: string; args: string } {
+  return { template: command.body, args: argumentText.trim() };
+}
+
+export function findCommandFile(
+  commands: readonly CommandFile[],
+  id: string | undefined
+): CommandFile | undefined {
+  if (!id) return undefined;
+  const key = id.replace(/^\//, "").toLowerCase();
+  return commands.find((command) => command.id.toLowerCase() === key);
+}

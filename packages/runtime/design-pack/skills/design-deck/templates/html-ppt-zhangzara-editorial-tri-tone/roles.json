@@ -1,0 +1,90 @@
+{
+  "colors": {
+    "#7a1f35": "accent",
+    "#f2d86a": "bg",
+    "#f6eddc": "bg",
+    "#f2b6c6": "color-mix(in oklab, oklch(from var(--accent) calc(min(l + 0.422 - 1.02 * clamp(0, (l - 0.7) * 100, 1), 0.9)) calc(min(c * 0.98, 0.09)) calc(h - 37)), var(--bg) 30%)"
+  },
+  "fonts": {
+    "Bricolage Grotesque": "body",
+    "Instrument Serif": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".s-cover": {
+      "var(--ink)": "system(on(var(--pink)), accent)"
+    },
+    ".s-cover .wordmark": {
+      "var(--burgundy)": "system(on(var(--pink)), accent)"
+    },
+    ".pill[style*=\"color:var(--pink)\"]": {
+      "var(--pink)": "system(on(var(--accent)), var(--pink))"
+    },
+    ".serif[style*=\"color: var(--pink)\"]": {
+      "var(--pink)": "system(on(var(--accent)), var(--pink))"
+    },
+    ".serif[style*=\"color:var(--pink)\"]": {
+      "var(--pink)": "system(on(var(--accent)), var(--pink))"
+    },
+    ".s-stat .figure": {
+      "var(--pink)": "system(on(var(--accent)), var(--pink))"
+    },
+    ".s-timeline .ribbon strong": {
+      "var(--pink)": "system(on(var(--accent)), var(--pink))"
+    },
+    ".s-quote .r .endorsements .num": {
+      "var(--pink)": "system(on(var(--accent)), var(--pink))"
+    },
+    ".s-closer .big": {
+      "var(--pink)": "system(on(var(--accent)), var(--pink))"
+    },
+    ".s-timeline .stop p": {
+      "opacity": "system(1, 0.8)"
+    },
+    ".s-quote .l .who small": {
+      "opacity": "system(1, 0.65)"
+    },
+    ".s-stat .breakdown .row .lbl": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-manifesto .left .mono": {
+      "style:opacity": "system(1, 0.6)",
+      "style:color": "fade(accent, 60%, opacity)"
+    },
+    ".s-closer .top .mono": {
+      "style:opacity": "system(1, 0.7)",
+      "style:color": "fade(accent-on, 70%, opacity)"
+    },
+    ".s-closer .top .mono span": {
+      "style:opacity": "system(1, 0.5)",
+      "style:color": "fade(accent-on, 50%, opacity)"
+    },
+    ".s-chart .r": {
+      "var(--ink)": "system(fg, accent)"
+    },
+    ".s-grid .c2, .s-grid .c4, .s-grid .c6, .s-grid .c8": {
+      "var(--burgundy)": "system(fg, accent)"
+    },
+    ".s-grid h2": {
+      "var(--burgundy)": "system(on(var(--pink)), accent)"
+    },
+    ".s-grid h2 em": {
+      "var(--navy)": "system(on(var(--pink)), accent)"
+    },
+    ".s-grid .mono[style*=\"color: var(--burgundy)\"]": {
+      "var(--burgundy)": "system(on(var(--pink)), accent)"
+    },
+    ".s-grid .card .num": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-chart .l .legend .item .cat": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-chart .r .xax": {
+      "opacity": "system(1, 0.6)"
+    },
+    ".s-chart .r .head .unit": {
+      "opacity": "system(1, 0.6)"
+    }
+  }
+}

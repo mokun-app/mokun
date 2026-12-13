@@ -1,0 +1,33 @@
+{
+  "colors": {
+    "#0c0e14": "bg",
+    "#14171f": "surface",
+    "#1c2030": "surface-warm",
+    "#eaecf3": "fg",
+    "#cdd6f4": "fg-2",
+    "#8b94ad": "muted",
+    "#262b3b": "border",
+    "#6ee7b7": "accent",
+    "#fbbf24": "warn",
+    "#f87171": "danger"
+  },
+  "fonts": {
+    "Inter": "display",
+    "-apple-system": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".pill.tier": {
+      "var(--accent)": "system(color-mix(in oklab, var(--accent), on(color-mix(in oklab, var(--bg), var(--accent) 15%)) 75%), accent)"
+    },
+    ".sev-1": {
+      "var(--danger)": "system(color-mix(in oklab, var(--danger), on(color-mix(in oklab, var(--bg), var(--danger) 15%)) 75%), danger)"
+    },
+    ".sev-2": {
+      "var(--warn)": "system(color-mix(in oklab, var(--warn), on(color-mix(in oklab, var(--bg), var(--warn) 15%)) 75%), warn)"
+    },
+    ".sev-3": {
+      "var(--accent)": "system(color-mix(in oklab, var(--accent), on(color-mix(in oklab, var(--bg), var(--accent) 15%)) 75%), accent)"
+    }
+  }
+}

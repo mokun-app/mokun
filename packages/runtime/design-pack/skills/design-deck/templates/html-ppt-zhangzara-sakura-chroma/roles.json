@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "#f1e6cb": "bg",
+    "#3a2516": "fg",
+    "#e54489": "accent",
+    "#3f8bc4": "accent-hover",
+    "#f09131": "accent-active",
+    "#e5392a": "danger",
+    "#3d9f47": "success",
+    "#f0bc2a": "warn",
+    "#e5d6b0": "color-mix(in oklab, var(--bg), var(--fg) 7%)",
+    "#0e0e0e": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "Albert Sans": "body",
+    "Big Shoulders Display": "display",
+    "JetBrains Mono": "mono",
+    "Noto Sans JP": "body"
+  },
+  "contexts": {
+    ".vbig[style*=\"color: var(--blue)\"]": {
+      "var(--blue)": "system(accent, accent-hover)"
+    },
+    ".s-catalogue .card .specs .row .k": {
+      "opacity": "system(1, 0.7)"
+    },
+    ".s-quote .qbody em": {
+      "var(--blue)": "system(accent, accent-hover)"
+    }
+  }
+}

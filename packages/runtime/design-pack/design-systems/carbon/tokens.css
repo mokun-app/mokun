@@ -1,0 +1,95 @@
+/* Carbon design tokens — values from https://github.com/carbon-design-system/carbon (Apache-2.0) at 4819231; arranged into Mokun's token roles. */
+:root {
+  --bg: #ffffff;
+  --surface: #f4f4f4;
+  --surface-warm: #e0e0e0;
+
+  --fg: #161616;
+  --fg-2: #525252;
+  --muted: #6f6f6f;
+  --meta: #8d8d8d;
+
+  --border: #c6c6c6;
+  --border-soft: #e0e0e0;
+
+  --accent: #0f62fe;
+  --accent-on: #ffffff;
+  --accent-hover: #0050e6;
+  --accent-active: #002d9c;
+
+  --success: #24a148;
+  --warn: #f1c21b;
+  --danger: #da1e28;
+
+  --font-display: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, ".SFNSText-Regular", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, ".SFNSText-Regular", sans-serif;
+  --font-mono: "IBM Plex Mono", Menlo, "DejaVu Sans Mono", "Bitstream Vera Sans Mono", Courier, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-2xl: 32px;
+  --text-3xl: 42px;
+  --text-4xl: 54px;
+
+  --leading-body: 1.5;
+  --leading-tight: 1.2;
+  --tracking-display: 0;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-12: 64px;
+  --space-20: 80px;
+
+  --section-y-desktop: 80px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 32px;
+
+  --radius-sm: 0;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 9999px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 2px 6px rgba(0, 0, 0, 0.3);
+
+  --focus-ring: inset 0 0 0 2px #0f62fe;
+
+  --motion-fast: 70ms;
+  --motion-base: 150ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+
+  --container-max: 1584px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #161616;
+  --surface: #262626;
+  --surface-warm: #393939;
+
+  --fg: #f4f4f4;
+  --fg-2: #c6c6c6;
+  --muted: #a8a8a8;
+  --meta: #8d8d8d;
+
+  --border: #525252;
+  --border-soft: #393939;
+
+  --success: #42be65;
+  --danger: #fa4d56;
+
+  --elev-raised: 0 2px 6px rgba(0, 0, 0, 0.8);
+
+  --focus-ring: inset 0 0 0 2px #ffffff;
+}

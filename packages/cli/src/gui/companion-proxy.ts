@@ -1,0 +1,220 @@
+// ── The phone's way to the runtime that hosts its chat ─────────────────────
+// The phone talks to the gateway only (TLS, pairing, audit, lockout live there,
+// `companion-gateway.ts`), which hosts no conversation: every chat has one writer on
+// the Mac. The gateway forwards a paired phone's calls — HTTP and WebSocket — to the
+// loopback listener that runtime published in its lease, with the lease's token in
+// place of the phone's:
+// - `/code/<projectId>/…` to the code runtime of that repo, while "Allow code chats
+//   from the iPhone" is on (read per request and per frame of an open socket);
+// - every other `/api/…` route and the root socket to the Mac's chat runtime. The
+//   gateway's own routes (`/health`, `/api/companion/…`) and the actions it answers
+//   itself (`COMPANION_GATEWAY_METHODS`) stay here; every other route and socket,
+//   and anything a client other than a paired phone asks for, is refused.
+// A chat runtime that is not running is asked for through the wake queue.
+import type { IncomingMessage, ServerResponse } from "node:http";
+import type { RawData } from "ws";
+
+import {
+  COMPANION_GATEWAY_METHODS,
+  noteSuppressedError,
+  readIpcActionBody,
+  type IpcClientIdentity,
+  type IpcRouteExtension,
+  type IpcRouteServer
+} from "@mokun/runtime";
+
+import {
+  actionMethodOf,
+  bridgeSocket,
+  forwardHttp,
+  sendJson,
+  type ProxyAuditEvent,
+  type ProxyLeg
+} from "./companion-proxy-transport.js";
+import {
+  findPhoneListenerLease,
+  type PhoneListenerLease,
+  type PhoneListenerMode
+} from "./lease.js";
+import { probeIncumbentHealth, type IncumbentHealthProbe } from "./lockfile-reaper.js";
+
+export const CODE_PROXY_PREFIX = "/code/";
+
+/** `hashWorkspace` output: sixteen hex digits. */
+const PROJECT_ID = /^[0-9a-f]{16}$/;
+
+export interface ProxyTarget {
+  mode: PhoneListenerMode;
+  projectId: string;
+  /** What the hosting runtime is asked for, query included. */
+  upstream: string;
+  /** The path the hosting runtime serves, without the query. */
+  rest: string;
+}
+
+/** The routes a phone may reach on the hosting runtime (its listener serves nothing else). */
+function isForwardedPath(target: ProxyTarget): boolean {
+  // The microphone route is for clients without on-device recognition; a phone recognizes on its own.
+  const api =
+    target.rest.startsWith("/api/") &&
+    !target.rest.startsWith("/api/companion/") &&
+    !target.rest.startsWith("/api/speech/talk/");
+  // The chat runtime's `/health` would shadow the companion's own, which names its endpoints.
+  return api || (target.mode === "code" && target.rest === "/health");
+}
+
+/**
+ * `/code/<projectId>/<rest>?<query>` as a request to that code runtime, any other URL as
+ * one to the chat runtime (`chatProjectId`); null for a malformed URL or project id.
+ */
+export function parseProxyTarget(
+  rawUrl: string | undefined,
+  chatProjectId: string
+): ProxyTarget | null {
+  const raw = rawUrl ?? "/";
+  let url: URL;
+  try {
+    url = new URL(raw, "http://proxy.invalid");
+  } catch (error) {
+    noteSuppressedError("companion-proxy.parse", error, "probe");
+    return null;
+  }
+  // Decided on the URL as sent: a `/code/` URL that normalizes elsewhere is refused, not rerouted.
+  if (!raw.startsWith(CODE_PROXY_PREFIX)) {
+    return {
+      mode: "chat",
+      projectId: chatProjectId,
+      rest: url.pathname,
+      upstream: `${url.pathname}${url.search}`
+    };
+  }
+  const match = /^\/code\/([^/]+)(\/.*)?$/.exec(url.pathname);
+  const projectId = match?.[1] ?? "";
+  if (!PROJECT_ID.test(projectId)) return null;
+  const rest = match?.[2] ?? "/";
+  return { mode: "code", projectId, rest, upstream: `${rest}${url.search}` };
+}
+
+export type ProxyRefusal =
+  | { status: 403; body: { error: "code_chats_disabled" } }
+  | {
+      status: 503;
+      body: { error: "runtime_not_running" | "runtime_unhealthy"; projectId: string };
+    };
+
+export interface CompanionProxyHost {
+  allowCodeChats(): boolean;
+  /** The chat runtime's workspace hash: it serves the chat workspace the phone runtime runs in. */
+  chatProjectId: string;
+  /** Asks the Mac app for the chat runtime (the wake queue). */
+  wakeChat(): void;
+  /** Test seam — production uses `findPhoneListenerLease`. Defaults to the lease directory; injectable for tests. */
+  findLease?: (projectId: string, mode: PhoneListenerMode) => PhoneListenerLease | null;
+  probe?: (lease: PhoneListenerLease) => Promise<IncumbentHealthProbe>;
+  /** Connection and approval audit (the companion audit log). */
+  audit?: (event: ProxyAuditEvent) => void;
+}
+
+/**
+ * How long a healthy answer from a hosting runtime is trusted before it is probed again.
+ * @provenance design
+ */
+const HEALTH_TTL_MS = 10_000;
+
+type Resolved = { leg: ProxyLeg } | { refusal: ProxyRefusal };
+
+export function createCompanionProxy(host: CompanionProxyHost): IpcRouteExtension {
+  const healthy = new Map<string, number>();
+  const findLease = host.findLease ?? findPhoneListenerLease;
+  const probe =
+    host.probe ?? ((lease) => probeIncumbentHealth({ port: lease.port, authToken: lease.token }));
+  const legOf = (target: ProxyTarget, lease: PhoneListenerLease): ProxyLeg => ({
+    lease,
+    upstream: target.upstream,
+    label: target.mode === "chat" ? "chat" : `code ${target.projectId}`,
+    allowed: target.mode === "chat" ? () => true : () => host.allowCodeChats(),
+    audit: host.audit
+  });
+
+  async function resolve(target: ProxyTarget): Promise<Resolved> {
+    const { projectId, mode } = target;
+    if (mode === "code" && !host.allowCodeChats()) {
+      return { refusal: { status: 403, body: { error: "code_chats_disabled" } } };
+    }
+    const lease = findLease(projectId, mode);
+    if (!lease) {
+      if (mode === "chat") host.wakeChat();
+      return { refusal: { status: 503, body: { error: "runtime_not_running", projectId } } };
+    }
+    const key = `${lease.port}:${lease.token}`;
+    if ((healthy.get(key) ?? 0) > Date.now()) return { leg: legOf(target, lease) };
+    const health = await probe(lease);
+    // A live lease whose runtime is too busy to answer in time (a turn starting, a large
+    // load) is still the owner: forward and let the request wait, without trusting it longer.
+    if (health.timedOut) return { leg: legOf(target, lease) };
+    if (!health.ok || !health.compatible) {
+      healthy.delete(key);
+      return { refusal: { status: 503, body: { error: "runtime_unhealthy", projectId } } };
+    }
+    healthy.set(key, Date.now() + HEALTH_TTL_MS);
+    return { leg: legOf(target, lease) };
+  }
+
+  return {
+    http: async (req, res, url, identity, server) => {
+      const target = parseProxyTarget(req.url ?? url.pathname, host.chatProjectId);
+      // The gateway's own route; it serves nothing else of a runtime, and only a phone is forwarded.
+      if (target?.mode === "chat" && target.rest === "/health") return false;
+      if (!target || identity.kind !== "device" || !isForwardedPath(target)) {
+        sendJson(res, 404, { error: "Not found" });
+        return true;
+      }
+      if (target.rest === "/api/action" && req.method === "POST") {
+        await forwardAction(req, res, identity, server, target, resolve);
+        return true;
+      }
+      const resolved = await resolve(target);
+      if ("refusal" in resolved) sendJson(res, resolved.refusal.status, resolved.refusal.body);
+      else forwardHttp(resolved.leg, req, res, identity);
+      return true;
+    },
+    websocket: (ws, req, identity) => {
+      const target = parseProxyTarget(req.url, host.chatProjectId);
+      if (!target || identity.kind !== "device") {
+        ws.close(4403, "Forbidden");
+        return true;
+      }
+      const queued: Array<{ data: RawData; isBinary: boolean }> = [];
+      ws.on("message", (data, isBinary) => queued.push({ data, isBinary }));
+      void resolve(target).then((resolved) => {
+        if ("refusal" in resolved) {
+          ws.close(resolved.refusal.status === 403 ? 4403 : 4503, resolved.refusal.body.error);
+        } else {
+          bridgeSocket(resolved.leg, ws, req, identity, queued);
+        }
+      });
+      return true;
+    }
+  };
+}
+
+/** An action call: answered here when it is one of the companion's own, else relayed as read. */
+async function forwardAction(
+  req: IncomingMessage,
+  res: ServerResponse,
+  identity: IpcClientIdentity,
+  server: IpcRouteServer,
+  target: ProxyTarget,
+  resolve: (target: ProxyTarget) => Promise<Resolved>
+): Promise<void> {
+  const body = await readIpcActionBody(req, res);
+  if (body === null) return;
+  const method = actionMethodOf(body)?.method;
+  if (target.mode === "chat" && method !== undefined && COMPANION_GATEWAY_METHODS.has(method)) {
+    await server.answerAction(body);
+    return;
+  }
+  const resolved = await resolve(target);
+  if ("refusal" in resolved) sendJson(res, resolved.refusal.status, resolved.refusal.body);
+  else forwardHttp(resolved.leg, req, res, identity, body);
+}

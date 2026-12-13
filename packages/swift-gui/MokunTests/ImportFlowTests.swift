@@ -1,0 +1,115 @@
+import XCTest
+@testable import Mokun
+
+final class ImportModelsTests: XCTestCase {
+    private func decodePreview(_ json: String) throws -> ImportPreview {
+        try JSONDecoder().decode(ImportPreview.self, from: Data(json.utf8))
+    }
+
+    private let sample = """
+    {"previewId":"p1","app":"chatgpt","sorted":true,
+     "profile":{"preferredName":"Alex","aboutUser":"Designer in Berlin"},
+     "style":{"answerLength":"brief","answerEmoji":false},
+     "memories":[
+       {"id":"m1","text":"Works on a design system","category":"context","date":"2025-03-14T00:00:00.000Z",
+        "flags":{"secret":false,"past":false},"defaultKeep":true},
+       {"id":"m2","text":"Key is abc","flags":{"secret":true,"past":false},"defaultKeep":false},
+       {"id":"m3","text":"Old plan","flags":{"secret":false,"past":false,"supersededBy":"m1"},"defaultKeep":true},
+       {"id":"m4","text":"Trip next week","flags":{"secret":false,"past":true},"defaultKeep":true}],
+     "projects":[{"id":"pr1","name":"Redesign","hasInstructions":true,"fileCount":2,"conversationCount":4}],
+     "looseConversations":{"count":10,"earliest":"2024-01-05T10:00:00.000Z","latest":"2025-05-20T10:00:00.000Z"},
+     "customInstructions":"Be brief.","skipped":1}
+    """
+
+    func testAPreviewDecodesFromTheWire() throws {
+        let preview = try decodePreview(sample)
+        XCTAssertEqual(preview.app, .chatgpt)
+        XCTAssertEqual(preview.memories.count, 4)
+        XCTAssertEqual(preview.totalChats, 14)
+        XCTAssertEqual(preview.profile?.preferredName, "Alex")
+    }
+
+    func testAnAppFromANewerRuntimeReadsAsOther() throws {
+        XCTAssertEqual(try JSONDecoder().decode([ImportApp].self, from: Data("[\"open-webui\",\"someday\"]".utf8)), [.openWebui, .other])
+    }
+
+    func testTheDraftTicksOnlyWhatMayStay() throws {
+        let draft = ImportReviewDraft(preview: try decodePreview(sample))
+        XCTAssertEqual(draft.rows.map(\.keep), [true, false, false, true])
+        XCTAssertEqual(draft.keptRows.map(\.id), ["m1", "m4"])
+        XCTAssertTrue(draft.rows[1].isLocked)
+        XCTAssertEqual(draft.selectedProjectIds, ["pr1"])
+    }
+
+    func testALockedRowStaysOutEvenWhenTicked() throws {
+        var draft = ImportReviewDraft(preview: try decodePreview(sample))
+        draft.rows[1].keep = true
+        XCTAssertFalse(draft.keptRows.contains { $0.id == "m2" })
+    }
+
+    func testEmptiedTextAndBlankProfileFieldsAreNotSent() throws {
+        var draft = ImportReviewDraft(preview: try decodePreview(sample))
+        draft.rows[0].text = "   "
+        XCTAssertEqual(draft.keptRows.map(\.id), ["m4"])
+        draft.preferredName = " "
+        draft.aboutUser = ""
+        XCTAssertNil(draft.profile?.preferredName)
+        XCTAssertNil(draft.profile?.aboutUser)
+        draft.responseInstructions = "Be brief."
+        XCTAssertEqual(draft.profile?.responseInstructions, "Be brief.")
+    }
+
+    func testRemovingAChipDropsOnlyThatStyleField() throws {
+        var draft = ImportReviewDraft(preview: try decodePreview(sample))
+        XCTAssertEqual(draft.chips.count, 2)
+        draft.remove(.length(.brief))
+        XCTAssertNil(draft.style.answerLength)
+        XCTAssertEqual(draft.style.answerEmoji, false)
+        XCTAssertEqual(draft.chips, [.emoji(false)])
+    }
+
+    func testTheCommitCarriesOnlyTheReviewedChoice() throws {
+        var request = ImportCommitRequest(previewId: "p1")
+        request.memories = [(id: "m1", text: "Edited")]
+        request.projectIds = ["pr1"]
+        request.chats = .leaveOut
+        request.profile = ImportProfile(preferredName: "Alex")
+        request.style = ImportStyle()
+        request.learn = (provider: "lmstudio", model: "acme")
+        let wire = request.wireParams
+        XCTAssertEqual(wire["chats"] as? String, "none")
+        XCTAssertEqual((wire["memories"] as? [[String: String]])?.first?["text"], "Edited")
+        XCTAssertEqual((wire["profile"] as? [String: Any])?["preferredName"] as? String, "Alex")
+        XCTAssertNil(wire["style"], "an emptied style is not sent")
+        XCTAssertNil(wire["rememberGeneralChats"])
+        XCTAssertEqual((wire["learn"] as? [String: String])?["provider"], "lmstudio")
+    }
+
+    func testStatusDecodesBatchesAndLearning() throws {
+        let json = """
+        {"batches":[{"batchId":"b1","app":"claude","createdAt":"2026-12-10T09:30:00.000Z",
+                     "counts":{"memories":5,"projects":2,"chats":11}}],
+         "learning":{"batchId":"b1","done":3,"total":11}}
+        """
+        let status = try JSONDecoder().decode(ImportStatus.self, from: Data(json.utf8))
+        XCTAssertEqual(status.batches.first?.app, .claude)
+        XCTAssertNotNil(status.batches.first?.createdDate)
+        XCTAssertEqual(status.learning?.total, 11)
+    }
+
+    func testSessionRowsCarryTheirImportOrigin() throws {
+        let json = #"{"id":"s1","updatedAt":1,"importedFrom":{"app":"gemini","batchId":"b9"}}"#
+        let row = try JSONDecoder().decode(SessionSummary.self, from: Data(json.utf8))
+        XCTAssertEqual(row.importedFrom?.assistant, .gemini)
+        XCTAssertEqual(row.importedFrom?.batchId, "b9")
+        let plain = try JSONDecoder().decode(SessionSummary.self, from: Data(#"{"id":"s2","updatedAt":1}"#.utf8))
+        XCTAssertNil(plain.importedFrom)
+    }
+
+    func testCountsReadAsANaturalListWithoutZeros() {
+        let text = ImportCountText.list(ImportCounts(memories: 5, projects: 0, files: 0, chats: 12))
+        XCTAssertTrue(text.contains("5"))
+        XCTAssertTrue(text.contains("12"))
+        XCTAssertFalse(text.contains("0 projects"))
+    }
+}

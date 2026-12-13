@@ -1,0 +1,9 @@
+{
+  "name": "Nord",
+  "category": "Open-source system",
+  "license": "MIT",
+  "repo": "nordtheme/nord",
+  "revision": "1cef71605416a222e57225b544540ce0fcec18d4",
+  "copyright": "Copyright (c) 2016-present Sven Greb",
+  "note": "Colors and their documented usages read from src/nord.css (nord0 to nord15, package version 0.2.1); the copyright line is shortened here, the verbatim license in LICENSE also names the author's contact address. The light/dark role assignment, the four tints derived by blending nord3 or nord4 into the page color (light border and metadata, dark muted and metadata), fonts, type scale, spacing, radii, shadows and motion are Mokun's pairing. Logos and the Nord wordmark are not used."
+}

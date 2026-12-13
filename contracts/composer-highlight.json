@@ -1,0 +1,112 @@
+{
+  "description": "Composer draft token highlighting shared by the Mac (ComposerTokenHighlight.swift) and Tauri (domain/composer-highlight.ts) clients. Offsets are UTF-16 code units. A #file reference is # at draft start or after whitespace plus the non-whitespace run after it, matching the #file popup trigger; #\"…\" (closing quote on the same line, no quote or newline inside) spans through the closing quote, for paths with whitespace. A leading /command stays plain text: its chip above the field already shows it.",
+  "cases": [
+    {
+      "name": "plain text",
+      "text": "hello world",
+      "tokens": []
+    },
+    {
+      "name": "a leading command stays plain (its chip shows it)",
+      "text": "/whiteboard draw a flow",
+      "tokens": []
+    },
+    {
+      "name": "file reference",
+      "text": "look at #src/app.ts please",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 8,
+          "length": 11
+        }
+      ]
+    },
+    {
+      "name": "file reference at draft start and after a newline",
+      "text": "#README.md\n#docs/a.md",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 0,
+          "length": 10
+        },
+        {
+          "kind": "file",
+          "start": 11,
+          "length": 10
+        }
+      ]
+    },
+    {
+      "name": "hash inside a word is not a reference",
+      "text": "C# and issue#12",
+      "tokens": []
+    },
+    {
+      "name": "bare hash and markdown heading stay plain",
+      "text": "# Title and #",
+      "tokens": []
+    },
+    {
+      "name": "command and file together",
+      "text": "/review #lib/x.ts",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 8,
+          "length": 9
+        }
+      ]
+    },
+    {
+      "name": "quoted file reference with spaces",
+      "text": "open #\"Kunden/Nordlicht GmbH/Angebot.docx\" now",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 5,
+          "length": 37
+        }
+      ]
+    },
+    {
+      "name": "unclosed quote falls back to the non-whitespace run",
+      "text": "#\"a b",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 0,
+          "length": 3
+        }
+      ]
+    },
+    {
+      "name": "quoted and plain references together",
+      "text": "see #\"x y\" and #z.md",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 4,
+          "length": 6
+        },
+        {
+          "kind": "file",
+          "start": 15,
+          "length": 5
+        }
+      ]
+    },
+    {
+      "name": "offsets are UTF-16 code units",
+      "text": "😀 #a.md",
+      "tokens": [
+        {
+          "kind": "file",
+          "start": 3,
+          "length": 5
+        }
+      ]
+    }
+  ]
+}

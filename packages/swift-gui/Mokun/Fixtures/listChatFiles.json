@@ -1,0 +1,40 @@
+{
+  "id": "fixture-listChatFiles",
+  "result": {
+    "success": true,
+    "sessionRoot": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/chats/session_preview",
+    "libraryRoot": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/library",
+    "entries": [
+      {
+        "path": "artifacts/weather/index.html",
+        "area": "session",
+        "absolutePath": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/chats/session_preview/artifacts/weather/index.html",
+        "size": 18234,
+        "modifiedAt": 1790000300000.5,
+        "promoted": true
+      },
+      {
+        "path": "library/budget/budget.xlsx",
+        "area": "library",
+        "absolutePath": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/library/budget/budget.xlsx",
+        "size": 9120,
+        "modifiedAt": 1790000200000,
+        "sourceSessionId": "session_other"
+      },
+      {
+        "path": "skill_output/deck.pptx",
+        "area": "session",
+        "absolutePath": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/chats/session_preview/skill_output/deck.pptx",
+        "size": 40211,
+        "modifiedAt": 1790000100000
+      },
+      {
+        "path": "uploads/report.pdf",
+        "area": "session",
+        "absolutePath": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/chats/session_preview/uploads/report.pdf",
+        "size": 120044,
+        "modifiedAt": 1790000000000
+      }
+    ]
+  }
+}

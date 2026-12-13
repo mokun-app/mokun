@@ -1,0 +1,100 @@
+/* Primer design tokens — values from https://github.com/primer/primitives (MIT) at 66e78d3; arranged into Mokun's token roles. */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f8fa;
+  --surface-warm: #eff2f5;
+
+  --fg: #1f2328;
+  --fg-2: #454c54;
+  --muted: #59636e;
+  --meta: #818b98;
+
+  --border: #d1d9e0;
+  --border-soft: #e6eaef;
+
+  --accent: #0969da;
+  --accent-on: #ffffff;
+  --accent-hover: #0550ae;
+  --accent-active: #033d8b;
+
+  --success: #1f883d;
+  --warn: #9a6700;
+  --danger: #cf222e;
+
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 32px;
+  --text-2xl: 40px;
+  --text-3xl: var(--text-2xl);
+  --text-4xl: var(--text-2xl);
+
+  --leading-body: 1.5;
+  --leading-tight: 1.25;
+  --tracking-display: 0;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+
+  --section-y-desktop: 80px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 32px;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 1px 1px rgba(37, 41, 46, 0.1), 0 3px 6px rgba(37, 41, 46, 0.12);
+
+  --focus-ring: inset 0 0 0 2px #0969da;
+
+  --motion-fast: 100ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.6, 0, 0.2, 1);
+
+  --container-max: 1280px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #0d1117;
+  --surface: #151b23;
+  --surface-warm: #212830;
+
+  --fg: #f0f6fc;
+  --fg-2: #d1d7e0;
+  --muted: #9198a1;
+  --meta: #656c76;
+
+  --border: #3d444d;
+  --border-soft: #262c36;
+
+  --accent: #1f6feb;
+  --accent-hover: #1158c7;
+  --accent-active: #0d419d;
+
+  --success: #3fb950;
+  --warn: #d29922;
+  --danger: #f85149;
+
+  --elev-raised: 0 1px 1px rgba(1, 4, 9, 0.4), 0 3px 6px rgba(1, 4, 9, 0.8);
+
+  --focus-ring: inset 0 0 0 2px #1f6feb;
+}

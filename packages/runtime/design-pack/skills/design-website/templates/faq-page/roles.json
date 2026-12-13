@@ -1,0 +1,22 @@
+{
+  "colors": {
+    "#fafafa": "bg",
+    "#1a1a1a": "fg",
+    "#0a0a0a": "oklch(from var(--fg) calc(l - .05) c h)",
+    "#555555": "fg-2",
+    "#666666": "muted",
+    "#999999": "meta",
+    "#e0e0e0": "border",
+    "#ffffff": "surface",
+    "#0066ff": "accent",
+    "#0052cc": "accent-hover"
+  },
+  "fonts": {
+    "-apple-system": "body",
+    "BlinkMacSystemFont": "body",
+    "Segoe UI": "body",
+    "Roboto": "body",
+    "sans-serif": "body"
+  },
+  "displaySelectors": ["h1", ".footer-cta h2"]
+}

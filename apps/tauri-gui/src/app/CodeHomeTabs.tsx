@@ -1,0 +1,197 @@
+/** The tabs and the menu of a code workspace's home (`CodeHomeHost`): each reads the runtime in front or says why not. */
+
+import { useState, type JSX, type ReactNode } from "react";
+import type { ChatStore, ShellChatView } from "../application/chat-store.js";
+import { INITIAL_INSPECTOR } from "../application/inspector-store.js";
+import type { ProjectHomeSection, ProjectHomeTab } from "../application/project-home.js";
+import type { SessionSummary } from "../application/session-store.js";
+import { platformCopy, type DesktopPlatform } from "../domain/capabilities.js";
+import { workspacePathKey } from "../domain/workspace-path.js";
+import { uiText } from "../i18n/ui-text.js";
+import { FilesPanel } from "../features/inspector/FilesPanel.js";
+import { HomeCard } from "../features/project-home/ProjectHomeParts.js";
+import { ProjectHomeChatsTab } from "../features/project-home/ProjectHomeChatsTab.js";
+import { ProjectHomeSectionPage } from "../features/project-home/ProjectHomeSectionPage.js";
+import type { ProjectGlance } from "../features/project-home/project-home-model.js";
+import type { CodeFolder } from "../features/sessions/code-project-tree.js";
+import { uiAction } from "../ui/actions/ui-actions.js";
+import type { MenuEntry } from "../ui/primitives/Menu.js";
+import type { ThemeMode } from "../ui/theme/tokens.js";
+import type { CodeHomeHostInput } from "./CodeHomeHost.js";
+import { sectionEntries } from "./ProjectHomeHost.js";
+import {
+  codeKnowledgeSection,
+  codeSettingsSection,
+  type CodeSectionEnv
+} from "./code-home-sections.js";
+import type { CodeHomeSupport } from "./use-code-tree-config.js";
+import { useGitChanges } from "./use-git-changes.js";
+import type { ProjectChatRows } from "./use-project-chat-rows.js";
+
+/** The Changes tab of the runtime in front: the inspector's own list over the repository. */
+export function CodeChangesTab(props: {
+  mode: ThemeMode;
+  chatStore: ChatStore;
+  view: ShellChatView;
+  onOpenFile: (path: string) => void;
+}): JSX.Element {
+  const [state, setState] = useState(INITIAL_INSPECTOR);
+  const git = useGitChanges(props.chatStore, props.view, "code", state, setState);
+  const [selected, setSelected] = useState<string | null>(null);
+  return (
+    <HomeCard mode={props.mode}>
+      <div style={{ minHeight: 320, display: "flex", flexDirection: "column" }}>
+        <FilesPanel
+          mode={props.mode}
+          files={state.gitFiles}
+          error={state.gitError}
+          notRepo={state.gitRepo === false}
+          loading={git.gitLoading}
+          selectedFileId={selected}
+          onSelectFile={setSelected}
+          onOpenFile={props.onOpenFile}
+          onDiscardFile={(path, untracked) => void git.discardFile(path, untracked)}
+          onDiscardHunk={(path, body) => void git.discardHunk(path, body)}
+          onReload={() => void git.loadGitChanges()}
+        />
+      </div>
+    </HomeCard>
+  );
+}
+
+export function menuEntries(input: {
+  platform: DesktopPlatform;
+  folder: CodeFolder;
+  support: CodeHomeSupport;
+  verdict: "allowed" | "working" | "asleep";
+  pinned: boolean;
+  onTogglePin: () => void;
+  onOpenInDesign: (() => void) | undefined;
+}): MenuEntry[] {
+  const { folder, support, verdict } = input;
+  const item = (id: string, label: string, icon: string, onSelect: () => void): MenuEntry => ({
+    kind: "item",
+    id,
+    label,
+    icon,
+    onSelect
+  });
+  const entries: MenuEntry[] = [
+    item(
+      "pin",
+      uiText(input.pinned ? "chatTree.unpin" : "chatTree.pin"),
+      "push-pin",
+      input.onTogglePin
+    )
+  ];
+  if (input.onOpenInDesign) {
+    const design = uiAction("design.open");
+    entries.push(item("design", design.label, design.glyph, input.onOpenInDesign));
+  }
+  entries.push(
+    item("reveal", platformCopy(input.platform).revealInFileManager, "arrow-square-out", () =>
+      support.onReveal(folder)
+    ),
+    item("copy-path", uiText("shell.switcher.copyWorkspacePath"), "copy", () =>
+      support.onCopyPath(folder)
+    ),
+    {
+      ...item("sleep", uiText("chatTree.code.sleep"), "moon", () => support.onSleep(folder)),
+      ...(verdict === "allowed"
+        ? {}
+        : {
+            disabled: true,
+            hint: uiText(
+              verdict === "working" ? "chatTree.code.working" : "chatTree.code.alreadyAsleep"
+            )
+          })
+    }
+  );
+  if (folder.recentId) {
+    entries.push(
+      { kind: "separator", id: "sep" },
+      item("remove", uiText("chatTree.code.remove"), "minus-circle", () => support.onRemove(folder))
+    );
+  }
+  return entries;
+}
+
+/** The Chats tab: the chat project home's own, over the folder's chats. */
+export function CodeChatsTab(props: {
+  input: CodeHomeHostInput;
+  folder: CodeFolder;
+  chats: SessionSummary[];
+  glance: ProjectGlance;
+  rows: ProjectChatRows;
+  /** The attached runtime has an approval mode to show; an asleep workspace has none. */
+  connected: boolean;
+  /** The overview's Instructions card: opens the file, or adds one when there is none. */
+  onEditInstructions: () => void;
+}): JSX.Element {
+  const { input, folder, rows } = props;
+  const { support, destinations, commands } = input;
+  return (
+    <ProjectHomeChatsTab
+      mode={input.theme}
+      project={{ id: workspacePathKey(input.root), name: folder.name }}
+      chats={props.chats}
+      activity={support.activity}
+      glance={props.glance}
+      fileCounts={NO_FILE_COUNTS}
+      renamingId={rows.renamingId}
+      composer={input.startComposer}
+      onStartChat={(request) => support.onStartChat(folder, request)}
+      onOpenChat={(id) => {
+        if (support.openChat(id)) return;
+        destinations.leave();
+        void commands.selectSession(id);
+      }}
+      onChatMenu={rows.openMenu}
+      onRename={rows.rename}
+      onCancelRename={rows.cancelRename}
+      approval={
+        props.connected
+          ? {
+              mode: input.view.approvalMode,
+              onSelect: (next) => void input.chatStore.setApprovalMode(next)
+            }
+          : undefined
+      }
+      glanceActions={{
+        onEditInstructions: props.onEditInstructions,
+        onShowFiles: () => destinations.selectHomeTab("changes"),
+        // The folder is the workspace itself: the overview never offers a gap to fill.
+        onAddWorkingFolder: () => undefined,
+        onAddReadOnlyFolder: () => undefined
+      }}
+    />
+  );
+}
+
+/** The Knowledge or Settings tab: the section list and the section, or the Start notice in its place. */
+export function CodeSectionTab(props: {
+  mode: ThemeMode;
+  tab: ProjectHomeTab;
+  section: ProjectHomeSection | undefined;
+  env: CodeSectionEnv;
+  notice: ReactNode;
+  onSelect: (section: ProjectHomeSection) => void;
+}): JSX.Element {
+  const { tab, section, env } = props;
+  return (
+    <ProjectHomeSectionPage
+      mode={props.mode}
+      label={uiText(`projectHome.tab.${tab}`)}
+      sections={sectionEntries(tab, "code")}
+      selection={section ?? "instructions"}
+      onSelect={props.onSelect}
+    >
+      {props.notice ??
+        (tab === "knowledge"
+          ? codeKnowledgeSection(section, env)
+          : codeSettingsSection(section, env))}
+    </ProjectHomeSectionPage>
+  );
+}
+
+const NO_FILE_COUNTS: ReadonlyMap<string, number> = new Map();

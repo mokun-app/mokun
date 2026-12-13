@@ -1,0 +1,18 @@
+/** Outcome prose in German (display catalog). */
+
+import type { OutcomeProseTable } from "./outcome-prose-en.js";
+
+export const OUTCOME_PROSE_DE: OutcomeProseTable = {
+  "outcome.results": (a) => (a.count === 1 ? "1 Ergebnis" : `${a.count} Ergebnisse`),
+  "outcome.matches": (a) => (a.count === 1 ? "1 Treffer" : `${a.count} Treffer`),
+  "outcome.files": (a) => (a.count === 1 ? "1 Datei" : `${a.count} Dateien`),
+  "outcome.entries": (a) => (a.count === 1 ? "1 Eintrag" : `${a.count} Einträge`),
+  "outcome.errors": (a) => (a.count === 1 ? "1 Fehler" : `${a.count} Fehler`),
+  "outcome.warnings": (a) => (a.count === 1 ? "1 Warnung" : `${a.count} Warnungen`),
+  "outcome.findings": (a) => (a.count === 1 ? "1 Befund" : `${a.count} Befunde`),
+  "outcome.records": (a) => (a.count === 1 ? "1 Datensatz" : `${a.count} Datensätze`),
+  "outcome.pages": (a) => (a.count === 1 ? "1 Seite" : `${a.count} Seiten`),
+  "outcome.checks_passed": "{passed} von {total} bestanden",
+  "outcome.checks_all_passed": "alle {total} bestanden",
+  "outcome.exit_code": "Exit {code}"
+};

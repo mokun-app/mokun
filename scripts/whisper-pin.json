@@ -1,0 +1,14 @@
+{
+  "version": "v1.9.4",
+  "license": "MIT",
+  "note": "Portable transcription tier (packages/runtime/src/tools/document/transcribe-whisper.ts). scripts/stage-whisper.mjs downloads the source tarball, verifies sourceSha256, builds whisper-cli statically on the target host, and stages it with the pinned model (sha256 = Hugging Face LFS digest at the pinned revision).",
+  "sourceUrl": "https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.4.tar.gz",
+  "sourceSha256": "57e280cee375ab02425b806ad5146b99f6eb9357e3c2b31357c8a6af2e2e44ae",
+  "model": {
+    "repo": "ggerganov/whisper.cpp",
+    "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+    "file": "ggml-base-q5_1.bin",
+    "sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+    "license": "MIT"
+  }
+}

@@ -1,0 +1,186 @@
+import type { ProviderToolDefinition } from "../provider/openai-compatible-gateway.js";
+import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
+import { withBrowserSurface } from "../tools/definitions/browser-pane-tools.js";
+import { withDeferredChatToolNotice } from "../tools/definitions/mcp-task-tools.js";
+import { resolveChatClientProfile } from "../tools/chat-tool-profiles.js";
+import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "./artifact-tool-names.js";
+import {
+  CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS,
+  CODE_MODE_NON_CODING_EXCLUSIONS
+} from "./code-surface-policy.js";
+import {
+  assembleProfileFilteredTools,
+  builtinControllerTools,
+  resolveMcpSurfacePolicy
+} from "./prepare-tools-assemble.js";
+import { buildToolDiagnostics } from "./prepare-tools-diagnostics.js";
+import { resolveAlwaysOnPins, resolveTurnPins } from "./prepare-tools-pins.js";
+import { selectMonotonicTools } from "./prepare-tools-select.js";
+import {
+  CHAT_SURFACE_SENTINEL,
+  CHAT_PROJECT_HISTORY_SENTINEL,
+  INITIAL_RERANK_REASON,
+  type PrepareControllerToolsContext,
+  type PrepareToolsResult
+} from "./prepare-tools-shared.js";
+
+export {
+  CHAT_SURFACE_SENTINEL,
+  INITIAL_RERANK_REASON,
+  COMPACTION_SURFACE_PRUNE_REASON,
+  summarizeMcpServers
+} from "./prepare-tools-shared.js";
+export type {
+  ToolDiagnostics,
+  PrepareControllerToolsContext,
+  PrepareToolsResult
+} from "./prepare-tools-shared.js";
+export { ARTIFACT_TOOL_NAMES } from "./artifact-tool-names.js";
+export { CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS } from "./code-surface-policy.js";
+
+/**
+ * Chat-project builtins. Combined with
+ * `CHAT_SURFACE_ARTIFACT_TOOL_SET` this is the exclusion owner for the code
+ * capability pool — tests must derive expected names from these sets, not a
+ * second hardcoded 75-name list.
+ */
+/** The chat builtins; the project-chat readers exist only in a dedicated chat project. */
+export function selectChatModeBuiltinTools<T extends { function: { name: string } }>(
+  tools: readonly T[],
+  isDedicatedChatProject: boolean
+): T[] {
+  return tools.filter(
+    (t) =>
+      isDedicatedChatProject ||
+      (t.function.name !== "list_project_chats" && t.function.name !== "read_project_chat")
+  );
+}
+
+/**
+ * The code-mode builtin capability pool: every builtin minus chat-project-only
+ * tools, chat artifact/Office renderers and the legacy frontdoors. One owner —
+ * the GUI surface and the live eval read the same pool.
+ */
+export function selectCodeModeBuiltinTools<T extends { function: { name: string } }>(
+  builtins: readonly T[]
+): T[] {
+  return builtins.filter(
+    (t) =>
+      !CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS.has(t.function.name) &&
+      !CODE_MODE_NON_CODING_EXCLUSIONS.has(t.function.name) &&
+      !CHAT_PROJECT_ONLY_TOOLS.has(t.function.name) &&
+      !CHAT_SURFACE_ARTIFACT_TOOL_SET.has(t.function.name)
+  );
+}
+
+export const CHAT_PROJECT_ONLY_TOOLS = new Set([
+  "list_project_documents",
+  "save_project_document",
+  "update_project_instructions",
+  "list_project_chats",
+  "read_project_chat"
+]);
+
+/** The surface's builtins: the chat builtins or the code capability pool; no per-query filtering. */
+function selectSurfaceBuiltinTools(
+  ctx: Pick<
+    PrepareControllerToolsContext,
+    "browserDeveloperMode" | "browserChromeEngine" | "chatDeferredToolNotice"
+  >,
+  isChatSurface: boolean,
+  isDedicatedChatProject: boolean
+): ProviderToolDefinition[] {
+  const surfaceToolsForMode = isChatSurface
+    ? withDeferredChatToolNotice(
+        selectChatModeBuiltinTools(BUILTIN_TOOLS, isDedicatedChatProject),
+        ctx.chatDeferredToolNotice
+      )
+    : selectCodeModeBuiltinTools(BUILTIN_TOOLS);
+  return withBrowserSurface(surfaceToolsForMode, {
+    developerMode: ctx.browserDeveloperMode,
+    chromeEngine: ctx.browserChromeEngine
+  });
+}
+
+export function prepareControllerTools(ctx: PrepareControllerToolsContext): PrepareToolsResult {
+  const { query, rerankReason = INITIAL_RERANK_REASON, workspaceSummary, mcpTools } = ctx;
+
+  const isChatSurface = workspaceSummary.includes(CHAT_SURFACE_SENTINEL);
+  const isDedicatedChatProject = workspaceSummary.includes(CHAT_PROJECT_HISTORY_SENTINEL);
+
+  const surfaceBuiltinTools = selectSurfaceBuiltinTools(ctx, isChatSurface, isDedicatedChatProject);
+
+  // A session passes its latched profile; direct callers (eval, tests) get the
+  // one their workspace summary declares.
+  const profile = ctx.clientToolProfile ?? resolveChatClientProfile(workspaceSummary);
+
+  // Present only when the user enabled sub-agents (latched per session); they
+  // follow the fixed builtin block, so its bytes never change.
+  const offeredSubAgentTools = ctx.subAgentTools ?? [];
+
+  const profileFilteredTools = assembleProfileFilteredTools({
+    builtinTools: builtinControllerTools(surfaceBuiltinTools, ctx.executeBuiltinTool),
+    offeredSubAgentTools,
+    mcpTools,
+    profile
+  });
+
+  const { disabledMcp, pinnedMcp, mcpAlwaysOnNames, lazyMcpEnabled, lazyFilteredTools } =
+    resolveMcpSurfacePolicy(ctx, profileFilteredTools);
+  const routerVisibleTools = lazyFilteredTools;
+
+  const availableCodeNames = new Set(routerVisibleTools.map((tool) => tool.name));
+  const alwaysOn = resolveAlwaysOnPins({
+    isChatSurface,
+    profile,
+    mcpTools,
+    routerVisibleTools,
+    mcpAlwaysOnNames,
+    availableCodeNames,
+    chatDeferredToolNames: ctx.chatDeferredToolNames
+  });
+  const turnPins = resolveTurnPins({
+    isChatSurface,
+    rerankReason,
+    query,
+    alwaysOn,
+    mcpAlwaysOnNames,
+    offeredSubAgentToolNames: offeredSubAgentTools.map((tool) => tool.name),
+    routerVisibleTools
+  });
+
+  const executableRouterTools = selectMonotonicTools({
+    ...turnPins,
+    routerVisibleTools,
+    isChatSurface,
+    rerankReason,
+    sessionExposedToolNames: ctx.sessionExposedToolNames
+  });
+  const visibleToolNames = executableRouterTools.map((t) => t.name);
+  const toolDiagnostics = buildToolDiagnostics(ctx, {
+    isChatSurface,
+    rerankReason,
+    visibleToolNames,
+    alwaysOn,
+    mcpAlwaysOnNames,
+    availableCodeNames,
+    disabledMcp,
+    pinnedMcp,
+    lazyMcpEnabled,
+    totalToolCount: routerVisibleTools.length
+  });
+
+  // Sub-agents get all tools — role-based filtering and goal-based reranking
+  // happens in sub-agent-executor.ts (which has the actual agentType and goal).
+  // No pre-ranking here to avoid double-reranking and unintended tool drops.
+  return {
+    routerTools: executableRouterTools,
+    exposedToolNames: executableRouterTools.map((tool) => tool.name),
+    // MCP the user pinned or the session loaded stays on a sub-agent's wire
+    // whatever its goal (host declaration — never a server-name guess).
+    subAgentTools: routerVisibleTools.map((tool) =>
+      mcpAlwaysOnNames.has(tool.name) ? { ...tool, pinned: true } : tool
+    ),
+    toolDiagnostics
+  };
+}

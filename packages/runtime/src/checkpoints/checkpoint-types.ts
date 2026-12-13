@@ -1,0 +1,146 @@
+/**
+ * Public shapes of the checkpoint plane (results, coverage verdicts, options)
+ * and the persisted run manifest.
+ */
+
+import type { CheckpointFileEntry } from "./checkpoint-entry.js";
+
+export interface CheckpointManifest {
+  runId: string;
+  label: string;
+  startedAt: number;
+  /**
+   * The conversation whose submit opened this run. Undo / rewind of one chat
+   * only ever walks its own runs; runs written before sessions were stamped
+   * carry none and stay visible to every chat (the old shared behaviour).
+   */
+  sessionId?: string;
+  files: CheckpointFileEntry[];
+  /** True when the run also executed shell commands / other uncheckpointed mutations. */
+  shellRan?: boolean;
+  /** Extra write roots (absolute) that absolute entry paths may live under. */
+  roots?: string[];
+  /** The user's own change, not the agent's: undone only while its path still holds what it wrote. */
+  user?: true;
+  /** What a user change was (absent on runs written before it was stamped). */
+  change?: UserChangeKind;
+}
+
+/**
+ * What a user's own change to a file was. An `undo` / `redo` run restores the
+ * file's earlier state and is read back as a step of the file's history
+ * (`checkpoint-file-history.ts`), not as a change of its own. A `quick` edit is
+ * the model's small change to a selection, written through the user-write path
+ * while no turn runs (`design/design-quick-edit.ts`): history lists it as a run
+ * of the model.
+ */
+export type UserChangeKind = "edit" | "tweak" | "restore" | "undo" | "redo" | "quick";
+
+/** How a user's own change (not the agent's) joins the checkpoint plane. */
+export interface UserWriteIntent {
+  label: string;
+  /** Consecutive changes with the same key share one run (default: each change is its own). */
+  coalesceKey?: string;
+  /** The conversation's agent run is active: the change gets a run beside it. */
+  duringRun: boolean;
+  /** The text the change writes to the file; with it, undoing the change refuses once a later write replaced it. */
+  writes?: string;
+  /** What the change is; stamped on the run that records it. */
+  change?: UserChangeKind;
+}
+
+export interface CheckpointRunInfo {
+  runId: string;
+  label: string;
+  startedAt: number;
+  sessionId?: string;
+  fileCount: number;
+}
+
+export interface RewindResult {
+  runId: string;
+  label: string;
+  restored: string[];
+  deleted: string[];
+  errors: string[];
+  /** The run also ran shell commands whose file changes were not undone. */
+  shellRan: boolean;
+  /** Some restorable entries failed; the run was KEPT with just those entries. */
+  incomplete?: boolean;
+}
+
+export interface RevertFileResult {
+  runId: string;
+  relPath: string;
+  /** "restored" = pre-image written back, "deleted" = file the run created. */
+  outcome: "restored" | "deleted";
+  /** Every path the undo touched (a move is undone as a unit). */
+  paths: string[];
+  /** Files from the same run still holding agent changes. */
+  remainingFiles: number;
+}
+
+export interface RevertTransactionResult {
+  success: boolean;
+  runId: string;
+  restored: string[];
+  deleted: string[];
+  writtenPaths: string[];
+  conflicts: string[];
+  remainingFiles: number;
+  attemptsRemaining: number;
+  cause: string;
+  error?: string;
+}
+
+/**
+ * What a checkpoint call actually secured.
+ *  - `captured` — the pre-image (or the path's absence) is restorable.
+ *  - `untracked` — outside the checkpoint domain; nothing recorded or claimed.
+ *  - `failed` — the pre-image could not be secured (protected path, size cap,
+ *    read error); the caller must refuse a destructive change.
+ */
+export interface CheckpointCoverage {
+  status: "captured" | "untracked" | "failed";
+  path: string;
+  reason?: string;
+}
+
+export interface RecordBeforeWriteOptions {
+  /**
+   * Record nothing when the pre-image cannot be captured, so the caller can
+   * refuse the write (fail closed). Without it the path is still listed as
+   * unrestorable, which keeps rewind honest for writers that proceed anyway.
+   */
+  requireRestorable?: boolean;
+  /** Extra write roots (session working folder) whose paths are tracked too. */
+  writeRoots?: readonly string[];
+  /** Tags the entries for `settleCall` (prune what the call never changed). */
+  callId?: string;
+}
+
+/** Outcome of a checkpointed delete/move: whether the manager already performed it. */
+export interface CheckpointedMutation {
+  coverage: CheckpointCoverage;
+  /** True when the manager itself performed the mutation (relocation). */
+  performed: boolean;
+}
+
+/** One file a settled shell command changed (shell ghost snapshot observation). */
+export interface ShellObservedChange {
+  /** Absolute path of the changed file. */
+  absPath: string;
+  change: "created" | "modified" | "deleted";
+  /** Staged pre-image (absolute) — adopted into the run, not copied. */
+  preImage?: string;
+  /** Why no pre-image exists for a modified / deleted file. */
+  unrestorable?: string;
+}
+
+/** What recording one command's changes secured. */
+export interface ShellRecordResult {
+  /** Workspace paths the command changed (tracked by the checkpoint plane). */
+  changed: number;
+  /** Of those, restorable by Undo / rewind. */
+  undoable: number;
+}

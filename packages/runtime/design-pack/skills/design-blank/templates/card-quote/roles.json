@@ -1,0 +1,36 @@
+{
+  "colors": {
+    "#0a0a0a": "bg",
+    "#15140f": "surface",
+    "#ffffff": "fg",
+    "#fafaf7": "oklch(from var(--fg) calc(l - .015) c h)",
+    "#e9b94a": "accent",
+    "#c96442": "accent-hover",
+    "#e5e7eb": "border",
+    "#9ca3af": "meta",
+    "#3b82f6": "oklch(from var(--accent) l c h)"
+  },
+  "fonts": {
+    "ui-sans-serif": "body",
+    "system-ui": "body",
+    "Apple Color Emoji": "body",
+    "Segoe UI Emoji": "body",
+    "Segoe UI Symbol": "body",
+    "Noto Color Emoji": "body",
+    "Inter Tight": "body",
+    "Noto Sans SC": "body",
+    "sans-serif": "body",
+    "Noto Serif SC": "display",
+    "Georgia": "display",
+    "serif": "display",
+    "JetBrains Mono": "mono",
+    "ui-monospace": "mono",
+    "SFMono-Regular": "mono",
+    "Menlo": "mono",
+    "Monaco": "mono",
+    "Consolas": "mono",
+    "Liberation Mono": "mono",
+    "Courier New": "mono",
+    "monospace": "mono"
+  }
+}

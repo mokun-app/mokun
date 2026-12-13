@@ -1,0 +1,60 @@
+// ── Agent pause ─────────────────────────────────────────────────────────────
+// Two switches stop schedule and folder starts: the user's pause of the agent
+// (kept in the ledger, keyed by canonical root, source and name — a repository
+// file cannot pause or un-pause itself) and the app's `agentsPaused` setting.
+// `@`, Run now and test runs ignore both.
+// Resuming never catches up: before triggers come back on, every schedule
+// cursor moves to now, so the slots that passed while paused stay skipped.
+import { type AgentCatalogEntry } from "@mokun/runtime";
+
+import type { GuiRuntimeContext } from "../gui-runtime-context.js";
+import { agentOwnPaused, runProjectOf, scheduledAgents } from "./agent-catalog.js";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import { scheduleTriggerKey } from "./agent-scheduler.js";
+
+export function agentsPaused(ctx: Pick<GuiRuntimeContext, "settings">): boolean {
+  return ctx.settings.agentsPaused === true;
+}
+
+export function isAgentPaused(
+  ctx: Pick<GuiRuntimeContext, "settings">,
+  ledger: Pick<AgentRunLedger, "pausedOf">,
+  home: { root: string },
+  entry: Pick<AgentCatalogEntry, "source" | "name" | "paused">
+): boolean {
+  return agentsPaused(ctx) || agentOwnPaused(ledger, home.root, entry);
+}
+
+/** Move the schedule cursors of the matching agents (all when no name) to now. */
+export function advanceScheduleCursors(
+  ctx: GuiRuntimeContext,
+  only?: { name: string; root: string },
+  now: Date = new Date()
+): void {
+  const { ledger } = agentRunHub(ctx);
+  for (const { project, entry } of scheduledAgents(ctx)) {
+    const home = runProjectOf(ctx, project, entry);
+    if (only && (entry.name !== only.name || home.root !== only.root)) continue;
+    for (const trigger of entry.triggers ?? []) {
+      if (trigger.kind !== "schedule") continue;
+      ledger.setLastScheduledAt(
+        home.root,
+        entry.name,
+        scheduleTriggerKey(trigger),
+        now.toISOString()
+      );
+    }
+  }
+}
+
+/** The global switch moved: resuming skips what passed, and clients get the new status. */
+export function applyAgentsPauseChange(
+  ctx: GuiRuntimeContext,
+  previous: boolean,
+  next: boolean
+): void {
+  if (previous === next) return;
+  if (previous && !next) advanceScheduleCursors(ctx);
+  agentRunHub(ctx).rescanStatus();
+}

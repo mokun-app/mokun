@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["vite/client", "node"] },
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "../../../packages/runtime/src/types/gifenc.d.ts",
+    "../../../packages/runtime/src/types/subset-font.d.ts"
+  ]
+}

@@ -1,0 +1,141 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`faithful reading (golden) > csv matches its golden extraction 1`] = `
+"[Sheet 1: Buchungen.csv · #A1:C4]
+
+[windows-1252 · delimiter ";" · decimal comma]
+| Row | A | B | C |
+| --- | --- | --- | --- |
+| 1 | Datum | Empfänger | Betrag |
+| 2 | 02.01.2025 | Softwarehaus GmbH | 1.234,50 |
+| 3 | 15.01.2025 | Bürobedarf AG | 89,90 |
+| 4 | 20.01.2025 | Müller; Söhne | -12,00 |"
+`;
+
+exports[`faithful reading (golden) > docx matches its golden extraction 1`] = `
+"[Section 1: Rahmenvertrag Software · #section=1]
+
+# Rahmenvertrag Software
+Die jährlichen Lizenzkosten betragen 13.800 €[comment 0][^1].
+
+[Section 2: Leistungen · #section=2]
+
+# Leistungen
+
+[table=1]
+| Leistung | Preis |
+| --- | --- |
+| Support | 2.400 € |
+| Updates inklusive |  |
+
+[Section 3: Laufzeit · #section=3]
+
+## Laufzeit
+Der Vertrag läuft bis 31.12.2027.
+
+[Section 4: Headers, footers, notes and comments · #section=4]
+
+[footer] Seite 1
+[header] Rahmenvertrag – vertraulich
+[^1]: Netto, zzgl. MwSt.
+[comment 0 by Einkauf]: Preis prüfen"
+`;
+
+exports[`faithful reading (golden) > pdf matches its golden extraction 1`] = `
+"[Page 1: Jahresbericht 2025 · #p=1]
+
+Jahresbericht 2025
+
+Der Jahresbericht fasst die
+Ausgaben fuer Software und
+Hardware zusammen. Die Kosten
+fuer Lizenzen stiegen deutlich
+gegenueber dem Vorjahr an und
+werden im Budget beruecksichtigt.
+
+The annual report also covers
+maintenance agreements with the
+main vendors. Renewal dates are
+tracked by the procurement team
+and reviewed every quarter to
+avoid unplanned license costs.
+
+Kostenstellen
+
+| Posten | 2024 | 2025 |
+| --- | --- | --- |
+| Lizenzen | 12.500 | 13.800 |
+| Wartung | 4.100 | 4.350 |
+
+[Page 2: Anhang: Vertragsliste siehe Vertrag.docx · #p=2]
+
+Anhang: Vertragsliste siehe Vertrag.docx"
+`;
+
+exports[`faithful reading (golden) > pptx matches its golden extraction 1`] = `
+"[Slide 1: Budgetplanung 2026 · #slide=1]
+
+Budgetplanung 2026
+Lizenzkosten steigen um 10 %
+
+Speaker notes:
+Sprechernotiz: Verhandlung mit Anbieter im Q2.
+
+[Slide 2 · #slide=2]
+
+[table=1]
+| Posten | 2025 | 2026 |
+| --- | --- | --- |
+| Lizenzen | 13.800 | 15.180 |
+| Hardware | 7.200 | 6.900 |
+
+[Slide 3 · #slide=3]
+
+Chart: Kosten je Jahr
+[chart data table=2]
+| Category | 2025 | 2026 |
+| --- | --- | --- |
+| Lizenzen | 13800 | 15180 |
+| Hardware | 7200 | 6900 |"
+`;
+
+exports[`faithful reading (golden) > xlsx matches its golden extraction 1`] = `
+"[Sheet 1: Kosten · #Kosten!A1:F8]
+
+[1 formula cell(s) have no cached result — shown as =FORMULA (uncalculated)]
+| Row | A | B | C | D | E | F (hidden) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Kostenübersicht 2024–2025 |  |  |  |  |  |
+| 3 | Posten | 2024 | 2025 | Anteil | Stand | intern |
+| 4 | Hardware | 8,000.00 € | 7,200.00 € |  |  |  |
+| 5 | Lizenzkosten | 12,500.00 € | 13,800.00 € | 19% | 31.03.2025 |  |
+| 6 (hidden) | Quote | #DIV/0! |  |  |  |  |
+| 7 | Summe | 20500 | =C4+C5 |  |  |  |
+| 8 | Portal |  |  |  |  |  |
+
+[Sheet 2: Intern (hidden) · #Intern!A1:B2]
+
+[hidden sheet]
+| Row | A | B |
+| --- | --- | --- |
+| 1 | Notiz | Rabatt |
+| 2 | Rahmenvertrag | 0.05 |
+
+[Sheet 3: Plan 2026 · #'Plan 2026'!A1:B13]
+
+| Row | A | B |
+| --- | --- | --- |
+| 1 | Monat | Budget |
+| 2 | 2026-01 | 1000 |
+| 3 | 2026-02 | 2000 |
+| 4 | 2026-03 | 3000 |
+| 5 | 2026-04 | 4000 |
+| 6 | 2026-05 | 5000 |
+| 7 | 2026-06 | 6000 |
+| 8 | 2026-07 | 7000 |
+| 9 | 2026-08 | 8000 |
+| 10 | 2026-09 | 9000 |
+| 11 | 2026-10 | 10000 |
+| 12 | 2026-11 | 11000 |
+| 13 | 2026-12 | 12000 |"
+`;

@@ -1,0 +1,19 @@
+{
+  "colors": {
+    "#fafaf9": "bg",
+    "#1c1b1a": "fg",
+    "#6b6964": "muted",
+    "#e6e4e0": "border",
+    "#c96442": "accent",
+    "#ffffff": "surface",
+    "#f4f4f2": "surface-warm"
+  },
+  "fonts": {
+    "-apple-system": "body",
+    "system-ui": "body",
+    "sans-serif": "body",
+    "ui-monospace": "mono",
+    "monospace": "mono"
+  },
+  "displaySelectors": ["h1", "h2", ".topbar .brand"]
+}

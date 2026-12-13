@@ -1,0 +1,1488 @@
+<title>Ein Artefakt, drei Räume</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column with full-width compare rows; a sticky switch flips every comparison between Heute / Ziel / Nebeneinander. Colors are Mokun's own palette (contracts/palette.json). */
+:root{
+  --bg:#f6f2eb; --panel:#fffefc; --muted:#f6f2e8; --chrome:#fbfaf8; --sidebar:#fcfcfa;
+  --line:#d4c9b7; --line-soft:#e1d8c9;
+  --ink:#3e352b; --ink-2:#524a40; --ink-3:#6f675c;
+  --accent:#be742e; --accent-soft:#e5c68e; --accent-fill:#efb080; --on-accent:#3e352b;
+  --bad:#9a4132; --bad-soft:#f4e0d7; --good:#2a6840; --good-soft:#dcebdf; --warn:#77570f; --warn-soft:#f2e6c4;
+  --shadow:rgba(70,48,24,.16);
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --f-app:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171412; --panel:#27211f; --muted:#2f2925; --chrome:#2c2623; --sidebar:#211f1d;
+  --line:#5b4a41; --line-soft:#413732;
+  --ink:#e4d8c9; --ink-2:#c4b5a7; --ink-3:#a0958b;
+  --accent:#e19350; --accent-soft:#b88255; --accent-fill:#e19350; --on-accent:#171412;
+  --bad:#df7a65; --bad-soft:#3b2420; --good:#6bc285; --good-soft:#1d3125; --warn:#e3b855; --warn-soft:#382d16;
+  --shadow:rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171412; --panel:#27211f; --muted:#2f2925; --chrome:#2c2623; --sidebar:#211f1d;
+  --line:#5b4a41; --line-soft:#413732;
+  --ink:#e4d8c9; --ink-2:#c4b5a7; --ink-3:#a0958b;
+  --accent:#e19350; --accent-soft:#b88255; --accent-fill:#e19350; --on-accent:#171412;
+  --bad:#df7a65; --bad-soft:#3b2420; --good:#6bc285; --good-soft:#1d3125; --warn:#e3b855; --warn-soft:#382d16;
+  --shadow:rgba(0,0,0,.45); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.04;font-weight:700}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.15;font-weight:600}
+h3{font-size:1.08rem;font-weight:600;line-height:1.3}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+.eyebrow{font:600 11.5px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.lede{max-width:68ch;color:var(--ink-2);font-size:1.06rem}
+a{color:var(--accent)}
+
+/* hero */
+header.hero{padding-block:56px 32px;display:grid;gap:22px}
+.hero-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.stat{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px;display:grid;gap:4px;min-width:0}
+.stat b{font:600 2rem/1 var(--f-display);color:var(--bad);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--ink-2);line-height:1.4}
+.stat.good b{color:var(--good)}
+
+/* sticky switch */
+.switchbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
+.switchbar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--muted);border:1px solid var(--line-soft);border-radius:999px;padding:3px}
+.seg button{font:500 13.5px/1 var(--f-body);border:0;background:transparent;color:var(--ink-2);padding:8px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px var(--shadow)}
+.seg button:focus-visible,.chipbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.b{background:var(--bad)} .dot.a{background:var(--good)}
+.nav{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;margin-left:auto}
+.nav a{color:var(--ink-3);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+
+section{padding-block:56px 8px;display:grid;gap:22px}
+.sec-head{display:grid;gap:10px;max-width:780px}
+
+/* compare */
+.cmp{display:grid;gap:20px}
+html[data-view="before"] .v.after, html[data-view="after"] .v.before{display:none}
+html[data-view="both"] .cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:1020px){html[data-view="both"] .cmp{grid-template-columns:minmax(0,1fr)}}
+figure.v{margin:0;display:grid;gap:12px;align-content:start;min-width:0}
+.tag{display:inline-flex;align-items:center;gap:7px;font:600 11.5px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;justify-self:start}
+.tag.before{background:var(--bad-soft);color:var(--bad)}
+.tag.after{background:var(--good-soft);color:var(--good)}
+.only-before,.only-after{display:none}
+html[data-view="before"] .only-before, html[data-view="after"] .only-after, html[data-view="both"] .only-before, html[data-view="both"] .only-after{display:grid}
+
+/* svg map */
+.mapbox{background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:12px;overflow-x:auto}
+.mapbox svg{display:block;width:100%;min-width:620px;height:auto}
+.s-box{fill:var(--muted);stroke:var(--line);stroke-width:1.2}
+.s-box.ghost{fill:none;stroke-dasharray:5 4}
+.s-title{fill:var(--ink);font:600 19px var(--f-display)}
+.s-sub{fill:var(--ink-3);font:12px var(--f-body)}
+.s-lab{fill:var(--ink);font:600 12.5px var(--f-body)}
+.s-note{fill:var(--ink-3);font:11.5px var(--f-body)}
+.s-mono{fill:var(--ink-3);font:11px var(--f-mono)}
+.s-bad{stroke:var(--bad);stroke-width:2;fill:none}
+.s-good{stroke:var(--good);stroke-width:2.2;fill:none}
+.s-dash{stroke-dasharray:6 5}
+.s-fbad{fill:var(--bad)} .s-fgood{fill:var(--good)}
+.s-strip{fill:var(--good-soft);stroke:none}
+.s-lab-bad{fill:var(--bad);font:600 12px var(--f-body)}
+.s-lab-good{fill:var(--good);font:600 12px var(--f-body)}
+.legend{font-size:13.5px;color:var(--ink-2);display:flex;gap:8px 18px;flex-wrap:wrap}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--bad);vertical-align:middle;margin-right:6px}
+.legend i.d{border-top-style:dashed}
+.legend i.g{border-top-color:var(--good)}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:16px 18px;display:grid;gap:8px;align-content:start;min-width:0}
+.card .k{font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+.card.bad .k{color:var(--bad)} .card.good .k{color:var(--good)}
+.card p{font-size:14px;color:var(--ink-2)}
+.card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2);display:grid;gap:3px}
+
+/* app mockups */
+.moment{display:grid;gap:14px;padding:18px;background:color-mix(in srgb,var(--panel) 55%,var(--bg));border:1px solid var(--line-soft);border-radius:16px}
+.moment>header{display:grid;gap:4px}
+.moment>header p{color:var(--ink-2);font-size:14px;max-width:72ch}
+.win{border:1px solid var(--line);border-radius:11px;background:var(--panel);overflow:hidden;box-shadow:0 1px 2px var(--shadow),0 10px 28px -16px var(--shadow);font:12px/1.35 var(--f-app);color:var(--ink);position:relative;min-width:0}
+.win-bar{display:flex;align-items:center;height:30px;padding:0 10px;background:var(--chrome);border-bottom:1px solid var(--line-soft);position:relative}
+.lights{display:flex;gap:5px}
+.lights i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.modes{position:absolute;left:50%;transform:translateX(-50%);display:flex;background:var(--muted);border:1px solid var(--line-soft);border-radius:999px;padding:2px;font-size:11px}
+.modes b{font-weight:500;padding:2px 10px;border-radius:999px;color:var(--ink-3)}
+.modes b.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px var(--shadow)}
+.win-body{display:flex;min-height:300px}
+.pane{min-width:0;display:flex;flex-direction:column}
+.pane.chat{flex:0 0 36%;border-right:1px solid var(--line-soft);background:var(--panel);padding:10px;gap:8px}
+.pane.side{flex:0 0 27%;border-right:1px solid var(--line-soft);background:var(--sidebar);padding:9px 8px;gap:3px;font-size:11.5px}
+.pane.main{flex:1;background:var(--muted)}
+.tb{display:flex;gap:4px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line-soft);background:var(--chrome);flex-wrap:wrap}
+.tb .sp{flex:1}
+.tb .sep{width:1px;height:16px;background:var(--line-soft);margin:0 2px}
+.b{border:1px solid var(--line-soft);background:var(--panel);border-radius:6px;padding:2px 7px;color:var(--ink-2);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px}
+.b.ic{padding:2px 6px}
+.b.pri{background:var(--accent-fill);color:var(--on-accent);border-color:transparent;font-weight:600}
+.b.on{background:var(--accent-soft);color:var(--on-accent);border-color:transparent}
+.b.gone{background:transparent;border-style:dashed;color:var(--bad);text-decoration:line-through;opacity:.8}
+.b.route{background:transparent;border-style:dashed;color:var(--ink-3)}
+.b.route::after{content:"↗";font-size:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 8px;font-size:10.5px;line-height:17px;white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.mute{background:var(--muted);color:var(--ink-3);border:1px solid var(--line-soft)}
+.crumb{font-weight:600;font-size:11.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.crumb span{color:var(--ink-3);font-weight:400}
+.msg{border-radius:9px;padding:6px 8px;font-size:11px;color:var(--ink-2);max-width:92%}
+.msg.u{align-self:flex-end;background:var(--muted);border:1px solid var(--line-soft)}
+.msg.a{background:transparent;padding-left:0}
+.bar{height:6px;border-radius:3px;background:var(--line-soft);margin:4px 0}
+.fcard{border:1px solid var(--line-soft);border-radius:9px;padding:7px 8px;display:grid;gap:6px;background:var(--panel)}
+.fcard .nm{font-weight:600;font-size:11px;display:flex;gap:6px;align-items:center}
+.fcard .row{display:flex;gap:4px;flex-wrap:wrap}
+.page{margin:12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:8px;padding:14px;display:grid;gap:8px;position:relative;flex:1}
+.page .h{height:14px;width:62%;border-radius:4px;background:var(--ink-3);opacity:.55}
+.page .h2{height:8px;width:80%;border-radius:4px;background:var(--line)}
+.page .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.page .row3 i{height:46px;border-radius:6px;background:var(--muted);border:1px solid var(--line-soft)}
+.page .cta{width:84px;height:18px;border-radius:5px;background:var(--accent-fill)}
+.cpin{position:absolute;width:18px;height:18px;border-radius:50% 50% 50% 2px;background:var(--accent);color:var(--on-accent);font:600 10px/18px var(--f-body);text-align:center}
+.menu{position:absolute;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px -8px var(--shadow);padding:4px;min-width:150px;font-size:11px}
+.menu div{padding:3px 8px;border-radius:5px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+.menu div.hl{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.menu hr{border:0;border-top:1px solid var(--line-soft);margin:3px 0}
+.code{flex:1;padding:10px 12px;font:10.5px/1.6 var(--f-mono);color:var(--ink-3);background:var(--panel)}
+.code b{color:var(--accent);font-weight:400}
+.tree div{padding:3px 6px;border-radius:5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree .hd{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding-top:8px}
+.tree .sel{background:var(--accent-soft);color:var(--on-accent);font-weight:600}
+.tree .in{padding-left:16px}
+.grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;flex:1;align-content:start}
+.dcard{background:var(--panel);border:1px solid var(--line-soft);border-radius:8px;padding:6px;display:grid;gap:5px;font-size:10.5px;color:var(--ink-2)}
+.dcard i{height:44px;border-radius:5px;background:var(--muted);border:1px solid var(--line-soft)}
+.ghostnote{margin:12px 14px 0;border:1px dashed var(--bad);color:var(--bad);border-radius:8px;padding:6px 9px;font-size:11px}
+.scrim{position:absolute;inset:30px 0 0;background:color-mix(in srgb,var(--ink) 22%,transparent);display:grid;place-items:center;padding:14px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 40px -16px var(--shadow);width:min(360px,100%);padding:14px;display:grid;gap:9px;font-size:11.5px}
+.sheet h4{margin:0;font:600 13px var(--f-app)}
+.sheet .seg2{display:flex;background:var(--muted);border-radius:7px;padding:2px}
+.sheet .seg2 span{flex:1;text-align:center;padding:3px;border-radius:5px;color:var(--ink-3)}
+.sheet .seg2 span.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px var(--shadow)}
+.sheet .list{border:1px solid var(--line-soft);border-radius:8px;overflow:hidden}
+.sheet .list div{padding:5px 8px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sheet .list div:first-child{border-top:0}
+.sheet .list .sel{background:var(--accent-soft);color:var(--on-accent)}
+.sheet .grp{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.sheet .note{color:var(--ink-3);font-size:10.5px}
+.sheet .acts{display:flex;justify-content:flex-end;gap:6px}
+.radio{display:grid;grid-template-columns:14px 1fr;gap:2px 7px;align-items:start;padding:6px 8px;border:1px solid var(--line-soft);border-radius:8px}
+.radio.sel{border-color:var(--good);background:var(--good-soft)}
+.radio i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink-3);margin-top:2px}
+.radio.sel i{border:3.5px solid var(--good)}
+.radio small{grid-column:2;color:var(--ink-3);font-size:10.5px}
+.result{position:absolute;left:12px;right:12px;bottom:10px;border-radius:8px;padding:6px 9px;font-size:11px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.result.bad{background:var(--bad-soft);color:var(--bad)}
+.result.good{background:var(--good-soft);color:var(--good)}
+.notes{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px;color:var(--ink-2)}
+.notes li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:600 11px/1 var(--f-body);color:var(--panel);flex:0 0 auto}
+.before .n,.n.b{background:var(--bad)} .after .n,.n.a{background:var(--good)}
+.win .n{width:15px;height:15px;font-size:9px;vertical-align:middle}
+@media (max-width:640px){
+  .pane.chat,.pane.side{display:none}
+  .hero-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* matrix */
+.mx-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px}
+table.mx{border-collapse:collapse;width:100%;min-width:820px;font-size:13px}
+.mx th,.mx td{padding:9px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+.mx thead th{font:600 12px/1.3 var(--f-body);color:var(--ink-2);background:var(--chrome);position:sticky;top:0}
+.mx thead th small{display:block;font-weight:400;color:var(--ink-3)}
+.mx tbody th{font-weight:500;color:var(--ink);width:22%}
+.mx tr:last-child td,.mx tr:last-child th{border-bottom:0}
+.cell{display:grid;gap:3px}
+.cv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);line-height:1.35}
+.ico{flex:0 0 auto;width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;font:700 11px/1 var(--f-body)}
+.s-y .ico{background:var(--good-soft);color:var(--good)}
+.s-n .ico{background:var(--bad-soft);color:var(--bad)}
+.s-h .ico,.s-p .ico{background:var(--warn-soft);color:var(--warn)}
+.s-l .ico{background:var(--muted);color:var(--accent);border:1px solid var(--line-soft)}
+.s-x .ico{background:transparent;color:var(--ink-3)}
+.cv small{color:var(--ink-3);font-size:11.5px}
+.cell .arrow{color:var(--ink-3);font-size:11px;padding-left:24px}
+.mx-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-2)}
+.mx-sum{display:flex;gap:10px;flex-wrap:wrap}
+.mx-sum .pill{background:var(--panel);border:1px solid var(--line-soft);border-radius:999px;padding:6px 12px;font-size:13px}
+.mx-sum b{font-variant-numeric:tabular-nums}
+
+/* journeys */
+.journey{display:grid;gap:14px}
+.journey>header{display:grid;gap:4px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;position:relative;padding-bottom:14px}
+ol.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--f-body);background:var(--panel);border:1.5px solid var(--line);color:var(--ink-2);z-index:1}
+ol.steps li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:26px;bottom:0;width:1.5px;background:var(--line-soft)}
+.before ol.steps li::before{border-color:var(--bad);color:var(--bad)}
+.after ol.steps li::before{border-color:var(--good);color:var(--good)}
+.st{display:grid;gap:5px;font-size:14px;color:var(--ink-2);padding-top:2px;min-width:0}
+.st .where{font:600 10.5px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.loss,.gain{display:inline-flex;gap:6px;align-items:baseline;font-size:12.5px;border-radius:6px;padding:3px 8px;justify-self:start}
+.loss{background:var(--bad-soft);color:var(--bad)} .gain{background:var(--good-soft);color:var(--good)}
+.tally{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
+.tally span{border-radius:999px;padding:5px 11px;border:1px solid var(--line-soft);background:var(--panel)}
+.tally b{font-variant-numeric:tabular-nums}
+
+/* findings */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chipbtn{font:500 13px/1 var(--f-body);border:1px solid var(--line-soft);background:var(--panel);color:var(--ink-2);padding:7px 12px;border-radius:999px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flist{display:grid;gap:8px}
+.f{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px}
+.sev{width:9px;height:9px;border-radius:50%;margin-top:7px}
+.sev.hoch{background:var(--bad)} .sev.mittel{background:var(--warn)} .sev.niedrig{background:var(--line)}
+.f h3{font:600 14.5px/1.4 var(--f-body);letter-spacing:0}
+.f .meta{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.f .meta span{font-size:11.5px;border-radius:999px;padding:2px 8px;background:var(--muted);color:var(--ink-3);border:1px solid var(--line-soft)}
+.f .ev{grid-column:2;font:11.5px/1.5 var(--f-mono);color:var(--ink-3);word-break:break-word}
+
+/* plan */
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.stages{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;min-width:0}
+.stage .k{font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.stage ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--ink-2)}
+.stage .dies{border-top:1px dashed var(--line);padding-top:10px;font-size:13px;color:var(--ink-3)}
+.stage .dies b{color:var(--bad);font-weight:600}
+footer{padding-block:56px 64px;color:var(--ink-3);font-size:13px;display:grid;gap:6px}
+/* selection card, tiers, types, conflicts, widths */
+.selcard{position:absolute;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 26px -10px var(--shadow);padding:9px;display:grid;gap:7px;width:min(236px,72%);font-size:11px}
+.selcard .hd{display:flex;justify-content:space-between;gap:6px;font-weight:600}
+.selcard .hd span{font-weight:400;color:var(--ink-3)}
+.selcard .tabs{display:flex;gap:3px}
+.selcard .tabs span{padding:2px 8px;border-radius:5px;color:var(--ink-3)}
+.selcard .tabs span.on{background:var(--muted);color:var(--ink);font-weight:600}
+.selcard .ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.selcard .ctl div{border:1px solid var(--line-soft);border-radius:6px;padding:3px 6px;display:grid;gap:1px;min-width:0}
+.selcard .ctl small{color:var(--ink-3);font-size:9.5px}
+.selcard .field{border:1px solid var(--line-soft);border-radius:6px;padding:5px 7px;color:var(--ink-3);display:flex;justify-content:space-between;gap:6px}
+.selcard .more{color:var(--accent);font-size:10.5px}
+.selcard .foot{color:var(--ink-3);font-size:10px}
+.hl-el{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;position:relative}
+.handle{position:absolute;width:7px;height:7px;background:var(--panel);border:1.5px solid var(--accent);border-radius:2px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--ink-3);vertical-align:-1px;margin-right:3px}
+.panelghost{flex:0 0 22%;border-left:1px dashed var(--bad);display:grid;align-content:start;gap:4px;padding:10px 8px;color:var(--bad);font-size:10.5px;background:var(--bad-soft)}
+.tierlist{display:grid;gap:8px}
+.tier{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;background:var(--panel);border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink-2)}
+.tier .lv{font:600 11px/1.4 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--good);padding-top:3px}
+.tier h4{margin:0 0 2px;font:600 15px/1.35 var(--f-body);color:var(--ink)}
+.rule{border-left:3px solid var(--good);padding:8px 14px;background:var(--good-soft);color:var(--ink);border-radius:0 8px 8px 0;font-size:14.5px}
+.callout{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px;display:grid;gap:6px;font-size:14px;color:var(--ink-2)}
+.callout b{color:var(--ink)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.type{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
+.type dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:13.5px}
+.type dt{font:600 10.5px/1.7 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--good);white-space:nowrap}
+.type dd{margin:0;color:var(--ink-2)}
+.type .now{font-size:12.5px;background:var(--bad-soft);color:var(--bad);border-radius:7px;padding:6px 9px;line-height:1.45}
+.chgs{border:1px solid var(--line-soft);border-radius:8px;overflow:hidden}
+.chg{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:7px;align-items:center;padding:5px 8px;border-top:1px solid var(--line-soft)}
+.chg:first-child{border-top:0}
+.chg .k{font-weight:700;text-align:center}
+.chg.ok .k{color:var(--good)} .chg.cf{background:var(--warn-soft)} .chg.cf .k{color:var(--warn)} .chg.keep .k{color:var(--ink-3)}
+.chg small{display:block;color:var(--ink-3);font-size:10px}
+.pick{display:inline-flex;background:var(--panel);border:1px solid var(--line-soft);border-radius:6px;padding:1px}
+.pick span{padding:1px 6px;border-radius:5px;color:var(--ink-3);font-size:10px}
+.pick span.on{background:var(--accent-soft);color:var(--on-accent)}
+.widths{display:grid;gap:12px}
+.wrow{display:grid;gap:5px;min-width:0}
+.wrow .lbl{font-size:12.5px;color:var(--ink-3)}
+.wrow .win .tb{flex-wrap:nowrap;overflow:hidden}
+.cmpt td,.cmpt th{font-size:13px}
+.cmpt tbody th{width:28%}
+.verdict{display:grid;gap:8px;background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:16px 18px;font-size:14.5px;color:var(--ink-2)}
+.verdict b{color:var(--ink)}
+.src{font-size:13px;color:var(--ink-3)}
+/* board */
+.boardfx{flex:1;background-color:var(--muted);background-image:radial-gradient(var(--line-soft) 1px,transparent 1px);background-size:14px 14px;padding:16px 14px;display:grid;gap:16px;align-content:start;position:relative;min-height:250px}
+.flowrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tile{background:var(--panel);border:1px solid var(--line-soft);border-radius:7px;padding:5px;width:84px;display:grid;gap:4px;font-size:10px;color:var(--ink-2);position:relative;line-height:1.3}
+.tile i{height:50px;border-radius:4px;background:var(--muted);border:1px solid var(--line-soft);display:block}
+.tile.live{outline:2px solid var(--accent);outline-offset:2px}
+.tile.stack{box-shadow:4px -4px 0 -1px var(--panel),4px -4px 0 0 var(--line),8px -8px 0 -1px var(--panel),8px -8px 0 0 var(--line)}
+.tile.src{border-style:dashed;background:transparent}
+.tile.codet{border-color:var(--good);width:120px}
+.arr{color:var(--ink-3);font-size:14px}
+.sticky{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:7px 9px;font-size:10.5px;width:128px;transform:rotate(-1.5deg)}
+.frame{border:1px dashed var(--line);border-radius:10px;padding:16px 10px 10px;position:relative}
+.frame>.fl{position:absolute;top:-8px;left:10px;background:var(--muted);padding:0 5px;font-size:10px;color:var(--ink-3)}
+.zoombadge{position:absolute;right:10px;bottom:10px;font-size:10px;background:var(--panel);border:1px solid var(--line-soft);border-radius:6px;padding:2px 7px;color:var(--ink-3)}
+.zoomsteps{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.zs{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px;display:grid;gap:5px;align-content:start;font-size:14px;color:var(--ink-2)}
+.zs .k{font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.zs h4{margin:0;font:600 15px var(--f-body);color:var(--ink)}
+.zarrow{align-self:center;color:var(--ink-3);font-size:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.zoomsteps{grid-template-columns:minmax(0,1fr)}.zarrow{transform:rotate(90deg);justify-self:center}.two{grid-template-columns:minmax(0,1fr)}}
+.vpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vpair div{border:1px solid var(--line-soft);border-radius:8px;padding:6px;display:grid;gap:4px;font-weight:600;font-size:11px}
+.vpair div.on{border-color:var(--accent)}
+.vpair i{height:54px;border-radius:5px;background:var(--muted);border:1px solid var(--line-soft);display:block}
+.vpair small{font-weight:400;color:var(--ink-3);font-size:10px}
+.det summary{color:var(--accent);font-size:10.5px;list-style:none;cursor:pointer}
+.det summary::-webkit-details-marker{display:none}
+.det[open] .chgs{margin-top:6px}
+.strip{flex:0 0 19%;border-right:1px solid var(--line-soft);background:var(--sidebar);padding:8px;display:grid;gap:7px;align-content:start}
+.sth{display:grid;grid-template-columns:12px minmax(0,1fr);gap:4px;align-items:start;font-size:9.5px;color:var(--ink-3)}
+.sth i{aspect-ratio:16/9;border-radius:3px;background:var(--panel);border:1px solid var(--line-soft);display:block}
+.sth.on i{outline:2px solid var(--accent);outline-offset:1px}
+.notesbar{margin:0 12px 12px;border:1px solid var(--line-soft);border-radius:6px;padding:6px 8px;color:var(--ink-3);font-size:10.5px;background:var(--panel)}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px;align-content:start;flex:1}
+.sgrid .sth{grid-template-columns:minmax(0,1fr);text-align:center}
+.sgrid .drag i{transform:translate(6px,-6px) rotate(-2deg);box-shadow:0 8px 18px -6px var(--shadow);outline:2px solid var(--accent)}
+.sgrid .gapslot{border:2px dashed var(--accent);border-radius:4px;aspect-ratio:16/9}
+.wordtab td:first-child{color:var(--bad);font-family:var(--f-mono);font-size:12px}
+.wordtab td:last-child{color:var(--ink)}
+@media (max-width:640px){.tier{grid-template-columns:minmax(0,1fr)}.panelghost{display:none}}
+@media (prefers-reduced-motion:no-preference){.seg button,.chipbtn{transition:background .15s,color .15s}}
+</style>
+
+<header class="hero wrap">
+  <span class="eyebrow">Mokun · UX-Analyse · Design-Artefakte</span>
+  <h1>Ein Artefakt,<br>drei Räume</h1>
+  <p class="lede">Wie eine HTML-Seite, ein Deck oder ein Mockup zwischen Chat, Code und Design wandert, was in jedem Modus geht und wo der Faden reißt. Links steht der heutige Stand aus dem Code von Mac- und Tauri-Client, rechts das Zielbild. Oben kannst du jederzeit zwischen Heute, Ziel und Nebeneinander umschalten.</p>
+  <div class="hero-grid">
+    <div class="stat"><b>5 / 5</b><span>Übergänge zwischen den Modi sind Kopien. Kein einziger ist eine Verbindung.</span></div>
+    <div class="stat"><b>0</b><span>Rückwege von einer Kopie zu ihrer Quelle. Kommentare und Verlauf bleiben zurück.</span></div>
+    <div class="stat"><b>4</b><span>Seitenarten mit vier verschiedenen Werkzeugleisten: Chat-Seite, Mockup, Repo-HTML, Design.</span></div>
+    <div class="stat"><b id="fcount">29</b><span>Befunde, jeder belegt mit Datei und Zeile.</span></div>
+  </div>
+</header>
+
+<div class="switchbar" role="region" aria-label="Ansicht">
+  <div class="wrap">
+    <div class="seg" role="group" aria-label="Vergleich">
+      <button type="button" id="v-before" data-view="before" aria-pressed="false"><span class="dot b"></span>Heute</button>
+      <button type="button" id="v-after" data-view="after" aria-pressed="false"><span class="dot a"></span>Ziel</button>
+      <button type="button" id="v-both" data-view="both" aria-pressed="false">Nebeneinander</button>
+    </div>
+    <nav class="nav" aria-label="Abschnitte">
+      <a href="#karte">Karte</a><a href="#ursachen">Ursachen</a><a href="#regeln">Zielbild</a><a href="#momente">Momente</a><a href="#anpassen">Anpassen</a><a href="#arten">Artefaktarten</a><a href="#board">Board</a><a href="#konflikte">Konflikte</a><a href="#breite">Fensterbreite</a><a href="#matrix">Was geht wo</a><a href="#wege">Wege</a><a href="#vergleich">Claude Design</a><a href="#zugang">Zugang</a><a href="#einfach">Einfach genug?</a><a href="#befunde">Befunde</a><a href="#umsetzung">Umsetzung</a><a href="#pruefung">Abnahme</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- MAP -->
+<section id="karte">
+  <div class="sec-head">
+    <span class="eyebrow">Die Karte</span>
+    <h2>Wie Artefakte heute wandern und wie sie wandern sollten</h2>
+    <p class="lede">Design ist kein eigener Runtime-Modus, sondern ein Client-Tab über der Chat-Runtime. Jeder Weg zwischen den Räumen kopiert die Seite in einen neuen Ordner. Danach gibt es zwei Fassungen, die voneinander nichts wissen.</p>
+  </div>
+  <div class="cmp">
+    <figure class="v before">
+      <figcaption class="tag before">Heute · fünf Einbahnstraßen</figcaption>
+      <div class="mapbox">
+        <svg viewBox="0 0 900 470" role="img" aria-label="Heute: fünf Kopierwege zwischen Chat, Design und Code, keine Rückverweise; iPhone zeigt keine Designs">
+          <defs>
+            <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="s-fbad"/></marker>
+            <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="s-fgood"/></marker>
+          </defs>
+          <rect class="s-box ghost" x="370" y="18" width="160" height="56" rx="10"/>
+          <text class="s-lab" x="450" y="42" text-anchor="middle">iPhone</text>
+          <text class="s-note" x="450" y="60" text-anchor="middle">blendet Designs aus</text>
+          <line x1="450" y1="78" x2="450" y2="146" class="s-bad s-dash"/>
+          <text class="s-lab-bad" x="462" y="118">✕</text>
+
+          <rect class="s-box" x="20" y="150" width="180" height="120" rx="14"/>
+          <text class="s-title" x="40" y="186">Chat</text>
+          <text class="s-sub" x="40" y="208">Seiten in artifacts/</text>
+          <text class="s-sub" x="40" y="226">Canvas neben dem Chat</text>
+          <rect class="s-box" x="360" y="150" width="180" height="120" rx="14"/>
+          <text class="s-title" x="380" y="186">Design</text>
+          <text class="s-sub" x="380" y="208">Designs mit eigenen Chats</text>
+          <text class="s-sub" x="380" y="226">Vorschau, Board, Varianten</text>
+          <rect class="s-box" x="700" y="150" width="180" height="120" rx="14"/>
+          <text class="s-title" x="720" y="186">Code</text>
+          <text class="s-sub" x="720" y="208">Repo + .mokun/mockups/</text>
+          <text class="s-sub" x="720" y="226">Canvas statt Editor</text>
+
+          <line x1="202" y1="182" x2="356" y2="182" class="s-bad" marker-end="url(#mb)"/>
+          <text class="s-lab" x="280" y="160" text-anchor="middle">In Design öffnen</text>
+          <text class="s-note" x="280" y="175" text-anchor="middle">Kopie · Dialog</text>
+          <line x1="358" y1="240" x2="204" y2="240" class="s-bad" marker-end="url(#mb)"/>
+          <text class="s-lab" x="280" y="262" text-anchor="middle">Übergeben…</text>
+          <text class="s-note" x="280" y="278" text-anchor="middle">Kopie → library/</text>
+          <text class="s-note" x="280" y="293" text-anchor="middle">ersetzt die letzte</text>
+
+          <line x1="698" y1="182" x2="544" y2="182" class="s-bad" marker-end="url(#mb)"/>
+          <text class="s-lab" x="620" y="160" text-anchor="middle">In Design öffnen</text>
+          <text class="s-note" x="620" y="175" text-anchor="middle">Kopie · sofort · je Klick neu</text>
+          <line x1="542" y1="240" x2="696" y2="240" class="s-bad" marker-end="url(#mb)"/>
+          <text class="s-lab" x="620" y="262" text-anchor="middle">Übergeben ▸ Code</text>
+          <text class="s-mono" x="620" y="278" text-anchor="middle">→ .mokun/design-handoff/</text>
+          <text class="s-note" x="620" y="293" text-anchor="middle">ersetzt die letzte · Prompt wartet</text>
+
+          <path d="M790,272 C790,380 470,390 458,276" class="s-bad s-dash" marker-end="url(#mb)"/>
+          <text class="s-lab" x="640" y="372" text-anchor="middle">Designsystem-Sync</text>
+          <text class="s-note" x="640" y="388" text-anchor="middle">nur wenn das Design aus dem Repo entstand</text>
+          <text class="s-note" x="640" y="404" text-anchor="middle">→ Badge „Veraltet“, ohne Aktion</text>
+
+          <rect x="20" y="330" width="300" height="104" rx="10" class="s-box ghost"/>
+          <text class="s-lab-bad" x="36" y="356">Bei jeder Kopie bleiben zurück</text>
+          <text class="s-note" x="36" y="378">✕ offene Kommentare und Pins</text>
+          <text class="s-note" x="36" y="396">✕ Versionsverlauf der Seite</text>
+          <text class="s-note" x="36" y="414">✕ ein Weg zurück zur Quelle</text>
+        </svg>
+      </div>
+      <div class="legend"><span><i></i>Kopie, Einbahnstraße</span><span><i class="d"></i>einzige Live-Verbindung, nur als Hinweis</span></div>
+    </figure>
+    <figure class="v after">
+      <figcaption class="tag after">Ziel · eine Seite, drei Ansichten</figcaption>
+      <div class="mapbox">
+        <svg viewBox="0 0 900 470" role="img" aria-label="Ziel: verknüpfte Wege in beide Richtungen zwischen Chat, Design und Code mit einer gemeinsamen Herkunftskette; iPhone kann ansehen und kommentieren">
+          <rect class="s-box" x="370" y="18" width="160" height="56" rx="10"/>
+          <text class="s-lab" x="450" y="42" text-anchor="middle">iPhone</text>
+          <text class="s-note" x="450" y="60" text-anchor="middle">ansehen · kommentieren</text>
+          <line x1="450" y1="78" x2="450" y2="146" class="s-good" marker-start="url(#mg)" marker-end="url(#mg)"/>
+
+          <rect class="s-box" x="20" y="150" width="180" height="120" rx="14"/>
+          <text class="s-title" x="40" y="186">Chat</text>
+          <text class="s-sub" x="40" y="208">Seite entsteht im Gespräch</text>
+          <text class="s-sub" x="40" y="226">gleiche Leiste wie Design</text>
+          <rect class="s-box" x="360" y="150" width="180" height="120" rx="14"/>
+          <text class="s-title" x="380" y="186">Design</text>
+          <text class="s-sub" x="380" y="208">Seite wird verfeinert</text>
+          <text class="s-sub" x="380" y="226">volle Werkzeuge</text>
+          <rect class="s-box" x="700" y="150" width="180" height="120" rx="14"/>
+          <text class="s-title" x="720" y="186">Code</text>
+          <text class="s-sub" x="720" y="208">Seite wird gebaut</text>
+          <text class="s-sub" x="720" y="226">Mockup neben echter Route</text>
+
+          <line x1="206" y1="210" x2="354" y2="210" class="s-good" marker-start="url(#mg)" marker-end="url(#mg)"/>
+          <text class="s-lab" x="280" y="192" text-anchor="middle">Öffnen ⇄ Zurück</text>
+          <text class="s-note" x="280" y="234" text-anchor="middle">verknüpft</text>
+          <text class="s-note" x="280" y="250" text-anchor="middle">Kommentare und</text>
+          <text class="s-note" x="280" y="266" text-anchor="middle">Verlauf reisen mit</text>
+          <line x1="546" y1="210" x2="694" y2="210" class="s-good" marker-start="url(#mg)" marker-end="url(#mg)"/>
+          <text class="s-lab" x="620" y="192" text-anchor="middle">Bauen ⇄ Abgleichen</text>
+          <text class="s-note" x="620" y="234" text-anchor="middle">zum Code: Delta seit Bau</text>
+          <text class="s-note" x="620" y="250" text-anchor="middle">zum Design: Tokens</text>
+          <text class="s-note" x="620" y="266" text-anchor="middle">und Komponenten</text>
+
+          <rect class="s-strip" x="20" y="318" width="860" height="116" rx="14"/>
+          <text class="s-lab-good" x="40" y="346">Herkunftskette · in jedem Modus als Chip mit Rückweg</text>
+          <circle cx="70" cy="390" r="7" class="s-fgood"/><circle cx="410" cy="390" r="7" class="s-fgood"/><circle cx="750" cy="390" r="7" class="s-fgood"/>
+          <line x1="78" y1="390" x2="402" y2="390" class="s-good"/><line x1="418" y1="390" x2="742" y2="390" class="s-good"/>
+          <text class="s-lab" x="70" y="418" text-anchor="middle">Chat „Pitch Q4“</text>
+          <text class="s-lab" x="410" y="418" text-anchor="middle">Design „Landing“ · v7</text>
+          <text class="s-mono" x="750" y="418" text-anchor="middle">src/pages/Landing.tsx</text>
+          <text class="s-note" x="240" y="380" text-anchor="middle">Quelle · Stand · Ziel</text>
+          <text class="s-note" x="580" y="380" text-anchor="middle">2 Änderungen seit Bau</text>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="g"></i>verknüpfte Kopie: eigenständig, aber kennt Quelle und Stand</span><span>Code ist kein HTML: Richtung Code geht ein Delta, Richtung Design gehen Tokens und Komponenten, nie ein Datei-Merge.</span></div>
+    </figure>
+  </div>
+</section>
+
+<!-- CAUSES -->
+<section id="ursachen" class="only-before">
+  <div class="sec-head">
+    <span class="eyebrow">Diagnose · Heute</span>
+    <h2>Vier Ursachen, keine dreißig Einzelfehler</h2>
+    <p class="lede">Fast alle Befunde gehen auf vier Klassen zurück. Wer sie einzeln flickt, baut die nächste Sonderregel. Wer die Klasse löst, erledigt die Einzelfälle mit.</p>
+  </div>
+  <div class="cards">
+    <div class="card bad"><span class="k">Identität fehlt</span><h3>Jeder Übergang ist eine Kopie ohne Gedächtnis</h3><p>Fünf Wege zwischen den Modi, alle kopieren. Keine Kopie kennt sichtbar ihre Quelle, keine Quelle ihre Kopien.</p><ul><li>Duplikate pro Klick („In Design öffnen“ aus Code)</li><li>drei Fassungen derselben Seite nach einem Rundweg</li><li>Kommentare und Verlauf bleiben im Quell-Chat</li></ul></div>
+    <div class="card bad"><span class="k">Werkzeuge hängen am Ort</span><h3>Vier Seitenarten, vier verschiedene Leisten</h3><p>Ob es Export, Verlauf oder Verbessern gibt, hängt davon ab, wo die Datei liegt. Was fehlt, verschwindet ohne Hinweis.</p><ul><li>Mockup im Code-Canvas: kein Export, kein Weg nach Design</li><li>Kernaktionen im ⋯-Menü oder nur im Kontextmenü</li><li>zwei Gates für „In Design öffnen“ auf derselben Seite</li></ul></div>
+    <div class="card bad"><span class="k">Kontext geht verloren</span><h3>Wer den Raum wechselt, fängt von vorn an</h3><p>Der Mac-Design-Tab landet bei jedem Wechsel in der Übersicht. Tauri merkt sich das Design. Die beiden Plattformen verhalten sich also verschieden.</p><ul><li>Seitenleiste startet zugeklappt</li><li>Ungespeicherte Änderungen halten den Wechsel nicht auf</li><li>iPhone blendet Designs ganz aus</li></ul></div>
+    <div class="card bad"><span class="k">Sprache driftet</span><h3>Ein Wort für drei Dinge, drei Wörter für eins</h3><p>„Projekt“ ist Design-Ordner, Chat-Projekt und Code-Projekt, alle im selben Dialog. Exportieren, Teilen und Herunterladen meinen denselben Vorgang.</p><ul><li>„Übergeben…“ öffnet „In Code weitermachen“</li><li>„Board“ heißt auf Deutsch „Übersicht“, wie die Design-Übersicht</li><li>„Kommentieren“ im Canvas, „Element auswählen“ in Design</li></ul></div>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section id="regeln" class="only-after">
+  <div class="sec-head">
+    <span class="eyebrow">Zielbild · Ziel</span>
+    <h2>Sechs Regeln, aus denen sich jeder Knopf ableitet</h2>
+    <p class="lede">Die Runtime kopiert bewusst und spiegelt nie live, damit ein Design sich unabhängig weiterentwickeln kann. Das Zielbild behält diese Sicherheit und ergänzt, was fehlt: Herkunft, Änderungsanzeige und einen Rückweg.</p>
+  </div>
+  <div class="cards">
+    <div class="card good"><span class="k">Identität</span><h3>Eine Seite hat eine Herkunft</h3><p>Jede Kopie trägt Quelle, Stand und Ziel. In jedem Modus zeigt ein Chip, woher die Seite kommt, und führt mit einem Klick dorthin.</p></div>
+    <div class="card good"><span class="k">Verknüpfen</span><h3>Verknüpft ist der Standard</h3><p>Beide Seiten zeigen, was sich drüben geändert hat. Übernommen wird per Klick als neue Version, die sich rückgängig machen lässt. Nichts überschreibt sich still. Gefragt wird danach nicht: Wer keine Verbindung will, wählt später „Verbindung trennen“.</p></div>
+    <div class="card good"><span class="k">Vollständig</span><h3>Was mitgeht, geht ganz mit</h3><p>Offene Kommentare, Pins und der bisherige Verlauf reisen mit der Seite. Der Dialog sagt vorher, was mitkommt.</p></div>
+    <div class="card good"><span class="k">Fähigkeit statt Ort</span><h3>Eine Leiste für jede Seite</h3><p>Canvas und Design-Vorschau teilen dieselbe Werkzeugleiste. Was an einem Ort nicht geht, verschwindet nicht, sondern zeigt den Weg: „Verbessern ↗ in Design“.</p></div>
+    <div class="card good"><span class="k">Ort</span><h3>Jeder Raum bleibt, wo er war</h3><p>Tabs kehren an die letzte Stelle zurück: Design, Seite, Variante, Gerät, Panel. Ungespeichertes geht beim Wechsel nicht verloren. Dazu Tastenkürzel ⌘1, ⌘2 und ⌘3 für die drei Räume.</p></div>
+    <div class="card good"><span class="k">Sprache</span><h3>Ein Wort pro Vorgang, auf jeder Plattform</h3><p>Teilen, Ordner, Chat-Projekt, App. Wörter sagen, was passiert, nicht wie es gebaut ist. Die Begriffe stehen in <code>contracts/ui-actions.json</code> und gelten auf Mac, Tauri und iPhone gleich.</p></div>
+  </div>
+</section>
+
+<!-- MOMENTS -->
+<section id="momente">
+  <div class="sec-head">
+    <span class="eyebrow">Vier Momente</span>
+    <h2>So sieht es in der App aus</h2>
+    <p class="lede">Schematische Nachbauten mit den echten deutschen Beschriftungen aus dem String-Katalog. Die Nummern im Fenster gehören zu den Notizen darunter.</p>
+  </div>
+
+  <!-- M1 -->
+  <article class="moment">
+    <header><h3>Moment 1 · Eine Seite im Chat-Canvas</h3><p>Der Chat hat eine Landingpage geschrieben. Sie liegt im Canvas, darunter steht eine Dateikarte. Jetzt soll die Seite weiter verfeinert werden.</p></header>
+    <div class="cmp">
+      <figure class="v before">
+        <figcaption class="tag before">Heute</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b class="on">Chat</b><b>Design</b></span></div>
+          <div class="win-body" style="min-height:330px">
+            <div class="pane chat">
+              <div class="msg u">Bau mir eine Landingpage für den Pitch</div>
+              <div class="msg a"><div class="bar" style="width:90%"></div><div class="bar" style="width:70%"></div></div>
+              <div class="fcard"><div class="nm">landing.html</div><div class="row"><span class="b">Herunterladen</span><span class="b">In Design öffnen</span> <span class="n">3</span></div></div>
+            </div>
+            <div class="pane main" style="position:relative">
+              <div class="tb">
+                <span class="b">Vorschau · Quelle</span><span class="b ic">⌖</span><span class="b">Kommentieren ▾</span><span class="b">Einpassen ▾</span><span class="b ic" title="Exportieren">⇪</span> <span class="n">2</span><span class="sp"></span><span class="b ic on">⋯</span> <span class="n">1</span><span class="b ic">⤢</span><span class="b ic">✕</span>
+              </div>
+              <div class="menu" style="right:10px;top:36px">
+                <div>Was sich geändert hat</div><div>Präsentieren</div><div class="hl">In Design öffnen</div><div>Verbessern</div><hr><div>Rückgängig</div><div>Wiederholen</div><div>Verlauf</div><hr><div>Neu laden</div>
+              </div>
+              <div class="page"><div class="h"></div><div class="h2"></div><div class="cta"></div><div class="row3"><i></i><i></i><i></i></div><span class="cpin" style="left:40%;top:18px">1</span><span class="cpin" style="left:20%;top:86px">2</span></div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>„In Design öffnen“ steckt im ⋯-Menü und erscheint erst, wenn die Seite in drei Läufen geändert wurde. Verlauf, Wiederholen, Präsentieren und Verbessern liegen ebenfalls dort.</li>
+          <li><span class="n">2</span>Derselbe Vorgang hat drei Namen: Exportieren (Canvas, nur als Symbol), Teilen (Design), Herunterladen (Dateikarte).</li>
+          <li><span class="n">3</span>Die Dateikarte bietet „In Design öffnen“ nach einer anderen Regel an als der Canvas. Dieselbe Seite hat an zwei Orten zwei Zustände.</li>
+          <li><span class="n">4</span>Nichts zeigt, ob es zu dieser Seite schon ein Design gibt. Ein zweiter Klick erzeugt ein zweites.</li>
+        </ol>
+      </figure>
+      <figure class="v after">
+        <figcaption class="tag after">Ziel</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b class="on">Chat</b><b>Design</b></span></div>
+          <div class="win-body" style="min-height:330px">
+            <div class="pane chat">
+              <div class="msg u">Bau mir eine Landingpage für den Pitch</div>
+              <div class="msg a"><div class="bar" style="width:90%"></div><div class="bar" style="width:70%"></div></div>
+              <div class="fcard"><div class="nm">landing.html <span class="chip good">auch in Design</span></div><div class="row"><span class="b">Teilen</span><span class="b pri">In Design weiter ↗</span></div></div>
+            </div>
+            <div class="pane main">
+              <div class="tb">
+                <span class="crumb">landing.html <span>· v4</span></span><span class="chip warn">Neuere Fassung in Design · Ansehen</span> <span class="n">3</span>
+              </div>
+              <div class="tb">
+                <span class="b">⌖ Auswählen</span><span class="b">Kommentare 2</span><span class="b">Verlauf</span><span class="b ic">↶</span><span class="b ic">↷</span> <span class="n">1</span><span class="sep"></span><span class="b">Tablet ▾</span><span class="sp"></span><span class="b">Präsentieren</span><span class="b">Teilen</span> <span class="n">4</span><span class="b pri">In Design weiter ↗</span> <span class="n">2</span>
+              </div>
+              <div class="page"><div class="h"></div><div class="h2"></div><div class="cta"></div><div class="row3"><i></i><i></i><i></i></div><span class="cpin" style="left:40%;top:18px">1</span><span class="cpin" style="left:20%;top:86px">2</span></div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Eine Leiste, dieselbe wie in Design: gleiche Wörter, gleiche Reihenfolge. Verlauf, Rückgängig und Wiederholen liegen offen.</li>
+          <li><span class="n">2</span>Der Weg nach Design steht immer vorn. Ist die Seite schon verknüpft, heißt der Knopf „In Design weiter“ und führt ins bestehende Design statt in ein neues.</li>
+          <li><span class="n">3</span>Ist die Fassung in Design neuer, sagt das ein Hinweis in Alltagssprache. „Ansehen“ zeigt sie, „Übernehmen“ legt eine neue Version an, die sich rückgängig machen lässt.</li>
+          <li><span class="n">4</span>Ein Knopf für alles, was rausgeht: Teilen. Darin zwei Gruppen: als Datei sichern oder in Mokun weiterarbeiten.</li>
+        </ol>
+      </figure>
+    </div>
+  </article>
+
+  <!-- M2 -->
+  <article class="moment" style="margin-top:18px">
+    <header><h3>Moment 2 · Ein Mockup im Code-Tab</h3><p>Der Code-Agent hat <code>.mokun/mockups/landing.html</code> geschrieben, und der Link in der Antwort öffnet es im Canvas über dem Editor. Die Seite soll nach Design oder exportiert werden.</p></header>
+    <div class="cmp">
+      <figure class="v before">
+        <figcaption class="tag before">Heute</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b class="on">Code</b><b>Chat</b><b>Design</b></span></div>
+          <div class="win-body" style="min-height:300px">
+            <div class="pane chat">
+              <div class="msg u">Entwirf zuerst ein Mockup</div>
+              <div class="msg a"><div class="bar" style="width:80%"></div>Fertig: <span style="color:var(--accent)">.mokun/mockups/landing.html</span></div>
+              <div class="fcard" style="opacity:.6"><div class="nm">Explorer</div><div class="row" style="color:var(--bad)">zugeklappt, sobald der Canvas aufgeht <span class="n">3</span></div></div>
+            </div>
+            <div class="pane main">
+              <div class="tb"><span class="crumb">landing.html</span><span class="b">Kommentieren ▾</span><span class="b">Verlauf</span><span class="b">Einpassen ▾</span> <span class="n">1</span><span class="sp"></span><span class="b ic">✕</span></div>
+              <div class="tb" style="background:transparent"><span class="b gone">Exportieren</span><span class="b gone">In Design öffnen</span><span class="b gone">Verbessern</span><span class="b gone">Rückgängig</span> <span class="n">2</span></div>
+              <div class="page"><div class="h"></div><div class="h2"></div><div class="cta"></div><div class="row3"><i></i><i></i><i></i></div></div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Ein Mockup bekommt nur Pins und Verlauf. Eine andere HTML-Datei im Repo bekommt nur „Im Chat fragen“.</li>
+          <li><span class="n">2</span>Export, „In Design öffnen“, Verbessern und Rückgängig fehlen einfach. Nichts sagt, dass es sie anderswo gibt.</li>
+          <li><span class="n">3</span>Der einzige Weg nach Design ist das Kontextmenü im Explorer. Auf dem Mac klappt der offene Canvas genau diesen Explorer zu.</li>
+          <li><span class="n">4</span>Aus Code fragt „In Design öffnen“ nicht nach und legt bei jedem Klick ein neues, loses Design an.</li>
+        </ol>
+      </figure>
+      <figure class="v after">
+        <figcaption class="tag after">Ziel</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b class="on">Code</b><b>Chat</b><b>Design</b></span></div>
+          <div class="win-body" style="min-height:300px">
+            <div class="pane chat">
+              <div class="msg u">Entwirf zuerst ein Mockup</div>
+              <div class="msg a"><div class="bar" style="width:80%"></div>Fertig: <span style="color:var(--accent)">.mokun/mockups/landing.html</span></div>
+              <div class="fcard"><div class="nm">Explorer <span class="chip mute">bleibt offen</span></div></div>
+            </div>
+            <div class="pane main">
+              <div class="tb"><span class="crumb">landing.html <span>· Mockup</span></span><span class="chip mute">noch kein Design</span></div>
+              <div class="tb">
+                <span class="b">⌖ Auswählen</span><span class="b">Kommentare</span><span class="b">Verlauf</span><span class="b ic">↶</span><span class="b ic">↷</span><span class="sep"></span><span class="b">Desktop ▾</span><span class="b">Mit laufender App vergleichen</span> <span class="n">3</span><span class="sp"></span><span class="b route">Verbessern</span> <span class="n">1</span><span class="b">Teilen</span><span class="b pri">In Design öffnen ↗</span> <span class="n">2</span>
+              </div>
+              <div class="page"><div class="h"></div><div class="h2"></div><div class="cta"></div><div class="row3"><i></i><i></i><i></i></div></div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Dieselbe Leiste wie im Chat. Was hier nicht geht, bleibt sichtbar und zeigt den Weg: „Verbessern ↗“ öffnet die Seite in Design.</li>
+          <li><span class="n">2</span>Ein einziger Dialog für alle Wege nach Design. Gibt es zu dieser Datei schon ein Design, bietet er dieses an statt eines Duplikats.</li>
+          <li><span class="n">3</span>„Mit laufender App vergleichen“ macht sichtbar, was die Runtime schon kann (<code>compare_to</code> im Browser-Check): das Mockup neben der echten Route, mit Stilabweichungen.</li>
+        </ol>
+      </figure>
+    </div>
+  </article>
+
+  <!-- M3 -->
+  <article class="moment" style="margin-top:18px">
+    <header><h3>Moment 3 · Zurück in den Design-Tab</h3><p>Du warst in „Landing“, Seite „Preise“, Gerät Tablet, mit zwei offenen Kommentaren. Dann hast du kurz im Chat etwas nachgeschaut und klickst wieder auf „Design“.</p></header>
+    <div class="cmp">
+      <figure class="v before">
+        <figcaption class="tag before">Heute · Mac</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:300px;flex-direction:column">
+            <div class="ghostnote">Eben warst du in Landing › Preise · Tablet · 2 Kommentare offen <span class="n">1</span></div>
+            <div class="grid6">
+              <div class="dcard"><i></i>Landing</div><div class="dcard"><i></i>Onboarding</div><div class="dcard"><i></i>Pitch-Deck</div>
+              <div class="dcard"><i></i>Preise</div><div class="dcard"><i></i>Icons</div><div class="dcard"><i></i>Newsletter</div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Auf dem Mac landet jeder Klick auf „Design“ in der Übersicht. Tauri merkt sich das offene Design, die Plattformen verhalten sich also verschieden.</li>
+          <li><span class="n">2</span>Seitenleiste und Seitenpanel starten zugeklappt, obwohl der Baum der einzige Weg zwischen Designs ist.</li>
+          <li><span class="n">3</span>Ungespeicherte Änderungen aus „Selbst ändern“ halten den Wechsel nicht auf.</li>
+          <li><span class="n">4</span>Woher ein Design kommt (Chat oder Repo), steht nirgends. Das verbundene Repo ist nur im leeren Design-Chat zu sehen.</li>
+        </ol>
+      </figure>
+      <figure class="v after">
+        <figcaption class="tag after">Ziel</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:300px">
+            <div class="pane side tree">
+              <div class="hd">Ordner</div><div>Pitch Q4</div><div class="in sel">Landing</div><div class="in">Pitch-Deck</div><div class="hd">Einzelne Designs</div><div>Icons</div><div>Newsletter</div>
+            </div>
+            <div class="pane main">
+              <div class="tb"><span class="crumb">‹ Landing <span>› Preise · Tablet</span></span> <span class="n">1</span><span class="chip good">Aus deinem Chat „Pitch Q4“ ↩</span> <span class="n">2</span><span class="chip mute">App mokun-web · aktuell</span> <span class="n">3</span></div>
+              <div class="tb"><span class="b">Variante ▾</span><span class="b">Tablet ▾</span><span class="b ic">↶</span><span class="b">⌖ Auswählen</span><span class="b on">Kommentare 2</span><span class="sp"></span><span class="b">Präsentieren ▾</span><span class="b pri">Teilen</span><span class="b ic">⋯</span></div>
+              <div class="page"><div class="h"></div><div class="h2"></div><div class="row3"><i></i><i></i><i></i></div><span class="cpin" style="left:30%;top:42px">1</span><span class="cpin" style="left:68%;top:70px">2</span></div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Jeder Tab kommt genau dorthin zurück, wo du warst: Design, Seite, Variante, Gerät, Kommentarmodus. Auf allen Plattformen gleich.</li>
+          <li><span class="n">2</span>Die Herkunft steht als Chip mit Rückweg da. Ein Klick öffnet die Quellseite im Chat-Canvas.</li>
+          <li><span class="n">3</span>Die verbundene App bleibt sichtbar, mit ihrem Stand, nicht nur im leeren Chat.</li>
+          <li><span class="n">4</span>Beim ersten Besuch ist die Seitenleiste offen. ⌘1, ⌘2 und ⌘3 wechseln zwischen Code, Chat und Design.</li>
+        </ol>
+      </figure>
+    </div>
+  </article>
+
+  <!-- M4 -->
+  <article class="moment" style="margin-top:18px">
+    <header><h3>Moment 4 · Ein Design weitergeben</h3><p>„Landing“ ist fertig und soll zurück ins Chat-Projekt, aus dem es kam, oder in ein Repo zum Bauen.</p></header>
+    <div class="cmp">
+      <figure class="v before">
+        <figcaption class="tag before">Heute</figcaption>
+        <div class="win" style="min-height:360px">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:330px"><div class="pane main"></div></div>
+          <div class="scrim">
+            <div class="sheet">
+              <h4>„Landing“ übergeben</h4>
+              <div class="seg2"><span class="on">Chat-Projekt</span><span>Code-Projekt</span></div>
+              <div class="list"><div class="sel">Pitch Q4 <span class="chip mute">Herkunft</span></div><div>Marketing</div><div>Recherche</div></div>
+              <div class="note">Landet als Kopie in library/ – eine erneute Übergabe ersetzt sie. <span class="n">2</span></div>
+              <div class="acts"><span class="b">Abbrechen</span><span class="b pri">Übergeben</span></div>
+            </div>
+          </div>
+          <div class="result bad">Übergeben an Pitch Q4 · ~/…/library/Landing <span class="b">Projekt öffnen</span> <span class="n">3</span></div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>„Projekt“ steht hier für drei Dinge: Design-Ordner („Neues Projekt…“), Chat-Projekt und Code-Projekt.</li>
+          <li><span class="n">2</span>Übergeben kopiert und ersetzt die letzte Kopie ohne Rückfrage. Kommentare und Verlauf bleiben im Design.</li>
+          <li><span class="n">3</span>„Projekt öffnen“ springt in den letzten Chat des Projekts, nicht zur übergebenen Datei. Der Pfad steht nur als Text da.</li>
+          <li><span class="n">4</span>Bei Code heißt der Picker „In Code weitermachen“, und in Tauri startet ein Klick auf einen Ordner sofort. Danach wartet ein ungesendeter Prompt ohne Bezug zum Design.</li>
+        </ol>
+      </figure>
+      <figure class="v after">
+        <figcaption class="tag after">Ziel</figcaption>
+        <div class="win" style="min-height:360px">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:330px"><div class="pane main"></div></div>
+          <div class="scrim">
+            <div class="sheet">
+              <h4>„Landing“ teilen <span class="n">1</span></h4>
+              <div class="grp">Als Datei</div>
+              <div class="list"><div>PDF · PowerPoint · Bild · HTML</div></div>
+              <div class="grp">In Mokun weiterarbeiten</div>
+              <div class="list"><div class="sel">Im Chat-Projekt „Pitch Q4“ <span class="chip good">aus deinem Chat</span></div><div>Als App bauen lassen · mokun-web</div></div>
+              <div class="note">Bleibt verbunden: Änderungen siehst du auf beiden Seiten. Trennen geht später im Menü. <span class="n">2</span></div>
+                            <div class="note">Kommt mit: 4 Seiten, das Designsystem, 3 offene Kommentare <span class="n">3</span></div>
+              <div class="acts"><span class="b">Abbrechen</span><span class="b pri">Teilen und öffnen</span> <span class="n">4</span></div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Ein Knopf, zwei Gruppen: „Als Datei“ und „In Mokun weiterarbeiten“. Ziele heißen nach dem, was sie sind („Im Chat-Projekt“, „Als App bauen lassen“), nicht Repo oder Übergabe. Design-Ordner heißen Ordner.</li>
+          <li><span class="n">2</span>Niemand muss „verknüpft oder Kopie“ entscheiden. Die Verbindung besteht immer, als Hinweis plus Übernehmen per Klick, nie als Live-Spiegel. Wer sie nicht will, trennt sie später im Menü.</li>
+          <li><span class="n">3</span>Kommentare reisen mit, und der Dialog sagt vorher, was mitgeht.</li>
+          <li><span class="n">4</span>„Teilen und öffnen“ landet auf der Datei: im Chat im Canvas, im Code mit einem Bau-Banner und einem Weg zurück ins Design.</li>
+        </ol>
+      </figure>
+    </div>
+  </article>
+</section>
+
+<!-- EDIT DEPTH -->
+<section id="anpassen">
+  <div class="sec-head">
+    <span class="eyebrow">Anpassen ohne Überladung</span>
+    <h2>Drei Ebenen: Leiste, Element, Panel</h2>
+    <p class="lede">Bearbeiten kann Mokun schon viel: Text direkt in der Seite tippen, Schrift, Farbe, Abstände und Ecken ändern, Elemente ziehen, bis zu 12 Elemente auswählen und mit einem Satz ändern lassen, dazu Regler, die Mokun für eine Seite selbst anlegt. Das Problem ist, wo diese Werkzeuge liegen. Die Regel im Ziel: Sichtbar ist nur, was zur aktuellen Auswahl passt, und nie mehr als eine Handvoll Entscheidungen auf einmal.</p>
+  </div>
+  <article class="moment">
+    <header><h3>Moment 5 · Eine Überschrift anklicken, um sie zu ändern</h3><p>In der Vorschau einer Seite ist die Überschrift ausgewählt. Sie soll größer und kräftiger werden.</p></header>
+    <div class="cmp">
+      <figure class="v before">
+        <figcaption class="tag before">Heute</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:320px">
+            <div class="pane main" style="position:relative">
+              <div class="tb"><span class="b">Variante ▾</span><span class="b">Einpassen ▾</span><span class="b ic">↶</span><span class="b on">⌖</span><span class="b">Kommentare</span><span class="sp"></span><span class="b pri">Teilen</span><span class="b ic">⋯</span></div>
+              <div class="page"><div class="h hl-el"></div><div class="h2"></div><div class="cta"></div><div class="row3"><i></i><i></i><i></i></div></div>
+              <div class="selcard" style="left:16px;top:96px">
+                <div class="hd">Überschrift <span class="n">1</span></div>
+                <div class="field">Kommentar schreiben…</div>
+                <div class="row" style="display:flex;gap:4px;flex-wrap:wrap"><span class="b">Zu den Kommentaren hinzufügen</span><span class="b">Selbst ändern</span></div>
+                <div class="foot">Dahinter: Schrift · Farbe · Layout, untereinander, dann Behalten oder Verwerfen <span class="n">2</span></div>
+              </div>
+            </div>
+            <div class="panelghost"><b>Seitenpanel · zu</b><span>Seite: Farben und Größen, Regler der Seite, Designsystem</span><span class="n">3</span></div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Ein Klick auf ein Element öffnet zuerst ein Kommentarfeld. Ändern steckt hinter dem Chip „Selbst ändern“.</li>
+          <li><span class="n">2</span>Danach kommen Schrift, Farbe und Layout als Abschnitte untereinander, dann ein Prüfschritt mit Behalten oder Verwerfen.</li>
+          <li><span class="n">3</span>Die Regler, die Mokun für eine Seite anlegt, liegen im Seitenpanel, und das ist beim Start zu. In Claude Design sind genau diese Regler das bekannteste Werkzeug.</li>
+          <li><span class="n">4</span>Im Chat- und im Code-Canvas gibt es kein Ändern am Element, nur Fragen, Kommentieren und die Schnelländerung auf Chat-Seiten.</li>
+        </ol>
+      </figure>
+      <figure class="v after">
+        <figcaption class="tag after">Ziel</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:320px">
+            <div class="pane main" style="position:relative">
+              <div class="tb"><span class="b on">⌖ Auswählen</span><span class="b">Kommentare</span><span class="b">Regler 4</span> <span class="n">4</span><span class="b">Tablet ▾</span><span class="b ic">↶</span><span class="sp"></span><span class="b pri">Teilen</span></div>
+              <div class="page"><div class="h hl-el"><i class="handle" style="left:-5px;top:-5px"></i><i class="handle" style="right:-5px;bottom:-5px"></i></div><div class="h2"></div><div class="cta"></div><div class="row3"><i></i><i></i><i></i></div></div>
+              <div class="selcard" style="left:16px;top:96px">
+                <div class="hd">Überschrift <span>Text direkt in der Seite tippen</span></div>
+                <div class="tabs"><span class="on">Ändern</span><span>Kommentieren</span> <span class="n">1</span></div>
+                <div class="ctl"><div><small>Größe</small>32 ▾</div><div><small>Gewicht</small>Fett ▾</div><div><small>Farbe</small><span><i class="swatch"></i>Tinte</span></div></div>
+                <span class="more">Mehr: Zeilenhöhe, Abstand, Ausrichtung <span class="n">2</span></span>
+                <div class="field">Ändern, z. B. „kürzer und frecher“ <span>↵</span></div>
+                <div class="foot">Gilt für die Auswahl, wird eine Version <span class="n">3</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Ein Klick aufs Element, und „Ändern“ ist der erste Tab, „Kommentieren“ der zweite. Text tippt man direkt in der Seite, Griffe am Rahmen ziehen Abstand und Größe.</li>
+          <li><span class="n">2</span>Höchstens drei Regler, passend zum Element. Text: Größe, Gewicht, Farbe. Container: Abstand, Hintergrund, Ecken. Bild: Ersetzen, Zuschnitt. Alles Weitere liegt hinter „Mehr“.</li>
+          <li><span class="n">3</span>Darunter reicht ein Satz: Das Feld ist die Schnelländerung für die Auswahl, und das Ergebnis wird eine Version.</li>
+          <li><span class="n">4</span>„Regler 4“ steht in der Leiste, sobald die Seite eigene Regler hat, und öffnet sie als Popover. Im Canvas funktioniert das genauso wie in Design.</li>
+        </ol>
+      </figure>
+    </div>
+  </article>
+  <div class="tierlist">
+    <div class="tier"><span class="lv">Ebene 1 · Leiste</span><div><h4>Immer da, höchstens sechs Knöpfe und ein Hauptweg</h4>Auswählen · Kommentare · Regler (wenn die Seite welche hat) · Gerät · Rückgängig, dazu ein Hauptweg: „In Design öffnen“ im Canvas, „Teilen“ in Design. Alles Weitere liegt im ⋯, in fester Reihenfolge. Darüber steht immer der Pfad zurück, etwa „‹ Landing › Preise“.</div></div>
+    <div class="tier"><span class="lv">Ebene 2 · Am Element</span><div><h4>Erscheint mit der Auswahl, verschwindet mit einem Klick daneben</h4>Text tippen, drei passende Regler, Griffe, ein Satz als Schnelländerung, Kommentar. Bei einer Mehrfachauswahl (bis 12 Elemente) erscheinen nur die Regler, die alle gemeinsam haben, und der Satz. Dieselbe Karte in Design, im Chat-Canvas und im Code-Canvas.</div></div>
+    <div class="tier"><span class="lv">Ebene 3 · Panel</span><div><h4>Nur wenn du es öffnest, und es merkt sich das</h4>Alle Regler der Seite, Farben und Größen der Seite, Designsystem, Verlauf, alle Kommentare. Wer das Panel einmal offen hatte, findet es beim nächsten Mal wieder offen.</div></div>
+  </div>
+  <p class="rule">Was die Auswahl nicht kann, wird nicht gezeigt. Was der Ort nicht kann, zeigt den Weg dorthin, wo es geht.</p>
+</section>
+
+<!-- ARTIFACT TYPES -->
+<section id="arten">
+  <div class="sec-head">
+    <span class="eyebrow">Jede Artefaktart · Ziel</span>
+    <h2>Dieselben drei Ebenen, eigener Inhalt</h2>
+    <p class="lede">Seiten sind nur eine Art. Decks, Filme, Whiteboards, Office-Dateien und Designsysteme bekommen dieselbe Struktur, gefüllt mit dem, was zu ihnen passt. Welche Werkzeuge eine Art hat, steht dann einmal im Vertrag und nicht in jedem Client neu.</p>
+  </div>
+  <div class="types">
+    <div class="type"><h3>Seite und Website</h3><dl><dt>Übersicht</dt><dd>Board, bei Websites mit Pfeilen aus den echten Links</dd><dt>Leiste</dt><dd>Gerät, Zoom, Regler</dd><dt>Element</dt><dd>Text, Schrift, Farbe, Abstand, Griffe, Satz</dd><dt>Panel</dt><dd>alle Regler, Farben und Größen, Verlauf</dd><dt>Raus</dt><dd>Teilen: als Datei (HTML, PDF, PNG, ZIP) oder in Mokun weiterarbeiten</dd></dl><p class="now">Heute: Ändern am Element nur in Design, im Canvas fehlt es.</p></div>
+    <div class="type"><h3>Deck</h3><dl><dt>Übersicht</dt><dd>Folienleiste links wie in PowerPoint, umschaltbar auf Foliensortierung</dd><dt>Leiste</dt><dd>Notizen, Präsentieren ▾</dd><dt>Element</dt><dd>wie die Seite, dazu das Folien-Layout der Vorlage</dd><dt>Panel</dt><dd>Sprechernotizen, Layouts, Verlauf</dd><dt>Raus</dt><dd>PPTX (bearbeitbar), PDF</dd></dl><p class="now">Heute: Im Canvas lässt sich blättern, aber Notizen und „Alle Varianten präsentieren“ gibt es nur in Design.</p></div>
+    <div class="type"><h3>Film (Motion)</h3><dl><dt>Übersicht</dt><dd>Zeitleiste unten mit Szenen als Sprungmarken</dd><dt>Element</dt><dd>Text und Farbe; Kommentar an Sekunde und Szene</dd><dt>Panel</dt><dd>Szenenliste, Ton, Verlauf</dd><dt>Raus</dt><dd>Video</dd></dl><p class="now">Heute: Pins speichern schon Sekunde und Szene. Das ist eine gute Grundlage, die das Ziel nur sichtbar macht.</p></div>
+    <div class="type"><h3>Whiteboard</h3><dl><dt>Leiste</dt><dd>dieselbe Fläche und dieselben Werkzeuge wie das Design-Board</dd><dt>Element</dt><dd>Blöcke, Pfeile, Notizen. Seiten-Kacheln zoomen in ihre Seite hinein.</dd><dt>Name</dt><dd>ein Board ohne Seiten, mehr dazu im Abschnitt „Das Board“</dd></dl><p class="now">Heute: „Board“ heißt auf Deutsch „Übersicht“ und kollidiert mit der Design-Übersicht.</p></div>
+    <div class="type"><h3>Office-Datei</h3><dl><dt>Leiste</dt><dd>Vorschau, Teilen</dd><dt>Element</dt><dd>Kommentar</dd><dt>Weg</dt><dd>Eine Folie als HTML in Design öffnen. Die Runtime kann eine Folie schon exakt umwandeln (<code>convertSlideToHtml</code>).</dd></dl><p class="now">Heute: Nur Vorschau, kein Weg nach Design.</p></div>
+    <div class="type"><h3>Designsystem</h3><dl><dt>Leiste</dt><dd>Komponenten, Farben, Schrift</dd><dt>Element</dt><dd>Komponente ansehen, ihre Varianten</dd><dt>Panel</dt><dd>Quellen und Sync-Status</dd><dt>Weg</dt><dd>„Deine App hat neue Farben · Seiten anpassen“ für die betroffenen Seiten</dd></dl><p class="now">Heute: „Veraltet“ ist nur ein Bericht.</p></div>
+  </div>
+</section>
+
+<!-- BOARD -->
+<section id="board">
+  <div class="sec-head">
+    <span class="eyebrow">Das Board</span>
+    <h2>Vom Menüpunkt zur Arbeitsfläche jedes Designs</h2>
+    <p class="lede">Ergebnisse in Claude Design wirken wie eine Fläche mit mehreren Bereichen, ähnlich unserem Whiteboard. Mokun hat diese Fläche schon: Ein Whiteboard-Element vom Typ <code>page</code> verweist auf eine Design-Seite samt Gerät, ohne ihr HTML zu kopieren, und das Design-Board ist genau so ein Whiteboard. Im Ziel wird diese Fläche der Ort, an dem Seiten nebeneinander liegen und man sieht, woher sie kommen. Ein Deck öffnet trotzdem weiter mit den Folien links: Jede Art bringt ihre eigene Übersicht mit. Das freie Whiteboard im Chat bleibt, als dieselbe Fläche ohne Seiten.</p>
+  </div>
+  <article class="moment">
+    <header><h3>Moment 6 · Alle Seiten eines Designs auf einen Blick</h3><p>„Landing“ hat vier Seiten, „Preise“ davon in drei Varianten. Du willst den Kaufablauf als Ganzes sehen und an „Preise“ weiterarbeiten.</p></header>
+    <div class="cmp">
+      <figure class="v before">
+        <figcaption class="tag before">Heute</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:300px;flex-direction:column">
+            <div class="tb"><span class="b on">Variante ▾</span> <span class="n">1</span><span class="b">Einpassen ▾</span><span class="sp"></span><span class="b pri">Teilen</span><span class="b ic">⋯</span></div>
+            <div class="boardfx" style="background-image:none">
+              <span class="crumb">Übersicht</span>
+              <div class="flowrow"><div class="tile"><i></i>Start</div><div class="tile"><i></i>Preise</div><div class="tile"><i></i>Preise 2</div><div class="tile"><i></i>Preise 3</div><div class="tile"><i></i>Kasse</div></div>
+              <span class="chip mute" style="justify-self:start">Doppelklick öffnet die Seite und schließt das Board <span class="n">2</span></span>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Das Board versteckt sich als „Übersicht öffnen“ im Varianten-Menü. In Tauri erscheint es erst ab zwei Seiten.</li>
+          <li><span class="n">2</span>Es zeigt Vorschaubilder in einer Reihe. Ein Doppelklick öffnet die Seite und verlässt das Board.</li>
+          <li><span class="n">3</span>Auf dem Board gibt es keine Seitenwerkzeuge, keine Abläufe zwischen Seiten und keine Herkunft.</li>
+          <li><span class="n">4</span>Im Chat ist das Whiteboard ein eigenes Artefakt mit eigenem Namen. Seiten-Kacheln lassen sich dort nicht wie im Design nutzen.</li>
+        </ol>
+      </figure>
+      <figure class="v after">
+        <figcaption class="tag after">Ziel</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:300px;flex-direction:column">
+            <div class="tb"><span class="crumb">Landing</span><span class="b">34 % ▾</span><span class="b">＋ Variante</span><span class="b">→ Ablauf</span> <span class="n">3</span><span class="b">Notiz</span><span class="b">Präsentieren ▸ Ablauf</span><span class="sp"></span><span class="b pri">Teilen</span></div>
+            <div class="boardfx">
+              <div class="frame"><span class="fl">Ablauf: Kauf</span>
+                <div class="flowrow">
+                  <div class="tile src"><i></i>Aus deinem Chat „Pitch Q4“</div><span class="arr">┄›</span>
+                  <div class="tile"><i></i>Start</div><span class="arr">→</span>
+                  <div class="tile live stack"><i></i>Preise · 3 Varianten</div> <span class="n">2</span><span class="arr">→</span>
+                  <div class="tile"><i></i>Kasse</div>
+                </div>
+              </div>
+              <div class="flowrow" style="gap:14px">
+                <div class="sticky">Preise: Jahrespreis zuerst zeigen?</div>
+                <div class="tile codet"><i></i>Als App gebaut · mokun-web<span class="chip warn">Design ist neuer</span></div> <span class="n">4</span>
+              </div>
+              <span class="zoombadge">Doppelklick: hineinzoomen · Pfad oben: zurück <span class="n">1</span></span>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Ein Design mit mehreren Seiten oder Varianten öffnet auf dem Board: Seiten, gestapelte Varianten, Geräte, Notizen. Ein einzelnes Deck öffnet in der Folienansicht, eine einzelne Seite groß. Zurück führt immer der Pfad oben.</li>
+          <li><span class="n">2</span>Ein Doppelklick zoomt in die Seite hinein, statt sie zu öffnen. Dort gilt die Vorschau mit Leiste, Element und Panel. Der Pfad oben (oder Esc) führt wieder heraus.</li>
+          <li><span class="n">3</span>Pfeile zwischen Seiten sind Abläufe. Bei einer Website entstehen sie von selbst aus den echten Links zwischen den Seiten. Von Hand zieht man nur, was darüber hinausgeht. Präsentieren folgt dem Ablauf.</li>
+          <li><span class="n">4</span>Herkunft und App liegen als Kacheln auf der Fläche: der Chat, aus dem die Seite kommt, gestrichelt, und die gebaute App mit dem Hinweis, ob das Design neuer ist.</li>
+        </ol>
+      </figure>
+    </div>
+  </article>
+
+  <div class="zoomsteps" aria-label="Zoomstufen">
+    <div class="zs"><span class="k">Übersicht</span><h4>Passend zur Art</h4>Website und Varianten: das Board. Deck: die Folienleiste links. Film: die Zeitleiste unten.</div>
+    <span class="zarrow" aria-hidden="true">→</span>
+    <div class="zs"><span class="k">Einzelnes · Doppelklick</span><h4>Eine Seite, Folie oder Szene</h4>Groß und live, mit Leiste, Auswahlkarte und Panel wie in der Vorschau heute.</div>
+    <span class="zarrow" aria-hidden="true">→</span>
+    <div class="zs"><span class="k">Element · Klick</span><h4>Am Element arbeiten</h4>Die Auswahlkarte mit Ändern, Kommentieren und dem Satz an die Auswahl.</div>
+  </div>
+  <p class="rule">Überall gleich: Klick wählt aus, Doppelklick geht hinein, der Pfad oben („‹ Landing › Preise“) führt eine Stufe zurück, Esc ist die Abkürzung dafür. Die Design-Vorschau ist kein eigener Ort mehr, sondern die nahe Stufe der Übersicht.</p>
+
+  <article class="moment">
+    <header><h3>Moment 7 · Ein Deck bauen</h3><p>Ein Pitch-Deck mit acht Folien. Die Folienleiste links wie in PowerPoint ist vertraut und soll bleiben. Jetzt soll Folie 6 nach vorn.</p></header>
+    <div class="cmp">
+      <figure class="v before">
+        <figcaption class="tag before">Heute</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:300px">
+            <div class="strip"><div class="sth"><span>1</span><i></i></div><div class="sth"><span>2</span><i></i></div><div class="sth on"><span>3</span><i></i></div><div class="sth"><span>4</span><i></i></div><div class="sth"><span>5</span><i></i></div> <span class="n">1</span></div>
+            <div class="pane main">
+              <div class="tb"><span class="crumb">Pitch-Deck</span><span class="b">Notizen</span><span class="sp"></span><span class="b">Präsentieren ▾</span><span class="b pri">Teilen</span><span class="b ic">⋯</span></div>
+              <div class="page" style="aspect-ratio:16/9;flex:0 0 auto"><div class="h"></div><div class="h2"></div><div class="row3"><i></i><i></i><i></i></div></div>
+              <div class="notesbar">Sprechernotizen: Hier zuerst die Zahl nennen…</div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Die Folienleiste links ist vertraut wie in PowerPoint, mit Sprechernotizen darunter. Auf dem Mac lassen sich Folien in der Leiste ziehen. Das ist gut und bleibt.</li>
+          <li><span class="n">2</span>Eine Rasteransicht aller Folien wie die Foliensortierung in PowerPoint gibt es nicht. Bei acht oder mehr Folien wird Umsortieren in der schmalen Leiste mühsam.</li>
+          <li><span class="n">3</span>Im Chat-Canvas lässt sich ein Deck nur blättern, ohne Folienleiste und ohne Notizen.</li>
+        </ol>
+      </figure>
+      <figure class="v after">
+        <figcaption class="tag after">Ziel</figcaption>
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+          <div class="win-body" style="min-height:300px;flex-direction:column">
+            <div class="tb"><span class="crumb">Pitch-Deck</span><span class="b">Normal</span><span class="b on">Foliensortierung</span> <span class="n">1</span><span class="sp"></span><span class="b">Präsentieren ▾</span><span class="b pri">Teilen</span></div>
+            <div class="sgrid" style="background:var(--muted)">
+              <div class="sth"><i></i><span>1</span></div><div class="sth"><i></i><span>2</span></div><div class="gapslot"></div><div class="sth"><i></i><span>3</span></div>
+              <div class="sth"><i></i><span>4</span></div><div class="sth"><i></i><span>5</span></div><div class="sth drag"><i></i><span>6 · ziehen</span></div><div class="sth"><i></i><span>7</span></div>
+            </div>
+          </div>
+        </div>
+        <ol class="notes">
+          <li><span class="n">1</span>Umschalten wie in PowerPoint: „Normal“ ist die heutige Ansicht mit Folien links und Notizen unten, unverändert. „Foliensortierung“ zeigt alle Folien als Raster.</li>
+          <li><span class="n">2</span>Im Raster zieht man Folien an ihren Platz, markiert mehrere auf einmal und öffnet eine per Doppelklick. Die Vorschaubilder pro Folie gibt es schon.</li>
+          <li><span class="n">3</span>Im Chat-Canvas zeigt ein Deck dieselbe Folienleiste, wenn genug Platz ist. Wird es schmal, klappt sie zum Blättern mit ‹ › zusammen.</li>
+          <li><span class="n">4</span>Aufs Board kommt ein Deck erst, wenn das Design mehr enthält, etwa zwei Deck-Varianten oder Deck und Landingpage. Dort ist es eine Kachel, und ein Doppelklick führt in diese Ansicht.</li>
+        </ol>
+      </figure>
+    </div>
+  </article>
+
+  <div style="display:grid;gap:12px">
+    <h3>Wo du landest, entscheidet der Inhalt</h3>
+    <div class="mx-wrap">
+      <table class="mx cmpt" style="min-width:0">
+        <thead><tr><th scope="col">Was im Design ist</th><th scope="col">Öffnet in</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ein Deck</th><td>der Folienansicht, Folien links</td></tr>
+          <tr><th scope="row">Eine einzelne Seite</th><td>der Seite, groß</td></tr>
+          <tr><th scope="row">Eine Website aus mehreren Seiten</th><td>dem Board, mit Pfeilen aus den Links</td></tr>
+          <tr><th scope="row">Ein Film</th><td>dem Film mit Zeitleiste unten</td></tr>
+          <tr><th scope="row">Mehrere Dinge, etwa zwei Deck-Varianten oder Deck und Landingpage</th><td>dem Board. Ein Doppelklick auf eine Kachel öffnet deren Ansicht.</td></tr>
+          <tr><th scope="row">Eine PowerPoint-Datei im Chat</th><td>gar nicht: Sie bleibt eine Datei mit Vorschau, bis man eine Folie nach Design holt. Dann ist sie ein Deck.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two">
+    <div style="display:grid;gap:12px">
+      <h3>Was das Board bewusst nicht wird</h3>
+      <div class="cards" style="grid-template-columns:minmax(0,1fr)">
+        <div class="card"><span class="k" style="color:var(--ink-3)">Kein Figma</span><p>Keine Vektorwerkzeuge zum Zeichnen von Oberflächen. Oberflächen entstehen weiter als HTML durch Mokun und durch Ändern am Element. Das Board ordnet, verbindet und kommentiert.</p></div>
+        <div class="card"><span class="k" style="color:var(--ink-3)">Nicht alles live</span><p>Aus der Ferne zeigt eine Kachel ein Vorschaubild (<code>getDesignPageThumbnail</code> mit Gerät gibt es schon). Live rendert nur die Seite, in die man hineinzoomt. Viele Webviews gleichzeitig wären auf dem Mac und in Tauri zu langsam.</p></div>
+        <div class="card"><span class="k" style="color:var(--ink-3)">Kein zweiter Editor</span><p>Der Whiteboard-Editor-Kern bleibt der eine für Mac, Tauri und Dateien. Der Seiten-Agent läuft in der fokussierten Kachel, nicht in einem Nachbau.</p></div>
+      </div>
+    </div>
+    <div style="display:grid;gap:12px">
+      <h3>Zwei Begriffe statt vier</h3>
+      <div class="mx-wrap">
+        <table class="mx cmpt" style="min-width:0">
+          <thead><tr><th scope="col">Heute</th><th scope="col">Ziel</th></tr></thead>
+          <tbody>
+            <tr><td>Canvas: die Spalte neben Chat oder Editor</td><td><b>Canvas</b>, unverändert: zeigt eine Datei</td></tr>
+            <tr><td>Board, auf Deutsch „Übersicht öffnen“</td><td><b>Board</b>: die Fläche eines Designs</td></tr>
+            <tr><td>Whiteboard: eigenes Chat-Artefakt</td><td>ein Board ohne Seiten, dieselbe Fläche</td></tr>
+            <tr><td>Design-Vorschau: eigener Ort</td><td>die nahe Zoomstufe des Boards</td></tr>
+            <tr><td>Übersicht aller Designs</td><td>„Designs“, die Liste bleibt die Liste</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Auf Deutsch ebenfalls „Board“ statt „Übersicht“. Vor dem Umbenennen gegen <code>contracts/l10n-glossary/de.json</code> prüfen.</p>
+    </div>
+  </div>
+
+  <div class="two">
+    <div style="display:grid;gap:12px">
+      <h3>Reihenfolge der Umsetzung</h3>
+      <ol class="steps">
+        <li><div class="st"><span class="where">Prototyp</span><span>In eine Board-Kachel hineinzoomen, und der Seiten-Agent läuft darin. Das ist das größte Risiko und kommt darum zuerst.</span></div></li>
+        <li><div class="st"><span class="where">Einstieg</span><span>Jedes Design öffnet in der Übersicht seines Inhalts: Website und Sammlungen auf dem Board, ein Deck in der Folienansicht, ein Film auf der Zeitleiste.</span></div></li>
+        <li><div class="st"><span class="where">Abläufe</span><span>Ablauf-Pfeile als neuer Element-Typ im Board-Format, bei Websites aus den echten Links abgeleitet. Präsentieren folgt dem Ablauf. Für Decks die Foliensortierung.</span></div></li>
+        <li><div class="st"><span class="where">Herkunft und Code</span><span>Herkunfts- und Code-Kacheln mit Sync-Status, dazu der Vergleich mit der laufenden Route.</span></div></li>
+        <li><div class="st"><span class="where">Begriffe und iPhone</span><span>Einheitliche Begriffe im Vertrag. Das iPhone kann das Board ansehen, zoomen und kommentieren.</span></div></li>
+      </ol>
+    </div>
+    <div class="callout" style="align-self:start"><b>Größtes Risiko: zwei Bedienmodelle in einer Fläche</b><span>Whiteboard-Editor und Seiten-Agent müssen ineinandergreifen, ohne gegeneinander zu arbeiten. Wer bekommt den Klick, wer Esc, wer ⌘Z?</span><span>Die Regel: Die fokussierte Kachel besitzt Maus und Tastatur, bis Esc sie abgibt. ⌘Z gilt dem Verlauf dessen, was zuletzt fokussiert war.</span><span>Ein kleiner Prototyp auf Mac und Tauri muss das beweisen, bevor der Rest gebaut wird.</span></div>
+  </div>
+</section>
+
+<!-- CONFLICTS -->
+<section id="konflikte">
+  <div class="sec-head">
+    <span class="eyebrow">Wenn beide Seiten geändert haben</span>
+    <h2>Übernehmen, ohne etwas zu verlieren</h2>
+    <p class="lede">Verknüpfte Kopien brauchen einen Fall, über den man ungern redet: Die Quelle und die Kopie wurden beide geändert. Heute gibt es diesen Fall gar nicht, weil eine erneute Übergabe einfach ersetzt.</p>
+  </div>
+  <div class="cmp">
+    <figure class="v before">
+      <figcaption class="tag before">Heute</figcaption>
+      <div class="win" style="min-height:300px">
+        <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b>Chat</b><b class="on">Design</b></span></div>
+        <div class="win-body" style="min-height:270px;flex-direction:column">
+          <div class="ghostnote">Der Chat hat library/Landing/ seit der letzten Übergabe zweimal geändert.</div>
+          <div class="page" style="flex:0"><div class="h"></div><div class="h2"></div></div>
+        </div>
+        <div class="result bad">„Landing“ erneut übergeben · library/Landing ersetzt <span class="n">1</span></div>
+      </div>
+      <ol class="notes">
+        <li><span class="n">1</span>Eine erneute Übergabe ersetzt die Kopie vollständig. Was auf der Empfängerseite geändert wurde, ist ohne Warnung weg.</li>
+        <li><span class="n">2</span>Beim Code-Ordner (.mokun/design-handoff/) gilt dasselbe. Der Code-Agent erfährt nicht, was neu ist.</li>
+        <li><span class="n">3</span>Wird eine Quelle gelöscht oder umbenannt, merkt es niemand, denn es gibt keine Verbindung, die reißen könnte.</li>
+      </ol>
+    </figure>
+    <figure class="v after">
+      <figcaption class="tag after">Ziel</figcaption>
+      <div class="win" style="min-height:330px">
+        <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="modes"><b>Code</b><b class="on">Chat</b><b>Design</b></span></div>
+        <div class="win-body" style="min-height:300px"><div class="pane main"></div></div>
+        <div class="scrim">
+          <div class="sheet">
+            <h4>Welche Fassung willst du behalten?</h4>
+            <div class="note">Die Seite wurde hier und in Design „Landing“ geändert.</div>
+            <div class="vpair"><div class="on"><i></i>Aus Design<small>3 Änderungen</small></div><div><i></i>Deine hier<small>1 Änderung</small></div></div>
+            <details class="det"><summary>Details pro Element</summary><div class="chgs">
+              <div class="chg ok"><span class="k">✓</span><span>Überschrift · Text<small>nur in Design geändert</small></span><span class="chip good">kommt mit</span></div>
+              <div class="chg ok"><span class="k">✓</span><span>Preis-Karten · Abstand<small>nur in Design geändert</small></span><span class="chip good">kommt mit</span></div>
+              <div class="chg cf"><span class="k">!</span><span>Kauf-Knopf · Farbe<small>hier und in Design geändert</small></span><span class="pick"><span class="on">Design</span><span>Hier</span></span></div>
+              <div class="chg keep"><span class="k">•</span><span>Fußzeile · Text<small>nur hier geändert</small></span><span class="chip mute">bleibt</span></div>
+            </div>
+            </details>
+            <div class="note">Was du wählst, wird eine neue Version. Rückgängig geht jederzeit.</div>
+            <div class="acts"><span class="b">Beide behalten</span><span class="b">Deine</span><span class="b pri">Aus Design</span></div>
+          </div>
+        </div>
+      </div>
+      <ol class="notes">
+        <li><span class="n">1</span>Wurde nur eine Seite geändert, fragt niemand. Es erscheint „Neuere Fassung in Design · Ansehen“, und ein Klick übernimmt sie.</li>
+        <li><span class="n">2</span>Nur wenn beide Seiten geändert wurden, kommt eine Frage in Alltagssprache, mit zwei Vorschaubildern: diese, jene oder beide behalten. Bei „Beide behalten“ wird eine davon eine Variante. Die Ansicht pro Element bleibt, eingeklappt unter „Details pro Element“.</li>
+        <li><span class="n">3</span>Das Ergebnis ist eine neue Version. Nichts wird überschrieben, was sich nicht mit ⌘Z zurückholen lässt.</li>
+        <li><span class="n">4</span>Der Herkunfts-Chip zeigt alle Ableger einer Seite. Ist die Quelle weg, bietet er „Verbindung trennen“ an. Nach einem Umbenennen folgt er der Datei.</li>
+      </ol>
+    </figure>
+  </div>
+  <div class="callout"><b>Ehrlich bei Code.</b><span>Ein gebauter React-Bildschirm lässt sich nicht mit dem HTML-Mockup zusammenführen. Darum gilt Richtung Code eine Delta-Übergabe: <code>HANDOFF.md</code> nennt, was sich seit dem letzten Bau geändert hat. Richtung Design wandern nur Tokens und Komponenten, angezeigt als „Deine App hat neue Farben · Seiten anpassen“. Ein Übernehmen pro Element wie oben gibt es nur zwischen HTML-Fassungen, also zwischen Chat, Bibliothek und Design.</span></div>
+</section>
+
+<!-- WIDTHS -->
+<section id="breite">
+  <div class="sec-head">
+    <span class="eyebrow">Schmale Fenster</span>
+    <h2>Eine Faltreihenfolge statt vieler</h2>
+    <p class="lede">Eine gemeinsame Leiste ist nur dann nicht überladen, wenn klar ist, was bei wenig Platz zuerst verschwindet. Heute entscheidet das jede Leiste und jeder Client für sich.</p>
+  </div>
+  <div class="cmp">
+    <figure class="v before">
+      <figcaption class="tag before">Heute</figcaption>
+      <ol class="notes">
+        <li><span class="n">1</span>Design-Leiste in Tauri: Unter etwa 700 px verlieren die Knöpfe ihre Beschriftung, unter 470 px wandern sie ins ⋯.</li>
+        <li><span class="n">2</span>Die Mac-Leiste faltet nach eigenen Regeln, die Canvas-Kopfleiste nach anderen. „Neu laden“ steht auf dem Mac schmal im ⋯ und in Tauri immer offen.</li>
+        <li><span class="n">3</span>Keine Leiste sagt, welche Aktion die wichtigste ist. Wenn es eng wird, kann der Hauptweg genauso verschwinden wie eine Nebensache.</li>
+      </ol>
+    </figure>
+    <figure class="v after">
+      <figcaption class="tag after">Ziel</figcaption>
+      <div class="widths">
+        <div class="wrow"><span class="lbl">breit</span><div class="win"><div class="tb"><span class="b">⌖ Auswählen</span><span class="b">Kommentare 2</span><span class="b">Regler 4</span><span class="b">Tablet ▾</span><span class="b ic">↶</span><span class="b">Präsentieren</span><span class="sp"></span><span class="b">Teilen</span><span class="b pri">In Design öffnen ↗</span></div></div></div>
+        <div class="wrow"><span class="lbl">mittel</span><div class="win" style="max-width:440px"><div class="tb"><span class="b ic">⌖</span><span class="b">Kommentare 2</span><span class="b ic">Regler</span><span class="b ic">▭ ▾</span><span class="b ic">↶</span><span class="sp"></span><span class="b ic">Teilen</span><span class="b pri">In Design ↗</span><span class="b ic">⋯</span></div></div></div>
+        <div class="wrow"><span class="lbl">schmal</span><div class="win" style="max-width:280px"><div class="tb"><span class="b ic">⌖</span><span class="b ic">2</span><span class="sp"></span><span class="b pri">In Design ↗</span><span class="b ic">⋯</span></div></div></div>
+      </div>
+      <ol class="notes">
+        <li><span class="n">1</span>Eine Faltreihenfolge, von „bleibt am längsten“ bis „geht zuerst“: Hauptweg · Auswählen · Kommentare · Teilen · Gerät · Rückgängig · Regler · Präsentieren.</li>
+        <li><span class="n">2</span>Sie steht einmal in <code>contracts/ui-actions.json</code>, neben Begriff, Symbol und Ort, und gilt für Leiste und Canvas auf Mac und Tauri.</li>
+        <li><span class="n">3</span>Gefaltete Knöpfe erscheinen im ⋯ oben und in derselben Reihenfolge. Der Hauptweg wird nie gefaltet.</li>
+      </ol>
+    </figure>
+  </div>
+</section>
+
+<!-- MATRIX -->
+<section id="matrix">
+  <div class="sec-head">
+    <span class="eyebrow">Was geht wo</span>
+    <h2>Fähigkeiten pro Ort</h2>
+    <p class="lede">Dieselbe HTML-Seite an fünf Orten. Heute entscheidet der Ablageort über die Werkzeuge. Im Ziel gibt es einen Satz Werkzeuge, und wo einer nicht passt, zeigt die Zelle den Weg dorthin, wo er passt.</p>
+  </div>
+  <div class="mx-key">
+    <span class="cv s-y"><span class="ico">✓</span>geht, sichtbar</span>
+    <span class="cv s-h"><span class="ico">⋯</span>versteckt oder nur bedingt</span>
+    <span class="cv s-n"><span class="ico">✕</span>fehlt ohne Hinweis</span>
+    <span class="cv s-l"><span class="ico">↗</span>bewusst woanders, mit Weg</span>
+  </div>
+  <div class="mx-sum" id="mxsum"></div>
+  <div class="mx-wrap"><table class="mx" id="mx"></table></div>
+</section>
+
+<!-- JOURNEYS -->
+<section id="wege">
+  <div class="sec-head">
+    <span class="eyebrow">Drei Wege</span>
+    <h2>Typische Abläufe, Schritt für Schritt</h2>
+  </div>
+  <div id="journeys" style="display:grid;gap:34px"></div>
+</section>
+
+<!-- CLAUDE DESIGN -->
+<section id="vergleich">
+  <div class="sec-head">
+    <span class="eyebrow">Vergleich</span>
+    <h2>Mokun und Claude Design</h2>
+    <p class="lede">Grundlage ist Anthropics Ankündigung von Claude Design vom April 2026, kein eigener Test. Gezählt wird also, was es gibt, nicht wie gut es sich bedient. Für Mokun stammt „Heute“ aus dem Code.</p>
+  </div>
+  <div class="mx-wrap">
+    <table class="mx cmpt">
+      <thead><tr><th scope="col">Fähigkeit</th><th scope="col">Claude Design<small>laut Ankündigung</small></th><th scope="col">Mokun heute</th><th scope="col">Mokun Ziel</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Verfeinern im Chat</th><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td></tr>
+        <tr><th scope="row">Kommentar an einem Element</th><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· Pins, „Alle an Mokun senden“</small></span></span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· auch im Code-Canvas, reist mit</small></span></span></td></tr>
+        <tr><th scope="row">Text direkt bearbeiten</th><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-p"><span class="ico">⋯</span><span>bedingt <small>· erst nach „Selbst ändern“</small></span></span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· erster Tab der Auswahlkarte</small></span></span></td></tr>
+        <tr><th scope="row">Von der KI angelegte Regler, live</th><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-p"><span class="ico">⋯</span><span>bedingt <small>· im zugeklappten Seitenpanel</small></span></span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· „Regler“ in der Leiste</small></span></span></td></tr>
+        <tr><th scope="row">Änderung über das ganze Design</th><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· per Chat und Designsystem</small></span></span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td></tr>
+        <tr><th scope="row">Ziehen, Mehrfachauswahl, Satz an die Auswahl</th><td><span class="cv s-x"><span class="ico">–</span>nicht genannt</span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· bis 12 Elemente</small></span></span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td></tr>
+        <tr><th scope="row">Ein Rückgängig für Nutzer- und KI-Änderungen, Versionen</th><td><span class="cv s-x"><span class="ico">–</span>nicht genannt</span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td></tr>
+        <tr><th scope="row">Varianten, Board, Kombinieren</th><td><span class="cv s-x"><span class="ico">–</span>nicht genannt</span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td></tr>
+        <tr><th scope="row">Designsystem aus Codebase und Dateien</th><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· auch PPTX-Vorlagen, React, Svelte, Vue, SwiftUI</small></span></span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· „Deine App hat neue Farben · Seiten anpassen“</small></span></span></td></tr>
+        <tr><th scope="row">Eingaben: Bilder, DOCX, PPTX, XLSX, Webseiten</th><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td></tr>
+        <tr><th scope="row">Export</th><td><span class="cv s-y"><span class="ico">✓</span><span>Canva, PDF, PPTX, HTML, Link</span></span></td><td><span class="cv s-p"><span class="ico">⋯</span><span>PDF, PPTX bearbeitbar, HTML, PNG, ZIP, Video <small>· kein Canva</small></span></span></td><td><span class="cv s-p"><span class="ico">⋯</span><span>wie heute <small>· Canva offen</small></span></span></td></tr>
+        <tr><th scope="row">Übergabe an einen Coding-Agent</th><td><span class="cv s-y"><span class="ico">✓</span><span>Bundle für Claude Code</span></span></td><td><span class="cv s-y"><span class="ico">✓</span><span>Ordner und Prompt <small>· ohne Rückweg</small></span></span></td><td><span class="cv s-y"><span class="ico">✓</span><span>als Delta, mit Rückweg</span></span></td></tr>
+        <tr><th scope="row">Gemeinsam arbeiten: Teilen, Bearbeitungsrechte, Gruppenchat</th><td><span class="cv s-y"><span class="ico">✓</span>ja</span></td><td><span class="cv s-n"><span class="ico">✕</span><span>nein <small>· lokale App, iPhone sieht keine Designs</small></span></span></td><td><span class="cv s-p"><span class="ico">⋯</span><span>iPhone ansehen und kommentieren <small>· mehrere Personen bleiben außen vor</small></span></span></td></tr>
+        <tr><th scope="row">Chat, Code und Design in einem Werkzeug</th><td><span class="cv s-x"><span class="ico">–</span><span>eigenes Produkt neben Chat und Code</span></span></td><td><span class="cv s-p"><span class="ico">⋯</span><span>ja <small>· aber Kopien ohne Rückweg</small></span></span></td><td><span class="cv s-y"><span class="ico">✓</span><span>ja <small>· verknüpft</small></span></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="verdict">
+    <p><b>Beim Funktionsumfang liegt Mokun schon heute gleichauf oder vorn:</b> ein Rückgängig über alle Änderungen, Varianten, Ziehen und Mehrfachauswahl, bearbeitbares PPTX und Designsysteme aus nativen Codebases.</p>
+    <p><b>Zurück liegt Mokun bei Auffindbarkeit und Übergängen.</b> Text und Regler sind versteckt, die Wege zwischen den Modi sind Einbahnstraßen. Genau das adressiert das Zielbild.</p>
+    <p><b>Zwei Dinge bleiben bewusst offen:</b> gemeinsames Arbeiten mehrerer Personen, das eine lokale App nicht leisten will, und ein Canva-Export. Ob sich Mokun am Ende so gut anfühlt, zeigt erst die Abnahme unten.</p>
+  </div>
+  <p class="src">Quellen: <a href="https://www.anthropic.com/news/claude-design-anthropic-labs">Anthropic: Introducing Claude Design by Anthropic Labs</a> · <a href="https://techcrunch.com/2026/04/17/anthropic-launches-claude-design-a-new-product-for-creating-quick-visuals/">TechCrunch, 17. April 2026</a></p>
+</section>
+
+<!-- ACCESS -->
+<section id="zugang">
+  <div class="sec-head">
+    <span class="eyebrow">Tastatur, VoiceOver, erster Start · Ziel</span>
+    <h2>Für alle bedienbar, beim ersten Mal verständlich</h2>
+  </div>
+  <div class="cards">
+    <div class="card good"><span class="k">Tastatur</span><h3>Ohne Maus durch alle drei Ebenen</h3><ul><li>⌘1, ⌘2 und ⌘3 wechseln Code, Chat und Design</li><li>Tab läuft von der Leiste über die Seite zur Auswahlkarte</li><li>Pfeiltasten wechseln die Auswahl zum Nachbarelement</li><li>Esc baut Ebene für Ebene ab. Das gibt es im Design-Viewer schon und gilt künftig auch für die Karte</li></ul></div>
+    <div class="card good"><span class="k">VoiceOver</span><h3>Ansagen aus demselben Vertrag</h3><ul><li>Jeder Knopf bekommt Name und Hilfetext aus <code>ui-actions.json</code>, wie seine Beschriftung</li><li>Die Karte sagt, was ausgewählt ist („Ausgewählt: Überschrift“, auf dem Mac schon vorhanden)</li><li>Hinweise wie „Neuere Fassung in Design“ werden angesagt, nicht nur eingefärbt</li></ul></div>
+    <div class="card good"><span class="k">Erster Start</span><h3>Ein Hinweis, dann Ruhe</h3><ul><li>Beim ersten Öffnen einer Seite erscheint einmal: „Klick ein Element an, um es zu ändern.“</li><li>Leere Zustände sagen, was als Nächstes geht, statt Knöpfe auszugrauen</li><li>Ein deaktivierter Knopf nennt immer den Grund. Die drei Gründe von heute bleiben</li></ul></div>
+    <div class="card good"><span class="k">Kontrast und Bewegung</span><h3>Auch unter erhöhtem Kontrast lesbar</h3><ul><li>Auswahlrahmen, Pins und Griffe nutzen Rollen aus <code>contracts/palette.json</code>, auch unter „Kontrast erhöhen“</li><li>Übergänge respektieren „Bewegung reduzieren“</li></ul></div>
+  </div>
+</section>
+
+<!-- PLAIN LANGUAGE -->
+<section id="einfach">
+  <div class="sec-head">
+    <span class="eyebrow">Einfach genug?</span>
+    <h2>Teamsprache bleibt im Team</h2>
+    <p class="lede">Die Struktur des Ziels ist einfach: anklicken und ändern, Tabs kommen zurück, jede Art öffnet, wie man es erwartet. Die Gefahr liegt in den Wörtern. Diese Seite spricht Teamsprache, die App darf das nicht. Ob es wirklich ankommt, zeigt nur ein Test mit Leuten, die nicht programmieren.</p>
+  </div>
+  <div class="two">
+    <div style="display:grid;gap:12px">
+      <h3>Was ein Nutzer stattdessen sieht</h3>
+      <div class="mx-wrap">
+        <table class="mx cmpt wordtab" style="min-width:0">
+          <thead><tr><th scope="col">Teamwort</th><th scope="col">In der App</th></tr></thead>
+          <tbody>
+            <tr><td>Herkunft, Quelle</td><td>„Aus deinem Chat ‚Pitch Q4‘“</td></tr>
+            <tr><td>verknüpft / Kopie</td><td>keine Frage. Später im Menü: „Verbindung trennen“</td></tr>
+            <tr><td>Delta, Änderungen übernehmen</td><td>„Neuere Fassung in Design · Ansehen“</td></tr>
+            <tr><td>Konflikt, Merge</td><td>„Welche Fassung willst du behalten?“</td></tr>
+            <tr><td>Drift, Tokens, Veraltet</td><td>„Deine App hat neue Farben · Seiten anpassen“</td></tr>
+            <tr><td>Übergeben, Hand-off</td><td>„Teilen ▸ In Mokun weiterarbeiten“</td></tr>
+            <tr><td>Export</td><td>„Teilen ▸ Als Datei“</td></tr>
+            <tr><td>Repo, Route</td><td>„deine App“</td></tr>
+            <tr><td>h1, Element, Selektor</td><td>„Überschrift“, „Knopf“, „Bild“</td></tr>
+            <tr><td>Esc als einziger Rückweg</td><td>Pfad oben „‹ Landing › Preise“, Esc als Abkürzung</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Damit es nicht wieder einsickert: Die Teamwörter kommen als Liste „nie in der Oberfläche“ zu <code>contracts/l10n-glossary/terms.json</code>. Der vorhandene Test <code>scripts/release/l10n-glossary.inventory.test.mjs</code> prüft die Kataloge von Mac, Tauri und iPhone schon heute gegen das Glossar und kann diese Liste mitprüfen.</p>
+    </div>
+    <div style="display:grid;gap:12px">
+      <h3>Fünf Regeln für jeden Text</h3>
+      <div class="tierlist">
+        <div class="tier"><span class="lv">Fragen</span><div>Keine Frage, die nur ein Entwickler beantworten kann. Im Zweifel gibt es einen sicheren Standard und die Wahl später im Menü.</div></div>
+        <div class="tier"><span class="lv">Hinweise</span><div>Jeder Hinweis sagt, was als Nächstes geht, mit einem Verb: „Ansehen“, „Anpassen“, „Behalten“.</div></div>
+        <div class="tier"><span class="lv">Zurück</span><div>Der Weg zurück ist immer sichtbar. Tastenkürzel sind nur Abkürzungen.</div></div>
+        <div class="tier"><span class="lv">Ein Wort</span><div>Ein Wort pro Vorgang. Zwei fast gleiche Verben nebeneinander gibt es nicht.</div></div>
+        <div class="tier"><span class="lv">Was passiert</span><div>Beschriftungen sagen, was passiert, nicht wie es gebaut ist.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout">
+    <b>Der Test: fünf Leute, acht Aufgaben, keine Hilfe</b>
+    <span>Fünf Personen ohne Technik-Hintergrund, zum Beispiel aus Marketing, Vertrieb oder Verwaltung. Jede löst die acht Aufgaben aus der Abnahme und denkt dabei laut. Niemand hilft oder erklärt.</span>
+    <span>Eine Aufgabe gilt als gelöst, wenn mindestens vier von fünf sie ohne Nachfrage schaffen. Notiert werden die Zeit, Fehlklicks und jedes Wort, über das jemand stolpert.</span>
+    <span>Davor kommt ein Fünf-Sekunden-Test pro Leiste: Bild zeigen, wegnehmen, fragen „Was macht dieser Knopf?“.</span>
+    <span>Je eine Runde auf Mac und Tauri. Nach den Fixes folgt eine zweite Runde mit neuen Personen.</span>
+  </div>
+</section>
+
+<!-- FINDINGS -->
+<section id="befunde">
+  <div class="sec-head">
+    <span class="eyebrow">Alle Befunde · Heute</span>
+    <h2>Was im Code steht</h2>
+    <p class="lede">Gelesen auf <code>main</code> @ <code>9c6dfa1</code>, Mac-Client (<code>packages/swift-gui</code>), Tauri-Client (<code>apps/tauri-gui</code>), Companion und Runtime. Rot ist hoch, Gelb mittel, Grau niedrig.</p>
+  </div>
+  <div class="filters" id="ffilters" role="group" aria-label="Nach Ursache filtern"></div>
+  <div class="flist" id="flist"></div>
+</section>
+
+<!-- PLAN -->
+<section id="umsetzung">
+  <div class="sec-head">
+    <span class="eyebrow">Umsetzung</span>
+    <h2>Drei Stufen: Mechanismen statt Flicken</h2>
+    <p class="lede">Jede Stufe löst eine ganze Klasse und lässt dafür etwas Altes wegfallen. Stufe 1 ist reine Client-Arbeit. Ab Stufe 2 gibt es einen Runtime-Mechanismus, und zwar dort, wo heute schon der eine Kopierort sitzt.</p>
+  </div>
+  <div class="stages">
+    <div class="stage">
+      <span class="k">Stufe 1 · Aufräumen</span>
+      <h3>Ort und Sprache</h3>
+      <ul>
+        <li>Mac: Der Design-Tab kehrt zum offenen Design zurück. Dafür fällt <code>open(nil)</code> beim Tab-Wechsel weg, wie in Tauri schon heute.</li>
+        <li>„In Design öffnen“ wandert in die Canvas-Kopfleiste, für jede HTML-Seite einschließlich Mockups, mit einem Gate (<code>canOpenInDesign</code>) statt zweien.</li>
+        <li>Ein Dialog für alle drei Wege nach Design. Er bietet ein vorhandenes Design zur selben Quelle an.</li>
+        <li>Nach dem Weitergeben landet man auf der Datei, nicht im letzten Chat.</li>
+        <li>Begriffe in <code>contracts/ui-actions.json</code>: ein Knopf „Teilen“ für Datei und Weiterarbeiten, Ordner, Alltagssprache statt Teamwörtern. „Board“ heißt in jeder Sprache Board statt „Übersicht“, und ein Whiteboard ist ein Board ohne Seiten.</li>
+        <li>Die Design-Seitenleiste ist beim ersten Besuch offen, und ein Leave-Guard schützt ungespeicherte Änderungen.</li>
+        <li>Die Auswahlkarte zeigt „Ändern“ als ersten Tab, und „Regler“ kommt in die Leiste. Beides gibt es schon, nur an anderer Stelle.</li>
+        <li>Faltreihenfolge und Tastenkürzel ⌘1 bis ⌘3 stehen einmal im Vertrag.</li>
+      </ul>
+      <p class="dies"><b>Fällt weg:</b> drei Open-in-Design-Abläufe, zwei Gates, „In Code weitermachen“ als zweiter Name.</p>
+    </div>
+    <div class="stage">
+      <span class="k">Stufe 2 · Herkunft</span>
+      <h3>Identität und Fähigkeit</h3>
+      <ul>
+        <li><code>design/design-unit-copy.ts</code> ist schon der eine Ort, an dem kopiert wird. Dort kommt eine Herkunftsnotiz dazu (Quelle, Stand als runId, Ziel), für alle Kopien: In Design öffnen, Weitergeben, ins Projekt übernehmen, Repo-Seed.</li>
+        <li>Pins aus <code>.mokun/</code> und ein zusammengefasster Vor-Verlauf reisen mit.</li>
+        <li>Ein Werkzeugvertrag pro Seitenart unter <code>contracts/</code> (Fähigkeit statt Ort), den beide Clients rendern. Was fehlt, wird als Weg gezeigt statt als Lücke.</li>
+        <li>Herkunfts-Chip mit Rücksprung im Canvas und in Design.</li>
+        <li>Das iPhone listet Designs zum Ansehen und Kommentieren.</li>
+        <li>Die Auswahlkarte wird eine Komponente, die auch im Chat- und Code-Canvas läuft.</li>
+        <li>Werkzeugsätze je Artefaktart (Seite, Deck, Film, Whiteboard, Office, Designsystem) stehen im Vertrag. Eine Office-Folie öffnet sich über <code>convertSlideToHtml</code> in Design.</li>
+        <li>Board-Prototyp zuerst: In eine Kachel hineinzoomen, und der Seiten-Agent läuft darin. Erst wenn Auswahl und Tastatur von Board und Seite sauber zusammenspielen, öffnen Websites und Sammlungen auf dem Board. Decks bleiben bei der Folienansicht.</li>
+      </ul>
+      <p class="dies"><b>Fällt weg:</b> die Ortsprüfungen in <code>ChatCanvasPane</code> und <code>use-canvas-page-review</code>, „Ins Projekt übernehmen“ und „Übergeben“ als eigene Knöpfe neben Teilen, das Board als versteckter Menüpunkt.</p>
+    </div>
+    <div class="stage">
+      <span class="k">Stufe 3 · Synchron</span>
+      <h3>Verknüpft statt verwaist</h3>
+      <ul>
+        <li>Änderungsanzeige in beide Richtungen, berechnet aus der Herkunftsnotiz: Ist die Quelle neuer als der Stand?</li>
+        <li>„Übernehmen“ als Drei-Wege-Zusammenführung nach dem Vorbild von <code>tools/whiteboard-merge3.ts</code>, gespeichert als neue Version mit Rückgängig. Gezeigt wird pro Element, und nur echte Konflikte fragen nach.</li>
+        <li>Der Herkunfts-Chip zeigt alle Ableger, bietet bei gelöschter Quelle „Verbindung trennen“ an und folgt einer umbenannten Datei.</li>
+        <li>Ablauf-Pfeile als neuer Element-Typ im Board-Format (bei Websites aus den Links), Präsentieren entlang des Ablaufs, Herkunfts- und App-Kacheln auf dem Board, Foliensortierung für Decks.</li>
+        <li>Die Übergabe an Code wird ein Delta: <code>HANDOFF.md</code> nennt, was sich seit der letzten Übergabe geändert hat, statt den Ordner still zu ersetzen.</li>
+        <li>„Veraltet“ wird zu „Deine App hat neue Farben · Seiten anpassen“, mit einem Design-Auftrag dahinter.</li>
+        <li>Im Code-Canvas lässt sich das Mockup mit der laufenden Route vergleichen (<code>compare_to</code> gibt es schon).</li>
+      </ul>
+      <p class="dies"><b>Fällt weg:</b> das stille Ersetzen beim erneuten Übergeben und „Veraltet“ als bloßer Bericht.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ACCEPTANCE -->
+<section id="pruefung">
+  <div class="sec-head">
+    <span class="eyebrow">Abnahme</span>
+    <h2>Acht Aufgaben, an denen sich das Ziel messen lässt</h2>
+    <p class="lede">„Perfekt“ ist erst belegt, wenn diese Aufgaben im laufenden Build gelingen, auf Mac und Tauri, bei drei Fensterbreiten, mit Tastatur und mit VoiceOver. Gemessen ist davon noch nichts. Die Spalte „Heute“ stammt aus dem Code. Wie getestet wird, steht unter „Einfach genug?“.</p>
+  </div>
+  <div class="mx-wrap">
+    <table class="mx cmpt">
+      <thead><tr><th scope="col">Aufgabe</th><th scope="col">Heute</th><th scope="col">Ziel</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Überschrift einer Chat-Seite größer machen</th><td>3 Schritte über die Schnelländerung. Regler gibt es nur in Design, hinter „Selbst ändern“.</td><td>2 Schritte: anklicken, Größe wählen</td></tr>
+        <tr><th scope="row">Die Regler einer Seite finden</th><td>Seitenpanel öffnen (⌥⌘I), Reiter „Seite“</td><td>sichtbar in der Leiste, 1 Schritt</td></tr>
+        <tr><th scope="row">Chat-Seite in Design verfeinern und zurückbringen</th><td>7 Schritte, 3 Fassungen, Kommentare verloren</td><td>4 Schritte, 1 Seite, nichts verloren</td></tr>
+        <tr><th scope="row">Nach einem Abstecher in den Chat weiterarbeiten (Mac)</th><td>Design suchen, Seite, Gerät und Modus neu wählen</td><td>0 Schritte</td></tr>
+        <tr><th scope="row">Ein Mockup aus dem Code-Tab exportieren</th><td>im Canvas nicht möglich</td><td>2 Schritte: Teilen, Format</td></tr>
+        <tr><th scope="row">Beidseitig geänderte Seite zusammenführen</th><td>gibt es nicht, erneutes Übergeben überschreibt</td><td>ohne Datenverlust, mit ⌘Z umkehrbar</td></tr>
+        <tr><th scope="row">Drei Varianten einer Seite vergleichen und mit einer weiterarbeiten</th><td>Board über „Übersicht öffnen“ im Varianten-Menü. Der Doppelklick verlässt das Board.</td><td>2 Schritte: Board ist der Einstieg, Doppelklick zoomt hinein</td></tr>
+        <tr><th scope="row">Alles davon nur mit Tastatur</th><td>Teilweise. Esc-Ebenen gibt es, Tab-Wechsel per Kürzel nicht.</td><td>vollständig, auch mit VoiceOver</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Methode: Code-Lektüre von Mac-, Tauri- und Companion-Client sowie der Runtime-Module für Kopie, Übergabe, Seed und Drift. Beschriftungen stammen aus <code>Localizable.xcstrings</code> (de). Einzelne Belege habe ich selbst nachgeprüft, zum Beispiel den Tab-Rücksprung auf Mac und Tauri und das Kopierverhalten der Runtime.</p>
+  <p>Nicht geprüft: Verhalten im laufenden Build und Bildschirmgrößen unter 700 px. Der Vergleich mit Claude Design stützt sich auf Anthropics Ankündigung, nicht auf einen eigenen Test.</p>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  function setView(v){
+    root.setAttribute('data-view',v);
+    ['before','after','both'].forEach(function(k){document.getElementById('v-'+k).setAttribute('aria-pressed',String(k===v));});
+    try{localStorage.setItem('cq-view',v);}catch(e){}
+    renderMatrix(v);renderJourneys();
+  }
+  var saved=null;try{saved=localStorage.getItem('cq-view');}catch(e){}
+  var initial=saved||(window.matchMedia&&window.matchMedia('(min-width:1100px)').matches?'both':'before');
+  document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.view);});});
+
+  /* ---------- matrix ---------- */
+  var COLS=[['Chat-Canvas','Seite aus dem Chat'],['Code-Canvas','Mockup in .mokun/mockups/'],['Canvas','andere HTML-Datei im Repo'],['Design-Vorschau','Seite eines Designs'],['iPhone','Companion']];
+  var ICO={y:'✓',n:'✕',h:'⋯',p:'⋯',l:'↗',x:'–'};
+  function c(s,t){return {s:s,t:t||''};}
+  var ROWS=[
+    ['Ansehen mit Geräten und Zoom',[c('y'),c('y'),c('y'),c('y'),c('n','Designs ausgeblendet')],[c('y'),c('y'),c('y'),c('y'),c('y')]],
+    ['Kommentieren mit Pins',[c('y','„Kommentieren“'),c('y'),c('n'),c('y','„Element auswählen“ + „Kommentare“'),c('n')],[c('y','„Kommentare“'),c('y'),c('y','nach dem Verknüpfen'),c('y','„Kommentare“'),c('y')]],
+    ['Verlauf und Wiederherstellen',[c('h','im ⋯'),c('y'),c('n'),c('h','im ⋯'),c('n')],[c('y'),c('y'),c('y'),c('y'),c('y','nur ansehen')]],
+    ['Rückgängig und Wiederholen',[c('p','Wiederholen im ⋯'),c('n'),c('n'),c('p','Wiederholen im ⋯'),c('n')],[c('y'),c('y'),c('y'),c('y'),c('x','am Rechner')]],
+    ['Schnelländerung an einer Auswahl',[c('y'),c('n'),c('n'),c('y'),c('n')],[c('y'),c('y'),c('y'),c('y'),c('x','am Rechner')]],
+    ['Am Element ändern: Text, Schrift, Farbe, Abstand',[c('n'),c('n'),c('n'),c('p','hinter „Selbst ändern“'),c('n')],[c('y','Auswahlkarte'),c('y','Auswahlkarte'),c('l','in Design'),c('y','Auswahlkarte, erster Tab'),c('x','am Rechner')]],
+    ['Regler der Seite (von Mokun angelegt)',[c('n'),c('n'),c('n'),c('p','im Seitenpanel, das zu ist'),c('n')],[c('y','„Regler“ in der Leiste'),c('y','„Regler“ in der Leiste'),c('l','in Design'),c('y','„Regler“ in der Leiste'),c('x','am Rechner')]],
+    ['Verbessern',[c('h','im ⋯, nur mit Medium'),c('n'),c('n'),c('p','Chip über leerem Chat'),c('n')],[c('y'),c('y'),c('l','in Design'),c('y'),c('x','am Rechner')]],
+    ['Varianten, Board, Kombinieren',[c('n'),c('n'),c('n'),c('y'),c('n')],[c('l','in Design'),c('l','in Design'),c('l','in Design'),c('y'),c('y','Varianten ansehen')]],
+    ['Exportieren und Teilen',[c('y','„Exportieren“, nur Symbol'),c('n'),c('n'),c('y','„Teilen“'),c('n')],[c('y','„Teilen“'),c('y','„Teilen“'),c('y','„Teilen“'),c('y','„Teilen“'),c('y','„Teilen“')]],
+    ['Präsentieren',[c('h','im ⋯, nur diese Seite'),c('n'),c('n'),c('y'),c('n')],[c('y'),c('y'),c('y'),c('y'),c('y')]],
+    ['In Design öffnen',[c('h','im ⋯, ab 3 Läufen'),c('h','nur Explorer-Kontextmenü'),c('h','nur Explorer-Kontextmenü'),c('x'),c('n')],[c('y','in der Kopfleiste'),c('y','in der Kopfleiste'),c('y','in der Kopfleiste'),c('x'),c('l','am Rechner')]],
+    ['In Mokun weiterarbeiten (Chat-Projekt, App)',[c('n'),c('n'),c('n'),c('h','Teilen ▸ Übergeben…'),c('n')],[c('y','zurück zur Quelle'),c('y','Teilen ▸ Weiterarbeiten'),c('y','Teilen ▸ Weiterarbeiten'),c('y','Teilen ▸ Weiterarbeiten'),c('x')]],
+    ['Sehen, ob sich die Quelle geändert hat',[c('n'),c('n'),c('n'),c('p','„Veraltet“, nur Designsystem, ohne Aktion'),c('n')],[c('y','„Neuere Fassung · Ansehen“'),c('y','„Neuere Fassung · Ansehen“'),c('y','„Neuere Fassung · Ansehen“'),c('y','„Neuere Fassung · Ansehen“'),c('y')]],
+    ['Herkunft und Rückweg',[c('n'),c('n'),c('n'),c('n','„Herkunft“ nur im Übergabe-Dialog'),c('n')],[c('y'),c('y'),c('y'),c('y'),c('y')]]
+  ];
+  function cv(x){return '<span class="cv s-'+x.s+'"><span class="ico" aria-hidden="true">'+ICO[x.s]+'</span><span>'+({y:'ja',n:'nein',h:'versteckt',p:'bedingt',l:'woanders',x:'entfällt'})[x.s]+(x.t?' <small>· '+x.t+'</small>':'')+'</span></span>';}
+  function renderMatrix(v){
+    var h='<thead><tr><th scope="col">Was du tun willst</th>'+COLS.map(function(k){return '<th scope="col">'+k[0]+'<small>'+k[1]+'</small></th>';}).join('')+'</tr></thead><tbody>';
+    var cnt={b:{y:0,bad:0,n:0},a:{y:0,bad:0,n:0}};
+    ROWS.forEach(function(r){
+      h+='<tr><th scope="row">'+r[0]+'</th>';
+      for(var i=0;i<COLS.length;i++){
+        var b=r[1][i],a=r[2][i];
+        if(b.s==='y')cnt.b.y++; if(b.s==='n')cnt.b.n++; if(b.s==='h'||b.s==='p')cnt.b.bad++;
+        if(a.s==='y')cnt.a.y++; if(a.s==='n')cnt.a.n++; if(a.s==='h'||a.s==='p')cnt.a.bad++;
+        var inner = v==='before'?cv(b): v==='after'?cv(a): cv(b)+'<span class="arrow">wird zu</span>'+cv(a);
+        h+='<td><div class="cell">'+inner+'</div></td>';
+      }
+      h+='</tr>';
+    });
+    document.getElementById('mx').innerHTML=h+'</tbody>';
+    var t=ROWS.length*COLS.length;
+    var pb='<span class="pill"><span class="dot b"></span> Heute: <b>'+cnt.b.y+'</b> von '+t+' sichtbar · <b>'+cnt.b.bad+'</b> versteckt · <b>'+cnt.b.n+'</b> fehlen</span>';
+    var pa='<span class="pill"><span class="dot a"></span> Ziel: <b>'+cnt.a.y+'</b> von '+t+' sichtbar · <b>'+cnt.a.n+'</b> fehlen ohne Weg</span>';
+    document.getElementById('mxsum').innerHTML = v==='before'?pb: v==='after'?pa: pb+pa;
+  }
+
+  /* ---------- journeys ---------- */
+  var J=[
+    {t:'Eine Chat-Seite in Design verfeinern und zurückbringen',d:'Die Pitch-Landingpage ist im Chat entstanden und hat zwei offene Kommentare. Sie soll in Design poliert werden und dann wieder im Chat-Projekt liegen.',
+     b:[['Chat','Seite im Canvas, zwei offene Kommentare.'],
+        ['Chat','„In Design öffnen“ suchen. Es steckt im ⋯ und erscheint erst nach drei Läufen. Auf der Dateikarte gilt eine andere Regel.'],
+        ['Chat','Dialog: „Kein Projekt“, „Ein einzelnes Design“ oder „Neues Projekt…“ wählen.'],
+        ['Design','Die Kopie öffnet sich mit leerem Verlauf.','Kommentare und Verlauf bleiben im Chat'],
+        ['Design','Verfeinern.'],
+        ['Design','Teilen ▸ Übergeben… ▸ Chat-Projekt ▸ „Pitch Q4“ ▸ Übergeben.'],
+        ['Chat','„Projekt öffnen“ führt in den letzten Chat, nicht zur Datei. Die Datei liegt in library/Landing/.','drei Fassungen: Chat-Original, Design, library/']],
+     a:[['Chat','„In Design öffnen“ steht in der Kopfleiste, für jede HTML-Seite.'],
+        ['Chat','Ein Klick. Vorgeschlagen ist der Ordner des Chat-Projekts.','Kommentare und Verlauf reisen mit'],
+        ['Design','Verfeinern. Oben steht „Aus deinem Chat ‚Pitch Q4‘“.'],
+        ['Chat','Der Canvas zeigt „Neuere Fassung in Design · Ansehen“. Ansehen, dann Übernehmen: eine neue Version.','eine Seite, zwei Ansichten']],
+     tb:{s:7,f:'3 Fassungen',l:'2 Dinge verloren'},ta:{s:4,f:'1 Seite',l:'nichts verloren'}},
+    {t:'Ein Design bauen lassen und synchron halten',d:'„Landing“ soll im Repo mokun-web gebaut werden. Später ändert sich das Design, danach ändern sich Komponenten im Code.',
+     b:[['Design','Teilen ▸ Übergeben… ▸ Code-Projekt ▸ „Code-Projekt wählen…“ ▸ Ordner. In Tauri startet der Klick sofort.'],
+        ['Code','Der Code-Tab öffnet sich, ein Prompt wartet ungesendet. Ein Bezug zum Design ist nicht sichtbar.'],
+        ['Code','Der Agent baut. .mokun/design-handoff/ hat im Canvas nur die allgemeinen Repo-Werkzeuge.'],
+        ['Design','Das Design ändert sich. Eine erneute Übergabe ersetzt den Ordner still.','der Code-Agent erfährt nicht, was neu ist'],
+        ['Design','Code-Komponenten ändern sich. „Veraltet“ erscheint nur, wenn das Design aus dem Repo entstand, und bietet keine Aktion.','Bericht ohne Handlung']],
+     a:[['Design','Teilen ▸ Als App bauen lassen ▸ mokun-web.'],
+        ['Code','Ein Banner: „Design ‚Landing‘ · 4 Seiten · Bauen“, mit Weg zurück ins Design.'],
+        ['Code','Der Canvas vergleicht das Mockup mit der laufenden Route.','Abweichungen sichtbar'],
+        ['Code','Das Design ändert sich: „Das Design ist neuer als der Bau · Änderungen ansehen · Nachziehen“.','nur das Neue, nicht alles'],
+        ['Design','Im Code ändern sich Farben: „Deine App hat neue Farben · 3 Seiten anpassen“.']],
+     tb:{s:5,f:'Ordner ersetzt',l:'kein Delta'},ta:{s:5,f:'1 Verbindung',l:'Änderungen in beide Richtungen sichtbar'}},
+    {t:'Kurz in den Chat und zurück',d:'Mitten im Feinschliff einer Seite etwas im Chat nachschauen.',
+     b:[['Design','„Landing“ › „Preise“, Tablet, Kommentarmodus, ungespeicherte Änderung aus „Selbst ändern“.'],
+        ['Chat','Wechsel in den Chat. Nichts hält die ungespeicherte Änderung auf.','Änderung in Gefahr'],
+        ['Design','Zurück auf dem Mac: Übersicht, Seitenleiste zu. In Tauri öffnet sich das Design, aber ein Browser-Bereich ist geschlossen.','Ort verloren'],
+        ['Design','Design suchen, Seite, Gerät und Modus neu wählen.']],
+     a:[['Design','Dieselbe Ausgangslage.'],
+        ['Chat','Klick auf „Chat“ (oder ⌘2). Die ungespeicherte Änderung bleibt als Entwurf erhalten.'],
+        ['Design','Klick auf „Design“ (oder ⌘3). Alles ist wie vorher: Seite, Gerät, Modus, Panel.','auf allen Plattformen gleich']],
+     tb:{s:4,f:'2 Plattformen, 2 Verhalten',l:'Ort verloren'},ta:{s:3,f:'gleich überall',l:'nichts verloren'}}
+  ];
+  function steps(list,cls){return '<ol class="steps">'+list.map(function(s){return '<li><div class="st"><span class="where">'+s[0]+'</span><span>'+s[1]+'</span>'+(s[2]?'<span class="'+cls+'">'+s[2]+'</span>':'')+'</div></li>';}).join('')+'</ol>';}
+  function tally(t,dot){return '<div class="tally"><span><span class="dot '+dot+'"></span> <b>'+t.s+'</b> Schritte</span><span>'+t.f+'</span><span>'+t.l+'</span></div>';}
+  function renderJourneys(){
+    document.getElementById('journeys').innerHTML=J.map(function(j){
+      return '<article class="journey"><header><h3>'+j.t+'</h3><p class="lede" style="font-size:14.5px">'+j.d+'</p></header><div class="cmp">'+
+        '<div class="v before"><span class="tag before">Heute</span>'+steps(j.b,'loss')+tally(j.tb,'b')+'</div>'+
+        '<div class="v after"><span class="tag after">Ziel</span>'+steps(j.a,'gain')+tally(j.ta,'a')+'</div></div></article>';
+    }).join('');
+  }
+
+  /* ---------- findings ---------- */
+  var F=[
+    ['Identität','hoch','beide','Jeder Übergang ist eine Kopie ohne sichtbaren Rückverweis. „Herkunft“ erscheint nur im Übergabe-Dialog.','runtime design/design-chat-seed.ts:35 · design/design-chat-handoff.ts:15 · Mac Views/Design/DesignHandoffSheet.swift:164 · Tauri domain/design-catalog.ts:68'],
+    ['Identität','hoch','beide','Offene Kommentare und Pins bleiben beim Kopieren im Quell-Chat zurück.','runtime design/design-unit-copy.ts:6-11 (.mokun/ bleibt beim Chat)'],
+    ['Identität','hoch','beide','Nach „In Design öffnen“ beginnt der Verlauf neu, weil er aus den Checkpoint-Läufen des eigenen Chats gelesen wird.','runtime ipc/processors/design-page-history.ts · checkpoints/checkpoint-file-history.ts'],
+    ['Identität','mittel','beide','„In Design öffnen“ aus Code legt bei jedem Klick ein neues, loses Design an, ohne Dialog und ohne Duplikat-Erkennung.','Mac ViewModels/CodeDesignHandoff.swift:37-47 · Tauri WorkspaceOpenInDesignRow.tsx'],
+    ['Identität','mittel','beide','„In Design öffnen“ auf einer Bibliothekskopie erzeugt ein neues Design, statt zum Original zurückzuführen. „Aus <Ordner> / <Design>“ ist nur Text.','Tauri ArtifactTile.tsx:312 · library-model.ts:174 · Mac Services/MokunAPIService+DesignFolders.swift:11-46'],
+    ['Identität','mittel','beide','Eine erneute Übergabe ersetzt die vorige Kopie ohne Rückfrage. Der Code-Agent erfährt nicht, was sich geändert hat.','runtime design/design-handoff.ts (Kopfkommentar) · design/design-chat-handoff.ts:19'],
+    ['Identität','mittel','beide','„Veraltet“ ist nur ein Bericht ohne Aktion und gilt nur für Designsystem-Drift aus einem Repo.','runtime design/design-system-drift.ts:9-17 · Mac Views/Design/DesignDriftBadge.swift:3-17'],
+    ['Werkzeuge','hoch','beide','Ein Mockup im Code-Canvas ist eine Sackgasse: kein Export, kein „In Design öffnen“, kein Verbessern, kein Rückgängig.','Mac Views/Chat/ChatCanvasPane.swift:367, :432-434 · Tauri app/use-canvas-page-review.ts:61-65, chat-canvas-node.tsx:155-163'],
+    ['Werkzeuge','hoch','Mac','Ein offener Canvas klappt den Auto-Inspector, also den Explorer, zu. Damit verschwindet der einzige Weg zu „In Design öffnen“ für Mockups.','Mac Views/MainShellLayout.swift:229-232 · Views/Inspector/InspectorFilesPanel.swift:290'],
+    ['Werkzeuge','mittel','beide','Im Canvas steht „In Design öffnen“ nur im ⋯ und erst ab 3 Läufen. Dateikarten prüfen nur canOpenInDesign, dieselbe Seite wird also unterschiedlich angeboten.','runtime chat/chat-artifact-previews.ts:91 · Tauri chat-open-in-design.tsx:14-60 · Mac ChatCanvasPane.swift:458'],
+    ['Werkzeuge','mittel','beide','Drei verschiedene Abläufe für „In Design öffnen“: Dialog (Chat), sofort (Workspace-Menü), sofort mit Fehler im Panel (Explorer).','Tauri OpenInDesignPanel.tsx · WorkspaceOpenInDesignRow.tsx · ExplorerPanelParts.tsx:25-37'],
+    ['Werkzeuge','mittel','beide','Der Canvas hat nur einen Teil der Design-Werkzeuge. Was fehlt (Selbst ändern, Varianten, Board, Kombinieren, Übergeben), ist einfach weg.','Mac Views/Chat/ChatCanvasPane.swift:340-399 · Tauri CanvasReviewParts.tsx:73-87'],
+    ['Werkzeuge','niedrig','beide','Kernaktionen liegen nur in ⋯ oder Kontextmenüs: Verlauf, Wiederholen, Präsentieren (Canvas), Übergeben (am Ende von Teilen), Im Canvas öffnen.','Mac DesignShareMenu.swift:127-189 · Tauri design-preview-menus.ts:284'],
+    ['Werkzeuge','mittel','beide','Es gibt keinen eigenen Knopf für Kritik, Tweaks oder „Daraus machen“, obwohl die Begriffe in Tooltips und Kommentaren auftauchen.','Mac ViewModels/DesignPreviewModels.swift:154 · Tauri domain/design-catalog.ts:335'],
+    ['Werkzeuge','mittel','beide','Die Auswahlkarte zeigt zuerst ein Kommentarfeld. Ändern (Schrift, Farbe, Layout, Text) liegt hinter dem Chip „Selbst ändern“.','Mac Views/Design/DesignSelectCard.swift:135-141 · DesignEditPanel.swift:3-7 · Tauri DesignEditPanel.tsx'],
+    ['Werkzeuge','mittel','beide','Die Regler, die Mokun für eine Seite anlegt, liegen nur im Seitenpanel, und das ist im Design-Tab beim Start zu.','Mac Views/Design/DesignPagePanelTabs.swift:51-90 · ViewModels/DesignTabShell.swift:21 · Tauri application/design-page-panel.ts:13-30'],
+    ['Werkzeuge','mittel','beide','Das Board zeigt nur Vorschaubilder, ohne Seitenwerkzeuge, ohne Abläufe zwischen Seiten und ohne Herkunft. Ein Doppelklick öffnet die Seite und verlässt das Board.','Mac Views/Design/DesignBoardView.swift:3-9 · runtime whiteboard-editor/page-thumbnails.ts'],
+    ['Ort','mittel','beide','Das Board versteckt sich als „Übersicht öffnen“ im Varianten-Menü, in Tauri erst ab zwei Seiten.','Mac Views/Design/DesignPreviewMenus.swift:34 · Tauri features/design/DesignPreviewBar.tsx:167-265, design-preview-bar-node.tsx'],
+    ['Ort','hoch','Mac','Der Design-Tab vergisst das offene Design: Jeder Wechsel landet in der Übersicht. Tauri behält es.','Mac Views/ContentView.swift:418 · ViewModels/DesignTabStore.swift:37-39 gegen den Kommentar in DesignTabShell.swift:42 · Tauri application/design-shell.ts:61-93'],
+    ['Ort','mittel','beide','Der Design-Tab startet mit zugeklappter Seitenleiste, obwohl sie der einzige Weg zwischen Designs ist.','Mac ViewModels/DesignTabShell.swift:21 · MainShellLayout.swift:109 · Tauri design-shell.ts:125-142'],
+    ['Ort','mittel','Mac','Ungespeicherte Änderungen aus „Selbst ändern“ oder Tweaks halten einen Tab-Wechsel nicht auf. Den Leave-Guard gibt es nur auf der Agents-Seite.','Mac Views/Agents/AgentsPage.swift:97'],
+    ['Ort','niedrig','Tauri','Ein offener Browser-Bereich wird beim Wechsel in oder aus Design geschlossen und nicht wiederhergestellt.','Tauri application/design-shell.ts:88'],
+    ['Ort','mittel','beide','Nach der Übergabe an ein Chat-Projekt öffnet „Projekt öffnen“ den letzten Chat, nicht die übergebene Datei.','Mac DesignShellWiring.swift:281-290 · Tauri use-design-hand-off-chat.ts:41-45'],
+    ['Ort','mittel','beide','Nach der Übergabe an Code wartet ein ungesendeter Prompt ohne Bezug zum Design. .mokun/design-handoff/ hat keine eigene Ansicht.','Mac DesignShellWiring.swift:336-357 · Tauri use-design-handoff.tsx:160-166'],
+    ['Ort','mittel','iPhone','Die Companion-App blendet Design-Projekte vollständig aus.','ios-gui MokunCompanion/ChatProjectCatalog.swift:11-12 · ChatShellPolicy.swift:5-6'],
+    ['Ort','niedrig','Mac','Das verbundene Repo („Liest <Ordner>“) ist nur im leeren Design-Chat zu sehen und verschwindet mit der ersten Nachricht.','Mac Views/Design/DesignProjectPage.swift:216-224'],
+    ['Sprache','mittel','beide','„Projekt“ bedeutet drei Dinge (Design-Ordner, Chat-Projekt, Code-Projekt), alle im selben Übergabe-Dialog.','Mac ChatOpenInDesignChip.swift:26-83 · DesignHandoffSheet.swift:17-46'],
+    ['Sprache','mittel','beide','Ein Vorgang, drei Namen: Exportieren (Canvas), Teilen (Design), Herunterladen (Dateikarte).','Mac ChatCanvasExportButton.swift:29 · DesignShareMenu.swift:6 · Tauri use-canvas-html-page.tsx:210'],
+    ['Sprache','niedrig','beide','Kommentieren heißt im Canvas „Kommentieren“, in Design „Element auswählen“ plus „Kommentare“.','Mac DesignPreviewMenus.swift:139-164 · DesignPreviewBar.swift:35-66'],
+    ['Sprache','niedrig','beide','„Übergeben…“ öffnet einen Picker namens „In Code weitermachen“. „Promote to project“ und „Übergeben“ schreiben beide nach library/.','Mac DesignHandoffPickerSheet.swift:21 · Tauri DesignHandoffPicker.tsx · design-preview-menus.ts:236'],
+    ['Sprache','niedrig','beide','„Board“ heißt auf Deutsch „Übersicht“, wie die Design-Übersicht. Im Canvas gibt es dazu noch „Whiteboard“ als eigenes Feature.','Localizable.xcstrings „Open the board“ → „Übersicht öffnen“ · Mac DesignBoardView.swift:3'],
+    ['Sprache','niedrig','Tauri','Doppelte Rücknavigation: „All designs“ in der Leiste, dazu „All designs“ und „Back to all designs“ im Chat-Kopf.','Tauri DesignChatHeader.tsx:40-111 · DesignPreviewBar.tsx:167'],
+    ['Sprache','niedrig','Doku','Der GUI-Guide beschreibt nur Code und Chat. Den Design-Tab gibt es dort nicht.','docs/GUI-Guide.md:7-27']
+  ];
+  document.getElementById('fcount').textContent=F.length;
+  var cats=['Alle','Identität','Werkzeuge','Ort','Sprache'],cur='Alle';
+  function renderF(){
+    document.getElementById('ffilters').innerHTML=cats.map(function(k){var n=k==='Alle'?F.length:F.filter(function(f){return f[0]===k;}).length;return '<button type="button" class="chipbtn" aria-pressed="'+(k===cur)+'" data-c="'+k+'">'+k+' · '+n+'</button>';}).join('');
+    document.querySelectorAll('#ffilters button').forEach(function(b){b.addEventListener('click',function(){cur=b.dataset.c;renderF();});});
+    document.getElementById('flist').innerHTML=F.filter(function(f){return cur==='Alle'||f[0]===cur;}).map(function(f){
+      return '<div class="f"><span class="sev '+f[1]+'" title="'+f[1]+'"></span><h3>'+f[3]+'</h3><div class="meta"><span>'+f[0]+'</span><span>'+f[2]+'</span><span>'+f[1]+'</span></div><div class="ev">'+f[4]+'</div></div>';
+    }).join('');
+  }
+  renderF();
+  setView(initial);
+})();
+</script>

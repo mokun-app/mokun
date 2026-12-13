@@ -1,0 +1,134 @@
+{
+  "name": "mokun",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Local-first agentic coding harness",
+  "type": "module",
+  "packageManager": "npm@10.9.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.1",
+      "onFail": "warn"
+    }
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/runtime",
+    "packages/cli",
+    "apps/tauri-gui",
+    "apps/browser-extension"
+  ],
+  "scripts": {
+    "build": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc -b",
+    "lint": "eslint packages apps/tauri-gui apps/browser-extension --ext .ts,.tsx",
+    "tauri:dev": "npm --prefix apps/tauri-gui run dev",
+    "tauri:build": "npm --prefix apps/tauri-gui run build",
+    "tauri:test": "npm --prefix apps/tauri-gui run test",
+    "tauri:typecheck": "npm --prefix apps/tauri-gui run typecheck",
+    "tauri:native:dev": "npm --prefix apps/tauri-gui run native:dev",
+    "tauri:native:build": "npm --prefix apps/tauri-gui run native:build",
+    "tauri:native:check": "npm --prefix apps/tauri-gui run native:check",
+    "tauri:native:test": "npm --prefix apps/tauri-gui run native:test",
+    "tauri:native:lint": "npm --prefix apps/tauri-gui run native:lint",
+    "tauri:native:fmt:check": "npm --prefix apps/tauri-gui run native:fmt:check",
+    "tauri:sidecar:stage": "npm --prefix apps/tauri-gui run sidecar:stage",
+    "tauri:sidecar:verify": "npm --prefix apps/tauri-gui run sidecar:verify",
+    "tauri:e2e": "npm --prefix apps/tauri-gui run e2e",
+    "tauri:journeys": "npm --prefix apps/tauri-gui run journeys",
+    "ext:build": "npm --prefix apps/browser-extension run build",
+    "ext:typecheck": "npm --prefix apps/browser-extension run typecheck",
+    "ext:test": "npm --prefix apps/browser-extension run test",
+    "ext:package": "npm --prefix apps/browser-extension run package",
+    "lint:type-aware": "eslint -c eslint.typeaware.config.mjs packages/runtime/src packages/cli/src packages/core/src",
+    "lint:type-aware:baseline": "node scripts/release/type-aware-lint-ratchet.mjs --write-baseline",
+    "lint:type-aware:ratchet": "node scripts/release/type-aware-lint-ratchet.mjs",
+    "lint:function-length:baseline": "node scripts/release/product-source-scan.mjs --write-baseline",
+    "lint:numeric-provenance:baseline": "node scripts/release/product-source-scan.mjs --write-numeric-baseline",
+    "lint:source-rules:baseline": "node scripts/release/product-source-scan.mjs --write-source-rules-baseline",
+    "format": "prettier --write \"package.json\" \"package-lock.json\" \"tsconfig*.json\" \"*.mjs\" \"scripts/**/*.mjs\" \"README.md\" \"packages/{core,cli,runtime}/**/*.{ts,json,md}\" \"apps/tauri-gui/**/*.{ts,tsx,json,md}\" \"apps/tauri-gui/*.json\" \"apps/browser-extension/**/*.{ts,tsx,mjs,json,md,css,html}\" \"contracts/**/*.json\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"package.json\" \"package-lock.json\" \"tsconfig*.json\" \"*.mjs\" \"scripts/**/*.mjs\" \"README.md\" \"packages/{core,cli,runtime}/**/*.{ts,json,md}\" \"apps/tauri-gui/**/*.{ts,tsx,json,md}\" \"apps/tauri-gui/*.json\" \"apps/browser-extension/**/*.{ts,tsx,mjs,json,md,css,html}\" \"contracts/**/*.json\" \"docs/**/*.md\"",
+    "typecheck": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc -b --pretty false && tsc -p packages/runtime/src/whiteboard-editor/tsconfig.json --pretty false && tsc -p packages/runtime/src/design-preview-agent/tsconfig.json --pretty false",
+    "whiteboard:bundle": "node scripts/build-whiteboard-editor.mjs",
+    "design-preview:bundle": "node scripts/build-whiteboard-editor.mjs",
+    "palette:generate": "node scripts/design/generate-palette.mjs",
+    "motion:generate": "node scripts/design/generate-motion.mjs",
+    "design-pack:update-pin": "node scripts/update-design-pack-pin.mjs",
+    "ffmpeg:update-pin": "node scripts/update-ffmpeg-pin.mjs",
+    "lsp:update-pins": "node scripts/update-lsp-pins.mjs",
+    "design-pack:stage": "node scripts/stage-design-pack.mjs",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:coverage:critical": "node scripts/release/coverage-ratchet.mjs --write-baseline",
+    "test:coverage:ratchet": "node scripts/release/coverage-ratchet.mjs",
+    "deps:open-range:baseline": "node scripts/release/open-range-ratchet.mjs --write-baseline",
+    "deps:open-range:ratchet": "node scripts/release/open-range-ratchet.mjs",
+    "kv:truth": "tsx packages/runtime/src/replay/run-kv-cache-truth.ts",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test",
+    "verify:ci": "node scripts/verify-ci.mjs",
+    "release:manifest": "node scripts/release/generate-release-manifest.mjs",
+    "release:signing:check": "node scripts/release/check-signing-config.mjs",
+    "release:quality:artifact": "node scripts/release/code-quality-evidence.mjs",
+    "release:ci:gates": "node scripts/release/ci-gates.mjs",
+    "release:bundle:freshness": "node scripts/release/check-bundle-freshness.mjs",
+    "release:bundle:soak": "bash scripts/release/bundle-soak.sh",
+    "bundle:sync-pin": "node scripts/sync-bundle-dep-pin.mjs",
+    "icons:sub-agents": "node scripts/sync-sub-agent-icons.mjs",
+    "bundle:update-deps": "node scripts/update-bundle-deps.mjs",
+    "models-dev:snapshot": "node scripts/update-models-dev-snapshot.mjs",
+    "release:swift:ci": "bash scripts/release/swift-ci.sh",
+    "release:readiness:artifact": "npm run release:quality:artifact && node scripts/release/write-beta-readiness-artifact.mjs",
+    "release:prepare": "npm run check && npm run lint:type-aware:ratchet && npm run deps:open-range:ratchet && npm run test:coverage:ratchet && npm run build && npm run release:manifest && npm run release:signing:check && npm run release:bundle:freshness && npm run release:quality:artifact"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@types/bun": "^1.3.12",
+    "@types/node": "^22.15.15",
+    "@vitest/coverage-v8": "4.1.12",
+    "ajv": "^8.17.1",
+    "esbuild": "0.28.2",
+    "eslint": "^9.25.0",
+    "prettier": "^3.5.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.30.1",
+    "vitest": "4.1.12"
+  },
+  "dependencies": {
+    "@colbymchenry/codegraph": "^0.9.9",
+    "clipboardy": "^5.3.1"
+  },
+  "overrides": {
+    "mocha": {
+      "glob": "14.0.6",
+      "minimatch": "11.0.10"
+    },
+    "readdir-glob": {
+      "minimatch": "11.0.10"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.10"
+    },
+    "pptxgenjs": {
+      "image-size": "2.0.4"
+    },
+    "adm-zip": "0.6.1",
+    "@anthropic-ai/sandbox-runtime": {
+      "zod": "4.6.7"
+    }
+  },
+  "allowScripts": {
+    "edgedriver@8.0.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "geckodriver@8.0.0": true,
+    "onnxruntime-node@1.30.0": true,
+    "protobufjs@7.6.6": true,
+    "tesseract.js@7.0.0": true,
+    "node-pty@1.2.0-beta.18": true
+  }
+}

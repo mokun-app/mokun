@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Analyse der Browser-Pane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#8F5420}a:hover{color:#6E3F15}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em}
+.h2{font-size:22px;font-weight:700;margin:0;display:flex;align-items:center;gap:10px}
+.card{border:1px solid #E1D8C9;border-radius:12px;background:#FFFEFC;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.ct{font-size:14px;font-weight:600}
+.cb{font-size:13px;line-height:1.5;color:#524A40}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.th{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#524A40;padding:10px 12px}
+.td{font-size:12.5px;line-height:1.45;color:#3E352B;padding:10px 12px;border-top:1px solid #EEE7DB}
+.rk{font-weight:600}
+.pn{flex:none;width:38px;height:24px;border-radius:6px;background:#3E352B;color:#FFFEFC;font:700 12px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
+</style>
+<style>body{background:#E9E2D6;padding:24px}</style>
+</head>
+<body>
+<div style="width: 1040px; height: 3480px; background: #F6F2EB; font-family: Inter, -apple-system, sans-serif; color: #3E352B; box-sizing: border-box; padding: 56px; display: flex; flex-direction: column; gap: 44px; border-radius: 12px; border: 1px solid #D4C9B7">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8F5420">UX-Analyse · Browser-Pane (macOS)</div>
+    <h1 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700">Technisch schon ein echter Browser – in der Bedienung noch ein Werkzeugkasten.</h1>
+    <p style="margin: 0; font-size: 14.5px; line-height: 1.6; color: #524A40; max-width: 860px">Grundlage: <span class="mono">BrowserPane.swift</span>, <span class="mono">BrowserPaneBars.swift</span>, <span class="mono">BrowserCompanionChrome.swift</span> und die Runtime unter <span class="mono">tools/browser-pane/</span>. Die Runtime kann fast alles, was die Traumversion braucht – es fehlt vor allem die <b>Oberfläche dafür</b>.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h2"><span class="dot" style="background: #3F8F5A"></span>Was heute schon stark ist</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div class="card"><span class="ct">Echte Live-Pane, nicht nur Screenshots</span><span class="cb">Screencast mit Tastatur, Maus, Tabs, Suche, Zoom, Downloads – der Mensch kann jederzeit selbst bedienen.</span></div>
+      <div class="card"><span class="ct">Element & Bereich als Chat-Referenz</span><span class="cb">Picker und Bereichsmarkierung machen aus der Seite Kontext für den Prompt. Das ist der stärkste Baustein für „Zeigen statt Beschreiben“.</span></div>
+      <div class="card"><span class="ct">Workflows aufnehmen & abspielen</span><span class="cb">Klickfolgen speichern und ohne Modell wiederholen; der Agent nutzt sie auch (<span class="mono">run_workflow</span>). Ein Alleinstellungsmerkmal – heute hinter einem Icon-Menü im Header.</span></div>
+      <div class="card"><span class="ct">Native Prompts über der Seite</span><span class="cb">Dialoge, Dateiauswahl, Passkey, HTTP-Login und Zertifikatswarnung als eigene Karten mit Abdunkelung – sauber, und Esc wirkt immer zuerst dort.</span></div>
+      <div class="card"><span class="ct">Anmeldungen respektvoll importieren</span><span class="cb">Cookie-Import je Domain und „überall abmelden“ mit Bestätigung – Datenschutz ist sichtbar mitgedacht.</span></div>
+      <div class="card"><span class="ct">Zurückhaltend, wo es zählt</span><span class="cb">Die Pane öffnet sich nur, wenn der Agent eine Seite öffnet, und nie wieder in einem Chat, in dem du sie geschlossen hast (bisher nur Mac). Zoom-Chip und Emulationsleiste erscheinen nur, wenn sie etwas zu sagen haben.</span></div>
+      <div class="card"><span class="ct">Stopp direkt in der Pane</span><span class="cb">Die Agent-Leiste macht klar, dass gerade nicht der Mensch steuert – und gibt den Ausweg an Ort und Stelle.</span></div>
+      <div class="card"><span class="ct">Dev-Server ohne Rückfragen</span><span class="cb">Ports, die ein Task dieses Chats geöffnet hat, gelten als eigene App unter Test (<span class="mono">browser-pane-dev-origins.ts</span>) – fremde localhost-Dienste fragen weiterhin.</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h2"><span class="dot" style="background: #9A4132"></span>Wo es hakt</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div class="card"><span class="ct">Leerzustand als Sackgasse</span><span class="cb">„Keine Seite geöffnet“ – obwohl die Runtime den laufenden Server schon kennt. Claude Desktop bietet hier eine Startliste an.</span></div>
+      <div class="card"><span class="ct">Header überladen</span><span class="cb">Bis zu 13 Ziele plus Tab-Leiste; Picker, Bereich und Workflows sind Icon-only und sehen sich ähnlich.</span></div>
+      <div class="card"><span class="ct">Agent unsichtbar auf der Seite</span><span class="cb">Was er tut, steht doppelt als Text (Leiste + Pill), wo er es tut, nirgends. Die Leiste verschiebt dabei die Seite.</span></div>
+      <div class="card"><span class="ct">Kein Selbst-Steuern</span><span class="cb">„Stoppen“ beendet den ganzen Lauf. Für Login, Captcha oder „kurz selbst klicken“ fehlt Pause → Weiter. Heute klicken du und der Agent nebeneinander, niemand entscheidet, wer steuert.</span></div>
+      <div class="card"><span class="ct">Diagnose nur für den Agenten</span><span class="cb">Konsole und Netzwerk werden je Tab mitgeschnitten, der Mensch sieht sie nie – gerade im Code-Modus ein verschenkter Vorteil.</span></div>
+      <div class="card"><span class="ct">Chat und Seite entkoppelt</span><span class="cb">Browser-Schritte im Chat führen nicht zur Ansicht; lokale Links öffnen den Standardbrowser statt der Pane.</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h2"><span class="dot" style="background: #9A4132; opacity: .6"></span>Weitere Lücken</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div class="card"><span class="ct">Dev-Server abgestürzt</span><span class="cb">Man sieht nur „Seite konnte nicht geöffnet werden“. Die Runtime weiß, welcher Task den Port hatte – besser: „Server <i>web</i> ist beendet“, letzte Log-Zeilen, „Neu starten“.</span></div>
+      <div class="card"><span class="ct">Kein Vorher/Nachher nach einer Änderung</span><span class="cb">Nach einer Code-Änderung lädt die Seite einfach neu. <span class="mono">compare_to</span> im Browser-Verify kann vergleichen – die Pane zeigt es nicht. Seit dem Canvas-Vergleich mit der laufenden App gibt es dafür schon eine Ansicht, die die Pane übernehmen kann.</span></div>
+      <div class="card"><span class="ct">Nur eine Referenz auf einmal</span><span class="cb">Element und Bereich gehen einzeln an den Chat. Für Reviews fehlen mehrere Pins mit kurzer Notiz, die man gesammelt abschickt.</span></div>
+      <div class="card"><span class="ct">Unklar, was pro Chat gilt</span><span class="cb">Tabs gehören zum Chat, Anmeldungen gelten für alle Chats („Abmelden“ wirkt überall). Das zeigt die Oberfläche nirgends – ein kurzer Hinweis in Adresse oder Mehr-Menü genügt.</span></div>
+      <div class="card"><span class="ct">Barrierefreiheit der Seite</span><span class="cb">Die Seite kommt als Bild an; VoiceOver bekommt offenbar nur den Titel (nicht im Detail geprüft). Der Accessibility-Snapshot der Runtime könnte das abdecken.</span></div>
+      <div class="card"><span class="ct">Gleichstand Mac ↔ Tauri</span><span class="cb">Die Linux/Windows-App hat eine eigene Pane (<span class="mono">features/browser</span>), hier nicht angeschaut. Die Traumversion für beide Clients planen, sonst laufen sie auseinander.</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h2"><span class="dot" style="background: #8F5420"></span>Workflows → Abläufe: behalten, ausbauen</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div class="card"><span class="ct">Warum behalten</span><span class="cb">Ein Ablauf spielt ohne Modell ab: keine Tokens, kein Abweichen – etwa „mit dem Test-Account einloggen“ vor jedem Test. Der Agent nutzt <span class="mono">run_workflow</span> / <span class="mono">list_workflows</span> selbst. Getippter Text wird nie gespeichert, an Passwort-Feldern hält die Wiedergabe an. Abgelegt im Projekt unter <span class="mono">.mokun/workflows/</span>.</span></div>
+      <div class="card"><span class="ct">Was nicht passt</span><span class="cb">Ein eigener Icon-Knopf im Header für etwas Seltenes. Dazu drei ähnliche Begriffe: „Workflows“ im Browser, „Automationen“ (Agents) und „Code workflows“ für die Slash-Befehle.</span></div>
+    </div>
+    <div class="card" style="background: #FBF5EE; border-color: #D9B48E">
+      <span class="ct">Entschieden</span>
+      <span class="cb">1 · Knopf raus aus dem Header, Eintrag ins Mehr-Menü (Teil von P5).<br>2 · Speichern dort anbieten, wo es entsteht: „Als Ablauf speichern“ auf der Browser-Schrittkarte im Chat – der Lauf des Agenten ist dann schon da, ohne eigene Aufnahme.<br>3 · Begriffe vereinheitlichen: Browser-Workflows heißen „Abläufe“, und eine Automation kann einen Ablauf als Schritt ausführen – keine zweite Welt neben den Automationen. „Ablauf“ bekommt einen Glossar-Eintrag neben „Automation“.</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h2"><span class="dot" style="background: #BE742E"></span>Vergleich</h2>
+    <div style="border: 1px solid #E1D8C9; border-radius: 12px; background: #FFFEFC; overflow: hidden">
+      <div style="display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr)); background: #EFE9DE">
+        <span class="th"></span><span class="th">Mokun heute</span><span class="th">Claude Desktop (Code)</span><span class="th">ChatGPT (Agent · Atlas)</span><span class="th" style="color: #8F5420">Mokun Traum</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr))">
+        <span class="td rk">Leerzustand</span><span class="td">Leere Fläche + Hinweis</span><span class="td">Serverliste aus <span class="mono">.claude/launch.json</span>, ▶ startet</span><span class="td">Neuer Tab mit Suche und Vorschlägen</span><span class="td" style="background: #FBF5EE">Laufende Server automatisch, Projekt-Skripte, Zuletzt</span>
+        <span class="td rk">Agent sichtbar</span><span class="td">Leiste + Text-Pill</span><span class="td">Live-Ansicht in der Pane</span><span class="td">Schritte live mitverfolgbar</span><span class="td" style="background: #FBF5EE">Cursor, Zielrahmen, Dock mit der aktuellen Aktion</span>
+        <span class="td rk">Selbst steuern</span><span class="td">Nur Stoppen (beendet Lauf)</span><span class="td">Gemeinsame Pane, direkt eingreifen</span><span class="td">„Übernehmen“ und zurückgeben</span><span class="td" style="background: #FBF5EE">Selbst steuern → Weiter, Lauf bleibt</span>
+        <span class="td rk">Seite → Chat</span><span class="td">Element & Bereich als Referenz</span><span class="td">Über Agent-Werkzeuge (Seite lesen, Screenshot)</span><span class="td">Atlas: Seitenchat zur offenen Seite</span><span class="td" style="background: #FBF5EE">Referenzen + Konsolen-Zeilen als Chips</span>
+        <span class="td rk">Diagnose</span><span class="td">Nur für den Agenten</span><span class="td">Agent liest Konsole/Netzwerk per Werkzeug</span><span class="td">Kein Entwickler-Fokus</span><span class="td" style="background: #FBF5EE">DevTools-Schublade für Menschen</span>
+        <span class="td rk">Anmeldungen</span><span class="td">Cookie-Import je Domain</span><span class="td">Cookie-Import aus dem eigenen Browser</span><span class="td">Atlas: Import aus Chrome</span><span class="td" style="background: #FBF5EE">Bleibt – plus Selbst steuern für Login</span>
+      </div>
+    </div>
+    <span style="font-size: 12px; color: #625C52">Konkurrenz-Spalten: Eindruck aus deinem Screenshot und öffentlichen Produktdemos, nicht im Detail verifiziert.</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <h2 class="h2"><span class="dot" style="background: #3E352B"></span>Weg dahin – Mechanismen statt Einzelfälle, in dieser Reihenfolge: P5 → P1 → P4 → P2 + P3 → P6 → P8 → P7</h2>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="card" style="flex-direction: row; gap: 14px; align-items: flex-start"><span class="pn">P1</span><div style="display: flex; flex-direction: column; gap: 4px"><span class="ct">Startfläche</span><span class="cb">Eine Runtime-Projektion: laufende Server aus <span class="mono">browser-pane-dev-origins.ts</span> (lebendig per <span class="mono">listening-port-owner.ts</span>, geprüft beim Öffnen der Pane), Skripte über <span class="mono">project-tooling-probe.ts</span> (npm, pnpm, yarn; Port nur, wenn das Skript ihn nennt), Zuletzt aus einem Projekt-Speicher auf Platte (nie für Inkognito), auf den auch der Canvas-Vergleich umzieht. ▶ startet wie <span class="mono">shell_start</span> als Task dieses Chats.</span></div></div>
+      <div class="card" style="flex-direction: row; gap: 14px; align-items: flex-start"><span class="pn">P2</span><div style="display: flex; flex-direction: column; gap: 4px"><span class="ct">Agent sichtbar machen</span><span class="cb">Neues <span class="mono">agentIntent</span>: Verb + Ziel-Rechteck in Viewport-CSS-px, veröffentlicht, sobald das Ziel feststeht – ohne die Aktion zu bremsen. Clients zeichnen Rahmen + Cursor über <span class="mono">BrowserPaneGeometry.imageRect</span>. Ersetzt Agent-Leiste <i>und</i> Text-Pill – netto weniger UI. „Schritt x/y“ nur, wo die Gesamtzahl bekannt ist.</span></div></div>
+      <div class="card" style="flex-direction: row; gap: 14px; align-items: flex-start"><span class="pn">P3</span><div style="display: flex; flex-direction: column; gap: 4px"><span class="ct">Selbst steuern</span><span class="cb">Kein Run-Control (<span class="mono">run-controls.ts</span> steuert, was das Modell liest). Owner ist <span class="mono">browser-pane-agent-guard.ts</span>: ein vierter Loslass-Grund „user“ – der nächste Seitenaufruf des Agenten wartet mit Frist auf „Weiter“, danach liest er die Seite neu. Dein erster Klick während einer Agent-Aktion schaltet von selbst um.</span></div></div>
+      <div class="card" style="flex-direction: row; gap: 14px; align-items: flex-start"><span class="pn">P4</span><div style="display: flex; flex-direction: column; gap: 4px"><span class="ct">DevTools-Schublade</span><span class="cb"><span class="mono">browser-pane-tab-logs.ts</span> read-only an die GUI, als Overlay über der Seite (der Viewport bleibt gleich). „An Chat“ nutzt dasselbe Referenzformat wie Element/Bereich, geschwärzt und als Seiteninhalt markiert – Konsolentext schreibt die Seite.</span></div></div>
+      <div class="card" style="flex-direction: row; gap: 14px; align-items: flex-start"><span class="pn">P5</span><div style="display: flex; flex-direction: column; gap: 4px"><span class="ct">Header entschlacken</span><span class="cb">Bedienen · Element · Bereich als ein Segment-Schalter, Gerät als Menü; Workflows, Zoom, Downloads ins Mehr-Menü. Reine Umordnung, keine neue Logik.</span></div></div>
+      <div class="card" style="flex-direction: row; gap: 14px; align-items: flex-start"><span class="pn">P6</span><div style="display: flex; flex-direction: column; gap: 4px"><span class="ct">Chat ↔ Pane</span><span class="cb">Browser-Aufrufe im Transcript zu einer Schrittkarte falten (Präsentationsebene), Link wählt Tab und Stelle. Links auf Dev-Server dieses Chats öffnen die Pane statt den Standardbrowser. Tauri und Companion öffnen die Pane wie der Mac, wenn der Agent eine Seite öffnet.</span></div></div>
+      <div class="card" style="flex-direction: row; gap: 14px; align-items: flex-start"><span class="pn">P7</span><div style="display: flex; flex-direction: column; gap: 4px"><span class="ct">Abläufe ↔ Automationen</span><span class="cb">„Als Ablauf speichern“ auf der Schrittkarte nutzt das bestehende <span class="mono">browser-pane-workflows.ts</span>; eine Automation kann einen Ablauf als Schritt aufrufen. Ein Begriff, kein zweiter Speicher.</span></div></div>
+      <div class="card" style="flex-direction: row; gap: 14px; align-items: flex-start"><span class="pn">P8</span><div style="display: flex; flex-direction: column; gap: 4px"><span class="ct">Server-Ausfall und Vorher/Nachher</span><span class="cb">Ladefehler auf einem Dev-Server-Port mit dem zugehörigen Task verbinden (Status, Log, Neu starten). Vorher/Nachher nutzt die Vergleichsansicht des Canvas (<span class="mono">compareMockupWithApp</span>) – keine dritte Vergleichsansicht.</span></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

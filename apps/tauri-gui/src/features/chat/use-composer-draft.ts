@@ -1,0 +1,336 @@
+/**
+ * The composer's draft: the text, the single-flight send, the slash palette
+ * and `#file` mention state, and the keys that drive them. Enter sends (a run
+ * that is generating queues it), Shift+Enter breaks the line, empty drafts
+ * send only with admitted attachments and never while an upload is in flight;
+ * a failed send keeps the draft and reports the reason.
+ */
+
+import type { KeyboardEvent, RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  composerSendOptions,
+  filterComposerCommands,
+  insertCommand,
+  leadingCommand,
+  slashQuery,
+  type ComposerCommandView,
+  type ComposerSurface
+} from "../../domain/composer-commands.js";
+import {
+  agentCompletions,
+  agentMentionQuery,
+  insertAgentMention
+} from "../../domain/agent-mention.js";
+import type { AgentView } from "../../domain/agents.js";
+import { groupComposerCommands } from "../../domain/composer-affordances.js";
+import { composerHighlightTokens } from "../../domain/composer-highlight.js";
+import type { SubmitTopic } from "../../domain/submit-topic.js";
+import { pickWhimsicalPlaceholder } from "./composer-placeholders.js";
+import type { ProviderRemedy } from "../../domain/failure-notice.js";
+import type { ComposerSendResult } from "./composer-types.js";
+import { useFileMention, type FileMentionSearch } from "./use-file-mention.js";
+import { uiText } from "../../i18n/ui-text.js";
+
+export interface ComposerDraftInput {
+  ready: boolean;
+  sendBlocked: boolean;
+  surface: ComposerSurface;
+  commands: readonly ComposerCommandView[];
+  /** Agents an `@` at the start of the draft completes. */
+  agents: readonly AgentView[];
+  /** Session MCP pins that ride along with a send. */
+  mcpServers: readonly string[];
+  attachmentsPending: boolean;
+  attachmentsReady: number;
+  submitTopic: SubmitTopic | null;
+  seedDraft: { text: string; nonce: number } | null | undefined;
+  /** The focused chat; a draft stays with the chat it was typed in. */
+  sessionId: string | null;
+  onSend: (
+    text: string,
+    options?: { commandHint?: ComposerCommandView; chatMcpServers?: string[] }
+  ) => Promise<ComposerSendResult>;
+  onSearchFiles: FileMentionSearch | undefined;
+  /** Set while no model is selected: send keeps the draft and opens the model choice. */
+  onNeedModel?: (() => void) | undefined;
+  /** A refused send names its fix: open it, keep the draft, show no error. */
+  onRemedy?: ((remedy: ProviderRemedy) => void) | undefined;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  /** While a sent message is rewritten: Esc (with no palette open) cancels it. */
+  editing?: { messageId: string; onCancel: () => void } | null | undefined;
+}
+
+/** The one send path: the slash hint and the session MCP pins ride along. */
+function dispatchDraft(
+  onSend: ComposerDraftInput["onSend"],
+  text: string,
+  commands: readonly ComposerCommandView[],
+  mcpServers: readonly string[]
+): Promise<ComposerSendResult> {
+  const extras = composerSendOptions(text, commands, mcpServers);
+  return extras ? onSend(text, extras) : onSend(text);
+}
+
+/**
+ * The palette over a draft — `/` completes commands, a leading `@` agents —
+ * with the filtered rows, the highlighted one, and its dismissal.
+ */
+function useSlashPalette(
+  draft: string,
+  commands: readonly ComposerCommandView[],
+  agents: readonly AgentView[],
+  surface: ComposerSurface
+) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [dismissed, setDismissed] = useState(false);
+  const query = slashQuery(draft);
+  const agentQuery = agentMentionQuery(draft);
+  // Flatten in palette section order so arrow keys walk rows top-to-bottom.
+  const items = useMemo(() => {
+    const filtered =
+      query !== null
+        ? filterComposerCommands(commands, query, surface)
+        : agentQuery !== null
+          ? agentCompletions(agents, agentQuery)
+          : [];
+    return groupComposerCommands(filtered.slice(0, 12)).flatMap((group) => group.items);
+  }, [query, agentQuery, commands, agents, surface]);
+  const open = (query !== null || agentQuery !== null) && !dismissed && items.length > 0;
+  return {
+    query,
+    items,
+    open,
+    active: open ? Math.min(activeIndex, items.length - 1) : -1,
+    /** The draft changed or was replaced: the highlight returns to the top and the palette may reopen. */
+    reset: (closed = false) => {
+      setActiveIndex(0);
+      setDismissed(closed);
+    },
+    dismiss: () => setDismissed(true),
+    move: (step: number) => setActiveIndex((value) => (value + step + items.length) % items.length)
+  };
+}
+
+/**
+ * The text to show after the focused chat changed from `previous` to `next`,
+ * and the drafts to keep. A chat that first gets its id (none → id) keeps the
+ * text typed before it had one; a chat with a stored draft restores it.
+ */
+export function switchDraft(
+  drafts: ReadonlyMap<string, string>,
+  previous: string | null,
+  next: string | null,
+  current: string
+): { text: string; drafts: Map<string, string> } {
+  const kept = new Map(drafts);
+  if (previous === next) return { text: current, drafts: kept };
+  if (previous !== null) {
+    if (current === "") kept.delete(previous);
+    else kept.set(previous, current);
+  } else if (next !== null && !kept.has(next)) {
+    return { text: current, drafts: kept };
+  }
+  return { text: next === null ? "" : (kept.get(next) ?? ""), drafts: kept };
+}
+
+/** Swaps the draft when the focused chat changes. */
+function useSessionDrafts(
+  sessionId: string | null,
+  draft: string,
+  setDraft: (text: string) => void
+): void {
+  const drafts = useRef<ReadonlyMap<string, string>>(new Map());
+  const previous = useRef(sessionId);
+  useEffect(() => {
+    if (previous.current === sessionId) return;
+    const switched = switchDraft(drafts.current, previous.current, sessionId, draft);
+    previous.current = sessionId;
+    drafts.current = switched.drafts;
+    setDraft(switched.text);
+  }, [sessionId]);
+}
+
+/** The single-flight send: a failure keeps the draft and reports the reason. */
+function useDraftSend(input: ComposerDraftInput, draft: string, clear: (sent: string) => void) {
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const hasContent = draft.trim().length > 0 || input.attachmentsReady > 0;
+  const canSubmit = input.ready && !input.sendBlocked && !sending && hasContent;
+
+  const send = async (): Promise<void> => {
+    if (!canSubmit) return;
+    if (input.onNeedModel) {
+      input.onNeedModel();
+      return;
+    }
+    if (input.attachmentsPending) {
+      setError(uiText("chat.composer.attachmentsUploading"));
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      const result = await dispatchDraft(input.onSend, draft, input.commands, input.mcpServers);
+      if (result.ok) clear(draft);
+      else if (result.remedy && input.onRemedy) input.onRemedy(result.remedy);
+      else setError(result.reason ?? uiText("chat.composer.sendFailed"));
+    } catch {
+      setError(uiText("chat.composer.sendFailed"));
+    } finally {
+      setSending(false);
+    }
+  };
+  return {
+    sending,
+    error,
+    clearError: () => setError(null),
+    send,
+    sendable: canSubmit && !input.attachmentsPending
+  };
+}
+
+export function useComposerDraft(input: ComposerDraftInput) {
+  const { surface, commands, agents, inputRef } = input;
+  const [draft, setDraft] = useState("");
+  const [placeholder, setPlaceholder] = useState(() =>
+    pickWhimsicalPlaceholder(surface, input.submitTopic)
+  );
+  // A leading `@` the agent palette can complete is an agent; any other `@` is a file.
+  const agentQuery = agentMentionQuery(draft);
+  const leadingAtIsAgent = agentQuery !== null && agentCompletions(agents, agentQuery).length > 0;
+  const mention = useFileMention(input.onSearchFiles, draft, setDraft, inputRef, {
+    leadingAtIsAgent
+  });
+  const slash = useSlashPalette(draft, commands, agents, surface);
+
+  useEffect(() => {
+    setPlaceholder(pickWhimsicalPlaceholder(surface, input.submitTopic));
+  }, [surface, input.submitTopic]);
+
+  // Before the seed effect: a seed landing with a chat change wins over the swap.
+  useSessionDrafts(input.sessionId, draft, setDraft);
+
+  const seed = input.seedDraft;
+  const editingId = input.editing?.messageId ?? null;
+  useEffect(() => {
+    if (!seed || seed.nonce === 0) return;
+    setDraft(seed.text);
+    slash.reset();
+    // A message opened for editing takes the caret at its end.
+    if (editingId === null) return;
+    const field = inputRef.current;
+    field?.focus();
+    field?.setSelectionRange(seed.text.length, seed.text.length);
+  }, [seed]);
+
+  const highlights = useMemo(() => composerHighlightTokens(draft), [draft]);
+
+  const update = (value: string): void => {
+    setDraft(value);
+    mention.track(value);
+    slash.reset();
+  };
+
+  const selectCommand = (command: ComposerCommandView): void => {
+    setDraft(
+      command.sigil === "@" ? insertAgentMention(command.id) : insertCommand(draft, command.id)
+    );
+    slash.reset(true);
+  };
+
+  // Text typed while the send was in flight is a new draft, not the sent one.
+  const sender = useDraftSend(input, draft, (sent) => {
+    setDraft((current) => (current === sent ? "" : current));
+    slash.reset();
+    setPlaceholder(pickWhimsicalPlaceholder(surface, input.submitTopic));
+  });
+  // The key handler outlives renders; it must call the latest send.
+  const sendRef = useRef(sender.send);
+  sendRef.current = sender.send;
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (event.nativeEvent.isComposing) return;
+    if (mention.onKeyDown(event)) return;
+    if (slash.open) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        slash.move(event.key === "ArrowDown" ? 1 : -1);
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        const command = slash.items[slash.active];
+        if (command) selectCommand(command);
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        slash.dismiss();
+        return;
+      }
+    }
+    if (event.key === "Escape" && input.editing) {
+      event.preventDefault();
+      input.editing.onCancel();
+      return;
+    }
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      void sendRef.current();
+    }
+  };
+
+  /** The "+" menu's typing triggers: `/` opens the palette (empty draft), `#` a file reference. */
+  const insertTrigger = (trigger: "/" | "#"): void => {
+    const next =
+      trigger === "/"
+        ? draft.trim() === ""
+          ? "/"
+          : null
+        : draft === "" || /\s$/.test(draft)
+          ? `${draft}#`
+          : `${draft} #`;
+    if (next === null) return;
+    update(next);
+    inputRef.current?.focus();
+  };
+
+  /** A skill picked in the "+" menu is its `/skill-name` row: the one `selectCommand` path. */
+  const invokeSkill = (skillId: string): void => {
+    const skillCommand = commands.find((entry) => entry.skillId === skillId);
+    if (skillCommand) selectCommand(skillCommand);
+    inputRef.current?.focus();
+  };
+
+  /** The chosen leading `/command` as a chip (the palette is closed once arguments start), and its removal. */
+  const lead = slash.query === null ? leadingCommand(draft, commands) : null;
+  const command = lead
+    ? {
+        id: lead.id,
+        detail: lead.detail || lead.label,
+        onRemove: () => {
+          update(draft.trimStart().replace(/^\/\S+\s*/, ""));
+          inputRef.current?.focus();
+        }
+      }
+    : null;
+
+  return {
+    draft,
+    update,
+    placeholder,
+    onKeyDown,
+    mention,
+    slash: { open: slash.open, items: slash.items, active: slash.active, select: selectCommand },
+    highlights,
+    insertTrigger,
+    invokeSkill,
+    command,
+    sending: sender.sending,
+    error: sender.error,
+    clearError: sender.clearError,
+    sendable: sender.sendable,
+    send: sender.send
+  };
+}

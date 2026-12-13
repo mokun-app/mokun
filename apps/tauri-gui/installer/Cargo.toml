@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = ["engine", "pack", "setup"]
+
+[workspace.package]
+version = "0.1.0"
+license = "Apache-2.0"
+publish = false
+edition = "2021"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "=0.10.9"
+ring = "0.17.14"
+base64 = "=0.22.1"
+thiserror = "2"
+zstd = { version = "0.13", features = ["zstdmt"] }
+tar = "0.4"
+dirs = "7"
+tempfile = "3.27.0"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mokun empty state with cover art</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=Caveat:wght@600&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:1280px;height:780px;box-sizing:border-box;background:#F7C7BA;background-image:linear-gradient(rgba(255,255,255,0.6) 3px,transparent 3px),linear-gradient(90deg,rgba(255,255,255,0.6) 3px,transparent 3px);background-size:80px 80px;padding:40px;font-family:'DM Sans',system-ui,sans-serif;color:#1C1A1D">
+
+  <div style="width:1200px;height:700px;box-sizing:border-box;background:#FFF8EE;border-radius:20px;overflow:hidden;display:flex;box-shadow:0 40px 80px -24px rgba(90,40,10,0.5)">
+
+    <!-- sidebar -->
+    <div style="width:256px;flex:none;background:#F6EBDD;box-sizing:border-box;padding:18px 16px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#E8604C;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#F6C21B;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#5BB56B;display:inline-block"></span></div>
+      <button type="button" style="display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#1C1A1D;color:#FFF3E3;font-weight:700;font-size:15px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2V14M2 8H14" stroke="#FFF3E3" stroke-width="2.2" stroke-linecap="round"/></svg>New chat
+      </button>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6B5A4E;padding:0 12px 6px">Today</div>
+        <div style="padding:12px;border-radius:12px;background:#EDE7F7;font-size:15px;font-weight:500">Compare local models</div>
+        <div style="padding:12px;border-radius:12px;font-size:15px;color:#3A3340">Quarterly numbers as a dashboard</div>
+        <div style="padding:12px;border-radius:12px;font-size:15px;color:#3A3340">Draft the release notes</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6B5A4E;padding:0 12px 6px">Last week</div>
+        <div style="padding:12px;border-radius:12px;font-size:15px;color:#3A3340">Refactor the settings sheet</div>
+        <div style="padding:12px;border-radius:12px;font-size:15px;color:#3A3340">Pitch deck outline</div>
+      </div>
+    </div>
+
+    <!-- main -->
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px 64px 36px;box-sizing:border-box">
+
+      <div style="position:relative;width:440px;height:240px;border-radius:32px;overflow:hidden;flex:none">
+        <svg viewBox="0 0 440 240" width="440" height="240" style="display:block" role="img" aria-label="Illustration: a striped coffee cup with leaves and cherries">
+          <defs><clipPath id="ia-body"><path d="M150 290H390V350C390 430 330 480 270 480C210 480 150 430 150 350Z"/></clipPath></defs>
+          <rect width="440" height="240" fill="#F7C7BA"/>
+          <g stroke="#fff" stroke-opacity=".7" stroke-width="3"><path d="M55 0V240M110 0V240M165 0V240M220 0V240M275 0V240M330 0V240M385 0V240M0 60H440M0 120H440M0 180H440"/></g>
+          <path d="M250 0H440V240H250C280 160 280 80 250 0Z" fill="#F26A1B"/>
+          <g transform="translate(24 70) rotate(-35) scale(.7)"><path d="M0 0C28-42 92-42 120 0C92 42 28 42 0 0Z" fill="#8DB8E3"/><path d="M8 0H112" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g>
+          <g transform="translate(40 190) rotate(12) scale(.6)"><path d="M0 0C28-42 92-42 120 0C92 42 28 42 0 0Z" fill="#5C8FC9"/></g>
+          <g transform="translate(336 160) rotate(-120) scale(.7)"><path d="M0 0C28-42 92-42 120 0C92 42 28 42 0 0Z" fill="#8DB8E3"/><path d="M8 0H112" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g>
+          <g transform="translate(300 40) rotate(20) scale(.6)"><path d="M0 0C28-42 92-42 120 0C92 42 28 42 0 0Z" fill="#1C1A1D"/></g>
+          <g transform="translate(220 146) scale(.5) translate(-270 -330)">
+            <g fill="none" stroke="#FFF6E8" stroke-width="12" stroke-linecap="round"><path d="M240 262C208 236 276 214 246 178C230 156 252 136 270 118"/><path d="M296 258C272 238 316 220 296 192"/></g>
+            <path d="M0 8C-14-6-6-18 0-9C6-18 14-6 0 8Z" transform="translate(338 212) scale(3)" fill="#E63E5C"/>
+            <ellipse cx="270" cy="292" rx="122" ry="26" fill="#FFF6E8"/>
+            <g clip-path="url(#ia-body)"><rect x="150" y="290" width="240" height="190" fill="#FFF6E8"/><g fill="#1C1A1D"><rect x="164" y="290" width="18" height="190"/><rect x="200" y="290" width="18" height="190"/><rect x="236" y="290" width="18" height="190"/><rect x="272" y="290" width="18" height="190"/><rect x="308" y="290" width="18" height="190"/><rect x="344" y="290" width="18" height="190"/></g></g>
+            <ellipse cx="270" cy="292" rx="110" ry="19" fill="#3B1D0E"/>
+            <path d="M388 322C456 308 464 408 384 414" fill="none" stroke="#1C1A1D" stroke-width="20" stroke-linecap="round"/>
+            <circle cx="270" cy="388" r="44" fill="#FFF6E8"/>
+            <path d="M248 372L270 388L248 404" fill="none" stroke="#1C1A1D" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M278 406H298" stroke="#1C1A1D" stroke-width="9" stroke-linecap="round"/>
+          </g>
+          <g><circle cx="92" cy="140" r="26" fill="#F6C21B"/><circle cx="104" cy="152" r="2.6" fill="#F26A1B"/><circle cx="82" cy="154" r="2.6" fill="#F26A1B"/></g>
+          <g><circle cx="372" cy="62" r="32" fill="#F6C21B"/><path d="M350 56A24 24 0 0 1 366 38" stroke="#FFF6E8" stroke-opacity=".8" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="386" cy="78" r="3" fill="#F26A1B"/><circle cx="362" cy="80" r="3" fill="#F26A1B"/></g>
+        </svg>
+        <div style="position:absolute;left:326px;top:-4px;width:20px;height:248px;background:#1C1A1D;border-radius:999px;transform:rotate(3deg)"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+        <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:44px;line-height:1;letter-spacing:-0.03em">What are we brewing?</h1>
+        <div style="font-family:Caveat,cursive;font-weight:600;font-size:26px;color:#5A4A40">Runs on your machine, with your models.</div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+        <button type="button" style="min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#F6C21B;color:#1C1A1D;font-weight:700;font-size:15px;cursor:pointer">Research with sources</button>
+        <button type="button" style="min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#8DB8E3;color:#1C1A1D;font-weight:700;font-size:15px;cursor:pointer">Build a dashboard</button>
+        <button type="button" style="min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#F7C7BA;color:#1C1A1D;font-weight:700;font-size:15px;cursor:pointer">Write a document</button>
+      </div>
+
+      <div style="width:100%;max-width:640px;box-sizing:border-box;background:#FFFFFF;border-radius:28px;padding:18px 18px 14px 24px;box-shadow:0 12px 28px -12px rgba(120,60,20,0.35),0 0 0 2px #1C1A1D;display:flex;flex-direction:column;gap:14px">
+        <div style="font-size:17px;color:#6B5A4E">Ask Mokun anything…</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;gap:6px">
+            <span style="padding:8px 14px;border-radius:999px;background:#1C1A1D;color:#FFF3E3;font-size:14px;font-weight:700">Chat</span>
+            <span style="padding:8px 14px;border-radius:999px;background:#EDE7F7;font-size:14px;font-weight:500">Code</span>
+            <span style="padding:8px 14px;border-radius:999px;background:#EDE7F7;font-size:14px;font-weight:500">Design</span>
+          </div>
+          <button type="button" aria-label="Send" style="width:48px;height:48px;border:0;border-radius:50%;background:#F26A1B;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11H18M12 5L18 11L12 17" fill="none" stroke="#1C1A1D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

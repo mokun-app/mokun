@@ -1,0 +1,181 @@
+import type {
+  ProviderMessage,
+  ProviderToolCall
+} from "../../provider/openai-compatible-gateway.js";
+import { resolveSamplingParams } from "../../models/sampling-policy.js";
+import { isModelOutputRejection } from "../../provider/provider-errors.js";
+import { rewriteInboundToolCalls } from "../../skills/skill-tool-vocabulary-rewrite.js";
+import { dedupeToolCallsBySignature, StreamAccumulator } from "../stream-accumulator.js";
+import {
+  resolveStructuredToolEnvelope,
+  STRUCTURED_TOOL_ENVELOPE_RESPONSE_FORMAT
+} from "../orchestrator/structured-tool-mode.js";
+import { calledToolNames } from "../orchestrator/rejected-output-recovery-mode.js";
+import { collectToolCallIds, ensureUniqueToolCallIds } from "../orchestrator/tool-call-ids.js";
+import {
+  mergeProviderUsageReports,
+  type ProviderUsageReport
+} from "../orchestrator/usage-ledger.js";
+import { buildRejectedModelOutputNudge } from "./sub-agent-loop-guards.js";
+import type { SubAgentRunSetup } from "./sub-agent-executor-turns.js";
+import type { SubAgentConfig, SubAgentEventHandler } from "./types.js";
+
+export interface StreamedTurn {
+  acc: StreamAccumulator;
+  turnUsage: ProviderUsageReport | undefined;
+}
+
+export interface ResolvedTurnCalls {
+  toolCalls: ProviderToolCall[];
+  content: string;
+  assistantReasoningContent: string;
+}
+
+/**
+ * Reports each call whose arguments grew with this chunk, so a consumer can
+ * show a write before it runs (the parent's `content` event carries the same
+ * partial calls). `reported` holds the argument length last reported per call.
+ */
+function reportStreamingCalls(
+  acc: StreamAccumulator,
+  reported: Map<string, number>,
+  cwd: string | undefined,
+  onEvent: SubAgentEventHandler
+): void {
+  for (const call of acc.toolCalls) {
+    const toolName = call.function.name.trim();
+    const length = call.function.arguments.length;
+    if (!toolName || reported.get(call.id) === length) continue;
+    reported.set(call.id, length);
+    onEvent({
+      kind: "tool_streaming",
+      toolCallId: call.id,
+      toolName,
+      argumentsJson: call.function.arguments,
+      ...(cwd ? { cwd } : {})
+    });
+  }
+}
+
+/**
+ * Streams one provider turn. A refused model output is nudged into `messages`
+ * and answered with "retry" until `rejectedOutputRetries` reaches the limit.
+ */
+export async function streamSubAgentTurn(
+  config: SubAgentConfig,
+  setup: SubAgentRunSetup,
+  messages: ProviderMessage[],
+  counters: { rejectedOutputRetries: number },
+  onEvent?: SubAgentEventHandler
+): Promise<StreamedTurn | "retry"> {
+  const { selectedModel, enableThinking, reasoningEffort, modelProfile } = setup;
+  const { useStructuredToolMode, requestTools } = setup;
+  const acc = new StreamAccumulator();
+  let turnUsage: ProviderUsageReport | undefined;
+
+  const stream = config.gateway.streamChatCompletion(
+    {
+      model: selectedModel,
+      messages,
+      enable_thinking: enableThinking,
+      ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
+      // Sub-agents always run tool/edit workloads — precise-coding sampling.
+      ...(resolveSamplingParams({
+        table: modelProfile.sampling,
+        thinkingEnabled: enableThinking,
+        turnKind: "precise"
+      }) ?? {}),
+      ...(useStructuredToolMode
+        ? { response_format: STRUCTURED_TOOL_ENVELOPE_RESPONSE_FORMAT }
+        : requestTools
+          ? { tools: requestTools, tool_choice: "auto" as const }
+          : {})
+    },
+    {
+      // Host-reported usage only — booked under this agent by the parent.
+      onProviderUsage: (usage) => {
+        turnUsage = mergeProviderUsageReports(turnUsage, usage);
+      }
+    },
+    config.abortSignal
+  );
+
+  const reported = new Map<string, number>();
+  try {
+    for await (const chunk of stream) {
+      acc.append(chunk);
+      if (onEvent) reportStreamingCalls(acc, reported, config.cwd, onEvent);
+    }
+  } catch (error) {
+    // The provider refused the model's own output (the main loop's
+    // `retryRejectedModelOutput`): drop the partial turn, never run the
+    // part of a call that streamed, and re-ask on a small budget.
+    if (
+      config.abortSignal?.aborted ||
+      !isModelOutputRejection(error) ||
+      counters.rejectedOutputRetries >= setup.rejectedOutputRetryLimit
+    ) {
+      throw error;
+    }
+    counters.rejectedOutputRetries += 1;
+    messages.push(
+      buildRejectedModelOutputNudge(calledToolNames(acc.toolCalls), setup.servingClass)
+    );
+    return "retry";
+  }
+  return { acc, turnUsage };
+}
+
+/**
+ * Resolves tool calls: try JSON-format first, then fall back to XML-format
+ * tool calls emitted by some local models (e.g. Qwen variants). The XML
+ * fallback strips the blocks from acc.content in-place, so content must
+ * be captured *after* extractXmlToolCalls() runs. ReAct `[tools]` blocks
+ * are the same failure class and are promoted next.
+ */
+export function resolveTurnToolCalls(
+  acc: StreamAccumulator,
+  messages: ProviderMessage[],
+  setup: SubAgentRunSetup,
+  turn: number
+): ResolvedTurnCalls {
+  const { useStructuredToolMode, requestTools } = setup;
+  let toolCalls = acc.filterValidToolCalls();
+  if (toolCalls.length === 0) {
+    const xmlCalls = dedupeToolCallsBySignature(acc.extractXmlToolCalls());
+    if (xmlCalls.length > 0) {
+      toolCalls = xmlCalls;
+    }
+  }
+  if (toolCalls.length === 0) {
+    const reactCalls = dedupeToolCallsBySignature(acc.extractReactTextToolCalls());
+    if (reactCalls.length > 0) {
+      toolCalls = reactCalls;
+    }
+  }
+
+  let content = acc.content;
+  let assistantReasoningContent = acc.reasoningContent;
+  if (useStructuredToolMode && toolCalls.length === 0) {
+    const structuredSource = acc.content.trim().length > 0 ? acc.content : acc.reasoningContent;
+    const structuredFromReasoning =
+      acc.content.trim().length === 0 && acc.reasoningContent.trim().length > 0;
+    const structured = resolveStructuredToolEnvelope(structuredSource, turn);
+    toolCalls = dedupeToolCallsBySignature(structured.toolCalls);
+    if (toolCalls.length > 0) {
+      content = "";
+    } else if (structured.structuredFinalMessage) {
+      content = structured.structuredFinalMessage;
+    }
+    if (structuredFromReasoning) {
+      assistantReasoningContent = structured.structuredReasoning ?? "";
+    }
+  }
+
+  toolCalls = ensureUniqueToolCallIds(toolCalls, collectToolCallIds(messages));
+  toolCalls = rewriteInboundToolCalls(toolCalls, {
+    ...(requestTools ? { availableToolNames: requestTools.map((tool) => tool.function.name) } : {})
+  });
+  toolCalls = dedupeToolCallsBySignature(toolCalls);
+  return { toolCalls, content, assistantReasoningContent };
+}

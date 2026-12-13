@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+	<key>MokunBuildHash</key>
+	<string>$(MOKUN_BUILD_HASH)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>app.mokun.agent-link</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mokun</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.developer-tools</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSAccentColorName</key>
+	<string>AccentColor</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mokun uses the microphone for dictation into the chat input and for talking with Mokun.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Mokun uses Apple's speech recognition to fill the chat input.</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Mokun folder item reference</string>
+			<key>UTTypeIdentifier</key>
+			<string>app.mokun.explorer-file-reference</string>
+		</dict>
+	</array>
+</dict>
+</plist>

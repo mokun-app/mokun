@@ -1,0 +1,19 @@
+{
+  "colors": {
+    "#060507": "bg",
+    "#0f0d11": "surface",
+    "#f5edf1": "fg",
+    "#ed3d8c": "accent",
+    "#ff66a8": "accent-hover",
+    "#b81d67": "accent-active",
+    "#1a1218": "color-mix(in oklab, var(--bg), var(--fg) 9%)",
+    "#0a0709": "color-mix(in oklab, var(--bg), var(--fg) 2%)",
+    "#050306": "color-mix(in oklab, var(--bg), oklch(from var(--fg) 0 0 h) 11%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "Instrument Serif": "display",
+    "Inter": "body",
+    "JetBrains Mono": "mono"
+  }
+}

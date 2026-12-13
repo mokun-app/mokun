@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-duration="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math explainer</title>
+<style>
+  @layer defaults {
+    :root { --bg: #000000; --fg: #ffffff; --accent: #2dcff4; }
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+  body { display: grid; place-items: center; }
+  #film { position: relative; }
+  #c { display: block; max-width: 100vw; max-height: 100vh; }
+  #controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity 0.2s; }
+  body:hover #controls, #controls:focus-within { opacity: 1; }
+  #controls button { font: 600 14px/1 system-ui, sans-serif; padding: 8px 14px; border: 0; border-radius: 8px; color: var(--bg); background: color-mix(in oklab, var(--fg) 78%, transparent); cursor: pointer; }
+  #controls button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<!--
+  Math explainer in the manner of a chalk-free blackboard film: pure black, one thing at a time; text and formulas are
+  Written (stroke first, then fill), and the previous concept Transforms into the next. Colour = concept name.
+  The whole film is the spec below, drawn on the canvas by vendor/clip (grammar t1_3b1b).
+  The title's Write starts before the film (negative `at`), so frame 0, the poster, already shows most of it.
+  An equation cue with hand-spaced `tokens` keeps them; with only `text` the grammar splits it (single letters italic,
+  letter runs upright).
+  Scenes: title, equation-1, curve-1, equation-2, point-1, point-2, curve-2, highlight-1.
+-->
+<div id="film" data-mokun-stage data-width="1920" data-height="1080">
+  <canvas id="c" width="1920" height="1080" role="img" aria-label="Math explainer"></canvas>
+</div>
+<div id="controls">
+  <button id="toggle" type="button">Pause</button>
+  <button id="replay" type="button">Replay</button>
+</div>
+
+<script type="application/json" id="clip-spec">
+{
+  "grammar": "t1_3b1b",
+  "duration": 10,
+  "pace": 1,
+  "fps": 30,
+  "cues": [
+    { "at": -0.8, "dur": 1.4, "kind": "title", "text": "Gradient descent: always step downhill" },
+    { "at": 1.2, "kind": "equation", "text": "L(θ)", "data": { "tokens": [
+      { "s": "L", "it": true, "col": "BLUE_C" }, { "s": "(", "gap": 4 }, { "s": "θ", "it": true, "col": "YELLOW", "gap": 4 }, { "s": ")" } ] } },
+    { "at": 2.0, "kind": "line", "text": "Loss curve", "data": { "values": [9, 5.8, 3.4, 1.8, 1.0, 0.8, 1.0, 1.8, 3.4, 5.8, 9], "color": "BLUE_C" } },
+    { "at": 3.6, "kind": "equation", "text": "θ ← θ − η∇L", "data": { "tokens": [
+      { "s": "θ", "it": true, "col": "YELLOW" }, { "s": "←", "gap": 18 }, { "s": "θ", "it": true, "col": "YELLOW", "gap": 14 },
+      { "s": "−", "gap": 14 }, { "s": "η", "it": true, "col": "GREEN_C", "gap": 8 }, { "s": "∇", "gap": 4 }, { "s": "L", "it": true, "col": "BLUE_C" } ] } },
+    { "at": 4.6, "kind": "point", "text": "Measure the slope ∇L where you stand" },
+    { "at": 5.8, "kind": "point", "text": "Step the other way by η" },
+    { "at": 7.0, "kind": "line", "text": "Loss while training", "data": { "values": [9, 6.2, 4.4, 3.2, 2.4, 1.9, 1.55, 1.3, 1.15, 1.05, 1.0], "color": "TEAL_C" } },
+    { "at": 8.4, "kind": "highlight", "data": { "index": 1 } }
+  ]
+}
+</script>
+
+<script src="vendor/anime.umd.min.js"></script>
+<script src="vendor/motion-kit.js"></script>
+<script src="vendor/clip/lib/util.js"></script>
+<script src="vendor/clip/lib/paint.js"></script>
+<script src="vendor/clip/lib/palette.js"></script>
+<script src="vendor/clip/lib/kit.js"></script>
+<script src="vendor/clip/lib/motion.js"></script>
+<script src="vendor/clip/lib/camera.js"></script>
+<script src="vendor/clip/lib/diagram.js"></script>
+<script src="vendor/clip/lib/typo.js"></script>
+<script src="vendor/clip/lib/chart.js"></script>
+<script src="vendor/clip/lib/ui.js"></script>
+<script src="vendor/clip/lib/collage.js"></script>
+<script src="vendor/clip/lib/shapes.js"></script>
+<script src="vendor/clip/clip.js"></script>
+<script src="vendor/clip/grammars/t1_3b1b.js"></script>
+<script>
+  const tl = anime.createTimeline({ autoplay: false });
+  CLIP.mount({ id: 'film', tl });
+  MokunMotion.register(tl);
+
+  const toggle = document.getElementById('toggle');
+  toggle.addEventListener('click', () => {
+    if (tl.paused) { tl.resume(); toggle.textContent = 'Pause'; } else { tl.pause(); toggle.textContent = 'Play'; }
+  });
+  document.getElementById('replay').addEventListener('click', () => { tl.restart(); toggle.textContent = 'Pause'; });
+</script>
+</body>
+</html>

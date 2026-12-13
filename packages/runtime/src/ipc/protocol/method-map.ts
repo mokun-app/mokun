@@ -1,0 +1,35 @@
+import type { IpcSessionMethods } from "./sessions.js";
+import type { IpcBrowserPaneMethods } from "./browser-pane.js";
+import type { IpcDesignMethods } from "./design.js";
+import type { IpcExtensionMethods } from "./extensions.js";
+import type { IpcSettingsMethods } from "./settings.js";
+import type { IpcInspectorMethods } from "./inspector.js";
+import type { IpcGenerationMethods } from "./generation.js";
+import type { IpcCanvasMethods } from "./canvas.js";
+import type { IpcChatFileMethods } from "./chat-files.js";
+import type { IpcContextFileMethods } from "./context-files.js";
+import type { IpcDeletedFileMethods } from "./deleted-files.js";
+import type { IpcAgentMethods } from "./agents.js";
+import type { IpcSpeechMethods } from "./speech.js";
+import type { IpcImportMethods } from "./import.js";
+
+export interface IpcMethodMap
+  extends
+    IpcSessionMethods,
+    IpcDesignMethods,
+    IpcExtensionMethods,
+    IpcSettingsMethods,
+    IpcInspectorMethods,
+    IpcBrowserPaneMethods,
+    IpcGenerationMethods,
+    IpcCanvasMethods,
+    IpcChatFileMethods,
+    IpcContextFileMethods,
+    IpcDeletedFileMethods,
+    IpcAgentMethods,
+    IpcSpeechMethods,
+    IpcImportMethods {}
+
+export type IpcMethod = keyof IpcMethodMap;
+
+export type IpcActionResult = { handled: true; result: unknown } | { handled: false };

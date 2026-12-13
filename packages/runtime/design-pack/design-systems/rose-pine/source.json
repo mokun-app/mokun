@@ -1,0 +1,9 @@
+{
+  "name": "Rosé Pine",
+  "category": "Open-source system",
+  "license": "MIT",
+  "repo": "rose-pine/palette",
+  "revision": "92af52b465ab6e47437aca223c9b8d3009a2023b",
+  "copyright": "Copyright (c) mvllow",
+  "note": "Dawn and Main colors read from source/index.ts and dist/css/rose-pine.css (role definitions in README.md). palette.json in the same revision lists Dawn text as #464261 while source/index.ts, the built CSS and the rose-pine-template Dawn theme (15e02a618dd205015ee7dfaa4be55fe801477a87) give #575279; #575279 is used. Project description and branding checked in rose-pine/rose-pine-theme at 781bb844aae0bcec2763b23a4c7d3cc6aede780c (MIT, Copyright (c) 2023 Rosé Pine), which holds no color values; its license follows the palette license in LICENSE. The Moon variant, logos and icons are left out. Fonts, type scale, spacing, radii, shadows, motion, the iris UI accent, the hover mix and the success mapping (pine on Dawn, foam on Main) are Mokun's pairing."
+}

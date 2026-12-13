@@ -1,0 +1,95 @@
+// Models/MokunModels+ProjectHooks.swift
+// Project hook payload and trust models, split out of MokunModels+Settings.swift.
+
+import Foundation
+
+struct ProjectHooksPayload: Codable {
+    let path: String
+    let json: String
+    /// Runtime consent state — hooks only run once the user saved exactly this file here.
+    let trust: ProjectHooksTrust?
+    /// Hooks imported read-only from Claude Code settings files, translated to
+    /// Mokun tool names. Absent when no import file declares hooks (and on older
+    /// runtimes); a malformed block decodes as absent rather than failing the pane.
+    let imported: ImportedProjectHooks?
+
+    init(path: String, json: String, trust: ProjectHooksTrust?, imported: ImportedProjectHooks? = nil) {
+        self.path = path
+        self.json = json
+        self.trust = trust
+        self.imported = imported
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        path = try container.decode(String.self, forKey: .path)
+        json = try container.decode(String.self, forKey: .json)
+        trust = try? container.decodeIfPresent(ProjectHooksTrust.self, forKey: .trust)
+        imported = try? container.decodeIfPresent(ImportedProjectHooks.self, forKey: .imported)
+    }
+
+    /// Consent note for a loaded config; nil when nothing needs the user.
+    var trustNote: String? {
+        switch trust?.state {
+        case "untrusted":
+            return String(localized: "Not approved — these hooks do not run. Review the commands, then Save to approve them.")
+        case "changed":
+            return String(localized: "Changed since you approved it — hooks are off. Review the commands, then Save to approve.")
+        default:
+            return nil
+        }
+    }
+
+    var isTrusted: Bool { trust?.state == "trusted" }
+}
+
+struct ProjectHooksTrust: Codable, Equatable {
+    /// `inactive` | `untrusted` | `changed` | `trusted`
+    let state: String
+    /// Hash of the config the user would approve; `trustImportedHooks` echoes it back.
+    var hooksHash: String? = nil
+}
+
+/// Claude Code hooks shown read-only in Project Hooks. They run only after the
+/// user approves exactly this config (`trustImportedHooks` with `trust.hooksHash`).
+struct ImportedProjectHooks: Codable, Equatable {
+    /// Settings files the hooks came from (e.g. `~/.claude/settings.json`).
+    let sources: [String]
+    /// The translated config, pretty-printed by the runtime.
+    let json: String
+    let trust: ProjectHooksTrust?
+
+    init(sources: [String], json: String, trust: ProjectHooksTrust?) {
+        self.sources = sources
+        self.json = json
+        self.trust = trust
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sources = (try? container.decodeIfPresent([String].self, forKey: .sources)) ?? []
+        json = (try? container.decodeIfPresent(String.self, forKey: .json)) ?? ""
+        trust = try? container.decodeIfPresent(ProjectHooksTrust.self, forKey: .trust)
+    }
+
+    var isTrusted: Bool { trust?.state == "trusted" }
+
+    /// Approval is offered only for a config the user has not approved as shown.
+    var needsApproval: Bool {
+        guard let state = trust?.state, trust?.hooksHash?.isEmpty == false else { return false }
+        return state == "untrusted" || state == "changed"
+    }
+
+    /// Consent note in the Project Hooks wording; nil when nothing needs the user.
+    var trustNote: String? {
+        switch trust?.state {
+        case "untrusted":
+            return String(localized: "Not approved — these imported hooks do not run. Review the commands, then approve them.")
+        case "changed":
+            return String(localized: "Changed since you approved them — imported hooks are off. Review the commands, then approve.")
+        default:
+            return nil
+        }
+    }
+}
+

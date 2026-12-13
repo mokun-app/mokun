@@ -1,0 +1,610 @@
+{
+  "$comment": "One wording and one icon per user action, the same in every client. `actions` are the labelled ones: `label` is the English base text (the accessible name and tooltip; also the visible text where a client shows one), `glyph` the Phosphor id (Tauri), `symbol` the SF Symbol (Mac). `on` is the toggle's pressed state. A label belongs to its action alone: no other Tauri catalog key holds the same English text and no Swift source outside the action table spells it as a literal. `glyphs` are the icon-only concepts (close, more, back): their words are too generic to be exclusive labels, so only the icon is shared, and `avoid` lists the near-twin icons no client draws for the concept (Tauri ratchet: no TS/TSX string literal equals an `avoid.glyph`; Mac ratchet: no Swift string literal equals an `avoid.symbol`). Tauri reproduces the tables in apps/tauri-gui/src/ui/actions/ (ui-actions.test.ts), Swift in Mokun/App/MokunActions.swift (MokunActionsContractTests); the literal ratchets live in those tests and in packages/runtime/src/swift-client-boundary.inventory.test.ts. `bars` fix each shared toolbar once for every client: `slots` name the controls that are not actions (menus, Undo, badges); per bar `leading`, `buttons` (in order), `primary`, `overflow` (the \"…\" menu, in order), `trailing`, `menus` (what a bar menu lists, in order; `file` is the group of save-as-file formats the runtime offers, in its order, under “Save as file”, the actions after it the group “Keep working in Mokun”) and `optional` (entries that exist only for some pages; every other entry stays and waits for the first page) say what is shown, and `maxVisible` caps the buttons shown at once: past it the entry that folds first by width goes into the \"…\" menu. `fold` runs from the entry that stays longest to the one that goes first: an entry with `below` moves into the head of the \"…\" menu (in button order) once the bar is narrower than that, the primary never folds. `iconsBelow` drops the words of the buttons, `compactBelow` those of the primary and the leading menu. The Design preview bar reads left to right `start` (a group before the page field that never folds: Undo, Redo), `leading`, with the one `field` entry drawn as a field that takes the free width, `modes` (the mode switch, one segmented control, never folds; `modesIconsBelow` drops its words, before `iconsBelow` drops the buttons'), `buttons`, `primary`, the “…” menu, `trailing`. `start`, `field`, `modes` and `modesIconsBelow` are optional per bar; a case's `modesIconsOnly` is the mode switch showing no words. `cases` pin the width rules. Both clients render the bar from their copy of the table (apps/tauri-gui/src/ui/actions/ui-bars.ts, Mokun/App/MokunBars.swift), pinned by ui-actions.test.ts and MokunBarsContractTests; the Canvas header is the `canvas.page` bar (its leading Preview / Source toggle, element tool, device, export and primary Open in Design; `review` is the page's Improve, Undo / Redo and History group of the “…” menu; `provenance` is the chip after the leading control that says in plain words where a copied page came from and leads back to it, on a page with a lineage in both bars); which entries a page kind has is `pageKinds`. `foldForm` (optional per bar) says how a folded button reads in the “…” menu: `row` one row for the action, `rows` the button's own choices as plain rows (Export lists its formats, in the runtime's order, without headers or a submenu). `pageKinds` fix what each kind of page the Canvas shows can do, for every client: the runtime names the kind once (`canvasPageKind`: `chat.page` a chat's artifacts page, `design.page` a project library page, `code.mockup` a mockup of a code session's workspace, `repo.page` any other HTML page, `office.file` a PowerPoint file, which the Canvas previews and Open in Design turns into a deck), `tools` lists every tool a page can have (`select` ask-in-chat pick, `comment`, `edit` the selection card's Change tab, quick edit and Undo / Redo, `versions`, `improve`, `export`, `present`, `device`, `changes`, `openInDesign`, `compare` the code mockup's Compare with the running app) and each kind's `tools` the ones it has; a tool a kind lacks names its route in `routes` (the action that leads to where the tool exists: a client shows each routed action once, never the primary again; `openInDesign` and `compare` have no route). The table says what a surface can do; a page-level fact of the runtime still narrows it (`improve` needs the page's design `medium` in `listChatArtifactPreviews`, `openInDesign` a place in Design to go to). Both clients read the table (apps/tauri-gui/src/ui/actions/ui-page-kinds.ts, Mokun/App/MokunPageKinds.swift), pinned by ui-actions.test.ts and MokunPageKindsContractTests; no client derives a kind or a tool from a path. Translations stay in the catalogs under the glossary (docs/Localization.md).",
+  "actions": [
+    {
+      "id": "pane.fill",
+      "label": "Fill the window",
+      "glyph": "arrows-out",
+      "symbol": "arrow.up.left.and.arrow.down.right",
+      "on": {
+        "label": "Show the chat",
+        "glyph": "arrows-in",
+        "symbol": "arrow.down.right.and.arrow.up.left"
+      }
+    },
+    {
+      "id": "element.select",
+      "label": "Select an element",
+      "glyph": "cursor-click",
+      "symbol": "cursorarrow.rays",
+      "on": {
+        "label": "Stop selecting",
+        "glyph": "cursor-click",
+        "symbol": "cursorarrow.rays"
+      }
+    },
+    {
+      "id": "design.back",
+      "label": "Back to all designs",
+      "glyph": "caret-left",
+      "symbol": "chevron.left"
+    },
+    {
+      "id": "design.mode.edit",
+      "label": "Edit page",
+      "glyph": "pencil-simple",
+      "symbol": "pencil"
+    },
+    {
+      "id": "design.mode.comment",
+      "label": "Comment",
+      "glyph": "chat-text",
+      "symbol": "text.bubble"
+    },
+    {
+      "id": "design.mode.operate",
+      "label": "Operate",
+      "glyph": "cursor",
+      "symbol": "cursorarrow"
+    },
+    {
+      "id": "design.panel",
+      "label": "Show page panel",
+      "glyph": "sidebar-simple",
+      "symbol": "sidebar.right",
+      "on": {
+        "label": "Hide page panel",
+        "glyph": "sidebar-simple",
+        "symbol": "sidebar.right"
+      }
+    },
+    {
+      "id": "design.comment",
+      "label": "Comments",
+      "glyph": "chats",
+      "symbol": "bubble.left.and.bubble.right"
+    },
+    {
+      "id": "design.controls",
+      "label": "Controls",
+      "glyph": "sliders-horizontal",
+      "symbol": "slider.horizontal.3"
+    },
+    {
+      "id": "design.applyEdit",
+      "label": "Apply",
+      "glyph": "check",
+      "symbol": "checkmark"
+    },
+    {
+      "id": "design.sendAgain",
+      "label": "Send this comment again",
+      "glyph": "paper-plane-tilt",
+      "symbol": "paperplane"
+    },
+    {
+      "id": "design.present",
+      "label": "Present",
+      "glyph": "play",
+      "symbol": "play.rectangle"
+    },
+    {
+      "id": "design.share",
+      "label": "Share",
+      "glyph": "export",
+      "symbol": "square.and.arrow.up"
+    },
+    {
+      "id": "design.toChat",
+      "label": "In a chat project…",
+      "glyph": "chat-circle",
+      "symbol": "bubble.left"
+    },
+    {
+      "id": "design.toCode",
+      "label": "Have it built as an app…",
+      "glyph": "code",
+      "symbol": "chevron.left.forwardslash.chevron.right"
+    },
+    {
+      "id": "design.open",
+      "label": "Open in Design",
+      "glyph": "paint-brush-broad",
+      "symbol": "paintpalette"
+    },
+    {
+      "id": "design.improveInDesign",
+      "label": "Improve in Design",
+      "glyph": "sparkle",
+      "symbol": "wand.and.stars"
+    },
+    {
+      "id": "design.compareWithApp",
+      "label": "Compare with the running app",
+      "glyph": "images",
+      "symbol": "rectangle.split.2x1"
+    },
+    {
+      "id": "page.reload",
+      "label": "Reload",
+      "glyph": "arrow-clockwise",
+      "symbol": "arrow.clockwise"
+    },
+    {
+      "id": "message.regenerate",
+      "label": "Regenerate response",
+      "glyph": "arrow-clockwise",
+      "symbol": "arrow.clockwise"
+    },
+    {
+      "id": "message.fork",
+      "label": "Fork from here",
+      "glyph": "git-branch",
+      "symbol": "arrow.triangle.branch"
+    },
+    {
+      "id": "file.mention",
+      "label": "Mention a file",
+      "glyph": "hash",
+      "symbol": "number"
+    },
+    {
+      "id": "message.copy",
+      "label": "Copy response",
+      "glyph": "copy",
+      "symbol": "doc.on.doc"
+    },
+    {
+      "id": "message.edit",
+      "label": "Edit message",
+      "glyph": "pencil",
+      "symbol": "mokun-pencil"
+    },
+    {
+      "id": "message.restore",
+      "label": "Restore checkpoint",
+      "glyph": "arrow-u-up-left",
+      "symbol": "arrow.uturn.backward.circle"
+    }
+  ],
+  "glyphs": [
+    {
+      "id": "close",
+      "glyph": "x",
+      "symbol": "xmark",
+      "avoid": {
+        "glyph": ["x-square"],
+        "symbol": ["xmark.circle", "xmark.square"]
+      }
+    },
+    {
+      "id": "more",
+      "glyph": "dots-three",
+      "symbol": "ellipsis",
+      "avoid": {
+        "glyph": ["dots-three-vertical", "dots-three-outline", "dots-three-circle"],
+        "symbol": ["ellipsis.circle", "ellipsis.vertical"]
+      }
+    },
+    {
+      "id": "back",
+      "glyph": "caret-left",
+      "symbol": "chevron.left",
+      "avoid": {
+        "glyph": ["arrow-left"],
+        "symbol": ["chevron.backward", "arrow.left", "arrow.backward"]
+      }
+    }
+  ],
+  "bars": {
+    "slots": [
+      "variant",
+      "drift",
+      "device",
+      "undo",
+      "notes",
+      "history",
+      "redo",
+      "addToLibrary",
+      "source",
+      "changes",
+      "review",
+      "provenance"
+    ],
+    "design.preview": {
+      "start": ["undo", "redo"],
+      "leading": ["variant", "drift", "provenance"],
+      "field": "variant",
+      "modes": ["design.mode.edit", "design.mode.comment", "design.mode.operate"],
+      "buttons": ["device", "design.present"],
+      "primary": "design.share",
+      "overflow": ["notes", "addToLibrary", "page.reload"],
+      "trailing": ["pane.fill", "design.panel"],
+      "menus": {
+        "variant": ["pages", "board", "blend"],
+        "share": ["file", "design.toChat", "design.toCode"]
+      },
+      "optional": ["drift", "provenance", "notes", "addToLibrary"],
+      "maxVisible": 2,
+      "iconsBelow": 840,
+      "modesIconsBelow": 960,
+      "compactBelow": 560,
+      "fold": [
+        {
+          "id": "design.share"
+        },
+        {
+          "id": "device",
+          "below": 640
+        },
+        {
+          "id": "design.present",
+          "below": 700
+        }
+      ],
+      "cases": [
+        {
+          "name": "unmeasured bar reads as wide",
+          "width": null,
+          "present": [],
+          "expected": {
+            "visible": ["device", "design.present"],
+            "folded": [],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "wide bar shows words everywhere",
+          "width": 1000,
+          "present": [],
+          "expected": {
+            "visible": ["device", "design.present"],
+            "folded": [],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "a deck's notes live in the menu, never in the bar",
+          "width": 1000,
+          "present": ["notes"],
+          "expected": {
+            "visible": ["device", "design.present"],
+            "folded": [],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "the modes lose their words first",
+          "width": 959,
+          "present": [],
+          "expected": {
+            "visible": ["device", "design.present"],
+            "folded": [],
+            "iconsOnly": false,
+            "modesIconsOnly": true,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "then the buttons lose theirs",
+          "width": 839,
+          "present": [],
+          "expected": {
+            "visible": ["device", "design.present"],
+            "folded": [],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "present stays at its edge",
+          "width": 700,
+          "present": [],
+          "expected": {
+            "visible": ["device", "design.present"],
+            "folded": [],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "present folds first",
+          "width": 699,
+          "present": [],
+          "expected": {
+            "visible": ["device"],
+            "folded": ["design.present"],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "device stays at its edge",
+          "width": 640,
+          "present": [],
+          "expected": {
+            "visible": ["device"],
+            "folded": ["design.present"],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "device folds second",
+          "width": 639,
+          "present": [],
+          "expected": {
+            "visible": [],
+            "folded": ["device", "design.present"],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "undo, redo, modes, Share and the panel toggle never fold",
+          "width": 300,
+          "present": [],
+          "expected": {
+            "visible": [],
+            "folded": ["device", "design.present"],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": true
+          }
+        },
+        {
+          "name": "the primary loses its words at the compactBelow edge",
+          "width": 559,
+          "present": [],
+          "expected": {
+            "visible": [],
+            "folded": ["device", "design.present"],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": true
+          }
+        },
+        {
+          "name": "drift, provenance and library add change nothing in the bar",
+          "width": 559,
+          "present": ["drift", "provenance", "addToLibrary", "notes"],
+          "expected": {
+            "visible": [],
+            "folded": ["device", "design.present"],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": true
+          }
+        }
+      ]
+    },
+    "canvas.page": {
+      "leading": ["source", "provenance"],
+      "buttons": ["element.select", "device", "design.share"],
+      "primary": "design.open",
+      "overflow": ["changes", "design.present", "design.compareWithApp", "review", "page.reload"],
+      "trailing": ["pane.fill"],
+      "menus": {
+        "share": ["file"]
+      },
+      "optional": [
+        "source",
+        "provenance",
+        "design.share",
+        "design.open",
+        "changes",
+        "design.present",
+        "design.compareWithApp",
+        "review"
+      ],
+      "maxVisible": 6,
+      "iconsBelow": 0,
+      "compactBelow": 560,
+      "fold": [
+        {
+          "id": "design.open"
+        },
+        {
+          "id": "element.select",
+          "below": 380
+        },
+        {
+          "id": "device",
+          "below": 420
+        },
+        {
+          "id": "design.share",
+          "below": 460
+        }
+      ],
+      "foldForm": {
+        "element.select": "row",
+        "device": "rows",
+        "design.share": "rows"
+      },
+      "cases": [
+        {
+          "name": "unmeasured header reads as wide",
+          "width": null,
+          "present": [],
+          "expected": {
+            "visible": ["element.select", "device"],
+            "folded": [],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "wide page with export keeps all three",
+          "width": 720,
+          "present": ["design.share"],
+          "expected": {
+            "visible": ["element.select", "device", "design.share"],
+            "folded": [],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "the primary loses its words at the compactBelow edge",
+          "width": 559,
+          "present": ["design.share"],
+          "expected": {
+            "visible": ["element.select", "device", "design.share"],
+            "folded": [],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": true
+          }
+        },
+        {
+          "name": "export folds first",
+          "width": 459,
+          "present": ["design.share"],
+          "expected": {
+            "visible": ["element.select", "device"],
+            "folded": ["design.share"],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": true
+          }
+        },
+        {
+          "name": "device folds second",
+          "width": 419,
+          "present": ["design.share"],
+          "expected": {
+            "visible": ["element.select"],
+            "folded": ["device", "design.share"],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": true
+          }
+        },
+        {
+          "name": "select folds last",
+          "width": 379,
+          "present": ["design.share"],
+          "expected": {
+            "visible": [],
+            "folded": ["element.select", "device", "design.share"],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": true
+          }
+        },
+        {
+          "name": "a page without export folds only its two",
+          "width": 379,
+          "present": [],
+          "expected": {
+            "visible": [],
+            "folded": ["element.select", "device"],
+            "iconsOnly": false,
+            "modesIconsOnly": false,
+            "compactPrimary": true
+          }
+        }
+      ]
+    }
+  },
+  "pageKinds": {
+    "tools": [
+      "select",
+      "comment",
+      "edit",
+      "versions",
+      "improve",
+      "export",
+      "present",
+      "device",
+      "changes",
+      "openInDesign",
+      "compare"
+    ],
+    "kinds": {
+      "chat.page": {
+        "tools": [
+          "select",
+          "comment",
+          "edit",
+          "versions",
+          "improve",
+          "export",
+          "present",
+          "device",
+          "changes",
+          "openInDesign"
+        ],
+        "routes": {}
+      },
+      "design.page": {
+        "tools": [
+          "select",
+          "comment",
+          "edit",
+          "versions",
+          "improve",
+          "export",
+          "present",
+          "device",
+          "changes"
+        ],
+        "routes": {}
+      },
+      "code.mockup": {
+        "tools": [
+          "select",
+          "comment",
+          "edit",
+          "versions",
+          "export",
+          "present",
+          "device",
+          "changes",
+          "openInDesign",
+          "compare"
+        ],
+        "routes": {
+          "improve": "design.improveInDesign"
+        }
+      },
+      "repo.page": {
+        "tools": ["select", "export", "present", "device", "changes", "openInDesign"],
+        "routes": {
+          "comment": "design.open",
+          "edit": "design.open",
+          "versions": "design.open",
+          "improve": "design.improveInDesign"
+        }
+      },
+      "office.file": {
+        "tools": ["openInDesign"],
+        "routes": {
+          "select": "design.open",
+          "comment": "design.open",
+          "edit": "design.open",
+          "versions": "design.open",
+          "improve": "design.open",
+          "export": "design.open",
+          "present": "design.open",
+          "device": "design.open",
+          "changes": "design.open"
+        }
+      }
+    }
+  }
+}

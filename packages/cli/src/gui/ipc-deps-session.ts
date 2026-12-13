@@ -1,0 +1,269 @@
+import os from "node:os";
+import path from "node:path";
+
+import {
+  chatSessionRoot,
+  companionListRow,
+  projectRowFields,
+  IpcRequestError,
+  listSessions,
+  loadRestoredSessionMessagePage,
+  loadRestoredSessionMessages,
+  readSession,
+  renameSession,
+  fileSession,
+  timeSessionOp,
+  type IpcServerDeps,
+  type SessionListParams,
+  type TurnFidelityPlane
+} from "@mokun/runtime";
+import { filterRunChats } from "./agent-runs/agent-run-chat-list.js";
+import { existingAgentRunHub } from "./agent-runs/agent-run-hub.js";
+import { archivedProjectRoots } from "./chat-project-archive.js";
+import { classifyChatSession, isDesignProjectRoot } from "./chat-project-context.js";
+import { isServableCodeRoot } from "./companion-code-projects.js";
+import { hostFocusCell, type FocusCell } from "./focus-cell.js";
+import { listFocusedProjectSessions } from "./session-lifecycle.js";
+import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { effectiveWorkingFolder } from "./project-context.js";
+import { loadSessionMigrating } from "./session-persist.js";
+import { moveSessionToProject } from "./session-project-move.js";
+import {
+  chatProjectRootOfSession,
+  discardBoundSessionWorktree
+} from "./session-worktree-wiring.js";
+
+type CreateSessionOptions = Parameters<NonNullable<IpcServerDeps["createSession"]>>[0];
+
+function listFocusedSessions(ctx: GuiRuntimeContext, cell: FocusCell) {
+  const focusedId = cell.sessionId();
+  // A list read never writes: the sidebar completes the live chat's row from
+  // its own state (SessionListCatalog) and every real save publishes
+  // `sessionListUpdated`. Flushing here made each list RPC rewrite the
+  // transcript — which re-triggered the chat-mode dir watcher and its
+  // broadcast, a self-sustaining save/refresh loop while idle.
+  // Filter out sessions with no user messages — they're empty "ghost" sessions
+  // created by startup or delete. Always include the active session so the
+  // chat view can find it even before the first message is sent.
+  // The phone on the chat runtime lists the whole global store (project-grouped
+  // there); the window the project on screen (one runtime serves several projects).
+  const rows = filterRunChats(
+    ctx,
+    timeSessionOp("list.scan", () => listFocusedProjectSessions(ctx, cell.audience), {
+      sessionId: focusedId
+    }).filter((s) => s.id === focusedId || (s.messageCount ?? 0) > 0),
+    focusedId
+  );
+  if (cell.audience === "host") return rows;
+  const servable = new Map<string, boolean>();
+  const isServable = (root: string): boolean => {
+    if (!servable.has(root)) servable.set(root, isServableCodeRoot(root, ctx.configDir));
+    return servable.get(root) === true;
+  };
+  return rows.flatMap((s) => {
+    const row = companionListRow(s, classifyChatSession(s.workspaceRoot, ctx.configDir), {
+      design: s.workspaceRoot !== undefined && isDesignProjectRoot(s.workspaceRoot)
+    });
+    // A code chat whose repo no runtime can serve any more stays hidden;
+    // the focused one is kept so the chat view finds it.
+    if (s.id === focusedId) return [row];
+    if (row.kind === "code" && !(s.workspaceRoot && isServable(s.workspaceRoot))) return [];
+    return [row];
+  });
+}
+
+/**
+ * A host client's tree listing (`listSessions({ scope: "all" })`): the rows of every
+ * project this runtime kind shows, each with its project's fields and its own
+ * `workspaceRoot` (no path scrubbing — the host is the owner). A chat runtime lists
+ * chat projects (design projects only on request), a code runtime the code sessions
+ * of workspaces that still exist. Metadata only: no scope is opened, nothing written.
+ */
+function listAllProjectSessions(
+  ctx: GuiRuntimeContext,
+  cell: FocusCell,
+  params: SessionListParams
+) {
+  const focusedId = cell.hasFocus() ? cell.sessionId() : "";
+  const wantedKind = ctx.isChatMode ? "chat" : "code";
+  const classified = new Map<string, ReturnType<typeof classifyChatSession>>();
+  const designs = new Map<string, boolean>();
+  const servable = new Map<string, boolean>();
+  const archivedRoots = archivedProjectRoots(ctx.configDir);
+  const rows = filterRunChats(
+    ctx,
+    timeSessionOp("list.scan", () => listSessions(), { sessionId: focusedId }).filter(
+      (s) => s.id === focusedId || (s.messageCount ?? 0) > 0
+    ),
+    focusedId
+  );
+  return rows.flatMap((meta) => {
+    const root = meta.workspaceRoot;
+    if (!root) return [];
+    if (!classified.has(root)) classified.set(root, classifyChatSession(root, ctx.configDir));
+    const c = classified.get(root)!;
+    if (c.kind !== wantedKind) return [];
+    if (c.kind === "code") {
+      if (!servable.has(root)) servable.set(root, isServableCodeRoot(root, ctx.configDir));
+      if (!servable.get(root)) return [];
+      return [{ ...meta, ...projectRowFields(c, false) }];
+    }
+    if (!designs.has(root)) designs.set(root, isDesignProjectRoot(root));
+    const design = designs.get(root) === true;
+    if (design && params.includeDesigns !== true) return [];
+    const archived = archivedRoots.has(path.resolve(root));
+    if (archived && params.includeArchivedProjects !== true) return [];
+    return [
+      { ...meta, ...projectRowFields(c, design), ...(archived ? { projectArchived: true } : {}) }
+    ];
+  });
+}
+
+/**
+ * The folders a companion read of `sessionId` (default: the focused chat) is
+ * scrubbed against: the repo, worktree and chat folders of that conversation, the
+ * runtime's own, and the user's home.
+ */
+export function companionPathRootsOf(
+  ctx: GuiRuntimeContext,
+  sessionId?: string,
+  cell: FocusCell = hostFocusCell(ctx)
+): { roots: string[]; home: string } {
+  const id = sessionId ?? (cell.hasFocus() ? cell.focused().sessionId : "");
+  const roots: (string | null | undefined)[] = [ctx.workspaceRoot, ctx.configDir];
+  if (id) {
+    const projectRoot = chatProjectRootOfSession(ctx, id);
+    roots.push(projectRoot, chatSessionRoot(projectRoot, id));
+    const live = ctx.sessionHost.get(id);
+    if (live) {
+      roots.push(
+        live.workspaceOverride,
+        effectiveWorkingFolder(ctx, live)?.path,
+        live.controller.workspaceRoot
+      );
+    } else {
+      const stored = listSessions().find((meta) => meta.id === id);
+      roots.push(stored?.workspaceRoot, stored?.worktreePath);
+    }
+  }
+  return {
+    roots: roots.filter((root): root is string => typeof root === "string" && root !== ""),
+    home: os.homedir()
+  };
+}
+
+/**
+ * A phone's new conversation, created without focus and shown in the phone's view, so the
+ * Mac window keeps its chat. On a code runtime it is the own repo's (named by project id,
+ * never a path); on the chat runtime in the chat project the phone named, if any.
+ */
+function createPhoneSession(
+  ctx: GuiRuntimeContext,
+  options: CreateSessionOptions,
+  cell: FocusCell
+) {
+  if (options?.projectId !== undefined && options.projectId !== ctx.workspaceHash) {
+    throw new IpcRequestError(403, "This runtime does not serve that code project");
+  }
+  const workspace = ctx.isChatMode ? options?.workspaceRoot : ctx.workspaceRoot;
+  const { sessionId } = ctx.doCreateSession(true, workspace, {
+    unfocused: true,
+    ...(options?.incognito === true ? { incognito: true } : {})
+  });
+  cell.switchTo(sessionId);
+  return { sessionId };
+}
+
+function createSessionFromOptions(
+  ctx: GuiRuntimeContext,
+  options: CreateSessionOptions,
+  cell: FocusCell
+) {
+  if (cell.audience === "phone") return createPhoneSession(ctx, options, cell);
+  if (options?.projectId !== undefined) {
+    throw new IpcRequestError(403, "This runtime does not serve that code project");
+  }
+  return ctx.doCreateSession(
+    false,
+    options?.workspaceRoot,
+    options?.useWorktree === true ||
+      options?.branchName ||
+      options?.background === true ||
+      options?.incognito === true
+      ? {
+          ...(options.useWorktree === true ? { useWorktree: true as const } : {}),
+          ...(options.branchName ? { branchName: options.branchName } : {}),
+          ...(options.background === true ? { background: true } : {}),
+          ...(options.incognito === true ? { incognito: true } : {})
+        }
+      : undefined
+  );
+}
+
+/** Session listing, loading, creation, filing and focus. */
+export function sessionIpcDeps(
+  ctx: GuiRuntimeContext,
+  turnFidelity: TurnFidelityPlane,
+  cell: FocusCell = hostFocusCell(ctx)
+): Required<
+  Pick<
+    IpcServerDeps,
+    | "listAllSessions"
+    | "listSessions"
+    | "loadSession"
+    | "loadRestoredSessionMessages"
+    | "loadRestoredSessionMessagePage"
+    | "readSession"
+    | "searchEverything"
+    | "createSession"
+    | "forkSession"
+    | "provisionSessionWorktree"
+    | "discardSessionWorktree"
+    | "moveSessionToProject"
+    | "switchSession"
+    | "renameSession"
+    | "fileSession"
+    | "turnFidelity"
+    | "companionPathRoots"
+  >
+> {
+  return {
+    // Library page titles: every project's chats (metadata reader, no transcripts).
+    listAllSessions: () => listSessions(),
+    listSessions: (params) =>
+      params?.scope === "all" && cell.audience === "host"
+        ? listAllProjectSessions(ctx, cell, params)
+        : listFocusedSessions(ctx, cell),
+    loadSession: (id: string) => {
+      cell.assertMayOpen(id);
+      return loadSessionMigrating(ctx, id);
+    },
+    loadRestoredSessionMessages: (id: string, idPrefix: string) =>
+      loadRestoredSessionMessages(id, idPrefix, (sessionId) =>
+        loadSessionMigrating(ctx, sessionId)
+      ),
+    loadRestoredSessionMessagePage: (id, beforeOrder, limit, idPrefix) =>
+      loadRestoredSessionMessagePage(id, beforeOrder, limit, idPrefix),
+    readSession: (id: string) => readSession(id),
+    searchEverything: (params) => ctx.globalSearchService.search(params),
+    createSession: (options) => createSessionFromOptions(ctx, options, cell),
+    forkSession: (input) => ctx.doForkSession(input.userMessageId, input.sessionId),
+    provisionSessionWorktree: (sessionId, options) =>
+      ctx.provisionSessionWorktree(sessionId, options),
+    discardSessionWorktree: (input) => discardBoundSessionWorktree(ctx, input),
+    moveSessionToProject: (input) => moveSessionToProject(ctx, input),
+    switchSession: (id: string) => {
+      cell.assertMayOpen(id);
+      cell.switchTo(id);
+    },
+    renameSession: (id: string, title: string) => renameSession(id, title),
+    fileSession: (id, change) => {
+      const filed = fileSession(id, change);
+      if (filed && change.archived === true)
+        existingAgentRunHub(ctx)?.ledger.settleChatRemoved(id, "archived");
+      return filed;
+    },
+    turnFidelity,
+    companionPathRoots: (sessionId) => companionPathRootsOf(ctx, sessionId, cell)
+  };
+}

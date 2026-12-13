@@ -1,0 +1,105 @@
+/**
+ * User-initiated session compaction (`/compact`).
+ *
+ * Automatic pressure compaction must respect the model-bridge epoch. An
+ * explicit user control is the intentional exception: it may splice a new
+ * bridge mid-epoch and pay one re-prefill to free context now.
+ */
+
+import type { ModelRole } from "../../models/types.js";
+import { PROMPT_BUDGET_AGGRESSIVE_KEEP_RECENT_TURNS } from "./prompt-compaction-policy.js";
+import {
+  buildCompactionBridgeTurn,
+  type CompactionBridgeTurnHost
+} from "./compaction-bridge-turn.js";
+import type { HistoryManager } from "./history-manager.js";
+import type { CompactionBridgeTurn, HistoryCompactionResult } from "./history-manager-types.js";
+import type { AgentOrchestratorState } from "./orchestrator-state.js";
+import type { RunHandleState } from "./host-run-state.js";
+import type { ToolSurfaceState } from "./host-tool-surface-state.js";
+
+export interface UserCompactionHost extends Pick<
+  AgentOrchestratorState,
+  | "systemPrompt"
+  | "activeRunControls"
+  | "getServedContextTokens"
+  | "modelProfileCache"
+  | "modelForRole"
+> {
+  readonly toolSurface: Pick<ToolSurfaceState, "lastLiveTurnSurface">;
+  readonly run: Pick<RunHandleState, "abortController" | "holdAbort" | "releaseAbort">;
+  history: HistoryManager;
+  afterStructuralCompaction(bridgeSummary?: string): Promise<void>;
+}
+
+export interface UserCompactionOutcome extends HistoryCompactionResult {
+  /** Messages in the live history before the attempt. */
+  messageCountBefore: number;
+  /** Messages after the attempt (unchanged when compacted is false). */
+  messageCountAfter: number;
+}
+
+/**
+ * The warm append-turn shape of the conversation's last live request, built by
+ * the same function as the automatic path's.
+ * Undefined (deterministic seed) before any live turn ran, or when the model
+ * now serving the role is not the one whose KV state is warm.
+ */
+export async function resolveUserCompactionBridgeTurn(
+  host: Pick<UserCompactionHost, "toolSurface" | "modelProfileCache" | "modelForRole"> &
+    CompactionBridgeTurnHost,
+  role: ModelRole,
+  abortSignal?: AbortSignal
+): Promise<CompactionBridgeTurn | undefined> {
+  const surface = host.toolSurface.lastLiveTurnSurface;
+  if (!surface) return undefined;
+  const { modelId } = await host.modelForRole(role);
+  if (surface.modelId !== modelId) return undefined;
+  return buildCompactionBridgeTurn(host, {
+    role,
+    modelId,
+    modelProfile: host.modelProfileCache.get(modelId),
+    tools: surface.tools,
+    enableThinking: surface.enableThinking,
+    reasoningEffort: surface.reasoningEffort,
+    renderLivePrefix: surface.renderLivePrefix,
+    abortSignal
+  });
+}
+
+/**
+ * Force a structural context bridge, bypassing the automatic epoch no-op. The
+ * bridge call holds the session's run-abort slot, so `cancel()` stops it.
+ */
+export async function runUserInitiatedCompaction(
+  host: UserCompactionHost,
+  role: ModelRole = "main"
+): Promise<UserCompactionOutcome> {
+  const messageCountBefore = host.history.getHistoryLength();
+  const ownController = host.run.abortController ? undefined : new AbortController();
+  if (ownController) host.run.holdAbort(ownController);
+  try {
+    const bridgeTurn = await resolveUserCompactionBridgeTurn(
+      host,
+      role,
+      host.run.abortController?.signal
+    );
+    const result = await host.history.maybeCompactHistory(role, 1, {
+      trigger: "manual",
+      force: true,
+      tokenPressure: true,
+      bypassEpochGate: true,
+      keepRecentTurns: PROMPT_BUDGET_AGGRESSIVE_KEEP_RECENT_TURNS,
+      fallbackRecentMessages: 10,
+      ...(bridgeTurn ? { bridgeTurn } : {})
+    });
+    if (result.compacted) await host.afterStructuralCompaction(result.summary);
+    return {
+      ...result,
+      messageCountBefore,
+      messageCountAfter: host.history.getHistoryLength()
+    };
+  } finally {
+    if (ownController && host.run.abortController === ownController) host.run.releaseAbort();
+  }
+}

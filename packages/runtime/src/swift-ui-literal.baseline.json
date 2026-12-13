@@ -1,0 +1,14 @@
+{
+  "packages/swift-gui/Mokun/App/MokunFonts.swift": 3,
+  "packages/swift-gui/Mokun/App/MokunHotKeys.swift": 2,
+  "packages/swift-gui/Mokun/App/MokunMenuCommands.swift": 1,
+  "packages/swift-gui/Mokun/Models/MokunModels+PermissionRules.swift": 1,
+  "packages/swift-gui/Mokun/Models/MokunModels.swift": 1,
+  "packages/swift-gui/Mokun/Views/Chat/CanvasRenderer.swift": 1,
+  "packages/swift-gui/Mokun/Views/Chat/ChatExporter.swift": 1,
+  "packages/swift-gui/Mokun/Views/Editor/EditorChromeViews.swift": 2,
+  "packages/swift-gui/Mokun/Views/Inspector/InspectorArtifactsPanel.swift": 1,
+  "packages/swift-gui/Mokun/Views/SettingsSearchIndex.swift": 3,
+  "packages/ios-gui/MokunCompanion/CompanionAPI.swift": 1,
+  "packages/ios-gui/MokunCompanion/CompanionTheme.swift": 1
+}

@@ -1,0 +1,21 @@
+{
+  "colors": {
+    "#f7f8fa": "bg",
+    "#ffffff": "accent-on",
+    "#1a1a2e": "fg",
+    "#6b7280": "muted",
+    "#e5e7eb": "border",
+    "#4f46e5": "accent",
+    "#4338ca": "accent-hover",
+    "#dc2626": "danger",
+    "#059669": "success",
+    "#a5b4fc": "color-mix(in oklab, var(--accent) 45%, var(--bg))",
+    "#4285f4": "accent",
+    "#34a853": "success",
+    "#fbbc05": "warn",
+    "#ea4335": "danger"
+  },
+  "fonts": {
+    "-apple-system": "body"
+  }
+}

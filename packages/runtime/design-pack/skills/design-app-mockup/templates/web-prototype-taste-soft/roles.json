@@ -1,0 +1,40 @@
+{
+  "colors": {
+    "#f2f2f0": "bg",
+    "#e8e8e5": "color-mix(in oklab, var(--bg) 94%, var(--fg))",
+    "#0a0a0a": "fg",
+    "#18181b": "color-mix(in oklab, var(--fg) 94%, var(--bg))",
+    "#57575a": "muted",
+    "#ffffff": "surface",
+    "#1f4d3f": "accent",
+    "#5a8c7a": "oklch(from var(--accent) calc(l + 0.2) c h)",
+    "#c9b79a": "surface-warm",
+    "#ececea": "color-mix(in oklab, var(--bg) 95%, var(--fg))",
+    "#fafaf7": "color-mix(in oklab, var(--surface) 60%, var(--bg))",
+    "#efefeb": "color-mix(in oklab, var(--bg) 99%, var(--fg))",
+    "#fcfcfa": "color-mix(in oklab, var(--surface) 70%, var(--bg))",
+    "#1a1a1a": "color-mix(in oklab, var(--fg) 94%, var(--bg))",
+    "#0f0f0f": "color-mix(in oklab, var(--fg) 98%, var(--bg))",
+    "#0e0e0e": "color-mix(in oklab, var(--fg) 98%, var(--bg))",
+    "#131313": "color-mix(in oklab, var(--fg) 96%, var(--bg))",
+    "#050505": "oklch(from var(--fg) calc(l * 0.6) c h)",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "Plus Jakarta Sans": "body",
+    "JetBrains Mono": "mono"
+  },
+  "displaySelectors": [".nav .brand", ".hero h1", ".section-head h2", ".b-card h3", ".closing h2"],
+  "contexts": {
+    ".codeblock .k": {
+      "#5a8c7a": "system(color-mix(in oklab, var(--bg), var(--accent) 15%), oklch(from var(--accent) calc(l + 0.2) c h))"
+    },
+    ".codeblock .s": {
+      "#c9b79a": "system(bg, surface-warm)"
+    },
+    ".marquee-item": {
+      "opacity": "system(1, 0.55)",
+      "color": "fade(fg, 55%, opacity)"
+    }
+  }
+}

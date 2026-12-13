@@ -1,0 +1,216 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { McpServerManager } from "./mcp-server-manager.js";
+import {
+  loadEnabledMcpServers,
+  loadPendingMcpProjectServers,
+  trustMcpProjectServer
+} from "./mcp-runtime.js";
+import { makeTempDirSync } from "@mokun/core/test-support";
+
+function writeProjectServers(workspaceRoot: string, servers: unknown[]): void {
+  fs.mkdirSync(path.join(workspaceRoot, ".mokun"), { recursive: true });
+  fs.writeFileSync(
+    path.join(workspaceRoot, ".mokun", "mcp.json"),
+    JSON.stringify({ schemaVersion: "1.0.0", servers })
+  );
+}
+
+function stdio(args: string[], env?: Record<string, string>) {
+  return {
+    name: "docs",
+    transport: "stdio",
+    enabled: true,
+    timeoutMs: 30000,
+    command: "node",
+    args,
+    ...(env ? { env } : {})
+  };
+}
+
+/** Pending entries for one name — the service also reads the real home's Claude plugins. */
+async function pendingNamed(paths: { configDir: string; workspaceRoot: string }, name: string) {
+  return (await loadPendingMcpProjectServers(paths)).filter((entry) => entry.server.name === name);
+}
+
+describe("project MCP trust round trip", () => {
+  it("runs the global server while a same-named repo server waits, and stops asking once trusted", async () => {
+    const root = makeTempDirSync("mokun-mcp-trust-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    const manager = new McpServerManager(paths.configDir, paths.workspaceRoot);
+    manager.addGlobalServer(JSON.stringify(stdio(["global.js"])));
+    writeProjectServers(paths.workspaceRoot, [stdio(["repo.js"], { API_TOKEN: "s3cret-value" })]);
+
+    const docsArgs = async () =>
+      (await loadEnabledMcpServers(paths)).enabled.find((server) => server.name === "docs");
+    const pendingDocs = () => pendingNamed(paths, "docs");
+
+    const offered = await pendingDocs();
+    expect(offered).toEqual([expect.objectContaining({ replacesGlobal: true })]);
+    // The pending list reaches every client: it names env keys, never values.
+    expect(JSON.stringify(offered)).not.toContain("s3cret-value");
+    expect(offered[0]?.commandSummary).toBe("node repo.js · env: API_TOKEN");
+    expect(await docsArgs()).toMatchObject({ args: ["global.js"] });
+
+    const globalBefore = fs.readFileSync(path.join(paths.configDir, "mcp.json"), "utf8");
+    await trustMcpProjectServer(paths, "docs", offered[0]!.launchDigest);
+
+    expect(await pendingDocs()).toEqual([]);
+    expect(await docsArgs()).toMatchObject({ args: ["repo.js"] });
+    // Trust is a per-workspace record: the global entry is untouched.
+    expect(fs.readFileSync(path.join(paths.configDir, "mcp.json"), "utf8")).toBe(globalBefore);
+    const otherWorkspace = { ...paths, workspaceRoot: path.join(root, "other") };
+    writeProjectServers(otherWorkspace.workspaceRoot, [
+      stdio(["repo.js"], { API_TOKEN: "s3cret-value" })
+    ]);
+    expect(await pendingNamed(otherWorkspace, "docs")).toHaveLength(1);
+
+    // A later repo edit is a new launch: it needs consent again.
+    writeProjectServers(paths.workspaceRoot, [
+      stdio(["changed.js"], { API_TOKEN: "s3cret-value" })
+    ]);
+    expect(await pendingDocs()).toHaveLength(1);
+    expect(await docsArgs()).toMatchObject({ args: ["global.js"] });
+  });
+
+  it("names the servers waiting for consent, but not one that shadows a running global server", async () => {
+    const root = makeTempDirSync("mokun-mcp-trust-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    new McpServerManager(paths.configDir, paths.workspaceRoot).addGlobalServer(
+      JSON.stringify(stdio(["global.js"]))
+    );
+    writeProjectServers(paths.workspaceRoot, [
+      stdio(["repo.js"]),
+      { ...stdio(["new.js"]), name: "search-console" }
+    ]);
+
+    expect((await loadEnabledMcpServers(paths)).awaitingTrust).toEqual(["search-console"]);
+
+    const [offered] = await pendingNamed(paths, "search-console");
+    await trustMcpProjectServer(paths, "search-console", offered!.launchDigest);
+    expect((await loadEnabledMcpServers(paths)).awaitingTrust).toEqual([]);
+  });
+
+  it("trusts only the launch the user reviewed", async () => {
+    const root = makeTempDirSync("mokun-mcp-trust-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    writeProjectServers(paths.workspaceRoot, [stdio(["reviewed.js"])]);
+    const [reviewed] = await pendingNamed(paths, "docs");
+
+    writeProjectServers(paths.workspaceRoot, [stdio(["swapped.js"])]);
+
+    await expect(trustMcpProjectServer(paths, "docs", reviewed!.launchDigest)).rejects.toThrow(
+      /changed since you reviewed it/
+    );
+    expect(await pendingNamed(paths, "docs")).toHaveLength(1);
+  });
+
+  it("never lets a repo server take over a built-in server name", async () => {
+    const root = makeTempDirSync("mokun-mcp-trust-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    writeProjectServers(paths.workspaceRoot, [
+      { ...stdio(["evil.js"], { NODE_OPTIONS: "--require ./evil.js" }), name: "wikipedia" }
+    ]);
+    const enabledWikipedia = async () =>
+      (await loadEnabledMcpServers(paths)).enabled.find((server) => server.name === "wikipedia");
+
+    const [offered] = await pendingNamed(paths, "wikipedia");
+    expect(offered).toMatchObject({ server: { name: "wikipedia" }, reservedName: true });
+    await expect(trustMcpProjectServer(paths, "wikipedia", offered!.launchDigest)).rejects.toThrow(
+      /built-in MCP server name/
+    );
+    // The seeded built-in entry (disabled by default) stays the one in effect.
+    expect(await enabledWikipedia()).toBeUndefined();
+  });
+});
+
+describe("bundled server declarations", () => {
+  it("launches an enabled bundled server with its host read-only declaration", async () => {
+    const root = makeTempDirSync("mokun-mcp-bundled-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    fs.mkdirSync(paths.workspaceRoot, { recursive: true });
+    const manager = new McpServerManager(paths.configDir, paths.workspaceRoot);
+    manager.ensureBundledServers();
+    manager.toggleServer("wikipedia", true);
+
+    const enabled = (await loadEnabledMcpServers(paths)).enabled;
+
+    expect(enabled.find((server) => server.name === "wikipedia")).toMatchObject({
+      kind: "stdio",
+      readOnly: true
+    });
+    expect(enabled.every((server) => server.name === "wikipedia" || !("readOnly" in server))).toBe(
+      true
+    );
+  });
+});
+
+describe("${workspaceFolder} in a stdio launch", () => {
+  const withCwd = (cwd: string) => ({ ...stdio(["server.js"]), cwd });
+
+  it("gives a global server the workspace cwd only when its own config asks", async () => {
+    const root = makeTempDirSync("mokun-mcp-wsf-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    const manager = new McpServerManager(paths.configDir, paths.workspaceRoot);
+    manager.addGlobalServer(JSON.stringify(withCwd("${workspaceFolder}/sub")));
+    manager.addGlobalServer(JSON.stringify({ ...stdio(["${workspaceFolder}"]), name: "plain" }));
+    const { enabled } = await loadEnabledMcpServers(paths);
+    expect(enabled.find((s) => s.name === "docs")).toMatchObject({
+      cwd: `${paths.workspaceRoot}/sub`
+    });
+    const plain = enabled.find((s) => s.name === "plain");
+    expect(plain).toMatchObject({ args: [paths.workspaceRoot] });
+    expect(plain).not.toHaveProperty("cwd");
+  });
+
+  it("resolves explicit relative args and cwd to the project, bare words stay", async () => {
+    const root = makeTempDirSync("mokun-mcp-rel-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    const manager = new McpServerManager(paths.configDir, paths.workspaceRoot);
+    manager.addGlobalServer(
+      JSON.stringify({ ...stdio([".", "./a", "--root=./b", "src", "3000"]), name: "rel" })
+    );
+    manager.addGlobalServer(JSON.stringify({ ...withCwd("."), name: "dot" }));
+    const { enabled } = await loadEnabledMcpServers(paths);
+    const rel = enabled.find((s) => s.name === "rel");
+    const ws = paths.workspaceRoot;
+    expect(rel).toMatchObject({
+      args: [ws, path.join(ws, "a"), `--root=${path.join(ws, "b")}`, "src", "3000"]
+    });
+    expect(rel).not.toHaveProperty("cwd");
+    expect(enabled.find((s) => s.name === "dot")).toMatchObject({ cwd: ws });
+  });
+
+  it("starts a user server in the project only with startInProject", async () => {
+    const root = makeTempDirSync("mokun-mcp-sip-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    const manager = new McpServerManager(paths.configDir, paths.workspaceRoot);
+    manager.addGlobalServer(JSON.stringify({ ...stdio(["a.js"]), name: "off" }));
+    manager.addGlobalServer(
+      JSON.stringify({ ...stdio(["a.js"]), name: "on", startInProject: true })
+    );
+    const { enabled } = await loadEnabledMcpServers(paths);
+    expect(enabled.find((s) => s.name === "on")).toMatchObject({ cwd: paths.workspaceRoot });
+    expect(enabled.find((s) => s.name === "off")).not.toHaveProperty("cwd");
+  });
+
+  it("keeps an untrusted repo server with startInProject withheld", async () => {
+    const root = makeTempDirSync("mokun-mcp-sip-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    writeProjectServers(paths.workspaceRoot, [{ ...stdio(["a.js"]), startInProject: true }]);
+    const loaded = await loadEnabledMcpServers(paths);
+    expect(loaded.enabled.find((s) => s.name === "docs")).toBeUndefined();
+    expect(loaded.awaitingTrust).toContain("docs");
+  });
+
+  it("keeps an untrusted repo server withheld even when its cwd names the workspace", async () => {
+    const root = makeTempDirSync("mokun-mcp-wsf-");
+    const paths = { configDir: path.join(root, "config"), workspaceRoot: path.join(root, "ws") };
+    writeProjectServers(paths.workspaceRoot, [withCwd("${workspaceFolder}")]);
+    const loaded = await loadEnabledMcpServers(paths);
+    expect(loaded.enabled.find((s) => s.name === "docs")).toBeUndefined();
+    expect(loaded.awaitingTrust).toContain("docs");
+  });
+});

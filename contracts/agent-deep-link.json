@@ -1,0 +1,124 @@
+{
+  "description": "Parsing of mokun://agent/run?name=<handle>&project=<hint>&text=<input>, shared by the Mac (AgentDeepLinkParser in AgentDeepLink.swift) and Tauri (domain/agent-deep-link.ts) clients. Scheme, host and the path segment `run` compare without case; leading and trailing slashes of the path are ignored. The query is read as RFC 3986 percent-encoding, NOT as a form: `+` is a literal plus and only `%20` is a space. The first parameter of a name wins; values are trimmed of whitespace and newlines and an empty value is absent. `name` must match the handle pattern (ASCII letters, digits, `-` and `_`, first a letter or digit, 1..64 characters); anything else is no link. `text` is cut after `maxTextCharacters` extended grapheme clusters (Swift Character, Intl.Segmenter grapheme), never inside one. A case with `generated` builds its text from `unit` repeated `count` times (percent-encoded) and expects `keepUnits` units back; `unit` is one grapheme cluster. The consent key of a remembered link is the resolved scope, the agent's source, its lowercased handle and its trust digest.",
+  "maxTextCharacters": 4000,
+  "cases": [
+    {
+      "name": "name only",
+      "url": "mokun://agent/run?name=morning",
+      "expect": { "name": "morning" }
+    },
+    {
+      "name": "all three parameters",
+      "url": "mokun://agent/run?name=morning&project=Alpha&text=only%20the%20urgent",
+      "expect": { "name": "morning", "project": "Alpha", "text": "only the urgent" }
+    },
+    {
+      "name": "scheme and host case",
+      "url": "MOKUN://AGENT/run?name=morning",
+      "expect": { "name": "morning" }
+    },
+    {
+      "name": "path case",
+      "url": "mokun://agent/RUN?name=morning",
+      "expect": { "name": "morning" }
+    },
+    {
+      "name": "trailing slash",
+      "url": "mokun://agent/run/?name=morning",
+      "expect": { "name": "morning" }
+    },
+    {
+      "name": "plus is a literal plus",
+      "url": "mokun://agent/run?name=a&text=1+1",
+      "expect": { "name": "a", "text": "1+1" }
+    },
+    {
+      "name": "percent 20 is a space",
+      "url": "mokun://agent/run?name=a&text=one%20two",
+      "expect": { "name": "a", "text": "one two" }
+    },
+    {
+      "name": "percent 2B is a plus",
+      "url": "mokun://agent/run?name=a&text=1%2B1",
+      "expect": { "name": "a", "text": "1+1" }
+    },
+    {
+      "name": "text is trimmed",
+      "url": "mokun://agent/run?name=a&text=%20%0A%20hi%20%0A",
+      "expect": { "name": "a", "text": "hi" }
+    },
+    {
+      "name": "blank text is absent",
+      "url": "mokun://agent/run?name=a&text=%20%20",
+      "expect": { "name": "a" }
+    },
+    { "name": "no project", "url": "mokun://agent/run?name=a", "expect": { "name": "a" } },
+    {
+      "name": "empty project is absent",
+      "url": "mokun://agent/run?name=a&project=",
+      "expect": { "name": "a" }
+    },
+    {
+      "name": "blank project is absent",
+      "url": "mokun://agent/run?name=a&project=%20",
+      "expect": { "name": "a" }
+    },
+    {
+      "name": "unicode project",
+      "url": "mokun://agent/run?name=a&project=Caf%C3%A9",
+      "expect": { "name": "a", "project": "Café" }
+    },
+    {
+      "name": "first name wins",
+      "url": "mokun://agent/run?name=first&name=second",
+      "expect": { "name": "first" }
+    },
+    {
+      "name": "name is trimmed",
+      "url": "mokun://agent/run?name=%20morning%20",
+      "expect": { "name": "morning" }
+    },
+    { "name": "no name", "url": "mokun://agent/run", "expect": null },
+    { "name": "empty name", "url": "mokun://agent/run?name=", "expect": null },
+    { "name": "unicode name", "url": "mokun://agent/run?name=M%C3%BCller", "expect": null },
+    { "name": "cjk name", "url": "mokun://agent/run?name=%E6%97%A5%E6%9C%AC", "expect": null },
+    { "name": "leading dash", "url": "mokun://agent/run?name=-x", "expect": null },
+    { "name": "path traversal", "url": "mokun://agent/run?name=..%2Fetc", "expect": null },
+    {
+      "name": "dash and underscore",
+      "url": "mokun://agent/run?name=a_b-c",
+      "expect": { "name": "a_b-c" }
+    },
+    {
+      "name": "name of 64 characters",
+      "url": "mokun://agent/run?name=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expect": { "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+    },
+    {
+      "name": "name of 65 characters",
+      "url": "mokun://agent/run?name=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expect": null
+    },
+    { "name": "other action", "url": "mokun://agent/delete?name=a", "expect": null },
+    { "name": "other host", "url": "mokun://settings/run?name=a", "expect": null },
+    { "name": "deeper path", "url": "mokun://agent/run/extra?name=a", "expect": null },
+    { "name": "other scheme", "url": "https://agent/run?name=a", "expect": null },
+    {
+      "name": "text cut at the limit by grapheme clusters",
+      "generated": { "name": "a", "unit": "é", "count": 4005, "keepUnits": 4000 }
+    },
+    {
+      "name": "text with a family emoji is never cut inside it",
+      "generated": {
+        "name": "a",
+        "unit": "👨‍👩‍👧",
+        "count": 4005,
+        "keepUnits": 4000
+      }
+    },
+    {
+      "name": "text under the limit is kept",
+      "generated": { "name": "a", "unit": "x", "count": 3999, "keepUnits": 3999 }
+    }
+  ]
+}

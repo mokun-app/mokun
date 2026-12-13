@@ -1,0 +1,254 @@
+import type { SpeechHost } from "../speech/speech-host.js";
+import type { AgentsHost } from "./protocol/agents.js";
+import type { ChatgptPlanSession } from "../provider/chatgpt-plan/chatgpt-plan-session.js";
+import type { CheckpointedMutation } from "../checkpoints/checkpoint-types.js";
+import type { RecordBeforeWriteOptions } from "../checkpoints/checkpoint-types.js";
+import type { FolderIndexPlan } from "../project-knowledge/project-knowledge-plan.js";
+import type { FolderIndexProgress } from "../project-knowledge/project-knowledge-progress.js";
+import type { KnowledgeIndexStatusReader } from "../project-knowledge/project-knowledge-index-types.js";
+
+import type { WorkspaceGitInspectorDeps } from "./workspace-git-inspector.js";
+import type { GitStripSnapshot } from "./workspace-git-strip.js";
+import type { BrowserPaneHost } from "../tools/browser-pane/browser-pane-host.js";
+import type { FolderTranscriptionPlan } from "../tools/document/media-transcription.js";
+import type { AppSettings } from "../agent/theme.js";
+import type { DocSyncController } from "../docsync/docsync-controller.js";
+import type { AttachmentPort } from "../attachments/attachment-types.js";
+import type { MemoryContextInjector } from "../memory/memory-context-injector.js";
+import type { MemoryService } from "../memory/memory-service.js";
+import type { ModelSelectionStore } from "../models/model-selection-store.js";
+import type { ReasoningCapability } from "../models/lmstudio-reasoning-capabilities.js";
+import type { PermissionPolicyEngine } from "../permissions/policy-engine.js";
+import type { OpenAICompatibleGateway } from "../provider/openai-compatible-gateway.js";
+import type { ProviderGateway, ProviderModel } from "../provider/provider-types.js";
+import type { CatalogSnapshotSources } from "./catalog-snapshot-fields.js";
+import type { IpcSessionDeps } from "./ipc-deps-sessions.js";
+import type { IpcProjectDeps } from "./ipc-deps-projects.js";
+import type { IpcExtensionDeps } from "./ipc-deps-extensions.js";
+import type { IpcProjectAddressedDeps } from "./project-addressed-deps.js";
+import type { IpcMethodMap } from "./protocol/method-map.js";
+import type { UpdateSettingsOptions } from "./project-op-types.js";
+import type { IpcSwitchScope } from "./switch-wire.js";
+
+/**
+ * The conversation-bound part of the deps. Without an envelope `sessionId`
+ * (or with the focused one) actions use the focused conversation's; an action
+ * addressed to another live conversation gets its own (`sessionDeps`).
+ */
+export type SessionScopedIpcDeps = Pick<
+  IpcServerDeps,
+  | "store"
+  | "agentController"
+  | "checkpointManager"
+  | "workspaceRoot"
+  | "getWorkingFolder"
+  | "getWorkingFolderOrigin"
+  | "setChatWorkingFolder"
+  | "getSessionChatPins"
+  | "patchSessionPins"
+  | "getBrowserPane"
+  | "persistSession"
+>;
+
+export interface IpcServerDeps
+  extends
+    CatalogSnapshotSources,
+    WorkspaceGitInspectorDeps,
+    IpcProjectAddressedDeps,
+    IpcSessionDeps,
+    IpcProjectDeps,
+    IpcExtensionDeps {
+  /** Read-aloud streams and the conversations' talk sessions (`speech/speech-host.ts`). */
+  speech?: SpeechHost;
+  docsyncController: DocSyncController;
+  selectionStore: ModelSelectionStore;
+  gateway: ProviderGateway | OpenAICompatibleGateway;
+  memoryInjector?: MemoryContextInjector | null;
+  memoryService?: MemoryService | null;
+  /**
+   * Invoked whenever a UI client connects over WebSocket. Lets the host defer
+   * provider-touching startup work (model catalog probe) on PRELOADED runtimes
+   * that have no UI attached yet — otherwise a warm pool spams the LLM server.
+   * MCP/CodeGraph stay deferred until a submit's readiness gates (AgentController
+   * `submitReadiness`, awaited inside the run) or an MCP settings edit.
+   */
+  onClientConnected?: () => void;
+  /** Live provider reasoning capability for the active model (LM Studio probe). */
+  getReasoningCapability?: (modelId: string) => ReasoningCapability | undefined;
+  /**
+   * Checkpoint/rewind manager — enables per-message "Restore checkpoint" from the GUI.
+   * A stable handle, not a snapshot: the host re-roots this one instance on a
+   * session/worktree switch (`CheckpointManager.retarget`) instead of replacing it.
+   */
+  checkpointManager?: {
+    rewindTo(runId: string): Array<{
+      runId: string;
+      label: string;
+      restored: string[];
+      deleted: string[];
+      errors: string[];
+      shellRan: boolean;
+    }>;
+    listRuns(): Array<{ runId: string; label: string; startedAt: number; fileCount: number }>;
+    /**
+     * Snapshot a file before it is written, so `/rewind` can restore it. Used by
+     * the editor-save path (`writeWorkspaceFile`) — a manual edit must be as
+     * undoable as a tool write.
+     */
+    recordBeforeWrite(filePath: string, options?: RecordBeforeWriteOptions): void;
+    /** Relocating delete for explorer operations (see CheckpointManager.removeSubject). */
+    removeSubject?(filePath: string, options?: RecordBeforeWriteOptions): CheckpointedMutation;
+    /** Recorded move for explorer rename/move (see CheckpointManager.moveSubject). */
+    moveSubject?(
+      from: string,
+      to: string,
+      options?: RecordBeforeWriteOptions
+    ): CheckpointedMutation;
+    listRunFiles?(runId: string): Array<{ relPath: string; existed: boolean; restorable: boolean }>;
+    /** Run that holds the latest entry — the explorer's Undo target. */
+    currentRunId?(): string | undefined;
+    /** The file before this conversation's newest run that changed it — Canvas "Changes". */
+    previousVersion?(filePath: string): {
+      runId: string;
+      label: string;
+      startedAt: number;
+      existed: boolean;
+      snapshotPath?: string;
+    } | null;
+    /** Every earlier state of a file this conversation kept, newest first — Design versions. */
+    fileVersions?(filePath: string): Array<{
+      runId: string;
+      label: string;
+      startedAt: number;
+      existed: boolean;
+      snapshotPath?: string;
+      /** The user's own change, not the agent's; with `change`, what `runAuthor` reads. */
+      user?: true;
+      change?: import("../checkpoints/checkpoint-types.js").UserChangeKind;
+    }>;
+    fileHistory?(filePath: string): import("../checkpoints/checkpoint-file-history.js").FileHistory;
+    /** Open a run of its own (a user change in the Design tab while the chat is idle). */
+    beginRun?(label: string): string;
+    /** Snapshot a file before a user's own change, in a run that is never the agent's (`checkpoint-user-runs.ts`). */
+    recordUserWrite?(
+      filePath: string,
+      intent: import("../checkpoints/checkpoint-types.js").UserWriteIntent,
+      options?: { writeRoots?: readonly string[] }
+    ): { status: string; reason?: string };
+    /** Per-file undo for the Files Changed review — leaves the transcript alone. */
+    revertFile(
+      runId: string,
+      relPath: string
+    ):
+      | {
+          runId: string;
+          relPath: string;
+          outcome: "restored" | "deleted";
+          /** Every path the undo touched (a move / tree is undone as a unit). */
+          paths?: string[];
+          remainingFiles: number;
+        }
+      | { error: string };
+  } | null;
+  permissionPolicy?: PermissionPolicyEngine | null;
+  workspaceRoot: string;
+  /** Settled change revision (`workspace-change-feed.ts`), sent as `workspaceFilesRevision` once per disk burst. */
+  getWorkspaceFilesRevision?: () => number;
+  /** Folder index progress (runtime-owned scalar; rides the snapshot + patches). */
+  getFolderIndexProgress?: () => FolderIndexProgress | null;
+  /** Pause / resume the folder indexer. */
+  setFolderIndexPaused?: (paused: boolean) => { success: boolean; paused: boolean };
+  /** Plan indexing `path` (the walk without reading content); rejects for a path that is not readable. */
+  getFolderIndexPlan?: (path: string) => Promise<FolderIndexPlan>;
+  /** Empty the shared document index (`rebuild` resumes and re-indexes at once). */
+  clearProjectKnowledgeIndex?: (input: {
+    rebuild: boolean;
+  }) => Promise<{ success: boolean; storageBytes: number; paused: boolean }>;
+  /** Cost of transcribing the working folder's recordings (null without a working folder). */
+  getFolderTranscriptionPlan?: () => Promise<FolderTranscriptionPlan | null>;
+  /** Opt the working folder's recordings in / out of transcription; the indexer picks them up. */
+  setFolderTranscription?: (
+    enabled: boolean
+  ) => Promise<{ success: boolean; enabled: boolean; error?: string }>;
+  /** The folders of `sessionId` (default: focused) and the home, so a companion reads relative paths (`companion-path-scrub.ts`). */
+  companionPathRoots?: (sessionId?: string) => { roots: string[]; home?: string };
+  /** `code` on a code runtime's phone listener (`companionMethodsFor`); absent = chat. */
+  companionSurface?: "chat" | "code";
+  /** Phone runtime: the code projects the phone may open, and the request to start one's runtime. */
+  listCodeProjects?: () => Promise<IpcMethodMap["listCodeProjects"]["result"]>;
+  wakeCodeProject?: (projectId: string) => Promise<IpcMethodMap["wakeCodeProject"]["result"]>;
+  /** Subscribe to settled change bursts; returns the unsubscribe. */
+  subscribeWorkspaceFileChanges?: (listener: () => void) => () => void;
+  /** Git strip of the focused code session (`workspace-git-strip.ts`); null outside a git work tree. */
+  getGitStrip?: () => GitStripSnapshot | null;
+  /** Re-read the focused strip's pull request now (after a strip action, a push or a PR create). */
+  refreshGitStripPullRequest?: () => void;
+  /** Host-side state changed (git strip, a browser pane, the agents status). Returns unsubscribe. */
+  subscribeWorkbenchState?: (listener: () => void) => () => void;
+  /** Agents + triggers: definitions, runs, grants and the pushed `agentsStatus`. */
+  agents?: AgentsHost;
+  /** This conversation's persistent browser (the browser pane; `tools/browser-pane/`). */
+  getBrowserPane?: () => BrowserPaneHost | undefined;
+  /** Start a suggested side task as a new background conversation beside `fromSessionId`'s. */
+  startSideTask?: (input: {
+    prompt: string;
+    fromSessionId: string;
+  }) => Promise<{ sessionId: string }>;
+  /** Report paths this process just changed (explorer operations) without waiting for the watcher. */
+  notifyWorkspaceFilesChanged?: (paths: string[]) => void;
+  /** Application Support/mokun (or test override). Backup zip source/target. */
+  configDir?: string;
+  workspaceHash?: string;
+  /** Runtime build hash — surfaced on /health for the boot drift handshake. */
+  buildHash?: string;
+  /**
+   * Host values that change after deps are built are getters, never snapshots: the model
+   * catalog is discovered once a client connects and the boot scan finishes late, so a captured
+   * value would pin clients to the boot-time placeholder.
+   */
+  getAvailableModels: () => string[];
+  discoverProviderModels?: (provider: string) => Promise<ProviderModel[]>;
+  getWorkspaceSummary: () => string;
+  /**
+   * Chat mode: candidate project roots of a session, canonical first — its
+   * files live in `<root>/chats/<sessionId>/`, the project library in
+   * `<root>/library/` (`chat-session-layout.ts`). More than one when another
+   * runtime process shares the session. Absent = not a chat runtime: chat
+   * file serving and the chat file actions are disabled, the canvas resolves
+   * against `workspaceRoot`.
+   */
+  resolveChatProjectRoots?: (sessionId: string) => string[];
+  /**
+   * Roots an inline document preview may read for a session: its own
+   * workspace root and granted folders (the process root is always allowed).
+   */
+  getPreviewRoots?: (sessionId?: string) => string[];
+  /** The one admission owner for user attachments (all kinds, all clients). */
+  attachments?: AttachmentPort;
+  getSettings?: (options?: { workspaceRoot?: string; scope?: IpcSwitchScope }) => AppSettings;
+  updateSettings?: (settings: AppSettings, options?: UpdateSettingsOptions) => Promise<void> | void;
+  /** Drop a provider and everything checked under it; reports the live pick it moved, if any. */
+  removeProvider?: (
+    provider: string
+  ) => Promise<{ switchedTo: { provider: string; model: string } | null }>;
+  /** Reset prefs to defaults (keeps API keys). Returns the applied settings. */
+  resetSettings?: () => Promise<AppSettings> | AppSettings;
+  /** Gateway of a non-active provider without flipping the default (submit-time model preflight). */
+  gatewayForProvider?: (provider: string) => ProviderGateway | OpenAICompatibleGateway;
+  /** The workspace's layered permission rules, read-only (`describePermissionSettings`). */
+  getPermissionRules?: () => import("../permissions/permission-settings.js").PermissionRulesPayload;
+  /**
+   * Add / remove one rule in a layer the user owns (`permission-settings-writer.ts`),
+   * reload the engine, and return the refreshed view. Throws a user-facing refusal.
+   */
+  editPermissionRule?: (
+    edit: import("../permissions/permission-settings-writer.js").PermissionRuleEdit
+  ) => import("../permissions/permission-settings.js").PermissionRulesPayload;
+  listProviders?: () => { providers: unknown[] };
+  chatgptPlan?: Pick<ChatgptPlanSession, "status" | "startSignIn" | "cancelSignIn" | "signOut">;
+  /**
+   * The live document index (absent while "Search documents" is off). A getter:
+   * the switch closes and rebuilds the index, so a captured handle goes stale.
+   */
+  getProjectKnowledgeIndex?: () => KnowledgeIndexStatusReader | undefined;
+}

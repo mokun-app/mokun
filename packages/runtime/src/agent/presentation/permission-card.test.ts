@@ -1,0 +1,238 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { AgentState } from "../agent-store-types.js";
+import { TOOL_RAIL_TITLES } from "./tool-rail-titles.js";
+import { permissionCardPhrases, renderPermissionCard } from "./permission-card.js";
+
+type Ask = NonNullable<AgentState["pendingPermission"]>;
+
+function ask(overrides: Partial<Ask>): Ask {
+  return { toolCallId: "c1", toolName: "shell_exec", reason: "", resolve: vi.fn(), ...overrides };
+}
+
+function card(overrides: Partial<Ask>, locale?: "de" | "ja") {
+  return renderPermissionCard(permissionCardPhrases(ask(overrides)), locale);
+}
+
+describe("permission card title, tool label and preview", () => {
+  it("reads a shell command and offers its prefixes as one option", () => {
+    const view = card({
+      command: "npm test",
+      reason: "npm test",
+      suggestedPrefixes: ["npm test", "npm"]
+    });
+    expect(view.title).toBe("Run this command?");
+    expect(view.subtitle).toBe("");
+    expect(view.preview).toBe("npm test");
+    expect(view.alwaysLabel).toBe("Always");
+    expect(view.alwaysOptions).toEqual([
+      {
+        id: "prefix",
+        kind: "prefix",
+        label: "Commands starting with npm test and 1 more",
+        help: "Always allow: npm test, npm",
+        value: "npm test",
+        values: ["npm test", "npm"]
+      }
+    ]);
+  });
+
+  it("joins a compound command's parts when no command text came", () => {
+    expect(card({ commandSegments: ["git status", "ls"] }).preview).toBe("git status\nls");
+  });
+
+  it("describes a shell task's input by the runtime's own reason", () => {
+    const view = card({ toolName: "shell_stdin", reason: "shell task send · build" });
+    expect(view.title).toBe("Approve shell task input?");
+    expect(view.subtitle).toBe("Shell task · stdin");
+    expect(view.preview).toBe("shell task send · build");
+  });
+
+  it("names an MCP tool with one humanized label and offers it as the tool", () => {
+    const view = card({ toolName: "mcp_github_create_issue", reason: "Create an issue" });
+    expect(view.title).toBe("Approval needed");
+    expect(view.subtitle).toBe("Github · Create Issue");
+    expect(view.alwaysOptions).toMatchObject([
+      {
+        kind: "mcpTool",
+        value: "mcp_github_create_issue",
+        values: ["mcp_github_create_issue"],
+        label: "This tool: Github · Create Issue"
+      }
+    ]);
+  });
+
+  it("offers the folder of a write outside the project", () => {
+    const view = card({ toolName: "workspace_write", rememberPathPrefix: "/data/out" });
+    expect(view.title).toBe("Write outside the project");
+    expect(view.subtitle).toBe("/data/out");
+    expect(view.alwaysOptions).toMatchObject([
+      { kind: "path", value: "/data/out", label: "Anything inside /data/out" }
+    ]);
+  });
+
+  it("names the sub-agent that asks", () => {
+    expect(
+      card({ toolName: "workspace_read", requestedBy: { id: "a1", name: "Glyph" } }).subtitle
+    ).toBe("Sub-agent Glyph");
+    expect(
+      card({
+        toolName: "download_file",
+        command: "https://example.org/report.pdf",
+        requestedBy: { id: "a1", name: "Glyph" }
+      }).subtitle
+    ).toBe("Sub-agent Glyph · Downloading");
+  });
+
+  it("says a pending integration switch-on once: the preview, no second line", () => {
+    const ask = { toolName: "enable_mcp_server", reason: "enabling the dice integration" };
+    expect(card(ask).subtitle).toBe("");
+    expect(card(ask, "de").subtitle).toBe("");
+    expect(card(ask).preview).toBe("enabling the dice integration");
+  });
+
+  it("names the action beside a command in the running form, never the raw tool name", () => {
+    const ask = { toolName: "download_file", command: "https://example.org/report.pdf" };
+    expect(card(ask).subtitle).toBe("Downloading");
+    expect(card(ask, "de").subtitle).not.toBe("Downloading");
+    expect(card({ toolName: "download_file" }).subtitle).toBe("");
+    expect(card({ toolName: "workspace_read" }, "de").subtitle).toBe("");
+  });
+});
+
+describe("permission card always options", () => {
+  it("puts the folder, the rule and the prefixes in one order", () => {
+    const view = card({
+      command: "ls",
+      rememberPathPrefix: "/data/out",
+      rememberRule: { rule: "browser(domain:shop.example.com)", label: "shop.example.com" },
+      suggestedPrefixes: ["ls"]
+    });
+    expect(view.alwaysOptions.map((option) => option.kind)).toEqual(["path", "rule", "prefix"]);
+    expect(view.alwaysLabel).toBe("Always");
+  });
+
+  it("names a lone browser rule on the button and in its help", () => {
+    const rule = { rule: "browser(domain:shop.example.com)", label: "shop.example.com" };
+    const view = card({ toolName: "browser", reason: "Click", rememberRule: rule });
+    expect(view.alwaysLabel).toBe("Always on shop.example.com");
+    expect(view.alwaysOptions[0]?.help).toBe(
+      "Always allow browser actions like this on shop.example.com. Remove it in Settings › Shell › Permission rules."
+    );
+    const control = card({
+      toolName: "browser",
+      rememberRule: { rule: "browser(control:shop.example.com)", label: "shop.example.com" }
+    });
+    expect(control.alwaysOptions[0]?.help).toContain("clicks, typing and scripts");
+  });
+
+  it("marks a chat-scoped rule as held for this chat only", () => {
+    const view = card({
+      command: "npm test",
+      rememberRule: { rule: "session-shell:abc", label: "Install packages" }
+    });
+    expect(view.alwaysOptions[0]).toMatchObject({
+      kind: "rule",
+      label: "Install packages: for this chat only"
+    });
+    expect(view.alwaysOptions[0]?.help).toContain("Nothing is saved");
+  });
+
+  it("offers nothing for a flagged command, a refusal or a dry run", () => {
+    for (const safetyLevel of ["destructive", "secret_exposure", "secret_write"] as const) {
+      expect(
+        card({ command: "rm -rf x", suggestedPrefixes: ["rm"], safetyLevel }).alwaysOptions
+      ).toEqual([]);
+    }
+    expect(card({ safetyLevel: "secret_write" }).title).toBe("This action is blocked");
+    const dry = card({
+      toolName: "mcp_mail_send",
+      reason: "Send mail",
+      dryRun: { argsSummary: "" },
+      rememberRule: { rule: "mcp__mail__send", label: "Mail" }
+    });
+    expect(dry.title).toBe("Simulation: run Send mail for real?");
+    expect(dry.subtitle).toBe(
+      "It is a tool of a connected app; Mokun cannot tell what it changes."
+    );
+    expect(dry.preview).toBeUndefined();
+    expect(dry.alwaysOptions).toEqual([]);
+  });
+
+  it("offers a forced ask no remembered tool", () => {
+    expect(card({ toolName: "mcp_ledger_post_entry", forced: true }).alwaysOptions).toEqual([]);
+    expect(card({ toolName: "mcp_ledger_post_entry" }).alwaysOptions).toHaveLength(1);
+  });
+
+  it("does not invent prefixes the policy withheld", () => {
+    expect(card({ command: "curl example.com" }).alwaysOptions).toEqual([]);
+  });
+});
+
+describe("permission card per language", () => {
+  it("renders the catalog text in the connection's language and keeps data as is", () => {
+    const view = card(
+      { command: "npm test", rememberPathPrefix: "/data/out", suggestedPrefixes: ["npm test"] },
+      "de"
+    );
+    expect(view.title).toBe("Schreiben außerhalb des Projekts");
+    expect(view.subtitle).toBe("/data/out");
+    expect(view.preview).toBe("npm test");
+    expect(view.alwaysOptions.map((option) => option.label)).toEqual([
+      "Alles in /data/out",
+      "Befehle, die mit npm test beginnen"
+    ]);
+    expect(view.alwaysOptions[0]?.value).toBe("/data/out");
+  });
+});
+
+describe("permission card for an ask the approval mode alone raised", () => {
+  const modeAsk = {
+    toolName: "workspace_move",
+    reason: "move a.pdf to R/a.pdf",
+    modeOnly: true
+  };
+
+  it("offers switching this chat to accept-edits as the one answer", () => {
+    const view = card(modeAsk);
+    expect(view.alwaysOptions).toEqual([
+      {
+        id: "mode",
+        kind: "mode",
+        label: "Allow edits in this chat",
+        help: "Switches this chat to Accept edits",
+        value: "accept-edits"
+      }
+    ]);
+    expect(view.alwaysLabel).toBe("Allow edits in this chat");
+  });
+
+  it("offers no mode for an ask something else raised", () => {
+    expect(card({ toolName: "workspace_move", reason: "x" }).alwaysOptions).toEqual([]);
+    expect(card({ command: "npm test", suggestedPrefixes: ["npm"] }).alwaysOptions[0]?.kind).toBe(
+      "prefix"
+    );
+  });
+
+  it("titles a group question with the count and names the mode that asks", () => {
+    const view = card({ ...modeAsk, batch: { toolCallIds: ["c1", "c2", "c3"] } });
+    expect(view.title).toBe("Apply 3 changes?");
+    expect(view.subtitle).toBe("Approval mode: Ask before edits");
+  });
+
+  it("speaks German", () => {
+    const view = card({ ...modeAsk, batch: { toolCallIds: ["c1", "c2"] } }, "de");
+    expect(view.title).toBe("2 Änderungen anwenden?");
+    expect(view.alwaysOptions[0]?.label).toBe("Änderungen in diesem Chat erlauben");
+  });
+});
+
+describe("permission card tool line over every rail tool", () => {
+  it("is empty or a catalog phrase, never an identifier", () => {
+    for (const toolName of Object.keys(TOOL_RAIL_TITLES)) {
+      const subtitle = card({ toolName }).subtitle;
+      expect(subtitle, toolName).not.toMatch(/_/);
+      expect(subtitle, toolName).not.toBe(toolName.replace(/_/g, " "));
+    }
+  });
+});

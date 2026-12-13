@@ -1,0 +1,117 @@
+/**
+ * CLI permission-ask transport — pending dialog lifecycle only. The question
+ * itself is the permission plane's (`PermissionController.ask` context
+ * `prompt`); this transport parks it, it never re-derives it.
+ */
+
+import {
+  enqueuePermissionAsk,
+  normalizePermissionResolution,
+  type ParkedPermissionAsk,
+  type PermissionAskPrompt,
+  type PermissionAskPreflightInput,
+  type PermissionResolution,
+  type ProviderToolCall
+} from "@mokun/runtime";
+
+import type { SessionScope } from "./session-scope.js";
+
+export type PermissionAskLifecycle = { suspend(): void; resume(): void };
+
+export type PermissionAskContext = {
+  rememberablePathPrefix?: string;
+  /** Sub-agent that made the call — shown in the dialog. */
+  requestedBy?: { id: string; name: string };
+  /** The user's decision for this call (settings `ask` rule, data-flow or egress ask) — never auto-answer. */
+  forceDialog?: boolean;
+  /** The catalog phrase behind the ask reason (path-boundary asks). */
+  reasonPhrase?: PermissionAskPreflightInput["askReasonPhrase"];
+  /** The permission plane's question for this call, offers included: parked as it is. */
+  prompt: PermissionAskPrompt;
+  /** The approval mode alone asks: the dialog may offer switching the chat to accept-edits. */
+  modeOnly?: true;
+  /** One question for these calls (the first is the asking call). */
+  batch?: { toolCallIds: string[] };
+};
+
+/** What a parked dialog needs of its prompt: a dry run's question has no command, safety verdict or offers. */
+export type ParkedAskPrompt = Pick<PermissionAskPrompt, "toolName" | "displayReason"> &
+  Partial<PermissionAskPrompt>;
+
+/** Park a permission prompt on the asking conversation's store; parallel asks queue behind the head. */
+export function parkPermissionAskDialog(
+  scope: Pick<SessionScope, "store">,
+  input: {
+    toolCallId: string;
+    prompt: ParkedAskPrompt;
+    lifecycle?: PermissionAskLifecycle;
+    requestedBy?: { id: string; name: string };
+    forced?: boolean;
+    modeOnly?: boolean;
+    batch?: { toolCallIds: string[] };
+    /** A dry run's question about one MCP tool (`DryRunSession.askMcp`). */
+    dryRun?: NonNullable<ParkedPermissionAsk["dryRun"]>;
+  }
+): Promise<PermissionResolution> {
+  return new Promise<PermissionResolution>((resolve) => {
+    let settled = false;
+    const resolveOnce = (resolution: boolean | PermissionResolution) => {
+      if (settled) return;
+      settled = true;
+      input.lifecycle?.resume();
+      resolve(normalizePermissionResolution(resolution));
+    };
+
+    input.lifecycle?.suspend();
+    const { prompt } = input;
+    enqueuePermissionAsk(scope.store, {
+      entry: {
+        toolCallId: input.toolCallId,
+        toolName: prompt.toolName,
+        reason: prompt.displayReason,
+        phrases: {
+          ...(prompt.displayReasonPhrase ? { reason: prompt.displayReasonPhrase } : {}),
+          ...(prompt.safetyWarningPhrase ? { safetyWarning: prompt.safetyWarningPhrase } : {})
+        },
+        ...(prompt.command ? { command: prompt.command } : {}),
+        ...(prompt.commandSegments?.length ? { commandSegments: prompt.commandSegments } : {}),
+        ...(prompt.suggestedPrefixes?.length
+          ? { suggestedPrefixes: prompt.suggestedPrefixes }
+          : {}),
+        ...(prompt.safetyWarning
+          ? {
+              safetyWarning: prompt.safetyWarning,
+              ...(prompt.safetyLevel ? { safetyLevel: prompt.safetyLevel } : {})
+            }
+          : {}),
+        ...(prompt.rememberPathPrefix ? { rememberPathPrefix: prompt.rememberPathPrefix } : {}),
+        ...(input.requestedBy ? { requestedBy: input.requestedBy } : {}),
+        ...(input.forced ? { forced: true } : {}),
+        ...(input.modeOnly ? { modeOnly: true } : {}),
+        ...(input.batch ? { batch: input.batch } : {}),
+        ...(prompt.purpose ? { purpose: prompt.purpose } : {}),
+        ...(prompt.rememberRule ? { rememberRule: prompt.rememberRule } : {}),
+        ...(input.dryRun ? { dryRun: input.dryRun } : {}),
+        resolve: resolveOnce
+      }
+    });
+  });
+}
+
+/** GUI permissionController.ask: parks the plane's question on the asking conversation. */
+export async function resolveGuiPermissionAsk(
+  scope: SessionScope,
+  toolCall: ProviderToolCall,
+  lifecycle: PermissionAskLifecycle | undefined,
+  askContext: PermissionAskContext
+): Promise<PermissionResolution> {
+  return parkPermissionAskDialog(scope, {
+    toolCallId: toolCall.id,
+    prompt: askContext.prompt,
+    ...(lifecycle ? { lifecycle } : {}),
+    ...(askContext.requestedBy ? { requestedBy: askContext.requestedBy } : {}),
+    ...(askContext.forceDialog ? { forced: true } : {}),
+    ...(askContext.modeOnly ? { modeOnly: true } : {}),
+    ...(askContext.batch ? { batch: askContext.batch } : {})
+  });
+}

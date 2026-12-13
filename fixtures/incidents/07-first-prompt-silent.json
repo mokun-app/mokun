@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "first-prompt-silent",
+  "incidentClass": "first-turn-recovery",
+  "description": "The first Backrooms prompt produced no visible terminal answer.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "baseline-recorded",
+    "assertions": [
+      "packages/cli lockfile.test.ts: authenticated /health handshake with heartbeat gate — a booting server yields to a live incumbent (L8)"
+    ]
+  }
+}

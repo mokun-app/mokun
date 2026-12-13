@@ -1,0 +1,1685 @@
+{
+  "description": "How one tool-rail group (the steps between two answer steps) becomes rows, shared by the Mac/Companion (MokunGUIKit) and Tauri clients. (1) Thinking steps are not rows: each finished thought attaches to the next tool step (`thoughtIds`); finished thoughts with no tool after them become one `thought` row; when `live`, a running thinking step at the end is `liveThoughtId` and no row. (2) Consecutive tool rows with the same base title merge (thoughts between them do not split them) unless either is cancelled or only one of them failed: failed steps merge only with failed steps, so repeated failed attempts of one call are one failed row; a merged row keeps every step id, `count` = steps, `targets` = the non-empty subtitles in order, de-duplicated, at most `maxTargets`, `moreTargets` = distinct subtitles beyond that, `missingTargets` = steps without a subtitle. A row's phase is running if any of its steps runs, else its last step's. Clients render the title as their localized `{title}, {count} times` when count > 1. (3) When `live`, only the last `liveWindow` rows are open: `visibleFrom` = index of the first open row, `foldedSteps` = tool steps in the rows before it (the `+N more` count). Not live: `visibleFrom` 0, `foldedSteps` 0. (4) A tool step with `subAgentId` is an agent step. Within a group, the first step of an agent becomes a row of kind `agent` carrying `agentId`; every later step with the same `subAgentId` folds into that row (its id appended to `stepIds`, no row of its own, `count` stays the number of steps folded). Agent rows never merge with tool rows or with other agents' rows; the same-title merge (2) does not apply to them. A finished thought before an agent step attaches to it like to a tool (1), also when that step folds into an earlier row. An agent row's phase is running if any of its steps runs, else its last step's. `targets` are empty for agent rows (the client draws the run record, not subtitles); `moreTargets` and `missingTargets` are 0. (5) The live window (3) counts agent rows like tool rows, and `foldedSteps` counts their steps. Rows list only `kind`, `stepIds`, `thoughtIds`, `count`, `targets`, `moreTargets`, `missingTargets`, `phase`, and on agent rows `agentId`. A step may carry `subAgentId`, `toolName` and `targetPath`. (6) A case may carry the runtime group's `recoveredStepIds` and `runs` (`TurnGroup` in runtime `agent/presentation/types.ts`); absent means none. A failed tool step listed in `recoveredStepIds` is no row: it attaches as `retryIds` to the row of the first later step that retried it, the runtime's own test: the same `toolName` and, when both carry one, the same `targetPath`; a step without a `toolName` on either side matches the next tool, agent or run row. Finished thoughts before it still attach to that row too, and it never splits a same-title merge (2). With no later row in the group it stays a failed row of its own. (7) The steps of each `runs` entry become one row of kind `run` carrying `runId`, placed where the run's first present step would be: `stepIds` = the run's step ids present in `steps`, in order; a run with none present makes no row. Finished thoughts right before or between the run's steps attach to the run row (`thoughtIds`); retried failures inside the run belong to it (in `stepIds`, not `retryIds`). `count` = steps in `stepIds`, `targets` empty, `moreTargets` and `missingTargets` 0; phase is running if any step runs, else completed (a retried failure never makes a run failed). The same-title merge (2) never reaches across a run row. The live window (3) counts a run row like a tool row and `foldedSteps` counts its steps. Rows list `retryIds` only when non-empty and `runId` only on run rows. Settling (the `settleCases`) ignores runs: a running step of a run leaves the rail as a pulse like any running tool and joins its run row once it settles.",
+  "liveWindow": 4,
+  "maxTargets": 3,
+  "cases": [
+    {
+      "name": "a finished thought attaches to the next tool",
+      "live": false,
+      "steps": [
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py L1-40"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": ["th1"],
+          "count": 1,
+          "targets": ["beds.py L1-40"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "same title merges across thoughts and keeps its targets",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "watering"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "soil_depth"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "watering"
+        },
+        {
+          "id": "t5",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "sun_hours"
+        },
+        {
+          "id": "t6",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "frost_dates"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1", "t2", "t3", "t4", "t5", "t6"],
+          "thoughtIds": ["th1"],
+          "count": 6,
+          "targets": ["watering", "soil_depth", "sun_hours"],
+          "moreTargets": 1,
+          "missingTargets": 1,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a different title starts a new row",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "compost"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t2"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["compost"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t3"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["seeds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a failed step never merges with a successful one",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Read",
+          "subtitle": "missing.py"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "plots.py"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t2"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["missing.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "failed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t3", "t4"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": ["seeds.py", "plots.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "failed attempts of the same call merge into one failed row",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Couldn't check the page",
+          "subtitle": "tidepool.html"
+        },
+        {
+          "id": "h1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": ""
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Couldn't check the page",
+          "subtitle": "tidepool.html"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Couldn't check the page"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Couldn't check the page",
+          "subtitle": "tidepool.html"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1", "t2", "t3"],
+          "thoughtIds": ["h1"],
+          "count": 3,
+          "targets": ["tidepool.html"],
+          "moreTargets": 0,
+          "missingTargets": 1,
+          "phase": "failed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t4"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["tidepool.html"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "finished thoughts with no tool after them become one thought row",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "th2",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "thought",
+          "stepIds": ["th1", "th2"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "live: the running thought is no row and only the last rows stay open",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "compost"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        },
+        {
+          "id": "t5",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "mulch"
+        },
+        {
+          "id": "t6",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "plots.py"
+        },
+        {
+          "id": "th2",
+          "kind": "thinking",
+          "phase": "running",
+          "title": "Thinking"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t2"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["compost"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t3"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 1,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t4"],
+          "thoughtIds": ["th1"],
+          "count": 1,
+          "targets": ["seeds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t5"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["mulch"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t6"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["plots.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": "th2",
+      "visibleFrom": 2,
+      "foldedSteps": 2
+    },
+    {
+      "name": "live: a finished thought before a running tool rides on that tool, never a thought row",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "subtitle": "pytest"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t2"],
+          "thoughtIds": ["th1"],
+          "count": 1,
+          "targets": ["pytest"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "running"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "live: the fold counts tool steps, not rows",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "compost"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "mulch"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "frost_dates"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "t5",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "sun_hours"
+        },
+        {
+          "id": "t6",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        },
+        {
+          "id": "t7",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Searched the project",
+          "subtitle": "watering"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1", "t2", "t3"],
+          "thoughtIds": [],
+          "count": 3,
+          "targets": ["compost", "mulch", "frost_dates"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t4"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t5"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["sun_hours"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t6"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["seeds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t7"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["watering"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "running"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 1,
+      "foldedSteps": 3
+    },
+    {
+      "name": "finished turn: no window",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "compost"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "mulch"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "sun_hours"
+        },
+        {
+          "id": "t5",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        },
+        {
+          "id": "t6",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "watering"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1", "t2"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": ["compost", "mulch"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t3"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t4"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["sun_hours"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t5"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["seeds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t6"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["watering"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "an agent's later steps fold into the row of its spawn",
+      "live": false,
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Started an agent",
+          "subtitle": "bed layout",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "s2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Waited for an agent",
+          "subAgentId": "ag1"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "agent",
+          "stepIds": ["s1", "s2"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "agentId": "ag1"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "two agents spawned back to back stay two rows",
+      "live": false,
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Started an agent",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "s2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Started an agent",
+          "subAgentId": "ag2"
+        },
+        {
+          "id": "s3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Waited for an agent",
+          "subAgentId": "ag2"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "agent",
+          "stepIds": ["s1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "agentId": "ag1"
+        },
+        {
+          "kind": "agent",
+          "stepIds": ["s2", "s3"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "agentId": "ag2"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a thought before a folded agent step rides on the agent row",
+      "live": false,
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Started an agent",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "s2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Waited for an agent",
+          "subAgentId": "ag1"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "agent",
+          "stepIds": ["s1", "s2"],
+          "thoughtIds": ["th1"],
+          "count": 2,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "agentId": "ag1"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a failed spawn is still an agent row",
+      "live": false,
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Started an agent",
+          "subAgentId": "ag1"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "agent",
+          "stepIds": ["s1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "failed",
+          "agentId": "ag1"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a running agent step makes its row running",
+      "live": false,
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Started an agent",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "s2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Waited for an agent",
+          "subAgentId": "ag1"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "agent",
+          "stepIds": ["s1", "s2"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "running",
+          "agentId": "ag1"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "live: agent rows count toward the window and their steps toward the fold",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "s1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Started an agent",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "compost"
+        },
+        {
+          "id": "s2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Waited for an agent",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "s3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Started an agent",
+          "subAgentId": "ag2"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "agent",
+          "stepIds": ["s1", "s2"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "agentId": "ag1"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t2"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["compost"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "agent",
+          "stepIds": ["s3"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "agentId": "ag2"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t3"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["seeds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t4"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 1,
+          "phase": "running"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 2,
+      "foldedSteps": 3
+    },
+    {
+      "name": "a retried failure rides on the next row and does not split a merge",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Edited",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "beds.py"
+        }
+      ],
+      "recoveredStepIds": ["t2"],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1", "t3"],
+          "thoughtIds": ["th1"],
+          "count": 2,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "retryIds": ["t2"]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a retried failure rides on the call that retried it, not the edit between",
+      "live": false,
+      "steps": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "login.ts",
+          "toolName": "workspace_edit",
+          "targetPath": "src/login.ts"
+        },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Ran",
+          "subtitle": "npm test",
+          "toolName": "shell_exec"
+        },
+        {
+          "id": "e2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "login.ts",
+          "toolName": "workspace_edit",
+          "targetPath": "src/login.ts"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran",
+          "subtitle": "npm test",
+          "toolName": "shell_exec"
+        }
+      ],
+      "recoveredStepIds": ["t1"],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["e1", "e2"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": ["login.ts"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t2"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["npm test"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "retryIds": ["t1"]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a failure nobody retried stays a failed row",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Edited",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["beds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "failed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t2"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["seeds.py"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a run folds its edits, lookups, checks and thoughts into one row",
+      "live": false,
+      "steps": [
+        {
+          "id": "t0",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "plan.md"
+        },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Edited board",
+          "subtitle": "board.html"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited board",
+          "subtitle": "board.html"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "frame ids"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Tried it in the browser",
+          "subtitle": "board.html"
+        },
+        {
+          "id": "t5",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited board",
+          "subtitle": "board.html"
+        },
+        {
+          "id": "t6",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Tried it in the browser",
+          "subtitle": "board.html"
+        },
+        {
+          "id": "th2",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t7",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "notes.md"
+        }
+      ],
+      "recoveredStepIds": ["t1"],
+      "runs": [
+        {
+          "id": "run_t1",
+          "stepIds": ["t1", "t2", "t3", "t4", "t5", "t6"]
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t0"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["plan.md"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "run",
+          "stepIds": ["t1", "t2", "t3", "t4", "t5", "t6"],
+          "thoughtIds": ["th1"],
+          "count": 6,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed",
+          "runId": "run_t1"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t7"],
+          "thoughtIds": ["th2"],
+          "count": 1,
+          "targets": ["notes.md"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "live: a run row with a step in flight is running and counts toward the fold",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "a.md"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "b.md"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "x"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "c.md"
+        },
+        {
+          "id": "t5",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited board",
+          "subtitle": "board.html"
+        },
+        {
+          "id": "t6",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Tried it in the browser",
+          "subtitle": "board.html"
+        },
+        {
+          "id": "t7",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Edited board",
+          "subtitle": "board.html"
+        }
+      ],
+      "runs": [
+        {
+          "id": "run_t5",
+          "stepIds": ["t5", "t6", "t7"]
+        }
+      ],
+      "rows": [
+        {
+          "kind": "tool",
+          "stepIds": ["t1", "t2"],
+          "thoughtIds": [],
+          "count": 2,
+          "targets": ["a.md", "b.md"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t3"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["x"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "tool",
+          "stepIds": ["t4"],
+          "thoughtIds": [],
+          "count": 1,
+          "targets": ["c.md"],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "completed"
+        },
+        {
+          "kind": "run",
+          "stepIds": ["t5", "t6", "t7"],
+          "thoughtIds": [],
+          "count": 3,
+          "targets": [],
+          "moreTargets": 0,
+          "missingTargets": 0,
+          "phase": "running",
+          "runId": "run_t5"
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    }
+  ],
+  "settleDescription": "Before projecting, a live group SETTLES: every tool in flight (running or pending) leaves the rail and becomes a pulse, painted below the answer; the finished thoughts directly before it (since the previous non-thinking step) ride on that pulse as `thoughtIds`; a thought still running stays in the steps. `steps` is what the rail then projects (by the rules above). Not live: nothing settles. (6) An in-flight agent step (rule 4) does not become a pulse: it stays in the steps, where its agent row is the live indicator, and the thoughts before it stay attached to it.",
+  "settleCases": [
+    {
+      "name": "a finished thought rides on the running tool",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "subtitle": "pytest"
+        }
+      ],
+      "keptStepIds": ["t1"],
+      "pulses": [
+        {
+          "stepId": "t2",
+          "thoughtIds": ["th1"]
+        }
+      ]
+    },
+    {
+      "name": "parallel tools are separate pulses; only the first takes the thought",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "pending",
+          "title": "Read",
+          "subtitle": "plots.py"
+        }
+      ],
+      "keptStepIds": ["t1"],
+      "pulses": [
+        {
+          "stepId": "t2",
+          "thoughtIds": ["th1"]
+        },
+        {
+          "stepId": "t3",
+          "thoughtIds": []
+        }
+      ]
+    },
+    {
+      "name": "finished steps of the same title stay in the rail",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Read",
+          "subtitle": "plots.py"
+        }
+      ],
+      "keptStepIds": ["t1", "t2"],
+      "pulses": [
+        {
+          "stepId": "t3",
+          "thoughtIds": []
+        }
+      ]
+    },
+    {
+      "name": "a running thought does not ride",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "running",
+          "title": "Thought"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        }
+      ],
+      "keptStepIds": ["t1", "th1"],
+      "pulses": [
+        {
+          "stepId": "t2",
+          "thoughtIds": []
+        }
+      ]
+    },
+    {
+      "name": "not live: nothing settles",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Read",
+          "subtitle": "seeds.py"
+        }
+      ],
+      "keptStepIds": ["t1", "th1", "t2"],
+      "pulses": []
+    },
+    {
+      "name": "a running agent step stays in the rail while a running tool next to it pulses",
+      "live": true,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py"
+        },
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "s1",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Started an agent",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "th2",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "subtitle": "pytest"
+        }
+      ],
+      "keptStepIds": ["t1", "th1", "s1"],
+      "pulses": [
+        {
+          "stepId": "t2",
+          "thoughtIds": ["th2"]
+        }
+      ]
+    }
+  ]
+}

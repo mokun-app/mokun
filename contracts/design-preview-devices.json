@@ -1,0 +1,12 @@
+{
+  "$comment": "Device views and zoom of the native Design preview - client presentation (Mac DesignPreviewDisplay / DesignCanvasZoom, Tauri domain/design-zoom.ts); both clients pin their tables to this file. `fit` lays the page out at the preview slot's size (width/height null); a preset lays it out at its CSS size, `mobile` = touch device (Mac sends `mobileUserAgent`; an iframe cannot change its user agent, Tauri applies the size only). Zoom: `fit` or a factor clamped to [min, max]; the menu and Cmd/Ctrl +/- step through `steps`, Cmd/Ctrl 0 and 9 fit. The bar reads \"Fit · 64%\" (device title, drawn scale); a deck page scales its fixed `deck` stage to its window itself, so its drawn scale is the page zoom times min(viewport.width / deck.width, viewport.height / deck.height). The runtime test design/design-devices.test.ts pins presets and range against design/design-devices.ts (also the video export's device table).",
+  "devices": [
+    { "id": "fit", "width": null, "height": null, "mobile": false },
+    { "id": "phone", "width": 390, "height": 844, "mobile": true },
+    { "id": "tablet", "width": 820, "height": 1180, "mobile": true },
+    { "id": "desktop", "width": 1280, "height": 800, "mobile": false }
+  ],
+  "deck": { "width": 1920, "height": 1080 },
+  "zoom": { "min": 0.25, "max": 3, "steps": [0.5, 0.75, 1, 1.5, 2] },
+  "mobileUserAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+}

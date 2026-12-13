@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "#fafaf8": "bg",
+    "#0a0a0a": "fg",
+    "#002fa7": "accent",
+    "#e5e7eb": "border",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#ffffff": "oklch(from var(--bg) l c h)",
+    "#9ca3af": "muted"
+  },
+  "fonts": {
+    "ui-sans-serif": "body",
+    "Inter Tight": "body",
+    "JetBrains Mono": "mono",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".opacity-60": {
+      "opacity": "system(1, .6)"
+    },
+    ".opacity-70": {
+      "opacity": "system(1, .7)"
+    },
+    ".opacity-80": {
+      "opacity": "system(1, .8)"
+    },
+    ".opacity-90": {
+      "opacity": "system(1, .9)"
+    }
+  }
+}

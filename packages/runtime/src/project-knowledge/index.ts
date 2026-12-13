@@ -1,0 +1,49 @@
+export { openKnowledgeIndex } from "./open-knowledge-index.js";
+export type {
+  KnowledgeIndex,
+  KnowledgeSearchOptions,
+  KnowledgeSyncOptions
+} from "./project-knowledge-index-types.js";
+export {
+  ProjectKnowledgeIndex,
+  type ProjectKnowledgeIndexOptions,
+  type ProjectKnowledgeRerankerConfig,
+  type ProjectKnowledgeRetrievalConfig,
+  type ProjectKnowledgeSearchResult,
+  type ProjectKnowledgeSource,
+  type ProjectKnowledgeSourceBreakdown,
+  type ProjectKnowledgeSourceKind,
+  type ProjectKnowledgeSourceStatus,
+  type ProjectKnowledgeStatus,
+  type ProjectKnowledgeSyncOptions
+} from "./project-knowledge-index.js";
+
+export {
+  ProjectKnowledgeFreshnessService,
+  type ProjectKnowledgeFreshnessOptions
+} from "./project-knowledge-freshness.js";
+
+export {
+  FolderIndexProgressTracker,
+  idleFolderIndexProgress,
+  type FolderIndexBudget,
+  type FolderIndexProgress,
+  type FolderIndexReason,
+  type FolderIndexStage
+} from "./project-knowledge-progress.js";
+
+export { measureKnowledgeFootprint } from "./project-knowledge-footprint.js";
+export type {
+  KnowledgeBudgetEntry,
+  KnowledgeBudgetLevel,
+  KnowledgeBudgetOverrides,
+  KnowledgeBudgetScope,
+  KnowledgeBudgetVerdict,
+  KnowledgeFamilyBytes,
+  KnowledgeFootprint,
+  KnowledgeFootprintFamily,
+  KnowledgeOrphans,
+  KnowledgeSourceFootprint,
+  KnowledgeTableBytes
+} from "./project-knowledge-types.js";
+export { planFolderIndex, type FolderIndexPlan } from "./project-knowledge-plan.js";

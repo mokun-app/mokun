@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "missing-import-shipped-done",
+  "incidentClass": "verification-gap",
+  "description": "A missing import passed the completion path.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "behavior-asserted",
+    "assertions": [
+      "incident-behaviors.test.ts: a missing import is caught by Done-blocking fact checks that stay planned until they pass (L7)"
+    ]
+  }
+}

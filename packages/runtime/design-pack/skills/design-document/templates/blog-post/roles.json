@@ -1,0 +1,15 @@
+{
+  "colors": {
+    "#fafaf9": "bg",
+    "#1c1b1a": "fg",
+    "#6b6964": "muted",
+    "#e6e4e0": "border",
+    "#c96442": "accent",
+    "#ffffff": "surface"
+  },
+  "fonts": {
+    "Georgia": "body",
+    "-apple-system": "display",
+    "ui-monospace": "mono"
+  }
+}

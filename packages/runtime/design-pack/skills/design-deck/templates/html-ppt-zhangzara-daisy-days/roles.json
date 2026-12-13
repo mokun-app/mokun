@@ -1,0 +1,82 @@
+{
+  "colors": {
+    "#f5f0e6": "bg",
+    "#ffffff": "surface",
+    "#2d2d2d": "fg",
+    "#6b6b6b": "muted",
+    "#f8635f": "accent",
+    "#232323": "oklch(from var(--fg) calc(l - 0.04) c h)",
+    "#1e1e1c": "oklch(from var(--fg) calc(l - 0.07) c h)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#e0e0e0": "color-mix(in oklab, var(--surface), var(--fg) 12%)",
+    "#e8e8e8": "color-mix(in oklab, var(--surface), var(--fg) 9%)",
+    "#fcdf6c": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.183) calc(c * 1.20) calc(h + 71)), var(--bg) 40%)",
+    "#fde366": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.196) calc(c * 1.27) calc(h + 73)), var(--bg) 40%)",
+    "#f7c8d4": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.135) calc(c * 0.50) calc(h - 29)), var(--bg) 40%)",
+    "#d4a5e8": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.014) calc(c * 0.99) calc(h - 71)), var(--bg) 40%)",
+    "#8de3b7": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.089) calc(c * 0.94) calc(h + 139)), var(--bg) 40%)",
+    "#85c5fe": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.010) calc(c * 1.00) calc(h - 137)), var(--bg) 40%)",
+    "#c6e3f6": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.174) calc(c * 0.41) calc(h - 145)), var(--bg) 40%)",
+    "#a8e6cf": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.134) calc(c * 0.64) calc(h + 150)), var(--bg) 40%)",
+    "#ffcd57": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.125) calc(c * 1.26) calc(h + 61)), var(--bg) 40%)",
+    "#fbb0c7": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.064) calc(c * 0.83) calc(h - 29)), var(--bg) 40%)",
+    "#7ecdc0": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 0.74) calc(h + 162)), var(--bg) 40%)",
+    "#fde68a": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.214) calc(c * 0.99) calc(h + 72)), var(--bg) 40%)",
+    "#ffcba4": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.138) calc(c * 0.66) calc(h + 32)), var(--bg) 40%)",
+    "#a8d8f0": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.101) calc(c * 0.59) calc(h - 152)), var(--bg) 40%)"
+  },
+  "fonts": {
+    "Fredoka One": "display",
+    "Quicksand": "body"
+  },
+  "contexts": {
+    ".slide-donut": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.101) calc(c * 0.59) calc(h - 152)), var(--bg) 40%)), fg)"
+    },
+    ".slide-team": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.134) calc(c * 0.64) calc(h + 150)), var(--bg) 40%)), fg)"
+    },
+    ".day-header.pink": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.135) calc(c * 0.50) calc(h - 29)), var(--bg) 40%)), fg)"
+    },
+    ".day-header.green": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.134) calc(c * 0.64) calc(h + 150)), var(--bg) 40%)), fg)"
+    },
+    ".day-header.yellow": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.214) calc(c * 0.99) calc(h + 72)), var(--bg) 40%)), fg)"
+    },
+    ".day-header.lavender": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.014) calc(c * 0.99) calc(h - 71)), var(--bg) 40%)), fg)"
+    },
+    ".info-card .card-icon.i1": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.135) calc(c * 0.50) calc(h - 29)), var(--bg) 40%)), fg)"
+    },
+    ".info-card .card-icon.i2": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.134) calc(c * 0.64) calc(h + 150)), var(--bg) 40%)), fg)"
+    },
+    ".info-card .card-icon.i3": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.101) calc(c * 0.59) calc(h - 152)), var(--bg) 40%)), fg)"
+    },
+    ".info-card .card-icon.i4": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.014) calc(c * 0.99) calc(h - 71)), var(--bg) 40%)), fg)"
+    },
+    ".slide-chart-bar": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.214) calc(c * 0.99) calc(h + 72)), var(--bg) 40%)), fg)"
+    },
+    ".chart-container": {
+      "color": "fg"
+    },
+    ".slide-process": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.138) calc(c * 0.66) calc(h + 32)), var(--bg) 40%)), fg)"
+    },
+    ".timeline-dot.d5": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.214) calc(c * 0.99) calc(h + 72)), var(--bg) 40%)), fg)"
+    },
+    ".welcome-header h2": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.134) calc(c * 0.64) calc(h + 150)), var(--bg) 40%)), fg)"
+    },
+    ".step-circle.s1": {
+      "color": "system(accent-on, surface)"
+    }
+  }
+}

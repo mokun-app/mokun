@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "test-boot-killed-live-session",
+  "incidentClass": "process-isolation",
+  "description": "Test boot cleanup terminated a live application session.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "baseline-recorded",
+    "assertions": [
+      "Swift XCTest: RuntimeManager.isInert prevents side-effectful boot under XCTestConfigurationFilePath / MOKUN_INERT (L8)",
+      "packages/cli lockfile.test.ts: stale-lease reap requires identity mismatch or dead heartbeat, never assumption-kill"
+    ]
+  }
+}

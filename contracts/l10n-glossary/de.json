@@ -1,0 +1,441 @@
+{
+  "$comment": "German UI glossary for every client catalog (Mac/iOS String Catalogs, Tauri sections, runtime display catalog). `terms` and `style` guide translators; `checks` are enforced on every German string by scripts/release/l10n-glossary.inventory.test.mjs. See docs/Localization.md.",
+  "locale": "de",
+  "register": "Informal \"du\", never \"Sie\". Buttons and menu items are infinitives (\"Speichern\", \"Chat löschen\"). Imperatives in help text use the full form (\"Wähle\", \"Beschreibe\", not \"Wähl\", \"Beschreib\").",
+  "style": [
+    "Sentence case; German nouns capitalized as usual. No English Title Case.",
+    "Quotes „…“, apostrophe ’. Ellipsis is the single character … with no space before it (\"Verschieben nach…\"); \"… gekürzt …\" as a standalone marker is fine.",
+    "Dash between clauses is the en dash with spaces \" – \", not the English em dash \" — \".",
+    "Numbers with units: \"40 %\", \"3 GB\", \"2 Std. 5 Min.\" (never \"h\"/\"min\" in running text).",
+    "Counts are natural plurals (\"3 Zeilen · 5 Spalten\"), never label-colon workarounds (\"Zeilen: 3\"). In String Catalogs use the same plural substitutions as English.",
+    "Live agent activity lines are first person without pronoun (\"Denke nach…\", \"Lese Datei…\", \"Prüfe Typen…\"). States of a chat, task or system are third person or passive (\"Wartet auf deine Freigabe\", \"Wird geladen…\").",
+    "Developer terms stay English where developers say them: Branch, Commit, Pull Request, Diff, Hook, Skill, Sandbox, Runtime, Worktree, Prompt, Token, Tool, Checkpoint, Stash, Staging.",
+    "Platform words: the Mac and iPhone follow Apple (\"Widerrufen\", \"Einsetzen\" in the Edit menu, \"Finder\"); the Tauri client on Windows/Linux uses \"Rückgängig\", \"Einfügen\", \"Explorer\"/\"Dateien\". In running text \"cannot be undone\" is \"lässt sich nicht rückgängig machen\" on every platform."
+  ],
+  "terms": [
+    {
+      "id": "chat",
+      "en": "chat",
+      "use": "Chat (der)",
+      "notes": "The user-facing conversation. \"Sitzung\" only in technical budget/diagnostics text; not \"Unterhaltung\"/\"Gespräch\" for the object."
+    },
+    {
+      "id": "session",
+      "en": "session",
+      "use": "Sitzung",
+      "notes": "Only in budget/diagnostic text; signing in is „Anmeldung“."
+    },
+    {
+      "id": "turn",
+      "en": "turn",
+      "use": "Durchgang",
+      "notes": "One request → answer cycle. Never \"Schritt\" (that is step). In hints prefer \"wenn die laufende Antwort fertig ist\"."
+    },
+    {
+      "id": "step",
+      "en": "step",
+      "use": "Schritt"
+    },
+    {
+      "id": "run",
+      "en": "run",
+      "use": "Lauf",
+      "notes": "\"run goal\" = \"Ziel des Laufs\"."
+    },
+    {
+      "id": "steer",
+      "en": "steer (send a queued message into the running agent now)",
+      "use": "Sofort senden · Wird zugestellt… · konnte nicht sofort zugestellt werden",
+      "notes": "Messages with attachments \"lassen sich nicht sofort senden – sie gehen nach diesem Lauf raus\"."
+    },
+    {
+      "id": "steer-verdict",
+      "en": "steer (harness verdict: steer / block / deny)",
+      "use": "Umlenken / Blockieren / Verweigern"
+    },
+    {
+      "id": "queue",
+      "en": "queue (verb) / queued message / queue (noun)",
+      "use": "Einreihen / wartende Nachricht / Warteschlange",
+      "notes": "Queued count: \"In Warteschlange · 3\"."
+    },
+    {
+      "id": "follow-ups",
+      "en": "follow-up suggestions",
+      "use": "Folgefragen"
+    },
+    {
+      "id": "composer",
+      "en": "composer",
+      "use": "Eingabefeld"
+    },
+    {
+      "id": "tool",
+      "en": "tool",
+      "use": "Tool",
+      "notes": "Not \"Werkzeug\". Toolbar = \"Symbolleiste\"."
+    },
+    {
+      "id": ["skill", "hook", "runtime", "sandbox", "checkpoint"],
+      "en": "skill / hook / runtime / sandbox / worktree / checkpoint",
+      "use": "Skill / Hook / Runtime / Sandbox / Worktree / Checkpoint"
+    },
+    {
+      "id": "memory",
+      "en": "memory (feature) / a memory",
+      "use": "Erinnerungen / Erinnerung",
+      "notes": "\"Speicher\" only for storage or RAM (\"Arbeitsspeicher\")."
+    },
+    {
+      "id": "artifact",
+      "en": "file",
+      "use": "Datei",
+      "notes": "Never „Artefakt“ in the UI."
+    },
+    {
+      "id": "project",
+      "en": "project / working folder",
+      "use": "Projekt / Arbeitsordner",
+      "notes": "Nie „Arbeitsbereich“. „Ordner“ nur für einen echten Ordner auf der Festplatte."
+    },
+    {
+      "id": "provider",
+      "en": "provider",
+      "use": "Anbieter"
+    },
+    {
+      "id": "agent",
+      "en": "agent",
+      "use": "Agent"
+    },
+    {
+      "id": "sub-agent",
+      "en": "sub-agent",
+      "use": "Sub-Agent",
+      "notes": "Never „Helfer“ for it."
+    },
+    {
+      "id": "automation",
+      "en": "automation",
+      "use": "Automation / Automationen",
+      "notes": "Its run is „Lauf der Automation“; never „Agent“ for the saved recipe."
+    },
+    {
+      "id": "browser_pane",
+      "en": "browser pane",
+      "use": "Browser-Bereich",
+      "notes": "Mit Bindestrich, nie „Pane“ oder „Browserbereich“; „Im Browser-Bereich zeigen“."
+    },
+    {
+      "id": "browser_flow",
+      "en": "flow",
+      "use": "Ablauf / Abläufe",
+      "notes": "Browser-Aufzeichnung, die sich abspielen lässt; im Chat „Als Ablauf speichern“. Nie „Workflow“ für Menschen, nie „Automation“ dafür; die Automation kann einen Ablauf als Schritt ausführen."
+    },
+    {
+      "id": "browser_extension",
+      "en": "browser extension",
+      "use": "Browser-Erweiterung",
+      "notes": "Mit Bindestrich; nie „Plugin“ oder „Add-on“."
+    },
+    {
+      "id": "pairing",
+      "en": "pairing",
+      "use": "Kopplung / koppeln",
+      "notes": "Widerrufen: „Kopplung widerrufen“."
+    },
+    {
+      "id": "trigger",
+      "en": "trigger",
+      "use": "Auslöser"
+    },
+    {
+      "id": "grant",
+      "en": "allowed when unattended",
+      "use": "Erlaubt ohne dich"
+    },
+    {
+      "id": "handle",
+      "en": "handle",
+      "use": "Kürzel"
+    },
+    {
+      "id": "dry-run",
+      "en": "dry run",
+      "use": "Simulation",
+      "notes": "Short form „Simulation“. Never „Probelauf“ or „Trockenlauf“: those read like the real test run."
+    },
+    {
+      "id": "test-run",
+      "en": "test run (real)",
+      "use": "Testlauf (echt)",
+      "notes": "Its side effects really happen; always distinct from „Simulation“."
+    },
+    {
+      "id": "approve",
+      "en": "approve / approval",
+      "use": "freigeben / Freigabe",
+      "notes": "Not \"genehmigen\"/\"Bestätigung\". \"Request changes\" = \"Änderungen anfordern\"."
+    },
+    {
+      "id": "permission-rules",
+      "en": "allow / ask / deny (rules)",
+      "use": "Erlauben / Nachfragen / Verweigern",
+      "notes": "Rule nouns: \"Erlauben-Regeln\", \"Nachfragen-Regeln\", \"Verweigern-Regeln\". A one-off permission prompt's reject button is \"Ablehnen\"."
+    },
+    {
+      "id": "download",
+      "en": "download",
+      "use": "herunterladen / Herunterladen / Wird heruntergeladen…",
+      "notes": "\"laden\" is load, never download."
+    },
+    {
+      "id": "import-export",
+      "en": "import / export",
+      "use": "importieren / exportieren"
+    },
+    {
+      "id": "index",
+      "en": "index / indexing",
+      "use": "indexieren / Indexierung"
+    },
+    {
+      "id": "check-tick",
+      "en": "check (tick a checkbox)",
+      "use": "anhaken",
+      "notes": "\"Check models in Providers\" = \"Hake unter „Anbieter“ Modelle an\"."
+    },
+    {
+      "id": "theme",
+      "en": "theme",
+      "use": "Farbschema",
+      "notes": "\"Design\" is the Design tab."
+    },
+    {
+      "id": "design-brief",
+      "en": "design brief",
+      "use": "Briefing"
+    },
+    {
+      "id": "keep-working",
+      "en": "keep working in Mokun",
+      "use": "In Mokun weiterarbeiten"
+    },
+    {
+      "id": "save-to-project",
+      "en": "save to project / in project",
+      "use": "Im Projekt sichern / In Bibliothek sichern (Aktion) / Im Projekt, In der Bibliothek (Zustand) / Nur im Chat",
+      "notes": "Nie „behalten“, „anheften“ oder „kopieren“."
+    },
+    {
+      "id": "fork",
+      "en": "fork (a chat)",
+      "use": "abzweigen"
+    },
+    {
+      "id": "discard",
+      "en": "discard",
+      "use": "verwerfen"
+    },
+    {
+      "id": "companion-pane",
+      "en": "iOS Companion (Mac settings pane)",
+      "use": "iOS-Begleit-App",
+      "notes": "The iPhone app's own name stays \"Mokun Companion\"."
+    },
+    {
+      "id": "tokens",
+      "en": "tokens",
+      "use": "Token (plural also „Token“)"
+    },
+    {
+      "id": "plan",
+      "en": "plan / plan mode",
+      "use": "Plan / Planmodus",
+      "notes": "The approval-mode button is „Planen“."
+    },
+    {
+      "id": "thinking",
+      "en": "thinking",
+      "use": "Denken (setting) / Denke nach… (live)"
+    },
+    {
+      "id": "platform-edit",
+      "en": "undo / paste (menus)",
+      "use": "Apple: Widerrufen, Einsetzen · Windows/Linux: Rückgängig, Einfügen"
+    },
+    {
+      "id": "platform-settings",
+      "en": "Settings / Return key",
+      "use": "Einstellungen everywhere · Apple: Return-Taste · Windows/Linux: Eingabetaste"
+    },
+    {
+      "en": "allowlist",
+      "use": "Erlaubnisliste"
+    },
+    {
+      "en": "fetch (models)",
+      "use": "abrufen"
+    },
+    {
+      "en": "voice (settings category)",
+      "use": "Sprachfunktionen",
+      "notes": "\"Sprache\" is language."
+    },
+    {
+      "en": "secrets",
+      "use": "Zugangsdaten / Secrets"
+    },
+    {
+      "id": "connector",
+      "en": "connector / custom connector",
+      "use": "Connector (Plural: Connectors) / eigener Connector",
+      "notes": "\"MCP-Server\" only where the technical name is the information."
+    },
+    {
+      "en": "shortcut",
+      "use": "Tastenkürzel",
+      "notes": "\"Kurzbefehle\" is Apple's Shortcuts app."
+    },
+    {
+      "en": "screenshot",
+      "use": "Bildschirmfoto"
+    },
+    {
+      "en": "collapse / expand",
+      "use": "Einklappen / Ausklappen"
+    },
+    {
+      "en": "save",
+      "use": "Speichern",
+      "notes": "\"Sichern\" is backup."
+    },
+    {
+      "en": "reveal in Finder",
+      "use": "Im Finder anzeigen"
+    },
+    {
+      "id": "open-source-licenses",
+      "en": "open-source licenses",
+      "use": "Open-Source-Lizenzen"
+    },
+    {
+      "id": "board",
+      "en": "board",
+      "use": "Board",
+      "notes": "Never „Übersicht“: that is the overview of all designs."
+    },
+    {
+      "id": "talk-mode",
+      "en": "talk mode",
+      "use": "Sprachmodus",
+      "notes": "Vorlesen einer einzelnen Nachricht heißt „Vorlesen“."
+    },
+    {
+      "id": "model-terms",
+      "en": "terms for bundled models",
+      "use": "Bedingungen für mitgelieferte Modelle"
+    }
+  ],
+  "checks": [
+    {
+      "id": "dry-run-term",
+      "pattern": "Probelauf|Trockenlauf",
+      "fix": "dry run = \"Simulation\"; the real test run is \"Testlauf (echt)\""
+    },
+    {
+      "id": "steer-term",
+      "pattern": "einsteuer|eingesteuert|nachgereicht|nachreichen|nachzureichen",
+      "flags": "i",
+      "fix": "steer = \"Sofort senden\" / \"Wird zugestellt…\""
+    },
+    {
+      "id": "tool-term",
+      "pattern": "Werkzeug",
+      "flags": "i",
+      "fix": "tool = \"Tool\"; toolbar = \"Symbolleiste\""
+    },
+    {
+      "id": "index-term",
+      "pattern": "indizier",
+      "flags": "i",
+      "fix": "indexieren / Indexierung"
+    },
+    {
+      "id": "approve-term",
+      "pattern": "genehmig",
+      "flags": "i",
+      "fix": "freigeben / Freigabe"
+    },
+    {
+      "id": "request-changes",
+      "pattern": "Änderungen bitten",
+      "fix": "Änderungen anfordern"
+    },
+    {
+      "id": "check-models",
+      "pattern": "Prüfe Modelle|Geprüfte Modelle",
+      "fix": "anhaken"
+    },
+    {
+      "id": "allow-rule-english",
+      "pattern": "Allow-Regel",
+      "fix": "Erlauben-Regeln"
+    },
+    {
+      "id": "allowlist-term",
+      "pattern": "Positivliste|Zulassungsliste",
+      "fix": "Erlaubnisliste"
+    },
+    {
+      "id": "connectors-term",
+      "pattern": "Connectoren",
+      "fix": "Connectors"
+    },
+    {
+      "id": "undo-in-text",
+      "pattern": "nicht (mehr )?widerrufen",
+      "flags": "i",
+      "fix": "lässt sich nicht rückgängig machen"
+    },
+    {
+      "id": "companion-label",
+      "pattern": "iOS Companion",
+      "fix": "iOS-Begleit-App"
+    },
+    {
+      "id": "short-imperative",
+      "pattern": "(^|[.:!?]\\s+)(Wähl|Beschreib|Füg|Erzähl|Erklär|Merk|Schreib|Zieh) ",
+      "fix": "full imperative: Wähle, Beschreibe, Füge …"
+    },
+    {
+      "id": "tauri-apple-edit-menu",
+      "pattern": "^(Widerrufen|Einsetzen)$",
+      "surfaces": ["tauri"],
+      "fix": "Windows/Linux: Rückgängig / Einfügen"
+    },
+    {
+      "id": "em-dash",
+      "pattern": " — ",
+      "fix": "German dash \" – \"",
+      "except": "^[\\s/%@·—]+$"
+    },
+    {
+      "id": "ascii-ellipsis",
+      "pattern": "\\.\\.\\.",
+      "fix": "…"
+    },
+    {
+      "id": "space-before-ellipsis",
+      "pattern": "[^\\s…] …$",
+      "fix": "no space before a trailing …",
+      "except": "^…"
+    },
+    {
+      "id": "ascii-double-quotes",
+      "pattern": "(^|[\\s(])\"[^\"]+\"",
+      "except": "[{}\\[\\]]|\":",
+      "fix": "„…“"
+    }
+  ]
+}

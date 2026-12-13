@@ -1,0 +1,38 @@
+{
+  "colors": {
+    "#f8fafc": "bg",
+    "#f1f5f9": "surface-warm",
+    "#e2e8f0": "border-soft",
+    "#cbd5e1": "border",
+    "#94a3b8": "meta",
+    "#64748b": "muted",
+    "#334155": "fg-2",
+    "#1e293b": "fg",
+    "#0f172a": "oklch(from var(--fg) calc(l - .05) c h)",
+    "#475569": "color-mix(in oklab, var(--fg-2), var(--muted))",
+    "#ffffff": "surface",
+    "#4f7cff": "accent",
+    "#4571f5": "accent-hover",
+    "#4ade80": "success",
+    "#0088cc": "oklch(from var(--accent) .63 .14 240)",
+    "#25d366": "oklch(from var(--success) .75 .2 150)"
+  },
+  "fonts": {
+    "Inter": "body",
+    "-apple-system": "body",
+    "BlinkMacSystemFont": "body",
+    "sans-serif": "body",
+    "ui-monospace": "mono",
+    "SFMono-Regular": "mono",
+    "Menlo": "mono",
+    "monospace": "mono"
+  },
+  "contexts": {
+    ".demo-page .hint code": {
+      "#475569": "system(fg-2, color-mix(in oklab, var(--fg-2), var(--muted)))"
+    },
+    ".cw-welcome h2": {
+      "#ffffff": "accent-on"
+    }
+  }
+}

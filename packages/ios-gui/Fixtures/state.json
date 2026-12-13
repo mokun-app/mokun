@@ -1,0 +1,90 @@
+{
+    "messages": [],
+    "attachments": [],
+    "activeModel": "/Volumes/Models/LLMs/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-Q8_0.gguf",
+    "providerHealth": "healthy",
+    "mcpConnected": 0,
+    "mcpTotal": 4,
+    "generating": false,
+    "generationPhase": "idle",
+    "composerQueue": [],
+    "approvalMode": "accept-edits",
+    "canResumeGeneration": false,
+    "resumeUnavailableReason": "There is no interrupted generation to continue.",
+    "activeSubAgents": [],
+    "todos": [],
+    "isPaused": false,
+    "sessionId": "11a6868e-3419-4812-9627-582149c86daa",
+    "streamingText": null,
+    "streamingReasoning": null,
+    "liveTurnPresentation": null,
+    "toolCallRecords": [],
+    "harnessObservability": {
+        "normalizations": 0,
+        "fidelityWarnings": 0,
+        "verdictsAllow": 0,
+        "verdictsSteer": 0,
+        "verdictsRecoverableBlock": 0,
+        "verdictsDeny": 0,
+        "demotions": 0,
+        "rollbacks": 0,
+        "recoveryEvents": 0,
+        "evidenceRecords": 0
+    },
+    "harnessInlineNotice": null,
+    "completionTokens": 0,
+    "isLoading": false,
+    "currentView": "chat",
+    "contextTokens": 0,
+    "maxContextTokens": 122880,
+    "activeTool": null,
+    "activeToolCallId": null,
+    "skillsVersion": 0,
+    "availableModels": [
+        "/Volumes/Models/LLMs/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-Q8_0.gguf"
+    ],
+    "workspaceSummary": "(loading...)",
+    "workspaceRoot": "/tmp/mokun-companion/companion-ws",
+    "memoryEnabled": true,
+    "toolDiagnostics": {
+        "profile": "code",
+        "visibleToolNames": [],
+        "alwaysOnToolNames": [],
+        "mcpToolNames": [],
+        "mcpServers": [],
+        "mcpConfiguredServerNames": [
+            "playwright",
+            "wikipedia"
+        ],
+        "mcpConnectedServerNames": [],
+        "mcpMissingServerNames": [
+            "playwright",
+            "wikipedia"
+        ],
+        "codeGraphVisible": false,
+        "codeGraphStatus": "not-visible",
+        "mcpStatus": "none",
+        "shellVisible": false,
+        "gitVisible": false,
+        "artifactToolsVisible": false,
+        "rerankedToolCount": 0,
+        "totalToolCount": 0,
+        "lazyMcpEnabled": false,
+        "taskEnabledMcpServerNames": [],
+        "mcpServerCatalog": []
+    },
+    "chatThinkingEffective": "on",
+    "chatThinkingCapabilities": {
+        "controllable": true,
+        "levels": [
+            { "id": "off", "label": "Off" },
+            { "id": "on", "label": "On" }
+        ],
+        "defaultLevelId": "on",
+        "fastAvailable": true,
+        "autoAvailable": true,
+        "deepAvailable": false,
+        "discovered": false,
+        "helpText": "Fast turns thinking off. Auto keeps thinking on. Deep is not available \u2014 this model only supports on/off thinking."
+    }
+}

@@ -1,0 +1,104 @@
+{
+  "comment": "Playwright Chromium (Chrome for Testing + headless shell) for the Tauri sidecar: design exports (PDF/PNG/video), browser pane, browser verify, portable OCR and the research fetcher. scripts/stage-chromium.mjs downloads each archive from Playwright's CDN, verifies its sha256 and the executable's sha256, and unpacks it in Playwright's registry layout (chromium-<revision>/, chromium_headless_shell-<revision>/). The CDN publishes no digests: these are what it served when the pin was written. The revision must equal the one playwright-core/browsers.json of the shipped Playwright names; after a Playwright upgrade run `node scripts/update-chromium-pin.mjs`. Windows on Arm gets the x64 build, as Playwright itself installs there.",
+  "mirror": "https://cdn.playwright.dev",
+  "playwright": "1.63.0",
+  "revision": "1243",
+  "browserVersion": "153.0.8010.12",
+  "targets": {
+    "x86_64-unknown-linux-gnu": {
+      "platform": "linux64",
+      "browsers": {
+        "chromium": {
+          "path": "builds/cft/153.0.8010.12/linux64/chrome-linux64.zip",
+          "sha256": "8aac35011c18f6e2d10696154af89a5728ac2ddd6dc6fad24ffdf243c3fcfd5a",
+          "bytes": 195836009,
+          "executable": "chrome-linux64/chrome",
+          "executableSha256": "8c599d43aec53f2460a31ae2f4af6bd863f8258b34ff519564bc5d4726bfaa1e"
+        },
+        "chromium-headless-shell": {
+          "path": "builds/cft/153.0.8010.12/linux64/chrome-headless-shell-linux64.zip",
+          "sha256": "a9da028861a0cf789ff25c2fed45f5f1aaf969ed9247835b6a7821a4f7af9d1d",
+          "bytes": 119809080,
+          "executable": "chrome-headless-shell-linux64/chrome-headless-shell",
+          "executableSha256": "ded93a9c9a53a1ae040f08124badcca95c938e9d5015ff340c3b5538c41bf39e"
+        }
+      }
+    },
+    "aarch64-unknown-linux-gnu": {
+      "platform": "linux-arm64",
+      "browsers": {
+        "chromium": {
+          "path": "builds/cft/153.0.8010.12/linux-arm64/chrome-linux-arm64.zip",
+          "sha256": "7d8a4b4ff289efe44a06501a519df142c4c18fff7aaf1c1401a3fbb12b3bd069",
+          "bytes": 195926016,
+          "executable": "chrome-linux-arm64/chrome",
+          "executableSha256": "839efe5fd8b6a773dd81b2e10afdc15f3c0a17316fb82b5908c0533306c4ed9e"
+        },
+        "chromium-headless-shell": {
+          "path": "builds/cft/153.0.8010.12/linux-arm64/chrome-headless-shell-linux-arm64.zip",
+          "sha256": "d433c45172c7836e38124fe545f767b02210bfb43a6262f08a297473a8e91c99",
+          "bytes": 120278638,
+          "executable": "chrome-headless-shell-linux-arm64/chrome-headless-shell",
+          "executableSha256": "f5d89353cc9ef8dc1541268bbee1f05ee40a31ce3d9799b3a274e5147f6a8cdb"
+        }
+      }
+    },
+    "x86_64-pc-windows-msvc": {
+      "platform": "win64",
+      "browsers": {
+        "chromium": {
+          "path": "builds/cft/153.0.8010.12/win64/chrome-win64.zip",
+          "sha256": "415968b02065d4a9e2c10b85f0ae9f489b8fba500e94d9d0a7b7c4852a7234c1",
+          "bytes": 205123748,
+          "executable": "chrome-win64/chrome.exe",
+          "executableSha256": "9b07943f834485b43c9d54caea2951c78715f9f07070a80ab6658465ebd3e711"
+        },
+        "chromium-headless-shell": {
+          "path": "builds/cft/153.0.8010.12/win64/chrome-headless-shell-win64.zip",
+          "sha256": "7aec872f3090e639c4237467624ea863c20fe2878914c93a6556bdbb52aa6c4c",
+          "bytes": 120200717,
+          "executable": "chrome-headless-shell-win64/chrome-headless-shell.exe",
+          "executableSha256": "addfa79abb060e1e514e155ed745d4bf96140bca402735958bb4e223aea0b98c"
+        }
+      }
+    },
+    "aarch64-pc-windows-msvc": {
+      "platform": "win64",
+      "browsers": {
+        "chromium": {
+          "path": "builds/cft/153.0.8010.12/win64/chrome-win64.zip",
+          "sha256": "415968b02065d4a9e2c10b85f0ae9f489b8fba500e94d9d0a7b7c4852a7234c1",
+          "bytes": 205123748,
+          "executable": "chrome-win64/chrome.exe",
+          "executableSha256": "9b07943f834485b43c9d54caea2951c78715f9f07070a80ab6658465ebd3e711"
+        },
+        "chromium-headless-shell": {
+          "path": "builds/cft/153.0.8010.12/win64/chrome-headless-shell-win64.zip",
+          "sha256": "7aec872f3090e639c4237467624ea863c20fe2878914c93a6556bdbb52aa6c4c",
+          "bytes": 120200717,
+          "executable": "chrome-headless-shell-win64/chrome-headless-shell.exe",
+          "executableSha256": "addfa79abb060e1e514e155ed745d4bf96140bca402735958bb4e223aea0b98c"
+        }
+      }
+    },
+    "aarch64-apple-darwin": {
+      "platform": "mac-arm64",
+      "browsers": {
+        "chromium": {
+          "path": "builds/cft/153.0.8010.12/mac-arm64/chrome-mac-arm64.zip",
+          "sha256": "930e2a2c15addbaca1fe9b07bfa520667bced556d7988707186819cb4279ef3b",
+          "bytes": 190970181,
+          "executable": "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+          "executableSha256": "8319963f6625accf51c0dd4f55091ceaf9f09ed39e7a52fed4fae12b2a6b668a"
+        },
+        "chromium-headless-shell": {
+          "path": "builds/cft/153.0.8010.12/mac-arm64/chrome-headless-shell-mac-arm64.zip",
+          "sha256": "89d80a6d26ccd0ccfd51e22d9e1297283862af2b0cd91dce07459b35ca0059f2",
+          "bytes": 98831293,
+          "executable": "chrome-headless-shell-mac-arm64/chrome-headless-shell",
+          "executableSha256": "a0bfe7b4da4787b66058477d696cd1d09065d25f06a548947722b9af77ee8282"
+        }
+      }
+    }
+  }
+}

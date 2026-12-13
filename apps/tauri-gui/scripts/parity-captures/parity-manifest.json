@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "status": "baselines-captured",
+  "capturedAt": "2026-09-14",
+  "swiftBaselineCommit": "d28dd903a10284b3c624a8f75dafe033f84aa936",
+  "window": {
+    "width": 1920,
+    "height": 1003,
+    "scale": 1
+  },
+  "themes": ["light", "dark"],
+  "baselines": {
+    "welcome": {
+      "swift": "swift/00-welcome.png",
+      "theme": "light"
+    },
+    "chat-code-surface": {
+      "swift": "swift/01-code-main.png",
+      "theme": "light"
+    },
+    "chat-code-no-inspector": {
+      "swift": "swift/02-code-no-inspector.png",
+      "theme": "light"
+    },
+    "chat-code-inspector": {
+      "swift": "swift/03-code-inspector.png",
+      "theme": "light"
+    },
+    "inspector-files": {
+      "swift": "swift/04-inspector-tab-0.png",
+      "theme": "light"
+    },
+    "inspector-run-log": {
+      "swift": "swift/05-inspector-tab-1.png",
+      "theme": "light"
+    },
+    "inspector-overview": {
+      "swift": "swift/06-inspector-tab-2.png",
+      "theme": "light"
+    },
+    "inspector-media": {
+      "swift": "swift/07-inspector-tab-3.png",
+      "theme": "light"
+    },
+    "bottom-terminal-toggle": {
+      "swift": "swift/08-bottom-terminal.png",
+      "theme": "light",
+      "note": "Reference shows the terminal affordance with no open terminal content."
+    },
+    "switcher-popover": {
+      "swift": "swift/09-switcher-popover.png",
+      "theme": "light"
+    },
+    "providers": {
+      "swift": "swift/10-providers.png",
+      "theme": "light"
+    },
+    "mcp": {
+      "swift": "swift/11-mcp.png",
+      "theme": "light"
+    },
+    "memory": {
+      "swift": "swift/12-memory.png",
+      "theme": "light"
+    },
+    "skills": {
+      "swift": "swift/13-skills.png",
+      "theme": "light"
+    },
+    "docsync": {
+      "swift": "swift/14-docsync.png",
+      "theme": "light"
+    },
+    "settings-models": {
+      "swift": "swift/16-settings-models.png",
+      "theme": "light"
+    },
+    "settings-appearance": {
+      "swift": "swift/18-settings-appearance.png",
+      "theme": "light"
+    },
+    "chat-populated-reference": {
+      "swift": "swift/33-chat-surface-main.png",
+      "theme": "light",
+      "note": "Populated finance transcript; not paired with the empty Tauri Chat-mode capture."
+    },
+    "chat-empty-hero": {
+      "swift": "swift/39-slash-menu.png",
+      "theme": "light"
+    },
+    "dark-chat-session-reference": {
+      "swift": "swift/48-dark-chat-session.png",
+      "theme": "dark",
+      "note": "Populated finance transcript; retained as reference but not used for the empty-state diff."
+    },
+    "dark-chat-empty": {
+      "swift": "swift/47-dark-chat-empty.png",
+      "theme": "dark"
+    }
+  },
+  "unpairedCaptures": {
+    "chat-surface-main": {
+      "tauri": "tauri/chat-surface-main.png",
+      "theme": "light",
+      "reason": "No light Swift baseline exists for the same empty Chat-mode state."
+    }
+  },
+  "palettePins": {
+    "light": {
+      "windowBackground": "#F2ECDF",
+      "sidebarBackground": "#E4DBC7",
+      "sidebarShelf": "#E0D6C0",
+      "panelBackground": "#F8F3E8",
+      "accent": "#BD7A2D"
+    },
+    "dark": {
+      "windowBackground": "#191311",
+      "sidebarBackground": "#120E0C",
+      "sidebarShelf": "#0E0B0A",
+      "panelBackground": "#231A16",
+      "accent": "#E29252"
+    }
+  },
+  "reviewedExceptions": [
+    "window vibrancy (NSVisualEffectView) — not replicable on Linux/Windows; solid fills used",
+    "native rubber-band scrolling — WebKitGTK has no equivalent",
+    "PDF export / dictation / voice — require runtime support, deferred"
+  ]
+}

@@ -1,0 +1,29 @@
+TeX Gyre Pagella (bundled as "Mokun Prose")
+==========================================
+
+Mokun bundles TeX Gyre Pagella as a metric-and-style-compatible stand-in for
+Palatino, the prose face used by the macOS Swift client (Palatino-Roman /
+Palatino-Bold / Palatino-Italic). Palatino itself is an Apple system font and
+cannot be redistributed; Pagella is the open Palatino clone and renders the
+same proportions on Linux/Windows.
+
+- Upstream: TeX Gyre project (GUST e-Foundry), https://www.gust.org.pl/projects/e-foundry/tex-gyre
+- Files: texgyrepagella-regular.otf, texgyrepagella-bold.otf, texgyrepagella-italic.otf
+- License: GUST Font License (GFL), a free license derived from the LaTeX
+  Project Public License. Redistribution is permitted with this notice.
+
+Geist Sans
+==========
+
+Mokun bundles Geist Sans (variable) as the chrome/UI face. The Swift client
+uses SF Pro Text, an Apple system font that cannot be redistributed; Geist Sans
+is the selected open SF-style replacement across Linux/Windows/macOS.
+
+- Upstream: https://github.com/vercel/geist-font (Vercel, basement.studio)
+- Package source: geist 1.7.2
+- Files: GeistVariable.woff2, GeistVariable-Italic.woff2
+- SHA-256: a369fcf5628ea2aa4e1b9e2ec6a5b3624e365bda588e1f0f2f12b564f728fbb8
+  and 5aa7d48f114322a085337fad71e52664d6fd69331eb7e395af3b7d0025613da4
+- License: SIL Open Font License 1.1 (see GEIST-LICENSE.txt)
+
+The Phosphor icon font (Phosphor.ttf) remains under the MIT license.

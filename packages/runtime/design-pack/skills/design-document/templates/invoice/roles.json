@@ -1,0 +1,23 @@
+{
+  "colors": {
+    "#f3f1ec": "bg",
+    "#ffffff": "surface",
+    "#15140f": "fg",
+    "#1c1b1a": "fg",
+    "#6e6a5d": "muted",
+    "#ddd6c4": "border",
+    "#1f4d3a": "accent",
+    "#e3ece8": "color-mix(in oklab, var(--surface), var(--accent) 11%)"
+  },
+  "fonts": {
+    "Iowan Old Style": "display",
+    "-apple-system": "body",
+    "ui-monospace": "mono",
+    "Brush Script MT": "--font-script"
+  },
+  "contexts": {
+    ".ref-strip .label": {
+      "var(--accent)": "system(color-mix(in oklab, var(--accent), color(from var(--surface) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 30%), var(--accent))"
+    }
+  }
+}

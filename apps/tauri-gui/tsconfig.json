@@ -1,0 +1,32 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowSyntheticDefaultImports": true,
+    "useDefineForClassFields": true,
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@mokun/runtime/ipc/browser": ["../../packages/runtime/src/ipc/browser.ts"],
+      "@mokun/runtime/whiteboard-editor": ["../../packages/runtime/src/whiteboard-editor/index.ts"],
+      "@mokun/runtime/design-preview-agent": [
+        "../../packages/runtime/src/design-preview-agent/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "dev-harness",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "index.html",
+    "../../packages/runtime/src/types/gifenc.d.ts",
+    "../../packages/runtime/src/types/subset-font.d.ts"
+  ]
+}

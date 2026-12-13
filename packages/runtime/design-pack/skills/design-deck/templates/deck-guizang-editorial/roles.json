@@ -1,0 +1,29 @@
+{
+  "colors": {
+    "#f1efea": "bg",
+    "#0a0a0b": "fg",
+    "#3a382f": "fg-2",
+    "#6b665b": "muted",
+    "#e5e7eb": "border",
+    "#3b82f6": "accent",
+    "#ffffff": "oklch(from var(--bg) l c h)",
+    "#9ca3af": "color-mix(in oklab, var(--muted), var(--bg) 30%)"
+  },
+  "fonts": {
+    "ui-sans-serif": "body",
+    "Inter": "body",
+    "Playfair Display": "display",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".opacity-60": {
+      "opacity": "system(1, .6)"
+    },
+    ".opacity-70": {
+      "opacity": "system(1, .7)"
+    },
+    ".opacity-80": {
+      "opacity": "system(1, .8)"
+    }
+  }
+}

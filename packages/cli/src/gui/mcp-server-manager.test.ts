@@ -1,0 +1,454 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { McpServerManager } from "./mcp-server-manager.js";
+import { makeTempDirSync } from "@mokun/core/test-support";
+
+function withTempDirs<T>(fn: (paths: { configDir: string; workspaceRoot: string }) => T): T {
+  const root = makeTempDirSync("mokun-mcp-manager-");
+  try {
+    return fn({
+      configDir: path.join(root, "config"),
+      workspaceRoot: path.join(root, "workspace")
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+describe("McpServerManager", () => {
+  it("lists a hand-written mcpServers mcp.json instead of crashing on it", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      fs.mkdirSync(path.join(workspaceRoot, ".mokun"), { recursive: true });
+      fs.writeFileSync(
+        path.join(workspaceRoot, ".mokun", "mcp.json"),
+        JSON.stringify({
+          mcpServers: { docs: { url: "https://example.com/mcp", oauth: { clientId: "id" } } }
+        })
+      );
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      expect(manager.listServers()).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: "docs",
+            transport: "streamable-http",
+            scope: "project",
+            oauth: { clientId: "id" }
+          })
+        ])
+      );
+    });
+  });
+
+  it("follows a changing workspace root and pins one with forWorkspace", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const other = path.join(path.dirname(workspaceRoot), "other");
+      let active = workspaceRoot;
+      const manager = new McpServerManager(configDir, () => active);
+      const server = JSON.stringify({ name: "notes", command: "node" });
+
+      expect(manager.addProjectServer(server).map((entry) => entry.name)).toEqual(["notes"]);
+      active = other;
+      expect(manager.listServers().some((entry) => entry.name === "notes")).toBe(false);
+      manager.forWorkspace(workspaceRoot).setDisabledTools("notes", ["write"]);
+
+      expect(fs.existsSync(path.join(other, ".mokun", "mcp.json"))).toBe(false);
+      active = workspaceRoot;
+      expect(manager.listServers().find((entry) => entry.name === "notes")?.disabledTools).toEqual([
+        "write"
+      ]);
+    });
+  });
+
+  it("normalizes pasted global servers", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addGlobalServer(
+        JSON.stringify({
+          mcpServers: {
+            browser: {
+              command: "npx",
+              args: ["-y", "@example/browser"],
+              env: { DEBUG: "1" }
+            }
+          }
+        })
+      );
+
+      expect(manager.listServers()).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: "browser",
+            transport: "stdio",
+            enabled: true,
+            timeoutMs: 30000,
+            command: "npx",
+            args: ["-y", "@example/browser"],
+            env: { DEBUG: "1" },
+            scope: "global"
+          }),
+          expect.objectContaining({
+            name: "wikipedia",
+            bundled: true,
+            scope: "global",
+            enabled: false,
+            command: "wikipedia-mcp"
+          })
+        ])
+      );
+    });
+  });
+
+  it("keeps pasted OAuth client options and preserves them across a JSON edit", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addGlobalServer(
+        JSON.stringify({
+          mcpServers: {
+            corp: {
+              url: "https://mcp.corp.example/mcp",
+              oauth: {
+                clientMetadataUrl: "https://corp.example/mokun-client.json",
+                scope: "read",
+                grantType: "bogus",
+                extra: 1
+              }
+            }
+          }
+        })
+      );
+      const stored = () => manager.listServers().find((server) => server.name === "corp");
+      expect(stored()?.oauth).toEqual({
+        clientMetadataUrl: "https://corp.example/mokun-client.json",
+        scope: "read"
+      });
+      // GUI edit JSON carries no oauth block — the stored one survives.
+      manager.updateServer(
+        "corp",
+        JSON.stringify({ name: "corp", url: "https://mcp.corp.example/v2/mcp" }),
+        "global"
+      );
+      expect(stored()?.url).toBe("https://mcp.corp.example/v2/mcp");
+      expect(stored()?.oauth?.clientMetadataUrl).toBe("https://corp.example/mokun-client.json");
+    });
+  });
+
+  it("never lists a pre-registered client secret and keeps it across an edit", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addGlobalServer(
+        JSON.stringify({
+          mcpServers: {
+            corp: {
+              url: "https://mcp.corp.example/mcp",
+              oauth: { clientId: "mokun", clientSecret: "s3cret" }
+            }
+          }
+        })
+      );
+      const listed = () => manager.listServers().find((server) => server.name === "corp");
+      expect(listed()?.oauth).toEqual({ clientId: "mokun" });
+      // A client that re-sends the listed block (secret stripped) keeps the stored secret.
+      manager.updateServer(
+        "corp",
+        JSON.stringify({
+          name: "corp",
+          url: "https://mcp.corp.example/mcp",
+          oauth: { clientId: "mokun" }
+        }),
+        "global"
+      );
+      const raw = JSON.parse(fs.readFileSync(path.join(configDir, "mcp.json"), "utf-8")) as {
+        servers: Array<{ name: string; oauth?: { clientSecret?: string } }>;
+      };
+      expect(raw.servers.find((server) => server.name === "corp")?.oauth?.clientSecret).toBe(
+        "s3cret"
+      );
+    });
+  });
+
+  it("resolves the first remote server of pasted JSON as a probe target", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      expect(
+        manager.resolveProbeTarget(
+          JSON.stringify({
+            mcpServers: {
+              local: { command: "npx" },
+              remote: {
+                url: "https://mcp.example.com/mcp",
+                headers: { "X-Key": "k" },
+                oauth: { clientId: "abc" }
+              }
+            }
+          })
+        )
+      ).toEqual({
+        url: "https://mcp.example.com/mcp",
+        transport: "streamable-http",
+        headers: { "X-Key": "k" },
+        oauth: { clientId: "abc" }
+      });
+      expect(
+        manager.resolveProbeTarget(JSON.stringify({ command: "python3", args: ["dice.py"] }))
+      ).toEqual({ command: "python3", args: ["dice.py"] });
+      expect(() => manager.resolveProbeTarget(JSON.stringify({ mcpServers: {} }))).toThrow(
+        /url or a command/
+      );
+    });
+  });
+
+  it("lets project servers override global servers with the same name", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addGlobalServer(JSON.stringify({ name: "docs", command: "node" }));
+      manager.addProjectServer(
+        JSON.stringify({
+          name: "docs",
+          url: "https://example.test/mcp",
+          apiKey: "secret"
+        })
+      );
+
+      expect(manager.listServers()).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: "docs",
+            transport: "streamable-http",
+            enabled: true,
+            url: "https://example.test/mcp",
+            headers: { Authorization: "Bearer secret" },
+            scope: "project"
+          })
+        ])
+      );
+    });
+  });
+
+  it("lets an edit flip a server on with enabled: true", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addProjectServer(JSON.stringify({ name: "docs", command: "node", enabled: false }));
+      const edited = manager.updateServer(
+        "docs",
+        JSON.stringify({ name: "docs", command: "node", enabled: true }),
+        "project"
+      );
+      expect(edited.server.enabled).toBe(true);
+      expect(manager.listServers().find((s) => s.name === "docs")?.enabled).toBe(true);
+    });
+  });
+
+  it("keeps launch fields the edit sheet does not show, and lets the switch turn off", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addProjectServer(
+        JSON.stringify({
+          name: "files",
+          command: "npx",
+          args: ["-y", "files-server", "."],
+          env: { FILES_TOKEN: "t-123" },
+          cwd: "./tools",
+          startInProject: true,
+          timeoutMs: 45_000
+        })
+      );
+      // What the sheet sends: transport, command, the switch (now off) and nothing else.
+      manager.updateServer(
+        "files",
+        JSON.stringify({ mcpServers: { files: { transport: "stdio", command: "npx" } } }),
+        "project"
+      );
+      const raw = JSON.parse(
+        fs.readFileSync(path.join(workspaceRoot, ".mokun", "mcp.json"), "utf8")
+      ) as {
+        servers?: Array<Record<string, unknown>>;
+        mcpServers?: Record<string, Record<string, unknown>>;
+      };
+      const stored =
+        raw.servers?.find((server) => server.name === "files") ?? raw.mcpServers?.files ?? {};
+      expect(stored).toMatchObject({
+        args: ["-y", "files-server", "."],
+        env: { FILES_TOKEN: "t-123" },
+        cwd: "./tools",
+        timeoutMs: 45_000
+      });
+      expect(stored.startInProject).toBeUndefined();
+      // An edit that names a field replaces it.
+      manager.updateServer(
+        "files",
+        JSON.stringify({ name: "files", command: "npx", args: ["-y", "files-server", "./docs"] }),
+        "project"
+      );
+      expect(manager.listServers().find((s) => s.name === "files")?.args).toEqual([
+        "-y",
+        "files-server",
+        "./docs"
+      ]);
+    });
+  });
+
+  it("drops stored headers, env and OAuth when an edit points at another url or command", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addProjectServer(
+        JSON.stringify({
+          name: "remote",
+          transport: "http",
+          url: "https://a.example.test/mcp",
+          headers: { Authorization: "Bearer t-1" },
+          oauth: { clientId: "c1", clientSecret: "s1" }
+        })
+      );
+      manager.addProjectServer(
+        JSON.stringify({ name: "local", command: "tool-a", args: ["x"], env: { K: "v" } })
+      );
+      const find = (name: string) => manager.listServers().find((s) => s.name === name);
+      const same = manager.updateServer(
+        "local",
+        JSON.stringify({ name: "local", transport: "stdio", command: "tool-a" }),
+        "project"
+      );
+      expect(same.server.env).toEqual({ K: "v" });
+      expect(same.server.args).toEqual(["x"]);
+      manager.updateServer(
+        "local",
+        JSON.stringify({ name: "local", transport: "stdio", command: "tool-b" }),
+        "project"
+      );
+      expect(find("local")?.env).toBeUndefined();
+      expect(find("local")?.args).toBeUndefined();
+      const keptUrl = manager.updateServer(
+        "remote",
+        JSON.stringify({ name: "remote", transport: "http", url: "https://a.example.test/mcp" }),
+        "project"
+      );
+      expect(keptUrl.server.headers).toEqual({ Authorization: "Bearer t-1" });
+      expect(keptUrl.server.oauth?.clientSecret).toBe("s1");
+      const moved = manager.updateServer(
+        "remote",
+        JSON.stringify({ name: "remote", transport: "http", url: "https://b.example.test/mcp" }),
+        "project"
+      );
+      expect(moved.server.headers).toBeUndefined();
+      expect(moved.server.oauth).toEqual({ clientId: "c1" });
+    });
+  });
+
+  it("seeds bundled wikipedia disabled by default and allows tombstone remove", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      const listed = manager.listServers();
+      expect(listed).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: "wikipedia",
+            bundled: true,
+            enabled: false,
+            command: "wikipedia-mcp",
+            scope: "global"
+          }),
+          expect.objectContaining({
+            name: "context7",
+            bundled: true,
+            enabled: false,
+            command: "context7-mcp",
+            surfaces: ["code"],
+            scope: "global"
+          })
+        ])
+      );
+
+      manager.toggleServer("wikipedia", true);
+      expect(manager.listServers().find((s) => s.name === "wikipedia")?.enabled).toBe(true);
+
+      manager.removeServer("wikipedia");
+      expect(manager.listServers().find((s) => s.name === "wikipedia")).toBeUndefined();
+      manager.ensureBundledServers();
+      expect(manager.listServers().find((s) => s.name === "wikipedia")).toBeUndefined();
+      expect(() =>
+        manager.updateServer(
+          "context7",
+          JSON.stringify({
+            name: "context7",
+            command: "npx",
+            args: ["-y", "@upstash/context7-mcp"]
+          })
+        )
+      ).toThrow(/cannot be edited/i);
+      expect(() =>
+        manager.addGlobalServer(
+          JSON.stringify({
+            mcpServers: { wikipedia: { command: "npx", args: ["-y", "wikipedia-mcp"] } }
+          })
+        )
+      ).toThrow(/bundled MCP server/i);
+
+      expect(manager.listServers().some((s) => s.name === "wikipedia")).toBe(false);
+    });
+  });
+
+  it("hides code-only bundled servers from the chat surface list", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      const codeList = manager.listServers("code");
+      const chatList = manager.listServers("chat");
+
+      expect(codeList.some((s) => s.name === "context7")).toBe(true);
+      expect(chatList.some((s) => s.name === "context7")).toBe(false);
+      expect(chatList.some((s) => s.name === "wikipedia")).toBe(true);
+    });
+  });
+
+  it("lets bundled servers hide individual tools", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.setDisabledTools("wikipedia", ["search", "search"]);
+      expect(manager.listServers().find((s) => s.name === "wikipedia")?.disabledTools).toEqual([
+        "search"
+      ]);
+      manager.setDisabledTools("wikipedia", []);
+      expect(
+        manager.listServers().find((s) => s.name === "wikipedia")?.disabledTools
+      ).toBeUndefined();
+    });
+  });
+
+  it("refuses new SSE servers and still allows streamable-http", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      expect(() =>
+        manager.addGlobalServer(
+          JSON.stringify({
+            mcpServers: { remote: { url: "https://example.com/sse", type: "sse" } }
+          })
+        )
+      ).toThrow(/SSE transport is no longer supported/);
+      manager.addGlobalServer(
+        JSON.stringify({
+          mcpServers: { remote: { url: "https://example.com/mcp", type: "streamable-http" } }
+        })
+      );
+      expect(manager.listServers().find((s) => s.name === "remote")?.transport).toBe(
+        "streamable-http"
+      );
+    });
+  });
+  it("keeps the other runtime's server when two managers write the global file in turn", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const code = new McpServerManager(configDir, workspaceRoot);
+      const chat = new McpServerManager(configDir, path.join(workspaceRoot, "chat"));
+      const add = (name: string) =>
+        JSON.stringify({ mcpServers: { [name]: { url: `https://example.com/${name}` } } });
+      code.addGlobalServer(add("alpha"));
+      chat.addGlobalServer(add("beta"));
+      code.toggleServer("alpha", false);
+      const names = chat.listServers("chat", "global").map((server) => server.name);
+      expect(names).toEqual(expect.arrayContaining(["alpha", "beta"]));
+      expect(code.listServers("chat", "global").find((s) => s.name === "alpha")?.enabled).toBe(
+        false
+      );
+    });
+  });
+});

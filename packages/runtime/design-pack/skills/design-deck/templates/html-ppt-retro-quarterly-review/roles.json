@@ -1,0 +1,36 @@
+{
+  "colors": {
+    "#f4f0e3": "bg",
+    "#0e0e0f": "fg",
+    "#1537ff": "accent",
+    "#ffb34a": "warn",
+    "#f05a3a": "danger",
+    "#ea5f43": "oklch(from var(--danger) l c h)",
+    "#ef5034": "oklch(from var(--danger) l c h)",
+    "#060916": "oklch(from var(--accent) 0.18 0.06 h)",
+    "#0f1a74": "oklch(from var(--accent) 0.3 0.15 h)",
+    "#0f1013": "color-mix(in oklab, var(--fg), var(--bg) 3%)",
+    "#f7f7f2": "color-mix(in oklab, var(--bg), var(--fg) 2%)",
+    "#121217": "color-mix(in oklab, var(--fg), var(--bg) 1%)",
+    "#101014": "color-mix(in oklab, var(--fg), var(--bg) 1%)",
+    "#111111": "color-mix(in oklab, var(--fg), var(--bg) 1%)",
+    "#f6f3e8": "surface"
+  },
+  "fonts": {
+    "Alfa Slab One": "display",
+    "Permanent Marker": "display",
+    "Bebas Neue": "body",
+    "Inter": "body"
+  },
+  "contexts": {
+    ".s1": {
+      "--orange": "system(accent-on, warn)"
+    },
+    ".prio.mid": {
+      "--orange": "system(accent-on, warn)"
+    },
+    ".kpi.hot": {
+      "--orange": "system(accent-on, warn)"
+    }
+  }
+}

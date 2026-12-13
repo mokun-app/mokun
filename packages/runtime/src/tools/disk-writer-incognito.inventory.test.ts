@@ -1,0 +1,162 @@
+/**
+ * An incognito chat leaves nothing behind (`chat/incognito-sessions.ts`). A tool
+ * that writes to disk is therefore one of: inside the chat's session root (purged
+ * with the chat), a cache that takes the incognito flag, or a store that holds no
+ * conversation content. A new writer fails here until it is classified.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url));
+
+/** "incognito-flag": takes the flag and keeps the chat's content in memory. */
+const INCOGNITO_FLAG = ["web-search.ts", "document/artifact-cache.ts"];
+
+/** Writes land in the chat's session root / workspace, purged with the chat or the user's own deliverable. */
+const SESSION_ROOT = [
+  "anchored-edit.ts",
+  "artifact-export-pptx.ts",
+  "artifact-video-capture.ts",
+  "artifact-video.ts",
+  "browser-pane/browser-pane-baselines.ts",
+  "browser-pane/browser-pane-downloads.ts",
+  "browser-pane/browser-pane-workflows.ts",
+  "browser-verify/verify-screenshots.ts",
+  "definitions/handlers/analysis-scripts.ts",
+  "definitions/handlers/artifact-manifest.ts",
+  "definitions/handlers/artifact-pdf-export.ts",
+  "definitions/handlers/artifact-save.ts",
+  "definitions/handlers/document-tool-handlers.ts",
+  "definitions/handlers/presentation-tool-handlers.ts",
+  "definitions/handlers/shell/shell-task-launch.ts",
+  "definitions/handlers/spreadsheet-tool-handlers.ts",
+  "definitions/handlers/web-collect-handler.ts",
+  "definitions/handlers/web-download-handler.ts",
+  "definitions/handlers/web-monitor-handler.ts",
+  "document/formats/email.ts",
+  "document/office-pack.ts",
+  "document/office-render.ts",
+  "document/platform-raster.ts",
+  "npm-lifecycle-baseline.ts",
+  "office-edit/edit-document.ts",
+  "office-edit/edit-pdf-document.ts",
+  "office-edit/pdf-lib-engine.ts",
+  "office-edit/pdf-lib-pages.ts",
+  "office-sidecar.ts",
+  "presentation-generator.ts",
+  "presentation-ooxml-extras.ts",
+  "run-analysis-host-channel.ts",
+  "run-analysis-output.ts",
+  "stack-bootstrap/executor-node.ts",
+  "stack-bootstrap/marker.ts",
+  "stack-bootstrap/scaffold-utils.ts",
+  "web-research-ledger.ts",
+  "web-search-page-fetch.ts",
+  "workspace-user-write.ts",
+  "workspace-write.ts",
+  "workspace-write/batch.ts",
+  "workspace-write/harness-fs.ts",
+  "workspace-write/transform-file.ts"
+];
+
+/** Writes into a per-chat folder outside the session root that chat deletion and the incognito purge remove too. */
+const PURGED_WITH_CHAT = ["chat-generated-images.ts"];
+
+/** Writes into a private temp folder that the same call removes in its `finally`: nothing outlives the call. */
+const CALL_SCRATCH = ["document/transcribe-whisper.ts"];
+
+/** Host settings or tool setup: no query, page or message of a chat. Durable tools are refused in incognito by `durable-effects.ts`. */
+const NO_CHAT_CONTENT = [
+  "browser-pane/browser-pane-ad-block.ts",
+  "browser-pane/browser-pane-recent-pages.ts",
+  "definitions/handlers/project-knowledge-tool-handlers.ts",
+  "definitions/handlers/project-document-replace.ts",
+  "definitions/handlers/skill-file-copy-handler.ts",
+  "definitions/handlers/web-donsetch.ts",
+  "document/fixtures/cowork-corpus.ts",
+  "document/fixtures/cowork-formats.ts",
+  "document/media-transcription.ts",
+  "git-control-store.ts",
+  "mcp-allowlist-policy.ts",
+  "run-analysis-kernel.ts",
+  "run-analysis-python-cache.ts",
+  "shell-allowlist-policy.ts",
+  "shell-sandbox/cache-paths.ts",
+  "shell-sandbox/sandbox-temp-paths.ts",
+  "skill-synthesis.ts"
+];
+
+const WRITER_CALLS = new Set([
+  "writeFileAtomic",
+  "writeFileAtomicAsync",
+  "writeFileSync",
+  "writeFile",
+  "appendFile",
+  "appendFileSync",
+  "createWriteStream",
+  "writeJsonStore",
+  "openHarnessOwnedDir",
+  "openHarnessOwnedDirSync",
+  "mkdirSync"
+]);
+
+function productFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const abs = path.join(dir, entry.name);
+    if (entry.isDirectory()) return productFiles(abs);
+    return entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts") ? [abs] : [];
+  });
+}
+
+function callsAWriter(file: string): boolean {
+  const tree = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+  let found = false;
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      const name = ts.isIdentifier(callee)
+        ? callee.text
+        : ts.isPropertyAccessExpression(callee)
+          ? callee.name.text
+          : "";
+      if (WRITER_CALLS.has(name)) found = true;
+    }
+    if (!found) ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return found;
+}
+
+describe("disk writers under tools/ and incognito chats", () => {
+  const classified = [
+    ...INCOGNITO_FLAG,
+    ...SESSION_ROOT,
+    ...PURGED_WITH_CHAT,
+    ...CALL_SCRATCH,
+    ...NO_CHAT_CONTENT
+  ];
+  const writers = productFiles(TOOLS_DIR)
+    .filter(callsAWriter)
+    .map((file) => path.relative(TOOLS_DIR, file).split(path.sep).join("/"))
+    .sort();
+
+  it("classifies every file that writes to disk", () => {
+    expect(writers.filter((file) => !classified.includes(file))).toEqual([]);
+  });
+
+  it("lists no file that stopped writing", () => {
+    expect(classified.filter((file) => !writers.includes(file))).toEqual([]);
+  });
+
+  it("the cache writers take the incognito flag", () => {
+    expect(readFileSync(path.join(TOOLS_DIR, "web-search-types.ts"), "utf8")).toContain(
+      "incognito?: boolean"
+    );
+    expect(readFileSync(path.join(TOOLS_DIR, "document/artifact-cache.ts"), "utf8")).toContain(
+      "keepDocumentsOffDisk"
+    );
+  });
+});

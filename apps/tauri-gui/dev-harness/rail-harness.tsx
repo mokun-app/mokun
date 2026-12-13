@@ -1,0 +1,253 @@
+/**
+ * Dev-only page for the tool rail: a folded group, open groups (all rows visible, rows folded
+ * behind "N earlier steps") and the live thinking line. vite dev serves `/dev-harness/rail.html`;
+ * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|thinking`,
+ * `theme=light|dark`. Invented data.
+ */
+
+import type { JSX } from "react";
+import { createRoot } from "react-dom/client";
+import { readChatMessage, type ChatMessage } from "../src/domain/presentation.js";
+import { StepDetailProvider } from "../src/features/chat/step-detail-host.js";
+import { turnGroupExpansion } from "../src/features/chat/turn-group-expansion.js";
+import { TurnSteps } from "../src/features/chat/TurnSteps.js";
+import { withGroups } from "../src/test/fixtures/turn-groups.js";
+import { paletteFor, type ThemeMode } from "../src/ui/theme/tokens.js";
+import "../src/ui/theme/globals.css";
+import "../src/ui/theme/light.css";
+import "../src/ui/theme/dark.css";
+
+const params = new URLSearchParams(window.location.search);
+const mode: ThemeMode = params.get("theme") === "dark" ? "dark" : "light";
+const scene = params.get("scene") ?? "folded";
+document.documentElement.dataset.theme = mode;
+document.body.style.cssText = `margin:0;padding:24px 0;background:${paletteFor(mode).panelBackground};font-family:system-ui,sans-serif`;
+
+const T0 = 1_700_000_000_000;
+let clock = T0;
+interface Spec {
+  id: string;
+  title: string;
+  summary: string;
+  icon: string;
+  toolName?: string;
+  seconds?: number;
+  additions?: number;
+  deletions?: number;
+  running?: boolean;
+  facts?: { label: string; value: string }[];
+}
+
+function toStep(spec: Spec): Record<string, unknown> {
+  const startedAt = clock;
+  clock += (spec.seconds ?? 2) * 1000;
+  return {
+    id: spec.id,
+    kind: "tool",
+    phase: spec.running ? "running" : "completed",
+    title: spec.title,
+    summary: spec.summary,
+    icon: spec.icon,
+    toolName: spec.toolName ?? "workspace_read",
+    toolCallId: `call-${spec.id}`,
+    startedAt,
+    ...(spec.running ? { activity: spec.summary } : { completedAt: clock }),
+    ...(spec.additions ? { additions: spec.additions } : {}),
+    ...(spec.deletions ? { deletions: spec.deletions } : {})
+  };
+}
+
+function toolMessage(spec: Spec): ChatMessage[] {
+  if (!spec.facts) return [];
+  const message = readChatMessage({
+    id: `m-${spec.id}`,
+    order: 1,
+    role: "tool",
+    text: "",
+    toolCallId: `call-${spec.id}`,
+    presentation: {
+      kind: "tool",
+      phase: "completed",
+      title: spec.title,
+      summary: "",
+      icon: spec.icon,
+      detail: { facts: spec.facts }
+    }
+  });
+  return message ? [message] : [];
+}
+
+const worked = (text: string) => ({ phrase: { key: "collapse.worked" }, text });
+const chip = (key: string, text: string) => ({ phrase: { key }, text });
+
+const folded: Spec[] = [
+  {
+    id: "a1",
+    title: "Read",
+    summary: "planner/beds.py",
+    icon: "read",
+    facts: [{ label: "Lines", value: "212" }]
+  },
+  { id: "a2", title: "Searched the project", summary: "watering_slot", icon: "search", seconds: 4 },
+  {
+    id: "a3",
+    title: "Edited",
+    summary: "planner/schedule.py",
+    icon: "write",
+    toolName: "workspace_edit",
+    seconds: 9,
+    additions: 42,
+    deletions: 11
+  },
+  {
+    id: "a4",
+    title: "Created",
+    summary: "planner/frost.py",
+    icon: "write",
+    toolName: "workspace_write",
+    seconds: 14,
+    additions: 197
+  },
+  {
+    id: "a5",
+    title: "Ran",
+    summary: "pytest tests/",
+    icon: "terminal",
+    toolName: "shell_exec",
+    seconds: 38
+  }
+];
+const open: Spec[] = [
+  {
+    id: "b1",
+    title: "Updated the to-do list",
+    summary: "",
+    icon: "todo",
+    toolName: "update_todo_list",
+    seconds: 1
+  },
+  {
+    id: "b2",
+    title: "Read",
+    summary: "planner/beds.py",
+    icon: "read",
+    seconds: 3,
+    facts: [
+      { label: "Lines", value: "212" },
+      { label: "Path", value: "planner/beds.py" }
+    ]
+  },
+  {
+    id: "b3",
+    title: "Created",
+    summary: "planner/frost.py",
+    icon: "write",
+    toolName: "workspace_write",
+    seconds: 14,
+    additions: 197,
+    facts: [{ label: "Lines", value: "197" }]
+  }
+];
+const many: Spec[] = [
+  ...Array.from(
+    { length: 7 },
+    (_, index): Spec => ({
+      id: `c${index}`,
+      title: index % 3 === 0 ? "Edited" : "Read",
+      summary: `planner/module_${index}.py`,
+      icon: index % 3 === 0 ? "write" : "read",
+      toolName: index % 3 === 0 ? "workspace_edit" : "workspace_read",
+      seconds: 3 + index,
+      ...(index % 3 === 0 ? { additions: 12 + index, deletions: 3 } : {})
+    })
+  ),
+  {
+    id: "c9",
+    title: "Running",
+    summary: "pytest tests/",
+    icon: "terminal",
+    toolName: "shell_exec",
+    running: true
+  }
+];
+
+const REASONING = Array.from(
+  { length: 20 },
+  (_, index) =>
+    `Step ${index + 1}: the watering planner should skip a bed whose soil probe reads above the threshold, then carry the missed slot into the next free window before it checks frost.`
+).join("\n");
+
+function Scene(): JSX.Element {
+  const hydrate = (
+    specs: Spec[],
+    header: Parameters<typeof withGroups>[1],
+    live: boolean,
+    openGroup: boolean
+  ) => {
+    clock = T0;
+    const steps = specs.map(toStep);
+    const turn = withGroups({ turnId: scene, startedAt: T0, steps }, header);
+    const group = (turn.groups[0] as { id: string }).id;
+    if (openGroup) turnGroupExpansion.rememberChoice(`${scene}:${group}`, true, live);
+    return { turn, messages: specs.flatMap(toolMessage) };
+  };
+  if (scene === "thinking") {
+    const turn = withGroups({
+      turnId: "thinking",
+      startedAt: T0,
+      steps: [
+        {
+          id: "t1",
+          kind: "thinking",
+          phase: "running",
+          title: "Thinking",
+          summary: "…",
+          icon: "memory",
+          startedAt: T0
+        }
+      ]
+    });
+    return <TurnSteps mode={mode} live turn={turn} streamingReasoning={REASONING} />;
+  }
+  const picked =
+    scene === "open"
+      ? hydrate(
+          open,
+          { chips: [worked("Worked 21s"), chip("explore.read", "Explored 1 file")] },
+          false,
+          true
+        )
+      : scene === "open-folded"
+        ? hydrate(
+            many,
+            {
+              chips: [
+                chip("explore.read", "Explored 4 files"),
+                chip("edit.files", "Edited 3 files")
+              ]
+            },
+            true,
+            true
+          )
+        : hydrate(
+            folded,
+            {
+              chips: [
+                worked("Worked 3m 57s"),
+                chip("explore.read", "Explored 2 files"),
+                chip("edit.files", "Edited 2 files")
+              ]
+            },
+            false,
+            false
+          );
+  return (
+    <StepDetailProvider messages={picked.messages}>
+      <TurnSteps mode={mode} live={scene === "open-folded"} turn={picked.turn} />
+    </StepDetailProvider>
+  );
+}
+
+const frame = document.getElementById("root") as HTMLElement;
+frame.style.cssText = "width:760px;margin:0 auto";
+createRoot(frame).render(<Scene />);

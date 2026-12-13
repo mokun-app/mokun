@@ -1,0 +1,44 @@
+{
+  "colors": {
+    "#ffffff": "surface",
+    "#f7f7f8": "surface-warm",
+    "#f2f2f4": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#111216": "oklch(from var(--fg) l c h)",
+    "#55596a": "oklch(from var(--fg-2) l c h)",
+    "#8a8f9e": "oklch(from var(--muted) l c h)",
+    "#3b6cff": "accent",
+    "#7a5cff": "oklch(from var(--accent) l c calc(h + 17))",
+    "#ff5c8a": "oklch(from var(--accent) calc(l + 0.1) c calc(h + 97))",
+    "#1aaf6c": "success",
+    "#f5a524": "warn",
+    "#e0445a": "danger",
+    "#121828": "oklch(from var(--fg) l c h)",
+    "#eef2ff": "color-mix(in oklab, var(--bg), var(--accent) 7%)",
+    "#f5ecff": "oklch(from var(--accent) 0.95 0.03 calc(h + 17))",
+    "#ffeef5": "oklch(from var(--accent) 0.96 0.02 calc(h + 97))",
+    "#14161e": "color-mix(in oklab, var(--fg), var(--bg) 2%)",
+    "#e8ebf4": "color-mix(in oklab, var(--bg), var(--fg) 2%)",
+    "#0a0c12": "oklch(from var(--fg) calc(l - 0.05) c h)",
+    "#fafbfc": "bg",
+    "#f3f5f9": "surface-warm",
+    "#161e37": "fg",
+    "#50586b": "fg-2",
+    "#8b92a5": "muted",
+    "#2e63eb": "accent",
+    "#0ea5b5": "oklch(from var(--accent) calc(l + 0.07) c calc(h - 68))",
+    "#f59e0b": "warn",
+    "#10b981": "success",
+    "#ef4444": "danger"
+  },
+  "fonts": {
+    "Inter": "body",
+    "Playfair Display": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".tpl-weekly-report .kpi .delta.flat": {
+      "var(--text-2)": "system(on(color-mix(in oklab, var(--bg), var(--muted) 14%)), fg-2)"
+    }
+  }
+}

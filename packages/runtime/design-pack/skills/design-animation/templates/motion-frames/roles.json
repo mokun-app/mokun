@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "#f3eee5": "bg",
+    "#1a1816": "fg",
+    "#7a766c": "muted",
+    "#c0563b": "accent",
+    "#fffaf0": "surface",
+    "#ece6da": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#cfc8b9": "color-mix(in oklab, var(--bg), var(--fg) 17%)"
+  },
+  "fonts": {
+    "Cormorant Garamond": "display",
+    "JetBrains Mono": "mono",
+    "-apple-system": "body"
+  }
+}

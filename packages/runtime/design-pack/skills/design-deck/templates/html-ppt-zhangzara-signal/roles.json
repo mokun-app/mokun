@@ -1,0 +1,32 @@
+{
+  "colors": {
+    "#1c2644": "bg",
+    "#232f55": "surface",
+    "#e2dcd0": "color-mix(in oklab, var(--fg), var(--bg) 7%)",
+    "#8a96a8": "fg-2",
+    "#4e5a6e": "muted",
+    "#c8a870": "accent",
+    "#2e3d5c": "border",
+    "#f0ece3": "fg",
+    "#e6e0d4": "color-mix(in oklab, var(--bg), var(--fg) 95%)",
+    "#1a2030": "color-mix(in oklab, var(--bg) 96%, var(--fg))",
+    "#5a6270": "color-mix(in oklab, var(--fg), var(--bg) 67%)",
+    "#9aa0a8": "color-mix(in oklab, var(--fg), var(--bg) 36%)",
+    "#cac4b4": "color-mix(in oklab, var(--bg), var(--fg) 82%)",
+    "#3d5475": "color-mix(in oklab, var(--surface), var(--fg-2) 36%)",
+    "#526880": "color-mix(in oklab, var(--bg), var(--fg-2) 59%)",
+    "#2d3f55": "color-mix(in oklab, var(--bg), var(--muted) 46%)",
+    "#0f1424": "color-mix(in oklab, var(--bg), oklch(from var(--fg) 0 0 h) 30%)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Source Serif 4": "display",
+    "DM Sans": "body",
+    "IBM Plex Mono": "mono"
+  },
+  "contexts": {
+    ".slide.light": {
+      "--c-fg-light-2": "system(color-mix(in oklab, var(--fg), var(--bg) 85%), color-mix(in oklab, var(--fg), var(--bg) 67%))"
+    }
+  }
+}

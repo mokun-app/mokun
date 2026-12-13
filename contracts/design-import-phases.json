@@ -1,0 +1,13 @@
+{
+  "$comment": "The closed set of phase ids a design-system import reports as `designSystemImportProgress.phase` (DESIGN_IMPORT_PHASES in packages/runtime/src/design/design-system-import-progress.ts). Clients word them in the user's language; the runtime test and the Mac client's DesignImportTests assert against this file, so a phase added on one side fails a test instead of reading as an unknown step.",
+  "phases": [
+    "reading",
+    "unpacking",
+    "converting_figma",
+    "converting_template",
+    "rendering_layouts",
+    "analyzing",
+    "saving",
+    "preview"
+  ]
+}

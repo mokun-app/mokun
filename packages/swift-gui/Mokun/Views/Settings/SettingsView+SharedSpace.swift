@@ -1,0 +1,83 @@
+import SwiftUI
+
+/// The Skills, Connectors and Memory & search pages. Skills and Connectors hold the app's switches and lists on
+/// every tab; Memory & search holds the shared space of the chats that belong to no project. `ContentView.paneScope`
+/// binds the panes to that level while one of these pages is up.
+extension SettingsView {
+    func ownColumn(_ category: SettingsCategory) -> some View {
+        let access = category.speaksForApp ? .live : SharedSpacePageAccess.resolve(
+            surfaceMode: appState.surfaceMode,
+            runtimeServesChat: MokunAppPaths.isChatWorkspace(runtimeManager.currentWorkspace)
+        )
+        return VStack(spacing: 0) {
+            // The note below already says each code project keeps its own memory.
+            MokunPageHeader(title: category.title, subtitle: access == .keepsOwnMemory ? nil : category.subtitle)
+            Group {
+                switch access {
+                case .live: ownBody(category)
+                case .starting:
+                    MokunListSkeleton(rows: 4, rowHeight: 56)
+                        .padding(.horizontal, ShellModalMetrics.contentInset)
+                        .padding(.top, 12)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                case .keepsOwnMemory: codeProjectMemoryNote
+                }
+            }
+            .id(category)
+            .frame(maxHeight: .infinity)
+        }
+        // The reading width Settings pages use: title, subtitle, cards, toolbar and lists share one column.
+        .frame(maxWidth: SettingsMetrics.pageMaxWidth + 2 * ShellModalMetrics.contentInset, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) { statusOverlay }
+    }
+
+    private var codeProjectMemoryNote: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("A code project keeps its own memory.")
+                .font(MokunType.chrome(MokunType.body))
+                .foregroundStyle(MokunTheme.inkMuted)
+            if appState.lastCodeWorkspacePath != nil {
+                Button("Open project memory") { appState.presentCustomize(.memory) }
+                .buttonStyle(MokunSecondaryButtonStyle())
+            }
+        }
+        .padding(.horizontal, ShellModalMetrics.contentInset)
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private func ownBody(_ category: SettingsCategory) -> some View {
+        switch category {
+        case .skills:
+            VStack(spacing: 0) {
+                SettingsPage(scrolls: false) { ProjectSkillsSettings(model: viewModel, level: .app) }
+                SkillsView().gatedBySwitch(viewModel.settings?.skillsEnabled ?? true)
+            }
+        case .connectors:
+            VStack(spacing: 0) {
+                SettingsPage(scrolls: false) { ProjectMcpSettings(model: viewModel, level: .app) }
+                MCPView().gatedBySwitch(viewModel.settings?.mcpEnabled ?? true)
+            }
+        case .memory:
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    SettingsPage(scrolls: false) { ProjectMemorySettings(model: viewModel, sharedSpace: true) }
+                    // The switch above says it is off; the list would only say so a second time.
+                    if !MemoryViewModel.isOffInSharedSpace(apiService) {
+                        MemoryView().frame(height: 420)
+                    }
+                    SettingsPage(scrolls: false) { ImportedFromAssistantsSection() }
+                    SettingsPage(scrolls: false) {
+                        ProjectIndexSettings(model: viewModel, sharedSpace: true)
+                        KnowledgeIndexView(embedded: true, sharedSpace: true)
+                    }
+                }
+                .padding(.bottom, 24)
+            }
+        default:
+            EmptyView()
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "colors": {
+    "#0a0b10": "bg",
+    "#eef1f7": "fg",
+    "#63fe13": "accent"
+  },
+  "fonts": {
+    "Albert Sans": "body"
+  }
+}

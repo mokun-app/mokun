@@ -1,0 +1,603 @@
+{
+  "$comment": [
+    "Single source of every app palette color (Mac, iOS Companion, Tauri). Edit this file, then run `npm run palette:generate`; see docs/Theming.md.",
+    "knobs: paperHue / inkHue / accentHue are OKLCH hue angles in degrees (paper hue in light mode; darkShift is added to it in dark mode); warmth scales the paper chroma (0 = neutral grey, ink follows partly); accentChroma scales the accent chroma; contrast spreads the lightness ladder around the window background.",
+    "roles: one entry per palette token and mode. group paper|ink|accent takes its hue from the matching knob plus the role's dH offset (degrees) and keeps its L (lightness) and C (chroma); group status keeps its own fixed hue H; group fixed is a literal hex (with alpha). A new theme is a new set of knob values.",
+    "increasedContrast: under Increase Contrast each listed role takes the value the named role has in the same mode (one step stronger).",
+    "opacity: the shared alpha scale (Mac `MokunOpacity`, Tauri `opacity`); a step is referred to by name. interaction: translucent state layers (hover, focus, pressed, scrollbar, selection) as a base palette role (or a literal `hex`) at an alpha — a number, an `opacity` step name, or {light, dark}; the CSS variable is `--mokun-<kebab role>`.",
+    "elevation: named drop-shadow levels, smallest first — raised (a card on a panel, the selected mode segment), float (the shell papers: editor, canvas, browser, design preview; side panels are flat), overlay (a transient floating card: find bar, jump chip, palette), popover (menus, popovers), modal (dialogs). Each level is a list of layers (first = the large soft one) with y offset and blur in px and an alpha per mode; the colour is always the shadowInk role. Tauri gets `--mokun-elevation-<level>` (a full box-shadow) and ELEVATION_* constants, the Mac gets `MokunElevation` (SwiftUI radius = CSS blur: both are a Gaussian of sigma blur/2).",
+    "backdrop: what sits behind every dialog and sheet: the `scrim` role dims it and `blur` (px, one value for both modes) blurs it. Tauri gets `--mokun-backdrop-blur` and BACKDROP_BLUR, the Mac gets `MokunBackdrop.blurRadius` (SwiftUI radius = CSS blur).",
+    "tints / syntax: fixed per-mode hex colors for the categorical icon tints (contracts/categorical-tints.json maps git and file kinds onto them) and the code-syntax hues (keyword and string follow the accent and success roles). They are not driven by a knob; the Apple clients read them as `Palette/tint<Name>` / `Palette/syntax<Name>` colorsets (AppKit text views through NSColor(named:))."
+  ],
+  "knobs": {
+    "paperHue": 88,
+    "darkShift": -4,
+    "warmth": 0.41,
+    "inkHue": 62.45,
+    "accentHue": 63,
+    "accentChroma": 1,
+    "contrast": 1
+  },
+  "increasedContrast": {
+    "inkSecondary": "ink",
+    "inkMuted": "inkSecondary",
+    "railInk": "inkMuted",
+    "borderSoft": "border",
+    "border": "inkMuted"
+  },
+  "opacity": {
+    "nearSolid": 0.9,
+    "strong": 0.75,
+    "dimmed": 0.55,
+    "faint": 0.4,
+    "tint": 0.12,
+    "tintStrong": 0.2,
+    "hoverFill": 0.08,
+    "subtleFill": 0.05,
+    "hitTarget": 0.001
+  },
+  "interaction": {
+    "hoverFill": {
+      "base": "ink",
+      "alpha": {
+        "light": 0.055,
+        "dark": 0.07
+      }
+    },
+    "scrollbarThumb": {
+      "base": "ink",
+      "alpha": {
+        "light": 0.22,
+        "dark": 0.2
+      }
+    },
+    "scrollbarThumbHover": {
+      "base": "ink",
+      "alpha": {
+        "light": 0.38,
+        "dark": 0.34
+      }
+    },
+    "focusRing": {
+      "base": "accent"
+    },
+    "windowClose": {
+      "hex": "#C42B1C"
+    },
+    "windowClosePressed": {
+      "hex": "#C42B1C",
+      "alpha": "nearSolid"
+    },
+    "fieldFocusStroke": {
+      "base": "accent",
+      "alpha": 0.34
+    },
+    "selection": {
+      "base": "accent",
+      "alpha": {
+        "light": 0.26,
+        "dark": 0.36
+      }
+    },
+    "rowSelected": {
+      "base": "accent",
+      "alpha": {
+        "light": 0.16,
+        "dark": 0.24
+      }
+    },
+    "primaryDisabled": {
+      "base": "accentFill",
+      "alpha": "faint"
+    },
+    "primaryLabelDisabled": {
+      "base": "onAccent",
+      "alpha": "strong"
+    },
+    "primaryShadow": {
+      "base": "accent",
+      "alpha": "tint"
+    },
+    "primaryShadowPressed": {
+      "base": "accent",
+      "alpha": "subtleFill"
+    },
+    "secondaryFill": {
+      "base": "chromeRaised",
+      "alpha": "nearSolid"
+    },
+    "secondaryPressed": {
+      "base": "chromeRaised",
+      "alpha": "dimmed"
+    },
+    "iconFill": {
+      "base": "chromeRaised",
+      "alpha": 0.58
+    },
+    "iconPressed": {
+      "base": "panelMuted",
+      "alpha": "nearSolid"
+    },
+    "iconStrokePressed": {
+      "base": "borderSoft",
+      "alpha": 0.88
+    },
+    "dangerIconPressed": {
+      "base": "dangerSoft",
+      "alpha": "dimmed"
+    },
+    "dangerLabelPressed": {
+      "base": "danger",
+      "alpha": "nearSolid"
+    },
+    "toolbarHover": {
+      "base": "panelMuted",
+      "alpha": "strong"
+    },
+    "toolbarActivePressed": {
+      "base": "accent",
+      "alpha": "tintStrong"
+    }
+  },
+  "backdrop": {
+    "blur": 7
+  },
+  "elevation": {
+    "raised": [
+      {
+        "y": 2,
+        "blur": 6,
+        "alpha": {
+          "light": 0.04,
+          "dark": 0.2
+        }
+      }
+    ],
+    "float": [
+      {
+        "y": 6,
+        "blur": 18,
+        "alpha": {
+          "light": 0.09,
+          "dark": 0.34
+        }
+      },
+      {
+        "y": 1,
+        "blur": 2,
+        "alpha": {
+          "light": 0.05,
+          "dark": 0.28
+        }
+      }
+    ],
+    "overlay": [
+      {
+        "y": 8,
+        "blur": 18,
+        "alpha": {
+          "light": 0.14,
+          "dark": 0.4
+        }
+      }
+    ],
+    "popover": [
+      {
+        "y": 14,
+        "blur": 36,
+        "alpha": {
+          "light": 0.16,
+          "dark": 0.46
+        }
+      },
+      {
+        "y": 1,
+        "blur": 3,
+        "alpha": {
+          "light": 0.08,
+          "dark": 0.3
+        }
+      }
+    ],
+    "modal": [
+      {
+        "y": 20,
+        "blur": 48,
+        "alpha": {
+          "light": 0.22,
+          "dark": 0.4
+        }
+      },
+      {
+        "y": 2,
+        "blur": 6,
+        "alpha": {
+          "light": 0.08,
+          "dark": 0.3
+        }
+      }
+    ]
+  },
+  "tints": {
+    "light": {
+      "blue": "#4A7DB5",
+      "teal": "#3B948F",
+      "purple": "#8E68B0",
+      "pink": "#C8677C",
+      "green": "#4C9A5E",
+      "orange": "#D06F37",
+      "red": "#BF4F43",
+      "indigo": "#6776BD",
+      "gray": "#8D806E"
+    },
+    "dark": {
+      "blue": "#7CA8DA",
+      "teal": "#67BDB4",
+      "purple": "#B992CE",
+      "pink": "#DF8FA0",
+      "green": "#78C08A",
+      "orange": "#EC9463",
+      "red": "#E57F6D",
+      "indigo": "#909FDC",
+      "gray": "#9C8E80"
+    }
+  },
+  "syntax": {
+    "light": {
+      "number": "#7052B8",
+      "comment": "#857869",
+      "function": "#247AA3",
+      "type": "#944D1F",
+      "decorator": "#7A42BD",
+      "property": "#5B4A8A",
+      "regexp": "#B0532C"
+    },
+    "dark": {
+      "number": "#BDA1F5",
+      "comment": "#8F8073",
+      "function": "#66C9ED",
+      "type": "#DE9163",
+      "decorator": "#C7A3F5",
+      "property": "#C9B0E6",
+      "regexp": "#F09070"
+    }
+  },
+  "roles": {
+    "light": {
+      "windowBackground": {
+        "group": "paper",
+        "L": 0.9858,
+        "C": 0.00587,
+        "dH": 3.298
+      },
+      "sidebarBackground": {
+        "group": "paper",
+        "L": 0.98079,
+        "C": 0.01342,
+        "dH": 6.795
+      },
+      "sidebarShelf": {
+        "group": "paper",
+        "L": 0.96083,
+        "C": 0.01417,
+        "dH": 1.594
+      },
+      "panelBackground": {
+        "group": "paper",
+        "L": 0.99787,
+        "C": 0,
+        "dH": 0
+      },
+      "rowSelectedFill": {
+        "group": "paper",
+        "L": 0.88549,
+        "C": 0.01528,
+        "dH": 9.581
+      },
+      "panelMuted": {
+        "group": "paper",
+        "L": 0.95332,
+        "C": 0.00672,
+        "dH": -7.238
+      },
+      "inlineCodeFill": {
+        "group": "paper",
+        "L": 0.94025,
+        "C": 0.00817,
+        "dH": 0.405
+      },
+      "chromeFill": {
+        "group": "paper",
+        "L": 0.95332,
+        "C": 0.00672,
+        "dH": -7.238
+      },
+      "chromeRaised": {
+        "group": "paper",
+        "L": 0.99787,
+        "C": 0,
+        "dH": 0
+      },
+      "border": {
+        "group": "paper",
+        "L": 0.8781,
+        "C": 0.01213,
+        "dH": 3.276
+      },
+      "borderSoft": {
+        "group": "paper",
+        "L": 0.92712,
+        "C": 0.00973,
+        "dH": 5.72
+      },
+      "accent": {
+        "group": "accent",
+        "L": 0.52211,
+        "C": 0.12804,
+        "dH": -10.838
+      },
+      "accentSoft": {
+        "group": "accent",
+        "L": 0.8445,
+        "C": 0.07781,
+        "dH": 11.525
+      },
+      "accentFill": {
+        "group": "accent",
+        "L": 0.78122,
+        "C": 0.12741,
+        "dH": -9.527
+      },
+      "accentFillTop": {
+        "group": "accent",
+        "L": 0.8331,
+        "C": 0.11063,
+        "dH": -5.486
+      },
+      "accentFillBottom": {
+        "group": "accent",
+        "L": 0.73765,
+        "C": 0.15403,
+        "dH": -12.114
+      },
+      "onAccent": {
+        "group": "accent",
+        "L": 0.26639,
+        "C": 0.05543,
+        "dH": -9.481
+      },
+      "success": {
+        "group": "status",
+        "L": 0.46532,
+        "C": 0.09142,
+        "H": 152.78
+      },
+      "danger": {
+        "group": "status",
+        "L": 0.49118,
+        "C": 0.12269,
+        "H": 31.52
+      },
+      "dangerSoft": {
+        "group": "status",
+        "L": 0.77173,
+        "C": 0.074,
+        "H": 43.33
+      },
+      "warning": {
+        "group": "status",
+        "L": 0.47822,
+        "C": 0.09258,
+        "H": 81.87
+      },
+      "warningSoft": {
+        "group": "status",
+        "L": 0.87001,
+        "C": 0.0818,
+        "H": 91.28
+      },
+      "ink": {
+        "group": "ink",
+        "L": 0.23222,
+        "C": 0.00575,
+        "dH": 5.134
+      },
+      "inkSecondary": {
+        "group": "ink",
+        "L": 0.34268,
+        "C": 0.00783,
+        "dH": 5.153
+      },
+      "inkMuted": {
+        "group": "ink",
+        "L": 0.43712,
+        "C": 0.01134,
+        "dH": 11.185
+      },
+      "railInk": {
+        "group": "ink",
+        "L": 0.45596,
+        "C": 0.01363,
+        "dH": 10.075
+      },
+      "shadowInk": {
+        "group": "ink",
+        "L": 0.27846,
+        "C": 0.03517,
+        "dH": 7.964
+      },
+      "scrim": {
+        "group": "fixed",
+        "hex": "#000000",
+        "alpha": 0.26
+      }
+    },
+    "dark": {
+      "windowBackground": {
+        "group": "paper",
+        "L": 0.25339,
+        "C": 0.00622,
+        "dH": 15.81
+      },
+      "sidebarBackground": {
+        "group": "paper",
+        "L": 0.25124,
+        "C": 0.00655,
+        "dH": 15.743
+      },
+      "sidebarShelf": {
+        "group": "paper",
+        "L": 0.22869,
+        "C": 0.00506,
+        "dH": -3.305
+      },
+      "panelBackground": {
+        "group": "paper",
+        "L": 0.283,
+        "C": 0.01038,
+        "dH": 7.552
+      },
+      "rowSelectedFill": {
+        "group": "paper",
+        "L": 0.31572,
+        "C": 0.01057,
+        "dH": 23.483
+      },
+      "panelMuted": {
+        "group": "paper",
+        "L": 0.29827,
+        "C": 0.00783,
+        "dH": 26.439
+      },
+      "inlineCodeFill": {
+        "group": "paper",
+        "L": 0.316,
+        "C": 0.00876,
+        "dH": 15.789
+      },
+      "chromeFill": {
+        "group": "paper",
+        "L": 0.29827,
+        "C": 0.00783,
+        "dH": 26.439
+      },
+      "chromeRaised": {
+        "group": "paper",
+        "L": 0.283,
+        "C": 0.01038,
+        "dH": 7.552
+      },
+      "border": {
+        "group": "paper",
+        "L": 0.38075,
+        "C": 0.01004,
+        "dH": 23.525
+      },
+      "borderSoft": {
+        "group": "paper",
+        "L": 0.31934,
+        "C": 0.00873,
+        "dH": 15.793
+      },
+      "accent": {
+        "group": "accent",
+        "L": 0.77925,
+        "C": 0.12065,
+        "dH": -7.16
+      },
+      "accentSoft": {
+        "group": "accent",
+        "L": 0.65994,
+        "C": 0.09038,
+        "dH": -3.0935
+      },
+      "accentFill": {
+        "group": "accent",
+        "L": 0.78122,
+        "C": 0.12741,
+        "dH": -9.527
+      },
+      "accentFillTop": {
+        "group": "accent",
+        "L": 0.8331,
+        "C": 0.11063,
+        "dH": -5.486
+      },
+      "accentFillBottom": {
+        "group": "accent",
+        "L": 0.73765,
+        "C": 0.15403,
+        "dH": -12.114
+      },
+      "onAccent": {
+        "group": "accent",
+        "L": 0.2208,
+        "C": 0.04655,
+        "dH": -8.58
+      },
+      "success": {
+        "group": "status",
+        "L": 0.74324,
+        "C": 0.12258,
+        "H": 152.07
+      },
+      "danger": {
+        "group": "status",
+        "L": 0.68755,
+        "C": 0.13,
+        "H": 32.85
+      },
+      "dangerSoft": {
+        "group": "status",
+        "L": 0.40872,
+        "C": 0.08047,
+        "H": 32.51
+      },
+      "warning": {
+        "group": "status",
+        "L": 0.80214,
+        "C": 0.12654,
+        "H": 85.64
+      },
+      "warningSoft": {
+        "group": "status",
+        "L": 0.41519,
+        "C": 0.0699,
+        "H": 83.36
+      },
+      "ink": {
+        "group": "ink",
+        "L": 0.93496,
+        "C": 0.00876,
+        "dH": 18.271
+      },
+      "inkSecondary": {
+        "group": "ink",
+        "L": 0.84333,
+        "C": 0.01246,
+        "dH": 19.344
+      },
+      "inkMuted": {
+        "group": "ink",
+        "L": 0.73343,
+        "C": 0.01498,
+        "dH": 17.32
+      },
+      "railInk": {
+        "group": "ink",
+        "L": 0.69787,
+        "C": 0.01516,
+        "dH": 17.316
+      },
+      "shadowInk": {
+        "group": "fixed",
+        "hex": "#000000"
+      },
+      "scrim": {
+        "group": "fixed",
+        "hex": "#000000",
+        "alpha": 0.26
+      }
+    }
+  }
+}

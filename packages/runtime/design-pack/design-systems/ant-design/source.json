@@ -1,0 +1,9 @@
+{
+  "name": "Ant Design",
+  "category": "Open-source system",
+  "license": "MIT",
+  "repo": "ant-design/ant-design",
+  "revision": "d9d01594fa64ff0dec183244702207b82925b3d6",
+  "copyright": "Copyright (c) 2015-present Ant UED, https://xtech.antfin.com/",
+  "note": "Version 6.6.6 (the default branch at this revision; v5 tokens differ only slightly). Seed tokens, size, radius, font, shadow and motion rules, the light and dark algorithms and DESIGN.md read from the repository; the derived palette steps were computed with the generate algorithm of ant-design/ant-design-colors at 89b4a5b7e989b792610087abe855bf4a2fb1d322 (MIT, Copyright (c) 2018-present Ant UED) and the color arithmetic of ant-design/fast-color at c8c556dda85401879815092ec5da865f246b9a9d (MIT, Copyright (c) 2015-present Alipay.com); the ant-design-colors and fast-color licenses follow the Ant Design license in LICENSE. The computed light steps match the values printed in the repository's DESIGN.md. Logos, icons and the Ant Group name are not used; the 80px spacing step, the 13px text step and the section rhythm are Mokun's pairing."
+}

@@ -1,0 +1,97 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Analyse.dc.html": {
+      "h": 3480,
+      "title": "Analyse · gut / hakt / Vergleich / Weg dahin",
+      "w": 1040,
+      "x": 2720,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 960,
+      "title": "Vorher · Leerzustand",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Nachher-Aktiv.dc.html": {
+      "h": 960,
+      "title": "Nachher · Agent sichtbar + DevTools",
+      "w": 1280,
+      "x": 1360,
+      "y": 1360
+    },
+    "Nachher-Leer.dc.html": {
+      "h": 960,
+      "title": "Nachher · Startfläche",
+      "w": 1280,
+      "x": 0,
+      "y": 1360
+    },
+    "Vorher-Aktiv.dc.html": {
+      "h": 960,
+      "title": "Vorher · Agent arbeitet",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "Agent-Cursor.dc.html": {
+      "h": 1720,
+      "title": "Agent-Cursor · Richtungen, Zustände, Spezifikation",
+      "w": 1440,
+      "x": 0,
+      "y": 2720
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-16T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "titleBefore",
+    "titleAfter",
+    "titleCursor"
+  ],
+  "notes": {
+    "titleAfter": {
+      "kind": "title1",
+      "maxW": 2640,
+      "text": "Nachher — Traumversion",
+      "w": 240,
+      "x": 0,
+      "y": 1060
+    },
+    "titleBefore": {
+      "kind": "title1",
+      "maxW": 2640,
+      "text": "Vorher — Mokun heute",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleCursor": {
+      "kind": "title1",
+      "maxW": 2640,
+      "text": "Detail — der Agent-Cursor",
+      "w": 240,
+      "x": 0,
+      "y": 2420
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Vorher-Aktiv.dc.html",
+    "Nachher-Leer.dc.html",
+    "Nachher-Aktiv.dc.html",
+    "Analyse.dc.html",
+    "Agent-Cursor.dc.html"
+  ],
+  "pages": [],
+  "title": "Mokun Browser Pane – Vorher / Nachher"
+}

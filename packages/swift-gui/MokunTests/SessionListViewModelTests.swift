@@ -1,0 +1,54 @@
+import XCTest
+@testable import Mokun
+
+@MainActor
+final class SessionListViewModelTests: XCTestCase {
+    func testCancelPendingWorkAbortsDebouncedLoad() async {
+        let viewModel = SessionListViewModel()
+        viewModel.isLoading = true
+        viewModel.scheduleLoadSessions(apiService: .shared, force: true)
+        viewModel.cancelPendingWork()
+        try? await Task.sleep(for: .milliseconds(220))
+        // Without a connected runtime the load would fail and clear isLoading.
+        // Cancellation must leave the pre-cancel flag alone (flight never ran).
+        XCTAssertTrue(viewModel.isLoading)
+        XCTAssertNil(viewModel.loadError)
+    }
+
+    func testProvisionalSessionAppearsAfterPinnedRows() {
+        let viewModel = SessionListViewModel()
+        viewModel.sessions = [
+            SessionSummary(
+                id: "pinned",
+                title: "Pinned",
+                updatedAt: 1,
+                messageCount: 1,
+                projectName: nil,
+                workspaceRoot: "/projects/alpha",
+                pinnedAt: 2
+            ),
+            SessionSummary(
+                id: "existing",
+                title: "Existing",
+                updatedAt: 1,
+                messageCount: 1,
+                projectName: nil,
+                workspaceRoot: "/projects/alpha"
+            )
+        ]
+
+        viewModel.insertProvisionalSession(id: "fresh", workspaceRoot: "/projects/alpha")
+
+        XCTAssertEqual(viewModel.sessions.map(\.id), ["pinned", "fresh", "existing"])
+        XCTAssertEqual(viewModel.sessions[1].workspaceRoot, "/projects/alpha")
+    }
+
+    func testDisconnectKeepsTheSidebarList() {
+        let viewModel = SessionListViewModel()
+        viewModel.sessions = [
+            SessionSummary(id: "a", title: "Alpha", updatedAt: 1, messageCount: 1, projectName: nil, workspaceRoot: "/projects/alpha")
+        ]
+        viewModel.handleConnectionChange(apiService: .shared, connected: false)
+        XCTAssertEqual(viewModel.sessions.map(\.id), ["a"])
+    }
+}

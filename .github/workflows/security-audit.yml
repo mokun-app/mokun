@@ -1,0 +1,115 @@
+# Known-vulnerability checks for everything Mokun ships.
+#
+# Advisory databases change daily, so a build must not depend on them: this
+# workflow runs every night against main and on every change to a dependency
+# manifest or lockfile. The release gate (Release Readiness) runs the same
+# bundle check once more before shipping.
+
+name: Security Audit
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "packages/*/package.json"
+      - "apps/tauri-gui/package.json"
+      - "apps/tauri-gui/src-tauri/Cargo.toml"
+      - "apps/tauri-gui/src-tauri/Cargo.lock"
+      - "scripts/bundle-*.json"
+      - "scripts/release/check-bundle-freshness.mjs"
+      - "scripts/release/advisory-freshness.mjs"
+      - ".github/workflows/security-audit.yml"
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "packages/*/package.json"
+      - "apps/tauri-gui/package.json"
+      - "apps/tauri-gui/src-tauri/Cargo.toml"
+      - "apps/tauri-gui/src-tauri/Cargo.lock"
+      - "scripts/bundle-*.json"
+      - "scripts/release/check-bundle-freshness.mjs"
+      - "scripts/release/advisory-freshness.mjs"
+      - ".github/workflows/security-audit.yml"
+
+concurrency:
+  group: security-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-bundle:
+    name: Shipped runtime bundle and Node
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+
+      # Audits the shipped tree (scripts/bundle-package-lock.json), fails on
+      # stale accepted advisories and on missed Node security releases.
+      - name: Bundle freshness gate
+        run: node scripts/release/check-bundle-freshness.mjs
+
+  npm-production:
+    name: npm audit (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: runtime
+            args: --workspace packages/runtime
+          - name: cli
+            args: --workspace packages/cli
+          - name: core
+            args: --workspace packages/core
+          - name: tauri web client
+            args: --workspace apps/tauri-gui
+          - name: root
+            args: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+
+      # Fails on high / critical advisories the bundle's audit baseline does
+      # not accept (scripts/bundle-audit-baseline.json, kept honest by the
+      # bundle freshness gate).
+      - name: npm audit
+        run: node scripts/release/npm-audit-gate.mjs ${{ matrix.args }}
+
+  tauri-native:
+    name: Tauri native shell (Rust)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@c509219cf42fba86913069efd0ade2458c59337b # v2
+        with:
+          tool: cargo-audit
+
+      # Fails on vulnerabilities; unmaintained/unsound notices stay warnings.
+      - name: cargo audit
+        working-directory: apps/tauri-gui/src-tauri
+        run: cargo audit

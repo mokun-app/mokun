@@ -1,0 +1,35 @@
+{
+  "colors": {
+    "#f5f7fa": "bg",
+    "#ffffff": "surface",
+    "#0e1322": "fg",
+    "#5a647a": "muted",
+    "#e2e6ee": "border",
+    "#c8cfdb": "color-mix(in oklab, var(--border), var(--fg) 12%)",
+    "#4a36e3": "accent",
+    "#ece8ff": "color-mix(in oklch, var(--surface), var(--accent) 10%)",
+    "#b8741a": "warn",
+    "#1f8a5a": "success",
+    "#f8fafd": "color-mix(in oklab, var(--surface), var(--bg) 40%)",
+    "#8473ff": "oklch(from var(--accent) calc(l + 0.12) c h)"
+  },
+  "fonts": {
+    "Charter": "display",
+    "-apple-system": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".pill.draft": {
+      "var(--accent)": "system(color-mix(in oklab, var(--accent), color(from color-mix(in oklch, var(--surface), var(--accent) 10%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 30%), accent)"
+    },
+    ".story-num": {
+      "var(--accent)": "system(color-mix(in oklab, var(--accent), color(from color-mix(in oklch, var(--surface), var(--accent) 10%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 30%), accent)"
+    },
+    ".step .badge": {
+      "var(--accent)": "system(color-mix(in oklab, var(--accent), color(from color-mix(in oklch, var(--surface), var(--accent) 10%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 30%), accent)"
+    },
+    ".quote .author": {
+      "color": "system(color-mix(in oklab, var(--muted), color(from color-mix(in oklch, var(--surface), var(--accent) 10%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 30%), muted)"
+    }
+  }
+}

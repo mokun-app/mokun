@@ -1,0 +1,30 @@
+import { AmbientInputStore } from "./ambient-inputs.js";
+import { ContextSourceRegistry } from "./registry.js";
+import { createDateContextSource } from "./sources/date.js";
+import { createEnvContextSource } from "./sources/env.js";
+import { createInstructionsContextSource } from "./sources/instructions.js";
+import { createPersonalizationContextSource } from "./sources/personalization.js";
+import { createSkillCatalogContextSource } from "./sources/skill-catalog.js";
+import { createFolderContextSource } from "./sources/folder.js";
+import { createDesignSystemContextSource } from "./sources/design-system.js";
+
+/**
+ * Default ambient ContextSource set:
+ * env + instructions + personalization (baseline) · date + skill-catalog + folder + design-system (history).
+ * The surface operating contract is part of the system prompt (`mode-reminder.ts`).
+ * Loaded skill **bodies** are conversation content (`skills/skill-history.ts`), not a source.
+ */
+export function createDefaultContextSourceRegistry(
+  store: AmbientInputStore = new AmbientInputStore()
+): ContextSourceRegistry {
+  return new ContextSourceRegistry()
+    .register(createEnvContextSource(store))
+    .register(createInstructionsContextSource(store))
+    .register(createPersonalizationContextSource(store))
+    .register(createDateContextSource(store))
+    .register(createSkillCatalogContextSource(store))
+    .register(createFolderContextSource(store))
+    .register(createDesignSystemContextSource(store));
+}
+
+export { AmbientInputStore };

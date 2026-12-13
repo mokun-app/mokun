@@ -1,0 +1,380 @@
+import XCTest
+@testable import Mokun
+
+@MainActor
+private final class FakeScreen: TerminalScreen {
+    var fed: [String] = []
+    var notes: [String] = []
+    var resets = 0
+    var focuses = 0
+    var size: (cols: Int, rows: Int)? = nil
+    var onInput: ((String) -> Void)?
+    var onResize: ((_ cols: Int, _ rows: Int) -> Void)?
+
+    func feed(_ text: String) { fed.append(text) }
+    func note(_ text: String) { notes.append(text) }
+    func reset() { resets += 1 }
+    func focus() { focuses += 1 }
+}
+
+@MainActor
+private final class FakeShell: InspectorShellTaskRunning {
+    var startResult = InspectorShellTaskStart(success: true, taskId: "t1", error: nil)
+    var startThrows = false
+    /// Delays the answer to `startInspectorShellTask` until `releaseStart()`.
+    var holdStart = false
+    private var startGate: CheckedContinuation<Void, Never>?
+    var starts: [(cols: Int, rows: Int)] = []
+    var reads: [InspectorShellTaskRead] = []
+    var readOffsets: [Int] = []
+    var readWaits: [Int] = []
+    var readThrows = false
+    var writes: [String] = []
+    /// Holds each write until released, to model a request in flight.
+    var holdWrites = false
+    private var writeGates: [CheckedContinuation<Void, Never>] = []
+    var resizes: [(String, Int, Int)] = []
+    var kills: [String] = []
+
+    struct Unavailable: Error {}
+
+    func startInspectorShellTask(cols: Int, rows: Int) async throws -> InspectorShellTaskStart {
+        starts.append((cols, rows))
+        if startThrows { throw Unavailable() }
+        if holdStart { await withCheckedContinuation { startGate = $0 } }
+        return startResult
+    }
+
+    func releaseStart() {
+        startGate?.resume()
+        startGate = nil
+    }
+
+    /// A long poll: with nothing to say it waits until the session cancels it.
+    func readInspectorShellTask(_ taskId: String, offset: Int, waitMs: Int) async throws -> InspectorShellTaskRead {
+        readOffsets.append(offset)
+        readWaits.append(waitMs)
+        if readThrows { throw Unavailable() }
+        if reads.isEmpty {
+            try await Task.sleep(for: .seconds(60))
+            return Self.running("")
+        }
+        return reads.removeFirst()
+    }
+
+    func writeInspectorShellTask(_ taskId: String, input: String) async throws -> Bool {
+        writes.append(input)
+        if holdWrites { await withCheckedContinuation { writeGates.append($0) } }
+        return true
+    }
+
+    func releaseWrite() {
+        guard !writeGates.isEmpty else { return }
+        writeGates.removeFirst().resume()
+    }
+
+    func killInspectorShellTask(_ taskId: String) async throws -> Bool {
+        kills.append(taskId)
+        return true
+    }
+
+    func resizeInspectorShellTask(_ taskId: String, cols: Int, rows: Int) async throws -> Bool {
+        resizes.append((taskId, cols, rows))
+        return true
+    }
+
+    func listInspectorShellTasks() async throws -> [InspectorShellTaskItem] { [] }
+
+    static func running(_ output: String) -> InspectorShellTaskRead {
+        InspectorShellTaskRead(success: true, status: "running", output: output, exitCode: nil, signal: nil, error: nil)
+    }
+
+    static func exited(_ output: String, code: Int) -> InspectorShellTaskRead {
+        InspectorShellTaskRead(success: true, status: "completed", output: output, exitCode: code, signal: nil, error: nil)
+    }
+}
+
+@MainActor
+final class TerminalSessionTests: XCTestCase {
+    private func makeSession(
+        _ shell: FakeShell,
+        screen: FakeScreen = FakeScreen(),
+        configure: Bool = true
+    ) -> (TerminalSession, FakeScreen) {
+        let session = TerminalSession(shell: shell)
+        session.attach(screen: screen)
+        if configure { session.configure(workspaceRoot: "/tmp/project") }
+        return (session, screen)
+    }
+
+    func testOpensTheLoginShellAtTheScreensSizeAndShowsRawOutput() async {
+        let shell = FakeShell()
+        shell.reads = [FakeShell.running("héllo 👋\r\n\u{1B}[32mok\u{1B}[0m\r\n"), FakeShell.exited("bye\r\n", code: 0)]
+        let screen = FakeScreen()
+        screen.size = (100, 30)
+        let (session, _) = makeSession(shell, screen: screen)
+
+        await waitUntil { session.hasExited }
+
+        XCTAssertEqual(shell.starts.count, 1)
+        XCTAssertEqual(shell.starts.first?.cols, 100)
+        XCTAssertEqual(shell.starts.first?.rows, 30)
+        // Escape sequences reach the screen untouched.
+        XCTAssertEqual(screen.fed, ["héllo 👋\r\n\u{1B}[32mok\u{1B}[0m\r\n", "bye\r\n"])
+        XCTAssertEqual(screen.notes, ["shell exited with code 0"])
+        // The second read starts after the first chunk in JS string units.
+        XCTAssertEqual(shell.readOffsets, [0, "héllo 👋\r\n\u{1B}[32mok\u{1B}[0m\r\n".utf16.count])
+        XCTAssertTrue(shell.readWaits.allSatisfy { $0 == TerminalSession.readWaitMs })
+    }
+
+    func testFollowsTheRuntimesAbsoluteNextOffset() async {
+        let shell = FakeShell()
+        var skipped = FakeShell.running("head\r\n…[omitted]…\r\ntail\r\n")
+        skipped.nextOffset = 500_000
+        shell.reads = [skipped, FakeShell.exited("", code: 0)]
+        let (session, _) = makeSession(shell)
+
+        await waitUntil { session.hasExited }
+
+        XCTAssertEqual(shell.readOffsets, [0, 500_000])
+    }
+
+    func testTypedKeysGoOutRawAndInOrder() async {
+        let shell = FakeShell()
+        shell.holdWrites = true
+        let (session, screen) = makeSession(shell)
+        await waitUntil { session.phase == .running }
+
+        screen.onInput?("l")
+        await waitUntil { shell.writes.count == 1 }
+        screen.onInput?("s")
+        screen.onInput?("\u{1B}[A")
+        shell.releaseWrite()
+        await waitUntil { shell.writes.count == 2 }
+
+        // Nothing is added to the keys, and what was typed during a write
+        // follows as one chunk.
+        XCTAssertEqual(shell.writes, ["l", "s\u{1B}[A"])
+        shell.releaseWrite()
+        session.stop()
+    }
+
+    func testKeysTypedWhileTheShellStartsAreSentOnceItRuns() async {
+        let shell = FakeShell()
+        shell.holdStart = true
+        let (session, screen) = makeSession(shell)
+        await waitUntil { shell.starts.count == 1 }
+
+        screen.onInput?("echo hi")
+        XCTAssertTrue(shell.writes.isEmpty)
+        shell.releaseStart()
+        await waitUntil { !shell.writes.isEmpty }
+
+        XCTAssertEqual(shell.writes, ["echo hi"])
+        session.stop()
+    }
+
+    func testForwardsResizesAndAppliesOneThatHappenedWhileStarting() async {
+        let shell = FakeShell()
+        shell.holdStart = true
+        let (session, screen) = makeSession(shell)
+        await waitUntil { shell.starts.count == 1 }
+        XCTAssertEqual(shell.starts.first?.cols, TerminalSession.columns)
+
+        screen.onResize?(132, 40)
+        shell.releaseStart()
+        await waitUntil { !shell.resizes.isEmpty }
+        XCTAssertEqual(shell.resizes.first?.0, "t1")
+        XCTAssertEqual(shell.resizes.first?.1, 132)
+        XCTAssertEqual(shell.resizes.first?.2, 40)
+
+        screen.onResize?(90, 20)
+        await waitUntil { shell.resizes.count == 2 }
+        XCTAssertEqual(shell.resizes.last?.1, 90)
+        session.stop()
+    }
+
+    func testExitStaysOnScreenAndRestartOpensANewShellInTheSameScreen() async {
+        let shell = FakeShell()
+        shell.reads = [FakeShell.exited("logout\r\n", code: 130)]
+        let (session, screen) = makeSession(shell)
+        await waitUntil { session.hasExited }
+        XCTAssertEqual(screen.notes, ["shell exited with code 130"])
+        XCTAssertEqual(session.phase, .exited("shell exited with code 130"))
+
+        shell.startResult = InspectorShellTaskStart(success: true, taskId: "t2", error: nil)
+        session.restart()
+        await waitUntil { session.phase == .running }
+
+        XCTAssertEqual(shell.starts.count, 2)
+        // Only the first configure cleared the screen; a restart keeps the scrollback.
+        XCTAssertEqual(screen.resets, 1)
+        // The ended shell is gone already; only a live one is killed.
+        XCTAssertTrue(shell.kills.isEmpty)
+        session.stop()
+        await waitUntil { shell.kills == ["t2"] }
+    }
+
+    func testAnotherWorkspaceIsANewShellInAFreshScreen() async {
+        let shell = FakeShell()
+        let (session, screen) = makeSession(shell)
+        await waitUntil { session.phase == .running }
+
+        session.configure(workspaceRoot: "/tmp/project")
+        XCTAssertEqual(shell.starts.count, 1)
+
+        shell.startResult = InspectorShellTaskStart(success: true, taskId: "t2", error: nil)
+        session.configure(workspaceRoot: "/tmp/other")
+        await waitUntil { shell.kills == ["t1"] && shell.starts.count == 2 }
+
+        XCTAssertEqual(screen.resets, 2)
+        session.stop()
+    }
+
+    func testClosingAMidStartTabKillsTheShellItJustOpened() async {
+        let shell = FakeShell()
+        shell.holdStart = true
+        let (session, _) = makeSession(shell)
+        await waitUntil { shell.starts.count == 1 }
+
+        session.stop()
+        shell.releaseStart()
+        await waitUntil { shell.kills == ["t1"] }
+
+        XCTAssertEqual(shell.kills, ["t1"])
+        XCTAssertEqual(session.phase, .idle)
+    }
+
+    func testStartFailureIsShownInTheTerminal() async {
+        let shell = FakeShell()
+        shell.startResult = InspectorShellTaskStart(success: false, taskId: nil, error: "no pty")
+        let (session, screen) = makeSession(shell)
+
+        await waitUntil { session.hasExited }
+
+        XCTAssertEqual(screen.notes.count, 1)
+        XCTAssertTrue(screen.notes[0].contains("no pty"))
+    }
+
+    func testAShellWhoseReadsKeepFailingIsReportedLost() async {
+        let shell = FakeShell()
+        shell.readThrows = true
+        let (session, screen) = makeSession(shell)
+
+        await waitUntil { session.hasExited }
+
+        XCTAssertEqual(shell.readOffsets.count, TerminalSession.maxReadFailures)
+        XCTAssertEqual(screen.notes, ["lost the connection to the shell"])
+    }
+
+    func testOutputBeforeAScreenExistsIsShownWhenOneIsAttached() async {
+        let shell = FakeShell()
+        shell.reads = [FakeShell.running("early\r\n")]
+        let session = TerminalSession(shell: shell)
+        session.configure(workspaceRoot: "/tmp/project")
+        await waitUntil { shell.readOffsets.count == 2 }
+
+        let screen = FakeScreen()
+        session.attach(screen: screen)
+
+        XCTAssertEqual(screen.fed, ["early\r\n"])
+        session.stop()
+    }
+
+    func testNoWorkspaceNoShell() {
+        let shell = FakeShell()
+        let (session, _) = makeSession(shell, configure: false)
+        session.configure(workspaceRoot: nil)
+        session.configure(workspaceRoot: "")
+        XCTAssertEqual(session.phase, .idle)
+        XCTAssertTrue(shell.starts.isEmpty)
+    }
+
+    func testSwiftTermScreenForwardsKeysAndSizeAndFollowsTheAppearance() {
+        let screen = SwiftTermScreen()
+        var typed: [String] = []
+        var sizes: [String] = []
+        screen.onInput = { typed.append($0) }
+        screen.onResize = { sizes.append("\($0)x\($1)") }
+
+        screen.send(source: screen.terminalView, data: Array("ls\r".utf8)[...])
+        screen.sizeChanged(source: screen.terminalView, newCols: 90, newRows: 20)
+        screen.sizeChanged(source: screen.terminalView, newCols: 0, newRows: 0)
+
+        XCTAssertEqual(typed, ["ls\r"])
+        XCTAssertEqual(sizes, ["90x20"])
+        XCTAssertEqual(screen.size?.cols, 90)
+
+        screen.terminalView.appearance = NSAppearance(named: .darkAqua)
+        TerminalPalette.apply(to: screen.terminalView)
+        let dark = screen.terminalView.nativeBackgroundColor
+        screen.terminalView.appearance = NSAppearance(named: .aqua)
+        TerminalPalette.apply(to: screen.terminalView)
+        XCTAssertNotEqual(dark, screen.terminalView.nativeBackgroundColor)
+    }
+
+    func testTerminalTrafficRidesItsOwnConnectionPool() {
+        let api = MokunAPIService.shared
+        for method in IpcActionLane.terminalMethods {
+            XCTAssertTrue(api.actionSession(for: method) === api.terminalSession, method)
+        }
+        XCTAssertTrue(api.actionSession(for: "sendMessage") === api.session)
+        XCTAssertTrue(IpcActionLane.terminalMethods.isDisjoint(with: IpcActionLane.controlMethods))
+        XCTAssertTrue(IpcActionLane.terminalMethods.isDisjoint(with: IpcActionLane.liveViewMethods))
+        let waitSeconds = TimeInterval(TerminalSession.readWaitMs) / 1000
+        XCTAssertGreaterThan(IpcActionLane.terminalConfiguration().timeoutIntervalForRequest, waitSeconds)
+    }
+
+    func testAShellOfAnotherRuntimeIsNeitherReadNorKilledThere() async {
+        let shell = FakeShell()
+        var runtime = "http://127.0.0.1:1111"
+        let session = TerminalSession(shell: shell, runtimeIdentity: { runtime })
+        let screen = FakeScreen()
+        session.attach(screen: screen)
+        session.configure(workspaceRoot: "/tmp/project-a")
+        await waitUntil { shell.readOffsets.count == 1 }
+
+        runtime = "http://127.0.0.1:2222"
+        session.restart()
+        await waitUntil { shell.starts.count == 2 }
+
+        XCTAssertTrue(shell.kills.isEmpty, "the new runtime does not know the old task")
+    }
+
+    func testASessionThatIsDroppedIsReleased() async {
+        let shell = FakeShell()
+        var session: TerminalSession? = TerminalSession(shell: shell, runtimeIdentity: { "r" })
+        weak var released = session
+        session?.configure(workspaceRoot: "/tmp/project")
+        await waitUntil { shell.readOffsets.count == 1 }
+
+        session = nil
+        await waitUntil { released == nil }
+
+        XCTAssertNil(released, "the read loop must not keep the session alive")
+        await waitUntil { shell.kills == ["t1"] }
+        XCTAssertEqual(shell.kills, ["t1"], "a dropped session ends its shell")
+    }
+
+    func testOutputWithoutAScreenIsBounded() {
+        let shell = FakeShell()
+        let session = TerminalSession(shell: shell, runtimeIdentity: { "r" })
+        let chunk = String(repeating: "x", count: 400_000)
+        for _ in 0..<10 {
+            session.apply(FakeShell.running(chunk))
+        }
+        let screen = FakeScreen()
+        session.attach(screen: screen)
+        XCTAssertLessThanOrEqual(screen.fed.joined().utf16.count, TerminalSession.unshownLimit)
+    }
+
+    func testClipboardWritesFromTheShellNeedARecentKeystroke() {
+        var gate = TerminalClipboardGate()
+        let start = ContinuousClock.now
+        XCTAssertFalse(gate.allowsWrite(byteCount: 10, at: start), "no user input yet")
+        gate.noteUserInput(at: start)
+        XCTAssertTrue(gate.allowsWrite(byteCount: 10, at: start + .seconds(1)))
+        XCTAssertFalse(gate.allowsWrite(byteCount: 10, at: start + .seconds(30)), "idle user")
+        XCTAssertFalse(gate.allowsWrite(byteCount: TerminalClipboardGate.maxBytes + 1, at: start + .seconds(1)))
+    }
+}

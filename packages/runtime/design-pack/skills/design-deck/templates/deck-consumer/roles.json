@@ -1,0 +1,79 @@
+{
+  "colors": {
+    "#0b1524": "bg",
+    "#10203a": "surface",
+    "#ffffff": "fg",
+    "#8ea0b8": "muted",
+    "#1a2c46": "border",
+    "#fb675d": "accent",
+    "#fafafa": "color-mix(in oklab, var(--fg), var(--bg) 4%)",
+    "#19191c": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#6e6e73": "color-mix(in oklab, var(--bg), var(--fg) 58%)",
+    "#e4e4e7": "color-mix(in oklab, var(--fg), var(--bg) 14%)",
+    "#5889fe": "oklch(from var(--accent) l c h)",
+    "#e4dfd7": "color-mix(in oklab, var(--fg), var(--bg) 4%)",
+    "#eee9e0": "color-mix(in oklab, var(--fg), var(--bg) 0%)",
+    "#0f0f0e": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#7c7e84": "color-mix(in oklab, var(--bg), var(--fg) 58%)",
+    "#c7c1b7": "color-mix(in oklab, var(--fg), var(--bg) 14%)",
+    "#52311d": "oklch(from var(--accent) l c h)",
+    "#f1ede2": "color-mix(in oklab, var(--fg), var(--bg) 4%)",
+    "#e7e2d4": "color-mix(in oklab, var(--fg), var(--bg) 9%)",
+    "#171815": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#6e6b62": "color-mix(in oklab, var(--bg), var(--fg) 58%)",
+    "#d6d2c5": "color-mix(in oklab, var(--fg), var(--bg) 14%)",
+    "#0a0a0a": "color-mix(in oklab, var(--bg), var(--fg) 0%)",
+    "#0d0d0b": "oklch(from var(--bg) l c h)",
+    "#18181a": "oklch(from var(--surface) l c h)",
+    "#eae6dd": "oklch(from var(--fg) l c h)",
+    "#a29e95": "oklch(from var(--muted) l c h)",
+    "#2a2a28": "oklch(from var(--border) l c h)",
+    "#c8ff00": "oklch(from var(--accent) l c h)",
+    "#0d3a2b": "oklch(from var(--bg) l c h)",
+    "#124736": "oklch(from var(--surface) l c h)",
+    "#bcd6cd": "oklch(from var(--fg) l c h)",
+    "#789f91": "oklch(from var(--muted) l c h)",
+    "#1d4c3c": "oklch(from var(--border) l c h)",
+    "#e8f615": "oklch(from var(--accent) l c h)",
+    "#c8e0d6": "color-mix(in oklab, var(--fg), var(--bg) 0%)",
+    "#527567": "color-mix(in oklab, var(--bg), var(--fg) 58%)",
+    "#9abbac": "color-mix(in oklab, var(--fg), var(--bg) 14%)",
+    "#111010": "oklch(from var(--bg) l c h)",
+    "#1a1918": "oklch(from var(--surface) l c h)",
+    "#e7e6e2": "oklch(from var(--fg) l c h)",
+    "#827d78": "oklch(from var(--muted) l c h)",
+    "#2a2826": "oklch(from var(--border) l c h)",
+    "#de3f40": "oklch(from var(--accent) l c h)",
+    "#ff8f68": "accent-hover",
+    "#e0af99": "color-mix(in oklab, color-mix(in oklab, var(--accent-hover) 70%, var(--fg)), var(--muted) 28%)",
+    "#c7cff0": "oklch(from color-mix(in oklab, var(--muted) 55%, var(--fg)) l calc(c + 0.03) h)",
+    "#8faad8": "oklch(from color-mix(in oklab, var(--muted) 85%, var(--fg)) l calc(c + 0.035) h)",
+    "#1a0e08": "oklch(from var(--bg) l c h)",
+    "#9ab8d9": "oklch(from color-mix(in oklab, var(--muted) 55%, var(--fg)) l calc(c + 0.015) h)",
+    "#b8c8d6": "oklch(from color-mix(in oklab, var(--muted) 40%, var(--fg)) l calc(c + 0.01) h)"
+  },
+  "fonts": {
+    "Inter Display": "display",
+    "Inter": "body",
+    "Iowan Old Style": "body",
+    "GT Super": "display",
+    "JetBrains Mono": "mono",
+    "Antonio": "body"
+  },
+  "contexts": {
+    ".bh-card.peach [style*=\"color: var(--bg)\"]": {
+      "var(--bg)": "system(on(color-mix(in oklab, var(--card-peach), var(--bg) 78%)), bg)"
+    },
+    "h1 span[style*=\"background: var(--card-peach)\"]": {
+      "var(--bg)": "system(on(color-mix(in oklab, var(--card-peach), var(--bg) 78%)), bg)",
+      "var(--card-peach)": "system(color-mix(in oklab, var(--card-peach), var(--bg) 78%), var(--card-peach))"
+    },
+    "body[data-theme=\"bluehouse\"] .bh-card.peach": {
+      "var(--card-peach)": "system(color-mix(in oklab, var(--card-peach), var(--bg) 78%), var(--card-peach))"
+    },
+    ".bh-card span[style*=\"opacity: 0.8\"]": {
+      "style:opacity": "system(1, 0.8)",
+      "style:color": "fade(fg, 80%, opacity)"
+    }
+  }
+}

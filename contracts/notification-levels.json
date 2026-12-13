@@ -1,0 +1,107 @@
+{
+  "description": "OS notification routing shared by the Mac (MokunUserNotification.swift) and Tauri (domain/attention-notifications.ts) clients. The level is the runtime setting AppSettings.notificationLevel (unknown values read as defaultLevel). A run ends on a sessionActivity row's generating -> not-generating edge; its event comes from the row's outcome (a row that went away was released idle, i.e. completed — failed and blocked chats are kept until seen). Nothing posts while the app is frontmost AND the event's chat is the focused one; a background chat may notify while the app is active.",
+  "levels": ["off", "important", "all"],
+  "defaultLevel": "all",
+  "importance": {
+    "needs_you": "important",
+    "run_failed": "important",
+    "run_completed": "routine"
+  },
+  "outcomeEvents": {
+    "completed": "run_completed",
+    "blocked": "run_failed",
+    "failed": "run_failed",
+    "cancelled": null,
+    "released": "run_completed"
+  },
+  "cases": [
+    {
+      "name": "off silences asks",
+      "event": "needs_you",
+      "level": "off",
+      "appActive": false,
+      "sessionFocused": true,
+      "notify": false
+    },
+    {
+      "name": "off silences failures",
+      "event": "run_failed",
+      "level": "off",
+      "appActive": false,
+      "sessionFocused": false,
+      "notify": false
+    },
+    {
+      "name": "important keeps asks",
+      "event": "needs_you",
+      "level": "important",
+      "appActive": false,
+      "sessionFocused": true,
+      "notify": true
+    },
+    {
+      "name": "important keeps failures",
+      "event": "run_failed",
+      "level": "important",
+      "appActive": false,
+      "sessionFocused": true,
+      "notify": true
+    },
+    {
+      "name": "important drops completions",
+      "event": "run_completed",
+      "level": "important",
+      "appActive": false,
+      "sessionFocused": true,
+      "notify": false
+    },
+    {
+      "name": "all posts completions",
+      "event": "run_completed",
+      "level": "all",
+      "appActive": false,
+      "sessionFocused": true,
+      "notify": true
+    },
+    {
+      "name": "focused chat while frontmost stays quiet",
+      "event": "needs_you",
+      "level": "all",
+      "appActive": true,
+      "sessionFocused": true,
+      "notify": false
+    },
+    {
+      "name": "focused failure while frontmost stays quiet",
+      "event": "run_failed",
+      "level": "all",
+      "appActive": true,
+      "sessionFocused": true,
+      "notify": false
+    },
+    {
+      "name": "background completion while frontmost posts",
+      "event": "run_completed",
+      "level": "all",
+      "appActive": true,
+      "sessionFocused": false,
+      "notify": true
+    },
+    {
+      "name": "background ask while frontmost posts",
+      "event": "needs_you",
+      "level": "important",
+      "appActive": true,
+      "sessionFocused": false,
+      "notify": true
+    },
+    {
+      "name": "background completion respects important",
+      "event": "run_completed",
+      "level": "important",
+      "appActive": true,
+      "sessionFocused": false,
+      "notify": false
+    }
+  ]
+}

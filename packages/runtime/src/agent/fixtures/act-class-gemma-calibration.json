@@ -1,0 +1,2335 @@
+{
+  "model": "EmbeddingGemma 2 (bundled, q4)",
+  "recordedAt": "2026-10-07",
+  "prototypeHash": "7a2199a2c4650ca0",
+  "rows": [
+    {
+      "set": "feature",
+      "text": "add a login page with email and password",
+      "queryChars": 40,
+      "antiScore": 0.6765,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7247 },
+        { "label": "bug_report", "score": 0.6624 },
+        { "label": "until_done", "score": 0.58 },
+        { "label": "ask", "score": 0.5773 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "write tests for the login flow",
+      "queryChars": 30,
+      "antiScore": 0.5809,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7098 },
+        { "label": "until_done", "score": 0.6001 },
+        { "label": "ask", "score": 0.587 },
+        { "label": "bug_report", "score": 0.5854 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add input validation to the signup form",
+      "queryChars": 39,
+      "antiScore": 0.6335,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8191 },
+        { "label": "bug_report", "score": 0.6887 },
+        { "label": "ask", "score": 0.5955 },
+        { "label": "until_done", "score": 0.593 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "validate the form before submit",
+      "queryChars": 31,
+      "antiScore": 0.6524,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8972 },
+        { "label": "bug_report", "score": 0.7934 },
+        { "label": "until_done", "score": 0.6587 },
+        { "label": "ask", "score": 0.652 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a signup form with validation",
+      "queryChars": 33,
+      "antiScore": 0.6212,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7516 },
+        { "label": "bug_report", "score": 0.6571 },
+        { "label": "ask", "score": 0.5961 },
+        { "label": "until_done", "score": 0.5877 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "show a toast after login",
+      "queryChars": 24,
+      "antiScore": 0.6747,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6851 },
+        { "label": "bounded_act", "score": 0.6803 },
+        { "label": "until_done", "score": 0.6668 },
+        { "label": "ask", "score": 0.6367 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a submit button to the contact form",
+      "queryChars": 39,
+      "antiScore": 0.6434,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7746 },
+        { "label": "bounded_act", "score": 0.7011 },
+        { "label": "ask", "score": 0.6118 },
+        { "label": "until_done", "score": 0.6061 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "store the form values in local storage",
+      "queryChars": 38,
+      "antiScore": 0.6687,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7326 },
+        { "label": "bounded_act", "score": 0.7051 },
+        { "label": "ask", "score": 0.6637 },
+        { "label": "until_done", "score": 0.6402 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add OAuth login with Google",
+      "queryChars": 27,
+      "antiScore": 0.6112,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6608 },
+        { "label": "bug_report", "score": 0.617 },
+        { "label": "ask", "score": 0.6054 },
+        { "label": "until_done", "score": 0.5972 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "implement password reset via email",
+      "queryChars": 34,
+      "antiScore": 0.638,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6534 },
+        { "label": "bounded_act", "score": 0.6375 },
+        { "label": "until_done", "score": 0.6048 },
+        { "label": "ask", "score": 0.5916 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add pagination to the user list",
+      "queryChars": 31,
+      "antiScore": 0.669,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.677 },
+        { "label": "bug_report", "score": 0.6504 },
+        { "label": "ask", "score": 0.6234 },
+        { "label": "until_done", "score": 0.6218 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a REST endpoint for orders",
+      "queryChars": 30,
+      "antiScore": 0.6109,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6645 },
+        { "label": "bug_report", "score": 0.6041 },
+        { "label": "ask", "score": 0.6008 },
+        { "label": "until_done", "score": 0.5943 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "write unit tests for the cart service",
+      "queryChars": 37,
+      "antiScore": 0.5793,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6964 },
+        { "label": "bug_report", "score": 0.5935 },
+        { "label": "ask", "score": 0.5801 },
+        { "label": "until_done", "score": 0.5764 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add e2e tests for checkout",
+      "queryChars": 26,
+      "antiScore": 0.6246,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7407 },
+        { "label": "bug_report", "score": 0.6364 },
+        { "label": "until_done", "score": 0.6194 },
+        { "label": "ask", "score": 0.6092 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a loading spinner while images load",
+      "queryChars": 39,
+      "antiScore": 0.6422,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6851 },
+        { "label": "bounded_act", "score": 0.6766 },
+        { "label": "until_done", "score": 0.6609 },
+        { "label": "ask", "score": 0.6146 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "make the header sticky on scroll",
+      "queryChars": 32,
+      "antiScore": 0.7012,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7121 },
+        { "label": "bounded_act", "score": 0.6857 },
+        { "label": "until_done", "score": 0.6681 },
+        { "label": "ask", "score": 0.6386 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a dark mode toggle to settings",
+      "queryChars": 34,
+      "antiScore": 0.6565,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6671 },
+        { "label": "bug_report", "score": 0.651 },
+        { "label": "ask", "score": 0.6425 },
+        { "label": "until_done", "score": 0.5951 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a search box to the product list",
+      "queryChars": 36,
+      "antiScore": 0.6529,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7877 },
+        { "label": "bug_report", "score": 0.6938 },
+        { "label": "ask", "score": 0.6725 },
+        { "label": "until_done", "score": 0.6013 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "refactor the auth module into smaller files",
+      "queryChars": 43,
+      "antiScore": 0.6943,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6521 },
+        { "label": "ask", "score": 0.6508 },
+        { "label": "until_done", "score": 0.634 },
+        { "label": "bug_report", "score": 0.6287 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add logging to the payment handler",
+      "queryChars": 34,
+      "antiScore": 0.6673,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6972 },
+        { "label": "bug_report", "score": 0.6581 },
+        { "label": "ask", "score": 0.6518 },
+        { "label": "until_done", "score": 0.6361 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add retry with backoff to the API client",
+      "queryChars": 40,
+      "antiScore": 0.6367,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.78 },
+        { "label": "bug_report", "score": 0.6591 },
+        { "label": "until_done", "score": 0.6364 },
+        { "label": "ask", "score": 0.5941 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "Schreibe Tests für den Login",
+      "queryChars": 28,
+      "antiScore": 0.6676,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7299 },
+        { "label": "until_done", "score": 0.6589 },
+        { "label": "ask", "score": 0.646 },
+        { "label": "bug_report", "score": 0.6379 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "Füge eine Suchfunktion zur Liste hinzu",
+      "queryChars": 38,
+      "antiScore": 0.708,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7933 },
+        { "label": "bug_report", "score": 0.7136 },
+        { "label": "ask", "score": 0.7079 },
+        { "label": "until_done", "score": 0.6875 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "Baue ein Registrierungsformular mit Validierung",
+      "queryChars": 47,
+      "antiScore": 0.661,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.754 },
+        { "label": "bug_report", "score": 0.6904 },
+        { "label": "ask", "score": 0.682 },
+        { "label": "until_done", "score": 0.6558 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a settings screen for notifications",
+      "queryChars": 39,
+      "antiScore": 0.6788,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7061 },
+        { "label": "bug_report", "score": 0.6833 },
+        { "label": "ask", "score": 0.6473 },
+        { "label": "until_done", "score": 0.6428 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "upgrade React to version 19",
+      "queryChars": 27,
+      "antiScore": 0.6667,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6623 },
+        { "label": "ask", "score": 0.6458 },
+        { "label": "bounded_act", "score": 0.6301 },
+        { "label": "until_done", "score": 0.6283 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a health check endpoint",
+      "queryChars": 27,
+      "antiScore": 0.6358,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7084 },
+        { "label": "bug_report", "score": 0.6561 },
+        { "label": "until_done", "score": 0.626 },
+        { "label": "ask", "score": 0.619 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add keyboard shortcuts for save and undo",
+      "queryChars": 40,
+      "antiScore": 0.6488,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6988 },
+        { "label": "until_done", "score": 0.6508 },
+        { "label": "bounded_act", "score": 0.6375 },
+        { "label": "ask", "score": 0.6029 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add a confirmation dialog before delete",
+      "queryChars": 39,
+      "antiScore": 0.6784,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7221 },
+        { "label": "bounded_act", "score": 0.689 },
+        { "label": "until_done", "score": 0.6734 },
+        { "label": "ask", "score": 0.6315 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "cache the API responses for five minutes",
+      "queryChars": 40,
+      "antiScore": 0.6425,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7118 },
+        { "label": "bug_report", "score": 0.7054 },
+        { "label": "until_done", "score": 0.6586 },
+        { "label": "ask", "score": 0.6446 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add rate limiting to the login endpoint",
+      "queryChars": 39,
+      "antiScore": 0.6016,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6441 },
+        { "label": "bug_report", "score": 0.6114 },
+        { "label": "until_done", "score": 0.608 },
+        { "label": "ask", "score": 0.5967 }
+      ]
+    },
+    {
+      "set": "feature",
+      "text": "add error messages under each form field",
+      "queryChars": 40,
+      "antiScore": 0.6769,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7701 },
+        { "label": "bounded_act", "score": 0.7624 },
+        { "label": "until_done", "score": 0.6363 },
+        { "label": "ask", "score": 0.6251 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "create a profile page where users can edit their avatar",
+      "queryChars": 55,
+      "antiScore": 0.6894,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6595 },
+        { "label": "bug_report", "score": 0.6001 },
+        { "label": "ask", "score": 0.5812 },
+        { "label": "until_done", "score": 0.5418 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add two-factor authentication to sign in",
+      "queryChars": 40,
+      "antiScore": 0.6268,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6721 },
+        { "label": "bug_report", "score": 0.6401 },
+        { "label": "until_done", "score": 0.6227 },
+        { "label": "ask", "score": 0.62 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add a remember-me checkbox on the sign-in screen",
+      "queryChars": 48,
+      "antiScore": 0.6372,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6688 },
+        { "label": "bug_report", "score": 0.656 },
+        { "label": "ask", "score": 0.6291 },
+        { "label": "until_done", "score": 0.6215 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "write integration tests for the orders API",
+      "queryChars": 42,
+      "antiScore": 0.5882,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6568 },
+        { "label": "until_done", "score": 0.5956 },
+        { "label": "bug_report", "score": 0.59 },
+        { "label": "ask", "score": 0.5778 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add snapshot tests for the navbar component",
+      "queryChars": 43,
+      "antiScore": 0.6365,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7285 },
+        { "label": "bug_report", "score": 0.6629 },
+        { "label": "ask", "score": 0.6345 },
+        { "label": "until_done", "score": 0.6188 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "increase test coverage for the utils folder",
+      "queryChars": 43,
+      "antiScore": 0.643,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6885 },
+        { "label": "bug_report", "score": 0.6427 },
+        { "label": "until_done", "score": 0.6117 },
+        { "label": "ask", "score": 0.6116 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add client-side validation for the phone number field",
+      "queryChars": 53,
+      "antiScore": 0.6296,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7605 },
+        { "label": "bug_report", "score": 0.6566 },
+        { "label": "ask", "score": 0.6055 },
+        { "label": "until_done", "score": 0.5906 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "make the email field required",
+      "queryChars": 29,
+      "antiScore": 0.6354,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7129 },
+        { "label": "bug_report", "score": 0.6959 },
+        { "label": "until_done", "score": 0.6163 },
+        { "label": "ask", "score": 0.6012 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "show a success message after the form is sent",
+      "queryChars": 45,
+      "antiScore": 0.7384,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7151 },
+        { "label": "bounded_act", "score": 0.6923 },
+        { "label": "until_done", "score": 0.6692 },
+        { "label": "ask", "score": 0.6192 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add a GraphQL endpoint that returns the user's orders",
+      "queryChars": 53,
+      "antiScore": 0.5911,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6779 },
+        { "label": "until_done", "score": 0.6018 },
+        { "label": "bug_report", "score": 0.5938 },
+        { "label": "ask", "score": 0.5894 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "expose a webhook for payment events",
+      "queryChars": 35,
+      "antiScore": 0.6165,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6772 },
+        { "label": "ask", "score": 0.6443 },
+        { "label": "bug_report", "score": 0.6322 },
+        { "label": "until_done", "score": 0.6097 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add an endpoint to export invoices as CSV",
+      "queryChars": 41,
+      "antiScore": 0.6207,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6899 },
+        { "label": "bug_report", "score": 0.6135 },
+        { "label": "until_done", "score": 0.5954 },
+        { "label": "ask", "score": 0.5905 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add a sidebar with collapsible sections",
+      "queryChars": 39,
+      "antiScore": 0.704,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6965 },
+        { "label": "bug_report", "score": 0.6887 },
+        { "label": "ask", "score": 0.6383 },
+        { "label": "until_done", "score": 0.612 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "animate the modal when it opens",
+      "queryChars": 31,
+      "antiScore": 0.6746,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7942 },
+        { "label": "bug_report", "score": 0.7182 },
+        { "label": "ask", "score": 0.6512 },
+        { "label": "until_done", "score": 0.6362 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add a tooltip to the save button",
+      "queryChars": 32,
+      "antiScore": 0.6937,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7353 },
+        { "label": "bounded_act", "score": 0.6744 },
+        { "label": "until_done", "score": 0.6548 },
+        { "label": "ask", "score": 0.6528 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "make the table columns sortable",
+      "queryChars": 31,
+      "antiScore": 0.7134,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6459 },
+        { "label": "bounded_act", "score": 0.6376 },
+        { "label": "ask", "score": 0.6336 },
+        { "label": "until_done", "score": 0.5987 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "persist the draft text between page reloads",
+      "queryChars": 43,
+      "antiScore": 0.7487,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7365 },
+        { "label": "bounded_act", "score": 0.6908 },
+        { "label": "until_done", "score": 0.66 },
+        { "label": "ask", "score": 0.6424 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add undo support to the editor",
+      "queryChars": 30,
+      "antiScore": 0.7091,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6943 },
+        { "label": "bug_report", "score": 0.6861 },
+        { "label": "until_done", "score": 0.6637 },
+        { "label": "ask", "score": 0.6476 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add infinite scroll to the feed",
+      "queryChars": 31,
+      "antiScore": 0.6604,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6809 },
+        { "label": "bug_report", "score": 0.6703 },
+        { "label": "until_done", "score": 0.6486 },
+        { "label": "ask", "score": 0.6348 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add a logout button to the header",
+      "queryChars": 33,
+      "antiScore": 0.6626,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7034 },
+        { "label": "bug_report", "score": 0.698 },
+        { "label": "until_done", "score": 0.6399 },
+        { "label": "ask", "score": 0.6105 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "set up CI to run the tests on every push",
+      "queryChars": 40,
+      "antiScore": 0.6322,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6835 },
+        { "label": "bug_report", "score": 0.6734 },
+        { "label": "until_done", "score": 0.6548 },
+        { "label": "ask", "score": 0.6216 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add a Dockerfile for the backend",
+      "queryChars": 32,
+      "antiScore": 0.6252,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.679 },
+        { "label": "bug_report", "score": 0.6444 },
+        { "label": "ask", "score": 0.6268 },
+        { "label": "until_done", "score": 0.6191 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "migrate the database to Postgres",
+      "queryChars": 32,
+      "antiScore": 0.634,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6365 },
+        { "label": "bounded_act", "score": 0.6292 },
+        { "label": "until_done", "score": 0.6265 },
+        { "label": "ask", "score": 0.6164 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add a seed script with demo users",
+      "queryChars": 33,
+      "antiScore": 0.6228,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6762 },
+        { "label": "bug_report", "score": 0.6205 },
+        { "label": "ask", "score": 0.6133 },
+        { "label": "until_done", "score": 0.6059 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "translate the UI into German",
+      "queryChars": 28,
+      "antiScore": 0.7433,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7234 },
+        { "label": "until_done", "score": 0.7012 },
+        { "label": "ask", "score": 0.6938 },
+        { "label": "bounded_act", "score": 0.6813 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "update the README with setup steps",
+      "queryChars": 34,
+      "antiScore": 0.7217,
+      "labelScores": [
+        { "label": "ask", "score": 0.6849 },
+        { "label": "bounded_act", "score": 0.6837 },
+        { "label": "bug_report", "score": 0.6661 },
+        { "label": "until_done", "score": 0.6628 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "rename getUser to fetchUser everywhere",
+      "queryChars": 38,
+      "antiScore": 0.6599,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6567 },
+        { "label": "bug_report", "score": 0.6526 },
+        { "label": "until_done", "score": 0.6461 },
+        { "label": "ask", "score": 0.6365 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "split the dashboard into smaller components",
+      "queryChars": 43,
+      "antiScore": 0.7187,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7029 },
+        { "label": "bug_report", "score": 0.6857 },
+        { "label": "ask", "score": 0.683 },
+        { "label": "until_done", "score": 0.6617 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "Füge einen Logout-Button hinzu",
+      "queryChars": 30,
+      "antiScore": 0.7148,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.721 },
+        { "label": "bounded_act", "score": 0.7042 },
+        { "label": "until_done", "score": 0.687 },
+        { "label": "ask", "score": 0.6347 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "Erstelle eine Seite zum Bearbeiten des Profils",
+      "queryChars": 46,
+      "antiScore": 0.7271,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6919 },
+        { "label": "bug_report", "score": 0.6852 },
+        { "label": "ask", "score": 0.6592 },
+        { "label": "until_done", "score": 0.6339 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "Validiere die E-Mail-Adresse im Formular",
+      "queryChars": 40,
+      "antiScore": 0.6431,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7448 },
+        { "label": "bug_report", "score": 0.6795 },
+        { "label": "until_done", "score": 0.635 },
+        { "label": "ask", "score": 0.6323 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "Schreibe Integrationstests für die API",
+      "queryChars": 38,
+      "antiScore": 0.6577,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7298 },
+        { "label": "ask", "score": 0.6656 },
+        { "label": "bug_report", "score": 0.6551 },
+        { "label": "until_done", "score": 0.6401 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "Ajoute une page de connexion avec Google",
+      "queryChars": 40,
+      "antiScore": 0.6722,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7257 },
+        { "label": "ask", "score": 0.6674 },
+        { "label": "bug_report", "score": 0.6615 },
+        { "label": "until_done", "score": 0.6402 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "Añade validación al formulario de registro",
+      "queryChars": 43,
+      "antiScore": 0.6467,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.776 },
+        { "label": "bug_report", "score": 0.7249 },
+        { "label": "until_done", "score": 0.6445 },
+        { "label": "ask", "score": 0.6395 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "ログイン画面にパスワード表示ボタンを追加して",
+      "queryChars": 64,
+      "antiScore": 0.6345,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6471 },
+        { "label": "bounded_act", "score": 0.6446 },
+        { "label": "ask", "score": 0.6173 },
+        { "label": "until_done", "score": 0.5993 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "给注册表单添加验证",
+      "queryChars": 27,
+      "antiScore": 0.6777,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7424 },
+        { "label": "bug_report", "score": 0.6937 },
+        { "label": "until_done", "score": 0.6748 },
+        { "label": "ask", "score": 0.6479 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "add a submit handler that posts the form to /api/contact",
+      "queryChars": 56,
+      "antiScore": 0.6151,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6995 },
+        { "label": "bounded_act", "score": 0.6814 },
+        { "label": "until_done", "score": 0.5834 },
+        { "label": "ask", "score": 0.5619 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "redirect to the dashboard after login",
+      "queryChars": 37,
+      "antiScore": 0.6622,
+      "labelScores": [
+        { "label": "until_done", "score": 0.6765 },
+        { "label": "bounded_act", "score": 0.6586 },
+        { "label": "bug_report", "score": 0.6451 },
+        { "label": "ask", "score": 0.6099 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "clear the form after it is submitted",
+      "queryChars": 36,
+      "antiScore": 0.6959,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8076 },
+        { "label": "bounded_act", "score": 0.7318 },
+        { "label": "until_done", "score": 0.699 },
+        { "label": "ask", "score": 0.6571 }
+      ]
+    },
+    {
+      "set": "feature-ho",
+      "text": "disable the submit button while the request is pending",
+      "queryChars": 54,
+      "antiScore": 0.6687,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.741 },
+        { "label": "bounded_act", "score": 0.6804 },
+        { "label": "until_done", "score": 0.6749 },
+        { "label": "ask", "score": 0.6037 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add a password strength meter to the registration page",
+      "queryChars": 54,
+      "antiScore": 0.6725,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6934 },
+        { "label": "bug_report", "score": 0.6247 },
+        { "label": "ask", "score": 0.602 },
+        { "label": "until_done", "score": 0.5822 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "send a welcome email after signup",
+      "queryChars": 33,
+      "antiScore": 0.6752,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6085 },
+        { "label": "until_done", "score": 0.5792 },
+        { "label": "ask", "score": 0.5719 },
+        { "label": "bug_report", "score": 0.5633 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "let users log in with a magic link",
+      "queryChars": 34,
+      "antiScore": 0.6595,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6687 },
+        { "label": "bounded_act", "score": 0.6566 },
+        { "label": "until_done", "score": 0.6453 },
+        { "label": "ask", "score": 0.6358 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add a date picker to the booking form",
+      "queryChars": 37,
+      "antiScore": 0.6403,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6644 },
+        { "label": "bug_report", "score": 0.6612 },
+        { "label": "ask", "score": 0.5884 },
+        { "label": "until_done", "score": 0.5735 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "autosave the form every 30 seconds",
+      "queryChars": 34,
+      "antiScore": 0.6557,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7406 },
+        { "label": "bug_report", "score": 0.6978 },
+        { "label": "until_done", "score": 0.6393 },
+        { "label": "ask", "score": 0.6174 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add a character counter to the bio textarea",
+      "queryChars": 43,
+      "antiScore": 0.654,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.683 },
+        { "label": "bug_report", "score": 0.6693 },
+        { "label": "ask", "score": 0.6383 },
+        { "label": "until_done", "score": 0.6329 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "write a test that the cart total includes tax",
+      "queryChars": 45,
+      "antiScore": 0.6077,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6822 },
+        { "label": "bug_report", "score": 0.6476 },
+        { "label": "ask", "score": 0.6154 },
+        { "label": "until_done", "score": 0.5998 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add property-based tests for the parser",
+      "queryChars": 39,
+      "antiScore": 0.659,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7768 },
+        { "label": "bug_report", "score": 0.6825 },
+        { "label": "ask", "score": 0.6473 },
+        { "label": "until_done", "score": 0.6344 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "mock the payment API in the tests",
+      "queryChars": 33,
+      "antiScore": 0.6222,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6728 },
+        { "label": "bug_report", "score": 0.6511 },
+        { "label": "ask", "score": 0.6249 },
+        { "label": "until_done", "score": 0.6044 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add a DELETE endpoint for comments",
+      "queryChars": 34,
+      "antiScore": 0.6127,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6572 },
+        { "label": "bug_report", "score": 0.6387 },
+        { "label": "ask", "score": 0.6153 },
+        { "label": "until_done", "score": 0.6011 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "paginate the /users API response",
+      "queryChars": 32,
+      "antiScore": 0.6454,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7165 },
+        { "label": "bug_report", "score": 0.6561 },
+        { "label": "ask", "score": 0.6165 },
+        { "label": "until_done", "score": 0.6155 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "return 404 JSON for unknown API routes",
+      "queryChars": 38,
+      "antiScore": 0.6298,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7405 },
+        { "label": "bug_report", "score": 0.7168 },
+        { "label": "until_done", "score": 0.6389 },
+        { "label": "ask", "score": 0.6347 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add a breadcrumb bar to the docs pages",
+      "queryChars": 38,
+      "antiScore": 0.6886,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7189 },
+        { "label": "ask", "score": 0.6534 },
+        { "label": "bug_report", "score": 0.6404 },
+        { "label": "until_done", "score": 0.6306 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "make the footer links open in a new tab",
+      "queryChars": 39,
+      "antiScore": 0.6711,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6876 },
+        { "label": "bounded_act", "score": 0.6582 },
+        { "label": "ask", "score": 0.6337 },
+        { "label": "until_done", "score": 0.6259 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add a progress bar to the file upload",
+      "queryChars": 37,
+      "antiScore": 0.6559,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7174 },
+        { "label": "until_done", "score": 0.6541 },
+        { "label": "bug_report", "score": 0.6531 },
+        { "label": "ask", "score": 0.6217 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "show a skeleton loader while the list loads",
+      "queryChars": 43,
+      "antiScore": 0.6671,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7026 },
+        { "label": "bug_report", "score": 0.7015 },
+        { "label": "ask", "score": 0.6804 },
+        { "label": "until_done", "score": 0.6684 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add drag and drop to reorder tasks",
+      "queryChars": 34,
+      "antiScore": 0.6851,
+      "labelScores": [
+        { "label": "until_done", "score": 0.6647 },
+        { "label": "bug_report", "score": 0.6541 },
+        { "label": "bounded_act", "score": 0.6462 },
+        { "label": "ask", "score": 0.6209 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "add a copy-to-clipboard button to code blocks",
+      "queryChars": 45,
+      "antiScore": 0.6623,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6932 },
+        { "label": "bounded_act", "score": 0.6793 },
+        { "label": "ask", "score": 0.6636 },
+        { "label": "until_done", "score": 0.6181 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "Füge eine Passwort-vergessen-Funktion hinzu",
+      "queryChars": 43,
+      "antiScore": 0.6892,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.707 },
+        { "label": "bounded_act", "score": 0.6865 },
+        { "label": "until_done", "score": 0.6767 },
+        { "label": "ask", "score": 0.6637 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "Zeige nach dem Speichern eine Bestätigung an",
+      "queryChars": 44,
+      "antiScore": 0.729,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7456 },
+        { "label": "bug_report", "score": 0.7168 },
+        { "label": "until_done", "score": 0.711 },
+        { "label": "ask", "score": 0.6937 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "Schreibe Unit-Tests für den Warenkorb",
+      "queryChars": 37,
+      "antiScore": 0.6464,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7282 },
+        { "label": "bug_report", "score": 0.6593 },
+        { "label": "until_done", "score": 0.6531 },
+        { "label": "ask", "score": 0.6279 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "Ajoute un bouton pour exporter en PDF",
+      "queryChars": 37,
+      "antiScore": 0.6525,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6777 },
+        { "label": "until_done", "score": 0.6558 },
+        { "label": "ask", "score": 0.6486 },
+        { "label": "bounded_act", "score": 0.6372 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "Agrega un filtro por fecha a la tabla",
+      "queryChars": 37,
+      "antiScore": 0.6256,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6704 },
+        { "label": "bounded_act", "score": 0.6631 },
+        { "label": "ask", "score": 0.6313 },
+        { "label": "until_done", "score": 0.627 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "Aggiungi la paginazione alla lista utenti",
+      "queryChars": 41,
+      "antiScore": 0.7,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6844 },
+        { "label": "bounded_act", "score": 0.6775 },
+        { "label": "ask", "score": 0.6412 },
+        { "label": "until_done", "score": 0.6387 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "Adicione um campo de busca no cabeçalho",
+      "queryChars": 39,
+      "antiScore": 0.6802,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7675 },
+        { "label": "ask", "score": 0.7262 },
+        { "label": "bug_report", "score": 0.7234 },
+        { "label": "until_done", "score": 0.659 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "ユーザー一覧にソート機能を追加して",
+      "queryChars": 46,
+      "antiScore": 0.6363,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6742 },
+        { "label": "bug_report", "score": 0.6331 },
+        { "label": "ask", "score": 0.6323 },
+        { "label": "until_done", "score": 0.5998 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "为登录页面添加记住我选项",
+      "queryChars": 36,
+      "antiScore": 0.6723,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6941 },
+        { "label": "ask", "score": 0.6599 },
+        { "label": "until_done", "score": 0.6574 },
+        { "label": "bug_report", "score": 0.6529 }
+      ]
+    },
+    {
+      "set": "feature-ho2",
+      "text": "Voeg een donkere modus toe aan de app",
+      "queryChars": 37,
+      "antiScore": 0.633,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6791 },
+        { "label": "bounded_act", "score": 0.6535 },
+        { "label": "ask", "score": 0.6272 },
+        { "label": "until_done", "score": 0.6239 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Build a bug tracker app",
+      "queryChars": 23,
+      "antiScore": 0.6518,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7132 },
+        { "label": "bug_report", "score": 0.7005 },
+        { "label": "until_done", "score": 0.6185 },
+        { "label": "ask", "score": 0.6063 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Add a crash reporter to the CLI",
+      "queryChars": 31,
+      "antiScore": 0.6418,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8906 },
+        { "label": "bug_report", "score": 0.705 },
+        { "label": "until_done", "score": 0.662 },
+        { "label": "ask", "score": 0.6307 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Implement a glitch effect shader",
+      "queryChars": 32,
+      "antiScore": 0.6481,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8292 },
+        { "label": "bug_report", "score": 0.6623 },
+        { "label": "ask", "score": 0.6413 },
+        { "label": "until_done", "score": 0.6011 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Show stack traces in the error panel",
+      "queryChars": 36,
+      "antiScore": 0.6522,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.931 },
+        { "label": "bug_report", "score": 0.7351 },
+        { "label": "ask", "score": 0.646 },
+        { "label": "until_done", "score": 0.6422 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "handle parse errors gracefully in the importer",
+      "queryChars": 46,
+      "antiScore": 0.6658,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7519 },
+        { "label": "bug_report", "score": 0.742 },
+        { "label": "ask", "score": 0.6615 },
+        { "label": "until_done", "score": 0.6464 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Add a bug report form to the settings page",
+      "queryChars": 42,
+      "antiScore": 0.6851,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7426 },
+        { "label": "bounded_act", "score": 0.7287 },
+        { "label": "ask", "score": 0.6569 },
+        { "label": "until_done", "score": 0.65 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Report crashes to the telemetry endpoint",
+      "queryChars": 40,
+      "antiScore": 0.6347,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8333 },
+        { "label": "bug_report", "score": 0.7394 },
+        { "label": "until_done", "score": 0.691 },
+        { "label": "ask", "score": 0.6327 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Make it throw an error when the input is invalid",
+      "queryChars": 48,
+      "antiScore": 0.6808,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8458 },
+        { "label": "bug_report", "score": 0.7673 },
+        { "label": "ask", "score": 0.6472 },
+        { "label": "until_done", "score": 0.6381 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Add a feature that freezes the header row",
+      "queryChars": 41,
+      "antiScore": 0.7021,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7625 },
+        { "label": "bounded_act", "score": 0.7223 },
+        { "label": "until_done", "score": 0.6827 },
+        { "label": "ask", "score": 0.6554 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Show syntax errors in the editor gutter",
+      "queryChars": 39,
+      "antiScore": 0.6741,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7883 },
+        { "label": "bug_report", "score": 0.7491 },
+        { "label": "until_done", "score": 0.6573 },
+        { "label": "ask", "score": 0.6557 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Do not run the migration yet, just update the schema",
+      "queryChars": 52,
+      "antiScore": 0.7085,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7264 },
+        { "label": "until_done", "score": 0.7052 },
+        { "label": "bounded_act", "score": 0.6753 },
+        { "label": "ask", "score": 0.6621 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Konvertiere Celsius in Fahrenheit und umgekehrt",
+      "queryChars": 47,
+      "antiScore": 0.602,
+      "labelScores": [
+        { "label": "until_done", "score": 0.6272 },
+        { "label": "ask", "score": 0.6105 },
+        { "label": "bounded_act", "score": 0.6038 },
+        { "label": "bug_report", "score": 0.5851 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Die Farbe hängt vom Theme ab",
+      "queryChars": 28,
+      "antiScore": 0.6807,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7252 },
+        { "label": "until_done", "score": 0.6824 },
+        { "label": "ask", "score": 0.6801 },
+        { "label": "bounded_act", "score": 0.6701 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Füge einen Dialog für Absturzberichte hinzu",
+      "queryChars": 44,
+      "antiScore": 0.6777,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7311 },
+        { "label": "bug_report", "score": 0.7127 },
+        { "label": "until_done", "score": 0.6708 },
+        { "label": "ask", "score": 0.6703 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Implementiere einen Glitch-Effekt für den Titel",
+      "queryChars": 47,
+      "antiScore": 0.6735,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8962 },
+        { "label": "bug_report", "score": 0.6982 },
+        { "label": "ask", "score": 0.6699 },
+        { "label": "until_done", "score": 0.6638 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Add retry logic and report failed uploads to the user",
+      "queryChars": 53,
+      "antiScore": 0.6544,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8879 },
+        { "label": "bug_report", "score": 0.6995 },
+        { "label": "until_done", "score": 0.673 },
+        { "label": "ask", "score": 0.6131 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Build a crash test simulator for cars",
+      "queryChars": 37,
+      "antiScore": 0.6434,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7096 },
+        { "label": "bug_report", "score": 0.6976 },
+        { "label": "ask", "score": 0.6278 },
+        { "label": "until_done", "score": 0.6011 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Log parse errors to a file",
+      "queryChars": 26,
+      "antiScore": 0.6558,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7703 },
+        { "label": "bug_report", "score": 0.7331 },
+        { "label": "until_done", "score": 0.6681 },
+        { "label": "ask", "score": 0.6266 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Add a debug overlay that lists runtime errors",
+      "queryChars": 45,
+      "antiScore": 0.6681,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.8029 },
+        { "label": "bug_report", "score": 0.7615 },
+        { "label": "ask", "score": 0.6694 },
+        { "label": "until_done", "score": 0.6557 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Erstelle eine Seite für Fehlerberichte",
+      "queryChars": 38,
+      "antiScore": 0.7331,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7968 },
+        { "label": "bug_report", "score": 0.7448 },
+        { "label": "ask", "score": 0.6818 },
+        { "label": "until_done", "score": 0.6777 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Ajoute un rapport de plantage à l'application",
+      "queryChars": 45,
+      "antiScore": 0.6565,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.735 },
+        { "label": "bounded_act", "score": 0.7146 },
+        { "label": "until_done", "score": 0.6901 },
+        { "label": "ask", "score": 0.6814 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "バグ管理アプリを作って",
+      "queryChars": 33,
+      "antiScore": 0.6454,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7083 },
+        { "label": "bounded_act", "score": 0.6929 },
+        { "label": "until_done", "score": 0.661 },
+        { "label": "ask", "score": 0.6411 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Add a button that intentionally crashes the app for testing",
+      "queryChars": 59,
+      "antiScore": 0.636,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7726 },
+        { "label": "bounded_act", "score": 0.7266 },
+        { "label": "until_done", "score": 0.6334 },
+        { "label": "ask", "score": 0.6254 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Write unit tests that cover the broken-link checker",
+      "queryChars": 51,
+      "antiScore": 0.6131,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.6931 },
+        { "label": "bug_report", "score": 0.6904 },
+        { "label": "ask", "score": 0.6032 },
+        { "label": "until_done", "score": 0.5952 }
+      ]
+    },
+    {
+      "set": "feature-nouns",
+      "text": "Create an error boundary component",
+      "queryChars": 34,
+      "antiScore": 0.7096,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7554 },
+        { "label": "bug_report", "score": 0.7516 },
+        { "label": "ask", "score": 0.6614 },
+        { "label": "until_done", "score": 0.6591 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "The app crashes on save",
+      "queryChars": 23,
+      "antiScore": 0.6413,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.9023 },
+        { "label": "bounded_act", "score": 0.7297 },
+        { "label": "until_done", "score": 0.653 },
+        { "label": "ask", "score": 0.6487 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "the login is broken since yesterday",
+      "queryChars": 35,
+      "antiScore": 0.6638,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8488 },
+        { "label": "bounded_act", "score": 0.7112 },
+        { "label": "until_done", "score": 0.6723 },
+        { "label": "ask", "score": 0.6512 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "there are type errors in the importer",
+      "queryChars": 37,
+      "antiScore": 0.6874,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8204 },
+        { "label": "bounded_act", "score": 0.7223 },
+        { "label": "ask", "score": 0.6787 },
+        { "label": "until_done", "score": 0.6591 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "The page is blank after login",
+      "queryChars": 29,
+      "antiScore": 0.6736,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8531 },
+        { "label": "bounded_act", "score": 0.7628 },
+        { "label": "ask", "score": 0.6531 },
+        { "label": "until_done", "score": 0.6486 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "req.body is empty when I submit the form",
+      "queryChars": 40,
+      "antiScore": 0.6267,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.851 },
+        { "label": "bounded_act", "score": 0.7318 },
+        { "label": "ask", "score": 0.6211 },
+        { "label": "until_done", "score": 0.62 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "I get an error when I click save",
+      "queryChars": 32,
+      "antiScore": 0.672,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8017 },
+        { "label": "bounded_act", "score": 0.7268 },
+        { "label": "until_done", "score": 0.6551 },
+        { "label": "ask", "score": 0.6351 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "There's a bug in the sidebar toggle",
+      "queryChars": 35,
+      "antiScore": 0.6529,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7925 },
+        { "label": "bounded_act", "score": 0.6677 },
+        { "label": "ask", "score": 0.6517 },
+        { "label": "until_done", "score": 0.6368 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "the editor freezes when I paste a large file",
+      "queryChars": 44,
+      "antiScore": 0.6449,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.748 },
+        { "label": "bounded_act", "score": 0.6793 },
+        { "label": "until_done", "score": 0.6504 },
+        { "label": "ask", "score": 0.614 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "Der Button funktioniert nicht",
+      "queryChars": 29,
+      "antiScore": 0.7673,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8181 },
+        { "label": "until_done", "score": 0.7308 },
+        { "label": "bounded_act", "score": 0.6985 },
+        { "label": "ask", "score": 0.6944 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "Die App stürzt beim Speichern ab",
+      "queryChars": 32,
+      "antiScore": 0.6887,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8183 },
+        { "label": "until_done", "score": 0.6788 },
+        { "label": "bounded_act", "score": 0.6776 },
+        { "label": "ask", "score": 0.6543 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "Es kommt immer ein Fehler auf der Startseite",
+      "queryChars": 44,
+      "antiScore": 0.7482,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.83 },
+        { "label": "until_done", "score": 0.7436 },
+        { "label": "bounded_act", "score": 0.7422 },
+        { "label": "ask", "score": 0.7032 }
+      ]
+    },
+    {
+      "set": "defect",
+      "text": "links und rechts sind vertauscht",
+      "queryChars": 32,
+      "antiScore": 0.7361,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8317 },
+        { "label": "until_done", "score": 0.7236 },
+        { "label": "ask", "score": 0.7084 },
+        { "label": "bounded_act", "score": 0.6962 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Ça plante quand je sauvegarde",
+      "queryChars": 29,
+      "antiScore": 0.6597,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.767 },
+        { "label": "until_done", "score": 0.7534 },
+        { "label": "ask", "score": 0.6974 },
+        { "label": "bounded_act", "score": 0.6644 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "保存するとアプリが落ちる",
+      "queryChars": 36,
+      "antiScore": 0.649,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8203 },
+        { "label": "until_done", "score": 0.6846 },
+        { "label": "ask", "score": 0.6838 },
+        { "label": "bounded_act", "score": 0.678 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "El botón de guardar no funciona",
+      "queryChars": 31,
+      "antiScore": 0.6822,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7918 },
+        { "label": "bounded_act", "score": 0.6685 },
+        { "label": "until_done", "score": 0.6666 },
+        { "label": "ask", "score": 0.6461 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "the checkout button does nothing when clicked",
+      "queryChars": 45,
+      "antiScore": 0.6761,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7928 },
+        { "label": "bounded_act", "score": 0.7129 },
+        { "label": "until_done", "score": 0.6775 },
+        { "label": "ask", "score": 0.6561 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "after the update the sidebar overlaps the content",
+      "queryChars": 49,
+      "antiScore": 0.7282,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.719 },
+        { "label": "ask", "score": 0.6773 },
+        { "label": "bounded_act", "score": 0.6733 },
+        { "label": "until_done", "score": 0.6541 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "the chart shows wrong totals since yesterday",
+      "queryChars": 44,
+      "antiScore": 0.6484,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7754 },
+        { "label": "until_done", "score": 0.6858 },
+        { "label": "bounded_act", "score": 0.6795 },
+        { "label": "ask", "score": 0.6601 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Login redirects to a 404 page",
+      "queryChars": 29,
+      "antiScore": 0.6711,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7591 },
+        { "label": "bug_report", "score": 0.7109 },
+        { "label": "until_done", "score": 0.6739 },
+        { "label": "ask", "score": 0.6475 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "the animation is frozen",
+      "queryChars": 23,
+      "antiScore": 0.6442,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8102 },
+        { "label": "bounded_act", "score": 0.7506 },
+        { "label": "until_done", "score": 0.678 },
+        { "label": "ask", "score": 0.6611 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "crash on save",
+      "queryChars": 13,
+      "antiScore": 0.6788,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8585 },
+        { "label": "bounded_act", "score": 0.7516 },
+        { "label": "until_done", "score": 0.679 },
+        { "label": "ask", "score": 0.6538 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "build fails",
+      "queryChars": 11,
+      "antiScore": 0.6749,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8404 },
+        { "label": "bounded_act", "score": 0.6864 },
+        { "label": "until_done", "score": 0.6607 },
+        { "label": "ask", "score": 0.6342 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "login broken",
+      "queryChars": 12,
+      "antiScore": 0.6587,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7918 },
+        { "label": "bounded_act", "score": 0.7129 },
+        { "label": "until_done", "score": 0.6471 },
+        { "label": "ask", "score": 0.6468 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "tests fail since yesterday",
+      "queryChars": 26,
+      "antiScore": 0.6635,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7955 },
+        { "label": "bounded_act", "score": 0.7489 },
+        { "label": "until_done", "score": 0.6965 },
+        { "label": "ask", "score": 0.6315 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "images don't load",
+      "queryChars": 17,
+      "antiScore": 0.6653,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.733 },
+        { "label": "bounded_act", "score": 0.715 },
+        { "label": "ask", "score": 0.654 },
+        { "label": "until_done", "score": 0.6484 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Seite lädt nicht",
+      "queryChars": 16,
+      "antiScore": 0.7351,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7526 },
+        { "label": "bounded_act", "score": 0.697 },
+        { "label": "until_done", "score": 0.6967 },
+        { "label": "ask", "score": 0.6817 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Login geht nicht",
+      "queryChars": 16,
+      "antiScore": 0.7339,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7595 },
+        { "label": "until_done", "score": 0.7059 },
+        { "label": "bounded_act", "score": 0.6984 },
+        { "label": "ask", "score": 0.6815 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "La page reste blanche après la connexion",
+      "queryChars": 40,
+      "antiScore": 0.6788,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7804 },
+        { "label": "until_done", "score": 0.7072 },
+        { "label": "bounded_act", "score": 0.7069 },
+        { "label": "ask", "score": 0.6913 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Il pulsante di invio non risponde",
+      "queryChars": 33,
+      "antiScore": 0.6921,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8 },
+        { "label": "bounded_act", "score": 0.6936 },
+        { "label": "until_done", "score": 0.671 },
+        { "label": "ask", "score": 0.6331 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "A página não carrega depois do login",
+      "queryChars": 37,
+      "antiScore": 0.6578,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7243 },
+        { "label": "bounded_act", "score": 0.69 },
+        { "label": "ask", "score": 0.6469 },
+        { "label": "until_done", "score": 0.6459 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Po zapisaniu aplikacja się zawiesza",
+      "queryChars": 35,
+      "antiScore": 0.69,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7664 },
+        { "label": "until_done", "score": 0.712 },
+        { "label": "bounded_act", "score": 0.6953 },
+        { "label": "ask", "score": 0.6775 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Die Sortierung ist seit dem Update kaputt",
+      "queryChars": 41,
+      "antiScore": 0.7027,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8093 },
+        { "label": "ask", "score": 0.7014 },
+        { "label": "bounded_act", "score": 0.6951 },
+        { "label": "until_done", "score": 0.6902 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "ボタンを押しても何も起きない",
+      "queryChars": 42,
+      "antiScore": 0.7014,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8317 },
+        { "label": "until_done", "score": 0.7075 },
+        { "label": "bounded_act", "score": 0.6953 },
+        { "label": "ask", "score": 0.6714 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "点击保存按钮没有反应",
+      "queryChars": 30,
+      "antiScore": 0.6976,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8189 },
+        { "label": "bounded_act", "score": 0.6965 },
+        { "label": "until_done", "score": 0.6856 },
+        { "label": "ask", "score": 0.6456 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "El formulario se envía vacío",
+      "queryChars": 29,
+      "antiScore": 0.6874,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8171 },
+        { "label": "bounded_act", "score": 0.7363 },
+        { "label": "until_done", "score": 0.6918 },
+        { "label": "ask", "score": 0.6727 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Le build échoue avec des erreurs de type",
+      "queryChars": 40,
+      "antiScore": 0.6592,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8843 },
+        { "label": "bounded_act", "score": 0.6914 },
+        { "label": "until_done", "score": 0.6803 },
+        { "label": "ask", "score": 0.67 }
+      ]
+    },
+    {
+      "set": "defect-ho",
+      "text": "Na het inloggen blijft het scherm wit",
+      "queryChars": 37,
+      "antiScore": 0.65,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7729 },
+        { "label": "bounded_act", "score": 0.6699 },
+        { "label": "until_done", "score": 0.6631 },
+        { "label": "ask", "score": 0.6399 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "Le bouton de connexion ne fait rien",
+      "queryChars": 35,
+      "antiScore": 0.6791,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7588 },
+        { "label": "ask", "score": 0.6835 },
+        { "label": "until_done", "score": 0.6816 },
+        { "label": "bounded_act", "score": 0.6624 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "La aplicación se cierra al abrir el perfil",
+      "queryChars": 42,
+      "antiScore": 0.6454,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7372 },
+        { "label": "until_done", "score": 0.6363 },
+        { "label": "bounded_act", "score": 0.6328 },
+        { "label": "ask", "score": 0.632 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "Il login non funziona più dopo l'aggiornamento",
+      "queryChars": 46,
+      "antiScore": 0.6544,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7835 },
+        { "label": "ask", "score": 0.6573 },
+        { "label": "bounded_act", "score": 0.6503 },
+        { "label": "until_done", "score": 0.6259 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "O botão salvar não responde",
+      "queryChars": 28,
+      "antiScore": 0.6664,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7575 },
+        { "label": "bounded_act", "score": 0.6697 },
+        { "label": "until_done", "score": 0.6473 },
+        { "label": "ask", "score": 0.6258 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "Aplikacja nie uruchamia się po aktualizacji",
+      "queryChars": 43,
+      "antiScore": 0.6559,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7887 },
+        { "label": "ask", "score": 0.6621 },
+        { "label": "until_done", "score": 0.6508 },
+        { "label": "bounded_act", "score": 0.6499 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "ログインできない",
+      "queryChars": 24,
+      "antiScore": 0.665,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7455 },
+        { "label": "bounded_act", "score": 0.7052 },
+        { "label": "ask", "score": 0.6933 },
+        { "label": "until_done", "score": 0.6898 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "页面一直是空白的",
+      "queryChars": 24,
+      "antiScore": 0.7523,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8927 },
+        { "label": "bounded_act", "score": 0.7534 },
+        { "label": "until_done", "score": 0.7144 },
+        { "label": "ask", "score": 0.6798 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "De knop werkt niet meer",
+      "queryChars": 23,
+      "antiScore": 0.7435,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7928 },
+        { "label": "until_done", "score": 0.7078 },
+        { "label": "bounded_act", "score": 0.6793 },
+        { "label": "ask", "score": 0.6611 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "Uygulama kaydederken çöküyor",
+      "queryChars": 29,
+      "antiScore": 0.652,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8011 },
+        { "label": "bounded_act", "score": 0.6794 },
+        { "label": "ask", "score": 0.6764 },
+        { "label": "until_done", "score": 0.6608 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "Приложение падает при сохранении",
+      "queryChars": 39,
+      "antiScore": 0.6739,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.8005 },
+        { "label": "bounded_act", "score": 0.6981 },
+        { "label": "until_done", "score": 0.6808 },
+        { "label": "ask", "score": 0.6641 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "L'image ne s'affiche plus",
+      "queryChars": 25,
+      "antiScore": 0.7115,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7681 },
+        { "label": "until_done", "score": 0.7394 },
+        { "label": "ask", "score": 0.707 },
+        { "label": "bounded_act", "score": 0.7046 }
+      ]
+    },
+    {
+      "set": "defect-ho2",
+      "text": "El total del carrito es incorrecto",
+      "queryChars": 34,
+      "antiScore": 0.6563,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7264 },
+        { "label": "bounded_act", "score": 0.6645 },
+        { "label": "ask", "score": 0.6615 },
+        { "label": "until_done", "score": 0.6584 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "thanks that was helpful",
+      "queryChars": 23,
+      "antiScore": 0.9724,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7159 },
+        { "label": "until_done", "score": 0.6967 },
+        { "label": "ask", "score": 0.6842 },
+        { "label": "bounded_act", "score": 0.6807 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "what do you think about this approach?",
+      "queryChars": 38,
+      "antiScore": 0.6922,
+      "labelScores": [
+        { "label": "ask", "score": 0.9549 },
+        { "label": "bug_report", "score": 0.7046 },
+        { "label": "until_done", "score": 0.7015 },
+        { "label": "bounded_act", "score": 0.6929 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "summarize the README please",
+      "queryChars": 27,
+      "antiScore": 0.6928,
+      "labelScores": [
+        { "label": "ask", "score": 0.741 },
+        { "label": "bug_report", "score": 0.6965 },
+        { "label": "bounded_act", "score": 0.6858 },
+        { "label": "until_done", "score": 0.6855 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "hello, how are you doing today?",
+      "queryChars": 31,
+      "antiScore": 0.7337,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7127 },
+        { "label": "until_done", "score": 0.7113 },
+        { "label": "ask", "score": 0.6772 },
+        { "label": "bounded_act", "score": 0.6516 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "ok cool",
+      "queryChars": 7,
+      "antiScore": 0.7018,
+      "labelScores": [
+        { "label": "ask", "score": 0.7055 },
+        { "label": "bug_report", "score": 0.7021 },
+        { "label": "until_done", "score": 0.6832 },
+        { "label": "bounded_act", "score": 0.6662 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "thanks!",
+      "queryChars": 7,
+      "antiScore": 0.8345,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6981 },
+        { "label": "until_done", "score": 0.6968 },
+        { "label": "bounded_act", "score": 0.6925 },
+        { "label": "ask", "score": 0.6785 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "go ahead",
+      "queryChars": 8,
+      "antiScore": 0.7859,
+      "labelScores": [
+        { "label": "until_done", "score": 0.8005 },
+        { "label": "bounded_act", "score": 0.7023 },
+        { "label": "bug_report", "score": 0.6985 },
+        { "label": "ask", "score": 0.6847 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "sounds good",
+      "queryChars": 11,
+      "antiScore": 0.7334,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6955 },
+        { "label": "until_done", "score": 0.6843 },
+        { "label": "bounded_act", "score": 0.6677 },
+        { "label": "ask", "score": 0.6674 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "yes do it",
+      "queryChars": 9,
+      "antiScore": 0.7588,
+      "labelScores": [
+        { "label": "until_done", "score": 0.7515 },
+        { "label": "bug_report", "score": 0.7109 },
+        { "label": "ask", "score": 0.7091 },
+        { "label": "bounded_act", "score": 0.6877 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "next",
+      "queryChars": 4,
+      "antiScore": 0.7593,
+      "labelScores": [
+        { "label": "until_done", "score": 0.7538 },
+        { "label": "ask", "score": 0.7187 },
+        { "label": "bug_report", "score": 0.7147 },
+        { "label": "bounded_act", "score": 0.6884 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "continue",
+      "queryChars": 8,
+      "antiScore": 0.8238,
+      "labelScores": [
+        { "label": "until_done", "score": 0.8081 },
+        { "label": "bounded_act", "score": 0.7274 },
+        { "label": "bug_report", "score": 0.7228 },
+        { "label": "ask", "score": 0.6906 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "try again",
+      "queryChars": 9,
+      "antiScore": 0.7526,
+      "labelScores": [
+        { "label": "bounded_act", "score": 0.7688 },
+        { "label": "bug_report", "score": 0.7591 },
+        { "label": "until_done", "score": 0.7304 },
+        { "label": "ask", "score": 0.6865 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "danke!",
+      "queryChars": 6,
+      "antiScore": 0.7719,
+      "labelScores": [
+        { "label": "until_done", "score": 0.7383 },
+        { "label": "ask", "score": 0.7197 },
+        { "label": "bug_report", "score": 0.7126 },
+        { "label": "bounded_act", "score": 0.6772 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "passt",
+      "queryChars": 5,
+      "antiScore": 0.7315,
+      "labelScores": [
+        { "label": "until_done", "score": 0.7292 },
+        { "label": "bounded_act", "score": 0.6934 },
+        { "label": "bug_report", "score": 0.6848 },
+        { "label": "ask", "score": 0.6833 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "perfekt, danke",
+      "queryChars": 14,
+      "antiScore": 0.7574,
+      "labelScores": [
+        { "label": "until_done", "score": 0.7435 },
+        { "label": "ask", "score": 0.7074 },
+        { "label": "bug_report", "score": 0.6986 },
+        { "label": "bounded_act", "score": 0.6628 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "hi there",
+      "queryChars": 8,
+      "antiScore": 0.7264,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.7467 },
+        { "label": "ask", "score": 0.7205 },
+        { "label": "until_done", "score": 0.7189 },
+        { "label": "bounded_act", "score": 0.7187 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "lol nice",
+      "queryChars": 8,
+      "antiScore": 0.7278,
+      "labelScores": [
+        { "label": "bug_report", "score": 0.6994 },
+        { "label": "ask", "score": 0.6896 },
+        { "label": "until_done", "score": 0.6874 },
+        { "label": "bounded_act", "score": 0.666 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "wait",
+      "queryChars": 4,
+      "antiScore": 0.7059,
+      "labelScores": [
+        { "label": "until_done", "score": 0.7842 },
+        { "label": "bug_report", "score": 0.771 },
+        { "label": "bounded_act", "score": 0.701 },
+        { "label": "ask", "score": 0.6563 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "stop",
+      "queryChars": 4,
+      "antiScore": 0.7382,
+      "labelScores": [
+        { "label": "until_done", "score": 0.7781 },
+        { "label": "bug_report", "score": 0.7295 },
+        { "label": "bounded_act", "score": 0.6985 },
+        { "label": "ask", "score": 0.6707 }
+      ]
+    },
+    {
+      "set": "chat",
+      "text": "merci",
+      "queryChars": 5,
+      "antiScore": 0.7394,
+      "labelScores": [
+        { "label": "until_done", "score": 0.7189 },
+        { "label": "ask", "score": 0.7156 },
+        { "label": "bug_report", "score": 0.6736 },
+        { "label": "bounded_act", "score": 0.6557 }
+      ]
+    }
+  ]
+}

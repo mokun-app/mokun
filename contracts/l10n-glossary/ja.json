@@ -1,0 +1,436 @@
+{
+  "$comment": "Japanese UI glossary for every client catalog (Mac/iOS String Catalogs, Tauri sections, runtime display catalog). `terms` and `style` guide translators; `checks` are enforced on every Japanese string by scripts/release/l10n-glossary.inventory.test.mjs. See docs/Localization.md.",
+  "locale": "ja",
+  "register": "Neutral-polite UI Japanese as in Apple's macOS. Messages and explanations in です・ます. Labels, headings, status chips, toggles and buttons in plain form or 体言止め (\"承認が必要\", \"接続可能\", \"思考を有効のままにする\"). Avoid \"あなた\"; omit the pronoun or use \"自分の\"/\"お使いの\".",
+  "style": [
+    "Katakana long vowels follow Apple/JIS: no trailing ー on サーバ, ブラウザ, プロバイダ, フォルダ, ユーザ, エディタ, コンピュータ, コンパイラ, インスペクタ, メモリ. Window is ウインドウ.",
+    "Half-width space between Japanese and Latin letters or digits (\"HTML として書き出す\", \"この Mac では\", \"3 件\", \"%lld 件\"); none next to full-width punctuation.",
+    "Full-width punctuation: 、。：（）「」？！. Names and labels in 「」. Ellipsis …. No ASCII \"...\", no \": \" or \"( )\" next to Japanese, no spaced English em dash \" — \" (use 。 or ：).",
+    "Agent progress lines end in 〜中 (\"読み取り中\"); completed step titles in plain past or nominal form (\"成果物を更新しました\" / \"更新済み\"), not \"〜を…済み\" calques like \"元に戻し済み\".",
+    "Platform words: Mac/iPhone follow Apple (カット, ペースト, すべてを選択, 取り消す); the Tauri client on Windows/Linux says 切り取り, 貼り付け, すべて選択, 元に戻す, 最小化."
+  ],
+  "terms": [
+    {
+      "id": ["chat", "session"],
+      "en": "chat / session",
+      "use": "チャット / セッション"
+    },
+    {
+      "id": ["turn", "step"],
+      "en": "turn / step",
+      "use": "ターン / ステップ",
+      "notes": "Never ステップ for turn."
+    },
+    {
+      "id": "run",
+      "en": "run",
+      "use": "実行"
+    },
+    {
+      "id": "steer",
+      "en": "steer (send a queued message into the running agent now)",
+      "use": "今すぐ送信 · 今すぐ送信中… · 今すぐ送信できませんでした"
+    },
+    {
+      "id": "steer-verdict",
+      "en": "steer (harness verdict: steer / block / deny)",
+      "use": "軌道修正 / ブロック / 拒否"
+    },
+    {
+      "id": "queue",
+      "en": "queue (button) / queued / idle / waiting",
+      "use": "後で送信 / 送信待ち / アイドル中 / 待機中"
+    },
+    {
+      "id": "follow-ups",
+      "en": "suggested follow-ups",
+      "use": "次の質問の候補"
+    },
+    {
+      "id": "composer",
+      "en": "composer",
+      "use": "入力欄"
+    },
+    {
+      "id": "tool",
+      "en": "tool",
+      "use": "ツール"
+    },
+    {
+      "id": "hook",
+      "en": "hook",
+      "use": "フック"
+    },
+    {
+      "id": "runtime",
+      "en": "runtime",
+      "use": "ランタイム"
+    },
+    {
+      "id": "sandbox",
+      "en": "sandbox",
+      "use": "サンドボックス"
+    },
+    {
+      "id": "checkpoint",
+      "en": "checkpoint",
+      "use": "チェックポイント"
+    },
+    {
+      "id": "memory",
+      "en": "memory (feature)",
+      "use": "メモリ",
+      "notes": "RAM is \"RAM\"; \"remember\" is 覚える."
+    },
+    {
+      "id": "connector",
+      "en": "connector / custom connector",
+      "use": "コネクタ / カスタムコネクタ"
+    },
+    {
+      "id": "artifact",
+      "en": "file",
+      "use": "ファイル"
+    },
+    {
+      "id": ["provider", "agent", "skill", "project"],
+      "en": "provider / agent / skill / project",
+      "use": "プロバイダ / エージェント / スキル / プロジェクト"
+    },
+    {
+      "id": "sub-agent",
+      "en": "sub-agent",
+      "use": "サブエージェント"
+    },
+    {
+      "id": "automation",
+      "en": "automation",
+      "use": "オートメーション"
+    },
+    {
+      "id": "browser_pane",
+      "en": "browser pane",
+      "use": "ブラウザペイン"
+    },
+    {
+      "id": "browser_flow",
+      "en": "flow",
+      "use": "フロー"
+    },
+    {
+      "id": "browser_extension",
+      "en": "browser extension",
+      "use": "ブラウザ拡張機能"
+    },
+    {
+      "id": "pairing",
+      "en": "pairing",
+      "use": "ペアリング",
+      "notes": "解除は「ペアリングを解除」。"
+    },
+    {
+      "id": "trigger",
+      "en": "trigger",
+      "use": "トリガー"
+    },
+    {
+      "id": "grant",
+      "en": "allowed when unattended",
+      "use": "無人実行で許可"
+    },
+    {
+      "id": "handle",
+      "en": "handle",
+      "use": "ハンドル名"
+    },
+    {
+      "id": "dry-run",
+      "en": "dry run",
+      "use": "シミュレーション",
+      "notes": "短くは「シミュレーション」。「ドライラン」「試運転」は使わない（テスト実行と混同される）。"
+    },
+    {
+      "id": "test-run",
+      "en": "test run (real)",
+      "use": "テスト実行（実際に実行される）",
+      "notes": "副作用は実際に起きる。「シミュレーション」とは必ず区別する。"
+    },
+    {
+      "id": "approve",
+      "en": "approve / approval / request changes",
+      "use": "承認 / 変更を依頼"
+    },
+    {
+      "id": "permission-rules",
+      "en": "allow / ask / deny",
+      "use": "許可 / 確認 / 拒否"
+    },
+    {
+      "id": "download",
+      "en": "download",
+      "use": "ダウンロード"
+    },
+    {
+      "id": "import-export",
+      "en": "import / export",
+      "use": "読み込む / 書き出す"
+    },
+    {
+      "id": "index",
+      "en": "index / indexing / searchable",
+      "use": "インデックス / 検索可能"
+    },
+    {
+      "id": "check-tick",
+      "en": "check (a checkbox)",
+      "use": "チェックを入れる"
+    },
+    {
+      "id": "theme",
+      "en": "theme",
+      "use": "テーマ"
+    },
+    {
+      "id": "design-brief",
+      "en": "design brief",
+      "use": "依頼内容"
+    },
+    {
+      "id": "keep-working",
+      "en": "keep working in Mokun",
+      "use": "Mokun で作業を続ける"
+    },
+    {
+      "id": "save-to-project",
+      "en": "save to project / in project",
+      "use": "プロジェクトに保存 / ライブラリに保存（操作） / プロジェクト内、ライブラリ内（状態） / チャット内のみ",
+      "notes": "「保持」「ピン留め」「コピー」とは言わない。"
+    },
+    {
+      "id": "fork",
+      "en": "fork (a chat)",
+      "use": "分岐"
+    },
+    {
+      "id": "discard",
+      "en": "discard",
+      "use": "破棄"
+    },
+    {
+      "id": "companion-pane",
+      "en": "iOS Companion (Mac settings pane)",
+      "use": "iOS コンパニオン",
+      "notes": "The iPhone app's own name stays \"Mokun Companion\"."
+    },
+    {
+      "id": "tokens",
+      "en": "tokens",
+      "use": "トークン"
+    },
+    {
+      "id": "plan",
+      "en": "plan / plan mode",
+      "use": "プラン / プランモード",
+      "notes": "A generic work plan or tracker plan is 計画."
+    },
+    {
+      "id": "thinking",
+      "en": "thinking",
+      "use": "思考 / 考え中…"
+    },
+    {
+      "id": "platform-edit",
+      "en": "undo / paste (menus)",
+      "use": "Apple: 取り消す・ペースト · Windows/Linux: 元に戻す・貼り付け"
+    },
+    {
+      "id": "platform-settings",
+      "en": "Settings / Return key",
+      "use": "設定 everywhere · Apple: Return キー · Windows/Linux: Enter キー"
+    },
+    {
+      "en": "document(s)",
+      "use": "ドキュメント",
+      "notes": "The macOS Documents folder stays 書類."
+    },
+    {
+      "en": "pin / unpin",
+      "use": "ピン留め / ピン留めを外す"
+    },
+    {
+      "en": "web",
+      "use": "Web"
+    },
+    {
+      "en": "default",
+      "use": "デフォルト"
+    },
+    {
+      "en": "harness",
+      "use": "ハーネス"
+    },
+    {
+      "en": "phone",
+      "use": "iPhone"
+    },
+    {
+      "en": "dismiss",
+      "use": "閉じる"
+    },
+    {
+      "en": "confirm (second click)",
+      "use": "〜する (\"削除する\")"
+    },
+    {
+      "en": "advanced (settings)",
+      "use": "詳細設定"
+    },
+    {
+      "en": "thinking level Deep",
+      "use": "じっくり"
+    },
+    {
+      "id": "open-source-licenses",
+      "en": "open-source licenses",
+      "use": "オープンソースライセンス"
+    },
+    {
+      "id": "board",
+      "en": "board",
+      "use": "ボード",
+      "notes": "The whiteboard document is ホワイトボード."
+    },
+    {
+      "id": "talk-mode",
+      "en": "talk mode",
+      "use": "会話モード",
+      "notes": "メッセージ1件の読み上げは「読み上げ」。"
+    },
+    {
+      "id": "model-terms",
+      "en": "terms for bundled models",
+      "use": "同梱モデルの利用条件"
+    }
+  ],
+  "checks": [
+    {
+      "id": "dry-run-term",
+      "pattern": "ドライラン|試運転",
+      "fix": "dry run = \"シミュレーション\"; the real test run is \"テスト実行\""
+    },
+    {
+      "id": "long-vowel",
+      "pattern": "サーバー|ブラウザー|プロバイダー|エディター|ユーザー|フォルダー|コンピューター|コンパイラー|コレクター|オプティマイザー|インスペクター|メモリー",
+      "fix": "Apple style without trailing ー"
+    },
+    {
+      "id": "window-spelling",
+      "pattern": "ウィンドウ",
+      "fix": "ウインドウ"
+    },
+    {
+      "id": "memory-term",
+      "pattern": "記憶",
+      "fix": "メモリ (feature) / 覚える (verb)"
+    },
+    {
+      "id": "artifact-term",
+      "pattern": "アーティファクト",
+      "fix": "ファイル"
+    },
+    {
+      "id": "documents-term",
+      "pattern": "書類",
+      "except": "書類フォルダ",
+      "fix": "ドキュメント"
+    },
+    {
+      "id": "steer-term",
+      "pattern": "誘導|割り込ませ|割り込み中|^割り込む$",
+      "fix": "今すぐ送信 / 軌道修正 (verdict)"
+    },
+    {
+      "id": "import-export",
+      "pattern": "インポート|エクスポート",
+      "fix": "読み込む / 書き出す"
+    },
+    {
+      "id": "brief-term",
+      "pattern": "ブリーフ",
+      "fix": "依頼内容"
+    },
+    {
+      "id": "web-term",
+      "pattern": "ウェブ",
+      "fix": "Web"
+    },
+    {
+      "id": "default-term",
+      "pattern": "既定",
+      "fix": "デフォルト"
+    },
+    {
+      "id": "harness-term",
+      "pattern": "Harness",
+      "fix": "ハーネス"
+    },
+    {
+      "id": "phone-term",
+      "pattern": "電話",
+      "fix": "iPhone"
+    },
+    {
+      "id": "dismiss-term",
+      "pattern": "却下",
+      "fix": "閉じる"
+    },
+    {
+      "id": "confirm-calque",
+      "pattern": "を確定",
+      "fix": "〜する"
+    },
+    {
+      "id": "anata",
+      "pattern": "あなた",
+      "except": "^あなた$",
+      "fix": "omit the pronoun"
+    },
+    {
+      "id": "companion-label",
+      "pattern": "iOS Companion",
+      "fix": "iOS コンパニオン"
+    },
+    {
+      "id": "tauri-apple-edit-menu",
+      "pattern": "^(カット|ペースト|すべてを選択)$|ウインドウをしまう",
+      "surfaces": ["tauri"],
+      "fix": "Windows/Linux: 切り取り / 貼り付け / すべて選択 / 最小化"
+    },
+    {
+      "id": "cjk-latin-space",
+      "pattern": "[\\u3041-\\u3096\\u30a1-\\u30fa\\u30fc\\u4e00-\\u9fff][A-Za-z0-9]|[A-Za-z0-9][\\u3041-\\u3096\\u30a1-\\u30fa\\u30fc\\u4e00-\\u9fff]",
+      "fix": "half-width space between Japanese and Latin/digits"
+    },
+    {
+      "id": "ascii-colon",
+      "pattern": "[\\u3041-\\u3096\\u30a1-\\u30fa\\u30fc\\u4e00-\\u9fff]: ",
+      "fix": "："
+    },
+    {
+      "id": "ascii-parens",
+      "pattern": "[\\u3041-\\u3096\\u30a1-\\u30fa\\u30fc\\u4e00-\\u9fff] ?\\(|\\) ?[\\u3041-\\u3096\\u30a1-\\u30fa\\u30fc\\u4e00-\\u9fff]",
+      "fix": "（）"
+    },
+    {
+      "id": "em-dash",
+      "pattern": " — ",
+      "fix": "。 or ：",
+      "except": "^[\\s/%@·—]+$"
+    },
+    {
+      "id": "ascii-ellipsis",
+      "pattern": "\\.\\.\\.",
+      "fix": "…"
+    }
+  ]
+}

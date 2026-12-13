@@ -1,0 +1,41 @@
+{
+  "colors": {
+    "#f4ede1": "bg",
+    "#2a2a2a": "fg",
+    "#1a1a1a": "fg-2",
+    "#ffffff": "surface",
+    "#9ca3af": "meta",
+    "#e5e7eb": "border",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#fcd34d": "warn",
+    "#fca5a5": "danger",
+    "#a7f3d0": "success",
+    "#a5b4fc": "accent"
+  },
+  "fonts": {
+    "Caveat": "display",
+    "Patrick Hand": "body",
+    "IBM Plex Mono": "mono",
+    "Inter": "body",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".yellow": {
+      "color": "system(warn-on, fg)"
+    },
+    ".peach": {
+      "color": "system(danger-on, fg)"
+    },
+    ".mint": {
+      "color": "system(success-on, fg)"
+    },
+    ".sky": {
+      "color": "system(accent-on, fg)"
+    },
+    ".sticky p": {
+      "opacity": "system(1, 0.85)"
+    }
+  }
+}

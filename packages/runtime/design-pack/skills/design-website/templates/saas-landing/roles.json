@@ -1,0 +1,29 @@
+{
+  "colors": {
+    "#fafaf9": "bg",
+    "#1c1b1a": "fg",
+    "#6b6964": "muted",
+    "#e6e4e0": "border",
+    "#c96442": "accent",
+    "#ffffff": "accent-on"
+  },
+  "fonts": {
+    "-apple-system": "body",
+    "ui-monospace": "mono"
+  },
+  "displaySelectors": [
+    ".logo",
+    ".hero h1",
+    ".feature h3",
+    ".pricing h2",
+    ".tier h3",
+    ".tier .price",
+    ".closing h2"
+  ],
+  "contexts": {
+    ".logos": {
+      "opacity": "system(1, .6)",
+      "color": "fade(fg, 60%, opacity)"
+    }
+  }
+}

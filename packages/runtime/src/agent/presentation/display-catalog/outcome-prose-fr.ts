@@ -1,0 +1,24 @@
+/** Outcome prose in French (display catalog). */
+
+import type { OutcomeProseTable } from "./outcome-prose-en.js";
+
+/** French counts 0 and 1 in the singular. */
+const one = (count: unknown): boolean => Number(count) < 2;
+
+export const OUTCOME_PROSE_FR: OutcomeProseTable = {
+  "outcome.results": (a) => (one(a.count) ? `${a.count} résultat` : `${a.count} résultats`),
+  "outcome.matches": (a) =>
+    one(a.count) ? `${a.count} correspondance` : `${a.count} correspondances`,
+  "outcome.files": (a) => (one(a.count) ? `${a.count} fichier` : `${a.count} fichiers`),
+  "outcome.entries": (a) => (one(a.count) ? `${a.count} entrée` : `${a.count} entrées`),
+  "outcome.errors": (a) => (one(a.count) ? `${a.count} erreur` : `${a.count} erreurs`),
+  "outcome.warnings": (a) =>
+    one(a.count) ? `${a.count} avertissement` : `${a.count} avertissements`,
+  "outcome.findings": (a) => (one(a.count) ? `${a.count} constat` : `${a.count} constats`),
+  "outcome.records": (a) =>
+    one(a.count) ? `${a.count} enregistrement` : `${a.count} enregistrements`,
+  "outcome.pages": (a) => (one(a.count) ? `${a.count} page` : `${a.count} pages`),
+  "outcome.checks_passed": "{passed} sur {total} réussies",
+  "outcome.checks_all_passed": "les {total} réussies",
+  "outcome.exit_code": "sortie {code}"
+};

@@ -1,0 +1,32 @@
+### Product guides
+
+- [Home](Home.md)
+- [Feature catalog](Features.md)
+- [macOS App Guide](GUI-Guide.md)
+- [Knowledge Systems](Knowledge-Systems.md)
+- [Web Engines](Web-Engines.md)
+- [Guardrails](Guardrails.md)
+- [Verification Harness](Verification-Harness.md)
+- [MCP Integration](MCP-Integration.md)
+- [Mokun as an MCP server](Mokun-MCP-Server.md)
+- [Skill System](Skill-System.md)
+- [iOS Companion setup](ios-companion-setup.md)
+
+### Contributors
+
+- [Development](Development.md)
+- [Architecture](Architecture.md)
+- [Code map](Code-Map.md)
+- [Glossary](Glossary.md)
+- [Agent Loop](Agent-Loop.md)
+- [Local-LLM Optimizations](Local-LLM-Optimizations.md)
+- [Reliability](Reliability-Monitoring.md)
+- [Event-loop budget](Event-Loop-Budget.md)
+- [Model identity & capability plane](Model-Identity-Capability-Plane.md)
+- [Harness intentional exceptions](Harness-Intentional-Exceptions.md)
+- [GUI design rules](GUI-Design-Rules.md)
+- [Threat model](Threat-Model.md)
+- [Theming](Theming.md)
+- [Localization](Localization.md)
+- [Environment variables](Environment.md)
+- [License inventory](License-Inventory.md)

@@ -1,0 +1,173 @@
+{
+  "appName": {
+    "message": "Mokun"
+  },
+  "appDescription": {
+    "message": "Mokun アプリが、お使いのブラウザのタブでサインイン済みのまま作業できるようにします。すべてこのコンピュータ内で完結します。"
+  },
+  "badgeConnected": {
+    "message": "Mokun に接続済み"
+  },
+  "connectPageTitle": {
+    "message": "Mokun を接続"
+  },
+  "managePageTitle": {
+    "message": "Mokun の接続"
+  },
+  "manageLink": {
+    "message": "接続"
+  },
+  "connectWants": {
+    "message": "$CLIENT$ が接続を求めています。",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectWarning": {
+    "message": "許可すると、サインイン済みのセッション、Cookie、他のタブやウインドウの内容を含め、ブラウザ全体にアクセスできるようになります。"
+  },
+  "groupsTitle": {
+    "message": "タブグループ"
+  },
+  "tabsTitle": {
+    "message": "タブ"
+  },
+  "groupUnnamed": {
+    "message": "名称未設定のグループ"
+  },
+  "tabUntitled": {
+    "message": "無題"
+  },
+  "selectedNothing": {
+    "message": "何も選択されていません。$CLIENT$ には空白の新しいタブが渡されます。",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "selectedGroup": {
+    "message": "タブグループ 1 個を選択中。"
+  },
+  "selectedTabOne": {
+    "message": "タブ 1 個を選択中。"
+  },
+  "selectedTabsOther": {
+    "message": "タブ $COUNT$ 個を選択中。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pairLabel": {
+    "message": "今後は確認なしで Mokun の接続を許可する"
+  },
+  "allow": {
+    "message": "許可"
+  },
+  "connected": {
+    "message": "$CLIENT$ が接続しました。",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectFailed": {
+    "message": "$CLIENT$ を接続できませんでした。",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "errorRelayMissing": {
+    "message": "このページは、Mokun がブラウザを使おうとするときに Mokun から開かれます。接続は Mokun から開始してください。"
+  },
+  "errorRelayInvalid": {
+    "message": "リレーのアドレスが正しくありません：$URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "ws://example.invalid/"
+      }
+    }
+  },
+  "errorRelayNotLoopback": {
+    "message": "接続できるのはこのコンピュータ（127.0.0.1 または [::1]）のみで、$HOST$ には接続できません。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.invalid"
+      }
+    }
+  },
+  "errorProtocolTooNew": {
+    "message": "このリクエストには、より新しいバージョンのブラウザ拡張機能が必要です（インストール済み：$VERSION$）。更新してください。",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "errorProtocolTooOld": {
+    "message": "お使いの Mokun のバージョンがブラウザ拡張機能に対して古すぎます。Mokun を更新してください。"
+  },
+  "errorRelayUnreachable": {
+    "message": "Mokun から応答がありません。アプリが起動しているか確認してください。"
+  },
+  "errorGroupTaken": {
+    "message": "このタブグループはすでに使用中です。"
+  },
+  "errorTabTaken": {
+    "message": "選択したタブがすでに使用中です。"
+  },
+  "errorRequestClosed": {
+    "message": "リクエストが閉じられました。もう一度お試しください。"
+  },
+  "errorUnsupportedColor": {
+    "message": "このタブグループの色には対応していません。"
+  },
+  "connectionsTitle": {
+    "message": "接続"
+  },
+  "disconnect": {
+    "message": "切断"
+  },
+  "tabCountOne": {
+    "message": "1 個のタブ"
+  },
+  "tabCountOther": {
+    "message": "$COUNT$ 個のタブ",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "nothingConnected": {
+    "message": "接続はありません。"
+  },
+  "pairingTitle": {
+    "message": "ペアリング"
+  },
+  "pairingOn": {
+    "message": "Mokun は確認なしで接続します。"
+  },
+  "pairingOff": {
+    "message": "Mokun は接続前に確認します。"
+  },
+  "revokePairing": {
+    "message": "ペアリングを解除"
+  }
+}

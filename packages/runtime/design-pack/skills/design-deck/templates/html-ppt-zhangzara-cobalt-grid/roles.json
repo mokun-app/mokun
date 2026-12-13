@@ -1,0 +1,23 @@
+{
+  "colors": {
+    "#f0ebde": "bg",
+    "#e6e0ce": "oklch(from var(--bg) calc(l - 0.034) calc(c * 1.38) calc(h + 2))",
+    "#1f2be0": "accent",
+    "#5560e5": "oklch(from var(--accent) calc(l + 0.111) calc(c * 0.77) calc(h + 7))",
+    "#0a0a0a": "oklch(from var(--accent) 0.14 0 h)"
+  },
+  "fonts": {
+    "Hanken Grotesk": "body",
+    "Newsreader": "display",
+    "DM Mono": "mono"
+  },
+  "contexts": {
+    ".s-manifesto .attr .meta-tag": {
+      "opacity": "system(1, 0.78)"
+    },
+    ".s-quote .qattr .role-meta": {
+      "opacity": "system(1, 0.78)",
+      "color": "fade(accent, 78%, opacity)"
+    }
+  }
+}

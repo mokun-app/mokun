@@ -1,0 +1,14 @@
+{
+  "repo": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+  "revision": "9995c50e2310679108a55f5ccd16ba8be9f17c20",
+  "dtype": "q4",
+  "license": "apache-2.0",
+  "note": "On-device reranker for project knowledge (embeddings/local-reranker.ts). Bundle hard-fails when a staged file differs from fileDigests.",
+  "fileDigests": {
+    "config.json": "ea7e71d263350d75f8fd0ad710328e96453be8ce2aa9dfe296000ee1366bb869",
+    "generation_config.json": "64d86df2173901c58389974bde21f7d2ab9eb7d79f35a337753329d39cf265c0",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0",
+    "onnx/model_q4.onnx": "787193952a9aa58374381ec7647b160ac6c200a386dbfc3bc998a3c458081330"
+  }
+}

@@ -1,0 +1,6 @@
+/* Palette and interaction variables come from contracts/palette.json via the generated file. */
+@import "./palette-light.generated.css";
+
+[data-theme="light"] {
+  color-scheme: light;
+}

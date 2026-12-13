@@ -1,0 +1,47 @@
+{
+  "colors": {
+    "#f4f0e8": "bg",
+    "#f8f5ee": "color-mix(in oklab, var(--bg), var(--surface) 55%)",
+    "#ffffff": "surface",
+    "#181715": "fg",
+    "#ddd06a": "accent",
+    "#c9d57a": "color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.116) 0.232 calc(h + 14)) 50%)",
+    "#e4b8cc": "color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.149) 0.12 calc(h - 118)) 50%)",
+    "#e9cbaf": "color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.083) 0.095 calc(h - 39)) 50%)",
+    "#e6a2bc": "oklch(from var(--accent) calc(l - 0.063) 0.09 calc(h - 107))",
+    "#1d1d1d": "color-mix(in oklab, var(--fg), var(--bg) 6%)",
+    "#111111": "color-mix(in oklab, var(--fg), var(--bg) 4%)",
+    "#222222": "color-mix(in oklab, var(--fg), var(--bg) 12%)",
+    "#f5f1ea": "color-mix(in oklab, var(--bg), var(--surface) 20%)"
+  },
+  "fonts": {
+    "Georgia": "display",
+    "Avenir Next": "body"
+  },
+  "contexts": {
+    ".hero": {
+      "color": "system(on(color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.116) 0.232 calc(h + 14)) 50%)), fg)",
+      "--ink": "system(on(color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.116) 0.232 calc(h + 14)) 50%)), fg)",
+      "--ink-soft": "system(color-mix(in srgb, color(from color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.116) 0.232 calc(h + 14)) 50%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 72%, transparent), fade(fg, 72%))"
+    },
+    ".card.pink": {
+      "color": "system(on(color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.149) 0.12 calc(h - 118)) 50%)), fg)",
+      "--ink": "system(on(color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.149) 0.12 calc(h - 118)) 50%)), fg)",
+      "--ink-soft": "system(color-mix(in srgb, color(from color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.149) 0.12 calc(h - 118)) 50%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 72%, transparent), fade(fg, 72%))"
+    },
+    ".card.peach": {
+      "color": "system(on(color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.083) 0.095 calc(h - 39)) 50%)), fg)",
+      "--ink": "system(on(color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.083) 0.095 calc(h - 39)) 50%)), fg)",
+      "--ink-soft": "system(color-mix(in srgb, color(from color-mix(in oklab, var(--bg), oklch(from var(--accent) calc(l - 0.083) 0.095 calc(h - 39)) 50%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 72%, transparent), fade(fg, 72%))"
+    },
+    ".topline": {
+      "var(--ink-soft)": "fade(fg, 72%)"
+    },
+    ".bottom": {
+      "var(--ink-soft)": "fade(fg, 72%)"
+    },
+    ".card .label": {
+      "opacity": "system(1, .8)"
+    }
+  }
+}

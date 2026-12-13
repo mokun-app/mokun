@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "acceptance-contract-merges-forever",
+  "incidentClass": "contract-stability",
+  "description": "Acceptance contract merging continued indefinitely.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "behavior-asserted",
+    "assertions": [
+      "incident-behaviors.test.ts + acceptance-contract.test.ts: a new conversation rebuilds the contract; stale blocking criteria cannot gate unrelated work (§6.4)"
+    ]
+  }
+}

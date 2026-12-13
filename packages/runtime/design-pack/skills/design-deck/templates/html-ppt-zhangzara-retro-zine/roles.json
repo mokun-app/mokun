@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "#c8b99a": "bg",
+    "#1a1a1a": "fg",
+    "#f4efe6": "surface",
+    "#008f4d": "accent",
+    "#00a85d": "accent-hover",
+    "#b8a98a": "color-mix(in oklab, var(--bg), var(--fg) 9%)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "Bebas Neue": "display",
+    "Space Grotesk": "body",
+    "Caveat": "mono"
+  },
+  "contexts": {
+    ".slide-collage .piece-1 h3": {
+      "var(--white)": "accent-on"
+    },
+    ".slide-collage .piece-1 p": {
+      "var(--white)": "accent-on"
+    },
+    ".slide-collage .piece-4 h3": {
+      "var(--green)": "system(bg, accent)"
+    },
+    ".slide-closing .closing-hand": {
+      "var(--green)": "system(bg, accent)"
+    }
+  }
+}

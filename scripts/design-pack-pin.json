@@ -1,0 +1,2276 @@
+{
+  "note": "Curated design pack for the Design tab. Edit the selection (templates with their files / designSystems / craft), then run `npm run design-pack:update-pin` to rewrite fileDigests from the pinned revision. A changed upstream file never ships: staging fails on a digest mismatch. Every template needs an authored GUIDE.md under packages/runtime/design-pack/skills/<skill>/templates/<id>/; upstream SKILL.md files are never staged. Design systems: every Open Design system ships (DESIGN.md + tokens.css; manifest.json is read for the catalog only, translations / tailwind / components / previews are not staged).",
+  "sources": {
+    "open-design": {
+      "repo": "nexu-io/open-design",
+      "revision": "e38462fd50ef8c911c50acc9ccd4b11186655ed9",
+      "license": "Apache-2.0",
+      "licenseFile": "LICENSE",
+      "attribution": "OpenDesign (nexu-io/open-design)"
+    },
+    "postmark-templates": {
+      "repo": "ActiveCampaign/postmark-templates",
+      "revision": "fa73527acb4eb59cf673a54572d213e908f1515c",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "attribution": "Postmark Transactional Email Templates (ActiveCampaign/postmark-templates), Copyright (c) 2015 Wildbit"
+    },
+    "resume-builder-skill": {
+      "repo": "yanliudesign/resume-builder-skill",
+      "revision": "d981165a8c8801bb9c83aa68ff41cae4d03e0f58",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "attribution": "Resume Builder Skill (yanliudesign/resume-builder-skill), Copyright (c) 2026 yanliudesign"
+    },
+    "effective-html": {
+      "repo": "plannotator/effective-html",
+      "revision": "975b047f6da6874e176db54f048c0c31c30e9f65",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "attribution": "Effective HTML (plannotator/effective-html), Copyright (c) 2026 plannotator"
+    },
+    "html-anything": {
+      "repo": "nexu-io/html-anything",
+      "revision": "975fb3bcb98f1777781fb4c738902d36e32c8c46",
+      "license": "Apache-2.0",
+      "licenseFile": "LICENSE",
+      "attribution": "HTML Anything (nexu-io/html-anything)"
+    },
+    "animejs": {
+      "repo": "juliangarnier/anime",
+      "revision": "2c9cf8ea00329f6768c7d7902252ed977d75ce42",
+      "license": "MIT",
+      "licenseFile": "LICENSE.md",
+      "attribution": "Anime.js (juliangarnier/anime), Copyright (c) Julian Garnier",
+      "used": "the minified UMD bundle `anime.umd.min.js`, shipped unmodified as a page library"
+    },
+    "huashu-motion": {
+      "repo": "alchaincyf/huashu-motion",
+      "revision": "52467f99c602b76ba86d511d37acdfe93fa1e16e",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "attribution": "Huashu Motion (alchaincyf/huashu-motion), Copyright (c) 2026 Huashu",
+      "used": "its OFL font files, shipped unmodified (see Fonts below)"
+    }
+  },
+  "derived": [
+    {
+      "name": "huashu-design",
+      "repo": "pc-software-org/huashu-design-en",
+      "revision": "26e951fb9dd6ae7c951b10fe256ec1560681c9d8",
+      "upstream": "alchaincyf/huashu-design",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 alchaincyf (Uncle Hua·Peanut)",
+      "usedFor": "packages/runtime/design-pack/shared/ and parts/ (rewritten for Mokun, not copied)"
+    },
+    {
+      "name": "huashu-motion",
+      "repo": "alchaincyf/huashu-motion",
+      "revision": "52467f99c602b76ba86d511d37acdfe93fa1e16e",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Huashu",
+      "usedFor": "the animation skill's motion library (skills/design-animation/library/), the motion-* parts and the authored templates interface-in-space and studio-object (rebuilt on Anime.js and the motion kit from its ui-space and object-3d templates)"
+    },
+    {
+      "name": "Open Design skills (brand extraction, deck stage, template guides)",
+      "repo": "nexu-io/open-design",
+      "revision": "e38462fd50ef8c911c50acc9ccd4b11186655ed9",
+      "license": "Apache-2.0",
+      "usedFor": "the design-system skill's measuring method, the deck stage, every template GUIDE.md and the ported template examples 8-bit-orbit-video-template and after-hours-editorial-template (rewritten for Mokun, rebuilt on Anime.js) and release-notes-one-pager (filled with sample content)"
+    },
+    {
+      "name": "theme-factory (Anthropic skills)",
+      "repo": "anthropics/skills",
+      "revision": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+      "license": "Apache-2.0",
+      "usedFor": "packages/runtime/design-pack/parts/theme-presets.md (the ten palettes, rewritten as roles for Mokun)"
+    },
+    {
+      "name": "theme-factory (Anthropic skills)",
+      "repo": "anthropics/skills",
+      "revision": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+      "license": "Apache-2.0",
+      "usedFor": "packages/runtime/design-pack/parts/theme-presets.md (the ten palettes, rewritten as roles for Mokun)"
+    },
+    {
+      "name": "frontend-design (Anthropic skills)",
+      "repo": "anthropics/skills",
+      "revision": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+      "license": "Apache-2.0",
+      "usedFor": "packages/runtime/design-pack/shared/workflow.md, anti-generic.md, design-directions.md and verification.md (subject grounding, the plan-and-review step, the template-chrome list and writing in design)"
+    },
+    {
+      "name": "canvas-design (Anthropic skills)",
+      "repo": "anthropics/skills",
+      "revision": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+      "license": "Apache-2.0",
+      "usedFor": "packages/runtime/design-pack/parts/visual-philosophy.md (the philosophy-first method for the blank page)"
+    },
+    {
+      "name": "algorithmic-art (Anthropic skills)",
+      "repo": "anthropics/skills",
+      "revision": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+      "license": "Apache-2.0",
+      "usedFor": "packages/runtime/design-pack/parts/visual-philosophy.md (only the rules-and-parameters method for seeded generative marks; the p5.js workflow and its viewer template are not used)"
+    }
+  ],
+  "templates": [
+    {
+      "id": "html-ppt-zhangzara-monochrome",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-monochrome",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "slideClass": "is-active",
+        "drop": ["nav#nav-dots", "div#slide-counter"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-soft-editorial",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-soft-editorial",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "deck-stage",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-blue-professional",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-blue-professional",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "div.slide",
+        "slideClass": "active",
+        "drop": ["div.slide-counter", "div.keyboard-hint", "div.progress-bar", "div.nav-controls"]
+      }
+    },
+    {
+      "id": "html-ppt-pitch-deck",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-pitch-deck",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "simple-deck",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/simple-deck",
+      "files": ["example.html"],
+      "deck": {
+        "root": "body",
+        "slide": "section.slide",
+        "drop": ["div.counter", "div.hint"]
+      }
+    },
+    {
+      "id": "kami-deck",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/kami-deck",
+      "files": ["example.html"],
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "slideClass": "active"
+      }
+    },
+    {
+      "id": "html-ppt-product-launch",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-product-launch",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-course-module",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-course-module",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-knowledge-arch-blueprint",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-knowledge-arch-blueprint",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-taste-editorial",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-taste-editorial",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "Leonxlnx/taste-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "active",
+        "drop": ["div.deck-progress", "nav#deck-nav"]
+      }
+    },
+    {
+      "id": "html-ppt-taste-brutalist",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-taste-brutalist",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "Leonxlnx/taste-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-bold-poster",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-bold-poster",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.slides",
+        "slide": "div.slide",
+        "slideClass": "active",
+        "drop": ["div.progress", "div.counter", "div.hint"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-cobalt-grid",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-cobalt-grid",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.stage",
+        "slide": "section.slide",
+        "slideClass": "active",
+        "drop": ["div.nav-hint"]
+      }
+    },
+    {
+      "id": "mobile-app",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/mobile-app",
+      "files": ["assets/template.html", "example.html"]
+    },
+    {
+      "id": "mobile-onboarding",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/mobile-onboarding",
+      "files": ["example.html"]
+    },
+    {
+      "id": "web-prototype",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/web-prototype",
+      "files": ["assets/template.html", "example.html"]
+    },
+    {
+      "id": "web-prototype-taste-soft",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/web-prototype-taste-soft",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "Leonxlnx/taste-skill",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "login-flow",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "skills/login-flow",
+      "files": ["example.html"]
+    },
+    {
+      "id": "saas-landing",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/saas-landing",
+      "files": ["example.html"]
+    },
+    {
+      "id": "waitlist-page",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/waitlist-page",
+      "files": ["assets/template.html", "example.html"]
+    },
+    {
+      "id": "pricing-page",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/pricing-page",
+      "files": ["example.html"]
+    },
+    {
+      "id": "docs-page",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/docs-page",
+      "files": ["example.html"]
+    },
+    {
+      "id": "kami-landing",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/kami-landing",
+      "files": ["example.html"]
+    },
+    {
+      "id": "web-prototype-taste-editorial",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/web-prototype-taste-editorial",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "Leonxlnx/taste-skill",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "faq-page",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "skills/faq-page",
+      "files": ["example.html"]
+    },
+    {
+      "id": "finance-report",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/finance-report",
+      "files": ["example.html"]
+    },
+    {
+      "id": "eng-runbook",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/eng-runbook",
+      "files": ["example.html"]
+    },
+    {
+      "id": "pm-spec",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/pm-spec",
+      "files": ["example.html"]
+    },
+    {
+      "id": "blog-post",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/blog-post",
+      "files": ["example.html"]
+    },
+    {
+      "id": "digital-eguide",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/digital-eguide",
+      "files": ["example.html"]
+    },
+    {
+      "id": "meeting-notes",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/meeting-notes",
+      "files": ["example.html"]
+    },
+    {
+      "id": "invoice",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/invoice",
+      "files": ["example.html"]
+    },
+    {
+      "id": "email-marketing",
+      "outputType": "html_email",
+      "source": "open-design",
+      "path": "design-templates/email-marketing",
+      "files": ["example.html"]
+    },
+    {
+      "id": "email-receipt",
+      "outputType": "html_email",
+      "source": "postmark-templates",
+      "path": "templates-inlined/basic-full/receipt",
+      "files": ["content.html"],
+      "example": "content.html"
+    },
+    {
+      "id": "email-password-reset",
+      "outputType": "html_email",
+      "source": "postmark-templates",
+      "path": "templates-inlined/basic-full/password-reset",
+      "files": ["content.html"],
+      "example": "content.html"
+    },
+    {
+      "id": "email-invitation",
+      "outputType": "html_email",
+      "source": "postmark-templates",
+      "path": "templates-inlined/basic-full/user-invitation",
+      "files": ["content.html"],
+      "example": "content.html"
+    },
+    {
+      "id": "email-welcome",
+      "outputType": "html_email",
+      "source": "postmark-templates",
+      "path": "templates-inlined/basic-full/welcome",
+      "files": ["content.html"],
+      "example": "content.html"
+    },
+    {
+      "id": "motion-frames",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "design-templates/motion-frames",
+      "files": ["example.html"]
+    },
+    {
+      "id": "webgl-experience",
+      "outputType": "object_3d",
+      "source": "open-design",
+      "path": "design-templates/webgl-experience",
+      "files": ["example.html"]
+    },
+    {
+      "id": "research-decision-room",
+      "outputType": "research",
+      "source": "open-design",
+      "path": "skills/research-decision-room",
+      "files": ["example.html"]
+    },
+    {
+      "id": "wireframe-annotated",
+      "outputType": "wireframe",
+      "source": "open-design",
+      "path": "design-templates/wireframe-annotated",
+      "files": ["example.html"]
+    },
+    {
+      "id": "wireframe-greybox",
+      "outputType": "wireframe",
+      "source": "open-design",
+      "path": "design-templates/wireframe-greybox",
+      "files": ["example.html"]
+    },
+    {
+      "id": "wireframe-mobile-flow",
+      "outputType": "wireframe",
+      "source": "open-design",
+      "path": "design-templates/wireframe-mobile-flow",
+      "files": ["example.html"]
+    },
+    {
+      "id": "magazine-poster",
+      "outputType": "blank",
+      "source": "open-design",
+      "path": "design-templates/magazine-poster",
+      "files": ["example.html"]
+    },
+    {
+      "id": "social-carousel",
+      "outputType": "blank",
+      "source": "open-design",
+      "path": "design-templates/social-carousel",
+      "files": ["example.html"]
+    },
+    {
+      "id": "html-ppt-midnight-gradient",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-obsidian-claude-gradient",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-presenter-mode-reveal",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-presenter-mode-reveal",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-tech-sharing",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-tech-sharing",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-testing-safety-alert",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-testing-safety-alert",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-weekly-report",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-weekly-report",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-pastel-cards",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-xhs-pastel-card",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-white-editorial",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-xhs-white-editorial",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "lewislulu/html-ppt-skill",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide",
+        "slideClass": "is-active"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-8-bit-orbit",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-8-bit-orbit",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#slidesContainer",
+        "slide": "section.slide",
+        "slideClass": "active",
+        "drop": ["div#navDots"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-biennale-yellow",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-biennale-yellow",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.stage",
+        "slide": "section.slide",
+        "slideClass": "active",
+        "drop": ["div.caption"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-block-frame",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-block-frame",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.slides-container",
+        "slide": "section.slide",
+        "slideClass": "active",
+        "drop": ["div#slideCounter", "div.nav-controls"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-broadside",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-broadside",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "slideClass": "is-active",
+        "drop": ["nav#nav-dots"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-capsule",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-capsule",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.presentation",
+        "slide": "div.slide",
+        "slideClass": "active",
+        "drop": ["div.nav-dots"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-cartesian",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-cartesian",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.presentation",
+        "slide": "div.slide",
+        "slideClass": "active",
+        "drop": ["div.nav-dots"],
+        "keep": {
+          "libraries": true,
+          "from": "// Bar Chart"
+        }
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-coral",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-coral",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.presentation",
+        "slide": "div.slide",
+        "slideClass": "active",
+        "drop": ["div#navDots"],
+        "keep": {
+          "libraries": true,
+          "from": "// Chart.js initialization",
+          "to": "// Initial nav update"
+        }
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-creative-mode",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-creative-mode",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "deck-stage",
+        "slide": "section"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-daisy-days",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-daisy-days",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#slideContainer",
+        "slide": "section.slide",
+        "slideClass": "active",
+        "drop": ["div#navDots"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-editorial-tri-tone",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-editorial-tri-tone",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "deck-stage",
+        "slide": "section"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-grove",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-grove",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "slideClass": "is-active",
+        "drop": ["nav#nav-dots"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-long-table",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-long-table",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.stage",
+        "slide": "section.slide",
+        "slideClass": "active",
+        "drop": ["div.caption"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-mat",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-mat",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "slideClass": "is-active",
+        "drop": ["nav#nav-dots"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-neo-grid-bold",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-neo-grid-bold",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "deck-stage",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-peoples-platform",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-peoples-platform",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "deck-stage",
+        "slide": "section"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-pin-and-paper",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-pin-and-paper",
+      "files": ["LICENSE", "example.html", "assets/styles.css"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "deck-stage",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-pink-script",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-pink-script",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "deck-stage",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-playful",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-playful",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.presentation",
+        "slide": "div.slide",
+        "slideClass": "active",
+        "drop": ["div#progressBar", "div.nav-controls"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-raw-grid",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-raw-grid",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#deck",
+        "slide": "div.slide",
+        "slideClass": "active"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-retro-windows",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-retro-windows",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "body",
+        "slide": "div.slide",
+        "slideClass": "active",
+        "keep": {
+          "libraries": true,
+          "from": "let barChartInstance",
+          "append": "renderBarChart(); renderPieChart(); renderLineChart();",
+          "to": "showSlide(0);"
+        }
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-retro-zine",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-retro-zine",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#slidesContainer",
+        "slide": "div.slide",
+        "slideClass": "active",
+        "drop": ["div#progressBar", "div#slideCounter", "div.nav-hint"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-sakura-chroma",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-sakura-chroma",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.stage",
+        "slide": "section.slide",
+        "slideClass": "active",
+        "drop": ["div.caption"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-scatterbrain",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-scatterbrain",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div.presentation",
+        "slide": "section.slide",
+        "slideClass": "active"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-signal",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-signal",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "slideClass": "is-active",
+        "drop": ["nav#nav-dots"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-stencil-tablet",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-stencil-tablet",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "deck-stage",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-studio",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-studio",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "slideClass": "is-active",
+        "drop": ["nav#nav-dots"]
+      }
+    },
+    {
+      "id": "html-ppt-zhangzara-vellum",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/html-ppt-zhangzara-vellum",
+      "files": ["LICENSE", "example.html"],
+      "origin": {
+        "repo": "zarazhangrui/beautiful-html-templates",
+        "license": "MIT"
+      },
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "slideClass": "is-active",
+        "drop": ["nav#nav-dots"]
+      }
+    },
+    {
+      "id": "ib-pitch-book",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/ib-pitch-book",
+      "files": ["example.html"],
+      "deck": {
+        "root": "div#stage",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "weekly-update",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/weekly-update",
+      "files": ["example.html"],
+      "deck": {
+        "root": "div#deck",
+        "slide": "section.slide",
+        "drop": ["div#nav"]
+      }
+    },
+    {
+      "id": "editorial-burgundy-principles-template",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "skills/editorial-burgundy-principles-template",
+      "files": ["example.html"],
+      "deck": {
+        "root": "section.slides",
+        "slide": "article.slide",
+        "slideClass": "active",
+        "drop": ["nav.dots"]
+      }
+    },
+    {
+      "id": "swiss-user-research-video-template",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "skills/swiss-user-research-video-template",
+      "files": ["example.html"],
+      "deck": {
+        "root": "section.slides",
+        "slide": "article.slide",
+        "slideClass": "active",
+        "drop": ["nav.dots"]
+      }
+    },
+    {
+      "id": "html-ppt-retro-quarterly-review",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "skills/html-ppt-retro-quarterly-review",
+      "files": ["example.html"],
+      "deck": {
+        "root": "div#root",
+        "slide": "section.scene",
+        "slideClass": "live"
+      }
+    },
+    {
+      "id": "ppt-keynote",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "skills/ppt-keynote",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/ppt-keynote.css"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "deck-swiss-international",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "skills/deck-swiss-international",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/deck-swiss-international.css"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "deck-guizang-editorial",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "skills/deck-guizang-editorial",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/deck-guizang-editorial.css"
+      },
+      "deck": {
+        "root": "div.deck",
+        "slide": "section.slide"
+      }
+    },
+    {
+      "id": "gamified-app",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/gamified-app",
+      "files": ["example.html"]
+    },
+    {
+      "id": "dating-web",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/dating-web",
+      "files": ["example.html"]
+    },
+    {
+      "id": "kanban-board",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/kanban-board",
+      "files": ["example.html"]
+    },
+    {
+      "id": "dashboard",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/dashboard",
+      "files": ["example.html"]
+    },
+    {
+      "id": "social-media-dashboard",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/social-media-dashboard",
+      "files": ["example.html"]
+    },
+    {
+      "id": "social-media-matrix-tracker-template",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/social-media-matrix-tracker-template",
+      "files": ["example.html"]
+    },
+    {
+      "id": "trading-analysis-dashboard-template",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "design-templates/trading-analysis-dashboard-template",
+      "files": ["assets/template.html"],
+      "example": "assets/template.html"
+    },
+    {
+      "id": "mockup-device-3d",
+      "outputType": "app_mockup",
+      "source": "open-design",
+      "path": "skills/mockup-device-3d",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/mockup-device-3d.css"
+      }
+    },
+    {
+      "id": "aster-atelier",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/aster-atelier",
+      "files": ["LICENSE", "example.html"]
+    },
+    {
+      "id": "web-prototype-taste-brutalist",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/web-prototype-taste-brutalist",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "Leonxlnx/taste-skill",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "contact-widget",
+      "outputType": "website",
+      "source": "open-design",
+      "path": "design-templates/contact-widget",
+      "files": ["example.html"]
+    },
+    {
+      "id": "clinical-case-report",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/clinical-case-report",
+      "files": ["example.html"]
+    },
+    {
+      "id": "hr-onboarding",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/hr-onboarding",
+      "files": ["example.html"]
+    },
+    {
+      "id": "team-okrs",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/team-okrs",
+      "files": ["example.html"]
+    },
+    {
+      "id": "critique",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "design-templates/critique",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "alchaincyf/huashu-design",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "field-notes-editorial-template",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "skills/field-notes-editorial-template",
+      "files": ["example.html"]
+    },
+    {
+      "id": "data-report",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "skills/data-report",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/data-report.css"
+      }
+    },
+    {
+      "id": "doc-kami-parchment",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "skills/doc-kami-parchment",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/doc-kami-parchment.css"
+      }
+    },
+    {
+      "id": "article-magazine",
+      "outputType": "document",
+      "source": "open-design",
+      "path": "skills/article-magazine",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/article-magazine.css"
+      }
+    },
+    {
+      "id": "wireframe-sketch",
+      "outputType": "wireframe",
+      "source": "open-design",
+      "path": "design-templates/wireframe-sketch",
+      "files": ["example.html"]
+    },
+    {
+      "id": "sprite-animation",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "design-templates/sprite-animation",
+      "files": ["example.html"]
+    },
+    {
+      "id": "worker-visualizer",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "design-templates/worker-visualizer",
+      "files": ["example.html"]
+    },
+    {
+      "id": "frame-data-chart-nyt",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "skills/frame-data-chart-nyt",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/frame-data-chart-nyt.css"
+      }
+    },
+    {
+      "id": "frame-flowchart-sticky",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "skills/frame-flowchart-sticky",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/frame-flowchart-sticky.css"
+      }
+    },
+    {
+      "id": "frame-glitch-title",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "skills/frame-glitch-title",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/frame-glitch-title.css"
+      }
+    },
+    {
+      "id": "frame-light-leak-cinema",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "skills/frame-light-leak-cinema",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/frame-light-leak-cinema.css"
+      }
+    },
+    {
+      "id": "frame-liquid-bg-hero",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "skills/frame-liquid-bg-hero",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/frame-liquid-bg-hero.css"
+      }
+    },
+    {
+      "id": "frame-logo-outro",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "skills/frame-logo-outro",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/frame-logo-outro.css"
+      }
+    },
+    {
+      "id": "vfx-text-cursor",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "skills/vfx-text-cursor",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/vfx-text-cursor.css"
+      }
+    },
+    {
+      "id": "video-hyperframes",
+      "outputType": "animation",
+      "source": "open-design",
+      "path": "skills/video-hyperframes",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/video-hyperframes.css"
+      }
+    },
+    {
+      "id": "resume-modern",
+      "outputType": "resume",
+      "source": "open-design",
+      "path": "skills/resume-modern",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/resume-modern.css"
+      }
+    },
+    {
+      "id": "swiss-creative-mode-template",
+      "outputType": "blank",
+      "source": "open-design",
+      "path": "skills/swiss-creative-mode-template",
+      "files": ["example.html"]
+    },
+    {
+      "id": "poster-hero",
+      "outputType": "blank",
+      "source": "open-design",
+      "path": "skills/poster-hero",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/poster-hero.css"
+      }
+    },
+    {
+      "id": "card-quote",
+      "outputType": "blank",
+      "source": "open-design",
+      "path": "skills/card-twitter",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/card-quote.css"
+      }
+    },
+    {
+      "id": "card-knowledge",
+      "outputType": "blank",
+      "source": "open-design",
+      "path": "skills/card-xiaohongshu",
+      "files": ["example.html"],
+      "origin": {
+        "repo": "nexu-io/html-anything",
+        "license": "Apache-2.0"
+      },
+      "port": {
+        "tailwind": "ports/card-knowledge.css"
+      }
+    },
+    {
+      "id": "deck-museum",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/replit-deck",
+      "files": ["examples/example-atlas.html"],
+      "example": "examples/example-atlas.html",
+      "deck": {
+        "root": "body",
+        "slide": "section.slide",
+        "drop": ["div#deck-progress", "div#deck-counter", "div.deck-hint"]
+      }
+    },
+    {
+      "id": "deck-consumer",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/replit-deck",
+      "files": ["examples/example-bluehouse.html"],
+      "example": "examples/example-bluehouse.html",
+      "deck": {
+        "root": "body",
+        "slide": "section.slide",
+        "drop": ["div#deck-progress", "div#deck-counter", "div.deck-hint"]
+      }
+    },
+    {
+      "id": "deck-metrics",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/replit-deck",
+      "files": ["examples/example-helix.html"],
+      "example": "examples/example-helix.html",
+      "deck": {
+        "root": "body",
+        "slide": "section.slide",
+        "drop": ["div#deck-progress", "div#deck-counter", "div.deck-hint"]
+      }
+    },
+    {
+      "id": "deck-editorial-serif",
+      "outputType": "deck",
+      "source": "open-design",
+      "path": "design-templates/replit-deck",
+      "files": ["examples/example-holm.html"],
+      "example": "examples/example-holm.html",
+      "deck": {
+        "root": "body",
+        "slide": "section.slide",
+        "drop": ["div#deck-progress", "div#deck-counter", "div.deck-hint"]
+      }
+    },
+    {
+      "id": "resume-swiss",
+      "outputType": "resume",
+      "source": "resume-builder-skill",
+      "path": "templates",
+      "files": ["swiss.html"],
+      "example": "swiss.html"
+    },
+    {
+      "id": "resume-sidebar",
+      "outputType": "resume",
+      "source": "resume-builder-skill",
+      "path": "templates",
+      "files": ["modern-sidebar.html"],
+      "example": "modern-sidebar.html"
+    },
+    {
+      "id": "resume-ledger",
+      "outputType": "resume",
+      "source": "resume-builder-skill",
+      "path": "templates",
+      "files": ["ledger.html"],
+      "example": "ledger.html"
+    },
+    {
+      "id": "wireframe-change-review",
+      "outputType": "wireframe",
+      "source": "effective-html",
+      "path": "site/public/examples/product-design",
+      "files": ["product-change-review-wireframe.html"],
+      "example": "product-change-review-wireframe.html"
+    },
+    {
+      "id": "research-experiment-readout",
+      "outputType": "research",
+      "source": "html-anything",
+      "path": "next/src/lib/templates/skills/experiment-readout",
+      "files": ["example.html"],
+      "port": {
+        "tailwind": "ports/research-experiment-readout.css"
+      }
+    }
+  ],
+  "designSystems": {
+    "source": "open-design",
+    "files": ["DESIGN.md", "tokens.css"],
+    "ids": [
+      "default",
+      "minimal",
+      "editorial",
+      "modern",
+      "clean",
+      "corporate",
+      "elegant",
+      "bold",
+      "brutalism",
+      "neobrutalism",
+      "flat",
+      "glassmorphism",
+      "retro",
+      "vintage",
+      "luxury",
+      "friendly",
+      "professional",
+      "spacious",
+      "warm-editorial",
+      "mono",
+      "bento",
+      "cafe",
+      "claymorphism",
+      "contemporary",
+      "cosmic",
+      "dithered",
+      "doodle",
+      "dramatic",
+      "enterprise",
+      "expressive",
+      "kami",
+      "neon",
+      "neumorphism",
+      "paper",
+      "publication",
+      "refined",
+      "sleek",
+      "trading-terminal",
+      "colorful",
+      "energetic",
+      "vibrant",
+      "artistic",
+      "creative",
+      "fantasy",
+      "lingo",
+      "storytelling",
+      "mission-control",
+      "urdu",
+      "atelier-zero",
+      "levels",
+      "perspective",
+      "simple",
+      "gradient",
+      "skeumorphism",
+      "application",
+      "dashboard",
+      "premium",
+      "tom-modern",
+      "agentic",
+      "futuristic",
+      "hud",
+      "totality-festival"
+    ],
+    "titles": {
+      "kami": "Kami paper",
+      "trading-terminal": "Trading terminal",
+      "urdu": "Urdu Modern",
+      "default": "Neutral modern",
+      "tom-modern": "Tom Modern",
+      "warm-editorial": "Warm editorial"
+    },
+    "catalogFiles": ["manifest.json"]
+  },
+  "craft": {
+    "source": "open-design",
+    "path": "craft",
+    "files": [
+      "accessibility-baseline.md",
+      "animation-discipline.md",
+      "anti-ai-slop.md",
+      "color.md",
+      "form-validation.md",
+      "laws-of-ux.md",
+      "rtl-and-bidi.md",
+      "state-coverage.md",
+      "typography-hierarchy-editorial.md",
+      "typography-hierarchy.md",
+      "typography.md"
+    ]
+  },
+  "fileDigests": {
+    "animejs/dist/bundles/anime.umd.min.js": "8d5b3a58a1f64023a04a4cedeef135a2263b18da04b35177ac13438a0bad033b",
+    "animejs/LICENSE.md": "3f3e835a9952cfc2a6ca836fb95b3257c981f24fa3ef51249055acb09931897b",
+    "effective-html/LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
+    "effective-html/site/public/examples/product-design/product-change-review-wireframe.html": "c41e5a443994bc02001ebb7c3870686e678874fb9adb86ee3fa18e90ce1d5cb9",
+    "html-anything/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "html-anything/next/src/lib/templates/skills/experiment-readout/example.html": "c7d88b0537e02d77dd944166501703ec91b72b403c330da04278d3bdcec9c07c",
+    "huashu-motion/fonts/AlfaSlabOne-400.woff": "2f8b04d3eada32d7047255260a0e81ab74938fada1aad154f5653850a68aebe8",
+    "huashu-motion/fonts/Anton-400.woff": "791375bdbed00de4a3aad4811291220ead0e1405d6f8b5bdbf109798c8359ac5",
+    "huashu-motion/fonts/ArchivoBlack-400.woff": "c029965cfbc3cbb79431babf56d0fee6bc185f366c4fc2a0957817137d374c95",
+    "huashu-motion/fonts/Bangers-400.woff": "62f0a30b1d48cc21bb35b084ae5d17ad22135df5dc4c18f3f591fc5443eddf39",
+    "huashu-motion/fonts/Caveat-600.woff": "7a101c766f28866c5aa36ebbce5cfedcea2601f2439d3b16694b9c8eee75e9dc",
+    "huashu-motion/fonts/Cinzel-400.woff": "39c4e70ca598e2c0d78d355cd5fbe37017353a5de3008787a03e0d30a2d715ad",
+    "huashu-motion/fonts/Cinzel-700.woff": "1bb7ec5b84ee97a9eae36528d5bae3bfeddf035c19842fc1740ce44c09fac4ad",
+    "huashu-motion/fonts/cmunrm.woff": "32115abbbfb231586813333bfa5a234f4dc7f28b27df7260f42f81146ccd9097",
+    "huashu-motion/fonts/cmunti.woff": "d9a02b7b67874c62f47f9c9a0914c115972ab77d43e82a163baf0888eb5d4a2d",
+    "huashu-motion/fonts/CormorantGaramond-500.woff": "f25b87d41579955733df25af8319b168d704b5333d8ac53e991fac442e7a9844",
+    "huashu-motion/fonts/CormorantGaramond-500i.woff": "0ab1e72da6037d218386d9a6e148d7f5b0357e1965abf743aef30d641a5e2874",
+    "huashu-motion/fonts/CormorantGaramond-700.woff": "6417fd78440278f109d84cf00283fbf9b91b6d639fc5afd208a121ae7c636e61",
+    "huashu-motion/fonts/EBGaramond-400.woff": "61ea4fa656e4ec2c6103483625f0d6a2e1571c2be57015063b73f23392b3ff98",
+    "huashu-motion/fonts/EBGaramond-400i.woff": "413c5879fa73e5e168dcb59e8e692b24049756c5b961fcd8adee3db2e1624ef4",
+    "huashu-motion/fonts/EBGaramond-600.woff": "d0ecbbe1d933b68d32ef2629e9a46673ae5eff5ce9c04cd7f4c012504da33a11",
+    "huashu-motion/fonts/Exo2-800i.woff": "8296afc88a371a81345e07d852a06e45ae401d5793866fd9a7f351daf523740a",
+    "huashu-motion/fonts/GochiHand-400.woff": "152552ee5c95ec30b75edf3ba42f3406925462ea1a52d4c049d22f550f10167a",
+    "huashu-motion/fonts/IMFellEnglish-400.woff": "b915ee6c7034491df57eed8153ec2a5c3ee1ba55788a96737465d4c3239bd2a0",
+    "huashu-motion/fonts/IMFellEnglish-400i.woff": "7c6064b4e7ca80d131a01b9133ddaf11978d43bc954eb0d1c1dd1391371c56d6",
+    "huashu-motion/fonts/index.json": "d0f78ea36d92d54f7aaf7b6ed0fb994e3d347b403a3dccaaeb519a1ec860cd4d",
+    "huashu-motion/fonts/Inter-var.woff": "a54bc9f6ba847df43752bfb35f63aa1599ccc113b58c23bfa07c4dc88976647b",
+    "huashu-motion/fonts/JosefinSans-700.woff": "1e9f0aab2caa768ead521a88be3ea118d47c29a3ae052f9b5d0c2af0d6a8eb8d",
+    "huashu-motion/fonts/Kalam-700.woff": "53b9c2a4260ba9a1320d2a92c6dbd532fa509bdeda0897580611a9f16f1a2bda",
+    "huashu-motion/fonts/LibreBaskerville-400.woff": "e5134e031d30b4dcc76f3806701cafe92ff4ed5b8b6271d06d63ca3ee7af9bc4",
+    "huashu-motion/fonts/LibreBaskerville-700.woff": "57b9986d47ab6d7ea1964d5693c56b5e5e97c889e31ba9546815de365d356dab",
+    "huashu-motion/fonts/LICENSES.md": "00b5f86c4d5162e6fee6d600b527c052933eb2884a61a5fab0f89fa4d4656ecd",
+    "huashu-motion/fonts/LilitaOne-400.woff": "8f4283865fad7cbb92e3b9e8ec6e48ab1225f7fb2eaa9c75741ff46d4f230456",
+    "huashu-motion/fonts/LXGWWenKai-500.woff": "734bd187392579417ac83effe31d37b9de43c7b290bcb400800456511ed79e8f",
+    "huashu-motion/fonts/Marcellus-400.woff": "9893ac05a03ff1e80ecf97f73853bff1378edfdec633b6c3a67ae7c33d7018e7",
+    "huashu-motion/fonts/NotoSansSC-500.woff": "928d841b1ec663ebce82593568cbc19749fe652f88b8ec960723b7d87b551512",
+    "huashu-motion/fonts/NotoSansSC-700.woff": "dd0d39a9780eb995c499af0c20cca93b1dfdda865da70871a20890b3e406b968",
+    "huashu-motion/fonts/NotoSansSC-800.woff": "b57f9c645b1a4967a3c8914ed41f24d109394a8175e36af08f93e40803e84664",
+    "huashu-motion/fonts/NotoSansSC-900.woff": "d2d8a42438b18b65b6577434df4e41bb08c6b5051281757849af00ab743bb58f",
+    "huashu-motion/fonts/OFL.txt": "67c5d5206b96f8340b95fabd02ae60701e0b20ce2594d976216f1065e5aa3822",
+    "huashu-motion/fonts/PlayfairDisplay-400i.woff": "30cbe57e84bc719727dc54814f708eb9fa2d05a06f04d8c196b1466ecacb74d8",
+    "huashu-motion/fonts/PlayfairDisplay-700.woff": "2644f0e3c7c8f79e9d0c56ad22d246294c7c2b21ea884a7a2b1a10261cb95469",
+    "huashu-motion/fonts/PlayfairDisplay-700i.woff": "f263323db61a414618d9cafe489d0e18adf6682cd36baa45239ed804fe26fcf1",
+    "huashu-motion/fonts/Poppins-600.woff": "952d2591178ef0c2dea37fb2c14f01e18433c8d59db10f6365c9e1ca9e8efe2a",
+    "huashu-motion/fonts/Poppins-700.woff": "282b1ac42689074c38c62378b1412544f5ab11b91ba145ce56c54802496b7d86",
+    "huashu-motion/fonts/Poppins-800.woff": "4c2bd05974d03c8058b14a452b2d0d869420b1671a22c35d52da4d58864e46a6",
+    "huashu-motion/fonts/PressStart2P-400.woff": "f831461d0239882019837f2b1cfea598743768f89c0b052102a1fd55050f5ca1",
+    "huashu-motion/fonts/Righteous-400.woff": "374317573c47429a8d87b5c862abc96572e90eef1a445439cc329d2768022121",
+    "huashu-motion/fonts/RobotoCondensed-var.woff": "d149ef1478076ad3f201676de2f58d11de18257590d9faeee2318fa3bc4b90e6",
+    "huashu-motion/fonts/Rye-400.woff": "2b6ae29cb40d75d69b547e7544f4ad540c5a641e7268df578a9bbc062376070e",
+    "huashu-motion/fonts/UnifrakturMaguntia-400.woff": "af995e1259780861fd6b8bb3dada5cb1272fc2fd24dbb2ba5b7cc4411ffde566",
+    "huashu-motion/LICENSE": "b8fa8ecfc57cf8339ecdab05e62e811a5d00d1e1f9373ff1de64cc9f261e2d3e",
+    "open-design/craft/accessibility-baseline.md": "ef6c5f670d114ceb4c347681bcf3be8637e5d1186165a9c79ca265f316c72d11",
+    "open-design/craft/animation-discipline.md": "075273e8404f7931adfe196d508461efdd303b54e0d9a9ef3f642a682c12a760",
+    "open-design/craft/anti-ai-slop.md": "d0f57d3064451663f9dca81af170fc754acc4b1e77280fd5cfb3a04afeef9a5c",
+    "open-design/craft/color.md": "fb45b59fa3055f13d6549f45ae52e88cd09d3facd0e5aaab63600e7fb024db6d",
+    "open-design/craft/form-validation.md": "a31410ce6ba8b7a762c2975386f2e93ae97b59a8bc85169aa58457927b0a88e6",
+    "open-design/craft/laws-of-ux.md": "9a4db0fe294a240920921111d43a6af5ea0c4df1bf979f6e780610a36a9c6d1c",
+    "open-design/craft/rtl-and-bidi.md": "713abc3707eb056ed1d40ca8f3e91c04afc4003251b9ed266650fd267cbf4391",
+    "open-design/craft/state-coverage.md": "79bda732b55b0f0e4a366ba934f4a01518d3576091422047690e269222f2b682",
+    "open-design/craft/typography-hierarchy-editorial.md": "df5beddb8cd3c2b8f15e74f57ada607f7a89ce9112aaa8f8fad22d89e452bea4",
+    "open-design/craft/typography-hierarchy.md": "e247ca0358dcbdc3921f2148cc44c6ddcc325429b8082f6ad033792b79e39e06",
+    "open-design/craft/typography.md": "5f8e634b35c6b27a5e86f748825da17efe6a0d2e96f68dc35f57f406420049a6",
+    "open-design/design-systems/agentic/DESIGN.md": "ce14e4eeab155ae072d31859a3a1867cc793ec2a725d0a5826ceaf417e919309",
+    "open-design/design-systems/agentic/manifest.json": "74f6f434a43f6085910dac984d2a7f0a8649d3b6d8d28042ba5422965cd9a6de",
+    "open-design/design-systems/agentic/tokens.css": "c1d360c39f26ae02338c7292cf75aaa58ad017cc948f3bb31ffbf527ee82d5a6",
+    "open-design/design-systems/application/DESIGN.md": "129690c16ee13cc430e7fd4bbc310078ca058269990f800f7142f9c5c7628ed8",
+    "open-design/design-systems/application/manifest.json": "9ba239176a81b0556b55df527a03a773fdefa1501eea98b5c68003bcbe46beb9",
+    "open-design/design-systems/application/tokens.css": "db47ab348950fa6c489fbae82d1ff01a3b68d9bb6dfe6c3a5ff13c97ef032797",
+    "open-design/design-systems/artistic/DESIGN.md": "93e7d039b0465848ca0c00ca0546552ad9c6c70bbb3f991e18a9303d7844f8fa",
+    "open-design/design-systems/artistic/manifest.json": "7bebf49878a085cc1e7ded7ebf3edef1925ba2620d1e1ae6aab8b38e5e02c6fc",
+    "open-design/design-systems/artistic/tokens.css": "4ea178b94f7bda9aca2d16c023f27452d54dde56099ba03cb72b31469fd7f9dc",
+    "open-design/design-systems/atelier-zero/DESIGN.md": "c6c4020ad2d7739ec2401ba73a7049f05fcb8af0486e3fd4cbb7941a3198186c",
+    "open-design/design-systems/atelier-zero/manifest.json": "89fe051d713e0db5b6b09820d508b7aab63a02c742d02cde1b1fd508507e6e58",
+    "open-design/design-systems/atelier-zero/tokens.css": "34b6e0fd24596a5793127fe01da8f50a77e511770a78bd7d071bc3a4556c2712",
+    "open-design/design-systems/bento/DESIGN.md": "ee9bf8da9e4f7615e22d4417a39540891b9312ce63b318ce480dfb6441ca8f59",
+    "open-design/design-systems/bento/manifest.json": "19bf2ded718f78a217bb21bf2383e9621233f63a04cf5582b81c401330d04ea4",
+    "open-design/design-systems/bento/tokens.css": "ba4b71802f2884fe3d7eec2149e5177f76cb3998d9db46675eca603316c76a9a",
+    "open-design/design-systems/bold/DESIGN.md": "91ccb39dbfdf2388d28c4dad2a8b88bf4340a98c0e72dd2a829d26507ecc1f8c",
+    "open-design/design-systems/bold/manifest.json": "778d0cc91d40602f13c6f3cfad630e364da7336896d579987784f3a010c01df2",
+    "open-design/design-systems/bold/tokens.css": "29c81cda0ecfbb41cd0b6be50127ca8ef52479759332c078f4c61efdbcc81568",
+    "open-design/design-systems/brutalism/DESIGN.md": "c0abb32cad80011f3001bd9645f2a2478f52ddcd9928a4624767148f786c818a",
+    "open-design/design-systems/brutalism/manifest.json": "ac20a9304bf02c9b3d84160cde27e5aff6176e780b40315c4e122707753f305e",
+    "open-design/design-systems/brutalism/tokens.css": "51a2ca59b87b7d25a70288243e21e2e015a06d82b3d3d1853830239e7690bfe6",
+    "open-design/design-systems/cafe/DESIGN.md": "e26e9bf3a43cf547a985d1b879a8b4bb36033cb95185c6f900380a74e5722ddf",
+    "open-design/design-systems/cafe/manifest.json": "bd08acec336a7a7834955e30534629aa88614596e0888a605a777111e09f8bc3",
+    "open-design/design-systems/cafe/tokens.css": "1f5482dc2678eae763b9ba45183797431ea6fd05c5894de3c89e14b54479fb5a",
+    "open-design/design-systems/claymorphism/DESIGN.md": "f1154851ecdeb2e8356e097e1675a5db6c102c0df4cf11d4df27cd7e710b1cbc",
+    "open-design/design-systems/claymorphism/manifest.json": "351a5053f8ba9cf0b36b59514b3784000740b46f24821b1f9f891218f485379d",
+    "open-design/design-systems/claymorphism/tokens.css": "dad95d4613db8816f41eb2a2329af4ed5054347c50f9ffc62620f4f4800b08e2",
+    "open-design/design-systems/clean/DESIGN.md": "a24ab35183490435c5a7aad7d372155a82a8d36c65872433385cebdbe02bfd54",
+    "open-design/design-systems/clean/manifest.json": "01271a88c31251ea8c57bdc10d4f896062b9575d6a0aa5caf944950334f9e72a",
+    "open-design/design-systems/clean/tokens.css": "f3ad1e89d3074a542d61f207ad5825167984d020fa9d788791883ad41d0bc928",
+    "open-design/design-systems/colorful/DESIGN.md": "079966ac25cd11f71b2cb4f657da51b6cdf93edf95fe051a00495a2336bbb330",
+    "open-design/design-systems/colorful/manifest.json": "b4859da1dd8998266955f3ce19092c9e25e46e842f0b870960317bed7c3a704e",
+    "open-design/design-systems/colorful/tokens.css": "f1dff96ad16567150601a2fdd0ad0aff57944bcc11a8d56bc18de210ac412302",
+    "open-design/design-systems/contemporary/DESIGN.md": "09aa3e111754ea8b6c55669da8b455e8731f2cd823ccd35b4755f921e04de12f",
+    "open-design/design-systems/contemporary/manifest.json": "928a0bfbed36f58afa9274a0ea59af9176a92c6c1624c8246c02812ebdbfb01b",
+    "open-design/design-systems/contemporary/tokens.css": "ce8c9731a7dd92370e086977dea641cf15ded2f61c27d7534a5b76639c7d5c9a",
+    "open-design/design-systems/corporate/DESIGN.md": "3c8c80294a48d3295738d8575e93f0cd5d85f092eae3fc9e192cb39864f0453b",
+    "open-design/design-systems/corporate/manifest.json": "8d6989073a79c6733838c13b3cd4f2f8bd37d1b502dbe22b61ffc1d0dfac322a",
+    "open-design/design-systems/corporate/tokens.css": "4f9e32beb95f1e701146b6023fb96300df51254e50c7a558bd38c161199e0f12",
+    "open-design/design-systems/cosmic/DESIGN.md": "049ccd1019dc8ad9425b5b1aba8c7395c78cd6c8d21bcdead7e8e2e61803fa3c",
+    "open-design/design-systems/cosmic/manifest.json": "26f54b48c8213da0d3b832f9da4bebcb7e64773233ca3e9368424fd269d1cba0",
+    "open-design/design-systems/cosmic/tokens.css": "0fc02bf796e05316911d6d6770512969de1e44e62ac2246f48fbe22d338c4dac",
+    "open-design/design-systems/creative/DESIGN.md": "b374f6485153043b9eb07c2d5d56aa189f5721354d66791d88df2f80d43e9032",
+    "open-design/design-systems/creative/manifest.json": "53b5c035b3c028923831bfe0f12be5fbfb52d45dce02306263dd771458690175",
+    "open-design/design-systems/creative/tokens.css": "6a7b822fbff84a5477688a039e850b956c4418cac75e5ed53bade0c5fb7af0fb",
+    "open-design/design-systems/dashboard/DESIGN.md": "b87278ceecc58ad91ac97c14a1b8d657782f498f652e8100b9caf546742de4c2",
+    "open-design/design-systems/dashboard/manifest.json": "9e38b28aaf1719233e829394a9c6a5e75fbe8547274d11f8f3b9b25c4bd94fa0",
+    "open-design/design-systems/dashboard/tokens.css": "0bfc514b7c3b46ccfcae09e6aa05061eeefa4b5f55b6fee756fd0ba56cbc7776",
+    "open-design/design-systems/default/DESIGN.md": "aeba1b5aa9db00f7e08616c0ffb2ee3408ff96edaa2fc26709743eecf13045d7",
+    "open-design/design-systems/default/manifest.json": "3341b0456a8ec0917c0ba11233b58ccd4e0c02d2d8d5e1cbbd4e0ebbf1af5ff4",
+    "open-design/design-systems/default/tokens.css": "af18264f698dd2ee30f1227108fd7dee9eb94d08aaa2570d83a5a5bb85d0b321",
+    "open-design/design-systems/dithered/DESIGN.md": "b5988f7803ec4fbfae0ce58b2427f8885a829d8a89a45b7086750902be14049e",
+    "open-design/design-systems/dithered/manifest.json": "46c5c1708e21facb25b5f65e8bc3bbb8d419f64393d907fd26152c6ca6c4f49d",
+    "open-design/design-systems/dithered/tokens.css": "9201123c0c9c803a79e8b5b8908afad72d9d09468ed15fac8455455c1494e3c3",
+    "open-design/design-systems/doodle/DESIGN.md": "333571b701df06cc05d6374f2d75fbd413fe7cce14020a7cd40882b957b086e4",
+    "open-design/design-systems/doodle/manifest.json": "2a3b4b7a03fac032c39628c4f99b6a1734d1385142d0673990d2eebcc49a747f",
+    "open-design/design-systems/doodle/tokens.css": "6cfeb6c105b5fdf3baf1d8adc59c8630db8eb7d971d50ac76ace963697144b93",
+    "open-design/design-systems/dramatic/DESIGN.md": "40756ea224d42ae4a579cc6c771226b0d9d20e48b953f49e221dfd1382791d16",
+    "open-design/design-systems/dramatic/manifest.json": "d6577ec791b3bbfdd4fb7c048b72a6c9d2b478298782d9e3add50f78f53902a9",
+    "open-design/design-systems/dramatic/tokens.css": "decfcbd84135924bdea372055dcad36b5c81ad3d09a22ded91604c40b243fae1",
+    "open-design/design-systems/editorial/DESIGN.md": "fc2b9e3dddf4911796911cd0d11b8a02f039d74a96a361e67fea4fc2b1775e31",
+    "open-design/design-systems/editorial/manifest.json": "05146d509397e0a56452a1263d4e356ac3dc5a3e9101a3346ced6339c3436d03",
+    "open-design/design-systems/editorial/tokens.css": "47f3dea08a51dac4781b790b9bf4096ef7965d597358fe956aed23f0577308e9",
+    "open-design/design-systems/elegant/DESIGN.md": "aab8a3bce10d8fac8763b7dee99168083963e1a0ec79c18546be75b46dd36cae",
+    "open-design/design-systems/elegant/manifest.json": "a770fe88fd0e19273d16815c77b7ad4a902be3d09f85a24f38bc155c93d07374",
+    "open-design/design-systems/elegant/tokens.css": "885571d2bccb6d78a0721c202c2c6a5fc4225c8154f10d6079debee55069e74f",
+    "open-design/design-systems/energetic/DESIGN.md": "86ef6124eccf8d85f9ba66d48cff44031fdeb67b470aea7186da0cdf815ba168",
+    "open-design/design-systems/energetic/manifest.json": "6165d3f5963b4032e5a481d2ae6917e1a1c8421bf7004d6993ecceb29096fd11",
+    "open-design/design-systems/energetic/tokens.css": "12eb0a9bc66a45fbcfdd6d54d504878e14415b95ede8715e7c90ce45e2eaa1c7",
+    "open-design/design-systems/enterprise/DESIGN.md": "13b943a0c0de43ac84bbb0951ae13f7d613d2cbf2279ff08e0ced3e187b11cf7",
+    "open-design/design-systems/enterprise/manifest.json": "c79d429e195ac2f7f2d39c0cb7751595d592bd12c9290180e1540351abc1b3c2",
+    "open-design/design-systems/enterprise/tokens.css": "3974363f949d2bc746561f68db5b5be527403126eacad623cd304c1e061ecb1e",
+    "open-design/design-systems/expressive/DESIGN.md": "6c7b3bd5952e1857a96485c692652e06ca29826fcf98e28884f12b6e36b361fe",
+    "open-design/design-systems/expressive/manifest.json": "64ce96169f66f8eb875d80a2a74a0ac1834993048f793b4f12b2789028fb7e4c",
+    "open-design/design-systems/expressive/tokens.css": "f6fba8719865591392238f402bb70ed92c6b16685f94c73321e16d98a915bbf2",
+    "open-design/design-systems/fantasy/DESIGN.md": "27fc64237cab1aa8c4de24463ff92987ad46c541e7f91448d4397773353f126f",
+    "open-design/design-systems/fantasy/manifest.json": "1749cd6328421b28cdd3838fa18f02ec7861cdd43ef8ddbf9af2585886bbdb64",
+    "open-design/design-systems/fantasy/tokens.css": "0a84ebcdce53a6d01b7f00c0ac3d09cf870b5486abf3e36306d283d43513c881",
+    "open-design/design-systems/flat/DESIGN.md": "9d2d86cb15bfbb3f94748e06452f5a55023db2053cb62888a902f8b6d923bcf6",
+    "open-design/design-systems/flat/manifest.json": "34616a9b7ca1d9746cc42f600c5334ad32f38f8b46c9c91f84ff654f073ceab8",
+    "open-design/design-systems/flat/tokens.css": "dfc8fb292d15b89d92ce3ff83adafe3b5d88127ff3abba88152f868879bdf81d",
+    "open-design/design-systems/friendly/DESIGN.md": "837c798e10342a6e1281fdeeb05fc80ce4b74d1467543155bf6db13c935c4ce2",
+    "open-design/design-systems/friendly/manifest.json": "77a3637daf5b26b26bbf217cf9d2a1cdc81b193e4a8dec77f9ac0a67fa0ba7a8",
+    "open-design/design-systems/friendly/tokens.css": "91e0d1a008d1c246c84661cd1d8ce1429d4cf6c3d8bac577ad88ea6833a73ef7",
+    "open-design/design-systems/futuristic/DESIGN.md": "7aca9e082a2c20876331e7aca13e3c16847e3f51c37db19612e009a247bde376",
+    "open-design/design-systems/futuristic/manifest.json": "974fd95b9dc7af741540c8d10889e16bbed85c9c709b94b1ac90ae7e18fe50fb",
+    "open-design/design-systems/futuristic/tokens.css": "967233cafa69d20e5480fa01b34ae1d705677e1bb7b1bd56f42ebc5e6337e4c5",
+    "open-design/design-systems/glassmorphism/DESIGN.md": "e2c75dbd21f932336d59767c2042551cc859780248f17857b3da2334e82388f6",
+    "open-design/design-systems/glassmorphism/manifest.json": "cfd9c4918dc40f1008751392ac575ca4a9c5d06f1947da0d13fdbc0c67497836",
+    "open-design/design-systems/glassmorphism/tokens.css": "469f6268f5912766d1d83804120c2bbc89687f4b873d3e027a62891acfb53781",
+    "open-design/design-systems/gradient/DESIGN.md": "7af0a637064eb9b0bd4244e93792adc1948e79cd4939c0dd36610298ce496c54",
+    "open-design/design-systems/gradient/manifest.json": "7e73067fa2fa945d2cacda49c7f9b0ff28d8b3a6ac11cda40f25f22367c9c428",
+    "open-design/design-systems/gradient/tokens.css": "927937f788c966dabd65e33016dc6cf1e82b3ee783c4fc267d42bd98ce995bf1",
+    "open-design/design-systems/hud/DESIGN.md": "63edbd0d98b521e71a84d32ce7e982740247f5e148dd65d499ea78b9919fcfaa",
+    "open-design/design-systems/hud/manifest.json": "0713ee808b43a7131a44d8f2092b30056e9519fc0cb1a4805879a94cecc22977",
+    "open-design/design-systems/hud/tokens.css": "873ebda58f177ed6d8d620f2edd70c85f2e9764fb0354223e0a8a55a17e77af6",
+    "open-design/design-systems/kami/DESIGN.md": "8c4708f5967de6f91037be59b9ecfd956023ebe3a3f9a16649c7646f03512273",
+    "open-design/design-systems/kami/manifest.json": "33bad9aa4272b8932e9b2ad3e87709f1c19b0aead94bfbe28fab6b0a7de6332e",
+    "open-design/design-systems/kami/tokens.css": "b1b5d380f9c0b19c7b86e4a89bc9de1d2dbe81bac72da46c4cca1ee418dbbde5",
+    "open-design/design-systems/levels/DESIGN.md": "84c9e015136ad981bf1c4c67e9268d489abfac45d31153f6771d7d3549a2fc56",
+    "open-design/design-systems/levels/manifest.json": "f394e4ccca5f5a0203df1c5c90d989a1d611acc0c89d1320b01999a3d9574278",
+    "open-design/design-systems/levels/tokens.css": "4549f7e59da26b4621d92a15d4565f5729e96f124ad85f8c6e7cad0b6f2c89f5",
+    "open-design/design-systems/lingo/DESIGN.md": "9d86b1386ecc5d568e5b708b442aa126a6405d94f3b15087b4b75d0c040af4c0",
+    "open-design/design-systems/lingo/manifest.json": "7360496f33b13a467e3b54789226a12ffb2a9fed53c7c4fe33f9fafbb900c97b",
+    "open-design/design-systems/lingo/tokens.css": "03b3962b72426414282266cfe0ab937b1548d0f604ad48ad9093d08da8ebb251",
+    "open-design/design-systems/luxury/DESIGN.md": "e7f76af89a7233b000373b5ca00f23b62ab1450c895f664d7d829647ddcde6f0",
+    "open-design/design-systems/luxury/manifest.json": "1aeaa7f9a7b381da26b03eb757deac3c0b7ecb8a86189c50573314308919a1bd",
+    "open-design/design-systems/luxury/tokens.css": "c7f7479aee764791221ca31144f463da2c445497c274e1850ea7f4c34c18a1cc",
+    "open-design/design-systems/minimal/DESIGN.md": "70f28c2c184ed4634d1d1ab03a88fd940aca526f4c04603209caf03561d6d6bb",
+    "open-design/design-systems/minimal/manifest.json": "0b5f6239795598b42df1ecce4733bc7de509aa0e1e067ad1d75fc149d1a3746c",
+    "open-design/design-systems/minimal/tokens.css": "e1f186e689c7ad65618347e654de7601622481c8c0b2ff357d5b12f26857eb33",
+    "open-design/design-systems/mission-control/DESIGN.md": "d3af3a0bc546a2c2f4901d36337c51a1d69406798926694182bb3b2c4308086d",
+    "open-design/design-systems/mission-control/manifest.json": "f36b361f03b8e9b16146d926a677f37c1cf5ad5c3dfaf48ec46b585bcdb9ac45",
+    "open-design/design-systems/mission-control/tokens.css": "6b09bdcda2725edb2a94fc9b48b1e7fa73b033b8aca63f7a94c618e8f8502e46",
+    "open-design/design-systems/modern/DESIGN.md": "f3ac67da20238e79f0b63fd90b03aa75d08d1263780602b360b5d2eac215de1f",
+    "open-design/design-systems/modern/manifest.json": "047dac96824998c088abcd03761e79a0074eb80a161e771cb2c5b93360d6d9b6",
+    "open-design/design-systems/modern/tokens.css": "57bdfa8474e0252c9854af48cf8f9573e1ed27b7ba9c2b92cdebfc0aafd51d22",
+    "open-design/design-systems/mono/DESIGN.md": "e9f9b45362e23e70c7147003ade1214a83f524b623f5c29ab7174d8eb45ffdd9",
+    "open-design/design-systems/mono/manifest.json": "61a4f1a7b5a5cf2857eaa5dcd1937101010df6166ba382472b4b399f82bc36a2",
+    "open-design/design-systems/mono/tokens.css": "993b109da29bd8f6a286e4305b9700c3cc59121816010732ec462a2692d93474",
+    "open-design/design-systems/neobrutalism/DESIGN.md": "f6f9e7021c231dcb42ab647770c5a5ff2df485e06bc582acae44fbb7ebb6583e",
+    "open-design/design-systems/neobrutalism/manifest.json": "f52481787c43d58ae44bb359c75de9c6c4bf05e64380a8c7765ea06e583b9608",
+    "open-design/design-systems/neobrutalism/tokens.css": "d4ab58a93105d691660b71b58c4a6679b09523c1d176d21f76cd43041442a2cd",
+    "open-design/design-systems/neon/DESIGN.md": "0e118c1a6b97210dac891eb7bd3a5047e0abc247aa8942542131053b89b7dc52",
+    "open-design/design-systems/neon/manifest.json": "6a321ad1a1d1ae4dbca50214e5020e1f511170b932c86427204513c74e09c787",
+    "open-design/design-systems/neon/tokens.css": "0d6c92c51a978402cf2fc7bf964a2b1de66d4e0f3a07dac732e01f0def86f937",
+    "open-design/design-systems/neumorphism/DESIGN.md": "e0dbc739d3ddedcc43e04462a29cedb4ab97ab4fc4c68c7692fbdbf853334863",
+    "open-design/design-systems/neumorphism/manifest.json": "cd6796f44d15095140ebc968a81a54acea7c67813c880caf642bda9fa63b92d6",
+    "open-design/design-systems/neumorphism/tokens.css": "d10645f904734145e3bdb0e48bd41bbbd0791c30a1aedda9559a81c3be2c6ff0",
+    "open-design/design-systems/paper/DESIGN.md": "aa4d8b38f35a8264b90d3a8a216857860a32fa4d870f3fa8c6d77bd53955923f",
+    "open-design/design-systems/paper/manifest.json": "01bc5b628223f63e10c640d84394395ffd4f5f94254655fe156101ee2f0ed4c5",
+    "open-design/design-systems/paper/tokens.css": "7fa259a045cb8f8e07e559ee12358c32d073e8ee9543f5591cbebc6715a5bd85",
+    "open-design/design-systems/perspective/DESIGN.md": "69196e2707b397e70c43cab0b4f2affe0830c04eae9bda2149be734deab3435e",
+    "open-design/design-systems/perspective/manifest.json": "f528c2fcd5e5012b56bcfb36f011339dc01fbca88c845f35f6992f81834b4b87",
+    "open-design/design-systems/perspective/tokens.css": "2c91395e3b5f101718f501c4fb7ddb5a85a3ee2cd06da8acffb03424ac863028",
+    "open-design/design-systems/premium/DESIGN.md": "4bece56047e4faac9efc18afc38f067d4087fa33cf8a62477b2878beb794bbad",
+    "open-design/design-systems/premium/manifest.json": "68e699fcc70f937872014ed7a0942949598f7ae0770b16d3d5fc86467422445d",
+    "open-design/design-systems/premium/tokens.css": "4e06c4ee932596b2e06da7e2501422c96ab41e5717868ad2c5314521ad2f059c",
+    "open-design/design-systems/professional/DESIGN.md": "c3c652fdf2c08441088b79b859ed0e25a48c0bcd679333b7bc909e7199e61cb6",
+    "open-design/design-systems/professional/manifest.json": "099f231c2c9a00421307e31ef2850f5786eb4771bff9397efed02328c7fb7e26",
+    "open-design/design-systems/professional/tokens.css": "b1b11763a4d519c3239b9adb213717f31d42ef67167c0ed567b2665f589f6782",
+    "open-design/design-systems/publication/DESIGN.md": "f0aaeed691caeecf624bb510482baee6a5d1fe2593ac72b87e691c3009e37b03",
+    "open-design/design-systems/publication/manifest.json": "d90186209e71592ebc35158fc24ccd7a722da89f21a93ea559c557495a8baecc",
+    "open-design/design-systems/publication/tokens.css": "f53574ffda6f30333762ae69de216341a72dcf3a355e4a350b22e2a1ba821617",
+    "open-design/design-systems/refined/DESIGN.md": "04d7d749077655c0007bcd91851df1a6b9620d898c66c0213a531b5a9f7389be",
+    "open-design/design-systems/refined/manifest.json": "8ef98d92e19c146723066f092013a36295ad3515f49f9d6c2dab7cb99db88650",
+    "open-design/design-systems/refined/tokens.css": "8ceed8e9b0236b134c151216519c735558b4dd831535d49fab8f93ab5156eada",
+    "open-design/design-systems/retro/DESIGN.md": "ba3fdc8e5be058513ea6ff5f19938db831e94d7bbfc03da8383327a2f7e3a86e",
+    "open-design/design-systems/retro/manifest.json": "aa960138b97dc0f6119cd4e1572e396525fafb2ed809347356dcea856c06cece",
+    "open-design/design-systems/retro/tokens.css": "b367545b75daad8bdb9e4c97b03fc6df43cc7be0879918fcacfc40bccf42a61a",
+    "open-design/design-systems/simple/DESIGN.md": "20f4214be65d854fb71da9fabcb5256d3bbc8a1a4de8e4a32b7a03e70a450af7",
+    "open-design/design-systems/simple/manifest.json": "18570ba75e1805fb40b6c9f05b362d100f3da904c2c6ee894d88fa7a9efa8e50",
+    "open-design/design-systems/simple/tokens.css": "001ecdee7cd1cf2916d7a2b1c07a6ac55747628e1f7f26650cc1ce0c07367b1a",
+    "open-design/design-systems/skeumorphism/DESIGN.md": "258614e400520f95a4c1d722ad5633c4a2a10be52de8e326e68837260aabd3ff",
+    "open-design/design-systems/skeumorphism/manifest.json": "549fd1dea163fb61634af2c5b4ae6dfcbbf78d9e5ab1acd52a6de477e9625b53",
+    "open-design/design-systems/skeumorphism/tokens.css": "6685db0b7c7c83d7cc17906a01c5bf95cd4633e3ade097796aa43053a467f737",
+    "open-design/design-systems/sleek/DESIGN.md": "cf29cb7c9e679f02c2311a664d95cffd64009b858b363fdd19b492ad1a98649f",
+    "open-design/design-systems/sleek/manifest.json": "1f40d318c88b9f9fd100faf144c89285557725d517f7b7fba7f0334e56cd172a",
+    "open-design/design-systems/sleek/tokens.css": "c8e2e26ea97ddd79b903ea5570c2186e4dda3dea2c572690409e85a320276cd2",
+    "open-design/design-systems/spacious/DESIGN.md": "6dc6e07b5890d214c171cc74c8a7491f3e26ab1294921fac0b089b29229f93a0",
+    "open-design/design-systems/spacious/manifest.json": "b0992e861344dd7a96b4dc3e0a9ed17b6e45b0bdd217fd031a903e73375c71d3",
+    "open-design/design-systems/spacious/tokens.css": "2999f3e961905f1bf9d10ab6570e14cf5846842380a745f46b0710bbd285df4d",
+    "open-design/design-systems/storytelling/DESIGN.md": "79089b7ba5171656f2576e39425b9557afe392af4167395192527a8f338af1bc",
+    "open-design/design-systems/storytelling/manifest.json": "bc35fa74322f7df8457f516d817421f3a10ee9b48ae942ff75a17f4a3205179b",
+    "open-design/design-systems/storytelling/tokens.css": "6739a8d9166fb16abbd6298e2f9f7d480e1381d06e4c14ea0bf82f6108842382",
+    "open-design/design-systems/tom-modern/DESIGN.md": "846b9a5a138814473ae7dd217938f9a8d95e7afd025c23c8ae00c1956eef8472",
+    "open-design/design-systems/tom-modern/manifest.json": "f858cc3a0b96298d980d89152f04cb270ce4c31821285753cda4f2a2590aa69a",
+    "open-design/design-systems/tom-modern/tokens.css": "2cfe33068f826ef45a168d818fffa30a062ae117f43fcbd6c6b23ba223d1b4da",
+    "open-design/design-systems/totality-festival/DESIGN.md": "0b334c8a1aeaff1cc72bf5036357d41cdffcefd283b180282592705907964ac6",
+    "open-design/design-systems/totality-festival/manifest.json": "6d94ef07da1e38ffaf1b4f88ccf84f1d2a37c83fd2482338c549b97d99f45cd3",
+    "open-design/design-systems/totality-festival/tokens.css": "6c0ea489d92405362d63952564f441d671a6a84af76d763cad3fe6c6c6ea351a",
+    "open-design/design-systems/trading-terminal/DESIGN.md": "6b4ae69f76fb4f697af01e335c61c4b8d4114a36871d134eec62f665c2170f18",
+    "open-design/design-systems/trading-terminal/manifest.json": "17c137eead955e08326998507cb0ddfdb8b37dc77c0f6f57dc94e9bceda2014d",
+    "open-design/design-systems/trading-terminal/tokens.css": "c6ac337a19167826e08974d868c096c69fc260cb4e229cfff81304acdbc5082b",
+    "open-design/design-systems/urdu/DESIGN.md": "5f081207895f86e1c874ff11322ac1aeec62efba1a18af1fd1592ce33cb414a2",
+    "open-design/design-systems/urdu/manifest.json": "45025bc54fe6c9eae5b842cc55e064ba32bda25e0d27740115afe19690544318",
+    "open-design/design-systems/urdu/tokens.css": "97c3b4a1472e0010151ff86734711c17745281e3f39815fe9a942ffa5a04c660",
+    "open-design/design-systems/vibrant/DESIGN.md": "9490208fa86bfb8733d23979741bdf2a8b18db6caf4ea4cb7402fb0d3ceb1f45",
+    "open-design/design-systems/vibrant/manifest.json": "2d8cdc1f3cd418330fdab198f9c0844ba0eb7f7638b0d540ffac09944e8951e1",
+    "open-design/design-systems/vibrant/tokens.css": "bb79653f00c2605c37431bd1ff293ea50bc8ee0e3cc3afc468861291440b7ca0",
+    "open-design/design-systems/vintage/DESIGN.md": "e6fcac37919ecb4458748a814ec39b6038ca85d1ee5e1acf2d36b6e133ca894a",
+    "open-design/design-systems/vintage/manifest.json": "02b939d24549d482e32737e2e0492831fafd2703f817748160bf738b319cc555",
+    "open-design/design-systems/vintage/tokens.css": "5ff646ceae5b1af566ebf309d5ce1d2a80d9739105d6abdd822adc20bef6054a",
+    "open-design/design-systems/warm-editorial/DESIGN.md": "d478c0b23c15f0ef6b8863048d7ac809d0627216aa1efd6c303c242c6c470a5d",
+    "open-design/design-systems/warm-editorial/manifest.json": "f9b220d0f7933584c0e3b66a1f1ba46baf80bb7b95e37fc21103aa29e7a51474",
+    "open-design/design-systems/warm-editorial/tokens.css": "3da7d460f8fae31e979e2192d34212c73a6ebe564ef4450f44aa3890e2e738c5",
+    "open-design/design-templates/aster-atelier/example.html": "00102591d1687ac6a584ad1327c26a16159393b2e1cea158589fd2acfa25e1e2",
+    "open-design/design-templates/aster-atelier/LICENSE": "6c062661c3d98ffa8a5f2d7e51cc4acf7af08d44b01b7c7bae0c14aeb298567e",
+    "open-design/design-templates/blog-post/example.html": "da6c835e942a8cb4ce3609c0e61f367edefdc3b23dc2c117981313ff5f9fa5c0",
+    "open-design/design-templates/clinical-case-report/example.html": "bd4485df16c7c9f61e36de6c3b2f9d03ad5786ada4ec92f3e9faa4fa36f962d8",
+    "open-design/design-templates/contact-widget/example.html": "741f7015cc2ac3438be2ecffa58e957b79acdfcf23c82cfde55d258b61b27f1f",
+    "open-design/design-templates/critique/example.html": "e022bf659951cfe797373c06391c7d7ff9b255d0627ff232930e92983a63b57e",
+    "open-design/design-templates/dashboard/example.html": "b2352233ac61797267434434ad615d02be5abbbc3b3c315d5268cc3bfb897f85",
+    "open-design/design-templates/dating-web/example.html": "9811c221dfff8e548758469c8bf2d0561fe38bfc15f8d205f28ad43c5c47c32d",
+    "open-design/design-templates/digital-eguide/example.html": "23420bbe9d28dadc168c90de079f332860e5d56ce56323b6247bf1ea2011f30a",
+    "open-design/design-templates/docs-page/example.html": "2af3a101dfb6664548e5985559e90e39b56ecb7c0e2f64217c90d5d5a8c37050",
+    "open-design/design-templates/email-marketing/example.html": "4986cfd21113eb1a9072e535fc8956bb50e9c5b4c1c397832ba0909574d0aa92",
+    "open-design/design-templates/eng-runbook/example.html": "ccbd0af75e9c15e04210cfb2f2a01f1eb4e08d06eab2f38f43579cb024a2ee6e",
+    "open-design/design-templates/finance-report/example.html": "f12bcf084054513da0c7a61436ae03ba568b33789339aa125afbb4706102b185",
+    "open-design/design-templates/gamified-app/example.html": "515ccaa7c3100566c63fcc32557fe4cf35e283139c397036c02d7c7008fedea3",
+    "open-design/design-templates/hr-onboarding/example.html": "e167043b4445bedd504608240da5597647dd1ce7f3c03ed7fca82220160fe41f",
+    "open-design/design-templates/html-ppt-course-module/example.html": "1e993b2169725c9b19c18d6926c8de83b3893bea629aabe77fa5d229f95dc929",
+    "open-design/design-templates/html-ppt-knowledge-arch-blueprint/example.html": "073bc4ada490c0dfc555374e15cc0c1863f34033793d520cf0a558973bbcf5fb",
+    "open-design/design-templates/html-ppt-obsidian-claude-gradient/example.html": "074ec140d4a63eadef66801fac5acacc7e8c923f81fa5a226605f0e7fe4774e6",
+    "open-design/design-templates/html-ppt-pitch-deck/example.html": "ac22002d4e375afc7a16a8feffed9ba59a3e3fa51e9b4da26086d4e45125a62d",
+    "open-design/design-templates/html-ppt-presenter-mode-reveal/example.html": "dd9414246f105691e1f912fe949b1b0bba8e2d2178f57e49834803a55b9e6225",
+    "open-design/design-templates/html-ppt-product-launch/example.html": "d75a70a6e03232ac6562727e486f4bad9dc45f1d251bcd861d1fd4b6afdc2d8f",
+    "open-design/design-templates/html-ppt-taste-brutalist/example.html": "2e4010e9ce15c4e7737b9b5752633809e31e29f99b7f5b000a8d5bb3384d06d7",
+    "open-design/design-templates/html-ppt-taste-editorial/example.html": "d3c66c7a36b9e8d1d23852c33ef6e3fab8a664814f17a4636cf4f75a2dafde87",
+    "open-design/design-templates/html-ppt-tech-sharing/example.html": "7f063f35ff29c7e30fe2868076b712ec5a2b6b5b659127baa4b69599430806b1",
+    "open-design/design-templates/html-ppt-testing-safety-alert/example.html": "8e96836a44c44c3847e62d4a2d7c7a531dd7180f61e6308c9387ff320b727d2e",
+    "open-design/design-templates/html-ppt-weekly-report/example.html": "7b07ce501ee32f922270aecf7a3ae890fe2fdb31df4450d1b697eadaba1806d3",
+    "open-design/design-templates/html-ppt-xhs-pastel-card/example.html": "b7c1172637dad591c5ab47ee420d3a82e2a8df43b07096a2b8eacac2d7d0f70f",
+    "open-design/design-templates/html-ppt-xhs-white-editorial/example.html": "3ebc6c114286fca7b8f834c707660fc6eeb75ff38f115e8cc44d690a2d9f1dbb",
+    "open-design/design-templates/html-ppt-zhangzara-8-bit-orbit/example.html": "2e8b93d6fa3f1fc807a1e3284622ca4bed3ca8e4a6a9f7fb97996825f952f682",
+    "open-design/design-templates/html-ppt-zhangzara-8-bit-orbit/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-biennale-yellow/example.html": "59c1c4bc6e7a4ef5d0aa13aad2dac35b9ebeb94aee0762d2f8b715343a894e5b",
+    "open-design/design-templates/html-ppt-zhangzara-biennale-yellow/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-block-frame/example.html": "42608e628cddc30ace518effac75e941742fe24629807e6e98a62692396c08c0",
+    "open-design/design-templates/html-ppt-zhangzara-block-frame/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-blue-professional/example.html": "184f08f2b6b915d2d32d46ddde4a0b6b7da793385a8f01ec2580f96f2d9eb9da",
+    "open-design/design-templates/html-ppt-zhangzara-blue-professional/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-bold-poster/example.html": "bb6fec3d69ce050d8a396ea8cdf832a9c6958a4dd4bb52fae1e43b00ec967b37",
+    "open-design/design-templates/html-ppt-zhangzara-bold-poster/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-broadside/example.html": "ff6af5e83ae1b0a98562da64da8767f48685bce7d28b0101aafc0e8a9ed13082",
+    "open-design/design-templates/html-ppt-zhangzara-broadside/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-capsule/example.html": "cf9a63ad4f511b7addbdd9f5ab27137fab5cde8aeeb5477b3c6718fac7a4b57a",
+    "open-design/design-templates/html-ppt-zhangzara-capsule/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-cartesian/example.html": "cba2d7febb8675a7882b77020a64547c171e9d0ca08a735dceaaa0d1d43e2191",
+    "open-design/design-templates/html-ppt-zhangzara-cartesian/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-cobalt-grid/example.html": "2dabc4339473c24c61aff6f93604b267d09398117af3fe81f3ca22bd1e4ca5ea",
+    "open-design/design-templates/html-ppt-zhangzara-cobalt-grid/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-coral/example.html": "c97b13680c0c7b88b6421a33eee08029db8474f322d11be85235c151f8db4e33",
+    "open-design/design-templates/html-ppt-zhangzara-coral/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-creative-mode/example.html": "ade9b79dca0deedd201c9b78a96f5c7fb790a7b48011475992bee1281d2fd5d7",
+    "open-design/design-templates/html-ppt-zhangzara-creative-mode/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-daisy-days/example.html": "5333f2e65687f847e7af14442c041ad019dbf81eb7bdc67d3785a30f201e415b",
+    "open-design/design-templates/html-ppt-zhangzara-daisy-days/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-editorial-tri-tone/example.html": "736ec1a38e658d6b15bb9c483838a2da4e7f5895c801a736ec1f66cf5abf48b6",
+    "open-design/design-templates/html-ppt-zhangzara-editorial-tri-tone/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-grove/example.html": "b7d69b09ec0544faa9ddf7b61fdf2ed51a74cee1629445135a2d8e35fdc31998",
+    "open-design/design-templates/html-ppt-zhangzara-grove/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-long-table/example.html": "1d12e037dcc1b2b08c9775aa264d4c44a84b5eaca942327fae686014ae3152f8",
+    "open-design/design-templates/html-ppt-zhangzara-long-table/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-mat/example.html": "24b437ec25d8b886a22fb35e64a6bd4a3391cb6f2d06bc3f52d3286b41c679af",
+    "open-design/design-templates/html-ppt-zhangzara-mat/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-monochrome/example.html": "ce0eced9c4f84030bb33b4e531203ff2f1ee7bb0bba251ee5a16c2b1c840fb71",
+    "open-design/design-templates/html-ppt-zhangzara-monochrome/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-neo-grid-bold/example.html": "45ddeab2d5f5d8d91cc288a5e1d51151e631ae28daef3f4415a9b9b58300885d",
+    "open-design/design-templates/html-ppt-zhangzara-neo-grid-bold/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-peoples-platform/example.html": "b411d7b60428f3afa2558e474309ab752d754a4080bbcf15a878ec6e5841e27d",
+    "open-design/design-templates/html-ppt-zhangzara-peoples-platform/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-pin-and-paper/assets/styles.css": "72eb8f23357b9760347b9cf9d7eaf33ab616766eb018352b365dbff155ff7982",
+    "open-design/design-templates/html-ppt-zhangzara-pin-and-paper/example.html": "d0837a6b701bb0be5052af112750e88a22d9ed2dc6ff896da95e7023daf4525e",
+    "open-design/design-templates/html-ppt-zhangzara-pin-and-paper/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-pink-script/example.html": "61dc1d2f6d60c220b414547feb472e717cbf86a067ac88a961b0e4abc9c6fa1b",
+    "open-design/design-templates/html-ppt-zhangzara-pink-script/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-playful/example.html": "d4e49c108fc2d712bcb5ae502e348292305d7467528cd71f5e079500ac1bffdb",
+    "open-design/design-templates/html-ppt-zhangzara-playful/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-raw-grid/example.html": "ee19b00aec9134997e454dd87e2a3fc34db02e33b8874257e3f6db8ce7999152",
+    "open-design/design-templates/html-ppt-zhangzara-raw-grid/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-retro-windows/example.html": "521b373853c45b57c33d8c93326b17ce1f806a9da3ded7f69cb123bf214b0c9b",
+    "open-design/design-templates/html-ppt-zhangzara-retro-windows/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-retro-zine/example.html": "43fc29309c4a83b9ede9b8e66acf5042648c9095cc1d63687780d7c47d3980f6",
+    "open-design/design-templates/html-ppt-zhangzara-retro-zine/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-sakura-chroma/example.html": "586f3d6903d163d4b754dcf05b1302c20c006003af4ce211a54618ee6f5405ad",
+    "open-design/design-templates/html-ppt-zhangzara-sakura-chroma/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-scatterbrain/example.html": "fc3fff0a89dc6ca4bd393f96a8a77a4bca0ae5205c355ca497044b08959b0e8b",
+    "open-design/design-templates/html-ppt-zhangzara-scatterbrain/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-signal/example.html": "b3dea1410b3a6a54cbe5cc5a15a9201953af43f04f00bc5b5d3eaa6e6edffe28",
+    "open-design/design-templates/html-ppt-zhangzara-signal/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-soft-editorial/example.html": "99f17429c36b1a48d6695790c07702ccf4bb1de941c4330faab746bac0c81f14",
+    "open-design/design-templates/html-ppt-zhangzara-soft-editorial/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-stencil-tablet/example.html": "f8339bd20d11ee1ffab164109b81a1c600d3018d7fae51ed57abd574fb0f323b",
+    "open-design/design-templates/html-ppt-zhangzara-stencil-tablet/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-studio/example.html": "7713aee5a6bb726b3c8dfab7f46407e8f0b05a58ffb0b67fe9744c422203c3a5",
+    "open-design/design-templates/html-ppt-zhangzara-studio/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/html-ppt-zhangzara-vellum/example.html": "e0b8953e55f72a4ffd29e307fc7c1337877659abc88a01f5a1913345f01d9b7a",
+    "open-design/design-templates/html-ppt-zhangzara-vellum/LICENSE": "6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57",
+    "open-design/design-templates/ib-pitch-book/example.html": "52d1cc8deb71d0738c16f1f967a59d695885b3e3def60349d2ebd0b5d2cc49d3",
+    "open-design/design-templates/invoice/example.html": "c7288d480d4d4efee7f12943c0a9a7851eaae56025fde8a892293e12df42ea86",
+    "open-design/design-templates/kami-deck/example.html": "f17d2aef9f073b3daed670c94ca5a549a14f4b1e217f4324f3ef53d5539a9798",
+    "open-design/design-templates/kami-landing/example.html": "cf40575ad609c15b601423840b13befc71d6b244ba4bfcc189c00bc73f4b1ee3",
+    "open-design/design-templates/kanban-board/example.html": "ee6a37993b714b0d2baef02bc2504bcc5e0f14f0f166ee459b6933a8277286af",
+    "open-design/design-templates/magazine-poster/example.html": "326bf3d33be5894984bdc7cec35c5af560811f27253519b4ee0c37ec50195666",
+    "open-design/design-templates/meeting-notes/example.html": "3776a8bb22cdd4ca27fecf3b45457707eeeec08bd9fb255dce45f374d1306396",
+    "open-design/design-templates/mobile-app/assets/template.html": "fa19a145a62c33b1776ece2c10dd0b9440a8c5633912df933c1bd0c924743ecc",
+    "open-design/design-templates/mobile-app/example.html": "07b62604251fab92c5ba18e7f49496758f89f824e4b3af6ee0565a581f8488c7",
+    "open-design/design-templates/mobile-onboarding/example.html": "20230e52cce424296043f31e956d4126e9db57cc211e68a7ccd35ee335ec0a5a",
+    "open-design/design-templates/motion-frames/example.html": "fa6a8376730990c64f792602638cff3075aa0c10eb5a938be998d850bc0124d6",
+    "open-design/design-templates/pm-spec/example.html": "38aa8f21d1c44c3ed5eebf4de1dde0f735c16faa860dfe6deb631b7c1fdd256a",
+    "open-design/design-templates/pricing-page/example.html": "74d696c712d774ef3bf643a233ef5354c8e0d4837235d94bc749eb2c109049d3",
+    "open-design/design-templates/replit-deck/examples/example-atlas.html": "f4fb102c6b88aec10eb48b04d2580d81f8e424d12e1b1ef40a57293dc2fd2381",
+    "open-design/design-templates/replit-deck/examples/example-bluehouse.html": "01baacabbc209333ef5591a501674703de420855ede69a7de4c275b35535b223",
+    "open-design/design-templates/replit-deck/examples/example-helix.html": "5d1fa21dc5acf30f93d8047c8d331ffb2847068a32c6bf5326171c511bfac7c6",
+    "open-design/design-templates/replit-deck/examples/example-holm.html": "e0889f5f7c82ef01f19147f4b4bd3b24bd0f13d0f88dc968661145454d175398",
+    "open-design/design-templates/saas-landing/example.html": "91714935ba5bc47c20f394ab254e3f091f4fd3a3206001b919ad648350f941b9",
+    "open-design/design-templates/simple-deck/example.html": "171ffb4442ed0721e43666e82a3b5a67d5d1a1f8ab4a2c1b93f3b6753a59e843",
+    "open-design/design-templates/social-carousel/example.html": "dc7b2506cc469d1f5b5f4d4b1f1e73b3a600b114faf9e65ea5772afa6994771d",
+    "open-design/design-templates/social-media-dashboard/example.html": "dcaf50e591d5582d45957aa97a9aa6056f5b2660c33ad85b9459d4817faa4b53",
+    "open-design/design-templates/social-media-matrix-tracker-template/example.html": "c27ead447ae33c9f153575ee618351ea1722b6ccec1e3bc286dd1294b73d73c6",
+    "open-design/design-templates/sprite-animation/example.html": "56fa105a6f3c269642da25c7dd18f78287e6aa9fc7d2921e7c26019ce12e0f16",
+    "open-design/design-templates/team-okrs/example.html": "842eb650fb096d626406e4908293e376c65c5e3bacdaab2cba98efa5167375fb",
+    "open-design/design-templates/trading-analysis-dashboard-template/assets/template.html": "0d1ab9804a620a601ecd5218e72352d8f46c85a4d6b079baf087a4e324134fa8",
+    "open-design/design-templates/waitlist-page/assets/template.html": "fd1b87eb191618e3c8fb7987924a2d2baedee38915101268debf5dcc401d4446",
+    "open-design/design-templates/waitlist-page/example.html": "c85442342367fa63798fd285029c0c25e37e35a2411a0fc71a1b53495f5f8715",
+    "open-design/design-templates/web-prototype-taste-brutalist/example.html": "8bb5d2276060e4864547bfc3ab6321df6465c9eeb63e0c3f661de494cab95af5",
+    "open-design/design-templates/web-prototype-taste-editorial/example.html": "146e825f74ba10ed9c9c818bdd08f4ecff673c3d8c241a97ba57f9f338b5a747",
+    "open-design/design-templates/web-prototype-taste-soft/example.html": "fa1f49851b7b14b981d413b5569609554fc9348b07c805f5282f2a2c688a5722",
+    "open-design/design-templates/web-prototype/assets/template.html": "2927248194e18bb57ad0d30ad822b1c8e6e3162d27543c0e6934ed3403b55031",
+    "open-design/design-templates/web-prototype/example.html": "512b0831cfb992defbd1ca4eeaf1cc003b095e62f4fba8bf1e7e8303212b25b8",
+    "open-design/design-templates/webgl-experience/example.html": "6a33b96490ee993f2237fdd2b1700e373dd302addf2db13c94f5df954158cbbb",
+    "open-design/design-templates/weekly-update/example.html": "98e35416a22b3fd34e6e82244385acab072545d1d02dc1ccaf964e604cc697b6",
+    "open-design/design-templates/wireframe-annotated/example.html": "0ebbd7462d90542c9d7bf1df8a5d1521c8566cf5e647fea3d396c91de5c4b937",
+    "open-design/design-templates/wireframe-greybox/example.html": "046800569bb80749421fee72079e27f3f384d6465589a8df31cfb561b70faef3",
+    "open-design/design-templates/wireframe-mobile-flow/example.html": "dc4d413edc3ba7657e7fd7966ffa8b4ffc4deb9bda181306baf80249035067f6",
+    "open-design/design-templates/wireframe-sketch/example.html": "3fddae2b9e102c86e91ac1b2ff89dc3db9729e5ddadd94cae2c293b390006482",
+    "open-design/design-templates/worker-visualizer/example.html": "594e282764c45570012e27b5a1db0350fbecdf112498b8a29ae85a233e769f0a",
+    "open-design/LICENSE": "9d95806a26532623360eb84bb17d298f394b55ef73fb4c0796d99b4319b2b0da",
+    "open-design/skills/article-magazine/example.html": "812682183f2173cce7b571a6da96bd73370c029aa7cce88bfe63d1d383f11976",
+    "open-design/skills/card-twitter/example.html": "06de166dae4af1bffcbeea53043923ce04cfdbe08904e2baab310bfff3290ca7",
+    "open-design/skills/card-xiaohongshu/example.html": "369cf9fec135b30267ad2bece567abc00bbfdbeae0f6498de11198439be1e8a3",
+    "open-design/skills/data-report/example.html": "f006f72762d2a7322175e37d9d568dd5c85610f2b0d768210b09ffa7c617c252",
+    "open-design/skills/deck-guizang-editorial/example.html": "16e154a722eef8753ad60a732ded5d719074689a2b95343af89344f701bf18af",
+    "open-design/skills/deck-swiss-international/example.html": "fcd94bf610076be855e5949d1d94620a626fe18d36e55394f04768374953d40c",
+    "open-design/skills/doc-kami-parchment/example.html": "4c14a0e155c66f5e4e7969a1f9baeae84ed83b447d9684285c5957a1879123d2",
+    "open-design/skills/editorial-burgundy-principles-template/example.html": "97ae00cacc400844724501c7be0bebe3bd8bcbf73a8a189f938558a88f52bdf1",
+    "open-design/skills/faq-page/example.html": "f41b39fe2a512f81745aca91b8e0a26dc2c668f58985f385253c58a7e7a85ce6",
+    "open-design/skills/field-notes-editorial-template/example.html": "9f6a6e51fc916579ff7930f38501ac4a88ef3f6c3afd0ff476a87e98f276b071",
+    "open-design/skills/frame-data-chart-nyt/example.html": "3e862686c117bbdea84219bd83af36633bdd689a42dc8f9f4a3350ccc8f76956",
+    "open-design/skills/frame-flowchart-sticky/example.html": "c0152ff2dad05ed7e3f419bf47acffa99afd2c8a07df9a16469e110e5435fd3b",
+    "open-design/skills/frame-glitch-title/example.html": "0580a4fd775ec38f2af0282fac3b3b73aa5eb8c0d574c0419c09e19211d21e2b",
+    "open-design/skills/frame-light-leak-cinema/example.html": "e00ecf47b8e135e9bac3e168b19293632327691de38687e0209710e67206efc8",
+    "open-design/skills/frame-liquid-bg-hero/example.html": "00f6797bd0bacfa2311c7c5c609d56b2cac4f90bba93bc215d3def95b7d12d72",
+    "open-design/skills/frame-logo-outro/example.html": "b391529945d3d70a8e381c56375e2c653badd204b0609a3bd108e9e880717520",
+    "open-design/skills/html-ppt-retro-quarterly-review/example.html": "aa506ab1693f43394bb5fe6460ae17ee47b6d2a18ce7c0e441f38021dcbe2ab3",
+    "open-design/skills/login-flow/example.html": "013afd9a21a1485e506ada8b53070503069a38f3f11a61c52ee56dd312ab1305",
+    "open-design/skills/mockup-device-3d/example.html": "75d2d08da3cc4894b214f516163b231ce8a485d9fef7871a15a4d5bbc0b53654",
+    "open-design/skills/poster-hero/example.html": "cb9a8407e06d45c6c10c14eec56eafaca4d3bfa80f7a3ed93f9fbe8522aa99ec",
+    "open-design/skills/ppt-keynote/example.html": "85bd318c69017be6524d5b9c453c5b58f88649b4e0fb26b6c43ee3cac85ed6ea",
+    "open-design/skills/research-decision-room/example.html": "4db7d498dfdc303ce01cae16003c5975741bbc7cc5629eb8d9010d7a74c80926",
+    "open-design/skills/resume-modern/example.html": "bfee761bcfa72a0b84ae6ba95ca4605c3542d3da42d234d16085bdc6c24fe464",
+    "open-design/skills/swiss-creative-mode-template/example.html": "2d8c8cdb2b5967018091e4a3aa7c88736d57d322482a81becef7ab903da8c74c",
+    "open-design/skills/swiss-user-research-video-template/example.html": "fd585d5bc5dc6b74f2dfde1f63298f20225964b44c8fc228bc449f3f99625813",
+    "open-design/skills/vfx-text-cursor/example.html": "769847165be432a8b0f3938fd539883bb6c0f396c29dc4afb33c0b909b5cdb42",
+    "open-design/skills/video-hyperframes/example.html": "3fa364f018cd8364041521a0cb5ab0f0d12fc0c4239583efee1a0a001e99c2d8",
+    "postmark-templates/LICENSE": "a0f51a51a3e1b378cd992ce42968b51f1699740170d33c0a66f80035ea6376d2",
+    "postmark-templates/templates-inlined/basic-full/password-reset/content.html": "1eef5af3793dc091c393d56e0aa5dcfa5b08427bc0b8c45d41ac38d16ef822dc",
+    "postmark-templates/templates-inlined/basic-full/receipt/content.html": "2cd608cf1e8b4ee8fbeb320c0c63e64fe7c28f644e134de8223f8c8950414cee",
+    "postmark-templates/templates-inlined/basic-full/user-invitation/content.html": "3b7cdee61fc672773f257a18d4e375753175489abcb6863f9c606bfa9a076ce8",
+    "postmark-templates/templates-inlined/basic-full/welcome/content.html": "3eeec032009bac2eb7a4e5d71cfa2126be1bfb0c2fa2557d043ab036f71e65f0",
+    "resume-builder-skill/LICENSE": "2870bb9c760365c3767d36fcd79a55dc600d3d451cf030871cb1e636ee3db4e6",
+    "resume-builder-skill/templates/ledger.html": "b401dd4217554b9e35e2fc4dff92e6f469e145ae4644b9091f71e4946f185a03",
+    "resume-builder-skill/templates/modern-sidebar.html": "44a4266246686d89ab70d55fc284f10e89fdc377194e65dd444509c428451471",
+    "resume-builder-skill/templates/swiss.html": "14253b2be00c6f32047c9640f92de1e167873b245d898ba30177f3f8b16f9ffa"
+  },
+  "libraries": [
+    {
+      "source": "animejs",
+      "path": "dist/bundles",
+      "files": ["anime.umd.min.js"],
+      "skills": ["design-animation", "design-object-3d"]
+    }
+  ],
+  "fonts": {
+    "source": "huashu-motion",
+    "path": "fonts",
+    "files": [
+      "AlfaSlabOne-400.woff",
+      "Anton-400.woff",
+      "ArchivoBlack-400.woff",
+      "Bangers-400.woff",
+      "Caveat-600.woff",
+      "Cinzel-400.woff",
+      "Cinzel-700.woff",
+      "CormorantGaramond-500.woff",
+      "CormorantGaramond-500i.woff",
+      "CormorantGaramond-700.woff",
+      "EBGaramond-400.woff",
+      "EBGaramond-400i.woff",
+      "EBGaramond-600.woff",
+      "Exo2-800i.woff",
+      "GochiHand-400.woff",
+      "IMFellEnglish-400.woff",
+      "IMFellEnglish-400i.woff",
+      "Inter-var.woff",
+      "JosefinSans-700.woff",
+      "Kalam-700.woff",
+      "LICENSES.md",
+      "LXGWWenKai-500.woff",
+      "LibreBaskerville-400.woff",
+      "LibreBaskerville-700.woff",
+      "LilitaOne-400.woff",
+      "Marcellus-400.woff",
+      "NotoSansSC-500.woff",
+      "NotoSansSC-700.woff",
+      "NotoSansSC-800.woff",
+      "NotoSansSC-900.woff",
+      "OFL.txt",
+      "PlayfairDisplay-400i.woff",
+      "PlayfairDisplay-700.woff",
+      "PlayfairDisplay-700i.woff",
+      "Poppins-600.woff",
+      "Poppins-700.woff",
+      "Poppins-800.woff",
+      "PressStart2P-400.woff",
+      "Righteous-400.woff",
+      "RobotoCondensed-var.woff",
+      "Rye-400.woff",
+      "UnifrakturMaguntia-400.woff",
+      "cmunrm.woff",
+      "cmunti.woff",
+      "index.json"
+    ],
+    "skills": ["design-animation", "design-object-3d"]
+  }
+}

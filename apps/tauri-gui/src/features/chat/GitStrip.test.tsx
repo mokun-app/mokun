@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { GitStripSlot, type GitStripPort } from "./GitStrip.js";
+
+const snapshot = {
+  root: "/repo",
+  repoName: "mokun",
+  branch: "main",
+  additions: 1200,
+  deletions: 4,
+  changedFiles: 3,
+  hasRemote: true,
+  ahead: 0,
+  ghAvailable: true,
+  pullRequest: null
+};
+
+function port(reply: Awaited<ReturnType<GitStripPort["run"]>>): GitStripPort {
+  return { run: vi.fn(async () => reply), openUrl: vi.fn() };
+}
+
+describe("GitStripSlot", () => {
+  it("shows repo and branch, repeats no diff counts and runs the primary action", async () => {
+    const fake = port({ ok: true });
+    const onNotice = vi.fn();
+    render(
+      <GitStripSlot mode="light" value={snapshot} sessionId="s1" port={fake} onNotice={onNotice} />
+    );
+    expect(screen.getByText("mokun")).toBeTruthy();
+    expect(screen.getByText("main")).toBeTruthy();
+    expect(screen.queryByText("−4")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Create PR" }));
+    await waitFor(() => expect(fake.run).toHaveBeenCalledWith("create_pr"));
+    await waitFor(() => expect(onNotice).toHaveBeenLastCalledWith(null));
+  });
+
+  it("reports a refused action and opens an existing PR in the browser", async () => {
+    const fake = port({ ok: false, reason: "nothing to commit" });
+    const onNotice = vi.fn();
+    const withPr = {
+      ...snapshot,
+      pullRequest: {
+        number: 9,
+        url: "https://github.com/o/r/pull/9",
+        title: "T",
+        state: "open",
+        branch: "main",
+        checks: { state: "failing", total: 1, passed: 0, failed: 1, pending: 0, failing: [] }
+      }
+    };
+    render(
+      <GitStripSlot mode="light" value={withPr} sessionId="s1" port={fake} onNotice={onNotice} />
+    );
+    expect(screen.getByLabelText("Checks failing")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open pull request #9" }));
+    expect(fake.openUrl).toHaveBeenCalledWith("https://github.com/o/r/pull/9");
+    fireEvent.click(screen.getByRole("button", { name: "Fix CI" }));
+    await waitFor(() => expect(onNotice).toHaveBeenLastCalledWith("nothing to commit"));
+  });
+
+  it("renders nothing without a snapshot", () => {
+    const { container } = render(
+      <GitStripSlot
+        mode="light"
+        value={null}
+        sessionId="s1"
+        port={port({ ok: true })}
+        onNotice={() => {}}
+      />
+    );
+    expect(container.firstChild).toBeNull();
+  });
+});

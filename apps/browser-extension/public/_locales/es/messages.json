@@ -1,0 +1,173 @@
+{
+  "appName": {
+    "message": "Mokun"
+  },
+  "appDescription": {
+    "message": "Permite que la app Mokun trabaje en pestañas de tu propio navegador, con tus sesiones iniciadas. Todo se queda en este equipo."
+  },
+  "badgeConnected": {
+    "message": "Conectado con Mokun"
+  },
+  "connectPageTitle": {
+    "message": "Conectar Mokun"
+  },
+  "managePageTitle": {
+    "message": "Conexiones de Mokun"
+  },
+  "manageLink": {
+    "message": "Conexiones"
+  },
+  "connectWants": {
+    "message": "$CLIENT$ quiere conectarse.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectWarning": {
+    "message": "Si lo permites, la conexión tendrá acceso a todo el navegador, incluidas las sesiones iniciadas, las cookies y el contenido de otras pestañas y ventanas."
+  },
+  "groupsTitle": {
+    "message": "Grupos de pestañas"
+  },
+  "tabsTitle": {
+    "message": "Pestañas"
+  },
+  "groupUnnamed": {
+    "message": "Grupo sin nombre"
+  },
+  "tabUntitled": {
+    "message": "Sin título"
+  },
+  "selectedNothing": {
+    "message": "No hay nada seleccionado. $CLIENT$ recibe una pestaña nueva en blanco.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "selectedGroup": {
+    "message": "1 grupo de pestañas seleccionado."
+  },
+  "selectedTabOne": {
+    "message": "1 pestaña seleccionada."
+  },
+  "selectedTabsOther": {
+    "message": "$COUNT$ pestañas seleccionadas.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pairLabel": {
+    "message": "Permitir que Mokun se conecte sin preguntar a partir de ahora"
+  },
+  "allow": {
+    "message": "Permitir"
+  },
+  "connected": {
+    "message": "$CLIENT$ se conectó.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectFailed": {
+    "message": "$CLIENT$ no pudo conectarse.",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "errorRelayMissing": {
+    "message": "Mokun abre esta página cuando quiere usar tu navegador. Para llegar aquí, inicia la conexión desde Mokun."
+  },
+  "errorRelayInvalid": {
+    "message": "La dirección del relay no es válida: $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "ws://example.invalid/"
+      }
+    }
+  },
+  "errorRelayNotLoopback": {
+    "message": "Solo se puede acceder a este equipo (127.0.0.1 o [::1]), no a $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.invalid"
+      }
+    }
+  },
+  "errorProtocolTooNew": {
+    "message": "La solicitud necesita una versión más reciente de la extensión del navegador (instalada: $VERSION$). Actualízala.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "errorProtocolTooOld": {
+    "message": "Esta versión de Mokun es demasiado antigua para la extensión del navegador. Actualiza Mokun."
+  },
+  "errorRelayUnreachable": {
+    "message": "Mokun no responde. Comprueba que la app esté abierta."
+  },
+  "errorGroupTaken": {
+    "message": "Este grupo de pestañas ya está en uso."
+  },
+  "errorTabTaken": {
+    "message": "Una de las pestañas seleccionadas ya está en uso."
+  },
+  "errorRequestClosed": {
+    "message": "Se cerró la solicitud. Inténtalo de nuevo."
+  },
+  "errorUnsupportedColor": {
+    "message": "Este color de grupo de pestañas no es compatible."
+  },
+  "connectionsTitle": {
+    "message": "Conexiones"
+  },
+  "disconnect": {
+    "message": "Desconectar"
+  },
+  "tabCountOne": {
+    "message": "1 pestaña"
+  },
+  "tabCountOther": {
+    "message": "$COUNT$ pestañas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "nothingConnected": {
+    "message": "No hay ninguna conexión."
+  },
+  "pairingTitle": {
+    "message": "Vinculación"
+  },
+  "pairingOn": {
+    "message": "Mokun se conecta sin preguntar."
+  },
+  "pairingOff": {
+    "message": "Mokun pregunta antes de conectarse."
+  },
+  "revokePairing": {
+    "message": "Revocar vinculación"
+  }
+}

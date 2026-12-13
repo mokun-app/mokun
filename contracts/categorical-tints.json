@@ -1,0 +1,22 @@
+{
+  "description": "Role -> tint mapping for git status and file kinds. Roles are palette tokens (accent, success, danger, warning, muted = inkMuted) or a categorical tint name. Hex values live in MokunTheme.tint* and tokens.ts lightTints/darkTints (pinned in tokens.test.ts).",
+  "gitStatus": {
+    " M": "accent",
+    "A ": "success",
+    "??": "success",
+    "C ": "success",
+    " D": "danger",
+    "UU": "danger",
+    "R ": "purple"
+  },
+  "fileKinds": {
+    "default": "muted",
+    "byExtension": {
+      "swift": "accent",
+      "js": "warning",
+      "jsx": "warning",
+      "mjs": "warning",
+      "cjs": "warning"
+    }
+  }
+}

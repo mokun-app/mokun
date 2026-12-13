@@ -1,0 +1,287 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { phrase } from "../agent/presentation/display-catalog/render-phrase.js";
+import { formatFindingsPreview } from "./finding-priority.js";
+import { gitChangedFiles } from "./workspace-scan-utils.js";
+import { runNodeSyntaxCheck } from "./checks/node-syntax.js";
+import { runProjectChecks } from "./linter-runner.js";
+import {
+  parseIntegrationCheckSuccess,
+  workspaceIntegrationCheck
+} from "./workspace-integration-check.js";
+import { isMinimalPackageJsonForTooling, readPackageJsonShape } from "./project-tooling-probe.js";
+import {
+  attributeToBaseline,
+  describePreexisting,
+  type VerifyBaselineRunner
+} from "./project-verify-baseline.js";
+import {
+  HEURISTIC_CHECKS,
+  MIN_EXECUTED_CHECKS_FOR_FULL_PASS,
+  RUNNABLE_CHECK_RE,
+  checkEntry,
+  composeVerifySummary,
+  describeCutChecks,
+  describeNotes,
+  failureFinding,
+  failureNote
+} from "./project-verify-result.js";
+import {
+  resolveRequestedChecks,
+  runRequestedStaticChecks,
+  type ProjectVerifyCheck,
+  type ProjectVerifyCheckId,
+  type ProjectVerifyProfile
+} from "./project-verify-static-checks.js";
+import { runStackRunnableChecks } from "./runnable-gate.js";
+import { reportToolProgress } from "./tool-progress.js";
+import { workspaceQualityScan, type QualitySessionDelta } from "./workspace-quality-scan.js";
+import {
+  isVanillaStaticWebWorkspace,
+  listHtmlLinkedScripts,
+  packageJsonImpliesNodeApp
+} from "./vanilla-web-project.js";
+
+export interface ProjectVerifyOptions {
+  workspaceRoot: string;
+  paths?: string[];
+  includeTests?: boolean;
+  includeAudit?: boolean;
+  includeQualityScan?: boolean;
+  /** Run one or more canonical static QA checks through this frontdoor. */
+  checks?: readonly ProjectVerifyCheckId[];
+  /** `full` adds every applicable static QA check to the project checks. */
+  profile?: ProjectVerifyProfile;
+  /** Avoid duplicate integration when an explicit integration/smoke check owns it. */
+  includeIntegrationCheck?: boolean;
+  sessionDelta?: QualitySessionDelta;
+  /** Compares failures with the tree before this session's changes (`verifyBaselineRunner`). */
+  baseline?: VerifyBaselineRunner;
+}
+
+async function runQualityScanCheck(
+  workspaceRoot: string,
+  paths: ProjectVerifyOptions["paths"],
+  sessionDelta: ProjectVerifyOptions["sessionDelta"]
+): Promise<ProjectVerifyCheck> {
+  reportToolProgress({ activity: phrase("progress.scanning_code_quality") });
+  const qualityRaw = await workspaceQualityScan({
+    workspaceRoot,
+    ...(paths ? { paths } : {}),
+    maxFiles: 80,
+    ...(sessionDelta ? { sessionDelta } : {})
+  });
+  try {
+    const quality = JSON.parse(qualityRaw) as {
+      success: boolean;
+      summary: string;
+      findings?: Array<{
+        rule: string;
+        message: string;
+        severity: string;
+        file?: string;
+        line?: number;
+      }>;
+    };
+    // Prefer errors in the short verify preview — an unsorted head can show
+    // only warnings while the summary claims "N error(s)".
+    const findingsPreview = formatFindingsPreview(quality.findings ?? [], { limit: 8 });
+    return {
+      check: "quality-scan",
+      success: quality.success,
+      output: [quality.summary, findingsPreview].filter(Boolean).join("\n")
+    };
+  } catch {
+    return {
+      check: "quality-scan",
+      success: false,
+      output: "Quality scan failed to parse results."
+    };
+  }
+}
+
+/**
+ * Applicable checks self-skip (no tsconfig → typecheck skipped, etc.). Always run
+ * them so static JS projects get node-syntax instead of an empty lint block.
+ */
+async function runLintChecks(
+  options: ProjectVerifyOptions,
+  vanillaStatic: boolean
+): Promise<ProjectVerifyCheck[]> {
+  const { workspaceRoot, paths, includeTests = true, includeAudit = true } = options;
+  const checkPaths =
+    paths ??
+    (vanillaStatic
+      ? ((await listHtmlLinkedScripts(workspaceRoot))?.scripts ?? undefined)
+      : undefined);
+  return runProjectChecks({
+    workspaceRoot,
+    ...(checkPaths ? { paths: checkPaths } : {}),
+    ...(paths?.length ? { testPaths: paths } : {}),
+    includeTests,
+    includeAudit
+  });
+}
+
+/** The page's own scripts: a syntax check unless one already ran, then their cross-file integration. */
+async function runVanillaScriptChecks(
+  workspaceRoot: string,
+  scripts: string[],
+  needsSyntaxCheck: boolean
+): Promise<ProjectVerifyCheck[]> {
+  const out: ProjectVerifyCheck[] = [];
+  if (needsSyntaxCheck) out.push(await runNodeSyntaxCheck(workspaceRoot, scripts));
+  reportToolProgress({ activity: phrase("progress.checking_script_integration") });
+  const integrationRaw = await workspaceIntegrationCheck(workspaceRoot, {
+    paths: scripts,
+    max_files: 80
+  });
+  out.push({
+    check: "integration",
+    success: parseIntegrationCheckSuccess(integrationRaw),
+    output: integrationRaw.slice(0, 1_800)
+  });
+  return out;
+}
+
+interface PartialVerdictFacts {
+  workspaceRoot: string;
+  checks: readonly ProjectVerifyCheck[];
+  executed: readonly ProjectVerifyCheck[];
+  skipped: readonly ProjectVerifyCheck[];
+  failureCount: number;
+  vanillaStatic: boolean;
+  scaffoldPackageOnly: boolean;
+}
+
+/** A pass needs enough checks that really ran: too few, or a skipped build / run check, is partial. */
+function isPartialVerdict(facts: PartialVerdictFacts): boolean {
+  const { workspaceRoot, checks, executed, skipped } = facts;
+  const hasPackageJson = existsSync(path.join(workspaceRoot, "package.json"));
+  const tooFewExecuted =
+    executed.length > 0 &&
+    executed.length < MIN_EXECUTED_CHECKS_FOR_FULL_PASS &&
+    skipped.length >= 2;
+  // Scaffold package.json on a static HTML / scratch workspace must not force
+  // a "partial / install deps" fail when tooling checks correctly skipped.
+  return (
+    executed.length === 0 ||
+    checks.some((c) => c.skipped && RUNNABLE_CHECK_RE.test(c.check)) ||
+    (!facts.vanillaStatic &&
+      !facts.scaffoldPackageOnly &&
+      hasPackageJson &&
+      (tooFewExecuted || (skipped.length > 0 && executed.length <= 1 && facts.failureCount === 0)))
+  );
+}
+
+export async function workspaceProjectVerify(options: ProjectVerifyOptions): Promise<string> {
+  const {
+    workspaceRoot,
+    paths,
+    includeQualityScan = true,
+    checks: requestedChecks,
+    profile,
+    includeIntegrationCheck: includeIntegrationCheckOption = true
+  } = options;
+
+  const checks: ProjectVerifyCheck[] = [];
+  const selectedChecks = await resolveRequestedChecks(
+    requestedChecks,
+    profile,
+    workspaceRoot,
+    paths
+  );
+  const hasExplicitQuality = selectedChecks.includes("quality");
+  const hasExplicitIntegration = selectedChecks.includes("integration");
+  const hasExplicitWebSmoke = selectedChecks.includes("web_smoke");
+  const htmlHints = (paths ?? []).filter((p) => /\.html?$/i.test(p));
+  const vanillaStatic = await isVanillaStaticWebWorkspace(workspaceRoot, {
+    ...(htmlHints.length > 0 ? { htmlHints } : {})
+  });
+  const pkgShape = readPackageJsonShape(workspaceRoot);
+  const scaffoldPackageOnly =
+    !packageJsonImpliesNodeApp(pkgShape) && isMinimalPackageJsonForTooling(pkgShape);
+
+  checks.push(...(await runLintChecks(options, vanillaStatic)));
+
+  if (includeQualityScan && !hasExplicitQuality) {
+    checks.push(await runQualityScanCheck(workspaceRoot, paths, options.sessionDelta));
+  }
+
+  reportToolProgress({ activity: phrase("progress.checking_project_runs") });
+  const changedForScope = paths?.length ? paths : await gitChangedFiles(workspaceRoot);
+  const runnableChecks = await runStackRunnableChecks(workspaceRoot, changedForScope);
+  for (const result of runnableChecks) {
+    checks.push(result);
+  }
+
+  const linked = await listHtmlLinkedScripts(workspaceRoot);
+  const vanillaScripts = linked?.scripts ?? [];
+  const alreadyHasSyntax = checks.some((c) => c.check === "node-syntax" && !c.skipped);
+  if (
+    vanillaScripts.length > 0 &&
+    includeIntegrationCheckOption &&
+    !hasExplicitIntegration &&
+    !hasExplicitWebSmoke
+  ) {
+    checks.push(
+      ...(await runVanillaScriptChecks(workspaceRoot, vanillaScripts, !alreadyHasSyntax))
+    );
+  }
+
+  if (selectedChecks.length > 0) {
+    checks.push(
+      ...(await runRequestedStaticChecks(
+        workspaceRoot,
+        selectedChecks,
+        paths,
+        options.sessionDelta
+      ))
+    );
+  }
+
+  const executed = checks.filter((c) => !c.skipped);
+  const skipped = checks.filter((c) => c.skipped);
+  const unsuccessful = executed.filter((c) => !c.success);
+  const factFailures = unsuccessful.filter((c) => !HEURISTIC_CHECKS.has(c.check));
+  const notes = unsuccessful.filter((c) => HEURISTIC_CHECKS.has(c.check));
+  const attribution = await attributeToBaseline(factFailures, options, (again) =>
+    workspaceProjectVerify(again)
+  );
+  const failures = factFailures.filter((c) => !attribution.preexisting.includes(c));
+  for (const check of attribution.preexisting) check.preexisting = true;
+  const partial = isPartialVerdict({
+    workspaceRoot,
+    checks,
+    executed,
+    skipped,
+    failureCount: failures.length,
+    vanillaStatic,
+    scaffoldPackageOnly
+  });
+  const success = failures.length === 0 && !partial;
+  const summary =
+    composeVerifySummary({ failures, partial, executed, skipped }) +
+    describePreexisting(attribution) +
+    describeNotes(notes) +
+    describeCutChecks(skipped);
+
+  return JSON.stringify({
+    success,
+    partial,
+    ...(selectedChecks.length > 0 ? { requested_checks: selectedChecks } : {}),
+    summary,
+    check_count: executed.length,
+    executed_count: executed.length,
+    skipped_count: skipped.length,
+    skipped_checks: skipped.map((c) => c.check),
+    failed_checks: failures.map((f) => f.check),
+    findings: failures.map(failureFinding),
+    ...(attribution.preexisting.length > 0
+      ? { preexisting_failures: attribution.preexisting.map(failureNote) }
+      : {}),
+    ...(attribution.unavailable ? { baseline_unavailable: true } : {}),
+    ...(notes.length > 0 ? { notes: notes.map(failureNote) } : {}),
+    checks: checks.map(checkEntry)
+  });
+}

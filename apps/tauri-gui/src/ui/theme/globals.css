@@ -1,0 +1,1331 @@
+@import "./motion.generated.css";
+@import "./motion.css";
+
+/* Global reset and base styles. Palette values live in light.css/dark.css
+   (same source as tokens.ts); components read tokens.ts, not these vars,
+   until visual-parity snapshots pin the CSS-variable path. */
+
+:root {
+  --mokun-z-base: 0;
+  --mokun-z-content: 1;
+  --mokun-z-raised: 10;
+  --mokun-z-sticky: 20;
+  --mokun-z-chrome: 30;
+  --mokun-z-overlay: 40;
+  --mokun-z-modal: 50;
+  --mokun-z-popover: 60;
+  --mokun-z-menu: 70;
+  --mokun-z-alert: 80;
+  --mokun-z-toast: 90;
+  --mokun-motion-quick: 120ms ease-out;
+  --mokun-motion-standard: 180ms ease-in-out;
+  --mokun-motion-pop: 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --mokun-motion-fade: 350ms ease-out;
+  --mokun-motion-fill: 500ms ease-out;
+  --mokun-motion-pulse: 900ms ease-in-out;
+  --mokun-motion-breathe: 1500ms ease-in-out;
+  --mokun-duration-quick: 120ms;
+  --mokun-duration-standard: 180ms;
+  --mokun-duration-pop: 260ms;
+  --mokun-duration-fade: 350ms;
+  --mokun-duration-fill: 500ms;
+  --mokun-duration-pulse: 900ms;
+  --mokun-duration-breathe: 1500ms;
+  --mokun-cycle-spin: 900ms;
+  --mokun-cycle-glow: 1400ms;
+  --mokun-cycle-shimmer: 1600ms;
+  --mokun-cycle-ellipsis: 1200ms;
+  --mokun-cycle-sonar: 1800ms;
+  --mokun-cycle-breath: 4000ms;
+}
+
+/* Bundled Phosphor regular (MIT) — project icon glyphs. Copied from the Swift
+   client so project icon ids render identically (see domain/project-appearance). */
+@font-face {
+  font-family: "Phosphor";
+  src: url("./fonts/Phosphor.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+/* Geist Sans variable (OFL) is the redistributable SF-style UI face on every
+   platform. Native system faces remain fallbacks for unsupported glyphs. */
+@font-face {
+  font-family: "Geist Sans";
+  src: url("./fonts/GeistVariable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Sans";
+  src: url("./fonts/GeistVariable-Italic.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* TeX Gyre Pagella (GUST Font License) as the prose face — an open Palatino
+   clone matching the Swift client's Palatino-Roman/Bold/Italic. */
+@font-face {
+  font-family: "Mokun Prose";
+  src: url("./fonts/texgyrepagella-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mokun Prose";
+  src: url("./fonts/texgyrepagella-bold.otf") format("opentype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mokun Prose";
+  src: url("./fonts/texgyrepagella-italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Body-prose cut of the same face. Chromium renders Pagella lighter and a
+   touch smaller than AppKit's Palatino (no font smoothing on Windows/Linux),
+   so chat prose gets +5% size here and a hairline stroke via
+   `.mokun-prose-body`. Headings keep "Mokun Prose" (bold cut, Swift parity). */
+@font-face {
+  font-family: "Mokun Prose Text";
+  src: url("./fonts/texgyrepagella-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: "Mokun Prose Text";
+  src: url("./fonts/texgyrepagella-bold.otf") format("opentype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: "Mokun Prose Text";
+  src: url("./fonts/texgyrepagella-italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 105%;
+}
+
+/* Pagella sets ~4.4% wider than Palatino at the same cap height (a 98-character
+   line measures 858 px against 824 px), so lines wrapped earlier; the negative
+   tracking brings the measure back. */
+.mokun-prose-body {
+  -webkit-text-stroke: 0.2px currentColor;
+  letter-spacing: -0.018em;
+}
+.mokun-prose-body :is(code, pre, kbd, samp, table, button, svg) {
+  -webkit-text-stroke: 0;
+  letter-spacing: normal;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* A desktop shell, not a page: the document never scrolls (only inner panes
+   do) and never rubber-bands. The rule stays on the root: Chromium honors
+   `overscroll-behavior` on every scroll container, and an `overflow: hidden`
+   card is one, so on `*` each card in a pane swallows the wheel instead of
+   handing it to the pane that scrolls. */
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* First paint, before React stamps `<html data-theme>` (document-theme.ts):
+   follow the OS so a dark system never flashes a light canvas. */
+html {
+  color-scheme: light;
+  background: var(--mokun-sidebar-background, var(--mokun-window-background));
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+    background: var(--mokun-sidebar-background, var(--mokun-window-background));
+  }
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Geist Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Segoe UI Variable Text",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--mokun-sidebar-background, var(--mokun-window-background));
+  color: var(--mokun-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The shell over the window's backdrop (window-ground.ts): the page paints nothing beneath
+   its translucent ground, unless the system asks for less transparency. */
+@media not (prefers-reduced-transparency: reduce) {
+  html[data-ground="glass"],
+  html[data-ground="glass"] body {
+    background: transparent;
+  }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+/* Shared Swift-style checkbox chrome. Native browser checkboxes vary visibly
+   across WebView2/WebKitGTK, so one app-owned control keeps macOS, Windows,
+   and Linux geometry and state colors aligned. */
+.cx-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex: 0 0 15px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--mokun-panel-muted);
+  display: inline-grid;
+  place-content: center;
+  cursor: default;
+  transition:
+    background var(--mokun-duration-quick) ease-out,
+    border-color var(--mokun-duration-quick) ease-out;
+}
+.cx-checkbox::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  /* AppKit checkboxes draw a white check in both appearances. */
+  border: solid white;
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform var(--mokun-duration-quick) ease-out;
+}
+.cx-checkbox:checked {
+  background: var(--mokun-accent);
+  border-color: var(--mokun-accent);
+}
+.cx-checkbox:checked::after {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+.cx-checkbox:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+/* Dark AppKit checkboxes keep a hairline edge; panelMuted alone vanishes on
+   dark panels. */
+[data-theme="dark"] .cx-checkbox:not(:checked) {
+  border-color: color-mix(in srgb, var(--mokun-ink) 16%, transparent);
+}
+
+/* Keyboard focus. Swift disables the focus effect on its button styles, but
+   Windows/Linux keyboard users need a ring: one 2 px accent outline (≥ 3:1 on
+   every surface) that follows the control's radius; mouse focus draws none. */
+:focus-visible {
+  outline: 2px solid var(--mokun-focus-ring, var(--mokun-accent));
+  outline-offset: 1px;
+}
+
+/* No ring where focus is shown another way: text fields (the caret and the
+   stroke below), containers focused only from code (tabindex -1), and
+   controls that draw their own (`data-focus-own`). Inline `outline: none` is
+   banned (tokens.test.ts). */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
+textarea:focus-visible,
+[tabindex="-1"]:focus-visible,
+[data-focus-own]:focus-visible {
+  outline: none;
+}
+
+/* Text fields keep Swift's quiet chrome (no ring; the caret shows focus) but
+   warm their stroke like the Swift sidebar search field does when focused.
+   Borderless fields (composer, bare search inputs) are unaffected. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.cx-search-field:focus-within {
+  border-color: var(--mokun-field-focus-stroke) !important;
+}
+.cx-search-field :focus-visible {
+  outline: none;
+}
+.cx-search-field input::-webkit-search-cancel-button {
+  appearance: none;
+  display: none;
+}
+
+/* Time, date and hour-count inputs inside a settings row: tabular digits, no
+   native spinner, and a muted picker indicator (`color-scheme` of the theme
+   tints it; the input itself stays native, so 12/24-hour formatting follows the locale). */
+.cx-value-input {
+  font-variant-numeric: tabular-nums;
+}
+.cx-value-input::-webkit-inner-spin-button,
+.cx-value-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.cx-value-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.cx-value-input::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: default;
+}
+.cx-value-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 0.9;
+}
+
+/* Selection is content's, not chrome's. The shell is `user-select: none` with
+   the default arrow, like a native app; text a person reads or copies opts in
+   with `data-selectable` (or is one of the content elements named here) and
+   gets the text cursor. A selection cannot start outside such a region, so a
+   drag inside a message never sweeps up buttons, rows or headers. Buttons stay
+   unselectable even inside content (copy / expand controls). */
+html,
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+[data-selectable],
+[data-role="markdown"],
+[role="alert"],
+pre,
+code,
+table,
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]),
+.cm-editor,
+.xterm {
+  -webkit-user-select: text;
+  user-select: text;
+}
+[data-selectable],
+[data-role="markdown"],
+pre,
+code,
+.cm-content {
+  cursor: text;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]),
+textarea,
+[contenteditable]:not([contenteditable="false"]) {
+  cursor: text;
+}
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="radio"],
+[role="option"],
+summary,
+label,
+a[href] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Controls keep the arrow, as in a native Windows, macOS or Linux app; the
+   hand belongs to links only. The arrow is set, not inherited, so a control
+   inside copyable content does not take its text cursor. */
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="radio"],
+[role="option"],
+summary {
+  cursor: default;
+}
+a[href] {
+  cursor: pointer;
+}
+/* Images and links stay in the window, as in a native app: no drag ghost
+   pulls them out of the UI. An element that opts into a drag keeps it. */
+:where(img, a[href]):not([draggable="true"]) {
+  -webkit-user-drag: none;
+}
+/* Code in a control's label (a tool row's title) belongs to the control. */
+:is(
+    button,
+    summary,
+    label,
+    a[href],
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="menuitemcheckbox"],
+    [role="radio"],
+    [role="option"]
+  )
+  :is(code, pre, table) {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: inherit;
+}
+/* A link inside copyable prose is part of the sentence: a drag may start on it. */
+[data-selectable] a[href],
+[data-role="markdown"] a[href] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Accent-tinted selection (macOS `selectedTextBackgroundColor` follows the
+   app accent); text keeps its own ink so contrast holds in both themes. */
+::selection {
+  background: var(--mokun-selection, var(--mokun-accent-soft));
+}
+
+/* macOS-style overlay scrollbars on Windows (WebView2) and Linux
+   (WebKitGTK): no track, no arrows, a thin rounded ink-tinted thumb that
+   widens under the pointer. Chromium ≥ 121 ignores ::-webkit-scrollbar once
+   the standard properties are set, so those stay a fallback for engines
+   without the pseudo-elements. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mokun-scrollbar-thumb) transparent;
+  }
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  min-height: 28px;
+  min-width: 28px;
+  border-radius: 4px;
+  background: var(--mokun-scrollbar-thumb);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+*::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:active {
+  background: var(--mokun-scrollbar-thumb-hover);
+  background-clip: padding-box;
+  border-width: 1px;
+}
+
+/* Row hover tint — the CSS stand-in for SwiftUI list hover affordances. */
+.cx-hover-row {
+  transition: background var(--mokun-duration-quick) ease-out;
+}
+.cx-hover-row:hover {
+  background: var(--mokun-hover-fill);
+}
+
+/* A sidebar chat title rests at inkSecondary and lifts to ink with its row (a selected row has no hover class and sets ink itself). */
+.cx-chat-title {
+  color: var(--mokun-ink-secondary);
+  transition: color var(--mokun-duration-quick) ease-out;
+}
+.cx-hover-row:hover .cx-chat-title,
+.cx-hover-row:focus-visible .cx-chat-title {
+  color: var(--mokun-ink);
+}
+
+/* The quiet action row of an empty section (New project, New chat): inkMuted, ink on hover. */
+.cx-quiet-row {
+  color: var(--mokun-ink-muted);
+  transition: color var(--mokun-duration-quick) ease-out;
+}
+.cx-quiet-row:hover,
+.cx-quiet-row:focus-visible {
+  color: var(--mokun-ink);
+}
+
+/* Tool-rail rows (features/chat): the disclosure chevron rests at the faint
+   opacity (--cx-chev-rest, set by the component from the token) and is full on
+   hover, focus and while open. A settled row's cluster cross-fades from its
+   facts to its duration on hover; both stack in one grid cell, so the cluster's
+   width, and with it the trailing edge, never moves. */
+.cx-rail-chev {
+  opacity: var(--cx-chev-rest);
+  transition:
+    opacity var(--mokun-duration-quick) ease-out,
+    transform var(--mokun-duration-standard) var(--mokun-ease-standard);
+}
+.cx-rail-line:hover .cx-rail-chev,
+.cx-rail-line:focus-visible .cx-rail-chev,
+.cx-rail-line[aria-expanded="true"] .cx-rail-chev {
+  opacity: 1;
+}
+.cx-rail-cluster {
+  display: inline-grid;
+  align-items: center;
+  justify-items: end;
+  flex-shrink: 0;
+}
+.cx-rail-cluster > * {
+  grid-area: 1 / 1;
+}
+.cx-rail-facts {
+  transition: opacity var(--mokun-duration-quick) ease-out;
+}
+.cx-rail-duration {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mokun-duration-quick) ease-out;
+}
+.cx-rail-line:hover .cx-rail-cluster[data-timed="true"] .cx-rail-facts {
+  opacity: 0;
+}
+.cx-rail-line:hover .cx-rail-cluster[data-timed="true"] .cx-rail-duration {
+  opacity: 1;
+}
+
+/* Editor tabs (features/editor/EditorTabBar): the close button is visible on
+   hover and for the active tab; a dirty tab shows its dot until hovered. */
+.cx-editor-tab .cx-tab-close {
+  visibility: hidden;
+}
+.cx-editor-tab:hover .cx-tab-close,
+.cx-editor-tab[aria-selected="true"] .cx-tab-close,
+.cx-editor-tab[data-dirty="true"] .cx-tab-close {
+  visibility: visible;
+}
+.cx-editor-tab .cx-tab-close:hover {
+  background: var(--mokun-hover-fill);
+}
+.cx-editor-tab[data-dirty="true"]:not(:hover) .cx-tab-x,
+.cx-editor-tab[data-dirty="true"]:hover .cx-tab-dot {
+  display: none;
+}
+
+/* App-shell chrome (features/shell): titlebar icon buttons, Windows caption
+   buttons, libadwaita controls, traffic-light glyphs. */
+.cx-chrome-btn {
+  transition:
+    var(--cx-press-transition),
+    background var(--mokun-duration-quick) ease-out,
+    color var(--mokun-duration-quick) ease-out;
+}
+.cx-chrome-btn:hover,
+.cx-chrome-btn[aria-expanded="true"] {
+  background: var(--mokun-toolbar-hover);
+}
+.cx-chrome-btn:active {
+  background: var(--mokun-icon-pressed);
+}
+.cx-chrome-btn[aria-pressed="true"]:active {
+  background: var(--mokun-toolbar-active-pressed) !important;
+}
+.cx-caption:hover {
+  background: var(--cx-caption-hover);
+}
+.cx-caption:active {
+  background: var(--cx-caption-press);
+}
+.cx-caption-close:hover {
+  background: var(--mokun-window-close);
+  color: #ffffff !important;
+}
+.cx-caption-close:active {
+  background: var(--mokun-window-close-pressed);
+  color: color-mix(in srgb, white 85%, transparent) !important;
+}
+.cx-caption:focus-visible,
+.cx-adw-control:focus-visible {
+  outline-offset: -2px;
+}
+.cx-adw-control:hover {
+  background: var(--cx-adw-hover) !important;
+}
+.cx-adw-control:active {
+  background: var(--cx-adw-press) !important;
+}
+.cx-traffic svg {
+  opacity: 0;
+  transition: opacity var(--mokun-duration-quick) ease-out;
+}
+.cx-traffic:hover svg,
+.cx-traffic:focus-within svg {
+  opacity: 1;
+}
+
+/* Transcript footer actions + thinking header: quiet glyphs that warm on hover. */
+.cx-footer-action {
+  transition:
+    background var(--mokun-duration-quick) ease-out,
+    color var(--mokun-duration-quick) ease-out;
+}
+.cx-footer-action:hover {
+  background: var(--mokun-hover-fill);
+  color: var(--mokun-ink-secondary) !important;
+}
+.cx-thinking-toggle:hover {
+  background: color-mix(in srgb, var(--mokun-panel-background) 22%, transparent) !important;
+  border-color: color-mix(in srgb, var(--mokun-border-soft) 34%, transparent) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Motion plane — the CSS equivalent of the Swift client's springs
+   (response ~0.3 / damping ~0.85). One shared vocabulary:
+   - .cx-spring      generic animated property transitions
+   - .cx-row-in      staggered list-row insert
+   - .cx-pop-in      panels/popovers/toasts
+   - .cx-fade-in     plain crossfades
+   Reduced-motion users get instant states via the global override below.
+--------------------------------------------------------------------------- */
+.cx-spring {
+  transition:
+    opacity var(--mokun-duration-standard) cubic-bezier(0.32, 0.72, 0.3, 1),
+    transform var(--mokun-duration-standard) cubic-bezier(0.32, 0.72, 0.3, 1),
+    background var(--mokun-duration-standard) ease-out,
+    border-color var(--mokun-duration-standard) ease-out,
+    box-shadow var(--mokun-duration-standard) ease-out;
+}
+/* A rail swap in place (`CrossFade.tsx`): what arrives fades in (`motion.css`), what leaves fades out over it. */
+.cx-xfade-out {
+  animation: cx-fade-out var(--cx-xfade, var(--mokun-motion-quick)) both;
+  pointer-events: none;
+}
+@keyframes cx-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* A group's body opens and folds by height (`Reveal.tsx`): 0fr -> 1fr on a clipped grid row. */
+.cx-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--mokun-duration-standard) var(--mokun-ease-standard),
+    opacity var(--mokun-duration-standard) var(--mokun-ease-standard);
+}
+.cx-reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.cx-reveal-body {
+  min-height: 0;
+}
+.cx-reveal[data-clip="true"] > .cx-reveal-body {
+  overflow: hidden;
+}
+/* The live thought window's top fade: its strength animates, it is never cut in. */
+@property --cx-fade-a {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+.cx-live-thought {
+  --cx-fade-a: 1;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, black calc(var(--cx-fade-a) * 100%), transparent),
+    black 1.4em
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, black calc(var(--cx-fade-a) * 100%), transparent),
+    black 1.4em
+  );
+  transition:
+    height var(--mokun-motion-standard),
+    --cx-fade-a var(--mokun-motion-standard);
+}
+.cx-live-thought[data-fade="true"] {
+  --cx-fade-a: 0;
+}
+.cx-live-thought-text {
+  transition: transform var(--mokun-motion-quick);
+}
+.cx-live-thought[data-armed="false"],
+.cx-live-thought[data-armed="false"] .cx-live-thought-text {
+  transition: none;
+}
+/* Running text: a calm highlight sweeps across the verb (`--cx-shimmer-base` / `-peak` set inline). */
+.cx-shimmer-text {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    var(--cx-shimmer-base) 0%,
+    var(--cx-shimmer-base) 38%,
+    var(--cx-shimmer-peak) 50%,
+    var(--cx-shimmer-base) 62%,
+    var(--cx-shimmer-base) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: cx-text-sweep var(--mokun-cycle-shimmer) linear infinite;
+}
+@keyframes cx-text-sweep {
+  to {
+    background-position: 0% 0;
+  }
+}
+/* The three-dot glyph of a running tool: each dot lit for half a cycle, one step apart. */
+.cx-ellipsis-dot {
+  opacity: 0.25;
+  animation: cx-ellipsis-dot var(--mokun-cycle-ellipsis) step-end infinite;
+}
+.cx-ellipsis-dot[data-dot="2"] {
+  animation-delay: calc(var(--mokun-cycle-ellipsis) * -5 / 6);
+}
+.cx-ellipsis-dot[data-dot="3"] {
+  animation-delay: calc(var(--mokun-cycle-ellipsis) * -4 / 6);
+}
+@keyframes cx-ellipsis-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  16.667% {
+    opacity: 1;
+  }
+  66.667% {
+    opacity: 0.25;
+  }
+}
+.cx-pop-in {
+  animation: cx-pop-in var(--mokun-duration-standard) cubic-bezier(0.32, 0.72, 0.3, 1) both;
+}
+@keyframes cx-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes cx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* A new surface (tab, project, page) entering the main content area —
+   `SurfaceTransition.tsx`, duration and curve from `motion.standard`. */
+@keyframes cx-surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cx-pulse {
+  animation: cx-pulse var(--mokun-cycle-glow) ease-in-out infinite;
+}
+@keyframes cx-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* Skeleton shimmer for loading states. */
+.cx-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.cx-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, white 16%, transparent),
+    transparent
+  );
+  animation: cx-shimmer var(--mokun-cycle-shimmer) ease-in-out infinite;
+  /* A column of bars peaks one after another (`LaunchSkeleton`). */
+  animation-delay: var(--cx-skeleton-delay, 0ms);
+}
+@keyframes cx-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Transcript rows (the `#message-*` wrappers): rows outside the viewport skip
+   layout and paint. `auto` in the intrinsic size makes the last rendered
+   height replace the estimate, which only stands for a row that never was
+   on-screen: a short question for a user row, a rail plus an answer of a few
+   paragraphs for an assistant row. `flow-root` keeps margin handling the same
+   with and without containment. Containment clips overflow and traps
+   absolutely positioned descendants, so a row under the pointer or the
+   keyboard (citation tooltips, focus rings) drops it; a row that is hovered
+   is on-screen, so its size does not change. */
+.cx-message-row {
+  display: flow-root;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 72px;
+}
+.cx-message-row[data-row="assistant"] {
+  contain-intrinsic-block-size: auto 260px;
+}
+.cx-message-row:hover,
+.cx-message-row:focus-within {
+  content-visibility: visible;
+}
+
+/* Dimmed-until-hover row actions (Swift `.opacity(isHovering ? 1 : 0.35)`). */
+.cx-row-actions-dim {
+  opacity: 0.35;
+  transition: opacity var(--mokun-duration-quick) ease-out;
+}
+.cx-hover-row:hover .cx-row-actions-dim,
+.cx-hover-row:focus-within .cx-row-actions-dim {
+  opacity: 1;
+}
+
+/* Hover-revealed row actions (session/project rows). */
+.cx-row-actions {
+  opacity: 0;
+  transition: opacity var(--mokun-duration-quick) ease-out;
+}
+.cx-hover-row:hover .cx-row-actions,
+.cx-hover-row:focus-within .cx-row-actions,
+.cx-row-actions[data-forced="true"] {
+  opacity: 1;
+}
+
+/* Pressed feedback for chrome buttons (Swift `configuration.isPressed`
+   drops the raised fill 0.9 → 0.55; a brightness dip reads the same). */
+.cx-press {
+  transition:
+    var(--cx-press-transition),
+    filter var(--mokun-duration-quick) ease-out,
+    background var(--mokun-duration-quick) ease-out,
+    border-color var(--mokun-duration-quick) ease-out;
+}
+.cx-press:hover:not(:disabled) {
+  filter: brightness(1.015);
+}
+.cx-press:active:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+/* ---------------------------------------------------------------------------
+   Swift button-style state plane (`buttonStateOpacity` in tokens.ts). Views
+   keep their idle look inline; these classes own pressed/disabled so every
+   primary/secondary/icon button reacts the same way. `!important` is the
+   deliberate bridge over inline idle fills. Hover is a faint Windows/Linux
+   affordance only — SwiftUI custom styles have none on macOS.
+--------------------------------------------------------------------------- */
+.cx-btn-primary,
+.cx-btn-secondary,
+.cx-btn-icon,
+.cx-btn-danger-icon {
+  transition:
+    var(--cx-press-transition),
+    background-color var(--mokun-duration-quick) ease-out,
+    border-color var(--mokun-duration-quick) ease-out,
+    box-shadow var(--mokun-duration-standard) ease-out,
+    color var(--mokun-duration-quick) ease-out,
+    filter var(--mokun-duration-quick) ease-out;
+}
+.cx-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+.cx-btn-primary:active:not(:disabled) {
+  filter: none;
+  background: linear-gradient(
+    180deg,
+    var(--mokun-accent-fill-bottom),
+    var(--mokun-accent-fill)
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 12%, transparent),
+    inset 0 0 0 1px var(--mokun-field-focus-stroke),
+    0 1px 2px var(--mokun-primary-shadow-pressed) !important;
+}
+.cx-btn-primary:disabled {
+  cursor: default;
+  background: var(--mokun-primary-disabled) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--mokun-primary-label-disabled) !important;
+}
+.cx-btn-secondary:hover:not(:disabled),
+.cx-btn-icon:hover:not(:disabled),
+.cx-btn-danger-icon:hover:not(:disabled) {
+  filter: brightness(1.025);
+}
+.cx-btn-secondary:active:not(:disabled) {
+  filter: none;
+  background: var(--mokun-secondary-pressed) !important;
+}
+.cx-btn-icon:active:not(:disabled) {
+  filter: none;
+  background: var(--mokun-icon-pressed) !important;
+  border-color: var(--mokun-icon-stroke-pressed) !important;
+}
+.cx-btn-danger-icon:active:not(:disabled) {
+  filter: none;
+  background: var(--mokun-danger-icon-pressed) !important;
+  color: var(--mokun-danger-label-pressed) !important;
+}
+.cx-btn-secondary:disabled {
+  cursor: default;
+}
+.cx-btn-icon:disabled,
+.cx-btn-danger-icon:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* Composer chrome (Swift ChatInputToolbar). Plain SwiftUI buttons have no
+   hover wash, so hover is a faint overlay that never replaces the control's
+   own fill; press dims like `.buttonStyle(.plain)`. */
+.cx-composer-ctl,
+.cx-chip {
+  cursor: default;
+  transition:
+    var(--cx-press-transition),
+    box-shadow var(--mokun-duration-quick) ease-out,
+    opacity var(--mokun-duration-quick) ease-out,
+    background var(--mokun-duration-standard) ease-out,
+    border-color var(--mokun-duration-standard) ease-out,
+    color var(--mokun-duration-standard) ease-out;
+}
+.cx-composer-ctl:hover:not(:disabled),
+.cx-chip:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 40px var(--mokun-hover-fill);
+}
+.cx-composer-ctl:active:not(:disabled),
+.cx-chip:active:not(:disabled) {
+  opacity: 0.62;
+}
+/* SwiftUI renders a disabled `.buttonStyle(.plain)` control at half opacity
+   (measured on the Swift send well: panelMuted 0.55 lands at ≈ 0.28). */
+.cx-composer-ctl:disabled,
+.cx-chip:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.cx-composer-ctl:focus-visible,
+.cx-chip:focus-visible,
+.cx-picker-row:focus-visible,
+.cx-composer-footer:focus-visible {
+  outline: 2px solid var(--mokun-focus-ring, var(--mokun-accent));
+  outline-offset: 0;
+}
+.cx-picker-row {
+  transition:
+    var(--cx-press-transition),
+    background var(--mokun-duration-quick) ease-out;
+}
+.cx-picker-row:hover {
+  box-shadow: inset 0 0 0 60px var(--mokun-hover-fill);
+}
+.cx-composer-input::placeholder {
+  color: var(--mokun-ink-muted);
+  opacity: 1;
+}
+.cx-composer-popover {
+  animation-duration: var(--mokun-duration-standard);
+}
+
+/* Inspector slot buttons: unselected hover tint; selection keeps its muted fill. */
+.cx-inspector-tab[aria-selected="false"]:not(:disabled):hover,
+.cx-segment[aria-checked="false"]:hover {
+  background: var(--mokun-hover-fill) !important;
+}
+
+/* Column resize handles (`ResizeHandle`): an invisible 8 px hit strip that
+   shows a 1 px accent line while hovered or dragged. Its ::after line is the
+   focus indicator (no outline: the strip is 8 px wide), 3 px when focused by
+   keyboard so it meets the 3:1 non-text contrast and size of the other rings. */
+.cx-resize-handle {
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.cx-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--mokun-accent);
+  opacity: 0;
+  transition: opacity var(--mokun-duration-quick) ease-out;
+}
+.cx-resize-handle:hover::after,
+.cx-resize-handle:focus-visible::after,
+.cx-resize-handle[data-dragging="true"]::after {
+  opacity: 1;
+}
+.cx-resize-handle:focus-visible::after {
+  left: calc(50% - 1.5px);
+  width: 3px;
+}
+@media (forced-colors: active) {
+  .cx-resize-handle:focus-visible::after {
+    background: Highlight;
+  }
+}
+body[data-resizing="true"],
+body[data-resizing="true"] * {
+  cursor: col-resize !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* `Spinner` (ui/primitives): small 16 / mini 10, Swift `MokunSpinner`. */
+.cx-spinner {
+  display: inline-flex;
+  width: 10px;
+  height: 10px;
+  animation: cx-spin var(--mokun-cycle-spin) linear infinite;
+}
+.cx-spinner[data-size="small"] {
+  width: 16px;
+  height: 16px;
+}
+@keyframes cx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Browser step card: the hairline under the window's address strip; while the run works an apricot band sweeps it. */
+.cx-browser-progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1.5px;
+  overflow: hidden;
+}
+.cx-browser-progress[data-live="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  animation: cx-browser-sweep calc(var(--mokun-cycle-shimmer) * 1.6) linear infinite;
+}
+@keyframes cx-browser-sweep {
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* Sub-agent timeline card (`SubAgentAccordionRow`); tones set inline as vars. */
+.cx-sub-agent-card {
+  background: var(--cx-card-bg);
+  box-shadow: inset 0 0 0 1px var(--cx-card-ring);
+  transition:
+    background-color var(--mokun-duration-quick) ease-out,
+    box-shadow var(--mokun-duration-quick) ease-out;
+}
+.cx-sub-agent-card:hover,
+.cx-sub-agent-card:focus-visible {
+  background: var(--cx-card-bg-hover);
+  box-shadow: inset 0 0 0 1px var(--cx-card-ring-hover);
+}
+
+/* Sub-agent "sonar" pulse (Swift `SubAgentStatusGlyph`): a breathing core
+   and two rings that expand and fade half a period apart. */
+/* Status dot: breathes with an expanding halo while `data-pulsing`; flat otherwise. */
+.cx-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.cx-pulse-dot[data-pulsing="true"] {
+  animation: cx-pulse-dot var(--mokun-cycle-glow) ease-out infinite;
+}
+/* A working chat's dot breathes in place (no ring), in step with every other one (`motion.css`). */
+@media (prefers-reduced-motion: reduce) {
+  .cx-pulse-dot[data-calm="true"] {
+    animation: none !important;
+    opacity: 0.75;
+  }
+}
+@keyframes cx-pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 50%, transparent);
+    transform: scale(0.88);
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+    transform: scale(1);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    transform: scale(0.88);
+  }
+}
+.cx-sonar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cx-sonar::before,
+.cx-sonar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.2px solid currentColor;
+  opacity: 0;
+  transform: scale(0.34);
+  animation: cx-sonar-ring var(--mokun-cycle-sonar) cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.cx-sonar::after {
+  animation-delay: calc(var(--mokun-cycle-sonar) / 2);
+}
+.cx-sonar-core {
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 4px currentColor;
+  animation: cx-sonar-breathe var(--mokun-cycle-sonar) ease-in-out infinite;
+}
+@keyframes cx-sonar-ring {
+  0% {
+    transform: scale(0.34);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes cx-sonar-breathe {
+  0%,
+  100% {
+    transform: scale(0.9);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-sonar::before {
+    animation: none !important;
+    transform: scale(0.7);
+    opacity: 0.35;
+  }
+  .cx-sonar::after {
+    display: none;
+  }
+  .cx-sonar-core {
+    animation: none !important;
+  }
+  .cx-spinner {
+    animation-duration: 0ms;
+  }
+  .cx-shimmer-text,
+  .cx-ellipsis-dot,
+  .cx-pop-in,
+  .cx-pulse,
+  .cx-browser-progress[data-live="true"]::after,
+  .cx-skeleton::after {
+    animation: none !important;
+  }
+  .cx-shimmer-text {
+    color: var(--cx-shimmer-base);
+    background-image: none;
+  }
+  .cx-ellipsis-dot {
+    opacity: 1;
+  }
+  .cx-spring,
+  .cx-reveal,
+  .cx-live-thought,
+  .cx-live-thought-text {
+    transition-duration: 0ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+/* Windows High Contrast / forced colors: the palette is replaced by system
+   colors (the UA already drops box/text shadows), so state that only lives
+   in a fill — selected rows, pressed segments, toggles — needs a
+   system-colored edge instead. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="radio"],
+  [role="switch"] {
+    border-color: ButtonText;
+  }
+  :is(
+    [aria-selected="true"],
+    [aria-current]:not([aria-current="false"]),
+    [aria-checked="true"],
+    [aria-pressed="true"]
+  ) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .cx-checkbox {
+    border-color: ButtonText;
+  }
+  .cx-checkbox:checked {
+    background: Highlight;
+  }
+  .cx-checkbox::after {
+    border-color: HighlightText;
+  }
+  /* Mask-painted glyphs (MCP logomark, provider marks) draw with
+     background-color, which forced colors resets to Canvas — repaint them
+     in the forced text color so they do not vanish. */
+  [style*="mask-image"] {
+    forced-color-adjust: none;
+    background-color: CanvasText !important;
+  }
+  .cx-skeleton::after {
+    display: none;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: ButtonText;
+  }
+}
+
+/* The composer textarea draws transparent glyphs over its highlight
+   backdrop (ComposerTextArea); selected runs repaint in ink so they stay
+   legible on the opaque selection fill. */
+.cx-composer-input::selection {
+  color: var(--mokun-ink);
+}
+
+/* Finished sub-agent row (`SubAgentAccordionRow`): a flat rail-height row. */
+.cx-sub-agent-compact {
+  background: transparent;
+  transition: background-color var(--mokun-duration-quick) ease-out;
+}
+.cx-sub-agent-compact:hover,
+.cx-sub-agent-compact:focus-visible {
+  background: var(--cx-row-hover);
+}
+
+/* Agent cursor over the browser page (`BrowserAgentCursor`): the click ring
+   and the terminal-caret blink. Reduced motion zeroes both through the
+   catch-all rule above, and the component does not draw them at all. */
+.cx-agent-ring {
+  animation: cx-agent-ring var(--mokun-duration-pop) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes cx-agent-ring {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes cx-agent-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Launchpad tile: a card that lifts and takes the accent line on hover. */
+.cx-launch-tile {
+  cursor: default;
+  transition:
+    var(--cx-press-transition),
+    transform var(--mokun-duration-quick) ease-out,
+    box-shadow var(--mokun-duration-standard) ease-out;
+}
+.cx-launch-tile:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    var(--mokun-elevation-raised),
+    inset 0 0 0 1px var(--mokun-accent-fill);
+}
+.cx-launch-tile:active:not(:disabled) {
+  transform: none;
+}
+.cx-launch-tile:focus-visible {
+  outline: 2px solid var(--mokun-focus-ring, var(--mokun-accent));
+  outline-offset: 0;
+}
+
+/* A changed-file row of the inspector's list (`FilesPanel`). */
+.cx-file-item {
+  list-style: none;
+}

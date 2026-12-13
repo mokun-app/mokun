@@ -1,0 +1,89 @@
+/* Nord design tokens — values from https://github.com/nordtheme/nord (MIT) at 1cef716; arranged into Mokun's token roles. */
+
+:root {
+  --bg: #eceff4;
+  --surface: #e5e9f0;
+  --surface-warm: #d8dee9;
+
+  --fg: #2e3440;
+  --fg-2: #3b4252;
+  --muted: #4c566a;
+  --meta: #747c8d;
+
+  --border: #c4c9d2;
+  --border-soft: #d8dee9;
+
+  --accent: #5e81ac;
+  --accent-on: #eceff4;
+  --accent-hover: color-mix(in oklab, var(--accent), var(--fg) 14%);
+  --accent-active: color-mix(in oklab, var(--accent), var(--fg) 24%);
+
+  --success: #a3be8c;
+  --warn: #ebcb8b;
+  --danger: #bf616a;
+
+  --font-display: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 40px;
+  --text-4xl: 56px;
+  --leading-body: 1.55;
+  --leading-tight: 1.2;
+  --tracking-display: -0.01em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+  --section-y-desktop: 80px;
+  --section-y-tablet: 56px;
+  --section-y-phone: 40px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 9999px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 4px 12px rgba(46, 52, 64, 0.14);
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #88c0d0, transparent 50%);
+
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --container-max: 1100px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 20px;
+  --container-gutter-phone: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #2e3440;
+  --surface: #3b4252;
+  --surface-warm: #434c5e;
+  --fg: #eceff4;
+  --fg-2: #d8dee9;
+  --muted: #979da9;
+  --meta: #757b87;
+  --border: #4c566a;
+  --border-soft: #434c5e;
+  --accent: #88c0d0;
+  --accent-on: #2e3440;
+  --accent-hover: color-mix(in oklab, var(--accent), var(--fg) 14%);
+  --accent-active: color-mix(in oklab, var(--accent), var(--fg) 24%);
+  --elev-raised: 0 4px 12px rgba(0, 0, 0, 0.35);
+}

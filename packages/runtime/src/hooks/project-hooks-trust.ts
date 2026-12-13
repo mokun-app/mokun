@@ -1,0 +1,170 @@
+/**
+ * User consent for a workspace's `.mokun/hooks.json`.
+ *
+ * Project hooks run shell commands unsandboxed with the user's full
+ * environment, and the file lives in the repository: a clone can ship one and
+ * the model can write one. Being in the workspace is therefore never consent.
+ * Consent is:
+ *  - stored OUTSIDE the workspace, in Mokun's global config dir
+ *    (`project-hooks-trust.json`, 0600, keyed by `workspaceTrustKey` of the real
+ *    workspace root), written through the same `writeTrustStoreFile` as the MCP
+ *    and skill-hook trust stores;
+ *  - pinned to `computeProjectHooksHash` of the normalized config AND the
+ *    content of every workspace script its commands run (`hook-script-refs.ts`),
+ *    so any edit (a new command, a changed matcher or timeout, a rewritten
+ *    `.claude/hooks/check.sh`) needs consent again;
+ *  - given only by the user saving the config from Mokun's Project Hooks
+ *    settings (`saveTrustedProjectHooksJson`): they consent to exactly the text
+ *    they see and save, so a concurrent disk edit cannot slip in between.
+ * Skill hooks are consented separately, per skill package
+ * (`skills/skill-hook-trust-store.ts`), beside this store.
+ */
+
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+import {
+  readTrustStoreFile,
+  workspaceTrustKey,
+  writeTrustStoreFile
+} from "../mcp/project-trust.js";
+import { canonicalJson } from "../utils/canonical-json.js";
+import { configHookCommands, hookScriptDigests } from "./hook-script-refs.js";
+import type { MokunProjectHooksConfig } from "./project-hooks.js";
+
+const STORE_FILE = "project-hooks-trust.json";
+/**
+ * Consent to hooks imported read-only from Claude settings files
+ * (`hook-layers.ts`) — the same rules, its own store, so approving one never
+ * approves the other.
+ */
+export const IMPORTED_HOOKS_TRUST_STORE = "imported-hooks-trust.json";
+
+interface ProjectHooksTrustEntry {
+  workspaceRoot: string;
+  hooksHash: string;
+  trustedAt: string;
+}
+
+interface ProjectHooksTrustStore {
+  trustedByWorkspace: Record<string, ProjectHooksTrustEntry>;
+}
+
+/**
+ * - `inactive` — nothing would run (no file, disabled, no hooks): no consent needed.
+ * - `untrusted` — runnable config the user never approved for this workspace.
+ * - `changed` — the user approved an earlier version; this one differs.
+ * - `trusted` — the user approved exactly this config.
+ */
+export type ProjectHooksTrustState = "inactive" | "untrusted" | "changed" | "trusted";
+
+export interface ProjectHooksTrustStatus {
+  state: ProjectHooksTrustState;
+  /** Hash of the current config; absent when `inactive`. */
+  hooksHash?: string;
+}
+
+/**
+ * `sha256:<hex>` of the normalized config plus, with a workspace, the digests
+ * of the workspace scripts it runs — the value the user consents to. A config
+ * that runs no workspace script hashes as before.
+ */
+export function computeProjectHooksHash(
+  config: MokunProjectHooksConfig,
+  workspaceRoot?: string
+): string {
+  const scripts = workspaceRoot ? pinnedHookScripts(config, workspaceRoot) : {};
+  const subject = Object.keys(scripts).length > 0 ? { config, scripts } : config;
+  return `sha256:${createHash("sha256").update(canonicalJson(subject)).digest("hex")}`;
+}
+
+/** Relative path → digest of the workspace scripts `config` runs. */
+export function pinnedHookScripts(
+  config: MokunProjectHooksConfig,
+  workspaceRoot: string
+): Record<string, string> {
+  return hookScriptDigests(configHookCommands(config), workspaceRoot);
+}
+
+/** Whether the config could run anything: enabled, with at least one command hook. */
+export function projectHooksNeedConsent(config: MokunProjectHooksConfig): boolean {
+  if (config.enabled !== true) return false;
+  return Object.values(config.hooks ?? {}).some((groups) =>
+    (groups ?? []).some((group) => group.hooks.length > 0)
+  );
+}
+
+/** Real workspace root, so a symlinked checkout keys the same consent. */
+function storeKey(workspaceRoot: string): { key: string; root: string } {
+  let root = path.resolve(workspaceRoot);
+  try {
+    root = fs.realpathSync(root);
+  } catch {
+    // unresolvable: keyed by spelling, which trusts nothing yet
+    root = path.resolve(workspaceRoot);
+  }
+  return { key: workspaceTrustKey(root), root };
+}
+
+function readStore(configDir: string, storeFile: string): ProjectHooksTrustStore {
+  const raw = readTrustStoreFile<unknown>(configDir, storeFile, () => undefined);
+  const byWorkspace =
+    raw && typeof raw === "object" ? (raw as Record<string, unknown>)["trustedByWorkspace"] : null;
+  const out: ProjectHooksTrustStore = { trustedByWorkspace: {} };
+  if (!byWorkspace || typeof byWorkspace !== "object") return out;
+  for (const [key, value] of Object.entries(byWorkspace)) {
+    const entry = value as Partial<ProjectHooksTrustEntry> | null;
+    if (typeof entry?.hooksHash !== "string" || typeof entry.workspaceRoot !== "string") continue;
+    out.trustedByWorkspace[key] = {
+      workspaceRoot: entry.workspaceRoot,
+      hooksHash: entry.hooksHash,
+      trustedAt: typeof entry.trustedAt === "string" ? entry.trustedAt : ""
+    };
+  }
+  return out;
+}
+
+/** Consent state of `config` for `workspaceRoot`. Unreadable store → not trusted. */
+export function resolveProjectHooksTrust(
+  configDir: string,
+  workspaceRoot: string,
+  config: MokunProjectHooksConfig,
+  storeFile: string = STORE_FILE
+): ProjectHooksTrustStatus {
+  if (!projectHooksNeedConsent(config)) return { state: "inactive" };
+  const hooksHash = computeProjectHooksHash(config, workspaceRoot);
+  const { key, root } = storeKey(workspaceRoot);
+  const entry = readStore(configDir, storeFile).trustedByWorkspace[key];
+  if (!entry || entry.workspaceRoot !== root) return { state: "untrusted", hooksHash };
+  return { state: entry.hooksHash === hooksHash ? "trusted" : "changed", hooksHash };
+}
+
+/**
+ * Record the user's consent to exactly `config`. Only a user action may call
+ * this (the Project Hooks settings save) — never the model or a file watcher.
+ */
+export function recordProjectHooksTrust(
+  configDir: string,
+  workspaceRoot: string,
+  config: MokunProjectHooksConfig,
+  storeFile: string = STORE_FILE
+): ProjectHooksTrustStatus {
+  const store = readStore(configDir, storeFile);
+  const { key, root } = storeKey(workspaceRoot);
+  if (!projectHooksNeedConsent(config)) {
+    if (store.trustedByWorkspace[key]) {
+      delete store.trustedByWorkspace[key];
+      writeTrustStoreFile(configDir, storeFile, store);
+    }
+    return { state: "inactive" };
+  }
+  const hooksHash = computeProjectHooksHash(config, workspaceRoot);
+  store.trustedByWorkspace[key] = {
+    workspaceRoot: root,
+    hooksHash,
+    trustedAt: new Date().toISOString()
+  };
+  writeTrustStoreFile(configDir, storeFile, store);
+  return { state: "trusted", hooksHash };
+}

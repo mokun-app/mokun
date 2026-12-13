@@ -1,0 +1,240 @@
+/**
+ * Page-side functions, second half (see `page-functions.ts` for the rules):
+ * comment pins, the Edit-mode preview stylesheet and the computed-style read.
+ * Every function is SELF-CONTAINED, like its sibling's (the bundle script
+ * serialises both modules the same way).
+ */
+
+import type { PageOverlayColors } from "./overlay-colors.js";
+
+/** What Edit mode shows for a picked element: its own text and its computed style. */
+export interface PageElementStyle {
+  /** The element's text when it holds text only (no child elements); otherwise absent. */
+  text?: string;
+  /** Own text nodes of a line with inline markup (see `ownTextRuns`); set by the agent, never by `readElementStyle`. */
+  runs?: string[];
+  style: Record<string, string>;
+}
+
+/** One numbered comment pin drawn over the page. */
+export interface PageMarker {
+  n: number;
+  selector: string;
+  label?: string;
+}
+
+/**
+ * (Re)draw the numbered comment pins and keep each on its element through
+ * scrolling, resizing and DOM changes. Idempotent — a repaint replaces the
+ * previous layer; no markers removes it. The layer is an `aria-hidden` shadow
+ * root that takes no pointer events.
+ */
+export function paintCommentMarkers(markers: PageMarker[], colors: PageOverlayColors): number {
+  type LayerState = { sig: string; stop: () => void };
+  const KEY = "__mokunPaneMarkers";
+  const sig = JSON.stringify(markers);
+  const previous = Reflect.get(window, KEY) as LayerState | undefined;
+  if (previous && previous.sig === sig && document.getElementById("mokun-pane-markers")) {
+    return markers.length;
+  }
+  if (previous) previous.stop();
+  const old = document.getElementById("mokun-pane-markers");
+  if (old) old.remove();
+  if (!markers.length || !document.documentElement) {
+    Reflect.set(window, KEY, undefined);
+    return 0;
+  }
+  const host = document.createElement("div");
+  host.id = "mokun-pane-markers";
+  host.setAttribute("aria-hidden", "true");
+  host.style.cssText =
+    "position:fixed;inset:0;pointer-events:none;z-index:2147483647;contain:strict;";
+  const root = host.attachShadow({ mode: "open" });
+  const style = document.createElement("style");
+  style.textContent =
+    ".m{position:fixed;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:" +
+    colors.pin +
+    ";color:" +
+    colors.pinInk +
+    ";font:600 11px/20px -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px " +
+    colors.pinInk +
+    ",0 2px 6px " +
+    colors.pinShadow +
+    ";}" +
+    ".o{position:fixed;border:2px solid " +
+    colors.pinOutline +
+    ";border-radius:4px;box-sizing:border-box;}";
+  root.appendChild(style);
+  const items = markers.map((marker) => {
+    const outline = document.createElement("div");
+    outline.className = "o";
+    const badge = document.createElement("div");
+    badge.className = "m";
+    badge.textContent = String(marker.n);
+    badge.title = marker.label || "";
+    root.append(outline, badge);
+    return { marker, outline, badge };
+  });
+  document.documentElement.appendChild(host);
+  // A pin picked inside an open shadow root or a same-origin frame stores a
+  // selector relative to that tree, so the walk mirrors `findElementBySelector`
+  // (this function must stay self-contained). A found element (or the miss) is kept
+  // until the document mutates, so scrolling never rescans the page.
+  const found = new Map<string, Element | null>();
+  const search = (tree: Document | ShadowRoot, selector: string, depth: number): Element | null => {
+    let hit: Element | null = null;
+    try {
+      hit = tree.querySelector(selector);
+    } catch {
+      return null;
+    }
+    if (hit || depth > 8) return hit;
+    const all = tree.querySelectorAll("*");
+    for (let index = 0; index < all.length; index++) {
+      const el = all[index]!;
+      if (el === host) continue;
+      let inner: Element | null = null;
+      if (el.shadowRoot) inner = search(el.shadowRoot, selector, depth + 1);
+      if (!inner && (el.localName === "iframe" || el.localName === "frame")) {
+        let doc: Document | null = null;
+        try {
+          doc = (el as HTMLIFrameElement).contentDocument;
+        } catch {
+          doc = null;
+        }
+        if (doc) inner = search(doc, selector, depth + 1);
+      }
+      if (inner) return inner;
+    }
+    return null;
+  };
+  const find = (selector: string): Element | null => {
+    if (found.has(selector)) return found.get(selector) ?? null;
+    const hit = search(document, selector, 0);
+    found.set(selector, hit);
+    return hit;
+  };
+  const place = (): void => {
+    for (const { marker, outline, badge } of items) {
+      const el = find(marker.selector);
+      const box = el ? el.getBoundingClientRect() : null;
+      const shown = !!box && box.width + box.height > 0;
+      outline.style.display = badge.style.display = shown ? "" : "none";
+      if (!box || !shown) continue;
+      Object.assign(outline.style, {
+        left: box.left + "px",
+        top: box.top + "px",
+        width: box.width + "px",
+        height: box.height + "px"
+      });
+      Object.assign(badge.style, {
+        left: Math.max(0, box.right - 10) + "px",
+        top: Math.max(0, box.top - 10) + "px"
+      });
+    }
+  };
+  let frame = 0;
+  const schedule = (): void => {
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    }
+  };
+  addEventListener("scroll", schedule, true);
+  addEventListener("resize", schedule);
+  const observer = new MutationObserver(() => {
+    found.clear();
+    schedule();
+  });
+  observer.observe(document.documentElement, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    characterData: true
+  });
+  place();
+  const layer: LayerState = {
+    sig,
+    stop: () => {
+      observer.disconnect();
+      removeEventListener("scroll", schedule, true);
+      removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+    }
+  };
+  Reflect.set(window, KEY, layer);
+  return items.length;
+}
+
+/**
+ * Show unsaved design edits (Edit mode / Tweaks): the CSS replaces one preview
+ * `<style>` in the shown document only — the saved file carries the real
+ * block. Null removes the preview.
+ */
+export function applyPreviewStyles(css: string | null): boolean {
+  const ID = "mokun-design-edits-preview";
+  let el = document.getElementById(ID);
+  if (css == null) {
+    if (el) el.remove();
+    return true;
+  }
+  if (!el) {
+    el = document.createElement("style");
+    el.id = ID;
+    (document.head || document.documentElement).appendChild(el);
+  }
+  el.textContent = css;
+  return true;
+}
+
+/**
+ * Show unsaved attribute tweaks on `<html>`: `attributes` is the whole set
+ * being previewed (a name → value, null = removed). An attribute that left
+ * the set gets its saved value back; null restores them all. Only the shown
+ * document changes.
+ */
+export function applyPreviewAttributes(attributes: Record<string, string | null> | null): boolean {
+  const KEY = "__mokunPreviewAttributes";
+  const root = document.documentElement;
+  if (!root) return false;
+  // Name → the value the page had before the preview (null = it had none).
+  const saved = (Reflect.get(window, KEY) as Record<string, string | null> | undefined) ?? {};
+  const next = attributes || {};
+  for (const name of Object.keys(saved)) {
+    if (name in next) continue;
+    const original = saved[name];
+    if (original === null || original === undefined) root.removeAttribute(name);
+    else root.setAttribute(name, original);
+    delete saved[name];
+  }
+  for (const name of Object.keys(next)) {
+    if (!/^data-[a-z0-9-]+$/.test(name)) continue;
+    if (!(name in saved)) saved[name] = root.getAttribute(name);
+    const value = next[name];
+    if (value === null || value === undefined) root.removeAttribute(name);
+    else root.setAttribute(name, value);
+  }
+  Reflect.set(window, KEY, saved);
+  return true;
+}
+
+/** Text (leaf elements only) and computed style of the element a selector names. */
+export function readElementStyle(
+  selector: string,
+  properties: readonly string[]
+): PageElementStyle | null {
+  let el: Element | null = null;
+  try {
+    el = document.querySelector(selector);
+  } catch {
+    return null;
+  }
+  if (!el) return null;
+  const computed = getComputedStyle(el);
+  const style: Record<string, string> = {};
+  for (const name of properties) style[name] = computed.getPropertyValue(name).trim();
+  const own = (el.textContent || "").trim();
+  return el.children.length === 0 && own.length > 0 ? { text: own, style } : { style };
+}

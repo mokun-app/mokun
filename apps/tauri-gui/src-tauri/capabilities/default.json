@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Main-webview capabilities for the Mokun desktop shell. Custom commands are reachable only from the trusted `main` webview; artifact preview webviews use a separate label and receive no command permissions.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-close",
+    "core:webview:allow-create-webview-window",
+    "opener:default",
+    "dialog:default",
+    "window-state:default",
+    "notification:allow-is-permission-granted",
+    "notification:allow-request-permission",
+    "notification:allow-notify",
+    "default"
+  ]
+}

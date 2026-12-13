@@ -1,0 +1,121 @@
+/**
+ * What `ModelDiscoveryService` decides about one provider's model catalog from
+ * facts alone: how long it stays fresh, when an automatic retry may run, and
+ * the status row clients render. Pure; the service owns the state and the I/O.
+ */
+
+import { isLocalServingProviderUrl } from "../provider/provider-url-utils.js";
+
+export type ProviderCatalogState = "ok" | "stale" | "unreachable" | "unchecked";
+
+/** One provider's row in the state snapshot (`providerCatalogStatus`). */
+export interface ProviderCatalogStatusRow {
+  /** Provider wire id, the same ids `listProviders` uses. */
+  provider: string;
+  /** True for the settings (default) provider; exactly one row has it. */
+  isDefault: boolean;
+  state: ProviderCatalogState;
+  /** Models in the cached catalog (0 when none). */
+  modelCount: number;
+  /** Epoch ms of the last successful live listing; null if never. */
+  catalogFetchedAt: number | null;
+  /** Epoch ms of the last attempt, success or failure; null if never. */
+  lastCheckedAt: number | null;
+  /** Short message of the last failed attempt; null after a success. */
+  lastError: string | null;
+  /** Epoch ms before which no automatic retry runs; null when none is pending. */
+  nextRetryAt: number | null;
+}
+
+/** What the state and the revalidation decision are derived from. */
+export interface CatalogFacts {
+  modelCount: number;
+  fetchedAt: number | null;
+  lastCheckedAt: number | null;
+  lastError: string | null;
+  nextRetryAt: number | null;
+}
+
+export const NO_CATALOG_FACTS: CatalogFacts = {
+  modelCount: 0,
+  fetchedAt: null,
+  lastCheckedAt: null,
+  lastError: null,
+  nextRetryAt: null
+};
+
+/**
+ * A local server's models change while the app runs (load, unload, pull).
+ * @provenance design
+ */
+const LOCAL_CATALOG_TTL_MS = 5 * 60_000;
+/**
+ * A hosted catalog moves on release cadence, and its listing can be megabytes.
+ * @provenance design
+ */
+const HOSTED_CATALOG_TTL_MS = 6 * 60 * 60_000;
+/**
+ * Wait after the first failed catalog refresh; it doubles with each further failure.
+ * @provenance design
+ */
+const BACKOFF_BASE_MS = 30_000;
+/**
+ * Longest wait between catalog refresh retries.
+ * @provenance cap
+ */
+const BACKOFF_CAP_MS = 30 * 60_000;
+
+/** The endpoint answered and turned the credential away: structural on the HTTP status, never on the message. */
+export function isAuthRejection(status: number | undefined): boolean {
+  return status === 401 || status === 403;
+}
+
+export function catalogTtlMs(provider: string, baseUrl: string): number {
+  return isLocalServingProviderUrl(baseUrl, provider)
+    ? LOCAL_CATALOG_TTL_MS
+    : HOSTED_CATALOG_TTL_MS;
+}
+
+/** Wait after the `failures`-th consecutive failure before an automatic retry. */
+export function backoffDelayMs(failures: number): number {
+  const doublings = Math.max(0, failures - 1);
+  return Math.min(BACKOFF_CAP_MS, BACKOFF_BASE_MS * 2 ** Math.min(doublings, 16));
+}
+
+export function catalogState(
+  facts: CatalogFacts,
+  ttlMs: number,
+  now: number
+): ProviderCatalogState {
+  if (facts.lastError !== null) return "unreachable";
+  if (facts.fetchedAt === null) return "unchecked";
+  return now - facts.fetchedAt < ttlMs ? "ok" : "stale";
+}
+
+export function inBackoff(facts: CatalogFacts, now: number): boolean {
+  return facts.nextRetryAt !== null && facts.nextRetryAt > now;
+}
+
+/** Missing, past its TTL, or the last attempt failed — and not waiting out a backoff. */
+export function catalogNeedsRevalidation(facts: CatalogFacts, ttlMs: number, now: number): boolean {
+  return !inBackoff(facts, now) && catalogState(facts, ttlMs, now) !== "ok";
+}
+
+export function catalogStatusRow(
+  provider: string,
+  isDefault: boolean,
+  facts: CatalogFacts,
+  ttlMs: number,
+  now: number
+): ProviderCatalogStatusRow {
+  return {
+    provider,
+    isDefault,
+    state: catalogState(facts, ttlMs, now),
+    modelCount: facts.modelCount,
+    catalogFetchedAt: facts.fetchedAt,
+    lastCheckedAt: facts.lastCheckedAt,
+    lastError: facts.lastError,
+    nextRetryAt: inBackoff(facts, now) ? facts.nextRetryAt : null
+  };
+}

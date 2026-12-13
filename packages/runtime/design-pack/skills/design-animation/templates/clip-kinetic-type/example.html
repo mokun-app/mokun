@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-duration="8">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinetic type explainer</title>
+<style>
+  @layer defaults {
+    :root { --bg: #f4efe6; --fg: #111111; --accent: #ffd23f; --design-system: initial; --letterbox: var(--design-system) var(--bg); }
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--letterbox, var(--accent)); }
+  body { display: grid; place-items: center; }
+  #film { position: relative; }
+  #c { display: block; max-width: 100vw; max-height: 100vh; }
+  #controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity 0.2s; }
+  body:hover #controls, #controls:focus-within { opacity: 1; }
+  #controls button { font: 600 14px/1 system-ui, sans-serif; padding: 8px 14px; border: 0; border-radius: 8px; color: var(--bg); background: color-mix(in oklab, var(--fg) 78%, transparent); cursor: pointer; }
+  #controls button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<!--
+  Kinetic type explainer. One cue is one page: the key word slams in on the frame `at`, the subline rises from a slot and a
+  colour band wipes to the next page (the wipe starts 0.3 s before `at`). Two or more `point` pages make a list with a progress
+  track and a giant background number; a final `highlight` brushes a word of the last page.
+  The whole film is the spec below, drawn on the canvas by vendor/clip (grammar y5_kinetic_type).
+  Scenes: title, item-1, item-2, item-3, highlight-1.
+-->
+<div id="film" data-mokun-stage data-width="1920" data-height="1080">
+  <canvas id="c" width="1920" height="1080" role="img" aria-label="Kinetic type explainer"></canvas>
+</div>
+<div id="controls">
+  <button id="toggle" type="button">Pause</button>
+  <button id="replay" type="button">Replay</button>
+</div>
+
+<script type="application/json" id="clip-spec">
+{
+  "grammar": "y5_kinetic_type",
+  "duration": 8,
+  "pace": 1,
+  "fps": 30,
+  "cues": [
+    { "at": 0.0, "kind": "title", "text": "Launch week", "sub": "in three moves" },
+    { "at": 1.9, "kind": "point", "text": "Plan", "sub": "Pick one promise", "data": { "label": "Move 01", "key": "one promise" } },
+    { "at": 3.6, "kind": "point", "text": "Build", "sub": "Make the smallest thing", "data": { "label": "Move 02", "key": "smallest" } },
+    { "at": 5.3, "kind": "point", "text": "Ship", "sub": "Put it in front of users", "data": { "label": "Move 03", "key": "users" } },
+    { "at": 6.4, "kind": "highlight", "data": { "word": "Ship" } }
+  ]
+}
+</script>
+
+<script src="vendor/anime.umd.min.js"></script>
+<script src="vendor/motion-kit.js"></script>
+<script src="vendor/clip/lib/util.js"></script>
+<script src="vendor/clip/lib/paint.js"></script>
+<script src="vendor/clip/lib/palette.js"></script>
+<script src="vendor/clip/lib/kit.js"></script>
+<script src="vendor/clip/lib/motion.js"></script>
+<script src="vendor/clip/lib/camera.js"></script>
+<script src="vendor/clip/lib/diagram.js"></script>
+<script src="vendor/clip/lib/typo.js"></script>
+<script src="vendor/clip/lib/chart.js"></script>
+<script src="vendor/clip/lib/ui.js"></script>
+<script src="vendor/clip/lib/collage.js"></script>
+<script src="vendor/clip/lib/shapes.js"></script>
+<script src="vendor/clip/clip.js"></script>
+<script src="vendor/clip/grammars/y5_kinetic_type.js"></script>
+<script>
+  const tl = anime.createTimeline({ autoplay: false });
+  CLIP.mount({ id: 'film', tl });
+  MokunMotion.register(tl);
+
+  const toggle = document.getElementById('toggle');
+  toggle.addEventListener('click', () => {
+    if (tl.paused) { tl.resume(); toggle.textContent = 'Pause'; } else { tl.pause(); toggle.textContent = 'Play'; }
+  });
+  document.getElementById('replay').addEventListener('click', () => { tl.restart(); toggle.textContent = 'Pause'; });
+</script>
+</body>
+</html>

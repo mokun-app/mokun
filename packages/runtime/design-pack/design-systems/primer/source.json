@@ -1,0 +1,9 @@
+{
+  "name": "Primer",
+  "category": "Open-source system",
+  "license": "MIT",
+  "repo": "primer/primitives",
+  "revision": "66e78d332cc536e471bcaeb3f8ad08dc16cfbb8a",
+  "copyright": "Copyright (c) 2018 GitHub Inc.",
+  "note": "Version 11.10.0. Light and dark values resolved from the token sources in src/tokens (base, functional and component folders, light and dark themes). The upstream font stack leads with GitHub's own variable face; it is left out and only the system fonts that follow it are used. The upstream design guide DESIGN_TOKENS_GUIDE.md informed the rules. No GitHub logos, marks or icons are included."
+}

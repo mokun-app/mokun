@@ -1,0 +1,43 @@
+{
+  "colors": {
+    "#111111": "fg",
+    "#333333": "fg-2",
+    "#555555": "muted",
+    "#777777": "meta",
+    "#cccccc": "border",
+    "#dddddd": "color-mix(in oklab, var(--border), var(--bg) 40%)",
+    "#e0e0e0": "border-soft",
+    "#ffffff": "bg",
+    "#f4f4f4": "surface",
+    "#f0f0f0": "surface-warm",
+    "#fafafa": "color-mix(in oklab, var(--bg), var(--surface) 40%)",
+    "#cc0000": "danger",
+    "#f5c6c6": "color-mix(in oklab, var(--bg), var(--danger) 22%)",
+    "#fff8f8": "color-mix(in oklab, var(--bg), var(--danger) 3%)",
+    "#fff3f3": "color-mix(in oklab, var(--bg), var(--danger) 5%)",
+    "#fce8e8": "color-mix(in oklab, var(--bg), var(--danger) 9%)",
+    "#1a6b1a": "success",
+    "#a06000": "warn",
+    "#fff4e0": "color-mix(in oklab, var(--bg), var(--warn) 9%)",
+    "#e6a817": "oklch(from var(--warn) calc(l + 0.1) c h)",
+    "#b07a00": "oklch(from var(--warn) calc(l + 0.04) c h)"
+  },
+  "fonts": {
+    "Georgia": "body"
+  },
+  "displaySelectors": [".doc-header h1", "h2"],
+  "contexts": {
+    ".val-normal": {
+      "#1a6b1a": "system(color-mix(in oklab, var(--success), on(var(--bg)) 45%), success)"
+    },
+    ".possible": {
+      "#a06000": "system(color-mix(in oklab, var(--warn), on(var(--bg)) 45%), warn)"
+    },
+    ".likely": {
+      "#cc0000": "system(color-mix(in oklab, var(--danger), on(var(--bg)) 45%), danger)"
+    },
+    ".plan-title[style*=\"b07a00\"]": {
+      "#b07a00": "system(color-mix(in oklab, oklch(from var(--warn) calc(l + 0.04) c h), on(var(--bg)) 45%), oklch(from var(--warn) calc(l + 0.04) c h))"
+    }
+  }
+}

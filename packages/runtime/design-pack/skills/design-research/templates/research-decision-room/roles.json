@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "#f4efe6": "bg",
+    "#fffaf0": "surface",
+    "#ebe2d2": "surface-warm",
+    "#181713": "fg",
+    "#6e675d": "muted",
+    "#d4c8b7": "border",
+    "#0d6b5c": "accent",
+    "#b54a2f": "danger",
+    "#6f5aa7": "oklch(from var(--accent) l c 295)",
+    "#1d6d46": "success",
+    "#a16b00": "warn",
+    "#302618": "oklch(from var(--fg) l c h)",
+    "#332f29": "fg-2",
+    "#363027": "oklch(from var(--fg-2) l c h)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Georgia": "display",
+    "Inter": "body"
+  },
+  "contexts": {
+    ".recommendation small": {
+      "color": "fade(surface, 68%)"
+    },
+    ".limits p": {
+      "color": "fade(surface, 70%)"
+    }
+  }
+}

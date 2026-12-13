@@ -1,0 +1,15 @@
+{
+  "id": "preview-listSkillHookTrust",
+  "result": [
+    {
+      "skillId": "repo-formatter",
+      "trustHash": "sha256:b41e0d9a7c52f3e18d6a0b9c4e7f21a3d58c6e09b7a14f2d3c8e5a6b9f0d1e2c",
+      "sourceDir": "/Users/dev/Projects/acme-web/.claude/skills/repo-formatter"
+    },
+    {
+      "skillId": "release-notes",
+      "trustHash": "sha256:9f2c61e0a4b83d57c1e9f06a2b4d8c3e7a5f1b0d9c2e4a6f8b3d5c7e9a1f0b2d",
+      "sourceDir": "/Users/dev/.claude/plugins/cache/team-tools/release-notes/2.3.1/skills/release-notes"
+    }
+  ]
+}

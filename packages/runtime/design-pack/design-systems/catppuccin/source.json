@@ -1,0 +1,9 @@
+{
+  "name": "Catppuccin",
+  "category": "Open-source system",
+  "license": "MIT",
+  "repo": "catppuccin/palette",
+  "revision": "07d02aa110ef9eb7e7427afca5c73ba9cf7f8ebd",
+  "copyright": "Copyright (c) 2021 Catppuccin",
+  "note": "Latte and Mocha colors read from palette.json (version 1.8.0). Role assignments follow docs/style-guide.md of catppuccin/catppuccin at d09787dd98ca6fba08af5ef2ae94a7e09f17daca (MIT, Copyright (c) 2021 Catppuccin); its license text follows the palette license in LICENSE. Frappe and Macchiato, logos and the mascot are left out. Fonts, type scale, spacing, radii, shadows, motion, the mauve UI accent and the hover mix are Mokun's pairing, not part of the palette."
+}

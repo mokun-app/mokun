@@ -1,0 +1,61 @@
+{
+  "typescript": {
+    "command": "typescript-language-server",
+    "args": ["--stdio"],
+    "fileTypes": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts"],
+    "rootMarkers": ["tsconfig.json", "jsconfig.json", "package.json"],
+    "label": "TypeScript / JavaScript",
+    "install": {
+      "method": "npm",
+      "packages": ["typescript-language-server", "typescript"]
+    }
+  },
+  "python": {
+    "command": "pyright-langserver",
+    "args": ["--stdio"],
+    "fileTypes": [".py"],
+    "rootMarkers": ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile"],
+    "label": "Python (Pyright)",
+    "install": {
+      "method": "npm",
+      "packages": ["pyright"]
+    }
+  },
+  "python-ruff": {
+    "command": "ruff",
+    "args": ["server"],
+    "fileTypes": [".py"],
+    "rootMarkers": ["pyproject.toml", "ruff.toml", ".ruff.toml"],
+    "isLinter": true,
+    "label": "Python (Ruff linter)",
+    "install": {
+      "method": "manual",
+      "manualCommand": "pip install ruff",
+      "docsUrl": "https://docs.astral.sh/ruff/installation/"
+    }
+  },
+  "rust": {
+    "command": "rust-analyzer",
+    "args": [],
+    "fileTypes": [".rs"],
+    "rootMarkers": ["Cargo.toml"],
+    "label": "Rust",
+    "install": {
+      "method": "manual",
+      "manualCommand": "rustup component add rust-analyzer",
+      "docsUrl": "https://rust-analyzer.github.io/manual.html#installation"
+    }
+  },
+  "go": {
+    "command": "gopls",
+    "args": [],
+    "fileTypes": [".go"],
+    "rootMarkers": ["go.mod"],
+    "label": "Go",
+    "install": {
+      "method": "manual",
+      "manualCommand": "go install golang.org/x/tools/gopls@latest",
+      "docsUrl": "https://pkg.go.dev/golang.org/x/tools/gopls"
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "appName": {
+    "message": "Mokun"
+  },
+  "appDescription": {
+    "message": "让 Mokun App 在你自己浏览器的标签页中工作，沿用你的登录状态。所有内容都保留在这台电脑上。"
+  },
+  "badgeConnected": {
+    "message": "已连接到 Mokun"
+  },
+  "connectPageTitle": {
+    "message": "连接 Mokun"
+  },
+  "managePageTitle": {
+    "message": "Mokun 连接"
+  },
+  "manageLink": {
+    "message": "连接"
+  },
+  "connectWants": {
+    "message": "$CLIENT$ 请求连接。",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectWarning": {
+    "message": "允许后，连接将可访问整个浏览器，包括已登录的会话、Cookie 以及其他标签页和窗口中的内容。"
+  },
+  "groupsTitle": {
+    "message": "标签页组"
+  },
+  "tabsTitle": {
+    "message": "标签页"
+  },
+  "groupUnnamed": {
+    "message": "未命名的组"
+  },
+  "tabUntitled": {
+    "message": "无标题"
+  },
+  "selectedNothing": {
+    "message": "未选择任何内容。$CLIENT$ 将获得一个新的空白标签页。",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "selectedGroup": {
+    "message": "已选择 1 个标签页组。"
+  },
+  "selectedTabOne": {
+    "message": "已选择 1 个标签页。"
+  },
+  "selectedTabsOther": {
+    "message": "已选择 $COUNT$ 个标签页。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pairLabel": {
+    "message": "今后无需询问，直接允许 Mokun 连接"
+  },
+  "allow": {
+    "message": "允许"
+  },
+  "connected": {
+    "message": "$CLIENT$ 已连接。",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "connectFailed": {
+    "message": "$CLIENT$ 无法连接。",
+    "placeholders": {
+      "client": {
+        "content": "$1",
+        "example": "Mokun"
+      }
+    }
+  },
+  "errorRelayMissing": {
+    "message": "当 Mokun 想使用你的浏览器时，会打开此页面。请从 Mokun 发起连接。"
+  },
+  "errorRelayInvalid": {
+    "message": "中继地址无效：$URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "ws://example.invalid/"
+      }
+    }
+  },
+  "errorRelayNotLoopback": {
+    "message": "只能连接到这台电脑（127.0.0.1 或 [::1]），不能连接到 $HOST$。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.invalid"
+      }
+    }
+  },
+  "errorProtocolTooNew": {
+    "message": "此请求需要更新版本的浏览器扩展（当前版本：$VERSION$）。请更新扩展。",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
+    }
+  },
+  "errorProtocolTooOld": {
+    "message": "当前 Mokun 版本过旧，无法配合此浏览器扩展使用。请更新 Mokun。"
+  },
+  "errorRelayUnreachable": {
+    "message": "Mokun 没有响应。请确认 App 正在运行。"
+  },
+  "errorGroupTaken": {
+    "message": "此标签页组已被占用。"
+  },
+  "errorTabTaken": {
+    "message": "所选标签页已被占用。"
+  },
+  "errorRequestClosed": {
+    "message": "请求已关闭。请重试。"
+  },
+  "errorUnsupportedColor": {
+    "message": "不支持此标签页组颜色。"
+  },
+  "connectionsTitle": {
+    "message": "连接"
+  },
+  "disconnect": {
+    "message": "断开连接"
+  },
+  "tabCountOne": {
+    "message": "1 个标签页"
+  },
+  "tabCountOther": {
+    "message": "$COUNT$ 个标签页",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "nothingConnected": {
+    "message": "当前没有连接。"
+  },
+  "pairingTitle": {
+    "message": "配对"
+  },
+  "pairingOn": {
+    "message": "Mokun 无需询问即可连接。"
+  },
+  "pairingOff": {
+    "message": "Mokun 连接前会先询问。"
+  },
+  "revokePairing": {
+    "message": "撤销配对"
+  }
+}

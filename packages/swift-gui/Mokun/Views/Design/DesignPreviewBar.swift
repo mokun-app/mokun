@@ -1,0 +1,280 @@
+import SwiftUI
+
+/// The Design tab's one top bar, in the zones and order of the browser pane's header: history (Undo, Redo),
+/// the page as a field that takes the free width, the mode switch, the view (device, Present), Share as the
+/// primary, "…" for page administration, and the window (fill, page panel).
+/// Their order, the overflow's rows and what folds into "…" at narrow widths come from the `design.preview`
+/// bar of `contracts/ui-actions.json` (`MokunBar.designPreview`), measured on the bar's own width. A
+/// confirmation or an error sits on a line under it. The project name and the way back to all designs
+/// sit above the chat (`DesignProjectHeader`). Mirrors Tauri `DesignPreviewBar.tsx`.
+struct DesignPreviewBar: View {
+    let project: ChatProject
+    let projects: ChatProjectStore
+    var allowsSplit = true
+
+    @Environment(DesignTabStore.self) private var store
+    /// The bar's width; nil until measured (read as wide).
+    @State private var width: Double?
+    /// The page field's width as last drawn.
+    @State private var fieldWidth: Double?
+    /// What sits beside the page field in each layout drawn so far (`MokunBar.widthForField`).
+    @State private var besides: [MokunBar.Resolved: Double] = [:]
+
+    /// Narrowest page field before the bar folds further: about 18 characters beside the glyph and chevron.
+    static let pageFieldMinWidth: Double = 160
+
+    var body: some View {
+        VStack(spacing: 0) {
+            row(MokunBar.designPreview.resolve(width: resolveWidth, present: present))
+                .padding(.leading, 12)
+                .padding(.trailing, 10)
+                .frame(height: ChatCanvasChromeMetrics.headerHeight)
+                .onGeometryChange(for: Double.self, of: { Double($0.size.width) }) { width = $0 }
+                .onChange(of: [width ?? 0, fieldWidth ?? 0]) { learnBeside() }
+            DesignPreviewStatusLine()
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Design preview")
+    }
+
+    /// The width the bar resolves at: its own, or a narrower layout's when the wider one squeezes the field.
+    private var resolveWidth: Double? {
+        width.map {
+            MokunBar.designPreview.widthForField(
+                width: $0, present: present, besides: besides, fieldMin: Self.pageFieldMinWidth)
+        }
+    }
+
+    /// Records what the layout just drawn leaves beside the field; a field drawn 0 wide teaches nothing.
+    private func learnBeside() {
+        guard let width, let fieldWidth, fieldWidth > 0, let at = resolveWidth else { return }
+        let layout = MokunBar.designPreview.resolve(width: at, present: present)
+        let beside = (width - fieldWidth).rounded()
+        if besides[layout] != beside { besides[layout] = beside }
+    }
+
+    /// The optional entries this page has.
+    private var present: Set<String> {
+        var entries: Set<String> = []
+        if store.selectedPage?.drift != nil { entries.insert("drift") }
+        if let page = store.selectedPage, page.lineage != nil || page.lineageFacts?.copiesNewer.isEmpty == false {
+            entries.insert("provenance")
+        }
+        if !store.deckStripSlides.isEmpty { entries.insert("notes") }
+        if project.design?.outputType == DesignTabStore.designSystemOutputType { entries.insert("addToLibrary") }
+        return entries
+    }
+
+    private func row(_ layout: MokunBar.Resolved) -> some View {
+        let hasPage = store.selectedPage != nil
+        return HStack(spacing: 6) {
+            DesignHistoryButton(step: .undo)
+            DesignHistoryButton(step: .redo)
+            DesignVariantMenu()
+                .onGeometryChange(for: Double.self, of: { Double($0.size.width) }) { fieldWidth = $0 }
+            if let drift = store.selectedPage?.drift { DesignPageDriftMark(drift: drift) }
+            if let page = store.selectedPage {
+                ProvenanceLink(
+                    lineage: page.lineage, facts: page.lineageFacts, sessionId: page.sessionId, ref: page.ref,
+                    openPage: { store.selectPage("\(page.sessionId)/\($0)") })
+            }
+            DesignModeSwitch(iconsOnly: layout.modesIconsOnly)
+                .disabled(!hasPage)
+            // The controls stay and wait for the first page, so the bar does not rearrange itself.
+            HStack(spacing: 4) {
+                ForEach(layout.visible, id: \.self) { DesignBarButton(id: $0, showsTitle: !layout.iconsOnly) }
+                if !layout.visible.isEmpty { MokunToolbarSeparator() }
+                DesignShareButton(project: project, projects: projects, showsTitle: !layout.compactPrimary)
+                DesignOverflowMenu(project: project, projects: projects, folded: layout.folded, present: present)
+            }
+            .disabled(!hasPage)
+            .help(hasPage ? "" : String(localized: "Available once the first page is written"))
+            if allowsSplit {
+                MokunToolbarButton(
+                    systemImage: MokunAction.paneFill.symbol(isOn: store.preview.isExpanded),
+                    help: MokunAction.paneFill.label(isOn: store.preview.isExpanded)
+                ) { store.preview.isExpanded.toggle() }
+            }
+            MokunToolbarButton(
+                systemImage: MokunAction.designPanel.symbol(isOn: store.showsPagePanel),
+                help: MokunAction.designPanel.label(isOn: store.showsPagePanel),
+                isActive: store.showsPagePanel
+            ) { store.togglePagePanel() }
+        }
+    }
+}
+
+/// The mode switch: what a click on the page does (`DesignPageMode`). It is the browser pane's "Page mode"
+/// control; the words drop away at the width the bar's contract names.
+struct DesignModeSwitch: View {
+    let iconsOnly: Bool
+
+    @Environment(DesignTabStore.self) private var store
+
+    var body: some View {
+        MokunSegmentedControl(
+            segments: DesignPageMode.allCases.map { mode in
+                .init(
+                    value: mode, systemImage: mode.action.symbol,
+                    title: iconsOnly ? nil : mode.action.label,
+                    help: .verbatim("\(mode.action.text()) · \(mode.shortcut.label)"))
+            },
+            selection: store.select.pageMode,
+            accessibilityLabel: "Page mode",
+            onSelect: { store.select.setPageMode($0) }
+        )
+    }
+}
+
+/// Undo or Redo of the page's last change (the same step ⌘Z / ⇧⌘Z make on the page); it waits, with its
+/// reason, when there is nothing to take back.
+struct DesignHistoryButton: View {
+    let step: DesignHistoryStep
+
+    @Environment(DesignTabStore.self) private var store
+
+    var body: some View {
+        let history = store.history
+        let lock = history.lock(step)
+        MokunToolbarButton(systemImage: step.systemImage, help: .verbatim(step.title)) {
+            store.stepHistory(step)
+        }
+        .disabled(lock != nil || history.isStepping)
+        .help(lock ?? history.detail(step) ?? step.title)
+    }
+}
+
+/// One of the bar's buttons by contract id. Picking needs no button (a click on the page selects, the bar
+/// over the element edits, comments and adds it to the message); Comments is the overflow's second row;
+/// Device is the view and zoom; Present opens the page (or every variant) full screen.
+struct DesignBarButton: View {
+    let id: String
+    let showsTitle: Bool
+
+    @Environment(DesignTabStore.self) private var store
+
+    var body: some View {
+        switch id {
+        case "device":
+            DesignDeviceMenu(
+                device: store.preview.device.id, zoom: store.preview.zoom, shownZoom: store.shownZoom,
+                showsTitle: showsTitle, onDevice: { store.setDevice($0) }, onZoom: { store.setZoom($0) }
+            )
+        case MokunAction.designPresent.id: DesignPresentMenu(showsTitle: showsTitle)
+        default: EmptyView()
+        }
+    }
+}
+
+/// The line under the bar: a confirmation (with "Reveal in Finder" after a
+/// save) or the reason something failed — never squeezed between controls.
+struct DesignPreviewStatusLine: View {
+    @Environment(DesignTabStore.self) private var store
+
+    private var error: String? {
+        store.previewError ?? store.select.error ?? store.comments.error ?? store.edits.error ?? store.history.error ?? store.quickEdit.error
+            ?? store.direct.error ?? store.notes.error
+    }
+
+    /// A confirmation of the page's own (an export, an undo) before the quick edit's.
+    private var notice: DesignNotice? { store.notice ?? store.quickEdit.notice }
+
+    var body: some View {
+        DesignStatusStrip(
+            error: error,
+            onDismissError: {
+                store.previewError = nil
+                store.select.clearError()
+                store.comments.clearError()
+                store.history.clearError()
+                store.quickEdit.clearError()
+                store.direct.clearError()
+                store.notes.clearError()
+            },
+            progress: store.exportProgressText,
+            canCancel: store.exportingFormat != nil,
+            onCancel: { store.cancelExport() },
+            notice: notice,
+            onDismissNotice: {
+                store.notice = nil
+                store.quickEdit.clear()
+            },
+            onReveal: { store.revealNotice() },
+            onUndo: { store.stepHistory(.undo) }
+        )
+    }
+}
+
+/// What the strip under a design page's bar shows, in this order: a failure,
+/// an export under way (with Cancel), or a confirmation. The Design preview
+/// and the chat Canvas share it.
+struct DesignStatusStrip: View {
+    let error: String?
+    let onDismissError: () -> Void
+    let progress: String?
+    let canCancel: Bool
+    let onCancel: () -> Void
+    let notice: DesignNotice?
+    let onDismissNotice: () -> Void
+    let onReveal: () -> Void
+    /// Takes back the change the confirmation reports; the button shows when the notice offers one.
+    var onUndo: (() -> Void)? = nil
+
+    var body: some View {
+        if let error {
+            line(error, tint: MokunTheme.danger, dismiss: onDismissError)
+        } else if let progress {
+            HStack(spacing: 8) {
+                MokunSpinner()
+                Text(progress)
+                    .font(MokunType.chrome(MokunType.caption, weight: .medium))
+                    .foregroundStyle(MokunTheme.inkSecondary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Button("Cancel", action: onCancel)
+                    .buttonStyle(MokunSecondaryButtonStyle(size: .mini))
+                    .disabled(!canCancel)
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: MokunControlSize.miniIcon)
+            .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
+            .accessibilityElement(children: .combine)
+        } else if let notice {
+            line(
+                notice.text, tint: MokunTheme.inkSecondary, reveal: notice.reveal != nil,
+                undo: notice.undoChangeId != nil ? onUndo : nil, dismiss: onDismissNotice
+            )
+        }
+    }
+
+    private func line(
+        _ text: String, tint: Color, reveal: Bool = false, undo: (() -> Void)? = nil, dismiss: @escaping () -> Void
+    ) -> some View {
+        HStack(spacing: 8) {
+            Text(text)
+                .font(MokunType.chrome(MokunType.caption, weight: .medium))
+                .foregroundStyle(tint)
+                .lineLimit(2)
+                .help(text)
+            if reveal {
+                Button("Reveal in Finder", action: onReveal)
+                    .buttonStyle(.plain)
+                    .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                    .foregroundStyle(MokunTheme.accent)
+            }
+            if let undo {
+                Button("Undo", action: undo)
+                    .buttonStyle(.plain)
+                    .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                    .foregroundStyle(MokunTheme.accent)
+            }
+            Spacer(minLength: 0)
+            MokunToolbarButton(systemImage: "xmark", help: "Dismiss", size: MokunControlSize.miniIcon, action: dismiss)
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 6)
+        .padding(.vertical, 2)
+        .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
+        .accessibilityElement(children: .contain)
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "shadcn/ui",
+  "category": "Open-source system",
+  "license": "MIT",
+  "repo": "shadcn-ui/ui",
+  "revision": "af983e842ab31ed26da30ba4d9a418772150dff0",
+  "copyright": "Copyright (c) 2023 shadcn",
+  "note": "Neutral theme (light and dark), radius scale and component shapes read from apps/v4/registry/themes.ts, apps/v4/registry/new-york-v4/ui and apps/v4/examples at this revision. Shadows, easing, type scale and font stacks read from tailwindlabs/tailwindcss packages/tailwindcss/theme.css at f7f47f8e98b0312784515605901dbb0c907d28bf (MIT, Copyright (c) Tailwind Labs, Inc.); its license follows the shadcn/ui license in LICENSE. Success and warning colors are the primary of shadcn's own green and yellow themes; Geist, the section rhythm and the dark-border flattening are Mokun's pairing. Logos and the shadcn name as a mark are not used."
+}

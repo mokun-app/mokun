@@ -1,0 +1,59 @@
+{
+  "comment": "ffmpeg for the design video export (MP4 / H.264) on Linux and Windows only — macOS encodes through AVFoundation. Static LGPL build of the FFmpeg release line below from BtbN/FFmpeg-Builds (no GPL x264; H.264 from the built-in OpenH264). scripts/stage-ffmpeg.mjs downloads the archive, verifies sha256, extracts ONLY the ffmpeg executable + LICENSE.txt (each sha256-checked) and writes NOTICE.txt. BtbN keeps the last build of each month for two years and daily builds for 14 days: pin a month-end tag, and when the tag disappears bump it with `node scripts/update-ffmpeg-pin.mjs <autobuild-tag>`.",
+  "repo": "BtbN/FFmpeg-Builds",
+  "tag": "autobuild-2026-09-30-13-08",
+  "line": "8.1",
+  "variant": "lgpl",
+  "license": "LGPL-3.0-or-later",
+  "ffmpegVersion": "n8.1.3-9-g29e619e767",
+  "buildScriptsCommit": "6c9aec5fc9a72ec3abedd1fa84db141fa18cf52b",
+  "ffmpegSource": {
+    "repo": "https://git.ffmpeg.org/ffmpeg.git",
+    "mirror": "https://github.com/FFmpeg/FFmpeg",
+    "home": "https://ffmpeg.org",
+    "commit": "29e619e767cde9045a75c29bc9a8278ae7b3a98b"
+  },
+  "openh264": {
+    "repo": "https://github.com/cisco/openh264",
+    "license": "BSD-2-Clause",
+    "commit": "8b2d28faade10d74d99ac80e199aef664c9c5a3b"
+  },
+  "targets": {
+    "x86_64-unknown-linux-gnu": {
+      "btbnTarget": "linux64",
+      "asset": "ffmpeg-n8.1.3-9-g29e619e767-linux64-lgpl-8.1.tar.xz",
+      "sha256": "dfa863a00ca81f1bdf58a372b18cff4820f0017e55de32778de8ecd8ed92a02e",
+      "binaryPath": "ffmpeg-n8.1.3-9-g29e619e767-linux64-lgpl-8.1/bin/ffmpeg",
+      "binarySha256": "d107dfbdf23395f8d15e7033bc2457c36af45d742a34df0f359cc21e3727ce87",
+      "licensePath": "ffmpeg-n8.1.3-9-g29e619e767-linux64-lgpl-8.1/LICENSE.txt",
+      "licenseSha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    "aarch64-unknown-linux-gnu": {
+      "btbnTarget": "linuxarm64",
+      "asset": "ffmpeg-n8.1.3-9-g29e619e767-linuxarm64-lgpl-8.1.tar.xz",
+      "sha256": "8463881ca7a25015ca6e00f5c91dd2f1637eb73d33c8230413cb74db760a86b3",
+      "binaryPath": "ffmpeg-n8.1.3-9-g29e619e767-linuxarm64-lgpl-8.1/bin/ffmpeg",
+      "binarySha256": "8956e54611516a0d29e56a9f7b2d387da17bd0ef5763f602ae26ea378b4ef7df",
+      "licensePath": "ffmpeg-n8.1.3-9-g29e619e767-linuxarm64-lgpl-8.1/LICENSE.txt",
+      "licenseSha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    "x86_64-pc-windows-msvc": {
+      "btbnTarget": "win64",
+      "asset": "ffmpeg-n8.1.3-9-g29e619e767-win64-lgpl-8.1.zip",
+      "sha256": "4a7642b2264c03e8a0ce8a3825b933ee5580656f45695a086fe7e294045ffc0a",
+      "binaryPath": "ffmpeg-n8.1.3-9-g29e619e767-win64-lgpl-8.1/bin/ffmpeg.exe",
+      "binarySha256": "3d2e4806d8ab7194705718e5c5b39a86d7b42ba8396c7f5e36f2abe65b7145ab",
+      "licensePath": "ffmpeg-n8.1.3-9-g29e619e767-win64-lgpl-8.1/LICENSE.txt",
+      "licenseSha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    "aarch64-pc-windows-msvc": {
+      "btbnTarget": "win64",
+      "asset": "ffmpeg-n8.1.3-9-g29e619e767-win64-lgpl-8.1.zip",
+      "sha256": "4a7642b2264c03e8a0ce8a3825b933ee5580656f45695a086fe7e294045ffc0a",
+      "binaryPath": "ffmpeg-n8.1.3-9-g29e619e767-win64-lgpl-8.1/bin/ffmpeg.exe",
+      "binarySha256": "3d2e4806d8ab7194705718e5c5b39a86d7b42ba8396c7f5e36f2abe65b7145ab",
+      "licensePath": "ffmpeg-n8.1.3-9-g29e619e767-win64-lgpl-8.1/LICENSE.txt",
+      "licenseSha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    }
+  }
+}

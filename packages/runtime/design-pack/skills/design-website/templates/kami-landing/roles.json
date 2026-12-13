@@ -1,0 +1,47 @@
+{
+  "colors": {
+    "#f5f4ed": "bg",
+    "#faf9f5": "surface",
+    "#e8e6dc": "border",
+    "#e5e3d8": "border-soft",
+    "#1b365d": "accent",
+    "#2d5a8a": "accent-hover",
+    "#141413": "fg",
+    "#3d3d3a": "fg-2",
+    "#504e49": "color-mix(in oklab, var(--fg-2), var(--muted))",
+    "#6b6a64": "muted",
+    "#eef2f7": "color-mix(in oklab, var(--surface), var(--accent) 6%)",
+    "#e4ecf5": "color-mix(in oklab, var(--surface), var(--accent) 10%)",
+    "#d6e1ee": "color-mix(in oklab, var(--surface), var(--accent) 14%)",
+    "#d0dce9": "color-mix(in oklab, var(--surface), var(--accent) 17%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "Source Serif 4": "display",
+    "Charter": "display",
+    "Georgia": "display",
+    "Palatino": "display",
+    "Times New Roman": "display",
+    "serif": "display",
+    "Source Sans 3": "body",
+    "-apple-system": "body",
+    "BlinkMacSystemFont": "body",
+    "Segoe UI": "body",
+    "system-ui": "body",
+    "sans-serif": "body",
+    "JetBrains Mono": "mono",
+    "SF Mono": "mono",
+    "Fira Code": "mono",
+    "Consolas": "mono",
+    "Monaco": "mono",
+    "monospace": "mono"
+  },
+  "contexts": {
+    ".chapter .body code": {
+      "var(--brand)": "system(color-mix(in oklab, var(--accent), on(var(--surface)) 35%), accent)"
+    },
+    ".tag": {
+      "var(--brand)": "system(color-mix(in oklab, var(--accent), on(var(--surface)) 35%), accent)"
+    }
+  }
+}

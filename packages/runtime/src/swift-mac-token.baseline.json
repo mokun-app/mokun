@@ -1,0 +1,66 @@
+{
+  "packages/swift-gui/Mokun/App/MokunAccessibility.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/App/MokunControls+ButtonStyles.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/App/MokunControls.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/App/MokunSkeleton.swift": {
+    "opacity": 4
+  },
+  "packages/swift-gui/Mokun/Views/Chat/CompanionPetView.swift": {
+    "radius": 2,
+    "opacity": 2
+  },
+  "packages/swift-gui/Mokun/Views/Chat/MermaidBlock.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/ChatViewScrollHelpers.swift": {
+    "opacity": 3
+  },
+  "packages/swift-gui/Mokun/Views/ChatViewTimeline.swift": {
+    "radius": 1
+  },
+  "packages/swift-gui/Mokun/Views/Design/DeckPresenterViews.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/Design/DesignCatalogCards.swift": {
+    "radius": 1
+  },
+  "packages/swift-gui/Mokun/Views/Design/DesignCollectChip.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/Design/DesignGeneratingCanvas.swift": {
+    "opacity": 2
+  },
+  "packages/swift-gui/Mokun/Views/Design/DesignGeneratingSourceRibbon.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/Design/DesignPreviewPane.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/Design/DesignSystemCardOverlays.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/MCPServerRow.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/MemoryView.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/Settings/PersonalizationPreview.swift": {
+    "radius": 2
+  },
+  "packages/swift-gui/Mokun/Views/ShellChrome.swift": {
+    "radius": 1
+  },
+  "packages/swift-gui/Mokun/Views/SkillDetailView.swift": {
+    "opacity": 1
+  },
+  "packages/swift-gui/Mokun/Views/SkillsView.swift": {
+    "opacity": 1
+  }
+}

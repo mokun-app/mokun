@@ -1,0 +1,64 @@
+{
+  "colors": {
+    "#2d2a26": "fg",
+    "#5c5750": "fg-2",
+    "#ffffff": "color-mix(in oklab, var(--surface) 70%, oklch(from var(--fg) 1 0 h))",
+    "#ffe066": "color-mix(in oklab, var(--accent), var(--bg) 17%)",
+    "#a5d8ff": "color-mix(in oklab, var(--accent-hover), var(--bg) 39%)",
+    "#ffc9c9": "color-mix(in oklab, var(--danger), var(--bg) 48%)",
+    "#c9b8a0": "color-mix(in oklab, color-mix(in oklab, var(--bg), var(--warn) 40%), var(--fg) 20%)",
+    "#b2f2bb": "color-mix(in oklab, var(--success), var(--bg) 35%)",
+    "#ffcc80": "warn",
+    "#ffd43b": "accent",
+    "#faf8f3": "surface",
+    "#c8beaf": "color-mix(in oklab, color-mix(in oklab, var(--bg), var(--warn) 30%), var(--fg) 20%)",
+    "#74c0fc": "accent-hover",
+    "#ff9f9f": "danger",
+    "#8ce99a": "success",
+    "#d0bfff": "accent-active",
+    "#f7f5f0": "bg",
+    "#d2aa78": "oklch(from var(--warn) 0.76 0.081 calc(h + -4))",
+    "#be9664": "oklch(from var(--warn) 0.70 0.082 calc(h + -4))",
+    "#e8ddd0": "color-mix(in oklab, color-mix(in oklab, var(--bg), var(--warn) 10%), var(--fg) 10%)",
+    "#d4c5b0": "color-mix(in oklab, color-mix(in oklab, var(--bg), var(--warn) 40%), var(--fg) 15%)",
+    "#f5f2ec": "color-mix(in oklab, var(--bg), var(--fg) 1%)",
+    "#fdf8f0": "color-mix(in oklab, var(--bg), var(--surface) 100%)",
+    "#f7f0e6": "color-mix(in oklab, var(--bg), var(--warn) 10%)",
+    "#ff6b6b": "oklch(from var(--danger) 0.71 0.181 calc(h + 3))",
+    "#c92a2a": "oklch(from var(--danger) 0.55 0.195 calc(h + 7))",
+    "#4dabf7": "oklch(from var(--accent-hover) 0.72 0.142 calc(h + 2))",
+    "#1864ab": "oklch(from var(--accent-hover) 0.50 0.133 calc(h + 8))",
+    "#69db7c": "oklch(from var(--success) 0.80 0.168 calc(h + 0))",
+    "#2f9e44": "oklch(from var(--success) 0.62 0.162 calc(h + -1))",
+    "#f59f00": "oklch(from var(--warn) 0.77 0.166 calc(h + -5))",
+    "#e9ecef": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#dee2e6": "color-mix(in oklab, var(--bg), var(--fg) 9%)",
+    "#ced4da": "color-mix(in oklab, var(--bg), var(--fg) 15%)"
+  },
+  "fonts": {
+    "Zilla Slab": "body",
+    "Shrikhand": "display",
+    "Caveat": "mono"
+  },
+  "contexts": {
+    ".post-it-white": {
+      "#ffffff": "system(surface-warm, color-mix(in oklab, var(--surface) 70%, oklch(from var(--fg) 1 0 h)))"
+    },
+    ".chart-container": {
+      "#ffffff": "system(surface-warm, color-mix(in oklab, var(--surface) 70%, oklch(from var(--fg) 1 0 h)))"
+    },
+    ".photo-frame": {
+      "#ffffff": "system(surface-warm, color-mix(in oklab, var(--surface) 70%, oklch(from var(--fg) 1 0 h)))"
+    },
+    ".diagram-canvas": {
+      "#ffffff": "system(surface-warm, color-mix(in oklab, var(--surface) 70%, oklch(from var(--fg) 1 0 h)))"
+    },
+    ".tape::after": {
+      "#ffffff@40%": "system(color-mix(in srgb, var(--surface-warm) 40%, transparent), color-mix(in srgb, color-mix(in oklab, var(--surface) 70%, oklch(from var(--fg) 1 0 h)) 40%, transparent))",
+      "#ffffff@30%": "system(color-mix(in srgb, var(--surface-warm) 30%, transparent), color-mix(in srgb, color-mix(in oklab, var(--surface) 70%, oklch(from var(--fg) 1 0 h)) 30%, transparent))"
+    },
+    ".diagram-canvas circle[fill=\"#fff\"]": {
+      "#ffffff": "system(surface-warm, color-mix(in oklab, var(--surface) 70%, oklch(from var(--fg) 1 0 h)))"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "#ffffff": "surface",
+    "#3b82f6": "accent",
+    "#9ca3af": "meta",
+    "#c96442": "accent",
+    "#e9b94a": "warn",
+    "#6a5c38": "muted",
+    "#e5e7eb": "border",
+    "#1a1a1a": "fg",
+    "#fafaf7": "bg",
+    "#e7e5e0": "border",
+    "#6b6760": "muted",
+    "#b8553a": "accent",
+    "#1d9bf0": "oklch(from var(--accent) calc(l + 0.08) c h)",
+    "#262421": "fg-2",
+    "#7a3d27": "color-mix(in oklab, var(--accent), var(--fg) 45%)",
+    "#f0ece5": "color-mix(in oklab, var(--bg), var(--border) 60%)"
+  },
+  "fonts": {
+    "Noto Serif SC": "display",
+    "Inter": "body",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".text-\\[\\#7a3d27\\]": {
+      "#7a3d27": "system(color-mix(in oklab, var(--accent), on(color-mix(in oklab, var(--bg), var(--border) 60%)) 85%), color-mix(in oklab, var(--accent), var(--fg) 45%))"
+    }
+  }
+}

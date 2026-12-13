@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mokun.app/schemas/config.schema.json",
+  "title": "Mokun Config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "provider", "model", "context", "features"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseUrl", "apiKey", "requestTimeoutMs"],
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apiKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requestTimeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1200000
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "planner", "coder", "vision"],
+      "properties": {
+        "default": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planner": {
+          "type": ["string", "null"]
+        },
+        "coder": {
+          "type": ["string", "null"]
+        },
+        "vision": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxPromptTokens", "safetyBufferPercent", "maxTurns"],
+      "properties": {
+        "maxPromptTokens": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 262144
+        },
+        "safetyBufferPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "maxTurns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["internetEnabled", "mcpEnabled", "docsyncEnabled", "imageInputEnabled"],
+      "properties": {
+        "internetEnabled": {
+          "type": "boolean"
+        },
+        "mcpEnabled": {
+          "type": "boolean"
+        },
+        "docsyncEnabled": {
+          "type": "boolean"
+        },
+        "imageInputEnabled": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

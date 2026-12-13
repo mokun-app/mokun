@@ -1,0 +1,15 @@
+{
+  "colors": {
+    "#fafaf9": "bg",
+    "#1c1b1a": "fg",
+    "#6b6964": "muted",
+    "#e6e4e0": "border",
+    "#c96442": "accent",
+    "#ffffff": "accent-on",
+    "#2f7d4a": "success",
+    "#b53a2a": "danger"
+  },
+  "fonts": {
+    "-apple-system": "body"
+  }
+}

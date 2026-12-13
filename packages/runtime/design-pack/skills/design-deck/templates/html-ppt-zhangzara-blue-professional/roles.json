@@ -1,0 +1,30 @@
+{
+  "colors": {
+    "#fdfae7": "bg",
+    "#111111": "fg",
+    "#6b6b6b": "muted",
+    "#9a9a9a": "meta",
+    "#1e2bfa": "accent",
+    "#059669": "success",
+    "#dc2626": "danger"
+  },
+  "fonts": {
+    "Space Grotesk": "display",
+    "Inter": "body"
+  },
+  "contexts": {
+    ".timeline-step:nth-child(2) .step-circle": {
+      "opacity": "system(1, .85)"
+    },
+    ".timeline-step:nth-child(3) .step-circle": {
+      "opacity": "system(1, .7)"
+    },
+    ".timeline-step:nth-child(4) .step-circle": {
+      "opacity": "system(1, .55)"
+    },
+    ".slide-header .tag": {
+      "var(--primary)": "system(color-mix(in oklab, var(--accent), var(--fg) 80%), accent)",
+      "var(--accent-light)": "system(color-mix(in srgb, var(--accent) 3%, transparent), color-mix(in srgb, var(--accent) 8%, transparent))"
+    }
+  }
+}

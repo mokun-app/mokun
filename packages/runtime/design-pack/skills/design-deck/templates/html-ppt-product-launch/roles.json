@@ -1,0 +1,63 @@
+{
+  "colors": {
+    "#ffffff": "surface",
+    "#f7f7f8": "surface-warm",
+    "#f2f2f4": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#111216": "oklch(from var(--fg) l c h)",
+    "#55596a": "oklch(from var(--fg-2) l c h)",
+    "#8a8f9e": "oklch(from var(--muted) l c h)",
+    "#3b6cff": "accent",
+    "#7a5cff": "oklch(from var(--accent) l c calc(h + 17))",
+    "#ff5c8a": "oklch(from var(--accent) calc(l + 0.1) c calc(h + 97))",
+    "#1aaf6c": "success",
+    "#f5a524": "warn",
+    "#e0445a": "danger",
+    "#121828": "oklch(from var(--fg) l c h)",
+    "#eef2ff": "color-mix(in oklab, var(--bg), var(--accent) 7%)",
+    "#f5ecff": "oklch(from var(--accent) 0.95 0.03 calc(h + 17))",
+    "#ffeef5": "oklch(from var(--accent) 0.96 0.02 calc(h + 97))",
+    "#14161e": "color-mix(in oklab, var(--fg), var(--bg) 2%)",
+    "#e8ebf4": "color-mix(in oklab, var(--bg), var(--fg) 2%)",
+    "#0a0c12": "oklch(from var(--fg) calc(l - 0.05) c h)",
+    "#f5f5f7": "surface-warm",
+    "#f2f2f6": "color-mix(in oklab, var(--surface-warm), var(--fg) 2%)",
+    "#0a0a12": "fg",
+    "#3a3a44": "fg-2",
+    "#4a4a58": "color-mix(in oklab, var(--fg-2), var(--muted) 20%)",
+    "#8a8a96": "muted",
+    "#ff5a36": "accent",
+    "#ff8c5a": "oklch(from var(--accent) 0.756 0.154 calc(h + 9))",
+    "#ffb36b": "oklch(from var(--accent) 0.825 0.125 calc(h + 29))",
+    "#1a1a28": "color-mix(in oklab, var(--fg), var(--surface) 7%)"
+  },
+  "fonts": {
+    "Inter": "body",
+    "Playfair Display": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".tpl-product-launch .slide.dark": {
+      "--text-3": "system(var(--bg), oklch(from var(--muted) l c h))",
+      "#f5f5f7": "system(bg, surface-warm)"
+    },
+    ".tpl-product-launch .slide.dark .lede, .tpl-product-launch .slide.dark .dim": {
+      "#f5f5f7@72%": "system(color-mix(in srgb, var(--bg) 85%, transparent), color-mix(in srgb, var(--surface-warm) 72%, transparent))"
+    },
+    ".tpl-product-launch .price-card.pro .dim": {
+      "#ffffff@70%": "system(color-mix(in srgb, var(--bg) 85%, transparent), color-mix(in srgb, var(--surface) 70%, transparent))"
+    },
+    ".tpl-product-launch .price-card.pro": {
+      "#ffffff": "system(bg, surface)"
+    },
+    ".tpl-product-launch .price-card.pro li": {
+      "#ffffff@80%": "system(color-mix(in srgb, var(--bg) 90%, transparent), color-mix(in srgb, var(--surface) 80%, transparent))"
+    },
+    ".tpl-product-launch .slide.dark .kicker": {
+      "var(--accent-2)": "system(bg, oklch(from var(--accent) 0.756 0.154 calc(h + 9)))"
+    },
+    ".tpl-product-launch .price-card.pro h4": {
+      "var(--accent-2)": "system(bg, oklch(from var(--accent) 0.756 0.154 calc(h + 9)))"
+    }
+  }
+}

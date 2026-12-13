@@ -1,0 +1,222 @@
+import { withSessionThinkingState } from "../../agent/agent-store-session-reducers.js";
+import { rememberThinkingModeForModel } from "../../agent/thinking-mode-config.js";
+import type { AppSettings } from "../../agent/theme.js";
+import {
+  officePackRouteStatus,
+  removeOfficePackRoute,
+  startOfficePackInstall
+} from "../office-pack-route.js";
+import { resolveChatThinkingCapabilities } from "../../models/chat-thinking-capabilities.js";
+import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
+import { buildChatToolSettingsCatalog } from "../../tools/chat-tool-settings-catalog.js";
+import {
+  addAllowedCommand,
+  addAllowedCommands,
+  allowMcpTools,
+  removeAllowedCommands
+} from "./settings-command-actions.js";
+import {
+  editPermissionRule,
+  getOsSandboxStatus,
+  getPermissionRules,
+  getProjectHooks,
+  listSkillHookTrust,
+  revokeSkillHookTrust,
+  setupOsSandboxAction,
+  trustImportedHooks,
+  updateProjectHooks
+} from "./settings-guard-actions.js";
+import type { IpcServerDeps } from "../ipc-server-deps.js";
+import type { IpcSwitchScope } from "../switch-wire.js";
+import { hostKeyHandoff } from "../../provider/host-key-handoff.js";
+import { IPC_SETTINGS_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
+
+export interface SettingsProcessorContext {
+  deps: IpcServerDeps;
+  /** The snapshot derives fields from settings (the effective thinking level); a save moves no store, so it ships its own frame. */
+  broadcastState(): void;
+}
+
+/** The chat project a settings call names; the deps validate it, a malformed value counts as none. */
+function projectScope(params: unknown): { workspaceRoot?: string; scope?: IpcSwitchScope } {
+  const { workspaceRoot, scope } = (params ?? {}) as { workspaceRoot?: unknown; scope?: unknown };
+  return {
+    ...(typeof workspaceRoot === "string" && workspaceRoot ? { workspaceRoot } : {}),
+    ...(scope === "global" || scope === "project" ? { scope } : {})
+  };
+}
+
+async function updateSettingsAction(deps: IpcServerDeps, params: unknown): Promise<void> {
+  const { settings, replaceAllowedCommands, clearOverrides } = params as {
+    settings: AppSettings;
+    replaceAllowedCommands?: boolean;
+    clearOverrides?: unknown;
+  };
+  if (!deps.updateSettings) {
+    throw new Error("Settings update is not available in this runtime");
+  }
+  await deps.updateSettings(settings, {
+    replaceAllowedCommands: replaceAllowedCommands === true,
+    ...(Array.isArray(clearOverrides)
+      ? { clearOverrides: clearOverrides.filter((key): key is string => typeof key === "string") }
+      : {}),
+    ...projectScope(params)
+  });
+  // A whole-settings write is how the Mac hands over its keys; narrower setting routes are not.
+  hostKeyHandoff.received();
+}
+
+async function setChatThinkingMode(
+  deps: IpcServerDeps,
+  params: unknown
+): Promise<{ success: boolean; reason?: string }> {
+  const { mode } = params as { mode: string };
+  const trimmed = typeof mode === "string" ? mode.trim() : "";
+  // Accept legacy fast/auto/deep and provider-declared level ids (off, high, …).
+  if (!trimmed || trimmed.length > 32 || !/^[a-z0-9_-]+$/i.test(trimmed)) {
+    return { success: false, reason: "invalid mode" };
+  }
+  // A pick answers for this chat even when it equals the app setting, so
+  // the level an agent run gave the chat goes either way.
+  deps.store.setState((prev) => withSessionThinkingState(prev, undefined));
+  const currentSettings = deps.getSettings?.();
+  if (currentSettings && deps.updateSettings) {
+    const state = deps.store.getState();
+    // The pick is also remembered for the model it was made on, so switching
+    // back to that model brings it back.
+    const model = {
+      modelId: state.activeModel,
+      provider: state.activeProvider || currentSettings.provider
+    };
+    await deps.updateSettings({
+      ...currentSettings,
+      chatThinkingMode: trimmed,
+      ...(model.modelId
+        ? {
+            chatThinkingModeByModel: rememberThinkingModeForModel(
+              currentSettings.chatThinkingModeByModel,
+              model,
+              trimmed
+            )
+          }
+        : {})
+    });
+  }
+  return { success: true };
+}
+
+async function setModelAction(deps: IpcServerDeps, params: unknown) {
+  const { model, provider } = params as { model: string; provider?: string };
+  const nextModel = String(model ?? "").trim();
+  const nextProvider = typeof provider === "string" ? provider.trim() : "";
+  const currentSettings = deps.getSettings?.();
+  // The pick belongs to the focused chat. A bare model id (no provider)
+  // comes from the default provider's catalog, so it runs there. The app
+  // default below only seeds new chats.
+  const pickProvider = nextProvider || currentSettings?.provider?.trim() || "";
+  await deps.selectionStore.setDefaultModel(nextModel);
+  deps.store.setState((prev) => ({
+    ...prev,
+    activeModel: nextModel,
+    activeProvider: pickProvider || prev.activeProvider
+  }));
+  if (currentSettings && deps.updateSettings) {
+    await deps.updateSettings({
+      ...currentSettings,
+      defaultModel: nextModel,
+      ...(nextProvider ? { provider: nextProvider } : {})
+    });
+  }
+  return { success: true };
+}
+
+type SettingsAction = (
+  context: SettingsProcessorContext,
+  params: unknown,
+  method: string
+) => unknown;
+
+const SETTINGS_ACTIONS: Record<string, SettingsAction> = {
+  setModel: ({ deps }, params) => setModelAction(deps, params),
+  setChatThinkingMode: async (context, params) => {
+    const result = await setChatThinkingMode(context.deps, params);
+    if (result.success) context.broadcastState();
+    return result;
+  },
+  getThinkingVariants: ({ deps }, params) => {
+    const { modelId, provider } = (params ?? {}) as { modelId?: string; provider?: string };
+    return resolveThinkingVariantsForIpc(deps, {
+      ...(typeof modelId === "string" ? { modelId } : {}),
+      ...(typeof provider === "string" ? { provider } : {})
+    });
+  },
+  getSettings: ({ deps }, params) => deps.getSettings?.(projectScope(params)) ?? null,
+  updateSettings: async (context, params) => {
+    await updateSettingsAction(context.deps, params);
+    context.broadcastState();
+    return { success: true };
+  },
+  removeProvider: async (context, params) => {
+    const { provider } = params as { provider: string };
+    const id = typeof provider === "string" ? provider.trim() : "";
+    if (!id) throw new Error("removeProvider requires a provider");
+    if (!context.deps.removeProvider) {
+      throw new Error("Removing a provider is not available in this runtime");
+    }
+    const { switchedTo } = await context.deps.removeProvider(id);
+    context.broadcastState();
+    return { ok: true, switchedTo };
+  },
+  resetSettings: async ({ deps }) => {
+    if (!deps.resetSettings) throw new Error("Settings reset is not available in this runtime");
+    return await deps.resetSettings();
+  },
+  getOsSandboxStatus: ({ deps }, params) => getOsSandboxStatus(deps, params),
+  setupOsSandbox: ({ deps }) => setupOsSandboxAction(deps),
+  listChatToolCatalog: () => buildChatToolSettingsCatalog(BUILTIN_TOOLS),
+  getOfficeRenderingPack: () => officePackRouteStatus(),
+  installOfficeRenderingPack: () => startOfficePackInstall(),
+  removeOfficeRenderingPack: () => removeOfficePackRoute(),
+  getProjectHooks: ({ deps }) => getProjectHooks(deps),
+  updateProjectHooks: ({ deps }, params) => updateProjectHooks(deps, params),
+  getPermissionRules: ({ deps }) => getPermissionRules(deps),
+  addPermissionRule: ({ deps }, params, method) => editPermissionRule(deps, method, params),
+  removePermissionRule: ({ deps }, params, method) => editPermissionRule(deps, method, params),
+  trustImportedHooks: ({ deps }, params) => trustImportedHooks(deps, params),
+  listSkillHookTrust: ({ deps }) => listSkillHookTrust(deps),
+  revokeSkillHookTrust: ({ deps }, params) => revokeSkillHookTrust(deps, params),
+  addAllowedCommand: ({ deps }, params) => addAllowedCommand(deps, params),
+  addAllowedCommands: ({ deps }, params) => addAllowedCommands(deps, params),
+  allowMcpTools: ({ deps }, params) => allowMcpTools(deps, params),
+  removeAllowedCommands: ({ deps }, params) => removeAllowedCommands(deps, params)
+};
+
+export async function handleSettingsAction(
+  context: SettingsProcessorContext,
+  method: string,
+  params: unknown
+): Promise<IpcActionResult> {
+  if (!IPC_SETTINGS_METHODS.has(method as IpcMethod)) return { handled: false };
+  if (!Object.hasOwn(SETTINGS_ACTIONS, method)) return { handled: false };
+  return { handled: true, result: await SETTINGS_ACTIONS[method]!(context, params, method) };
+}
+
+function resolveThinkingVariantsForIpc(
+  deps: IpcServerDeps,
+  params: { modelId?: string; provider?: string }
+) {
+  const settings = deps.getSettings?.();
+  const state = deps.store.getState();
+  const modelId =
+    (typeof params.modelId === "string" && params.modelId.trim()) ||
+    state.activeModel ||
+    settings?.defaultModel ||
+    "";
+  const provider =
+    (typeof params.provider === "string" && params.provider.trim()) ||
+    state.activeProvider ||
+    settings?.provider ||
+    undefined;
+  const discovered = modelId ? deps.getReasoningCapability?.(modelId) : undefined;
+  return resolveChatThinkingCapabilities(modelId || "unknown", discovered, provider);
+}

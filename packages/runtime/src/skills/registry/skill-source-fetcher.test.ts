@@ -1,0 +1,33 @@
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { findSkillMdDirectories, resolveSkillRootFromRepo } from "./skill-source-fetcher.js";
+import { makeTempDirSync } from "@mokun/core/test-support";
+
+describe("resolveSkillRootFromRepo", () => {
+  let tempDir: string;
+
+  afterEach(() => {
+    if (tempDir) rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  it("finds nested skills/<name>/SKILL.md under a repo root", () => {
+    tempDir = makeTempDirSync("mokun-skill-root-");
+    const skillDir = path.join(tempDir, "skills", "last30days");
+    mkdirSync(skillDir, { recursive: true });
+    writeFileSync(path.join(skillDir, "SKILL.md"), "---\nname: last30days\n---\n");
+
+    expect(resolveSkillRootFromRepo(tempDir)).toBe(skillDir);
+    expect(findSkillMdDirectories(tempDir)).toEqual([skillDir]);
+  });
+
+  it("rejects repos with multiple skill packages", () => {
+    tempDir = makeTempDirSync("mokun-skill-multi-");
+    for (const name of ["a", "b"]) {
+      const skillDir = path.join(tempDir, "skills", name);
+      mkdirSync(skillDir, { recursive: true });
+      writeFileSync(path.join(skillDir, "SKILL.md"), `---\nname: ${name}\n---\n`);
+    }
+    expect(() => resolveSkillRootFromRepo(tempDir)).toThrow(/Multiple skills/);
+  });
+});

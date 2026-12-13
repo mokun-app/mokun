@@ -1,0 +1,197 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import type { IpcServerDeps } from "../ipc-server-deps.js";
+import { IPC_CANVAS_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
+import { chatFileToolPath, resolveChatFileAcrossRoots } from "../../chat/chat-files.js";
+import { chatSessionRoot } from "../../chat/chat-session-layout.js";
+import { buildWhiteboardDocument } from "../../tools/whiteboard-document.js";
+import { WHITEBOARD_EDITOR_BUNDLE } from "../../tools/whiteboard-editor-bundle.generated.js";
+import { normalizeWhiteboardSpec } from "../../tools/whiteboard-spec.js";
+import { resolveArtifactPath } from "../../tools/definitions/handlers/artifact-resolve.js";
+import {
+  boardIdFor,
+  loadWhiteboardSpec,
+  saveWhiteboardContent,
+  WhiteboardRevisionConflict
+} from "../../tools/definitions/handlers/artifact-save.js";
+import { truncate } from "../../utils/text-utils.js";
+import { unknownErrorMessage } from "../../utils/unknown-error.js";
+
+export interface CanvasProcessorContext {
+  deps: IpcServerDeps;
+}
+
+const EXPORT_EXTENSIONS = new Set([".png", ".pdf", ".json", ".html"]);
+const EXPORT_MAX_BYTES = 40 * 1024 * 1024; // @provenance cap
+
+function failure(error: unknown, fallback: string): IpcActionResult {
+  return {
+    handled: true,
+    result: { success: false, error: unknownErrorMessage(error, fallback) }
+  };
+}
+
+/** `name` reduced to a safe basename with an allowed export extension. */
+export function safeExportName(name: unknown): string | null {
+  if (typeof name !== "string") return null;
+  const cleaned = path.basename(name.trim()).replace(/[^\p{L}\p{N}\p{M}_.\- ]+/gu, "-");
+  const written = path.extname(cleaned);
+  const base = truncate(cleaned.slice(0, cleaned.length - written.length), 120, "") + written;
+  if (!base || base.startsWith(".") || !EXPORT_EXTENSIONS.has(written.toLowerCase())) return null;
+  return base;
+}
+
+/**
+ * Whiteboard IPC — the host side of the one editor core every client runs:
+ * load (with revision), the Mac editor page, revision-checked save through the
+ * ONE runtime save site (`saveWhiteboardContent`), and exports written next to
+ * the board. Clients never write board files themselves.
+ */
+export async function handleCanvasAction(
+  context: CanvasProcessorContext,
+  method: string,
+  params: unknown
+): Promise<IpcActionResult> {
+  if (!IPC_CANVAS_METHODS.has(method as IpcMethod)) return { handled: false };
+  const { deps } = context;
+  const args = (params ?? {}) as Record<string, unknown>;
+  const sessionId = typeof args.sessionId === "string" ? args.sessionId : undefined;
+  const requestedPath = typeof args.path === "string" ? args.path : "";
+  if (!requestedPath)
+    return { handled: true, result: { success: false, error: "path is required" } };
+
+  // Chat: the board is a file of the session root or the project library;
+  // `rel` is the spelling the tools use for it. Code: `artifacts/` of the root.
+  const projectRoots = sessionId ? (deps.resolveChatProjectRoots?.(sessionId) ?? []) : [];
+  let abs: string;
+  let rel: string;
+  let saveRoot = deps.workspaceRoot;
+  try {
+    if (sessionId && projectRoots.length > 0) {
+      const file = resolveChatFileAcrossRoots(projectRoots, sessionId, requestedPath);
+      if (file.area === "session" && !file.ref.startsWith("artifacts/")) {
+        throw new Error("a board lives under artifacts/ or the project library");
+      }
+      abs = file.abs;
+      rel = chatFileToolPath(file);
+      saveRoot = chatSessionRoot(file.projectRoot, sessionId);
+    } else {
+      ({ abs, rel } = resolveArtifactPath(deps.workspaceRoot, requestedPath));
+    }
+  } catch (error) {
+    return failure(error, "invalid path");
+  }
+
+  switch (method) {
+    case "loadWhiteboard": {
+      const board = await loadWhiteboardSpec(abs);
+      if (!board) return { handled: true, result: { success: false, notWhiteboard: true } };
+      if (typeof args.ifRevisionNot === "string" && args.ifRevisionNot === board.revision) {
+        return {
+          handled: true,
+          result: { success: true, unchanged: true, revision: board.revision }
+        };
+      }
+      return {
+        handled: true,
+        result: { success: true, spec: board.spec, revision: board.revision }
+      };
+    }
+
+    case "renderWhiteboardEditor": {
+      const board = await loadWhiteboardSpec(abs);
+      if (!board) return { handled: true, result: { success: false, notWhiteboard: true } };
+      const html = buildWhiteboardDocument(board.spec, {
+        boardId: await boardIdFor(abs, rel),
+        bundle: WHITEBOARD_EDITOR_BUNDLE,
+        hostMode: true,
+        revision: board.revision
+      });
+      return { handled: true, result: { success: true, html, revision: board.revision } };
+    }
+
+    case "saveWhiteboard": {
+      try {
+        const current = await loadWhiteboardSpec(abs);
+        // The editor holds the WHOLE document (its deletions are intentional),
+        // so it replaces the saved spec — but only the revision it started
+        // from. A board changed meanwhile (checked inside the one save site,
+        // atomically with the write) comes back as a conflict with the
+        // current spec; the editor merges and saves again.
+        const baseRevision =
+          typeof args.baseRevision === "string" && args.baseRevision
+            ? args.baseRevision
+            : undefined;
+        const { saved, spec, revision } = await saveWhiteboardContent(
+          saveRoot,
+          abs,
+          rel,
+          args.spec,
+          {
+            mode: current ? "updated" : "created",
+            checkpointManager: deps.checkpointManager ?? undefined,
+            baseRevision
+          }
+        );
+        return {
+          handled: true,
+          result: { success: saved.success, path: saved.path, spec, revision }
+        };
+      } catch (error) {
+        if (error instanceof WhiteboardRevisionConflict) {
+          const { spec, revision } = error.current;
+          return { handled: true, result: { success: false, conflict: true, revision, spec } };
+        }
+        return failure(error, "whiteboard save failed");
+      }
+    }
+
+    case "exportWhiteboard": {
+      try {
+        let name: string | null;
+        let bytes: Buffer;
+        if (args.format === "html") {
+          const board = args.spec
+            ? { spec: normalizeWhiteboardSpec(args.spec).spec }
+            : await loadWhiteboardSpec(abs);
+          if (!board)
+            return { handled: true, result: { success: false, error: "not a whiteboard" } };
+          name = safeExportName(`${path.basename(abs, path.extname(abs))}-editable.html`);
+          bytes = Buffer.from(
+            buildWhiteboardDocument(board.spec, {
+              boardId: await boardIdFor(abs, rel),
+              bundle: WHITEBOARD_EDITOR_BUNDLE
+            }),
+            "utf8"
+          );
+        } else {
+          name = safeExportName(args.name);
+          const data = typeof args.data === "string" ? args.data : "";
+          bytes =
+            args.encoding === "base64" ? Buffer.from(data, "base64") : Buffer.from(data, "utf8");
+        }
+        if (!name)
+          return {
+            handled: true,
+            result: { success: false, error: "export name must end in .png, .pdf, .json, or .html" }
+          };
+        if (bytes.length === 0 || bytes.length > EXPORT_MAX_BYTES) {
+          return {
+            handled: true,
+            result: { success: false, error: "export is empty or too large" }
+          };
+        }
+        const folder = path.join(path.dirname(abs), "exports");
+        await mkdir(folder, { recursive: true });
+        const target = path.join(folder, name);
+        await writeFile(target, bytes);
+        const logical = path.posix.join(path.posix.dirname(rel), "exports", name);
+        return { handled: true, result: { success: true, path: logical, absolutePath: target } };
+      } catch (error) {
+        return failure(error, "whiteboard export failed");
+      }
+    }
+  }
+
+  return { handled: false };
+}

@@ -1,0 +1,106 @@
+/**
+ * What a sub-agent call hands the main agent: the call result shapes, the
+ * report text of a finished run and the roster listing.
+ */
+
+import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
+import type { SubAgentSession } from "../sub-agent/sub-agent-executor.js";
+import type { SubAgentParentBrief, SubAgentRunResult } from "../sub-agent/types.js";
+import { classifySubAgentResult, type SubAgentResultOutcome } from "./sub-agent-partial.js";
+
+/** Parent-side facts a spawn or resume runs under (built per parent turn). */
+export interface SubAgentCallContext {
+  parentHistorySummary?: string | undefined;
+  /** The parent submit's signal: a user stop cancels foreground and background runs. */
+  abortSignal?: AbortSignal | undefined;
+  parentFilesModifiedThisSession?: ReadonlyMap<string, string> | undefined;
+  parentFileWriteGenerations?: ReadonlyMap<string, number> | undefined;
+  parentBrief?: SubAgentParentBrief | undefined;
+  /** The parent's `spawn_subagent` / `subagent_task` call this run belongs to; the handler sets it. */
+  toolCallId?: string | undefined;
+}
+
+/** A sub-agent call's result, with the writes it actually made. */
+export interface SubAgentCallResult {
+  output: string;
+  /** True when `output` is a run report (booked + compacted by the spawn turn). */
+  isReport: boolean;
+  filesWritten: string[];
+}
+
+/** One finished run the main agent has not seen yet (background completion). */
+export interface SubAgentBackgroundReport {
+  agentId: string;
+  name: string;
+  report: string;
+  filesWritten: string[];
+}
+
+/**
+ * Characters of a run report the main agent reads.
+ * @provenance cap
+ */
+const SUBAGENT_REPORT_CAP = 20_000;
+
+export function plain(output: string): SubAgentCallResult {
+  return { output, isReport: false, filesWritten: [] };
+}
+
+/**
+ * The report the main agent reads. The header keeps the harness markers
+ * `classifySubAgentResult` reads (`[sub-agent NAME failed]`, partial label).
+ */
+export function formatRunReport(
+  session: SubAgentSession,
+  result: SubAgentRunResult
+): { text: string; outcome: SubAgentResultOutcome } {
+  const { id, name, type } = session.state;
+  const body =
+    result.completedNaturally && result.finalMessage ? result.finalMessage : result.output;
+  const outcome = classifySubAgentResult(result.output);
+  const header =
+    outcome === "failed"
+      ? `[sub-agent ${name} failed]`
+      : outcome === "partial"
+        ? `[sub-agent ${name} returned partial or interrupted result - verify before relying on it; subagent_task action="message" with agent_id "${id}" continues it with its context]`
+        : `[sub-agent ${name} completed]`;
+  const cutIndex =
+    latinEquivalentLength(body) > SUBAGENT_REPORT_CAP
+      ? latinEquivalentCutIndex(body, SUBAGENT_REPORT_CAP)
+      : body.length;
+  const capped =
+    cutIndex < body.length
+      ? `${body.slice(0, cutIndex)}\n…[${Math.ceil((body.length - cutIndex) / 1024)} KB truncated]`
+      : body;
+  const written =
+    result.filesWritten.length > 0 ? `\nFiles written: ${result.filesWritten.join(", ")}` : "";
+  return {
+    text: `${header} id: ${id}, type: ${type}${written}\n\n${capped || "(no report text)"}`,
+    outcome
+  };
+}
+
+export function unknownAgentMessage(idOrName: string): string {
+  return (
+    `[error] No sub-agent "${idOrName}" in this session (sub-agents do not survive an app restart). ` +
+    `Call subagent_task with action="list" to see the known agents.`
+  );
+}
+
+/** The `list` action's text: one line per known agent. */
+export function formatRoster(
+  entries: ReadonlyArray<{
+    session: SubAgentSession;
+    running: Promise<SubAgentCallResult> | null;
+    background: boolean;
+  }>
+): string {
+  if (entries.length === 0) return "No sub-agents in this session.";
+  return entries
+    .map(({ session, running, background }) => {
+      const { id, name, type, goal } = session.state;
+      const status = running !== null ? (background ? "running (background)" : "running") : "idle";
+      return `- ${name} (${id}) · ${type} · ${status} — ${goal.replace(/\s+/g, " ").slice(0, 100)}`;
+    })
+    .join("\n");
+}

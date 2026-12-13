@@ -1,0 +1,36 @@
+{
+  "colors": {
+    "#f5f6f9": "bg",
+    "#ffffff": "surface",
+    "#161924": "fg",
+    "#5d6678": "muted",
+    "#e3e6ee": "border",
+    "#2c4ee8": "accent",
+    "#eaeefe": "color-mix(in oklch, var(--surface), var(--accent) 10%)",
+    "#1f8a5a": "success",
+    "#b58522": "warn",
+    "#b13b3b": "danger",
+    "#2a3050": "color-mix(in oklab, var(--fg), var(--accent) 30%)",
+    "#b3c0ff": "color-mix(in oklab, var(--accent), var(--surface) 65%)",
+    "#6e85ff": "oklch(from var(--accent) calc(l + 0.12) c h)",
+    "#f1b13a": "oklch(from var(--warn) calc(l + 0.1) c h)",
+    "#d8625e": "oklch(from var(--danger) calc(l + 0.08) c h)",
+    "#d6336c": "oklch(from var(--accent) l c calc(h + 98))",
+    "#ff7a9b": "oklch(from var(--accent) calc(l + 0.16) c calc(h + 98))"
+  },
+  "fonts": {
+    "-apple-system": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".blocker strong": {
+      "var(--danger)": "system(color-mix(in oklab, var(--danger), on(var(--bg)) 58%), danger)"
+    },
+    ".pill.off-track": {
+      "var(--danger)": "system(color-mix(in oklab, var(--danger), on(var(--bg)) 58%), danger)"
+    },
+    ".blocker p": {
+      "color": "system(color-mix(in oklab, var(--muted), on(var(--bg)) 40%), muted)"
+    }
+  }
+}

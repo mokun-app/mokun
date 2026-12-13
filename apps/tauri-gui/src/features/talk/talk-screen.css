@@ -1,0 +1,94 @@
+/* The talk screen (TalkStage, TalkLyrics) and its footer (TalkDock). Colors come from the theme
+   variables; motion uses the shared steps and holds still where the user asks for none. */
+
+.cx-talk-being-frame {
+  position: relative;
+  flex: none;
+  transition:
+    width var(--mokun-duration-standard) var(--mokun-ease-standard),
+    height var(--mokun-duration-standard) var(--mokun-ease-standard);
+}
+.cx-talk-being-fit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--tk-fit, 1));
+  transition: transform var(--mokun-duration-standard) var(--mokun-ease-standard);
+}
+button.cx-talk-being-fit {
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 50%;
+}
+
+.cx-talk-lyrics {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+}
+.cx-talk-lyrics-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  --tk-fade: 12%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--mokun-ink) var(--tk-fade),
+    var(--mokun-ink) calc(100% - var(--tk-fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--mokun-ink) var(--tk-fade),
+    var(--mokun-ink) calc(100% - var(--tk-fade)),
+    transparent
+  );
+}
+.cx-talk-lyrics-scroll::-webkit-scrollbar {
+  display: none;
+}
+.cx-talk-lyrics p {
+  margin: 0;
+  text-align: center;
+  text-wrap: pretty;
+}
+.cx-talk-lyrics-jump {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.cx-talk-pill:hover {
+  background: var(--mokun-hover-fill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-talk-being-frame,
+  .cx-talk-being-fit {
+    transition: none;
+  }
+}
+
+/* Read by screen readers only: the phase announcements. */
+.cx-talk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The approval or question that waits above the controls closes as a card of its own. */
+.cx-talk-prompts .cx-composer-dock {
+  margin: 0;
+  border-bottom: 1px solid var(--mokun-border-soft);
+  border-radius: 16px;
+  margin-bottom: 8px;
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "stale-bundled-dist",
+  "incidentClass": "deployment-fidelity",
+  "description": "The macOS bundle shipped runtime output older than source.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "baseline-recorded",
+    "assertions": [
+      "packages/cli lockfile.test.ts: buildHash mismatch warns and protocolVersion mismatch blocks connect — dist drift is visible (L6)"
+    ]
+  }
+}

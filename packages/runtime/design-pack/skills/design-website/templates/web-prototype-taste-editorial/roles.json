@@ -1,0 +1,45 @@
+{
+  "colors": {
+    "#fbfbfa": "bg",
+    "#ffffff": "surface",
+    "#1a1a19": "fg",
+    "#787774": "muted",
+    "#eaeaea": "border",
+    "#2a2a28": "color-mix(in oklab, var(--fg), var(--bg) 10%)",
+    "#fdebec": "color-mix(in oklab, var(--surface), var(--danger) 8%)",
+    "#9f2f2d": "danger",
+    "#e1f3fe": "color-mix(in oklab, var(--surface), var(--accent) 12%)",
+    "#1f6c9f": "accent",
+    "#edf3ec": "color-mix(in oklab, var(--surface), var(--success) 9%)",
+    "#346538": "success",
+    "#fbf3db": "color-mix(in oklab, var(--surface), var(--warn) 12%)",
+    "#956400": "warn"
+  },
+  "fonts": {
+    "Instrument Serif": "display",
+    "Newsreader": "display",
+    "Lyon Text": "display",
+    "Georgia": "display",
+    "serif": "display",
+    "Inter Tight": "body",
+    "Switzer": "body",
+    "SF Pro Display": "body",
+    "system-ui": "body",
+    "sans-serif": "body",
+    "JetBrains Mono": "mono",
+    "Geist Mono": "mono",
+    "ui-monospace": "mono",
+    "monospace": "mono"
+  },
+  "contexts": {
+    ".chip--red": {
+      "var(--pale-red-fg)": "system(color-mix(in oklab, var(--danger), on(var(--surface)) 58%), danger)"
+    },
+    ".chip--blue": {
+      "var(--pale-blue-fg)": "system(color-mix(in oklab, var(--accent), on(var(--surface)) 40%), accent)"
+    },
+    ".chip--green": {
+      "var(--pale-green-fg)": "system(color-mix(in oklab, var(--success), on(var(--surface)) 40%), success)"
+    }
+  }
+}

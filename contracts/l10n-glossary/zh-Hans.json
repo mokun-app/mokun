@@ -1,0 +1,438 @@
+{
+  "$comment": "Simplified Chinese (mainland) UI glossary for every client catalog (Mac/iOS String Catalogs, Tauri sections, runtime display catalog). `terms` and `style` guide translators; `checks` are enforced on every zh-Hans string by scripts/release/l10n-glossary.inventory.test.mjs. See docs/Localization.md.",
+  "locale": "zh-Hans",
+  "register": "你, never 您. Short, direct UI Chinese; avoid 翻译腔 (被-passives, 进行+verb, long 的-chains, 所有…都不 for \"nothing\").",
+  "style": [
+    "Full-width punctuation ，。：；？！（）. Quotes “…”, never 「」. Dash ——, never a spaced English \" — \". Ellipsis …. \"100%\" without space.",
+    "Half-width space between Chinese and Latin letters or digits (\"这台 Mac 上\", \"3 个文件\", \"%lld 个\"); none next to full-width punctuation.",
+    "Counts are natural (\"已导入 3 项，其中 1 项已存在\"), never label-colon workarounds.",
+    "Platform words: Mac/iPhone follow Apple (拷贝, 点按, 好, 访达); the Tauri client on Windows/Linux says 复制, 点击, 确定, 资源管理器."
+  ],
+  "terms": [
+    {
+      "id": ["chat", "session"],
+      "en": "chat / session / conversation",
+      "use": "聊天 / 会话 (technical only) / 对话 (prose only)"
+    },
+    {
+      "id": ["turn", "step"],
+      "en": "turn / step",
+      "use": "轮次・本轮 / 步骤"
+    },
+    {
+      "id": "run",
+      "en": "run",
+      "use": "运行"
+    },
+    {
+      "id": "steer",
+      "en": "steer (send a queued message into the running agent now)",
+      "use": "立即发送 · 正在立即发送… · 无法立即发送"
+    },
+    {
+      "id": "steer-verdict",
+      "en": "steer (harness verdict: steer / block / deny)",
+      "use": "引导 / 阻止 / 拒绝"
+    },
+    {
+      "id": "queue",
+      "en": "queue / queued",
+      "use": "排队 / 排队中"
+    },
+    {
+      "id": "follow-ups",
+      "en": "suggested follow-ups",
+      "use": "建议的后续问题"
+    },
+    {
+      "id": "composer",
+      "en": "composer",
+      "use": "输入框"
+    },
+    {
+      "id": "tool",
+      "en": "tool",
+      "use": "工具"
+    },
+    {
+      "id": ["skill", "runtime", "project"],
+      "en": "skill / runtime / project / worktree",
+      "use": "技能 / 运行时 / 项目 / 工作树"
+    },
+    {
+      "id": "hook",
+      "en": "hook",
+      "use": "钩子"
+    },
+    {
+      "id": "sandbox",
+      "en": "sandbox",
+      "use": "沙盒"
+    },
+    {
+      "id": "checkpoint",
+      "en": "checkpoint",
+      "use": "检查点"
+    },
+    {
+      "id": "memory",
+      "en": "memory (agent) / RAM",
+      "use": "记忆 / 内存"
+    },
+    {
+      "id": "connector",
+      "en": "connector / custom connector",
+      "use": "连接器 / 自定义连接器"
+    },
+    {
+      "id": "artifact",
+      "en": "file",
+      "use": "文件"
+    },
+    {
+      "id": "provider",
+      "en": "provider",
+      "use": "提供商"
+    },
+    {
+      "id": "agent",
+      "en": "agent",
+      "use": "智能体",
+      "notes": "代理 only for a network proxy."
+    },
+    {
+      "id": "sub-agent",
+      "en": "sub-agent",
+      "use": "子智能体"
+    },
+    {
+      "id": "automation",
+      "en": "automation",
+      "use": "自动化"
+    },
+    {
+      "id": "browser_pane",
+      "en": "browser pane",
+      "use": "浏览器面板"
+    },
+    {
+      "id": "browser_flow",
+      "en": "flow",
+      "use": "流程"
+    },
+    {
+      "id": "browser_extension",
+      "en": "browser extension",
+      "use": "浏览器扩展"
+    },
+    {
+      "id": "pairing",
+      "en": "pairing",
+      "use": "配对",
+      "notes": "撤销：“撤销配对”。"
+    },
+    {
+      "id": "trigger",
+      "en": "trigger",
+      "use": "触发条件"
+    },
+    {
+      "id": "grant",
+      "en": "allowed when unattended",
+      "use": "无人值守时允许"
+    },
+    {
+      "id": "handle",
+      "en": "handle",
+      "use": "标识名"
+    },
+    {
+      "id": "dry-run",
+      "en": "dry run",
+      "use": "模拟运行",
+      "notes": "简称“模拟运行”。不用“试运行”“演练”（容易与“测试运行”混淆）。"
+    },
+    {
+      "id": "test-run",
+      "en": "test run (real)",
+      "use": "测试运行（真实执行）",
+      "notes": "副作用会真实发生。必须与“模拟运行”区分。"
+    },
+    {
+      "id": "approve",
+      "en": "approve / approval / request changes",
+      "use": "批准 / 要求修改"
+    },
+    {
+      "id": "permission-rules",
+      "en": "allow / ask / deny",
+      "use": "允许 / 询问 / 拒绝"
+    },
+    {
+      "id": "download",
+      "en": "download",
+      "use": "下载"
+    },
+    {
+      "id": "import-export",
+      "en": "import / export",
+      "use": "导入 / 导出"
+    },
+    {
+      "id": "index",
+      "en": "index / indexing / searchable",
+      "use": "索引 / 可搜索"
+    },
+    {
+      "id": "check-tick",
+      "en": "check (a checkbox)",
+      "use": "勾选"
+    },
+    {
+      "id": "theme",
+      "en": "theme",
+      "use": "主题"
+    },
+    {
+      "id": "design-brief",
+      "en": "design brief",
+      "use": "设计需求"
+    },
+    {
+      "id": "keep-working",
+      "en": "keep working in Mokun",
+      "use": "在 Mokun 中继续工作"
+    },
+    {
+      "id": "save-to-project",
+      "en": "save to project / in project",
+      "use": "保存到项目 / 保存到资料库（操作） / 已在项目中、已在资料库中（状态） / 仅在其聊天中",
+      "notes": "不说“保留”“固定”“复制”。"
+    },
+    {
+      "id": "fork",
+      "en": "fork (a chat)",
+      "use": "分叉"
+    },
+    {
+      "id": "discard",
+      "en": "discard",
+      "use": "放弃"
+    },
+    {
+      "id": "companion-pane",
+      "en": "companion app",
+      "use": "配套应用",
+      "notes": "Mac settings pane \"iOS Companion\" = \"iOS 配套应用\"; the iPhone app's own name stays \"Mokun Companion\"."
+    },
+    {
+      "id": "tokens",
+      "en": "token (LLM) / token (auth)",
+      "use": "token / 令牌"
+    },
+    {
+      "id": "plan",
+      "en": "plan / plan mode",
+      "use": "计划 / 计划模式"
+    },
+    {
+      "id": "thinking",
+      "en": "thinking",
+      "use": "思考 / 思考中…"
+    },
+    {
+      "id": "platform-edit",
+      "en": "undo / paste (menus)",
+      "use": "撤销 / 粘贴 (all platforms); copy: Apple 拷贝 · Windows/Linux 复制"
+    },
+    {
+      "id": "platform-settings",
+      "en": "Settings / Return key",
+      "use": "设置 everywhere · Apple: Return 键 · Windows/Linux: Enter 键"
+    },
+    {
+      "en": "load / reload",
+      "use": "加载 / 重新加载"
+    },
+    {
+      "en": "transcribe / transcript",
+      "use": "转写 / 转写稿"
+    },
+    {
+      "en": "library",
+      "use": "资料库"
+    },
+    {
+      "en": "dashboard / tracker",
+      "use": "仪表盘 / 追踪器"
+    },
+    {
+      "en": "image",
+      "use": "图片"
+    },
+    {
+      "en": "registry (skills / npm)",
+      "use": "技能库 / 仓库"
+    },
+    {
+      "en": "setup / settings",
+      "use": "配置 / 设置"
+    },
+    {
+      "en": "copy / duplicate",
+      "use": "Apple 拷贝, Tauri 复制 / 创建副本"
+    },
+    {
+      "en": "searched web",
+      "use": "已搜索网页 / 正在搜索网页"
+    },
+    {
+      "en": "this submit",
+      "use": "本次请求"
+    },
+    {
+      "id": "open-source-licenses",
+      "en": "open-source licenses",
+      "use": "开源许可证"
+    },
+    {
+      "id": "board",
+      "en": "board",
+      "use": "白板",
+      "notes": "Never 总览 / 概览: those are the overview of all designs."
+    },
+    {
+      "id": "talk-mode",
+      "en": "talk mode",
+      "use": "语音模式",
+      "notes": "朗读单条消息是“朗读”。"
+    },
+    {
+      "id": "model-terms",
+      "en": "terms for bundled models",
+      "use": "随附模型条款"
+    }
+  ],
+  "checks": [
+    {
+      "id": "dry-run-term",
+      "pattern": "(?<!测)试运行|演练",
+      "fix": "dry run = \"模拟运行\"; the real test run is \"测试运行\""
+    },
+    {
+      "id": "formal-you",
+      "pattern": "您",
+      "fix": "你"
+    },
+    {
+      "id": "agent-term",
+      "pattern": "代理",
+      "except": "(HTTP|HTTPS|SOCKS|Tor|网络|系统)\\s*代理|代理服务器|代理设置",
+      "fix": "智能体"
+    },
+    {
+      "id": "provider-term",
+      "pattern": "服务商|提供方",
+      "fix": "提供商"
+    },
+    {
+      "id": "steer-term",
+      "pattern": "运行中追加|^插入$|正在插入|无法插入",
+      "fix": "立即发送 / 引导 (verdict)"
+    },
+    {
+      "id": "hook-term",
+      "pattern": "\\bhooks?\\b|\\bHooks?\\b",
+      "except": "hooks?\\.json|\\.claude|PreToolUse|PostToolUse|SessionStart|UserPromptSubmit",
+      "fix": "钩子"
+    },
+    {
+      "id": "companion-term",
+      "pattern": "伴侣|iOS Companion",
+      "fix": "配套应用 / iOS 配套应用"
+    },
+    {
+      "id": "load-term",
+      "pattern": "载入",
+      "fix": "加载"
+    },
+    {
+      "id": "transcribe-term",
+      "pattern": "转录",
+      "fix": "转写"
+    },
+    {
+      "id": "library-term",
+      "pattern": "资源库",
+      "fix": "资料库"
+    },
+    {
+      "id": "dashboard-term",
+      "pattern": "仪表板",
+      "fix": "仪表盘"
+    },
+    {
+      "id": "tracker-term",
+      "pattern": "跟踪器",
+      "fix": "追踪器"
+    },
+    {
+      "id": "image-term",
+      "pattern": "图像",
+      "except": "图像识别|图像生成",
+      "fix": "图片"
+    },
+    {
+      "id": "brief-term",
+      "pattern": "简报|需求说明|任务说明",
+      "fix": "设计需求"
+    },
+    {
+      "id": "registry-term",
+      "pattern": "注册表",
+      "fix": "技能库 / 仓库"
+    },
+    {
+      "id": "web-search-calque",
+      "pattern": "已网页搜索|正在网页搜索",
+      "fix": "已搜索网页 / 正在搜索网页"
+    },
+    {
+      "id": "corner-quotes",
+      "pattern": "「|」",
+      "fix": "“…”"
+    },
+    {
+      "id": "tauri-apple-terms",
+      "pattern": "拷贝|点按|^好$",
+      "surfaces": ["tauri"],
+      "fix": "Windows/Linux: 复制 / 点击 / 确定"
+    },
+    {
+      "id": "cjk-latin-space",
+      "pattern": "[\\u4e00-\\u9fff][A-Za-z0-9]|[A-Za-z0-9][\\u4e00-\\u9fff]",
+      "fix": "half-width space between Chinese and Latin/digits"
+    },
+    {
+      "id": "ascii-colon",
+      "pattern": "[\\u4e00-\\u9fff]: ",
+      "fix": "："
+    },
+    {
+      "id": "ascii-parens",
+      "pattern": "[\\u4e00-\\u9fff] ?\\(|\\) ?[\\u4e00-\\u9fff]",
+      "fix": "（）"
+    },
+    {
+      "id": "em-dash",
+      "pattern": " — ",
+      "fix": "——",
+      "except": "^[\\s/%@·—]+$"
+    },
+    {
+      "id": "ascii-ellipsis",
+      "pattern": "\\.\\.\\.",
+      "fix": "…"
+    }
+  ]
+}

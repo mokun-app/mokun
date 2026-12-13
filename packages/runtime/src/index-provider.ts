@@ -1,0 +1,118 @@
+export { UnselectedProviderGateway } from "./provider/unselected-provider-gateway.js";
+export {
+  OpenAICompatibleGateway,
+  CircuitOpenError,
+  ProviderNetworkError,
+  ProviderRequestLayoutError,
+  type ChatCompletionChunk,
+  type ChatCompletionRequest,
+  type ChatCompletionResponse,
+  type ProviderConfig,
+  type ProviderMessage,
+  type ProviderModel,
+  type ProviderToolCall,
+  type ProviderToolDefinition,
+  type ProviderSystemPlacement
+} from "./provider/openai-compatible-gateway.js";
+export {
+  renderProviderRequest,
+  type ProviderPayloadTarget,
+  type ProviderRequestLayoutDiagnostic,
+  type RenderedProviderRequest
+} from "./provider/openai-request-build.js";
+export type { ProviderRequestComponentBreakdown } from "./provider/openai-request-breakdown.js";
+export {
+  validateProviderRequest,
+  type ProviderRequestValidationOptions,
+  type ProviderRequestWire
+} from "./provider/openai-request-validate.js";
+export {
+  providerFieldLayout,
+  type ProviderCredentialField,
+  type ProviderFieldLayout
+} from "./provider/provider-credential-fields.js";
+export {
+  PROVIDER_REGISTRY,
+  type ProviderGateway,
+  type ProviderMeta,
+  type ProviderType
+} from "./provider/provider-types.js";
+export {
+  configuredModelEndpointUrls,
+  createGateway,
+  getProviderConnectionInfo,
+  providerApiKeyOf
+} from "./provider/provider-factory.js";
+export { onProviderAuthRejected } from "./provider/auth-rejection-report.js";
+export { hostKeyHandoff } from "./provider/host-key-handoff.js";
+export {
+  parseOpenAiResponsesResponse,
+  renderOpenAiResponsesRequest,
+  type OpenAiResponsesRenderedRequest,
+  type OpenAiResponsesRequest,
+  type OpenAiResponsesTool,
+  type ResponsesInputItem
+} from "./provider/openai-responses-adapter.js";
+export {
+  requestContextIdentityKey,
+  resolveEndpointDialect,
+  type RequestContextIdentity
+} from "./provider/request-context-identity.js";
+export { AnthropicGateway } from "./provider/anthropic-gateway.js";
+export { GeminiGateway } from "./provider/gemini-gateway.js";
+export {
+  resolveHostedTransportPolicy,
+  type HostedTransportPolicy
+} from "./provider/hosted-transport-policy.js";
+export {
+  PermissionPolicyEngine,
+  type PolicyAction,
+  type PolicyDecision,
+  type PolicyEvaluation,
+  type PolicyRule,
+  type RiskTier
+} from "./permissions/policy-engine.js";
+export {
+  APPROVAL_MODES,
+  DEFAULT_APPROVAL_MODE,
+  parseApprovalMode,
+  planModeRefusal,
+  type ApprovalMode
+} from "./permissions/approval-mode.js";
+export {
+  EDITABLE_PERMISSION_LAYERS,
+  describePermissionSettings,
+  loadPermissionSettings,
+  PermissionRuleFloor,
+  permissionSettingsFiles,
+  type EditablePermissionLayer,
+  type LoadedPermissionSettings,
+  type PermissionRulesPayload
+} from "./permissions/permission-settings.js";
+export {
+  editPermissionSettingsRule,
+  isEditablePermissionLayer,
+  type PermissionRuleEdit,
+  type PermissionRuleEditOp
+} from "./permissions/permission-settings-writer.js";
+export {
+  exactShellRule,
+  parsePermissionRule,
+  permissionRuleIdentity,
+  type ParsedPermissionRule
+} from "./permissions/permission-rules.js";
+export {
+  allowedPathEntriesForProject,
+  buildPathAllowRules,
+  loadAllowedPathEntries,
+  pathAllowRuleId,
+  rememberedProjectFor,
+  saveAllowedPathEntries,
+  type AllowedPathEntry
+} from "./permissions/path-allowlist.js";
+
+export { chatgptPlanSession } from "./provider/chatgpt-plan/chatgpt-plan-registry.js";
+export type {
+  ChatgptPlanSession,
+  ChatgptPlanStatus
+} from "./provider/chatgpt-plan/chatgpt-plan-session.js";

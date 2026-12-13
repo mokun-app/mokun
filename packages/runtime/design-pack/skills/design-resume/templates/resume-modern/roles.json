@@ -1,0 +1,26 @@
+{
+  "colors": {
+    "#1f4d8f": "accent",
+    "#eef2f8": "color-mix(in oklab, var(--surface), var(--accent) 7%)",
+    "#ffffff": "surface",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#9ca3af": "meta",
+    "#e5e7eb": "border",
+    "#e9e6df": "bg",
+    "#1a1a1a": "fg",
+    "#6b6760": "muted",
+    "#262421": "fg-2",
+    "#e7e5e0": "border-soft",
+    "#5a564e": "color-mix(in oklab, var(--muted), var(--fg) 22%)"
+  },
+  "fonts": {
+    "Inter": "body",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    "span[style*=\"#eef2f8\"]": {
+      "#1f4d8f": "system(color-mix(in oklab, var(--accent), color(from color-mix(in oklab, var(--surface), var(--accent) 7%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 25%), accent)"
+    }
+  }
+}

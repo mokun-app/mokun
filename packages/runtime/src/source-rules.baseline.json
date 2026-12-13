@@ -1,0 +1,43 @@
+{
+  "extendedHistory": {
+    "apps/tauri-gui/src/app/design-moment-clock.ts": 1,
+    "apps/tauri-gui/src/app/design-select-requests.ts": 1,
+    "apps/tauri-gui/src/app/use-design-element-jobs.ts": 1,
+    "apps/tauri-gui/src/app/use-design-surface.tsx": 1,
+    "apps/tauri-gui/src/domain/agent-draft-view.ts": 1,
+    "apps/tauri-gui/src/domain/agent-grant-diff.ts": 1,
+    "apps/tauri-gui/src/features/agents/AgentDraftCard.tsx": 1,
+    "apps/tauri-gui/src/features/agents/AgentProjectFilter.tsx": 1,
+    "apps/tauri-gui/src/features/chat/use-composer-draft.ts": 1,
+    "apps/tauri-gui/src/features/design/DesignOverview.tsx": 1,
+    "apps/tauri-gui/src/features/library/LibraryPage.tsx": 1,
+    "apps/tauri-gui/src/infrastructure/runtime/http-ws-transport.ts": 1,
+    "apps/tauri-gui/src/ui/primitives/TextField.tsx": 1
+  },
+  "timerLiterals": {},
+  "localLimitConstants": {},
+  "rawToolArgumentParses": {
+    "packages/runtime/src/agent/stream-accumulator.ts": 1,
+    "packages/runtime/src/provider/anthropic-content-wire.ts": 1,
+    "packages/runtime/src/provider/gemini-content-wire.ts": 1
+  },
+  "humanTextCuts": {
+    "packages/runtime/src/agent/airlock/default-dual-channel.ts": 1,
+    "packages/runtime/src/design/design-system-library.ts": 1,
+    "packages/runtime/src/design/motion-sound/abc.ts": 1,
+    "packages/runtime/src/design/native-components/swift-expr.ts": 1,
+    "packages/runtime/src/tools/artifact-video.ts": 1,
+    "packages/runtime/src/tools/definitions/handlers/artifact-path-utils.ts": 1,
+    "packages/runtime/src/tools/definitions/handlers/shell/shell-output-window.ts": 1,
+    "packages/runtime/src/tools/document/extract-artifact.ts": 1,
+    "packages/runtime/src/tools/document/formats/pdf.ts": 1,
+    "packages/runtime/src/tools/html-to-markdown.ts": 1,
+    "packages/runtime/src/tools/run-analysis-delimited.ts": 1,
+    "packages/runtime/src/tools/whiteboard-spec-elements.ts": 2,
+    "packages/runtime/src/tools/workspace-document-search.ts": 1,
+    "packages/runtime/src/tools/workspace-write/replacers.ts": 1
+  },
+  "testEnvironmentBranches": {},
+  "unusedExports": {},
+  "unlistedMarkers": []
+}

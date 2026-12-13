@@ -1,0 +1,74 @@
+/* U.S. Web Design System design tokens — values from https://github.com/uswds/uswds (CC0-1.0) at 029d6d7; arranged into Mokun's token roles. */
+:root {
+  --bg: #ffffff;
+  --surface: #f0f0f0;
+  --surface-warm: #dfe1e2;
+
+  --fg: #1b1b1b;
+  --fg-2: #3d4551;
+  --muted: #565c65;
+  --meta: #71767a;
+
+  --border: #a9aeb1;
+  --border-soft: #dfe1e2;
+
+  --accent: #005ea2;
+  --accent-on: #ffffff;
+  --accent-hover: #1a4480;
+  --accent-active: #162e51;
+
+  --success: #00a91c;
+  --warn: #ffbe2e;
+  --danger: #d54309;
+
+  --font-display: "Merriweather", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-body: "Source Sans Pro", "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
+  --font-mono: "Roboto Mono", "Bitstream Vera Sans Mono", Consolas, Courier, monospace;
+
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 22px;
+  --text-xl: 32px;
+  --text-2xl: 40px;
+  --text-3xl: 48px;
+  --text-4xl: 56px;
+
+  --leading-body: 1.62;
+  --leading-tight: 1.2;
+  --tracking-display: 0;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+
+  --section-y-desktop: 64px;
+  --section-y-tablet: 64px;
+  --section-y-phone: 32px;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 99rem;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 4px 8px 0 rgba(0, 0, 0, 0.1);
+
+  --focus-ring: 0 0 0 4px #2491ff;
+
+  --motion-fast: 80ms;
+  --motion-base: 150ms;
+  --ease-standard: ease-in-out;
+
+  --container-max: 1024px;
+  --container-gutter-desktop: 32px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 16px;
+}

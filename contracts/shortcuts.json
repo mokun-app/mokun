@@ -1,0 +1,186 @@
+{
+  "$comment": "One shortcut catalog for every client. The search palette keeps its own mod+1-3 group jumps while it is open (the palette handles the key first; the window-level handler skips it). `key` is platform-neutral: modifiers in the order mod, ctrl, alt, shift, then the key, joined by `+` (`mod` is Cmd on the Mac and Ctrl elsewhere, `ctrl` the physical Control key, `alt` Option on the Mac). `offMac` replaces the key off the Mac where collapsing Control into Ctrl would collide with a platform convention (Ctrl+S is Save). `title` is the name in the shortcut list, `menuTitle` the menu item's text (`menuTitleOn` its text while the toggle is on). `menu` is the menu the item sits in (`app` is the Mac application menu, which the in-window menu folds into File) and `order` its place among that menu's shortcuts. `rebindable: false` marks a fixed shortcut. `help` is the Help menu's order. Swift reads this in Mokun/App/MokunHotKeys.swift + MokunFixedShortcuts.swift (MokunShortcutsContractTests), Tauri in apps/tauri-gui/src/application/app-menu-model.ts (shortcuts-contract.test.ts). English only; translations stay in the catalogs under the glossary (docs/Localization.md).",
+  "shortcuts": [
+    {
+      "id": "settings",
+      "title": "Settings",
+      "menuTitle": "Settings…",
+      "key": "mod+,",
+      "menu": "app",
+      "order": 1
+    },
+    {
+      "id": "newChat",
+      "title": "New chat",
+      "menuTitle": "New chat",
+      "key": "mod+n",
+      "menu": "file",
+      "order": 1
+    },
+    {
+      "id": "newIncognitoChat",
+      "title": "New incognito chat",
+      "menuTitle": "New incognito chat",
+      "key": "mod+shift+n",
+      "menu": "file",
+      "order": 2
+    },
+    {
+      "id": "openFolder",
+      "title": "Open folder",
+      "menuTitle": "Open folder…",
+      "key": "mod+o",
+      "menu": "file",
+      "order": 3
+    },
+    {
+      "id": "quickOpen",
+      "title": "Go to file",
+      "menuTitle": "Go to file…",
+      "key": "mod+p",
+      "menu": "file",
+      "order": 4
+    },
+    {
+      "id": "increaseTextSize",
+      "title": "Increase text size",
+      "menuTitle": "Increase text size",
+      "key": "mod++",
+      "menu": "view",
+      "order": 1
+    },
+    {
+      "id": "decreaseTextSize",
+      "title": "Decrease text size",
+      "menuTitle": "Decrease text size",
+      "key": "mod+-",
+      "menu": "view",
+      "order": 2
+    },
+    {
+      "id": "resetTextSize",
+      "title": "Default text size",
+      "menuTitle": "Default text size",
+      "key": "mod+0",
+      "menu": "view",
+      "order": 3
+    },
+    {
+      "id": "designFit",
+      "title": "Fit",
+      "menuTitle": "Fit",
+      "key": "mod+9",
+      "menu": "view",
+      "order": 4,
+      "rebindable": false
+    },
+    {
+      "id": "toggleTerminal",
+      "title": "Toggle terminal",
+      "menuTitle": "Show terminal",
+      "key": "mod+`",
+      "menu": "view",
+      "order": 5,
+      "menuTitleOn": "Hide terminal"
+    },
+    {
+      "id": "toggleSidebar",
+      "title": "Toggle sidebar",
+      "menuTitle": "Toggle sidebar",
+      "key": "mod+ctrl+s",
+      "menu": "view",
+      "order": 6,
+      "offMac": "mod+b"
+    },
+    {
+      "id": "toggleInspector",
+      "title": "Toggle inspector",
+      "menuTitle": "Toggle inspector",
+      "key": "mod+alt+i",
+      "menu": "view",
+      "order": 7
+    },
+    {
+      "id": "goToChat",
+      "title": "Go to chat",
+      "menuTitle": "Go to chat",
+      "key": "mod+shift+1",
+      "menu": "view",
+      "order": 8
+    },
+    {
+      "id": "showCode",
+      "title": "Show Code",
+      "menuTitle": "Show Code",
+      "key": "mod+1",
+      "menu": "view",
+      "order": 9
+    },
+    {
+      "id": "showChat",
+      "title": "Show Chat",
+      "menuTitle": "Show Chat",
+      "key": "mod+2",
+      "menu": "view",
+      "order": 10
+    },
+    {
+      "id": "showDesign",
+      "title": "Show Design",
+      "menuTitle": "Show Design",
+      "key": "mod+3",
+      "menu": "view",
+      "order": 11
+    },
+    {
+      "id": "searchEverything",
+      "title": "Search",
+      "menuTitle": "Search…",
+      "key": "mod+k",
+      "menu": "chat",
+      "order": 1
+    },
+    {
+      "id": "focusComposer",
+      "title": "Focus composer",
+      "menuTitle": "Focus composer",
+      "key": "mod+l",
+      "menu": "chat",
+      "order": 2
+    },
+    {
+      "id": "findInThread",
+      "title": "Find in thread",
+      "menuTitle": "Find in thread",
+      "key": "mod+f",
+      "menu": "chat",
+      "order": 3
+    },
+    {
+      "id": "findInChats",
+      "title": "Find in chats",
+      "menuTitle": "Find in chats",
+      "key": "mod+shift+f",
+      "menu": "chat",
+      "order": 4
+    },
+    {
+      "id": "stopGeneration",
+      "title": "Stop generation",
+      "menuTitle": "Stop generation",
+      "key": "mod+.",
+      "menu": "chat",
+      "order": 5
+    }
+  ],
+  "help": [
+    {
+      "id": "keyboardShortcuts",
+      "menuTitle": "Keyboard shortcuts…"
+    },
+    {
+      "id": "showOnboarding",
+      "menuTitle": "Show onboarding…"
+    }
+  ]
+}

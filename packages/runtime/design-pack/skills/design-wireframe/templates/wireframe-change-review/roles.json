@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "#171717": "fg",
+    "#666666": "muted",
+    "#a7a7a7": "border",
+    "#d5d5d5": "border-soft",
+    "#f2f2ef": "bg",
+    "#ffffff": "surface",
+    "#e5e5e1": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#2255d2": "focus"
+  },
+  "fonts": {
+    "Arial": "body"
+  },
+  "displaySelectors": ["h1"]
+}

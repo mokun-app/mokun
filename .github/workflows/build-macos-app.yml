@@ -1,0 +1,78 @@
+name: Build macOS App
+
+on:
+  workflow_dispatch:
+  # desktop-apps.yml calls this for its mac-arm64 target.
+  workflow_call:
+
+concurrency:
+  group: build-macos-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      # Keep the marketing version Apple-compatible while making every build
+      # uniquely identifiable in both the bundle and the artifact name.
+      MOKUN_BASE_VERSION: "3.0"
+      MOKUN_BUILD_HASH: ${{ github.sha }}
+      MOKUN_BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install build prerequisites
+        run: brew install ripgrep ast-grep cmake
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Bundle runtime into the app resources
+        run: ./scripts/bundle-runtime.sh --skip-install
+
+      - name: Build Mokun.app
+        working-directory: packages/swift-gui
+        run: |
+          xcodebuild \
+            -project Mokun.xcodeproj \
+            -scheme Mokun \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/mokun-derived-data" \
+            -skipPackagePluginValidation \
+            MARKETING_VERSION="${MOKUN_BASE_VERSION}.${MOKUN_BUILD_NUMBER}" \
+            CURRENT_PROJECT_VERSION="${MOKUN_BUILD_NUMBER}" \
+            MOKUN_BUILD_HASH="${MOKUN_BUILD_HASH}" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      # The .dmg is the download for people (drag-to-install window, see
+      # scripts/build-dmg.sh); the .app.zip stays for testers and scripts.
+      - name: Package app and disk image
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/mokun-derived-data/Build/Products/Release/Mokun.app"
+          test -d "$APP_PATH"
+          STEM="Mokun-${MOKUN_BASE_VERSION}.${MOKUN_BUILD_NUMBER}-${MOKUN_BUILD_HASH:0:8}"
+          mkdir -p dist-mac
+          ditto -c -k --keepParent "$APP_PATH" "dist-mac/$STEM.app.zip"
+          ./scripts/build-dmg.sh --app "$APP_PATH" --out "dist-mac/$STEM.dmg"
+          (cd dist-mac && shasum -a 256 -- * > checksums.txt)
+          ls -la dist-mac
+
+      - name: Upload Mokun.app and disk image
+        uses: actions/upload-artifact@v5
+        with:
+          name: Mokun-${{ env.MOKUN_BASE_VERSION }}.${{ env.MOKUN_BUILD_NUMBER }}-${{ github.sha }}
+          path: dist-mac/*
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,21 @@
+{
+  "colors": {
+    "#0B0B0B": "bg",
+    "#131312": "surface",
+    "#ECECEA": "fg",
+    "#9F9F9C": "fg-2",
+    "#6A6A67": "muted",
+    "#2A2A27": "border",
+    "#3A3A36": "color-mix(in oklab, var(--border), var(--fg) 8%)",
+    "#E61919": "accent",
+    "#4AF626": "success",
+    "rgba(74,246,38,0)": "color-mix(in srgb, var(--success) 0%, transparent)",
+    "#E0A819": "warn",
+    "#050505": "system(bg, oklch(from var(--bg) calc(l - 0.08) c h))",
+    "#000000": "oklch(from var(--bg) 0 0 h)"
+  },
+  "fonts": {
+    "Archivo Black": "display",
+    "JetBrains Mono": "mono"
+  }
+}

@@ -1,0 +1,48 @@
+# Publishes the marketing site (marketing/mokun_website) to GitHub Pages on every push to
+# main that touches it. One-time setup: Settings → Pages → Source: "GitHub Actions".
+# The page tooling (tools/) and its notes (*.md) are not published.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "marketing/mokun_website/**"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Collect the published files
+        run: |
+          rsync -a --exclude tools --exclude '*.md' --exclude '.gitignore' marketing/mokun_website/ _site/
+          touch _site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

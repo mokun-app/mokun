@@ -1,0 +1,261 @@
+/**
+ * Git strip above the composer (code surface): repository and branch, the
+ * branch's pull request with its CI state,
+ * and one split button whose primary action follows the repository state
+ * (`domain/git-strip.ts`). The runtime turns an action into an ordinary
+ * agent request (queued while a run is going); a refused action reports its
+ * reason in the composer's notice line.
+ */
+
+import { Spinner } from "../../ui/primitives/Spinner.js";
+import { useRef, useState, type JSX } from "react";
+import {
+  gitStripMenuItems,
+  readGitStrip,
+  resolveGitStripPrimary,
+  truncateMiddle,
+  type GitStripAction,
+  type GitStripView
+} from "../../domain/git-strip.js";
+import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
+import { ContextMenu, MENU_METRICS, type MenuEntry } from "../../ui/primitives/Menu.js";
+import {
+  fontStacks,
+  paletteFor,
+  radii,
+  withAlpha,
+  type ThemeMode,
+  iconSizes,
+  sizeStyle
+} from "../../ui/theme/tokens.js";
+import { uiText } from "../../i18n/ui-text.js";
+import { paddingBox } from "../../ui/theme/logical-box.js";
+
+export type WorkbenchReply = { ok: true; sessionId?: string } | { ok: false; reason: string };
+
+export interface GitStripPort {
+  run: (action: GitStripAction) => Promise<WorkbenchReply>;
+  openUrl: (url: string) => void;
+}
+
+const CONTROL_HEIGHT = 26;
+
+function CheckGlyph({ mode, strip }: { mode: ThemeMode; strip: GitStripView }): JSX.Element | null {
+  const palette = paletteFor(mode);
+  const state = strip.pullRequest?.checks.state ?? "none";
+  if (state === "none") return null;
+  if (state === "pending") {
+    return <Spinner size="mini" label={uiText("chat.git.checksRunning")} tone="muted" />;
+  }
+  const passing = state === "passing";
+  return (
+    <span
+      aria-label={passing ? uiText("chat.git.checksPassing") : uiText("chat.git.checksFailing")}
+      style={{ display: "inline-flex", color: passing ? palette.success : palette.danger }}
+    >
+      <PhosphorGlyph id={passing ? "check" : "x"} size={iconSizes.caption} />
+    </span>
+  );
+}
+
+export interface GitStripBarProps {
+  mode: ThemeMode;
+  strip: GitStripView;
+  busy: boolean;
+  onAction: (action: GitStripAction) => void;
+  onOpenUrl: (url: string) => void;
+}
+
+export function GitStripBar({
+  mode,
+  strip,
+  busy,
+  onAction,
+  onOpenUrl
+}: GitStripBarProps): JSX.Element {
+  const palette = paletteFor(mode);
+  const chevronRef = useRef<HTMLButtonElement | null>(null);
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const primary = resolveGitStripPrimary(strip);
+  const pr = strip.pullRequest;
+  const items = gitStripMenuItems(strip);
+  const entries: MenuEntry[] = items.map((item) => ({
+    kind: "item",
+    id: item.id,
+    label: item.label,
+    disabled: item.disabled || (busy && item.id !== "view_pr"),
+    onSelect: () => {
+      if (item.id === "view_pr") {
+        if (pr) onOpenUrl(pr.url);
+      } else onAction(item.id);
+    }
+  }));
+  const bordered = {
+    height: CONTROL_HEIGHT,
+    boxSizing: "border-box",
+    border: `1px solid ${withAlpha(palette.borderSoft, 0.95)}`,
+    borderRadius: radii.toolbarButton,
+    display: "inline-flex",
+    alignItems: "center"
+  } as const;
+  const mono = { fontFamily: fontStacks.mono, ...sizeStyle("monoCaption") } as const;
+  const branch = strip.branch ?? "detached";
+  return (
+    <div
+      role="group"
+      aria-label={uiText("chat.git.repository")}
+      data-git-strip=""
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        minHeight: CONTROL_HEIGHT + 12,
+        boxSizing: "border-box",
+        ...paddingBox("6px", "12px", "6px"),
+        marginBottom: 6,
+        borderRadius: radii.cluster,
+        background: withAlpha(palette.panelMuted, 0.72)
+      }}
+    >
+      <span
+        title={`${strip.repoName} · ${branch}`}
+        style={{
+          ...mono,
+          display: "inline-flex",
+          gap: 8,
+          minWidth: 0,
+          flex: 1,
+          color: palette.inkSecondary,
+          whiteSpace: "nowrap",
+          overflow: "hidden"
+        }}
+      >
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", flexShrink: 1 }}>
+          {strip.repoName}
+        </span>
+        <span style={{ color: palette.inkMuted, flexShrink: 0 }}>{truncateMiddle(branch)}</span>
+      </span>
+      {pr ? (
+        <button
+          type="button"
+          className="cx-chrome-btn"
+          title={
+            pr.title
+              ? `${pr.title} (#${pr.number})`
+              : uiText("chat.git.pullRequest", { number: pr.number })
+          }
+          aria-label={uiText("chat.git.openPullRequest", { number: pr.number })}
+          onClick={() => onOpenUrl(pr.url)}
+          style={{ ...bordered, gap: 6, padding: "0 8px", color: palette.inkSecondary, ...mono }}
+        >
+          <PhosphorGlyph id="git-pull-request" size={iconSizes.caption} />#{pr.number}
+          <CheckGlyph mode={mode} strip={strip} />
+        </button>
+      ) : null}
+      <span style={{ ...bordered, overflow: "hidden" }}>
+        <button
+          type="button"
+          className="cx-chrome-btn"
+          disabled={busy && primary.kind === "action"}
+          onClick={() => {
+            if (primary.kind === "open") onOpenUrl(primary.url);
+            else onAction(primary.action);
+          }}
+          style={{
+            height: "100%",
+            padding: "0 10px",
+            ...sizeStyle("caption", "semibold"),
+            color: palette.ink,
+            borderRadius: 0,
+            opacity: busy && primary.kind === "action" ? 0.5 : 1
+          }}
+        >
+          {primary.label}
+        </button>
+        <span
+          aria-hidden="true"
+          style={{
+            width: 1,
+            alignSelf: "stretch",
+            background: withAlpha(palette.borderSoft, 0.95)
+          }}
+        />
+        <button
+          ref={chevronRef}
+          type="button"
+          className="cx-chrome-btn"
+          aria-label={uiText("chat.git.moreActions")}
+          aria-haspopup="menu"
+          aria-expanded={menuAt !== null}
+          onClick={() => {
+            if (menuAt) {
+              setMenuAt(null);
+              return;
+            }
+            const rect = chevronRef.current?.getBoundingClientRect();
+            const height =
+              entries.length * MENU_METRICS.itemHeight + MENU_METRICS.listPadding * 2 + 2;
+            setMenuAt({ x: rect?.left ?? 0, y: Math.max(8, (rect?.top ?? 0) - height - 4) });
+          }}
+          style={{
+            height: "100%",
+            width: 24,
+            borderRadius: 0,
+            color: palette.inkSecondary,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center"
+          }}
+        >
+          <PhosphorGlyph id="caret-down" size={iconSizes.tiny} />
+        </button>
+      </span>
+      {menuAt ? (
+        <ContextMenu
+          mode={mode}
+          label={uiText("chat.git.actions")}
+          x={menuAt.x}
+          y={menuAt.y}
+          entries={entries}
+          anchorRef={chevronRef}
+          onClose={() => setMenuAt(null)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+export interface GitStripSlotProps {
+  mode: ThemeMode;
+  /** Runtime `gitStrip` scalar (decoded here). */
+  value: unknown;
+  /** Kept for callers; the strip is the same in every conversation. */
+  sessionId?: string | null;
+  port: GitStripPort;
+  /** Failure reason for the composer's notice line (null clears it). */
+  onNotice: (notice: string | null) => void;
+}
+
+/** Strip + its client-local in-flight action. */
+export function GitStripSlot({
+  mode,
+  value,
+  port,
+  onNotice
+}: GitStripSlotProps): JSX.Element | null {
+  const [busy, setBusy] = useState(false);
+  const strip = readGitStrip(value);
+  if (!strip) return null;
+  const run = (action: GitStripAction): void => {
+    setBusy(true);
+    onNotice(null);
+    void port
+      .run(action)
+      .then((reply) => onNotice(reply.ok ? null : reply.reason))
+      .catch(() => onNotice(uiText("chat.git.actionFailed")))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <GitStripBar mode={mode} strip={strip} busy={busy} onAction={run} onOpenUrl={port.openUrl} />
+  );
+}

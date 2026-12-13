@@ -1,0 +1,14 @@
+{
+  "colors": {
+    "#fafaf9": "bg",
+    "#1c1b1a": "fg",
+    "#6b6964": "muted",
+    "#e6e4e0": "border",
+    "#c96442": "accent",
+    "#ffffff": "accent-on"
+  },
+  "fonts": {
+    "-apple-system": "body"
+  },
+  "displaySelectors": [".logo", ".hero h1", ".feature h3", ".closing h2"]
+}

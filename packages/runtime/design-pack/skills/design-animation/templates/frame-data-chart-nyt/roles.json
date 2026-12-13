@@ -1,0 +1,18 @@
+{
+  "colors": {
+    "#f7f5ee": "bg",
+    "#1a1a1a": "fg",
+    "#a91d1d": "accent",
+    "#9ca3af": "meta",
+    "#e5e7eb": "border",
+    "#ffffff": "surface",
+    "#3b82f6": "oklch(from var(--accent) l c h)"
+  },
+  "fonts": {
+    "IBM Plex Sans": "body",
+    "ui-sans-serif": "body",
+    "Source Serif Pro": "display",
+    "IBM Plex Mono": "mono",
+    "ui-monospace": "mono"
+  }
+}

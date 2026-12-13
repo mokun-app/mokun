@@ -1,0 +1,67 @@
+{
+  "$comment": "One rule for the actions that cannot be taken back, the same in every client: an irreversible action (`confirm: true`: delete, discard, reset, revoke, clear-all) asks first in a modal alert with a title, a consequence sentence, a destructive button named by the action and Cancel; a reversible one (`confirm: false`: archive, hide, a re-downloadable pack) never asks. `label` is the English name of the action (documentation, not a string a client must spell). `clients` limits a row to the clients that offer the action (default: mac and tauri). Tauri passes the id as `destructive.id` to the alert owner `AlertDialog` (ui/primitives/AlertDialog.tsx; a destructive button without an id does not type-check); Mac passes it as `action:` to `.mokunAlert` (App/MokunAlert.swift; the design-system card confirms inside its popover, where an alert window would close it, and tags its button with the same id). Tauri asserts the table in ui/primitives/destructive-actions.test.ts, Mac in MokunTests/MokunActionsContractTests.swift (MokunDestructiveActionsContractTests): every confirm row is wired in each client it lists, no alert uses an id outside the table, and no reversible row opens an alert.",
+  "actions": [
+    { "id": "session.delete", "label": "Delete a conversation", "confirm": true },
+    { "id": "session.archive", "label": "Archive a conversation", "confirm": false },
+    {
+      "id": "session.worktree.discard",
+      "label": "Discard a conversation's worktree",
+      "confirm": true
+    },
+    { "id": "project.delete", "label": "Delete a project and its conversations", "confirm": true },
+    { "id": "design.folder.delete", "label": "Delete a design project folder", "confirm": true },
+    { "id": "design.project.delete", "label": "Delete a design", "confirm": true },
+    { "id": "design.chat.delete", "label": "Delete a design conversation", "confirm": true },
+    { "id": "design.system.remove", "label": "Remove an imported design system", "confirm": true },
+    { "id": "agent.delete", "label": "Delete an agent", "confirm": true },
+    { "id": "agent.edits.discard", "label": "Discard unsaved agent edits", "confirm": true },
+    { "id": "library.remove", "label": "Remove a file from the project library", "confirm": true },
+    { "id": "explorer.delete", "label": "Delete a file or folder", "confirm": true },
+    {
+      "id": "editor.discard",
+      "label": "Close an editor tab and drop its unsaved edits",
+      "confirm": true
+    },
+    {
+      "id": "editor.reload",
+      "label": "Reload a file and drop unsaved edits",
+      "confirm": true,
+      "clients": ["mac"]
+    },
+    {
+      "id": "editor.conflict",
+      "label": "Resolve a file changed on disk",
+      "confirm": true,
+      "clients": ["mac"]
+    },
+    { "id": "changes.discard", "label": "Discard a changed file or hunk", "confirm": true },
+    {
+      "id": "browser.signOut",
+      "label": "Sign out of every website in the browser",
+      "confirm": true
+    },
+    { "id": "mcp.server.delete", "label": "Delete an MCP server", "confirm": true },
+    { "id": "memory.delete", "label": "Delete a memory", "confirm": true },
+    { "id": "memory.clearAll", "label": "Clear all memories", "confirm": true },
+    { "id": "import.undo", "label": "Undo an import from another assistant", "confirm": true },
+    { "id": "knowledge.index.delete", "label": "Delete the knowledge index", "confirm": true },
+    { "id": "skill.delete", "label": "Delete a skill", "confirm": true },
+    {
+      "id": "skill.hookApproval.revoke",
+      "label": "Revoke a skill's hook approval",
+      "confirm": true
+    },
+    { "id": "settings.reset", "label": "Reset settings to defaults", "confirm": true },
+    { "id": "settings.import", "label": "Import settings from a file", "confirm": true },
+    { "id": "backup.replace", "label": "Replace local data from a backup", "confirm": true },
+    { "id": "message.restore", "label": "Restore a checkpoint", "confirm": true },
+    { "id": "provider.remove", "label": "Remove a provider and its models", "confirm": true },
+    { "id": "officePack.remove", "label": "Remove the Office rendering pack", "confirm": false },
+    {
+      "id": "recents.remove",
+      "label": "Remove a folder from Recents",
+      "confirm": false,
+      "clients": ["mac"]
+    }
+  ]
+}

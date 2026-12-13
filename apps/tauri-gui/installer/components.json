@@ -1,0 +1,27 @@
+{
+  "$comment": "How mokun-pack splits a version folder into update units. A file belongs to the component with the longest matching prefix; anything unmatched goes to `fallback`. Put what changes on every build (shell, own JS) apart from what changes rarely (third-party deps, Node, Python, Chromium, models), so a typical update ships only the small parts.",
+  "fallback": "app",
+  "components": [
+    { "id": "shell", "prefixes": ["Mokun.exe", "Uninstall Mokun.exe"] },
+    {
+      "id": "runtime-code",
+      "prefixes": [
+        "runtime/runtime-dist",
+        "runtime/cli-dist",
+        "runtime/core-dist",
+        "runtime/node_modules/@mokun",
+        "runtime/manifest.json",
+        "runtime/package.json",
+        "runtime/startup-files.txt"
+      ]
+    },
+    { "id": "design-pack", "prefixes": ["runtime/design-pack"] },
+    { "id": "runtime-deps", "prefixes": ["runtime/node_modules"] },
+    { "id": "node", "prefixes": ["runtime/node.exe", "runtime/node"] },
+    { "id": "models", "prefixes": ["runtime/models"] },
+    { "id": "python", "prefixes": ["python"] },
+    { "id": "ffmpeg", "prefixes": ["ffmpeg"] },
+    { "id": "tools", "prefixes": ["tools"] },
+    { "id": "chromium", "prefixes": ["ms-playwright"] }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "note": "Speech models staged into <runtime>/models/speech/<engine>/ by scripts/stage-speech-models.mjs. Archives are the k2-fsa/sherpa-onnx release assets (sha256 = the digest GitHub computed at upload, checked against the downloaded bytes); the Supertonic upstream repository is archived, so these bytes are the only source — mirror them before the release tag can vanish and change `url`. `keep` selects from the archive: `required` entries must match (a glob needs at least one hit), `optional` entries are copied when present; everything else (espeak-ng-data, other lexicons, fp32 graphs) is dropped. `files` are single files fetched by URL and sha256. Licence texts: the OpenRAIL-M text of Supertonic 3 and the MIT text of Silero VAD are pinned here because their archives do not carry them.",
+  "engines": {
+    "supertonic": {
+      "name": "Supertonic 3 (int8, sherpa-onnx export)",
+      "license": "OpenRAIL-M",
+      "archive": {
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+        "size": 128774318,
+        "sha256": "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427",
+        "top": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
+      },
+      "keep": {
+        "required": [
+          "duration_predictor.int8.onnx",
+          "text_encoder.int8.onnx",
+          "vector_estimator.int8.onnx",
+          "vocoder.int8.onnx",
+          "tts.json",
+          "unicode_indexer.bin",
+          "voice.bin"
+        ],
+        "optional": ["README.md"]
+      },
+      "files": [
+        {
+          "name": "LICENSE",
+          "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE",
+          "size": 15007,
+          "sha256": "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f"
+        }
+      ],
+      "notice": [
+        "Supertonic 3 — model files in this folder",
+        "",
+        "Model: Supertone/supertonic-3, licensed under the BigScience OpenRAIL-M License (the full text is in LICENSE next to this file).",
+        "Modification (OpenRAIL-M section 4c): the *.int8.onnx files are 8-bit quantized exports of the original ONNX graphs, produced by k2-fsa/sherpa-onnx (tag tts-models, sherpa-onnx-supertonic-3-tts-int8-2026-05-11) and repackaged for sherpa-onnx; unicode_indexer.bin and voice.bin are sherpa-onnx conversions of the original unicode_indexer.json and voice styles.",
+        "Use-based restrictions: the restrictions of Attachment A of the license apply to every use of this model, including use through Mokun."
+      ]
+    },
+    "kokoro-zh": {
+      "name": "Kokoro-82M v1.1-zh (int8, sherpa-onnx export)",
+      "license": "Apache-2.0",
+      "archive": {
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2",
+        "size": 147052523,
+        "sha256": "259c9c8bc906d6078e4e0570421885dabb68b539c2f970fcbb890a58eeaf3e9c",
+        "top": "kokoro-int8-multi-lang-v1_1"
+      },
+      "keep": {
+        "required": [
+          "model.int8.onnx",
+          "voices.bin",
+          "tokens.txt",
+          "lexicon-us-en.txt",
+          "lexicon-zh.txt",
+          "*.fst"
+        ],
+        "optional": ["dict/", "LICENSE", "README.md"]
+      },
+      "files": []
+    },
+    "vad": {
+      "name": "Silero VAD (sherpa-onnx export)",
+      "license": "MIT",
+      "archive": null,
+      "keep": { "required": [], "optional": [] },
+      "files": [
+        {
+          "name": "silero_vad.onnx",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx",
+          "size": 643854,
+          "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
+        },
+        {
+          "name": "LICENSE",
+          "url": "https://raw.githubusercontent.com/snakers4/silero-vad/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/LICENSE",
+          "size": 1075,
+          "sha256": "2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b"
+        }
+      ]
+    }
+  }
+}

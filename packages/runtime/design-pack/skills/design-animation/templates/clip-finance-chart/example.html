@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-duration="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance chart story</title>
+<style>
+  @layer defaults {
+    :root { --bg: #ffffff; --fg: #0c0c0c; --accent: #006ba2; }
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+  body { display: grid; place-items: center; }
+  #film { position: relative; }
+  #c { display: block; max-width: 100vw; max-height: 100vh; }
+  #controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity 0.2s; }
+  body:hover #controls, #controls:focus-within { opacity: 1; }
+  #controls button { font: 600 14px/1 system-ui, sans-serif; padding: 8px 14px; border: 0; border-radius: 8px; color: var(--bg); background: color-mix(in oklab, var(--fg) 78%, transparent); cursor: pointer; }
+  #controls button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<!--
+  Finance chart story (newsroom style). Layout first, then axes, then the data grows, then one callout. Values are always
+  honest: the animation decides only how they appear. Fictional data keeps the "Sample data" badge in every frame; real
+  data gets a real source and no badge.
+  The whole film is the spec below, drawn on the canvas by vendor/clip (grammar t3_finance_chart).
+  The data cue's `kind` (bar, line or candle) must match `data.chart`.
+  Scenes: title, chart-1, highlight-1.
+-->
+<div id="film" data-mokun-stage data-width="1920" data-height="1080">
+  <canvas id="c" width="1920" height="1080" role="img" aria-label="Finance chart story"></canvas>
+</div>
+<div id="controls">
+  <button id="toggle" type="button">Pause</button>
+  <button id="replay" type="button">Replay</button>
+</div>
+
+<script type="application/json" id="clip-spec">
+{
+  "grammar": "t3_finance_chart",
+  "duration": 7,
+  "pace": 1,
+  "fps": 30,
+  "data": {
+    "title": "Brightloom: revenue up 7.8x in five fiscal years",
+    "unit": "Annual revenue, USD billions",
+    "source": "Source: sample data, company and figures are fictional",
+    "badge": "Sample data",
+    "chart": "bar",
+    "series": [
+      { "label": "FY2021", "value": 16.68 },
+      { "label": "FY2022", "value": 26.91 },
+      { "label": "FY2023", "value": 26.97 },
+      { "label": "FY2024", "value": 60.92 },
+      { "label": "FY2025", "value": 130.5 }
+    ],
+    "decimals": 1,
+    "prefix": "",
+    "suffix": "",
+    "highlight": { "index": 4, "text": "7.8x", "sub": "130.5 ÷ 16.7" }
+  },
+  "cues": [
+    { "at": 0.0, "kind": "title" },
+    { "at": 1.2, "kind": "bar" },
+    { "at": 3.6, "kind": "highlight" }
+  ]
+}
+</script>
+
+<script src="vendor/anime.umd.min.js"></script>
+<script src="vendor/motion-kit.js"></script>
+<script src="vendor/clip/lib/util.js"></script>
+<script src="vendor/clip/lib/paint.js"></script>
+<script src="vendor/clip/lib/palette.js"></script>
+<script src="vendor/clip/lib/kit.js"></script>
+<script src="vendor/clip/lib/motion.js"></script>
+<script src="vendor/clip/lib/camera.js"></script>
+<script src="vendor/clip/lib/diagram.js"></script>
+<script src="vendor/clip/lib/typo.js"></script>
+<script src="vendor/clip/lib/chart.js"></script>
+<script src="vendor/clip/lib/ui.js"></script>
+<script src="vendor/clip/lib/collage.js"></script>
+<script src="vendor/clip/lib/shapes.js"></script>
+<script src="vendor/clip/clip.js"></script>
+<script src="vendor/clip/grammars/t3_finance_chart.js"></script>
+<script>
+  const tl = anime.createTimeline({ autoplay: false });
+  CLIP.mount({ id: 'film', tl });
+  MokunMotion.register(tl);
+
+  const toggle = document.getElementById('toggle');
+  toggle.addEventListener('click', () => {
+    if (tl.paused) { tl.resume(); toggle.textContent = 'Pause'; } else { tl.pause(); toggle.textContent = 'Play'; }
+  });
+  document.getElementById('replay').addEventListener('click', () => { tl.restart(); toggle.textContent = 'Pause'; });
+</script>
+</body>
+</html>

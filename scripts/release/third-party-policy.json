@@ -1,0 +1,95 @@
+{
+  "note": "allowed = ids that need no review (permissive, plus file-level MPL-2.0, OFL-1.1 fonts and FTL: each still ships its notice). Anything else on a shipped component must have a reviewed row naming it, with what the licence demands. Rows are for the owner to decide on; the test only fails on a new, unlisted case or a row that no longer matches anything.",
+  "allowed": [
+    "MIT",
+    "MIT-0",
+    "MIT-CMU",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "Apache-2.0",
+    "Unlicense",
+    "CC0-1.0",
+    "BlueOak-1.0.0",
+    "Zlib",
+    "Python-2.0",
+    "PSF-2.0",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "CDLA-Permissive-2.0",
+    "HPND",
+    "HPND-sell-variant",
+    "MIT-Modern-Variant",
+    "IJG",
+    "libpng-2.0",
+    "libtiff",
+    "LicenseRef-Homebrew-public-domain",
+    "MPL-2.0",
+    "OFL-1.1",
+    "FTL"
+  ],
+  "reviewed": [
+    {
+      "name": "@img/sharp-libvips-*",
+      "license": "LGPL-3.0-or-later",
+      "why": "libvips prebuilt shared library loaded by sharp, unmodified.",
+      "demand": "Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that)."
+    },
+    {
+      "name": "@img/sharp-wasm32",
+      "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+      "why": "sharp's WebAssembly build embeds libvips (only for platforms without a native package).",
+      "demand": "Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that)."
+    },
+    {
+      "name": "@img/sharp-win32-*",
+      "license": "Apache-2.0 AND LGPL-3.0-or-later",
+      "why": "sharp's Windows build embeds libvips.",
+      "demand": "Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that)."
+    },
+    {
+      "name": "elkjs",
+      "license": "EPL-2.0",
+      "why": "Layout engine pulled in by mermaid (Tauri client's npm closure).",
+      "demand": "File-level weak copyleft: ship the EPL-2.0 text; source of any modified EPL files must be made available (unmodified here)."
+    },
+    {
+      "name": "Playwright ffmpeg (ms-playwright/ffmpeg-1011)",
+      "license": "LGPL-2.1-or-later",
+      "why": "Separate ffmpeg executable installed by 'playwright install chromium' into Resources/ms-playwright (Mac).",
+      "demand": "Ship the LGPL text; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build."
+    },
+    {
+      "name": "FFmpeg (BtbN LGPL build)",
+      "license": "LGPL-3.0-or-later",
+      "why": "Separate ffmpeg executable in the Linux/Windows installers, unmodified.",
+      "demand": "Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that)."
+    },
+    {
+      "name": "TeX Gyre Pagella",
+      "license": "LicenseRef-GUST-Font-License",
+      "why": "Tauri client font; GUST Font License (LPPL-derived), text not in the repo.",
+      "demand": "Ship the licence text with the fonts; a modified font must be renamed."
+    },
+    {
+      "name": "matplotlib",
+      "license": "LicenseRef-Matplotlib",
+      "why": "Bundled Python wheel; the Matplotlib licence is PSF-based and permissive but is its own text.",
+      "demand": "Keep the licence text and copyright notice with the package (ships in its dist-info)."
+    },
+    {
+      "name": "enum-tools",
+      "license": "LGPL-3.0-or-later",
+      "why": "Bundled Python wheel (numbers-parser dependency), pure Python, unmodified.",
+      "demand": "Ship the LGPL-3.0 and GPL-3.0 texts; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build (code signing / hardened runtime can get in the way of that)."
+    },
+    {
+      "name": "Supertonic 3 int8 (Supertone/supertonic-3, sherpa-onnx export)",
+      "license": "LicenseRef-OpenRAIL-M",
+      "why": "Bundled text-to-speech model (BigScience OpenRAIL-M); commercial use and redistribution allowed, with duties.",
+      "demand": "Ship a copy of the license with the model; pass the Attachment A use-based restrictions to users as an enforceable provision (EULA or terms); keep notices; mark modified files (the int8 export); disclose machine-generated speech."
+    }
+  ]
+}

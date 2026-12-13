@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "guard-nudge-spam",
+  "incidentClass": "recovery-loop",
+  "description": "Repeated guard nudges consumed turns without progress.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "behavior-asserted",
+    "assertions": [
+      "incident-behaviors.test.ts: nudges dedupe per (guardId, subject); second recoverable_block demotes to steer and files an incident (L4, §5.4)"
+    ]
+  }
+}

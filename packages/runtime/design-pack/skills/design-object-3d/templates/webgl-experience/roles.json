@@ -1,0 +1,14 @@
+{
+  "colors": {
+    "#f7fbff": "oklch(from var(--bg) 0.97 0.008 h)",
+    "#05070d": "bg",
+    "#63fe13": "accent",
+    "vec3(0.02,0.03,0.08)": "oklch(from var(--accent) 0.150 0.034 calc(h + 127))",
+    "vec3(0.05,0.10,0.22)": "oklch(from var(--accent) 0.225 0.061 calc(h + 125))",
+    "vec3(0.39, 0.996, 0.075)": "accent",
+    "vec3(0.35,0.55,1.0)": "oklch(from var(--accent) 0.661 0.179 calc(h + 125))"
+  },
+  "fonts": {
+    "Albert Sans": "body"
+  }
+}

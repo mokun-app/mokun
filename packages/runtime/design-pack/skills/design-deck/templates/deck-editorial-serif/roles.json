@@ -1,0 +1,71 @@
+{
+  "colors": {
+    "#e4dfd7": "bg",
+    "#eee9e0": "surface",
+    "#0f0f0e": "fg",
+    "#7c7e84": "muted",
+    "#c7c1b7": "border",
+    "#52311d": "accent",
+    "#fafafa": "oklch(from var(--bg) l c h)",
+    "#ffffff": "oklch(from var(--surface) l c h)",
+    "#19191c": "oklch(from var(--fg) l c h)",
+    "#6e6e73": "oklch(from var(--muted) l c h)",
+    "#e4e4e7": "oklch(from var(--border) l c h)",
+    "#5889fe": "oklch(from var(--accent) l c h)",
+    "#f1ede2": "oklch(from var(--bg) l c h)",
+    "#e7e2d4": "oklch(from var(--surface) l c h)",
+    "#171815": "oklch(from var(--fg) l c h)",
+    "#6e6b62": "oklch(from var(--muted) l c h)",
+    "#d6d2c5": "oklch(from var(--border) l c h)",
+    "#0a0a0a": "color-mix(in oklab, var(--bg), var(--fg) 0%)",
+    "#0d0d0b": "color-mix(in oklab, var(--fg), var(--bg) 4%)",
+    "#18181a": "color-mix(in oklab, var(--fg), var(--bg) 9%)",
+    "#eae6dd": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#a29e95": "color-mix(in oklab, var(--bg), var(--fg) 58%)",
+    "#2a2a28": "color-mix(in oklab, var(--fg), var(--bg) 14%)",
+    "#c8ff00": "oklch(from var(--accent) l c h)",
+    "#0d3a2b": "color-mix(in oklab, var(--fg), var(--bg) 4%)",
+    "#124736": "color-mix(in oklab, var(--fg), var(--bg) 9%)",
+    "#bcd6cd": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#789f91": "color-mix(in oklab, var(--bg), var(--fg) 58%)",
+    "#1d4c3c": "color-mix(in oklab, var(--fg), var(--bg) 14%)",
+    "#e8f615": "oklch(from var(--accent) l c h)",
+    "#c8e0d6": "oklch(from var(--surface) l c h)",
+    "#527567": "oklch(from var(--muted) l c h)",
+    "#9abbac": "oklch(from var(--border) l c h)",
+    "#111010": "color-mix(in oklab, var(--fg), var(--bg) 4%)",
+    "#1a1918": "color-mix(in oklab, var(--fg), var(--bg) 9%)",
+    "#e7e6e2": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#827d78": "color-mix(in oklab, var(--bg), var(--fg) 58%)",
+    "#2a2826": "color-mix(in oklab, var(--fg), var(--bg) 14%)",
+    "#de3f40": "oklch(from var(--accent) l c h)",
+    "#0b1524": "color-mix(in oklab, var(--fg), var(--bg) 4%)",
+    "#10203a": "color-mix(in oklab, var(--fg), var(--bg) 9%)",
+    "#8ea0b8": "color-mix(in oklab, var(--bg), var(--fg) 58%)",
+    "#1a2c46": "color-mix(in oklab, var(--fg), var(--bg) 14%)",
+    "#fb675d": "oklch(from var(--accent) l c h)",
+    "#ff8f68": "oklch(from var(--accent) l c h)",
+    "#e0af99": "color-mix(in oklab, color-mix(in oklab, var(--accent) 70%, var(--fg)), var(--muted) 28%)",
+    "#c7cff0": "oklch(from color-mix(in oklab, var(--muted) 55%, var(--fg)) l calc(c + 0.03) h)",
+    "#8faad8": "oklch(from color-mix(in oklab, var(--muted) 85%, var(--fg)) l calc(c + 0.035) h)",
+    "#1a0e08": "oklch(from var(--bg) l c h)",
+    "#9ab8d9": "oklch(from color-mix(in oklab, var(--muted) 55%, var(--fg)) l calc(c + 0.015) h)",
+    "#b8c8d6": "oklch(from color-mix(in oklab, var(--muted) 40%, var(--fg)) l calc(c + 0.01) h)"
+  },
+  "fonts": {
+    "Inter Display": "body",
+    "Inter": "body",
+    "Iowan Old Style": "body",
+    "GT Super": "display",
+    "JetBrains Mono": "mono",
+    "Antonio": "body"
+  },
+  "contexts": {
+    "div[style*=\"var(--accent) 22%, var(--surface)\"]": {
+      "var(--accent)": "system(on(color-mix(in oklch, var(--accent) 22%, var(--surface))), accent)"
+    },
+    "div[style*=\"var(--muted) 30%, var(--surface)\"]": {
+      "var(--fg)": "system(on(color-mix(in oklch, var(--muted) 30%, var(--surface))), fg)"
+    }
+  }
+}

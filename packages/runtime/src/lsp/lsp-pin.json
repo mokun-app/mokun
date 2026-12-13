@@ -1,0 +1,11 @@
+{
+  "comment": "Exact versions the settings-UI installer puts into the managed prefix, one per npm package named in defaults.json. `belowMajor` keeps a package under a major the server cannot run on: typescript-language-server drives lib/tsserver.js, which TypeScript 7 no longer ships. Rewrite with `npm run lsp:update-pins`; review the diff like any dependency bump.",
+  "belowMajor": {
+    "typescript": 7
+  },
+  "npm": {
+    "pyright": "1.1.414",
+    "typescript": "5.9.3",
+    "typescript-language-server": "6.1.0"
+  }
+}

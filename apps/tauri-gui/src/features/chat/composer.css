@@ -1,0 +1,227 @@
+/*
+ * Composer chrome that depends on the card's own width or the input device.
+ * `.cx-composer` is the size container (the card's width, dock and card
+ * together), so every tier below answers to the composer column, not the
+ * window. The bar is one row at every width: tiers only shorten labels.
+ * Colors come from the theme variables; no tier moves a control.
+ */
+
+.cx-composer {
+  container-type: inline-size;
+  container-name: composer;
+  position: relative;
+}
+
+/* The top surface of the page, lifted by the `float` elevation like a paper card;
+   `popover` stays for what really floats over it (menus, popovers). */
+.cx-composer-card {
+  position: relative;
+  box-sizing: border-box;
+  background: var(--mokun-panel-background);
+  border: 1px solid var(--mokun-border-soft);
+  border-radius: 20px;
+  box-shadow: var(--mokun-elevation-float);
+  transition:
+    border-color var(--mokun-duration-standard) ease-out,
+    box-shadow var(--mokun-duration-standard) ease-out;
+}
+.cx-composer-card:focus-within {
+  border-color: color-mix(in srgb, var(--mokun-accent-fill) 55%, var(--mokun-border-soft));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--mokun-accent-fill) 16%, transparent),
+    var(--mokun-elevation-float);
+}
+/* A Folder-tab row hovers over the composer: it will land as a # reference. */
+.cx-composer-card[data-reference-drop] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mokun-accent-fill) 60%, transparent);
+}
+
+/* The dock sits on the card's top edge: same width minus the corner radius. */
+.cx-composer-dock {
+  margin: 0 14px;
+  box-sizing: border-box;
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--mokun-border-soft);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--mokun-chrome-raised);
+}
+
+.cx-composer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 10px 0;
+}
+
+.cx-composer-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px 8px;
+  min-width: 0;
+}
+.cx-composer-bar-gap {
+  flex: 1 1 auto;
+  min-width: 4px;
+}
+
+.cx-bar-btn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.cx-bar-pill {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+.cx-bar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The Speak button is a capsule (Swift `Capsule`), not the bar's rounded square. */
+.cx-bar-pill.cx-talk-btn {
+  border-radius: 999px;
+  padding: 0 12px;
+}
+.cx-mode-caret {
+  display: inline-flex;
+}
+.cx-model-name {
+  max-width: 200px;
+}
+.cx-ctx-chip {
+  max-width: 100%;
+}
+.cx-ctx-folder {
+  max-width: 220px;
+}
+/* The count that stays when a chip loses its label (XS). */
+.cx-chip-short {
+  display: none;
+}
+.cx-send-slot {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+.cx-send-slot > span:not([aria-hidden]) {
+  display: inline-flex;
+  align-items: center;
+}
+.cx-send,
+.cx-send-stop {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin-inline-start: 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.cx-send-stop {
+  width: 28px;
+  height: 28px;
+  margin-inline: 6px 2px;
+}
+.cx-queue-pill {
+  flex: 0 0 auto;
+  height: 32px;
+  margin-inline-start: 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+}
+.cx-bar-ring {
+  flex: 0 0 auto;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+
+/* M → S: the mode chip is its glyph; the model name shortens. */
+@container composer (max-width: 559px) {
+  .cx-mode-label,
+  .cx-mode-caret {
+    display: none;
+  }
+  .cx-mode-chip {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  .cx-model-name {
+    max-width: 120px;
+  }
+}
+/* S → XS: chips and the thinking level (with its separator) lose their labels. */
+@container composer (max-width: 419px) {
+  .cx-chip-label,
+  .cx-think-label {
+    display: none;
+  }
+  .cx-ctx-folder {
+    max-width: 64px;
+  }
+  .cx-chip-short {
+    display: inline;
+  }
+  .cx-model-name {
+    max-width: 76px;
+  }
+  .cx-composer-strip {
+    gap: 4px;
+  }
+}
+
+/* Touch: 44 px targets, 34 px chips. The field's 16 px font is set in the editor. */
+@media (pointer: coarse) {
+  .cx-bar-btn,
+  .cx-send,
+  .cx-send-stop {
+    width: 44px;
+    height: 44px;
+  }
+  .cx-bar-pill,
+  .cx-bar-ring,
+  .cx-queue-pill {
+    height: 44px;
+    border-radius: 12px;
+  }
+  .cx-bar-ring {
+    min-width: 44px;
+  }
+  .cx-mode-chip {
+    min-width: 44px;
+  }
+  .cx-ctx-chip {
+    height: 34px;
+  }
+}

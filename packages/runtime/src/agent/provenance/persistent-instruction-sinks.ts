@@ -1,0 +1,199 @@
+/**
+ * Persistent-instruction sinks — where text outlives this chat and steers
+ * future runs (saved memories, a project's standing instructions, skills, the
+ * files the runtime loads as instructions).
+ *
+ * A sink is only declared here; the data-flow ask (`data-flow-ask.ts`, guard
+ * `high-risk-action-guard.ts`) decides. Writing text that reuses untrusted
+ * content into a sink is a user decision; any other write stays as it was.
+ * File names come from the loaders' own constants, never retyped.
+ */
+
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
+import {
+  coerceLooseJsonValue,
+  parseNormalizedToolArguments
+} from "../../tools/tool-arg-normalize.js";
+import { toApprovalLine } from "../../tools/tool-call-purpose.js";
+import { isRecord } from "../../utils/unknown-record.js";
+import { CONVENTION_FILES } from "../project-conventions.js";
+import {
+  CHAT_PROJECT_MANIFEST,
+  INSTRUCTION_BASENAMES,
+  ROOT_ONLY_INSTRUCTION_REL_PATHS
+} from "../project-instructions.js";
+import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../sub-agent/agent-definitions.js";
+import { SKILL_FILE } from "../../skills/skill-discovery-walk.js";
+import { HOME_SKILL_REL_DIRS, PROJECT_SKILL_REL_DIRS } from "../../skills/skill-paths.js";
+
+export interface ToolFieldSink {
+  tool: string;
+  /** Dotted argument paths; `key[]` visits every element of an array. */
+  fields: readonly string[];
+  /** The text is published to a service now, not kept for later chats. */
+  publishes?: boolean;
+  /** The text is a saved memory (facts a later chat recalls), not a file a later run obeys. */
+  memory?: boolean;
+}
+
+/** Tools that persist or publish model-written text (`TOOL_EFFECTS` has no row for them). */
+export const PERSISTENT_TOOL_FIELD_SINKS: readonly ToolFieldSink[] = [
+  { tool: "extract_memory", fields: ["memories[].content", "content"], memory: true },
+  { tool: "update_project_instructions", fields: ["instructions"] },
+  { tool: "synthesize_skill", fields: ["content", "description"] },
+  { tool: "git", fields: ["title", "body"], publishes: true }
+];
+
+function collectText(value: unknown, segments: readonly string[]): string[] {
+  const [head, ...rest] = segments;
+  if (head === undefined) return typeof value === "string" && value.trim() ? [value] : [];
+  if (!isRecord(value)) return [];
+  const each = head.endsWith("[]");
+  const next = value[each ? head.slice(0, -2) : head];
+  if (!each) return collectText(next, rest);
+  // A `key[]` field is an array slot: a stringified list is read as the list the airlock will hand the tool.
+  const list = typeof next === "string" ? coerceLooseJsonValue(next) : next;
+  return Array.isArray(list) ? list.flatMap((item) => collectText(item, rest)) : [];
+}
+
+/** The persisted texts of a call to a declared sink tool; `sink` is the tool name. */
+export function extractToolFieldSinkWrites(
+  toolCall: ProviderToolCall
+): Array<{ sink: string; content: string; publishes: boolean; memory: boolean }> {
+  const declared = PERSISTENT_TOOL_FIELD_SINKS.find((sink) => sink.tool === toolCall.function.name);
+  if (!declared) return [];
+  const args = parseNormalizedToolArguments(toolCall.function.arguments ?? "", {
+    toolName: declared.tool
+  });
+  return declared.fields
+    .flatMap((field) => collectText(args, field.split(".")))
+    .map((content) => ({
+      sink: declared.tool,
+      content,
+      publishes: declared.publishes === true,
+      memory: declared.memory === true
+    }));
+}
+
+/** One bounded line of sink text for an approval dialog: enough to read the first rules, never the whole file. */
+export function standingTextPreview(text: string): string {
+  return toApprovalLine(text, 480);
+}
+
+function segmentsOf(filePath: string): string[] {
+  return filePath
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((segment) => segment.trim().toLowerCase())
+    .filter((segment) => segment !== "" && segment !== ".");
+}
+
+function runAt(segments: readonly string[], run: readonly string[], from: number): boolean {
+  return run.every((segment, offset) => segments[from + offset] === segment);
+}
+
+function containsRun(segments: readonly string[], run: readonly string[]): boolean {
+  if (run.length === 0) return false;
+  for (let from = 0; from + run.length <= segments.length; from += 1) {
+    if (runAt(segments, run, from)) return true;
+  }
+  return false;
+}
+
+function endsWithRun(segments: readonly string[], run: readonly string[]): boolean {
+  return (
+    run.length > 0 &&
+    segments.length >= run.length &&
+    runAt(segments, run, segments.length - run.length)
+  );
+}
+
+interface PathTables {
+  names: Set<string>;
+  files: string[][];
+  dirs: string[][];
+}
+
+let pathTables: PathTables | undefined;
+
+function tables(): PathTables {
+  if (pathTables) return pathTables;
+  const relPaths = [...ROOT_ONLY_INSTRUCTION_REL_PATHS, ...CONVENTION_FILES];
+  const skillDirs = [...PROJECT_SKILL_REL_DIRS, ...HOME_SKILL_REL_DIRS];
+  pathTables = {
+    names: new Set(
+      [...INSTRUCTION_BASENAMES, CHAT_PROJECT_MANIFEST, SKILL_FILE].map((name) =>
+        name.toLowerCase()
+      )
+    ),
+    files: relPaths.map(segmentsOf),
+    // A plain `skills/` folder is also an ordinary workspace folder: only its
+    // SKILL.md counts, so dotted harness folders are the whole-folder sinks.
+    dirs: [
+      ...skillDirs.filter((dir) => dir.startsWith(".")),
+      ...Object.values(PROJECT_AGENT_DEFINITION_REL_DIRS)
+    ].map(segmentsOf)
+  };
+  return pathTables;
+}
+
+/**
+ * Whether a written path is a file the runtime loads as standing instructions:
+ * project / nested / global instruction files, the chat project manifest,
+ * convention files, skill folders and named-agent definitions. Matched on
+ * path segments, case-insensitively (the macOS file system folds case).
+ */
+export function isStandingInstructionPath(filePath: string): boolean {
+  const segments = segmentsOf(filePath);
+  if (segments.length === 0) return false;
+  const known = tables();
+  return (
+    segments.some((segment) => known.names.has(segment)) ||
+    known.files.some((run) => endsWithRun(segments, run)) ||
+    known.dirs.some((run) => containsRun(segments, run))
+  );
+}
+
+/** Why a file runs without the user starting it. */
+export type AutoRunKind = "ci" | "hook" | "manifest";
+
+/**
+ * Files that run on their own, by the conventions of the ecosystems that read
+ * them (CI services, Git hook managers, npm lifecycle scripts) — not words of
+ * any human language. `dirs` match a folder anywhere in the path, `files` the
+ * path's tail, `names` a file name at any depth.
+ */
+const AUTO_RUN_SINKS: ReadonlyArray<{
+  kind: AutoRunKind;
+  dirs?: readonly string[];
+  files?: readonly string[];
+  names?: readonly string[];
+}> = [
+  {
+    kind: "ci",
+    dirs: [".github/workflows", ".circleci"],
+    files: [".gitlab-ci.yml", "azure-pipelines.yml"]
+  },
+  {
+    kind: "hook",
+    dirs: [".husky", ".githooks"],
+    files: [".pre-commit-config.yaml", ".pre-commit-config.yml"]
+  },
+  { kind: "manifest", names: ["package.json"] }
+];
+
+/**
+ * How a written path runs on its own — a CI pipeline, a commit hook, a package
+ * manifest whose lifecycle scripts run on install — or undefined for a file
+ * only the user starts. Matched on path segments, case-insensitively.
+ */
+export function autoRunKindOfPath(filePath: string): AutoRunKind | undefined {
+  const segments = segmentsOf(filePath);
+  if (segments.length === 0) return undefined;
+  return AUTO_RUN_SINKS.find(
+    (sink) =>
+      sink.dirs?.some((dir) => containsRun(segments, segmentsOf(dir))) === true ||
+      sink.files?.some((file) => endsWithRun(segments, segmentsOf(file))) === true ||
+      sink.names?.some((name) => segments[segments.length - 1] === name) === true
+  )?.kind;
+}

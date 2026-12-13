@@ -1,0 +1,93 @@
+/**
+ * What the whiteboard normalizer tells the model about how it READ an element
+ * that is on the board: a color it could not read (the kind's default was
+ * used instead), or a kind it had to guess from the words while the color
+ * could have meant either kind. These go to `dropped` — saved, but not as sent
+ * — so no reading is ever silent. Browser-safe (bundled into the editor core).
+ */
+
+import {
+  kindWasGuessed,
+  WHITEBOARD_MIND_MAP_FORM,
+  WHITEBOARD_MIND_NODE_OP
+} from "./whiteboard-shorthand.js";
+import {
+  isWhiteboardColor,
+  normalizeWhiteboardColor,
+  whiteboardContrast,
+  WHITEBOARD_COLOR_NAMES,
+  WHITEBOARD_DEFAULT_BOARD_COLOR,
+  type WhiteboardElement
+} from "./whiteboard-spec-types.js";
+
+type Raw = Record<string, unknown>;
+
+/** The color keys each kind reads (a shape's `color` is its `fill` by then). */
+const COLOR_KEYS: Partial<Record<WhiteboardElement["kind"], readonly string[]>> = {
+  text: ["color"],
+  sticky: ["color"],
+  stroke: ["color"],
+  card: ["color"],
+  shape: ["fill", "stroke", "textColor"]
+};
+
+/** Below this WCAG contrast a color on the board reads as paper, not as letters (the WCAG minimum for large text). */
+const INK_MIN_CONTRAST = 3; // @provenance external
+
+/** Colors the element was sent that the normalizer could not read. */
+function unreadColors(kind: WhiteboardElement["kind"], raw: Raw): string[] {
+  const unread = (COLOR_KEYS[kind] ?? [])
+    .map((key) => raw[key])
+    .filter(
+      (value): value is string =>
+        typeof value === "string" && value.trim().length > 0 && !isWhiteboardColor(value)
+    );
+  return [...new Set(unread)];
+}
+
+/**
+ * A text whose kind was guessed from its words (`{text, color}`) while its
+ * color could mean a note: a palette name that is one color as paper and
+ * another as ink ("green"), or a color too light to read as letters on the board.
+ */
+function guessedTextColorIsAmbiguous(element: WhiteboardElement, raw: Raw, paper: string): boolean {
+  if (element.kind !== "text" || !kindWasGuessed(raw)) return false;
+  if (typeof raw.color !== "string" || !isWhiteboardColor(raw.color)) return false;
+  const twoReadings =
+    normalizeWhiteboardColor(raw.color, "", "paper") !==
+    normalizeWhiteboardColor(raw.color, "", "ink");
+  return (
+    twoReadings ||
+    whiteboardContrast(
+      element.color,
+      normalizeWhiteboardColor(paper, WHITEBOARD_DEFAULT_BOARD_COLOR)
+    ) < INK_MIN_CONTRAST
+  );
+}
+
+/** `subject` (an element, the board) was sent a color the normalizer could not read. */
+export function unreadColorNote(subject: string, color: string): string {
+  return `${subject}: color ${JSON.stringify(color)} is not a board color, so the default was used — send ${WHITEBOARD_COLOR_NAMES.join("|")} or #rrggbb`;
+}
+
+/** Notes on how `raw` (the expanded input) was read into `element`, numbered like every element note. */
+export function readingNotes(
+  element: WhiteboardElement,
+  raw: Raw,
+  index: number,
+  paper = WHITEBOARD_DEFAULT_BOARD_COLOR
+): string[] {
+  const notes = unreadColors(element.kind, raw).map((color) =>
+    unreadColorNote(`element ${index + 1}`, color)
+  );
+  if (guessedTextColorIsAmbiguous(element, raw, paper)) {
+    // The forms the words could have meant: a note, or — for a tree of texts — ONE mind-map element (never a note per node).
+    notes.push(
+      `element ${index + 1}: no kind named, so this is plain text and its color inks the letters. ` +
+        `A note: {sticky:"…", color} — convert: {op:"update", id, kind:"sticky"}. ` +
+        `A mind map: ONE element ${WHITEBOARD_MIND_MAP_FORM} via {op:"add", frame, …}, then {op:"remove", id} these texts; ` +
+        `add a node: ${WHITEBOARD_MIND_NODE_OP}`
+    );
+  }
+  return notes;
+}

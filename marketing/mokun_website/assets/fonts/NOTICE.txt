@@ -1,0 +1,16 @@
+Fonts of the Mokun website — the same faces the Mokun apps use.
+
+TeX Gyre Pagella (pagella-*.woff2) — Latin subset of the TeX Gyre project's
+open Palatino clone (GUST e-Foundry, https://www.gust.org.pl/projects/e-foundry/tex-gyre).
+License: GUST Font License (GFL). Redistribution is permitted with this notice.
+
+Geist Sans (geist.woff2) — variable, by Vercel and basement.studio
+(https://github.com/vercel/geist-font). License: SIL Open Font License 1.1,
+see GEIST-LICENSE.txt.
+
+Icons: Phosphor Icons (https://phosphoricons.com), MIT License.
+
+Provider logos (assets/img/providers/) — the marks the Mokun apps show for each model
+provider (apps/tauri-gui/public/provider-icons). They are trademarks of their owners and
+only name the providers Mokun works with. The Gemini mark comes from svgstack.com, which
+asks for attribution; the variant page credits it in its footer.

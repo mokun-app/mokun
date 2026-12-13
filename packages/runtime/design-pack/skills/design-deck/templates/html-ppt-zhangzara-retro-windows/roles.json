@@ -1,0 +1,35 @@
+{
+  "colors": {
+    "#ffffff": "bg",
+    "#000000": "fg",
+    "#222222": "fg-2",
+    "#d4d0c8": "surface",
+    "#000080": "accent",
+    "#0000a0": "accent-hover",
+    "#1084d0": "accent-active",
+    "#008000": "success",
+    "#800000": "danger",
+    "#808000": "warn",
+    "#008080": "color-mix(in oklab, var(--success), var(--accent-active) 53%)",
+    "#c0c0c0": "color-mix(in oklab, var(--bg), var(--fg) 19%)",
+    "#808080": "color-mix(in oklab, var(--bg), var(--fg) 40%)",
+    "#404040": "color-mix(in oklab, var(--bg), var(--fg) 63%)",
+    "#a0a0a0": "color-mix(in oklab, var(--bg), var(--fg) 29%)",
+    "#f0f0f0": "color-mix(in oklab, var(--bg), var(--fg) 4%)",
+    "#555555": "muted",
+    "#505050": "color-mix(in oklab, var(--bg), var(--fg) 57%)"
+  },
+  "fonts": {
+    "MS Sans Serif": "body",
+    "VT323": "mono",
+    "Press Start 2P": "display"
+  },
+  "contexts": {
+    "table.retro-table th": {
+      "color": "system(oklch(from var(--fg) calc(l + 0.1 * sign(l - 0.5)) c h), fg-2)"
+    },
+    ".text-green": {
+      "var(--green-retro)": "system(color-mix(in oklab, var(--success), var(--fg) 65%), success)"
+    }
+  }
+}

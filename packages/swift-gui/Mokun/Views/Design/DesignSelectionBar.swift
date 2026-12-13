@@ -1,0 +1,126 @@
+import SwiftUI
+
+/// The selection bar over the page's frame: it follows the picked element (the page agent reports its box
+/// while the page scrolls or resizes), above it, below it when there is no room, always inside the frame.
+/// A collected selection gets its own bar at the box the agent reports for it, else along the page's bottom.
+/// The Design tab and the chat Canvas show the same bar.
+struct DesignSelectionBarLayer: View {
+    let store: any DesignSelectBarModel
+    let host: DesignPreviewHost
+    let display: DesignPreviewDisplay
+
+    @State private var barSize: CGSize = .zero
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            DesignElementJobTags(store: store, host: host, display: display)
+            barLayer
+        }
+    }
+
+    @ViewBuilder
+    private var barLayer: some View {
+        let content = DesignSelectionBarContent.of(
+            picked: store.select.picked, collectedCount: store.select.collectedCount, isTyping: store.edits.isTyping)
+        // An element a sentence is changing carries its tag instead of the bar.
+        if let content, !isTagged(content) {
+            let rect = host.selectionRect ?? (content.isCollection ? nil : store.select.pick?.rect)
+            let placement = DesignSelectionBarPlacement.origin(
+                of: rect, bar: barSize, bounds: display.frameSize, scale: display.scale)
+            bar(content)
+                .fixedSize()
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { barSize = $0 }
+                // Until it is measured the bar has no place to be.
+                .opacity(barSize == .zero ? 0 : 1)
+                .offset(x: placement.x, y: placement.y)
+        }
+    }
+
+    private func isTagged(_ content: DesignSelectionBarContent) -> Bool {
+        let selector = content.isCollection ? store.select.collected?.selector : store.select.picked?.anchor.selector
+        return selector.map { store.quickEdit.jobs.job(covering: $0) != nil } ?? false
+    }
+
+    @ViewBuilder
+    private func bar(_ content: DesignSelectionBarContent) -> some View {
+        switch content {
+        case .element(let grips, let hint):
+            if let picked = store.select.picked {
+                DesignSelectionBar(
+                    store: store, label: DesignElementName.plain(picked.anchor.label), grips: grips, hint: hint
+                )
+                .id(picked.anchor.selector)
+            }
+        case .collection(let count):
+            DesignCollectionBar(store: store, count: count)
+        }
+    }
+}
+
+/// The compact bar of one picked element: the grips of its kind, one sentence to change it, Comment. Changes
+/// apply as the user goes (`DesignEditStore`); nothing here confirms or cancels.
+struct DesignSelectionBar: View {
+    let store: any DesignSelectBarModel
+    let label: String
+    let grips: [DesignEditControl]
+    let hint: DesignSelectionBarContent.Hint?
+
+    /// The comment's text, held here so it survives closing the popover.
+    @State private var text = ""
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 6) {
+                if let picked = store.select.picked {
+                    let kind = DesignElementKind(picked)
+                    ForEach(grips, id: \.self) { grip in
+                        DesignSelectionBarGrip(control: grip, kind: kind, store: store.edits)
+                    }
+                    if !grips.isEmpty { DesignSelectionBarDivider() }
+                }
+                DesignSelectionBarSentence(store: store, pick: store.select.pick, onSent: { store.select.close() })
+                DesignSelectionBarDivider()
+                commentButton
+            }
+            .designSelectionBarChrome()
+            if let hint { hintLine(hint) }
+        }
+        .onExitCommand { store.select.close() }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Selected: \(label)")
+    }
+
+    private func hintLine(_ hint: DesignSelectionBarContent.Hint) -> some View {
+        Text(hint == .editText ? "Double-click to edit the text" : "")
+            .font(MokunType.chrome(MokunType.caption))
+            .foregroundStyle(MokunTheme.inkMuted)
+            .lineLimit(1)
+    }
+
+    // MARK: Comment
+
+    private var commentButton: some View {
+        MokunToolbarLabelButton(
+            title: MokunAction.designModeComment.label, systemImage: MokunAction.designModeComment.symbol,
+            isActive: store.select.isCommenting
+        ) {
+            if store.select.isCommenting { store.select.endComment() } else { store.select.beginComment() }
+        }
+        .popover(
+            isPresented: Binding(
+                get: { store.select.isCommenting },
+                set: { if !$0 { store.select.endComment() } }
+            ),
+            arrowEdge: .bottom
+        ) {
+            DesignCommentForm(
+                comments: store.comments,
+                text: $text,
+                save: { await store.comments.add(text: $0) },
+                onSaved: { store.select.close() }
+            )
+            .padding(12)
+            .frame(width: 320)
+        }
+    }
+}

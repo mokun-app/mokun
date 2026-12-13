@@ -1,0 +1,58 @@
+{
+  "colors": {
+    "#ffffff": "surface",
+    "#f7f7f8": "surface-warm",
+    "#f2f2f4": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#111216": "oklch(from var(--fg) l c h)",
+    "#55596a": "oklch(from var(--fg-2) l c h)",
+    "#8a8f9e": "oklch(from var(--muted) l c h)",
+    "#3b6cff": "accent",
+    "#7a5cff": "oklch(from var(--accent) l c calc(h + 17))",
+    "#ff5c8a": "oklch(from var(--accent) calc(l + 0.1) c calc(h + 97))",
+    "#1aaf6c": "success",
+    "#f5a524": "warn",
+    "#e0445a": "danger",
+    "#121828": "oklch(from var(--fg) l c h)",
+    "#eef2ff": "color-mix(in oklab, var(--bg), var(--accent) 7%)",
+    "#f5ecff": "oklch(from var(--accent) 0.95 0.03 calc(h + 17))",
+    "#ffeef5": "oklch(from var(--accent) 0.96 0.02 calc(h + 97))",
+    "#14161e": "color-mix(in oklab, var(--fg), var(--bg) 2%)",
+    "#e8ebf4": "color-mix(in oklab, var(--bg), var(--fg) 2%)",
+    "#0a0c12": "oklch(from var(--fg) calc(l - 0.05) c h)",
+    "#F0EAE0": "bg",
+    "#1a1a1a": "fg",
+    "#555555": "fg-2",
+    "#aaaaaa": "muted",
+    "#B5392A": "accent",
+    "#cec8be": "border",
+    "#111111": "oklch(from var(--fg) calc(l - 0.04) c h)",
+    "#666666": "color-mix(in oklab, var(--fg-2), var(--muted) 20%)",
+    "#bbbbbb": "color-mix(in oklab, var(--muted), var(--bg) 24%)",
+    "#999999": "color-mix(in oklab, var(--muted), var(--fg-2) 20%)",
+    "#888888": "color-mix(in oklab, var(--muted), var(--fg-2) 40%)",
+    "#7a766c": "color-mix(in oklab, var(--fg), var(--bg) 45%)",
+    "#e8a87c": "oklch(from var(--accent) 0.782 0.096 calc(h + 25))",
+    "#b3d1bc": "oklch(from var(--accent) 0.833 0.043 calc(h + 125))"
+  },
+  "fonts": {
+    "Inter": "body",
+    "Playfair Display": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".tpl-knowledge-arch-blueprint .kb-codebox": {
+      "#1a1a1a": "system(oklch(from var(--fg) min(l, 0.26) c h), fg)",
+      "#f0eae0": "system(oklch(from var(--bg) max(l, 0.93) c h), bg)"
+    },
+    ".tpl-knowledge-arch-blueprint .kb-codebox .cm": {
+      "#7a766c": "system(color-mix(in oklab, oklch(from var(--bg) max(l, 0.93) c h), oklch(from var(--fg) min(l, 0.26) c h) 52%), color-mix(in oklab, var(--fg), var(--bg) 45%))"
+    },
+    ".tpl-knowledge-arch-blueprint .kb-step.hero .kb-step-body": {
+      "#ffffff@88%": "fade(accent-on, 88%)"
+    },
+    ".tpl-knowledge-arch-blueprint .kb-step.hero .kb-step-title": {
+      "#ffffff": "system(accent-on, surface)"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "colors": {
+    "#f4ede0": "bg",
+    "#f9f3e7": "surface",
+    "#1f1c14": "fg",
+    "#7a7264": "muted",
+    "#d6cdb6": "border",
+    "#c14a2b": "accent",
+    "#406b3a": "success",
+    "#2f7d4a": "success",
+    "#b6422f": "danger"
+  },
+  "fonts": {
+    "DM Serif Display": "display",
+    "DM Serif Text": "body",
+    "IBM Plex Mono": "mono"
+  },
+  "contexts": {
+    "aside li .badge.gray": {
+      "color": "bg"
+    }
+  }
+}

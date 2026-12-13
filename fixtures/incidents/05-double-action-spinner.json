@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "double-action-spinner",
+  "incidentClass": "tool-lifecycle",
+  "description": "One action produced duplicate activity and a non-terminal spinner.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "behavior-asserted",
+    "assertions": [
+      "incident-behaviors.test.ts: duplicated lifecycle transitions project one finished ToolCallRecord (idempotent, L6)",
+      "tool-call-record.test.ts: projection unit coverage"
+    ]
+  }
+}

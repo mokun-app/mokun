@@ -1,0 +1,19 @@
+{
+  "$comment": "What the selection card calls a picked element: the label `tag · shown text` of the preview agent with its tag replaced by a plain word. Both clients keep the table (apps/tauri-gui/src/domain/design-element-name.ts, Mokun/ViewModels/DesignElementName.swift) and their tests pin it here; the words are translated in the catalogs. A tag that is not listed reads as `element`.",
+  "kinds": {
+    "heading": ["h1", "h2", "h3", "h4", "h5", "h6"],
+    "text": ["p", "blockquote"],
+    "button": ["button"],
+    "image": ["img", "picture", "svg"],
+    "link": ["a"]
+  },
+  "fallback": "element",
+  "labels": {
+    "heading": "Heading",
+    "text": "Text",
+    "button": "Button",
+    "image": "Image",
+    "link": "Web link",
+    "element": "Element"
+  }
+}

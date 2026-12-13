@@ -1,0 +1,35 @@
+{
+  "colors": {
+    "#FBFBFA": "bg",
+    "#F4F3F0": "surface-warm",
+    "#1A1A19": "fg",
+    "#555452": "fg-2",
+    "#828079": "muted",
+    "#E5E3DE": "border",
+    "#EFEDE8": "border-soft",
+    "#346538": "accent",
+    "#EDF3EC": "color-mix(in oklab, var(--bg), var(--accent) 9%)",
+    "#9F2F2D": "danger",
+    "#FDEBEC": "color-mix(in oklab, var(--bg), var(--danger) 9%)",
+    "#2A2A28": "color-mix(in oklab, var(--fg), var(--bg) 8%)"
+  },
+  "fonts": {
+    "Instrument Serif": "display",
+    "Inter Tight": "body",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".cover-slide .stamp": {
+      "color": "system(color-mix(in oklab, var(--accent), var(--fg) 75%), accent)",
+      "var(--accent-bg)": "system(color-mix(in oklab, var(--bg), var(--accent) 3%), color-mix(in oklab, var(--bg), var(--accent) 9%))"
+    },
+    ".delta": {
+      "color": "system(color-mix(in oklab, var(--accent), var(--fg) 75%), accent)",
+      "var(--accent-bg)": "system(color-mix(in oklab, var(--bg), var(--accent) 3%), color-mix(in oklab, var(--bg), var(--accent) 9%))"
+    },
+    ".delta.down": {
+      "color": "system(color-mix(in oklab, var(--danger), var(--fg) 75%), danger)",
+      "var(--accent-2-bg)": "system(color-mix(in oklab, var(--bg), var(--danger) 3%), color-mix(in oklab, var(--bg), var(--danger) 9%))"
+    }
+  }
+}

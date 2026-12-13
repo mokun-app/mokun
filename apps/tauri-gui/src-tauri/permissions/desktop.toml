@@ -1,0 +1,186 @@
+# Custom command scopes for the Mokun desktop shell.
+#
+# Every command is bound to the trusted main webview by
+# `capabilities/default.json`; preview webviews use a different label and
+# therefore receive none of these permissions. The native boundary validates
+# its own inputs — these grants control reachability, not authorization.
+#
+# Threat classification (TSEC-4):
+#   transport  — connect/execute/disconnect/stop and the browser pane's frame
+#                long poll (`read_browser_pane_frame`, raw bytes): authenticated
+#                channel to the owned runtime; no origin/token decisions from
+#                the renderer. `probe_workspace_runtimes` reads the activity of
+#                the shell's own runtimes of other workspaces (never a port or
+#                token to the renderer); `sleep_workspace_runtime` stops one of
+#                the shell's parked runtimes, matched by workspace, refused while
+#                a chat there runs.
+#                `speech_stream_open` / `speech_stream_cancel` forward the speech
+#                stream's chunked body as raw bytes and `speech_talk_audio` posts
+#                microphone PCM (raw body, <= 64 KiB) to the runtime's speech
+#                routes and `speech_dictate` posts one whole recording (raw body,
+#                <= 4 MiB) for its text (`speech_bridge.rs`): ids are checked for the runtime's id
+#                shape, host, port and token stay here. `microphone_list` /
+#                `microphone_start` / `microphone_stop` list and record the
+#                microphone through PipeWire on Linux (`audio_input.rs`): the
+#                renderer names a device only by a listed id, checked again
+#                before it reaches `pw-record`.
+#   files      — picker grants, workspace leases, project document/read-only
+#                grants, design-system import grants, chat attachment picker/drop grants
+#                (`chat_attachments.rs`), opener/reveal: every filesystem path is resolved from
+#                a Rust-side grant or native lease; one-shot consumption. The
+#                export save dialog (`save_text_file`, `save_binary_file`, `save_pdf_file`,
+#                skill/backup/setup export, `save_managed_file_copy` — its
+#                source passes the `open_managed_path` root check) is the writer
+#                whose destination is user-authored in the dialog; a setup preview re-issues one
+#                `Open` grant for the same file for its import (`setup_share.rs`). The import-from-another-assistant
+#                picker opens the dialog itself and forwards `previewImport {paths}` with the
+#                picked paths, which stay on the Rust side (`import_assistants.rs`).
+#   preview    — scoped artifact bytes/handles, registered per session+path.
+#                `stage_media_stream` registers a Canvas recording (audio /
+#                video formats, the `open_managed_path` root check) under an
+#                unguessable token the `mokun-media:` scheme serves in byte
+#                ranges to the main webview only (`media_stream.rs`).
+#                `stage_design_preview` registers one design page (connection,
+#                chat, page ref) under an unguessable token; `mokun-design:`
+#                proxies that page's own folder to the runtime artifact route
+#                for the main webview only, every answer `sandbox allow-scripts`
+#                (`design_preview.rs`).
+#   credentials— named product secrets via the OS store; values never persist
+#                in renderer state.
+#   desktop    — read-only capability report and launch flags (`get_launch_flags`); the backdrop's
+#                light / dark tint (`set_window_ground_theme`: one bool, main window only, no
+#                effect unless the shell turned the backdrop on); the Windows system menu of the
+#                frameless main window (`show_window_system_menu`: one bool, cursor or
+#                top-left anchor, main window only); the start screen's project list
+#                (`list_chat_project_recents`) reads the runtime-owned chat
+#                project index, never writes it, and takes no renderer input.
+#   companion  — start/stop the iOS companion runtime (`gui run --companion`)
+#                with fixed argv; bind scope and port come from native prefs
+#                the user set; pairing offers, the device list and revocation
+#                go to the runtime's pinned-certificate admin routes with the
+#                per-start token, which never leaves the shell; the pairing
+#                link is returned solely by the explicit copy command
+#                (`companion_pairing_link`).
+#   tray       — tray menu + keep-alive facts from the webview (`tray_update`: a
+#                bounded, already-localized payload; clicks return as the
+#                `tray-action` event), the tray mode report (`tray_status`) and
+#                the "start at login" setting (`autostart_status` / `autostart_set`)
+#                and the answer to the quit question the shell asks while scheduled
+#                agents would stop (`tray_quit` / `tray_quit_cancel`).
+#                No paths, no process control beyond the window's own close behaviour.
+#   timezone   — `set_host_time_zone`: the IANA zone the webview reports, sent as a
+#                header on runtime requests so schedules fire in the person's zone.
+#                Takes a short name, validated for header safety; returns whether kept.
+#   deeplink   — `mokun://` links from outside the app: `take_pending_deep_links`
+#                drains the URL texts that arrived before the webview listened
+#                (later ones are the `deep-link-url` event). Takes no input and
+#                only returns text; the webview parses it, asks the user and the
+#                runtime decides.
+#   update     — `app_update_status` / `app_update_check` / `app_update_restart`: the
+#                in-app updater of a `mokun-setup` install. No input; the feed URL
+#                comes from the install's own state file and every manifest is
+#                checked against the release key compiled into the shell. Restart
+#                only starts the install's own setup program with fixed argv.
+# A new command must be added here (or denied by omission) AND recorded with a
+# threat class; `command_permissions_test.rs` fails the build on drift.
+
+[default]
+description = "Mokun desktop shell commands (runtime transport, previews, credentials)."
+permissions = [
+  "allow-connect-runtime",
+  "allow-execute-runtime-action",
+  "allow-cancel-runtime-action",
+  "allow-read-browser-pane-frame",
+  "allow-speech-stream-open",
+  "allow-speech-stream-cancel",
+  "allow-speech-talk-audio",
+  "allow-speech-dictate",
+  "allow-microphone-list",
+  "allow-microphone-start",
+  "allow-microphone-stop",
+  "allow-disconnect-runtime",
+  "allow-stop-runtime",
+  "allow-get-desktop-capabilities",
+  "allow-set-window-ground-theme",
+  "allow-show-window-system-menu",
+  "allow-app-update-status",
+  "allow-app-update-check",
+  "allow-app-update-restart",
+  "allow-get-launch-flags",
+  "allow-show-file-picker",
+  "allow-save-text-file",
+  "allow-save-binary-file",
+  "allow-open-source-licenses-info",
+  "allow-open-source-licenses-chunk",
+  "allow-open-source-licenses-search",
+  "allow-save-pdf-file",
+  "allow-open-selected-path",
+  "allow-install-skill-from-grant",
+  "allow-export-skill-to-save-dialog",
+  "allow-export-mokun-backup-to-save-dialog",
+  "allow-import-mokun-backup-from-grant",
+  "allow-export-setup-bundle-to-save-dialog",
+  "allow-preview-setup-bundle-from-grant",
+  "allow-import-setup-bundle-from-grant",
+  "allow-preview-import-from-picker",
+  "allow-forget-import-paths",
+  "allow-attach-project-document-from-grant",
+  "allow-attach-project-read-only-path-from-grant",
+  "allow-get-folder-index-plan-from-grant",
+  "allow-import-design-system-from-grant",
+  "allow-prepare-design-system-setup-from-grants",
+  "allow-prepare-design-handoff-into-workspace",
+  "allow-link-design-repository",
+  "allow-set-working-folder-from-grant",
+  "allow-show-chat-attachment-picker",
+  "allow-attach-chat-file-from-grant",
+  "allow-attach-brief-file-from-grant",
+  "allow-add-project-library-file-from-grant",
+  "allow-answer-browser-file-prompt",
+  "allow-open-external-url",
+  "allow-stage-mcp-app-view",
+  "allow-release-mcp-app-view",
+  "allow-stage-design-preview",
+  "allow-release-design-preview",
+  "allow-stage-media-stream",
+  "allow-release-media-stream",
+  "allow-prepare-chat-workspace",
+  "allow-list-recent-workspaces",
+  "allow-set-keep-alive-workspaces",
+  "allow-probe-workspace-runtimes",
+  "allow-sleep-workspace-runtime",
+  "allow-background-chat-status",
+  "allow-background-chat-action",
+  "allow-list-chat-project-recents",
+  "allow-open-recent-workspace",
+  "allow-remove-recent-workspace",
+  "allow-reveal-workspace",
+  "allow-open-managed-path",
+  "allow-save-managed-file-copy",
+  "allow-save-artifact-export",
+  "allow-cancel-artifact-export",
+  "allow-prepare-artifact-preview",
+  "allow-read-artifact-preview",
+  "allow-close-artifact-preview",
+  "allow-credential-status",
+  "allow-set-credential",
+  "allow-clear-credential",
+  "allow-companion-status",
+  "allow-companion-set-enabled",
+  "allow-companion-set-port",
+  "allow-companion-set-network-access",
+  "allow-companion-new-pairing",
+  "allow-companion-revoke-device",
+  "allow-companion-revoke-all",
+  "allow-companion-set-allow-code-chats",
+  "allow-companion-pairing-link",
+  "allow-set-host-time-zone",
+  "allow-tray-update",
+  "allow-tray-status",
+  "allow-tray-quit",
+  "allow-tray-quit-cancel",
+  "allow-tray-set-unsaved",
+  "allow-autostart-status",
+  "allow-autostart-set",
+  "allow-take-pending-deep-links",
+]

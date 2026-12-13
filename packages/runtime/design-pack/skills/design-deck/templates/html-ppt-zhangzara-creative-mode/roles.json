@@ -1,0 +1,56 @@
+{
+  "colors": {
+    "#efe9d9": "bg",
+    "#e4dcc4": "color-mix(in oklab, var(--bg), var(--fg) 7%)",
+    "#0f0f0f": "fg",
+    "#2a2a2a": "fg-2",
+    "#1f8a4c": "accent",
+    "#136636": "accent-hover",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#f06ca8": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)",
+    "#d14e8b": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.156) calc(c * 2.20) calc(h - 161)), var(--bg) 40%)",
+    "#e85a1f": "color-mix(in oklab, oklch(from var(--accent) calc(l - 0.106) calc(c * 2.28) calc(h - 115)), var(--bg) 40%)",
+    "#f5c518": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.220) calc(c * 1.99) calc(h - 62)), var(--bg) 40%)",
+    "#fbd0e3": "color-mix(in oklab, oklch(from var(--accent) calc(l + 0.317) calc(c * 0.70) calc(h - 172)), var(--bg) 40%)"
+  },
+  "fonts": {
+    "Archivo Black": "display",
+    "Space Grotesk": "body",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".s7 .badge": {
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.220) calc(c * 1.99) calc(h - 62)), var(--bg) 40%)), fg)"
+    },
+    ".s3 .c2": {
+      "--ink": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)), fg)",
+      "--ink-2": "system(color-mix(in srgb, color(from color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 85%, transparent), fg-2)",
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)), fg)"
+    },
+    ".s6 .s-2": {
+      "--ink": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)), fg)",
+      "--ink-2": "system(color-mix(in srgb, color(from color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 85%, transparent), fg-2)",
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)), fg)"
+    },
+    ".s6 .s-3": {
+      "--ink": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.220) calc(c * 1.99) calc(h - 62)), var(--bg) 40%)), fg)",
+      "--ink-2": "system(color-mix(in srgb, color(from color-mix(in oklab, oklch(from var(--accent) calc(l + 0.220) calc(c * 1.99) calc(h - 62)), var(--bg) 40%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 85%, transparent), fg-2)",
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.220) calc(c * 1.99) calc(h - 62)), var(--bg) 40%)), fg)"
+    },
+    ".s4 .b1": {
+      "--ink": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)), fg)",
+      "--ink-2": "system(color-mix(in srgb, color(from color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 85%, transparent), fg-2)",
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)), fg)"
+    },
+    ".s4 .b2": {
+      "--ink": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.220) calc(c * 1.99) calc(h - 62)), var(--bg) 40%)), fg)",
+      "--ink-2": "system(color-mix(in srgb, color(from color-mix(in oklab, oklch(from var(--accent) calc(l + 0.220) calc(c * 1.99) calc(h - 62)), var(--bg) 40%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 85%, transparent), fg-2)",
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l + 0.220) calc(c * 1.99) calc(h - 62)), var(--bg) 40%)), fg)"
+    },
+    ".s7 .table .row .col-pink": {
+      "--ink": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)), fg)",
+      "--ink-2": "system(color-mix(in srgb, color(from color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 85%, transparent), fg-2)",
+      "color": "system(on(color-mix(in oklab, oklch(from var(--accent) calc(l - 0.004) calc(c * 2.18) calc(h - 161)), var(--bg) 40%)), fg)"
+    }
+  }
+}

@@ -1,0 +1,308 @@
+import { execFileSync } from "node:child_process";
+import { access, mkdir, readFile, symlink, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+import {
+  discardWorkspaceGitFile,
+  discardWorkspaceGitHunk,
+  loadWorkspaceGitChanges,
+  untrackedPatch
+} from "./workspace-git-inspector.js";
+import { validateHunkBody } from "./workspace-git-hunk.js";
+import { makeTempDir } from "@mokun/core/test-support";
+
+describe("discardWorkspaceGitHunk", () => {
+  it("refuses a body that carries its own file header", async () => {
+    const root = await makeTempDir("mokun-git-");
+    const body =
+      "@@ -1,1 +1,1 @@\n-a\n+b\ndiff --git a/../x b/../x\n--- a/../x\n+++ b/../x\n@@ -1 +1 @@\n-a\n+b\n";
+    const result = await discardWorkspaceGitHunk(root, "a.txt", body);
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("hunks only");
+  });
+
+  it("refuses an oversized body and applies a well-formed hunk", async () => {
+    const root = await makeTempDir("mokun-git-");
+    expect((await discardWorkspaceGitHunk(root, "a.txt", "x".repeat(2_000_000))).error).toContain(
+      "too large"
+    );
+    expect(validateHunkBody("@@ -1,2 +1,2 @@\n ctx\n-old\n+new\n")).toBeNull();
+    expect(validateHunkBody("@@ -1 +1 @@\n-old\n+new")).toBeNull();
+    expect(validateHunkBody("@@ -1,3 +1,3 @@\n-old\n+new")).toContain("ends inside");
+  });
+});
+
+describe("discardWorkspaceGitFile", () => {
+  it("refuses to delete untracked files outside the workspace", async () => {
+    const workspaceRoot = await makeTempDir("mokun-git-");
+    const outsideDir = await makeTempDir("mokun-outside-");
+    const outsideFile = path.join(outsideDir, "secret.txt");
+    await writeFile(outsideFile, "keep me", "utf8");
+
+    const result = await discardWorkspaceGitFile(
+      workspaceRoot,
+      path.join("..", path.basename(outsideDir), "secret.txt"),
+      true
+    );
+
+    expect(result.success).toBe(false);
+    await expect(access(outsideFile)).resolves.toBeUndefined();
+  });
+
+  it("refuses to delete an untracked file reached through a symlink out of the workspace", async () => {
+    const workspaceRoot = await makeTempDir("mokun-git-");
+    const outsideDir = await makeTempDir("mokun-outside-");
+    const outsideFile = path.join(outsideDir, "secret.txt");
+    await writeFile(outsideFile, "keep me", "utf8");
+    await symlink(outsideDir, path.join(workspaceRoot, "linked"));
+
+    const result = await discardWorkspaceGitFile(workspaceRoot, "linked/secret.txt", true);
+
+    expect(result.success).toBe(false);
+    await expect(access(outsideFile)).resolves.toBeUndefined();
+  });
+});
+
+function gitSync(cwd: string, ...args: string[]): void {
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], {
+    cwd,
+    stdio: "ignore"
+  });
+}
+
+describe("loadWorkspaceGitChanges", () => {
+  async function repoWithChanges(): Promise<string> {
+    const repo = await makeTempDir("mokun-git-changes-");
+    gitSync(repo, "init", "-q", "-b", "main");
+    for (let i = 0; i < 8; i += 1) await writeFile(path.join(repo, `f${i}.txt`), "one\n", "utf8");
+    gitSync(repo, "add", ".");
+    gitSync(repo, "commit", "-q", "-m", "init");
+    for (let i = 0; i < 8; i += 1) await writeFile(path.join(repo, `f${i}.txt`), "two\n", "utf8");
+    await writeFile(path.join(repo, "new.txt"), "fresh\n", "utf8");
+    return repo;
+  }
+
+  it("answers every changed file in status order with its patch and a revision", async () => {
+    const repo = await repoWithChanges();
+    const result = await loadWorkspaceGitChanges(repo);
+    if (!result.success || "unchanged" in result) throw new Error("expected a full answer");
+    expect(result.files.map((file) => file.path)).toEqual([
+      "f0.txt",
+      "f1.txt",
+      "f2.txt",
+      "f3.txt",
+      "f4.txt",
+      "f5.txt",
+      "f6.txt",
+      "f7.txt",
+      "new.txt"
+    ]);
+    expect(result.files[0]?.patch).toContain("+two");
+    expect(result.files[0]).toMatchObject({ insertions: 1, deletions: 1, isUntracked: false });
+    expect(result.files[8]).toMatchObject({ insertions: 1, isUntracked: true });
+    expect(result.revision).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("answers unchanged without patches while the tree is the same", async () => {
+    const repo = await repoWithChanges();
+    const first = await loadWorkspaceGitChanges(repo);
+    if (!first.success) throw new Error("expected success");
+    const second = await loadWorkspaceGitChanges(repo, first.revision);
+    expect(second).toEqual({
+      success: true,
+      repo: true,
+      unchanged: true,
+      revision: first.revision
+    });
+  });
+
+  it("answers in full again after an edit that keeps the line counts", async () => {
+    const repo = await repoWithChanges();
+    const first = await loadWorkspaceGitChanges(repo);
+    if (!first.success) throw new Error("expected success");
+    await writeFile(path.join(repo, "f3.txt"), "twoo\n", "utf8");
+    const second = await loadWorkspaceGitChanges(repo, first.revision);
+    if (!second.success || "unchanged" in second) throw new Error("expected a full answer");
+    expect(second.revision).not.toBe(first.revision);
+    expect(second.files.find((file) => file.path === "f3.txt")?.patch).toContain("+twoo");
+  });
+});
+
+describe("loadWorkspaceGitChanges with awkward paths", () => {
+  async function awkwardRepo(): Promise<string> {
+    const repo = await makeTempDir("mokun-git-awkward-");
+    gitSync(repo, "init", "-q", "-b", "main");
+    await writeFile(path.join(repo, "tracked doc.md"), "one\n", "utf8");
+    await writeFile(path.join(repo, "Größe.txt"), "one\n", "utf8");
+    gitSync(repo, "add", ".");
+    gitSync(repo, "commit", "-q", "-m", "init");
+    return repo;
+  }
+
+  it("reports names with spaces and non-ASCII letters verbatim, with patches and counts", async () => {
+    const repo = await awkwardRepo();
+    await writeFile(path.join(repo, "tracked doc.md"), "two\n", "utf8");
+    await writeFile(path.join(repo, "Größe.txt"), "two\nthree\n", "utf8");
+    await writeFile(path.join(repo, "a b.md"), "fresh\n", "utf8");
+    await writeFile(path.join(repo, "Grüße.md"), "neu\n", "utf8");
+    const result = await loadWorkspaceGitChanges(repo);
+    if (!result.success || "unchanged" in result) throw new Error("expected a full answer");
+    const byPath = new Map(result.files.map((file) => [file.path, file]));
+    expect([...byPath.keys()].sort()).toEqual(
+      ["Größe.txt", "Grüße.md", "a b.md", "tracked doc.md"].sort()
+    );
+    expect(byPath.get("tracked doc.md")).toMatchObject({ insertions: 1, deletions: 1 });
+    expect(byPath.get("tracked doc.md")?.patch).toContain("+two");
+    expect(byPath.get("Größe.txt")).toMatchObject({ insertions: 2, deletions: 1 });
+    expect(byPath.get("a b.md")?.patch).toContain("+fresh");
+    expect(byPath.get("Grüße.md")?.patch).toContain("+neu");
+  });
+
+  it("sees an in-place edit of an untracked file inside a new directory", async () => {
+    const repo = await awkwardRepo();
+    await mkdir(path.join(repo, "notes dir"));
+    await writeFile(path.join(repo, "notes dir", "Grüße.md"), "aaaa\n", "utf8");
+    const first = await loadWorkspaceGitChanges(repo);
+    if (!first.success || "unchanged" in first) throw new Error("expected a full answer");
+    expect(first.files.map((file) => file.path)).toEqual(["notes dir/Grüße.md"]);
+    await writeFile(path.join(repo, "notes dir", "Grüße.md"), "bbbb\n", "utf8");
+    const second = await loadWorkspaceGitChanges(repo, first.revision);
+    if (!second.success || "unchanged" in second) throw new Error("expected a full answer");
+    expect(second.revision).not.toBe(first.revision);
+  });
+
+  it("names renames by their new path and keeps workspace-relative paths from a subfolder", async () => {
+    const repo = await awkwardRepo();
+    gitSync(repo, "mv", "tracked doc.md", "renamed doc.md");
+    await mkdir(path.join(repo, "sub"));
+    await writeFile(path.join(repo, "sub", "inner.txt"), "x\n", "utf8");
+    const result = await loadWorkspaceGitChanges(path.join(repo, "sub"));
+    if (!result.success || "unchanged" in result) throw new Error("expected a full answer");
+    expect(result.files.map((file) => file.path).sort()).toEqual(
+      ["../renamed doc.md", "inner.txt"].sort()
+    );
+  });
+});
+
+describe("discardWorkspaceGitFile directories", () => {
+  async function repoWithDirs(): Promise<string> {
+    const repo = await makeTempDir("mokun-git-discard-");
+    gitSync(repo, "init", "-q", "-b", "main");
+    await mkdir(path.join(repo, "src"));
+    await writeFile(path.join(repo, "src", "a.ts"), "x\n", "utf8");
+    gitSync(repo, "add", ".");
+    gitSync(repo, "commit", "-q", "-m", "init");
+    return repo;
+  }
+
+  it("removes an untracked directory with its contents", async () => {
+    const repo = await repoWithDirs();
+    await mkdir(path.join(repo, "scratch", "deep"), { recursive: true });
+    await writeFile(path.join(repo, "scratch", "deep", "n.txt"), "n\n", "utf8");
+    const result = await discardWorkspaceGitFile(repo, "scratch", true);
+    expect(result).toEqual({ success: true });
+    await expect(access(path.join(repo, "scratch"))).rejects.toThrow();
+  });
+
+  it("refuses a directory that holds tracked files, the root and .git", async () => {
+    const repo = await repoWithDirs();
+    for (const target of ["src", ".", ".git"]) {
+      const result = await discardWorkspaceGitFile(repo, target, true);
+      expect(result.success).toBe(false);
+    }
+    await expect(access(path.join(repo, "src", "a.ts"))).resolves.toBeUndefined();
+    await expect(access(path.join(repo, ".git"))).resolves.toBeUndefined();
+  });
+});
+
+describe("repo verdict", () => {
+  async function repoWithEdit(): Promise<string> {
+    const repo = await makeTempDir("mokun-git-target-");
+    gitSync(repo, "init", "-q", "-b", "main");
+    await writeFile(path.join(repo, "a.txt"), "one\n", "utf8");
+    gitSync(repo, "add", ".");
+    gitSync(repo, "commit", "-q", "-m", "init");
+    await writeFile(path.join(repo, "a.txt"), "two\n", "utf8");
+    return repo;
+  }
+
+  it("answers repo:false with no files for a folder outside any work tree", async () => {
+    const plain = await makeTempDir("mokun-no-repo-");
+    expect(await loadWorkspaceGitChanges(plain)).toEqual({
+      success: true,
+      repo: false,
+      files: [],
+      revision: ""
+    });
+  });
+
+  it("marks a repository answer repo:true", async () => {
+    const repo = await repoWithEdit();
+    expect(await loadWorkspaceGitChanges(repo)).toMatchObject({ success: true, repo: true });
+  });
+
+  it("discards a file edit", async () => {
+    const repo = await repoWithEdit();
+    const result = await discardWorkspaceGitFile(repo, "a.txt", false);
+    expect(result).toEqual({ success: true });
+    await expect(readFile(path.join(repo, "a.txt"), "utf8")).resolves.toBe("one\n");
+  });
+});
+
+describe("untrackedPatch", () => {
+  /** git's own patch for a new file, from the first hunk or binary line on. */
+  function gitBody(repo: string, rel: string): string {
+    let out = "";
+    try {
+      execFileSync("git", ["diff", "--no-index", "--color=never", "--", "/dev/null", rel], {
+        cwd: repo,
+        encoding: "utf8"
+      });
+    } catch (error) {
+      out = (error as { stdout: string }).stdout;
+    }
+    const lines = out.split("\n");
+    const from = lines.findIndex((line) => line.startsWith("@@") || line.startsWith("Binary"));
+    return from < 0 ? "" : lines.slice(from).join("\n");
+  }
+
+  function body(patch: string): string {
+    const lines = patch.split("\n");
+    const from = lines.findIndex((line) => line.startsWith("@@") || line.startsWith("Binary"));
+    return from < 0 ? "" : lines.slice(from).join("\n");
+  }
+
+  it("prints the hunk git prints, without a process per file", async () => {
+    const repo = await makeTempDir("mokun-untracked-patch-");
+    const cases: Record<string, string | Buffer> = {
+      "plain.txt": "one\ntwo\n",
+      "single.txt": "only\n",
+      "no-newline.txt": "a\nb",
+      "crlf.txt": "a\r\nb\r\n",
+      "umlaut.md": "Grüße\n",
+      "empty.txt": "",
+      "blob.bin": Buffer.from([0x50, 0x00, 0x01, 0x02])
+    };
+    for (const [name, content] of Object.entries(cases)) {
+      await writeFile(path.join(repo, name), content);
+    }
+    for (const name of Object.keys(cases)) {
+      expect(body(await untrackedPatch(repo, name)), name).toBe(gitBody(repo, name));
+    }
+    expect(await untrackedPatch(repo, "plain.txt")).toContain("--- a/plain.txt\n+++ b/plain.txt\n");
+  });
+
+  it("joins a poll that arrives while the same load runs", async () => {
+    const repo = await makeTempDir("mokun-untracked-join-");
+    gitSync(repo, "init", "-q", "-b", "main");
+    await writeFile(path.join(repo, "a.txt"), "x\n", "utf8");
+    const first = loadWorkspaceGitChanges(repo);
+    const second = loadWorkspaceGitChanges(repo);
+    expect(second).toBe(first);
+    await first;
+    const third = loadWorkspaceGitChanges(repo);
+    expect(third).not.toBe(first);
+    await third;
+  });
+});

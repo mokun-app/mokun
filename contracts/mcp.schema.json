@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mokun.app/schemas/mcp.schema.json",
+  "title": "Mokun MCP Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "servers"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "transport", "enabled", "timeoutMs"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transport": {
+            "type": "string",
+            "enum": ["stdio", "sse", "streamable-http"],
+            "description": "sse is legacy: existing mcp.json entries still load; new writes must use streamable-http (offramp through 2026-11-27)."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300000
+          },
+          "command": {
+            "type": "string"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string"
+          },
+          "env": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "oauth": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "grantType": {
+                "type": "string",
+                "enum": ["authorization_code", "client_credentials"]
+              },
+              "clientId": { "type": "string" },
+              "clientSecret": { "type": "string" },
+              "clientMetadataUrl": {
+                "type": "string",
+                "description": "https URL of a Client ID Metadata Document (CIMD), used as the client id when the authorization server supports it."
+              },
+              "scope": { "type": "string" },
+              "callbackPort": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65535,
+                "description": "Pin the loopback OAuth callback port for authorization servers that accept exactly one exact redirect URI (register http://127.0.0.1:<port>/callback there)."
+              }
+            }
+          },
+          "disabledTools": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Raw MCP tool names to hide from the model. New tools stay enabled until listed here."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "transport": {
+                  "const": "stdio"
+                }
+              }
+            },
+            "then": {
+              "required": ["command"],
+              "not": {
+                "required": ["url"]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "transport": {
+                  "enum": ["sse", "streamable-http"]
+                }
+              }
+            },
+            "then": {
+              "required": ["url"],
+              "not": {
+                "required": ["command"]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

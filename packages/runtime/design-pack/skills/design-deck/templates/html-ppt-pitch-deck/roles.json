@@ -1,0 +1,46 @@
+{
+  "colors": {
+    "#ffffff": "surface",
+    "#f7f7f8": "surface-warm",
+    "#f2f2f4": "color-mix(in oklab, var(--bg), var(--fg) 5%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)",
+    "#111216": "oklch(from var(--fg) l c h)",
+    "#55596a": "oklch(from var(--fg-2) l c h)",
+    "#8a8f9e": "oklch(from var(--muted) l c h)",
+    "#3b6cff": "accent",
+    "#7a5cff": "oklch(from var(--accent) l c calc(h + 17))",
+    "#ff5c8a": "oklch(from var(--accent) calc(l + 0.1) c calc(h + 97))",
+    "#1aaf6c": "success",
+    "#f5a524": "warn",
+    "#e0445a": "danger",
+    "#121828": "oklch(from var(--fg) l c h)",
+    "#eef2ff": "color-mix(in oklab, var(--bg), var(--accent) 7%)",
+    "#f5ecff": "oklch(from var(--accent) 0.95 0.03 calc(h + 17))",
+    "#ffeef5": "oklch(from var(--accent) 0.96 0.02 calc(h + 97))",
+    "#14161e": "color-mix(in oklab, var(--fg), var(--bg) 2%)",
+    "#e8ebf4": "color-mix(in oklab, var(--bg), var(--fg) 2%)",
+    "#0a0c12": "oklch(from var(--fg) calc(l - 0.05) c h)",
+    "#f6f7fb": "surface-warm",
+    "#f2f4fa": "color-mix(in oklab, var(--surface-warm), var(--fg) 2%)",
+    "#14193c": "oklch(from var(--fg) l c h)",
+    "#0d1130": "fg",
+    "#4a5070": "fg-2",
+    "#8a90ad": "muted",
+    "#3b5bff": "accent",
+    "#7a46ff": "oklch(from var(--accent) 0.568 0.254 calc(h + 20))",
+    "#d94cff": "oklch(from var(--accent) 0.682 0.266 calc(h + 50))",
+    "#eef1ff": "color-mix(in oklab, var(--bg), var(--accent) 7%)",
+    "#f4edff": "oklch(from var(--accent) 0.957 0.025 calc(h + 35))",
+    "#fbedff": "oklch(from var(--accent) 0.962 0.028 calc(h + 51))"
+  },
+  "fonts": {
+    "Inter": "body",
+    "Playfair Display": "display",
+    "JetBrains Mono": "mono"
+  },
+  "contexts": {
+    ".pill": {
+      "var(--text-2)": "system(on(color-mix(in oklab, var(--bg), var(--fg) 5%)), fg-2)"
+    }
+  }
+}

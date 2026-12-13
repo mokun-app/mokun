@@ -1,0 +1,92 @@
+/* Rosé Pine design tokens — values from https://github.com/rose-pine/palette (MIT) at 92af52b; arranged into Mokun's token roles. */
+
+:root {
+  --bg: #faf4ed;
+  --surface: #fffaf3;
+  --surface-warm: #f2e9e1;
+
+  --fg: #575279;
+  --fg-2: var(--fg);
+  --muted: #797593;
+  --meta: #9893a5;
+
+  --border: #cecacd;
+  --border-soft: #dfdad9;
+
+  --accent: #907aa9;
+  --accent-on: #fffaf3;
+  --accent-hover: color-mix(in oklab, var(--accent), var(--fg) 14%);
+  --accent-active: color-mix(in oklab, var(--accent), var(--fg) 24%);
+
+  --success: #286983;
+  --warn: #ea9d34;
+  --danger: #b4637a;
+
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 48px;
+  --text-4xl: 72px;
+  --leading-body: 1.65;
+  --leading-tight: 1.15;
+  --tracking-display: -0.02em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+  --section-y-desktop: 112px;
+  --section-y-tablet: 72px;
+  --section-y-phone: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 8px 24px rgba(87, 82, 121, 0.12);
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #907aa9, transparent 55%);
+
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  --container-max: 1080px;
+  --container-gutter-desktop: 32px;
+  --container-gutter-tablet: 24px;
+  --container-gutter-phone: 20px;
+}
+
+[data-theme="dark"] {
+  --bg: #191724;
+  --surface: #1f1d2e;
+  --surface-warm: #26233a;
+  --fg: #e0def4;
+  --muted: #908caa;
+  --meta: #6e6a86;
+  --border: #524f67;
+  --border-soft: #403d52;
+  --accent: #c4a7e7;
+  --accent-on: #191724;
+  --accent-hover: color-mix(in oklab, var(--accent), var(--fg) 14%);
+  --accent-active: color-mix(in oklab, var(--accent), var(--fg) 24%);
+  --success: #9ccfd8;
+  --warn: #f6c177;
+  --danger: #eb6f92;
+  --elev-raised: 0 8px 24px rgba(25, 23, 36, 0.7);
+  --focus-ring: 0 0 0 3px color-mix(in oklab, #c4a7e7, transparent 55%);
+}

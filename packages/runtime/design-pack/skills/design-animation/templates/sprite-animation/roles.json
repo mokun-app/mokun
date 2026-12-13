@@ -1,0 +1,27 @@
+{
+  "colors": {
+    "#f5efe2": "bg",
+    "#ede4d0": "surface",
+    "#181612": "fg",
+    "#6f6a60": "muted",
+    "#d92b1c": "accent",
+    "#f7c95b": "warn",
+    "#3b6b3b": "success",
+    "#ff6b5e": "color-mix(in oklab, var(--accent), var(--bg) 30%)",
+    "#1a1614": "color-mix(in oklab, var(--fg), var(--bg) 3%)",
+    "#1a1816": "color-mix(in oklab, var(--fg), var(--bg) 3%)",
+    "#785a28": "color-mix(in oklab, var(--muted), var(--accent) 10%)",
+    "#000000": "oklch(from var(--fg) 0 0 h)"
+  },
+  "fonts": {
+    "DM Serif Display": "display",
+    "Noto Serif JP": "display",
+    "IBM Plex Mono": "mono",
+    "-apple-system": "body"
+  },
+  "contexts": {
+    ".ribbon-track .tick .note": {
+      "#f5efe2@55%": "fade(bg, 55%)"
+    }
+  }
+}

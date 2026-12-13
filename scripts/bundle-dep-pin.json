@@ -1,0 +1,296 @@
+{
+  "generatedAt": "2026-12-07T13:03:39.238Z",
+  "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
+  "node": {
+    "version": "v26.13.1",
+    "targets": {
+      "aarch64-apple-darwin": {
+        "asset": "node-v26.13.1-darwin-arm64.tar.xz",
+        "sha256": "af6202f5370a3a5209e85dc543758dfd9f44c8726626a236730cd603a67a8559",
+        "binaryPath": "node-v26.13.1-darwin-arm64/bin/node"
+      },
+      "x86_64-unknown-linux-gnu": {
+        "asset": "node-v26.13.1-linux-x64.tar.xz",
+        "sha256": "5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864",
+        "binaryPath": "node-v26.13.1-linux-x64/bin/node"
+      },
+      "aarch64-unknown-linux-gnu": {
+        "asset": "node-v26.13.1-linux-arm64.tar.xz",
+        "sha256": "89e1853138db51e8b82d3e98ba9c0d3f2956a28e5e55ea1b7e12d25aae92d5dd",
+        "binaryPath": "node-v26.13.1-linux-arm64/bin/node"
+      },
+      "x86_64-pc-windows-msvc": {
+        "asset": "node-v26.13.1-win-x64.zip",
+        "sha256": "e2edda75bfb089654705cf65a13b58933bfd5f57148e8ebda916f58a2474f1f7",
+        "binaryPath": "node-v26.13.1-win-x64/node.exe"
+      },
+      "aarch64-pc-windows-msvc": {
+        "asset": "node-v26.13.1-win-arm64.zip",
+        "sha256": "181ebe431b90787113a9e4fc80d38ce86d37888a353a0386de44d2872e48cb97",
+        "binaryPath": "node-v26.13.1-win-arm64/node.exe"
+      }
+    }
+  },
+  "packages": {
+    "@anthropic-ai/sandbox-runtime": {
+      "version": "0.0.81",
+      "integrity": "sha512-bjHDu87gjIR7+Oxy9jPiK3v8CvSELCzfpXa3fjqfSKdvlZET2iF51xcXILWPayTpowB3xtZeQVf2JR916nVW/w==",
+      "tier": "A"
+    },
+    "@cantoo/pdf-lib": {
+      "version": "2.11.1",
+      "integrity": "sha512-lYuRJFfXgoP8WVE8HYSeoLfDcnSXmjMLmdZS7YvmYHngbcZfiqDOruHrZBqjYizkrNa4ad1yW4WCrPYyb26T3Q==",
+      "tier": "A"
+    },
+    "@colbymchenry/codegraph": {
+      "version": "0.9.9",
+      "integrity": "sha512-23Dl9q0RHKVhJRp+Y823GfmQJjcPiRycoKN7TkaI8eJitluRvieoVlclPILqua8znvkAw9KevYziFfK3k74CBQ==",
+      "tier": "B"
+    },
+    "@excel.js/exceljs": {
+      "version": "0.15.0",
+      "integrity": "sha512-Iew9hf7Xw/I2yw9EankOCxhPSfLryTUSuPW36Am4Vb+TAbNzp06CKC2q/A7QVzwUz0VMA4Rd9y0jnAC6mKIlqA==",
+      "tier": "A"
+    },
+    "@ghostery/adblocker-playwright": {
+      "version": "2.18.2",
+      "integrity": "sha512-5rbO7GZ9nO0t0ATzAmeYL9cJlaVl3oI85NRBac3AEJoRkknWZ05OdlZsleMr7TziB2uK9rMySCyV9lDO6bQNBA==",
+      "tier": "A"
+    },
+    "@huggingface/jinja": {
+      "version": "0.5.10",
+      "integrity": "sha512-SgS1D1bglQ94ceD4ZCL6eayUDy9uV1xuyk61OjgSxU5GJh7upqZCKII0JoTYMc6wWsg3JUgaPRX0ElQzXPk3Cw==",
+      "tier": "A"
+    },
+    "@huggingface/transformers": {
+      "version": "4.3.1",
+      "integrity": "sha512-5+voSeUCFK6PCKlY15dPhNOKq3/zOTxDN7oC+Wy9dFb1QZ0TSQomZRRy7URRK8YRuUoE9fGMQTTPC5d/pWBJhA==",
+      "tier": "A"
+    },
+    "@kenjiuno/msgreader": {
+      "version": "1.28.0",
+      "integrity": "sha512-+iv2rWCGRHmX/3sBwXZzkThEuuywGJjnYsvxj6Kp1L/FDMICQcFrtqN+6MFrnh2d+umtfGtX904wxaYEDZ52MQ==",
+      "tier": "A"
+    },
+    "@modelcontextprotocol/client": {
+      "version": "2.4.0",
+      "integrity": "sha512-LgrD2OphHuG12vfKFKz6SOnq7bKHQmhGJIAYdD+MZBn2npHEyry6uD8zvktodtl5CQM85MO0anUyD9JwmUmxww==",
+      "tier": "A"
+    },
+    "@modelcontextprotocol/server": {
+      "version": "2.4.0",
+      "integrity": "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==",
+      "tier": "A"
+    },
+    "@mozilla/readability": {
+      "version": "0.6.0",
+      "integrity": "sha512-juG5VWh4qAivzTAeMzvY9xs9HY5rAcr2E4I7tiSSCokRFi7XIZCAu92ZkSTsIj1OPceCifL3cpfteP3pDT9/QQ==",
+      "tier": "A"
+    },
+    "@sourcegraph/scip-typescript": {
+      "version": "0.4.0",
+      "integrity": "sha512-k+AtsrqmS41Sd5qjkZlHcmvoSQIvBOonRj4jpgp0KNFM6aqvMGpdSuPUqrUcg8ENTKjUbfaUVszgQwq3bCOvwA==",
+      "tier": "B"
+    },
+    "@upstash/context7-mcp": {
+      "version": "3.2.5",
+      "integrity": "sha512-m+GIwQKBx2yCnLN7Et3wqkuTk1iPkMySQH2i6KiUf4B9wVI0tgtjeXRcDfFZPf5rnRA3gjYhr1FqQqMb9aSRnw==",
+      "tier": "B"
+    },
+    "ajv": {
+      "version": "8.20.0",
+      "integrity": "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==",
+      "tier": "C"
+    },
+    "chardet": {
+      "version": "2.2.0",
+      "integrity": "sha512-rddelWYNPRrXq6PtNEN2S3f6t9ILzvqaN5pVgi4kqt9jHQaXIial9PznB5iSPVlQSLNaaH22ItWz3EJtQ10+OA==",
+      "tier": "A"
+    },
+    "chokidar": {
+      "version": "5.0.0",
+      "integrity": "sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==",
+      "tier": "C"
+    },
+    "clipboardy": {
+      "version": "5.3.2",
+      "integrity": "sha512-R35PENCHFCw6lsd5SjYPuAVV3Zawr74mKc7ogFNzoDPoQsmWDoJgUNNnWCk/czeqdZGZs8Y0M8zkOlVoySfHEQ==",
+      "tier": "C"
+    },
+    "diff": {
+      "version": "9.0.0",
+      "integrity": "sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==",
+      "tier": "C"
+    },
+    "docx": {
+      "version": "9.7.1",
+      "integrity": "sha512-ilXFf9Moz47ABjFpDiA5s1w9lpb4EFSp7+5iiJSbfyYDM+bpZdAgLlSr7fW4aXhVe/E+F6QCv0EvRVFEd5CsWg==",
+      "tier": "B"
+    },
+    "epub2": {
+      "version": "3.0.2",
+      "integrity": "sha512-rhvpt27CV5MZfRetfNtdNwi3XcNg1Am0TwfveJkK8YWeHItHepQ8Js9J06v8XRIjuTrCW/NSGYMTy55Of7BfNQ==",
+      "tier": "A"
+    },
+    "esbuild": {
+      "version": "0.28.2",
+      "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
+      "tier": "A"
+    },
+    "fflate": {
+      "version": "0.8.3",
+      "integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==",
+      "tier": "A"
+    },
+    "gifenc": {
+      "version": "1.0.3",
+      "integrity": "sha512-xdr6AdrfGBcfzncONUOlXMBuc5wJDtOueE3c5rdG0oNgtINLD+f2iFZltrBRZYzACRbKr+mSVU/x98zv2u3jmw==",
+      "tier": "B"
+    },
+    "gpt-tokenizer": {
+      "version": "3.4.0",
+      "integrity": "sha512-wxFLnhIXTDjYebd9A9pGl3e31ZpSypbpIJSOswbgop5jLte/AsZVDvjlbEuVFlsqZixVKqbcoNmRlFDf6pz/UQ==",
+      "tier": "C"
+    },
+    "ignore": {
+      "version": "5.3.2",
+      "integrity": "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==",
+      "tier": "C"
+    },
+    "image-size": {
+      "version": "2.0.4",
+      "integrity": "sha512-QRUkFFsRV/6fuESxb9Vkq+a0LkSrgKXuc2NEqfikiXxxN/G3tjWt5EVUlMaImRBZRZK/jRBEbYvpPYZL8t08Zw==",
+      "tier": "A"
+    },
+    "jsonrepair": {
+      "version": "3.15.0",
+      "integrity": "sha512-wy8OTjwsJwQRnQJkKnMJJ9vcytRdBPAgIF/Hy6+s1dAj42BHMKiyL8JzEieIl3JY7idt8eyHwBWTO8mh/+mtwA==",
+      "tier": "C"
+    },
+    "linkedom": {
+      "version": "0.18.15",
+      "integrity": "sha512-o0w7eD/SvoCao+pUi6dzocCLuMR11g4Tv/et0W2OUzwWmUcewntSzyl+Ua/K+0yKym0Y/Mav3nFAaI5Av5jvZg==",
+      "tier": "A"
+    },
+    "node-pty": {
+      "version": "1.2.0-beta.18",
+      "integrity": "sha512-3Rej3788OnasAwoSmTZhlCeUraJ9CQldtL5b571b9+3Nv47+PaxA5VPIGOOs+16OYQePTrC1Lrs8a9/df5WPRg==",
+      "tier": "A"
+    },
+    "officeparser": {
+      "version": "8.2.0",
+      "integrity": "sha512-9NNNRbtuMQmxXySS3SzXty1Z+sGd8L0rQJLn0Rl+UUv60uW5G/tajK5oIhJchrLiyGvOfpIe9CbDP+xeiV5RZw==",
+      "tier": "A"
+    },
+    "onnxruntime-node": {
+      "version": "1.30.0",
+      "integrity": "sha512-twhs1C2C/BFkz1yc5OY0KIU2GUq6DURO7hD4bx5Q2Qy3nAMJwRXW8xU3NVczE29VA9lolLOYepoD8fjTGOfIqw==",
+      "tier": "A"
+    },
+    "pdfjs-dist": {
+      "version": "4.10.38",
+      "integrity": "sha512-/Y3fcFrXEAsMjJXeL9J8+ZG9U01LbuWaYypvDW2ycW1jL269L3js3DVBjDJ0Up9Np1uqDXsDrRihHANhZOlwdQ==",
+      "tier": "A"
+    },
+    "picomatch": {
+      "version": "4.0.7",
+      "integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==",
+      "tier": "C"
+    },
+    "playwright": {
+      "version": "1.63.0",
+      "integrity": "sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==",
+      "tier": "A"
+    },
+    "postal-mime": {
+      "version": "4.2.0",
+      "integrity": "sha512-QG5Rh8wY/zjwFF1lKWcBbwWcAWR5jWodmMPL4gMik43XDLebtWoAAPyG0lrE2kYYZ5IHTASrepGuGO0YIwNKAg==",
+      "tier": "A"
+    },
+    "pptxgenjs": {
+      "version": "4.0.1",
+      "integrity": "sha512-TeJISr8wouAuXw4C1F/mC33xbZs/FuEG6nH9FG1Zj+nuPcGMP5YRHl6X+j3HSUnS1f3at6k75ZZXPMZlA5Lj9A==",
+      "tier": "B"
+    },
+    "react": {
+      "version": "19.2.8",
+      "integrity": "sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==",
+      "tier": "B"
+    },
+    "react-dom": {
+      "version": "19.2.8",
+      "integrity": "sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==",
+      "tier": "B"
+    },
+    "semver": {
+      "version": "7.8.5",
+      "integrity": "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==",
+      "tier": "C"
+    },
+    "sharp": {
+      "version": "0.35.5",
+      "integrity": "sha512-Ywn4OnzGukp7CDMrp08RQ50YKmuwG47brZgIVPTvBaaAfQlRlygrRqSrxdCiL9M+LlzLBiJ68IR1QqvzHyjC7g==",
+      "tier": "A"
+    },
+    "sherpa-onnx-node": {
+      "version": "2.0.3",
+      "integrity": "sha512-aReA35w32vyoFvX6W1D7nfcN2E7ITOSvs7IU8hjSIN2GaiqIJnjpGhTECC+TwL37DqCTWHqWAMVCQdyBgIC2CA==",
+      "tier": "A"
+    },
+    "subset-font": {
+      "version": "2.9.0",
+      "integrity": "sha512-WJulQeFwbewrXIGcLJbSZFWI44fHW8gNRuPzLywfDL8w38IPRbN1JFxwG76aoohw9kcFdvjVIn2QmID1iy119A==",
+      "tier": "A"
+    },
+    "svelte": {
+      "version": "5.57.3",
+      "integrity": "sha512-5mAftM3SoDV9X0zdF386F9p2pv8iKOwi/KfBS1XnBAkVCKFzVOLHUoa8iGWAt4buoicLmyWVRpuuD5wplXOQsg==",
+      "tier": "A"
+    },
+    "tailwindcss": {
+      "version": "4.3.3",
+      "integrity": "sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ==",
+      "tier": "A"
+    },
+    "tldts": {
+      "version": "7.4.12",
+      "integrity": "sha512-WylhSDKVeYnWXL3a+vKTaOxjnOeEGw938hImY8zoRWJjRRK/Jp1K+IihBzIONpUmW4e3WmXT6q5FW6vlESVZCA==",
+      "tier": "A"
+    },
+    "tree-sitter-wasms": {
+      "version": "0.1.13",
+      "integrity": "sha512-wT+cR6DwaIz80/vho3AvSF0N4txuNx/5bcRKoXouOfClpxh/qqrF4URNLQXbbt8MaAxeksZcZd1j8gcGjc+QxQ==",
+      "tier": "C"
+    },
+    "turndown": {
+      "version": "7.2.4",
+      "integrity": "sha512-I8yFsfRzmzK0WV1pNNOA4A7y4RDfFxPRxb3t+e3ui14qSGOxGtiSP6GjeX+Y6CHb7HYaFj7ECUD7VE5kQMZWGQ==",
+      "tier": "A"
+    },
+    "undici": {
+      "version": "8.12.3",
+      "integrity": "sha512-+fdndUTwBP86cVjihTp21hZHo7d6oj1c/47XPA3lL8mM0XHs+C4EkcjmgRsFnFk2f/UONGDy9ItBItmXsLOQHw==",
+      "tier": "A"
+    },
+    "vue": {
+      "version": "3.5.44",
+      "integrity": "sha512-dvvmaOCG7lAMkJTPqPwWeGMsPS6DIsFsfZDUgBp9V6mHf9b3+/wyVwYR4Es+WV6uJC0FKRxp81Obcq0ZwUcGFQ==",
+      "tier": "A"
+    },
+    "web-tree-sitter": {
+      "version": "0.25.10",
+      "integrity": "sha512-Y09sF44/13XvgVKgO2cNDw5rGk6s26MgoZPXLESvMXeefBf7i6/73eFurre0IsTW6E14Y0ArIzhUMmjoc7xyzA==",
+      "tier": "C"
+    },
+    "wikipedia-mcp": {
+      "version": "1.0.3",
+      "integrity": "sha512-eY0lWNrbCs/sWIaDXXVGmJfeYIqChHZE8O6EuRz7w4hI2MJzZYC+IHpALOaLyZahvv8WgQYfXfLFQmRiHJj66w==",
+      "tier": "B"
+    },
+    "ws": {
+      "version": "8.23.0",
+      "integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==",
+      "tier": "A"
+    }
+  }
+}

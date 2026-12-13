@@ -1,0 +1,22 @@
+/* GENERATED from contracts/motion.json by scripts/design/generate-motion.mjs — do not edit; run `npm run motion:generate`. */
+
+:root {
+  --mokun-ease-quick: cubic-bezier(0, 0, 0.58, 1);
+  --mokun-ease-standard: cubic-bezier(0.42, 0, 0.58, 1);
+  --mokun-ease-fade: cubic-bezier(0, 0, 0.58, 1);
+  --mokun-ease-zoom: cubic-bezier(0.42, 0, 0.58, 1);
+  --mokun-duration-zoom: 0.28s;
+  --mokun-spring-press: linear(0, 0.014, 0.053, 0.109, 0.178, 0.254, 0.334, 0.416, 0.495, 0.571, 0.642, 0.708, 0.767, 0.819, 0.866, 0.905, 0.939, 0.967, 0.989, 1.007, 1.021, 1.032, 1.039, 1.043, 1.045, 1.046, 1.045, 1.043, 1.04, 1.037, 1.034, 1.03, 1.026, 1.023, 1.019, 1.016, 1.013, 1.01, 1.008, 1.006, 1);
+  --mokun-spring-press-duration: 0.248s;
+  --mokun-spring-send: linear(0, 0.011, 0.042, 0.086, 0.14, 0.201, 0.265, 0.331, 0.396, 0.46, 0.521, 0.578, 0.632, 0.681, 0.727, 0.767, 0.804, 0.837, 0.865, 0.89, 0.912, 0.931, 0.947, 0.96, 0.972, 0.981, 0.989, 0.995, 1, 1.003, 1.006, 1.008, 1.01, 1.011, 1.011, 1.011, 1.011, 1.011, 1.01, 1.009, 1);
+  --mokun-spring-send-duration: 0.341s;
+  --mokun-press-scale: 0.97;
+  --mokun-appear-rise: 4px;
+  --mokun-appear-duration: var(--mokun-duration-quick);
+  --mokun-appear-ease: var(--mokun-ease-quick);
+  --mokun-swap-duration: var(--mokun-duration-quick);
+  --mokun-swap-ease: var(--mokun-ease-quick);
+  --mokun-alive-breath: 2.8s;
+  --mokun-alive-min-opacity: 0.25;
+  --mokun-alive-caret: 1.6s;
+}

@@ -1,0 +1,42 @@
+{
+  "$comment": "Which renderer the chat Canvas uses for a file, by extension (case-insensitive). Swift CanvasRenderer (CanvasRendererContractTests) and Tauri canvasRendererFor (canvas-renderer.test.ts) reproduce every list and case; the runtime checks that `office` and `table` together cover OFFICE_RENDER_EXTENSIONS (spreadsheets read as tables through readTablePreview). `source` covers every other extension the shared artifact kind table files under text or code, plus `sourceExtras`. `audio` / `video` are the formats both clients play (AVKit, the webviews); their transcript comes from the cache only (readMediaTranscript). A file with no renderer opens in the system app. Change both resolvers and this file together.",
+  "extensions": {
+    "html": ["html", "htm", "xhtml"],
+    "markdown": ["md", "markdown"],
+    "image": ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif", "svg"],
+    "pdf": ["pdf"],
+    "office": ["docx", "docm", "doc", "rtf", "odt", "pptx", "pptm", "ppt", "odp", "xlsm"],
+    "table": ["csv", "tsv", "xlsx", "xls", "ods"],
+    "audio": ["mp3", "m4a", "aac", "wav", "flac"],
+    "video": ["mp4", "m4v", "mov"]
+  },
+  "sourceExtras": ["json", "jsonl", "ndjson", "xml"],
+  "cases": [
+    { "path": "artifacts/report.html", "renderer": "html" },
+    { "path": "artifacts/Board.HTM", "renderer": "html" },
+    { "path": "skill_output/notes.md", "renderer": "markdown" },
+    { "path": "library/README.markdown", "renderer": "markdown" },
+    { "path": "artifacts/chart.PNG", "renderer": "image" },
+    { "path": "artifacts/logo.svg", "renderer": "image" },
+    { "path": "uploads/photo.heic", "renderer": null },
+    { "path": "uploads/contract.pdf", "renderer": "pdf" },
+    { "path": "artifacts/brief.docx", "renderer": "office" },
+    { "path": "artifacts/deck.pptx", "renderer": "office" },
+    { "path": "artifacts/budget.xlsx", "renderer": "table" },
+    { "path": "artifacts/plan.numbers", "renderer": null },
+    { "path": "artifacts/analysis.py", "renderer": "source" },
+    { "path": "artifacts/config.yaml", "renderer": "source" },
+    { "path": "artifacts/notes.txt", "renderer": "source" },
+    { "path": "artifacts/data.json", "renderer": "source" },
+    { "path": "artifacts/rows.csv", "renderer": "table" },
+    { "path": "uploads/export.TSV", "renderer": "table" },
+    { "path": "artifacts/macros.xlsm", "renderer": "office" },
+    { "path": "artifacts/archive.zip", "renderer": null },
+    { "path": "artifacts/clip.mp4", "renderer": "video" },
+    { "path": "uploads/Meeting.M4A", "renderer": "audio" },
+    { "path": "uploads/voice.ogg", "renderer": null },
+    { "path": "uploads/screen.webm", "renderer": null },
+    { "path": "artifacts/model.sqlite", "renderer": null },
+    { "path": "artifacts/Makefile", "renderer": null }
+  ]
+}

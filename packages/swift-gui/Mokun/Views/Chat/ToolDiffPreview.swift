@@ -1,0 +1,305 @@
+import SwiftUI
+import MokunGUIKit
+
+/// Inline diff for a tool row — Cursor-style Before/After (red/green) by default
+/// when the pane is wide enough; unified otherwise. Toggle persists per preference.
+struct ToolDiffPreview: View {
+    let preview: ToolDiffPreviewData
+    /// When embedded under a turn step, skip the icon+path header (already on the row).
+    var showsChromeHeader: Bool = true
+    /// False where the surrounding view owns the unified / side-by-side switch.
+    var showsLayoutToggle: Bool = true
+    @Environment(\.chatFontSize) private var fontSize
+    @AppStorage(MokunDefaultsKey.chatDiffPrefersSideBySide) private var prefersSideBySide = MokunDefaultsKey.Default.chatDiffPrefersSideBySide
+    @State private var availableWidth: CGFloat = 0
+    @State private var visibleLineLimit = ToolDiffRenderWindow.initialLineCount
+
+    /// Below this the two columns cannot both fit, so unified is used regardless.
+    private var sideBySideFits: Bool { availableWidth >= ToolDiffMetrics.sideBySideMinWidth }
+    private var usesSideBySide: Bool { prefersSideBySide && sideBySideFits }
+    private var columnWidth: CGFloat {
+        guard availableWidth > 0 else { return ToolDiffMetrics.fallbackColumnWidth }
+        return max(ToolDiffMetrics.minColumnWidth, floor((availableWidth - 16) / 2))
+    }
+
+    var body: some View {
+        let rowCounts = ToolDiffRenderWindow.rowCounts(for: preview.hunks, limit: visibleLineLimit)
+        let remainingLineCount = max(0, preview.lineCount - visibleLineLimit)
+
+        VStack(alignment: .leading, spacing: 6) {
+            if showsChromeHeader {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.left.arrow.right")
+                        .font(MokunType.glyph(MokunIconSize.chat(fontSize, offset: -4), weight: .medium))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                        .accessibilityHidden(true)
+                    Text(preview.path)
+                        .font(MokunType.chatUi(fontSize))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    DiffStatBadges(additions: preview.additions, deletions: preview.deletions)
+                    Spacer(minLength: 0)
+                    if sideBySideFits && showsLayoutToggle { layoutToggle }
+                }
+            } else if sideBySideFits && showsLayoutToggle {
+                HStack {
+                    Spacer(minLength: 0)
+                    layoutToggle
+                }
+            }
+
+            Group {
+                if usesSideBySide {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(preview.hunks.indices, id: \.self) { index in
+                            if rowCounts[index] > 0 {
+                                ToolDiffHunkView(hunk: preview.hunks[index], rowCount: rowCounts[index], columnWidth: columnWidth)
+                            }
+                        }
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(preview.hunks.indices, id: \.self) { index in
+                            if rowCounts[index] > 0 {
+                                ToolDiffUnifiedHunkView(hunk: preview.hunks[index], rowCount: rowCounts[index])
+                            }
+                        }
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .background(MokunTheme.panelBackground.opacity(MokunOpacity.tintStrong), in: RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
+                    .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed), lineWidth: 0.8)
+            )
+            .textSelection(.enabled)
+
+            if remainingLineCount > 0 {
+                Button {
+                    visibleLineLimit = min(preview.lineCount, visibleLineLimit + ToolDiffRenderWindow.pageSize)
+                } label: {
+                    Label(
+                        remainingLineCount <= ToolDiffRenderWindow.pageSize
+                            ? String(localized: "Show remaining \(remainingLineCount) lines")
+                            : String(localized: "Show next \(ToolDiffRenderWindow.pageSize) lines · \(remainingLineCount) remaining"),
+                        systemImage: "chevron.down"
+                    )
+                    .font(MokunType.chatUi(fontSize))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(MokunTheme.inkMuted)
+                .padding(.leading, 8)
+                .accessibilityHint("Loads more lines from the complete diff preview")
+            }
+        }
+        .padding(.vertical, showsChromeHeader ? 4 : 0)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            availableWidth = width
+        }
+        .onChange(of: preview.id) { _, _ in
+            visibleLineLimit = ToolDiffRenderWindow.initialLineCount
+        }
+    }
+
+    private var layoutToggle: some View {
+        Button {
+            prefersSideBySide.toggle()
+        } label: {
+            Image(systemName: prefersSideBySide ? "rectangle.split.2x1" : "list.bullet")
+                .font(MokunType.glyph(MokunIconSize.chat(fontSize, offset: -4), weight: .medium))
+                .foregroundStyle(MokunTheme.inkMuted)
+                .accessibilityHidden(true)
+        }
+        .buttonStyle(.plain)
+        .help(prefersSideBySide ? String(localized: "Switch to inline diff") : String(localized: "Switch to side-by-side diff"))
+        .accessibilityLabel(prefersSideBySide ? String(localized: "Inline diff") : String(localized: "Side-by-side diff"))
+    }
+}
+
+enum ToolDiffMetrics {
+    /// Two flexible columns — Cursor-like side-by-side once the chat pane can hold them.
+    static let sideBySideMinWidth: CGFloat = 520
+    static let minColumnWidth: CGFloat = 220
+    static let fallbackColumnWidth: CGFloat = 280
+}
+
+/// Unified diff rows — wrap instead of truncating, so long lines stay readable
+/// in a narrow pane without a horizontal scroller.
+private struct ToolDiffUnifiedHunkView: View {
+    let hunk: ToolDiffHunk
+    let rowCount: Int
+    @Environment(\.chatFontSize) private var fontSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(hunk.header)
+                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .medium))
+                .foregroundStyle(MokunTheme.accent.opacity(MokunOpacity.nearSolid))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
+
+            ForEach(hunk.unifiedLines.prefix(rowCount)) { entry in
+                HStack(alignment: .top, spacing: 6) {
+                    Text("\(entry.line.number)")
+                        .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
+                        .foregroundStyle(MokunTheme.inkMuted.opacity(MokunOpacity.dimmed))
+                        .frame(width: 34, alignment: .trailing)
+
+                    Text(entry.marker)
+                        .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .semibold))
+                        .foregroundStyle(foreground(entry.line))
+                        .frame(width: 8, alignment: .leading)
+
+                    Text(entry.line.text)
+                        .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
+                        .foregroundStyle(foreground(entry.line))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(background(entry.line))
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous)
+                .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed), lineWidth: 0.8)
+        )
+    }
+
+    private func background(_ line: ToolDiffLine) -> Color {
+        switch line.kind {
+        case .removed: return MokunTheme.danger.opacity(MokunOpacity.tint)
+        case .added: return MokunTheme.success.opacity(MokunOpacity.tint)
+        case .context: return Color.clear
+        }
+    }
+
+    private func foreground(_ line: ToolDiffLine) -> Color {
+        switch line.kind {
+        case .removed: return MokunTheme.danger.opacity(MokunOpacity.nearSolid)
+        case .added: return MokunTheme.success.opacity(MokunOpacity.nearSolid)
+        case .context: return MokunTheme.inkSecondary
+        }
+    }
+}
+
+private struct ToolDiffHunkView: View {
+    let hunk: ToolDiffHunk
+    let rowCount: Int
+    let columnWidth: CGFloat
+    @Environment(\.chatFontSize) private var fontSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(hunk.header)
+                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .medium))
+                .foregroundStyle(MokunTheme.accent.opacity(MokunOpacity.nearSolid))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
+
+            HStack(spacing: 0) {
+                columnTitle(String(localized: "Before"))
+                columnTitle(String(localized: "After"))
+            }
+
+            ForEach(hunk.rows.prefix(rowCount)) { row in
+                HStack(spacing: 0) {
+                    ToolDiffCell(line: row.before, side: .before, columnWidth: columnWidth)
+                    ToolDiffCell(line: row.after, side: .after, columnWidth: columnWidth)
+                }
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous)
+                .stroke(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed), lineWidth: 0.8)
+        )
+    }
+
+    private func columnTitle(_ text: String) -> some View {
+        Text(text)
+            .font(MokunType.chatChrome(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .semibold))
+            .foregroundStyle(MokunTheme.inkMuted)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .frame(width: columnWidth, alignment: .leading)
+            .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
+    }
+}
+
+private struct ToolDiffCell: View {
+    enum Side {
+        case before
+        case after
+    }
+
+    let line: ToolDiffLine?
+    let side: Side
+    let columnWidth: CGFloat
+    @Environment(\.chatFontSize) private var fontSize
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(line.map { "\($0.number)" } ?? "")
+                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
+                .foregroundStyle(MokunTheme.inkMuted)
+                .frame(width: 34, alignment: .trailing)
+
+            Text(line?.text ?? "")
+                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
+                .foregroundStyle(foreground)
+                .lineLimit(2)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .frame(width: columnWidth, alignment: .leading)
+        .background(background)
+        .overlay(alignment: .trailing) {
+            if side == .before {
+                Rectangle()
+                    .fill(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed))
+                    .frame(width: 1)
+            }
+        }
+    }
+
+    private var background: Color {
+        guard let line else { return MokunTheme.panelBackground.opacity(MokunOpacity.tintStrong) }
+        switch line.kind {
+        case .removed:
+            return MokunTheme.danger.opacity(MokunOpacity.tint)
+        case .added:
+            return MokunTheme.success.opacity(MokunOpacity.tint)
+        case .context:
+            return MokunTheme.panelBackground.opacity(MokunOpacity.faint)
+        }
+    }
+
+    private var foreground: Color {
+        guard let line else { return MokunTheme.inkMuted.opacity(MokunOpacity.tintStrong) }
+        switch line.kind {
+        case .removed:
+            return MokunTheme.danger.opacity(MokunOpacity.nearSolid)
+        case .added:
+            return MokunTheme.success.opacity(MokunOpacity.nearSolid)
+        case .context:
+            return MokunTheme.inkSecondary
+        }
+    }
+}

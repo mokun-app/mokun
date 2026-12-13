@@ -1,0 +1,55 @@
+{
+  "$comment": "Shared button table: the sizes of a text button and the state layers of every button style. Swift MokunButtonSpec (MokunButtonSpecContractTests) and Tauri buttonSpec (button-spec.test.tsx) must reproduce every number; change both and this file together. A size is one step of the control height scale (24 28 32 36 40 44) with the side padding that goes with it; every text button of one step is one size whatever its variant. text: label type role and weight, glyph box and gap inside a label, and the corner radius of every step (radii.control / MokunRadius.control). primary: gloss is the white top highlight of the raised accent surface, rim the accent stroke, shadow the accent drop shadow; disabled dims the fill and the label separately. secondary: chromeRaised fill and borderSoft stroke, disabled dims the whole button. dangerIcon: the square danger icon button (radius is radii.row). toolbar: the borderless icon / labelled toolbar button: hover and pressed are panelMuted fills, active is the accent wash of a toggled button; separator is the borderSoft alpha of the hairline between button groups. Focus is the one focus ring of the palette contract (interaction.focusRing). The Phosphor glyph font on Tauri has no weight axis, so a glyph weight is not part of the table. Every alpha equals a step of palette.json opacity.",
+  "text": {
+    "labelRole": "label",
+    "labelWeight": "semibold",
+    "gap": 6,
+    "glyph": 14,
+    "radius": 10
+  },
+  "sizes": {
+    "mini": { "height": 24, "paddingX": 10 },
+    "compact": { "height": 28, "paddingX": 12 },
+    "medium": { "height": 32, "paddingX": 12 },
+    "regular": { "height": 36, "paddingX": 14 },
+    "large": { "height": 40, "paddingX": 18 },
+    "hero": { "height": 44, "paddingX": 28 }
+  },
+  "primary": {
+    "gloss": 0.22,
+    "glossPressed": 0.08,
+    "rim": 0.2,
+    "shadow": 0.12,
+    "shadowPressed": 0.05,
+    "disabledFill": 0.4,
+    "disabledLabel": 0.75
+  },
+  "secondary": {
+    "fill": 0.9,
+    "fillPressed": 0.55,
+    "stroke": 0.9,
+    "disabled": 0.55
+  },
+  "dangerIcon": {
+    "size": 28,
+    "radius": 8,
+    "label": 0.75,
+    "labelPressed": 0.9,
+    "fill": 0.2,
+    "fillPressed": 0.55,
+    "stroke": 0.2
+  },
+  "toolbar": {
+    "size": 32,
+    "radius": 7,
+    "labelledPaddingX": 8,
+    "gap": 6,
+    "labelWeight": "medium",
+    "hover": 0.75,
+    "pressed": 0.9,
+    "active": 0.12,
+    "activePressed": 0.2,
+    "disabled": 0.4,
+    "separator": 0.75
+  }
+}

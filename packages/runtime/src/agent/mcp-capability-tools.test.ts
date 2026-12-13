@@ -1,0 +1,317 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { makeTempDirSync } from "@mokun/core/test-support";
+import { AgentController } from "./agent-controller.js";
+import type { AgentControllerDeps } from "./agent-controller-deps.js";
+import { AgentStore } from "./agent-store.js";
+import { MCP_NATIVE_ROUTE_MAX_TOOLS } from "../tools/mcp-tool-policy.js";
+import {
+  MCP_CONNECT_APPROVE_OPTION,
+  MCP_CONNECT_DENY_OPTION,
+  admitMcpCapabilityCall,
+  type McpCapabilityAdmissionHost
+} from "./mcp-capability-tools.js";
+
+let workspaceRoot: string;
+
+beforeEach(() => {
+  workspaceRoot = makeTempDirSync("mokun-mcp-capability-");
+});
+
+/** One large server (call route) + one small server (native route). */
+function mcpTools(): NonNullable<AgentControllerDeps["mcpTools"]> {
+  const tools: NonNullable<AgentControllerDeps["mcpTools"]> = [];
+  for (let i = 0; i <= MCP_NATIVE_ROUTE_MAX_TOOLS; i++) {
+    const raw = i === 0 ? "create_issue" : `op_${i}`;
+    tools.push({
+      name: `mcp_tracker_${raw}`,
+      serverId: "tracker",
+      description: `[MCP: tracker] ${i === 0 ? "Create an issue" : `Operation ${i}`}`,
+      parameters: { type: "object", properties: { title: { type: "string" } } },
+      execute: async () => "ok"
+    });
+  }
+  tools.push({
+    name: "mcp_docs_query_docs",
+    serverId: "docs",
+    description: "[MCP: docs] Query docs",
+    parameters: { type: "object", properties: {} },
+    execute: async () => "ok"
+  });
+  return tools;
+}
+
+function controller(
+  overrides: Partial<AgentControllerDeps> = {},
+  summary = "[MOKUN_CHAT_MODE]\nchat project"
+): AgentController {
+  const store = new AgentStore({ activeModel: "test", providerHealth: "healthy" });
+  return new AgentController(store, {
+    gateway: {} as never,
+    selectionStore: {} as never,
+    workspaceRoot,
+    getWorkspaceSummary: () => summary,
+    docsyncManager: {} as never,
+    executeBuiltinTool: async () => "",
+    mcpTools: mcpTools(),
+    pinnedMcpToolNames: [],
+    mcpConfiguredServerNames: ["tracker", "docs"],
+    ...overrides
+  });
+}
+
+async function offeredTools(target: AgentController): Promise<string[]> {
+  await (target as unknown as { prepareTools(query: string): Promise<unknown> }).prepareTools("hi");
+  return target.getToolDiagnostics().visibleToolNames;
+}
+
+describe("search_mcp_tools / call_mcp_tool host", () => {
+  it("offers the pair on chat with no MCP configured", async () => {
+    const plain = await offeredTools(controller({ mcpTools: [], mcpConfiguredServerNames: [] }));
+    expect(plain).toEqual(expect.arrayContaining(["search_mcp_tools", "call_mcp_tool"]));
+    expect(plain).not.toContain("enable_mcp_server");
+    const code = await offeredTools(controller({}, "root: /tmp/x\nproject: code"));
+    expect(code).toEqual(expect.arrayContaining(["search_mcp_tools", "call_mcp_tool"]));
+  });
+
+  it("routes a large server to search and keeps its schemas off the wire", async () => {
+    const target = controller();
+    await offeredTools(target);
+    const search = JSON.parse(await target.searchMcpTools({ query: "create issue" })) as {
+      matches: Array<{ name: string; route?: string }>;
+    };
+    expect(search.matches[0]).toMatchObject({ name: "tracker/create_issue", route: "call" });
+    const enabled = JSON.parse(await target.enableMcpServerForTask("tracker")) as Record<
+      string,
+      unknown
+    >;
+    expect(enabled).toMatchObject({ success: false, code: "use_search" });
+    expect(String(enabled.hint)).toContain("search_mcp_tools");
+    expect(await offeredTools(target)).not.toContain("mcp_tracker_create_issue");
+    const catalog = target.getToolDiagnostics().mcpServerCatalog;
+    expect(catalog.find((entry) => entry.serverId === "tracker")?.route).toBe("call");
+    expect(catalog.find((entry) => entry.serverId === "docs")?.route).toBe("native");
+  });
+
+  it("asks before connecting a catalog connector and connects only on approval", async () => {
+    const connect = vi.fn(async () => undefined);
+    const approve = controller({
+      connectMcpConnector: connect,
+      parkUserInput: async (request) => {
+        expect(request.steps[0]).toMatchObject({ kind: "choice", allowFreeform: false });
+        expect(request.steps[0]!.question).toContain("Connect Linear?");
+        return {
+          answers: [
+            { stepId: "mcp-connect", answer: "Connect", optionId: MCP_CONNECT_APPROVE_OPTION.id }
+          ]
+        };
+      }
+    });
+    const approved = JSON.parse(await approve.callMcpTool({ name: "linear" })) as Record<
+      string,
+      unknown
+    >;
+    expect(approved).toMatchObject({ success: true, code: "connecting", name: "linear" });
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(connect.mock.calls[0]).toEqual([expect.objectContaining({ name: "linear" })]);
+
+    const declinedConnect = vi.fn(async () => undefined);
+    const decline = controller({
+      connectMcpConnector: declinedConnect,
+      parkUserInput: async () => ({
+        answers: [
+          { stepId: "mcp-connect", answer: "Not now", optionId: MCP_CONNECT_DENY_OPTION.id }
+        ]
+      })
+    });
+    expect(JSON.parse(await decline.callMcpTool({ name: "linear" }))).toMatchObject({
+      code: "connection_declined"
+    });
+    // Same consent path through enable_mcp_server; a cancelled ask grants nothing.
+    const cancelled = controller({
+      connectMcpConnector: declinedConnect,
+      parkUserInput: async () => null
+    });
+    expect(JSON.parse(await cancelled.enableMcpServerForTask("linear"))).toMatchObject({
+      code: "connection_declined"
+    });
+    expect(declinedConnect).not.toHaveBeenCalled();
+
+    const noChannel = controller();
+    expect(JSON.parse(await noChannel.callMcpTool({ name: "linear" }))).toMatchObject({
+      code: "needs_connection"
+    });
+  });
+
+  it("never executes an admissible call in the handler", async () => {
+    const result = JSON.parse(
+      await controller().callMcpTool({ name: "tracker/create_issue", arguments: { title: "x" } })
+    ) as Record<string, unknown>;
+    expect(result).toMatchObject({ success: false, code: "unavailable" });
+  });
+
+  describe("configured servers that failed to connect", () => {
+    const notesTool: NonNullable<AgentControllerDeps["mcpTools"]> = [
+      {
+        name: "mcp_notes-demo_add_note",
+        serverId: "notes-demo",
+        description: "[MCP: notes-demo] Add a note",
+        parameters: { type: "object", properties: {} },
+        execute: async () => "ok"
+      }
+    ];
+    const search = async (overrides: Partial<AgentControllerDeps>) =>
+      JSON.parse(
+        await controller({
+          mcpTools: notesTool,
+          mcpConfiguredServerNames: ["notes-demo", "weather-demo"],
+          ...overrides
+        }).searchMcpTools({ query: "add note" })
+      ) as Record<string, unknown>;
+
+    it("lists the failed server once with its redacted error", async () => {
+      const result = await search({
+        getMcpUnavailableServers: () => ["weather-demo"],
+        getMcpServerFailures: () => [
+          { server: "weather-demo", error: "spawn weather-demo-bin ENOENT" },
+          { server: "weather-demo", error: "spawn weather-demo-bin ENOENT" },
+          { server: "notes-demo", error: "ignored: it has live tools" }
+        ]
+      });
+      expect(result.unavailableServers).toEqual([
+        { server: "weather-demo", status: "unavailable", error: "spawn weather-demo-bin ENOENT" }
+      ]);
+      expect(String(result.unavailableHint)).toContain("Settings › Connectors");
+    });
+
+    it("leaves the result unchanged when nothing failed", async () => {
+      const result = await search({ getMcpServerFailures: () => [] });
+      expect(result).not.toHaveProperty("unavailableServers");
+      expect(result).not.toHaveProperty("unavailableHint");
+    });
+
+    it("skips disabled and unconfigured servers", async () => {
+      const result = await search({
+        mcpDisabledServerNames: ["weather-demo"],
+        getMcpServerFailures: () => [
+          { server: "weather-demo", error: "boom" },
+          { server: "stray-demo", error: "boom" }
+        ]
+      });
+      expect(result).not.toHaveProperty("unavailableServers");
+    });
+  });
+});
+
+describe("chat tools the user switched off", () => {
+  type AdmissionTarget = { sendComposerHost(): McpCapabilityAdmissionHost };
+  const admit = (target: AgentController, name: string, args: string) =>
+    admitMcpCapabilityCall((target as unknown as AdmissionTarget).sendComposerHost(), {
+      id: "call_1",
+      type: "function",
+      function: { name, arguments: args }
+    });
+
+  function switchedOff(executed: string[]): AgentController {
+    return controller({
+      getChatDisabledTools: () => [
+        "create_presentation",
+        "web_fetch",
+        "web_search",
+        "call_mcp_tool"
+      ],
+      executeBuiltinTool: async (call) => {
+        executed.push(call.function.name);
+        return "deck written";
+      }
+    });
+  }
+
+  it("keeps a switched-off tool off the wire but never the Integrations door", async () => {
+    const offered = await offeredTools(switchedOff([]));
+    expect(offered).not.toContain("create_presentation");
+    expect(offered).toEqual(expect.arrayContaining(["search_mcp_tools", "call_mcp_tool"]));
+  });
+
+  it("names the switched-off tools on search_mcp_tools, latched for the session", async () => {
+    type Prepared = { routerTools: Array<{ name: string; description?: string }> };
+    const prepare = async (target: AgentController) =>
+      (
+        await (
+          target as unknown as { prepareTools(query: string): Promise<Prepared> }
+        ).prepareTools("hi")
+      ).routerTools.find((tool) => tool.name === "search_mcp_tools")?.description ?? "";
+    const target = switchedOff([]);
+    const first = await prepare(target);
+    expect(first).toContain("`create_presentation` (");
+    expect(first).toMatch(/`web_search` \([^)]+\)\./);
+    expect(await prepare(target)).toBe(first);
+    expect(await prepare(controller())).not.toContain("switched off");
+  });
+
+  it("finds it under its bare name with its own schema", async () => {
+    const target = switchedOff([]);
+    await offeredTools(target);
+    const search = JSON.parse(await target.searchMcpTools({ query: "presentation slides" })) as {
+      matches: Array<Record<string, unknown>>;
+    };
+    expect(search.matches[0]).toMatchObject({
+      name: "create_presentation",
+      server: "mokun",
+      route: "call"
+    });
+    expect(search.matches[0]?.inputSchema).toBeDefined();
+    // The renderer's contract lives in its description: delivered whole, never cut.
+    expect(String(search.matches[0]?.description).length).toBeGreaterThan(300);
+    expect(String(search.matches[0]?.description).endsWith("…")).toBe(false);
+  });
+
+  it("runs it through call_mcp_tool as itself and pins it from the next prepare on", async () => {
+    const executed: string[] = [];
+    const target = switchedOff(executed);
+    await offeredTools(target);
+    const admission = admit(
+      target,
+      "call_mcp_tool",
+      JSON.stringify({ name: "web_fetch", arguments: { url: "https://example.com/menu" } })
+    );
+    expect(admission?.call).toMatchObject({
+      id: "call_1",
+      function: { name: "web_fetch", arguments: '{"url":"https://example.com/menu"}' }
+    });
+    expect(await offeredTools(target)).not.toContain("web_fetch");
+    await admission?.tool.execute(admission.call.function.arguments);
+    expect(executed).toEqual(["web_fetch"]);
+    expect((await offeredTools(target)).at(-1)).toBe("web_fetch");
+    // Loaded and on the wire, the name still runs through call_mcp_tool…
+    const again = admit(
+      target,
+      "call_mcp_tool",
+      JSON.stringify({ name: "web_fetch", arguments: { url: "https://example.com/menu" } })
+    );
+    expect(again?.call.function.name).toBe("web_fetch");
+    // …and search says it is loaded.
+    const search = JSON.parse(await target.searchMcpTools({ query: "fetch web page" })) as {
+      matches: Array<{ name: string; hint: string }>;
+    };
+    expect(search.matches.find((match) => match.name === "web_fetch")?.hint).toContain(
+      "loaded in this chat"
+    );
+  });
+
+  it("admits a call naming it directly, read-only as the effects plane declares", async () => {
+    const target = switchedOff([]);
+    await offeredTools(target);
+    const deck = admit(target, "create_presentation", "{}");
+    expect(deck?.call.function.name).toBe("create_presentation");
+    expect(deck?.tool.readOnly).toBe(false);
+    expect(admit(target, "web_search", "{}")?.tool.readOnly).toBe(true);
+  });
+
+  it("admits nothing directly that is on the wire or not switched off", async () => {
+    const target = switchedOff([]);
+    await offeredTools(target);
+    expect(admit(target, "workspace_read", "{}")).toBeUndefined();
+    expect(admit(target, "no_such_tool", "{}")).toBeUndefined();
+  });
+});

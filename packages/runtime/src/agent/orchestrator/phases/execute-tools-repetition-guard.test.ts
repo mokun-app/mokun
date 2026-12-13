@@ -1,0 +1,146 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
+import { LoopGuard } from "../loop-guards.js";
+import { LoopTurnContext } from "../loop-turn-context.js";
+import {
+  batchObservesLiveState,
+  checkToolCallRepetitionGuard,
+  judgeObservationBatch,
+  type RepetitionGuardHost
+} from "./execute-tools-repetition-guard.js";
+import { OBSERVATION_STALL_STEER_LIMIT } from "./loop-guard-budgets.js";
+import type { TurnContext } from "./types.js";
+
+vi.mock("../run-controls.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../run-controls.js")>()),
+  setStructuredRunControl: vi.fn()
+}));
+
+let seq = 0;
+function call(name: string, args: Record<string, unknown>): ProviderToolCall {
+  return {
+    id: `${name}-${seq++}`,
+    type: "function",
+    function: { name, arguments: JSON.stringify(args) }
+  };
+}
+
+function makeHost() {
+  const history: Array<{ role: string; content: string }> = [];
+  const spent = new Map<string, number>();
+  const emitted: Array<Record<string, unknown>> = [];
+  const host = {
+    id: "orch-1",
+    eventEmitter: { emit: (event: Record<string, unknown>) => emitted.push(event) },
+    loopGuard: new LoopGuard(),
+    history: { addMessage: (message: { role: string; content: string }) => history.push(message) },
+    recordRecovery: vi.fn((input: { budgetKey: string }, limit: number) => {
+      const attempt = (spent.get(input.budgetKey) ?? 0) + 1;
+      spent.set(input.budgetKey, attempt);
+      return { ...input, attempt, limit, allowed: attempt <= limit, scopeId: "s" };
+    })
+  };
+  return {
+    host: host as unknown as RepetitionGuardHost,
+    history,
+    emitted,
+    loopGuard: host.loopGuard
+  };
+}
+
+const tctx = (): TurnContext => ({ loopCtx: new LoopTurnContext() }) as unknown as TurnContext;
+
+describe("batchObservesLiveState", () => {
+  it("counts a read-only shell command as an observation, never a mutating one, a start or a search", () => {
+    expect(batchObservesLiveState([call("shell_exec", { command: "git status" })])).toBe(true);
+    expect(
+      batchObservesLiveState([
+        call("shell_exec", { command: "curl -X POST https://example.test/h" })
+      ])
+    ).toBe(false);
+    expect(batchObservesLiveState([call("shell_start", { command: "npm run dev" })])).toBe(false);
+    expect(batchObservesLiveState([call("workspace_search", { query: "retry" })])).toBe(false);
+  });
+});
+
+describe("identical shell commands are judged by their result", () => {
+  const health = () => call("shell_exec", { command: "git status" });
+
+  it("runs the same command every time while its output differs", async () => {
+    const { host, history, loopGuard } = makeHost();
+    const outputs = ["M a.ts", "M a.ts\nM b.ts", "clean", "clean\n?? c.ts"];
+    for (const output of outputs) {
+      const batch = [health()];
+      expect(await checkToolCallRepetitionGuard(host, tctx(), batch)).toBeNull();
+      judgeObservationBatch(host, new LoopTurnContext(), batch, [
+        { name: "shell_exec", content: output }
+      ]);
+    }
+    expect(history).toEqual([]);
+    expect(host.recordRecovery).not.toHaveBeenCalled();
+    expect(loopGuard.checkRepetition([health()], true).shouldWarn).toBe(false);
+  });
+
+  it("does not count a test run that only prints another duration as a change", () => {
+    const { host } = makeHost();
+    const run = (ms: number) => [{ name: "shell_exec", content: `3 passed\nDuration  ${ms}ms` }];
+    const batch = () => [call("shell_exec", { command: "git log --oneline -3" })];
+    judgeObservationBatch(host, new LoopTurnContext(), batch(), run(812));
+    judgeObservationBatch(host, new LoopTurnContext(), batch(), run(954));
+    expect(host.recordRecovery).toHaveBeenCalledTimes(1);
+  });
+
+  it("steers once on repeated identical results, every call having run", async () => {
+    const { host } = makeHost();
+    const ctx = new LoopTurnContext();
+    for (let i = 0; i < 5; i++) {
+      const batch = [call("shell_exec", { command: "ls -la" })];
+      // The ring only bounds the run from the third identical result on; the
+      // first calls are never rejected.
+      if (i < 3) expect(await checkToolCallRepetitionGuard(host, tctx(), batch)).toBeNull();
+      judgeObservationBatch(host, ctx, batch, [{ name: "shell_exec", content: "CONTAINER ID" }]);
+    }
+    expect(host.recordRecovery).toHaveBeenCalledTimes(1);
+    expect(host.recordRecovery).toHaveBeenCalledWith(
+      expect.objectContaining({ budgetKey: "observation_stalled" }),
+      OBSERVATION_STALL_STEER_LIMIT
+    );
+    expect(ctx.activeRecoveryMode).not.toBeNull();
+  });
+});
+
+describe("identical calls of a non-observer stay a loop", () => {
+  it("does not run the second identical mutating shell command", async () => {
+    const { host, history } = makeHost();
+    const post = () => [call("shell_exec", { command: "curl -X POST https://example.test/hook" })];
+    expect(await checkToolCallRepetitionGuard(host, tctx(), post())).toBeNull();
+    expect(await checkToolCallRepetitionGuard(host, tctx(), post())).not.toBeNull();
+    expect(history[0]?.content).toContain("status=not_run code=repeated_call count=2");
+  });
+
+  it("settles the step of a call it did not run with the rejection", async () => {
+    const { host, emitted } = makeHost();
+    const post = () => [call("shell_exec", { command: "curl -X POST https://example.test/hook" })];
+    await checkToolCallRepetitionGuard(host, tctx(), post());
+    const second = post();
+    await checkToolCallRepetitionGuard(host, tctx(), second);
+    expect(emitted).toEqual([
+      expect.objectContaining({
+        type: "tool_result",
+        toolCallId: second[0]!.id,
+        toolName: "shell_exec",
+        output: expect.stringContaining("status=not_run code=repeated_call count=2")
+      })
+    ]);
+  });
+
+  it("does not run the second identical workspace_search", async () => {
+    const { host, history } = makeHost();
+    const search = () => [call("workspace_search", { query: "retry budget" })];
+    expect(await checkToolCallRepetitionGuard(host, tctx(), search())).toBeNull();
+    const second = await checkToolCallRepetitionGuard(host, tctx(), search());
+    expect(second).not.toBeNull();
+    expect(history[0]?.content).toContain("status=not_run code=repeated_call count=2");
+  });
+});

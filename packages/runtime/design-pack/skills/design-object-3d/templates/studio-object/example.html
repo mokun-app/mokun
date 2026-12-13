@@ -1,0 +1,393 @@
+<!doctype html>
+<!--
+  Objects in a studio: an invented product (Halo, a lamp with an app) as a device with its screen, an extruded
+  logo and two floating cards on a curved studio sweep, lit by a key, a fill and a rim light with soft shadows.
+  One Anime.js timeline (MokunMotion) carries the camera plan and the type; every frame of the WebGL scene is a
+  pure function of the film's time (MokunMotion.clock). Three.js loads as in references/threejs.md; the page after
+  the "object-3d" template of huashu-motion (MIT).
+  Swap the product, its screen, its logo SVG and its colours for the real ones; never keep the invented ones.
+-->
+<html lang="en" data-duration="11.6">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Studio object</title>
+    <style>
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-var.woff") format("woff");
+        font-weight: 100 900;
+      }
+      @layer defaults {
+        :root {
+          --bg: #efece6;
+          --fg: #1d1b18;
+          --accent: #e4572e;
+          --font-body: "Inter", sans-serif;
+          --font-display: var(--font-body);
+        }
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+      #film {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1920px;
+        height: 1080px;
+        margin: -540px 0 0 -960px;
+        overflow: hidden;
+        color: var(--fg);
+        font-family: var(--font-body);
+        background: var(--bg);
+      }
+      #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+      /* Without WebGL the poster stays: a styled frame with the product name, never a blank page. */
+      .fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: 44px; font-weight: 700; }
+      .fallback i { display: block; width: 280px; height: 280px; margin: 0 auto 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--bg) 53%, transparent), transparent 40%), var(--accent); box-shadow: 0 50px 70px -36px #0006; }
+      .ready .fallback { display: none; }
+      .type { position: absolute; left: 150px; top: 380px; width: 900px; }
+      .type .rule { width: 120px; height: 10px; background: var(--accent); margin-bottom: 44px; transform-origin: 0 50%; opacity: 0; }
+      .type h1 { font-family: var(--font-display); white-space: nowrap; font-size: 150px; line-height: 1; letter-spacing: -6px; font-weight: 760; opacity: 0; }
+      .type p { margin-top: 34px; font-weight: 650; font-size: 52px; line-height: 1.25; opacity: 0; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="film" data-mokun-stage>
+      <div class="fallback"><div><i></i>Halo</div></div>
+      <canvas id="gl" width="1920" height="1080" aria-label="Halo, a lamp and its app, in a studio" role="img"></canvas>
+      <div class="type">
+        <div class="rule"></div>
+        <h1>Halo</h1>
+        <p>Light that follows<br />the day.</p>
+      </div>
+    </div>
+
+    <script src="vendor/anime.umd.min.js"></script>
+    <script src="vendor/motion-kit.js"></script>
+    <script>
+      // ---- Colors: every one is a CSS expression over the roles, resolved when it is drawn. ----
+      const ink = (expr) => __mokunColor(expr);
+      const hex = (expr) => __mokunColor.number(expr);
+
+      // ---- Studio parts ----
+      function addLights(THREE, scene) {
+        const key = new THREE.DirectionalLight(hex("oklch(from var(--accent) 0.97 0.022 calc(h + 33))"), 2.6);
+        key.position.set(5, 9, 6);
+        key.castShadow = true;
+        key.shadow.mapSize.set(2048, 2048);
+        Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 30 });
+        key.shadow.camera.updateProjectionMatrix();
+        key.shadow.bias = -0.0005;
+        key.shadow.normalBias = 0.03;
+        const fill = new THREE.DirectionalLight(hex("oklch(from var(--accent) 0.931 0.033 calc(h - 128))"), 0.5);
+        fill.position.set(-6, 4, 5);
+        const rim = new THREE.DirectionalLight(0xffffff, 1.4);
+        rim.position.set(-4, 5, -6);
+        scene.add(key, fill, rim, new THREE.HemisphereLight(0xffffff, hex("color-mix(in oklab, var(--bg), var(--fg) 8%)"), 0.45));
+      }
+
+      /** A photo-studio sweep: floor that curves up into a wall, so there is no horizon line. */
+      function sweep(THREE, color) {
+        const radius = 3.2, curveAt = -5, height = 18, halfWidth = 30;
+        const profile = [[16, 0], [curveAt, 0]];
+        for (let i = 1; i <= 24; i++) {
+          const a = (i / 24) * (Math.PI / 2);
+          profile.push([curveAt - radius * Math.sin(a), radius - radius * Math.cos(a)]);
+        }
+        profile.push([curveAt - radius, height]);
+        const positions = [], index = [];
+        profile.forEach(([z, y], i) => {
+          positions.push(-halfWidth, y, z, halfWidth, y, z);
+          if (i > 0) index.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
+        });
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setIndex(index);
+        geometry.computeVertexNormals();
+        const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.95, side: THREE.DoubleSide }));
+        mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      /** The extruded real logo: every filled path in its own colour, never retyped as 3D text. */
+      function extrudedLogo(THREE, SVGLoader, svg, { size, depth }) {
+        const group = new THREE.Group();
+        const inner = new THREE.Group();
+        for (const path of new SVGLoader().parse(svg).paths) {
+          const geometry = new THREE.ExtrudeGeometry(SVGLoader.createShapes(path), {
+            depth, curveSegments: 40, bevelEnabled: true, bevelThickness: 2, bevelSize: 1.5, bevelSegments: 4
+          });
+          geometry.translate(-50, -50, -depth / 2);
+          inner.add(new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({ color: path.color, roughness: 0.3, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.2 })));
+        }
+        inner.scale.set(size / 100, -size / 100, size / 100);
+        group.add(inner);
+        return group;
+      }
+
+      function deviceWithScreen(THREE, RoundedBoxGeometry, ui, bodyColor) {
+        const group = new THREE.Group();
+        const body = new THREE.Mesh(
+          new RoundedBoxGeometry(ui.width + 0.14, ui.height + 0.14, 0.12, 6, 0.12),
+          new THREE.MeshPhysicalMaterial({ color: bodyColor, roughness: 0.35, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.15 })
+        );
+        body.castShadow = true;
+        const screen = (texture, z, transparent) => {
+          const mesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(ui.width, ui.height),
+            new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, transparent, opacity: transparent ? 0 : 1 })
+          );
+          mesh.position.z = z;
+          return mesh;
+        };
+        const after = screen(ui.textures.b, 0.064, true);
+        group.add(body, screen(ui.textures.a, 0.062, false), after);
+        return { group, after };
+      }
+
+      function floatingCard(THREE, texture, width, [u0, v0, u1, v1]) {
+        const map = texture.clone();
+        map.needsUpdate = true;
+        map.repeat.set(u1 - u0, v1 - v0);
+        map.offset.set(u0, 1 - v1);
+        const height = (width * (v1 - v0) * 1000) / ((u1 - u0) * 1600);
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map, toneMapped: false }));
+        const back = new THREE.Mesh(new THREE.BoxGeometry(width + 0.06, height + 0.06, 0.05), new THREE.MeshStandardMaterial({ color: hex("var(--fg)"), roughness: 0.5 }));
+        mesh.position.z = 0.03;
+        back.castShadow = true;
+        const group = new THREE.Group();
+        group.add(back, mesh);
+        return group;
+      }
+
+      // ---- The invented product: logo and screens ----
+      const logoSvg = () =>
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+        `<path fill="${ink("var(--accent)")}" d="M50 6a44 44 0 1 0 0 88a44 44 0 1 0 0-88zm0 20a24 24 0 1 1 0 48a24 24 0 1 1 0-48z"/>` +
+        `<path fill="${ink("var(--fg)")}" d="M50 38a12 12 0 1 1 0 24a12 12 0 1 1 0-24z"/></svg>`;
+
+      const SCENES = [
+        { name: "Morning", temp: "2700 K", color: "oklch(from var(--accent) 0.825 0.125 calc(h + 27))", level: 0.55 },
+        { name: "Focus", temp: "5000 K", color: "oklch(from var(--accent) 0.831 0.094 calc(h - 156))", level: 0.86 },
+        { name: "Wind down", temp: "2200 K", color: "oklch(from var(--accent) 0.763 0.145 calc(h + 2))", level: 0.3 }
+      ];
+      const CHIP = { x: 860, y: 250, w: 668, h: 120, gap: 30 };
+
+      /** The app screen in two states (a scene chosen, a click later another), as canvas textures. */
+      function drawScreens(THREE) {
+        const make = (selected) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 1600;
+          canvas.height = 1000;
+          paintScreen(canvas.getContext("2d"), canvas.width, canvas.height, selected);
+          const texture = new THREE.CanvasTexture(canvas);
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.anisotropy = 8;
+          return texture;
+        };
+        const width = 4.8;
+        const height = width / 1.6;
+        const focus = { x: CHIP.x + CHIP.w - 90, y: CHIP.y + (CHIP.h + CHIP.gap) + CHIP.h / 2 };
+        const clickAt = new THREE.Vector3((focus.x / 1600 - 0.5) * width, (0.5 - focus.y / 1000) * height, 0.07);
+        return { width, height, clickAt, textures: { a: make(0), b: make(1) } };
+      }
+
+      function paintScreen(g, w, h, selected) {
+        const s = { ...SCENES[selected], color: ink(SCENES[selected].color) };
+        const bg = g.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, ink("color-mix(in oklab, var(--fg) 96%, var(--bg))"));
+        bg.addColorStop(1, ink("oklch(from var(--fg) calc(l * 0.62) c h)"));
+        g.fillStyle = bg;
+        g.fillRect(0, 0, w, h);
+        g.textBaseline = "alphabetic";
+        g.fillStyle = ink("var(--bg)");
+        g.font = '700 46px "Inter"';
+        g.fillText("Halo", 72, 96);
+        g.fillStyle = ink("color-mix(in oklab, var(--bg) 55%, var(--fg))");
+        g.font = '600 30px "Inter"';
+        g.textAlign = "right";
+        g.fillText("Thursday · 07:42", w - 72, 94);
+        g.textAlign = "left";
+        const dial = (from, to, color) => {
+          g.beginPath();
+          g.arc(430, 540, 250, from, to);
+          g.strokeStyle = color;
+          g.lineWidth = 34;
+          g.lineCap = "round";
+          g.stroke();
+        };
+        dial(0.75 * Math.PI, 2.25 * Math.PI, ink("color-mix(in oklab, var(--fg) 94%, var(--bg))"));
+        dial(0.75 * Math.PI, (0.75 + 1.5 * s.level) * Math.PI, s.color);
+        g.textAlign = "center";
+        g.fillStyle = ink("var(--bg)");
+        g.font = '700 92px "Inter"';
+        g.fillText(s.temp, 430, 560);
+        g.fillStyle = ink("color-mix(in oklab, var(--bg) 55%, var(--fg))");
+        g.font = '600 34px "Inter"';
+        g.fillText(s.name, 430, 620);
+        g.textAlign = "left";
+        SCENES.forEach((scene, i) => {
+          const y = CHIP.y + i * (CHIP.h + CHIP.gap);
+          g.fillStyle = i === selected ? ink(scene.color) : ink("color-mix(in oklab, var(--fg) 97%, var(--bg))");
+          g.beginPath();
+          g.roundRect(CHIP.x, y, CHIP.w, CHIP.h, 28);
+          g.fill();
+          g.fillStyle = i === selected ? ink("var(--fg)") : ink("color-mix(in oklab, var(--bg) 92%, var(--fg))");
+          g.font = '700 42px "Inter"';
+          g.fillText(scene.name, CHIP.x + 40, y + 74);
+          g.font = '600 32px "Inter"';
+          g.textAlign = "right";
+          g.fillText(scene.temp, CHIP.x + CHIP.w - 40, y + 72);
+          g.textAlign = "left";
+        });
+        const curve = new Path2D();
+        curve.moveTo(72, 940);
+        for (let x = 72; x <= 1528; x += 8) {
+          const u = (x - 72) / 1456;
+          curve.lineTo(x, 940 - (Math.sin(Math.PI * u) * 150 * (0.55 + 0.45 * s.level) + 10));
+        }
+        g.strokeStyle = s.color;
+        g.lineWidth = 6;
+        g.stroke(curve);
+        g.fillStyle = ink("color-mix(in oklab, var(--bg) 42%, var(--fg))");
+        g.font = '600 26px "Inter"';
+        g.fillText("Today's light", 72, 790);
+      }
+    </script>
+    <script>
+      const { createTimeline } = anime;
+      const RAD = Math.PI / 180;
+      const S = 1000;
+      const D = 10.2 + 1.4; // seconds of film + a hold on the last frame
+
+      // The stage is 1920x1080, centred and scaled to the window.
+      const film = document.getElementById("film");
+      const fit = () => {
+        film.style.transform = "scale(" + Math.min(innerWidth / 1920, innerHeight / 1080) + ")";
+      };
+      addEventListener("resize", fit);
+      fit();
+
+      // ---- Helpers: pure functions of time ----
+      const ramp = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+      const pop = MokunMotion.spring({ damping: 11 });
+      const out = anime.eases.outExpo;
+
+      // ---- The camera plan: full poses in time order. y is height here (the kit counts it downwards). ----
+      const at = (x, y, z) => [x, -y, z];
+      const cam = MokunMotion.space(document.createElement("div"), { width: 1920, height: 1080, fov: 30 });
+      cam.set({ target: at(-0.6, 2.9, 0.1), distance: 3.6, yaw: -52, pitch: -6, roll: 5 }); // close, low and swinging
+      cam.to(null, 0, { target: at(0, 2.5, 0), distance: 9.6, yaw: -24, pitch: 7, roll: 0, duration: 1.7, ease: "outExpo" });
+      cam.to(null, 1.7, { target: at(0, 2.5, 0), distance: 8.6, yaw: -12, pitch: 7, roll: 0, duration: 1.3, ease: "inOutSine" });
+      cam.to(null, 3.15, { target: at(0.9, 2.9, 0.1), distance: 3.3, yaw: 12, pitch: 3, roll: 0, duration: 1.15, ease: "inOutExpo" });
+      cam.to(null, 4.3, { target: at(0.9, 2.9, 0.1), distance: 3.0, yaw: 19, pitch: 3, roll: 0, duration: 1.5, ease: "inOutSine" });
+      cam.to(null, 5.8, { target: at(-1.2, 2.1, 0.4), distance: 15, yaw: 42, pitch: 26, roll: 0, duration: 1.9, ease: "inOutExpo" });
+      cam.to(null, 7.7, { target: at(-2.9, 2.3, 0), distance: 13.8, yaw: 20, pitch: 5, roll: 0, duration: 1.6, ease: "inOutExpo" });
+
+      // ---- The film: type on the timeline, the studio drawn from its clock. ----
+      let studio = null;
+      const tl = createTimeline({ autoplay: false, defaults: { ease: "outExpo" } });
+      tl.label("scene:reveal", 0).label("scene:screen", 3.15 * S).label("scene:space", 5.8 * S).label("scene:end", 7.7 * S);
+      tl.add(".type .rule", { opacity: [0, 1], scaleX: [0, 1], duration: 800, ease: "inOutExpo" }, 8.3 * S);
+      tl.add(".type h1", { opacity: [0, 1], y: [40, 0], duration: 900 }, 8.45 * S);
+      tl.add(".type p", { opacity: [0, 1], y: [30, 0], duration: 800 }, 8.7 * S);
+      MokunMotion.clock(tl, (t) => studio && studio.render(t), D);
+
+      // The first frame waits for Three.js, the fonts and the screens.
+      MokunMotion.ready(
+        buildStudio().then((built) => {
+          studio = built;
+          built.render(0);
+          document.documentElement.classList.add("ready");
+        })
+      );
+      MokunMotion.register(tl);
+
+      async function buildStudio() {
+        const THREE = await import("three");
+        const { RoundedBoxGeometry } = await import("three/addons/geometries/RoundedBoxGeometry.js");
+        const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
+        const { SVGLoader } = await import("three/addons/loaders/SVGLoader.js");
+        await document.fonts.load('700 48px "Inter"');
+        await document.fonts.load('600 32px "Inter"');
+
+        const token = (name) => new THREE.Color(ink(`var(${name})`));
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(1);
+        renderer.setSize(1920, 1080, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        const scene = new THREE.Scene();
+        scene.background = token("--bg");
+        scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 0.55;
+        const camera = new THREE.PerspectiveCamera(30, 1920 / 1080, 0.1, 120);
+
+        addLights(THREE, scene);
+        scene.add(sweep(THREE, token("--bg")));
+
+        // The product: a device with its screen, an extruded logo, two cards cut from the same screen.
+        const ui = drawScreens(THREE);
+        const { group: device, after } = deviceWithScreen(THREE, RoundedBoxGeometry, ui, token("--fg"));
+        const logo = extrudedLogo(THREE, SVGLoader, logoSvg(), { size: 1.5, depth: 14 });
+        logo.position.set(1.6, 0.8, 2.4);
+        logo.traverse((o) => (o.castShadow = o.isMesh));
+        const cardA = floatingCard(THREE, ui.textures.a, 1.7, [0.07, 0.26, 0.47, 0.82]);
+        cardA.position.set(2.3, 4.4, -2.0);
+        cardA.rotation.set(0, -0.42, 0);
+        const cardB = floatingCard(THREE, ui.textures.a, 3.6, [0.03, 0.74, 0.97, 0.97]);
+        cardB.position.set(-0.3, 0.5, 3.0);
+        cardB.rotation.set(-0.35, 0.3, 0);
+        const click = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.13, 64), new THREE.MeshBasicMaterial({ color: token("--accent"), transparent: true, toneMapped: false }));
+        click.position.copy(ui.clickAt);
+        device.add(click);
+        scene.add(device, logo, cardA, cardB);
+
+        const target = new THREE.Vector3();
+        const render = (t) => {
+          const pose = cam.pose(t);
+          target.set(pose.x, -pose.y, pose.z);
+          const d = pose.dist, yaw = pose.yaw * RAD, pitch = pose.pitch * RAD;
+          camera.fov = pose.fov;
+          camera.updateProjectionMatrix();
+          camera.position.set(target.x + d * Math.sin(yaw) * Math.cos(pitch), target.y + d * Math.sin(pitch), target.z + d * Math.cos(yaw) * Math.cos(pitch));
+          camera.up.set(0, 1, 0);
+          camera.lookAt(target);
+          camera.rotateZ(pose.roll * RAD);
+          moveObjects(t);
+          renderer.render(scene, camera);
+        };
+
+        // Everything that moves, from time alone: floating, the click on "Focus", the screen change, the logo.
+        function moveObjects(t) {
+          device.position.set(0, 2.5 + Math.sin(t * 1.1) * 0.04, 0);
+          device.rotation.y = -0.12 * ramp(t, 5.8, D);
+          after.material.opacity = ramp(t, 3.55, 3.85);
+          const p = ramp(t, 3.42, 4.12);
+          click.scale.setScalar(0.2 + out(p) * 2.2);
+          click.material.opacity = p > 0 && p < 1 ? 1 - p : 0;
+          const s = Math.max(0.001, pop(ramp(t, 6.4, 7.3)));
+          logo.scale.setScalar(s);
+          logo.rotation.y = -0.35 + Math.sin(t * 0.8) * 0.45;
+          logo.position.y = 0.8 + Math.sin(t * 0.9 + 1) * 0.05;
+          cardA.position.y = 4.4 + Math.sin(t * 0.7 + 1) * 0.06;
+          cardB.position.y = 0.5 + Math.sin(t * 0.6) * 0.05;
+        }
+        return { render };
+      }
+    </script>
+  </body>
+</html>

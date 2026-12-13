@@ -1,0 +1,247 @@
+/**
+ * A rail group's header line: the disclosure gutter, the activity icon (or plan glyph), the title
+ * and the trailing cluster (summed diff, then the time or the running thought's clock). The line
+ * ends where the rows' clusters end. ⌥-click, or "Expand all" in the line's context menu, opens
+ * the group with everything in it.
+ */
+
+import type { JSX, KeyboardEvent, MouseEvent } from "react";
+import { useState } from "react";
+import { Icon } from "../../ui/icons/Icon.js";
+import { ContextMenu } from "../../ui/primitives/Menu.js";
+import {
+  fontStacks,
+  paletteFor,
+  proseMatchedSize,
+  typeScale,
+  weights,
+  type ThemeMode
+} from "../../ui/theme/tokens.js";
+import { uiText } from "../../i18n/ui-text.js";
+import type { RailHeader } from "../../domain/rail-header.js";
+import { CrossFade } from "./CrossFade.js";
+import { turnActivityMetrics } from "./chat-gutter.js";
+import { RailGutter } from "./RailDisclosure.js";
+import { StepDiffBadges } from "./StepDiffBadges.js";
+import { TodoStatusGlyph } from "./TodoStatusGlyph.js";
+import type { exploreCollapseIcon } from "./turn-group-header.js";
+
+export interface GroupHeaderProps {
+  mode: ThemeMode;
+  header: RailHeader;
+  label: string;
+  icon: ReturnType<typeof exploreCollapseIcon>;
+  chatFontSize: number;
+  expanded: boolean;
+  live: boolean;
+  plan: "active" | "done" | undefined;
+  diff: { additions: number; deletions: number };
+  /** Every row's body is open (the group's ⌥-click state). */
+  allOpen: boolean;
+  onToggle: () => void;
+  /** ⌥-click and the menu's entry: open everything, or close the group again. */
+  onToggleAll: () => void;
+}
+
+/** The context menu over the header; the context-menu key opens it at the line for keyboard users. */
+function useHeaderMenu(props: GroupHeaderProps): {
+  handlers: {
+    onContextMenu: (event: MouseEvent<HTMLElement>) => void;
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+  };
+  menu: JSX.Element | null;
+} {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const handlers = {
+    onContextMenu: (event: MouseEvent<HTMLElement>): void => {
+      event.preventDefault();
+      setAt({ x: event.clientX, y: event.clientY });
+    },
+    onKeyDown: (event: KeyboardEvent<HTMLElement>): void => {
+      if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+      event.preventDefault();
+      const rect = event.currentTarget.getBoundingClientRect();
+      setAt({ x: rect.left + 12, y: rect.bottom });
+    }
+  };
+  const menu = at ? (
+    <ContextMenu
+      mode={props.mode}
+      label={props.label}
+      x={at.x}
+      y={at.y}
+      initialFocus="first"
+      entries={[
+        {
+          kind: "item",
+          id: "expand-all",
+          label: props.allOpen
+            ? uiText("chat.filesChanged.collapseAll")
+            : uiText("chat.turn.expandAll"),
+          onSelect: props.onToggleAll
+        }
+      ]}
+      onClose={() => setAt(null)}
+    />
+  ) : null;
+  return { handlers, menu };
+}
+
+export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
+  const { mode, header, label, icon, chatFontSize, expanded, live, plan, diff } = props;
+  const palette = paletteFor(mode);
+  const { handlers, menu } = useHeaderMenu(props);
+  const caption = Math.min(typeScale.caption, proseMatchedSize(chatFontSize));
+  return (
+    <>
+      <button
+        type="button"
+        className="cx-turn-header cx-rail-line"
+        aria-expanded={expanded}
+        aria-label={label}
+        onClick={(event) => (event.altKey ? props.onToggleAll() : props.onToggle())}
+        {...handlers}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          width: "100%",
+          minHeight: turnActivityMetrics.rowMinHeight,
+          padding: 0,
+          fontFamily: fontStacks.chrome,
+          fontSize: proseMatchedSize(chatFontSize),
+          fontWeight: weights.regular,
+          lineHeight: 1.2,
+          color: palette.railInk,
+          textAlign: "start",
+          background: "transparent",
+          border: 0
+        }}
+      >
+        <RailGutter mode={mode} expandable open={expanded} />
+        <span
+          style={{
+            width: turnActivityMetrics.columnWidth,
+            marginInlineEnd: turnActivityMetrics.iconTextGap,
+            flexShrink: 0,
+            display: "inline-flex",
+            justifyContent: "center",
+            color: plan && live ? palette.accent : palette.railInk
+          }}
+          aria-hidden="true"
+        >
+          {plan ? (
+            <TodoStatusGlyph
+              status={plan === "done" ? "completed" : "in_progress"}
+              size={turnActivityMetrics.iconSize - 1}
+            />
+          ) : (
+            <Icon id={icon} size={turnActivityMetrics.iconSize - 1} />
+          )}
+        </span>
+        <GroupHeaderTitle
+          header={header}
+          danger={palette.danger}
+          ink={palette.inkSecondary}
+          label={label}
+        />
+        {header.clock ? (
+          <span
+            data-role="turn-clock"
+            style={{
+              flexShrink: 0,
+              marginInlineStart: 8,
+              fontSize: caption,
+              fontVariantNumeric: "tabular-nums",
+              whiteSpace: "nowrap",
+              color: palette.railInk
+            }}
+          >
+            {header.clock}
+          </span>
+        ) : null}
+        <span aria-hidden="true" style={{ flex: 1 }} />
+        <span
+          data-role="turn-cluster"
+          style={{
+            flexShrink: 0,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            marginInlineStart: 8,
+            fontSize: caption,
+            fontVariantNumeric: "tabular-nums"
+          }}
+        >
+          {header.showsDiff ? (
+            <StepDiffBadges mode={mode} additions={diff.additions} deletions={diff.deletions} />
+          ) : null}
+          {header.trailing ? (
+            <span
+              data-role="turn-trailing"
+              style={{
+                position: "relative",
+                textAlign: "end",
+                whiteSpace: "nowrap",
+                color: palette.railInk
+              }}
+            >
+              <CrossFade
+                id="time"
+                duration="standard"
+                ghostStyle={{ inset: "0 0 0 auto", textAlign: "end" }}
+              >
+                {header.trailing}
+              </CrossFade>
+            </span>
+          ) : null}
+        </span>
+      </button>
+      {menu}
+    </>
+  );
+}
+
+/** The header's title: the headline or activity chips in the secondary ink, a failed one in the danger tone. */
+function GroupHeaderTitle({
+  header,
+  danger,
+  ink,
+  label
+}: {
+  header: RailHeader;
+  danger: string;
+  ink: string;
+  label: string;
+}): JSX.Element {
+  const text = header.title.map((part) => part.text).join(", ") || label;
+  // Digits change in place; only other words swap.
+  const swapId = text.replace(/\d+/g, "#");
+  return (
+    <span
+      style={{
+        position: "relative",
+        flex: "0 1 auto",
+        minWidth: 0,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        fontWeight: weights.medium,
+        color: ink
+      }}
+    >
+      <CrossFade id={swapId} ghostStyle={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+        {header.title.map((part, index) => (
+          <span
+            key={index}
+            data-role={part.failed ? "turn-chip-failed" : "turn-chip"}
+            style={part.failed ? { color: danger } : undefined}
+          >
+            {index > 0 ? ", " : ""}
+            {part.text}
+          </span>
+        ))}
+        {header.title.length === 0 ? label : null}
+      </CrossFade>
+    </span>
+  );
+}

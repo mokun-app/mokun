@@ -1,0 +1,48 @@
+/**
+ * The default provider's reachability warning for the composer's model pill.
+ * The chat column provides it once (`ProviderWarningProvider`) from the
+ * runtime's `providerCatalogStatus`; every pill beneath reads it, so the text
+ * does not travel through the composer's props.
+ */
+
+import { createContext, createElement, useContext, useMemo, type JSX, type ReactNode } from "react";
+
+interface ProviderWarningValue {
+  warning: string | undefined;
+  /** Opens the warned provider's page in Settings. */
+  open: (() => void) | undefined;
+  /** Re-lists the local providers that read as down; called when a model picker opens. */
+  revalidateLocal: (() => void) | undefined;
+}
+
+const ProviderWarningContext = createContext<ProviderWarningValue>({
+  warning: undefined,
+  open: undefined,
+  revalidateLocal: undefined
+});
+
+export function ProviderWarningProvider(props: {
+  warning: string | undefined;
+  /** What "Open provider" does. */
+  open?: (() => void) | undefined;
+  revalidateLocal?: (() => void) | undefined;
+  children: ReactNode;
+}): JSX.Element {
+  const value = useMemo(
+    () => ({ warning: props.warning, open: props.open, revalidateLocal: props.revalidateLocal }),
+    [props.warning, props.open, props.revalidateLocal]
+  );
+  return createElement(ProviderWarningContext.Provider, { value }, props.children);
+}
+
+export function useProviderWarning(): string | undefined {
+  return useContext(ProviderWarningContext).warning;
+}
+
+export function useProviderWarningOpen(): (() => void) | undefined {
+  return useContext(ProviderWarningContext).open;
+}
+
+export function useRevalidateLocalProviders(): (() => void) | undefined {
+  return useContext(ProviderWarningContext).revalidateLocal;
+}

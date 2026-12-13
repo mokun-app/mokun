@@ -1,0 +1,121 @@
+{
+  "colors": {
+    "#e2dcc9": "bg",
+    "#f4efe0": "surface",
+    "#0a0a0a": "fg",
+    "#c73b7a": "accent",
+    "#ee7a2e": "warn",
+    "#2d7e73": "success",
+    "#d8a93b": "accent-hover",
+    "#a06a3c": "danger",
+    "#3f73b7": "accent-active",
+    "#6f7a2e": "color-mix(in oklab, var(--success), var(--fg) 40%)",
+    "#000000": "color-mix(in oklab, var(--fg) 90%, oklch(from var(--fg) 0 0 h))",
+    "#1a1a1a": "system(oklch(from color-mix(in oklab, var(--bg), var(--fg) 90%) min(l, 0.2) c h), color-mix(in oklab, var(--bg), var(--fg) 90%))",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)"
+  },
+  "fonts": {
+    "Stardos Stencil": "display",
+    "Inter": "body",
+    "Barlow Condensed": "mono"
+  },
+  "contexts": {
+    ".s-process .node.n2": {
+      "var(--ink)": "system(color(from var(--accent) srgb-linear clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)), fg)"
+    },
+    ".s-matrix .pill.part": {
+      "var(--ink)": "system(on(var(--accent-hover)), fg)"
+    },
+    ".s-princ .card.c1": {
+      "--ink": "danger-on",
+      "color": "danger-on"
+    },
+    ".s-princ .card.c3": {
+      "--ink": "warn-on",
+      "color": "warn-on"
+    },
+    ".s-princ .card.c4 h3, .s-princ .card.c4 p": {
+      "var(--bone)": "success-on"
+    },
+    ".s-consult .head": {
+      "--ink": "system(on(var(--accent-hover)), fg)",
+      "color": "system(on(var(--accent-hover)), fg)"
+    },
+    ".s-consult .col.b": {
+      "--ink": "warn-on",
+      "color": "warn-on"
+    },
+    ".s-stats .stat.s1": {
+      "--ink": "warn-on",
+      "color": "warn-on"
+    },
+    ".s-stats .stat.s2": {
+      "--ink": "system(on(var(--accent-hover)), fg)",
+      "color": "system(on(var(--accent-hover)), fg)"
+    },
+    ".s-princ .card.c2": {
+      "--ink": "system(color(from var(--accent) srgb-linear clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)), fg)"
+    },
+    ".s-princ .card.c4": {
+      "--ink": "system(color(from var(--success) srgb-linear clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.16 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)), fg)"
+    },
+    "section.slide.dark": {
+      "var(--black)": "oklch(from color-mix(in oklab, var(--fg) 90%, oklch(from var(--fg) 0 0 h)) min(l, 0.2) c h)",
+      "--bone": "system(oklch(from var(--bg) max(l, 0.9) c h), bg)"
+    },
+    ".s-stats .stat.s3": {
+      "var(--bone)": "var(--bg)"
+    },
+    ".top .meta": {
+      "opacity": "system(1, .85)"
+    },
+    ".footer": {
+      "opacity": "system(1, .75)"
+    },
+    ".tablet.dark p": {
+      "opacity": "system(1, .9)"
+    },
+    ".s-cover .row .who small": {
+      "opacity": "system(1, .65)"
+    },
+    ".s-sec .label": {
+      "opacity": "system(1, .7)"
+    },
+    ".s-consult .col .src": {
+      "opacity": "system(1, .75)"
+    },
+    ".s-chart .left p": {
+      "opacity": "system(1, .85)"
+    },
+    ".s-chart .right .yhead": {
+      "opacity": "system(1, .7)"
+    },
+    ".s-process .head .sub": {
+      "opacity": "system(1, .8)"
+    },
+    ".s-matrix .head .sub": {
+      "opacity": "system(1, .8)"
+    },
+    ".s-stats .head .sub": {
+      "opacity": "system(1, .85)"
+    },
+    ".s-quote .panel .who small": {
+      "opacity": "system(1, .7)"
+    },
+    ".s-cta .pane.l p": {
+      "opacity": "system(1, .9)"
+    },
+    ".s-system .row .label small": {
+      "opacity": "system(1, .65)"
+    },
+    ".s-system .typespec .desc": {
+      "opacity": "system(1, .75)"
+    },
+    ".s-cover .super": {
+      "opacity": "system(1, .8)"
+    },
+    ".s-quote .panel": {
+      "--ink": "system(accent-on, fg)"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "result": {
+    "success": true,
+    "messages": [
+      {
+        "agentId": "main",
+        "checkpointRunId": "run-1782666845647-37rl",
+        "createdAt": 1782666845647,
+        "id": "peek-2d6159ae-e596-4a4e-86cb-db1b190c0e05-1",
+        "order": 1,
+        "role": "user",
+        "text": "Please plan a three-week countryside trip with lodging, dining, and transit notes. Build an updatable planner dashboard."
+      },
+      {
+        "agentId": "main",
+        "createdAt": 1782666905453,
+        "id": "peek-2d6159ae-e596-4a4e-86cb-db1b190c0e05-3",
+        "order": 2,
+        "reasoning": "The user wants a travel planner dashboard with lodging, dining, and transit. Outline a generic multi-stop itinerary and create a planner artifact.",
+        "role": "assistant",
+        "text": "",
+        "toolCalls": [
+          {
+            "id": "call_plan_1",
+            "type": "function",
+            "function": {
+              "name": "create_planner_artifact",
+              "arguments": "{\"path\":\"trip/planner.html\",\"title\":\"Countryside Trip Planner\",\"source_prompt\":\"Three-week countryside trip planner with lodging, dining, and transit.\"}"
+            }
+          }
+        ]
+      },
+      {
+        "agentId": "main",
+        "createdAt": 1782666910000,
+        "id": "peek-2d6159ae-e596-4a4e-86cb-db1b190c0e05-4",
+        "order": 3,
+        "role": "tool",
+        "text": "{\"success\":true,\"path\":\"artifacts/trip/planner.html\"}",
+        "toolCallId": "call_plan_1"
+      },
+      {
+        "agentId": "main",
+        "createdAt": 1782666920000,
+        "id": "peek-2d6159ae-e596-4a4e-86cb-db1b190c0e05-5",
+        "order": 4,
+        "role": "assistant",
+        "text": "Here is your countryside trip planner under `artifacts/trip/planner.html`. It covers route overview, lodging options, dining notes, and transit between stops — ready to refine as you go."
+      }
+    ]
+  }
+}

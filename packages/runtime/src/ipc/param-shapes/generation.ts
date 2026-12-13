@@ -1,0 +1,54 @@
+import type { IpcGenerationMethods } from "../protocol/generation.js";
+import type { ParamShapes } from "./types.js";
+
+export const GENERATION_PARAM_SHAPES: ParamShapes<IpcGenerationMethods> = {
+  sendMessage: {
+    text: "string",
+    "clientMessageId?": "string",
+    "attachments?": "array",
+    "chatMcpServers?": "array",
+    "commandHint?": "any",
+    "goal?": "boolean"
+  },
+  clearComposerQueue: { "id?": "string" },
+  updateComposerQueue: { text: "string", "id?": "string" },
+  steerComposerQueue: { id: "string" },
+  setApprovalMode: { mode: "string" },
+  rewindTo: { "runId?": "string" },
+  revertCheckpointFile: { "runId?": "string", "path?": "string" },
+  regenerateResponse: { userMessageId: "string", assistantMessageId: "string" },
+  editUserMessage: {
+    messageId: "string",
+    text: "string",
+    "attachments?": "array",
+    "chatMcpServers?": "array",
+    "commandHint?": "any",
+    "keepOriginalAttachments?": "boolean",
+    "goal?": "boolean"
+  },
+  refreshWorkspaceSummary: { "workspaceRoot?": "string" },
+  cancel: null,
+  resume: null,
+  clearMessages: null,
+  attach: { "path?": "string", "data?": "string", "filename?": "string" },
+  detach: { id: "string" },
+  resolvePermission: {
+    allowed: "boolean",
+    "toolCallId?": "string",
+    "rememberPathPrefix?": "string",
+    "rememberRule?": "string",
+    "rememberMode?": "string"
+  },
+  resolvePlanApproval: { "messageId?": "string", decision: "string", "feedback?": "string" },
+  resolveUserInput: {
+    "id?": "string",
+    "answer?": "string",
+    "optionId?": "string",
+    "optionIds?": "array",
+    "customText?": "string",
+    "cancelled?": "boolean",
+    "back?": "boolean",
+    "then?": "string"
+  },
+  chooseInlineWidgetReply: { messageId: "string", "item?": "number", "reply?": "number" }
+};

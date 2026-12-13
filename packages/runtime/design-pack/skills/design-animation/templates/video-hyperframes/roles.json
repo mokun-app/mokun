@@ -1,0 +1,41 @@
+{
+  "colors": {
+    "#000000": "bg",
+    "#ffffff": "fg",
+    "#9ca3af": "meta",
+    "#e5e7eb": "border",
+    "#3b82f6": "oklch(from var(--accent) l c h)",
+    "#c96442": "accent",
+    "#e9b94a": "warn",
+    "#6c3aa6": "oklch(from var(--accent) 0.467 0.167 calc(h + 262.5))"
+  },
+  "fonts": {
+    "Inter Tight": "body",
+    "Noto Sans SC": "body",
+    "Georgia": "display",
+    "JetBrains Mono": "mono",
+    "ui-sans-serif": "body",
+    "ui-monospace": "mono"
+  },
+  "contexts": {
+    ".num": {
+      "opacity": "system(1, 0.55)",
+      "color": "fade(fg, 55%, opacity)"
+    },
+    ".label": {
+      "opacity": "system(1, 0.55)",
+      "color": "fade(fg, 55%, opacity)"
+    },
+    ".controls button": {
+      "opacity": "system(1, 0.7)",
+      "color": "fade(fg, 70%, opacity)"
+    },
+    ".controls": {
+      "color": "system(oklch(from var(--fg) round(l) 0 h), fg)"
+    },
+    "#counter": {
+      "style:opacity": "system(1, 0.55)",
+      "style:color": "fade(fg, 55%, opacity)"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "colors": {
+    "#2a3870": "bg",
+    "#343f80": "surface",
+    "#e8d85c": "fg",
+    "#3a7878": "accent",
+    "#f5e168": "system(fg, color-mix(in oklab, var(--fg), oklch(from var(--fg) 1 0 h) 11%))",
+    "#1f2858": "color-mix(in oklab, var(--bg), color(from var(--fg) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000, 1)) 17%)",
+    "#34407a": "color-mix(in oklab, var(--bg), var(--surface) 85%)",
+    "#ffffff": "oklch(from var(--fg) 1 0 h)",
+    "#e8d85c@62%": "fade(fg, 62%)",
+    "#e8d85c@32%": "fade(fg, 32%)"
+  },
+  "fonts": {
+    "Cormorant Garamond": "display",
+    "DM Sans": "body",
+    "Courier Prime": "mono"
+  }
+}

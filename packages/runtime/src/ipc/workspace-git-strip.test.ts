@@ -1,0 +1,109 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { makeTempDir } from "@mokun/core/test-support";
+import { describe, expect, it } from "vitest";
+import {
+  GIT_STRIP_PR_POLL_IDLE_MS,
+  GIT_STRIP_PR_POLL_PENDING_MS,
+  nextPullRequestPollMs,
+  readGitStripLocal,
+  sumNumstat
+} from "./workspace-git-strip.js";
+import type { PullRequestStatus } from "../tools/definitions/git-pr-tools.js";
+
+function git(cwd: string, ...args: string[]): void {
+  execFileSync("git", args, { cwd, stdio: "ignore" });
+}
+
+function pr(
+  state: PullRequestStatus["state"],
+  checks: PullRequestStatus["checks"]["state"]
+): PullRequestStatus {
+  return {
+    number: 7,
+    url: "https://github.com/o/r/pull/7",
+    title: "t",
+    state,
+    branch: "feature",
+    checks: { state: checks, total: 1, passed: 0, failed: 0, pending: 0, failing: [] }
+  };
+}
+
+describe("sumNumstat", () => {
+  it("sums text rows and counts binary rows as files only", () => {
+    expect(sumNumstat("3\t1\ta.ts\n-\t-\timg.png\n10\t0\tb.ts\n")).toEqual({
+      additions: 13,
+      deletions: 1,
+      files: 3
+    });
+    expect(sumNumstat("")).toEqual({ additions: 0, deletions: 0, files: 0 });
+  });
+});
+
+describe("nextPullRequestPollMs", () => {
+  it("polls fast only while an open PR's checks run", () => {
+    expect(nextPullRequestPollMs(pr("open", "pending"))).toBe(GIT_STRIP_PR_POLL_PENDING_MS);
+    expect(nextPullRequestPollMs(pr("draft", "pending"))).toBe(GIT_STRIP_PR_POLL_PENDING_MS);
+    expect(nextPullRequestPollMs(pr("open", "failing"))).toBe(GIT_STRIP_PR_POLL_IDLE_MS);
+    expect(nextPullRequestPollMs(pr("merged", "pending"))).toBe(GIT_STRIP_PR_POLL_IDLE_MS);
+    expect(nextPullRequestPollMs(null)).toBe(GIT_STRIP_PR_POLL_IDLE_MS);
+  });
+});
+
+describe("readGitStripLocal", () => {
+  it("counts only regular untracked files, never a FIFO or a symlink", async () => {
+    const root = path.join(await makeTempDir("strip-special-"), "repo");
+    mkdirSync(root);
+    git(root, "init", "-q", "-b", "main");
+    writeFileSync(path.join(root, "real.txt"), "a\nb\n");
+    writeFileSync(path.join(root, "target.txt"), "1\n2\n3\n");
+    symlinkSync("target.txt", path.join(root, "link.txt"));
+    execFileSync("mkfifo", [path.join(root, "pipe")]);
+
+    const strip = await readGitStripLocal(root);
+    // real.txt (2) + target.txt (3); the link and the FIFO add no lines.
+    expect(strip?.additions).toBe(5);
+  });
+
+  it("is null outside a git work tree", async () => {
+    expect(await readGitStripLocal(await makeTempDir("strip-nogit-"))).toBeNull();
+  });
+
+  it("reports repo, branch and uncommitted lines including new files", async () => {
+    const root = path.join(await makeTempDir("strip-repo-"), "myrepo");
+    mkdirSync(root);
+    git(root, "init", "-q", "-b", "main");
+    git(root, "config", "user.email", "t@example.com");
+    git(root, "config", "user.name", "T");
+    writeFileSync(path.join(root, "a.txt"), "one\ntwo\nthree\n");
+    git(root, "add", ".");
+    git(root, "commit", "-q", "-m", "init");
+    writeFileSync(path.join(root, "a.txt"), "one\nTWO\n");
+    writeFileSync(path.join(root, "new.txt"), "x\ny");
+
+    const strip = await readGitStripLocal(root);
+    expect(strip).toMatchObject({
+      repoName: "myrepo",
+      branch: "main",
+      additions: 1 + 2,
+      deletions: 2,
+      changedFiles: 2,
+      hasRemote: false,
+      ahead: null
+    });
+  });
+
+  it("names the branch before its first commit and nothing once HEAD is detached", async () => {
+    const root = path.join(await makeTempDir("strip-unborn-"), "fresh");
+    mkdirSync(root);
+    git(root, "init", "-q", "-b", "main");
+    writeFileSync(path.join(root, "a.txt"), "one\n");
+    expect(await readGitStripLocal(root)).toMatchObject({ branch: "main", changedFiles: 1 });
+
+    git(root, "-c", "user.email=t@example.com", "-c", "user.name=T", "add", ".");
+    git(root, "-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "-q", "-m", "init");
+    git(root, "checkout", "-q", "--detach");
+    expect((await readGitStripLocal(root))?.branch).toBeNull();
+  });
+});

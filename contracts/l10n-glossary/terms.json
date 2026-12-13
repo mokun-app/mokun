@@ -1,0 +1,302 @@
+{
+  "$comment": "Product concepts every UI language must translate one way. Each contracts/l10n-glossary/<locale>.json carries one `terms` entry per id (scripts/release/l10n-glossary.inventory.test.mjs). A new concept is added here and in every glossary in the same change. See docs/Localization.md. `neverInUi` lists team words (each a regex source, matched word-bounded and case-insensitively) that no client's English UI string may contain; the same inventory test fails on them, and `use` names the plain wording instead.",
+  "concepts": [
+    {
+      "id": "chat",
+      "en": "chat",
+      "definition": "The user-facing conversation with the agent (sidebar row, tab)."
+    },
+    {
+      "id": "session",
+      "en": "session",
+      "definition": "Technical run/budget scope; only in diagnostics, budgets and sign-in."
+    },
+    {
+      "id": "turn",
+      "en": "turn",
+      "definition": "One request → answer cycle of the agent. Never the same word as step."
+    },
+    {
+      "id": "step",
+      "en": "step",
+      "definition": "One tool call or action inside a turn."
+    },
+    {
+      "id": "run",
+      "en": "run",
+      "definition": "A whole agent run (may span turns), as in run goal or run log."
+    },
+    {
+      "id": "steer",
+      "en": "steer",
+      "definition": "User action: send a queued message into the running agent now instead of after the turn."
+    },
+    {
+      "id": "steer-verdict",
+      "en": "steer / block / deny",
+      "definition": "Harness diagnostics verdicts (redirect the model, block, deny)."
+    },
+    {
+      "id": "queue",
+      "en": "queue / queued",
+      "definition": "Hold a follow-up message until the current turn ends; the waiting list of such messages."
+    },
+    {
+      "id": "follow-ups",
+      "en": "suggested follow-ups",
+      "definition": "Suggested next questions under an answer."
+    },
+    {
+      "id": "composer",
+      "en": "composer",
+      "definition": "The message input field with its toolbar."
+    },
+    {
+      "id": "tool",
+      "en": "tool",
+      "definition": "A capability the agent calls (read file, run shell, …)."
+    },
+    {
+      "id": "skill",
+      "en": "skill",
+      "definition": "An installable instruction package; keep grammatical gender fixed."
+    },
+    {
+      "id": "hook",
+      "en": "hook",
+      "definition": "A user script that runs on agent events."
+    },
+    {
+      "id": "runtime",
+      "en": "runtime",
+      "definition": "The local Mokun backend process the clients talk to."
+    },
+    {
+      "id": "sandbox",
+      "en": "sandbox",
+      "definition": "The OS isolation shell commands run in."
+    },
+    {
+      "id": "checkpoint",
+      "en": "checkpoint",
+      "definition": "A saved file state the user can restore."
+    },
+    {
+      "id": "memory",
+      "en": "memory",
+      "definition": "What the agent remembers across chats (feature and entries). Never RAM."
+    },
+    {
+      "id": "connector",
+      "en": "connector",
+      "definition": "An app or service the agent can use through an MCP server: a ready-made one the user connects with one click, or a custom connector added by its server config. The one UI word for the concept; \"MCP server\" appears only where the technical name is the information (the custom connector form, the trust prompt)."
+    },
+    {
+      "id": "artifact",
+      "en": "file",
+      "definition": "A file the agent produced or received in a chat (a deliverable); the Library collects a project's files. Never \"artifact\" in the UI."
+    },
+    {
+      "id": "project",
+      "en": "project / working folder",
+      "definition": "A Code project is the folder Mokun works in; the UI calls it a project everywhere. A chat's own folder is its working folder. \"Folder\" otherwise names a literal disk folder (pickers, linked, read-only and watched folders). \"Workspace\" is internal vocabulary only, never UI wording."
+    },
+    {
+      "id": "provider",
+      "en": "provider",
+      "definition": "A model service (OpenAI-compatible server, Anthropic, local llama.cpp …)."
+    },
+    {
+      "id": "agent",
+      "en": "agent",
+      "definition": "The AI that works in a chat."
+    },
+    {
+      "id": "sub-agent",
+      "en": "sub-agent",
+      "definition": "A helper an agent starts for a side task or parallel work (Customize › Sub-Agents, the inspector's Sub-Agents tab)."
+    },
+    {
+      "id": "automation",
+      "en": "automation",
+      "definition": "A saved recipe that runs on request (@ in a chat), on a schedule or when a file arrives in a folder; each start is an automation run. The sidebar page is Automations."
+    },
+    {
+      "id": "browser_pane",
+      "en": "browser pane",
+      "definition": "The browser beside the chat (a live page the user and the agent drive, with tabs, launchpad and DevTools drawer). One name in every client: the Mac, Tauri and the Companion say the same word, including in \"Show in the browser pane\"."
+    },
+    {
+      "id": "browser_flow",
+      "en": "flow",
+      "definition": "A saved, replayable sequence of browser actions the agent or the user recorded (typed text is never stored; a replay stops at password fields). Run from the browser pane's More menu, saved from the chat's browser step card (\"Save as flow\") or run as a step of an automation. Tool and storage names keep \"workflow\"; only words for people change. Not an automation (a recipe that starts runs) and not a code workflow (slash commands)."
+    },
+    {
+      "id": "browser_extension",
+      "en": "browser extension",
+      "definition": "The Mokun add-on in the user's own Chrome, Edge or Brave that lets the agent work in tabs of that browser profile. Its texts live in apps/browser-extension/public/_locales. Not the browser pane."
+    },
+    {
+      "id": "pairing",
+      "en": "pairing",
+      "definition": "A one-time approval after which a device or the browser extension connects without asking again, until the user revokes it. Same word on the iPhone, in the Mac settings and in the browser extension."
+    },
+    {
+      "id": "trigger",
+      "en": "trigger",
+      "definition": "What starts an automation run by itself: a schedule or a new file in a folder (@ in a chat is always on)."
+    },
+    {
+      "id": "grant",
+      "en": "allowed when unattended",
+      "definition": "A permission rule that holds only while an automation runs without the user; anything else pauses the run and asks."
+    },
+    {
+      "id": "handle",
+      "en": "handle",
+      "definition": "The short name after @ that starts an automation (the file name, no spaces)."
+    },
+    {
+      "id": "dry-run",
+      "en": "dry run",
+      "definition": "A watched automation run where read tools run and built-in write or delete tools are only simulated and listed; a tool of a connected app asks first (run for real / skip). Never the same word as test run."
+    },
+    {
+      "id": "test-run",
+      "en": "test run (real)",
+      "definition": "A watched automation run with the user's normal approvals and no grants; its side effects really happen. Never the same word as dry run."
+    },
+    {
+      "id": "approve",
+      "en": "approve / approval / request changes",
+      "definition": "The user's go-ahead for a plan or action, and its counterpart."
+    },
+    {
+      "id": "permission-rules",
+      "en": "allow / ask / deny",
+      "definition": "The three permission rule decisions."
+    },
+    {
+      "id": "download",
+      "en": "download",
+      "definition": "Fetch a file or model to this computer (not load)."
+    },
+    {
+      "id": "import-export",
+      "en": "import / export",
+      "definition": "Bring data in / write data out."
+    },
+    {
+      "id": "index",
+      "en": "index / indexing / searchable",
+      "definition": "Make files searchable by meaning; the state of being searchable."
+    },
+    {
+      "id": "check-tick",
+      "en": "check (a checkbox)",
+      "definition": "Tick an item in a list, as in \"Check models in Providers\" — not verify."
+    },
+    {
+      "id": "theme",
+      "en": "theme",
+      "definition": "Light/dark appearance. Distinct from the Design tab."
+    },
+    {
+      "id": "design-brief",
+      "en": "design brief",
+      "definition": "What the user asks the Design tab to make."
+    },
+    {
+      "id": "keep-working",
+      "en": "keep working in Mokun",
+      "definition": "The Share group that continues a design in Mokun: in a chat project, or built as an app."
+    },
+    {
+      "id": "save-to-project",
+      "en": "save to project / in project",
+      "definition": "Move a chat's file into the project (action \"Save to project\", for a chat without a project \"Save to Library\"; state chip \"In project\" / \"In Library\"; a file still in its chat reads \"Only in its chat\"): every chat of the project can then open and edit it and it stays when the chat is deleted. The one copy of a saved file is deleted with \"Delete…\". Not keep, not pin, not copy."
+    },
+    {
+      "id": "fork",
+      "en": "fork (a chat)",
+      "definition": "Start a new chat that branches off at a turn."
+    },
+    {
+      "id": "discard",
+      "en": "discard",
+      "definition": "Throw away changes (not cancel, not undo)."
+    },
+    {
+      "id": "companion-pane",
+      "en": "iOS Companion (Mac settings pane)",
+      "definition": "The Mac/desktop settings pane that pairs the iPhone app; iPhone texts must name it exactly."
+    },
+    {
+      "id": "tokens",
+      "en": "tokens",
+      "definition": "LLM tokens (context, usage). Auth tokens are a different word where the language has one."
+    },
+    {
+      "id": "plan",
+      "en": "plan / plan mode",
+      "definition": "The approval mode where the agent proposes a plan first."
+    },
+    {
+      "id": "thinking",
+      "en": "thinking",
+      "definition": "The model's reasoning phase and its level setting."
+    },
+    {
+      "id": "platform-edit",
+      "en": "undo / paste (menus)",
+      "definition": "Edit-menu words; Apple and Windows/Linux differ."
+    },
+    {
+      "id": "platform-settings",
+      "en": "Settings / Return key",
+      "definition": "Settings window name and the Enter/Return key; Apple and Windows/Linux differ."
+    },
+    {
+      "id": "open-source-licenses",
+      "en": "open-source licenses",
+      "definition": "The screen listing the licenses of the open-source components that ship with the app (About, Settings)."
+    },
+    {
+      "id": "board",
+      "en": "board",
+      "definition": "The Design tab's board: every page of a design side by side. Not the overview of designs and not the whiteboard document."
+    },
+    {
+      "id": "talk-mode",
+      "en": "talk mode",
+      "definition": "Spoken conversation with the agent in the same chat: the user speaks, the answer is read aloud, speaking over it interrupts. Read-aloud of one message is \"read aloud\", not talk mode."
+    },
+    {
+      "id": "model-terms",
+      "en": "terms for bundled models",
+      "definition": "The use restrictions of the speech models that ship with the app, accepted once before read-aloud or talk mode."
+    }
+  ],
+  "neverInUi": [
+    {
+      "word": "hand[ -]?offs?(?!\\.md)",
+      "use": "Share, then \"Keep working in Mokun\" (\"In a chat project…\", \"Have it built as an app…\")"
+    },
+    {
+      "word": "provenance",
+      "use": "say where it came from: \"From your chat “X”\""
+    },
+    {
+      "word": "deltas?",
+      "use": "say what changed"
+    },
+    {
+      "word": "drift(?:s|ed|ing)?",
+      "use": "say what changed: \"Styles changed\""
+    },
+    {
+      "word": "workspaces?(?!_)",
+      "use": "\"project\" (a Code project is a folder Mokun works in); \"folder\" only for a literal disk folder"
+    }
+  ]
+}

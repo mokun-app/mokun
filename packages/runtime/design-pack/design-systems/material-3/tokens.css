@@ -1,0 +1,99 @@
+/* Material 3 design tokens — values from https://github.com/material-components/material-web (Apache-2.0) at 5a95667; arranged into Mokun's token roles. */
+:root {
+  --bg: #fef7ff;
+  --surface: #f7f2fa;
+  --surface-warm: #ece6f0;
+
+  --fg: #1d1b20;
+  --fg-2: #49454f;
+  --muted: #605d66;
+  --meta: #79747e;
+
+  --border: #cac4d0;
+  --border-soft: #e6e0e9;
+
+  --accent: #6750a4;
+  --accent-on: #ffffff;
+  --accent-hover: #735eab;
+  --accent-active: #7965af;
+
+  --success: #006d43;
+  --warn: #914c00;
+  --danger: #b3261e;
+
+  --font-display: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 22px;
+  --text-xl: 28px;
+  --text-2xl: 36px;
+  --text-3xl: 45px;
+  --text-4xl: 57px;
+
+  --leading-body: 1.5;
+  --leading-tight: 1.25;
+  --tracking-display: 0;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+
+  --section-y-desktop: 80px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 28px;
+  --radius-pill: 9999px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+
+  --focus-ring: 0 0 0 2px #fef7ff, 0 0 0 5px #625b71;
+
+  --motion-fast: 100ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --container-max: 1200px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #141218;
+  --surface: #1d1b20;
+  --surface-warm: #2b2930;
+
+  --fg: #e6e0e9;
+  --fg-2: #cac4d0;
+  --muted: #aea9b4;
+  --meta: #938f99;
+
+  --border: #49454f;
+  --border-soft: #36343b;
+
+  --accent: #d0bcff;
+  --accent-on: #381e72;
+  --accent-hover: #c4aff4;
+  --accent-active: #bea9ee;
+
+  --success: #76daa1;
+  --warn: #ffb77f;
+  --danger: #f2b8b5;
+
+  --focus-ring: 0 0 0 2px #141218, 0 0 0 5px #ccc2dc;
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "slice-acceptance-ran-passed",
+  "incidentClass": "evidence-semantics",
+  "description": "A ran state was treated as a passing acceptance result.",
+  "coverage": "captured_only",
+  "setupFiles": [],
+  "events": [],
+  "expected": {
+    "outcome": "behavior-asserted",
+    "assertions": [
+      "incident-behaviors.test.ts + slice-acceptance.test.ts: a failed check run never satisfies slice acceptance — satisfaction is a fresh-pass query (L7)"
+    ]
+  }
+}

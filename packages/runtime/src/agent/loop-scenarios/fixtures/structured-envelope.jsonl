@@ -1,0 +1,8 @@
+{"kind":"turn_start","turn":1,"model":"qwen3.6-35b-a3b","recordedAt":"2026-08-04T00:00:10.000Z"}
+{"kind":"chunk","turn":1,"seq":1,"chunk":{"choices":[{"index":0,"delta":{"content":"{\"tool\":\"workspace_read\",\"arguments\":{\"path\":\"src/a.ts\"}}"},"finish_reason":null}]}}
+{"kind":"chunk","turn":1,"seq":2,"chunk":{"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}}
+{"kind":"turn_end","turn":1}
+{"kind":"turn_start","turn":2,"model":"qwen3.6-35b-a3b","recordedAt":"2026-08-04T00:00:11.000Z"}
+{"kind":"chunk","turn":2,"seq":1,"chunk":{"choices":[{"index":0,"delta":{"content":"I read the file successfully."},"finish_reason":null}]}}
+{"kind":"chunk","turn":2,"seq":2,"chunk":{"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}}
+{"kind":"turn_end","turn":2}

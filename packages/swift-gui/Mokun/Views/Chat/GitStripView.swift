@@ -1,0 +1,172 @@
+import AppKit
+import SwiftUI
+
+/// Code-mode repository strip directly above the composer: repo + branch on
+/// the left; uncommitted line counts, the branch's PR with its CI state, a
+/// commit/PR split button and a close button on the right. Renders the
+/// runtime's `gitStrip` scalar only; actions go through `runGitStripAction`.
+struct ComposerGitStrip: View {
+    @Environment(MokunAPIService.self) private var apiService
+    @Environment(MokunAppState.self) private var appState
+    @Environment(GitStripStore.self) private var store
+
+    var body: some View {
+        if appState.surfaceMode.capabilities.showsCodeTools,
+           let strip = apiService.workspace.gitStrip {
+            GitStripBar(
+                strip: strip,
+                runningAction: store.runningAction,
+                onCommand: perform
+            )
+            .padding(.bottom, 6)
+        }
+    }
+
+    private func perform(_ command: GitStripCommand) {
+        switch command {
+        case .viewPullRequest(let url):
+            ChatLinkOpenPolicy.open(url)
+        case .run(let action):
+            store.run(action) { action in await apiService.runGitStripAction(action) }
+        }
+    }
+}
+
+struct GitStripBar: View {
+    let strip: GitStripSnapshot
+    var runningAction: GitStripAction? = nil
+    let onCommand: (GitStripCommand) -> Void
+
+    private let controlHeight: CGFloat = 26
+
+    var body: some View {
+        let bar = RoundedRectangle(cornerRadius: MokunRadius.cluster, style: .continuous)
+        HStack(spacing: 8) {
+            repoLabel
+                .layoutPriority(1)
+            Spacer(minLength: 8)
+            if let pr = strip.pullRequest {
+                pullRequestChip(pr)
+            }
+            splitButton
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
+        .background(bar.fill(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed)))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Repository \(strip.repoName)")
+    }
+
+    private var repoLabel: some View {
+        HStack(spacing: 8) {
+            Text(strip.repoName)
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .lineLimit(1)
+            Text(strip.branch ?? String(localized: "detached", comment: "Git: HEAD is not on a branch"))
+                .foregroundStyle(MokunTheme.inkMuted)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .help(strip.branch.map { String(localized: "Branch \($0)") } ?? String(localized: "HEAD is detached"))
+        }
+        .font(MokunType.mono(MokunType.monoCaption, weight: .medium))
+    }
+
+    private func pullRequestChip(_ pr: GitPullRequestStatus) -> some View {
+        let shape = RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
+        let glyph = GitStripCheckGlyph(wire: pr.checks.state)
+        return Button {
+            if let url = URL(string: pr.url) { onCommand(.viewPullRequest(url)) }
+        } label: {
+            HStack(spacing: 6) {
+                Text("#\(pr.number)")
+                    .font(MokunType.mono(MokunType.monoCaption, weight: .medium))
+                    .foregroundStyle(MokunTheme.inkSecondary)
+                checkGlyph(glyph)
+            }
+            .padding(.horizontal, 8)
+            .frame(height: controlHeight)
+            .overlay(shape.stroke(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid), lineWidth: 1))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .focusable(false)
+        .help(pullRequestHelp(pr, glyph: glyph))
+        .accessibilityLabel(Text(verbatim: "#\(pr.number) \(pr.title)"))
+        .accessibilityValue(checksSummary(pr, glyph: glyph))
+    }
+
+    @ViewBuilder
+    private func checkGlyph(_ glyph: GitStripCheckGlyph) -> some View {
+        switch glyph {
+        case .none:
+            EmptyView()
+        case .pending:
+            MokunSymbolImage(name: "clock", pointSize: MokunIconSize.tiny, weight: .semibold)
+                .foregroundStyle(MokunTheme.inkMuted)
+        case .passing:
+            MokunSymbolImage(name: "checkmark", pointSize: MokunIconSize.tiny, weight: .bold)
+                .foregroundStyle(MokunTheme.success)
+        case .failing:
+            MokunSymbolImage(name: "xmark", pointSize: MokunIconSize.tiny, weight: .bold)
+                .foregroundStyle(MokunTheme.danger)
+        }
+    }
+
+    private func checksSummary(_ pr: GitPullRequestStatus, glyph: GitStripCheckGlyph) -> String {
+        switch glyph {
+        case .none: return String(localized: "No checks")
+        case .pending: return String(localized: "Checks running: \(pr.checks.passed) of \(pr.checks.total) passed")
+        case .passing: return String(localized: "Checks passed")
+        case .failing:
+            let names = pr.checks.failing.map(\.name).prefix(3).joined(separator: ", ")
+            return names.isEmpty ? String(localized: "Checks failing") : String(localized: "Failing: \(names)")
+        }
+    }
+
+    private func pullRequestHelp(_ pr: GitPullRequestStatus, glyph: GitStripCheckGlyph) -> String {
+        "\(pr.title)\n\(checksSummary(pr, glyph: glyph))\n\(String(localized: "Open in browser"))"
+    }
+
+    private var splitButton: some View {
+        let primary = GitStripPolicy.primaryCommand(for: strip)
+        let shape = RoundedRectangle(cornerRadius: MokunRadius.row, style: .continuous)
+        return HStack(spacing: 0) {
+            Button {
+                onCommand(primary)
+            } label: {
+                HStack(spacing: 6) {
+                    if case .run(let action) = primary, runningAction == action {
+                        MokunSpinner(size: .mini)
+                    }
+                    Text(primary.title)
+                        .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                        .foregroundStyle(MokunTheme.ink)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 10)
+                .frame(height: controlHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+            .disabled(runningAction != nil)
+
+            Rectangle()
+                .fill(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid))
+                .frame(width: 1, height: controlHeight - 10)
+
+            MokunToolbarMenu(systemImage: "chevron.down", help: "More git actions") {
+                ForEach(GitStripPolicy.menuItems(for: strip)) { item in
+                    Button(item.command.title) { onCommand(item.command) }
+                        .disabled(!item.isEnabled || runningAction != nil)
+                        .help(item.disabledReason ?? "")
+                }
+            }
+            .frame(height: controlHeight)
+        }
+        .background(shape.fill(MokunTheme.chromeRaised.opacity(MokunOpacity.nearSolid)))
+        .overlay(shape.stroke(MokunTheme.borderSoft.opacity(MokunOpacity.nearSolid), lineWidth: 1))
+        .clipShape(shape)
+    }
+}
