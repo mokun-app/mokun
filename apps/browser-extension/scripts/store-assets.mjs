@@ -137,30 +137,42 @@ async function screenshots(browser, server) {
   }
 }
 
+/**
+ * The 440x280 promo tile in the website's and installer's print look: flat apricot ground with
+ * paper grain, the Riso cup on a paper card with a hard offset print, the lowercase wordmark.
+ */
 async function promoTile(browser) {
-  const palette = ["light"].map((theme) =>
-    readFileSync(
-      path.resolve(root, `../tauri-gui/src/ui/theme/palette-${theme}.generated.css`),
-      "utf8"
-    )
-  );
-  const icon = readFileSync(path.join(root, "public/icons/icon-128.png")).toString("base64");
-  // The wordmark is set in Palatino like the website's brand voice; the website's Pagella cut
-  // (the open Palatino clone) keeps the render the same on machines without a system Palatino.
-  const palatino = readFileSync(
-    path.resolve(root, "../../marketing/mokun_website/assets/fonts/pagella-700.woff2")
+  const hand = path.resolve(root, "../../marketing/mokun_website/assets/img/hand");
+  const cup = readFileSync(path.join(hand, "cup.svg"), "utf8");
+  const wordmark = readFileSync(path.join(hand, "wordmark.svg")).toString("base64");
+  const geist = readFileSync(
+    path.resolve(root, "../tauri-gui/src/ui/theme/fonts/GeistVariable.woff2")
   ).toString("base64");
   const page = await browser.newPage({ viewport: { width: 440, height: 280 } });
-  await page.setContent(`<!doctype html><html data-theme="light"><style>${palette}
-    @font-face { font-family: "Palatino Brand"; font-weight: 700;
-      src: url(data:font/woff2;base64,${palatino}) format("woff2"), local("Palatino Bold"); }
-    body { margin: 0; width: 440px; height: 280px; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 14px; font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(160deg, var(--mokun-window-background), var(--mokun-accent-soft)); color: var(--mokun-ink); }
-    img { width: 96px; height: 96px; }
-    h1 { margin: 0; font-family: "Palatino Brand", Palatino, "Palatino Linotype", serif; font-size: 38px; font-weight: 700; }
-    p { margin: 0; font-size: 16px; color: var(--mokun-ink-secondary); }
-  </style><body><img src="data:image/png;base64,${icon}" alt=""><h1>Mokun</h1><p>Your agent, in your own browser</p></body></html>`);
+  await page.setContent(`<!doctype html><html><style>
+    @font-face { font-family: "Geist Sans"; font-weight: 100 900;
+      src: url(data:font/woff2;base64,${geist}) format("woff2-variations"); }
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 440px; height: 280px; overflow: hidden; position: relative; display: flex;
+      align-items: center; gap: 34px; padding-left: 40px; background: #eba06a; color: #1f1410;
+      font-family: "Geist Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    .grain { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .card { position: relative; width: 168px; height: 168px; flex: none; background: #fff;
+      border: 2px solid #1f1410; border-radius: 22px; box-shadow: 7px 7px 0 #1f1410; padding: 14px; }
+    .card svg { width: 100%; height: 100%; display: block; }
+    .text { position: relative; display: flex; flex-direction: column; gap: 14px; }
+    .wordmark { width: 170px; height: 46px; background: #1f1410;
+      -webkit-mask: url(data:image/svg+xml;base64,${wordmark}) left center / contain no-repeat; }
+    p { font-size: 17px; line-height: 1.35; font-weight: 500; color: #4a372b; }
+  </style><body>
+    <svg class="grain" aria-hidden="true"><filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.06  6 0 0 0 -4.1" />
+    </filter><rect width="100%" height="100%" filter="url(#paper)" /></svg>
+    <div class="card">${cup}</div>
+    <div class="text"><div class="wordmark" role="img" aria-label="mokun"></div>
+      <p>Your agent,<br />in your own browser</p></div>
+  </body></html>`);
   await page.screenshot({ path: path.join(out, "promo-tile-440x280.png") });
   await page.close();
 }
