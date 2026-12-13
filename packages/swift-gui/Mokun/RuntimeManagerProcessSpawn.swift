@@ -10,7 +10,18 @@ extension RuntimeManager {
 
     /// How long a runtime may take to print its ready line; cold starts from a
     /// bundled .app (first-launch module scan, deferred init) can exceed 30 s.
-    nonisolated static var startupTimeoutSeconds: Int { 90 }
+    /// The first start after Codiq copies its data before that line.
+    nonisolated static var startupTimeoutSeconds: Int { codiqTakeoverPending ? 900 : 90 }
+
+    /// Codiq data exists and the runtime's takeover (`codiq-takeover.ts`) has not
+    /// marked itself done. Removed with the takeover before the public launch.
+    nonisolated private static var codiqTakeoverPending: Bool {
+        let mokun = MokunAppPaths.applicationSupportRoot
+        let codiq = mokun.deletingLastPathComponent().appendingPathComponent("codiq", isDirectory: true)
+        let files = FileManager.default
+        return files.fileExists(atPath: codiq.path)
+            && !files.fileExists(atPath: mokun.appendingPathComponent("codiq-takeover.json").path)
+    }
 
     /// Spawn a runtime process and wait for its ready line. Does not touch the
     /// active connection — callers decide whether to activate the result.

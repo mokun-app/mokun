@@ -113,11 +113,13 @@ export async function takeOverCodiqInstall(
   if (!(await acquireLock(lock, marker))) return { status: "already-done", problems: [] };
   const problems: string[] = [];
   const step = async (name: string, run: () => unknown): Promise<void> => {
+    const started = Date.now();
     try {
       await run();
     } catch (error) {
       problems.push(`${name}: ${unknownErrorMessage(error)}`);
     }
+    input.log?.(`[codiq-takeover] ${name}: ${Date.now() - started} ms`);
   };
   try {
     input.log?.(`[codiq-takeover] copying ${paths.oldDir} and ${paths.oldHome}`);
@@ -229,7 +231,9 @@ function renameProjectState(newDir: string): RenamedRoot[] {
     if (!target) return;
     const from = path.join(dir, entry.name);
     const to = path.join(dir, target);
-    if (!fs.existsSync(to)) fs.renameSync(from, to);
+    // A run that was cut short already renamed this entry; the copy made again since is a duplicate.
+    if (fs.existsSync(to)) fs.rmSync(from, { recursive: true, force: true });
+    else fs.renameSync(from, to);
     if (entry.isDirectory())
       fs.rmSync(path.join(to, WORKTREES_DIR), { recursive: true, force: true });
     roots.set(dir, { oldRoot: path.join(oldDir, path.relative(newDir, dir)), newRoot: dir });

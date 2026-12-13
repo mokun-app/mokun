@@ -140,6 +140,21 @@ describe("takeOverCodiqInstall", () => {
     );
   });
 
+  it("converges when a run was cut short before it marked itself done", async () => {
+    const { input, paths } = await legacyInstall();
+    await takeOverCodiqInstall({ ...input, secretStores: secretStores({}) });
+    fs.rmSync(path.join(paths.newDir, "codiq-takeover.json"));
+    expect((await takeOverCodiqInstall({ ...input, secretStores: secretStores({}) })).status).toBe(
+      "taken-over"
+    );
+    const newProject = path.join(paths.newDir, "Chat Projects", "garden-plan");
+    expect(fs.readdirSync(newProject).sort()).toEqual([
+      ".mokun",
+      ".mokun-chat-project.json",
+      "board.html"
+    ]);
+  });
+
   it("does nothing on a machine that never had the old app", async () => {
     const homeDir = await makeTempDir("takeover-fresh-");
     const input = { platform: "linux" as const, homeDir, env: {} };
