@@ -177,7 +177,7 @@ export default {
     repo: "Source on GitHub",
     // Who makes it, and why: the first question a Reddit thread asks.
     maker: [
-      "I’m Nikias, and I built Mokun for myself.",
+      "I’m Nikias. I built Mokun for myself, and for anyone who’d rather own their AI than rent it.",
       "Local models deserve a harness as good as the ones built for cloud models: today’s best agent features, a real iPhone app, a browser it can drive, and an interface that’s a pleasure to use — all running on your own machine. No company, no investors, no tracking."
     ]
   },
