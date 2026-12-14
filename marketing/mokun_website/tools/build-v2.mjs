@@ -285,33 +285,33 @@ async function render() {
 
       <section class="sec sec--follow grain" aria-labelledby="download-title">
         <div class="shell">
-          <div class="get" id="download" data-releases="https://github.com/${REPO}/releases/latest">
-            <img class="get__cup" src="${base}assets/img/hand/app-icon.svg" width="120" height="120" alt="" loading="lazy" decoding="async" />
+          <div class="getmokun" id="download" data-releases="https://github.com/${REPO}/releases/latest">
+            <img class="getmokun__cup" src="${base}assets/img/hand/app-icon.svg" width="120" height="120" alt="" loading="lazy" decoding="async" />
             <h2 id="download-title">${g.title}</h2>
-            <p class="get__lede">${g.lede}</p>
+            <p class="getmokun__lede">${g.lede}</p>
             <p class="download__phone">${phone.text} <a href="${share}" data-share data-share-url="${pageUrl}" data-share-title="${esc(phone.subject)}">${phone.share}</a></p>
-            <ul class="get__desktop">
+            <ul class="getmokun__desktop">
               ${g.desktop
                 .map(
                   (p) =>
-                    `<li class="dl" data-platform="${p.id}"><span class="dl__here">${g.here}</span><span class="dl__icon">${icon(p.icon)}</span><h3>${p.name}</h3><p>${p.needs}</p><div class="dl__links">${p.links
+                    `<li class="dlcard" data-platform="${p.id}"><span class="dlcard__here">${g.here}</span><span class="dlcard__icon">${icon(p.icon)}</span><h3>${p.name}</h3><p>${p.needs}</p><div class="dlcard__links">${p.links
                       .map(
                         ([label, asset], i) =>
-                          `<a class="${i === 0 ? "btn btn--primary" : "dl__alt"}" href="https://github.com/${REPO}/releases/latest" data-asset="${asset}">${i === 0 ? icon("download-simple") : ""}${label}</a>`
+                          `<a class="${i === 0 ? "btn btn--primary" : "dlcard__alt"}" href="https://github.com/${REPO}/releases/latest" data-asset="${asset}">${i === 0 ? icon("download-simple") : ""}${label}</a>`
                       )
                       .join("")}</div></li>`
                 )
                 .join("\n              ")}
             </ul>
-            <ul class="get__later">
+            <ul class="getmokun__later">
               ${g.later
                 .map(
                   (p) =>
-                    `<li class="dl dl--later"><span class="dl__icon">${icon(p.icon)}</span><div><h3>${p.name}</h3><p>${p.needs}</p></div><span class="soon">${g.soon}</span></li>`
+                    `<li class="dlcard dlcard--later"><span class="dlcard__icon">${icon(p.icon)}</span><div><h3>${p.name}</h3><p>${p.needs}</p></div><span class="soon">${g.soon}</span></li>`
                 )
                 .join("\n              ")}
             </ul>
-            <p class="get__source"><a href="https://github.com/${REPO}/releases">${g.all}</a> · ${g.source.replace("{repo}", `https://github.com/${REPO}`)}</p>
+            <p class="getmokun__source"><a href="https://github.com/${REPO}/releases">${g.all}</a> · ${g.source.replace("{repo}", `https://github.com/${REPO}`)}</p>
           </div>
         </div>
       </section>
