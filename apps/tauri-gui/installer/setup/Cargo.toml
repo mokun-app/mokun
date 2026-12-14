@@ -15,7 +15,7 @@ mokun-install = { path = "../engine" }
 serde.workspace = true
 serde_json.workspace = true
 dirs.workspace = true
-tao = "=0.35.3"
+tao = "=0.37.3"
 wry = "=0.55.1"
 
 [target.'cfg(windows)'.dependencies]
