@@ -75,7 +75,7 @@ const NO_CHAT_CONTENT = [
   "definitions/handlers/project-knowledge-tool-handlers.ts",
   "definitions/handlers/project-document-replace.ts",
   "definitions/handlers/skill-file-copy-handler.ts",
-  "definitions/handlers/web-donsetch.ts",
+  "definitions/handlers/web-donsetch-ghost.ts",
   "document/fixtures/cowork-corpus.ts",
   "document/fixtures/cowork-formats.ts",
   "document/media-transcription.ts",

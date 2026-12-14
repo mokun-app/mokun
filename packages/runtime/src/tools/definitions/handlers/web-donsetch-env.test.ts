@@ -4,7 +4,15 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { mokunConfigDir } from "../../document/config-dir.js";
-import { donsetchEnv, ensureGhostChromeLauncher } from "./web-donsetch.js";
+import { donsetchEnv } from "./web-donsetch.js";
+import {
+  alignDonsetchGhostProfileWithPinnedChrome,
+  chromiumUsernsSandboxDenied,
+  donsetchCacheDir,
+  ensureGhostChromeLauncher,
+  pinGhostChrome,
+  redirectDonsetchState
+} from "./web-donsetch-ghost.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const TRACKED = [
@@ -90,24 +98,93 @@ describe("donsetchEnv state control", () => {
   });
 
   it("rotates a ghost-profile written by a different Chrome binary", () => {
-    const home = makeTempDirSync("mokun-donsetch-home-");
-    const profile = path.join(home, "Library/Caches/donsetch/ghost-profile");
+    const cache = path.join(makeTempDirSync("mokun-donsetch-home-"), "donsetch");
+    const profile = path.join(cache, "ghost-profile");
     mkdirSync(profile, { recursive: true });
     writeFileSync(path.join(profile, "Last Version"), "152.0.7977.75");
-    pin("MOKUN_DONSETCH_STATE_DIR", home);
-    pin("DONGHOST_CHROME", "/pw/Google Chrome for Testing");
-    donsetchEnv();
+    alignDonsetchGhostProfileWithPinnedChrome(cache, "/pw/Google Chrome for Testing");
     expect(existsSync(profile)).toBe(false);
-    expect(existsSync(path.join(home, "Library/Caches/donsetch/ghost-profile.prev"))).toBe(true);
-    expect(
-      readFileSync(path.join(home, "Library/Caches/donsetch/.mokun-donghost-chrome"), "utf8")
-    ).toBe("/pw/Google Chrome for Testing");
+    expect(existsSync(path.join(cache, "ghost-profile.prev"))).toBe(true);
+    expect(readFileSync(path.join(cache, ".mokun-donghost-chrome"), "utf8")).toBe(
+      "/pw/Google Chrome for Testing"
+    );
     mkdirSync(profile, { recursive: true });
     writeFileSync(path.join(profile, "Last Version"), "151.0.7922.34");
-    donsetchEnv();
-    expect(existsSync(profile)).toBe(true);
+    alignDonsetchGhostProfileWithPinnedChrome(cache, "/pw/Google Chrome for Testing");
     expect(readFileSync(path.join(profile, "Last Version"), "utf8")).toBe("151.0.7922.34");
-    rmSync(home, { recursive: true, force: true });
+  });
+});
+
+describe("donsetch state per platform", () => {
+  it("keeps the state under the redirected HOME on macOS", () => {
+    const env: NodeJS.ProcessEnv = {};
+    redirectDonsetchState(env, "/state", "darwin");
+    expect(donsetchCacheDir(env, "darwin")).toBe(
+      path.join("/state", "Library", "Caches", "donsetch")
+    );
+  });
+
+  it("replaces the user's XDG cache on Linux, so the state cannot land in it", () => {
+    const env: NodeJS.ProcessEnv = { XDG_CACHE_HOME: "/home/someone/.cache" };
+    redirectDonsetchState(env, "/state", "linux");
+    expect(env.HOME).toBe("/state");
+    expect(donsetchCacheDir(env, "linux")).toBe(path.join("/state", ".cache", "donsetch"));
+  });
+
+  it("rotates the Linux ghost profile where donsetch keeps it", () => {
+    const home = makeTempDirSync("mokun-donsetch-home-");
+    const env: NodeJS.ProcessEnv = { DONGHOST_CHROME: "/opt/chrome" };
+    redirectDonsetchState(env, home, "linux");
+    const profile = path.join(home, ".cache", "donsetch", "ghost-profile");
+    mkdirSync(profile, { recursive: true });
+    pinGhostChrome(env, "linux", () => false);
+    expect(existsSync(path.join(home, ".cache", "donsetch", "ghost-profile.prev"))).toBe(true);
+    expect(env.DONGHOST_CHROME).toBe(path.join(home, "bin", "mokun-ghost-chrome"));
+  });
+
+  it("turns Chromium's sandbox off only where the kernel denies it user namespaces", () => {
+    const home = makeTempDirSync("mokun-donsetch-home-");
+    const allowed: NodeJS.ProcessEnv = { DONGHOST_CHROME: "/opt/chrome" };
+    redirectDonsetchState(allowed, home, "linux");
+    pinGhostChrome(allowed, "linux", () => false);
+    expect(allowed.DONGHOST_NO_SANDBOX).toBeUndefined();
+
+    const denied: NodeJS.ProcessEnv = { DONGHOST_CHROME: "/opt/chrome" };
+    redirectDonsetchState(denied, home, "linux");
+    pinGhostChrome(denied, "linux", () => true);
+    expect(denied.DONGHOST_NO_SANDBOX).toBe("1");
+
+    const mac: NodeJS.ProcessEnv = { DONGHOST_CHROME: "/pw/chrome" };
+    redirectDonsetchState(mac, home, "darwin");
+    pinGhostChrome(mac, "darwin", () => true);
+    expect(mac.DONGHOST_NO_SANDBOX).toBeUndefined();
+  });
+
+  it("reads the user-namespace denial from the kernel settings", () => {
+    const sysctl =
+      (values: Record<string, string>) =>
+      (file: string): string | undefined =>
+        values[file];
+    expect(chromiumUsernsSandboxDenied(sysctl({}))).toBe(false);
+    expect(
+      chromiumUsernsSandboxDenied(
+        sysctl({ "/proc/sys/kernel/apparmor_restrict_unprivileged_userns": "1" })
+      )
+    ).toBe(true);
+    expect(
+      chromiumUsernsSandboxDenied(
+        sysctl({
+          "/proc/sys/kernel/apparmor_restrict_unprivileged_userns": "0",
+          "/proc/sys/user/max_user_namespaces": "50293"
+        })
+      )
+    ).toBe(false);
+    expect(
+      chromiumUsernsSandboxDenied(sysctl({ "/proc/sys/kernel/unprivileged_userns_clone": "0" }))
+    ).toBe(true);
+    expect(chromiumUsernsSandboxDenied(sysctl({ "/proc/sys/user/max_user_namespaces": "0" }))).toBe(
+      true
+    );
   });
 });
 

@@ -1,18 +1,9 @@
 import { execFile } from "node:child_process";
 import { stat } from "node:fs/promises";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync
-} from "node:fs";
 import path from "node:path";
-import { resolvePlaywrightChromiumExecutable } from "../../browser-verify/ensure-browsers.js";
 import { toolExecEnv } from "../../../utils/bundled-tools.js";
 import { installedDonsetchBinary, requestDonsetchInstall } from "./web-donsetch-install.js";
+import { pinGhostChrome, redirectDonsetchState } from "./web-donsetch-ghost.js";
 import { currentHopAdmission, currentToolCallSignal } from "../../tool-call-context.js";
 import { mokunConfigDir } from "../../document/config-dir.js";
 import { admitEngineUrl } from "../../web-search-ssrf.js";
@@ -92,9 +83,8 @@ export async function resolveDonsetchBinary(): Promise<string | null> {
  *
  * donsetch derives ALL persistent state (ghost cache, bypass learning,
  * domain profiles, page history, AVX probe) from `dirs::cache_dir()`, which
- * honors $HOME. We redirect HOME into the Mokun app-data dir so the learning
- * state lives under Application Support and never leaks into the user's real
- * cache — and so wiping it is one `rm -rf`.
+ * `redirectDonsetchState` points into the Mokun app-data dir, so the learning
+ * state never leaks into the user's real cache — and wiping it is one `rm -rf`.
  *
  * `DONSEEK_NO_DISK_STATE=1` (the default) keeps the process stateless:
  * in-memory learning still works within one subprocess, but nothing is
@@ -106,11 +96,10 @@ export function donsetchEnv(): NodeJS.ProcessEnv {
   const base = toolExecEnv();
   const env: NodeJS.ProcessEnv = { ...base };
 
-  if (process.env.MOKUN_DONSETCH_STATE_DIR?.trim()) {
-    env.HOME = process.env.MOKUN_DONSETCH_STATE_DIR.trim();
-  } else {
-    env.HOME = path.join(mokunConfigDir(), "donsetch-home");
-  }
+  redirectDonsetchState(
+    env,
+    process.env.MOKUN_DONSETCH_STATE_DIR?.trim() || path.join(mokunConfigDir(), "donsetch-home")
+  );
 
   if (process.env.MOKUN_DONSETCH_PERSIST === "1") {
     delete env.DONSEEK_NO_DISK_STATE;
@@ -118,159 +107,8 @@ export function donsetchEnv(): NodeJS.ProcessEnv {
     env.DONSEEK_NO_DISK_STATE = "1";
   }
 
-  // Donsetch otherwise execs /Applications/Google Chrome.app (App Management
-  // notification on every ghost-dom fetch). Pin the Playwright Chromium we
-  // already ship; an explicit DONGHOST_CHROME override still wins.
-  if (!env.DONGHOST_CHROME?.trim()) {
-    const chrome = resolvePlaywrightChromiumExecutable();
-    if (chrome) env.DONGHOST_CHROME = chrome;
-  }
-  const pinnedChrome = env.DONGHOST_CHROME?.trim();
-  if (pinnedChrome && env.HOME) {
-    alignDonsetchGhostProfileWithPinnedChrome(env.HOME, pinnedChrome);
-    const launcher = ensureGhostChromeLauncher(env.HOME, pinnedChrome);
-    if (launcher) env.DONGHOST_CHROME = launcher;
-  }
-
+  pinGhostChrome(env);
   return env;
-}
-
-/**
- * Switches donsetch has no pass-through for, so we launch through a wrapper.
- *
- * Credential store: Chromium encrypts its cookie DB with a key it fetches from
- * the login keychain (macOS) or keyring (Linux). Under the redirected HOME
- * above the login keychain is not found, and macOS answers with a blocking "No
- * keychain found to secure Chromium" dialog on every ghost fetch; on Linux the
- * keyring asks to be unlocked. Playwright passes the same switch for every
- * browser it launches.
- *
- * Invisible on macOS: donsetch runs headful there and relies on
- * `--window-position=-32000,-32000`, but the window server pulls that window
- * back onto the screen, and a headful Chromium is a foreground app: one Dock
- * tile and one focus steal per ghost fetch. Headless keeps the same Metal
- * WebGL, client hints and plugins. Its default 800×600 screen would give it
- * away, so the remaining switches describe a maximized window under a menu bar.
- * They follow donsetch's arguments because the last occurrence of a switch wins.
- *
- * Even headless, every Chromium start on macOS checks in as a foreground app
- * for a few hundred milliseconds, which flashes a Dock tile. donsetch starts
- * one `--version` probe before each browser escalation (nothing on disk
- * remembers the answer), several at once under parallel fetches, so the
- * wrapper answers the probe itself from the bundle's Info.plist.
- */
-const GHOST_CHROME_SWITCHES: Partial<Record<NodeJS.Platform, readonly string[]>> = {
-  darwin: [
-    "--use-mock-keychain",
-    "--headless=new",
-    "--screen-info={1920x1080 workAreaTop=25}",
-    "--window-position=0,25",
-    "--window-size=1920,1055"
-  ],
-  linux: ["--password-store=basic"]
-};
-
-function shellSingleQuote(value: string): string {
-  return `'${value.replace(/'/g, `'\\''`)}'`;
-}
-
-function plistString(plist: string, key: "CFBundleName" | "CFBundleShortVersionString") {
-  return new RegExp(`<key>${key}</key>\\s*<string>([^<]+)</string>`).exec(plist)?.[1];
-}
-
-/**
- * What `chromePath --version` prints (`<CFBundleName> <version> `, trailing
- * space included), read from the enclosing `.app`'s XML Info.plist. Undefined
- * when the binary sits in no such bundle — the probe then runs the browser.
- */
-export function chromeVersionLine(chromePath: string): string | undefined {
-  const contents = path.dirname(path.dirname(chromePath));
-  if (path.basename(contents) !== "Contents") return undefined;
-  try {
-    const plist = readFileSync(path.join(contents, "Info.plist"), "utf8");
-    const name = plistString(plist, "CFBundleName");
-    const version = plistString(plist, "CFBundleShortVersionString");
-    return name && version ? `${name} ${version} ` : undefined;
-  } catch (error) {
-    noteSuppressedError("web-donsetch.chromeVersionLine", error, "probe");
-    return undefined;
-  }
-}
-
-function versionProbeAnswer(versionLine: string | undefined): string {
-  if (!versionLine) return "";
-  return (
-    'for arg in "$@"; do\n' +
-    `  if [ "$arg" = --version ]; then printf '%s\\n' ${shellSingleQuote(versionLine)}; exit 0; fi\n` +
-    "done\n"
-  );
-}
-
-/**
- * Write (once, rewritten only when the target changes) an executable wrapper
- * under the donsetch HOME that execs `chromePath` with the ghost switches.
- * Returns the wrapper path, or null where no switch applies or the write
- * fails — the caller then pins the plain binary (fail open).
- */
-export function ensureGhostChromeLauncher(
-  home: string,
-  chromePath: string,
-  platform: NodeJS.Platform = process.platform
-): string | null {
-  const switches = GHOST_CHROME_SWITCHES[platform];
-  if (!switches) return null;
-  try {
-    const launcher = path.join(home, "bin", "mokun-ghost-chrome");
-    const probe = platform === "darwin" ? versionProbeAnswer(chromeVersionLine(chromePath)) : "";
-    const script = `#!/bin/sh\n${probe}exec ${shellSingleQuote(chromePath)} "$@" ${switches.map(shellSingleQuote).join(" ")}\n`;
-    const current = existsSync(launcher) ? readFileSync(launcher, "utf8") : "";
-    if (current !== script) {
-      mkdirSync(path.dirname(launcher), { recursive: true });
-      writeFileSync(launcher, script, { mode: 0o755 });
-    }
-    chmodSync(launcher, 0o755);
-    return launcher;
-  } catch (error) {
-    noteSuppressedError("web-donsetch.ensureGhostChromeLauncher", error, "best-effort");
-
-    return null;
-  }
-}
-
-/**
- * Chrome user-data-dirs are bound to the binary that last wrote them. Pinning
- * Playwright's Chrome for Testing against a ghost-profile created by the
- * user's Chrome 152 (or any other build) fails closed inside Chromium.
- * Stamp the pinned path and rotate the profile only when the binary changes.
- */
-export function alignDonsetchGhostProfileWithPinnedChrome(home: string, chromePath: string): void {
-  try {
-    const cache = path.join(home, "Library", "Caches", "donsetch");
-    const stampPath = path.join(cache, ".mokun-donghost-chrome");
-    const profile = path.join(cache, "ghost-profile");
-    let previous = "";
-    try {
-      previous = readFileSync(stampPath, "utf8").trim();
-    } catch (error) {
-      // first pin
-      noteSuppressedError(
-        "web-donsetch.alignDonsetchGhostProfileWithPinnedChrome#1",
-        error,
-        "probe"
-      );
-    }
-    if (previous === chromePath) return;
-    if (existsSync(profile)) {
-      const backup = path.join(cache, "ghost-profile.prev");
-      rmSync(backup, { recursive: true, force: true });
-      renameSync(profile, backup);
-    }
-    mkdirSync(cache, { recursive: true });
-    writeFileSync(stampPath, chromePath);
-  } catch (error) {
-    // fail open — fetch still falls through if ghost launch fails
-    noteSuppressedError("web-donsetch.alignDonsetchGhostProfileWithPinnedChrome#2", error);
-  }
 }
 
 export interface DonsetchFetchResult {
