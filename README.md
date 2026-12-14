@@ -239,7 +239,7 @@ npm run verify:ci    # what CI fails on: typecheck, format, lint, ratchets, rela
 npm run check        # lint + format + typecheck + the whole test suite
 ```
 
-Read [AGENTS.md](AGENTS.md) (design rules, planes and owners) and [CONTRIBUTING.md](CONTRIBUTING.md) first; [Development](docs/Development.md) covers building and releasing. The README screenshots come from the Tauri client's capture harness with invented data: `npm run tauri:dev`, then `node apps/tauri-gui/scripts/readme-screenshots.mjs` (the website's set: `marketing/mokun_website/tools/capture.mjs`).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) — where to ask, report or propose, setup per part, commit style and the DCO sign-off — then [AGENTS.md](AGENTS.md) for the design rules, planes and owners; [Development](docs/Development.md) covers building and releasing. Questions go to [SUPPORT.md](SUPPORT.md); everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md). The README screenshots come from the Tauri client's capture harness with invented data: `npm run tauri:dev`, then `node apps/tauri-gui/scripts/readme-screenshots.mjs` (the website's set: `marketing/mokun_website/tools/capture.mjs`).
 
 ## Documentation
 
@@ -253,4 +253,4 @@ Read [AGENTS.md](AGENTS.md) (design rules, planes and owners) and [CONTRIBUTING.
 
 ## License
 
-[Apache-2.0](LICENSE). Third-party components and bundled models are inventoried in [docs/License-Inventory.md](docs/License-Inventory.md) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES), including the **donsetch** fetch engine (AGPL-3.0, not shipped: downloaded from its upstream release on first use and run as a separate process). The design templates come from the open-source Open Design project.
+[Apache-2.0](LICENSE). Third-party components and bundled models are inventoried in [docs/License-Inventory.md](docs/License-Inventory.md) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES), including the **donsetch** fetch engine (AGPL-3.0, not shipped: downloaded from its upstream release on first use and run as a separate process). The design templates come from the open-source Open Design project. The name Mokun, the cup logo and the wordmark are not covered by the license — see [TRADEMARKS.md](TRADEMARKS.md).
