@@ -338,6 +338,10 @@ code {
   gap: 10px;
   flex: none;
   text-decoration: none;
+  /* Optical centre, not the box's: the cup's steam and the wordmark's k sit above what
+     the eye reads, so the brand rises until the cup's body and the lowercase letters line
+     up with the links and the button label (measured on the rendered ink). */
+  translate: 0 -3px;
 }
 .brand__icon {
   width: 32px;
@@ -348,8 +352,6 @@ code {
   display: block;
   width: 74px;
   height: 20px;
-  /* Optical: the lowercase letters, not the k's ascender, line up with the links. */
-  margin-top: 1px;
   background: currentColor;
   -webkit-mask: url("../img/hand/wordmark.svg") left center / contain no-repeat;
   mask: url("../img/hand/wordmark.svg") left center / contain no-repeat;
