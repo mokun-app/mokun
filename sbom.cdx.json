@@ -27516,11 +27516,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40kenjiuno/msgreader@1.28.0",
+      "bom-ref": "pkg:npm/%40kenjiuno/msgreader@1.29.0",
       "name": "@kenjiuno/msgreader",
-      "version": "1.28.0",
+      "version": "1.29.0",
       "scope": "required",
-      "purl": "pkg:npm/%40kenjiuno/msgreader@1.28.0",
+      "purl": "pkg:npm/%40kenjiuno/msgreader@1.29.0",
       "licenses": [
         {
           "license": {
