@@ -35943,11 +35943,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/fflate@0.8.3",
+      "bom-ref": "pkg:npm/fflate@0.8.4",
       "name": "fflate",
-      "version": "0.8.3",
+      "version": "0.8.4",
       "scope": "required",
-      "purl": "pkg:npm/fflate@0.8.3",
+      "purl": "pkg:npm/fflate@0.8.4",
       "licenses": [
         {
           "license": {

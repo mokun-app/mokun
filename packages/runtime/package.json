@@ -33,7 +33,7 @@
     "diff": "9.0.0",
     "docx": "^9.7.1",
     "esbuild": "0.28.2",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "gifenc": "1.0.3",
     "gpt-tokenizer": "4.1.2",
     "ignore": "5.3.2",
