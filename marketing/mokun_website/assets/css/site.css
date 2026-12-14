@@ -504,9 +504,11 @@ code {
   border-radius: calc(var(--r-card) - 2px);
   background: url("../video/promo-poster.webp") center / cover no-repeat var(--apricot);
 }
-@media (max-width: 640px) {
+/* Same query as TALL_VIDEO in tools/page-chrome.mjs: narrow or portrait screens get the
+   vertical cut. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .stage {
-    width: min(340px, 100%);
+    width: min(360px, 100%);
   }
   .tour__video {
     aspect-ratio: 9 / 16;

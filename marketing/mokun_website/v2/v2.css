@@ -74,9 +74,10 @@
   text-align: center;
   color: var(--on-hero-2);
 }
-@media (max-width: 640px) {
+/* Same query as TALL_VIDEO in tools/page-chrome.mjs: the vertical cut needs a narrower stage. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .stage2 {
-    width: min(330px, var(--shell));
+    width: min(360px, var(--shell));
   }
 }
 
@@ -544,8 +545,33 @@
   width: 100%;
   height: auto;
 }
-.way--phone-chat .way__pic {
-  border-radius: 26px;
+.iphone {
+  position: relative;
+  padding: 9px;
+  border: 2px solid var(--print);
+  border-radius: 48px;
+  background: var(--print);
+  box-shadow: 6px 6px 0 var(--apricot);
+}
+:root[data-theme="dark"] .iphone {
+  border-color: var(--ink);
+}
+.iphone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 39px;
+}
+.iphone__island {
+  position: absolute;
+  z-index: 1;
+  top: 19px;
+  left: 50%;
+  width: 30%;
+  height: 4.2%;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #000000;
 }
 .way figcaption {
   display: flex;
@@ -574,61 +600,8 @@
   }
 }
 
-/* ---------- the sticky download bar ---------- */
-
-.bar {
-  position: fixed;
-  z-index: 40;
-  left: 50%;
-  bottom: 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 8px 8px 14px;
-  translate: -50% 0;
-  border: var(--line);
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: 4px 4px 0 var(--offset);
-  transition:
-    opacity 0.25s var(--ease),
-    translate 0.25s var(--ease);
-}
-.bar[hidden] {
-  display: flex;
-  opacity: 0;
-  translate: -50% 140%;
-  pointer-events: none;
-}
-.bar__name {
-  font-family: var(--serif);
-  font-size: 19px;
-}
-.bar__note {
-  font-size: 13.5px;
-  color: var(--ink-2);
-}
-.bar .btn {
-  min-height: 40px;
-}
-@media (max-width: 520px) {
-  .bar__note {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bar,
-  .cache__bar i {
-    transition: none;
-  }
-}
-
 #faq .faq {
   margin-top: clamp(28px, 4vw, 44px);
-}
-/* Room for the sticky bar under the last footer line. */
-.v2 .foot {
-  padding-bottom: 96px;
 }
 /* Phones: the small features as a compact list, icon beside the words. */
 @media (max-width: 560px) {

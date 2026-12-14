@@ -154,14 +154,14 @@ async function render() {
 
   const ways = [];
   for (const [shot, label, alt, soon] of c.ways.items) {
-    // The phone's light screen is added once it is captured; until then both themes show dark.
-    const lightPhone = existsSync(join(root, `assets/img/shots/${shot}-light.webp`));
-    const picture =
-      shot === "phone-chat" && !lightPhone
-        ? await img("assets/img/shots/phone-chat-dark.webp", alt, 'loading="lazy" decoding="async"')
-        : await screen(shot, alt);
+    const picture = await screen(shot, alt);
+    // The phone sits in a drawn iPhone: dark bezel, rounded screen, the island on top.
+    const frame =
+      shot === "phone-chat"
+        ? `<div class="iphone"><span class="iphone__island" aria-hidden="true"></span>${picture}</div>`
+        : `<div class="way__pic">${picture}</div>`;
     ways.push(
-      `<figure class="way way--${shot} rise"><div class="way__pic">${picture}</div><figcaption>${label}${soon ? ` <span class="soon">${c.ways.soon}</span>` : ""}</figcaption></figure>`
+      `<figure class="way way--${shot} rise">${frame}<figcaption>${label}${soon ? ` <span class="soon">${c.ways.soon}</span>` : ""}</figcaption></figure>`
     );
   }
 
@@ -326,13 +326,6 @@ async function render() {
         </div>
       </section>
     </main>
-
-    <div class="bar" data-sticky hidden inert>
-      <img src="${base}assets/img/hand/app-icon.svg" width="28" height="28" alt="" />
-      <span class="bar__name">${c.bar.name}</span>
-      <span class="bar__note">${c.bar.note}</span>
-      <a class="btn btn--primary" href="#download">${c.bar.download}</a>
-    </div>
 
     ${siteFooter({
       base,

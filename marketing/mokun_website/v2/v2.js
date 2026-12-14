@@ -1,5 +1,5 @@
-// v2 draft: the cache demo and the sticky download bar. Everything else (theme, tour, rise,
-// downloads) comes from assets/js/site.js. The page shows turn 30 without this script.
+// v2 draft: the cache demo and the release lookup for the download cards. Everything else
+// (theme, tour, rise) comes from assets/js/site.js. The page shows turn 30 without this script.
 
 const demo = document.querySelector("[data-cache]");
 if (demo) {
@@ -36,23 +36,6 @@ if (demo) {
       `${Math.max(0.6, (warm / max) * 100).toFixed(1)}%`;
   };
   slider.addEventListener("input", update);
-}
-
-// The bar shows once the hero's button has scrolled away, and steps aside at the download.
-const bar = document.querySelector("[data-sticky]");
-const hero = document.querySelector(".hero2 .ctas");
-const download = document.querySelector("#download");
-if (bar && hero && download && "IntersectionObserver" in window) {
-  const seen = new Map();
-  const watch = new IntersectionObserver((entries) => {
-    for (const entry of entries) seen.set(entry.target, entry.isIntersecting);
-    const heroGone = seen.get(hero) === false && hero.getBoundingClientRect().top < 0;
-    bar.hidden = !heroGone || seen.get(download) === true;
-    // Drawn even while hidden (it slides), so keep it out of reach until it shows.
-    bar.inert = bar.hidden;
-  });
-  watch.observe(hero);
-  watch.observe(download);
 }
 
 // Downloads: each button starts on the latest release page; once GitHub names the files, it

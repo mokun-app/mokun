@@ -127,16 +127,23 @@ export function siteFooter({ base, copy, product, legalLinks, home = "" }) {
 }
 
 /**
+ * Where the tour switches to its vertical cut: narrow windows, and portrait screens where a 16:9
+ * picture would be a thin strip. site.css and v2/v2.css repeat this query for the frame's shape.
+ */
+export const TALL_VIDEO = "(max-width: 760px), (max-aspect-ratio: 4/5)";
+
+/**
  * The promo tour: silent, looping, without controls, streamed as it plays (faststart MP4, only
  * its metadata fetched up front). Phones get the vertical cut; until the first frame arrives the
  * poster for the same cut shows as the element's background (set in site.css).
- * site.js pauses it off screen, and leaves it still under reduced motion or Save-Data.
+ * site.js pauses it off screen, swaps the cut when the window crosses the query, and leaves it
+ * still under reduced motion or Save-Data.
  */
 export function tourVideo(base, label) {
   const v = `${base}assets/video/`;
   return `<div class="tour frame">
             <video class="tour__video" data-tour autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="${esc(label)}">
-              <source media="(max-width: 640px)" src="${v}promo-tall.mp4" type="video/mp4" />
+              <source media="${TALL_VIDEO}" src="${v}promo-tall.mp4" type="video/mp4" />
               <source src="${v}promo.mp4" type="video/mp4" />
             </video>
           </div>`;

@@ -128,6 +128,18 @@ for (const video of document.querySelectorAll("video[data-tour]")) {
       // The browser refused autoplay (some power modes do): let the visitor start it.
       video.controls = true;
     });
+  // <source media> is only read at load; follow the window across the tall-cut query.
+  const tall = video.querySelector("source[media]");
+  if (tall) {
+    const query = matchMedia(tall.media);
+    const wide = tall.nextElementSibling;
+    query.addEventListener("change", () => {
+      const src = query.matches ? tall.src : wide?.src;
+      if (!src || video.currentSrc === src) return;
+      video.src = src;
+      void play();
+    });
+  }
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(
       ([entry]) => {

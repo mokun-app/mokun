@@ -260,6 +260,5 @@ export default {
     all: "All releases",
     source:
       'Prefer to build it yourself? <a href="{repo}">The source and build steps are on GitHub.</a>'
-  },
-  bar: { name: "Mokun", note: "Free and open source", download: "Download" }
+  }
 };
