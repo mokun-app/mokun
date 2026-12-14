@@ -1,6 +1,6 @@
 {
   "name": "mokun",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Local-first agentic coding harness",
@@ -119,6 +119,12 @@
     "adm-zip": "0.6.1",
     "@anthropic-ai/sandbox-runtime": {
       "zod": "4.6.7"
+    },
+    "cheerio-select": {
+      "css-what": "8.1.0",
+      "css-select": {
+        "css-what": "8.1.0"
+      }
     }
   },
   "allowScripts": {
