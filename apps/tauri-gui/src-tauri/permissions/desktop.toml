@@ -158,6 +158,7 @@ permissions = [
   "allow-open-managed-path",
   "allow-save-managed-file-copy",
   "allow-save-artifact-export",
+  "allow-save-diagnostics-export",
   "allow-cancel-artifact-export",
   "allow-prepare-artifact-preview",
   "allow-read-artifact-preview",

@@ -76,6 +76,7 @@ fn main() {
             "open_managed_path",
             "save_managed_file_copy",
             "save_artifact_export",
+            "save_diagnostics_export",
             "cancel_artifact_export",
             "prepare_artifact_preview",
             "read_artifact_preview",
