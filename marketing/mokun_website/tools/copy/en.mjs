@@ -177,8 +177,8 @@ export default {
     repo: "Source on GitHub",
     // Who makes it, and why: the first question a Reddit thread asks.
     maker: [
-      "Mokun is a private, non-commercial project by Nikias Herzhauser in Heidelberg. No company, no investors, no tracking.",
-      "It exists because AI you rely on shouldn’t depend on someone else’s data center. Open models are now good enough to do real work on the computer you already own, and the tools around them should be just as open and independent."
+      "I’m Nikias, and I built Mokun for myself.",
+      "Local models deserve a harness as good as the ones built for cloud models: today’s best agent features, a real iPhone app, a browser it can drive, and an interface that’s a pleasure to use — all running on your own machine. No company, no investors, no tracking."
     ]
   },
   faq: {

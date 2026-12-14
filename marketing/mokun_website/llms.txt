@@ -30,7 +30,7 @@
 
 ## Who makes it
 
-Mokun is a private, non-commercial project by Nikias Herzhauser in Heidelberg, Germany. No company, no investors, no tracking.
+Mokun is an independent project, built by one person for their own use first. No company, no investors, no tracking.
 
 ## Links
 
