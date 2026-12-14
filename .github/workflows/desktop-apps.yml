@@ -94,7 +94,7 @@ jobs:
             if [[ "$5" == true ]]; then bundles+=(rpm); fi
             if (( ${#bundles[@]} )); then leg "linux-$1" "$2" "$3" "$(IFS=,; echo "${bundles[*]}")"; fi
           }
-          if [[ "$WIN_AMD64" == true ]]; then leg windows-amd64 windows-2022 x86_64-pc-windows-msvc setup; fi
+          if [[ "$WIN_AMD64" == true ]]; then leg windows-amd64 windows-2025 x86_64-pc-windows-msvc setup; fi
           if [[ "$WIN_ARM64" == true ]]; then leg windows-arm64 windows-11-arm aarch64-pc-windows-msvc setup; fi
           linux amd64 ubuntu-22.04 x86_64-unknown-linux-gnu "$DEB_AMD64" "$RPM_AMD64"
           linux arm64 ubuntu-22.04-arm aarch64-unknown-linux-gnu "$DEB_ARM64" "$RPM_ARM64"

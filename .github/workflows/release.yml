@@ -76,7 +76,7 @@ jobs:
     uses: ./.github/workflows/build-tauri.yml
     with:
       legs: >-
-        [{"name":"windows-amd64","os":"windows-2022","target":"x86_64-pc-windows-msvc","bundles":"setup"},
+        [{"name":"windows-amd64","os":"windows-2025","target":"x86_64-pc-windows-msvc","bundles":"setup"},
         {"name":"windows-arm64","os":"windows-11-arm","target":"aarch64-pc-windows-msvc","bundles":"setup"}]
       build: ${{ needs.plan.outputs.build }}
       release: true
