@@ -3,45 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mokun — an open-source AI workspace built for local models</title>
+    <title>Mokun — an open-source AI agent for local models</title>
     <meta
       name="description"
-      content="Mokun is a free, open-source agent workspace for your own computer: chat, code and design with your files, Office documents and a browser. It finds LM Studio, Ollama or llama.cpp by itself, keeps your server's cache warm across turns and sizes its prompts to the model. Cloud models work too."
+      content="Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp, keeps its cache warm and works with cloud models too. For macOS, Windows and Linux."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://mokun.app/" />
     <link rel="alternate" hreflang="en" href="https://mokun.app/" />
-    <link rel="alternate" hreflang="de" href="https://mokun.app/de/" />
     <link rel="alternate" hreflang="x-default" href="https://mokun.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Mokun" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://mokun.app/" />
-    <meta
-      property="og:title"
-      content="Mokun — an open-source AI workspace built for local models"
-    />
+    <meta property="og:title" content="Mokun — an open-source AI agent for local models" />
     <meta
       property="og:description"
-      content="An open-source agent for chat, code and design: it finds LM Studio, Ollama or llama.cpp, keeps the cache warm across turns and sizes its prompts to the model. Free, no account."
+      content="An open-source AI agent for chat, code and design that fits the model on your machine: it finds LM Studio, Ollama or llama.cpp and keeps the cache warm across turns. Free, no account."
     />
     <meta property="og:image" content="https://mokun.app/assets/img/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Mokun — an open-source AI workspace built for local models"
-    />
+    <meta property="og:image:alt" content="Mokun — an open-source AI agent for local models" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Mokun — an open-source AI workspace built for local models"
-    />
+    <meta name="twitter:title" content="Mokun — an open-source AI agent for local models" />
     <meta
       name="twitter:description"
-      content="An open-source agent for chat, code and design: it finds LM Studio, Ollama or llama.cpp, keeps the cache warm across turns and sizes its prompts to the model. Free, no account."
+      content="An open-source AI agent for chat, code and design that fits the model on your machine: it finds LM Studio, Ollama or llama.cpp and keeps the cache warm across turns. Free, no account."
     />
     <meta name="twitter:image" content="https://mokun.app/assets/img/og.png" />
     <link rel="icon" href="assets/img/hand/app-icon.svg" type="image/svg+xml" />
@@ -95,7 +85,7 @@
             "@id": "https://mokun.app/#app",
             "name": "Mokun",
             "url": "https://mokun.app/",
-            "description": "Mokun is a free, open-source agent workspace for your own computer: chat, code and design with your files, Office documents and a browser. It finds LM Studio, Ollama or llama.cpp by itself, keeps your server's cache warm across turns and sizes its prompts to the model. Cloud models work too.",
+            "description": "Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp, keeps its cache warm and works with cloud models too. For macOS, Windows and Linux.",
             "applicationCategory": "DeveloperApplication",
             "applicationSubCategory": "AI agent",
             "operatingSystem": "macOS 26 (Apple silicon), Windows (x64, ARM), Linux (x64, ARM)",
@@ -108,7 +98,22 @@
             "screenshot": "https://mokun.app/assets/img/og.png",
             "image": "https://mokun.app/assets/img/og.png",
             "publisher": { "@id": "https://mokun.app/#organization" },
-            "inLanguage": "en"
+            "inLanguage": "en",
+            "featureList": [
+              "Finds your server",
+              "Tool calls that hold",
+              "Sized to the model",
+              "Automations",
+              "Projects",
+              "Memory",
+              "Whiteboard",
+              "Skills",
+              "Connectors",
+              "Office files",
+              "Browser",
+              "Voice",
+              "Checkpoints"
+            ]
           },
           {
             "@type": "FAQPage",
@@ -118,18 +123,26 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "What does it cost?",
+                "name": "What is Mokun?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Nothing. Mokun is open source under Apache 2.0. A model on your own machine costs the power it draws; a cloud model bills you for what you use."
+                  "text": "Mokun is a free, open-source desktop app for macOS, Windows and Linux with an AI agent for chat, code and design. It is built to run on a local model from LM Studio, Ollama or llama.cpp, and it works with cloud models too. It reads and writes your files, Office documents and code, runs commands in a sandbox, and repeats jobs on a schedule."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Why not just the chat in LM Studio or Open WebUI?",
+                "name": "What hardware do I need?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Those run the model and chat with it, and Mokun uses them as its server. What it adds is what a job needs: your folders, a sandboxed shell, Office files, a browser, schedules, and a check before it says a fix is done."
+                  "text": "A Mac with Apple silicon, or a Windows or Linux PC. For chat and documents, a small model on a 16 GB machine does fine. For agent work across a whole codebase, a 30B-class model such as Qwen3.6-35B-A3B runs well with about 32 GB of memory or VRAM. Or use a cloud model, and skip the GPU."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why not just use the chat in LM Studio or Open WebUI?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Keep them: Mokun uses them as its server. What it adds is everything real work needs — your folders, a sandboxed shell, Office files, a browser, schedules, and a check before anything is called done."
                 }
               },
               {
@@ -137,31 +150,15 @@
                 "name": "Does it work offline?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes, with a local model. The agent, its memory and the small models for search, scanned pages and dictation all run on your machine. Web search and connectors need the internet, and only reach out when you switch them on."
+                  "text": "Yes, with a local model. Document search, reading scans, dictation and read-aloud all run on small models that ship with the app."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Do I need to know how to code?",
+                "name": "What does it cost?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Most jobs people hand it are documents, research, spreadsheets and email. Code is one of its three modes."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can I bring my old chats?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes, from ChatGPT, Claude, LibreChat, Open WebUI and LM Studio."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Which languages does the app speak?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "English, German, Spanish, French, Chinese and Japanese."
+                  "text": "Nothing. Mokun is free and open source. A local model costs you electricity; a cloud model bills you for what you use."
                 }
               }
             ]
@@ -169,6 +166,18 @@
         ]
       }
     </script>
+    <link
+      rel="preload"
+      href="assets/video/promo-poster.webp"
+      as="image"
+      media="(min-width: 641px)"
+    />
+    <link
+      rel="preload"
+      href="assets/video/promo-tall-poster.webp"
+      as="image"
+      media="(max-width: 640px)"
+    />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -183,13 +192,12 @@
             height="32" /><span class="brand__word"></span
         ></a>
         <nav class="top__links" aria-label="Main">
-          <a href="#local">Local models</a>
-          <a href="#jobs">What it does</a>
-          <a href="#modes">How it works</a>
-          <a href="#faq">Questions</a>
+          <a href="#modes">Product</a>
+          <a href="#cache">Local models</a>
+          <a href="#features">Features</a>
+          <a href="#faq">FAQ</a>
         </nav>
         <div class="top__end">
-          <a class="lang" href="de/" hreflang="de" lang="de">Deutsch</a>
           <button
             class="theme-toggle"
             type="button"
@@ -214,388 +222,509 @@
     </header>
 
     <main id="main">
-      <section class="hero grain" aria-labelledby="hero-title">
-        <div class="shell hero__grid">
-          <div class="hero__text">
-            <h1 id="hero-title" class="rise">
-              <span class="line">An AI agent</span>
-              <span class="line"
-                >that
-                <span class="mark"
-                  >fits<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5" /></svg
-                ></span>
-                on your own machine.</span
-              >
-            </h1>
-            <p class="hero__lede rise" style="--i: 1">
-              Mokun is a free, open-source workspace for chat, code and design. It sizes itself to
-              the model in your LM Studio, Ollama or llama.cpp, and keeps your server’s cache warm
-              instead of making it read the whole conversation again every turn.
-            </p>
-            <p class="hero__terms rise" style="--i: 2">
-              Cloud models work too. No account. Apache 2.0.
-            </p>
-            <div class="ctas rise" style="--i: 3">
-              <a class="btn btn--primary" href="#download" data-hero-download
-                ><svg class="icon" aria-hidden="true">
-                  <use href="assets/img/icons.svg#i-download-simple" /></svg
-                ><span data-hero-download-label>Download free</span></a
-              >
-              <a class="btn btn--plain" href="#local">How it fits</a>
-            </div>
-            <p class="hero__platforms rise" style="--i: 4">
-              macOS · Windows · Linux · iPhone · Chrome extension
-            </p>
+      <section class="hero hero2 grain" aria-labelledby="hero-title">
+        <div class="shell">
+          <p class="kicker rise">Designed for your own machine</p>
+          <h1 id="hero-title" class="rise" style="--i: 1">
+            <span class="line"
+              >An AI agent that
+              <span class="mark"
+                >fits<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5" /></svg></span
+            ></span>
+            <span class="line">on your own machine.</span>
+          </h1>
+          <p class="hero2__lede rise" style="--i: 2">
+            Chat, code and design, powered by the model you already run in LM Studio, Ollama or
+            llama.cpp. Cloud models work too.
+          </p>
+          <div class="ctas rise" style="--i: 3">
+            <a class="btn btn--primary" href="#download" data-hero-download
+              ><svg class="icon" aria-hidden="true">
+                <use href="assets/img/icons.svg#i-download-simple" /></svg
+              ><span data-hero-download-label>Download for free</span></a
+            >
+            <a class="btn btn--plain" href="https://github.com/mokun-app/mokun"
+              >View on GitHub<svg class="icon" aria-hidden="true">
+                <use href="assets/img/icons.svg#i-arrow-right" /></svg
+            ></a>
           </div>
-          <figure class="stage rise" style="--i: 2">
-            <img
-              class="stage__pet"
-              src="assets/img/hand/cup.svg"
-              width="160"
-              height="160"
-              alt="Mokun’s cup with its &gt;_ face"
-            />
-            <div class="tour frame">
-              <video
-                class="tour__video"
-                data-tour
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="metadata"
-                disablepictureinpicture
-                disableremoteplayback
-                aria-label="A 39-second tour of Mokun: handing it a pile of work, chat, code and design, and the local model servers it finds on the computer"
-              >
-                <source
-                  media="(max-width: 760px), (max-aspect-ratio: 4/5)"
-                  src="assets/video/promo-tall.mp4"
-                  type="video/mp4"
-                />
-                <source src="assets/video/promo.mp4" type="video/mp4" />
-              </video>
-            </div>
-            <figcaption>
-              Every screen in the video and on this page is the real app. The people, files and
-              numbers in them are made up.
-            </figcaption>
-          </figure>
+          <p class="hero2__terms rise" style="--i: 3">
+            Free and open source · No account · macOS, Windows and Linux
+          </p>
         </div>
+        <figure class="stage2 rise" style="--i: 4">
+          <img class="stage__pet" src="assets/img/hand/cup.svg" width="160" height="160" alt="" />
+          <div class="tour frame">
+            <video
+              class="tour__video"
+              data-tour
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              disablepictureinpicture
+              disableremoteplayback
+              aria-label="A 39-second tour of Mokun: handing it a pile of work, chat, code and design, and the local model servers it finds on the computer"
+            >
+              <source
+                media="(max-width: 760px), (max-aspect-ratio: 4/5)"
+                src="assets/video/promo-tall.mp4"
+                type="video/mp4"
+              />
+              <source src="assets/video/promo.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <figcaption>The real app. The people, files and numbers in it are made up.</figcaption>
+        </figure>
       </section>
 
-      <section class="sec band grain" id="local" aria-labelledby="local-title">
-        <div class="shell">
-          <div class="sec__head">
-            <h2 id="local-title" class="rise">Built for the model on your computer.</h2>
-            <p class="lede rise" style="--i: 1">
-              Much of what makes a local model feel slow or unreliable in an agent is the harness
-              around it. These are the parts Mokun does differently.
-            </p>
-          </div>
-          <div class="facts facts--three">
-            <div class="rise" style="--i: 0">
-              <h3>It finds your server.</h3>
-              <p>
-                LM Studio, Ollama, llama.cpp, vLLM, Jan, KoboldCpp, GPT4All and
-                text-generation-webui on their usual ports. It reads the context you actually loaded
-                — llama.cpp’s <code>n_ctx</code>, LM Studio’s loaded length — and sizes tool output
-                to fit it.
-              </p>
-            </div>
-            <div class="rise" style="--i: 1">
-              <h3>Your cache keeps working.</h3>
-              <p>
-                Every request starts with the one before it, byte for byte; a test in Mokun’s CI
-                fails the build if anything breaks that. Summaries and helper calls are appended at
-                the end, so your server reuses what it already computed instead of prefilling the
-                whole chat again.
-              </p>
-            </div>
-            <div class="rise" style="--i: 0">
-              <h3>It knows a 9B from a 35B.</h3>
-              <p>
-                It reads the size from the model’s name. Up to 14B, or 14B active for a mixture of
-                experts, it guides more, checks more and asks for whole-file edits; bigger models
-                get room. You can set it per model.
-              </p>
-            </div>
-            <div class="rise" style="--i: 1">
-              <h3>Tool calls that parse.</h3>
-              <p>
-                On a local server, tool schemas go out strict, so llama.cpp can hold the model to
-                them with a grammar. When a model fumbles a call twice, Mokun moves it to a
-                JSON-schema envelope.
-              </p>
-            </div>
-            <div class="rise" style="--i: 0">
-              <h3>Settings from the model card.</h3>
-              <p>
-                Sampling for Qwen 3.6, Gemma 4, GPT-OSS, DeepSeek, GLM, Kimi, Devstral and more
-                comes from each vendor’s card. Thinking on or off goes through the chat template,
-                and images only go to models your server says can see.
-              </p>
-            </div>
-            <div class="rise" style="--i: 1">
-              <h3>Its own small models come with it.</h3>
-              <p>
-                Document search (EmbeddingGemma with a Qwen3 reranker), reading scanned pages
-                (PaddleOCR), dictation (whisper.cpp) and read-aloud (Kokoro) run inside the app,
-                beside your model.
-              </p>
-            </div>
-          </div>
-          <div class="hardware rise">
-            <h3>What to expect from your hardware.</h3>
-            <p>
-              Models up to 14B fit on a 16 GB machine and handle chat, documents and small edits,
-              with Mokun watching closely. Agent work across a whole codebase starts to hold up with
-              a 30B-class model such as Qwen3.6-35B-A3B, which wants about 32 GB of memory or VRAM
-              at a 4- or 5-bit quant, plus room for a long context.
-            </p>
-            <p>
-              A small model still makes mistakes a big cloud model would not. In Code, Mokun calls a
-              fix done only after the build, the type check and the tests pass, so you see the
-              mistakes before you ship them.
-            </p>
-          </div>
-          <div class="models">
-            <div class="rise">
-              <h3>And with any other model.</h3>
-              <p>
-                Use a key for any of 27 provider types, point it at any OpenAI-compatible server, or
-                sign in with your ChatGPT plan. Switch the model per chat.
-              </p>
-              <p>
-                Services reach it over MCP: 77 connectors are built in, and any other MCP server
-                plugs in the same way.
-              </p>
-            </div>
-            <div class="rise" style="--i: 1">
-              <ul class="providers" aria-label="Model providers Mokun works with">
-                <li class="is-local">
-                  LM Studio<span class="visually-hidden"> (on your computer)</span>
-                </li>
-                <li class="is-local">
-                  Ollama<span class="visually-hidden"> (on your computer)</span>
-                </li>
-                <li class="is-local">
-                  llama.cpp<span class="visually-hidden"> (on your computer)</span>
-                </li>
-                <li>ChatGPT<span class="visually-hidden"> (your plan)</span></li>
-                <li>Anthropic</li>
-                <li>OpenAI</li>
-                <li>Google Gemini</li>
-                <li>OpenRouter</li>
-                <li>DeepSeek</li>
-                <li>Mistral AI</li>
-                <li>xAI</li>
-                <li>Groq</li>
-                <li>Azure OpenAI</li>
-                <li>Together AI</li>
-                <li>Fireworks AI</li>
-                <li>Cerebras</li>
-                <li>SambaNova</li>
-                <li>DeepInfra</li>
-                <li>Novita AI</li>
-                <li>Nebius</li>
-                <li>Moonshot AI</li>
-                <li>Z.AI</li>
-                <li>Alibaba Model Studio</li>
-                <li>MiniMax</li>
-                <li>Eden AI</li>
-                <li>OpenCode Go</li>
-                <li>Any OpenAI-compatible server</li>
-              </ul>
-            </div>
-          </div>
-          <div class="stays">
-            <h3 class="rise">What stays on your machine.</h3>
-            <div class="facts facts--three">
-              <div class="rise" style="--i: 0">
-                <h3>Your files and chats.</h3>
-                <p>
-                  Chats, memory and the document index live on your disk. There is no Mokun account,
-                  and no analytics or crash reports.
-                </p>
-              </div>
-              <div class="rise" style="--i: 1">
-                <h3>Commands, in a sandbox.</h3>
-                <p>
-                  The operating system’s own sandbox, offline except for package registries and
-                  GitHub. <code>.env</code> and other credential files are kept out.
-                </p>
-              </div>
-              <div class="rise" style="--i: 0">
-                <h3>Keys, in your keychain.</h3>
-                <p>API keys sit in your system’s credential store, not in a settings file.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec grain" id="jobs" aria-labelledby="jobs-title">
-        <div class="shell">
-          <div class="sec__head">
-            <h2 id="jobs-title" class="rise">What people hand it.</h2>
-            <p class="lede rise" style="--i: 1">
-              Asks from people who run their own models. What comes back is a file you can use, not
-              a chat to copy from.
-            </p>
-          </div>
-          <ul class="jobs">
-            <li class="card job rise" style="--i: 0">
-              <img
-                class="job__cup"
-                src="assets/img/hand/sub-espresso.svg"
-                width="104"
-                height="104"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <p class="job__who">A developer with a 24 GB GPU</p>
-              <p class="job__ask">“The cart test fails one run in ten. Find out why and fix it.”</p>
-              <dl class="job__get">
-                <dt>You get</dt>
-                <dd>The cause, the fix and a test that fails without it.</dd>
-              </dl>
-              <p class="job__note">It counts as done only when the tests pass in its sandbox.</p>
+      <section class="works" aria-label="Works with">
+        <span class="works__label">Works with</span>
+        <div class="works__belt">
+          <ul class="works__track">
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/lmstudio.svg);
+                  mask-image: url(assets/img/providers/lmstudio.svg);
+                "
+              ></i
+              >LM Studio
             </li>
-            <li class="card job card--apricot rise" style="--i: 1">
-              <img
-                class="job__cup"
-                src="assets/img/hand/sub-cortado.svg"
-                width="104"
-                height="104"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <p class="job__who">A lawyer who can’t upload client files</p>
-              <p class="job__ask">“Which of these 40 contracts renew on their own before March?”</p>
-              <dl class="job__get">
-                <dt>You get</dt>
-                <dd>A table with the clause, the date and the notice period.</dd>
-              </dl>
-              <p class="job__note">
-                Scanned pages are read on the machine. With a local model, no page leaves it.
-              </p>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/ollama.svg);
+                  mask-image: url(assets/img/providers/ollama.svg);
+                "
+              ></i
+              >Ollama
             </li>
-            <li class="card job rise" style="--i: 2">
-              <img
-                class="job__cup"
-                src="assets/img/hand/sub-galao.svg"
-                width="104"
-                height="104"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <p class="job__who">A researcher with a folder of papers</p>
-              <p class="job__ask">
-                “Put these 25 papers in one table: method, sample size, main result.”
-              </p>
-              <dl class="job__get">
-                <dt>You get</dt>
-                <dd>An Excel sheet, one row per paper.</dd>
-              </dl>
-              <p class="job__note">
-                The search over the folder runs on the small model that comes with the app.
-              </p>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/llamacpp.svg);
+                  mask-image: url(assets/img/providers/llamacpp.svg);
+                "
+              ></i
+              >llama.cpp
             </li>
-            <li class="card job card--apricot rise" style="--i: 0">
-              <img
-                class="job__cup"
-                src="assets/img/hand/sub-americano.svg"
-                width="104"
-                height="104"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <p class="job__who">Someone running a home server</p>
-              <p class="job__ask">
-                “Every night at 2, go through the backup logs and write down what failed.”
-              </p>
-              <dl class="job__get">
-                <dt>You get</dt>
-                <dd>A running list in backups.md, one line per night.</dd>
-              </dl>
-              <p class="job__note">A dry run shows what it would do before the first real run.</p>
+            <li>vLLM</li>
+            <li>oMLX</li>
+            <li>Splash</li>
+            <li>Jan</li>
+            <li>KoboldCpp</li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/chatgpt.svg);
+                  mask-image: url(assets/img/providers/chatgpt.svg);
+                "
+              ></i
+              >ChatGPT
             </li>
-            <li class="card job rise" style="--i: 1">
-              <img
-                class="job__cup"
-                src="assets/img/hand/sub-latte.svg"
-                width="104"
-                height="104"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <p class="job__who">A freelancer at tax time</p>
-              <p class="job__ask">
-                “Here’s my receipts folder from this year. Sort it for the tax return.”
-              </p>
-              <dl class="job__get">
-                <dt>You get</dt>
-                <dd>A spreadsheet by tax category, with totals.</dd>
-              </dl>
-              <p class="job__note">Photos too blurry to read are listed for you, not guessed.</p>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/anthropic.svg);
+                  mask-image: url(assets/img/providers/anthropic.svg);
+                "
+              ></i
+              >Anthropic
             </li>
-            <li class="card job card--apricot rise" style="--i: 2">
-              <img
-                class="job__cup"
-                src="assets/img/hand/sub-doppio.svg"
-                width="104"
-                height="104"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <p class="job__who">Someone with a talk on Thursday</p>
-              <p class="job__ask">“Make ten slides from this report. Calm, and the numbers big.”</p>
-              <dl class="job__get">
-                <dt>You get</dt>
-                <dd>A PowerPoint file, built in front of you.</dd>
-              </dl>
-              <p class="job__note">Point at a slide and say what should change.</p>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/openai.svg);
+                  mask-image: url(assets/img/providers/openai.svg);
+                "
+              ></i
+              >OpenAI
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/gemini.svg);
+                  mask-image: url(assets/img/providers/gemini.svg);
+                "
+              ></i
+              >Gemini
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/openrouter.svg);
+                  mask-image: url(assets/img/providers/openrouter.svg);
+                "
+              ></i
+              >OpenRouter
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/deepseek.svg);
+                  mask-image: url(assets/img/providers/deepseek.svg);
+                "
+              ></i
+              >DeepSeek
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/mistral.svg);
+                  mask-image: url(assets/img/providers/mistral.svg);
+                "
+              ></i
+              >Mistral
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/xai.svg);
+                  mask-image: url(assets/img/providers/xai.svg);
+                "
+              ></i
+              >xAI
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/groq.svg);
+                  mask-image: url(assets/img/providers/groq.svg);
+                "
+              ></i
+              >Groq
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/moonshot.svg);
+                  mask-image: url(assets/img/providers/moonshot.svg);
+                "
+              ></i
+              >Moonshot
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/zai.svg);
+                  mask-image: url(assets/img/providers/zai.svg);
+                "
+              ></i
+              >Z.AI
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/minimax.svg);
+                  mask-image: url(assets/img/providers/minimax.svg);
+                "
+              ></i
+              >MiniMax
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/together.svg);
+                  mask-image: url(assets/img/providers/together.svg);
+                "
+              ></i
+              >Together
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/fireworks.svg);
+                  mask-image: url(assets/img/providers/fireworks.svg);
+                "
+              ></i
+              >Fireworks
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/cerebras.svg);
+                  mask-image: url(assets/img/providers/cerebras.svg);
+                "
+              ></i
+              >Cerebras
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/azure.svg);
+                  mask-image: url(assets/img/providers/azure.svg);
+                "
+              ></i
+              >Azure
+            </li>
+          </ul>
+          <ul class="works__track" aria-hidden="true">
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/lmstudio.svg);
+                  mask-image: url(assets/img/providers/lmstudio.svg);
+                "
+              ></i
+              >LM Studio
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/ollama.svg);
+                  mask-image: url(assets/img/providers/ollama.svg);
+                "
+              ></i
+              >Ollama
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/llamacpp.svg);
+                  mask-image: url(assets/img/providers/llamacpp.svg);
+                "
+              ></i
+              >llama.cpp
+            </li>
+            <li>vLLM</li>
+            <li>oMLX</li>
+            <li>Splash</li>
+            <li>Jan</li>
+            <li>KoboldCpp</li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/chatgpt.svg);
+                  mask-image: url(assets/img/providers/chatgpt.svg);
+                "
+              ></i
+              >ChatGPT
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/anthropic.svg);
+                  mask-image: url(assets/img/providers/anthropic.svg);
+                "
+              ></i
+              >Anthropic
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/openai.svg);
+                  mask-image: url(assets/img/providers/openai.svg);
+                "
+              ></i
+              >OpenAI
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/gemini.svg);
+                  mask-image: url(assets/img/providers/gemini.svg);
+                "
+              ></i
+              >Gemini
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/openrouter.svg);
+                  mask-image: url(assets/img/providers/openrouter.svg);
+                "
+              ></i
+              >OpenRouter
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/deepseek.svg);
+                  mask-image: url(assets/img/providers/deepseek.svg);
+                "
+              ></i
+              >DeepSeek
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/mistral.svg);
+                  mask-image: url(assets/img/providers/mistral.svg);
+                "
+              ></i
+              >Mistral
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/xai.svg);
+                  mask-image: url(assets/img/providers/xai.svg);
+                "
+              ></i
+              >xAI
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/groq.svg);
+                  mask-image: url(assets/img/providers/groq.svg);
+                "
+              ></i
+              >Groq
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/moonshot.svg);
+                  mask-image: url(assets/img/providers/moonshot.svg);
+                "
+              ></i
+              >Moonshot
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/zai.svg);
+                  mask-image: url(assets/img/providers/zai.svg);
+                "
+              ></i
+              >Z.AI
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/minimax.svg);
+                  mask-image: url(assets/img/providers/minimax.svg);
+                "
+              ></i
+              >MiniMax
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/together.svg);
+                  mask-image: url(assets/img/providers/together.svg);
+                "
+              ></i
+              >Together
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/fireworks.svg);
+                  mask-image: url(assets/img/providers/fireworks.svg);
+                "
+              ></i
+              >Fireworks
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/cerebras.svg);
+                  mask-image: url(assets/img/providers/cerebras.svg);
+                "
+              ></i
+              >Cerebras
+            </li>
+            <li>
+              <i
+                class="logo"
+                style="
+                  -webkit-mask-image: url(assets/img/providers/azure.svg);
+                  mask-image: url(assets/img/providers/azure.svg);
+                "
+              ></i
+              >Azure
             </li>
           </ul>
         </div>
       </section>
 
-      <section class="sec sec--follow grain" id="modes" aria-labelledby="modes-title">
+      <section class="sec grain" id="modes" aria-labelledby="modes-title">
         <div class="shell">
-          <div class="sec__head">
-            <h2 id="modes-title" class="rise">Chat, Code and Design. One window.</h2>
-            <p class="lede rise" style="--i: 1">
-              Switch modes at the top of the window. All three read your files and use the same
-              model.
-            </p>
+          <h2 id="modes-title" class="center rise">One app. Three ways to work.</h2>
+          <div class="switch rise" role="tablist" aria-label="Modes">
+            <button
+              type="button"
+              role="tab"
+              id="tab-chat"
+              aria-controls="panel-chat"
+              aria-selected="true"
+              tabindex="0"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="assets/img/icons.svg#i-chat-circle" /></svg
+              >Chat</button
+            ><button
+              type="button"
+              role="tab"
+              id="tab-code"
+              aria-controls="panel-code"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <svg class="icon" aria-hidden="true"><use href="assets/img/icons.svg#i-code" /></svg
+              >Code</button
+            ><button
+              type="button"
+              role="tab"
+              id="tab-design"
+              aria-controls="panel-design"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="assets/img/icons.svg#i-palette" /></svg
+              >Design
+            </button>
           </div>
-          <div class="modes">
-            <article class="mode" id="mode-chat" aria-labelledby="mode-chat-title">
-              <div class="mode__text rise">
-                <span class="mode__tag"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="assets/img/icons.svg#i-chat-circle" /></svg
-                  >Chat</span
-                >
-                <h3 id="mode-chat-title">For the week’s paperwork.</h3>
-                <p>
-                  It reads PDFs, Word and Excel files, photos and web pages, and writes Word, Excel,
-                  PowerPoint and PDF — or edits the files you already have, in place.
-                </p>
-                <p>
-                  Research comes with its sources. Projects keep the instructions and files for one
-                  job together.
-                </p>
-              </div>
-              <div class="frame mode__shot rise" style="--i: 1; --ratio: 2000 / 1240">
+          <div class="panels">
+            <div class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+              <p class="panel__line">
+                Hand it a folder of PDFs, spreadsheets or scans. Get back a Word file, a sheet or a
+                deck.
+              </p>
+              <div class="frame panel__shot" style="--ratio: 2000 / 1240">
                 <picture class="only-light"
                   ><source
                     media="(max-width: 640px)"
@@ -624,26 +753,13 @@
                     decoding="async"
                 /></picture>
               </div>
-            </article>
-            <article class="mode" id="mode-code" aria-labelledby="mode-code-title">
-              <div class="mode__text rise">
-                <span class="mode__tag"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="assets/img/icons.svg#i-code" /></svg
-                  >Code</span
-                >
-                <h3 id="mode-code-title">For a codebase you care about.</h3>
-                <p>
-                  It reads the project, runs commands in a sandbox, edits files and runs your build
-                  and tests, or clicks through the page in its own browser. Then it tells you what
-                  it ran.
-                </p>
-                <p>
-                  Every change is a checkpoint: undo one file, or go back to any message in the
-                  chat.
-                </p>
-              </div>
-              <div class="frame mode__shot rise" style="--i: 2; --ratio: 2000 / 1440">
+            </div>
+            <div class="panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+              <p class="panel__line">
+                It edits your project, runs the build and the tests in a sandbox, and only calls a
+                fix done once they pass.
+              </p>
+              <div class="frame panel__shot" style="--ratio: 2000 / 1440">
                 <picture class="only-light"
                   ><source
                     media="(max-width: 640px)"
@@ -672,105 +788,202 @@
                     decoding="async"
                 /></picture>
               </div>
-            </article>
-            <article class="mode" id="mode-design" aria-labelledby="mode-design-title">
-              <div class="mode__text rise">
-                <span class="mode__tag"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="assets/img/icons.svg#i-palette" /></svg
-                  >Design</span
-                >
-                <h3 id="mode-design-title">For things people look at.</h3>
-                <p>
-                  Slides, a landing page, a dashboard or an invoice, built as a page beside the
-                  chat. Point at a part and say what should change, then export to PowerPoint or
-                  PDF.
-                </p>
-                <p>It starts from one of 147 templates or from your own design system.</p>
-              </div>
-              <figure class="mode__pages rise" style="--i: 1">
-                <ul class="pages">
-                  <li>
-                    <img
-                      src="assets/img/shots/template-html-ppt-taste-editorial.webp"
-                      width="720"
-                      height="450"
-                      alt="Editorial slides template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                  <li>
-                    <img
-                      src="assets/img/shots/template-finance-report.webp"
-                      width="720"
-                      height="450"
-                      alt="Financial report template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                  <li>
-                    <img
-                      src="assets/img/shots/template-magazine-poster.webp"
-                      width="720"
-                      height="450"
-                      alt="Magazine poster template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                  <li>
-                    <img
-                      src="assets/img/shots/template-meeting-notes.webp"
-                      width="720"
-                      height="450"
-                      alt="Meeting notes template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                  <li>
-                    <img
-                      src="assets/img/shots/template-invoice.webp"
-                      width="720"
-                      height="450"
-                      alt="Invoice template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                  <li>
-                    <img
-                      src="assets/img/shots/template-mobile-app.webp"
-                      width="720"
-                      height="450"
-                      alt="Phone screen template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                </ul>
-                <figcaption>
-                  Six of the 147 templates, from the open-source OpenDesign project.
-                </figcaption>
-              </figure>
-            </article>
-            <article class="mode" id="mode-automations" aria-labelledby="mode-automations-title">
-              <div class="mode__text rise">
-                <span class="mode__tag"
+            </div>
+            <div
+              class="panel"
+              id="panel-design"
+              role="tabpanel"
+              aria-labelledby="tab-design"
+              hidden
+            >
+              <p class="panel__line">
+                Slides, landing pages and dashboards take shape next to the chat. Point at something
+                to change it.
+              </p>
+              <ul class="pages pages--wall">
+                <li>
+                  <img
+                    src="assets/img/shots/template-html-ppt-taste-editorial.webp"
+                    width="720"
+                    height="450"
+                    alt="Editorial slides template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="assets/img/shots/template-finance-report.webp"
+                    width="720"
+                    height="450"
+                    alt="Financial report template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="assets/img/shots/template-magazine-poster.webp"
+                    width="720"
+                    height="450"
+                    alt="Magazine poster template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="assets/img/shots/template-meeting-notes.webp"
+                    width="720"
+                    height="450"
+                    alt="Meeting notes template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="assets/img/shots/template-invoice.webp"
+                    width="720"
+                    height="450"
+                    alt="Invoice template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="assets/img/shots/template-mobile-app.webp"
+                    width="720"
+                    height="450"
+                    alt="Phone screen template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec band grain" id="cache" aria-labelledby="cache-title">
+        <div class="shell narrow">
+          <h2 id="cache-title" class="rise">Your model only reads what’s new.</h2>
+          <p class="lede rise" style="--i: 1">
+            Before a model can answer, it has to read the whole conversation. Your server can skip
+            everything it has already read, but only if the conversation starts exactly the same way
+            as last time. Change a single character near the top, and it reads the lot again.
+          </p>
+          <p class="lede rise" style="--i: 2">
+            Mokun keeps that start identical, turn after turn. So each reply costs seconds instead
+            of minutes.
+          </p>
+          <div class="cache" data-cache data-start="8000" data-grow="1200" data-rate="680">
+            <div class="cache__head">
+              <span class="cache__turn">Turn <b data-turn>30</b></span>
+              <span class="cache__ctx"><b data-context>42,800</b> tokens of conversation</span>
+            </div>
+            <label class="visually-hidden" for="cache-turn">Turn of the session</label>
+            <input class="cache__slider" id="cache-turn" type="range" min="1" max="40" value="30" />
+
+            <div class="cache__row cache__row--cold">
+              <span class="cache__label">If the start changes</span>
+              <span class="cache__bar"><i data-bar="cold" style="width: 78.1%"></i></span>
+              <span class="cache__value"
+                ><b data-each="cold">63 s</b> this turn ·
+                <span data-total="cold">18.7 min</span> waiting so far</span
+              >
+            </div>
+
+            <div class="cache__row cache__row--warm">
+              <span class="cache__label">With Mokun</span>
+              <span class="cache__bar"><i data-bar="warm" style="width: 2.2%"></i></span>
+              <span class="cache__value"
+                ><b data-each="warm">1.8 s</b> this turn ·
+                <span data-total="warm">63 s</span> waiting so far</span
+              >
+            </div>
+            <p class="cache__assume">
+              An example coding session that starts at 8,000 tokens and grows by 1,200 per turn, at
+              680 tokens a second of prompt processing — what we measured for Qwen3.6-35B-A3B (Q8_0)
+              in llama.cpp on an M4 Pro with 64 GB. Processing slows down as the context grows, so
+              the real gap is wider.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec grain" id="tuned" aria-labelledby="tuned-title">
+        <div class="shell">
+          <div class="sec__head center-head">
+            <span class="badge rise"
+              ><svg class="icon" aria-hidden="true">
+                <use href="assets/img/icons.svg#i-seal-check" /></svg
+              >Qwen 3.6 · Gemma 4</span
+            >
+            <h2 id="tuned-title" class="rise">Tuned and tested on local models.</h2>
+            <p class="lede rise" style="--i: 1">
+              Mokun is built and tested with models like Qwen 3.6 and Gemma 4, so the model on your
+              machine can use every tool, not just chat.
+            </p>
+          </div>
+          <ul class="tiles">
+            <li class="tile rise" style="--i: 0">
+              <span class="tile__icon"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="assets/img/icons.svg#i-hard-drives" /></svg
+              ></span>
+              <h3>Finds your server</h3>
+              <p>
+                LM Studio, Ollama, llama.cpp, vLLM, Splash, Jan and KoboldCpp are picked up
+                automatically, along with the context length you actually loaded. oMLX and any other
+                OpenAI-compatible server connect with one address.
+              </p>
+            </li>
+            <li class="tile rise" style="--i: 1">
+              <span class="tile__icon"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="assets/img/icons.svg#i-check-circle" /></svg
+              ></span>
+              <h3>Tool calls that hold</h3>
+              <p>
+                On a local server, every tool call follows a strict schema that your server
+                enforces. If a model keeps fumbling, Mokun moves it to an even stricter format.
+              </p>
+            </li>
+            <li class="tile rise" style="--i: 2">
+              <span class="tile__icon"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="assets/img/icons.svg#i-gauge" /></svg
+              ></span>
+              <h3>Sized to the model</h3>
+              <p>
+                Smaller models get closer guidance and more checks; bigger ones get room to work.
+                Sampling settings come straight from each model’s card.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sec sec--follow grain" id="features" aria-labelledby="features-title">
+        <div class="shell">
+          <h2 id="features-title" class="center rise">Everything else you’d want.</h2>
+          <div class="bento">
+            <article class="bento__big rise">
+              <div class="bento__text">
+                <span class="tile__icon"
                   ><svg class="icon" aria-hidden="true">
                     <use href="assets/img/icons.svg#i-lightning" /></svg
-                  >Automations</span
-                >
-                <h3 id="mode-automations-title">For the jobs that come back every week.</h3>
+                ></span>
+                <h3>Automations</h3>
                 <p>
-                  Write a job once. It runs on a schedule, when a file lands in a folder, or when
-                  you type its <code>@name</code> in any chat.
+                  Run any job on a schedule, or whenever a file lands in a folder. A dry run shows
+                  you what it would change first.
                 </p>
-                <p>Before the first real run, a dry run shows what it would change.</p>
               </div>
-              <div class="frame mode__shot rise" style="--i: 2; --ratio: 2000 / 1344">
+              <div class="bento__shot">
                 <picture class="only-light"
                   ><source
                     media="(max-width: 640px)"
@@ -800,258 +1013,125 @@
                 /></picture>
               </div>
             </article>
+            <ul class="feats">
+              <li class="feat rise" style="--i: 0">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-folders" /></svg
+                ></span>
+                <h3>Projects</h3>
+                <p>Instructions, files and chats for one job, kept together.</p>
+              </li>
+              <li class="feat rise" style="--i: 1">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-brain" /></svg
+                ></span>
+                <h3>Memory</h3>
+                <p>It remembers what you ask it to — on your disk.</p>
+              </li>
+              <li class="feat rise" style="--i: 2">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-tree-structure" /></svg
+                ></span>
+                <h3>Whiteboard</h3>
+                <p>Diagrams, flows and sticky notes on a board you both edit.</p>
+              </li>
+              <li class="feat rise" style="--i: 0">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-puzzle-piece" /></svg
+                ></span>
+                <h3>Skills</h3>
+                <p>Claude Code skills and plugins work as they are. Add more from a GitHub link.</p>
+              </li>
+              <li class="feat rise" style="--i: 1">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-plug" /></svg
+                ></span>
+                <h3>Connectors</h3>
+                <p>77 built in, and any MCP server plugs straight in.</p>
+              </li>
+              <li class="feat rise" style="--i: 2">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-file-text" /></svg
+                ></span>
+                <h3>Office files</h3>
+                <p>Reads and writes Word, Excel, PowerPoint and PDF.</p>
+              </li>
+              <li class="feat rise" style="--i: 0">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-globe" /></svg
+                ></span>
+                <h3>Browser</h3>
+                <p>Its own browser, plus your Chrome tabs through the extension.</p>
+              </li>
+              <li class="feat rise" style="--i: 1">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-microphone" /></svg
+                ></span>
+                <h3>Voice</h3>
+                <p>Dictate, listen, or talk to it hands-free.</p>
+              </li>
+              <li class="feat rise" style="--i: 2">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-clock-counter-clockwise" /></svg
+                ></span>
+                <h3>Checkpoints</h3>
+                <p>Every change can be undone, down to a single file.</p>
+              </li>
+            </ul>
           </div>
         </div>
-        <figure class="crew grain" aria-label="The helpers’ cups">
-          <ul>
-            <li>
-              <img
-                class=""
-                src="assets/img/hand/sub-espresso.svg"
-                width="92"
-                height="92"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><span>Espresso</span>
-            </li>
-            <li>
-              <img
-                class=""
-                src="assets/img/hand/sub-cortado.svg"
-                width="92"
-                height="92"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><span>Cortado</span>
-            </li>
-            <li>
-              <img
-                class=""
-                src="assets/img/hand/sub-latte.svg"
-                width="92"
-                height="92"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><span>Latte</span>
-            </li>
-            <li>
-              <img
-                class=""
-                src="assets/img/hand/sub-macchiato.svg"
-                width="92"
-                height="92"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><span>Macchiato</span>
-            </li>
-            <li>
-              <img
-                class=""
-                src="assets/img/hand/sub-galao.svg"
-                width="92"
-                height="92"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><span>Galão</span>
-            </li>
-            <li>
-              <img
-                class=""
-                src="assets/img/hand/sub-affogato.svg"
-                width="92"
-                height="92"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><span>Affogato</span>
-            </li>
-            <li>
-              <img
-                class=""
-                src="assets/img/hand/sub-ristretto.svg"
-                width="92"
-                height="92"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><span>Ristretto</span>
-            </li>
-            <li>
-              <img
-                class=""
-                src="assets/img/hand/sub-bombon.svg"
-                width="92"
-                height="92"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><span>Bombón</span>
-            </li>
-          </ul>
-          <figcaption>
-            Big jobs split into helpers, up to 16 at once. Each gets a coffee name and its own cup,
-            and when it writes code, its own git worktree.
-          </figcaption>
-        </figure>
       </section>
 
-      <section class="sec grain" id="devices" aria-labelledby="devices-title">
+      <section class="say band grain" aria-labelledby="yours-title">
+        <span class="say__icon rise"
+          ><svg class="icon" aria-hidden="true">
+            <use href="assets/img/icons.svg#i-shield-check" /></svg
+        ></span>
+        <h2 id="yours-title" class="say__text rise">
+          No account. No tracking. With a local model, nothing ever has to leave your machine.
+        </h2>
+        <p class="say__sub rise" style="--i: 1">
+          Commands run in your operating system’s sandbox, and API keys stay in your keychain.
+        </p>
+      </section>
+
+      <section class="sec grain" id="ways" aria-labelledby="ways-title">
         <div class="shell">
-          <div class="sec__head">
-            <h2 id="devices-title" class="rise">On your desk, on your phone, in your browser.</h2>
-            <p class="lede rise" style="--i: 1">
-              The work runs on your computer. These are the ways in.
-            </p>
-          </div>
-          <div class="os-switch rise" role="tablist" aria-label="Desktop system">
-            <button
-              type="button"
-              role="tab"
-              id="os-tab-mac"
-              data-os="mac"
-              aria-controls="os-mac"
-              aria-selected="true"
-              tabindex="0"
-            >
-              <svg class="icon" aria-hidden="true">
-                <use href="assets/img/icons.svg#i-apple-logo" /></svg
-              >macOS</button
-            ><button
-              type="button"
-              role="tab"
-              id="os-tab-windows"
-              data-os="windows"
-              aria-controls="os-windows"
-              aria-selected="false"
-              tabindex="-1"
-            >
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M3 4.5h7.5v7H3zM13.5 4.5H21v7h-7.5zM3 13h7.5v7H3zM13.5 13H21v7h-7.5z"
-                /></svg
-              >Windows</button
-            ><button
-              type="button"
-              role="tab"
-              id="os-tab-linux"
-              data-os="linux"
-              aria-controls="os-linux"
-              aria-selected="false"
-              tabindex="-1"
-            >
-              <svg class="icon" aria-hidden="true">
-                <use href="assets/img/icons.svg#i-linux-logo" /></svg
-              >Linux
-            </button>
-          </div>
-          <div class="devices">
-            <div class="devices__desk">
-              <figure class="os-panel" id="os-mac" role="tabpanel" aria-labelledby="os-tab-mac">
-                <figcaption>The native app for Apple silicon and macOS 26.</figcaption>
-                <div class="laptop">
-                  <div class="laptop__screen">
-                    <div class="laptop__view">
-                      <img
-                        class="only-light"
-                        src="assets/img/shots/quotes-light.webp"
-                        width="2400"
-                        height="1500"
-                        alt="Mokun compares three laptop quotes in a table, recommends one and lists the two documents it wrote"
-                        loading="lazy"
-                        decoding="async"
-                      /><img
-                        class="only-dark"
-                        src="assets/img/shots/quotes-dark.webp"
-                        width="2400"
-                        height="1500"
-                        alt="Mokun compares three laptop quotes in a table, recommends one and lists the two documents it wrote"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  </div>
-                  <div class="laptop__base"></div>
-                </div>
-              </figure>
-              <figure
-                class="os-panel"
-                id="os-windows"
-                role="tabpanel"
-                aria-labelledby="os-tab-windows"
-                hidden
-              >
-                <figcaption>
-                  The same app for Windows on x64 and ARM, with an installer that keeps it up to
-                  date.
-                </figcaption>
-                <div class="laptop">
-                  <div class="laptop__screen">
-                    <div class="laptop__view">
-                      <img
-                        class="only-light"
-                        src="assets/img/shots/quotes-windows-light.webp"
-                        width="2400"
-                        height="1500"
-                        alt="Mokun compares three laptop quotes in a table, recommends one and lists the two documents it wrote"
-                        loading="lazy"
-                        decoding="async"
-                      /><img
-                        class="only-dark"
-                        src="assets/img/shots/quotes-windows-dark.webp"
-                        width="2400"
-                        height="1500"
-                        alt="Mokun compares three laptop quotes in a table, recommends one and lists the two documents it wrote"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  </div>
-                  <div class="laptop__base"></div>
-                </div>
-              </figure>
-              <figure
-                class="os-panel"
-                id="os-linux"
-                role="tabpanel"
-                aria-labelledby="os-tab-linux"
-                hidden
-              >
-                <figcaption>The same app for Linux on x64 and ARM, as .deb or .rpm.</figcaption>
-                <div class="laptop">
-                  <div class="laptop__screen">
-                    <div class="laptop__view">
-                      <img
-                        class="only-light"
-                        src="assets/img/shots/quotes-linux-light.webp"
-                        width="2400"
-                        height="1500"
-                        alt="Mokun compares three laptop quotes in a table, recommends one and lists the two documents it wrote"
-                        loading="lazy"
-                        decoding="async"
-                      /><img
-                        class="only-dark"
-                        src="assets/img/shots/quotes-linux-dark.webp"
-                        width="2400"
-                        height="1500"
-                        alt="Mokun compares three laptop quotes in a table, recommends one and lists the two documents it wrote"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  </div>
-                  <div class="laptop__base"></div>
-                </div>
-              </figure>
-            </div>
-            <figure class="devices__browser rise" style="--i: 1">
-              <div class="browser">
-                <div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h2 id="ways-title" class="center rise">On your desk, in your browser, on your phone.</h2>
+          <div class="ways">
+            <figure class="way way--quotes rise">
+              <div class="way__pic">
+                <img
+                  class="only-light"
+                  src="assets/img/shots/quotes-light.webp"
+                  width="2400"
+                  height="1500"
+                  alt="Mokun comparing three laptop quotes on the desktop"
+                  loading="lazy"
+                  decoding="async"
+                /><img
+                  class="only-dark"
+                  src="assets/img/shots/quotes-dark.webp"
+                  width="2400"
+                  height="1500"
+                  alt="Mokun comparing three laptop quotes on the desktop"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>macOS · Windows · Linux</figcaption>
+            </figure>
+            <figure class="way way--extension rise">
+              <div class="way__pic">
                 <img
                   class="only-light"
                   src="assets/img/shots/extension-light.webp"
@@ -1070,81 +1150,82 @@
                   decoding="async"
                 />
               </div>
-              <figcaption>Chrome · Edge · Brave</figcaption>
+              <figcaption>Chrome extension <span class="soon">Coming soon</span></figcaption>
             </figure>
-            <figure class="devices__phone rise" style="--i: 2">
-              <img
-                class="only-light"
-                src="assets/img/shots/phone-chat-light.webp"
-                width="800"
-                height="1739"
-                alt="The Mokun iPhone app with a drafted email to the parents of class 4b"
-                loading="lazy"
-                decoding="async"
-              /><img
-                class="only-dark"
-                src="assets/img/shots/phone-chat-dark.webp"
-                width="800"
-                height="1739"
-                alt="The Mokun iPhone app with a drafted email to the parents of class 4b"
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>iPhone</figcaption>
+            <figure class="way way--phone-chat rise">
+              <div class="iphone__box">
+                <div class="iphone">
+                  <div class="iphone__screen">
+                    <div class="iphone__status" aria-hidden="true">
+                      <span>9:41</span><i class="iphone__island"></i
+                      ><svg class="iphone__icons" viewBox="0 0 66 12" fill="currentColor">
+                        <rect x="0" y="8" width="3.2" height="4" rx="0.8" />
+                        <rect x="4.6" y="6" width="3.2" height="6" rx="0.8" />
+                        <rect x="9.2" y="3.6" width="3.2" height="8.4" rx="0.8" />
+                        <rect x="13.8" y="1" width="3.2" height="11" rx="0.8" />
+                        <path
+                          d="M29 2.2c2.9 0 5.5 1.1 7.5 3l-1.5 1.6a8.6 8.6 0 0 0-12 0l-1.5-1.6c2-1.9 4.6-3 7.5-3Zm0 4c1.8 0 3.4.7 4.6 1.9l-1.6 1.6a4.2 4.2 0 0 0-6 0l-1.6-1.6A6.4 6.4 0 0 1 29 6.2Zm0 4 1.7 1.8L29 13.7 27.3 12Z"
+                        />
+                        <rect
+                          x="42.5"
+                          y="1.5"
+                          width="20"
+                          height="9"
+                          rx="2.6"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-opacity="0.45"
+                        />
+                        <rect x="44.5" y="3.5" width="16" height="5" rx="1.3" />
+                        <rect
+                          x="63.6"
+                          y="4.4"
+                          width="1.7"
+                          height="3.2"
+                          rx="0.8"
+                          fill-opacity="0.45"
+                        />
+                      </svg>
+                    </div>
+                    <img
+                      class="only-light"
+                      src="assets/img/shots/phone-chat-light.webp"
+                      width="800"
+                      height="1739"
+                      alt="The Mokun iPhone app with a drafted email"
+                      loading="lazy"
+                      decoding="async"
+                    /><img
+                      class="only-dark"
+                      src="assets/img/shots/phone-chat-dark.webp"
+                      width="800"
+                      height="1739"
+                      alt="The Mokun iPhone app with a drafted email"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+              </div>
+              <figcaption>iPhone app <span class="soon">Coming soon</span></figcaption>
             </figure>
           </div>
-          <ul class="trio">
-            <li class="card rise" style="--i: 0">
-              <h3>Talk to it</h3>
-              <p>
-                Dictate, have answers read aloud or talk hands-free, at the desk or on the phone.
-              </p>
-            </li>
-            <li class="card rise" style="--i: 1">
-              <h3>Your own tabs</h3>
-              <p>
-                The extension hands Mokun only the tabs you pick, signed in as you, in Chrome, Edge
-                or Brave.
-              </p>
-            </li>
-            <li class="card rise" style="--i: 2">
-              <h3>iPhone</h3>
-              <p>Pair it with your computer by QR code, then type, dictate or talk on the way.</p>
-            </li>
-          </ul>
         </div>
       </section>
 
       <section class="sec sec--follow grain" id="open" aria-labelledby="open-title">
-        <div class="shell">
-          <div class="open">
-            <div class="rise">
-              <h2 id="open-title">Open source, Apache 2.0.</h2>
-              <p>
-                All of it is on GitHub: the agent, the apps for Mac, Windows, Linux and iPhone, and
-                the Chrome extension. Read it, build it, change it.
-              </p>
-              <p>
-                It is also a harness: <code>mokun exec</code> runs a task headless from a script or
-                CI, <code>mokun mcp</code> lets other agents hand it work, hooks wrap every tool,
-                and your <code>AGENTS.md</code>, skills and Claude Code plugins load as they are.
-              </p>
-              <div class="ctas">
-                <a class="btn btn--plain" href="https://github.com/mokun-app/mokun"
-                  >Source on GitHub<svg class="icon" aria-hidden="true">
-                    <use href="assets/img/icons.svg#i-arrow-right" /></svg
-                ></a>
-              </div>
-            </div>
-            <pre
-              class="dev rise"
-              style="--i: 1"
-              aria-label="Example: running Mokun from the command line"
-            ><code><span class="c"># one task, headless, from a script or CI</span>
-<span class="k">mokun exec</span> "fix the failing test in src/cart"
-
-<span class="c"># let other agents hand Mokun work over MCP</span>
-<span class="k">mokun mcp</span></code></pre>
+        <div class="shell narrow center">
+          <h2 id="open-title" class="rise">Open source, Apache 2.0.</h2>
+          <p class="lede rise" style="--i: 1">
+            The agent, the apps and the extension are all on GitHub. Developers get a harness too:
+            <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> for other agents, and
+            your <code>AGENTS.md</code>, skills and plugins, as they are.
+          </p>
+          <div class="ctas rise" style="--i: 2">
+            <a class="btn btn--plain" href="https://github.com/mokun-app/mokun"
+              >Source on GitHub<svg class="icon" aria-hidden="true">
+                <use href="assets/img/icons.svg#i-arrow-right" /></svg
+            ></a>
           </div>
         </div>
       </section>
@@ -1152,28 +1233,21 @@
       <section class="sec sec--follow grain" aria-labelledby="download-title">
         <div class="shell">
           <div
-            class="download rise"
+            class="getmokun"
             id="download"
-            data-repo="mokun-app/mokun"
-            data-labels='{"downloadFor":"Download for {os}","version":"Version {version} · {date}","soon":"Follow the first release","os":{"mac":"macOS","windows":"Windows","linux":"Linux"},"arm":"ARM","x64":"x64"}'
+            data-releases="https://github.com/mokun-app/mokun/releases/latest"
           >
+            <img
+              class="getmokun__cup"
+              src="assets/img/hand/app-icon.svg"
+              width="120"
+              height="120"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
             <h2 id="download-title">Get Mokun.</h2>
-            <p class="download__lede">
-              Free for every computer you own. Desktop builds come from the project’s GitHub
-              releases.
-            </p>
-            <a
-              class="btn btn--primary"
-              data-download-primary
-              href="https://github.com/mokun-app/mokun/releases"
-              ><svg class="icon" aria-hidden="true">
-                <use href="assets/img/icons.svg#i-download-simple" /></svg
-              ><span data-download-primary-label>All releases on GitHub</span></a
-            >
-            <p class="download__status" data-download-status>
-              The first release is being finished. Follow the releases on GitHub to hear when it is
-              out; the right download for your computer then appears here.
-            </p>
+            <p class="getmokun__lede">Free for every computer you own. No account, no sign-up.</p>
             <p class="download__phone">
               On your phone? Mokun runs on your computer.
               <a
@@ -1184,67 +1258,115 @@
                 >Send yourself the link</a
               >
             </p>
-            <img
-              class="download__cup"
-              src="assets/img/hand/app-icon.svg"
-              width="230"
-              height="230"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <ul class="platforms">
-              <li data-platform="mac" id="get-mac">
-                <svg class="os" aria-hidden="true">
-                  <use href="assets/img/icons.svg#i-apple-logo" />
-                </svg>
+            <ul class="getmokun__desktop">
+              <li class="dlcard" data-platform="mac">
+                <span class="dlcard__here">This computer</span
+                ><span class="dlcard__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-apple-logo" /></svg
+                ></span>
                 <h3>macOS</h3>
-                <p>Apple silicon, macOS 26</p>
-                <div class="links" data-links><span>With the first release</span></div>
-                <span class="platforms__here">This computer</span>
+                <p>Apple silicon · macOS 26</p>
+                <div class="dlcard__links">
+                  <a
+                    class="btn btn--primary"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="mac-dmg"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="assets/img/icons.svg#i-download-simple" /></svg
+                    >Download for Mac</a
+                  >
+                </div>
               </li>
-              <li data-platform="windows" id="get-windows">
-                <svg class="os" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="currentColor"
-                    d="M3 4.5h7.5v7H3zM13.5 4.5H21v7h-7.5zM3 13h7.5v7H3zM13.5 13H21v7h-7.5z"
-                  />
-                </svg>
+              <li class="dlcard" data-platform="windows">
+                <span class="dlcard__here">This computer</span
+                ><span class="dlcard__icon"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M3 4.5h7.5v7H3zM13.5 4.5H21v7h-7.5zM3 13h7.5v7H3zM13.5 13H21v7h-7.5z"
+                    /></svg
+                ></span>
                 <h3>Windows</h3>
-                <p>x64 or ARM</p>
-                <div class="links" data-links><span>With the first release</span></div>
-                <span class="platforms__here">This computer</span>
+                <p>Installer that keeps itself up to date</p>
+                <div class="dlcard__links">
+                  <a
+                    class="btn btn--primary"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="win-x64"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="assets/img/icons.svg#i-download-simple" /></svg
+                    >Download for x64</a
+                  ><a
+                    class="dlcard__alt"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="win-arm64"
+                    >ARM</a
+                  >
+                </div>
               </li>
-              <li data-platform="linux" id="get-linux">
-                <svg class="os" aria-hidden="true">
-                  <use href="assets/img/icons.svg#i-linux-logo" />
-                </svg>
+              <li class="dlcard" data-platform="linux">
+                <span class="dlcard__here">This computer</span
+                ><span class="dlcard__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-linux-logo" /></svg
+                ></span>
                 <h3>Linux</h3>
-                <p>.deb or .rpm, x64 or ARM</p>
-                <div class="links" data-links><span>With the first release</span></div>
-                <span class="platforms__here">This computer</span>
-              </li>
-              <li data-platform="iphone" id="get-iphone">
-                <svg class="os" aria-hidden="true">
-                  <use href="assets/img/icons.svg#i-device-mobile" />
-                </svg>
-                <h3>iPhone</h3>
-                <p>iOS 26, paired with your computer</p>
-                <div class="links" data-links><span>Coming to the App Store</span></div>
-                <span class="platforms__here">This computer</span>
-              </li>
-              <li data-platform="chrome" id="get-chrome">
-                <svg class="os" aria-hidden="true">
-                  <use href="assets/img/icons.svg#i-browser" />
-                </svg>
-                <h3>Chrome extension</h3>
-                <p>Chrome, Edge or Brave</p>
-                <div class="links" data-links><span>Coming to the Chrome Web Store</span></div>
-                <span class="platforms__here">This computer</span>
+                <p>x64 or ARM</p>
+                <div class="dlcard__links">
+                  <a
+                    class="btn btn--primary"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="deb-x64"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="assets/img/icons.svg#i-download-simple" /></svg
+                    >Download .deb</a
+                  ><a
+                    class="dlcard__alt"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="rpm-x64"
+                    >.rpm</a
+                  ><a
+                    class="dlcard__alt"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="deb-arm64"
+                    >.deb ARM</a
+                  ><a
+                    class="dlcard__alt"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="rpm-arm64"
+                    >.rpm ARM</a
+                  >
+                </div>
               </li>
             </ul>
-            <p class="download__source">
-              Prefer to build it yourself?
+            <ul class="getmokun__later">
+              <li class="dlcard dlcard--later">
+                <span class="dlcard__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-google-chrome-logo" /></svg
+                ></span>
+                <div>
+                  <h3>Chrome extension</h3>
+                  <p>For Chrome, Edge and Brave</p>
+                </div>
+                <span class="soon">Coming soon</span>
+              </li>
+              <li class="dlcard dlcard--later">
+                <span class="dlcard__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="assets/img/icons.svg#i-app-store-logo" /></svg
+                ></span>
+                <div>
+                  <h3>iPhone app</h3>
+                  <p>iOS 26, paired with your computer</p>
+                </div>
+                <span class="soon">Coming soon</span>
+              </li>
+            </ul>
+            <p class="getmokun__source">
+              <a href="https://github.com/mokun-app/mokun/releases">All releases</a> · Prefer to
+              build it yourself?
               <a href="https://github.com/mokun-app/mokun"
                 >The source and build steps are on GitHub.</a
               >
@@ -1254,50 +1376,52 @@
       </section>
 
       <section class="sec sec--follow grain" id="faq" aria-labelledby="faq-title">
-        <div class="shell">
-          <div class="sec__head">
-            <h2 id="faq-title">Questions</h2>
-          </div>
+        <div class="shell narrow">
+          <h2 id="faq-title" class="rise">Questions</h2>
           <div class="faq">
             <details>
-              <summary>What does it cost?</summary>
+              <summary>What is Mokun?</summary>
               <p>
-                Nothing. Mokun is open source under Apache 2.0. A model on your own machine costs
-                the power it draws; a cloud model bills you for what you use.
+                Mokun is a free, open-source desktop app for macOS, Windows and Linux with an AI
+                agent for chat, code and design. It is built to run on a local model from LM Studio,
+                Ollama or llama.cpp, and it works with cloud models too. It reads and writes your
+                files, Office documents and code, runs commands in a sandbox, and repeats jobs on a
+                schedule.
               </p>
             </details>
             <details>
-              <summary>Why not just the chat in LM Studio or Open WebUI?</summary>
+              <summary>What hardware do I need?</summary>
               <p>
-                Those run the model and chat with it, and Mokun uses them as its server. What it
-                adds is what a job needs: your folders, a sandboxed shell, Office files, a browser,
-                schedules, and a check before it says a fix is done.
+                A Mac with Apple silicon, or a Windows or Linux PC. For chat and documents, a small
+                model on a 16 GB machine does fine. For agent work across a whole codebase, a
+                30B-class model such as Qwen3.6-35B-A3B runs well with about 32 GB of memory or
+                VRAM. Or use a cloud model, and skip the GPU.
+              </p>
+            </details>
+            <details>
+              <summary>Why not just use the chat in LM Studio or Open WebUI?</summary>
+              <p>
+                Keep them: Mokun uses them as its server. What it adds is everything real work needs
+                — your folders, a sandboxed shell, Office files, a browser, schedules, and a check
+                before anything is called done.
               </p>
             </details>
             <details>
               <summary>Does it work offline?</summary>
               <p>
-                Yes, with a local model. The agent, its memory and the small models for search,
-                scanned pages and dictation all run on your machine. Web search and connectors need
-                the internet, and only reach out when you switch them on.
+                Yes, with a local model. Document search, reading scans, dictation and read-aloud
+                all run on small models that ship with the app.
               </p>
             </details>
             <details>
-              <summary>Do I need to know how to code?</summary>
+              <summary>What does it cost?</summary>
               <p>
-                No. Most jobs people hand it are documents, research, spreadsheets and email. Code
-                is one of its three modes.
+                Nothing. Mokun is free and open source. A local model costs you electricity; a cloud
+                model bills you for what you use.
               </p>
-            </details>
-            <details>
-              <summary>Can I bring my old chats?</summary>
-              <p>Yes, from ChatGPT, Claude, LibreChat, Open WebUI and LM Studio.</p>
-            </details>
-            <details>
-              <summary>Which languages does the app speak?</summary>
-              <p>English, German, Spanish, French, Chinese and Japanese.</p>
             </details>
           </div>
+          <p class="works__fine">Logos are trademarks of their owners.</p>
         </div>
       </section>
     </main>
@@ -1319,10 +1443,10 @@
           <div>
             <h2>Product</h2>
             <ul>
-              <li><a href="#local">Local models</a></li>
-              <li><a href="#jobs">What it does</a></li>
-              <li><a href="#modes">How it works</a></li>
-              <li><a href="#faq">Questions</a></li>
+              <li><a href="#modes">Product</a></li>
+              <li><a href="#cache">Local models</a></li>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#faq">FAQ</a></li>
               <li><a href="#download">Download</a></li>
             </ul>
           </div>

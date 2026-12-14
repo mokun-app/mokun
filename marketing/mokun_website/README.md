@@ -6,8 +6,7 @@ local (fonts, icons, screenshots).
 
 | File                                                                                                     | Language | Purpose                                                                          |
 | -------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
-| `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`)                                |
-| `de/index.html`                                                                                          | German   | Landing page (written by `tools/build-pages.mjs`)                                |
+| `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`); English only for now          |
 | `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`) |
 | `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones               |
 
@@ -16,30 +15,25 @@ same as the Windows installer (`apps/tauri-gui/installer/setup/ui/`) and the Mac
 (`packages/swift-gui/dmg/`). `design-spec.md` has the rules and the story; `research-notes.md`
 what other agent sites do and what this page takes from them.
 
-## The v2 draft
-
-`v2/` is a second landing page to compare with the main one: one idea per screen, a "Works with"
-belt of providers, a Chat / Code / Design switch with one big picture each, a cache demo with a
-turn slider, three tiles on what makes local models work, one big automation card and a sheet of
-smaller features, and a sticky download bar. English only, `noindex`, not in the sitemap. Its words are in
-`tools/copy/v2-en.mjs`, its build in `tools/build-v2.mjs` (`node
-marketing/mokun_website/tools/build-v2.mjs`), its own styles and script in `v2/v2.css` and
-`v2/v2.js` on top of the shared ones. The cache demo's numbers: an example session (8,000 tokens,
-plus 1,200 a turn) and 680 tokens/s prefill, measured with Qwen3.6-35B-A3B Q8_0 in llama.cpp on an
-M4 Pro 64 GB; the page says so under the demo. When one version wins, fold it into
-`build-pages.mjs` and delete the other.
-
 ## Editing the landing page
 
-Both languages come from one template so they cannot drift apart. Change the words in
-`tools/copy/en.mjs` and `tools/copy/de.mjs` (same keys; German says "du"), the structure in
-`tools/build-pages.mjs`, then:
+The page is built from one template: the words are in `tools/copy/en.mjs`, the structure in
+`tools/build-pages.mjs`. One idea per screen: hero with the tour, a "Works with" belt of
+providers, a Chat / Code / Design switch with one big picture each, the cache demo, three tiles
+on what makes local models work, one big automation card and a sheet of smaller features, the
+ways in, open source, the download cards and the questions. Then:
 
 ```bash
-node marketing/mokun_website/tools/build-pages.mjs     # writes index.html and de/index.html, formatted
+node marketing/mokun_website/tools/build-pages.mjs     # writes index.html, formatted
 ```
 
-Never edit the two `index.html` files by hand — the next build overwrites them.
+Never edit `index.html` by hand — the next build overwrites it. `tools/copy/de.mjs` only holds the
+header and footer words of the German legal pages; a German landing page can come back from the
+history once it is wanted.
+
+The cache demo's numbers: an example session (8,000 tokens, plus 1,200 a turn) and 680 tokens/s
+prefill, measured with Qwen3.6-35B-A3B Q8_0 in llama.cpp on an M4 Pro 64 GB; the page says so under
+the demo (`CACHE` in `build-pages.mjs`).
 
 The legal pages work the same way: change the words in `tools/copy/legal-en.mjs` and `legal-de.mjs`
 (German first; it is the binding text), then `node marketing/mokun_website/tools/build-legal.mjs`.
@@ -53,7 +47,7 @@ store copy in `apps/browser-extension/store/PRIVACY.md` in the same commit.
 
 ```bash
 python3 marketing/mokun_website/tools/serve.py
-# open http://localhost:8091 (English), http://localhost:8091/de/ (German), http://localhost:8091/v2/
+# open http://localhost:8091
 ```
 
 The icon sprite (`<use href>`) and the wordmark (a CSS mask) need `http://`, not `file://`. The
@@ -61,13 +55,13 @@ script sends `Cache-Control: no-store`, so a plain reload always shows the lates
 
 ## Downloads
 
-The download section asks the GitHub API for the latest release of `mokun-app/mokun`
-(`assets/js/site.js`) and fills in one link per asset: the macOS app (`.app.zip` / `.dmg`), the
-Windows `Mokun-Setup-*.exe` and the Linux `.deb` / `.rpm` for x64 and ARM, as the Desktop Apps
-workflow names them. The big button points at the asset for the visitor's own system. Until the
-first release exists (or while the repository is private) the API answers 404 and the page keeps
-its "with the first release" state — nothing to switch by hand. The iPhone app and the Chrome
-extension link to their stores once they are listed: replace their "soon" text in the copy files.
+The download cards (`get` in the copy) look the same before and after the first release: macOS,
+Windows and Linux with their buttons, the Chrome extension and the iPhone app as "Coming soon".
+Every button starts on the latest release page; `assets/js/site.js` asks the GitHub API for the
+latest release of `mokun-app/mokun` and points each button at its own file (the patterns follow
+`scripts/release/assemble-release.mjs`). The visitor's system gets the "This computer" mark, and
+Windows on ARM gets the ARM installer as its main button. When the iPhone app and the extension
+are in their stores, give their cards a link in the copy.
 
 ## Structure
 
@@ -75,35 +69,38 @@ extension link to their stores once they are listed: replace their "soon" text i
 assets/
   css/site.css           all styles: riso palette, light and dark (the theme switch and the
                          system setting), the landing page and the legal pages
-  js/site.js             theme switch, header rule, rise on scroll, platform tabs, downloads
+  js/site.js             theme switch, header rule, rise on scroll, tour, mode switch, cache demo,
+                         download cards
   fonts/                 TeX Gyre Pagella (Latin subset) + Geist, with NOTICE.txt
   icons/                 the Phosphor SVG sources the pages use (MIT); the newer ones are cut from
                          the Phosphor font the apps ship (tools/phosphor-from-font.mjs)
-  img/providers/         provider marks for the "Works with" belt on v2
+  img/providers/         provider marks for the "Works with" belt
   img/icons.svg          sprite built from icons/ by tools/build-icons.mjs
   img/hand/              the brand drawings: app-icon.svg, cup.svg, wordmark.svg (Fraunces Soft as
-                         outlines) and the sub-agents' cups; the installer and the disk image use
+                         outlines) and the sub-agents' cups (not on the page now); the installer
+                         and the disk image use
                          them too, so keep the folder name
-  img/shots/             screenshots, `<screen>-<light|dark>[-de].webp`, the phone-width ones
-                         `<screen>-narrow-<light|dark>[-de].webp`, and template previews
-  img/grain.png, favicon.png, apple-touch-icon.png, og.png, og-de.png   (tools/brand.mjs)
+  img/shots/             screenshots, `<screen>-<light|dark>.webp`, the phone-width ones
+                         `<screen>-narrow-<light|dark>.webp`, and template previews
+  img/grain.png, favicon.png, apple-touch-icon.png, og.png   (tools/brand.mjs)
   video/                 the promo tour for the hero, re-encoded for the web (see Video), and
                          its two posters
 robots.txt, sitemap.xml  for search engines; add a page to the sitemap when you add one
+llms.txt                 a plain summary for AI answer engines
 tools/                   page builds, screenshot capture, brand renders
 design-spec.md           brand rules, the story and why the page is built the way it is
 research-notes.md        what other AI agent sites do, with sources
 ```
 
-The page reads fully without JavaScript (light theme, the macOS screen in the platform switch, the
-tour as a link to the video file); the script adds the theme switch, the rise animation, the tour
-player, the platform tabs (opened on the visitor's own system), the share sheet and the release
-lookup. Every motion stops under `prefers-reduced-motion`; the tour then stays on its first frame
+The page reads fully without JavaScript (light theme, the Chat picture in the mode switch, the
+cache demo at turn 30, the download buttons on the release page); the script adds the theme
+switch, the rise animation, the tour player, the mode switch, the share sheet, the slider and the
+release lookup. Every motion stops under `prefers-reduced-motion`; the tour then stays on its first frame
 with controls, as it does under Save-Data.
 
 ## Video
 
-The hero shows the promo tour from `marketing/promo-video/` (English in both languages) as a silent
+The hero shows the promo tour from `marketing/promo-video/` as a silent
 loop without controls: the 16:9 cut on wide screens, the vertical cut on phones, played only while
 it is on screen (`tourVideo` in `tools/page-chrome.mjs`, the player in `assets/js/site.js`). The
 files here are web encodes of the rendered cuts, without sound, streamed as they play (faststart):
@@ -125,11 +122,11 @@ Every screenshot is the real app with invented data — no real chats, names or 
 says so once, under the first screen. The screens share one invented household: a teacher who
 also helps run a linen shop.
 
-- **Desktop** — the Tauri client (macOS presentation, plus its Windows and Linux window chrome)
-  driven by the scripted capture harness with the website fixture
-  (`?parity=1&fixture=site&scene=quotes|receipts|code&lang=en|de`,
+- **Desktop** — the Tauri client (macOS presentation) driven by the scripted capture harness with
+  the website fixture (`?parity=1&fixture=site&scene=quotes|receipts|code&lang=en`,
   `apps/tauri-gui/src/test/fixtures/site-showcase.ts`) and the dev-harness pages, whose own demo
-  text `tools/restage.mjs` swaps for the same story in each language. Each screen is taken in the
+  text `tools/restage.mjs` swaps for the same story (`--lang de` still writes a German set for a
+  German page later). Each screen is taken in the
   light and the dark theme; the page shows the one that matches its own theme.
 - **Chrome extension** — its built connect page with a Chrome API stub and invented tabs.
 - **Phone width** (`*-narrow-*.webp`) — the receipts chat and the code answer in the app's own
@@ -139,26 +136,24 @@ also helps run a linen shop.
 - **Design templates** (`template-*.webp`) — preview images of real templates from the app's
   design pack (the installed app's `Resources/runtime/design-pack/previews/`), all from the
   OpenDesign project (Apache-2.0), named as such on the page.
-- **iPhone** (`phone-chat-dark*.webp`) — the real Companion view rendered in the iOS simulator from
-  a temporary XCTest (a `UIWindow` in the test host's window scene, seeded with an invented
-  `CompanionState`, `drawHierarchy` to PNG, run with `-testLanguage de` for the German set),
-  then converted to WebP. The test is not kept in the repo; redo it the same way when the phone
-  UI changes. The light shot (`phone-chat-light.webp`, English only) was made the same way with
-  `overrideUserInterfaceStyle = .light`; the German page keeps the dark one until it has its own.
+- **iPhone** (`phone-chat-light.webp`, `phone-chat-dark.webp`) — the real Companion view rendered in
+  the iOS simulator from a temporary XCTest (a `UIWindow` in the test host's window scene, seeded
+  with an invented `CompanionState`, `overrideUserInterfaceStyle` for the theme, `drawHierarchy`
+  to PNG), then converted to WebP. The test is not kept in the repo; redo it the same way when the
+  phone UI changes. The page draws the phone around it (bezel, status bar, island).
 
 ```bash
 npm --prefix apps/tauri-gui run dev                                  # one shell
 npm run ext:build                                                    # once, for the extension shot
-node marketing/mokun_website/tools/capture.mjs                       # English set
-node marketing/mokun_website/tools/capture.mjs --lang de             # German set
-node marketing/mokun_website/tools/brand.mjs                         # grain, icons, social cards
+node marketing/mokun_website/tools/capture.mjs                       # the screenshots
+node marketing/mokun_website/tools/brand.mjs                         # grain, icons, social card
 node marketing/mokun_website/tools/build-pages.mjs                   # then rebuild (image sizes)
 ```
 
 ## Search and AI answers
 
 - Every page's `<head>` (`tools/page-chrome.mjs`) carries the description, canonical and hreflang
-  links, Open Graph and Twitter cards (1200 × 630) and a robots line; the v2 draft says `noindex`.
+  links, Open Graph and Twitter cards (1200 × 630) and a robots line.
 - `tools/structured-data.mjs` writes one JSON-LD graph per landing page: Organization, WebSite,
   SoftwareApplication (free, Apache 2.0, the systems, the download) and a FAQPage built from the
   page's own questions. Change a fact there and on the page together.
@@ -172,15 +167,13 @@ Read from the code, not from the docs — when one changes, change the copy:
 | Claim                                   | Source                                                                                     |
 | --------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Context read from the server            | `packages/runtime/src/models/context-window-discovery.ts`                                  |
-| Up to 14B (or 14B active) guided closer | `models/model-runtime-profile.ts`, `agent/harness-strictness.ts`                           |
+| Smaller models guided closer            | `models/model-runtime-profile.ts`, `agent/harness-strictness.ts`                           |
 | Strict tool schemas, JSON envelope      | `provider/strict-tools.ts`, `orchestrator/structured-tool-mode.ts`                         |
 | Sampling from model cards               | `packages/runtime/src/models/sampling-policy.ts`                                           |
-| Vision read from the server             | `packages/runtime/src/models/serving-model-discovery.ts`                                   |
 | Bundled small models (names)            | `scripts/*-pin.json` (embedding, reranker, OCR, whisper, speech)                           |
 | Apache 2.0                              | `LICENSE`, `package.json`                                                                  |
 | 27 provider types, ChatGPT plan sign-in | `packages/runtime/src/provider/provider-types.ts`                                          |
 | Done gated on checks                    | `packages/runtime/src/agent/qa-gate.ts`, `agent/evidence/`                                 |
-| Up to 16 helpers, own git worktree      | `agent/orchestrator/concurrency.ts`, `agent/sub-agent/`                                    |
 | Sandbox, no network but package hosts   | `packages/runtime/src/tools/shell-sandbox/`                                                |
 | Checkpoints and rewind                  | `packages/runtime/src/checkpoints/`                                                        |
 | 77 connectors                           | `packages/runtime/src/mcp/connector-specs-*.ts`                                            |
@@ -190,8 +183,6 @@ Read from the code, not from the docs — when one changes, change the copy:
 | macOS 26 on Apple silicon, iOS 26       | Xcode deployment targets, `docs/Development.md`                                            |
 | Windows / Linux on x64 and ARM          | `.github/workflows/desktop-apps.yml`                                                       |
 | Chrome, Edge and Brave                  | `apps/browser-extension/README.md`                                                         |
-| Import from ChatGPT, Claude, LM Studio  | `packages/runtime/src/import/`                                                             |
-| Six UI languages                        | `apps/tauri-gui/src/i18n/ui-locales.ts`                                                    |
 
 ## Before going public
 

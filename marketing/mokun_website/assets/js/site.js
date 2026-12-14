@@ -1,6 +1,6 @@
-// The theme switch, the header rule, rise-on-scroll, the nav marker, the tour video, the platform
-// switch, the share link and the release lookup. The page reads fully without this script; the theme itself is set before
-// paint by the inline script in each page's <head>.
+// The theme switch, the header rule, rise-on-scroll, the nav marker, the tour video, the mode
+// switch, the share link, the cache demo and the download cards. The page reads fully without
+// this script; the theme itself is set before paint by the inline script in each page's <head>.
 
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -164,8 +164,7 @@ for (const link of document.querySelectorAll("[data-share]")) {
   });
 }
 
-// The platform switch (WAI-ARIA tabs): click, arrow keys, Home / End. It opens on the
-// visitor's own desktop system.
+// The mode switch (WAI-ARIA tabs): click, arrow keys, Home / End.
 for (const list of document.querySelectorAll('[role="tablist"]')) {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
   const select = (tab, focus) => {
@@ -194,17 +193,8 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
     event.preventDefault();
     select(next, true);
   });
-  const own = tabs.find((tab) => tab.dataset.os && tab.dataset.os === visitorPlatform());
-  if (own) select(own, false);
 }
 
-// Downloads: the latest GitHub release fills each platform's links and the button for the
-// visitor's computer. Before the first release the API answers 404 and the page keeps its
-// "with the first release" state.
-const downloads = document.querySelector("#download[data-repo]");
-if (downloads) void fillDownloads(downloads);
-
-// A declaration, so the platform switch above can call it before this line.
 function visitorPlatform() {
   const ua = navigator.userAgent;
   if (/iPhone|iPad|iPod/.test(ua)) return "iphone";
@@ -213,18 +203,6 @@ function visitorPlatform() {
   if (/Win/i.test(platform)) return "windows";
   if (/Linux/i.test(platform) && !/Android/.test(ua)) return "linux";
   return null;
-}
-
-const ASSET_RULES = {
-  mac: /\.(dmg|app\.zip)$/i,
-  windows: /setup.*\.exe$/i,
-  linux: /\.(deb|rpm)$/i
-};
-
-function assetLabel(name, labels) {
-  const arm = /(arm64|aarch64)/i.test(name);
-  const kind = /\.deb$/i.test(name) ? ".deb " : /\.rpm$/i.test(name) ? ".rpm " : "";
-  return `${kind}${arm ? labels.arm : labels.x64}`;
 }
 
 async function latestRelease(repo) {
@@ -264,61 +242,85 @@ async function visitorIsArm() {
   }
 }
 
-async function fillDownloads(section) {
-  const labels = JSON.parse(section.dataset.labels);
-  const current = visitorPlatform();
-  if (current)
-    section.querySelector(`[data-platform="${current}"]`)?.setAttribute("data-current", "");
-  let release = null;
-  try {
-    release = await latestRelease(section.dataset.repo);
-  } catch {
-    release = null;
+// The cache demo: the slider recomputes both bars; without this script it shows turn 30.
+const demo = document.querySelector("[data-cache]");
+if (demo) {
+  const start = Number(demo.dataset.start);
+  const grow = Number(demo.dataset.grow);
+  const rate = Number(demo.dataset.rate);
+  const slider = demo.querySelector('input[type="range"]');
+  const max = (start + grow * (Number(slider.max) - 1)) / rate;
+  const fmt = (seconds) =>
+    seconds < 120
+      ? `${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s`
+      : `${(seconds / 60).toFixed(1)} min`;
+  const set = (selector, text) => {
+    const el = demo.querySelector(selector);
+    if (el) el.textContent = text;
+  };
+  const update = () => {
+    const turn = Number(slider.value);
+    const context = start + grow * (turn - 1);
+    const cold = context / rate;
+    const warm = (turn === 1 ? start : grow) / rate;
+    // Without reuse every turn reads the whole conversation; with it, only the new part.
+    const coldTotal = (turn * start + (grow * turn * (turn - 1)) / 2) / rate;
+    const warmTotal = context / rate;
+    set("[data-turn]", String(turn));
+    set("[data-context]", context.toLocaleString("en-US"));
+    set('[data-each="cold"]', fmt(cold));
+    set('[data-each="warm"]', fmt(warm));
+    set('[data-total="cold"]', fmt(coldTotal));
+    set('[data-total="warm"]', fmt(warmTotal));
+    demo.querySelector('[data-bar="cold"]').style.width =
+      `${Math.max(0.6, (cold / max) * 100).toFixed(1)}%`;
+    demo.querySelector('[data-bar="warm"]').style.width =
+      `${Math.max(0.6, (warm / max) * 100).toFixed(1)}%`;
+  };
+  slider.addEventListener("input", update);
+}
+
+// Downloads: each button starts on the latest release page; once GitHub names the files, it
+// points at its own file. The visitor's system gets the "This computer" mark, and on Windows
+// on ARM the ARM installer becomes the main button.
+const get = document.querySelector("[data-releases]");
+const ASSETS = {
+  "mac-dmg": /\.dmg$/i,
+  "win-x64": /setup.*x64\.exe$/i,
+  "win-arm64": /setup.*arm64\.exe$/i,
+  "deb-x64": /(amd64|x86_64).*\.deb$/i,
+  "deb-arm64": /(arm64|aarch64).*\.deb$/i,
+  "rpm-x64": /(amd64|x86_64).*\.rpm$/i,
+  "rpm-arm64": /(arm64|aarch64).*\.rpm$/i
+};
+if (get) {
+  const own = typeof visitorPlatform === "function" ? visitorPlatform() : null;
+  const card = own && get.querySelector(`[data-platform="${own}"]`);
+  if (card) card.setAttribute("data-current", "");
+  if (own === "windows" && typeof visitorIsArm === "function") {
+    void visitorIsArm().then((arm) => {
+      if (!arm) return;
+      const [x64, armLink] = ["win-x64", "win-arm64"].map((id) =>
+        get.querySelector(`[data-asset="${id}"]`)
+      );
+      if (!x64 || !armLink) return;
+      [x64.className, armLink.className] = [armLink.className, x64.className];
+      armLink.prepend(...x64.querySelectorAll("svg"));
+      armLink.parentElement.prepend(armLink);
+    });
   }
-  if (!release) {
-    // Before the first release the buttons say what they really offer.
-    for (const label of document.querySelectorAll(
-      "[data-hero-download-label], [data-download-primary-label]"
-    ))
-      label.textContent = labels.soon;
-    return;
-  }
-  for (const [platform, rule] of Object.entries(ASSET_RULES)) {
-    const assets = release.assets.filter((asset) => rule.test(asset.name));
-    const links = section.querySelector(`[data-platform="${platform}"] [data-links]`);
-    if (!links || assets.length === 0) continue;
-    links.replaceChildren(
-      ...assets.map((asset) => {
-        const a = document.createElement("a");
-        a.href = asset.url;
-        a.textContent = assetLabel(asset.name, labels);
-        return a;
-      })
-    );
-  }
-  const status = section.querySelector("[data-download-status]");
-  const date = release.date ? new Date(release.date).toLocaleDateString(root.lang) : "";
-  if (status)
-    status.textContent = labels.version.replace("{version}", release.tag).replace("{date}", date);
-  const primary = section.querySelector("[data-download-primary]");
-  const own =
-    current && ASSET_RULES[current]
-      ? release.assets.filter((a) => ASSET_RULES[current].test(a.name))
-      : [];
-  if (primary && own.length > 0) {
-    // Linux has two package formats and no way to tell the distribution: point at the card.
-    if (current === "linux") {
-      primary.href = "#get-linux";
-    } else {
-      const arm = await visitorIsArm();
-      const pick = own.find((a) => /(arm64|aarch64)/i.test(a.name) === arm) ?? own[0];
-      primary.href = pick.url;
-    }
-    section.querySelector("[data-download-primary-label]").textContent = labels.downloadFor.replace(
-      "{os}",
-      labels.os[current]
-    );
-  } else if (primary) {
-    primary.href = release.url;
-  }
+  const repo = get.dataset.releases
+    .replace("https://github.com/", "")
+    .replace("/releases/latest", "");
+  void (typeof latestRelease === "function" ? latestRelease(repo) : Promise.resolve(null))
+    .then((release) => {
+      if (!release) return;
+      for (const link of get.querySelectorAll("[data-asset]")) {
+        const asset = release.assets.find((a) => ASSETS[link.dataset.asset]?.test(a.name));
+        if (asset) link.href = asset.url;
+      }
+    })
+    .catch(() => {
+      /* no release yet, or GitHub unreachable: the buttons keep the release page */
+    });
 }

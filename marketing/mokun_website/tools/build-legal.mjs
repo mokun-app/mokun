@@ -32,7 +32,8 @@ function render(lang, key) {
   const counterpart = LEGAL_PAGES[key][other].file;
   const url = (l, file) => `${SITE_URL}${l === "de" ? "de/" : ""}${file}`;
   // The landing page sits in the same folder as each legal page.
-  const home = "./";
+  // The landing page lives at the site root, in English only for now.
+  const home = base || "./";
   return `<!doctype html>
 <html lang="${lang}">
   <head>

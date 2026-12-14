@@ -106,31 +106,10 @@ const SHOTS = {
       await shot(`receipts-${theme}`, { clip: { ...TRANSCRIPT, height: 620 }, width: 2000 });
     }
   },
-  // The same chat in the Windows and Linux window chrome of the same client, 16:10 like the Mac.
-  platforms: async () => {
-    for (const theme of THEMES) {
-      for (const platform of ["windows", "linux"]) {
-        await boot(chat("quotes", theme, { platform }), "/", { width: 1440, height: 900 });
-        await shot(`quotes-${platform}-${theme}`, { width: 2400 });
-      }
-    }
-  },
   code: async () => {
     for (const theme of THEMES) {
       await boot({ fixture: "site", scene: "code", surface: "code", theme, workspace: CODE_WS });
       await shot(`code-${theme}`, { clip: TRANSCRIPT, width: 2000 });
-    }
-  },
-  design: async () => {
-    for (const theme of THEMES) {
-      await boot({ fixture: "design", surface: "design", theme });
-      await wait(900);
-      await restage(STAGE.design);
-      await wait(300);
-      await shot(`design-${theme}`, {
-        clip: { x: 300, y: 70, width: 1000, height: 720 },
-        width: 2000
-      });
     }
   },
   automation: async () => {

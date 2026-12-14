@@ -1,204 +1,184 @@
-// Writes the landing page in every language from one template: index.html (English) and
-// de/index.html (German). The copy lives in tools/copy/<lang>.mjs; edit it there and run
+// Writes the landing page, index.html, from its copy in tools/copy/en.mjs (English only for now).
+// One idea per screen; the written page is plain static HTML.
 //   node marketing/mokun_website/tools/build-pages.mjs
-// The written pages are plain static HTML; nothing is built at request time.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import * as prettier from "prettier";
 import sharp from "sharp";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import en from "./copy/en.mjs";
-import de from "./copy/de.mjs";
 import { SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
 import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
 import { structuredData } from "./structured-data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const base = "";
+const pageUrl = SITE_URL;
 
-const PAGES = [
-  { copy: en, file: "index.html", base: "", suffix: "", other: { lang: "de", href: "de/" } },
-  {
-    copy: de,
-    file: "de/index.html",
-    base: "../",
-    suffix: "-de",
-    other: { lang: "en", href: "../" }
-  }
-];
+/**
+ * The cache demo's example session (see `cache.assume` in the copy): context at turn 1, growth
+ * per turn, and prefill speed.
+ * @provenance measured — 680 tokens/s is pp8192 of Qwen3.6-35B-A3B Q8_0 in llama.cpp on an
+ * M4 Pro 64 GB; start and growth are an illustrative coding session, said so on the page.
+ */
+const CACHE = { start: 8000, grow: 1200, rate: 680, turns: 40, shown: 30 };
 
-/** The model providers named in the ink band, local servers first. */
-const PROVIDERS = [
-  ["lmstudio", "LM Studio", "local"],
-  ["ollama", "Ollama", "local"],
-  ["llamacpp", "llama.cpp", "local"],
-  ["chatgpt", "ChatGPT", "plan"],
-  ["anthropic", "Anthropic"],
-  ["openai", "OpenAI"],
-  ["gemini", "Google Gemini"],
-  ["openrouter", "OpenRouter"],
-  ["deepseek", "DeepSeek"],
-  ["mistral", "Mistral AI"],
-  ["xai", "xAI"],
-  ["groq", "Groq"],
-  ["azure", "Azure OpenAI"],
-  ["together", "Together AI"],
-  ["fireworks", "Fireworks AI"],
-  ["cerebras", "Cerebras"],
-  ["sambanova", "SambaNova"],
-  ["deepinfra", "DeepInfra"],
-  ["novita", "Novita AI"],
-  ["nebius", "Nebius"],
-  ["moonshot", "Moonshot AI"],
-  ["zai", "Z.AI"],
-  ["dashscope", "Alibaba Model Studio"],
-  ["minimax", "MiniMax"],
-  ["edenai", "Eden AI"],
-  ["opencodego", "OpenCode Go"]
-];
+/** Signal, Wi-Fi and battery for the drawn iPhone's status bar. */
+const STATUS_ICONS = `<svg class="iphone__icons" viewBox="0 0 66 12" fill="currentColor"><rect x="0" y="8" width="3.2" height="4" rx="0.8" /><rect x="4.6" y="6" width="3.2" height="6" rx="0.8" /><rect x="9.2" y="3.6" width="3.2" height="8.4" rx="0.8" /><rect x="13.8" y="1" width="3.2" height="11" rx="0.8" /><path d="M29 2.2c2.9 0 5.5 1.1 7.5 3l-1.5 1.6a8.6 8.6 0 0 0-12 0l-1.5-1.6c2-1.9 4.6-3 7.5-3Zm0 4c1.8 0 3.4.7 4.6 1.9l-1.6 1.6a4.2 4.2 0 0 0-6 0l-1.6-1.6A6.4 6.4 0 0 1 29 6.2Zm0 4 1.7 1.8L29 13.7 27.3 12Z" /><rect x="42.5" y="1.5" width="20" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-opacity="0.45" /><rect x="44.5" y="3.5" width="16" height="5" rx="1.3" /><rect x="63.6" y="4.4" width="1.7" height="3.2" rx="0.8" fill-opacity="0.45" /></svg>`;
+
+/**
+ * A logo printed through a CSS mask in the current colour. The url() goes on the element itself:
+ * inside a custom property it would resolve against the stylesheet, not the page.
+ */
+const maskOf = (url) => `-webkit-mask-image: url(${url}); mask-image: url(${url})`;
 
 const esc = (text) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const sizes = new Map();
 async function size(file) {
-  if (!sizes.has(file)) {
-    const { width, height } = await sharp(join(root, file)).metadata();
-    sizes.set(file, { width, height });
-  }
-  return sizes.get(file);
+  const { width, height } = await sharp(join(root, file)).metadata();
+  return { width, height };
 }
 
-/** The hand-drawn stroke under an emphasized word. */
 const stroke = `<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5" /></svg>`;
 
-async function render({ copy: c, base, suffix, other }) {
-  const icon = (id, cls = "icon") =>
-    id === "windows"
-      ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4.5h7.5v7H3zM13.5 4.5H21v7h-7.5zM3 13h7.5v7H3zM13.5 13H21v7h-7.5z" /></svg>`
-      : `<svg class="${cls}" aria-hidden="true"><use href="${base}assets/img/icons.svg#i-${id}" /></svg>`;
+const icon = (id, cls = "icon") =>
+  id === "windows"
+    ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4.5h7.5v7H3zM13.5 4.5H21v7h-7.5zM3 13h7.5v7H3zM13.5 13H21v7h-7.5z" /></svg>`
+    : `<svg class="${cls}" aria-hidden="true"><use href="${base}assets/img/icons.svg#i-${id}" /></svg>`;
 
-  /** One <img>, with its stored size so the layout does not jump while it loads. */
-  const img = async (file, alt, attrs = "") => {
+const img = async (file, alt, attrs = "") => {
+  const { width, height } = await size(file);
+  return `<img src="${base}${file}" width="${width}" height="${height}" alt="${esc(alt)}" ${attrs} />`;
+};
+
+/** A screen in both themes; phones get the app's narrow window where one exists. */
+async function screen(name, alt, { narrow = false } = {}) {
+  const lazy = 'loading="lazy" decoding="async"';
+  const one = async (theme) => {
+    const wide = await img(`assets/img/shots/${name}-${theme}.webp`, alt, lazy);
+    if (!narrow) return wide.replace("<img ", `<img class="only-${theme}" `);
+    const file = `assets/img/shots/${name}-narrow-${theme}.webp`;
     const { width, height } = await size(file);
-    return `<img src="${base}${file}" width="${width}" height="${height}" alt="${esc(alt)}" ${attrs} />`;
+    return `<picture class="only-${theme}"><source media="(max-width: 640px)" srcset="${base}${file}" width="${width}" height="${height}" />${wide}</picture>`;
   };
-  /**
-   * A screen in both themes (`<name>-light` / `<name>-dark`), in this page's language; the
-   * theme switch shows one. With `narrow`, phones get the app's own narrow window
-   * (`<name>-narrow-<theme>`) instead of the desktop window shrunk to an unreadable size.
-   */
-  const screen = async (name, alt, { narrow = false } = {}) => {
-    const lazy = 'loading="lazy" decoding="async"';
-    const one = async (theme) => {
-      const wide = await img(`assets/img/shots/${name}-${theme}${suffix}.webp`, alt, lazy);
-      if (!narrow) return wide.replace("<img ", `<img class="only-${theme}" `);
-      const file = `assets/img/shots/${name}-narrow-${theme}${suffix}.webp`;
-      const { width, height } = await size(file);
-      return `<picture class="only-${theme}"><source media="(max-width: 640px)" srcset="${base}${file}" width="${width}" height="${height}" />${wide}</picture>`;
-    };
-    return `${await one("light")}${await one("dark")}`;
-  };
-  const cup = (name, width, cls, alt = "") =>
-    `<img class="${cls}" src="${base}assets/img/hand/sub-${name}.svg" width="${width}" height="${width}" alt="${esc(alt)}" loading="lazy" decoding="async" />`;
+  return `${await one("light")}${await one("dark")}`;
+}
 
-  // Each line of the motto wraps on its own, balanced, so a narrow screen leaves no widow.
+/** Seconds as the demo shows them; the script in site.js formats the same way. */
+function duration(seconds) {
+  if (seconds < 120) return `${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s`;
+  return `${(seconds / 60).toFixed(1)} min`;
+}
+
+function cacheDemo(c) {
+  const { start, grow, rate, turns, shown } = CACHE;
+  const context = start + grow * (shown - 1);
+  const coldTurn = context / rate;
+  const warmTurn = (shown === 1 ? start : grow) / rate;
+  let coldTotal = 0;
+  for (let t = 1; t <= shown; t++) coldTotal += (start + grow * (t - 1)) / rate;
+  const warmTotal = context / rate;
+  const max = (start + grow * (turns - 1)) / rate;
+  const pct = (s) => `${Math.max(0.6, (s / max) * 100).toFixed(1)}%`;
+  const row = (kind, label, each, total) => `
+            <div class="cache__row cache__row--${kind}">
+              <span class="cache__label">${label}</span>
+              <span class="cache__bar"><i data-bar="${kind}" style="width: ${pct(each)}"></i></span>
+              <span class="cache__value"><b data-each="${kind}">${duration(each)}</b> ${c.each} · <span data-total="${kind}">${duration(total)}</span> ${c.total}</span>
+            </div>`;
+  return `<div class="cache" data-cache data-start="${start}" data-grow="${grow}" data-rate="${rate}">
+            <div class="cache__head">
+              <span class="cache__turn">${c.turn} <b data-turn>${shown}</b></span>
+              <span class="cache__ctx"><b data-context>${context.toLocaleString("en-US")}</b> ${c.tokens}</span>
+            </div>
+            <label class="visually-hidden" for="cache-turn">${c.slider}</label>
+            <input class="cache__slider" id="cache-turn" type="range" min="1" max="${turns}" value="${shown}" />
+            ${row("cold", c.cold, coldTurn, coldTotal)}
+            ${row("warm", c.warm, warmTurn, warmTotal)}
+            <p class="cache__assume">${c.assume}</p>
+          </div>`;
+}
+
+async function render() {
+  const c = en;
   const title = c.hero.title
     .replace("{mark}", `<span class="mark">${c.hero.mark}${stroke}</span>`)
     .split("<br />")
     .map((line) => `<span class="line">${line}</span>`)
     .join(" ");
 
-  const tour = tourVideo(base, c.hero.video);
-
-  const facts = (items) =>
-    items
-      .map(([h, p], i) => `<div class="rise" style="--i: ${i % 2}"><h3>${h}</h3><p>${p}</p></div>`)
-      .join("\n            ");
-
-  const jobs = c.jobs.items
+  // One set of names, printed twice so the belt can loop; the copy is hidden from readers.
+  const worksItems = c.works.items
     .map(
-      (job, i) => `
-            <li class="card job${i % 2 ? " card--apricot" : ""} rise" style="--i: ${i % 3}">
-              ${cup(job.cup, 104, "job__cup")}
-              <p class="job__who">${job.who}</p>
-              <p class="job__ask">${c.jobs.quotes[0]}${job.ask}${c.jobs.quotes[1]}</p>
-              <dl class="job__get">
-                <dt>${c.jobs.get}</dt>
-                <dd>${job.get}</dd>
-              </dl>
-              <p class="job__note">${job.note}</p>
-            </li>`
+      ([name, logo]) =>
+        `<li>${logo ? `<i class="logo" style="${maskOf(`${base}assets/img/providers/${logo}.svg`)}"></i>` : ""}${name}</li>`
     )
     .join("");
 
-  const modeRows = [];
-  for (const [i, m] of c.modes.rows.entries()) {
+  const tabs = c.modes.tabs
+    .map(
+      (t, i) =>
+        `<button type="button" role="tab" id="tab-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${icon(t.icon)}${t.name}</button>`
+    )
+    .join("");
+  const panels = [];
+  for (const [i, t] of c.modes.tabs.entries()) {
     let visual;
-    if (m.templates) {
-      // Design shows what it makes: real template pages, not the empty start screen.
+    if (t.templates) {
       const pages = await Promise.all(
-        m.templates.items.map(
+        t.templates.map(
           async ([id, alt]) =>
             `<li>${await img(`assets/img/shots/template-${id}.webp`, alt, 'loading="lazy" decoding="async"')}</li>`
         )
       );
-      visual = `<figure class="mode__pages rise" style="--i: ${1 + (i % 2)}">
-                <ul class="pages">${pages.join("")}</ul>
-                <figcaption>${m.templates.caption}</figcaption>
-              </figure>`;
+      visual = `<ul class="pages pages--wall">${pages.join("")}</ul>`;
     } else {
-      const { width, height } = await size(`assets/img/shots/${m.shot}-light${suffix}.webp`);
-      visual = `<div class="frame mode__shot rise" style="--i: ${1 + (i % 2)}; --ratio: ${width} / ${height}">
-                ${await screen(m.shot, m.alt, { narrow: true })}
-              </div>`;
+      const { width, height } = await size(`assets/img/shots/${t.shot}-light.webp`);
+      visual = `<div class="frame panel__shot" style="--ratio: ${width} / ${height}">${await screen(t.shot, t.alt, { narrow: true })}</div>`;
     }
-    modeRows.push(`
-            <article class="mode" id="mode-${m.id}" aria-labelledby="mode-${m.id}-title">
-              <div class="mode__text rise">
-                <span class="mode__tag">${icon(m.icon)}${m.name}</span>
-                <h3 id="mode-${m.id}-title">${m.title}</h3>
-                ${m.text.map((p) => `<p>${p}</p>`).join("\n                ")}
-              </div>
+    panels.push(`
+            <div class="panel" id="panel-${t.id}" role="tabpanel" aria-labelledby="tab-${t.id}"${i === 0 ? "" : " hidden"}>
+              <p class="panel__line">${t.line}</p>
               ${visual}
-            </article>`);
+            </div>`);
   }
 
-  const crew = c.modes.crew.cups
-    .map(([id, name]) => `<li>${cup(id, 92, "", "")}<span>${name}</span></li>`)
-    .join("");
-
-  // Names only: provider logos are trademarks, and a wall of them says less than the list.
-  const providers = PROVIDERS.map(([, name, kind]) => {
-    const tag =
-      kind === "local" ? c.local.models.local : kind === "plan" ? c.local.models.plan : "";
-    return `<li${kind === "local" ? ' class="is-local"' : ""}>${name}${tag ? `<span class="visually-hidden"> (${tag})</span>` : ""}</li>`;
-  }).join("");
-
-  const osPanels = [];
-  // macOS first without JavaScript; the script opens the visitor's own system.
-  for (const [i, [id, , caption]] of c.devices.os.entries()) {
-    const shotName = id === "mac" ? "quotes" : `quotes-${id}`;
-    osPanels.push(`
-                  <figure class="os-panel" id="os-${id}" role="tabpanel" aria-labelledby="os-tab-${id}"${i === 0 ? "" : " hidden"}>
-                    <figcaption>${caption}</figcaption>
-                    <div class="laptop">
-                      <div class="laptop__screen"><div class="laptop__view">${await screen(shotName, c.devices.shotAlt)}</div></div>
-                      <div class="laptop__base"></div>
-                    </div>
-                  </figure>`);
-  }
-  const osTabs = c.devices.os
+  const tuned = c.tuned.items
     .map(
-      ([id, name], i) =>
-        `<button type="button" role="tab" id="os-tab-${id}" data-os="${id}" aria-controls="os-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${icon(id === "mac" ? "apple-logo" : id === "linux" ? "linux-logo" : "windows")}${name}</button>`
+      ([ic, h, p], i) =>
+        `<li class="tile rise" style="--i: ${i}"><span class="tile__icon">${icon(ic)}</span><h3>${h}</h3><p>${p}</p></li>`
     )
     .join("");
 
-  const pageUrl = c.lang === "en" ? SITE_URL : `${SITE_URL}de/`;
-  const share = `mailto:?subject=${encodeURIComponent(c.download.phone.subject)}&body=${encodeURIComponent(pageUrl)}`;
+  const big = c.features.big;
+  const bigShot = await screen(big.shot, big.alt, { narrow: true });
+  const features = c.features.items
+    .map(
+      ([ic, h, p], i) =>
+        `<li class="feat rise" style="--i: ${i % 3}"><span class="tile__icon">${icon(ic)}</span><h3>${h}</h3><p>${p}</p></li>`
+    )
+    .join("");
+
+  const ways = [];
+  for (const [shot, label, alt, soon] of c.ways.items) {
+    const picture = await screen(shot, alt);
+    // The phone screen sits in a drawn iPhone, with the status bar the capture leaves out.
+    const frame =
+      shot === "phone-chat"
+        ? `<div class="iphone__box"><div class="iphone"><div class="iphone__screen"><div class="iphone__status" aria-hidden="true"><span>9:41</span><i class="iphone__island"></i>${STATUS_ICONS}</div>${picture}</div></div></div>`
+        : `<div class="way__pic">${picture}</div>`;
+    ways.push(
+      `<figure class="way way--${shot} rise">${frame}<figcaption>${label}${soon ? ` <span class="soon">${c.ways.soon}</span>` : ""}</figcaption></figure>`
+    );
+  }
+
+  const g = c.get;
+  const phone = c.get.phone;
+  const share = `mailto:?subject=${encodeURIComponent(phone.subject)}&body=${encodeURIComponent(pageUrl)}`;
 
   return `<!doctype html>
-<html lang="${c.lang}">
+<html lang="en">
   <head>
     ${siteHead({
       base,
@@ -206,187 +186,162 @@ async function render({ copy: c, base, suffix, other }) {
       description: c.description,
       canonical: pageUrl,
       alternates: [
-        ["en", SITE_URL],
-        ["de", `${SITE_URL}de/`],
-        ["x-default", SITE_URL]
+        ["en", pageUrl],
+        ["x-default", pageUrl]
       ],
-      og: {
-        description: c.ogDescription,
-        image: `${SITE_URL}assets/img/og${suffix}.png`,
-        imageAlt: c.title,
-        locale: c.lang === "de" ? "de_DE" : "en_US"
-      }
+      og: { description: c.ogDescription, image: `${SITE_URL}assets/img/og.png`, imageAlt: c.title }
     })}
-    ${structuredData({ lang: c.lang, url: pageUrl, description: c.description, faq: c.faq.items })}
+    ${structuredData({
+      lang: "en",
+      url: pageUrl,
+      description: c.description,
+      features: [
+        ...c.tuned.items.map(([, h]) => h),
+        c.features.big.name,
+        ...c.features.items.map(([, h]) => h)
+      ],
+      faq: c.faq.items
+    })}
+    <link rel="preload" href="${base}assets/video/promo-poster.webp" as="image" media="(min-width: 641px)" />
+    <link rel="preload" href="${base}assets/video/promo-tall-poster.webp" as="image" media="(max-width: 640px)" />
   </head>
   <body>
     <a class="skip" href="#main">${c.nav.skip}</a>
-    ${siteHeader({ base, copy: c, other, links: c.nav.links, download: c.nav.download })}
+    ${siteHeader({ base, copy: c, links: c.nav.links, download: c.nav.download })}
 
     <main id="main">
-      <section class="hero grain" aria-labelledby="hero-title">
-        <div class="shell hero__grid">
-          <div class="hero__text">
-            <h1 id="hero-title" class="rise">${title}</h1>
-            <p class="hero__lede rise" style="--i: 1">${c.hero.lede}</p>
-            <p class="hero__terms rise" style="--i: 2">${c.hero.terms}</p>
-            <div class="ctas rise" style="--i: 3">
-              <a class="btn btn--primary" href="#download" data-hero-download>${icon("download-simple")}<span data-hero-download-label>${c.hero.download}</span></a>
-              <a class="btn btn--plain" href="#local">${c.hero.secondary}</a>
-            </div>
-            <p class="hero__platforms rise" style="--i: 4">${c.hero.platforms}</p>
-          </div>
-          <figure class="stage rise" style="--i: 2">
-            <img class="stage__pet" src="${base}assets/img/hand/cup.svg" width="160" height="160" alt="${esc(c.hero.petAlt)}" />
-            ${tour}
-            <figcaption>${c.hero.caption}</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="sec band grain" id="local" aria-labelledby="local-title">
+      <section class="hero hero2 grain" aria-labelledby="hero-title">
         <div class="shell">
-          <div class="sec__head">
-            <h2 id="local-title" class="rise">${c.local.title}</h2>
-            <p class="lede rise" style="--i: 1">${c.local.lede}</p>
+          <p class="kicker rise">${c.hero.kicker}</p>
+          <h1 id="hero-title" class="rise" style="--i: 1">${title}</h1>
+          <p class="hero2__lede rise" style="--i: 2">${c.hero.lede}</p>
+          <div class="ctas rise" style="--i: 3">
+            <a class="btn btn--primary" href="#download" data-hero-download>${icon("download-simple")}<span data-hero-download-label>${c.hero.download}</span></a>
+            <a class="btn btn--plain" href="https://github.com/${REPO}">${c.hero.github}${icon("arrow-right")}</a>
           </div>
-          <div class="facts facts--three">
-            ${facts(c.local.facts)}
-          </div>
-          <div class="hardware rise">
-            <h3>${c.local.hardware.title}</h3>
-            ${c.local.hardware.text.map((p) => `<p>${p}</p>`).join("\n            ")}
-          </div>
-          <div class="models">
-            <div class="rise">
-              <h3>${c.local.models.title}</h3>
-              ${c.local.models.text.map((p) => `<p>${p}</p>`).join("\n              ")}
-            </div>
-            <div class="rise" style="--i: 1">
-              <ul class="providers" aria-label="${esc(c.local.models.label)}">${providers}<li>${c.local.models.more}</li></ul>
-            </div>
-          </div>
-          <div class="stays">
-            <h3 class="rise">${c.local.stays.title}</h3>
-            <div class="facts facts--three">
-              ${facts(c.local.stays.facts)}
-            </div>
-          </div>
+          <p class="hero2__terms rise" style="--i: 3">${c.hero.terms}</p>
         </div>
-      </section>
-
-      <section class="sec grain" id="jobs" aria-labelledby="jobs-title">
-        <div class="shell">
-          <div class="sec__head">
-            <h2 id="jobs-title" class="rise">${c.jobs.title}</h2>
-            <p class="lede rise" style="--i: 1">${c.jobs.lede}</p>
-          </div>
-          <ul class="jobs">${jobs}
-          </ul>
-        </div>
-      </section>
-
-      <section class="sec sec--follow grain" id="modes" aria-labelledby="modes-title">
-        <div class="shell">
-          <div class="sec__head">
-            <h2 id="modes-title" class="rise">${c.modes.title}</h2>
-            <p class="lede rise" style="--i: 1">${c.modes.lede}</p>
-          </div>
-          <div class="modes">${modeRows.join("")}
-          </div>
-        </div>
-        <figure class="crew grain" aria-label="${esc(c.modes.crew.label)}">
-          <ul>${crew}</ul>
-          <figcaption>${c.modes.crew.caption}</figcaption>
+        <figure class="stage2 rise" style="--i: 4">
+          <img class="stage__pet" src="${base}assets/img/hand/cup.svg" width="160" height="160" alt="" />
+          ${tourVideo(base, c.hero.video)}
+          <figcaption>${c.hero.caption}</figcaption>
         </figure>
       </section>
 
-      <section class="sec grain" id="devices" aria-labelledby="devices-title">
+      <section class="works" aria-label="${esc(c.works.label)}">
+        <span class="works__label">${c.works.label}</span>
+        <div class="works__belt">
+          <ul class="works__track">${worksItems}</ul>
+          <ul class="works__track" aria-hidden="true">${worksItems}</ul>
+        </div>
+      </section>
+
+      <section class="sec grain" id="modes" aria-labelledby="modes-title">
         <div class="shell">
-          <div class="sec__head">
-            <h2 id="devices-title" class="rise">${c.devices.title}</h2>
-            <p class="lede rise" style="--i: 1">${c.devices.lede}</p>
+          <h2 id="modes-title" class="center rise">${c.modes.title}</h2>
+          <div class="switch rise" role="tablist" aria-label="${esc(c.modes.label)}">${tabs}</div>
+          <div class="panels">${panels.join("")}
           </div>
-          <div class="os-switch rise" role="tablist" aria-label="${esc(c.devices.switchLabel)}">${osTabs}</div>
-          <div class="devices">
-            <div class="devices__desk">${osPanels.join("")}
-            </div>
-            <figure class="devices__browser rise" style="--i: 1">
-              <div class="browser">
-                <div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-                ${await screen("extension", c.devices.browser[1])}
+        </div>
+      </section>
+
+      <section class="sec band grain" id="cache" aria-labelledby="cache-title">
+        <div class="shell narrow">
+          <h2 id="cache-title" class="rise">${c.cache.title}</h2>
+          ${c.cache.text.map((p, i) => `<p class="lede rise" style="--i: ${i + 1}">${p}</p>`).join("\n          ")}
+          ${cacheDemo(c.cache)}
+        </div>
+      </section>
+
+      <section class="sec grain" id="tuned" aria-labelledby="tuned-title">
+        <div class="shell">
+          <div class="sec__head center-head">
+            <span class="badge rise">${icon("seal-check")}Qwen 3.6 · Gemma 4</span>
+            <h2 id="tuned-title" class="rise">${c.tuned.title}</h2>
+            <p class="lede rise" style="--i: 1">${c.tuned.lede}</p>
+          </div>
+          <ul class="tiles">${tuned}</ul>
+        </div>
+      </section>
+
+      <section class="sec sec--follow grain" id="features" aria-labelledby="features-title">
+        <div class="shell">
+          <h2 id="features-title" class="center rise">${c.features.title}</h2>
+          <div class="bento">
+            <article class="bento__big rise">
+              <div class="bento__text">
+                <span class="tile__icon">${icon(big.icon)}</span>
+                <h3>${big.name}</h3>
+                <p>${big.text}</p>
               </div>
-              <figcaption>${c.devices.browser[0]}</figcaption>
-            </figure>
-            <figure class="devices__phone rise" style="--i: 2">
-              ${
-                existsSync(join(root, `assets/img/shots/phone-chat-light${suffix}.webp`))
-                  ? await screen("phone-chat", c.devices.phone[1])
-                  : await img(
-                      `assets/img/shots/phone-chat-dark${suffix}.webp`,
-                      c.devices.phone[1],
-                      'loading="lazy" decoding="async"'
-                    )
-              }
-              <figcaption>${c.devices.phone[0]}</figcaption>
-            </figure>
+              <div class="bento__shot">${bigShot}</div>
+            </article>
+            <ul class="feats">${features}</ul>
           </div>
-          <ul class="trio">
-            ${c.devices.trio
-              .map(
-                ([h, p], i) =>
-                  `<li class="card rise" style="--i: ${i}"><h3>${h}</h3><p>${p}</p></li>`
-              )
-              .join("\n            ")}
-          </ul>
+        </div>
+      </section>
+
+      <section class="say band grain" aria-labelledby="yours-title">
+        <span class="say__icon rise">${icon("shield-check")}</span>
+        <h2 id="yours-title" class="say__text rise">${c.yours.title}</h2>
+        <p class="say__sub rise" style="--i: 1">${c.yours.text}</p>
+      </section>
+
+      <section class="sec grain" id="ways" aria-labelledby="ways-title">
+        <div class="shell">
+          <h2 id="ways-title" class="center rise">${c.ways.title}</h2>
+          <div class="ways">${ways.join("")}</div>
         </div>
       </section>
 
       <section class="sec sec--follow grain" id="open" aria-labelledby="open-title">
-        <div class="shell">
-          <div class="open">
-            <div class="rise">
-              <h2 id="open-title">${c.open.title}</h2>
-              ${c.open.paragraphs.map((p) => `<p>${p}</p>`).join("\n              ")}
-              <div class="ctas">
-                <a class="btn btn--plain" href="https://github.com/${REPO}">${c.open.repo}${icon("arrow-right")}</a>
-              </div>
-            </div>
-            <pre class="dev rise" style="--i: 1" aria-label="${esc(c.open.devLabel)}"><code>${c.open.dev}</code></pre>
-          </div>
+        <div class="shell narrow center">
+          <h2 id="open-title" class="rise">${c.open.title}</h2>
+          <p class="lede rise" style="--i: 1">${c.open.text}</p>
+          <div class="ctas rise" style="--i: 2"><a class="btn btn--plain" href="https://github.com/${REPO}">${c.open.repo}${icon("arrow-right")}</a></div>
         </div>
       </section>
 
       <section class="sec sec--follow grain" aria-labelledby="download-title">
         <div class="shell">
-          <div class="download rise" id="download" data-repo="${REPO}" data-labels="${esc(JSON.stringify(c.download.js))}">
-            <h2 id="download-title">${c.download.title}</h2>
-            <p class="download__lede">${c.download.lede}</p>
-            <a class="btn btn--primary" data-download-primary href="https://github.com/${REPO}/releases">${icon("download-simple")}<span data-download-primary-label>${c.download.allReleases}</span></a>
-            <p class="download__status" data-download-status>${c.download.pending}</p>
-            <p class="download__phone">${c.download.phone.text} <a href="${share}" data-share data-share-url="${pageUrl}" data-share-title="${esc(c.download.phone.subject)}">${c.download.phone.share}</a></p>
-            <img class="download__cup" src="${base}assets/img/hand/app-icon.svg" width="230" height="230" alt="" loading="lazy" decoding="async" />
-            <ul class="platforms">
-              ${c.download.platforms
+          <div class="getmokun" id="download" data-releases="https://github.com/${REPO}/releases/latest">
+            <img class="getmokun__cup" src="${base}assets/img/hand/app-icon.svg" width="120" height="120" alt="" loading="lazy" decoding="async" />
+            <h2 id="download-title">${g.title}</h2>
+            <p class="getmokun__lede">${g.lede}</p>
+            <p class="download__phone">${phone.text} <a href="${share}" data-share data-share-url="${pageUrl}" data-share-title="${esc(phone.subject)}">${phone.share}</a></p>
+            <ul class="getmokun__desktop">
+              ${g.desktop
                 .map(
                   (p) =>
-                    `<li data-platform="${p.id}" id="get-${p.id}">${icon(p.icon, "os")}<h3>${p.name}</h3><p>${p.needs}</p><div class="links" data-links><span>${p.soon}</span></div><span class="platforms__here">${c.download.here}</span></li>`
+                    `<li class="dlcard" data-platform="${p.id}"><span class="dlcard__here">${g.here}</span><span class="dlcard__icon">${icon(p.icon)}</span><h3>${p.name}</h3><p>${p.needs}</p><div class="dlcard__links">${p.links
+                      .map(
+                        ([label, asset], i) =>
+                          `<a class="${i === 0 ? "btn btn--primary" : "dlcard__alt"}" href="https://github.com/${REPO}/releases/latest" data-asset="${asset}">${i === 0 ? icon("download-simple") : ""}${label}</a>`
+                      )
+                      .join("")}</div></li>`
                 )
                 .join("\n              ")}
             </ul>
-            <p class="download__source">${c.download.source.replace("{repo}", `https://github.com/${REPO}`)}</p>
+            <ul class="getmokun__later">
+              ${g.later
+                .map(
+                  (p) =>
+                    `<li class="dlcard dlcard--later"><span class="dlcard__icon">${icon(p.icon)}</span><div><h3>${p.name}</h3><p>${p.needs}</p></div><span class="soon">${g.soon}</span></li>`
+                )
+                .join("\n              ")}
+            </ul>
+            <p class="getmokun__source"><a href="https://github.com/${REPO}/releases">${g.all}</a> · ${g.source.replace("{repo}", `https://github.com/${REPO}`)}</p>
           </div>
         </div>
       </section>
 
       <section class="sec sec--follow grain" id="faq" aria-labelledby="faq-title">
-        <div class="shell">
-          <div class="sec__head">
-            <h2 id="faq-title">${c.faq.title}</h2>
-          </div>
+        <div class="shell narrow">
+          <h2 id="faq-title" class="rise">${c.faq.title}</h2>
           <div class="faq">
             ${c.faq.items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("\n            ")}
           </div>
+          <p class="works__fine">${c.works.fine}</p>
         </div>
       </section>
     </main>
@@ -394,20 +349,16 @@ async function render({ copy: c, base, suffix, other }) {
     ${siteFooter({
       base,
       copy: c.footer,
-      lang: c.lang,
       product: c.nav.links.concat([["#download", c.nav.download]]),
-      legalLinks: legalFooterLinks(c.lang)
+      legalLinks: legalFooterLinks("en", base)
     })}
   </body>
 </html>
 `;
 }
 
-// Written already formatted, so a rebuild without changes leaves git clean.
-for (const page of PAGES) {
-  const file = join(root, page.file);
-  mkdirSync(dirname(file), { recursive: true });
-  const options = (await prettier.resolveConfig(file)) ?? {};
-  writeFileSync(file, await prettier.format(await render(page), { ...options, filepath: file }));
-  console.log(`wrote ${page.file}`);
-}
+const file = join(root, "index.html");
+mkdirSync(dirname(file), { recursive: true });
+const options = (await prettier.resolveConfig(file)) ?? {};
+writeFileSync(file, await prettier.format(await render(), { ...options, filepath: file }));
+console.log("wrote index.html");

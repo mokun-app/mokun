@@ -1,14 +1,13 @@
 // Renders the site's raster images from its own sources:
 //   assets/img/grain.png              the paper specks (the installer's and disk image's filter)
 //   assets/img/favicon.png            64 px, and apple-touch-icon.png 180 px, from hand/app-icon.svg
-//   assets/img/og.png, og-de.png      the social cards (1200 × 630), from the page copy
+//   assets/img/og.png                 the social card (1200 × 630), from the page copy
 //   node marketing/mokun_website/tools/brand.mjs
 import { chromium } from "playwright";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import en from "./copy/en.mjs";
-import de from "./copy/de.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const img = (name) => join(root, "assets/img", name);
@@ -76,10 +75,7 @@ for (const [file, px] of [
 // A file page may load the site's files; a setContent page may not.
 const scratch = join(root, ".og.html");
 await page.setViewportSize({ width: 1200, height: 630 });
-for (const [copy, suffix] of [
-  [en, ""],
-  [de, "-de"]
-]) {
+for (const [copy, suffix] of [[en, ""]]) {
   writeFileSync(scratch, card(copy, suffix));
   await page.goto(pathToFileURL(scratch).href, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);

@@ -76,7 +76,7 @@ export function siteHead({
 const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>`;
 
 const brand = (base, label) =>
-  `<a class="brand" href="./"${label ? ` aria-label="${esc(label)}"` : ""}><img class="brand__icon" src="${base}assets/img/hand/app-icon.svg" alt="" width="32" height="32" /><span class="brand__word"${label ? "" : ' role="img" aria-label="Mokun"'}></span></a>`;
+  `<a class="brand" href="${base || "./"}"${label ? ` aria-label="${esc(label)}"` : ""}><img class="brand__icon" src="${base}assets/img/hand/app-icon.svg" alt="" width="32" height="32" /><span class="brand__word"${label ? "" : ' role="img" aria-label="Mokun"'}></span></a>`;
 
 /**
  * @param {{ base: string, copy: { nav: Record<string, any> }, other?: { lang: string, href: string },
