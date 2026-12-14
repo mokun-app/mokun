@@ -45,7 +45,7 @@ text is renamed, the capture fails instead of aiming at nothing.
 | `index.html`  | The scenes: markup, timings (`data-in`, `data-cam`, …), copy, and the cuts' source ranges         |
 | `styles.css`  | Riso look; one layout block each for `wide` (1920×1080) and `tall` (1080×1920)                    |
 | `engine.js`   | Deterministic timeline: `window.renderAt(t)` draws any moment, maps cuts, collects sound cues     |
-| `scenes.js`   | Paper grain, the mode switch, the end-card cup, sound cues for the pile                           |
+| `scenes.js`   | Paper grain, the mode switch, sound cues for the pile                                             |
 | `capture.mjs` | Walks the app, takes screenshots, records where the camera's target text sits                     |
 | `audio.mjs`   | Soundtrack synthesizer: electric piano, soft kit, paper / print / key foley → WAV                 |
 | `render.mjs`  | Frames → `ffmpeg` → MP4, loudness-normalized sound, poster frame                                  |

@@ -1,4 +1,4 @@
-// The theme switch, the header rule, rise-on-scroll, the nav marker, the tour, the platform
+// The theme switch, the header rule, rise-on-scroll, the nav marker, the tour video, the platform
 // switch, the share link and the release lookup. The page reads fully without this script; the theme itself is set before
 // paint by the inline script in each page's <head>.
 
@@ -112,22 +112,31 @@ if ("IntersectionObserver" in window) {
   for (const el of risers) el.setAttribute("data-in", "");
 }
 
-// The tour: the video replaces its poster only when the visitor presses play. Phones get the
-// vertical cut. Without this script the button is a plain link to the video file.
-for (const tour of document.querySelectorAll("[data-tour]")) {
-  const play = tour.querySelector("[data-tour-play]");
-  play?.addEventListener("click", (event) => {
-    event.preventDefault();
-    const video = document.createElement("video");
-    video.src = matchMedia("(max-width: 640px)").matches ? tour.dataset.tall : tour.dataset.wide;
+// The tour plays silently in a loop, only while it is on screen. Under reduced motion or
+// Save-Data it stays on its first frame with controls, so the visitor decides.
+for (const video of document.querySelectorAll("video[data-tour]")) {
+  const still = calm || navigator.connection?.saveData === true;
+  if (still) {
+    video.removeAttribute("autoplay");
+    video.preload = "none";
+    video.pause();
     video.controls = true;
-    video.playsInline = true;
-    video.preload = "auto";
-    video.setAttribute("aria-label", play.textContent.trim());
-    tour.querySelector("picture")?.replaceWith(video);
-    play.remove();
-    void video.play().catch(() => video.focus());
-  });
+    continue;
+  }
+  const play = () =>
+    video.play().catch(() => {
+      // The browser refused autoplay (some power modes do): let the visitor start it.
+      video.controls = true;
+    });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) void play();
+        else video.pause();
+      },
+      { threshold: 0.1 }
+    ).observe(video);
+  } else void play();
 }
 
 // "Send yourself the link": the system share sheet where there is one, e-mail otherwise.

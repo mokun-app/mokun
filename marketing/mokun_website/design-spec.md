@@ -12,7 +12,7 @@ word on hardware, and their own kind of job.
 1. **Promise (hero).** "An AI agent that _fits_ on your own machine." / "Ein KI-Agent, der auf
    deinen Rechner _passt_." — "fits" is the word this audience asks of every model. One sentence on
    what it is and the cache mechanism, then the terms (cloud models too, no account, Apache 2.0).
-   Beside it on wide screens, below it on phones: the promo tour as a poster with a play button.
+   Beside it on wide screens, below it on phones: the promo tour as a silent loop.
 2. **Built for the model on your computer** (the ink band, right after the hero). Six mechanisms
    from the code: server and real context found, byte-stable request start, size-aware guidance,
    strict tool schemas, sampling from model cards, the bundled small models. Then **what to expect
@@ -51,5 +51,6 @@ word on hardware, and their own kind of job.
   Every number comes from the code (README, "Numbers and claims"). Design examples are the app's
   real templates, credited to the project they come from.
 - **Accessibility:** one `h1`, sections with `h2`, ink focus rings on light grounds and apricot on
-  ink, contrast at least 4.5:1 for text, the platform switch as ARIA tabs, nothing moves on its
-  own, every animation stops under reduced motion, and the page works without JavaScript.
+  ink, contrast at least 4.5:1 for text, the platform switch as ARIA tabs. The only things that
+  move on their own are the silent tour loop and the provider belt; both stop under reduced
+  motion (the tour under Save-Data too), and the page works without JavaScript.

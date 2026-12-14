@@ -31,9 +31,8 @@ export default {
     secondary: "Wie er passt",
     platforms: "macOS · Windows · Linux · iPhone · Chrome-Erweiterung",
     petAlt: "Mokuns Tasse mit ihrem >_-Gesicht",
-    play: "Die 39-Sekunden-Tour abspielen, mit Ton",
-    posterAlt:
-      "Mokuns Modellauswahl: LM Studio und vLLM laufen auf diesem Computer, Ollama läuft nicht, dazu ein Feld für jeden OpenAI-kompatiblen Server",
+    video:
+      "Eine 39-Sekunden-Tour durch Mokun: einen Stapel Arbeit übergeben, Chat, Code und Design, und die lokalen Modell-Server, die Mokun auf dem Computer findet",
     caption:
       "Jeder Bildschirm im Video und auf dieser Seite ist die echte App. Die Menschen, Dateien und Zahlen darin sind erfunden."
   },

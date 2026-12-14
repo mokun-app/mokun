@@ -14,3 +14,8 @@ Provider logos (assets/img/providers/) — the marks the Mokun apps show for eac
 provider (apps/tauri-gui/public/provider-icons). They are trademarks of their owners and
 only name the providers Mokun works with. The Gemini mark comes from svgstack.com, which
 asks for attribution; the variant page credits it in its footer.
+
+Provider logos (assets/img/providers/) — the marks the Mokun apps show for each model
+provider (apps/tauri-gui/public/provider-icons). They are trademarks of their owners and
+only name the providers Mokun works with. The Gemini mark comes from svgstack.com, which
+asks for attribution; the page that shows it credits it.

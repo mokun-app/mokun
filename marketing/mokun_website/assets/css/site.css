@@ -53,7 +53,7 @@
   --on-band: var(--sheet);
   --on-band-2: #e8d5c4;
   --grain-filter: none;
-  --grain-opacity: 0.5;
+  --grain-opacity: 0.28;
 
   --line: 2px solid var(--line-color);
   --r-card: 18px;
@@ -83,7 +83,7 @@
   --on-button: var(--print);
   --band: #120b08;
   --grain-filter: invert(1);
-  --grain-opacity: 0.22;
+  --grain-opacity: 0.12;
   --focus: var(--apricot);
 }
 
@@ -494,59 +494,23 @@ code {
     margin: 0;
   }
 }
-/* The tour: a poster with a play button; the video only loads when asked for. */
-.tour {
-  overflow: visible;
-}
-.tour picture,
-.tour video {
+/* The tour: a silent loop; the poster of the shown cut sits behind it until the first frame. */
+.tour__video {
   display: block;
   width: 100%;
-  border-radius: calc(var(--r-card) - 2px);
-}
-.tour img {
-  width: 100%;
   height: auto;
-  border-radius: calc(var(--r-card) - 2px);
-}
-.tour video {
   aspect-ratio: 16 / 9;
-  background: var(--print);
-}
-.tour__play {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  translate: -50% -50%;
-  border: var(--line);
-  border-radius: 50%;
-  color: var(--print);
-  background: var(--apricot);
-  box-shadow: 5px 5px 0 var(--print);
-  transition:
-    translate 0.15s ease,
-    box-shadow 0.15s ease;
-}
-.tour__play:hover {
-  translate: calc(-50% + 2px) calc(-50% + 2px);
-  box-shadow: 3px 3px 0 var(--print);
-}
-.tour__play svg {
-  width: 34px;
-  height: 34px;
-  margin-left: 4px;
-  fill: currentColor;
+  object-fit: cover;
+  border-radius: calc(var(--r-card) - 2px);
+  background: var(--poster-wide) center / cover no-repeat var(--apricot);
 }
 @media (max-width: 640px) {
   .stage {
     width: min(340px, 100%);
   }
-  .tour video {
+  .tour__video {
     aspect-ratio: 9 / 16;
+    background-image: var(--poster-tall);
   }
 }
 .stage__pet {
@@ -931,7 +895,7 @@ code {
   --line-color: var(--on-band);
   --focus: var(--apricot);
   --grain-filter: invert(1);
-  --grain-opacity: 0.22;
+  --grain-opacity: 0.12;
 }
 .band .lede {
   color: var(--on-band-2);

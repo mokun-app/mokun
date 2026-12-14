@@ -2,7 +2,7 @@
 // for comparison. The copy lives in tools/copy/v2-en.mjs (English only while it is a draft);
 // the header, footer and download block share the main page's words (copy/en.mjs).
 //   node marketing/mokun_website/tools/build-v2.mjs
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import * as prettier from "prettier";
 import sharp from "sharp";
 import { dirname, join } from "node:path";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import en from "./copy/en.mjs";
 import v2 from "./copy/v2-en.mjs";
 import { SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
-import { siteHead, siteHeader, siteFooter } from "./page-chrome.mjs";
+import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = "../";
@@ -94,57 +94,76 @@ function cacheDemo(c) {
 
 async function render() {
   const c = v2;
-  const title = c.hero.title.replace("{mark}", `<span class="mark">${c.hero.mark}${stroke}</span>`);
-  const poster = await size("assets/video/promo-poster.webp");
-  const tallPoster = await size("assets/video/promo-tall-poster.webp");
+  const title = c.hero.title
+    .replace("{mark}", `<span class="mark">${c.hero.mark}${stroke}</span>`)
+    .split("<br />")
+    .map((line) => `<span class="line">${line}</span>`)
+    .join(" ");
 
-  const scenes = [];
-  for (const [i, s] of c.work.scenes.entries()) {
+  // One set of names, printed twice so the belt can loop; the copy is hidden from readers.
+  const worksItems = c.works.items
+    .map(
+      ([name, logo]) =>
+        `<li>${logo ? `<i class="logo" style="--logo: url(${base}assets/img/providers/${logo}.svg)"></i>` : ""}${name}</li>`
+    )
+    .join("");
+
+  const tabs = c.modes.tabs
+    .map(
+      (t, i) =>
+        `<button type="button" role="tab" id="tab-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${icon(t.icon)}${t.name}</button>`
+    )
+    .join("");
+  const panels = [];
+  for (const [i, t] of c.modes.tabs.entries()) {
     let visual;
-    if (s.templates) {
+    if (t.templates) {
       const pages = await Promise.all(
-        s.templates.map(
+        t.templates.map(
           async ([id, alt]) =>
             `<li>${await img(`assets/img/shots/template-${id}.webp`, alt, 'loading="lazy" decoding="async"')}</li>`
         )
       );
-      visual = `<figure class="scene__pages rise"><ul class="pages">${pages.join("")}</ul><figcaption>${s.caption}</figcaption></figure>`;
+      visual = `<ul class="pages pages--wall">${pages.join("")}</ul>`;
     } else {
-      const { width, height } = await size(`assets/img/shots/${s.shot}-light.webp`);
-      visual = `<div class="frame scene__shot rise" style="--ratio: ${width} / ${height}">${await screen(s.shot, s.alt, { narrow: true })}</div>`;
+      const { width, height } = await size(`assets/img/shots/${t.shot}-light.webp`);
+      visual = `<div class="frame panel__shot" style="--ratio: ${width} / ${height}">${await screen(t.shot, t.alt, { narrow: true })}</div>`;
     }
-    scenes.push(`
-          <article class="scene${i % 2 ? " scene--flip" : ""}" id="scene-${s.id}" aria-labelledby="scene-${s.id}-title">
-            <div class="scene__text rise">
-              <span class="mode__tag">${icon(s.icon)}${s.name}</span>
-              <h3 id="scene-${s.id}-title">${s.title}</h3>
-              <p>${s.text}</p>
-            </div>
-            ${visual}
-          </article>`);
+    panels.push(`
+            <div class="panel" id="panel-${t.id}" role="tabpanel" aria-labelledby="tab-${t.id}"${i === 0 ? "" : " hidden"}>
+              <p class="panel__line">${t.line}</p>
+              ${visual}
+            </div>`);
   }
 
+  const tuned = c.tuned.items
+    .map(
+      ([ic, h, p], i) =>
+        `<li class="tile rise" style="--i: ${i}"><span class="tile__icon">${icon(ic)}</span><h3>${h}</h3><p>${p}</p></li>`
+    )
+    .join("");
+
+  const big = c.features.big;
+  const bigShot = await screen(big.shot, big.alt, { narrow: true });
+  const features = c.features.items
+    .map(
+      ([ic, h, p], i) =>
+        `<li class="feat rise" style="--i: ${i % 3}"><span class="tile__icon">${icon(ic)}</span><h3>${h}</h3><p>${p}</p></li>`
+    )
+    .join("");
+
   const ways = [];
-  for (const [shot, label, alt] of c.ways.items) {
+  for (const [shot, label, alt, soon] of c.ways.items) {
+    // The phone's light screen is added once it is captured; until then both themes show dark.
+    const lightPhone = existsSync(join(root, `assets/img/shots/${shot}-light.webp`));
     const picture =
-      shot === "phone"
+      shot === "phone-chat" && !lightPhone
         ? await img("assets/img/shots/phone-chat-dark.webp", alt, 'loading="lazy" decoding="async"')
         : await screen(shot, alt);
     ways.push(
-      `<figure class="way way--${shot} rise"><div class="way__pic">${picture}</div><figcaption>${label}</figcaption></figure>`
+      `<figure class="way way--${shot} rise"><div class="way__pic">${picture}</div><figcaption>${label}${soon ? ` <span class="soon">${c.ways.soon}</span>` : ""}</figcaption></figure>`
     );
   }
-
-  const [corner, ...columns] = ["", ...c.sizes.columns];
-  const table = `<table class="sizes">
-            <thead><tr><td>${corner}</td>${columns.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead>
-            <tbody>${c.sizes.rows
-              .map(
-                ([h, ...cells]) =>
-                  `<tr><th scope="row">${h}</th>${cells.map((cell, i) => `<td data-col="${esc(columns[i])}">${cell}</td>`).join("")}</tr>`
-              )
-              .join("")}</tbody>
-          </table>`;
 
   const d = en.download;
   const share = `mailto:?subject=${encodeURIComponent(d.phone.subject)}&body=${encodeURIComponent(pageUrl)}`;
@@ -161,12 +180,14 @@ async function render() {
       og: { description: c.description, image: `${SITE_URL}assets/img/og.png` }
     })}
     <meta name="robots" content="noindex" />
+    <link rel="preload" href="${base}assets/video/promo-poster.webp" as="image" media="(min-width: 641px)" />
+    <link rel="preload" href="${base}assets/video/promo-tall-poster.webp" as="image" media="(max-width: 640px)" />
     <link rel="stylesheet" href="v2.css" />
     <script src="v2.js" defer></script>
   </head>
   <body class="v2">
     <a class="skip" href="#main">${en.nav.skip}</a>
-    ${siteHeader({ base, copy: en, other: { lang: "de", href: "../de/" }, links: c.nav.links, download: en.nav.download })}
+    ${siteHeader({ base, copy: en, links: c.nav.links, download: en.nav.download })}
 
     <main id="main">
       <section class="hero hero2 grain" aria-labelledby="hero-title">
@@ -176,56 +197,72 @@ async function render() {
           <p class="hero2__lede rise" style="--i: 2">${c.hero.lede}</p>
           <div class="ctas rise" style="--i: 3">
             <a class="btn btn--primary" href="#download" data-hero-download>${icon("download-simple")}<span data-hero-download-label>${c.hero.download}</span></a>
+            <a class="btn btn--plain" href="https://github.com/${REPO}">${c.hero.github}${icon("arrow-right")}</a>
           </div>
           <p class="hero2__terms rise" style="--i: 3">${c.hero.terms}</p>
         </div>
         <figure class="stage2 rise" style="--i: 4">
           <img class="stage__pet" src="${base}assets/img/hand/cup.svg" width="160" height="160" alt="" />
-          <div class="tour frame" data-tour data-wide="${base}assets/video/promo.mp4" data-tall="${base}assets/video/promo-tall.mp4">
-            <picture>
-              <source media="(max-width: 640px)" srcset="${base}assets/video/promo-tall-poster.webp" width="${tallPoster.width}" height="${tallPoster.height}" />
-              <img src="${base}assets/video/promo-poster.webp" width="${poster.width}" height="${poster.height}" alt="${esc(en.hero.posterAlt)}" fetchpriority="high" />
-            </picture>
-            <a class="tour__play" href="${base}assets/video/promo.mp4" data-tour-play><span class="visually-hidden">${en.hero.play}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg></a>
-          </div>
-          <figcaption>${en.hero.caption}</figcaption>
+          ${tourVideo(base, en.hero.video)}
+          <figcaption>${c.hero.caption}</figcaption>
         </figure>
       </section>
 
-      <section class="say grain" aria-label="Why it matters">
-        <p class="say__text rise">${c.why}</p>
+      <section class="works" aria-label="${esc(c.works.label)}">
+        <span class="works__label">${c.works.label}</span>
+        <div class="works__belt">
+          <ul class="works__track">${worksItems}</ul>
+          <ul class="works__track" aria-hidden="true">${worksItems}</ul>
+        </div>
+      </section>
+
+      <section class="sec grain" id="modes" aria-labelledby="modes-title">
+        <div class="shell">
+          <h2 id="modes-title" class="center rise">${c.modes.title}</h2>
+          <div class="switch rise" role="tablist" aria-label="${esc(c.modes.label)}">${tabs}</div>
+          <div class="panels">${panels.join("")}
+          </div>
+        </div>
       </section>
 
       <section class="sec band grain" id="cache" aria-labelledby="cache-title">
         <div class="shell narrow">
           <h2 id="cache-title" class="rise">${c.cache.title}</h2>
-          <p class="lede rise" style="--i: 1">${c.cache.lede}</p>
+          ${c.cache.text.map((p, i) => `<p class="lede rise" style="--i: ${i + 1}">${p}</p>`).join("\n          ")}
           ${cacheDemo(c.cache)}
         </div>
       </section>
 
-      <section class="sec grain" id="work" aria-labelledby="work-title">
+      <section class="sec grain" id="tuned" aria-labelledby="tuned-title">
         <div class="shell">
-          <h2 id="work-title" class="center rise">${c.work.title}</h2>
-          <div class="scenes">${scenes.join("")}
+          <div class="sec__head center-head">
+            <span class="badge rise">${icon("seal-check")}Qwen 3.6 · Gemma 4</span>
+            <h2 id="tuned-title" class="rise">${c.tuned.title}</h2>
+            <p class="lede rise" style="--i: 1">${c.tuned.lede}</p>
           </div>
-          <p class="scenes__more rise">${icon("lightning")}${c.work.more}</p>
+          <ul class="tiles">${tuned}</ul>
         </div>
       </section>
 
-      <section class="sec sec--follow grain" id="sizes" aria-labelledby="sizes-title">
+      <section class="sec sec--follow grain" id="features" aria-labelledby="features-title">
         <div class="shell">
-          <div class="sec__head">
-            <h2 id="sizes-title" class="rise">${c.sizes.title}</h2>
-            <p class="lede rise" style="--i: 1">${c.sizes.lede}</p>
+          <h2 id="features-title" class="center rise">${c.features.title}</h2>
+          <div class="bento">
+            <article class="bento__big rise">
+              <div class="bento__text">
+                <span class="tile__icon">${icon(big.icon)}</span>
+                <h3>${big.name}</h3>
+                <p>${big.text}</p>
+              </div>
+              <div class="bento__shot">${bigShot}</div>
+            </article>
+            <ul class="feats">${features}</ul>
           </div>
-          <div class="sizes__wrap rise">${table}</div>
-          <p class="sizes__fine">${c.sizes.fine}</p>
-          <p class="sizes__finds">${c.sizes.finds}</p>
         </div>
       </section>
 
       <section class="say band grain" aria-labelledby="yours-title">
+        <span class="say__icon rise">${icon("shield-check")}</span>
         <h2 id="yours-title" class="say__text rise">${c.yours.title}</h2>
         <p class="say__sub rise" style="--i: 1">${c.yours.text}</p>
       </section>
@@ -273,6 +310,7 @@ async function render() {
           <div class="faq">
             ${c.faq.items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("\n            ")}
           </div>
+          <p class="works__fine">${c.works.fine}</p>
         </div>
       </section>
     </main>

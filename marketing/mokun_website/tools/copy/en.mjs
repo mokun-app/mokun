@@ -31,9 +31,8 @@ export default {
     secondary: "How it fits",
     platforms: "macOS · Windows · Linux · iPhone · Chrome extension",
     petAlt: "Mokun’s cup with its >_ face",
-    play: "Play the 39-second tour, with sound",
-    posterAlt:
-      "Mokun’s model picker: LM Studio and vLLM running on this computer, Ollama not running, and a field for any OpenAI-compatible server",
+    video:
+      "A 39-second tour of Mokun: handing it a pile of work, chat, code and design, and the local model servers it finds on the computer",
     caption:
       "Every screen in the video and on this page is the real app. The people, files and numbers in them are made up."
   },

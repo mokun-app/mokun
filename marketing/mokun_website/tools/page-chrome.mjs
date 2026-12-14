@@ -60,7 +60,7 @@ const brand = (base, label) =>
   `<a class="brand" href="./"${label ? ` aria-label="${esc(label)}"` : ""}><img class="brand__icon" src="${base}assets/img/hand/app-icon.svg" alt="" width="32" height="32" /><span class="brand__word"${label ? "" : ' role="img" aria-label="Mokun"'}></span></a>`;
 
 /**
- * @param {{ base: string, copy: { nav: Record<string, any> }, other: { lang: string, href: string },
+ * @param {{ base: string, copy: { nav: Record<string, any> }, other?: { lang: string, href: string },
  *   links: [string, string][], download: string, home?: string }} options
  * `home` prefixes the section links on pages other than the landing page.
  */
@@ -77,7 +77,7 @@ export function siteHeader({ base, copy, other, links, download, home = "" }) {
             : ""
         }
         <div class="top__end">
-          <a class="lang" href="${other.href}" hreflang="${other.lang}" lang="${other.lang}">${nav.otherLanguage}</a>
+          ${other ? `<a class="lang" href="${other.href}" hreflang="${other.lang}" lang="${other.lang}">${nav.otherLanguage}</a>` : ""}
           <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="${esc(nav.theme)}">${MOON}</button>
           <a class="btn btn--primary" href="${home}#download">${download}</a>
         </div>
@@ -124,4 +124,20 @@ export function siteFooter({ base, copy, product, legalLinks, home = "" }) {
         </div>
       </div>
     </footer>`;
+}
+
+/**
+ * The promo tour: silent, looping, without controls, streamed as it plays (faststart MP4, only
+ * its metadata fetched up front). Phones get the vertical cut; until the first frame arrives the
+ * poster for the same cut shows as the element's background (`--poster-wide`/`--poster-tall`).
+ * site.js pauses it off screen, and leaves it still under reduced motion or Save-Data.
+ */
+export function tourVideo(base, label) {
+  const v = `${base}assets/video/`;
+  return `<div class="tour frame" style="--poster-wide: url(${v}promo-poster.webp); --poster-tall: url(${v}promo-tall-poster.webp)">
+            <video class="tour__video" data-tour autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="${esc(label)}">
+              <source media="(max-width: 640px)" src="${v}promo-tall.mp4" type="video/mp4" />
+              <source src="${v}promo.mp4" type="video/mp4" />
+            </video>
+          </div>`;
 }

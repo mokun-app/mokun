@@ -162,29 +162,30 @@
             />
             <div
               class="tour frame"
-              data-tour
-              data-wide="../assets/video/promo.mp4"
-              data-tall="../assets/video/promo-tall.mp4"
+              style="
+                --poster-wide: url(../assets/video/promo-poster.webp);
+                --poster-tall: url(../assets/video/promo-tall-poster.webp);
+              "
             >
-              <picture>
+              <video
+                class="tour__video"
+                data-tour
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                disablepictureinpicture
+                disableremoteplayback
+                aria-label="Eine 39-Sekunden-Tour durch Mokun: einen Stapel Arbeit übergeben, Chat, Code und Design, und die lokalen Modell-Server, die Mokun auf dem Computer findet"
+              >
                 <source
                   media="(max-width: 640px)"
-                  srcset="../assets/video/promo-tall-poster.webp"
-                  width="720"
-                  height="1280"
+                  src="../assets/video/promo-tall.mp4"
+                  type="video/mp4"
                 />
-                <img
-                  src="../assets/video/promo-poster.webp"
-                  width="1600"
-                  height="900"
-                  alt="Mokuns Modellauswahl: LM Studio und vLLM laufen auf diesem Computer, Ollama läuft nicht, dazu ein Feld für jeden OpenAI-kompatiblen Server"
-                  fetchpriority="high"
-                />
-              </picture>
-              <a class="tour__play" href="../assets/video/promo.mp4" data-tour-play
-                ><span class="visually-hidden">Die 39-Sekunden-Tour abspielen, mit Ton</span
-                ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg
-              ></a>
+                <source src="../assets/video/promo.mp4" type="video/mp4" />
+              </video>
             </div>
             <figcaption>
               Jeder Bildschirm im Video und auf dieser Seite ist die echte App. Die Menschen,

@@ -1,7 +1,7 @@
 // The motions the declarative attributes in engine.js do not cover: the mode switch, the
 // hand-made "boil" of printed things, and the paper grain. Then the timeline starts.
 (() => {
-  const { ease, prog, lerp, stepped, custom, event, start } = window.Promo;
+  const { ease, prog, lerp, custom, event, start } = window.Promo;
 
   // ---------- paper grain ----------
   // Riso paper: sparse specks, printed once from a seeded generator (no per-frame noise, so
@@ -64,19 +64,6 @@
   for (const el of document.querySelectorAll('[data-anim="print"]')) {
     event("print", Number(el.dataset.in) + Number(el.dataset.dur ?? 0.6) * 0.4);
   }
-
-  // ---------- the cup on the end card ----------
-  // A hand-drawn cup should not sit still like a vector: it "boils" on twos — a tiny tilt and
-  // squash that changes every other frame, the way a redrawn cel does.
-  const cup = document.getElementById("endCup");
-  custom("end", (t) => {
-    const s = stepped(t);
-    const k = Math.floor(s * 12) % 4;
-    const tilt = [-0.8, 0.5, -0.3, 0.9][k];
-    const squash = [1, 1.008, 0.995, 1.004][k];
-    const base = cup.style.transform;
-    cup.style.transform = `${base} rotate(${tilt}deg) scaleY(${squash})`;
-  });
 
   start();
 })();

@@ -15,7 +15,22 @@ const NAMES = [
   "apple-logo",
   "linux-logo",
   "device-mobile",
-  "browser"
+  "browser",
+  // From the Phosphor font by phosphor-from-font.mjs.
+  "folders",
+  "brain",
+  "tree-structure",
+  "plug",
+  "puzzle-piece",
+  "file-text",
+  "microphone",
+  "shield-check",
+  "seal-check",
+  "clock-counter-clockwise",
+  "hard-drives",
+  "gauge",
+  "globe",
+  "check-circle"
 ];
 const symbols = NAMES.map((name) => {
   const svg = readFileSync(join(root, "assets/icons", `${name}.svg`), "utf8");

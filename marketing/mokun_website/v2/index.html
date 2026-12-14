@@ -6,7 +6,7 @@
     <title>Mokun — an AI agent that fits on your own machine</title>
     <meta
       name="description"
-      content="Mokun is a free, open-source agent for chat, code and design on the model in your LM Studio, Ollama or llama.cpp. It keeps your server's cache warm across turns and sizes itself to the model. Cloud models work too."
+      content="Mokun is a free, open-source AI agent for chat, code and design, built around the model you already run in LM Studio, Ollama or llama.cpp. Cloud models work too."
     />
     <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
@@ -17,7 +17,7 @@
     <meta property="og:title" content="Mokun — an AI agent that fits on your own machine" />
     <meta
       property="og:description"
-      content="Mokun is a free, open-source agent for chat, code and design on the model in your LM Studio, Ollama or llama.cpp. It keeps your server's cache warm across turns and sizes itself to the model. Cloud models work too."
+      content="Mokun is a free, open-source AI agent for chat, code and design, built around the model you already run in LM Studio, Ollama or llama.cpp. Cloud models work too."
     />
     <meta property="og:image" content="https://mokun.app/assets/img/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -53,6 +53,18 @@
     <link rel="stylesheet" href="../assets/css/site.css" />
     <script src="../assets/js/site.js" defer></script>
     <meta name="robots" content="noindex" />
+    <link
+      rel="preload"
+      href="../assets/video/promo-poster.webp"
+      as="image"
+      media="(min-width: 641px)"
+    />
+    <link
+      rel="preload"
+      href="../assets/video/promo-tall-poster.webp"
+      as="image"
+      media="(max-width: 640px)"
+    />
     <link rel="stylesheet" href="v2.css" />
     <script src="v2.js" defer></script>
   </head>
@@ -69,13 +81,12 @@
             height="32" /><span class="brand__word"></span
         ></a>
         <nav class="top__links" aria-label="Main">
-          <a href="#cache">The cache</a>
-          <a href="#work">What it does</a>
-          <a href="#sizes">Sized to the model</a>
-          <a href="#faq">Questions</a>
+          <a href="#modes">Product</a>
+          <a href="#cache">Local models</a>
+          <a href="#features">Features</a>
+          <a href="#faq">FAQ</a>
         </nav>
         <div class="top__end">
-          <a class="lang" href="../de/" hreflang="de" lang="de">Deutsch</a>
           <button
             class="theme-toggle"
             type="button"
@@ -102,28 +113,33 @@
     <main id="main">
       <section class="hero hero2 grain" aria-labelledby="hero-title">
         <div class="shell">
-          <p class="kicker rise">Open source · for local models</p>
+          <p class="kicker rise">Designed for your own machine</p>
           <h1 id="hero-title" class="rise" style="--i: 1">
-            An AI agent that
-            <span class="mark"
-              >fits<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5" /></svg
+            <span class="line"
+              >An AI agent that
+              <span class="mark"
+                >fits<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5" /></svg></span
             ></span>
-            on your own machine.
+            <span class="line">on your own machine.</span>
           </h1>
           <p class="hero2__lede rise" style="--i: 2">
-            Chat, code and design on the model in your LM Studio, Ollama or llama.cpp. Cloud models
-            work too.
+            Chat, code and design, powered by the model you already run in LM Studio, Ollama or
+            llama.cpp. Cloud models work too.
           </p>
           <div class="ctas rise" style="--i: 3">
             <a class="btn btn--primary" href="#download" data-hero-download
               ><svg class="icon" aria-hidden="true">
                 <use href="../assets/img/icons.svg#i-download-simple" /></svg
-              ><span data-hero-download-label>Download free</span></a
+              ><span data-hero-download-label>Download for free</span></a
             >
+            <a class="btn btn--plain" href="https://github.com/mokun-app/mokun"
+              >View on GitHub<svg class="icon" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-arrow-right" /></svg
+            ></a>
           </div>
           <p class="hero2__terms rise" style="--i: 3">
-            No account · Apache 2.0 · macOS, Windows, Linux
+            Free and open source · No account · macOS, Windows and Linux
           </p>
         </div>
         <figure class="stage2 rise" style="--i: 4">
@@ -136,104 +152,213 @@
           />
           <div
             class="tour frame"
-            data-tour
-            data-wide="../assets/video/promo.mp4"
-            data-tall="../assets/video/promo-tall.mp4"
+            style="
+              --poster-wide: url(../assets/video/promo-poster.webp);
+              --poster-tall: url(../assets/video/promo-tall-poster.webp);
+            "
           >
-            <picture>
+            <video
+              class="tour__video"
+              data-tour
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              disablepictureinpicture
+              disableremoteplayback
+              aria-label="A 39-second tour of Mokun: handing it a pile of work, chat, code and design, and the local model servers it finds on the computer"
+            >
               <source
                 media="(max-width: 640px)"
-                srcset="../assets/video/promo-tall-poster.webp"
-                width="720"
-                height="1280"
+                src="../assets/video/promo-tall.mp4"
+                type="video/mp4"
               />
-              <img
-                src="../assets/video/promo-poster.webp"
-                width="1600"
-                height="900"
-                alt="Mokun’s model picker: LM Studio and vLLM running on this computer, Ollama not running, and a field for any OpenAI-compatible server"
-                fetchpriority="high"
-              />
-            </picture>
-            <a class="tour__play" href="../assets/video/promo.mp4" data-tour-play
-              ><span class="visually-hidden">Play the 39-second tour, with sound</span
-              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg
-            ></a>
+              <source src="../assets/video/promo.mp4" type="video/mp4" />
+            </video>
           </div>
-          <figcaption>
-            Every screen in the video and on this page is the real app. The people, files and
-            numbers in them are made up.
-          </figcaption>
+          <figcaption>The real app. The people, files and numbers in it are made up.</figcaption>
         </figure>
       </section>
 
-      <section class="say grain" aria-label="Why it matters">
-        <p class="say__text rise">
-          Every turn, an agent sends your model the whole conversation again. On a cloud GPU that is
-          cheap. On <em>yours</em>, it is the wait.
-        </p>
-      </section>
-
-      <section class="sec band grain" id="cache" aria-labelledby="cache-title">
-        <div class="shell narrow">
-          <h2 id="cache-title" class="rise">Mokun keeps your cache warm.</h2>
-          <p class="lede rise" style="--i: 1">
-            The start of every request stays the same, byte for byte, so your server only reads what
-            is new. A test in Mokun’s CI fails the build if anything breaks that.
-          </p>
-          <div class="cache" data-cache data-start="8000" data-grow="1200" data-rate="680">
-            <div class="cache__head">
-              <span class="cache__turn">Turn <b data-turn>30</b></span>
-              <span class="cache__ctx"><b data-context>42,800</b> tokens in the conversation</span>
-            </div>
-            <label class="visually-hidden" for="cache-turn">Turn of the session</label>
-            <input class="cache__slider" id="cache-turn" type="range" min="1" max="40" value="30" />
-
-            <div class="cache__row cache__row--cold">
-              <span class="cache__label">When the start of the request changes</span>
-              <span class="cache__bar"><i data-bar="cold" style="width: 78.1%"></i></span>
-              <span class="cache__value"
-                ><b data-each="cold">63 s</b> this turn ·
-                <span data-total="cold">18.7 min</span> waited so far</span
-              >
-            </div>
-
-            <div class="cache__row cache__row--warm">
-              <span class="cache__label">With Mokun</span>
-              <span class="cache__bar"><i data-bar="warm" style="width: 2.2%"></i></span>
-              <span class="cache__value"
-                ><b data-each="warm">1.8 s</b> this turn ·
-                <span data-total="warm">63 s</span> waited so far</span
-              >
-            </div>
-            <p class="cache__assume">
-              An example coding session: it starts at 8,000 tokens and grows by 1,200 a turn.
-              Prefill at 680 tokens a second, measured with Qwen3.6-35B-A3B (Q8_0) in llama.cpp on
-              an M4 Pro with 64 GB. Prefill gets slower as the context grows, so the real gap is
-              wider.
-            </p>
-          </div>
+      <section class="works" aria-label="Works with">
+        <span class="works__label">Works with</span>
+        <div class="works__belt">
+          <ul class="works__track">
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/lmstudio.svg)"></i>LM
+              Studio
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/ollama.svg)"></i>Ollama
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/llamacpp.svg)"></i
+              >llama.cpp
+            </li>
+            <li>vLLM</li>
+            <li>oMLX</li>
+            <li>Splash</li>
+            <li>Jan</li>
+            <li>KoboldCpp</li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/chatgpt.svg)"></i>ChatGPT
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/anthropic.svg)"></i
+              >Anthropic
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/openai.svg)"></i>OpenAI
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/gemini.svg)"></i>Gemini
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/openrouter.svg)"></i
+              >OpenRouter
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/deepseek.svg)"></i>DeepSeek
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/mistral.svg)"></i>Mistral
+            </li>
+            <li><i class="logo" style="--logo: url(../assets/img/providers/xai.svg)"></i>xAI</li>
+            <li><i class="logo" style="--logo: url(../assets/img/providers/groq.svg)"></i>Groq</li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/moonshot.svg)"></i>Moonshot
+            </li>
+            <li><i class="logo" style="--logo: url(../assets/img/providers/zai.svg)"></i>Z.AI</li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/minimax.svg)"></i>MiniMax
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/together.svg)"></i>Together
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/fireworks.svg)"></i
+              >Fireworks
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/cerebras.svg)"></i>Cerebras
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/azure.svg)"></i>Azure
+            </li>
+          </ul>
+          <ul class="works__track" aria-hidden="true">
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/lmstudio.svg)"></i>LM
+              Studio
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/ollama.svg)"></i>Ollama
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/llamacpp.svg)"></i
+              >llama.cpp
+            </li>
+            <li>vLLM</li>
+            <li>oMLX</li>
+            <li>Splash</li>
+            <li>Jan</li>
+            <li>KoboldCpp</li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/chatgpt.svg)"></i>ChatGPT
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/anthropic.svg)"></i
+              >Anthropic
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/openai.svg)"></i>OpenAI
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/gemini.svg)"></i>Gemini
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/openrouter.svg)"></i
+              >OpenRouter
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/deepseek.svg)"></i>DeepSeek
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/mistral.svg)"></i>Mistral
+            </li>
+            <li><i class="logo" style="--logo: url(../assets/img/providers/xai.svg)"></i>xAI</li>
+            <li><i class="logo" style="--logo: url(../assets/img/providers/groq.svg)"></i>Groq</li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/moonshot.svg)"></i>Moonshot
+            </li>
+            <li><i class="logo" style="--logo: url(../assets/img/providers/zai.svg)"></i>Z.AI</li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/minimax.svg)"></i>MiniMax
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/together.svg)"></i>Together
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/fireworks.svg)"></i
+              >Fireworks
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/cerebras.svg)"></i>Cerebras
+            </li>
+            <li>
+              <i class="logo" style="--logo: url(../assets/img/providers/azure.svg)"></i>Azure
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section class="sec grain" id="work" aria-labelledby="work-title">
+      <section class="sec grain" id="modes" aria-labelledby="modes-title">
         <div class="shell">
-          <h2 id="work-title" class="center rise">Hand it the work, get a file back.</h2>
-          <div class="scenes">
-            <article class="scene" id="scene-chat" aria-labelledby="scene-chat-title">
-              <div class="scene__text rise">
-                <span class="mode__tag"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="../assets/img/icons.svg#i-chat-circle" /></svg
-                  >Chat</span
-                >
-                <h3 id="scene-chat-title">Hand it the folder.</h3>
-                <p>
-                  It reads PDFs, Office files, scans and web pages, and writes Word, Excel,
-                  PowerPoint and PDF.
-                </p>
-              </div>
-              <div class="frame scene__shot rise" style="--ratio: 2000 / 1240">
+          <h2 id="modes-title" class="center rise">One app. Three ways to work.</h2>
+          <div class="switch rise" role="tablist" aria-label="Modes">
+            <button
+              type="button"
+              role="tab"
+              id="tab-chat"
+              aria-controls="panel-chat"
+              aria-selected="true"
+              tabindex="0"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-chat-circle" /></svg
+              >Chat</button
+            ><button
+              type="button"
+              role="tab"
+              id="tab-code"
+              aria-controls="panel-code"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-code" /></svg
+              >Code</button
+            ><button
+              type="button"
+              role="tab"
+              id="tab-design"
+              aria-controls="panel-design"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-palette" /></svg
+              >Design
+            </button>
+          </div>
+          <div class="panels">
+            <div class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+              <p class="panel__line">
+                Hand it a folder of PDFs, spreadsheets or scans. Get back a Word file, a sheet or a
+                deck.
+              </p>
+              <div class="frame panel__shot" style="--ratio: 2000 / 1240">
                 <picture class="only-light"
                   ><source
                     media="(max-width: 640px)"
@@ -262,21 +387,13 @@
                     decoding="async"
                 /></picture>
               </div>
-            </article>
-            <article class="scene scene--flip" id="scene-code" aria-labelledby="scene-code-title">
-              <div class="scene__text rise">
-                <span class="mode__tag"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="../assets/img/icons.svg#i-code" /></svg
-                  >Code</span
-                >
-                <h3 id="scene-code-title">Done means the tests passed.</h3>
-                <p>
-                  It edits your project, runs the build and the tests in a sandbox, and calls a fix
-                  done only when they pass. Every change can be rewound.
-                </p>
-              </div>
-              <div class="frame scene__shot rise" style="--ratio: 2000 / 1440">
+            </div>
+            <div class="panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+              <p class="panel__line">
+                It edits your project, runs the build and the tests in a sandbox, and only calls a
+                fix done once they pass.
+              </p>
+              <div class="frame panel__shot" style="--ratio: 2000 / 1440">
                 <picture class="only-light"
                   ><source
                     media="(max-width: 640px)"
@@ -305,132 +422,319 @@
                     decoding="async"
                 /></picture>
               </div>
-            </article>
-            <article class="scene" id="scene-design" aria-labelledby="scene-design-title">
-              <div class="scene__text rise">
-                <span class="mode__tag"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="../assets/img/icons.svg#i-palette" /></svg
-                  >Design</span
-                >
-                <h3 id="scene-design-title">Slides you can point at.</h3>
-                <p>
-                  Decks, pages and dashboards beside the chat, from 147 templates or your own design
-                  system. Export to PowerPoint or PDF.
-                </p>
-              </div>
-              <figure class="scene__pages rise">
-                <ul class="pages">
-                  <li>
-                    <img
-                      src="../assets/img/shots/template-html-ppt-taste-editorial.webp"
-                      width="720"
-                      height="450"
-                      alt="Editorial slides template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                  <li>
-                    <img
-                      src="../assets/img/shots/template-finance-report.webp"
-                      width="720"
-                      height="450"
-                      alt="Financial report template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                  <li>
-                    <img
-                      src="../assets/img/shots/template-magazine-poster.webp"
-                      width="720"
-                      height="450"
-                      alt="Magazine poster template"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </li>
-                </ul>
-                <figcaption>Templates from the open-source OpenDesign project.</figcaption>
-              </figure>
-            </article>
+            </div>
+            <div
+              class="panel"
+              id="panel-design"
+              role="tabpanel"
+              aria-labelledby="tab-design"
+              hidden
+            >
+              <p class="panel__line">
+                Slides, landing pages and dashboards take shape next to the chat. Point at something
+                to change it.
+              </p>
+              <ul class="pages pages--wall">
+                <li>
+                  <img
+                    src="../assets/img/shots/template-html-ppt-taste-editorial.webp"
+                    width="720"
+                    height="450"
+                    alt="Editorial slides template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-finance-report.webp"
+                    width="720"
+                    height="450"
+                    alt="Financial report template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-magazine-poster.webp"
+                    width="720"
+                    height="450"
+                    alt="Magazine poster template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-meeting-notes.webp"
+                    width="720"
+                    height="450"
+                    alt="Meeting notes template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-invoice.webp"
+                    width="720"
+                    height="450"
+                    alt="Invoice template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+                <li>
+                  <img
+                    src="../assets/img/shots/template-mobile-app.webp"
+                    width="720"
+                    height="450"
+                    alt="Phone screen template"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+              </ul>
+            </div>
           </div>
-          <p class="scenes__more rise">
-            <svg class="icon" aria-hidden="true">
-              <use href="../assets/img/icons.svg#i-lightning" /></svg
-            >Automations run any of it on a schedule, or when a file lands in a folder.
-          </p>
         </div>
       </section>
 
-      <section class="sec sec--follow grain" id="sizes" aria-labelledby="sizes-title">
-        <div class="shell">
-          <div class="sec__head">
-            <h2 id="sizes-title" class="rise">Same agent, sized to the model.</h2>
-            <p class="lede rise" style="--i: 1">
-              Mokun tells a small local model from a big one and from a cloud model, and changes how
-              it works with each.
+      <section class="sec band grain" id="cache" aria-labelledby="cache-title">
+        <div class="shell narrow">
+          <h2 id="cache-title" class="rise">Your model only reads what’s new.</h2>
+          <p class="lede rise" style="--i: 1">
+            Before a model can answer, it has to read the whole conversation. Your server can skip
+            everything it has already read, but only if the conversation starts exactly the same way
+            as last time. Change a single character near the top, and it reads the lot again.
+          </p>
+          <p class="lede rise" style="--i: 2">
+            Mokun keeps that start identical, turn after turn. So each reply costs seconds instead
+            of minutes.
+          </p>
+          <div class="cache" data-cache data-start="8000" data-grow="1200" data-rate="680">
+            <div class="cache__head">
+              <span class="cache__turn">Turn <b data-turn>30</b></span>
+              <span class="cache__ctx"><b data-context>42,800</b> tokens of conversation</span>
+            </div>
+            <label class="visually-hidden" for="cache-turn">Turn of the session</label>
+            <input class="cache__slider" id="cache-turn" type="range" min="1" max="40" value="30" />
+
+            <div class="cache__row cache__row--cold">
+              <span class="cache__label">If the start changes</span>
+              <span class="cache__bar"><i data-bar="cold" style="width: 78.1%"></i></span>
+              <span class="cache__value"
+                ><b data-each="cold">63 s</b> this turn ·
+                <span data-total="cold">18.7 min</span> waiting so far</span
+              >
+            </div>
+
+            <div class="cache__row cache__row--warm">
+              <span class="cache__label">With Mokun</span>
+              <span class="cache__bar"><i data-bar="warm" style="width: 2.2%"></i></span>
+              <span class="cache__value"
+                ><b data-each="warm">1.8 s</b> this turn ·
+                <span data-total="warm">63 s</span> waiting so far</span
+              >
+            </div>
+            <p class="cache__assume">
+              An example coding session that starts at 8,000 tokens and grows by 1,200 per turn, at
+              680 tokens a second of prompt processing — what we measured for Qwen3.6-35B-A3B (Q8_0)
+              in llama.cpp on an M4 Pro with 64 GB. Processing slows down as the context grows, so
+              the real gap is wider.
             </p>
           </div>
-          <div class="sizes__wrap rise">
-            <table class="sizes">
-              <thead>
-                <tr>
-                  <td></td>
-                  <th scope="col">Small local model</th>
-                  <th scope="col">Big local model</th>
-                  <th scope="col">Cloud model</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Guidance</th>
-                  <td data-col="Small local model">
-                    Close: it corrects slips and steps in when they repeat
-                  </td>
-                  <td data-col="Big local model">Light</td>
-                  <td data-col="Cloud model">Light</td>
-                </tr>
-                <tr>
-                  <th scope="row">Tool calls</th>
-                  <td data-col="Small local model">
-                    Strict schemas your server holds to with a grammar
-                  </td>
-                  <td data-col="Big local model">
-                    Strict schemas your server holds to with a grammar
-                  </td>
-                  <td data-col="Cloud model">The provider’s own</td>
-                </tr>
-                <tr>
-                  <th scope="row">Conversation in each request</th>
-                  <td data-col="Small local model">
-                    The last 30 messages, so the window doesn’t overflow
-                  </td>
-                  <td data-col="Big local model">As much as the window holds</td>
-                  <td data-col="Cloud model">As much as the window holds</td>
-                </tr>
-              </tbody>
-            </table>
+        </div>
+      </section>
+
+      <section class="sec grain" id="tuned" aria-labelledby="tuned-title">
+        <div class="shell">
+          <div class="sec__head center-head">
+            <span class="badge rise"
+              ><svg class="icon" aria-hidden="true">
+                <use href="../assets/img/icons.svg#i-seal-check" /></svg
+              >Qwen 3.6 · Gemma 4</span
+            >
+            <h2 id="tuned-title" class="rise">Tuned and tested on local models.</h2>
+            <p class="lede rise" style="--i: 1">
+              Mokun is built and tested with models like Qwen 3.6 and Gemma 4, so the model on your
+              machine can use every tool, not just chat.
+            </p>
           </div>
-          <p class="sizes__fine">
-            Small means up to 14B, or 14B active for a mixture of experts. Known models come from
-            Mokun’s model catalog, others are read from their name, and you can set it per model.
-          </p>
-          <p class="sizes__finds">
-            It finds LM Studio, Ollama, llama.cpp, vLLM, Jan, KoboldCpp, GPT4All and
-            text-generation-webui by itself and reads the context you actually loaded. Or use a key
-            for any of 27 provider types, any OpenAI-compatible server, or your ChatGPT plan.
-          </p>
+          <ul class="tiles">
+            <li class="tile rise" style="--i: 0">
+              <span class="tile__icon"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="../assets/img/icons.svg#i-hard-drives" /></svg
+              ></span>
+              <h3>Finds your server</h3>
+              <p>
+                LM Studio, Ollama, llama.cpp, vLLM, Splash, Jan and KoboldCpp are picked up
+                automatically, along with the context length you actually loaded. oMLX and any other
+                OpenAI-compatible server connect with one address.
+              </p>
+            </li>
+            <li class="tile rise" style="--i: 1">
+              <span class="tile__icon"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="../assets/img/icons.svg#i-check-circle" /></svg
+              ></span>
+              <h3>Tool calls that hold</h3>
+              <p>
+                On a local server, every tool call follows a strict schema that your server
+                enforces. If a model keeps fumbling, Mokun moves it to an even stricter format.
+              </p>
+            </li>
+            <li class="tile rise" style="--i: 2">
+              <span class="tile__icon"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="../assets/img/icons.svg#i-gauge" /></svg
+              ></span>
+              <h3>Sized to the model</h3>
+              <p>
+                Smaller models get closer guidance and more checks; bigger ones get room to work.
+                Sampling settings come straight from each model’s card.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sec sec--follow grain" id="features" aria-labelledby="features-title">
+        <div class="shell">
+          <h2 id="features-title" class="center rise">Everything else you’d want.</h2>
+          <div class="bento">
+            <article class="bento__big rise">
+              <div class="bento__text">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-lightning" /></svg
+                ></span>
+                <h3>Automations</h3>
+                <p>
+                  Run any job on a schedule, or whenever a file lands in a folder. A dry run shows
+                  you what it would change first.
+                </p>
+              </div>
+              <div class="bento__shot">
+                <picture class="only-light"
+                  ><source
+                    media="(max-width: 640px)"
+                    srcset="../assets/img/shots/automation-narrow-light.webp"
+                    width="1200"
+                    height="887" />
+                  <img
+                    src="../assets/img/shots/automation-light.webp"
+                    width="2000"
+                    height="1344"
+                    alt="An automation called Monday orders, set for Mondays at 8:00 AM, with its instructions"
+                    loading="lazy"
+                    decoding="async" /></picture
+                ><picture class="only-dark"
+                  ><source
+                    media="(max-width: 640px)"
+                    srcset="../assets/img/shots/automation-narrow-dark.webp"
+                    width="1200"
+                    height="887" />
+                  <img
+                    src="../assets/img/shots/automation-dark.webp"
+                    width="2000"
+                    height="1344"
+                    alt="An automation called Monday orders, set for Mondays at 8:00 AM, with its instructions"
+                    loading="lazy"
+                    decoding="async"
+                /></picture>
+              </div>
+            </article>
+            <ul class="feats">
+              <li class="feat rise" style="--i: 0">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-folders" /></svg
+                ></span>
+                <h3>Projects</h3>
+                <p>Instructions, files and chats for one job, kept together.</p>
+              </li>
+              <li class="feat rise" style="--i: 1">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-brain" /></svg
+                ></span>
+                <h3>Memory</h3>
+                <p>It remembers what you ask it to — on your disk.</p>
+              </li>
+              <li class="feat rise" style="--i: 2">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-tree-structure" /></svg
+                ></span>
+                <h3>Whiteboard</h3>
+                <p>Diagrams, flows and sticky notes on a board you both edit.</p>
+              </li>
+              <li class="feat rise" style="--i: 0">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-puzzle-piece" /></svg
+                ></span>
+                <h3>Skills</h3>
+                <p>Claude Code skills and plugins work as they are. Add more from a GitHub link.</p>
+              </li>
+              <li class="feat rise" style="--i: 1">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-plug" /></svg
+                ></span>
+                <h3>Connectors</h3>
+                <p>77 built in, and any MCP server plugs straight in.</p>
+              </li>
+              <li class="feat rise" style="--i: 2">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-file-text" /></svg
+                ></span>
+                <h3>Office files</h3>
+                <p>Reads and writes Word, Excel, PowerPoint and PDF.</p>
+              </li>
+              <li class="feat rise" style="--i: 0">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-globe" /></svg
+                ></span>
+                <h3>Browser</h3>
+                <p>Its own browser, plus your Chrome tabs through the extension.</p>
+              </li>
+              <li class="feat rise" style="--i: 1">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-microphone" /></svg
+                ></span>
+                <h3>Voice</h3>
+                <p>Dictate, listen, or talk to it hands-free.</p>
+              </li>
+              <li class="feat rise" style="--i: 2">
+                <span class="tile__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-clock-counter-clockwise" /></svg
+                ></span>
+                <h3>Checkpoints</h3>
+                <p>Every change can be undone, down to a single file.</p>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
 
       <section class="say band grain" aria-labelledby="yours-title">
+        <span class="say__icon rise"
+          ><svg class="icon" aria-hidden="true">
+            <use href="../assets/img/icons.svg#i-shield-check" /></svg
+        ></span>
         <h2 id="yours-title" class="say__text rise">
-          No account. No analytics. With a local model, nothing has to leave your machine.
+          No account. No tracking. With a local model, nothing ever has to leave your machine.
         </h2>
         <p class="say__sub rise" style="--i: 1">
-          Commands run in the operating system’s sandbox. Keys stay in your keychain.
+          Commands run in your operating system’s sandbox, and API keys stay in your keychain.
         </p>
       </section>
 
@@ -480,11 +784,20 @@
                   decoding="async"
                 />
               </div>
-              <figcaption>Chrome · Edge · Brave</figcaption>
+              <figcaption>Chrome extension <span class="soon">Coming soon</span></figcaption>
             </figure>
-            <figure class="way way--phone rise">
+            <figure class="way way--phone-chat rise">
               <div class="way__pic">
                 <img
+                  class="only-light"
+                  src="../assets/img/shots/phone-chat-light.webp"
+                  width="800"
+                  height="1739"
+                  alt="The Mokun iPhone app with a drafted email"
+                  loading="lazy"
+                  decoding="async"
+                /><img
+                  class="only-dark"
                   src="../assets/img/shots/phone-chat-dark.webp"
                   width="800"
                   height="1739"
@@ -493,7 +806,7 @@
                   decoding="async"
                 />
               </div>
-              <figcaption>iPhone, paired with your computer</figcaption>
+              <figcaption>iPhone app <span class="soon">Coming soon</span></figcaption>
             </figure>
           </div>
         </div>
@@ -503,9 +816,9 @@
         <div class="shell narrow center">
           <h2 id="open-title" class="rise">Open source, Apache 2.0.</h2>
           <p class="lede rise" style="--i: 1">
-            The agent, the apps and the extension are on GitHub. It is also a harness:
+            The agent, the apps and the extension are all on GitHub. Developers get a harness too:
             <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> for other agents, and
-            your <code>AGENTS.md</code>, skills and Claude Code plugins as they are.
+            your <code>AGENTS.md</code>, skills and plugins, as they are.
           </p>
           <div class="ctas rise" style="--i: 2">
             <a class="btn btn--plain" href="https://github.com/mokun-app/mokun"
@@ -627,37 +940,36 @@
             <details>
               <summary>What hardware do I need?</summary>
               <p>
-                Models up to 14B fit on a 16 GB machine and handle chat, documents and small edits.
-                Agent work across a codebase holds up from a 30B-class model such as
-                Qwen3.6-35B-A3B, which wants about 32 GB of memory or VRAM at a 4- or 5-bit quant,
-                plus room for context. A small model still makes mistakes; in Code, Mokun calls a
-                fix done only when the build and tests pass.
+                A Mac with Apple silicon, or a Windows or Linux PC. For chat and documents, a small
+                model on a 16 GB machine does fine. For agent work across a whole codebase, a
+                30B-class model such as Qwen3.6-35B-A3B runs well with about 32 GB of memory or
+                VRAM. Or use a cloud model, and skip the GPU.
               </p>
             </details>
             <details>
-              <summary>Why not just the chat in LM Studio or Open WebUI?</summary>
+              <summary>Why not just use the chat in LM Studio or Open WebUI?</summary>
               <p>
-                Those run the model, and Mokun uses them as its server. It adds what a job needs:
-                your folders, a sandboxed shell, Office files, a browser, schedules, and checks
-                before done.
+                Keep them: Mokun uses them as its server. What it adds is everything real work needs
+                — your folders, a sandboxed shell, Office files, a browser, schedules, and a check
+                before anything is called done.
               </p>
             </details>
             <details>
               <summary>Does it work offline?</summary>
               <p>
                 Yes, with a local model. Document search, reading scans, dictation and read-aloud
-                use small models that come with the app. Web search and connectors stay off until
-                you switch them on.
+                all run on small models that ship with the app.
               </p>
             </details>
             <details>
               <summary>What does it cost?</summary>
               <p>
-                Nothing. A model on your machine costs the power it draws; a cloud model bills you
-                for what you use.
+                Nothing. Mokun is free and open source. A local model costs you electricity; a cloud
+                model bills you for what you use.
               </p>
             </details>
           </div>
+          <p class="works__fine">Logos are trademarks of their owners.</p>
         </div>
       </section>
     </main>
@@ -686,10 +998,10 @@
           <div>
             <h2>Product</h2>
             <ul>
-              <li><a href="#cache">The cache</a></li>
-              <li><a href="#work">What it does</a></li>
-              <li><a href="#sizes">Sized to the model</a></li>
-              <li><a href="#faq">Questions</a></li>
+              <li><a href="#modes">Product</a></li>
+              <li><a href="#cache">Local models</a></li>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#faq">FAQ</a></li>
               <li><a href="#download">Download</a></li>
             </ul>
           </div>

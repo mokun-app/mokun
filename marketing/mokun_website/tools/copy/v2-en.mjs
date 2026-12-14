@@ -1,50 +1,70 @@
-// Copy of the v2 landing page (one idea per screen, English only while it is a draft beside the
-// main page). Facts are read from the code like en.mjs; the cache demo's numbers are explained
-// in `cache.assume` and README.md.
+// Copy of the v2 landing page: one idea per screen, English only while it is a draft beside
+// the main page. Facts are read from the code like en.mjs; the cache demo's numbers are
+// explained in `cache.assume` and README.md.
 export default {
   lang: "en",
   title: "Mokun — an AI agent that fits on your own machine",
   description:
-    "Mokun is a free, open-source agent for chat, code and design on the model in your LM Studio, Ollama or llama.cpp. It keeps your server's cache warm across turns and sizes itself to the model. Cloud models work too.",
+    "Mokun is a free, open-source AI agent for chat, code and design, built around the model you already run in LM Studio, Ollama or llama.cpp. Cloud models work too.",
   nav: {
     links: [
-      ["#cache", "The cache"],
-      ["#work", "What it does"],
-      ["#sizes", "Sized to the model"],
-      ["#faq", "Questions"]
+      ["#modes", "Product"],
+      ["#cache", "Local models"],
+      ["#features", "Features"],
+      ["#faq", "FAQ"]
     ]
   },
   hero: {
-    kicker: "Open source · for local models",
-    title: "An AI agent that {mark} on your own machine.",
+    kicker: "Designed for your own machine",
+    // `{mark}` gets the hand-drawn stroke; `<br />` splits the lines.
+    title: "An AI agent that {mark}<br />on your own machine.",
     mark: "fits",
-    lede: "Chat, code and design on the model in your LM Studio, Ollama or llama.cpp. Cloud models work too.",
-    download: "Download free",
-    terms: "No account · Apache 2.0 · macOS, Windows, Linux"
+    lede: "Chat, code and design, powered by the model you already run in LM Studio, Ollama or llama.cpp. Cloud models work too.",
+    download: "Download for free",
+    github: "View on GitHub",
+    terms: "Free and open source · No account · macOS, Windows and Linux",
+    caption: "The real app. The people, files and numbers in it are made up."
   },
-  why: "Every turn, an agent sends your model the whole conversation again. On a cloud GPU that is cheap. On <em>yours</em>, it is the wait.",
-  cache: {
-    title: "Mokun keeps your cache warm.",
-    lede: "The start of every request stays the same, byte for byte, so your server only reads what is new. A test in Mokun’s CI fails the build if anything breaks that.",
-    turn: "Turn",
-    tokens: "tokens in the conversation",
-    cold: "When the start of the request changes",
-    warm: "With Mokun",
-    each: "this turn",
-    total: "waited so far",
-    slider: "Turn of the session",
-    assume:
-      "An example coding session: it starts at 8,000 tokens and grows by 1,200 a turn. Prefill at 680 tokens a second, measured with Qwen3.6-35B-A3B (Q8_0) in llama.cpp on an M4 Pro with 64 GB. Prefill gets slower as the context grows, so the real gap is wider."
+  works: {
+    label: "Works with",
+    // Local servers first; `icon` is a file in assets/img/providers/, or none.
+    items: [
+      ["LM Studio", "lmstudio"],
+      ["Ollama", "ollama"],
+      ["llama.cpp", "llamacpp"],
+      ["vLLM"],
+      ["oMLX"],
+      ["Splash"],
+      ["Jan"],
+      ["KoboldCpp"],
+      ["ChatGPT", "chatgpt"],
+      ["Anthropic", "anthropic"],
+      ["OpenAI", "openai"],
+      ["Gemini", "gemini"],
+      ["OpenRouter", "openrouter"],
+      ["DeepSeek", "deepseek"],
+      ["Mistral", "mistral"],
+      ["xAI", "xai"],
+      ["Groq", "groq"],
+      ["Moonshot", "moonshot"],
+      ["Z.AI", "zai"],
+      ["MiniMax", "minimax"],
+      ["Together", "together"],
+      ["Fireworks", "fireworks"],
+      ["Cerebras", "cerebras"],
+      ["Azure", "azure"]
+    ],
+    fine: "Logos are trademarks of their owners."
   },
-  work: {
-    title: "Hand it the work, get a file back.",
-    scenes: [
+  modes: {
+    title: "One app. Three ways to work.",
+    label: "Modes",
+    tabs: [
       {
         id: "chat",
         icon: "chat-circle",
         name: "Chat",
-        title: "Hand it the folder.",
-        text: "It reads PDFs, Office files, scans and web pages, and writes Word, Excel, PowerPoint and PDF.",
+        line: "Hand it a folder of PDFs, spreadsheets or scans. Get back a Word file, a sheet or a deck.",
         shot: "receipts",
         alt: "Mokun sorting 52 receipt files into five tax categories with counts and totals, and naming the five files that need a person"
       },
@@ -52,8 +72,7 @@ export default {
         id: "code",
         icon: "code",
         name: "Code",
-        title: "Done means the tests passed.",
-        text: "It edits your project, runs the build and the tests in a sandbox, and calls a fix done only when they pass. Every change can be rewound.",
+        line: "It edits your project, runs the build and the tests in a sandbox, and only calls a fix done once they pass.",
         shot: "code",
         alt: "Mokun’s answer to a checkout bug: the cause, the three changed files, the new code and the two checks it ran"
       },
@@ -61,56 +80,109 @@ export default {
         id: "design",
         icon: "palette",
         name: "Design",
-        title: "Slides you can point at.",
-        text: "Decks, pages and dashboards beside the chat, from 147 templates or your own design system. Export to PowerPoint or PDF.",
+        line: "Slides, landing pages and dashboards take shape next to the chat. Point at something to change it.",
         templates: [
           ["html-ppt-taste-editorial", "Editorial slides template"],
           ["finance-report", "Financial report template"],
-          ["magazine-poster", "Magazine poster template"]
-        ],
-        caption: "Templates from the open-source OpenDesign project."
+          ["magazine-poster", "Magazine poster template"],
+          ["meeting-notes", "Meeting notes template"],
+          ["invoice", "Invoice template"],
+          ["mobile-app", "Phone screen template"]
+        ]
       }
-    ],
-    more: "Automations run any of it on a schedule, or when a file lands in a folder."
+    ]
   },
-  sizes: {
-    title: "Same agent, sized to the model.",
-    lede: "Mokun tells a small local model from a big one and from a cloud model, and changes how it works with each.",
-    columns: ["Small local model", "Big local model", "Cloud model"],
-    rows: [
-      ["Guidance", "Close: it corrects slips and steps in when they repeat", "Light", "Light"],
+  cache: {
+    title: "Your model only reads what’s new.",
+    text: [
+      "Before a model can answer, it has to read the whole conversation. Your server can skip everything it has already read, but only if the conversation starts exactly the same way as last time. Change a single character near the top, and it reads the lot again.",
+      "Mokun keeps that start identical, turn after turn. So each reply costs seconds instead of minutes."
+    ],
+    turn: "Turn",
+    tokens: "tokens of conversation",
+    cold: "If the start changes",
+    warm: "With Mokun",
+    each: "this turn",
+    total: "waiting so far",
+    slider: "Turn of the session",
+    assume:
+      "An example coding session that starts at 8,000 tokens and grows by 1,200 per turn, at 680 tokens a second of prompt processing — what we measured for Qwen3.6-35B-A3B (Q8_0) in llama.cpp on an M4 Pro with 64 GB. Processing slows down as the context grows, so the real gap is wider."
+  },
+  tuned: {
+    title: "Tuned and tested on local models.",
+    lede: "Mokun is built and tested with models like Qwen 3.6 and Gemma 4, so the model on your machine can use every tool, not just chat.",
+    items: [
       [
-        "Tool calls",
-        "Strict schemas your server holds to with a grammar",
-        "Strict schemas your server holds to with a grammar",
-        "The provider’s own"
+        "hard-drives",
+        "Finds your server",
+        "LM Studio, Ollama, llama.cpp, vLLM, Splash, Jan and KoboldCpp are picked up automatically, along with the context length you actually loaded. oMLX and any other OpenAI-compatible server connect with one address."
       ],
       [
-        "Conversation in each request",
-        "The last 30 messages, so the window doesn’t overflow",
-        "As much as the window holds",
-        "As much as the window holds"
+        "check-circle",
+        "Tool calls that hold",
+        "On a local server, every tool call follows a strict schema that your server enforces. If a model keeps fumbling, Mokun moves it to an even stricter format."
+      ],
+      [
+        "gauge",
+        "Sized to the model",
+        "Smaller models get closer guidance and more checks; bigger ones get room to work. Sampling settings come straight from each model’s card."
       ]
-    ],
-    fine: "Small means up to 14B, or 14B active for a mixture of experts. Known models come from Mokun’s model catalog, others are read from their name, and you can set it per model.",
-    finds:
-      "It finds LM Studio, Ollama, llama.cpp, vLLM, Jan, KoboldCpp, GPT4All and text-generation-webui by itself and reads the context you actually loaded. Or use a key for any of 27 provider types, any OpenAI-compatible server, or your ChatGPT plan."
+    ]
+  },
+  features: {
+    title: "Everything else you’d want.",
+    big: {
+      icon: "lightning",
+      name: "Automations",
+      text: "Run any job on a schedule, or whenever a file lands in a folder. A dry run shows you what it would change first.",
+      shot: "automation",
+      alt: "An automation called Monday orders, set for Mondays at 8:00 AM, with its instructions"
+    },
+    items: [
+      ["folders", "Projects", "Instructions, files and chats for one job, kept together."],
+      ["brain", "Memory", "It remembers what you ask it to — on your disk."],
+      [
+        "tree-structure",
+        "Whiteboard",
+        "Diagrams, flows and sticky notes on a board you both edit."
+      ],
+      [
+        "puzzle-piece",
+        "Skills",
+        "Claude Code skills and plugins work as they are. Add more from a GitHub link."
+      ],
+      ["plug", "Connectors", "77 built in, and any MCP server plugs straight in."],
+      ["file-text", "Office files", "Reads and writes Word, Excel, PowerPoint and PDF."],
+      ["globe", "Browser", "Its own browser, plus your Chrome tabs through the extension."],
+      ["microphone", "Voice", "Dictate, listen, or talk to it hands-free."],
+      [
+        "clock-counter-clockwise",
+        "Checkpoints",
+        "Every change can be undone, down to a single file."
+      ]
+    ]
   },
   yours: {
-    title: "No account. No analytics. With a local model, nothing has to leave your machine.",
-    text: "Commands run in the operating system’s sandbox. Keys stay in your keychain."
+    title: "No account. No tracking. With a local model, nothing ever has to leave your machine.",
+    text: "Commands run in your operating system’s sandbox, and API keys stay in your keychain."
   },
   ways: {
     title: "On your desk, in your browser, on your phone.",
+    soon: "Coming soon",
     items: [
-      ["quotes", "macOS · Windows · Linux", "Mokun comparing three laptop quotes on the desktop"],
-      ["extension", "Chrome · Edge · Brave", "The Mokun extension asking which tabs it may use"],
-      ["phone", "iPhone, paired with your computer", "The Mokun iPhone app with a drafted email"]
+      [
+        "quotes",
+        "macOS · Windows · Linux",
+        "Mokun comparing three laptop quotes on the desktop",
+        false
+      ],
+      ["extension", "Chrome extension", "The Mokun extension asking which tabs it may use", true],
+      ["phone-chat", "iPhone app", "The Mokun iPhone app with a drafted email", true]
     ]
   },
   open: {
     title: "Open source, Apache 2.0.",
-    text: "The agent, the apps and the extension are on GitHub. It is also a harness: <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> for other agents, and your <code>AGENTS.md</code>, skills and Claude Code plugins as they are.",
+    text: "The agent, the apps and the extension are all on GitHub. Developers get a harness too: <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> for other agents, and your <code>AGENTS.md</code>, skills and plugins, as they are.",
     repo: "Source on GitHub"
   },
   faq: {
@@ -118,19 +190,19 @@ export default {
     items: [
       [
         "What hardware do I need?",
-        "Models up to 14B fit on a 16 GB machine and handle chat, documents and small edits. Agent work across a codebase holds up from a 30B-class model such as Qwen3.6-35B-A3B, which wants about 32 GB of memory or VRAM at a 4- or 5-bit quant, plus room for context. A small model still makes mistakes; in Code, Mokun calls a fix done only when the build and tests pass."
+        "A Mac with Apple silicon, or a Windows or Linux PC. For chat and documents, a small model on a 16 GB machine does fine. For agent work across a whole codebase, a 30B-class model such as Qwen3.6-35B-A3B runs well with about 32 GB of memory or VRAM. Or use a cloud model, and skip the GPU."
       ],
       [
-        "Why not just the chat in LM Studio or Open WebUI?",
-        "Those run the model, and Mokun uses them as its server. It adds what a job needs: your folders, a sandboxed shell, Office files, a browser, schedules, and checks before done."
+        "Why not just use the chat in LM Studio or Open WebUI?",
+        "Keep them: Mokun uses them as its server. What it adds is everything real work needs — your folders, a sandboxed shell, Office files, a browser, schedules, and a check before anything is called done."
       ],
       [
         "Does it work offline?",
-        "Yes, with a local model. Document search, reading scans, dictation and read-aloud use small models that come with the app. Web search and connectors stay off until you switch them on."
+        "Yes, with a local model. Document search, reading scans, dictation and read-aloud all run on small models that ship with the app."
       ],
       [
         "What does it cost?",
-        "Nothing. A model on your machine costs the power it draws; a cloud model bills you for what you use."
+        "Nothing. Mokun is free and open source. A local model costs you electricity; a cloud model bills you for what you use."
       ]
     ]
   },

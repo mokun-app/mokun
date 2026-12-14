@@ -18,9 +18,10 @@ what other agent sites do and what this page takes from them.
 
 ## The v2 draft
 
-`v2/` is a second landing page to compare with the main one: one idea per screen, a cache demo
-with a turn slider, a table of how Mokun works with small local, big local and cloud models, and a
-sticky download bar. English only, `noindex`, not in the sitemap. Its words are in
+`v2/` is a second landing page to compare with the main one: one idea per screen, a "Works with"
+belt of providers, a Chat / Code / Design switch with one big picture each, a cache demo with a
+turn slider, three tiles on what makes local models work, one big automation card and a sheet of
+smaller features, and a sticky download bar. English only, `noindex`, not in the sitemap. Its words are in
 `tools/copy/v2-en.mjs`, its build in `tools/build-v2.mjs` (`node
 marketing/mokun_website/tools/build-v2.mjs`), its own styles and script in `v2/v2.css` and
 `v2/v2.js` on top of the shared ones. The cache demo's numbers: an example session (8,000 tokens,
@@ -75,7 +76,9 @@ assets/
                          system setting), the landing page and the legal pages
   js/site.js             theme switch, header rule, rise on scroll, platform tabs, downloads
   fonts/                 TeX Gyre Pagella (Latin subset) + Geist, with NOTICE.txt
-  icons/                 the Phosphor SVG sources the pages use (MIT)
+  icons/                 the Phosphor SVG sources the pages use (MIT); the newer ones are cut from
+                         the Phosphor font the apps ship (tools/phosphor-from-font.mjs)
+  img/providers/         provider marks for the "Works with" belt on v2
   img/icons.svg          sprite built from icons/ by tools/build-icons.mjs
   img/hand/              the brand drawings: app-icon.svg, cup.svg, wordmark.svg (Fraunces Soft as
                          outlines) and the sub-agents' cups; the installer and the disk image use
@@ -94,24 +97,26 @@ research-notes.md        what other AI agent sites do, with sources
 The page reads fully without JavaScript (light theme, the macOS screen in the platform switch, the
 tour as a link to the video file); the script adds the theme switch, the rise animation, the tour
 player, the platform tabs (opened on the visitor's own system), the share sheet and the release
-lookup. Every motion stops under `prefers-reduced-motion`, and the tour only plays when pressed.
+lookup. Every motion stops under `prefers-reduced-motion`; the tour then stays on its first frame
+with controls, as it does under Save-Data.
 
 ## Video
 
-The hero shows the promo tour from `marketing/promo-video/` (English in both languages): a poster
-and a play button, the 16:9 cut on wide screens and the vertical cut on phones. The files here are
-web encodes of the rendered cuts:
+The hero shows the promo tour from `marketing/promo-video/` (English in both languages) as a silent
+loop without controls: the 16:9 cut on wide screens, the vertical cut on phones, played only while
+it is on screen (`tourVideo` in `tools/page-chrome.mjs`, the player in `assets/js/site.js`). The
+files here are web encodes of the rendered cuts, without sound, streamed as they play (faststart):
 
 ```bash
 cd marketing
-ffmpeg -i promo-video/out/mokun-promo.mp4 -vf scale=1280:-2 -c:v libx264 -preset slow -crf 25 \
-  -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart mokun_website/assets/video/promo.mp4
-ffmpeg -i promo-video/out/mokun-promo-short.mp4 -vf scale=720:-2 -c:v libx264 -preset slow -crf 25 \
-  -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart mokun_website/assets/video/promo-tall.mp4
+ffmpeg -i promo-video/out/mokun-promo.mp4 -an -vf scale=1280:-2 -c:v libx264 -preset slow -crf 27 \
+  -pix_fmt yuv420p -movflags +faststart mokun_website/assets/video/promo.mp4
+ffmpeg -i promo-video/out/mokun-promo-short.mp4 -an -vf scale=720:-2 -c:v libx264 -preset slow -crf 27 \
+  -pix_fmt yuv420p -movflags +faststart mokun_website/assets/video/promo-tall.mp4
 ```
 
-The posters are the "Built for local models" frame of each cut (28.5 s of the main cut, 16 s of
-the short one) as WebP.
+The posters are each cut's first frame as WebP, so the loop starts without a jump; they sit
+behind the video until its first frame arrives.
 
 ## Screenshots
 
@@ -137,7 +142,8 @@ also helps run a linen shop.
   a temporary XCTest (a `UIWindow` in the test host's window scene, seeded with an invented
   `CompanionState`, `drawHierarchy` to PNG, run with `-testLanguage de` for the German set),
   then converted to WebP. The test is not kept in the repo; redo it the same way when the phone
-  UI changes. There is no light phone shot yet.
+  UI changes. The light shot (`phone-chat-light.webp`, English only) was made the same way with
+  `overrideUserInterfaceStyle = .light`; the German page keeps the dark one until it has its own.
 
 ```bash
 npm --prefix apps/tauri-gui run dev                                  # one shell

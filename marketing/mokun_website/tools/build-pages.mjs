@@ -2,7 +2,7 @@
 // de/index.html (German). The copy lives in tools/copy/<lang>.mjs; edit it there and run
 //   node marketing/mokun_website/tools/build-pages.mjs
 // The written pages are plain static HTML; nothing is built at request time.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import * as prettier from "prettier";
 import sharp from "sharp";
 import { dirname, join } from "node:path";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import en from "./copy/en.mjs";
 import de from "./copy/de.mjs";
 import { SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
-import { siteHead, siteHeader, siteFooter } from "./page-chrome.mjs";
+import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -124,17 +124,7 @@ async function render({ copy: c, base, suffix, other }) {
     .map((line) => `<span class="line">${line}</span>`)
     .join(" ");
 
-  // The tour: a poster and a play button, so nothing moves until the visitor asks for it.
-  // Phones get the vertical cut. Without JavaScript the button is a link to the video file.
-  const poster = await size("assets/video/promo-poster.webp");
-  const tallPoster = await size("assets/video/promo-tall-poster.webp");
-  const tour = `<div class="tour frame" data-tour data-wide="${base}assets/video/promo.mp4" data-tall="${base}assets/video/promo-tall.mp4">
-            <picture>
-              <source media="(max-width: 640px)" srcset="${base}assets/video/promo-tall-poster.webp" width="${tallPoster.width}" height="${tallPoster.height}" />
-              <img src="${base}assets/video/promo-poster.webp" width="${poster.width}" height="${poster.height}" alt="${esc(c.hero.posterAlt)}" fetchpriority="high" />
-            </picture>
-            <a class="tour__play" href="${base}assets/video/promo.mp4" data-tour-play><span class="visually-hidden">${c.hero.play}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg></a>
-          </div>`;
+  const tour = tourVideo(base, c.hero.video);
 
   const facts = (items) =>
     items
@@ -340,7 +330,15 @@ async function render({ copy: c, base, suffix, other }) {
               <figcaption>${c.devices.browser[0]}</figcaption>
             </figure>
             <figure class="devices__phone rise" style="--i: 2">
-              ${await img(`assets/img/shots/phone-chat-dark${suffix}.webp`, c.devices.phone[1], 'loading="lazy" decoding="async"')}
+              ${
+                existsSync(join(root, `assets/img/shots/phone-chat-light${suffix}.webp`))
+                  ? await screen("phone-chat", c.devices.phone[1])
+                  : await img(
+                      `assets/img/shots/phone-chat-dark${suffix}.webp`,
+                      c.devices.phone[1],
+                      'loading="lazy" decoding="async"'
+                    )
+              }
               <figcaption>${c.devices.phone[0]}</figcaption>
             </figure>
           </div>
