@@ -16,6 +16,18 @@ same as the Windows installer (`apps/tauri-gui/installer/setup/ui/`) and the Mac
 (`packages/swift-gui/dmg/`). `design-spec.md` has the rules and the story; `research-notes.md`
 what other agent sites do and what this page takes from them.
 
+## The v2 draft
+
+`v2/` is a second landing page to compare with the main one: one idea per screen, a cache demo
+with a turn slider, a table of how Mokun works with small local, big local and cloud models, and a
+sticky download bar. English only, `noindex`, not in the sitemap. Its words are in
+`tools/copy/v2-en.mjs`, its build in `tools/build-v2.mjs` (`node
+marketing/mokun_website/tools/build-v2.mjs`), its own styles and script in `v2/v2.css` and
+`v2/v2.js` on top of the shared ones. The cache demo's numbers: an example session (8,000 tokens,
+plus 1,200 a turn) and 680 tokens/s prefill, measured with Qwen3.6-35B-A3B Q8_0 in llama.cpp on an
+M4 Pro 64 GB; the page says so under the demo. When one version wins, fold it into
+`build-pages.mjs` and delete the other.
+
 ## Editing the landing page
 
 Both languages come from one template so they cannot drift apart. Change the words in
