@@ -16,16 +16,14 @@ jobs:
   build:
     runs-on: macos-26
     env:
-      # Keep the marketing version Apple-compatible while making every build
-      # uniquely identifiable in both the bundle and the artifact name.
-      MOKUN_BASE_VERSION: "3.0"
       MOKUN_BUILD_HASH: ${{ github.sha }}
-      MOKUN_BUILD_NUMBER: ${{ github.run_number }}
     steps:
+      # The build number counts the commits on HEAD: full history, no file contents.
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -42,6 +40,14 @@ jobs:
       - name: Bundle runtime into the app resources
         run: ./scripts/bundle-runtime.sh --skip-install
 
+      # Version from the root package.json (scripts/release/version.mjs),
+      # build number from scripts/release/build-number.mjs.
+      - name: Read version and build number
+        run: |
+          set -euo pipefail
+          echo "MOKUN_VERSION=$(node scripts/release/version.mjs check)" >> "$GITHUB_ENV"
+          echo "MOKUN_BUILD_NUMBER=$(node scripts/release/build-number.mjs)" >> "$GITHUB_ENV"
+
       - name: Build Mokun.app
         working-directory: packages/swift-gui
         run: |
@@ -52,7 +58,7 @@ jobs:
             -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/mokun-derived-data" \
             -skipPackagePluginValidation \
-            MARKETING_VERSION="${MOKUN_BASE_VERSION}.${MOKUN_BUILD_NUMBER}" \
+            MARKETING_VERSION="${MOKUN_VERSION}" \
             CURRENT_PROJECT_VERSION="${MOKUN_BUILD_NUMBER}" \
             MOKUN_BUILD_HASH="${MOKUN_BUILD_HASH}" \
             CODE_SIGNING_ALLOWED=NO \
@@ -65,7 +71,7 @@ jobs:
           set -euo pipefail
           APP_PATH="$RUNNER_TEMP/mokun-derived-data/Build/Products/Release/Mokun.app"
           test -d "$APP_PATH"
-          STEM="Mokun-${MOKUN_BASE_VERSION}.${MOKUN_BUILD_NUMBER}-${MOKUN_BUILD_HASH:0:8}"
+          STEM="Mokun-${MOKUN_VERSION}-${MOKUN_BUILD_NUMBER}-${MOKUN_BUILD_HASH:0:8}"
           mkdir -p dist-mac
           ditto -c -k --keepParent "$APP_PATH" "dist-mac/$STEM.app.zip"
           ./scripts/build-dmg.sh --app "$APP_PATH" --out "dist-mac/$STEM.dmg"
@@ -75,7 +81,7 @@ jobs:
       - name: Upload Mokun.app and disk image
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Mokun-${{ env.MOKUN_BASE_VERSION }}.${{ env.MOKUN_BUILD_NUMBER }}-${{ github.sha }}
+          name: Mokun-${{ env.MOKUN_VERSION }}-${{ env.MOKUN_BUILD_NUMBER }}-${{ github.sha }}
           path: dist-mac/*
           if-no-files-found: error
           retention-days: 30

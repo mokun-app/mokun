@@ -121,6 +121,7 @@ Do not mint a parallel quality plane. Extend these owners:
 | Brands / surfaces / planes | `agent/orchestrator/phases/outcome-brand.test.ts` (`CompletedTurn` only via `completeTurn`), `agent/intervention-surface.inventory.test.ts` (guard ids + RecoveryMode kinds), `agent/orchestrator/phases/finalize-turn-qa-gate.test.ts` (only fact checks hold Done), `agent/assistant-self-intent.inventory.test.ts`, `agent/chat-wire-vocabulary.inventory.test.ts`, `agent/serving-class-remainder.inventory.test.ts`, `agent/policy/guard-registry.test.ts`, `tools/builtin-dispatch.inventory.test.ts`, `tools/tool-effects.test.ts` |
 | Type-aware promise rules | `npm run lint:type-aware:ratchet` |
 | Critical coverage no-regression | `npm run test:coverage:ratchet` |
+| One release version in every manifest, lockfile, crate and Xcode project | `scripts/release/version.inventory.test.mjs` (change it only with `node scripts/release/version.mjs set …`) |
 | Docs links + platform/protocol claims | `scripts/release/docs-truth.inventory.test.mjs` |
 | No new open direct dep ranges | `npm run deps:open-range:ratchet` (exact-pin conversion: Bundle Freshness tracker) |
 | Parallel-plane twins | `agent/parallel-plane-inventory.test.ts` |

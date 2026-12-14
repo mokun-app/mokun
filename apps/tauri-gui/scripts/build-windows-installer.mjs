@@ -16,7 +16,7 @@
  *                              updates stay off.
  *   MOKUN_RELEASE_PUBLIC_KEY   its public half, compiled into shell and setup.
  *   MOKUN_UPDATE_FEED          feed base URL written into fresh installs.
- *   MOKUN_BUILD_NUMBER         overrides the build number (default: commits on HEAD).
+ *   MOKUN_BUILD_NUMBER         overrides the build number (`scripts/release/build-number.mjs`).
  *   MOKUN_TARGET               Rust target triple (default: the host's); another
  *                              architecture cross-compiles shell and setup.
  *
@@ -27,6 +27,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildNumber } from "../../../scripts/release/build-number.mjs";
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_ROOT = path.resolve(APP_DIR, "../..");
@@ -72,7 +73,7 @@ function main() {
     readFileSync(path.join(SHELL_DIR, "tauri.release.conf.json"), "utf8")
   );
   const version = config.version;
-  const build = process.env.MOKUN_BUILD_NUMBER || git(["rev-list", "--count", "HEAD"]);
+  const build = buildNumber();
   const commit = git(["rev-parse", "--short=12", "HEAD"]);
   const host = hostTarget();
   const target = process.env.MOKUN_TARGET || host;
