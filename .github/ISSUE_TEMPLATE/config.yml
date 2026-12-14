@@ -1,5 +1,11 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
     url: https://github.com/mokun-app/mokun/security/advisories/new
     about: Please report security problems privately, not as a public issue. See SECURITY.md.
+  - name: Ask a question
+    url: https://github.com/mokun-app/mokun/discussions/categories/q-a
+    about: Setup, models, hardware, "how do I…" — answered in Discussions.
+  - name: Share an idea
+    url: https://github.com/mokun-app/mokun/discussions/categories/ideas
+    about: Talk a feature through before it becomes a request.

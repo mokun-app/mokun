@@ -15,3 +15,8 @@
 
 # Security policy
 /SECURITY.md                               @Schneckenhausmann
+
+# License, trademark and conduct policy
+/LICENSE                                   @Schneckenhausmann
+/TRADEMARKS.md                             @Schneckenhausmann
+/CODE_OF_CONDUCT.md                        @Schneckenhausmann

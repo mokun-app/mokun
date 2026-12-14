@@ -1,0 +1,112 @@
+name: Bug report
+description: Mokun is running, but something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. The app does not install or start at all? Use the **Install or first start** form instead.
+        A security problem? Please report it privately: see SECURITY.md.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what did Mokun do? If the agent misbehaved, paste your prompt and describe what it did.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: As few steps as possible. Does it happen every time, or only sometimes?
+      placeholder: |
+        1. Open a folder in Code mode
+        2. Ask "…"
+        3. …
+
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client
+      options:
+        - Mac app
+        - Windows app
+        - Linux app
+        - iPhone Companion
+        - CLI / headless (mokun exec, mokun mcp)
+        - Browser extension
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Mokun version
+      description: "Mac: Mokun menu → About Mokun. Windows / Linux: Help → About Mokun. Built from source: the commit (`git rev-parse --short HEAD`)."
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and hardware
+      placeholder: macOS 26.1, M4 Pro, 48 GB · Windows 11 24H2, RTX 4070 · Ubuntu 26.04, 32 GB
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Model and provider
+      description: Which model ran, and where. For local models, the quantization helps too.
+      placeholder: Qwen 3.6 35B-A3B Q4_K_M on llama.cpp · gpt-oss 20B on Ollama · a hosted API
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Code
+        - Chat
+        - Design
+        - Not mode-specific (settings, install, window, …)
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Runtime log
+      description: |
+        The last lines around the problem, from:
+        - Mac: `~/Library/Application Support/mokun/logs/runtime.log`
+        - Windows: `%APPDATA%\mokun\logs\runtime.log`
+        - Linux: `~/.config/mokun/logs/runtime.log`
+
+        **Read it before pasting.** Logs can contain file paths, file names and parts of your chats. Remove anything private, and never paste API keys.
+      render: text
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots or screen recordings help a lot for UI problems. Settings you changed from the defaults (approval mode, shell sandbox, network access) matter for agent problems.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: The report contains no API keys, passwords or private data.
+          required: true

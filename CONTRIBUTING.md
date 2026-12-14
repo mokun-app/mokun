@@ -1,91 +1,110 @@
 # Contributing to Mokun
 
-Thanks for taking an interest. Mokun is a **local-LLM-first** coding harness: a Node.js runtime with a native macOS SwiftUI app, an iPhone Companion, and a Tauri client for Linux/Windows. Product docs start at [`docs/Home.md`](docs/Home.md). Design rules for agents and humans live in [`AGENTS.md`](AGENTS.md) — read that before growing the orchestrator or adding tools.
+Thanks for taking an interest. Mokun is an AI workspace built for local models: a Node.js runtime with a native macOS app, an iPhone Companion, and a Tauri client for Linux and Windows. Product docs start at [`docs/Home.md`](docs/Home.md).
 
-## Prerequisites
+By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-- macOS Tahoe 26+ / Apple Silicon and Xcode 26+ (Swift 6) for the Mac app and Companion
-- Node.js — exactly the release the app bundles (see [`.nvmrc`](.nvmrc); `nvm install` picks it up, npm warns on any other version)
-- Ripgrep (`brew install ripgrep`); for a full app bundle also `ast-grep` — `bundle-runtime.sh` fails without them (`cmake` optional, for the bundled whisper.cpp)
-- For the Tauri client: a Rust toolchain (and the WebKitGTK build dependencies on Linux)
+## Ways to help
 
-## Build & test
+| You want to…                          | Go to                                                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Ask a question or share a setup       | [Discussions](https://github.com/mokun-app/mokun/discussions)                                                                      |
+| Report a bug or a failed install      | [New issue](https://github.com/mokun-app/mokun/issues/new/choose) — the form asks for what we need                                 |
+| Suggest a feature                     | [Ideas](https://github.com/mokun-app/mokun/discussions/categories/ideas) to talk it through, a feature request once it is concrete |
+| Report a security problem             | **privately**, see [SECURITY.md](SECURITY.md) — never in a public issue                                                            |
+| Fix a bug, improve docs, translate UI | a pull request — read on                                                                                                           |
+
+Reports that say which model, which provider and which hardware were involved are the most useful: Mokun behaves very differently on a 4B local model than on a hosted one.
+
+## Before you start a pull request
+
+- **Small fixes** (typos, docs, an obvious bug with a test): just open the PR.
+- **Anything larger** — a new tool, a new setting, a change to the agent loop, a new dependency, a UI redesign: open an issue or an Ideas discussion first. Mokun has strong design rules (below), and agreeing on the approach saves you a rewrite.
+- Look for issues labeled [`good first issue`](https://github.com/mokun-app/mokun/labels/good%20first%20issue) or [`help wanted`](https://github.com/mokun-app/mokun/labels/help%20wanted) if you want a starting point.
+
+## Development setup
+
+What you need depends on the part you work on:
+
+| Part                                      | Needs                                                                                    |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Runtime, CLI, docs (any OS)               | Node.js — exactly the release in [`.nvmrc`](.nvmrc) (`nvm install` picks it up), ripgrep |
+| macOS app, iPhone Companion               | macOS Tahoe 26+ on Apple Silicon, Xcode 26+, `ast-grep` for the app bundle               |
+| Linux / Windows client (`apps/tauri-gui`) | a Rust toolchain, plus WebKitGTK build dependencies on Linux                             |
+| Browser extension                         | Node.js only                                                                             |
 
 ```bash
+git clone https://github.com/mokun-app/mokun.git
+cd mokun
 npm install
 npm run build
-npm run typecheck
-npm test
 ```
 
-Release-readiness equivalents:
+Running each client, the package build order and the Swift and Tauri details are in [Development](docs/Development.md). Do **not** interrupt `npm ci` inside `scripts/bundle-runtime.sh`.
+
+## Design rules
+
+Read [AGENTS.md](AGENTS.md) before changing the runtime. It is written for humans and coding agents alike, and it is the rulebook reviewers apply. The short version:
+
+- **Mechanisms, not patches.** If a bug has the same shape as an earlier one, extend the owner of that class of problem instead of adding another special case. [`docs/Code-Map.md`](docs/Code-Map.md) says which module owns what.
+- **Business logic lives in `packages/runtime`.** Every client (Swift, iOS, Tauri) is presentation and API client only.
+- **One harness for every language.** No word lists of English (or German, or any language) in decisions — see AGENTS.md for what to use instead.
+- **Small files and functions** (≤ 400 lines per module, ≤ 80 per function as a target).
+- **Visible UI** follows [`docs/GUI-Design-Rules.md`](docs/GUI-Design-Rules.md); the Mac app is the model the Linux / Windows client follows.
+- Subfolders carry their own `AGENTS.md` (tools, orchestrator, Swift GUI, …); read the one for the folder you edit.
+
+## Tests and checks
+
+Before you push, run:
 
 ```bash
-npm run check                    # canonical Node gate (lint, format, typecheck, vitest)
-npm run release:prepare          # full Node release pipeline + quality artifact
-npm run release:swift:ci         # macOS Mokun + MokunGUIKit + Companion tests (requires Xcode)
-npm run release:ci:gates         # required vs observe-only gate report → artifacts/ci-gates.json
-npm run lint:type-aware:ratchet  # type-aware ESLint; fails only on growth of ratcheted rules
-npm run test:coverage:ratchet    # critical policy coverage no-regression
-npm run deps:open-range:ratchet  # no newly added direct dep may use ^/~ open ranges
+npm run verify:ci
 ```
 
-`npm run release:prepare` also runs the type-aware lint, open-range and critical-coverage ratchets before the quality evidence artifact.
+It runs what CI fails on — typecheck, lint, format, the repo-wide ratchet tests and the tests related to your change — in a few minutes instead of CI's ~45. Format your changed files with `npx prettier --write <files>`.
 
-Public contract, setting, or schema changes should update the matching public docs, or note `docs: n/a` with a one-line rationale in the PR/commit body.
+Add or change tests along with the code: pure functions and policy modules always get them. A test calls the real code with realistic inputs and asserts on its output.
 
-macOS app:
+For client changes also build the client you touched: Xcode for `packages/swift-gui` and `packages/ios-gui`; `npm run tauri:typecheck && npm run tauri:test` for the Tauri client (`tauri:native:check`, `tauri:native:lint`, `tauri:native:test` for `src-tauri/`); `npm run ext:typecheck && npm run ext:test` for the browser extension.
+
+### No personal data in the repository
+
+Test fixtures, screenshots, docs examples and replay traces use **invented** content: made-up names, paths, e-mail addresses on `example.com`, documents and conversations. Never paste excerpts of real chats, logs, memories or your own files — not even "anonymized" ones. Whatever lands in git history stays there. A ratchet catches e-mail addresses and home folders; names and prose are on you.
+
+Never commit secrets, `.env` files or API keys. Keys belong in the OS keychain, set through the app.
+
+## Commits and pull requests
+
+- **One concern per pull request.** A Settings tweak and a harness change are two PRs.
+- **Commit messages** are in English: a subject of at most 72 characters that names the area and says what changed in the imperative (`kv: write steer notes append-only into history`), then a short body with the why and what you checked. Use the same style for the PR title.
+- A change to a public contract, setting or schema updates the matching docs, or says `docs: n/a` with a one-line reason in the PR description.
+- Visible UI changes come with screenshots (light and dark mode), made with invented data.
+- Keep the PR description honest about what you did **not** test, for example "built on Linux only, Mac app untested".
+
+### Sign your commits (DCO)
+
+Mokun uses the [Developer Certificate of Origin](https://developercertificate.org/) instead of a CLA. By signing off you state that you wrote the change or have the right to submit it under the project's license. Add the sign-off with `-s`:
 
 ```bash
-npm run build                             # a Debug build runs the repo's packages/cli/dist
-open packages/swift-gui/Mokun.xcodeproj   # Cmd+R
-./scripts/bundle-runtime.sh               # Release builds: bundle first (--skip-install after deps exist)
+git commit -s -m "docs: fix the Ollama base URL in the quick start"
 ```
 
-Do **not** interrupt `npm ci` inside the bundler.
+This appends `Signed-off-by: Your Name <you@example.com>` with your Git name and e-mail; the e-mail must match the commit author. A check on every pull request looks for it. Forgot it? `git commit --amend -s` for the last commit, or `git rebase --signoff main` for all of them, then force-push your branch.
 
-Tauri client (Linux/Windows):
+### AI-assisted contributions
 
-```bash
-npm run tauri:sidecar:stage && npm run tauri:native:dev
-npm run tauri:typecheck && npm run tauri:test
-```
+You are welcome to use coding agents — Mokun is one, and AGENTS.md exists so they follow the rules. You stay the author: read and understand every line, run the checks yourself, and say in the PR description which tool you used and for what. Pull requests that look generated and unreviewed (failing checks, invented APIs, unrelated churn) get closed.
 
-Details: [`docs/Development.md`](docs/Development.md).
+### Review
 
-## Where code goes
+Mokun is maintained by a very small team, so a review can take a few days. CI has to be green before a review starts. Expect questions about which owner you extended and why; that is the design rule above at work, not a judgment of your code.
 
-| Area                                                   | Package                                                                     |
-| ------------------------------------------------------ | --------------------------------------------------------------------------- |
-| Agent loop, tools, IPC, memory                         | `packages/runtime`                                                          |
-| CLI / GUI server composition                           | `packages/cli`                                                              |
-| Shared config/paths                                    | `packages/core`                                                             |
-| macOS UI                                               | `packages/swift-gui`                                                        |
-| iPhone Companion                                       | `packages/ios-gui`                                                          |
-| Shared Swift presentation helpers                      | `packages/MokunGUIKit`                                                      |
-| macOS platform helper (OCR, PDF, transcription)        | `packages/platform-helper`                                                  |
-| Linux/Windows client (React + Rust shell)              | `apps/tauri-gui`                                                            |
-| Chrome / Edge / Brave extension for the `browser` tool | `apps/browser-extension` (`npm run ext:typecheck`, `ext:test`, `ext:build`) |
+## Translations
 
-Business logic stays in **runtime**. Every client (Swift, iOS, Tauri) is presentation + API client only. Inside runtime use **relative** imports — never `@mokun/runtime` from within runtime.
+UI strings live in String Catalogs (Mac, iPhone), the Tauri sections and the runtime display catalog. Each language has a glossary in `contracts/l10n-glossary/` that fixes the key terms. [Localization](docs/Localization.md) explains how to fix a translation or add a language.
 
-## Harness rules (short)
+## License and trademarks
 
-- Prefer **mechanisms over patches** (planes in `agent/airlock/`, `agent/policy/`, `agent/evidence/`, …) — see AGENTS.md.
-- New tools need definition, handler, dispatch, effects/risk rows, a chat catalog group for chat tools (the chat surface is fixed — no intent router), plus presentation labels/icons. Full checklist: `packages/runtime/src/tools/AGENTS.md` (“New agent tool”).
-- Keep modules small (target ≤400 lines; 650+ is a refactor trigger).
-- Do not commit secrets, `.env` files, or live API keys. Keys belong in the OS keychain via the app.
+Mokun is licensed under [Apache-2.0](LICENSE). Contributions are accepted under the same license (Apache-2.0, section 5); with the sign-off above you confirm you may grant it.
 
-## Pull requests
-
-- One concern per PR when possible.
-- Include tests for pure policy / formatters.
-- Do not mix unrelated WIP (Settings UI + harness policy in one PR).
-
-## Public launch / internal plans
-
-Maintainer engineering trackers live under local `docs/tracker/` (gitignored). They record intent and history, not current behavior — the code is the source of truth. They are not required reading to use the product.
-
-## License
-
-Apache-2.0 — see [`LICENSE`](LICENSE).
+The license does not cover the Mokun name and logo. If you distribute a modified build, read [TRADEMARKS.md](TRADEMARKS.md).

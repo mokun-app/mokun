@@ -1,0 +1,51 @@
+# Developer Certificate of Origin: every commit of a pull request carries a
+# `Signed-off-by:` line with its author's e-mail (CONTRIBUTING.md → DCO).
+# Reads the commit list through the API, so no fork code is checked out.
+# Bot accounts (Dependabot) and merge commits are exempt.
+
+name: DCO
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  signoff:
+    name: Sign-off
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check sign-off of every commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # shellcheck disable=SC2016 # $c and $email are jq variables
+          missing=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}/commits" --paginate --jq '
+            .[]
+            | select((.parents | length) == 1)
+            | select(((.author.login // "") | endswith("[bot]")) | not)
+            | . as $c
+            | ($c.commit.author.email | ascii_downcase) as $email
+            | select([ $c.commit.message | splits("\n")
+                       | select(test("^Signed-off-by: "; "i"))
+                       | ascii_downcase
+                       | contains("<" + $email + ">") ] | any | not)
+            | "\($c.sha[0:10]) \($c.commit.message | split("\n")[0])"')
+          if [ -n "$missing" ]; then
+            echo "::error::These commits have no Signed-off-by line matching their author e-mail:"
+            echo "$missing"
+            echo
+            echo "Sign them off with 'git rebase --signoff main' (or 'git commit --amend -s' for the last one),"
+            echo "then force-push the branch. See CONTRIBUTING.md -> Sign your commits (DCO)."
+            exit 1
+          fi
+          echo "All commits are signed off."

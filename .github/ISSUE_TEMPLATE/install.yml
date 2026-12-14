@@ -1,0 +1,100 @@
+name: Install or first start
+description: Mokun does not install, open, start, or connect to a model.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorry it did not work on the first try. These details help us find the cause fast.
+        The Mac app needs **macOS Tahoe 26 or later on Apple Silicon**.
+
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client
+      options:
+        - Mac app
+        - Windows app
+        - Linux app
+        - iPhone Companion
+        - Built from source
+    validations:
+      required: true
+
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where did it stop?
+      options:
+        - Download or opening the installer (warning from macOS, SmartScreen, …)
+        - Installation
+        - The app does not open, or closes right away
+        - First start / onboarding
+        - Downloading a model
+        - Connecting to a model server or provider
+        - First chat or first task
+        - Pairing the iPhone Companion
+        - Building from source
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Mokun version
+      description: The file name of the download, the About window if it opens, or the commit when built from source.
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and hardware
+      placeholder: macOS 26.1, M2, 16 GB · Windows 11 24H2 on ARM · Fedora 43, 32 GB
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Model server or provider
+      description: Only if the problem is about models.
+      placeholder: llama.cpp server on :8080 · Ollama · LM Studio · a hosted API
+
+  - type: textarea
+    id: error
+    attributes:
+      label: What did you see?
+      description: The exact error text, copied as text. A screenshot is fine if no text can be copied.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Runtime log
+      description: |
+        If the app got far enough to write one:
+        - Mac: `~/Library/Application Support/mokun/logs/runtime.log`
+        - Windows: `%APPDATA%\mokun\logs\runtime.log`
+        - Linux: `~/.config/mokun/logs/runtime.log`
+
+        Built from source: the full output of the command that failed.
+
+        **Read it before pasting.** Remove file paths or names you do not want to share, and never paste API keys.
+      render: text
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you already try?
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: The report contains no API keys, passwords or private data.
+          required: true
