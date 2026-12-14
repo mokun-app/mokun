@@ -82,7 +82,7 @@ webview2-com = "=0.38.2"
 windows-core = "=0.61.2"
 # Mica behind the main window with a result (`desktop.rs`): tauri's `set_effects` drops the
 # error Windows 10 returns. The version tauri already resolves.
-window-vibrancy = "=0.6.0"
+window-vibrancy = "=0.8.1"
 # The window's system menu (`window_menu.rs`); the version tauri / wry already resolve,
 # so `Window::hwnd()` hands out this crate's HWND.
 windows = { version = "=0.61.3", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
