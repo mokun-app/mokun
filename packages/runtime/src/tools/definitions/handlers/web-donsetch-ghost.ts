@@ -24,6 +24,8 @@ import { noteSuppressedError } from "../../../utils/unknown-error.js";
  * `dirs::cache_dir()/donsetch`: `$HOME/Library/Caches` on macOS,
  * `$XDG_CACHE_HOME` or else `$HOME/.cache` on Linux — so a user's own
  * XDG_CACHE_HOME is replaced too, or the state would land in their cache.
+ * Windows asks the shell for the Local AppData known folder, which no
+ * environment variable moves: there the state stays in `%LOCALAPPDATA%\donsetch`.
  */
 export function redirectDonsetchState(
   env: NodeJS.ProcessEnv,
@@ -45,6 +47,10 @@ export function donsetchCacheDir(
   if (platform === "linux") {
     const cache = env.XDG_CACHE_HOME?.trim() || (home ? path.join(home, ".cache") : undefined);
     return cache ? path.join(cache, "donsetch") : undefined;
+  }
+  if (platform === "win32") {
+    const local = env.LOCALAPPDATA?.trim();
+    return local ? path.win32.join(local, "donsetch") : undefined;
   }
   return undefined;
 }

@@ -131,6 +131,13 @@ describe("donsetch state per platform", () => {
     expect(donsetchCacheDir(env, "linux")).toBe(path.join("/state", ".cache", "donsetch"));
   });
 
+  it("finds the Windows state in Local AppData, which HOME does not move", () => {
+    const env: NodeJS.ProcessEnv = { LOCALAPPDATA: "C:\\Users\\someone\\AppData\\Local" };
+    redirectDonsetchState(env, "C:\\state", "win32");
+    expect(env.XDG_CACHE_HOME).toBeUndefined();
+    expect(donsetchCacheDir(env, "win32")).toBe("C:\\Users\\someone\\AppData\\Local\\donsetch");
+  });
+
   it("rotates the Linux ghost profile where donsetch keeps it", () => {
     const home = makeTempDirSync("mokun-donsetch-home-");
     const env: NodeJS.ProcessEnv = { DONGHOST_CHROME: "/opt/chrome" };
