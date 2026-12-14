@@ -193,8 +193,8 @@ export default {
         "A Mac with Apple silicon on macOS 26, a PC with Windows 10 or 11, or a Linux PC with a recent distribution such as Ubuntu 24.04, Debian 12 or Fedora 40 — on x64 or ARM. Leave about 4 GB of disk space: the app brings its own small models for document search, reading scans and speech. How much memory you need beyond that depends on the model you run; with a cloud model, any of these machines will do."
       ],
       [
-        "Why not just use the chat in LM Studio or Open WebUI?",
-        "Keep them: Mokun uses them as its server. What it adds is everything real work needs — your folders, a sandboxed shell, Office files, a browser, schedules, and a check before anything is called done."
+        "Why Mokun and not one of the established agents?",
+        "Two reasons. It does more in one app: chat, code and design, Office files, a browser, automations, memory, a whiteboard and an iPhone app. And it is tuned for models on your own machine, not only for the big cloud ones: it finds your server, reads the context you actually loaded, holds tool calls to a strict schema and gives smaller models closer guidance. LM Studio, Ollama or llama.cpp stay what they are best at: serving the model."
       ],
       [
         "Does it work offline?",
