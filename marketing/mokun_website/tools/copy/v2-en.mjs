@@ -206,5 +206,60 @@ export default {
       ]
     ]
   },
+  get: {
+    title: "Get Mokun.",
+    lede: "Free for every computer you own. No account, no sign-up.",
+    here: "This computer",
+    soon: "Coming soon",
+    // `asset` names a pattern in v2.js that picks the file from the latest GitHub release.
+    desktop: [
+      {
+        id: "mac",
+        icon: "apple-logo",
+        name: "macOS",
+        needs: "Apple silicon · macOS 26",
+        links: [["Download for Mac", "mac-dmg"]]
+      },
+      {
+        id: "windows",
+        icon: "windows",
+        name: "Windows",
+        needs: "Installer that keeps itself up to date",
+        links: [
+          ["Download for x64", "win-x64"],
+          ["ARM", "win-arm64"]
+        ]
+      },
+      {
+        id: "linux",
+        icon: "linux-logo",
+        name: "Linux",
+        needs: "x64 or ARM",
+        links: [
+          ["Download .deb", "deb-x64"],
+          [".rpm", "rpm-x64"],
+          [".deb ARM", "deb-arm64"],
+          [".rpm ARM", "rpm-arm64"]
+        ]
+      }
+    ],
+    later: [
+      {
+        id: "chrome",
+        icon: "google-chrome-logo",
+        name: "Chrome extension",
+        needs: "For Chrome, Edge and Brave"
+      },
+      {
+        id: "iphone",
+        icon: "app-store-logo",
+        name: "iPhone app",
+        needs: "iOS 26, paired with your computer"
+      }
+    ],
+    all: "All releases",
+    source:
+      'Prefer to build it yourself? <a href="{repo}">The source and build steps are on GitHub.</a>'
+  },
   bar: { name: "Mokun", note: "Free and open source", download: "Download" }
 };

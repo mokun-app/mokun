@@ -1,6 +1,6 @@
 // Writes v2/index.html: the draft landing page with one idea per screen, beside the main page
 // for comparison. The copy lives in tools/copy/v2-en.mjs (English only while it is a draft);
-// the header, footer and download block share the main page's words (copy/en.mjs).
+// the header, footer and the phone hint share the main page's words (copy/en.mjs).
 //   node marketing/mokun_website/tools/build-v2.mjs
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import * as prettier from "prettier";
@@ -165,8 +165,9 @@ async function render() {
     );
   }
 
-  const d = en.download;
-  const share = `mailto:?subject=${encodeURIComponent(d.phone.subject)}&body=${encodeURIComponent(pageUrl)}`;
+  const g = c.get;
+  const phone = en.download.phone;
+  const share = `mailto:?subject=${encodeURIComponent(phone.subject)}&body=${encodeURIComponent(pageUrl)}`;
 
   return `<!doctype html>
 <html lang="en">
@@ -284,22 +285,33 @@ async function render() {
 
       <section class="sec sec--follow grain" aria-labelledby="download-title">
         <div class="shell">
-          <div class="download rise" id="download" data-repo="${REPO}" data-labels="${esc(JSON.stringify(d.js))}">
-            <h2 id="download-title">${d.title}</h2>
-            <p class="download__lede">${d.lede}</p>
-            <a class="btn btn--primary" data-download-primary href="https://github.com/${REPO}/releases">${icon("download-simple")}<span data-download-primary-label>${d.allReleases}</span></a>
-            <p class="download__status" data-download-status>${d.pending}</p>
-            <p class="download__phone">${d.phone.text} <a href="${share}" data-share data-share-url="${pageUrl}" data-share-title="${esc(d.phone.subject)}">${d.phone.share}</a></p>
-            <img class="download__cup" src="${base}assets/img/hand/app-icon.svg" width="230" height="230" alt="" loading="lazy" decoding="async" />
-            <ul class="platforms">
-              ${d.platforms
+          <div class="get" id="download" data-releases="https://github.com/${REPO}/releases/latest">
+            <img class="get__cup" src="${base}assets/img/hand/app-icon.svg" width="120" height="120" alt="" loading="lazy" decoding="async" />
+            <h2 id="download-title">${g.title}</h2>
+            <p class="get__lede">${g.lede}</p>
+            <p class="download__phone">${phone.text} <a href="${share}" data-share data-share-url="${pageUrl}" data-share-title="${esc(phone.subject)}">${phone.share}</a></p>
+            <ul class="get__desktop">
+              ${g.desktop
                 .map(
                   (p) =>
-                    `<li data-platform="${p.id}" id="get-${p.id}">${icon(p.icon, "os")}<h3>${p.name}</h3><p>${p.needs}</p><div class="links" data-links><span>${p.soon}</span></div><span class="platforms__here">${d.here}</span></li>`
+                    `<li class="dl" data-platform="${p.id}"><span class="dl__here">${g.here}</span><span class="dl__icon">${icon(p.icon)}</span><h3>${p.name}</h3><p>${p.needs}</p><div class="dl__links">${p.links
+                      .map(
+                        ([label, asset], i) =>
+                          `<a class="${i === 0 ? "btn btn--primary" : "dl__alt"}" href="https://github.com/${REPO}/releases/latest" data-asset="${asset}">${i === 0 ? icon("download-simple") : ""}${label}</a>`
+                      )
+                      .join("")}</div></li>`
                 )
                 .join("\n              ")}
             </ul>
-            <p class="download__source">${d.source.replace("{repo}", `https://github.com/${REPO}`)}</p>
+            <ul class="get__later">
+              ${g.later
+                .map(
+                  (p) =>
+                    `<li class="dl dl--later"><span class="dl__icon">${icon(p.icon)}</span><div><h3>${p.name}</h3><p>${p.needs}</p></div><span class="soon">${g.soon}</span></li>`
+                )
+                .join("\n              ")}
+            </ul>
+            <p class="get__source"><a href="https://github.com/${REPO}/releases">${g.all}</a> · ${g.source.replace("{repo}", `https://github.com/${REPO}`)}</p>
           </div>
         </div>
       </section>

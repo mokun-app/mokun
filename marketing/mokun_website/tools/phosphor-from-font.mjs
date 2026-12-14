@@ -25,7 +25,9 @@ export const GLYPHS = {
   "hard-drives": 0xe2a0,
   gauge: 0xe628,
   globe: 0xe288,
-  "check-circle": 0xe184
+  "check-circle": 0xe184,
+  "google-chrome-logo": 0xe976,
+  "app-store-logo": 0xe974
 };
 
 const font = readFileSync(FONT);

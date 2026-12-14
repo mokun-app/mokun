@@ -649,3 +649,166 @@
     font-size: 15px;
   }
 }
+
+/* ---------- open source, centred ---------- */
+
+#open .lede {
+  margin-inline: auto;
+}
+#open .ctas {
+  justify-content: center;
+}
+
+/* ---------- get Mokun: desktop ready, phone and browser soon ---------- */
+
+.get {
+  position: relative;
+  padding: clamp(32px, 5vw, 64px);
+  border: 2px solid var(--print);
+  border-radius: 28px;
+  color: var(--print);
+  background: var(--apricot);
+  box-shadow: 8px 8px 0 var(--offset);
+  text-align: center;
+}
+:root[data-theme="dark"] .get {
+  border-color: var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.get__cup {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
+}
+.get h2 {
+  font-size: var(--h2);
+}
+.get__lede {
+  margin-top: 12px;
+  font-size: 18px;
+}
+.get .download__phone a {
+  font-weight: 650;
+  color: var(--print);
+}
+.get__desktop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 22px);
+  margin-top: clamp(32px, 4vw, 48px);
+  text-align: left;
+}
+.dl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border: 2px solid var(--print);
+  border-radius: 18px;
+  background: #ffffff;
+}
+.dl[data-current] {
+  box-shadow: 5px 5px 0 var(--print);
+}
+.dl__here {
+  display: none;
+}
+.dl[data-current] .dl__here {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #ffffff;
+  background: var(--print);
+}
+.dl__icon .icon {
+  width: 40px;
+  height: 40px;
+}
+.dl h3 {
+  margin-top: 16px;
+  font-size: 28px;
+}
+.dl p {
+  margin-top: 4px;
+  font-size: 14.5px;
+  color: #4a372b;
+}
+.dl__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: auto;
+  padding-top: 22px;
+}
+.dl .btn--primary {
+  --press: var(--apricot);
+  color: #ffffff;
+  background: var(--print);
+  border-color: var(--print);
+}
+.dl__alt {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--print);
+}
+.get__later {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 22px);
+  margin-top: clamp(14px, 2vw, 22px);
+  text-align: left;
+}
+.dl--later {
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 24px;
+  border-style: dashed;
+  background: color-mix(in srgb, #ffffff 55%, transparent);
+}
+.dl--later .dl__icon .icon {
+  width: 34px;
+  height: 34px;
+}
+.dl--later h3 {
+  margin-top: 0;
+  font-size: 22px;
+}
+.dl--later .soon {
+  margin-left: auto;
+  color: #ffffff;
+  background: var(--print);
+  white-space: nowrap;
+}
+.get__source {
+  margin-top: 26px;
+  font-size: 14.5px;
+}
+.get__source a {
+  font-weight: 650;
+  color: var(--print);
+}
+@media (max-width: 900px) {
+  .get__desktop,
+  .get__later {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .dl--later {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .dl--later .soon {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 0;
+  }
+}

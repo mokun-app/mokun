@@ -30,7 +30,9 @@ const NAMES = [
   "hard-drives",
   "gauge",
   "globe",
-  "check-circle"
+  "check-circle",
+  "google-chrome-logo",
+  "app-store-logo"
 ];
 const symbols = NAMES.map((name) => {
   const svg = readFileSync(join(root, "assets/icons", `${name}.svg`), "utf8");

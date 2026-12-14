@@ -54,3 +54,48 @@ if (bar && hero && download && "IntersectionObserver" in window) {
   watch.observe(hero);
   watch.observe(download);
 }
+
+// Downloads: each button starts on the latest release page; once GitHub names the files, it
+// points at its own file. The visitor's system gets the "This computer" mark, and on Windows
+// on ARM the ARM installer becomes the main button.
+const get = document.querySelector("[data-releases]");
+const ASSETS = {
+  "mac-dmg": /\.dmg$/i,
+  "win-x64": /setup.*x64\.exe$/i,
+  "win-arm64": /setup.*arm64\.exe$/i,
+  "deb-x64": /(amd64|x86_64).*\.deb$/i,
+  "deb-arm64": /(arm64|aarch64).*\.deb$/i,
+  "rpm-x64": /(amd64|x86_64).*\.rpm$/i,
+  "rpm-arm64": /(arm64|aarch64).*\.rpm$/i
+};
+if (get) {
+  const own = typeof visitorPlatform === "function" ? visitorPlatform() : null;
+  const card = own && get.querySelector(`[data-platform="${own}"]`);
+  if (card) card.setAttribute("data-current", "");
+  if (own === "windows" && typeof visitorIsArm === "function") {
+    void visitorIsArm().then((arm) => {
+      if (!arm) return;
+      const [x64, armLink] = ["win-x64", "win-arm64"].map((id) =>
+        get.querySelector(`[data-asset="${id}"]`)
+      );
+      if (!x64 || !armLink) return;
+      [x64.className, armLink.className] = [armLink.className, x64.className];
+      armLink.prepend(...x64.querySelectorAll("svg"));
+      armLink.parentElement.prepend(armLink);
+    });
+  }
+  const repo = get.dataset.releases
+    .replace("https://github.com/", "")
+    .replace("/releases/latest", "");
+  void (typeof latestRelease === "function" ? latestRelease(repo) : Promise.resolve(null))
+    .then((release) => {
+      if (!release) return;
+      for (const link of get.querySelectorAll("[data-asset]")) {
+        const asset = release.assets.find((a) => ASSETS[link.dataset.asset]?.test(a.name));
+        if (asset) link.href = asset.url;
+      }
+    })
+    .catch(() => {
+      /* no release yet, or GitHub unreachable: the buttons keep the release page */
+    });
+}

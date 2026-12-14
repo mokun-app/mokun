@@ -826,28 +826,21 @@
       <section class="sec sec--follow grain" aria-labelledby="download-title">
         <div class="shell">
           <div
-            class="download rise"
+            class="get"
             id="download"
-            data-repo="mokun-app/mokun"
-            data-labels='{"downloadFor":"Download for {os}","version":"Version {version} · {date}","soon":"Follow the first release","os":{"mac":"macOS","windows":"Windows","linux":"Linux"},"arm":"ARM","x64":"x64"}'
+            data-releases="https://github.com/mokun-app/mokun/releases/latest"
           >
+            <img
+              class="get__cup"
+              src="../assets/img/hand/app-icon.svg"
+              width="120"
+              height="120"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
             <h2 id="download-title">Get Mokun.</h2>
-            <p class="download__lede">
-              Free for every computer you own. Desktop builds come from the project’s GitHub
-              releases.
-            </p>
-            <a
-              class="btn btn--primary"
-              data-download-primary
-              href="https://github.com/mokun-app/mokun/releases"
-              ><svg class="icon" aria-hidden="true">
-                <use href="../assets/img/icons.svg#i-download-simple" /></svg
-              ><span data-download-primary-label>All releases on GitHub</span></a
-            >
-            <p class="download__status" data-download-status>
-              The first release is being finished. Follow the releases on GitHub to hear when it is
-              out; the right download for your computer then appears here.
-            </p>
+            <p class="get__lede">Free for every computer you own. No account, no sign-up.</p>
             <p class="download__phone">
               On your phone? Mokun runs on your computer.
               <a
@@ -858,67 +851,115 @@
                 >Send yourself the link</a
               >
             </p>
-            <img
-              class="download__cup"
-              src="../assets/img/hand/app-icon.svg"
-              width="230"
-              height="230"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <ul class="platforms">
-              <li data-platform="mac" id="get-mac">
-                <svg class="os" aria-hidden="true">
-                  <use href="../assets/img/icons.svg#i-apple-logo" />
-                </svg>
+            <ul class="get__desktop">
+              <li class="dl" data-platform="mac">
+                <span class="dl__here">This computer</span
+                ><span class="dl__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-apple-logo" /></svg
+                ></span>
                 <h3>macOS</h3>
-                <p>Apple silicon, macOS 26</p>
-                <div class="links" data-links><span>With the first release</span></div>
-                <span class="platforms__here">This computer</span>
+                <p>Apple silicon · macOS 26</p>
+                <div class="dl__links">
+                  <a
+                    class="btn btn--primary"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="mac-dmg"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="../assets/img/icons.svg#i-download-simple" /></svg
+                    >Download for Mac</a
+                  >
+                </div>
               </li>
-              <li data-platform="windows" id="get-windows">
-                <svg class="os" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="currentColor"
-                    d="M3 4.5h7.5v7H3zM13.5 4.5H21v7h-7.5zM3 13h7.5v7H3zM13.5 13H21v7h-7.5z"
-                  />
-                </svg>
+              <li class="dl" data-platform="windows">
+                <span class="dl__here">This computer</span
+                ><span class="dl__icon"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M3 4.5h7.5v7H3zM13.5 4.5H21v7h-7.5zM3 13h7.5v7H3zM13.5 13H21v7h-7.5z"
+                    /></svg
+                ></span>
                 <h3>Windows</h3>
-                <p>x64 or ARM</p>
-                <div class="links" data-links><span>With the first release</span></div>
-                <span class="platforms__here">This computer</span>
+                <p>Installer that keeps itself up to date</p>
+                <div class="dl__links">
+                  <a
+                    class="btn btn--primary"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="win-x64"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="../assets/img/icons.svg#i-download-simple" /></svg
+                    >Download for x64</a
+                  ><a
+                    class="dl__alt"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="win-arm64"
+                    >ARM</a
+                  >
+                </div>
               </li>
-              <li data-platform="linux" id="get-linux">
-                <svg class="os" aria-hidden="true">
-                  <use href="../assets/img/icons.svg#i-linux-logo" />
-                </svg>
+              <li class="dl" data-platform="linux">
+                <span class="dl__here">This computer</span
+                ><span class="dl__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-linux-logo" /></svg
+                ></span>
                 <h3>Linux</h3>
-                <p>.deb or .rpm, x64 or ARM</p>
-                <div class="links" data-links><span>With the first release</span></div>
-                <span class="platforms__here">This computer</span>
-              </li>
-              <li data-platform="iphone" id="get-iphone">
-                <svg class="os" aria-hidden="true">
-                  <use href="../assets/img/icons.svg#i-device-mobile" />
-                </svg>
-                <h3>iPhone</h3>
-                <p>iOS 26, paired with your computer</p>
-                <div class="links" data-links><span>Coming to the App Store</span></div>
-                <span class="platforms__here">This computer</span>
-              </li>
-              <li data-platform="chrome" id="get-chrome">
-                <svg class="os" aria-hidden="true">
-                  <use href="../assets/img/icons.svg#i-browser" />
-                </svg>
-                <h3>Chrome extension</h3>
-                <p>Chrome, Edge or Brave</p>
-                <div class="links" data-links><span>Coming to the Chrome Web Store</span></div>
-                <span class="platforms__here">This computer</span>
+                <p>x64 or ARM</p>
+                <div class="dl__links">
+                  <a
+                    class="btn btn--primary"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="deb-x64"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="../assets/img/icons.svg#i-download-simple" /></svg
+                    >Download .deb</a
+                  ><a
+                    class="dl__alt"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="rpm-x64"
+                    >.rpm</a
+                  ><a
+                    class="dl__alt"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="deb-arm64"
+                    >.deb ARM</a
+                  ><a
+                    class="dl__alt"
+                    href="https://github.com/mokun-app/mokun/releases/latest"
+                    data-asset="rpm-arm64"
+                    >.rpm ARM</a
+                  >
+                </div>
               </li>
             </ul>
-            <p class="download__source">
-              Prefer to build it yourself?
+            <ul class="get__later">
+              <li class="dl dl--later">
+                <span class="dl__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-google-chrome-logo" /></svg
+                ></span>
+                <div>
+                  <h3>Chrome extension</h3>
+                  <p>For Chrome, Edge and Brave</p>
+                </div>
+                <span class="soon">Coming soon</span>
+              </li>
+              <li class="dl dl--later">
+                <span class="dl__icon"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="../assets/img/icons.svg#i-app-store-logo" /></svg
+                ></span>
+                <div>
+                  <h3>iPhone app</h3>
+                  <p>iOS 26, paired with your computer</p>
+                </div>
+                <span class="soon">Coming soon</span>
+              </li>
+            </ul>
+            <p class="get__source">
+              <a href="https://github.com/mokun-app/mokun/releases">All releases</a> · Prefer to
+              build it yourself?
               <a href="https://github.com/mokun-app/mokun"
                 >The source and build steps are on GitHub.</a
               >
