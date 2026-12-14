@@ -122,3 +122,6 @@ Mokun.zip
 
 # === Private engineering trackers (local only) ===
 docs/tracker/
+
+# The launch plan holds the owner's private notes and stays on this machine.
+marketing/launch-plan.md
