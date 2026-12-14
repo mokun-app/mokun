@@ -3,17 +3,20 @@
  * Collects the files of one release from the folders `actions/download-artifact`
  * leaves (one per build job) into a single flat folder and writes its
  * SHA256SUMS. It refuses a release that lacks a download the owner promised,
- * and two files of one name with different bytes (the content-addressed
- * Windows packs of both architectures may repeat; nothing else may).
+ * two files of one name with different bytes (the content-addressed Windows
+ * packs of both architectures may repeat; nothing else may), and any file
+ * GitHub would not take as a release asset.
  *
  *   node scripts/release/assemble-release.mjs --in <downloaded> --out <flat> --version 1.2.0
  */
 import { createHash } from "node:crypto";
 import {
+  closeSync,
   copyFileSync,
   existsSync,
   mkdirSync,
-  readFileSync,
+  openSync,
+  readSync,
   readdirSync,
   statSync,
   writeFileSync
@@ -23,6 +26,9 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 export const CHECKSUM_FILE = "SHA256SUMS";
+
+/** GitHub refuses a release asset of 2 GiB or more. */
+export const RELEASE_ASSET_LIMIT = 2 ** 31;
 
 /** What every release carries, as `[description, pattern]`; `version` is the Mokun release. */
 export function requiredAssets(version) {
@@ -43,8 +49,18 @@ export function requiredAssets(version) {
   ];
 }
 
+/** Hashed in chunks: a whole-file read stops at 2 GiB, and installers come close to that. */
 function sha256(file) {
-  return createHash("sha256").update(readFileSync(file)).digest("hex");
+  const hash = createHash("sha256");
+  const chunk = Buffer.allocUnsafe(1 << 20);
+  const fd = openSync(file, "r");
+  try {
+    for (let n; (n = readSync(fd, chunk, 0, chunk.length, null)) > 0; )
+      hash.update(chunk.subarray(0, n));
+  } finally {
+    closeSync(fd);
+  }
+  return hash.digest("hex");
 }
 
 function* filesUnder(dir) {
@@ -56,10 +72,10 @@ function* filesUnder(dir) {
 }
 
 /**
- * @param {{ input: string, out: string, version: string }} options
+ * @param {{ input: string, out: string, version: string, assetLimit?: number }} options
  * @returns {{ files: string[], checksums: string }}
  */
-export function assembleRelease({ input, out, version }) {
+export function assembleRelease({ input, out, version, assetLimit = RELEASE_ASSET_LIMIT }) {
   mkdirSync(out, { recursive: true });
   /** @type {Map<string, string>} name → sha256 */
   const seen = new Map();
@@ -67,6 +83,12 @@ export function assembleRelease({ input, out, version }) {
     const name = path.basename(source);
     if (name === CHECKSUM_FILE)
       throw new Error(`${source}: a build job wrote its own ${CHECKSUM_FILE}`);
+    const { size } = statSync(source);
+    if (size >= assetLimit) {
+      throw new Error(
+        `${name} is ${size} bytes; GitHub takes release assets under ${assetLimit} bytes`
+      );
+    }
     const digest = sha256(source);
     const earlier = seen.get(name);
     if (earlier === undefined) {

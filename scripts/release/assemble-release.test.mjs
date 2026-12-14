@@ -69,6 +69,18 @@ describe("assembleRelease", () => {
     ).toThrow(/aaaa.tar.zst is built twice/);
   });
 
+  it("refuses a file GitHub would not take as a release asset, naming it", () => {
+    const files = { ...COMPLETE, "deb-amd64/Mokun_1.2.0_amd64.deb": "x".repeat(64) };
+    expect(() =>
+      assembleRelease({
+        input: downloaded(files),
+        out: makeTempDirSync("o-"),
+        version: VERSION,
+        assetLimit: 64
+      })
+    ).toThrow(/Mokun_1\.2\.0_amd64\.deb is 64 bytes/);
+  });
+
   it("matches only the dotted version", () => {
     expect(requiredAssets("1.2.0")[0][1].test("Mokun-1x2y0.dmg")).toBe(false);
   });
