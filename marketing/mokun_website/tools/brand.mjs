@@ -2,6 +2,8 @@
 //   assets/img/grain.png              the paper specks (the installer's and disk image's filter)
 //   assets/img/favicon.png            64 px, and apple-touch-icon.png 180 px, from hand/app-icon.svg
 //   assets/img/og.png                 the social card (1200 × 630), from the page copy
+//   ../github-social-preview.png      the same card at GitHub's 1280 × 640, uploaded by hand
+//                                     in the repository's Settings → Social preview
 //   node marketing/mokun_website/tools/brand.mjs
 import { chromium } from "playwright";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -23,12 +25,17 @@ const GRAIN = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">
 
 const stroke = `<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5" /></svg>`;
 
-const card = (copy, suffix) => `<!doctype html><html lang="${copy.lang}"><head><style>
+const card = (
+  copy,
+  suffix,
+  width = 1200,
+  height = 630
+) => `<!doctype html><html lang="${copy.lang}"><head><style>
 @font-face{font-family:Pagella;src:url(assets/fonts/pagella-400.woff2)}
 @font-face{font-family:Pagella;font-style:italic;src:url(assets/fonts/pagella-400i.woff2)}
 @font-face{font-family:Geist;font-weight:100 900;src:url(assets/fonts/geist.woff2)}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden;position:relative;background:#eba06a;color:#1f1410;font-family:Geist}
+body{width:${width}px;height:${height}px;overflow:hidden;position:relative;background:#eba06a;color:#1f1410;font-family:Geist}
 body::before{content:"";position:absolute;inset:0;background:url(assets/img/grain.png) 0 0/240px;opacity:.5}
 .brand{position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:14px}
 .brand img{width:56px;height:56px}
@@ -82,5 +89,11 @@ for (const [copy, suffix] of [[en, ""]]) {
   await page.screenshot({ path: img(`og${suffix}.png`) });
   console.log(`og${suffix}.png`);
 }
+await page.setViewportSize({ width: 1280, height: 640 });
+writeFileSync(scratch, card(en, "", 1280, 640));
+await page.goto(pathToFileURL(scratch).href, { waitUntil: "networkidle" });
+await page.evaluate(() => document.fonts.ready);
+await page.screenshot({ path: join(root, "..", "github-social-preview.png") });
+console.log("github-social-preview.png");
 rmSync(scratch);
 await browser.close();
