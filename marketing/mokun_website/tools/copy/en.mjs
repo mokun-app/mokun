@@ -218,14 +218,14 @@ export default {
         id: "mac",
         icon: "apple-logo",
         name: "macOS",
-        needs: "Apple silicon · macOS 26",
+        needs: "Apple silicon · macOS 26 · Updates itself",
         links: [["Download for Mac", "mac-dmg"]]
       },
       {
         id: "windows",
         icon: "windows",
         name: "Windows",
-        needs: "Installer that keeps itself up to date",
+        needs: "Windows 10 or 11 · Updates itself",
         links: [
           ["Download for x64", "win-x64"],
           ["ARM", "win-arm64"]
