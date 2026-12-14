@@ -10,7 +10,6 @@ import {
   ModelSelectionStore,
   OpenAICompatibleGateway,
   configureConfigDirStores,
-  takeOverCodiqInstall,
   unknownErrorMessage
 } from "@mokun/runtime";
 import { EXEC_USAGE, drainStdout, parseExecArgs, runExec } from "./headless-exec.js";
@@ -137,7 +136,6 @@ function buildCommandTable(configDir: string, env: ModelCommandEnv): Map<string,
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  await takeOverCodiqInstall({ homeDir: os.homedir(), log: (line) => console.error(line) });
   if (await dispatchStoreOnlyCommands(args)) return;
   await dispatchProcessCommands(args);
   const configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });

@@ -10,10 +10,14 @@ import {
 /** Linux Secret Service through `secret-tool`; the value is read from stdin. */
 export function createSecretServiceStore(
   secretTool: string,
-  run: SecretCommandRunner = defaultRunner,
-  service: string = MOKUN_SECRET_SERVICE
+  run: SecretCommandRunner = defaultRunner
 ): OsSecretStore {
-  const attrs = (account: string): string[] => ["service", service, "account", account];
+  const attrs = (account: string): string[] => [
+    "service",
+    MOKUN_SECRET_SERVICE,
+    "account",
+    account
+  ];
   const store: OsSecretStore = {
     kind: "secret-service",
     async get(account) {
@@ -32,7 +36,7 @@ export function createSecretServiceStore(
       assertValue(value);
       const result = await run(
         secretTool,
-        ["store", `--label=${service} ${account}`, ...attrs(account)],
+        ["store", `--label=${MOKUN_SECRET_SERVICE} ${account}`, ...attrs(account)],
         value
       );
       if (result.code !== 0) {

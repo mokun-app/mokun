@@ -104,8 +104,6 @@ export interface ResolveOsSecretStoreInput {
   configDir?: string;
   fileExists?: (filePath: string) => boolean;
   run?: SecretCommandRunner;
-  /** Keychain / Secret Service name; the runtime's own by default. */
-  service?: string;
 }
 
 function accountHome(): string | undefined {
@@ -132,12 +130,12 @@ export function resolveOsSecretStore(input: ResolveOsSecretStoreInput = {}): OsS
   const platform = input.platform ?? process.platform;
   const fileExists = input.fileExists ?? existsSync;
   if (platform === "darwin") {
-    return fileExists(MACOS_SECURITY) ? createMacosKeychainStore(input.run, input.service) : null;
+    return fileExists(MACOS_SECURITY) ? createMacosKeychainStore(input.run) : null;
   }
   if (platform === "linux") {
     if (!env.DBUS_SESSION_BUS_ADDRESS) return null;
     const secretTool = findOnPath("secret-tool", env.PATH, fileExists);
-    return secretTool ? createSecretServiceStore(secretTool, input.run, input.service) : null;
+    return secretTool ? createSecretServiceStore(secretTool, input.run) : null;
   }
   if (platform === "win32") {
     const powershell = windowsPowershellPath(env);

@@ -23,7 +23,7 @@ import { noteSuppressedError, unknownErrorCode } from "../../../utils/unknown-er
 import { isRecord } from "../../../utils/unknown-record.js";
 import { BROWSER_PANE_COOKIE_DIR } from "../browser-pane-cookie-jar.js";
 
-export const PAIRING_KEY_ACCOUNT = "chrome-extension-pairing-key";
+const PAIRING_KEY_ACCOUNT = "chrome-extension-pairing-key";
 const FILE_VERSION = 1;
 
 export function chromePairingPath(configDir: string): string {

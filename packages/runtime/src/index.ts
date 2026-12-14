@@ -139,4 +139,3 @@ export { LiveRuntimeClient } from "./mokun-mcp-server/live-runtime-client.js";
 export type { LiveRuntimeEndpoint } from "./mokun-mcp-server/live-runtime-client.js";
 export type { MokunMcpPermissionMode } from "./mokun-mcp-server/mokun-mcp-tools.js";
 export { pruneStaleCompileCaches } from "./platform/compile-cache-prune.js";
-export { takeOverCodiqInstall } from "./platform/codiq-takeover.js";
