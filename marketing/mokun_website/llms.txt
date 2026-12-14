@@ -1,6 +1,6 @@
 # Mokun
 
-> Mokun is a free, open-source AI agent for chat, code and design that runs on your own computer (macOS, Windows, Linux). It is built for local models served by LM Studio, Ollama or llama.cpp, and works with cloud models too. Apache 2.0, no account.
+> Mokun is a free, open-source AI agent for chat, code and design that runs on your own computer (macOS, Windows, Linux). It is built for local models served by LM Studio, Ollama, llama.cpp or any OpenAI-compatible server, and runs any frontier model too: Claude, GPT, Gemini and more, with your own API key from Anthropic, OpenAI, Google, OpenRouter and about twenty other providers, or with a ChatGPT plan. Apache 2.0, no account.
 
 ## What it does
 

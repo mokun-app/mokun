@@ -5,9 +5,9 @@ export default {
   lang: "en",
   title: "Mokun — an open-source AI agent for local models",
   description:
-    "Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp and works with cloud models too. For macOS, Windows and Linux.",
+    "Mokun is a free, open-source AI agent for chat, code and design. It runs on the model in your LM Studio, Ollama or llama.cpp, or on any frontier model such as Claude, GPT or Gemini. For macOS, Windows and Linux.",
   ogDescription:
-    "An open-source AI agent for chat, code and design, built for the model on your machine: it finds LM Studio, Ollama or llama.cpp by itself and works with cloud models too. Free, no account.",
+    "An open-source AI agent for chat, code and design, built for the model on your machine: it finds LM Studio, Ollama or llama.cpp by itself, and runs any frontier model such as Claude, GPT or Gemini too. Free, no account.",
   nav: {
     skip: "Skip to content",
     home: "Mokun home",
@@ -27,7 +27,7 @@ export default {
     // `{mark}` gets the hand-drawn stroke; `<br />` splits the lines.
     title: "An AI agent that {mark}<br />on your own machine.",
     mark: "fits",
-    lede: "Chat, code and design, powered by the model you already run in LM Studio, Ollama or llama.cpp. Cloud models work too.",
+    lede: "Chat, code and design, powered by the model you already run in LM Studio, Ollama or llama.cpp, or by any frontier model: Claude, GPT, Gemini and more.",
     download: "Download for free",
     github: "View on GitHub",
     terms: "Free · No account · macOS, Windows and Linux",
@@ -187,6 +187,10 @@ export default {
       [
         "What is Mokun?",
         "Mokun is a free, open-source desktop app for macOS, Windows and Linux with an AI agent for chat, code and design. It is built to run on a local model from LM Studio, Ollama, llama.cpp, vLLM, oMLX, Splash, Jan, KoboldCpp or any other OpenAI-compatible server, and it works with cloud models from OpenAI, Anthropic, Google and many more. It reads and writes your files, Office documents and code, runs commands in a sandbox, and repeats jobs on a schedule."
+      ],
+      [
+        "Can I use Claude, GPT or Gemini?",
+        "Yes, any frontier model from almost any provider. Bring your own API key for Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, xAI, Groq and about twenty more, or use OpenAI’s models through the ChatGPT plan you already pay for, without a key. Any other OpenAI-compatible endpoint connects with its address. You pick the model per chat, so a local model and a cloud model can work side by side."
       ],
       [
         "What does my computer need?",
