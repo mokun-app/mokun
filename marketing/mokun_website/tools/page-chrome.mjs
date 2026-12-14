@@ -73,6 +73,8 @@ export function siteHead({
     <script src="${base}assets/js/site.js" defer></script>`;
 }
 
+// Three bars, or a cross while the menu is open; CSS shows the one that applies.
+const MENU = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="menu-toggle__bars" d="M4 7h16M4 12h16M4 17h16" /><path class="menu-toggle__cross" d="M6 6l12 12M18 6 6 18" /></svg>`;
 const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>`;
 
 const brand = (base, label) =>
@@ -90,7 +92,7 @@ export function siteHeader({ base, copy, other, links, download, home = "" }) {
         ${brand(base, nav.home)}
         ${
           links.length
-            ? `<nav class="top__links" aria-label="${esc(nav.label)}">
+            ? `<nav class="top__links" id="site-menu" aria-label="${esc(nav.label)}">
           ${links.map(([href, text]) => `<a href="${home}${href}">${text}</a>`).join("\n          ")}
         </nav>`
             : ""
@@ -99,6 +101,7 @@ export function siteHeader({ base, copy, other, links, download, home = "" }) {
           ${other ? `<a class="lang" href="${other.href}" hreflang="${other.lang}" lang="${other.lang}">${nav.otherLanguage}</a>` : ""}
           <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="${esc(nav.theme)}">${MOON}</button>
           <a class="btn btn--primary" href="${home}#download">${download}</a>
+          ${links.length ? `<button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu" aria-label="${esc(nav.menu)}">${MENU}</button>` : ""}
         </div>
       </div>
     </header>`;

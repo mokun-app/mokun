@@ -8,12 +8,13 @@ export default {
     label: "Hauptnavigation",
     links: [
       ["#modes", "Produkt"],
-      ["#cache", "Lokale Modelle"],
+      ["#tuned", "Lokale Modelle"],
       ["#features", "Funktionen"],
       ["#faq", "FAQ"]
     ],
     otherLanguage: "English",
     theme: "Dunkles Design",
+    menu: "Menü",
     download: "Download"
   },
   footer: {

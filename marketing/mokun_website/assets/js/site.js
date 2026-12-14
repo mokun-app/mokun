@@ -65,6 +65,31 @@ if (header) {
   onScroll();
 }
 
+// Narrow screens: the section links drop down from the menu button. A link, Escape, a tap
+// elsewhere or a wider window closes the menu.
+const menuButton = header?.querySelector("[data-menu-toggle]");
+if (header && menuButton) {
+  const setMenu = (open) => {
+    header.toggleAttribute("data-menu-open", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+  };
+  menuButton.addEventListener("click", () => setMenu(!header.hasAttribute("data-menu-open")));
+  header.querySelector(".top__links")?.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMenu(false);
+  });
+  addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !header.hasAttribute("data-menu-open")) return;
+    setMenu(false);
+    menuButton.focus();
+  });
+  addEventListener("click", (event) => {
+    if (!header.contains(event.target)) setMenu(false);
+  });
+  matchMedia("(min-width: 901px)").addEventListener("change", (event) => {
+    if (event.matches) setMenu(false);
+  });
+}
+
 // Fade-and-rise as elements enter, staggered by their --i.
 const risers = document.querySelectorAll(".rise");
 if ("IntersectionObserver" in window) {

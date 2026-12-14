@@ -406,28 +406,59 @@ code {
   width: 20px;
   height: 20px;
 }
-/* Narrow screens: the links move to a second row under the brand and the button. */
+/* Narrow screens: the links fold into a menu that drops down under the bar. */
+.menu-toggle {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.menu-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+.menu-toggle__cross,
+.top[data-menu-open] .menu-toggle__bars {
+  display: none;
+}
+.top[data-menu-open] .menu-toggle__cross {
+  display: inline;
+}
 @media (max-width: 900px) {
-  html {
-    scroll-padding-top: 118px;
-  }
-  .top__bar {
-    flex-wrap: wrap;
-    row-gap: 2px;
-    padding-bottom: 6px;
+  .menu-toggle {
+    display: grid;
   }
   .top__links {
-    order: 1;
-    justify-content: center;
-    width: 100%;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
     margin: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
+    padding: 6px max(12px, (100% - 1200px) / 2) 14px;
+    color: var(--ink);
+    background: var(--ground);
+    box-shadow: 0 2px 0 var(--line-color);
+  }
+  .top[data-menu-open] .top__links {
+    display: flex;
+  }
+  .top[data-menu-open] .top__bar {
+    color: var(--ink);
+    background: var(--ground);
   }
   .top__links a {
-    flex: none;
-    padding: 6px 10px;
-    font-size: 14px;
+    padding: 12px;
+    font-size: 17px;
   }
 }
 @media (max-width: 420px) {
@@ -912,6 +943,9 @@ code {
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .stage2 {
     width: min(360px, var(--shell));
+    /* On the narrow stage the cup stands over the line above, not beside it: leave it its
+       own height (the cup rises its width less 12 px) and a gap. */
+    margin-top: calc(clamp(96px, 13vw, 160px) + 8px);
   }
 }
 

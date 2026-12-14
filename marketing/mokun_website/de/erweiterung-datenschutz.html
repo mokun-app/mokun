@@ -59,9 +59,9 @@
             width="32"
             height="32" /><span class="brand__word"></span
         ></a>
-        <nav class="top__links" aria-label="Hauptnavigation">
+        <nav class="top__links" id="site-menu" aria-label="Hauptnavigation">
           <a href="../#modes">Produkt</a>
-          <a href="../#cache">Lokale Modelle</a>
+          <a href="../#tuned">Lokale Modelle</a>
           <a href="../#features">Funktionen</a>
           <a href="../#faq">FAQ</a>
         </nav>
@@ -86,6 +86,26 @@
             </svg>
           </button>
           <a class="btn btn--primary" href="../#download">Download</a>
+          <button
+            class="menu-toggle"
+            type="button"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="site-menu"
+            aria-label="Menü"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path class="menu-toggle__bars" d="M4 7h16M4 12h16M4 17h16" />
+              <path class="menu-toggle__cross" d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
         </div>
       </div>
     </header>
@@ -232,7 +252,7 @@
             <h2>Produkt</h2>
             <ul>
               <li><a href="../#modes">Produkt</a></li>
-              <li><a href="../#cache">Lokale Modelle</a></li>
+              <li><a href="../#tuned">Lokale Modelle</a></li>
               <li><a href="../#features">Funktionen</a></li>
               <li><a href="../#faq">FAQ</a></li>
               <li><a href="../#download">Download</a></li>

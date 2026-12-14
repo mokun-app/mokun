@@ -20,6 +20,7 @@ export default {
     ],
     otherLanguage: "Deutsch",
     theme: "Dark theme",
+    menu: "Menu",
     download: "Download"
   },
   hero: {
