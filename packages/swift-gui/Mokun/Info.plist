@@ -27,6 +27,14 @@
 	<string>Mokun uses the microphone for dictation into the chat input and for talking with Mokun.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Mokun uses Apple's speech recognition to fill the chat input.</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/mokun-app/mokun/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>/GxY3XuS86Zt+B2LlXbyopWvIBWrsnzJmiSH4ENiqq0=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

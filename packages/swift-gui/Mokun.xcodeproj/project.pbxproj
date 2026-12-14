@@ -868,6 +868,10 @@
 		854497BA8C2C74006FF67332 /* Models/MokunModels+SessionMove.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */; };
 		SPLSTSKIL001 /* Models/MokunModels+SkillRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTSKIL002 /* Models/MokunModels+SkillRegistry.swift */; };
 		SRCLOSSYB /* Models/LossyDecoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCLOSSYF /* Models/LossyDecoding.swift */; };
+		SPRKLBF0001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = SPRKLPR0001 /* Sparkle */; };
+		UPDMD0001 /* ViewModels/AppUpdateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = UPDMD0002 /* ViewModels/AppUpdateModel.swift */; };
+		UPDRW0001 /* Views/Settings/UpdatesSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = UPDRW0002 /* Views/Settings/UpdatesSettingsRow.swift */; };
+		UPDTS0001 /* AppUpdateModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UPDTS0002 /* AppUpdateModelTests.swift */; };
 		STERMBF0001 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = STERMPR0001 /* SwiftTerm */; };
 		STERMVIEW001 /* TerminalScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = STERMVIEW002 /* TerminalScreenView.swift */; };
 		STREAMREV01 /* StreamingMarkdownReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = STREAMREV11 /* StreamingMarkdownReveal.swift */; };
@@ -1268,6 +1272,9 @@
 		AGNTM3C0002 /* ViewModels/AgentWaitingAnswer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/AgentWaitingAnswer.swift; sourceTree = "<group>"; };
 		AGNTM3D0002 /* ViewModels/AgentsBackgroundModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/AgentsBackgroundModel.swift; sourceTree = "<group>"; };
 		M2A07X /* ViewModels/RuntimeConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/RuntimeConnectionModel.swift; sourceTree = "<group>"; };
+		UPDMD0002 /* ViewModels/AppUpdateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/AppUpdateModel.swift; sourceTree = "<group>"; };
+		UPDRW0002 /* Views/Settings/UpdatesSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Settings/UpdatesSettingsRow.swift; sourceTree = "<group>"; };
+		UPDTS0002 /* AppUpdateModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateModelTests.swift; sourceTree = "<group>"; };
 		AGNTM3E0002 /* ViewModels/LoginItemModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/LoginItemModel.swift; sourceTree = "<group>"; };
 		AGNTM3F0002 /* ViewModels/AgentTriggerBubbleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/AgentTriggerBubbleModel.swift; sourceTree = "<group>"; };
 		AGNTM3G0002 /* App/MokunNotificationRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunNotificationRouter.swift; sourceTree = "<group>"; };
@@ -2320,6 +2327,7 @@
 			files = (
 				GUIKITBF0001 /* MokunGUIKit in Frameworks */,
 				STERMBF0001 /* SwiftTerm in Frameworks */,
+				SPRKLBF0001 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2444,6 +2452,7 @@
 				AGNTM3D0002 /* ViewModels/AgentsBackgroundModel.swift */,
 				M2A07X /* ViewModels/RuntimeConnectionModel.swift */,
 				AGNTM3E0002 /* ViewModels/LoginItemModel.swift */,
+				UPDMD0002 /* ViewModels/AppUpdateModel.swift */,
 				AGNTM3F0002 /* ViewModels/AgentTriggerBubbleModel.swift */,
 				AGNTM3G0002 /* App/MokunNotificationRouter.swift */,
 				AGNTM3H0002 /* Views/Agents/AgentMenuBarView.swift */,
@@ -2457,6 +2466,7 @@
 				AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */,
 				AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */,
 				AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */,
+				UPDRW0002 /* Views/Settings/UpdatesSettingsRow.swift */,
 				AGNTPRES0002 /* Models/AgentPresentation.swift */,
 				AGNTMODEL0002 /* Models/MokunModels+Agents.swift */,
 				15181ACC5A578877A78F2765 /* Models/AgentHome.swift */,
@@ -3257,6 +3267,7 @@
 				TESTSKILLVM2 /* SkillsViewModelTests.swift */,
 				AGNTTESTV0002 /* AgentsViewModelTests.swift */,
 				AGNTM3T10002 /* AgentBackgroundTests.swift */,
+				UPDTS0002 /* AppUpdateModelTests.swift */,
 				MOKUNF2TT02 /* MokunThemeCSSTests.swift */,
 				MOKUNF2PH02 /* AgentGrantDiffTests.swift */,
 				MOKUNF2HT02 /* DiffStatsPlaneHydrationTests.swift */,
@@ -3619,6 +3630,7 @@
 			packageProductDependencies = (
 				GUIKITPR0001 /* MokunGUIKit */,
 				STERMPR0001 /* SwiftTerm */,
+				SPRKLPR0001 /* Sparkle */,
 			);
 			productName = Mokun;
 			productReference = APPPRODUCT01 /* Mokun.app */;
@@ -3681,6 +3693,7 @@
 			packageReferences = (
 				GUIKITPKG0001 /* XCLocalSwiftPackageReference "../MokunGUIKit" */,
 				STERMPKG0001 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
+				SPRKLPKG0001 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			productRefGroup = ABC1234567918 /* Products */;
 			projectDirPath = "";
@@ -4603,6 +4616,7 @@
 				AGNTM3D0001 /* ViewModels/AgentsBackgroundModel.swift in Sources */,
 				M2A08X /* ViewModels/RuntimeConnectionModel.swift in Sources */,
 				AGNTM3E0001 /* ViewModels/LoginItemModel.swift in Sources */,
+				UPDMD0001 /* ViewModels/AppUpdateModel.swift in Sources */,
 				AGNTM3F0001 /* ViewModels/AgentTriggerBubbleModel.swift in Sources */,
 				AGNTM3G0001 /* App/MokunNotificationRouter.swift in Sources */,
 				AGNTM3H0001 /* Views/Agents/AgentMenuBarView.swift in Sources */,
@@ -4616,6 +4630,7 @@
 				AGNTM3J0001 /* Views/Chat/ComposerAgentPalette.swift in Sources */,
 				AGNTM3K0001 /* Views/Chat/AgentTriggerBubbleView.swift in Sources */,
 				AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */,
+				UPDRW0001 /* Views/Settings/UpdatesSettingsRow.swift in Sources */,
 				AGNTPRES0001 /* Models/AgentPresentation.swift in Sources */,
 				AGNTAPI0001 /* Services/MokunAPIService+Agents.swift in Sources */,
 				Z3336E /* Services/AgentStatusProbe.swift in Sources */,
@@ -4863,6 +4878,7 @@
 				TESTOPSW001 /* MokunAPIServiceOptimisticSwitchTests.swift in Sources */,
 				TESTGITSTAT1 /* WorkspaceGitStatusTests.swift in Sources */,
 				AGNTM3T10001 /* AgentBackgroundTests.swift in Sources */,
+				UPDTS0001 /* AppUpdateModelTests.swift in Sources */,
 				MOKUNF2TT01 /* MokunThemeCSSTests.swift in Sources */,
 				MOKUNF2PH01 /* AgentGrantDiffTests.swift in Sources */,
 				MOKUNF2HT01 /* DiffStatsPlaneHydrationTests.swift in Sources */,
@@ -5226,6 +5242,14 @@
 				version = 1.99.1;
 			};
 		};
+		SPRKLPKG0001 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -5238,6 +5262,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = STERMPKG0001 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
 			productName = SwiftTerm;
+		};
+		SPRKLPR0001 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = SPRKLPKG0001 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -21,6 +21,10 @@ extension SettingsView {
             settingsStepperRow(SettingsRowLabel.retries.title, value: binding(\.maxRetries), range: 0...5)
         }
 
+        settingsSection(String(localized: "Updates")) {
+            UpdatesSettingsRow()
+        }
+
         settingsSection(String(localized: "Welcome")) {
             SettingsRow(
                 title: String(localized: "Show welcome again"),

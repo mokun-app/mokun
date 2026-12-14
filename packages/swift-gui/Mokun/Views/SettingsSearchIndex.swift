@@ -131,6 +131,7 @@ enum SettingsSearchIndex {
         // Advanced
         .init(id: "adv.timeout", category: .advanced, label: .requestTimeout, subtitle: String(localized: "Reliability")),
         .init(id: "adv.retries", category: .advanced, label: .retries, subtitle: nil),
+        .init(id: "adv.updates", category: .advanced, label: .automaticUpdates, subtitle: String(localized: "Updates")),
         .init(id: "adv.poolSlots", category: .advanced, label: .projectsKeptReady, subtitle: String(localized: "Background projects")),
         .init(id: "adv.onDeviceModels", category: .advanced, label: .searchByMeaning, subtitle: String(localized: "On-device search models, semantic recall, reranker")),
         .init(id: "adv.budget", category: .advanced, title: String(localized: "Task budget"), subtitle: String(localized: "Token usage, time and cost (list-price estimate) of the last request")),
@@ -222,7 +223,7 @@ enum SettingsRowLabel: CaseIterable {
     case protectBackup, backUpAndRestore, importAndReplace, rebuildIndex
     case allowCompanion, port
     case localFirst, noUsageReporting, bundledBrowser
-    case requestTimeout, retries, projectsKeptReady, searchByMeaning, forDevelopers, terseAnswers, compactToolData, moveSettings, resetSettings
+    case requestTimeout, automaticUpdates, retries, projectsKeptReady, searchByMeaning, forDevelopers, terseAnswers, compactToolData, moveSettings, resetSettings
 
     var title: String {
         switch self {
@@ -247,6 +248,7 @@ enum SettingsRowLabel: CaseIterable {
         case .chatFolder: return String(localized: "Chat folder")
         case .largestImage: return String(localized: "Largest image")
         case .notifications: return String(localized: "Notifications")
+        case .automaticUpdates: return String(localized: "Check for updates automatically")
         case .openAtLogin: return String(localized: "Open Mokun at login")
         case .designEverywhere: return String(localized: "Design quality in every chat")
         case .defaultDesignSystem: return String(localized: "Default design system")

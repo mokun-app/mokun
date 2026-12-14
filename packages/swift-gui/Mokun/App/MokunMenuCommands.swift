@@ -7,6 +7,7 @@ struct MokunMenuCommands: Commands {
     @Bindable var canvasStore: ChatCanvasStore
     /// A design page in focus takes the zoom commands and Undo / Redo before the chat text size and the field.
     let designViewers: DesignViewerFocus
+    let updates: AppUpdateModel
     @AppStorage(MokunDefaultsKey.bottomTerminalVisible) private var isTerminalVisible = MokunDefaultsKey.Default.bottomTerminalVisible
     @AppStorage(MokunDefaultsKey.designNotesVisible) private var isDesignNotesVisible = MokunDefaultsKey.Default.designNotesVisible
     @AppStorage(MokunDefaultsKey.chatFontSize) private var chatFontSize: Double = MokunDefaultsKey.Default.chatFontSize
@@ -27,6 +28,10 @@ struct MokunMenuCommands: Commands {
             Button("About Mokun") {
                 MokunAboutPanel.present()
             }
+            Button("Check for Updates…") {
+                updates.checkForUpdates()
+            }
+            .disabled(!updates.canCheck)
         }
 
         CommandGroup(replacing: .appSettings) {

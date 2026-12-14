@@ -61,6 +61,7 @@ struct MokunApp: App {
     @State private var agentsBackground = AgentsBackgroundModel()
     @State private var runtimeConnection = RuntimeConnectionModel()
     @State private var loginItem = LoginItemModel()
+    @State private var appUpdates = AppUpdateModel()
     @State private var notificationRouter = MokunNotificationRouter()
     @Environment(\.openWindow) private var openWindow
     /// The runtime boot below runs once, however often the window is reopened.
@@ -90,6 +91,7 @@ struct MokunApp: App {
                 .environment(recentProjects)
                 .environment(agentsBackground)
                 .environment(loginItem)
+                .environment(appUpdates)
                 .environment(chatProjects)
                 .environment(editorStore)
                 .environment(explorerStore)
@@ -243,7 +245,7 @@ struct MokunApp: App {
         .windowResizability(.contentMinSize)
         .defaultSize(width: 1200, height: 800)
         .commands {
-            MokunMenuCommands(appState: appState, apiService: apiService, canvasStore: canvasStore, designViewers: designViewers)
+            MokunMenuCommands(appState: appState, apiService: apiService, canvasStore: canvasStore, designViewers: designViewers, updates: appUpdates)
         }
 
         // Agents run with no window open: the menu bar item stays while one has a
