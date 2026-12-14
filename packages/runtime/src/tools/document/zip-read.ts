@@ -99,6 +99,9 @@ export function readZipDirectory(data: Uint8Array): ZipDirectoryEntry[] {
       LOCAL_HEADER_BYTES +
       view.getUint16(offset + 26, true) +
       view.getUint16(offset + 28, true);
+    if (dataStart + compressed > data.length) {
+      throw new ZipLimitError("Archive directory points past the end of the file.");
+    }
     spans.push({ start: offset, end: dataStart + compressed });
     const utf8 = (flags & 0x800) !== 0;
     const unixMode = view.getUint32(at + 38, true) >>> 16;
@@ -136,33 +139,34 @@ export async function openZip(
   );
 }
 
-/** `openZip` for bytes already in memory: the same bounds, without waiting. */
+/**
+ * `openZip` for bytes already in memory: the same bounds, without waiting.
+ * Every limit is judged on the directory before fflate runs, and fflate
+ * inflates only the entries that passed, so the bound never depends on which
+ * malformed shapes the inflater itself happens to reject first.
+ */
 export function openZipBytes(data: Uint8Array, want: (name: string) => boolean): ZipParts {
-  if (readZipDirectory(data).length > MAX_DOCUMENT_ARCHIVE_ENTRIES) {
+  const directory = readZipDirectory(data);
+  if (directory.length > MAX_DOCUMENT_ARCHIVE_ENTRIES) {
     throw new ZipLimitError(`Archive has more than ${MAX_DOCUMENT_ARCHIVE_ENTRIES} entries.`);
   }
-  const names: string[] = [];
+  const admitted = new Set<string>();
   let expanded = 0;
-  const files = unzipSync(data, {
-    filter(file) {
-      names.push(file.name);
-      if (names.length > MAX_DOCUMENT_ARCHIVE_ENTRIES) {
-        throw new ZipLimitError(`Archive has more than ${MAX_DOCUMENT_ARCHIVE_ENTRIES} entries.`);
-      }
-      if (!want(file.name)) return false;
-      const claimed = Math.max(file.size, file.originalSize);
-      if (claimed > MAX_DOCUMENT_ARCHIVE_ENTRY_BYTES) {
-        throw new ZipLimitError(`Archive entry ${file.name} expands beyond the size limit.`);
-      }
-      expanded += claimed;
-      if (expanded > MAX_DOCUMENT_ARCHIVE_EXPANDED_BYTES) {
-        throw new ZipLimitError("Archive expands beyond the total size limit.");
-      }
-      return true;
+  for (const entry of directory) {
+    if (!want(entry.name)) continue;
+    const claimed = Math.max(entry.size, entry.compressedSize);
+    if (claimed > MAX_DOCUMENT_ARCHIVE_ENTRY_BYTES) {
+      throw new ZipLimitError(`Archive entry ${entry.name} expands beyond the size limit.`);
     }
-  });
+    expanded += claimed;
+    if (expanded > MAX_DOCUMENT_ARCHIVE_EXPANDED_BYTES) {
+      throw new ZipLimitError("Archive expands beyond the total size limit.");
+    }
+    admitted.add(entry.name);
+  }
+  const files = unzipSync(data, { filter: (file) => admitted.has(file.name) });
   return {
-    names,
+    names: directory.map((entry) => entry.name),
     text: (name) => {
       const entry = files[name];
       return entry ? strFromU8(entry) : null;

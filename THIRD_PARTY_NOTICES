@@ -852,7 +852,7 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @jridgewell/sourcemap-codec 1.6.0 - MIT
 @jridgewell/trace-mapping 0.3.31 - MIT
 @kenjiuno/decompressrtf 0.1.4 - BSD-2-Clause
-@kenjiuno/msgreader 1.28.0 - Apache-2.0
+@kenjiuno/msgreader 1.29.0 - Apache-2.0
 @lezer/common 1.5.2 - MIT
 @lezer/cpp 1.1.6 - MIT
 @lezer/css 1.3.8 - MIT
@@ -969,8 +969,7 @@ design pack: zarazhangrui/beautiful-html-templates pinned template - MIT  (text:
 @types/mdast 4.0.4 - MIT
 @types/ms 2.1.0 - MIT
 @types/node 22.20.1 - MIT
-@types/node 25.9.5 - MIT
-@types/node 26.5.0 - MIT
+@types/node 26.6.12 - MIT
 @types/qs 6.15.1 - MIT
 @types/range-parser 1.2.7 - MIT
 @types/react 19.3.3 - MIT
@@ -1100,7 +1099,7 @@ detect-libc 2.1.2 - Apache-2.0
 devalue 6.0.4 - MIT
 devlop 1.1.0 - MIT
 diff 9.0.0 - BSD-3-Clause
-docx 9.7.1 - MIT
+docx 9.16.2 - MIT
 dom-serializer 2.0.0 - MIT
 dom-serializer 3.1.1 - MIT
 domelementtype 2.3.0 - BSD-2-Clause
@@ -1143,7 +1142,7 @@ extend 3.0.2 - MIT
 fast-csv 5.0.7 - MIT
 fast-deep-equal 3.1.3 - MIT
 fast-uri 3.1.9 - BSD-3-Clause
-fflate 0.8.3 - MIT
+fflate 0.8.4 - MIT
 figures 6.1.0 - MIT
 file-type 22.3.0 - MIT
 finalhandler 2.1.1 - MIT
@@ -1167,7 +1166,6 @@ hachure-fill 0.5.2 - MIT
 harfbuzzjs 1.6.4 - MIT
 has-property-descriptors 1.0.2 - MIT
 has-symbols 1.1.0 - MIT
-hash.js 1.1.7 - MIT  (text: missing)
 hasown 2.0.4 - MIT
 hast-util-to-jsx-runtime 2.3.6 - MIT
 hast-util-whitespace 3.0.0 - MIT
@@ -1292,12 +1290,11 @@ micromark-util-types 2.0.2 - MIT
 mime-db 1.54.0 - MIT
 mime-types 3.0.2 - MIT
 mimic-fn 2.1.0 - MIT
-minimalistic-assert 1.0.1 - ISC
 minimist 1.2.8 - MIT
 ms 2.1.3 - MIT
 murmurhash-js 1.0.0 - MIT  (text: missing)
 nanoid 3.3.20 - MIT
-nanoid 5.1.16 - MIT
+nanoid 6.0.2 - MIT
 negotiator 1.1.0 - MIT
 node-addon-api 7.1.1 - MIT
 node-fetch 2.7.0 - MIT
@@ -1451,7 +1448,6 @@ uncrypto 0.1.3 - MIT
 undici 7.30.1 - MIT
 undici 8.14.1 - MIT
 undici-types 6.21.0 - MIT
-undici-types 7.24.6 - MIT
 undici-types 8.9.0 - MIT
 unicorn-magic 0.3.0 - MIT
 unified 11.0.5 - MIT
@@ -1478,8 +1474,6 @@ wikipedia-mcp 1.0.3 - MIT  (text: missing)
 woff2sfnt-sfnt2woff 1.0.0 - MIT  (text: missing)
 wrappy 1.0.2 - ISC
 ws 8.23.2 - MIT
-xml 1.0.1 - MIT
-xml-js 1.6.11 - MIT
 xml2js 0.6.2 - MIT
 xmlbuilder 11.0.1 - MIT
 xmlchars 2.2.0 - MIT
@@ -3298,7 +3292,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
 
-Applies to: @kenjiuno/msgreader 1.28.0 (LICENSE)
+Applies to: @kenjiuno/msgreader 1.29.0 (LICENSE)
 
 Apache License
                            Version 2.0, January 2004
@@ -52633,7 +52627,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: docx 9.7.1 (LICENSE)
+Applies to: docx 9.16.2 (LICENSE)
 
 The MIT License (MIT)
 
@@ -54674,7 +54668,7 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: fflate 0.8.3 (LICENSE)
+Applies to: fflate 0.8.4 (LICENSE)
 
 MIT License
 
@@ -60505,24 +60499,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ------------------------------------------------------------------------------
 
-Applies to: minimalistic-assert 1.0.1 (LICENSE)
-
-Copyright 2015 Calvin Metcalf
-
-Permission to use, copy, modify, and/or distribute this software for any purpose
-with or without fee is hereby granted, provided that the above copyright notice
-and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
-FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE
-OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THIS SOFTWARE.
-
-------------------------------------------------------------------------------
-
 Applies to: minimist 1.2.8 (LICENSE)
 
 This software is released under the MIT license:
@@ -60753,7 +60729,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: nanoid 5.1.16 (LICENSE)
+Applies to: nanoid 6.0.2 (LICENSE)
 
 The MIT License (MIT)
 
@@ -73439,7 +73415,6 @@ PERFORMANCE OF THIS SOFTWARE.
 Applies to: undici 7.30.1 (LICENSE)
 Applies to: undici 8.14.1 (LICENSE)
 Applies to: undici-types 6.21.0 (LICENSE)
-Applies to: undici-types 7.24.6 (LICENSE)
 Applies to: undici-types 8.9.0 (LICENSE)
 
 MIT License
@@ -75173,8 +75148,7 @@ Applies to: @types/http-errors 2.0.5 (LICENSE)
 Applies to: @types/mdast 4.0.4 (LICENSE)
 Applies to: @types/ms 2.1.0 (LICENSE)
 Applies to: @types/node 22.20.1 (LICENSE)
-Applies to: @types/node 25.9.5 (LICENSE)
-Applies to: @types/node 26.5.0 (LICENSE)
+Applies to: @types/node 26.6.12 (LICENSE)
 Applies to: @types/qs 6.15.1 (LICENSE)
 Applies to: @types/range-parser 1.2.7 (LICENSE)
 Applies to: @types/react 19.3.3 (LICENSE)
@@ -75566,59 +75540,6 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-
-Applies to: xml 1.0.1 (LICENSE)
-
-(The MIT License)
-
-Copyright (c) 2011-2016 Dylan Greene <dylang@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-
-Applies to: xml-js 1.6.11 (LICENSE)
-
-The MIT License (MIT)
-
-Copyright (c) 2016-2017 Yousuf Almarzooqi
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 ------------------------------------------------------------------------------
 

@@ -150,10 +150,10 @@ export function tocParagraphs(
   theme: DocxTheme,
   tocPlan: DocxTocPlan,
   blockIndex: number
-): Array<DocxParagraph | import("docx").Table> {
+): Array<DocxParagraph | import("docx").TableOfContents> {
   const { Paragraph, TextRun } = docx;
   if (!block.toc) return [];
-  const out: Array<DocxParagraph | import("docx").Table> = [];
+  const out: Array<DocxParagraph | import("docx").TableOfContents> = [];
   // The visible heading is the model's, in the user's language — never an
   // invented English one. The content-control alias stays a stable name.
   const tocTitle = block.toc.title?.trim();

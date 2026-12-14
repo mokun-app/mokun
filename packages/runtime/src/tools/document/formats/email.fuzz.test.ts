@@ -126,8 +126,8 @@ describe("mail reading properties", () => {
     );
   });
 
-  // A directory chain that loops back on itself sends msgreader into an endless synchronous
-  // loop; the worker deadline kills it and the message degrades to a note.
+  // A directory chain that loops back on itself: whether msgreader detects the cycle or loops
+  // until the worker deadline kills it, the message degrades to a note.
   it("parseMsg returns on a compound file with a cyclic sector chain", async () => {
     const header = Buffer.alloc(512);
     Buffer.from("d0cf11e0a1b11ae1", "hex").copy(header, 0);

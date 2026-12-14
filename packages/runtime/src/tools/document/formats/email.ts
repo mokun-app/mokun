@@ -198,8 +198,8 @@ interface MsgWorkerResult {
 }
 
 /**
- * msgreader walks the compound file's sector chains synchronously and never
- * returns on a cyclic one, so it runs in a worker the deadline can kill (its
+ * msgreader walks the compound file's sector chains synchronously, so it runs
+ * in a worker the deadline can kill should a crafted file keep it busy (its
  * `default` export shape differs between ESM and CJS).
  */
 const MSG_WORKER_SOURCE = `

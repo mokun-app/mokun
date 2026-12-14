@@ -92,8 +92,11 @@ describe("buildDocx", () => {
     expect(marker).toBeGreaterThan(claimEnd);
     expect(marker).toBeLessThan(continuation);
     expect(footnotesXml).toContain("Quelle A");
-    expect(xml).toContain("Inhaltsverzeichnis");
-    expect(xml).not.toContain("Table of Contents");
+    expect(xml).toContain('<w:alias w:val="Inhaltsverzeichnis"/>');
+    // "Table of Contents" may appear only as Word's fixed gallery id, never as visible text.
+    expect(xml.replace('<w:docPartGallery w:val="Table of Contents"/>', "")).not.toContain(
+      "Table of Contents"
+    );
   });
 
   it("ships a finished TOC and never asks Word to update fields on open", async () => {

@@ -55,12 +55,19 @@ describe("openZip", () => {
     await expect(openZip(zip, () => true)).rejects.toThrow(/overlap/);
   });
 
-  it("rejects an entry over the per-entry cap by its larger directory size", async () => {
+  it("rejects an entry over the per-entry cap before inflating it", async () => {
+    const zip = zipSync({ "a.txt": text("x".repeat(100)) });
+    const [row] = centralRows(zip);
+    new DataView(zip.buffer, zip.byteOffset).setUint32(row! + 24, 70 * 1024 * 1024, true);
+    await expect(openZip(zip, () => true)).rejects.toThrow(/a\.txt expands beyond the size limit/);
+  });
+
+  it("rejects an entry whose compressed bytes run past the end of the file", async () => {
     const zip = stored({ "a.txt": "x".repeat(100) });
     const [row] = centralRows(zip);
     const view = new DataView(zip.buffer, zip.byteOffset);
     view.setUint32(row! + 20, 70 * 1024 * 1024, true);
     view.setUint32(row! + 24, 70 * 1024 * 1024, true);
-    await expect(openZip(zip, () => true)).rejects.toThrow(ZipLimitError);
+    await expect(openZip(zip, () => true)).rejects.toThrow(/past the end of the file/);
   });
 });

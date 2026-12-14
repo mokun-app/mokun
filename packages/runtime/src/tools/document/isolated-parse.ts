@@ -1,8 +1,11 @@
 /**
  * Runs a synchronous third-party parser of untrusted bytes off the runtime
  * thread, under a hard deadline. A parser that loops on a crafted file would
- * freeze the whole runtime; here the worker is terminated instead and the
- * caller gets a `ParseIsolationError` it degrades to a readable note.
+ * freeze the whole runtime; here the worker is terminated instead. Every way
+ * the parser fails on its input (it gives up, runs out of time, or dies)
+ * reaches the caller as one `ParseIsolationError` it degrades to a readable
+ * note, so which of them a parser version picks for a damaged file does not
+ * change what the user sees.
  *
  * The worker is an eval'd CommonJS script, so it needs no bundled entry file:
  * it receives `workerData`, `require`s what it needs by absolute path and posts
@@ -15,7 +18,7 @@ import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-er
 
 export class ParseIsolationError extends Error {
   constructor(
-    readonly reason: "deadline" | "crashed",
+    readonly reason: "rejected" | "deadline" | "crashed",
     detail: string
   ) {
     super(detail);
@@ -25,7 +28,7 @@ export class ParseIsolationError extends Error {
 
 type WorkerReply = { ok: true; value: unknown } | { ok: false; error: string };
 
-/** Resolves with the worker's value; rejects with the parser's own error, or `ParseIsolationError` when it was killed or died. */
+/** Resolves with the worker's value; rejects with `ParseIsolationError` when the parser threw, was killed or died. */
 export function runIsolatedParse<T>(
   source: string,
   workerData: unknown,
@@ -61,7 +64,11 @@ export function runIsolatedParse<T>(
       return;
     }
     worker.once("message", (reply: WorkerReply) =>
-      finish(() => (reply.ok ? resolve(reply.value as T) : reject(new Error(reply.error))))
+      finish(() =>
+        reply.ok
+          ? resolve(reply.value as T)
+          : reject(new ParseIsolationError("rejected", reply.error))
+      )
     );
     worker.once("error", (error) =>
       finish(() => reject(new ParseIsolationError("crashed", unknownErrorMessage(error))))

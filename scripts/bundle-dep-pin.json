@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T23:43:51.931Z",
+  "generatedAt": "2026-12-14T06:32:27.513Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.13.1",
@@ -68,8 +68,8 @@
       "tier": "A"
     },
     "@kenjiuno/msgreader": {
-      "version": "1.28.0",
-      "integrity": "sha512-+iv2rWCGRHmX/3sBwXZzkThEuuywGJjnYsvxj6Kp1L/FDMICQcFrtqN+6MFrnh2d+umtfGtX904wxaYEDZ52MQ==",
+      "version": "1.29.0",
+      "integrity": "sha512-03kBR44FIO965Z2s/KpY7y6daBu+GOpK10/AmVEZ4e/iZqSdOfSTI8cfk+DJnO/iTVncUF2Y8j2l1pwJ7ZvEFA==",
       "tier": "A"
     },
     "@modelcontextprotocol/client": {
@@ -123,8 +123,8 @@
       "tier": "C"
     },
     "docx": {
-      "version": "9.7.1",
-      "integrity": "sha512-ilXFf9Moz47ABjFpDiA5s1w9lpb4EFSp7+5iiJSbfyYDM+bpZdAgLlSr7fW4aXhVe/E+F6QCv0EvRVFEd5CsWg==",
+      "version": "9.16.2",
+      "integrity": "sha512-fAfSwHxuZMad4f3c8A58mATZIv9SV4bm2rDBoFHvUaGdeT06SvJpLY0Q+eJAvCNCnIISQr1Hmu740y83WJa77w==",
       "tier": "B"
     },
     "epub2": {
@@ -138,8 +138,8 @@
       "tier": "A"
     },
     "fflate": {
-      "version": "0.8.3",
-      "integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==",
+      "version": "0.8.4",
+      "integrity": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==",
       "tier": "A"
     },
     "gifenc": {
