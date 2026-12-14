@@ -23,7 +23,7 @@ export default {
   },
   hero: {
     // `{mark}` is drawn with the hand-made stroke under it.
-    title: "One AI workspace.<br />Built for {mark} models,<br />ready for all of them.",
+    title: "One AI workspace.<br />Built for {mark} models.<br />Works with any model.",
     mark: "local",
     lede: "Chat, Code and Design in one app on your computer, with your files and Office documents, a browser, memory, an iPhone app and an extension for your own Chrome. It gets the most out of a model on your own machine and works just as well with the cloud models you already use.",
     terms: "No account. Free and open source.",
@@ -182,7 +182,7 @@ export default {
       ]
     ],
     models: {
-      title: "Ready for all the others.",
+      title: "And with any other model.",
       text: [
         "Sign in with your ChatGPT plan, use a key for any of 27 provider types, or point it at any OpenAI-compatible server. Switch the model per chat.",
         "Services reach it over MCP: 77 connectors are built in, and any other MCP server plugs in the same way."

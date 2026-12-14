@@ -22,7 +22,7 @@ export default {
     download: "Download"
   },
   hero: {
-    title: "Ein KI-Arbeitsplatz.<br />Gebaut für {mark} Modelle,<br />offen für alle.",
+    title: "Ein KI-Arbeitsplatz.<br />Gebaut für {mark} Modelle.<br />Läuft mit jedem Modell.",
     mark: "lokale",
     lede: "Chat, Code und Design in einer App auf deinem Computer, mit deinen Dateien und Office-Dokumenten, einem Browser, einem Gedächtnis, einer iPhone-App und einer Erweiterung für dein eigenes Chrome. Mokun holt das Beste aus einem Modell auf deinem eigenen Rechner heraus und arbeitet genauso mit den Cloud-Modellen, die du schon nutzt.",
     terms: "Ohne Konto. Kostenlos und Open Source.",
@@ -181,7 +181,7 @@ export default {
       ]
     ],
     models: {
-      title: "Offen für alle anderen.",
+      title: "Und mit jedem anderen Modell.",
       text: [
         "Melde dich mit deinem ChatGPT-Abo an, nutz einen Schlüssel für einen von 27 Anbieter-Typen oder verbinde einen beliebigen OpenAI-kompatiblen Server. Das Modell wechselst du pro Chat.",
         "Dienste kommen über MCP dazu: 77 Connectoren sind eingebaut, jeder andere MCP-Server lässt sich genauso anschließen."

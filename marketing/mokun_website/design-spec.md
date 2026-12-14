@@ -7,8 +7,8 @@ them not developers, should see their own kind of job in it and know where their
 
 ## The story
 
-1. **Promise (hero).** "One AI workspace. Built for _local_ models, ready for all of them." /
-   "Ein KI-Arbeitsplatz. Gebaut für _lokale_ Modelle, offen für alle." Then what is in the one app,
+1. **Promise (hero).** "One AI workspace. Built for _local_ models. Works with any model." /
+   "Ein KI-Arbeitsplatz. Gebaut für _lokale_ Modelle. Läuft mit jedem Modell." Then what is in the one app,
    and that it gets the most out of a model on your machine and works with the cloud models you
    already use. Terms: no account, free and open source. The real app underneath (running a local
    Qwen model), and the one sentence that says every screen is the real app with invented data.
@@ -20,7 +20,7 @@ them not developers, should see their own kind of job in it and know where their
 4. **Built for the model on your computer** (the ink band). Four facts from the code: local
    servers found by themselves, a byte-stable request start so the local cache is reused, guidance
    that adapts to small local, capable local and hosted models, and the small on-device models the
-   app brings (document search, OCR, speech). Then **ready for all the others**: ChatGPT plan, 27
+   app brings (document search, OCR, speech). Then **and with any other model**: ChatGPT plan, 27
    provider types, any OpenAI-compatible server, MCP.
 5. **Your computer does the work.** Four short, checkable facts about files, sandbox, keys and
    what leaves the machine.
