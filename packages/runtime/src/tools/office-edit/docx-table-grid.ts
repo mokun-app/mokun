@@ -1,6 +1,7 @@
 /**
- * A Word table whose grid is the docx library's placeholder (every `w:gridCol` 100 DXA, no cell
- * widths) is re-fitted by Word and Pages on open, but QuickLook — the phone's viewer and the Mac's
+ * A Word table whose grid is a placeholder (every `w:gridCol` 100 DXA, no cell widths), as
+ * docx-library versions before 9.16 wrote one they were given no widths for, is re-fitted by Word
+ * and Pages on open, but QuickLook — the phone's viewer and the Mac's
  * first preview engine — takes the grid literally and stacks every cell into one-letter columns.
  * `tableColumnWidthsDxa` keeps new files from carrying that grid; this gives a file that already
  * does real widths for a reader: same weighting, page content width as the total. Only placeholder
@@ -11,7 +12,7 @@ import { tableColumnWidthsDxa } from "../document-table-widths.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { OoxmlPackage, unescapeXml } from "./ooxml-package.js";
 
-/** @provenance external — the docx library's grid width for a column it was given no width for. */
+/** @provenance external — the grid width docx-library versions before 9.16 wrote for a column given no width. */
 const PLACEHOLDER_GRID_COLUMN_DXA = 100;
 
 /** @provenance derived — A4 (11906) less the default 1440 margins either side, when a file names no page. */

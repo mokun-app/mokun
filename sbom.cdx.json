@@ -30903,40 +30903,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40types/node@25.9.5",
+      "bom-ref": "pkg:npm/%40types/node@26.6.12",
       "name": "@types/node",
-      "version": "25.9.5",
+      "version": "26.6.12",
       "scope": "required",
-      "purl": "pkg:npm/%40types/node@25.9.5",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/node@26.5.0",
-      "name": "@types/node",
-      "version": "26.5.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/node@26.5.0",
+      "purl": "pkg:npm/%40types/node@26.6.12",
       "licenses": [
         {
           "license": {
@@ -34702,11 +34673,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/docx@9.7.1",
+      "bom-ref": "pkg:npm/docx@9.16.2",
       "name": "docx",
-      "version": "9.7.1",
+      "version": "9.16.2",
       "scope": "required",
-      "purl": "pkg:npm/docx@9.7.1",
+      "purl": "pkg:npm/docx@9.16.2",
       "licenses": [
         {
           "license": {
@@ -36634,35 +36605,6 @@
         {
           "name": "mokun:license-text",
           "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/hash.js@1.1.7",
-      "name": "hash.js",
-      "version": "1.1.7",
-      "scope": "required",
-      "purl": "pkg:npm/hash.js@1.1.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
         }
       ]
     },
@@ -40262,35 +40204,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/minimalistic-assert@1.0.1",
-      "name": "minimalistic-assert",
-      "version": "1.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/minimalistic-assert@1.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/minimist@1.2.8",
       "name": "minimist",
       "version": "1.2.8",
@@ -40407,11 +40320,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/nanoid@5.1.16",
+      "bom-ref": "pkg:npm/nanoid@6.0.2",
       "name": "nanoid",
-      "version": "5.1.16",
+      "version": "6.0.2",
       "scope": "required",
-      "purl": "pkg:npm/nanoid@5.1.16",
+      "purl": "pkg:npm/nanoid@6.0.2",
       "licenses": [
         {
           "license": {
@@ -44863,35 +44776,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/undici-types@7.24.6",
-      "name": "undici-types",
-      "version": "7.24.6",
-      "scope": "required",
-      "purl": "pkg:npm/undici-types@7.24.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/undici-types@8.9.0",
       "name": "undici-types",
       "version": "8.9.0",
@@ -45622,64 +45506,6 @@
       "version": "8.23.2",
       "scope": "required",
       "purl": "pkg:npm/ws@8.23.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/xml@1.0.1",
-      "name": "xml",
-      "version": "1.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/xml@1.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/xml-js@1.6.11",
-      "name": "xml-js",
-      "version": "1.6.11",
-      "scope": "required",
-      "purl": "pkg:npm/xml-js@1.6.11",
       "licenses": [
         {
           "license": {

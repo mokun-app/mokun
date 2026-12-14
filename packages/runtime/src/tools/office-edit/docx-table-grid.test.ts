@@ -8,7 +8,11 @@ import { OoxmlPackage } from "./ooxml-package.js";
 const cell = (text: string, columnSpan?: number) =>
   new TableCell({ children: [new Paragraph(text)], ...(columnSpan ? { columnSpan } : {}) });
 
-/** A table the way the docx library writes one it was given no widths for. */
+/**
+ * A table as docx-library versions before 9.16 wrote one they were given no widths for: every
+ * grid column the 100-DXA placeholder, the table width as "100%", no cell widths. Current
+ * versions derive a real grid, so the fixture rewrites theirs into the shape such files carry.
+ */
 async function widthlessDocx(rows: string[][], spanRow?: string): Promise<Buffer> {
   const table = new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
@@ -17,7 +21,16 @@ async function widthlessDocx(rows: string[][], spanRow?: string): Promise<Buffer
       ...(spanRow ? [new TableRow({ children: [cell(spanRow, rows[0]!.length)] })] : [])
     ]
   });
-  return Packer.toBuffer(new Document({ sections: [{ children: [table] }] }));
+  const pkg = OoxmlPackage.openBytes(
+    await Packer.toBuffer(new Document({ sections: [{ children: [table] }] }))
+  );
+  pkg.setText(
+    "word/document.xml",
+    documentXml(pkg.toBuffer())
+      .replace(/<w:gridCol w:w="\d+"\/>/g, '<w:gridCol w:w="100"/>')
+      .replace('<w:tblW w:type="pct" w:w="5000"/>', '<w:tblW w:type="pct" w:w="100%"/>')
+  );
+  return pkg.toBuffer();
 }
 
 function documentXml(bytes: Buffer): string {

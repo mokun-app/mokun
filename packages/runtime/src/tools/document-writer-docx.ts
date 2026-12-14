@@ -27,7 +27,8 @@ import { docxLanguageDefaults } from "./document-writer-docx-language.js";
 import { buildDocxTocPlan, type DocxTocPlan } from "./docx-toc-plan.js";
 import type { WorkspaceGrant } from "./definitions/handlers/sandbox-roots.js";
 
-type DocxChild = import("docx").Paragraph | import("docx").Table;
+/** A body block as a section takes it (paragraph, table, table of contents). */
+type DocxChild = import("docx").FileChild;
 
 interface BuildDocxOptions {
   workspaceRoot?: string;
