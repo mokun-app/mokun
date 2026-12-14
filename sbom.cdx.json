@@ -451,9 +451,9 @@
     },
     {
       "type": "application",
-      "bom-ref": "mokun:asset/Node.js@v26.13.1",
+      "bom-ref": "mokun:asset/Node.js@v26.15.0",
       "name": "Node.js",
-      "version": "v26.13.1",
+      "version": "v26.15.0",
       "scope": "required",
       "licenses": [
         {
@@ -46882,6 +46882,31 @@
         {
           "type": "website",
           "url": "https://github.com/rarestype/h"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "swift"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:swift/sparkle@2.11.0",
+      "name": "sparkle",
+      "version": "2.11.0",
+      "scope": "excluded",
+      "purl": "pkg:swift/sparkle@2.11.0",
+      "licenses": [],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/sparkle-project/Sparkle"
         }
       ],
       "properties": [

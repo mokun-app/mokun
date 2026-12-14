@@ -73,7 +73,7 @@ Geist (variable) unversioned - OFL-1.1
 KaTeX (JS, CSS, fonts) 0.19.1 - MIT
 Kokoro-82M v1.1-zh int8 (hexgrad/Kokoro-82M-v1.1-zh, sherpa-onnx export) kokoro-int8-multi-lang-v1_1 - Apache-2.0
 Mermaid (mermaid.min.js, with its bundled dependencies) 12.2.0 - MIT
-Node.js v26.13.1 - MIT
+Node.js v26.15.0 - MIT
 pcre2 10.49 - BSD-3-Clause
 Phosphor icon font unversioned - MIT  (text: missing)
 Playwright ffmpeg (ms-playwright/ffmpeg-1011) 1011 - LGPL-2.1-or-later
@@ -61282,7 +61282,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: Node.js v26.13.1 (LICENSE)
+Applies to: Node.js v26.15.0 (LICENSE)
 
 Node.js is licensed for use as follows:
 
