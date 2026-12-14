@@ -1,4 +1,5 @@
-// Writes the landing page, index.html, from its copy in tools/copy/en.mjs (English only for now).
+// Writes the landing page, index.html, and the not-found page, 404.html, from the copy in
+// tools/copy/en.mjs (English only for now).
 // One idea per screen; the written page is plain static HTML.
 //   node marketing/mokun_website/tools/build-pages.mjs
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -357,8 +358,60 @@ async function render() {
 `;
 }
 
-const file = join(root, "index.html");
-mkdirSync(dirname(file), { recursive: true });
-const options = (await prettier.resolveConfig(file)) ?? {};
-writeFileSync(file, await prettier.format(await render(), { ...options, filepath: file }));
-console.log("wrote index.html");
+/**
+ * The page GitHub Pages serves for any missing path. It can be shown at any depth, so every link
+ * and asset starts at the site root ("/") instead of being relative.
+ */
+function renderNotFound() {
+  const c = en;
+  const n = c.notFound;
+  const root = "/";
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    ${siteHead({
+      base: root,
+      title: n.title,
+      description: c.description,
+      canonical: `${SITE_URL}404.html`,
+      alternates: [],
+      robots: "noindex"
+    })}
+  </head>
+  <body class="page--plain">
+    <a class="skip" href="#main">${c.nav.skip}</a>
+    ${siteHeader({ base: root, copy: c, links: c.nav.links, download: c.nav.download, home: root })}
+
+    <main id="main" class="notfound grain">
+      <img class="notfound__cup" src="${root}assets/img/hand/cup.svg" width="200" height="200" alt="" />
+      <p class="notfound__code">404</p>
+      <h1>${n.heading}</h1>
+      <p class="notfound__text">${n.text}</p>
+      <div class="ctas">
+        <a class="btn btn--primary" href="${root}">${n.home}</a>
+        <a class="btn btn--plain" href="${root}#download">${n.download}</a>
+      </div>
+    </main>
+
+    ${siteFooter({
+      base: root,
+      copy: c.footer,
+      product: c.nav.links.concat([["#download", c.nav.download]]),
+      legalLinks: legalFooterLinks("en", root),
+      home: root
+    })}
+  </body>
+</html>
+`;
+}
+
+for (const [name, page] of [
+  ["index.html", render],
+  ["404.html", renderNotFound]
+]) {
+  const file = join(root, name);
+  mkdirSync(dirname(file), { recursive: true });
+  const options = (await prettier.resolveConfig(file)) ?? {};
+  writeFileSync(file, await prettier.format(await page(), { ...options, filepath: file }));
+  console.log(`wrote ${name}`);
+}

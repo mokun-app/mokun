@@ -7,6 +7,7 @@ local (fonts, icons, screenshots).
 | File                                                                                                     | Language | Purpose                                                                          |
 | -------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
 | `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`); English only for now          |
+| `404.html`                                                                                               | English  | What GitHub Pages shows for a missing path (also `tools/build-pages.mjs`)        |
 | `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`) |
 | `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones               |
 
@@ -24,7 +25,7 @@ on what makes local models work, one big automation card and a sheet of smaller 
 ways in, open source, the download cards and the questions. Then:
 
 ```bash
-node marketing/mokun_website/tools/build-pages.mjs     # writes index.html, formatted
+node marketing/mokun_website/tools/build-pages.mjs     # writes index.html and 404.html, formatted
 ```
 
 Never edit `index.html` by hand — the next build overwrites it. `tools/copy/de.mjs` only holds the
@@ -51,7 +52,9 @@ python3 marketing/mokun_website/tools/serve.py
 ```
 
 The icon sprite (`<use href>`) and the wordmark (a CSS mask) need `http://`, not `file://`. The
-script sends `Cache-Control: no-store`, so a plain reload always shows the latest build.
+script sends `Cache-Control: no-store`, so a plain reload always shows the latest build, and it
+answers a missing path with `404.html`, as GitHub Pages does. `404.html` links and loads everything
+from the site root (`/`), because Pages shows it at any depth.
 
 ## Downloads
 
@@ -190,8 +193,11 @@ Read from the code, not from the docs — when one changes, change the copy:
    the sources named in the commit that added them, not by a lawyer. Open points for the operator are
    listed there too (update-feed host, e-mail reply path, the iPhone app's KaTeX request).
 2. Make sure `hello@mokun.app` is a working address that you can also reply from.
-3. Turn on Pages for the repository (Settings → Pages → Source: GitHub Actions). With a custom
-   domain, add a `CNAME` file here and change `SITE_URL` in `tools/legal-pages.mjs` (canonical,
-   hreflang and `og:image` use it), then rebuild both builds.
+3. Turn on Pages for the repository (Settings → Pages → Source: GitHub Actions); on a free
+   organization that needs the repository to be public. Enter `mokun.app` under Settings → Pages →
+   Custom domain: with a custom Actions workflow GitHub ignores a `CNAME` file, so the site has
+   none. At Cloudflare, point the domain at GitHub Pages with "DNS only" until GitHub has issued the
+   certificate, then turn on "Enforce HTTPS". `SITE_URL` in `tools/legal-pages.mjs` already says
+   `https://mokun.app/` (canonical, hreflang, `og:image`).
 4. When the iPhone app and the extension are in their stores, put their links into the copy files and
    into the privacy sections that say "once they are offered".

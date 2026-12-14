@@ -282,6 +282,13 @@ export default {
     source:
       'Prefer to build it yourself? <a href="{repo}">The source and build steps are on GitHub.</a>'
   },
+  notFound: {
+    title: "Page not found — Mokun",
+    heading: "This page isn’t here.",
+    text: "The link may be out of date, or the page has moved.",
+    home: "Back to the front page",
+    download: "Download Mokun"
+  },
   footer: {
     tagline: "An open-source AI workspace, built for local models.",
     product: "Product",

@@ -1661,3 +1661,37 @@ code {
     margin-left: 0;
   }
 }
+
+/* ---------- not found ---------- */
+
+.notfound {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 78vh;
+  padding: 132px clamp(20px, 5vw, 48px) 96px;
+  text-align: center;
+}
+.notfound__cup {
+  width: clamp(140px, 18vw, 200px);
+  height: auto;
+}
+.notfound__code {
+  margin-top: 18px;
+  font: 600 14px/1 var(--sans);
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+}
+.notfound h1 {
+  margin-top: 14px;
+  font-size: clamp(38px, 5.6vw, 64px);
+}
+.notfound__text {
+  max-width: 30rem;
+  margin-top: 16px;
+  font-size: 18px;
+  color: var(--ink-2);
+}
+.notfound .ctas {
+  margin-top: 30px;
+}
