@@ -20,12 +20,13 @@ After runtime changes that affect the GUI (details: `docs/Development.md`):
 ```bash
 ./scripts/build-mac-app-local.sh             # bundle runtime, Release build, sign inside-out with Developer ID
 ./scripts/build-mac-app-local.sh --install   # …and replace /Applications/Mokun.app (quits + relaunches Mokun)
+# --notarize also notarizes + staples (for copies to other Macs; one-time notarytool profile, see the script)
 # --skip-bundle reuses the staged runtime; --identity "-" signs ad-hoc on a Mac without the Developer ID
 ```
 
 Local builds are signed with the same Developer ID as releases (`scripts/sign-mac-app.sh`), so macOS keeps
 microphone/folder/keychain grants across local and downloaded builds and Sparkle accepts updates between
-them. They are not notarized (a local build carries no quarantine flag); releases are, in CI.
+them. Without `--notarize` a build only opens warning-free on this Mac (no quarantine flag here); a copy on another Mac needs `--notarize`. Releases are notarized in CI.
 
 Gotchas learned in production:
 
