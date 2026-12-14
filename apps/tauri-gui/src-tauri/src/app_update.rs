@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use mokun_install::feed::{join_url, plan_update, UpdatePlan};
+use mokun_install::feed::{join_url, plan_update, pointer_file, UpdatePlan};
 use mokun_install::manifest::{FeedPointer, InstalledRelease, Pack, Release};
 use mokun_install::verify::{decode_public_key, HashingReader};
 use mokun_install::{
@@ -201,9 +201,10 @@ async fn run(
         .timeout(Duration::from_secs(60 * 30))
         .build()
         .map_err(|e| e.to_string())?;
+    let pointer_name = pointer_file(&running.release.target);
     let pointer: FeedPointer =
-        serde_json::from_slice(&fetch(&client, &join_url(&ctx.feed, "latest.json")).await?)
-            .map_err(|e| format!("latest.json: {e}"))?;
+        serde_json::from_slice(&fetch(&client, &join_url(&ctx.feed, &pointer_name)).await?)
+            .map_err(|e| format!("{pointer_name}: {e}"))?;
     if pointer.build <= running.release.build {
         return Ok(None);
     }
@@ -282,7 +283,7 @@ async fn download_packs(
     for pack in &plan.packs {
         let target = dir.join(&pack.name);
         if !pack_is_complete(&target, pack) {
-            let url = join_url(&ctx.feed, &format!("packs/{}", pack.name));
+            let url = join_url(&ctx.feed, &pack.name);
             download_pack(client, &url, &target, pack, |bytes| {
                 done += bytes;
                 updater.set(

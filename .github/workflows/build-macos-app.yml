@@ -1,13 +1,21 @@
 name: Build macOS App
 
+# Unsigned test build by default (workflow_dispatch, desktop-apps.yml). With
+# `release: true` (release.yml) it runs in the `release` environment and
+# delivers a signed, notarized, stapled Mokun-<version>.dmg plus the Sparkle
+# appcast.xml; docs/Releasing.md lists the secrets it reads.
 on:
   workflow_dispatch:
-  # desktop-apps.yml calls this for its mac-arm64 target.
   workflow_call:
+    inputs:
+      release:
+        description: "Sign, notarize and staple; write the Sparkle appcast"
+        type: boolean
+        default: false
 
 concurrency:
-  group: build-macos-app-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-macos-app-${{ github.ref }}-${{ inputs.release || false }}
+  cancel-in-progress: ${{ !inputs.release }}
 
 permissions:
   contents: read
@@ -15,8 +23,10 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
+    environment: ${{ inputs.release && 'release' || '' }}
     env:
       MOKUN_BUILD_HASH: ${{ github.sha }}
+      NOTARY_PROFILE: mokun-notary
     steps:
       # The build number counts the commits on HEAD: full history, no file contents.
       - name: Checkout
@@ -24,6 +34,7 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -64,9 +75,77 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      # ── Release only: a temporary keychain holds the Developer ID certificate
+      # and the App Store Connect key for notarytool; the last step deletes it.
+      - name: Import the signing certificate and notary key
+        if: inputs.release
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          for name in MACOS_CERT_P12_BASE64 MACOS_CERT_PASSWORD ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID; do
+            if [[ -z "${!name}" ]]; then echo "::error::secret $name is empty (environment release)"; exit 1; fi
+          done
+          KEYCHAIN_PATH="$RUNNER_TEMP/mokun-signing.keychain-db"
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          keychain_password="$(uuidgen)"
+          security create-keychain -p "$keychain_password" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$keychain_password" "$KEYCHAIN_PATH"
+          certificate="$RUNNER_TEMP/developer-id.p12"
+          printf '%s' "$MACOS_CERT_P12_BASE64" | base64 --decode > "$certificate"
+          security import "$certificate" -k "$KEYCHAIN_PATH" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          rm -f "$certificate"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$KEYCHAIN_PATH" >/dev/null
+          # codesign and notarytool look in the search list and the default keychain.
+          # shellcheck disable=SC2046
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+          security default-keychain -d user -s "$KEYCHAIN_PATH"
+          identity="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | sed -n 's/.*"\(Developer ID Application: .*\)"$/\1/p' | head -n 1)"
+          if [[ -z "$identity" ]]; then echo "::error::no Developer ID Application identity in the certificate"; exit 1; fi
+          echo "MOKUN_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "MOKUN_SIGN_KEYCHAIN=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          key="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$ASC_KEY_P8" > "$key"
+          xcrun notarytool store-credentials "$NOTARY_PROFILE" --key "$key" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --keychain "$KEYCHAIN_PATH"
+          rm -f "$key"
+
+      # Every nested Mach-O and bundle first, then the app, all with the
+      # hardened runtime and the entitlements in packages/swift-gui/Mokun/.
+      - name: Sign Mokun.app
+        if: inputs.release
+        run: |
+          set -euo pipefail
+          ./scripts/sign-mac-app.sh "$RUNNER_TEMP/mokun-derived-data/Build/Products/Release/Mokun.app" "$MOKUN_SIGN_IDENTITY"
+
+      # Stapling the app (not only the .dmg) keeps it launchable offline after
+      # it is dragged out of the image.
+      - name: Notarize and staple Mokun.app
+        if: inputs.release
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/mokun-derived-data/Build/Products/Release/Mokun.app"
+          zip="$RUNNER_TEMP/Mokun-notarize.zip"
+          ditto -c -k --keepParent "$app" "$zip"
+          xcrun notarytool submit "$zip" --keychain-profile "$NOTARY_PROFILE" --keychain "$KEYCHAIN_PATH" --wait --timeout 60m --output-format json | tee "$RUNNER_TEMP/notary.json"
+          status="$(jq -r .status "$RUNNER_TEMP/notary.json")"
+          if [[ "$status" != Accepted ]]; then
+            xcrun notarytool log "$(jq -r .id "$RUNNER_TEMP/notary.json")" --keychain-profile "$NOTARY_PROFILE" --keychain "$KEYCHAIN_PATH" || true
+            echo "::error::notarization of the app ended as $status"
+            exit 1
+          fi
+          xcrun stapler staple "$app"
+          xcrun stapler validate "$app"
+          spctl -a -t exec -vv "$app"
+
       # The .dmg is the download for people (drag-to-install window, see
       # scripts/build-dmg.sh); the .app.zip stays for testers and scripts.
       - name: Package app and disk image
+        if: ${{ !inputs.release }}
         run: |
           set -euo pipefail
           APP_PATH="$RUNNER_TEMP/mokun-derived-data/Build/Products/Release/Mokun.app"
@@ -78,10 +157,57 @@ jobs:
           (cd dist-mac && shasum -a 256 -- * > checksums.txt)
           ls -la dist-mac
 
+      # build-dmg.sh signs the image, submits it, waits, staples it and runs
+      # spctl --assess --type open --context context:primary-signature on it.
+      - name: Package, sign, notarize and staple the disk image
+        if: inputs.release
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/mokun-derived-data/Build/Products/Release/Mokun.app"
+          mkdir -p dist-mac
+          ./scripts/build-dmg.sh --app "$APP_PATH" --out "dist-mac/Mokun-${MOKUN_VERSION}.dmg" \
+            --sign "$MOKUN_SIGN_IDENTITY" --notarize "$NOTARY_PROFILE"
+          xcrun stapler validate "dist-mac/Mokun-${MOKUN_VERSION}.dmg"
+          spctl -a -t open --context context:primary-signature -v "dist-mac/Mokun-${MOKUN_VERSION}.dmg"
+
+      # The signature covers the final, stapled bytes of the image.
+      - name: Write the Sparkle appcast
+        if: inputs.release
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ -n "$SPARKLE_ED_PRIVATE_KEY" ]] || { echo "::error::secret SPARKLE_ED_PRIVATE_KEY is empty (environment release)"; exit 1; }
+          node scripts/release/make-appcast.mjs \
+            --dmg "dist-mac/Mokun-${MOKUN_VERSION}.dmg" \
+            --version "$MOKUN_VERSION" \
+            --build "$MOKUN_BUILD_NUMBER" \
+            --min-system 26.0 \
+            --download-url "https://github.com/${REPOSITORY}/releases/download/v${MOKUN_VERSION}/Mokun-${MOKUN_VERSION}.dmg" \
+            --out dist-mac/appcast.xml
+          ls -la dist-mac
+
       - name: Upload Mokun.app and disk image
+        if: ${{ !inputs.release }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Mokun-${{ env.MOKUN_VERSION }}-${{ env.MOKUN_BUILD_NUMBER }}-${{ github.sha }}
           path: dist-mac/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload signed disk image and appcast
+        if: inputs.release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mokun-macos
+          path: dist-mac/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove the signing keychain
+        if: always() && inputs.release
+        run: |
+          if [[ -n "${KEYCHAIN_PATH:-}" ]]; then security delete-keychain "$KEYCHAIN_PATH" || true; fi
+          rm -f "$RUNNER_TEMP"/developer-id.p12 "$RUNNER_TEMP"/AuthKey.p8

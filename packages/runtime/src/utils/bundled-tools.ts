@@ -6,8 +6,8 @@ import path from "node:path";
  *
  * Both shells hand the runtime its resources root as MOKUN_RESOURCES — the
  * Mokun.app Resources folder on macOS, the Tauri install's resource dir on
- * Linux/Windows (`/usr/lib/<product>/`, the AppImage's copy of it, the NSIS
- * install folder), where `tauri.release.conf.json` maps the staged `tools/`.
+ * Linux/Windows (`/usr/lib/<product>/`, the Windows install
+ * folder), where `tauri.release.conf.json` maps the staged `tools/`.
  *
  * Layout (relative to MOKUN_RESOURCES):
  *   tools/bin/{rg,ast-grep,mokun-platform,whisper-cli}            (macOS)

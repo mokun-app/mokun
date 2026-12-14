@@ -376,8 +376,8 @@ export function stageBackendBundle({
       cpSync(bundleLock, path.join(stage, "package-lock.json"));
       // onnxruntime-node's postinstall downloads CUDA/TensorRT execution
       // providers by default; those .so/.dll files depend on system CUDA
-      // libraries that no build host has, and linuxdeploy aborts the AppImage
-      // when it cannot resolve them. CPU inference needs none of them.
+      // libraries that no build host has, and the bundler aborts when it cannot
+      // resolve them. CPU inference needs none of them.
       const installEnv = { ...process.env, ONNXRUNTIME_NODE_INSTALL: "skip" };
       try {
         runNpm(["ci", "--omit=dev", "--install-links", "--no-audit", "--no-fund"], {

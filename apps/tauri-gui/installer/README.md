@@ -27,7 +27,8 @@ mean identical files whatever the compressor did.
 
 ```text
 feed/
-  latest.json                 → which build is current (unsigned pointer)
+  latest.json                 → which build is current (unsigned pointer; a release
+                                publishes it flat as latest-<target>.json, see below)
   <build>/manifest.json(.sig) → components, digests, packs
   packs/<sha256>.tar.zst      → content-addressed, shared by every build
 ```
@@ -68,7 +69,7 @@ stays for rollback until a later cleanup.
 - **Offline installer over an existing install**: the window says "Update",
   stages the new version (unchanged components hard-linked), activates it.
 - **In the app** (`src-tauri/src/app_update.rs`): 45 s after start and then
-  every six hours the shell fetches `latest.json`; for a newer build it
+  every six hours the shell fetches `latest-<target>.json` (`feed::pointer_file`); for a newer build it
   verifies the manifest against the release key compiled into the shell,
   downloads only the packs of changed components to `downloads\`, stages,
   activates, and the webview shows "Mokun <version> is ready — Restart"
@@ -90,7 +91,10 @@ node apps/tauri-gui/scripts/build-windows-installer.mjs
 ```
 
 Output: `apps/tauri-gui/target/mokun-release/Mokun-Setup-<version>-<arch>.exe`
-and `…/feed/`, whose contents go to the update host as they are. Windows on
+and `…/feed/`. The release workflow publishes the feed as release assets, which have no folders:
+`scripts/release/windows-feed-assets.mjs` flattens it to `latest-<target>.json`,
+`manifest-<target>-<build>.json(.sig)` and `<sha256>.tar.zst`, and the feed URL is
+`https://github.com/<repo>/releases/latest/download` (see `docs/Releasing.md`). Windows on
 ARM needs LLVM (`clang`) for `ring` and CMake + MSVC for whisper.cpp.
 
 Environment for a release:

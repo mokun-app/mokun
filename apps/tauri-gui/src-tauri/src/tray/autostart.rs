@@ -1,9 +1,8 @@
 //! "Start at login" (default off). Windows uses `tauri-plugin-autostart` (the
 //! registry Run key); Linux writes its own XDG autostart entry, so it describes
-//! Mokun and names the launcher that survives a restart (an AppImage's own file,
-//! not its temporary mount); under Flatpak the XDG Background portal's autostart
-//! flag is the only path that works, and the choice is remembered in a marker
-//! file because the portal has no read-back. Autostarted launches carry
+//! Mokun and starts this executable; under Flatpak the XDG Background portal's
+//! autostart flag is the only path that works, and the choice is remembered in
+//! a marker file because the portal has no read-back. Autostarted launches carry
 //! [`BACKGROUND_ARG`].
 
 use std::path::PathBuf;
@@ -56,11 +55,8 @@ pub fn xdg_entry_text(launcher: &str) -> String {
     )
 }
 
-/// What to start at login: an AppImage's own file (`APPIMAGE`), else this executable.
+/// What to start at login: this executable.
 fn launcher_path() -> Result<String, String> {
-    if let Some(appimage) = std::env::var_os("APPIMAGE").filter(|value| !value.is_empty()) {
-        return Ok(appimage.to_string_lossy().into_owned());
-    }
     std::env::current_exe()
         .map(|exe| exe.to_string_lossy().into_owned())
         .map_err(|error| error.to_string())
@@ -158,10 +154,10 @@ mod tests {
 
     #[test]
     fn the_entry_describes_mokun_and_quotes_the_launcher() {
-        let text = xdg_entry_text("/home/alice/Apps/Mokun \"beta\".AppImage");
+        let text = xdg_entry_text("/home/alice/Apps/Mokun \"beta\"/mokun");
         assert!(text.contains("Comment=Starts Mokun in the background for scheduled automations\n"));
         assert!(
-            text.contains("Exec=\"/home/alice/Apps/Mokun \\\"beta\\\".AppImage\" --background\n")
+            text.contains("Exec=\"/home/alice/Apps/Mokun \\\"beta\\\"/mokun\" --background\n")
         );
         assert!(text.contains("Icon=mokun-tauri\n"));
         assert!(!text.contains("startup script"));

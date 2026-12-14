@@ -28,7 +28,7 @@ The port is an advanced internal alpha, not a beta or release candidate.
 | React product shell   | Chat, sessions, projects, providers, MCP, memory, skills, DocSync, settings, inspector, editor, dialogs, menu bridges | Broad surface exists; behavioral and visual parity remain incomplete               |
 | Frontend verification | 112 Vitest files / 526 tests and production Vite build passed on 2026-09-14                                           | Good unit coverage; not native release evidence                                    |
 | Native transport      | Identity, snapshot barrier, stale-event rejection and reconnect have deterministic tests                              | Packaged Linux/Windows lifecycle proof remains open                                |
-| Packaging             | Manual Linux AppImage and Windows NSIS workflow exists; local Linux ARM artifacts exist                               | No accepted clean-install Windows/Linux matrix                                     |
+| Packaging             | Release workflow builds Linux `.deb` / `.rpm` and the Windows installer; local Linux ARM artifacts exist              | No accepted clean-install Windows/Linux matrix                                     |
 | Visual parity         | 58 Swift references, 50 Tauri captures and a strict full-frame RGB diagnostic exist                                   | All 23 available pairs close (8 below MAE 2), 1 unpaired; no strict match yet      |
 | Security              | CSP, narrow custom command grants (inventory-pinned) and keyring adapter exist                                        | Picker denial fixtures, preview isolation and mandatory execution sandbox are open |
 | Quality               | App typecheck and ESLint pass; structural-debt, error-observability, coverage and open-range ratchets pass            | Repo-wide root format pass still red from the prior dirty tree                     |
@@ -66,7 +66,7 @@ presentation behavior.
 | MCP, memory and skills          | MCP full lifecycle (see §5), memory list/search/edit/delete/clear, **skills full lifecycle: installed list/toggle/delete + registry Browse/install + package import** | Partial: per-file checkpoint restore remains open; skill export is wired                                                                                                                                                                                                                                                                                                        |
 | Inspector/editor                | Git/files, interactive HTML preview, streaming+PTY terminal with resize/cancel                                                                                        | Partial: packaged PTY/preview denial E2E + file watcher; **checkpoint undo** wired                                                                                                                                                                                                                                                                                              |
 | Artifact security               | Bounded native preview registry, path containment, inert static HTML iframe and managed-path open/reveal                                                              | Safe static fallback implemented; isolated interactive preview origin/webview, scoped subresources and packaged hostile-content denial tests remain open                                                                                                                                                                                                                        |
-| Updates and release services    | Capability reports `autoUpdate: false`; manual AppImage/NSIS build workflows and sidecar manifest checks exist                                                        | Signed updater, quiescence/install/restart/forward recovery, notifications and release gating still need implementation/evidence                                                                                                                                                                                                                                                |
+| Updates and release services    | Capability reports `autoUpdate: false`; release workflow (`.deb`, `.rpm`, Windows installer + feed) and sidecar manifest checks exist                                 | Signed updater, quiescence/install/restart/forward recovery, notifications and release gating still need implementation/evidence                                                                                                                                                                                                                                                |
 
 ### 1.2 Remaining backend work, in build order
 
@@ -748,7 +748,7 @@ are not permission to change geometry, hierarchy, colors, density or motion.
 
 - [ ] Select and document supported distributions, desktop environments, display
       servers and minimum WebKitGTK version.
-- [ ] Verify AppImage and at least one package-manager format from a clean machine.
+- [ ] Verify the `.deb` and `.rpm` from a clean machine.
 - [ ] Test Wayland and X11, fractional scaling, font availability, file dialogs,
       clipboard, opener/reveal behavior, notifications and window controls.
 - [ ] Verify sidecar, Node, native npm dependencies, Python/analysis assets and
@@ -759,7 +759,7 @@ are not permission to change geometry, hierarchy, colors, density or motion.
       (`scripts/stage-python-runtime.mjs`; linux x64/arm64, windows x64/arm64
       pins from the release SHA256SUMS / PyPI) through the same owners as the
       macOS bundle, strict in `--release`. Open: packaged run on each target
-      (AppImage linuxdeploy handling of the python tree is unverified).
+      (the bundler's handling of the python tree is unverified).
 
 ### Windows
 

@@ -21,7 +21,7 @@ brew install cmake                      # optional: builds the bundled whisper.c
 
 OCR and PDF rasterization need no Homebrew tools: the macOS helper (Vision / PDFKit) comes first, the bundled PP-OCRv5 models and pdf.js in the bundled Chromium are the portable tier.
 
-For the Linux/Windows client (`apps/tauri-gui`): a Rust toolchain (`apps/tauri-gui/src-tauri/rust-toolchain.toml`) and, on Linux, the WebKitGTK build dependencies listed in `.github/workflows/desktop-apps.yml`.
+For the Linux/Windows client (`apps/tauri-gui`): a Rust toolchain (`apps/tauri-gui/src-tauri/rust-toolchain.toml`) and, on Linux, the WebKitGTK build dependencies listed in `.github/workflows/build-tauri.yml`.
 
 CodeGraph (`codegraph node|callers|impact <Symbol>`) comes with `npm install` as a root dependency — run it with `npx codegraph`.
 

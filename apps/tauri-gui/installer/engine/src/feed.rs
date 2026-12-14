@@ -64,6 +64,13 @@ pub fn plan_update(
     Ok(Some(UpdatePlan { release, packs }))
 }
 
+/// The pointer file of one target's feed: a GitHub release has no folders and
+/// one `latest.json` per release, so each target names its own. Keep in step
+/// with `scripts/release/windows-feed-assets.mjs`.
+pub fn pointer_file(target: &str) -> String {
+    format!("latest-{target}.json")
+}
+
 /// `base` + `/` + `relative`, without doubling or dropping the slash.
 pub fn join_url(base: &str, relative: &str) -> String {
     format!(
@@ -133,6 +140,14 @@ mod tests {
             signature: format!("{build}/manifest.json.sig"),
             download_size_full: 0,
         }
+    }
+
+    #[test]
+    fn each_target_reads_its_own_pointer() {
+        assert_eq!(
+            pointer_file("aarch64-pc-windows-msvc"),
+            "latest-aarch64-pc-windows-msvc.json"
+        );
     }
 
     #[test]

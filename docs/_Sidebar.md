@@ -15,6 +15,7 @@
 ### Contributors
 
 - [Development](Development.md)
+- [Releasing](Releasing.md)
 - [Architecture](Architecture.md)
 - [Code map](Code-Map.md)
 - [Glossary](Glossary.md)

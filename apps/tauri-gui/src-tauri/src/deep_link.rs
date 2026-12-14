@@ -93,7 +93,7 @@ pub fn forward<R: Runtime>(app: &AppHandle<R>, urls: impl IntoIterator<Item = St
 
 /// Registers the scheme handlers: links opened while running (all platforms),
 /// the link this process was launched with, and the scheme itself where the
-/// installer may not have (an AppImage, a portable build).
+/// installer may not have (a portable build).
 pub fn init<R: Runtime>(app: &AppHandle<R>) {
     use tauri_plugin_deep_link::DeepLinkExt;
     let handle = app.clone();

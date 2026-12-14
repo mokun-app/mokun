@@ -1,17 +1,10 @@
-# Desktop apps — build downloadable installers for the chosen targets.
+# Desktop apps — manual test builds of the chosen targets, unsigned.
 #
-# This is manual-only: it never runs on push. Start it from the Actions tab
-# (Actions → "Desktop Apps Build" → Run workflow, tick the targets) or via
-# `gh workflow run desktop-apps.yml -f win_amd64=true -f deb_arm64=true …`.
-#
-# Every ticked target becomes its own artifact. deb and rpm of one
-# architecture come out of one job (one sidecar stage, one Rust build, two
-# bundles). Each Tauri leg runs on the target OS and architecture because
-# Tauri compiles natively and the backend sidecar is staged with
-# target-native Node + production node_modules on that host (never a copy
-# from another platform). mac-arm64 is the Swift app from build-macos-app.yml.
-#
-# `create_release` additionally drafts a GitHub release with every artifact.
+# Start it from the Actions tab (Actions → "Desktop Apps Build" → Run workflow,
+# tick the targets) or via `gh workflow run desktop-apps.yml -f win_amd64=true …`.
+# Every ticked target becomes its own artifact. The real release (signed,
+# notarized, with feeds and a draft GitHub Release) is release.yml, started by a
+# `v*` tag; docs/Releasing.md describes both.
 
 name: Desktop Apps Build
 
@@ -46,10 +39,6 @@ on:
         description: "macOS arm64 (Mokun .dmg + .app.zip, unsigned)"
         type: boolean
         default: false
-      create_release:
-        description: "Also draft a GitHub Release with the artifacts"
-        type: boolean
-        default: false
 
 concurrency:
   group: desktop-apps-${{ github.ref }}
@@ -63,9 +52,8 @@ jobs:
     name: Plan targets
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
+      legs: ${{ steps.plan.outputs.legs }}
       tauri: ${{ steps.plan.outputs.tauri }}
-      version: ${{ steps.version.outputs.version }}
       build: ${{ steps.version.outputs.build }}
     steps:
       # The build number counts the commits on HEAD: full history, no file contents.
@@ -74,26 +62,13 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          persist-credentials: false
 
-      # One version and build number for every leg of this run. A release is
-      # tagged v<version>, so a version that already has its tag must be bumped
-      # (`node scripts/release/version.mjs set <next>`) before drafting another.
       - name: Read version and build number
         id: version
-        shell: bash
-        env:
-          CREATE_RELEASE: ${{ inputs.create_release }}
         run: |
           set -euo pipefail
-          version=$(node scripts/release/version.mjs check)
-          build=$(node scripts/release/build-number.mjs)
-          if [[ "$CREATE_RELEASE" == true ]] && git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-            echo "::error::v$version is already released: bump the version first."
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "build=$build" >> "$GITHUB_OUTPUT"
-          echo "Mokun $version (build $build)"
+          node scripts/release/release-plan.mjs | tee -a "$GITHUB_OUTPUT"
 
       - name: Turn the ticked targets into build legs
         id: plan
@@ -128,198 +103,21 @@ jobs:
             echo "::error::No target ticked — select at least one."
             exit 1
           fi
-          echo "matrix=$(jq -c '{include: .}' <<<"$legs")" >> "$GITHUB_OUTPUT"
+          echo "legs=$(jq -c . <<<"$legs")" >> "$GITHUB_OUTPUT"
           echo "tauri=$([[ $count -gt 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           jq . <<<"$legs"
 
   tauri:
-    name: ${{ matrix.name }} (${{ matrix.bundles }})
+    name: Tauri apps
     needs: plan
     if: needs.plan.outputs.tauri == 'true'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    env:
-      MOKUN_BUILD_NUMBER: ${{ needs.plan.outputs.build }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: "npm"
-
-      - name: Install Linux build dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: stable
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: apps/tauri-gui/src-tauri
-          key: ${{ matrix.target }}
-
-      - name: Install npm dependencies
-        run: npm ci
-
-      - name: Stage backend sidecar (target-native Node + production deps)
-        run: node apps/tauri-gui/scripts/prepare-backend-sidecar.mjs --release
-
-      - name: Verify sidecar manifest
-        run: node apps/tauri-gui/scripts/verify-sidecar-manifest.mjs
-        env:
-          MOKUN_TARGET: ${{ matrix.target }}
-
-      - name: Build app and bundle installers
-        if: matrix.bundles != 'setup'
-        run: npm --prefix apps/tauri-gui run native:build:release -- --bundles ${{ matrix.bundles }}
-
-      # Windows ships the install engine's offline installer (`apps/tauri-gui/installer`):
-      # versioned, updates in place and downloads only changed components. Without the
-      # signing secret the feed is unsigned and installed copies never update themselves.
-      - name: Build Mokun Setup and the update feed
-        if: matrix.bundles == 'setup'
-        run: node apps/tauri-gui/scripts/build-windows-installer.mjs --out dist-setup
-        env:
-          MOKUN_TARGET: ${{ matrix.target }}
-          MOKUN_RELEASE_SIGNING_KEY: ${{ secrets.MOKUN_RELEASE_SIGNING_KEY }}
-          MOKUN_RELEASE_PUBLIC_KEY: ${{ vars.MOKUN_RELEASE_PUBLIC_KEY }}
-          MOKUN_UPDATE_FEED: ${{ vars.MOKUN_UPDATE_FEED }}
-
-      # One folder per bundle so each becomes its own artifact.
-      - name: Collect installers and checksums
-        shell: bash
-        env:
-          BUNDLES: ${{ matrix.bundles }}
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          src=apps/tauri-gui/src-tauri/target/release/bundle
-          for bundle in ${BUNDLES//,/ }; do
-            case "$bundle" in
-              setup) files=(dist-setup/Mokun-Setup-*.exe) ;;
-              deb) files=("$src"/deb/*.deb) ;;
-              rpm) files=("$src"/rpm/*.rpm) ;;
-            esac
-            if (( ${#files[@]} == 0 )); then
-              echo "::error::no $bundle installer under $src/$bundle"
-              exit 1
-            fi
-            mkdir -p "dist-artifacts/$bundle"
-            cp "${files[@]}" "dist-artifacts/$bundle/"
-            if command -v sha256sum >/dev/null 2>&1; then
-              (cd "dist-artifacts/$bundle" && sha256sum -- * > checksums.txt)
-            else
-              (cd "dist-artifacts/$bundle" && shasum -a 256 -- * > checksums.txt)
-            fi
-          done
-          ls -laR dist-artifacts
-
-      - name: Upload Mokun Setup
-        if: matrix.bundles == 'setup'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mokun-${{ matrix.name }}
-          path: dist-artifacts/setup/*
-          if-no-files-found: error
-          retention-days: 30
-
-      # The feed folder as built: upload its contents to the update host as-is.
-      - name: Upload update feed
-        if: matrix.bundles == 'setup'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mokun-${{ matrix.name }}-feed
-          path: dist-setup/feed/
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload .deb
-        if: contains(matrix.bundles, 'deb')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mokun-${{ matrix.name }}-deb
-          path: dist-artifacts/deb/*
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload .rpm
-        if: contains(matrix.bundles, 'rpm')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mokun-${{ matrix.name }}-rpm
-          path: dist-artifacts/rpm/*
-          if-no-files-found: error
-          retention-days: 30
+    uses: ./.github/workflows/build-tauri.yml
+    with:
+      legs: ${{ needs.plan.outputs.legs }}
+      build: ${{ needs.plan.outputs.build }}
 
   macos:
     name: macos-arm64
     needs: plan
     if: inputs.mac_arm64
     uses: ./.github/workflows/build-macos-app.yml
-
-  release:
-    name: Draft release
-    needs: [plan, tauri, macos]
-    # A skipped target leaves its job skipped; draft only when nothing failed.
-    if: ${{ !cancelled() && inputs.create_release && !contains(needs.*.result, 'failure') }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: release-assets
-          merge-multiple: false
-
-      # Every artifact ships its own checksums.txt; prefix it with the
-      # artifact name so they do not overwrite each other.
-      - name: Flatten artifacts
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p release-files
-          for dir in release-assets/*/; do
-            name=$(basename "$dir")
-            # An update feed is a folder tree for the update host, not a release download.
-            if [[ "$name" == *-feed ]]; then continue; fi
-            for file in "$dir"*; do
-              base=$(basename "$file")
-              if [[ "$base" == checksums.txt ]]; then
-                cp "$file" "release-files/$name-checksums.txt"
-              else
-                cp "$file" release-files/
-              fi
-            done
-          done
-          ls -la release-files
-
-      # A dispatch runs on a branch, so the release needs its own tag;
-      # otherwise the action falls back to the ref (refs/heads/main) and the
-      # API rejects it.
-      - name: Draft GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          tag_name: v${{ needs.plan.outputs.version }}
-          target_commitish: ${{ github.sha }}
-          name: Mokun ${{ needs.plan.outputs.version }}
-          draft: true
-          generate_release_notes: true
-          files: release-files/*

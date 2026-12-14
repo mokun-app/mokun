@@ -81,7 +81,7 @@ docker run --rm --platform "$PLATFORM" \
 
     echo "[pipeline] copying artifacts…"
     find /work/apps/tauri-gui/src-tauri/target/release/bundle -type f \
-      \( -name "*.deb" -o -name "*.AppImage" \) -exec cp {} /out/ \;
+      -name "*.deb" -exec cp {} /out/ \;
     ls -la /out
   '
 

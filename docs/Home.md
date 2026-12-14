@@ -58,4 +58,4 @@ This hub is the **product + contributor** entry point. Engineering trackers and 
 - **Backup** — [local export / import](GUI-Guide.md#backup)
 - **Trust model** — [README](../README.md#trust-model) · [Architecture security](Architecture.md#security-model) · [iOS Companion](ios-companion-setup.md)
 - **Build** — [running the macOS app](Development.md#running-the-macos-app) · [Tauri client](Development.md#linux--windows-client-tauri)
-- **Release** — [release checklist](Development.md#release-checklist)
+- **Release** — [releasing](Releasing.md) · [release checklist](Development.md#release-checklist)

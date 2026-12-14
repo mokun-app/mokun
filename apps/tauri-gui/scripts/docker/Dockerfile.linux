@@ -17,9 +17,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     RUSTUP_HOME=/usr/local/rustup \
     PATH=/usr/local/cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin
 
-# Linux build dependencies — the same set the release workflow installs
-# (libfuse2 only matters for AppImage; kept for parity). cmake builds
-# whisper-cli (`scripts/stage-whisper.mjs`, strict in release staging); the
+# Linux build dependencies — the same set the release workflow installs.
+# cmake builds whisper-cli (`scripts/stage-whisper.mjs`, strict in release staging); the
 # GitHub runner has it preinstalled. bzip2 lets tar unpack the speech model
 # archives (`scripts/stage-speech-models.mjs`).
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -34,7 +33,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libayatana-appindicator3-dev \
       librsvg2-dev \
       patchelf \
-      libfuse2 \
       pkg-config \
       python3 \
       xz-utils \

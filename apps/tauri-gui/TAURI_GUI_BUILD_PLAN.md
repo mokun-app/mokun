@@ -37,7 +37,7 @@ tolerances. They do not permit changed geometry or weaker polish.
 First production targets:
 
 - Windows 11 x86_64 with WebView2 and NSIS;
-- an explicitly documented Linux x86_64 baseline with WebKitGTK and AppImage;
+- an explicitly documented Linux x86_64 baseline with WebKitGTK, shipped as `.deb` and `.rpm`;
 - additional Linux package formats after the primary matrix is stable.
 
 ARM packaging remains possible but does not substitute for x86_64 release
@@ -54,7 +54,7 @@ Implemented today:
 - Rust sidecar lifecycle, ready-line parsing, authenticated HTTP/WebSocket bridge,
   Tauri channel and OS credential adapter;
 - manual target-native sidecar staging and manifest verification;
-- manual Linux AppImage and Windows NSIS workflow definitions;
+- the release workflow (`.github/workflows/release.yml`) with Linux `.deb` / `.rpm` and the Windows installer;
 - 483 passing frontend tests across 110 files at the 2026-09-14 verification;
 - 58 Swift baseline images and 20 deterministic Tauri captures;
 - a full-frame RGB diagnostic that currently reports all 16 valid pairs close,
@@ -251,7 +251,7 @@ part of parity.
 - Define supported distributions, WebKitGTK floor, X11/Wayland and desktop matrix.
 - Bundle or declare every native dependency honestly.
 - Test fractional scale, file dialogs, external open/reveal, clipboard and window chrome.
-- Validate AppImage on clean machines; add deb/rpm only with equivalent tests.
+- Validate the `.deb` and `.rpm` on clean machines.
 - Prove sandbox setup and denial behavior on the supported baseline.
 
 ## 8. Security plan
