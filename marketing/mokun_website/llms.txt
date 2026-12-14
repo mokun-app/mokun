@@ -19,6 +19,11 @@
 - Ships its own small models for document search, OCR, dictation and read-aloud.
 - Works with 27 provider types, any OpenAI-compatible server, or a ChatGPT plan.
 
+## Requirements
+
+- macOS 26 on Apple silicon, Windows 10 or 11, or a recent Linux (for example Ubuntu 24.04, Debian 12, Fedora 40); x64 or ARM.
+- About 4 GB of disk space, including the bundled small models. Memory beyond that depends on the model you run; with a cloud model any of these machines will do.
+
 ## Privacy
 
 - Chats, memory and the document index stay on your disk. No account, no analytics, no crash reports.

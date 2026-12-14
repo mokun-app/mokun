@@ -43,9 +43,9 @@ export function structuredData({ lang, url, description, features = [], faq = []
       description,
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "AI agent",
-      operatingSystem: "macOS 26 (Apple silicon), Windows (x64, ARM), Linux (x64, ARM)",
+      operatingSystem: "macOS 26 (Apple silicon), Windows 10 and 11 (x64, ARM), Linux (x64, ARM)",
       softwareRequirements:
-        "A local model server such as LM Studio, Ollama or llama.cpp, or a cloud model provider",
+        "About 4 GB of disk space; a local model server such as LM Studio, Ollama or llama.cpp, or a cloud model provider",
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       license: "https://www.apache.org/licenses/LICENSE-2.0",

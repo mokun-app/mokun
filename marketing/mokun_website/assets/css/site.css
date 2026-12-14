@@ -528,9 +528,6 @@ code {
 .sec--follow {
   padding-top: calc(var(--space-section) * 0.3);
 }
-#modes {
-  padding-bottom: 0;
-}
 .sec__head {
   max-width: 52rem;
   margin-bottom: var(--space-head);

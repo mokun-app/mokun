@@ -201,11 +201,11 @@ export default {
     items: [
       [
         "What is Mokun?",
-        "Mokun is a free, open-source desktop app for macOS, Windows and Linux with an AI agent for chat, code and design. It is built to run on a local model from LM Studio, Ollama or llama.cpp, and it works with cloud models too. It reads and writes your files, Office documents and code, runs commands in a sandbox, and repeats jobs on a schedule."
+        "Mokun is a free, open-source desktop app for macOS, Windows and Linux with an AI agent for chat, code and design. It is built to run on a local model from LM Studio, Ollama, llama.cpp, vLLM, oMLX, Splash, Jan, KoboldCpp or any other OpenAI-compatible server, and it works with cloud models from OpenAI, Anthropic, Google and many more. It reads and writes your files, Office documents and code, runs commands in a sandbox, and repeats jobs on a schedule."
       ],
       [
-        "What hardware do I need?",
-        "A Mac with Apple silicon, or a Windows or Linux PC. For chat and documents, a small model on a 16 GB machine does fine. For agent work across a whole codebase, a 30B-class model such as Qwen3.6-35B-A3B runs well with about 32 GB of memory or VRAM. Or use a cloud model, and skip the GPU."
+        "What does my computer need?",
+        "A Mac with Apple silicon on macOS 26, a PC with Windows 10 or 11, or a Linux PC with a recent distribution such as Ubuntu 24.04, Debian 12 or Fedora 40 — on x64 or ARM. Leave about 4 GB of disk space: the app brings its own small models for document search, reading scans and speech. How much memory you need beyond that depends on the model you run; with a cloud model, any of these machines will do."
       ],
       [
         "Why not just use the chat in LM Studio or Open WebUI?",
