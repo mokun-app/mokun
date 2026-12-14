@@ -1415,19 +1415,18 @@ code {
 .faq summary::-webkit-details-marker {
   display: none;
 }
+/* The plus is drawn as two bars, not a "+" glyph: a font never puts it in the exact centre. */
 .faq summary::after {
-  content: "+";
+  content: "";
   flex: none;
-  display: grid;
-  place-items: center;
   width: 32px;
   height: 32px;
   border: 2px solid var(--print);
   border-radius: 50%;
-  color: var(--print);
-  background: var(--apricot);
-  font-size: 22px;
-  line-height: 1;
+  background:
+    linear-gradient(var(--print), var(--print)) center / 12px 2px no-repeat,
+    linear-gradient(var(--print), var(--print)) center / 2px 12px no-repeat,
+    var(--apricot);
   transition: transform 0.25s var(--ease);
 }
 .faq details[open] summary::after {

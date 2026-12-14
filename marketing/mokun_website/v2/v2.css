@@ -150,6 +150,7 @@
   }
   .works__belt {
     overflow-x: auto;
+    scrollbar-width: none;
   }
 }
 
