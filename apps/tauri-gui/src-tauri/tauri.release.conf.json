@@ -24,11 +24,19 @@
           "gstreamer1.0-plugins-base",
           "gstreamer1.0-plugins-good",
           "gstreamer1.0-pipewire"
-        ]
+        ],
+        "compression": {
+          "type": "zstd",
+          "level": 12
+        }
       },
       "rpm": {
         "depends": ["bubblewrap"],
-        "recommends": ["gstreamer1-plugins-base", "gstreamer1-plugins-good", "pipewire-gstreamer"]
+        "recommends": ["gstreamer1-plugins-base", "gstreamer1-plugins-good", "pipewire-gstreamer"],
+        "compression": {
+          "type": "zstd",
+          "level": 12
+        }
       }
     }
   }
