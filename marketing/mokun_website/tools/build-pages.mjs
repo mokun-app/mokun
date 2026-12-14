@@ -248,7 +248,11 @@ async function render() {
         <div class="shell narrow center">
           <h2 id="open-title" class="rise">${c.open.title}</h2>
           <p class="lede rise" style="--i: 1">${c.open.text}</p>
-          <div class="ctas rise" style="--i: 2"><a class="btn btn--plain" href="https://github.com/${REPO}">${c.open.repo}${icon("arrow-right")}</a></div>
+          <div class="maker rise" style="--i: 2">
+            <img src="${base}assets/img/hand/cup.svg" width="56" height="56" alt="" loading="lazy" decoding="async" />
+            ${c.open.maker.map((p) => `<p>${p}</p>`).join("\n            ")}
+          </div>
+          <div class="ctas rise" style="--i: 3"><a class="btn btn--plain" href="https://github.com/${REPO}">${c.open.repo}${icon("arrow-right")}</a></div>
         </div>
       </section>
 

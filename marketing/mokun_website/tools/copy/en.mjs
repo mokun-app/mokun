@@ -174,7 +174,12 @@ export default {
   open: {
     title: "Open source, Apache 2.0.",
     text: "The agent, the apps and the extension are all on GitHub. For developers: <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> to hand it work from other agents, and your existing <code>AGENTS.md</code>, skills and plugins.",
-    repo: "Source on GitHub"
+    repo: "Source on GitHub",
+    // Who makes it, and why: the first question a Reddit thread asks.
+    maker: [
+      "Mokun is a private, non-commercial project by Nikias Herzhauser in Heidelberg. No company, no investors, no tracking.",
+      "It exists because AI you rely on shouldn’t depend on someone else’s data center. Open models are now good enough to do real work on the computer you already own, and the tools around them should be just as open and independent."
+    ]
   },
   faq: {
     title: "Questions",

@@ -28,6 +28,10 @@
 - Chats, memory and the document index stay on your disk. No account, no analytics, no crash reports.
 - With a local model nothing has to leave the machine. API keys live in the system keychain.
 
+## Who makes it
+
+Mokun is a private, non-commercial project by Nikias Herzhauser in Heidelberg, Germany. No company, no investors, no tracking.
+
 ## Links
 
 - [Website](https://mokun.app/)

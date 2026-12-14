@@ -25,6 +25,7 @@ export function structuredData({ lang, url, description, features = [], faq = []
       url: SITE_URL,
       logo: `${SITE_URL}assets/img/apple-touch-icon.png`,
       email: "hello@mokun.app",
+      founder: { "@type": "Person", name: "Nikias Herzhauser" },
       sameAs: [`https://github.com/${REPO}`]
     },
     {
