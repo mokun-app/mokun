@@ -42,6 +42,9 @@ fi
 # ── 2. Build TypeScript ───────────────────────────────────────────────────────
 echo "▸ Building runtime packages..."
 cd "$ROOT"
+# The runtime's type graph outgrows V8's default heap on a 7 GB build host
+# (about 2 GB there); the root build script asks for the same 4 GB.
+export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096"
 # Build from nothing: `tsc -b` never deletes the output of a removed source, and
 # each package keeps its tsbuildinfo inside dist (tsBuildInfoFile: dist/.tsbuildinfo),
 # so removing dist removes both and tsc cannot call itself up to date without outputs.
