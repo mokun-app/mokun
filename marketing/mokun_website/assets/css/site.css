@@ -206,6 +206,9 @@ code {
 :root[data-theme="dark"] .only-light {
   display: none;
 }
+.nobr {
+  white-space: nowrap;
+}
 
 /* The hand-drawn stroke under an emphasized word. */
 .mark {
@@ -431,7 +434,7 @@ code {
 }
 .hero h1 {
   margin: 0 auto;
-  font-size: clamp(40px, 6.2vw, 82px);
+  font-size: clamp(38px, 5.6vw, 76px);
   line-height: 1.1;
 }
 .hero h1 .line {
@@ -462,9 +465,89 @@ code {
 }
 .stage {
   position: relative;
-  width: min(1100px, 100% - 2 * clamp(24px, 5vw, 56px));
-  margin: clamp(96px, 11vw, 132px) auto 0;
+  width: min(1100px, 100%);
+  margin: clamp(72px, 9vw, 112px) auto 0;
   text-align: left;
+}
+/* Wide screens: the words on the left, the tour beside them, both above the fold. */
+@media (min-width: 1100px) {
+  .hero {
+    padding-top: clamp(104px, 13vh, 132px);
+    text-align: left;
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(40px, 4vw, 64px);
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 4.3vw, 64px);
+  }
+  .hero__lede {
+    margin-inline: 0;
+  }
+  .hero .ctas {
+    justify-content: flex-start;
+  }
+  .hero .stage {
+    margin: 0;
+  }
+}
+/* The tour: a poster with a play button; the video only loads when asked for. */
+.tour {
+  overflow: visible;
+}
+.tour picture,
+.tour video {
+  display: block;
+  width: 100%;
+  border-radius: calc(var(--r-card) - 2px);
+}
+.tour img {
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--r-card) - 2px);
+}
+.tour video {
+  aspect-ratio: 16 / 9;
+  background: var(--print);
+}
+.tour__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  translate: -50% -50%;
+  border: var(--line);
+  border-radius: 50%;
+  color: var(--print);
+  background: var(--apricot);
+  box-shadow: 5px 5px 0 var(--print);
+  transition:
+    translate 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.tour__play:hover {
+  translate: calc(-50% + 2px) calc(-50% + 2px);
+  box-shadow: 3px 3px 0 var(--print);
+}
+.tour__play svg {
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  fill: currentColor;
+}
+@media (max-width: 640px) {
+  .stage {
+    width: min(340px, 100%);
+  }
+  .tour video {
+    aspect-ratio: 9 / 16;
+  }
 }
 .stage__pet {
   position: absolute;
@@ -606,9 +689,16 @@ code {
   height: 104px;
   pointer-events: none;
 }
+.card .job__who {
+  margin: 0;
+  padding-right: 72px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
 .job .job__ask {
   flex: 1;
-  margin: 6px 0 0;
+  margin: 0;
   padding-right: 64px;
   font-family: var(--serif);
   font-style: italic;
@@ -691,23 +781,51 @@ code {
 .mode__shot {
   margin: 0 10px 10px 0;
 }
+.mode__shot picture {
+  display: block;
+}
 .mode__shot img {
+  width: 100%;
   aspect-ratio: var(--ratio, auto);
   object-fit: cover;
   object-position: top left;
+  border-radius: calc(var(--r-card) - 2px);
 }
-.templates {
+@media (max-width: 640px) {
+  /* Phones show the app's own narrow window, which has its own shape. */
+  .mode__shot img {
+    aspect-ratio: auto;
+  }
+}
+/* Design: real template pages, printed like proofs on the table. */
+.mode__pages {
+  margin: 0;
+}
+.pages {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 26px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
 }
-.templates img {
-  border: 1.5px solid var(--line-color);
-  border-radius: 6px;
+.pages li {
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--apricot);
 }
-.templates + p {
-  margin-top: 10px;
+.pages li:nth-child(odd) {
+  rotate: -1.2deg;
+}
+.pages li:nth-child(even) {
+  rotate: 1deg;
+}
+.pages img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mode__pages figcaption {
+  margin-top: 18px;
   font-size: 13.5px;
   color: var(--ink-2);
 }
@@ -718,9 +836,6 @@ code {
   }
   .mode:nth-child(even) .mode__text {
     order: 0;
-  }
-  .templates {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -794,6 +909,11 @@ code {
   padding-top: 20px;
   border-top: 2px solid var(--apricot);
 }
+@media (min-width: 1100px) {
+  .facts--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .facts h3 {
   font-size: 26px;
 }
@@ -821,6 +941,30 @@ code {
   background: var(--sheet);
   border-color: var(--sheet);
 }
+.hardware {
+  max-width: 52rem;
+  margin-top: clamp(56px, 7vw, 88px);
+  padding: clamp(24px, 3vw, 34px);
+  border: 2px solid var(--apricot);
+  border-radius: var(--r-card);
+}
+.hardware h3 {
+  font-size: clamp(26px, 2.8vw, 34px);
+}
+.hardware p {
+  margin-top: 12px;
+  font-size: 16.5px;
+  color: var(--on-band-2);
+}
+.stays {
+  margin-top: clamp(64px, 8vw, 96px);
+  padding-top: clamp(40px, 5vw, 56px);
+  border-top: 1.5px dashed var(--on-band-2);
+}
+.stays > h3 {
+  margin-bottom: clamp(24px, 3vw, 36px);
+  font-size: clamp(30px, 3.4vw, 42px);
+}
 .models {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -846,8 +990,7 @@ code {
 .providers li {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 14px 7px 11px;
+  padding: 7px 14px;
   border: 2px solid var(--print);
   border-radius: 999px;
   font-size: 15px;
@@ -857,22 +1000,6 @@ code {
 }
 .providers li.is-local {
   background: var(--apricot);
-}
-.providers .logo {
-  width: 19px;
-  height: 19px;
-  flex: none;
-  background: currentColor;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-.providers + p {
-  margin-top: 16px;
-  font-size: 13px;
 }
 @media (max-width: 900px) {
   .facts,
@@ -1042,22 +1169,38 @@ code {
     width: 50%;
   }
 }
+/* Phones: a desktop window shrunk to phone width reads as nothing; the download cards name the
+   systems, so the switch and the laptop step aside. */
+@media (max-width: 640px) {
+  .os-switch,
+  .devices__desk {
+    display: none;
+  }
+  .providers {
+    gap: 6px;
+  }
+  .providers li {
+    padding: 4px 10px;
+    font-size: 13.5px;
+  }
+  .job .job__ask {
+    font-size: 21px;
+  }
+  .facts {
+    gap: 28px;
+  }
+  .facts p,
+  .hardware p {
+    font-size: 15.5px;
+  }
+}
 
-/* Also in the box, and open source. */
-.more {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
-}
-.more h3 {
-  font-size: 22px;
-}
+/* Open source. */
 .open {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   gap: clamp(32px, 5vw, 72px);
   align-items: center;
-  margin-top: var(--space-section);
 }
 .open h2 {
   font-size: var(--h2);
@@ -1106,18 +1249,8 @@ code {
 .dev .k {
   color: var(--apricot);
 }
-@media (max-width: 1000px) {
-  .more {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 760px) {
   .trio {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 520px) {
-  .more {
     grid-template-columns: 1fr;
   }
 }
@@ -1167,8 +1300,24 @@ code {
 }
 .download__status {
   margin-top: 14px;
+  max-width: 36rem;
   font-size: 14.5px;
   color: #4a372b;
+}
+.download__phone a {
+  font-weight: 650;
+  color: var(--print);
+}
+/* Only phones see the hint that Mokun runs on a computer. */
+.download__phone {
+  display: none;
+  margin-top: 14px;
+  font-size: 15px;
+}
+@media (max-width: 640px), (pointer: coarse) and (max-width: 1024px) {
+  .download__phone {
+    display: block;
+  }
 }
 .download__cup {
   grid-column: 2;

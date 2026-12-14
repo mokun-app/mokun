@@ -1,32 +1,33 @@
 # Mokun Website — Design notes
 
-**What the page has to land:** Mokun is one AI workspace — chat, code and design, with files,
-Office documents, a browser, memory, an iPhone app and a Chrome extension — in one app on your
-own computer. It is built for local models and works with every other one. A visitor, most of
-them not developers, should see their own kind of job in it and know where their files stay.
+**What the page has to land:** Mokun is an agent workspace — chat, code and design, with files,
+Office documents, a browser, automations, an iPhone app and a Chrome extension — that fits the
+model on your own machine and works with every other one. The visitors it is written for run
+their own models (LM Studio, Ollama, llama.cpp): developers, tinkerers, and people whose files may
+not leave the machine. They should find the mechanisms that make a local model hold up, an honest
+word on hardware, and their own kind of job.
 
 ## The story
 
-1. **Promise (hero).** "One AI workspace. Built for _local_ models. Works with any model." /
-   "Ein KI-Arbeitsplatz. Gebaut für _lokale_ Modelle. Läuft mit jedem Modell." Then what is in the one app,
-   and that it gets the most out of a model on your machine and works with the cloud models you
-   already use. Terms: no account, free and open source. The real app underneath (running a local
-   Qwen model), and the one sentence that says every screen is the real app with invented data.
-2. **What people hand it.** Six asks as a person types them, what comes back, and one concrete
-   detail each (the fee it found, the receipts that never left the computer). Breadth by example.
-3. **How it works.** Chat, Code, Design and Automations, one row each with a large, readable
-   screen. Code carries the supporting point that a fix is checked before it is called done, and
-   that every change can be rewound. The helpers' coffee cups close the section.
-4. **Built for the model on your computer** (the ink band). Four facts from the code: local
-   servers found by themselves, a byte-stable request start so the local cache is reused, guidance
-   that adapts to small local, capable local and hosted models, and the small on-device models the
-   app brings (document search, OCR, speech). Then **and with any other model**: ChatGPT plan, 27
-   provider types, any OpenAI-compatible server, MCP.
-5. **Your computer does the work.** Four short, checkable facts about files, sandbox, keys and
-   what leaves the machine.
-6. **Ways in.** Desktop (macOS / Windows / Linux switch), the extension and the iPhone.
-7. **Also in the box**, then **open source** with a short developer note.
-8. **Download**, which tells the truth before the first release, then **questions**.
+1. **Promise (hero).** "An AI agent that _fits_ on your own machine." / "Ein KI-Agent, der auf
+   deinen Rechner _passt_." — "fits" is the word this audience asks of every model. One sentence on
+   what it is and the cache mechanism, then the terms (cloud models too, no account, Apache 2.0).
+   Beside it on wide screens, below it on phones: the promo tour as a poster with a play button.
+2. **Built for the model on your computer** (the ink band, right after the hero). Six mechanisms
+   from the code: server and real context found, byte-stable request start, size-aware guidance,
+   strict tool schemas, sampling from model cards, the bundled small models. Then **what to expect
+   from your hardware** (honest sizes, and that a small model still makes mistakes), **any other
+   model** (names, no logos) and **what stays on your machine**.
+3. **What people hand it.** Six asks from people who run their own models, each with who asks,
+   what comes back and one concrete detail.
+4. **How it works.** Chat, Code, Design and Automations, one row each. Design shows real template
+   pages, not its empty start screen. The helpers' coffee cups close the section.
+5. **Ways in.** Desktop (macOS / Windows / Linux switch, hidden on phones), the extension and the
+   iPhone.
+6. **Open source** with a short developer note.
+7. **Download**, which tells the truth before the first release (the buttons say "follow"), and
+   tells phone visitors that Mokun runs on a computer, with a link to send to themselves. Then
+   **questions**.
 
 ## Brand rules
 
@@ -44,6 +45,8 @@ them not developers, should see their own kind of job in it and know where their
 - **Copy:** plain and concrete; asks written the way a person types them. No feature lists with
   icons, no slogans built from two matching halves, no hype questions. Say each fact once on the
   page (`docs/GUI-Design-Rules.md`, C7).
+- **Phones:** text on a screenshot stays readable — phones get the app's own narrow window, or
+  nothing, never a desktop window shrunk to fit.
 - **Honesty:** every screenshot is the real app with invented data, and the page says so once.
   Every number comes from the code (README, "Numbers and claims"). Design examples are the app's
   real templates, credited to the project they come from.

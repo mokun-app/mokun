@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://mokun.app/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mokun.app/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://mokun.app/de/" />
+  </url>
+  <url>
+    <loc>https://mokun.app/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mokun.app/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://mokun.app/de/" />
+  </url>
+  <url><loc>https://mokun.app/impressum.html</loc></url>
+  <url><loc>https://mokun.app/privacy.html</loc></url>
+  <url><loc>https://mokun.app/app-privacy.html</loc></url>
+  <url><loc>https://mokun.app/extension-privacy.html</loc></url>
+  <url><loc>https://mokun.app/de/impressum.html</loc></url>
+  <url><loc>https://mokun.app/de/datenschutz.html</loc></url>
+  <url><loc>https://mokun.app/de/app-datenschutz.html</loc></url>
+  <url><loc>https://mokun.app/de/erweiterung-datenschutz.html</loc></url>
+</urlset>

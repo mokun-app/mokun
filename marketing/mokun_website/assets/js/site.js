@@ -1,5 +1,5 @@
-// The theme switch, the header rule, rise-on-scroll, the nav marker, the platform switch and the
-// release lookup. The page reads fully without this script; the theme itself is set before
+// The theme switch, the header rule, rise-on-scroll, the nav marker, the tour, the platform
+// switch, the share link and the release lookup. The page reads fully without this script; the theme itself is set before
 // paint by the inline script in each page's <head>.
 
 const root = document.documentElement;
@@ -80,28 +80,71 @@ if ("IntersectionObserver" in window) {
   );
   for (const el of risers) riser.observe(el);
 
-  // The nav marks the section in view.
+  // A jump to an anchor skips past risers that never intersect; show them at once, so
+  // scrolling back up finds them in place instead of fading in.
+  const revealPassed = () => {
+    for (const el of risers) {
+      if (!el.hasAttribute("data-in") && el.getBoundingClientRect().bottom < 0) {
+        el.setAttribute("data-in", "");
+        riser.unobserve(el);
+      }
+    }
+  };
+  addEventListener("hashchange", () => requestAnimationFrame(revealPassed));
+  if (location.hash) addEventListener("load", () => requestAnimationFrame(revealPassed));
+
+  // The nav marks the section in view, and none while a section it does not list is in view.
   const navLinks = [...document.querySelectorAll(".top__links a[href^='#']")];
-  const sections = navLinks
-    .map((a) => document.querySelector(a.getAttribute("href")))
-    .filter(Boolean);
   const spy = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
+        const id = entry.target.id || entry.target.querySelector("[id]")?.id;
         for (const a of navLinks) {
-          a.setAttribute("aria-current", String(a.getAttribute("href") === `#${entry.target.id}`));
+          a.setAttribute("aria-current", String(a.getAttribute("href") === `#${id}`));
         }
       }
     },
     { rootMargin: "-45% 0px -50% 0px" }
   );
-  for (const section of sections) spy.observe(section);
+  for (const section of document.querySelectorAll("main section")) spy.observe(section);
 } else {
   for (const el of risers) el.setAttribute("data-in", "");
 }
 
-// The platform switch (WAI-ARIA tabs): click, arrow keys, Home / End.
+// The tour: the video replaces its poster only when the visitor presses play. Phones get the
+// vertical cut. Without this script the button is a plain link to the video file.
+for (const tour of document.querySelectorAll("[data-tour]")) {
+  const play = tour.querySelector("[data-tour-play]");
+  play?.addEventListener("click", (event) => {
+    event.preventDefault();
+    const video = document.createElement("video");
+    video.src = matchMedia("(max-width: 640px)").matches ? tour.dataset.tall : tour.dataset.wide;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.setAttribute("aria-label", play.textContent.trim());
+    tour.querySelector("picture")?.replaceWith(video);
+    play.remove();
+    void video.play().catch(() => video.focus());
+  });
+}
+
+// "Send yourself the link": the system share sheet where there is one, e-mail otherwise.
+for (const link of document.querySelectorAll("[data-share]")) {
+  if (!navigator.share) continue;
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    void navigator
+      .share({ title: link.dataset.shareTitle, url: link.dataset.shareUrl })
+      .catch(() => {
+        /* the visitor closed the sheet */
+      });
+  });
+}
+
+// The platform switch (WAI-ARIA tabs): click, arrow keys, Home / End. It opens on the
+// visitor's own desktop system.
 for (const list of document.querySelectorAll('[role="tablist"]')) {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
   const select = (tab, focus) => {
@@ -130,6 +173,8 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
     event.preventDefault();
     select(next, true);
   });
+  const own = tabs.find((tab) => tab.dataset.os && tab.dataset.os === visitorPlatform());
+  if (own) select(own, false);
 }
 
 // Downloads: the latest GitHub release fills each platform's links and the button for the
@@ -138,6 +183,7 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
 const downloads = document.querySelector("#download[data-repo]");
 if (downloads) void fillDownloads(downloads);
 
+// A declaration, so the platform switch above can call it before this line.
 function visitorPlatform() {
   const ua = navigator.userAgent;
   if (/iPhone|iPad|iPod/.test(ua)) return "iphone";
@@ -187,6 +233,16 @@ async function latestRelease(repo) {
   return slim;
 }
 
+/** ARM or not: only the high-entropy client hints know (Chromium); everyone else gets x64. */
+async function visitorIsArm() {
+  try {
+    const hints = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]);
+    return hints?.architecture === "arm";
+  } catch {
+    return false;
+  }
+}
+
 async function fillDownloads(section) {
   const labels = JSON.parse(section.dataset.labels);
   const current = visitorPlatform();
@@ -198,7 +254,14 @@ async function fillDownloads(section) {
   } catch {
     release = null;
   }
-  if (!release) return;
+  if (!release) {
+    // Before the first release the buttons say what they really offer.
+    for (const label of document.querySelectorAll(
+      "[data-hero-download-label], [data-download-primary-label]"
+    ))
+      label.textContent = labels.soon;
+    return;
+  }
   for (const [platform, rule] of Object.entries(ASSET_RULES)) {
     const assets = release.assets.filter((asset) => rule.test(asset.name));
     const links = section.querySelector(`[data-platform="${platform}"] [data-links]`);
@@ -222,9 +285,14 @@ async function fillDownloads(section) {
       ? release.assets.filter((a) => ASSET_RULES[current].test(a.name))
       : [];
   if (primary && own.length > 0) {
-    const arm = /arm|aarch/i.test(navigator.userAgentData?.architecture ?? "");
-    const pick = own.find((a) => /(arm64|aarch64)/i.test(a.name) === arm) ?? own[0];
-    primary.href = pick.url;
+    // Linux has two package formats and no way to tell the distribution: point at the card.
+    if (current === "linux") {
+      primary.href = "#get-linux";
+    } else {
+      const arm = await visitorIsArm();
+      const pick = own.find((a) => /(arm64|aarch64)/i.test(a.name) === arm) ?? own[0];
+      primary.href = pick.url;
+    }
     section.querySelector("[data-download-primary-label]").textContent = labels.downloadFor.replace(
       "{os}",
       labels.os[current]

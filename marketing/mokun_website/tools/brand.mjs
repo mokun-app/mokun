@@ -36,6 +36,7 @@ body::before{content:"";position:absolute;inset:0;background:url(assets/img/grai
 .brand img.word{width:auto;height:30px;margin-top:4px}
 h1{position:absolute;left:64px;top:150px;width:620px;font:400 54px/1.12 Pagella;letter-spacing:-.015em}
 .mark{position:relative;display:inline-block;font-style:italic}
+.nobr{white-space:nowrap}
 .mark svg{position:absolute;left:-4%;bottom:-.12em;width:108%;height:.3em;overflow:visible}
 .mark path{fill:none;stroke:#1f1410;stroke-width:4px;stroke-linecap:round}
 p{position:absolute;left:64px;bottom:56px;width:560px;font-size:20px;line-height:1.45}

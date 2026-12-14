@@ -145,6 +145,34 @@ const SHOTS = {
   },
   extension: async () => {
     await extensionShots();
+  },
+  // Phone-width screens for the page's narrow layout: the app's own narrow window, so text keeps
+  // a readable size instead of a whole desktop window shrunk to 325 px. The receipts table needs
+  // 540 px to show all three columns; the automation editor has no narrow layout, so its phone
+  // screen is a crop of the desktop one, which is why this entry runs after `automation`.
+  narrow: async () => {
+    for (const theme of THEMES) {
+      await boot(chat("receipts", theme, { fontSize: "14" }), "/", { width: 540, height: 900 });
+      await shot(`receipts-narrow-${theme}`, { width: 1080 });
+      await boot(
+        { fixture: "site", scene: "code", surface: "code", theme, workspace: CODE_WS },
+        "/",
+        { width: 440, height: 900 }
+      );
+      await shot(`code-narrow-${theme}`, { width: 880 });
+      const desktop = join(outDir, `automation-${theme}${SUFFIX}.webp`);
+      const { width, height } = await sharp(desktop).metadata();
+      await sharp(desktop)
+        .extract({
+          left: Math.round(width * 0.04),
+          top: Math.round(height * 0.27),
+          width: Math.round(width * 0.6),
+          height: Math.round(height * 0.66)
+        })
+        .webp({ quality: 84, effort: 6 })
+        .toFile(join(outDir, `automation-narrow-${theme}${SUFFIX}.webp`));
+      console.log(`[capture] automation-narrow-${theme}${SUFFIX}`);
+    }
   }
 };
 
