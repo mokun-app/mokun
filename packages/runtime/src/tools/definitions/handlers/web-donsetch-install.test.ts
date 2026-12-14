@@ -84,8 +84,15 @@ let root: string;
 let env: NodeJS.ProcessEnv;
 let clock: number;
 
-function deps(fetchImpl: DonsetchFetch, target = TARGET): DonsetchInstallDeps {
-  return { fetch: fetchImpl, now: () => clock, env, target };
+/** The fake binaries are shell scripts: the start check is stubbed, so the suite runs on Windows too. */
+const runs = async (): Promise<undefined> => undefined;
+
+function deps(
+  fetchImpl: DonsetchFetch,
+  target = TARGET,
+  probe: DonsetchInstallDeps["probe"] = runs
+): DonsetchInstallDeps {
+  return { fetch: fetchImpl, now: () => clock, env, target, probe };
 }
 
 beforeEach(async () => {
@@ -176,6 +183,55 @@ describe("installDonsetch", () => {
     expect(a).toBe(b);
     expect(toolsEntries()).toEqual(["v1.0.0"]);
     expect(statSync(a).size).toBe(BINARY.length);
+  });
+});
+
+describe("a release that does not start here", () => {
+  const crashes = async (): Promise<string> => "0xc000001d";
+
+  it("is not installed, and the reason names the exit status", async () => {
+    await expect(installDonsetch(pinFor(), deps(serve(TARBALL), TARGET, crashes))).rejects.toThrow(
+      /does not run on this system \(0xc000001d\)/
+    );
+    expect(toolsEntries()).toEqual([".unrunnable-v1.0.0"]);
+  });
+
+  it("is not downloaded again for a week, then tried once more", async () => {
+    const file = await pinFile(root, pinFor());
+    const pinned = { ...env, MOKUN_DONSETCH_PIN: file };
+    const urls: string[] = [];
+    const first = await ensureDonsetchInstalled({
+      ...deps(serve(TARBALL, urls), TARGET, crashes),
+      env: pinned
+    });
+    expect(first.status).toBe("unavailable");
+
+    resetDonsetchInstallState();
+    clock += 24 * 60 * 60_000;
+    const nextSession = await ensureDonsetchInstalled({
+      ...deps(serve(TARBALL, urls), TARGET, crashes),
+      env: pinned
+    });
+    expect(nextSession).toEqual({ status: "unavailable", reason: "does not run here" });
+    expect(urls).toHaveLength(1);
+
+    resetDonsetchInstallState();
+    clock += 7 * 24 * 60 * 60_000;
+    const afterUpdate = await ensureDonsetchInstalled({
+      ...deps(serve(TARBALL, urls)),
+      env: pinned
+    });
+    expect(afterUpdate.status).toBe("installed");
+    expect(urls).toHaveLength(2);
+  });
+
+  it("keeps its marker only for the current pin", async () => {
+    await expect(
+      installDonsetch(pinFor("v1.0.0"), deps(serve(TARBALL), TARGET, crashes))
+    ).rejects.toThrow(/does not run/);
+    await installDonsetch(pinFor("v2.0.0"), deps(serve(TARBALL)));
+    await pruneDonsetchTools("v2.0.0", env);
+    expect(toolsEntries()).toEqual(["v2.0.0"]);
   });
 });
 

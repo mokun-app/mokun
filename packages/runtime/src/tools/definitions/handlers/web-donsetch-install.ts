@@ -17,7 +17,17 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { chmod, mkdir, open, readdir, readFile, rename, rm, stat } from "node:fs/promises";
+import {
+  chmod,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  writeFile
+} from "node:fs/promises";
 import { execFile } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -26,6 +36,7 @@ import { opClass, startLearnedDeadline } from "../../../utils/learned-deadline.j
 import { isRecord } from "../../../utils/unknown-record.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { mokunConfigDir } from "../../document/config-dir.js";
+import { childSafeEnv } from "../../../platform/user-tool-env.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -59,6 +70,20 @@ const RETRY_CEILING_MS = 6 * 60 * 60_000;
  * @provenance design
  */
 const STALE_TEMP_MS = 24 * 60 * 60_000;
+/**
+ * How long a release that would not start here stays skipped. Long enough not
+ * to download it every session, short enough that a system update which adds
+ * the missing instructions (Windows on Arm's x64 emulation gained AVX in one)
+ * is noticed.
+ * @provenance design
+ */
+const UNRUNNABLE_RECHECK_MS = 7 * 24 * 60 * 60_000;
+/**
+ * Wall clock of the `--version` start check: a few milliseconds natively, a
+ * cold start under x64 emulation takes seconds.
+ * @provenance cap
+ */
+const PROBE_TIMEOUT_MS = 30_000;
 
 const SAFE_SEGMENT = /^[A-Za-z0-9][\w.+-]*$/;
 
@@ -110,6 +135,37 @@ export interface DonsetchInstallDeps {
   env: NodeJS.ProcessEnv;
   /** `<platform>-<arch>`, the key into the pin's `targets`. */
   target: string;
+  /** Start the unpacked binary once; why it did not run, or undefined when it did. */
+  probe: (binary: string) => Promise<string | undefined>;
+}
+
+/** Exit status as the OS names it: Windows NTSTATUS in hex (`0xc000001d`), else the number or signal. */
+function exitStatus(error: unknown): string {
+  const failure = error as { code?: unknown; signal?: unknown } | null;
+  if (typeof failure?.signal === "string") return failure.signal;
+  const code = failure?.code;
+  if (typeof code === "number") {
+    return code < 0 || code > 0xffff ? `0x${(code >>> 0).toString(16)}` : `exit ${code}`;
+  }
+  return unknownErrorMessage(error);
+}
+
+/**
+ * Run `binary --version`. A release can be built for more than the machine
+ * offers — upstream's Windows build needs AVX, which older x64 emulation on
+ * Windows on Arm does not provide — and every fetch would then crash it again.
+ */
+async function probeBinary(binary: string): Promise<string | undefined> {
+  try {
+    await execFileAsync(binary, ["--version"], {
+      timeout: PROBE_TIMEOUT_MS,
+      windowsHide: true,
+      env: childSafeEnv(process.env)
+    });
+    return undefined;
+  } catch (error) {
+    return exitStatus(error);
+  }
 }
 
 function defaultDeps(): DonsetchInstallDeps {
@@ -117,7 +173,8 @@ function defaultDeps(): DonsetchInstallDeps {
     fetch: (url, init) => fetch(url, init),
     now: () => Date.now(),
     env: process.env,
-    target: hostTarget()
+    target: hostTarget(),
+    probe: probeBinary
   };
 }
 
@@ -208,6 +265,24 @@ function installedPath(pin: DonsetchPin, env: NodeJS.ProcessEnv, target: string)
   return path.join(donsetchToolsDir(env), pin.tag, donsetchBinaryName(target));
 }
 
+const UNRUNNABLE_PREFIX = ".unrunnable-";
+
+/** Records when the pinned release last failed to start here, so a new session does not fetch it again. */
+function unrunnableMarker(pin: DonsetchPin, env: NodeJS.ProcessEnv): string {
+  return path.join(donsetchToolsDir(env), `${UNRUNNABLE_PREFIX}${pin.tag}`);
+}
+
+function recentlyUnrunnable(pin: DonsetchPin, env: NodeJS.ProcessEnv, now: number): boolean {
+  if (!existsSync(unrunnableMarker(pin, env))) return false;
+  try {
+    const at = Number(readFileSync(unrunnableMarker(pin, env), "utf8"));
+    return Number.isFinite(at) && now - at < UNRUNNABLE_RECHECK_MS;
+  } catch (error) {
+    noteSuppressedError("web-donsetch-install.recentlyUnrunnable", error, "probe");
+    return false;
+  }
+}
+
 function failureForStatus(status: number): InstallFailure {
   const retryable = status >= 500 || status === 408 || status === 429;
   return new InstallFailure(`HTTP ${status}`, !retryable);
@@ -295,7 +370,10 @@ export async function installDonsetch(
     if (got !== pin.sha256) throw new InstallFailure("sha256 does not match the pin", true);
     // The hash above pins these bytes, so the system tar reads a known archive.
     try {
-      await execFileAsync(systemTarCommand(), ["-xzf", archive, "-C", work], { windowsHide: true });
+      await execFileAsync(systemTarCommand(), ["-xzf", archive, "-C", work], {
+        windowsHide: true,
+        env: childSafeEnv(process.env)
+      });
     } catch (error) {
       throw new InstallFailure(`archive unreadable: ${unknownErrorMessage(error)}`, true);
     }
@@ -305,6 +383,11 @@ export async function installDonsetch(
     }
     await rm(archive);
     await chmod(unpacked, 0o755);
+    const notRunning = await deps.probe(unpacked);
+    if (notRunning !== undefined) {
+      await writeFile(unrunnableMarker(pin, deps.env), String(deps.now()));
+      throw new InstallFailure(`does not run on this system (${notRunning})`, true);
+    }
     try {
       await rename(work, finalDir);
     } catch (error) {
@@ -319,7 +402,11 @@ export async function installDonsetch(
     }
     return finalBinary;
   } finally {
-    await rm(work, { recursive: true, force: true });
+    // Windows keeps a binary that just crashed open while it reports the crash;
+    // a folder left behind is pruned later and must not replace the real outcome.
+    await rm(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }).catch(
+      (error: unknown) => noteSuppressedError("web-donsetch-install.cleanup", error, "best-effort")
+    );
   }
 }
 
@@ -343,7 +430,9 @@ export async function pruneDonsetchTools(
     try {
       if (name.startsWith(".staging-")) {
         if (now - (await stat(full)).mtimeMs < STALE_TEMP_MS) continue;
-      } else if (name.startsWith(".")) {
+      } else if (name === `${UNRUNNABLE_PREFIX}${keepTag}`) {
+        continue;
+      } else if (name.startsWith(".") && !name.startsWith(UNRUNNABLE_PREFIX)) {
         continue;
       }
       await rm(full, { recursive: true, force: true });
@@ -425,6 +514,13 @@ export function ensureDonsetchInstalled(
   if (existsSync(binary)) return Promise.resolve({ status: "installed", path: binary });
   if (state.inflight) return state.inflight;
   if (state.settledFor === pin.tag) return Promise.resolve(unavailable("failed earlier"));
+  if (recentlyUnrunnable(pin, deps.env, deps.now())) {
+    state.settledFor = pin.tag;
+    console.warn(
+      `[donsetch] ${pin.tag} did not start on this system earlier; web pages use the built-in reader`
+    );
+    return Promise.resolve(unavailable("does not run here"));
+  }
   if (deps.now() < state.retryAt) return Promise.resolve(unavailable("waiting to retry"));
   const run = runGuarded(pin, deps).finally(() => {
     if (state.inflight === run) state.inflight = null;
