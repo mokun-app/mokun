@@ -106,8 +106,9 @@ export class FakeTransport implements TransportAdapter {
       const body = outcome.body as { transportError?: string };
       return { ok: false, body: null, transportError: body.transportError ?? "scripted failure" };
     }
+    // A responder may answer later (a capture fixture reading a file): the result is awaited.
     const body = outcome.body as { id: string; result: unknown };
-    return { ok: true, body: { ...body, id: request.id } };
+    return { ok: true, body: { ...body, id: request.id, result: await body.result } };
   }
 
   async disconnect(_connectionId: string): Promise<void> {

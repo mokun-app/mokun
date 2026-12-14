@@ -20,7 +20,6 @@ import {
   chatTranscriptSessionSnapshot,
   chatOverviewSessionSnapshot
 } from "./fixtures/agent-state.js";
-import { readmeChatSnapshot, readmeCodeSnapshot } from "./fixtures/readme-showcase.js";
 import { registerMcpSkillResponders } from "./parity-mcp-skills-responders.js";
 import { registerMemoryResponders } from "./parity-memory-responders.js";
 import {
@@ -61,20 +60,16 @@ function emitSnapshotOnConnect(
         const fixture =
           params.get("fixture") === "site"
             ? siteSnapshot(siteScene(params), siteLang(params))
-            : params.get("fixture") === "readme"
-              ? params.get("surface") === "chat"
-                ? readmeChatSnapshot()
-                : readmeCodeSnapshot()
-              : params.get("fixture") === "projects"
-                ? projectsSessionSnapshot("s-populated")
-                : params.get("fixture") === "chat-transcript"
-                  ? chatTranscriptSessionSnapshot("s-populated")
-                  : params.get("fixture") === "overview"
-                    ? chatOverviewSessionSnapshot("s-populated")
-                    : params.get("state") === "empty"
-                      ? /* Swift empty baselines show a fresh chat: no catalog row selected. */
-                        emptySessionSnapshot()
-                      : populatedSessionSnapshot("s-populated");
+            : params.get("fixture") === "projects"
+              ? projectsSessionSnapshot("s-populated")
+              : params.get("fixture") === "chat-transcript"
+                ? chatTranscriptSessionSnapshot("s-populated")
+                : params.get("fixture") === "overview"
+                  ? chatOverviewSessionSnapshot("s-populated")
+                  : params.get("state") === "empty"
+                    ? /* Swift empty baselines show a fresh chat: no catalog row selected. */
+                      emptySessionSnapshot()
+                    : populatedSessionSnapshot("s-populated");
         fakeTransport.emit("state", {
           ...fixture,
           ...(params.has("incognito") ? { incognito: true } : {}),

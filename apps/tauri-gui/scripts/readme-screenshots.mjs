@@ -1,25 +1,26 @@
 #!/usr/bin/env node
 /**
- * README screenshots — renders the Tauri SPA in the scripted capture harness
- * (`?parity=1&fixture=readme|design`, invented data only) and writes
- * `docs/images/*.png`. The Design start page needs project covers; they are
- * drawn here from small invented pages and served from `public/parity-design/`
- * for the duration of the run.
+ * README screenshots — renders the Tauri SPA in the scripted capture harness and writes
+ * `docs/images/*.webp`. Chat and Code use the website's story (`?parity=1&fixture=site`,
+ * `src/test/fixtures/site-showcase.ts`), Design the design fixture; every name, amount
+ * and page is invented. The Design gallery needs project covers; they are drawn here from
+ * small invented pages and answered in place of `/parity-design/<project>-cover.jpg`.
  *
  * Usage: npm run dev (one shell) → node scripts/readme-screenshots.mjs
  * `MOKUN_CHROMIUM` points at a Chromium binary when Playwright's own is absent.
  */
 
 import { chromium } from "playwright";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import sharp from "sharp";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.resolve(HERE, "../../../docs/images");
-const COVER_DIR = path.resolve(HERE, "../public/parity-design");
 const BASE_URL = process.env.MOKUN_PARITY_URL || "http://localhost:1420";
 const CHAT_WORKSPACE = "/Users/dev/Library/Application Support/mokun/Chat Workspace";
+const CODE_WORKSPACE = "/Users/dev/Developer/linen-shop";
 
 const executablePath = process.env.MOKUN_CHROMIUM;
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
@@ -99,39 +100,54 @@ const COVERS = {
   )
 };
 
-async function writeCovers() {
-  mkdirSync(COVER_DIR, { recursive: true });
+/** Renders every cover once; the capture context answers the harness's cover requests with them. */
+async function renderCovers() {
+  const covers = new Map();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   for (const [id, html] of Object.entries(COVERS)) {
     await page.setContent(html);
-    writeFileSync(
-      path.join(COVER_DIR, `${id}-cover.jpg`),
-      await page.screenshot({ type: "jpeg", quality: 80 })
-    );
+    covers.set(`${id}-cover.jpg`, await page.screenshot({ type: "jpeg", quality: 80 }));
   }
   await page.close();
+  return covers;
 }
 
 const VIEWPORT = { width: 1440, height: 900 };
 const context = await browser.newContext({
   viewport: VIEWPORT,
   locale: "en-US",
-  deviceScaleFactor: 1.5
+  deviceScaleFactor: 2
+});
+const covers = await renderCovers();
+await context.route("**/parity-design/*", (route) => {
+  const body = covers.get(path.basename(new URL(route.request().url()).pathname));
+  return body
+    ? route.fulfill({ status: 200, contentType: "image/jpeg", body })
+    : route.fulfill({ status: 404 });
 });
 const page = await context.newPage();
 mkdirSync(OUT_DIR, { recursive: true });
 
 async function boot(params) {
   const url = new URL(BASE_URL);
-  for (const [key, value] of Object.entries({ parity: "1", fontSize: "15", ...params })) {
+  for (const [key, value] of Object.entries({
+    parity: "1",
+    fontSize: "15",
+    lang: "en",
+    ...params
+  })) {
     url.searchParams.set(key, value);
   }
   await page.goto(url.href, { waitUntil: "networkidle" });
   await page.waitForTimeout(1500);
 }
 
+/** Full window → WebP, 2400 device pixels wide (GitHub shows it at most ~900 CSS px). */
 async function shot(name) {
-  await page.screenshot({ path: path.join(OUT_DIR, `${name}.png`) });
+  await sharp(await page.screenshot())
+    .resize({ width: 2400, withoutEnlargement: true })
+    .webp({ quality: 84, effort: 6 })
+    .toFile(path.join(OUT_DIR, `${name}.webp`));
   console.log(`[readme] ${name}`);
 }
 
@@ -151,29 +167,31 @@ async function scrollDesignStart(top) {
   await page.waitForTimeout(500);
 }
 
+const site = (scene, theme, extra = {}) => ({
+  fixture: "site",
+  scene,
+  surface: scene === "code" ? "code" : "chat",
+  theme,
+  workspace: scene === "code" ? CODE_WORKSPACE : CHAT_WORKSPACE,
+  ...extra
+});
+
 try {
-  await writeCovers();
   for (const theme of ["light", "dark"]) {
-    await boot({
-      fixture: "readme",
-      surface: "code",
-      theme,
-      workspace: "/Users/dev/Developer/lantern-api"
-    });
-    await shot(`code-${theme}`);
-    await boot({ fixture: "readme", surface: "chat", theme, workspace: CHAT_WORKSPACE });
+    await boot(site("quotes", theme));
     await shot(`chat-${theme}`);
+    await boot(site("receipts", theme));
+    await shot(`files-${theme}`);
+    await boot(site("code", theme));
+    await shot(`code-${theme}`);
     await boot({ fixture: "design", surface: "design", theme });
+    await scrollDesignStart(930);
     await shot(`design-${theme}`);
+    for (const platform of ["windows", "linux"]) {
+      await boot(site("quotes", theme, { platform }));
+      await shot(`${platform}-${theme}`);
+    }
   }
-  await boot({ fixture: "design", surface: "design", theme: "light" });
-  await scrollDesignStart(930);
-  await shot("design-gallery-light");
-  await page.getByText("Design systems", { exact: true }).first().click();
-  await page.waitForTimeout(600);
-  await scrollDesignStart(930);
-  await shot("design-systems-light");
 } finally {
-  rmSync(COVER_DIR, { recursive: true, force: true });
   await browser.close();
 }

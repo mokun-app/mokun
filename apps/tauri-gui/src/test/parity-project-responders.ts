@@ -111,9 +111,9 @@ export function registerProjectResponders(scripted: ParityScripted): void {
 
 /** Design tab: pack, folders, covers, previews, comments and page actions. */
 export function registerDesignResponders(scripted: ParityScripted): void {
-  const covers = new Map<string, unknown>();
+  const covers = new Map<string, Promise<unknown>>();
   for (const project of PARITY_DESIGN_PROJECTS) {
-    void parityDesignCover(project.id).then((cover) => covers.set(project.id, cover));
+    covers.set(project.id, parityDesignCover(project.id));
   }
   scripted.respondOk("getDesignPack", () => PARITY_DESIGN_PACK);
   scripted.respondOk("listProjects", () => ({

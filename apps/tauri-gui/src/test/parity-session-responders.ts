@@ -1,11 +1,5 @@
 /** Scripted session list, workspace tree and file responders for the parity boot. */
 
-import {
-  README_CHAT_CATALOG,
-  README_CODE_CATALOG,
-  README_TREE
-} from "./fixtures/readme-showcase.js";
-
 /** The scripted transport surface the responder modules register on. */
 export type ParityScripted = {
   respondOk: (m: string, r: (p: unknown) => unknown) => void;
@@ -125,13 +119,9 @@ const PARITY_GIT_CHANGES = {
 
 /** Session list, switch/rename/delete, git changes, workspace files and inspector shell. */
 export function registerSessionResponders(scripted: ParityScripted, params: URLSearchParams): void {
-  const readme = params.get("fixture") === "readme";
   scripted.respondOk("listSessions", () => ({
-    sessions: readme
-      ? params.get("surface") === "chat"
-        ? README_CHAT_CATALOG
-        : README_CODE_CATALOG
-      : params.get("fixture") === "projects" || params.get("fixture") === "chat-transcript"
+    sessions:
+      params.get("fixture") === "projects" || params.get("fixture") === "chat-transcript"
         ? projectsCatalog
         : catalog
   }));
@@ -155,30 +145,28 @@ export function registerSessionResponders(scripted: ParityScripted, params: URLS
     const base = request.path ?? "";
     const depth = request.depth ?? 4;
     const prefix = base.length > 0 ? `${base}/` : "";
-    const entries = (readme ? README_TREE : PARITY_WORKSPACE_TREE)
-      .filter((path) => {
-        if (!path.replace(/\/$/, "").startsWith(prefix)) return false;
-        const rest = path.replace(/\/$/, "").slice(prefix.length);
-        if (rest.length === 0 || rest.split("/").length > depth) return false;
-        return (
-          request.includeHidden === true || !rest.split("/").some((part) => part.startsWith("."))
-        );
-      })
-      .map((path) => {
-        const clean = path.replace(/\/$/, "");
-        return {
-          path: clean,
-          name: clean.split("/").pop() ?? clean,
-          isDirectory: path.endsWith("/")
-        };
-      });
+    const entries = PARITY_WORKSPACE_TREE.filter((path) => {
+      if (!path.replace(/\/$/, "").startsWith(prefix)) return false;
+      const rest = path.replace(/\/$/, "").slice(prefix.length);
+      if (rest.length === 0 || rest.split("/").length > depth) return false;
+      return (
+        request.includeHidden === true || !rest.split("/").some((part) => part.startsWith("."))
+      );
+    }).map((path) => {
+      const clean = path.replace(/\/$/, "");
+      return {
+        path: clean,
+        name: clean.split("/").pop() ?? clean,
+        isDirectory: path.endsWith("/")
+      };
+    });
     return { success: true, entries, truncated: false };
   });
   scripted.respondOk("readWorkspaceFile", (params) =>
     (params as { path?: string } | undefined)?.path === ".mokun/project-map.json"
       ? {
           success: true,
-          content: readme ? JSON.stringify({ entries: [] }) : PARITY_PROJECT_MAP,
+          content: PARITY_PROJECT_MAP,
           modifiedAtMs: Date.now()
         }
       : {
