@@ -95,7 +95,7 @@ webkit2gtk = { version = "=2.0.2", features = ["v2_8"] }
 # Tray module: StatusNotifierWatcher / Host detection and the XDG Background
 # portal over the session bus. Same version keyring's secret-service store
 # already resolves; blocking API only, no extra executor.
-zbus = "=5.19.0"
+zbus = "=6.6.0"
 # StatusNotifierItem tray on Linux (symbolic icon name + theme path + pixmap
 # fallback, which tauri's tray-icon cannot pass). Blocking API on zbus's
 # async-io executor, like the rest of the module.
