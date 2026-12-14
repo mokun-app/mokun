@@ -79,7 +79,7 @@ win32job = "2.0.3"
 # WebView2 settings Tauri does not expose (browser accelerator keys, `desktop.rs`);
 # the versions tauri / wry already resolve.
 webview2-com = "=0.38.2"
-windows-core = "=0.61.2"
+windows-core = "=0.62.2"
 # Mica behind the main window with a result (`desktop.rs`): tauri's `set_effects` drops the
 # error Windows 10 returns. The version tauri already resolves.
 window-vibrancy = "=0.6.0"
