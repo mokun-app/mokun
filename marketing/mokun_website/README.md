@@ -52,11 +52,12 @@ store copy in `apps/browser-extension/store/PRIVACY.md` in the same commit.
 ## Local preview
 
 ```bash
-python3 -m http.server 8091 --directory marketing/mokun_website
-# open http://localhost:8091 (English) and http://localhost:8091/de/ (German)
+python3 marketing/mokun_website/tools/serve.py
+# open http://localhost:8091 (English), http://localhost:8091/de/ (German), http://localhost:8091/v2/
 ```
 
-The icon sprite (`<use href>`) and the wordmark (a CSS mask) need `http://`, not `file://`.
+The icon sprite (`<use href>`) and the wordmark (a CSS mask) need `http://`, not `file://`. The
+script sends `Cache-Control: no-store`, so a plain reload always shows the latest build.
 
 ## Downloads
 
