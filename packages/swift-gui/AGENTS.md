@@ -18,18 +18,19 @@ Subordinate to the root `AGENTS.md`. Read before changing Swift UI code or bundl
 After runtime changes that affect the GUI (details: `docs/Development.md`):
 
 ```bash
-./scripts/bundle-runtime.sh --skip-install   # build TS + stage runtime/CLI/node_modules into Resources/
-cd packages/swift-gui
-xcodebuild -project Mokun.xcodeproj -scheme Mokun -configuration Release -skipPackagePluginValidation build
-# install (a running instance keeps the old inode — quit + relaunch):
-rm -rf /Applications/Mokun.app
-ditto ~/Library/Developer/Xcode/DerivedData/Mokun-*/Build/Products/Release/Mokun.app /Applications/Mokun.app
+./scripts/build-mac-app-local.sh             # bundle runtime, Release build, sign inside-out with Developer ID
+./scripts/build-mac-app-local.sh --install   # …and replace /Applications/Mokun.app (quits + relaunches Mokun)
+# --skip-bundle reuses the staged runtime; --identity "-" signs ad-hoc on a Mac without the Developer ID
 ```
+
+Local builds are signed with the same Developer ID as releases (`scripts/sign-mac-app.sh`), so macOS keeps
+microphone/folder/keychain grants across local and downloaded builds and Sparkle accepts updates between
+them. They are not notarized (a local build carries no quarantine flag); releases are, in CI.
 
 Gotchas learned in production:
 
-- **SwiftTerm (the terminal) is the one remote SPM package** — exact pin in `project.pbxproj`, resolved set in `Mokun.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` (commit it with a bump). It ships a build-tool plugin, so every `xcodebuild` needs `-skipPackagePluginValidation` (Xcode asks to trust it once).
-- **No Xcode build phase runs the bundler** — skipping `bundle-runtime.sh` ships stale JS silently. The bundler writes `runtime/manifest.json` last; the *Verify Runtime Bundle* phase fails a build whose runtime folder lacks it (a run that died, e.g. on a full disk). After installing, grep a marker from your change under `/Applications/Mokun.app/Contents/Resources/Resources/runtime/node_modules/@mokun/runtime/dist/`.
+- **SwiftTerm (the terminal) and Sparkle (updates) are the remote SPM packages** — exact pins in `project.pbxproj`, resolved set in `Mokun.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` (commit it with a bump). It ships a build-tool plugin, so every `xcodebuild` needs `-skipPackagePluginValidation` (Xcode asks to trust it once).
+- **No Xcode build phase runs the bundler** — skipping `bundle-runtime.sh` ships stale JS silently. The bundler writes `runtime/manifest.json` last; the _Verify Runtime Bundle_ phase fails a build whose runtime folder lacks it (a run that died, e.g. on a full disk). After installing, grep a marker from your change under `/Applications/Mokun.app/Contents/Resources/Resources/runtime/node_modules/@mokun/runtime/dist/`.
 - `--skip-install` skips only the root `npm ci`; the script always builds its own **production** `node_modules`. New runtime deps must be regular `dependencies` (optional deps need explicit hoisting — see the `@excel.js/exceljs` entries in `scripts/resolve-bundle-deps.mjs`). Heavy libs (`@excel.js/exceljs`, `pptxgenjs`, `officeparser`) are **lazy-imported** so a missing install degrades one feature, not boot.
 - **`runtime.log` has one writer:** every spawned runtime's stderr goes through `RuntimeLogSink` (one `O_APPEND` descriptor, whole lines, rotated at 10 MiB into `runtime.log.1`…`.3`). Never open the file with a per-runtime `FileHandle` — separate offsets overwrite each other mid-line. The child learns the directory from `MOKUN_LOG_DIR`.
 - **Bundled models:** EmbeddingGemma + the Qwen3 reranker are staged into `runtime/models/` by `scripts/stage-model-assets.mjs` for both products — revision + `fileDigests` in `scripts/*-model-pin.json` define the shipped file set; a digest mismatch always fails.
