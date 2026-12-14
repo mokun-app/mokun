@@ -502,7 +502,7 @@ code {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: calc(var(--r-card) - 2px);
-  background: var(--poster-wide) center / cover no-repeat var(--apricot);
+  background: url("../video/promo-poster.webp") center / cover no-repeat var(--apricot);
 }
 @media (max-width: 640px) {
   .stage {
@@ -510,7 +510,7 @@ code {
   }
   .tour__video {
     aspect-ratio: 9 / 16;
-    background-image: var(--poster-tall);
+    background-image: url("../video/promo-tall-poster.webp");
   }
 }
 .stage__pet {

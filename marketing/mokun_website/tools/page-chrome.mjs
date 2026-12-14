@@ -129,12 +129,12 @@ export function siteFooter({ base, copy, product, legalLinks, home = "" }) {
 /**
  * The promo tour: silent, looping, without controls, streamed as it plays (faststart MP4, only
  * its metadata fetched up front). Phones get the vertical cut; until the first frame arrives the
- * poster for the same cut shows as the element's background (`--poster-wide`/`--poster-tall`).
+ * poster for the same cut shows as the element's background (set in site.css).
  * site.js pauses it off screen, and leaves it still under reduced motion or Save-Data.
  */
 export function tourVideo(base, label) {
   const v = `${base}assets/video/`;
-  return `<div class="tour frame" style="--poster-wide: url(${v}promo-poster.webp); --poster-tall: url(${v}promo-tall-poster.webp)">
+  return `<div class="tour frame">
             <video class="tour__video" data-tour autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="${esc(label)}">
               <source media="(max-width: 640px)" src="${v}promo-tall.mp4" type="video/mp4" />
               <source src="${v}promo.mp4" type="video/mp4" />
