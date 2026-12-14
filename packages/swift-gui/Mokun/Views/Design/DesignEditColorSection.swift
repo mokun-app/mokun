@@ -89,7 +89,7 @@ struct DesignEditColorSection: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { swatchAreaWidth = $0 }
-            ColorPicker("Custom…", selection: Binding(get: { shownColor }, set: custom), supportsOpacity: false)
+            ColorPicker("Custom…", selection: Binding(get: { shownColor }, set: { custom($0) }), supportsOpacity: false)
                 .font(MokunType.chrome(MokunType.caption))
         }
     }
