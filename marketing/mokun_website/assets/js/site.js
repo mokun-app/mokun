@@ -1,5 +1,5 @@
 // The theme switch, the header rule, rise-on-scroll, the nav marker, the tour video, the mode
-// switch, the share link, the cache demo and the download cards. The page reads fully without
+// switch, the share link and the download cards. The page reads fully without
 // this script; the theme itself is set before paint by the inline script in each page's <head>.
 
 const root = document.documentElement;
@@ -240,44 +240,6 @@ async function visitorIsArm() {
   } catch {
     return false;
   }
-}
-
-// The cache demo: the slider recomputes both bars; without this script it shows turn 30.
-const demo = document.querySelector("[data-cache]");
-if (demo) {
-  const start = Number(demo.dataset.start);
-  const grow = Number(demo.dataset.grow);
-  const rate = Number(demo.dataset.rate);
-  const slider = demo.querySelector('input[type="range"]');
-  const max = (start + grow * (Number(slider.max) - 1)) / rate;
-  const fmt = (seconds) =>
-    seconds < 120
-      ? `${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s`
-      : `${(seconds / 60).toFixed(1)} min`;
-  const set = (selector, text) => {
-    const el = demo.querySelector(selector);
-    if (el) el.textContent = text;
-  };
-  const update = () => {
-    const turn = Number(slider.value);
-    const context = start + grow * (turn - 1);
-    const cold = context / rate;
-    const warm = (turn === 1 ? start : grow) / rate;
-    // Without reuse every turn reads the whole conversation; with it, only the new part.
-    const coldTotal = (turn * start + (grow * turn * (turn - 1)) / 2) / rate;
-    const warmTotal = context / rate;
-    set("[data-turn]", String(turn));
-    set("[data-context]", context.toLocaleString("en-US"));
-    set('[data-each="cold"]', fmt(cold));
-    set('[data-each="warm"]', fmt(warm));
-    set('[data-total="cold"]', fmt(coldTotal));
-    set('[data-total="warm"]', fmt(warmTotal));
-    demo.querySelector('[data-bar="cold"]').style.width =
-      `${Math.max(0.6, (cold / max) * 100).toFixed(1)}%`;
-    demo.querySelector('[data-bar="warm"]').style.width =
-      `${Math.max(0.6, (warm / max) * 100).toFixed(1)}%`;
-  };
-  slider.addEventListener("input", update);
 }
 
 // Downloads: each button starts on the latest release page; once GitHub names the files, it

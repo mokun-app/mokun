@@ -9,26 +9,26 @@ word on hardware, and their own kind of job.
 
 ## The story
 
-One idea per screen, few words each, the product shown large (after phosapp.co's rhythm; see
-research-notes.md for the devtool-page study behind the order).
+One idea per screen, few words each, the product shown large (after phosapp.co's rhythm, and the
+order Evil Martians found on 100 devtool pages:
+https://evilmartians.com/chronicles/we-studied-100-devtool-landing-pages-here-is-what-actually-works-in-2025).
 
-1. **Promise (hero).** Kicker "Designed for your own machine", then "An AI agent that _fits_ / on
+1. **Promise (hero).** Kicker "Open source · Apache 2.0", then "An AI agent that _fits_ / on
    your own machine." — "fits" is the word this audience asks of every model. One line on what it
    is, the download button and a lighter GitHub button, the terms, then the promo tour below as a
    silent loop (vertical cut on narrow or portrait screens).
 2. **Works with.** A slow belt of provider marks, local servers first.
 3. **One app, three ways to work.** A Chat / Code / Design pill switch with one big picture each
    and one line of words.
-4. **Your model only reads what's new.** The KV cache in plain words, then the turn slider that
-   shows the wait with and without a stable request start.
-5. **Tuned and tested on local models.** Three tiles: the server and its real context found,
+4. **Tuned and tested on local models.** Three tiles: the server and its real context found,
    tool calls that hold, guidance sized to the model.
-6. **Everything else.** One big automation card with its screen, then one sheet of smaller
+5. **Also built in.** One big automation card with its screen, then one sheet of smaller
    features (projects, memory, whiteboard, skills, connectors, Office files, browser, voice,
    checkpoints).
-7. **Privacy** as one sentence on the ink band.
-8. **Ways in.** Desktop, the extension and the iPhone (drawn phone), the last two "Coming soon".
-9. **Open source**, the **download cards** (ready for the first release), the **questions**.
+6. **Privacy** as one sentence on the ink band.
+7. **Ways in.** Desktop, the extension and the iPhone (drawn phone), the last two "Coming soon";
+   the download card says so once more, in one line.
+8. **Open source**, the **download cards** (ready for the first release), the **questions**.
 
 ## Brand rules
 

@@ -951,11 +951,6 @@ code {
     transform: translateX(-100%);
   }
 }
-.works__fine {
-  margin-top: 28px;
-  font-size: 12.5px;
-  color: var(--ink-2);
-}
 @media (prefers-reduced-motion: reduce) {
   .works__track {
     animation: none;
@@ -1031,6 +1026,8 @@ code {
 .pages--wall {
   width: min(1000px, 100%);
   margin: 0 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
 }
 @media (max-width: 640px) {
   .switch button {
@@ -1040,103 +1037,7 @@ code {
     aspect-ratio: auto;
   }
   .pages--wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ---------- the cache demo ---------- */
-
-#cache .lede {
-  max-width: none;
-}
-.cache {
-  margin-top: clamp(40px, 5vw, 56px);
-  padding: clamp(22px, 3vw, 36px);
-  border: 2px solid var(--on-band);
-  border-radius: var(--r-card);
-  box-shadow: 8px 8px 0 var(--apricot);
-}
-.cache__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 24px;
-}
-.cache__turn {
-  font-family: var(--serif);
-  font-size: 26px;
-}
-.cache__turn b {
-  font-size: 52px;
-  font-weight: 400;
-}
-.cache__ctx {
-  font-size: 16px;
-  color: var(--on-band-2);
-}
-.cache__ctx b {
-  color: var(--on-band);
-}
-.cache__slider {
-  width: 100%;
-  margin: 22px 0 30px;
-  accent-color: var(--apricot);
-  cursor: pointer;
-}
-.cache__row {
-  display: grid;
-  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
-  grid-template-areas:
-    "label bar"
-    ". value";
-  gap: 6px 20px;
-  align-items: center;
-}
-.cache__row + .cache__row {
-  margin-top: 22px;
-}
-.cache__label {
-  grid-area: label;
-  font-size: 15px;
-  font-weight: 600;
-}
-.cache__bar {
-  grid-area: bar;
-  height: 26px;
-  border: 2px solid var(--on-band);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.cache__bar i {
-  display: block;
-  height: 100%;
-  background: var(--on-band-2);
-  transition: width 0.25s var(--ease);
-}
-.cache__row--warm .cache__bar i {
-  background: var(--apricot);
-}
-.cache__value {
-  grid-area: value;
-  font-size: 15px;
-  color: var(--on-band-2);
-}
-.cache__value b {
-  font-size: 17px;
-  color: var(--on-band);
-}
-.cache__assume {
-  margin-top: 28px;
-  padding-top: 18px;
-  border-top: 1.5px dashed var(--on-band-2);
-  font-size: 13.5px;
-  color: var(--on-band-2);
-}
-@media (max-width: 640px) {
-  .cache__row {
-    grid-template-columns: 1fr;
-    grid-template-areas: "label" "bar" "value";
+    gap: 12px;
   }
 }
 
@@ -1302,8 +1203,7 @@ code {
   place-items: center;
   align-content: center;
   gap: 26px;
-  min-height: 72vh;
-  padding: clamp(96px, 12vw, 160px) clamp(20px, 5vw, 48px);
+  padding: clamp(88px, 10vw, 136px) clamp(20px, 5vw, 48px);
   text-align: center;
 }
 .say__icon {
@@ -1606,34 +1506,56 @@ code {
   font-weight: 650;
   color: var(--print);
 }
-.getmokun__later {
+/* Linux: four equal package buttons in two rows instead of one button and loose links. */
+.dlcard__links--packages {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 22px);
-  margin-top: clamp(14px, 2vw, 22px);
-  text-align: left;
+  gap: 8px;
 }
-.dlcard--later {
-  flex-direction: row;
+.dlcard__pkg {
+  display: inline-flex;
   align-items: center;
-  gap: 18px;
-  padding: 20px 24px;
-  border-style: dashed;
-  background: color-mix(in srgb, #ffffff 55%, transparent);
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--print);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--print);
 }
-.dlcard--later .dlcard__icon .icon {
-  width: 34px;
-  height: 34px;
-}
-.dlcard--later h3 {
-  margin-top: 0;
-  font-size: 22px;
-}
-.dlcard--later .soon {
-  margin-left: auto;
+.dlcard__pkg:hover {
   color: #ffffff;
   background: var(--print);
-  white-space: nowrap;
+}
+.dlcard__pkg .icon {
+  width: 16px;
+  height: 16px;
+}
+/* The extension and the phone app: one line, said once in this card. */
+.getmokun__later {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 12px;
+  margin-top: clamp(16px, 2vw, 24px);
+  padding: 14px 20px;
+  border: 2px dashed var(--print);
+  border-radius: 14px;
+  font-size: 15px;
+  background: color-mix(in srgb, #ffffff 45%, transparent);
+}
+.getmokun__later .icon {
+  width: 24px;
+  height: 24px;
+}
+.getmokun__later .soon {
+  color: #ffffff;
+  background: var(--print);
 }
 .getmokun__source {
   margin-top: 26px;
@@ -1644,21 +1566,8 @@ code {
   color: var(--print);
 }
 @media (max-width: 900px) {
-  .getmokun__desktop,
-  .getmokun__later {
+  .getmokun__desktop {
     grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 560px) {
-  .dlcard--later {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 10px;
-  }
-  .dlcard--later .soon {
-    grid-column: 2;
-    justify-self: start;
-    margin-left: 0;
   }
 }
 

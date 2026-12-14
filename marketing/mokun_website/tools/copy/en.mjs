@@ -1,21 +1,20 @@
 // English copy of the landing page (the site is English only for now; copy/de.mjs keeps the
 // header and footer words of the German legal pages). Facts in it are read from the code;
-// README.md lists where each one comes from, and the cache demo's numbers are explained in
-// `cache.assume`.
+// README.md lists where each one comes from.
 export default {
   lang: "en",
   title: "Mokun — an open-source AI agent for local models",
   description:
-    "Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp, keeps its cache warm and works with cloud models too. For macOS, Windows and Linux.",
+    "Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp and works with cloud models too. For macOS, Windows and Linux.",
   ogDescription:
-    "An open-source AI agent for chat, code and design that fits the model on your machine: it finds LM Studio, Ollama or llama.cpp and keeps the cache warm across turns. Free, no account.",
+    "An open-source AI agent for chat, code and design, built for the model on your machine: it finds LM Studio, Ollama or llama.cpp by itself and works with cloud models too. Free, no account.",
   nav: {
     skip: "Skip to content",
     home: "Mokun home",
     label: "Main",
     links: [
       ["#modes", "Product"],
-      ["#cache", "Local models"],
+      ["#tuned", "Local models"],
       ["#features", "Features"],
       ["#faq", "FAQ"]
     ],
@@ -24,14 +23,14 @@ export default {
     download: "Download"
   },
   hero: {
-    kicker: "Designed for your own machine",
+    kicker: "Open source · Apache 2.0",
     // `{mark}` gets the hand-drawn stroke; `<br />` splits the lines.
     title: "An AI agent that {mark}<br />on your own machine.",
     mark: "fits",
     lede: "Chat, code and design, powered by the model you already run in LM Studio, Ollama or llama.cpp. Cloud models work too.",
     download: "Download for free",
     github: "View on GitHub",
-    terms: "Free and open source · No account · macOS, Windows and Linux",
+    terms: "Free · No account · macOS, Windows and Linux",
     caption: "The real app. The people, files and numbers in it are made up.",
     video:
       "A 39-second tour of Mokun: handing it a pile of work, chat, code and design, and the local model servers it finds on the computer"
@@ -64,8 +63,7 @@ export default {
       ["Fireworks", "fireworks"],
       ["Cerebras", "cerebras"],
       ["Azure", "azure"]
-    ],
-    fine: "Logos are trademarks of their owners."
+    ]
   },
   modes: {
     title: "One app. Three ways to work.",
@@ -83,7 +81,7 @@ export default {
         id: "code",
         icon: "code",
         name: "Code",
-        line: "It edits your project, runs the build and the tests in a sandbox, and only calls a fix done once they pass.",
+        line: "It edits your project, runs the build and the tests in a sandbox, and checks its work against them before it reports a fix as done.",
         shot: "code",
         alt: "Mokun’s answer to a checkout bug: the cause, the three changed files, the new code and the two checks it ran"
       },
@@ -96,28 +94,10 @@ export default {
           ["html-ppt-taste-editorial", "Editorial slides template"],
           ["finance-report", "Financial report template"],
           ["magazine-poster", "Magazine poster template"],
-          ["meeting-notes", "Meeting notes template"],
-          ["invoice", "Invoice template"],
-          ["mobile-app", "Phone screen template"]
+          ["invoice", "Invoice template"]
         ]
       }
     ]
-  },
-  cache: {
-    title: "Your model only reads what’s new.",
-    text: [
-      "Before a model can answer, it has to read the whole conversation. Your server can skip everything it has already read, but only if the conversation starts exactly the same way as last time. Change a single character near the top, and it reads the lot again.",
-      "Mokun keeps that start identical, turn after turn. So each reply costs seconds instead of minutes."
-    ],
-    turn: "Turn",
-    tokens: "tokens of conversation",
-    cold: "If the start changes",
-    warm: "With Mokun",
-    each: "this turn",
-    total: "waiting so far",
-    slider: "Turn of the session",
-    assume:
-      "An example coding session that starts at 8,000 tokens and grows by 1,200 per turn, at 680 tokens a second of prompt processing — what we measured for Qwen3.6-35B-A3B (Q8_0) in llama.cpp on an M4 Pro with 64 GB. Processing slows down as the context grows, so the real gap is wider."
   },
   tuned: {
     title: "Tuned and tested on local models.",
@@ -131,7 +111,7 @@ export default {
       [
         "check-circle",
         "Tool calls that hold",
-        "On a local server, every tool call follows a strict schema that your server enforces. If a model keeps fumbling, Mokun moves it to an even stricter format."
+        "On a local server, every tool call follows a strict schema that your server enforces. If a model keeps producing broken tool calls, Mokun switches it to a stricter JSON format."
       ],
       [
         "gauge",
@@ -141,7 +121,7 @@ export default {
     ]
   },
   features: {
-    title: "Everything else you’d want.",
+    title: "Also built in.",
     big: {
       icon: "lightning",
       name: "Automations",
@@ -160,16 +140,16 @@ export default {
       [
         "puzzle-piece",
         "Skills",
-        "Claude Code skills and plugins work as they are. Add more from a GitHub link."
+        "Skills in the Claude Code format (SKILL.md) work as they are; plugins install from a GitHub link."
       ],
       ["plug", "Connectors", "77 built in, and any MCP server plugs straight in."],
       ["file-text", "Office files", "Reads and writes Word, Excel, PowerPoint and PDF."],
-      ["globe", "Browser", "Its own browser, plus your Chrome tabs through the extension."],
+      ["globe", "Browser", "A built-in browser it can read, click and fill forms in."],
       ["microphone", "Voice", "Dictate, listen, or talk to it hands-free."],
       [
         "clock-counter-clockwise",
         "Checkpoints",
-        "Every change can be undone, down to a single file."
+        "Every file change is a checkpoint: roll back one file, or go back to any earlier message."
       ]
     ]
   },
@@ -193,7 +173,7 @@ export default {
   },
   open: {
     title: "Open source, Apache 2.0.",
-    text: "The agent, the apps and the extension are all on GitHub. Developers get a harness too: <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> for other agents, and your <code>AGENTS.md</code>, skills and plugins, as they are.",
+    text: "The agent, the apps and the extension are all on GitHub. For developers: <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> to hand it work from other agents, and your existing <code>AGENTS.md</code>, skills and plugins.",
     repo: "Source on GitHub"
   },
   faq: {
@@ -223,7 +203,7 @@ export default {
   },
   get: {
     title: "Get Mokun.",
-    lede: "Free for every computer you own. No account, no sign-up.",
+    lede: "Free on all your computers. No account, no sign-up.",
     here: "This computer",
     soon: "Coming soon",
     phone: {
@@ -255,29 +235,20 @@ export default {
         id: "linux",
         icon: "linux-logo",
         name: "Linux",
-        needs: "x64 or ARM",
+        needs: "Debian, Ubuntu (.deb) or Fedora (.rpm)",
+        packages: true,
         links: [
-          ["Download .deb", "deb-x64"],
-          [".rpm", "rpm-x64"],
-          [".deb ARM", "deb-arm64"],
-          [".rpm ARM", "rpm-arm64"]
+          [".deb · x64", "deb-x64"],
+          [".rpm · x64", "rpm-x64"],
+          [".deb · ARM", "deb-arm64"],
+          [".rpm · ARM", "rpm-arm64"]
         ]
       }
     ],
-    later: [
-      {
-        id: "chrome",
-        icon: "google-chrome-logo",
-        name: "Chrome extension",
-        needs: "For Chrome, Edge and Brave"
-      },
-      {
-        id: "iphone",
-        icon: "app-store-logo",
-        name: "iPhone app",
-        needs: "iOS 26, paired with your computer"
-      }
-    ],
+    later: {
+      icons: ["google-chrome-logo", "app-store-logo"],
+      text: "The Chrome extension and the iPhone app are on their way."
+    },
     all: "All releases",
     source:
       'Prefer to build it yourself? <a href="{repo}">The source and build steps are on GitHub.</a>'
@@ -290,13 +261,13 @@ export default {
     download: "Download Mokun"
   },
   footer: {
-    tagline: "An open-source AI workspace, built for local models.",
+    tagline: "An open-source AI agent, built for local models.",
     product: "Product",
     openSource: "Open source",
     legal: "Legal",
     license: "Apache 2.0 license",
     build: "Build from source",
     contact: "Contact",
-    fine: "© 2026 Mokun · Open source under Apache 2.0"
+    fine: "© 2026 Mokun · Open source under Apache 2.0 · Logos are trademarks of their owners."
   }
 };

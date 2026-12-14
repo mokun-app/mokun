@@ -20,7 +20,7 @@ what other agent sites do and what this page takes from them.
 
 The page is built from one template: the words are in `tools/copy/en.mjs`, the structure in
 `tools/build-pages.mjs`. One idea per screen: hero with the tour, a "Works with" belt of
-providers, a Chat / Code / Design switch with one big picture each, the cache demo, three tiles
+providers, a Chat / Code / Design switch with one big picture each, three tiles
 on what makes local models work, one big automation card and a sheet of smaller features, the
 ways in, open source, the download cards and the questions. Then:
 
@@ -31,10 +31,6 @@ node marketing/mokun_website/tools/build-pages.mjs     # writes index.html and 4
 Never edit `index.html` by hand — the next build overwrites it. `tools/copy/de.mjs` only holds the
 header and footer words of the German legal pages; a German landing page can come back from the
 history once it is wanted.
-
-The cache demo's numbers: an example session (8,000 tokens, plus 1,200 a turn) and 680 tokens/s
-prefill, measured with Qwen3.6-35B-A3B Q8_0 in llama.cpp on an M4 Pro 64 GB; the page says so under
-the demo (`CACHE` in `build-pages.mjs`).
 
 The legal pages work the same way: change the words in `tools/copy/legal-en.mjs` and `legal-de.mjs`
 (German first; it is the binding text), then `node marketing/mokun_website/tools/build-legal.mjs`.
@@ -72,8 +68,8 @@ are in their stores, give their cards a link in the copy.
 assets/
   css/site.css           all styles: riso palette, light and dark (the theme switch and the
                          system setting), the landing page and the legal pages
-  js/site.js             theme switch, header rule, rise on scroll, tour, mode switch, cache demo,
-                         download cards
+  js/site.js             theme switch, header rule, rise on scroll, tour, mode switch, download
+                         cards
   fonts/                 TeX Gyre Pagella (Latin subset) + Geist, with NOTICE.txt
   icons/                 the Phosphor SVG sources the pages use (MIT); the newer ones are cut from
                          the Phosphor font the apps ship (tools/phosphor-from-font.mjs)
@@ -96,9 +92,9 @@ research-notes.md        what other AI agent sites do, with sources
 ```
 
 The page reads fully without JavaScript (light theme, the Chat picture in the mode switch, the
-cache demo at turn 30, the download buttons on the release page); the script adds the theme
-switch, the rise animation, the tour player, the mode switch, the share sheet, the slider and the
-release lookup. Every motion stops under `prefers-reduced-motion`; the tour then stays on its first frame
+download buttons on the release page); the script adds the theme
+switch, the rise animation, the tour player, the mode switch, the share sheet and the release
+lookup. Every motion stops under `prefers-reduced-motion`; the tour then stays on its first frame
 with controls, as it does under Save-Data.
 
 ## Video
@@ -167,25 +163,24 @@ node marketing/mokun_website/tools/build-pages.mjs                   # then rebu
 
 Read from the code, not from the docs — when one changes, change the copy:
 
-| Claim                                   | Source                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Context read from the server            | `packages/runtime/src/models/context-window-discovery.ts`                                  |
-| Smaller models guided closer            | `models/model-runtime-profile.ts`, `agent/harness-strictness.ts`                           |
-| Strict tool schemas, JSON envelope      | `provider/strict-tools.ts`, `orchestrator/structured-tool-mode.ts`                         |
-| Sampling from model cards               | `packages/runtime/src/models/sampling-policy.ts`                                           |
-| Bundled small models (names)            | `scripts/*-pin.json` (embedding, reranker, OCR, whisper, speech)                           |
-| Apache 2.0                              | `LICENSE`, `package.json`                                                                  |
-| 27 provider types, ChatGPT plan sign-in | `packages/runtime/src/provider/provider-types.ts`                                          |
-| Done gated on checks                    | `packages/runtime/src/agent/qa-gate.ts`, `agent/evidence/`                                 |
-| Sandbox, no network but package hosts   | `packages/runtime/src/tools/shell-sandbox/`                                                |
-| Checkpoints and rewind                  | `packages/runtime/src/checkpoints/`                                                        |
-| 77 connectors                           | `packages/runtime/src/mcp/connector-specs-*.ts`                                            |
-| 147 design templates                    | the staged design pack (`example.html` per template)                                       |
-| Local servers found on their own        | `packages/runtime/src/provider/local-server-discovery.ts`                                  |
-| Byte-stable request start (KV reuse)    | `agent/orchestrator/request-prefix-stability.inventory.test.ts`, `agent/warm-side-call.ts` |
-| macOS 26 on Apple silicon, iOS 26       | Xcode deployment targets, `docs/Development.md`                                            |
-| Windows / Linux on x64 and ARM          | `.github/workflows/desktop-apps.yml`                                                       |
-| Chrome, Edge and Brave                  | `apps/browser-extension/README.md`                                                         |
+| Claim                                   | Source                                                             |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| Context read from the server            | `packages/runtime/src/models/context-window-discovery.ts`          |
+| Smaller models guided closer            | `models/model-runtime-profile.ts`, `agent/harness-strictness.ts`   |
+| Strict tool schemas, JSON envelope      | `provider/strict-tools.ts`, `orchestrator/structured-tool-mode.ts` |
+| Sampling from model cards               | `packages/runtime/src/models/sampling-policy.ts`                   |
+| Bundled small models (names)            | `scripts/*-pin.json` (embedding, reranker, OCR, whisper, speech)   |
+| Apache 2.0                              | `LICENSE`, `package.json`                                          |
+| 27 provider types, ChatGPT plan sign-in | `packages/runtime/src/provider/provider-types.ts`                  |
+| Done gated on checks                    | `packages/runtime/src/agent/qa-gate.ts`, `agent/evidence/`         |
+| Sandbox, no network but package hosts   | `packages/runtime/src/tools/shell-sandbox/`                        |
+| Checkpoints and rewind                  | `packages/runtime/src/checkpoints/`                                |
+| 77 connectors                           | `packages/runtime/src/mcp/connector-specs-*.ts`                    |
+| 147 design templates                    | the staged design pack (`example.html` per template)               |
+| Local servers found on their own        | `packages/runtime/src/provider/local-server-discovery.ts`          |
+| macOS 26 on Apple silicon, iOS 26       | Xcode deployment targets, `docs/Development.md`                    |
+| Windows / Linux on x64 and ARM          | `.github/workflows/desktop-apps.yml`                               |
+| Chrome, Edge and Brave                  | `apps/browser-extension/README.md`                                 |
 
 ## Before going public
 

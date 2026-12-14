@@ -8,14 +8,13 @@
 - Code: reads a project, edits files, runs the build and the tests in an operating-system sandbox, and only calls a fix done once they pass. Every change is a checkpoint that can be rewound.
 - Design: slides, landing pages, dashboards and invoices built as pages beside the chat, from 147 templates or your own design system; export to PowerPoint or PDF.
 - Automations: jobs that run on a schedule or when a file lands in a folder, with a dry run first.
-- Also: projects, memory kept on your disk, a whiteboard, Claude Code skills and plugins, 77 built-in MCP connectors, a built-in browser, a Chrome extension (coming soon), voice, and an iPhone app (coming soon).
+- Also: projects, memory kept on your disk, a whiteboard, skills in the Claude Code format (SKILL.md) and plugins from a GitHub link, 77 built-in MCP connectors, a built-in browser, a Chrome extension (coming soon), voice, and an iPhone app (coming soon).
 
 ## Built for local models
 
 - Finds LM Studio, Ollama, llama.cpp, vLLM, Splash, Jan and KoboldCpp on their usual ports and reads the context length actually loaded. oMLX, MLX-LM and any other OpenAI-compatible server connect with one address.
-- Keeps the start of every request byte-for-byte identical across turns, so the server reuses its KV cache instead of re-reading the whole conversation.
 - Sends strict tool schemas to local servers, so llama.cpp can enforce them with a grammar; models that keep fumbling calls move to a JSON-schema envelope.
-- Gives smaller models closer guidance and more checks; takes sampling settings from each model's card.
+- Gives smaller models closer guidance and more checks; takes sampling settings from each model's card. Developed and tested against local models such as Qwen 3.6 and Gemma 4.
 - Ships its own small models for document search, OCR, dictation and read-aloud.
 - Works with 27 provider types, any OpenAI-compatible server, or a ChatGPT plan.
 

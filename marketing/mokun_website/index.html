@@ -6,7 +6,7 @@
     <title>Mokun — an open-source AI agent for local models</title>
     <meta
       name="description"
-      content="Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp, keeps its cache warm and works with cloud models too. For macOS, Windows and Linux."
+      content="Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp and works with cloud models too. For macOS, Windows and Linux."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
@@ -21,7 +21,7 @@
     <meta property="og:title" content="Mokun — an open-source AI agent for local models" />
     <meta
       property="og:description"
-      content="An open-source AI agent for chat, code and design that fits the model on your machine: it finds LM Studio, Ollama or llama.cpp and keeps the cache warm across turns. Free, no account."
+      content="An open-source AI agent for chat, code and design, built for the model on your machine: it finds LM Studio, Ollama or llama.cpp by itself and works with cloud models too. Free, no account."
     />
     <meta property="og:image" content="https://mokun.app/assets/img/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -31,7 +31,7 @@
     <meta name="twitter:title" content="Mokun — an open-source AI agent for local models" />
     <meta
       name="twitter:description"
-      content="An open-source AI agent for chat, code and design that fits the model on your machine: it finds LM Studio, Ollama or llama.cpp and keeps the cache warm across turns. Free, no account."
+      content="An open-source AI agent for chat, code and design, built for the model on your machine: it finds LM Studio, Ollama or llama.cpp by itself and works with cloud models too. Free, no account."
     />
     <meta name="twitter:image" content="https://mokun.app/assets/img/og.png" />
     <link rel="icon" href="assets/img/hand/app-icon.svg" type="image/svg+xml" />
@@ -85,7 +85,7 @@
             "@id": "https://mokun.app/#app",
             "name": "Mokun",
             "url": "https://mokun.app/",
-            "description": "Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp, keeps its cache warm and works with cloud models too. For macOS, Windows and Linux.",
+            "description": "Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp and works with cloud models too. For macOS, Windows and Linux.",
             "applicationCategory": "DeveloperApplication",
             "applicationSubCategory": "AI agent",
             "operatingSystem": "macOS 26 (Apple silicon), Windows 10 and 11 (x64, ARM), Linux (x64, ARM)",
@@ -193,7 +193,7 @@
         ></a>
         <nav class="top__links" aria-label="Main">
           <a href="#modes">Product</a>
-          <a href="#cache">Local models</a>
+          <a href="#tuned">Local models</a>
           <a href="#features">Features</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -224,7 +224,7 @@
     <main id="main">
       <section class="hero hero2 grain" aria-labelledby="hero-title">
         <div class="shell">
-          <p class="kicker rise">Designed for your own machine</p>
+          <p class="kicker rise">Open source · Apache 2.0</p>
           <h1 id="hero-title" class="rise" style="--i: 1">
             <span class="line"
               >An AI agent that
@@ -250,7 +250,7 @@
             ></a>
           </div>
           <p class="hero2__terms rise" style="--i: 3">
-            Free and open source · No account · macOS, Windows and Linux
+            Free · No account · macOS, Windows and Linux
           </p>
         </div>
         <figure class="stage2 rise" style="--i: 4">
@@ -756,8 +756,8 @@
             </div>
             <div class="panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
               <p class="panel__line">
-                It edits your project, runs the build and the tests in a sandbox, and only calls a
-                fix done once they pass.
+                It edits your project, runs the build and the tests in a sandbox, and checks its
+                work against them before it reports a fix as done.
               </p>
               <div class="frame panel__shot" style="--ratio: 2000 / 1440">
                 <picture class="only-light"
@@ -833,16 +833,6 @@
                 </li>
                 <li>
                   <img
-                    src="assets/img/shots/template-meeting-notes.webp"
-                    width="720"
-                    height="450"
-                    alt="Meeting notes template"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </li>
-                <li>
-                  <img
                     src="assets/img/shots/template-invoice.webp"
                     width="720"
                     height="450"
@@ -851,65 +841,8 @@
                     decoding="async"
                   />
                 </li>
-                <li>
-                  <img
-                    src="assets/img/shots/template-mobile-app.webp"
-                    width="720"
-                    height="450"
-                    alt="Phone screen template"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </li>
               </ul>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec band grain" id="cache" aria-labelledby="cache-title">
-        <div class="shell narrow">
-          <h2 id="cache-title" class="rise">Your model only reads what’s new.</h2>
-          <p class="lede rise" style="--i: 1">
-            Before a model can answer, it has to read the whole conversation. Your server can skip
-            everything it has already read, but only if the conversation starts exactly the same way
-            as last time. Change a single character near the top, and it reads the lot again.
-          </p>
-          <p class="lede rise" style="--i: 2">
-            Mokun keeps that start identical, turn after turn. So each reply costs seconds instead
-            of minutes.
-          </p>
-          <div class="cache" data-cache data-start="8000" data-grow="1200" data-rate="680">
-            <div class="cache__head">
-              <span class="cache__turn">Turn <b data-turn>30</b></span>
-              <span class="cache__ctx"><b data-context>42,800</b> tokens of conversation</span>
-            </div>
-            <label class="visually-hidden" for="cache-turn">Turn of the session</label>
-            <input class="cache__slider" id="cache-turn" type="range" min="1" max="40" value="30" />
-
-            <div class="cache__row cache__row--cold">
-              <span class="cache__label">If the start changes</span>
-              <span class="cache__bar"><i data-bar="cold" style="width: 78.1%"></i></span>
-              <span class="cache__value"
-                ><b data-each="cold">63 s</b> this turn ·
-                <span data-total="cold">18.7 min</span> waiting so far</span
-              >
-            </div>
-
-            <div class="cache__row cache__row--warm">
-              <span class="cache__label">With Mokun</span>
-              <span class="cache__bar"><i data-bar="warm" style="width: 2.2%"></i></span>
-              <span class="cache__value"
-                ><b data-each="warm">1.8 s</b> this turn ·
-                <span data-total="warm">63 s</span> waiting so far</span
-              >
-            </div>
-            <p class="cache__assume">
-              An example coding session that starts at 8,000 tokens and grows by 1,200 per turn, at
-              680 tokens a second of prompt processing — what we measured for Qwen3.6-35B-A3B (Q8_0)
-              in llama.cpp on an M4 Pro with 64 GB. Processing slows down as the context grows, so
-              the real gap is wider.
-            </p>
           </div>
         </div>
       </section>
@@ -949,7 +882,8 @@
               <h3>Tool calls that hold</h3>
               <p>
                 On a local server, every tool call follows a strict schema that your server
-                enforces. If a model keeps fumbling, Mokun moves it to an even stricter format.
+                enforces. If a model keeps producing broken tool calls, Mokun switches it to a
+                stricter JSON format.
               </p>
             </li>
             <li class="tile rise" style="--i: 2">
@@ -969,7 +903,7 @@
 
       <section class="sec sec--follow grain" id="features" aria-labelledby="features-title">
         <div class="shell">
-          <h2 id="features-title" class="center rise">Everything else you’d want.</h2>
+          <h2 id="features-title" class="center rise">Also built in.</h2>
           <div class="bento">
             <article class="bento__big rise">
               <div class="bento__text">
@@ -1044,7 +978,10 @@
                     <use href="assets/img/icons.svg#i-puzzle-piece" /></svg
                 ></span>
                 <h3>Skills</h3>
-                <p>Claude Code skills and plugins work as they are. Add more from a GitHub link.</p>
+                <p>
+                  Skills in the Claude Code format (SKILL.md) work as they are; plugins install from
+                  a GitHub link.
+                </p>
               </li>
               <li class="feat rise" style="--i: 1">
                 <span class="tile__icon"
@@ -1068,7 +1005,7 @@
                     <use href="assets/img/icons.svg#i-globe" /></svg
                 ></span>
                 <h3>Browser</h3>
-                <p>Its own browser, plus your Chrome tabs through the extension.</p>
+                <p>A built-in browser it can read, click and fill forms in.</p>
               </li>
               <li class="feat rise" style="--i: 1">
                 <span class="tile__icon"
@@ -1084,7 +1021,10 @@
                     <use href="assets/img/icons.svg#i-clock-counter-clockwise" /></svg
                 ></span>
                 <h3>Checkpoints</h3>
-                <p>Every change can be undone, down to a single file.</p>
+                <p>
+                  Every file change is a checkpoint: roll back one file, or go back to any earlier
+                  message.
+                </p>
               </li>
             </ul>
           </div>
@@ -1217,9 +1157,9 @@
         <div class="shell narrow center">
           <h2 id="open-title" class="rise">Open source, Apache 2.0.</h2>
           <p class="lede rise" style="--i: 1">
-            The agent, the apps and the extension are all on GitHub. Developers get a harness too:
-            <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> for other agents, and
-            your <code>AGENTS.md</code>, skills and plugins, as they are.
+            The agent, the apps and the extension are all on GitHub. For developers:
+            <code>mokun exec</code> for scripts and CI, <code>mokun mcp</code> to hand it work from
+            other agents, and your existing <code>AGENTS.md</code>, skills and plugins.
           </p>
           <div class="ctas rise" style="--i: 2">
             <a class="btn btn--plain" href="https://github.com/mokun-app/mokun"
@@ -1247,7 +1187,7 @@
               decoding="async"
             />
             <h2 id="download-title">Get Mokun.</h2>
-            <p class="getmokun__lede">Free for every computer you own. No account, no sign-up.</p>
+            <p class="getmokun__lede">Free on all your computers. No account, no sign-up.</p>
             <p class="download__phone">
               On your phone? Mokun runs on your computer.
               <a
@@ -1312,58 +1252,48 @@
                     <use href="assets/img/icons.svg#i-linux-logo" /></svg
                 ></span>
                 <h3>Linux</h3>
-                <p>x64 or ARM</p>
-                <div class="dlcard__links">
+                <p>Debian, Ubuntu (.deb) or Fedora (.rpm)</p>
+                <div class="dlcard__links dlcard__links--packages">
                   <a
-                    class="btn btn--primary"
+                    class="dlcard__pkg"
                     href="https://github.com/mokun-app/mokun/releases/latest"
                     data-asset="deb-x64"
                     ><svg class="icon" aria-hidden="true">
                       <use href="assets/img/icons.svg#i-download-simple" /></svg
-                    >Download .deb</a
+                    >.deb · x64</a
                   ><a
-                    class="dlcard__alt"
+                    class="dlcard__pkg"
                     href="https://github.com/mokun-app/mokun/releases/latest"
                     data-asset="rpm-x64"
-                    >.rpm</a
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="assets/img/icons.svg#i-download-simple" /></svg
+                    >.rpm · x64</a
                   ><a
-                    class="dlcard__alt"
+                    class="dlcard__pkg"
                     href="https://github.com/mokun-app/mokun/releases/latest"
                     data-asset="deb-arm64"
-                    >.deb ARM</a
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="assets/img/icons.svg#i-download-simple" /></svg
+                    >.deb · ARM</a
                   ><a
-                    class="dlcard__alt"
+                    class="dlcard__pkg"
                     href="https://github.com/mokun-app/mokun/releases/latest"
                     data-asset="rpm-arm64"
-                    >.rpm ARM</a
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="assets/img/icons.svg#i-download-simple" /></svg
+                    >.rpm · ARM</a
                   >
                 </div>
               </li>
             </ul>
-            <ul class="getmokun__later">
-              <li class="dlcard dlcard--later">
-                <span class="dlcard__icon"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="assets/img/icons.svg#i-google-chrome-logo" /></svg
-                ></span>
-                <div>
-                  <h3>Chrome extension</h3>
-                  <p>For Chrome, Edge and Brave</p>
-                </div>
-                <span class="soon">Coming soon</span>
-              </li>
-              <li class="dlcard dlcard--later">
-                <span class="dlcard__icon"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="assets/img/icons.svg#i-app-store-logo" /></svg
-                ></span>
-                <div>
-                  <h3>iPhone app</h3>
-                  <p>iOS 26, paired with your computer</p>
-                </div>
-                <span class="soon">Coming soon</span>
-              </li>
-            </ul>
+            <p class="getmokun__later">
+              <svg class="icon" aria-hidden="true">
+                <use href="assets/img/icons.svg#i-google-chrome-logo" /></svg
+              ><svg class="icon" aria-hidden="true">
+                <use href="assets/img/icons.svg#i-app-store-logo" /></svg
+              ><span>The Chrome extension and the iPhone app are on their way.</span
+              ><span class="soon">Coming soon</span>
+            </p>
             <p class="getmokun__source">
               <a href="https://github.com/mokun-app/mokun/releases">All releases</a> · Prefer to
               build it yourself?
@@ -1423,7 +1353,6 @@
               </p>
             </details>
           </div>
-          <p class="works__fine">Logos are trademarks of their owners.</p>
         </div>
       </section>
     </main>
@@ -1440,13 +1369,13 @@
                 width="32"
                 height="32" /><span class="brand__word" role="img" aria-label="Mokun"></span
             ></a>
-            <p>An open-source AI workspace, built for local models.</p>
+            <p>An open-source AI agent, built for local models.</p>
           </div>
           <div>
             <h2>Product</h2>
             <ul>
               <li><a href="#modes">Product</a></li>
-              <li><a href="#cache">Local models</a></li>
+              <li><a href="#tuned">Local models</a></li>
               <li><a href="#features">Features</a></li>
               <li><a href="#faq">FAQ</a></li>
               <li><a href="#download">Download</a></li>
@@ -1478,7 +1407,10 @@
           </div>
         </div>
         <div class="foot__fine">
-          <span>© 2026 Mokun · Open source under Apache 2.0</span>
+          <span
+            >© 2026 Mokun · Open source under Apache 2.0 · Logos are trademarks of their
+            owners.</span
+          >
         </div>
       </div>
     </footer>

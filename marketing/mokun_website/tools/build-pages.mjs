@@ -16,14 +16,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = "";
 const pageUrl = SITE_URL;
 
-/**
- * The cache demo's example session (see `cache.assume` in the copy): context at turn 1, growth
- * per turn, and prefill speed.
- * @provenance measured — 680 tokens/s is pp8192 of Qwen3.6-35B-A3B Q8_0 in llama.cpp on an
- * M4 Pro 64 GB; start and growth are an illustrative coding session, said so on the page.
- */
-const CACHE = { start: 8000, grow: 1200, rate: 680, turns: 40, shown: 30 };
-
 /** Signal, Wi-Fi and battery for the drawn iPhone's status bar. */
 const STATUS_ICONS = `<svg class="iphone__icons" viewBox="0 0 66 12" fill="currentColor"><rect x="0" y="8" width="3.2" height="4" rx="0.8" /><rect x="4.6" y="6" width="3.2" height="6" rx="0.8" /><rect x="9.2" y="3.6" width="3.2" height="8.4" rx="0.8" /><rect x="13.8" y="1" width="3.2" height="11" rx="0.8" /><path d="M29 2.2c2.9 0 5.5 1.1 7.5 3l-1.5 1.6a8.6 8.6 0 0 0-12 0l-1.5-1.6c2-1.9 4.6-3 7.5-3Zm0 4c1.8 0 3.4.7 4.6 1.9l-1.6 1.6a4.2 4.2 0 0 0-6 0l-1.6-1.6A6.4 6.4 0 0 1 29 6.2Zm0 4 1.7 1.8L29 13.7 27.3 12Z" /><rect x="42.5" y="1.5" width="20" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-opacity="0.45" /><rect x="44.5" y="3.5" width="16" height="5" rx="1.3" /><rect x="63.6" y="4.4" width="1.7" height="3.2" rx="0.8" fill-opacity="0.45" /></svg>`;
 
@@ -64,41 +56,6 @@ async function screen(name, alt, { narrow = false } = {}) {
     return `<picture class="only-${theme}"><source media="(max-width: 640px)" srcset="${base}${file}" width="${width}" height="${height}" />${wide}</picture>`;
   };
   return `${await one("light")}${await one("dark")}`;
-}
-
-/** Seconds as the demo shows them; the script in site.js formats the same way. */
-function duration(seconds) {
-  if (seconds < 120) return `${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s`;
-  return `${(seconds / 60).toFixed(1)} min`;
-}
-
-function cacheDemo(c) {
-  const { start, grow, rate, turns, shown } = CACHE;
-  const context = start + grow * (shown - 1);
-  const coldTurn = context / rate;
-  const warmTurn = (shown === 1 ? start : grow) / rate;
-  let coldTotal = 0;
-  for (let t = 1; t <= shown; t++) coldTotal += (start + grow * (t - 1)) / rate;
-  const warmTotal = context / rate;
-  const max = (start + grow * (turns - 1)) / rate;
-  const pct = (s) => `${Math.max(0.6, (s / max) * 100).toFixed(1)}%`;
-  const row = (kind, label, each, total) => `
-            <div class="cache__row cache__row--${kind}">
-              <span class="cache__label">${label}</span>
-              <span class="cache__bar"><i data-bar="${kind}" style="width: ${pct(each)}"></i></span>
-              <span class="cache__value"><b data-each="${kind}">${duration(each)}</b> ${c.each} · <span data-total="${kind}">${duration(total)}</span> ${c.total}</span>
-            </div>`;
-  return `<div class="cache" data-cache data-start="${start}" data-grow="${grow}" data-rate="${rate}">
-            <div class="cache__head">
-              <span class="cache__turn">${c.turn} <b data-turn>${shown}</b></span>
-              <span class="cache__ctx"><b data-context>${context.toLocaleString("en-US")}</b> ${c.tokens}</span>
-            </div>
-            <label class="visually-hidden" for="cache-turn">${c.slider}</label>
-            <input class="cache__slider" id="cache-turn" type="range" min="1" max="${turns}" value="${shown}" />
-            ${row("cold", c.cold, coldTurn, coldTotal)}
-            ${row("warm", c.warm, warmTurn, warmTotal)}
-            <p class="cache__assume">${c.assume}</p>
-          </div>`;
 }
 
 async function render() {
@@ -246,14 +203,6 @@ async function render() {
         </div>
       </section>
 
-      <section class="sec band grain" id="cache" aria-labelledby="cache-title">
-        <div class="shell narrow">
-          <h2 id="cache-title" class="rise">${c.cache.title}</h2>
-          ${c.cache.text.map((p, i) => `<p class="lede rise" style="--i: ${i + 1}">${p}</p>`).join("\n          ")}
-          ${cacheDemo(c.cache)}
-        </div>
-      </section>
-
       <section class="sec grain" id="tuned" aria-labelledby="tuned-title">
         <div class="shell">
           <div class="sec__head center-head">
@@ -314,23 +263,17 @@ async function render() {
               ${g.desktop
                 .map(
                   (p) =>
-                    `<li class="dlcard" data-platform="${p.id}"><span class="dlcard__here">${g.here}</span><span class="dlcard__icon">${icon(p.icon)}</span><h3>${p.name}</h3><p>${p.needs}</p><div class="dlcard__links">${p.links
-                      .map(
-                        ([label, asset], i) =>
-                          `<a class="${i === 0 ? "btn btn--primary" : "dlcard__alt"}" href="https://github.com/${REPO}/releases/latest" data-asset="${asset}">${i === 0 ? icon("download-simple") : ""}${label}</a>`
+                    `<li class="dlcard" data-platform="${p.id}"><span class="dlcard__here">${g.here}</span><span class="dlcard__icon">${icon(p.icon)}</span><h3>${p.name}</h3><p>${p.needs}</p><div class="dlcard__links${p.packages ? " dlcard__links--packages" : ""}">${p.links
+                      .map(([label, asset], i) =>
+                        p.packages
+                          ? `<a class="dlcard__pkg" href="https://github.com/${REPO}/releases/latest" data-asset="${asset}">${icon("download-simple")}${label}</a>`
+                          : `<a class="${i === 0 ? "btn btn--primary" : "dlcard__alt"}" href="https://github.com/${REPO}/releases/latest" data-asset="${asset}">${i === 0 ? icon("download-simple") : ""}${label}</a>`
                       )
                       .join("")}</div></li>`
                 )
                 .join("\n              ")}
             </ul>
-            <ul class="getmokun__later">
-              ${g.later
-                .map(
-                  (p) =>
-                    `<li class="dlcard dlcard--later"><span class="dlcard__icon">${icon(p.icon)}</span><div><h3>${p.name}</h3><p>${p.needs}</p></div><span class="soon">${g.soon}</span></li>`
-                )
-                .join("\n              ")}
-            </ul>
+            <p class="getmokun__later">${g.later.icons.map((id) => icon(id)).join("")}<span>${g.later.text}</span><span class="soon">${g.soon}</span></p>
             <p class="getmokun__source"><a href="https://github.com/${REPO}/releases">${g.all}</a> · ${g.source.replace("{repo}", `https://github.com/${REPO}`)}</p>
           </div>
         </div>
@@ -342,7 +285,6 @@ async function render() {
           <div class="faq">
             ${c.faq.items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("\n            ")}
           </div>
-          <p class="works__fine">${c.works.fine}</p>
         </div>
       </section>
     </main>
