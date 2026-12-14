@@ -1309,8 +1309,9 @@ code {
   height: 26cqw;
 }
 .iphone__screen {
+  position: relative;
   overflow: hidden;
-  border-radius: 13.6cqw;
+  border-radius: 13cqw;
   background: #fcfaf8;
 }
 .iphone__screen img {
@@ -1318,23 +1319,26 @@ code {
   width: 100%;
   height: auto;
 }
+/* The screenshot is the whole screen with its status bar area left blank, so the drawn bar
+   lies over it: stacking it on top would stretch the screen past the phone's 19.5:9. */
 .iphone__status {
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 14cqw;
-  padding: 2cqw 7.5cqw 0 10cqw;
+  height: 12.8cqw;
+  padding: 1.4cqw 7.5cqw 0 10cqw;
   font: 650 4.4cqw/1 var(--sans);
   color: #111111;
-  background: #fcfaf8;
 }
 .iphone__island {
   position: absolute;
-  top: 3.2cqw;
+  top: 2.6cqw;
   left: 50%;
-  width: 28cqw;
-  height: 8.4cqw;
+  width: 29.8cqw;
+  height: 8.8cqw;
   translate: -50% 0;
   border-radius: 999px;
   background: #000000;
@@ -1343,10 +1347,11 @@ code {
   width: 17cqw;
   height: auto;
 }
-:root[data-theme="dark"] .iphone__screen,
+:root[data-theme="dark"] .iphone__screen {
+  background: #222222;
+}
 :root[data-theme="dark"] .iphone__status {
   color: #ffffff;
-  background: #222222;
 }
 .way figcaption {
   display: flex;
