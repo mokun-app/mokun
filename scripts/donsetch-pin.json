@@ -5,7 +5,15 @@
     "darwin-arm64": {
       "asset": "donsetch-darwin-arm64.tar.gz",
       "sha256": "7edb92ef3d686b2e2fac3c6925e61117edf71cfa5413b0be55afacfeee49f49f"
+    },
+    "linux-arm64": {
+      "asset": "donsetch-linux-arm64.tar.gz",
+      "sha256": "3f7366337290d5a2085e6d3de2483e1e26cd00c03aeb775d04d488e7f71d87e9"
+    },
+    "linux-x64": {
+      "asset": "donsetch-linux-x64.tar.gz",
+      "sha256": "d31e2e75a791332c4c7273f1acfa6bb9cb9585bb6f950c91ed621ae04d735d35"
     }
   },
-  "note": "Not shipped: the runtime downloads https://github.com/<repo>/releases/download/<tag>/<asset> on first web use and verifies sha256 (of the release tarball) before it runs anything. Bump tag and every target's asset/sha256 together, only with a Mokun release after testing; a target missing here stays on the built-in reader."
+  "note": "Not shipped: the runtime downloads https://github.com/<repo>/releases/download/<tag>/<asset> on first web use and verifies sha256 (of the release tarball) before it runs anything. Bump tag and every target's asset/sha256 together, only with a Mokun release after testing; a target missing here stays on the built-in reader. No darwin-x64: the Mac app is Apple silicon only."
 }

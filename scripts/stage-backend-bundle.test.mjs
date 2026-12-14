@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   assertSherpaNativePackage,
@@ -199,6 +199,18 @@ describe("stageBackendBundle", () => {
       expect(existsSync(path.join(dest, "runtime-dist/index.js"))).toBe(true);
       expect(existsSync(path.join(dest, nodeBinaryName(process.platform)))).toBe(true);
       expect(existsSync(path.join(dest, "node_modules"))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("ships the donsetch pin beside the runtime, where the runtime looks it up", () => {
+    const { root, node, dest } = fakeRepo();
+    try {
+      mkdirSync(path.join(root, "scripts"), { recursive: true });
+      writeFileSync(path.join(root, "scripts/donsetch-pin.json"), '{"tag":"v0.0.1"}\n');
+      stageBackendBundle({ root, dest, nodeExecutable: node, skipInstall: true, log: () => {} });
+      expect(readFileSync(path.join(dest, "donsetch-pin.json"), "utf8")).toBe('{"tag":"v0.0.1"}\n');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

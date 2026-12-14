@@ -299,6 +299,14 @@ function assertBundledNodeFts5(nodePath, platform, log) {
 export const THIRD_PARTY_FILES = ["LICENSE", "THIRD_PARTY_NOTICES", "sbom.cdx.json"];
 
 /**
+ * Data the runtime reads from its own folder: the donsetch pin (repo, tag,
+ * per-platform asset and SHA-256) it downloads the fetch engine by on first
+ * web use (`web-donsetch-install.ts`). The macOS bundle copies it in
+ * `bundle-runtime.sh`.
+ */
+export const RUNTIME_DATA_FILES = [["scripts/donsetch-pin.json", "donsetch-pin.json"]];
+
+/**
  * Stage the backend into `dest`.
  *
  * @returns {{ nodeModules: boolean, dist: string[] }}
@@ -332,6 +340,10 @@ export function stageBackendBundle({
   for (const notice of THIRD_PARTY_FILES) {
     if (existsSync(path.join(root, notice)))
       cpSync(path.join(root, notice), path.join(dest, notice));
+  }
+  for (const [source, target] of RUNTIME_DATA_FILES) {
+    if (existsSync(path.join(root, source)))
+      cpSync(path.join(root, source), path.join(dest, target));
   }
   const binary = path.join(dest, nodeBinaryName(platform));
   cpSync(nodeExecutable, binary);
