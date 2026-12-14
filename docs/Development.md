@@ -330,7 +330,7 @@ The **CI** workflow (`.github/workflows/ci.yml`, `ubuntu-24.04`) runs on every p
 
 The **Security Audit** workflow (`.github/workflows/security-audit.yml`) runs every night and on every change to a dependency manifest or lockfile: the bundle freshness gate (shipped runtime tree, stale accepted advisories in `scripts/bundle-audit-baseline.json`, missed Node security releases for the pinned Node), `npm audit` of each workspace's production deps through `scripts/release/npm-audit-gate.mjs` (fails on high / critical advisories the same baseline does not accept) and `cargo audit` of the Tauri shell. Advisory databases change daily, so these checks stay out of the build scripts. Dependabot (`.github/dependabot.yml`) opens the update PRs; one that changes a runtime dependency also needs `npm run bundle:update-deps -- --lock-only` on its branch, or the gate reports a stale staging lock.
 
-The **Secret Scan** workflow (`.github/workflows/secret-scan.yml`) runs gitleaks over the full history with `.gitleaks.toml`; an allowlist entry names a fixture or digest file and its reason. **CodeQL** (`.github/workflows/codeql.yml`) is manual until GitHub Code Security is licensed for this private repository.
+The **Secret Scan** workflow (`.github/workflows/secret-scan.yml`) runs gitleaks over the full history with `.gitleaks.toml`; an allowlist entry names a fixture or digest file and its reason. **CodeQL** runs as GitHub's default setup (Settings → Code security), on every push and pull request; there is no workflow file for it.
 
 1. **Gates** — the **Release Readiness** workflow (`.github/workflows/release-readiness.yml`, `macos-latest`) runs the same steps as:
 
