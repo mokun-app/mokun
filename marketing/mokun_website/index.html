@@ -147,6 +147,14 @@
               },
               {
                 "@type": "Question",
+                "name": "Can it break things?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It can change and delete files: that is how it gets work done. Commands run in your operating system’s sandbox, every file change is a checkpoint you can roll back, and you choose whether it asks before it edits. Keep backups or use version control all the same: Mokun is provided as is, without warranty (Apache 2.0, sections 7 and 8)."
+                }
+              },
+              {
+                "@type": "Question",
                 "name": "Does it work offline?",
                 "acceptedAnswer": {
                   "@type": "Answer",
@@ -1359,6 +1367,15 @@
                 reads the context you actually loaded, holds tool calls to a strict schema and gives
                 smaller models closer guidance. LM Studio, Ollama or llama.cpp stay what they are
                 best at: serving the model.
+              </p>
+            </details>
+            <details>
+              <summary>Can it break things?</summary>
+              <p>
+                It can change and delete files: that is how it gets work done. Commands run in your
+                operating system’s sandbox, every file change is a checkpoint you can roll back, and
+                you choose whether it asks before it edits. Keep backups or use version control all
+                the same: Mokun is provided as is, without warranty (Apache 2.0, sections 7 and 8).
               </p>
             </details>
             <details>

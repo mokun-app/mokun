@@ -253,4 +253,6 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) — where to ask, report or propos
 
 ## License
 
+**No warranty.** Mokun is provided as is, without warranty of any kind (Apache 2.0, sections 7 and 8). It runs commands and changes files on your computer: keep backups or use version control, and review what you let it do. The sandbox, the approvals before edits and the checkpoints lower the risk; they do not remove it.
+
 [Apache-2.0](LICENSE). Third-party components and bundled models are inventoried in [docs/License-Inventory.md](docs/License-Inventory.md) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES), including the **donsetch** fetch engine (AGPL-3.0, not shipped: downloaded from its upstream release on first use and run as a separate process). The design templates come from the open-source Open Design project. The name Mokun, the cup logo and the wordmark are not covered by the license — see [TRADEMARKS.md](TRADEMARKS.md).

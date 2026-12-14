@@ -197,6 +197,10 @@ export default {
         "Two reasons. It does more in one app: chat, code and design, Office files, a browser, automations, memory, a whiteboard and an iPhone app. And it is tuned for models on your own machine, not only for the big cloud ones: it finds your server, reads the context you actually loaded, holds tool calls to a strict schema and gives smaller models closer guidance. LM Studio, Ollama or llama.cpp stay what they are best at: serving the model."
       ],
       [
+        "Can it break things?",
+        "It can change and delete files: that is how it gets work done. Commands run in your operating system’s sandbox, every file change is a checkpoint you can roll back, and you choose whether it asks before it edits. Keep backups or use version control all the same: Mokun is provided as is, without warranty (Apache 2.0, sections 7 and 8)."
+      ],
+      [
         "Does it work offline?",
         "Yes, with a local model. Document search, reading scans, dictation and read-aloud all run on small models that ship with the app."
       ],
