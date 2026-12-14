@@ -49,7 +49,7 @@ mokun-install = { path = "../installer/engine" }
 qrcodegen = "=1.8.0"
 if-addrs = "=0.16.0"
 # Admin-route pinning (companion_admin.rs): SHA-256 of the DER certificate.
-sha2 = "=0.10.9"
+sha2 = "=0.11.0"
 base64 = "=0.22.1"
 futures-util = "0.3"
 tokio = { version = "1", features = [
