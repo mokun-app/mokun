@@ -8,9 +8,10 @@
  * The pin (`scripts/donsetch-pin.json`, shipped as data next to the runtime)
  * decides tag, asset and SHA-256 per platform; there is no "latest" and no
  * mirror. The tarball is hashed while it streams to a private temp folder,
- * the binary is unpacked there by the system tar and placed with one rename, so a running
- * runtime never sees a half-written install and the sha is checked before
- * anything is executed. Runtime-side, not the agent shell: the sandbox
+ * unpacked there whole by the system tar (the Windows build loads `pdfium.dll`
+ * from beside the binary, the Linux x64 build its ONNX runtime) and placed with
+ * one rename, so a running runtime never sees a half-written install and the
+ * sha is checked before anything is executed. Runtime-side, not the agent shell: the sandbox
  * write-protects the config folder.
  */
 
@@ -59,8 +60,29 @@ const RETRY_CEILING_MS = 6 * 60 * 60_000;
  */
 const STALE_TEMP_MS = 24 * 60 * 60_000;
 
-const BINARY_NAME = "donsetch";
 const SAFE_SEGMENT = /^[A-Za-z0-9][\w.+-]*$/;
+
+/** The binary's name in a release of `target` (`<platform>-<arch>`, the pin key). */
+export function donsetchBinaryName(target: string): string {
+  return target.startsWith("win32-") ? "donsetch.exe" : "donsetch";
+}
+
+function hostTarget(): string {
+  return `${process.platform}-${process.arch}`;
+}
+
+/**
+ * The tar that reads Windows paths: System32's bsdtar. A GNU tar earlier on
+ * PATH (Git for Windows, MSYS) takes `C:\…` for a remote host.
+ */
+export function systemTarCommand(
+  platform: NodeJS.Platform = process.platform,
+  env: NodeJS.ProcessEnv = process.env
+): string {
+  if (platform !== "win32") return "tar";
+  const systemTar = path.win32.join(env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
+  return existsSync(systemTar) ? systemTar : "tar";
+}
 
 export interface DonsetchPin {
   repo: string;
@@ -95,7 +117,7 @@ function defaultDeps(): DonsetchInstallDeps {
     fetch: (url, init) => fetch(url, init),
     now: () => Date.now(),
     env: process.env,
-    target: `${process.platform}-${process.arch}`
+    target: hostTarget()
   };
 }
 
@@ -150,7 +172,7 @@ function parsePin(raw: unknown, target: string): PinRead {
 /** The pin for this platform, read from the data file the app ships next to the runtime. */
 export function readDonsetchPin(
   env: NodeJS.ProcessEnv = process.env,
-  target = `${process.platform}-${process.arch}`
+  target = hostTarget()
 ): PinRead {
   for (const file of pinFileCandidates(env)) {
     if (!existsSync(file)) continue;
@@ -182,8 +204,8 @@ export function donsetchToolsDir(env: NodeJS.ProcessEnv = process.env): string {
   return override || path.join(mokunConfigDir(), "tools", "donsetch");
 }
 
-function installedPath(pin: DonsetchPin, env: NodeJS.ProcessEnv): string {
-  return path.join(donsetchToolsDir(env), pin.tag, BINARY_NAME);
+function installedPath(pin: DonsetchPin, env: NodeJS.ProcessEnv, target: string): string {
+  return path.join(donsetchToolsDir(env), pin.tag, donsetchBinaryName(target));
 }
 
 function failureForStatus(status: number): InstallFailure {
@@ -251,7 +273,8 @@ async function downloadAsset(
 }
 
 /**
- * Download, verify and place the pinned binary: `<tools>/<tag>/donsetch`.
+ * Download, verify and place the pinned release: `<tools>/<tag>/donsetch[.exe]`
+ * with whatever the archive carries beside it.
  * Stateless and safe to run in several runtimes at once — each works in its
  * own temp folder and the rename decides; the loser discards its copy.
  */
@@ -261,7 +284,8 @@ export async function installDonsetch(
 ): Promise<string> {
   const root = donsetchToolsDir(deps.env);
   const finalDir = path.join(root, pin.tag);
-  const finalBinary = path.join(finalDir, BINARY_NAME);
+  const binaryName = donsetchBinaryName(deps.target);
+  const finalBinary = path.join(finalDir, binaryName);
   await mkdir(root, { recursive: true });
   const work = path.join(root, `.staging-${process.pid}-${randomBytes(4).toString("hex")}`);
   await mkdir(work);
@@ -271,11 +295,11 @@ export async function installDonsetch(
     if (got !== pin.sha256) throw new InstallFailure("sha256 does not match the pin", true);
     // The hash above pins these bytes, so the system tar reads a known archive.
     try {
-      await execFileAsync("tar", ["-xzf", archive, "-C", work, BINARY_NAME]);
+      await execFileAsync(systemTarCommand(), ["-xzf", archive, "-C", work], { windowsHide: true });
     } catch (error) {
       throw new InstallFailure(`archive unreadable: ${unknownErrorMessage(error)}`, true);
     }
-    const unpacked = path.join(work, BINARY_NAME);
+    const unpacked = path.join(work, binaryName);
     if (!existsSync(unpacked) || statSync(unpacked).size === 0) {
       throw new InstallFailure("archive holds no binary", true);
     }
@@ -397,7 +421,7 @@ export function ensureDonsetchInstalled(
     return Promise.resolve(unavailable("unsupported platform"));
   }
   const { pin } = read;
-  const binary = installedPath(pin, deps.env);
+  const binary = installedPath(pin, deps.env, deps.target);
   if (existsSync(binary)) return Promise.resolve({ status: "installed", path: binary });
   if (state.inflight) return state.inflight;
   if (state.settledFor === pin.tag) return Promise.resolve(unavailable("failed earlier"));
@@ -414,11 +438,12 @@ export function ensureDonsetchInstalled(
  * versions once per process.
  */
 export async function installedDonsetchBinary(
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  target = hostTarget()
 ): Promise<string | null> {
-  const read = await readDonsetchPinAsync(env, `${process.platform}-${process.arch}`);
+  const read = await readDonsetchPinAsync(env, target);
   if (read.kind !== "pin") return null;
-  const binary = installedPath(read.pin, env);
+  const binary = installedPath(read.pin, env, target);
   if (
     !(await stat(binary).then(
       () => true,

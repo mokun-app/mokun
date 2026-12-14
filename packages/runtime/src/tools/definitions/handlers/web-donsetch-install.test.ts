@@ -9,20 +9,21 @@ import { makeTempDir } from "@mokun/core/test-support";
 import {
   type DonsetchInstallDeps,
   type DonsetchPin,
+  donsetchBinaryName,
   ensureDonsetchInstalled,
   installDonsetch,
   installedDonsetchBinary,
   pruneDonsetchTools,
   readDonsetchPin,
   resetDonsetchInstallState,
+  systemTarCommand,
   type DonsetchFetch
 } from "./web-donsetch-install.js";
 
 const TARGET = "darwin-arm64";
-const HOST_TARGET = `${process.platform}-${process.arch}`;
 const BINARY = Buffer.from("#!/bin/sh\necho fake donsetch\n");
 
-function tarFile(name: string, body: Buffer): Buffer {
+function tarEntry(name: string, body: Buffer): Buffer {
   const header = Buffer.alloc(512);
   header.write(name, 0, "utf8");
   header.write("0000755\0", 100);
@@ -33,10 +34,17 @@ function tarFile(name: string, body: Buffer): Buffer {
   header.write(`${sum.toString(8).padStart(6, "0")}\0 `, 148);
   const padded = Buffer.alloc(Math.ceil(body.length / 512) * 512);
   body.copy(padded);
-  return Buffer.concat([header, padded, Buffer.alloc(1024)]);
+  return Buffer.concat([header, padded]);
 }
 
-const TARBALL = gzipSync(tarFile("donsetch", BINARY));
+function tarFile(...entries: [name: string, body: Buffer][]): Buffer {
+  return Buffer.concat([
+    ...entries.map(([name, body]) => tarEntry(name, body)),
+    Buffer.alloc(1024)
+  ]);
+}
+
+const TARBALL = gzipSync(tarFile(["donsetch", BINARY]));
 const sha = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
 
 function pinFor(tag = "v1.0.0", bytes = TARBALL): DonsetchPin {
@@ -109,7 +117,7 @@ describe("installDonsetch", () => {
   });
 
   it("refuses a wrong hash and leaves nothing behind", async () => {
-    const tampered = gzipSync(tarFile("donsetch", Buffer.from("#!/bin/sh\necho evil\n")));
+    const tampered = gzipSync(tarFile(["donsetch", Buffer.from("#!/bin/sh\necho evil\n")]));
     await expect(installDonsetch(pinFor("v1.0.0", TARBALL), deps(serve(tampered)))).rejects.toThrow(
       /sha256/
     );
@@ -143,6 +151,23 @@ describe("installDonsetch", () => {
     expect(toolsEntries()).toEqual([]);
   });
 
+  it("installs the Windows release whole: the .exe and the DLL it loads from beside it", async () => {
+    const release = gzipSync(
+      tarFile(["donsetch.exe", Buffer.from("MZ fake exe")], ["pdfium.dll", Buffer.from("MZ dll")])
+    );
+    const pin = { ...pinFor("v1.0.0", release), asset: "donsetch-win32-x64.tar.gz" };
+    const binary = await installDonsetch(pin, deps(serve(release), "win32-arm64"));
+    expect(binary).toBe(path.join(root, "tools", "v1.0.0", "donsetch.exe"));
+    expect(existsSync(path.join(root, "tools", "v1.0.0", "pdfium.dll"))).toBe(true);
+  });
+
+  it("refuses an archive that lacks this platform's binary", async () => {
+    await expect(installDonsetch(pinFor(), deps(serve(TARBALL), "win32-x64"))).rejects.toThrow(
+      /no binary/
+    );
+    expect(toolsEntries()).toEqual([]);
+  });
+
   it("lets two runtimes install at once: one valid copy, no temp folders", async () => {
     const [a, b] = await Promise.all([
       installDonsetch(pinFor(), deps(serve(TARBALL))),
@@ -169,7 +194,7 @@ describe("pruneDonsetchTools", () => {
 
   it("downloads a new pin once and removes the old version", async () => {
     await installDonsetch(pinFor("v1.0.0"), deps(serve(TARBALL)));
-    const next = gzipSync(tarFile("donsetch", Buffer.from("#!/bin/sh\necho v2\n")));
+    const next = gzipSync(tarFile(["donsetch", Buffer.from("#!/bin/sh\necho v2\n")]));
     const file = await pinFile(root, pinFor("v2.0.0", next));
     const result = await ensureDonsetchInstalled({
       ...deps(serve(next)),
@@ -275,14 +300,27 @@ describe("pin and lookup", () => {
   });
 
   it("finds the installed binary only for the pinned tag", async () => {
-    const file = await pinFile(root, pinFor("v1.0.0"), [HOST_TARGET]);
+    const file = await pinFile(root, pinFor("v1.0.0"));
     const pinned = { ...env, MOKUN_DONSETCH_PIN: file };
-    expect(await installedDonsetchBinary(pinned)).toBeNull();
+    expect(await installedDonsetchBinary(pinned, TARGET)).toBeNull();
     await installDonsetch(pinFor("v1.0.0"), deps(serve(TARBALL)));
-    expect(await installedDonsetchBinary(pinned)).toBe(
+    expect(await installedDonsetchBinary(pinned, TARGET)).toBe(
       path.join(root, "tools", "v1.0.0", "donsetch")
     );
-    const newer = await pinFile(root, pinFor("v2.0.0"), [HOST_TARGET]);
-    expect(await installedDonsetchBinary({ ...env, MOKUN_DONSETCH_PIN: newer })).toBeNull();
+    const newer = await pinFile(root, pinFor("v2.0.0"));
+    expect(await installedDonsetchBinary({ ...env, MOKUN_DONSETCH_PIN: newer }, TARGET)).toBeNull();
+  });
+
+  it("names the binary per platform", () => {
+    expect(donsetchBinaryName("win32-x64")).toBe("donsetch.exe");
+    expect(donsetchBinaryName("win32-arm64")).toBe("donsetch.exe");
+    expect(donsetchBinaryName("linux-arm64")).toBe("donsetch");
+    expect(donsetchBinaryName("darwin-arm64")).toBe("donsetch");
+  });
+
+  it("unpacks with System32's tar on Windows, the plain tar elsewhere", () => {
+    expect(systemTarCommand("linux", {})).toBe("tar");
+    // No such System32 on the test host: PATH decides.
+    expect(systemTarCommand("win32", { SystemRoot: path.join(root, "no-windows") })).toBe("tar");
   });
 });
