@@ -8,6 +8,7 @@
       name="description"
       content="Mokun ist ein kostenloser Open-Source-Agent für deinen eigenen Computer: Chat, Code und Design mit deinen Dateien, Office-Dokumenten und einem Browser. Mokun findet LM Studio, Ollama oder llama.cpp von selbst, hält den Cache deines Servers über alle Runden warm und richtet seine Prompts nach dem Modell. Cloud-Modelle gehen auch."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://mokun.app/de/" />
@@ -15,6 +16,8 @@
     <link rel="alternate" hreflang="de" href="https://mokun.app/de/" />
     <link rel="alternate" hreflang="x-default" href="https://mokun.app/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mokun" />
+    <meta property="og:locale" content="de_DE" />
     <meta property="og:url" content="https://mokun.app/de/" />
     <meta
       property="og:title"
@@ -25,7 +28,22 @@
       content="Ein Open-Source-Agent für Chat, Code und Design: Er findet LM Studio, Ollama oder llama.cpp, hält den Cache über alle Runden warm und richtet seine Prompts nach dem Modell. Kostenlos, ohne Konto."
     />
     <meta property="og:image" content="https://mokun.app/assets/img/og-de.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Mokun — ein Open-Source-KI-Arbeitsplatz, gebaut für lokale Modelle"
+    />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Mokun — ein Open-Source-KI-Arbeitsplatz, gebaut für lokale Modelle"
+    />
+    <meta
+      name="twitter:description"
+      content="Ein Open-Source-Agent für Chat, Code und Design: Er findet LM Studio, Ollama oder llama.cpp, hält den Cache über alle Runden warm und richtet seine Prompts nach dem Modell. Kostenlos, ohne Konto."
+    />
+    <meta name="twitter:image" content="https://mokun.app/assets/img/og-de.png" />
     <link rel="icon" href="../assets/img/hand/app-icon.svg" type="image/svg+xml" />
     <link rel="icon" href="../assets/img/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png" />
@@ -60,17 +78,101 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Mokun",
-        "url": "https://mokun.app/de/",
-        "description": "Ein Open-Source-Agent für Chat, Code und Design: Er findet LM Studio, Ollama oder llama.cpp, hält den Cache über alle Runden warm und richtet seine Prompts nach dem Modell. Kostenlos, ohne Konto.",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "macOS, Windows, Linux, iOS",
-        "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "codeRepository": "https://github.com/mokun-app/mokun",
-        "inLanguage": "de"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://mokun.app/#organization",
+            "name": "Mokun",
+            "url": "https://mokun.app/",
+            "logo": "https://mokun.app/assets/img/apple-touch-icon.png",
+            "email": "hello@mokun.app",
+            "sameAs": ["https://github.com/mokun-app/mokun"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://mokun.app/#website",
+            "name": "Mokun",
+            "url": "https://mokun.app/",
+            "publisher": { "@id": "https://mokun.app/#organization" },
+            "inLanguage": ["en", "de"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://mokun.app/#app",
+            "name": "Mokun",
+            "url": "https://mokun.app/de/",
+            "description": "Mokun ist ein kostenloser Open-Source-Agent für deinen eigenen Computer: Chat, Code und Design mit deinen Dateien, Office-Dokumenten und einem Browser. Mokun findet LM Studio, Ollama oder llama.cpp von selbst, hält den Cache deines Servers über alle Runden warm und richtet seine Prompts nach dem Modell. Cloud-Modelle gehen auch.",
+            "applicationCategory": "DeveloperApplication",
+            "applicationSubCategory": "AI agent",
+            "operatingSystem": "macOS 26 (Apple silicon), Windows (x64, ARM), Linux (x64, ARM)",
+            "softwareRequirements": "A local model server such as LM Studio, Ollama or llama.cpp, or a cloud model provider",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
+            "downloadUrl": "https://github.com/mokun-app/mokun/releases/latest",
+            "codeRepository": "https://github.com/mokun-app/mokun",
+            "screenshot": "https://mokun.app/assets/img/og.png",
+            "image": "https://mokun.app/assets/img/og.png",
+            "publisher": { "@id": "https://mokun.app/#organization" },
+            "inLanguage": "de"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://mokun.app/de/#faq",
+            "inLanguage": "de",
+            "about": { "@id": "https://mokun.app/#app" },
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Was kostet es?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nichts. Mokun ist Open Source unter Apache 2.0. Ein Modell auf deinem eigenen Rechner kostet den Strom, den es zieht; ein Cloud-Modell berechnet dir, was du nutzt."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum nicht einfach der Chat in LM Studio oder Open WebUI?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Die betreiben das Modell und chatten mit ihm, und Mokun nutzt sie als seinen Server. Dazu kommt, was eine Aufgabe braucht: deine Ordner, eine Shell in der Sandbox, Office-Dateien, ein Browser, Zeitpläne und eine Prüfung, bevor eine Korrektur als fertig gilt."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Geht es ohne Internet?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ja, mit einem lokalen Modell. Der Agent, sein Gedächtnis und die kleinen Modelle für Suche, gescannte Seiten und Diktieren laufen alle auf deinem Rechner. Websuche und Connectoren brauchen das Internet und gehen nur nach draußen, wenn du sie einschaltest."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Muss ich programmieren können?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nein. Das meiste, was Leute Mokun geben, sind Dokumente, Recherchen, Tabellen und E-Mails. Code ist einer von drei Modi."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Kann ich meine alten Chats mitbringen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ja, aus ChatGPT, Claude, LibreChat, Open WebUI und LM Studio."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Welche Sprachen spricht die App?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Deutsch, Englisch, Spanisch, Französisch, Chinesisch und Japanisch."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
   </head>

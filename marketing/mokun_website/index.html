@@ -8,6 +8,7 @@
       name="description"
       content="Mokun is a free, open-source agent workspace for your own computer: chat, code and design with your files, Office documents and a browser. It finds LM Studio, Ollama or llama.cpp by itself, keeps your server's cache warm across turns and sizes its prompts to the model. Cloud models work too."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://mokun.app/" />
@@ -15,6 +16,8 @@
     <link rel="alternate" hreflang="de" href="https://mokun.app/de/" />
     <link rel="alternate" hreflang="x-default" href="https://mokun.app/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mokun" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://mokun.app/" />
     <meta
       property="og:title"
@@ -25,7 +28,22 @@
       content="An open-source agent for chat, code and design: it finds LM Studio, Ollama or llama.cpp, keeps the cache warm across turns and sizes its prompts to the model. Free, no account."
     />
     <meta property="og:image" content="https://mokun.app/assets/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Mokun — an open-source AI workspace built for local models"
+    />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Mokun — an open-source AI workspace built for local models"
+    />
+    <meta
+      name="twitter:description"
+      content="An open-source agent for chat, code and design: it finds LM Studio, Ollama or llama.cpp, keeps the cache warm across turns and sizes its prompts to the model. Free, no account."
+    />
+    <meta name="twitter:image" content="https://mokun.app/assets/img/og.png" />
     <link rel="icon" href="assets/img/hand/app-icon.svg" type="image/svg+xml" />
     <link rel="icon" href="assets/img/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
@@ -54,17 +72,101 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Mokun",
-        "url": "https://mokun.app/",
-        "description": "An open-source agent for chat, code and design: it finds LM Studio, Ollama or llama.cpp, keeps the cache warm across turns and sizes its prompts to the model. Free, no account.",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "macOS, Windows, Linux, iOS",
-        "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "codeRepository": "https://github.com/mokun-app/mokun",
-        "inLanguage": "en"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://mokun.app/#organization",
+            "name": "Mokun",
+            "url": "https://mokun.app/",
+            "logo": "https://mokun.app/assets/img/apple-touch-icon.png",
+            "email": "hello@mokun.app",
+            "sameAs": ["https://github.com/mokun-app/mokun"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://mokun.app/#website",
+            "name": "Mokun",
+            "url": "https://mokun.app/",
+            "publisher": { "@id": "https://mokun.app/#organization" },
+            "inLanguage": ["en", "de"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://mokun.app/#app",
+            "name": "Mokun",
+            "url": "https://mokun.app/",
+            "description": "Mokun is a free, open-source agent workspace for your own computer: chat, code and design with your files, Office documents and a browser. It finds LM Studio, Ollama or llama.cpp by itself, keeps your server's cache warm across turns and sizes its prompts to the model. Cloud models work too.",
+            "applicationCategory": "DeveloperApplication",
+            "applicationSubCategory": "AI agent",
+            "operatingSystem": "macOS 26 (Apple silicon), Windows (x64, ARM), Linux (x64, ARM)",
+            "softwareRequirements": "A local model server such as LM Studio, Ollama or llama.cpp, or a cloud model provider",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
+            "downloadUrl": "https://github.com/mokun-app/mokun/releases/latest",
+            "codeRepository": "https://github.com/mokun-app/mokun",
+            "screenshot": "https://mokun.app/assets/img/og.png",
+            "image": "https://mokun.app/assets/img/og.png",
+            "publisher": { "@id": "https://mokun.app/#organization" },
+            "inLanguage": "en"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://mokun.app/#faq",
+            "inLanguage": "en",
+            "about": { "@id": "https://mokun.app/#app" },
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What does it cost?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nothing. Mokun is open source under Apache 2.0. A model on your own machine costs the power it draws; a cloud model bills you for what you use."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why not just the chat in LM Studio or Open WebUI?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Those run the model and chat with it, and Mokun uses them as its server. What it adds is what a job needs: your folders, a sandboxed shell, Office files, a browser, schedules, and a check before it says a fix is done."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it work offline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, with a local model. The agent, its memory and the small models for search, scanned pages and dictation all run on your machine. Web search and connectors need the internet, and only reach out when you switch them on."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need to know how to code?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Most jobs people hand it are documents, research, spreadsheets and email. Code is one of its three modes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I bring my old chats?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, from ChatGPT, Claude, LibreChat, Open WebUI and LM Studio."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which languages does the app speak?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "English, German, Spanish, French, Chinese and Japanese."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
   </head>

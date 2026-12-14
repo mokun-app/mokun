@@ -3,9 +3,9 @@
 // explained in `cache.assume` and README.md.
 export default {
   lang: "en",
-  title: "Mokun — an AI agent that fits on your own machine",
+  title: "Mokun — an open-source AI agent for local models",
   description:
-    "Mokun is a free, open-source AI agent for chat, code and design, built around the model you already run in LM Studio, Ollama or llama.cpp. Cloud models work too.",
+    "Mokun is a free, open-source AI agent for chat, code and design that runs on the model in your LM Studio, Ollama or llama.cpp, keeps its cache warm and works with cloud models too. For macOS, Windows and Linux.",
   nav: {
     links: [
       ["#modes", "Product"],
@@ -188,6 +188,10 @@ export default {
   faq: {
     title: "Questions",
     items: [
+      [
+        "What is Mokun?",
+        "Mokun is a free, open-source desktop app for macOS, Windows and Linux with an AI agent for chat, code and design. It is built to run on a local model from LM Studio, Ollama or llama.cpp, and it works with cloud models too. It reads and writes your files, Office documents and code, runs commands in a sandbox, and repeats jobs on a schedule."
+      ],
       [
         "What hardware do I need?",
         "A Mac with Apple silicon, or a Windows or Linux PC. For chat and documents, a small model on a 16 GB machine does fine. For agent work across a whole codebase, a 30B-class model such as Qwen3.6-35B-A3B runs well with about 32 GB of memory or VRAM. Or use a cloud model, and skip the GPU."

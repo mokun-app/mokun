@@ -1,3 +1,5 @@
+# Everyone may read the site: search engines and AI answer engines alike. The /v2/ draft keeps
+# itself out of indexes with its own noindex.
 User-agent: *
 Allow: /
 

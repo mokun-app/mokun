@@ -1,0 +1,33 @@
+# Mokun
+
+> Mokun is a free, open-source AI agent for chat, code and design that runs on your own computer (macOS, Windows, Linux). It is built for local models served by LM Studio, Ollama or llama.cpp, and works with cloud models too. Apache 2.0, no account.
+
+## What it does
+
+- Chat: reads PDFs, Word and Excel files, scans, photos and web pages; writes Word, Excel, PowerPoint and PDF, or edits existing files in place. Research comes with its sources.
+- Code: reads a project, edits files, runs the build and the tests in an operating-system sandbox, and only calls a fix done once they pass. Every change is a checkpoint that can be rewound.
+- Design: slides, landing pages, dashboards and invoices built as pages beside the chat, from 147 templates or your own design system; export to PowerPoint or PDF.
+- Automations: jobs that run on a schedule or when a file lands in a folder, with a dry run first.
+- Also: projects, memory kept on your disk, a whiteboard, Claude Code skills and plugins, 77 built-in MCP connectors, a built-in browser, a Chrome extension (coming soon), voice, and an iPhone app (coming soon).
+
+## Built for local models
+
+- Finds LM Studio, Ollama, llama.cpp, vLLM, Splash, Jan and KoboldCpp on their usual ports and reads the context length actually loaded. oMLX, MLX-LM and any other OpenAI-compatible server connect with one address.
+- Keeps the start of every request byte-for-byte identical across turns, so the server reuses its KV cache instead of re-reading the whole conversation.
+- Sends strict tool schemas to local servers, so llama.cpp can enforce them with a grammar; models that keep fumbling calls move to a JSON-schema envelope.
+- Gives smaller models closer guidance and more checks; takes sampling settings from each model's card.
+- Ships its own small models for document search, OCR, dictation and read-aloud.
+- Works with 27 provider types, any OpenAI-compatible server, or a ChatGPT plan.
+
+## Privacy
+
+- Chats, memory and the document index stay on your disk. No account, no analytics, no crash reports.
+- With a local model nothing has to leave the machine. API keys live in the system keychain.
+
+## Links
+
+- [Website](https://mokun.app/)
+- [Source code (Apache 2.0)](https://github.com/mokun-app/mokun)
+- [Downloads](https://github.com/mokun-app/mokun/releases/latest)
+- [App privacy policy](https://mokun.app/app-privacy.html)
+- [Contact](mailto:hello@mokun.app)

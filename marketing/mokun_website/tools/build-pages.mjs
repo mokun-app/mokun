@@ -11,6 +11,7 @@ import en from "./copy/en.mjs";
 import de from "./copy/de.mjs";
 import { SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
 import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
+import { structuredData } from "./structured-data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -69,23 +70,6 @@ async function size(file) {
 
 /** The hand-drawn stroke under an emphasized word. */
 const stroke = `<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 28 4, 50 12, 82 7 S 138 3, 166 8 S 190 10, 197 5" /></svg>`;
-
-/** Structured data for search engines: the app, its price and platforms. */
-const jsonLd = (c, pageUrl) =>
-  JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "Mokun",
-    url: pageUrl,
-    description: c.ogDescription,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "macOS, Windows, Linux, iOS",
-    license: "https://www.apache.org/licenses/LICENSE-2.0",
-    isAccessibleForFree: true,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    codeRepository: `https://github.com/${REPO}`,
-    inLanguage: c.lang
-  }).replace(/</g, "\\u003c");
 
 async function render({ copy: c, base, suffix, other }) {
   const icon = (id, cls = "icon") =>
@@ -226,9 +210,14 @@ async function render({ copy: c, base, suffix, other }) {
         ["de", `${SITE_URL}de/`],
         ["x-default", SITE_URL]
       ],
-      og: { description: c.ogDescription, image: `${SITE_URL}assets/img/og${suffix}.png` }
+      og: {
+        description: c.ogDescription,
+        image: `${SITE_URL}assets/img/og${suffix}.png`,
+        imageAlt: c.title,
+        locale: c.lang === "de" ? "de_DE" : "en_US"
+      }
     })}
-    <script type="application/ld+json">${jsonLd(c, pageUrl)}</script>
+    ${structuredData({ lang: c.lang, url: pageUrl, description: c.description, faq: c.faq.items })}
   </head>
   <body>
     <a class="skip" href="#main">${c.nav.skip}</a>

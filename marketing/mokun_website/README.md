@@ -155,6 +155,16 @@ node marketing/mokun_website/tools/brand.mjs                         # grain, ic
 node marketing/mokun_website/tools/build-pages.mjs                   # then rebuild (image sizes)
 ```
 
+## Search and AI answers
+
+- Every page's `<head>` (`tools/page-chrome.mjs`) carries the description, canonical and hreflang
+  links, Open Graph and Twitter cards (1200 × 630) and a robots line; the v2 draft says `noindex`.
+- `tools/structured-data.mjs` writes one JSON-LD graph per landing page: Organization, WebSite,
+  SoftwareApplication (free, Apache 2.0, the systems, the download) and a FAQPage built from the
+  page's own questions. Change a fact there and on the page together.
+- `llms.txt` is a short plain-text summary for AI answer engines, `robots.txt` lets every crawler
+  in, and `sitemap.xml` lists the pages (bump `lastmod` when a landing page changes).
+
 ## Numbers and claims on the page
 
 Read from the code, not from the docs — when one changes, change the copy:

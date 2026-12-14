@@ -22,14 +22,25 @@ const THEME_SCRIPT = `<script>
 
 /**
  * @param {{ base: string, title: string, description: string, canonical: string,
- *   alternates: [string, string][], og?: { description: string, image: string },
+ *   alternates: [string, string][],
+ *   og?: { description: string, image: string, imageAlt?: string, locale?: string },
  *   robots?: string }} page
+ * The social card is 1200 × 630 (tools/brand.mjs).
  */
-export function siteHead({ base, title, description, canonical, alternates, og }) {
+export function siteHead({
+  base,
+  title,
+  description,
+  canonical,
+  alternates,
+  og,
+  robots = "index, follow, max-image-preview:large"
+}) {
   return `<meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
+    <meta name="robots" content="${robots}" />
     <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="${canonical}" />
@@ -37,11 +48,19 @@ export function siteHead({ base, title, description, canonical, alternates, og }
     ${
       og
         ? `<meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mokun" />
+    <meta property="og:locale" content="${og.locale ?? "en_US"}" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(og.description)}" />
     <meta property="og:image" content="${og.image}" />
-    <meta name="twitter:card" content="summary_large_image" />`
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${esc(og.imageAlt ?? title)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(og.description)}" />
+    <meta name="twitter:image" content="${og.image}" />`
         : ""
     }
     <link rel="icon" href="${base}assets/img/hand/app-icon.svg" type="image/svg+xml" />

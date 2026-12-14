@@ -11,6 +11,7 @@ import en from "./copy/en.mjs";
 import v2 from "./copy/v2-en.mjs";
 import { SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
 import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
+import { structuredData } from "./structured-data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = "../";
@@ -181,9 +182,20 @@ async function render() {
       description: c.description,
       canonical: pageUrl,
       alternates: [["en", pageUrl]],
-      og: { description: c.description, image: `${SITE_URL}assets/img/og.png` }
+      og: { description: c.description, image: `${SITE_URL}assets/img/og.png`, imageAlt: c.title },
+      robots: "noindex"
     })}
-    <meta name="robots" content="noindex" />
+    ${structuredData({
+      lang: "en",
+      url: pageUrl,
+      description: c.description,
+      features: [
+        ...c.tuned.items.map(([, h]) => h),
+        c.features.big.name,
+        ...c.features.items.map(([, h]) => h)
+      ],
+      faq: c.faq.items
+    })}
     <link rel="preload" href="${base}assets/video/promo-poster.webp" as="image" media="(min-width: 641px)" />
     <link rel="preload" href="${base}assets/video/promo-tall-poster.webp" as="image" media="(max-width: 640px)" />
     <link rel="stylesheet" href="v2.css" />
