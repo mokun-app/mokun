@@ -230,7 +230,11 @@
       "type": "font",
       "ships": ["tauri"],
       "source": "https://www.gust.org.pl/projects/e-foundry/tex-gyre",
-      "textFiles": ["repo:apps/tauri-gui/src/ui/theme/fonts/NOTICE.txt"],
+      "textFiles": [
+        "repo:apps/tauri-gui/src/ui/theme/fonts/NOTICE.txt",
+        "repo:apps/tauri-gui/src/ui/theme/fonts/GUST-FONT-LICENSE.txt",
+        "repo:apps/tauri-gui/src/ui/theme/fonts/LPPL-1.3c.txt"
+      ],
       "note": "Only a short notice is in the repo; the GUST Font License text itself is not."
     },
     {

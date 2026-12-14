@@ -9,8 +9,9 @@ same proportions on Linux/Windows.
 
 - Upstream: TeX Gyre project (GUST e-Foundry), https://www.gust.org.pl/projects/e-foundry/tex-gyre
 - Files: texgyrepagella-regular.otf, texgyrepagella-bold.otf, texgyrepagella-italic.otf
-- License: GUST Font License (GFL), a free license derived from the LaTeX
-  Project Public License. Redistribution is permitted with this notice.
+- License: GUST Font License (GFL) 1.0 (see GUST-FONT-LICENSE.txt), which
+  points to the LaTeX Project Public License 1.3c (see LPPL-1.3c.txt). The files
+  are unmodified; "Mokun Prose" is only the CSS family name they load under.
 
 Geist Sans
 ==========
