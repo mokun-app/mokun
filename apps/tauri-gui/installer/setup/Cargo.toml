@@ -19,7 +19,7 @@ tao = "=0.35.3"
 wry = "=0.55.1"
 
 [target.'cfg(windows)'.dependencies]
-windows-registry = "=0.5.3"
+windows-registry = "=0.101.0"
 windows = { version = "0.61.3", features = [
   "Win32_Foundation",
   "Win32_Graphics_Dwm",
