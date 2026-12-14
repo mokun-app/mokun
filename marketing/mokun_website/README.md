@@ -8,6 +8,7 @@ local (fonts, icons, screenshots).
 | -------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
 | `index.html`                                                                                             | English  | Landing page (written by `tools/build-pages.mjs`); English only for now          |
 | `404.html`                                                                                               | English  | What GitHub Pages shows for a missing path (also `tools/build-pages.mjs`)        |
+| `app-review.html`                                                                                        | English  | Unlinked, noindex guide for Apple's App Review (`tools/copy/app-review.mjs`)     |
 | `impressum.html`, `privacy.html`, `app-privacy.html`, `extension-privacy.html`                           | English  | Legal notice and the three privacy policies (written by `tools/build-legal.mjs`) |
 | `de/impressum.html`, `de/datenschutz.html`, `de/app-datenschutz.html`, `de/erweiterung-datenschutz.html` | German   | The same four pages; the German texts are the legally binding ones               |
 
@@ -194,5 +195,9 @@ Read from the code, not from the docs — when one changes, change the copy:
    none. At Cloudflare, point the domain at GitHub Pages with "DNS only" until GitHub has issued the
    certificate, then turn on "Enforce HTTPS". `SITE_URL` in `tools/legal-pages.mjs` already says
    `https://mokun.app/` (canonical, hreflang, `og:image`).
-4. When the iPhone app and the extension are in their stores, put their links into the copy files and
+4. App Store submission: put `https://mokun.app/app-review.html` into App Store Connect → App
+   Review Information → Notes, together with the cloud provider and a test key with a small spending
+   limit (the key goes only into those notes, never onto the page), and attach a short screen
+   recording of pairing and a chat. Check the page's steps against the release you submit with.
+5. When the iPhone app and the extension are in their stores, put their links into the copy files and
    into the privacy sections that say "once they are offered".

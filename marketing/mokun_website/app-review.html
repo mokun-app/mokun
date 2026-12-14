@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Testing the Mokun iPhone app — App Review</title>
+    <meta
+      name="description"
+      content="How to test the Mokun iPhone app, which pairs with Mokun on a Mac."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1410" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://mokun.app/app-review.html" />
+
+    <link rel="icon" href="assets/img/hand/app-icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/img/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="assets/fonts/pagella-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        const stored = localStorage.getItem("mokun-theme");
+        document.documentElement.dataset.theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <script src="assets/js/site.js" defer></script>
+  </head>
+  <body class="page--plain">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="top__bar">
+        <a class="brand" href="./" aria-label="Mokun home"
+          ><img
+            class="brand__icon"
+            src="assets/img/hand/app-icon.svg"
+            alt=""
+            width="32"
+            height="32" /><span class="brand__word"></span
+        ></a>
+        <nav class="top__links" aria-label="Main">
+          <a href="./#modes">Product</a>
+          <a href="./#tuned">Local models</a>
+          <a href="./#features">Features</a>
+          <a href="./#faq">FAQ</a>
+        </nav>
+        <div class="top__end">
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Dark theme"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+          <a class="btn btn--primary" href="./#download">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="shell legal">
+      <article>
+        <h1>Testing the Mokun iPhone app</h1>
+        <p class="legal__stand">For Apple’s App Review team</p>
+
+        <p>
+          The Mokun iPhone app is a companion: it shows and continues the chats of
+          <strong>Mokun on a Mac</strong>, which does the actual work. The phone runs no model of
+          its own. To test it you need the free Mac app and a model it can use. The steps below take
+          about ten minutes.
+        </p>
+
+        <h2>What you need</h2>
+        <ul>
+          <li>A Mac with Apple silicon on macOS 26.</li>
+          <li>An iPhone on iOS 26 with the Mokun app.</li>
+          <li>Both on the same Wi-Fi network.</li>
+          <li>
+            The test key from the App Review notes, for a cloud model. No account is needed
+            anywhere.
+          </li>
+        </ul>
+
+        <h2>1. Install Mokun on the Mac</h2>
+        <ul>
+          <li>
+            Download the disk image (<code>Mokun-….dmg</code>) from
+            <a href="https://github.com/mokun-app/mokun/releases/latest"
+              >the latest release on GitHub</a
+            >.
+          </li>
+          <li>Open it, drag <strong>Mokun</strong> into Applications and start it.</li>
+        </ul>
+
+        <h2>2. Give it a model</h2>
+        <ul>
+          <li>
+            The first start walks through a short setup. On the step
+            <strong>Choose who does the thinking</strong>, choose
+            <strong>Show all providers</strong> under “In the cloud”, pick the provider named in the
+            review notes and paste the test key.
+          </li>
+          <li>
+            Finish the setup. The chat window opens; send any message to check that the model
+            answers.
+          </li>
+        </ul>
+
+        <h2>3. Turn on the iPhone connection on the Mac</h2>
+        <ul>
+          <li>Open <strong>Mokun → Settings → iOS Companion</strong>.</li>
+          <li>
+            Turn on <strong>Allow iOS companion</strong>, then
+            <strong>Allow connections from other devices</strong>.
+          </li>
+          <li>
+            A one-time pairing QR code appears. It works for one phone and expires after five
+            minutes; <strong>New code</strong> makes another.
+          </li>
+        </ul>
+
+        <h2>4. Pair the iPhone</h2>
+        <ul>
+          <li>
+            Open Mokun on the iPhone and tap <strong>+</strong> (Add computer) at the top, then
+            <strong>Scan pairing QR</strong>, and scan the code on the Mac.
+          </li>
+          <li>
+            iOS asks for the camera (to scan the code) and for the local network (to reach the Mac);
+            allow both.
+          </li>
+          <li>Tap <strong>Pair</strong>. The Mac now appears in the app.</li>
+        </ul>
+
+        <h2>5. Try it</h2>
+        <ul>
+          <li>Open the chat from step 2: it shows the same messages as the Mac.</li>
+          <li>
+            Send a new message from the phone, for example “Write a short packing list for a weekend
+            trip”. The answer streams in on the phone and on the Mac at the same time.
+          </li>
+          <li>
+            Start a new chat, attach a photo, or use dictation (iOS asks for the microphone and
+            speech recognition the first time).
+          </li>
+          <li>
+            If the model asks for permission before an action, the request appears on the phone and
+            can be answered there.
+          </li>
+        </ul>
+
+        <h2>Privacy and security</h2>
+        <ul>
+          <li>
+            The phone talks only to the paired Mac, over HTTPS with a certificate pinned at pairing.
+            Nothing goes through our servers; Mokun has no accounts, analytics or tracking.
+          </li>
+          <li>
+            Chats stay on the Mac. With a cloud model, the conversation goes from the Mac to that
+            provider.
+          </li>
+          <li>Privacy policy: <a href="app-privacy.html">mokun.app/app-privacy.html</a>.</li>
+        </ul>
+
+        <h2>Contact</h2>
+        <p>Questions during review: <a href="mailto:hello@mokun.app">hello@mokun.app</a>.</p>
+      </article>
+    </main>
+
+    <footer class="foot grain">
+      <div class="shell">
+        <div class="foot__grid">
+          <div class="foot__brand">
+            <a class="brand" href="./"
+              ><img
+                class="brand__icon"
+                src="assets/img/hand/app-icon.svg"
+                alt=""
+                width="32"
+                height="32" /><span class="brand__word" role="img" aria-label="Mokun"></span
+            ></a>
+            <p>An open-source AI agent, built for local models.</p>
+          </div>
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="./#modes">Product</a></li>
+              <li><a href="./#tuned">Local models</a></li>
+              <li><a href="./#features">Features</a></li>
+              <li><a href="./#faq">FAQ</a></li>
+              <li><a href="./#download">Download</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Open source</h2>
+            <ul>
+              <li><a href="https://github.com/mokun-app/mokun">GitHub</a></li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun/blob/main/LICENSE"
+                  >Apache 2.0 license</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/mokun-app/mokun#quick-start">Build from source</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>Legal</h2>
+            <nav aria-label="Legal">
+              <a href="mailto:hello@mokun.app">Contact</a>
+              <a href="impressum.html">Legal notice</a>
+              <a href="privacy.html">Website privacy</a>
+              <a href="app-privacy.html">App privacy</a>
+              <a href="extension-privacy.html">Extension privacy</a>
+            </nav>
+          </div>
+        </div>
+        <div class="foot__fine">
+          <span
+            >© 2026 Mokun · Open source under Apache 2.0 · Logos are trademarks of their
+            owners.</span
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

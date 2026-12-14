@@ -1,5 +1,5 @@
-// Writes the landing page, index.html, and the not-found page, 404.html, from the copy in
-// tools/copy/en.mjs (English only for now).
+// Writes the landing page (index.html), the not-found page (404.html) and the unlinked guide for
+// Apple's App Review team (app-review.html) from the copy in tools/copy/ (English only for now).
 // One idea per screen; the written page is plain static HTML.
 //   node marketing/mokun_website/tools/build-pages.mjs
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -8,6 +8,7 @@ import sharp from "sharp";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import en from "./copy/en.mjs";
+import appReview from "./copy/app-review.mjs";
 import { SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
 import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
 import { structuredData } from "./structured-data.mjs";
@@ -351,9 +352,53 @@ function renderNotFound() {
 `;
 }
 
+/**
+ * The guide for Apple's App Review team (copy/app-review.mjs): a plain page in the legal pages'
+ * layout, linked from nowhere on the site and kept out of search engines.
+ */
+function renderAppReview() {
+  const c = en;
+  const r = appReview;
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    ${siteHead({
+      base,
+      title: r.title,
+      description: r.description,
+      canonical: `${SITE_URL}app-review.html`,
+      alternates: [],
+      robots: "noindex, nofollow"
+    })}
+  </head>
+  <body class="page--plain">
+    <a class="skip" href="#main">${c.nav.skip}</a>
+    ${siteHeader({ base, copy: c, links: c.nav.links, download: c.nav.download, home: "./" })}
+
+    <main id="main" class="shell legal">
+      <article>
+        <h1>${r.heading}</h1>
+        <p class="legal__stand">${r.stand}</p>
+${r.body}
+      </article>
+    </main>
+
+    ${siteFooter({
+      base,
+      copy: c.footer,
+      product: c.nav.links.concat([["#download", c.nav.download]]),
+      legalLinks: legalFooterLinks("en", base),
+      home: "./"
+    })}
+  </body>
+</html>
+`;
+}
+
 for (const [name, page] of [
   ["index.html", render],
-  ["404.html", renderNotFound]
+  ["404.html", renderNotFound],
+  ["app-review.html", renderAppReview]
 ]) {
   const file = join(root, name);
   mkdirSync(dirname(file), { recursive: true });
