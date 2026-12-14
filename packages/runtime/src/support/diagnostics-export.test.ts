@@ -66,15 +66,16 @@ describe("exportDiagnosticsBundle", () => {
       path.join(logDir, "runtime.log.1"),
       [
         "2026-10-19T06:00:00.000Z pid=7 runtime older than the window",
-        `2026-10-20T08:00:00.000Z pid=7 runtime opening ${homeDir}/project`
+        `2026-10-20T08:00:00.000Z pid=7 runtime [workspace] opening ${homeDir}/Taxes 2025/health-results.pdf`
       ].join("\n") + "\n"
     );
     await writeFile(
       path.join(logDir, "runtime.log"),
       [
         '{"ts":"2026-10-20T08:30:00.000Z","pid":7,"role":"runtime","tag":"ipc","msg":"auth","authToken":"4f2a9c1de07b4a6f8a3b5c7d9e1f2a3b"}',
-        "2026-10-20T08:45:00.000Z pid=7 runtime mail ada@example.com Bearer abcDEF123456.tokenvalue",
-        "child process stderr line"
+        "2026-10-20T08:45:00.000Z pid=7 runtime [turn] failed ms=1520 status=429 ENOENT mail ada@example.com Bearer abcDEF123456.tokenvalue",
+        "2026-10-20T08:46:00.000Z pid=7 runtime [turn] user said: my chest hurts, see https://clinic.example/records?id=7 and sk-abcdefghijklmnopqrstuvwx1234",
+        "child process stderr line with my secret diary"
       ].join("\n") + "\n"
     );
 
@@ -82,6 +83,7 @@ describe("exportDiagnosticsBundle", () => {
     saveGlobalProviderSettings(configDir, {
       ...defaultSettings,
       answerTone: "warm",
+      providerUrl: "https://llm.internal.example.org/v1",
       aboutUser: "I teach physics in Lyon",
       responseInstructions: "Always cite a source"
     });
@@ -105,12 +107,25 @@ describe("exportDiagnosticsBundle", () => {
 
     const timeline = unzipText(zipPath, "timeline.log");
     expect(timeline).not.toContain("older than the window");
-    expect(timeline).toContain("opening ~/project");
-    expect(timeline).toContain("child process stderr line");
+    expect(timeline).toContain("[turn] failed ENOENT … ms=1520 status=429");
+    expect(timeline).toContain("(+1 lines omitted)");
+    for (const leaked of [
+      "Taxes",
+      "health-results",
+      "chest",
+      "clinic",
+      "https://",
+      "sk-abcdef",
+      "diary",
+      "alice",
+      "@"
+    ]) {
+      expect(timeline).not.toContain(leaked);
+    }
     expect(timeline).not.toContain("4f2a9c1de07b4a6f8a3b5c7d9e1f2a3b");
     expect(timeline).not.toContain("ada@example.com");
     expect(timeline).not.toContain("abcDEF123456");
-    expect(timeline.indexOf("opening")).toBeLessThan(timeline.indexOf('"msg":"auth"'));
+    expect(timeline.indexOf("[workspace]")).toBeLessThan(timeline.indexOf("[ipc]"));
 
     const system = JSON.parse(unzipText(zipPath, "system.json")) as {
       mokun: { buildHash: string };
@@ -118,10 +133,14 @@ describe("exportDiagnosticsBundle", () => {
     };
     expect(system.mokun.buildHash).toBe("dev-0.1.0");
     expect(system.envFlags).toEqual({ MOKUN_SESSION_TIMING: "1" });
+    expect(unzipText(zipPath, "system.json")).not.toContain("execPath");
+    expect(unzipText(zipPath, "README.txt")).toContain("What is NOT inside");
     expect(unzipText(zipPath, "system.json")).not.toContain("must-not-appear");
 
     const settings = unzipText(zipPath, "settings.json");
     expect(settings).toContain('"answerTone": "warm"');
+    expect(settings).not.toContain("internal.example.org");
+    expect(settings).toContain('"providerUrlTarget": "remote"');
     expect(settings).not.toContain("Lyon");
     expect(settings).not.toContain("cite a source");
   });

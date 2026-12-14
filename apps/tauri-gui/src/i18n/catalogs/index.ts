@@ -37,6 +37,7 @@ import { onboarding } from "./sections/onboarding.js";
 import { importAssistants } from "./sections/import-assistants.js";
 import { personalization } from "./sections/personalization.js";
 import { licenses } from "./sections/licenses.js";
+import { diagnostics } from "./sections/diagnostics.js";
 import { actions } from "./sections/actions.js";
 import { archive } from "./sections/archive.js";
 import { canvasCompare } from "./sections/canvas-compare.js";
@@ -87,6 +88,7 @@ const SECTIONS = {
   importAssistants,
   personalization,
   licenses,
+  diagnostics,
   actions,
   archive,
   canvasCompare,

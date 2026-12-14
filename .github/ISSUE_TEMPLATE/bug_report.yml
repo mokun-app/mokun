@@ -8,11 +8,13 @@ body:
         Thanks for taking the time. The app does not install or start at all? Use the **Install or first start** form instead.
         A security problem? Please report it privately: see SECURITY.md.
 
+        > **This issue is public, for everyone and for good.** Your chats can be personal, so never paste chat content, prompts or answers, file contents or file names from your projects, API keys or tokens. Describe what happened in your own words, or use a made-up example. If the problem only shows with private material, write to hello@mokun.app instead.
+
   - type: textarea
     id: what-happened
     attributes:
       label: What happened?
-      description: What did you do, and what did Mokun do? If the agent misbehaved, paste your prompt and describe what it did.
+      description: What did you do, and what did Mokun do? If the agent misbehaved, describe what it did, with a made-up example instead of your real prompt.
     validations:
       required: true
 
@@ -82,18 +84,14 @@ body:
         - Design
         - Not mode-specific (settings, install, window, …)
 
-  - type: textarea
-    id: logs
+  - type: markdown
     attributes:
-      label: Runtime log
-      description: |
-        The last lines around the problem, from:
-        - Mac: `~/Library/Application Support/mokun/logs/runtime.log`
-        - Windows: `%APPDATA%\mokun\logs\runtime.log`
-        - Linux: `~/.config/mokun/logs/runtime.log`
+      value: |
+        ### Diagnostics (recommended)
 
-        **Read it before pasting.** Logs can contain file paths, file names and parts of your chats. Remove anything private, and never paste API keys.
-      render: text
+        Mac: **Help → Export Diagnostics…**. Windows / Linux: **Settings → Advanced → About → Export Diagnostics…**. Or run `mokun diagnostics export`. Then drag the zip into the box below.
+
+        The file holds technical facts only: versions, system, settings switches, durations, error codes. It contains no chats, prompts, file names, web addresses, memories, accounts or keys. Open its `README.txt` to see exactly what is inside, and look through it before you share it. Do not paste your raw `runtime.log` here: it is not made for public use.
 
   - type: textarea
     id: extra

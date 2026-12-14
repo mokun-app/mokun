@@ -25,7 +25,7 @@ export interface SystemInfo {
   cpu: { model: string | null; count: number };
   memory: { totalBytes: number; freeBytes: number };
   loadAverage: number[];
-  runtime: { execPath: string; versions: Record<string, string> };
+  runtime: { versions: Record<string, string> };
   envFlags: Record<string, string>;
 }
 
@@ -46,7 +46,7 @@ export function collectSystemInfo(
   const envFlags: Record<string, string> = {};
   for (const name of DIAGNOSTIC_ENV_FLAGS) {
     const value = env[name];
-    if (value !== undefined) envFlags[name] = value;
+    if (value !== undefined) envFlags[name] = name === "MOKUN_LOG_DIR" ? "set" : value;
   }
   return {
     collectedAt: (options.now ?? new Date()).toISOString(),
@@ -61,7 +61,7 @@ export function collectSystemInfo(
     cpu: { model: cpus[0]?.model ?? null, count: cpus.length },
     memory: { totalBytes: os.totalmem(), freeBytes: os.freemem() },
     loadAverage: os.loadavg().map((load) => Math.round(load * 100) / 100),
-    runtime: { execPath: process.execPath, versions },
+    runtime: { versions },
     envFlags
   };
 }

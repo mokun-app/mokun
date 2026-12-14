@@ -669,6 +669,54 @@ impl ConnectionManager {
         })
     }
 
+    /// The runtime's diagnostics bundle (`GET /api/diagnostics/export`, runtime
+    /// `ipc/diagnostics-route.ts`): the zip bytes and the file name it chose.
+    pub async fn fetch_diagnostics_zip(
+        &self,
+        connection_id: &str,
+    ) -> Result<(String, Vec<u8>), ConnectionError> {
+        let (port, token) = {
+            let connections = self.connections.lock().await;
+            let handle = connections
+                .get(connection_id)
+                .ok_or_else(|| ConnectionError::NotFound(connection_id.to_owned()))?;
+            (handle.port, handle.token.clone())
+        };
+        let response = self
+            .client
+            .get(format!("http://127.0.0.1:{port}/api/diagnostics/export"))
+            .header("X-Mokun-Token", token)
+            .timeout(Duration::from_secs(60))
+            .send()
+            .await
+            .map_err(|error| ConnectionError::Http(error.to_string()))?;
+        if !response.status().is_success() {
+            return Err(ConnectionError::Http(format!(
+                "diagnostics export failed with status {}",
+                response.status().as_u16()
+            )));
+        }
+        let name = response
+            .headers()
+            .get(reqwest::header::CONTENT_DISPOSITION)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.split("filename=\"").nth(1))
+            .and_then(|rest| rest.split('"').next())
+            .filter(|name| {
+                name.starts_with("mokun-diagnostics-")
+                    && name.ends_with(".zip")
+                    && !name.contains(['/', '\\'])
+            })
+            .unwrap_or("mokun-diagnostics.zip")
+            .to_owned();
+        let body = response
+            .bytes()
+            .await
+            .map_err(|error| ConnectionError::Http(error.to_string()))?
+            .to_vec();
+        Ok((name, body))
+    }
+
     /// One answer of the browser pane's frame long poll
     /// (`GET /api/browser-pane/frame`, runtime `ipc/browser-pane-frame-route.ts`):
     /// the raw body — a length-prefixed JSON head plus the image bytes —

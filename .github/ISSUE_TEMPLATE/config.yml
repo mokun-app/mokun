@@ -3,6 +3,9 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/mokun-app/mokun/security/advisories/new
     about: Please report security problems privately, not as a public issue. See SECURITY.md.
+  - name: Send something private
+    url: mailto:hello@mokun.app
+    about: Issues are public. If a problem involves your chats, files or accounts, e-mail us instead.
   - name: Ask a question
     url: https://github.com/mokun-app/mokun/discussions/categories/q-a
     about: Setup, models, hardware, "how do I…" — answered in Discussions.

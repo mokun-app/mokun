@@ -1,7 +1,8 @@
 /**
- * "Export diagnostics": one zip with the runtime log window, host facts and a
- * redacted settings snapshot, so a latency outlier can be correlated offline.
- * Nothing in the bundle is read from a provider or the network.
+ * "Export diagnostics": one zip with an allowlisted runtime log window, host
+ * facts and a settings summary, safe to attach to a public issue (what stays
+ * in is decided in `diagnostic-redaction.ts`). Nothing in the bundle is read
+ * from a provider or the network.
  */
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -9,15 +10,16 @@ import path from "node:path";
 
 import { getGlobalConfigDirFromEnv, isPathInsideOrSame } from "@mokun/core";
 
-import { withoutPersonalizationText } from "../agent/personalization.js";
-import type { AppSettings } from "../agent/theme.js";
 import { zipDirectory } from "../backup/mokun-backup.js";
 import { ReplayRedactor } from "../replay/redaction.js";
 import { loadGlobalProviderSettings } from "../utils/global-provider-settings.js";
-import { redactSettingsForPersistence } from "../utils/settings-redaction.js";
 import { unknownErrorCode } from "../utils/unknown-error.js";
-import { redactDiagnosticText } from "./diagnostic-redaction.js";
-import { readLogTimeline, renderTimeline } from "./log-timeline.js";
+import {
+  projectSettingsForDiagnostics,
+  redactDiagnosticText,
+  renderPublicTimeline
+} from "./diagnostic-redaction.js";
+import { readLogTimeline } from "./log-timeline.js";
 import { collectSystemInfo } from "./system-info.js";
 import { makeHostStagingDir } from "../platform/host-staging.js";
 
@@ -77,10 +79,8 @@ function stampForFilename(date: Date): string {
     .replace(/[-:]/g, "");
 }
 
-function settingsSnapshot(configDir: string, redactor: ReplayRedactor): string {
-  const slice = loadGlobalProviderSettings(configDir);
-  const safe = withoutPersonalizationText(redactSettingsForPersistence(slice as AppSettings));
-  return `${JSON.stringify(redactor.redact(safe), null, 2)}\n`;
+function settingsSnapshot(configDir: string): string {
+  return projectSettingsForDiagnostics({ ...loadGlobalProviderSettings(configDir) });
 }
 
 function readme(input: {
@@ -90,18 +90,33 @@ function readme(input: {
   logFiles: string[];
 }): string {
   return [
-    "Mokun diagnostics bundle",
+    "Mokun diagnostics",
     `Created: ${input.now.toISOString()}`,
     `Log window: ${new Date(input.sinceMs).toISOString()} .. ${input.now.toISOString()}`,
     "",
-    "timeline.log  runtime log lines in time order across the rotated files",
-    `              (${input.entries} entries from ${input.logFiles.join(", ") || "no log files"})`,
-    "system.json   OS, CPU, memory, load, Node versions, diagnostic env flags",
-    "settings.json provider settings with API keys removed",
+    "This file is made to be attached to a public bug report. It holds technical",
+    "facts only, so a developer can see what the app was doing and on what kind",
+    "of machine.",
     "",
-    "API keys, bearer tokens, URL credentials, e-mail addresses and home-folder",
-    "names were replaced before writing. Redaction is pattern based: look through",
-    "the files before sharing them.",
+    "What is inside",
+    `  timeline.log   one line per log entry (${input.entries} from ${input.logFiles.join(", ") || "no log files"}):`,
+    "                 time, process id, module name, a few status words, error codes,",
+    "                 and numbers such as durations, sizes and counts",
+    "  system.json    OS and version, CPU model and core count, memory, load,",
+    "                 Node versions, Mokun build id",
+    "  settings.json  numbers and on/off switches, the chosen provider type and",
+    "                 model ids, and whether an endpoint is local or remote",
+    "",
+    "What is NOT inside",
+    "  your chats, prompts or answers; file and folder names or paths; the text of",
+    "  documents; memories; tool inputs or results; web addresses; account or",
+    "  user names; API keys or tokens; your personal instructions or profile.",
+    "  Log lines are cut down to the parts listed above; the rest of each line",
+    "  is dropped, not hidden.",
+    "",
+    "Safe to share publicly, but have a look first. Open timeline.log and",
+    "settings.json in any text editor. If anything looks personal to you, delete",
+    "that line or send the file privately to hello@mokun.app instead.",
     ""
   ].join("\n");
 }
@@ -142,9 +157,9 @@ export async function exportDiagnosticsBundle(input: ExportDiagnosticsInput): Pr
     ...(input.buildHash ? { buildHash: input.buildHash } : {})
   });
   const files: Array<[string, string]> = [
-    ["timeline.log", redact(renderTimeline(timeline))],
+    ["timeline.log", redact(renderPublicTimeline(timeline.groups))],
     ["system.json", redact(`${JSON.stringify(system, null, 2)}\n`)],
-    ["settings.json", redact(settingsSnapshot(resolveConfigDir(environment), redactor))],
+    ["settings.json", redact(settingsSnapshot(resolveConfigDir(environment)))],
     [
       "README.txt",
       readme({

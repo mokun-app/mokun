@@ -19,6 +19,7 @@ use tokio::sync::Mutex;
 
 pub mod app_update;
 pub mod artifact_export;
+pub mod diagnostics_export;
 pub mod artifact_preview;
 mod audio_input;
 mod browser_pane_files;
@@ -2203,6 +2204,7 @@ pub fn run() {
             save_managed_file_copy,
             artifact_export::save_artifact_export,
             artifact_export::cancel_artifact_export,
+            diagnostics_export::save_diagnostics_export,
             open_selected_path,
             prepare_artifact_preview,
             read_artifact_preview,

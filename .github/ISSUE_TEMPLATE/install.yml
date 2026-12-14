@@ -8,6 +8,8 @@ body:
         Sorry it did not work on the first try. These details help us find the cause fast.
         The Mac app needs **macOS Tahoe 26 or later on Apple Silicon**.
 
+        > **This issue is public, for everyone and for good.** Never paste chat content, file names or contents from your projects, API keys or tokens. For anything private, write to hello@mokun.app.
+
   - type: dropdown
     id: client
     attributes:
@@ -72,16 +74,11 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Runtime log
+      label: Error output or diagnostics
       description: |
-        If the app got far enough to write one:
-        - Mac: `~/Library/Application Support/mokun/logs/runtime.log`
-        - Windows: `%APPDATA%\mokun\logs\runtime.log`
-        - Linux: `~/.config/mokun/logs/runtime.log`
+        If the app opens, attach a diagnostics file instead of a log: Mac **Help → Export Diagnostics…**, Windows / Linux **Settings → Advanced → About → Export Diagnostics…**, or `mokun diagnostics export`. It contains technical facts only, no chats or files; look through it before you share it.
 
-        Built from source: the full output of the command that failed.
-
-        **Read it before pasting.** Remove file paths or names you do not want to share, and never paste API keys.
+        Built from source: the full output of the command that failed. Do not paste your raw `runtime.log`: it can contain file paths and parts of chats.
       render: text
 
   - type: textarea

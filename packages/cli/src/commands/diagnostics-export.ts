@@ -1,6 +1,6 @@
 /**
- * `mokun diagnostics export` — one zip with the runtime log window, host facts
- * and redacted settings, for correlating latency outliers offline. Reads local
+ * `mokun diagnostics export` — one zip with an allowlisted log window, host
+ * facts and a settings summary, safe to attach to a public issue. Reads local
  * files only.
  */
 import path from "node:path";

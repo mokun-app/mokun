@@ -41,6 +41,7 @@ import {
 } from "../infrastructure/tauri/companion-bridge.js";
 import { createTrayBridge, trayBridgeAvailable } from "../infrastructure/tauri/tray-bridge.js";
 import { AdvancedSettingsExtras } from "../features/settings/AdvancedSettingsExtras.js";
+import { DiagnosticsCard } from "../features/settings/DiagnosticsCard.js";
 import { OpenSourceLicensesCard } from "../features/settings/OpenSourceLicenses.js";
 import { LiveDeveloperDiagnostics } from "./LiveDeveloperDiagnostics.js";
 import type { SettingsCategory } from "../features/settings/SettingsView.js";
@@ -228,7 +229,12 @@ export function useSettingsSurface(input: SettingsSurfaceInput): SettingsSurface
         />
       ),
       developers: <LiveDeveloperDiagnostics mode={theme} />,
-      about: <OpenSourceLicensesCard mode={theme} />
+      about: (
+        <>
+          <DiagnosticsCard mode={theme} />
+          <OpenSourceLicensesCard mode={theme} />
+        </>
+      )
     })
   };
 

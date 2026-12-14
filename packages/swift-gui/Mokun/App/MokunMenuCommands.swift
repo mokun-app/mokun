@@ -269,6 +269,14 @@ struct MokunMenuCommands: Commands {
                 appState.dismissModal()
                 appState.isOnboardingPresented = true
             }
+
+            Button("Export Diagnostics…") {
+                MokunDiagnosticsExport.export(api: apiService, appState: appState)
+            }
+
+            Button("Report a Problem…") {
+                MokunDiagnosticsExport.reportProblem()
+            }
         }
     }
 }

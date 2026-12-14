@@ -20,6 +20,7 @@ import { speechModelCatalog } from "../speech/speech-model-files.js";
 import { speechTermsAccepted } from "../speech/speech-terms.js";
 import { serveSpeechModelFile, serveSpeechModelManifest } from "./speech-model-route.js";
 import { receiveDictation, receiveTalkAudio, serveSpeechStream } from "./speech-route.js";
+import { DIAGNOSTICS_EXPORT_PATH, serveDiagnosticsExport } from "./diagnostics-route.js";
 import { BROWSER_PANE_FRAME_PATH, serveBrowserPaneFrame } from "./browser-pane-frame-route.js";
 import { answerIpcActionBody, handleIpcActionRequest, type IpcActionExecutor } from "./ipc-http.js";
 import {
@@ -395,6 +396,8 @@ export class IpcServer {
     } else if (pathname.startsWith("/api/speech/talk/") && req.method === "POST") {
       const tier = identity.kind === "device" ? "companion" : this.clientAuthTier;
       return receiveTalkAudio(this.deps.speech, tier, req, res, pathname);
+    } else if (pathname === DIAGNOSTICS_EXPORT_PATH && req.method === "GET") {
+      return serveDiagnosticsExport(this.deps, identity.kind === "device", res);
     } else if (pathname === BROWSER_PANE_FRAME_PATH && req.method === "GET") {
       return serveBrowserPaneFrame(this.deps, query, res);
     } else {

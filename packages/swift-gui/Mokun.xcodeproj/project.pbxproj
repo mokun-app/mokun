@@ -157,6 +157,7 @@
 		APIACTIONS001 /* Services/MokunAPIService+Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIACTIONS011 /* Services/MokunAPIService+Actions.swift */; };
 		APIATTACH0001 /* Services/MokunAPIService+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIATTACH0011 /* Services/MokunAPIService+Attachments.swift */; };
 		APIBACKUP0001 /* Services/MokunAPIService+Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIBACKUP0011 /* Services/MokunAPIService+Backup.swift */; };
+		APIDIAGN0001 /* Services/MokunAPIService+Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIDIAGN0011 /* Services/MokunAPIService+Diagnostics.swift */; };
 		APICLIENT0001 /* Services/MokunAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = APICLIENT0011 /* Services/MokunAPIClient.swift */; };
 		APILSP000001 /* Services/MokunAPIService+LanguageServers.swift in Sources */ = {isa = PBXBuildFile; fileRef = APILSP000011 /* Services/MokunAPIService+LanguageServers.swift */; };
 		APIMEMORY0001 /* Services/MokunAPIService+Memory.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIMEMORY0011 /* Services/MokunAPIService+Memory.swift */; };
@@ -634,6 +635,7 @@
 		MDTABLEBLK01 /* MarkdownTableBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = MDTABLEBLK02 /* MarkdownTableBlock.swift */; };
 		MEMROWS001 /* MemoryViewRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = MEMROWS011 /* MemoryViewRows.swift */; };
 		MENUCMD00002 /* App/MokunMenuCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = MENUCMD00001 /* App/MokunMenuCommands.swift */; };
+		DIAGEXP0002 /* App/MokunDiagnosticsExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = DIAGEXP0001 /* App/MokunDiagnosticsExport.swift */; };
 		MERMBLCK01 /* MermaidBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = MERMBLCK02 /* MermaidBlock.swift */; };
 		MERMRNDR01 /* MermaidRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = MERMRNDR02 /* MermaidRenderer.swift */; };
 		MERMSVGV01 /* MermaidSVGView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MERMSVGV02 /* MermaidSVGView.swift */; };
@@ -1321,6 +1323,7 @@
 		APIACTIONS011 /* Services/MokunAPIService+Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Actions.swift"; sourceTree = "<group>"; };
 		APIATTACH0011 /* Services/MokunAPIService+Attachments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Attachments.swift"; sourceTree = "<group>"; };
 		APIBACKUP0011 /* Services/MokunAPIService+Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Backup.swift"; sourceTree = "<group>"; };
+		APIDIAGN0011 /* Services/MokunAPIService+Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Diagnostics.swift"; sourceTree = "<group>"; };
 		APICLIENT0011 /* Services/MokunAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/MokunAPIClient.swift; sourceTree = "<group>"; };
 		APILSP000011 /* Services/MokunAPIService+LanguageServers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+LanguageServers.swift"; sourceTree = "<group>"; };
 		APIMEMORY0011 /* Services/MokunAPIService+Memory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Memory.swift"; sourceTree = "<group>"; };
@@ -1795,6 +1798,7 @@
 		MDTABLEBLK02 /* MarkdownTableBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTableBlock.swift; sourceTree = "<group>"; };
 		MEMROWS011 /* MemoryViewRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryViewRows.swift; sourceTree = "<group>"; };
 		MENUCMD00001 /* App/MokunMenuCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunMenuCommands.swift; sourceTree = "<group>"; };
+		DIAGEXP0001 /* App/MokunDiagnosticsExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunDiagnosticsExport.swift; sourceTree = "<group>"; };
 		MERMBLCK02 /* MermaidBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MermaidBlock.swift; sourceTree = "<group>"; };
 		MERMRNDR02 /* MermaidRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MermaidRenderer.swift; sourceTree = "<group>"; };
 		MERMSVGV02 /* MermaidSVGView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MermaidSVGView.swift; sourceTree = "<group>"; };
@@ -2361,6 +2365,7 @@
 				AUXWINRET02 /* App/AuxiliaryWindowRetention.swift */,
 				PREVSUPGRP1 /* PreviewSupport */,
 				MENUCMD00001 /* App/MokunMenuCommands.swift */,
+				DIAGEXP0001 /* App/MokunDiagnosticsExport.swift */,
 				HOTKEYS00001 /* App/MokunHotKeys.swift */,
 				CHATTXTSZ001 /* App/ChatTextSize.swift */,
 				KBCHROME002 /* App/MokunKeyboardChrome.swift */,
@@ -2524,6 +2529,7 @@
 				M2A05X /* Services/HostTimeZoneHeader.swift */,
 				CRA0001B /* Services/ChatRuntimeAgents.swift */,
 				APIBACKUP0011 /* Services/MokunAPIService+Backup.swift */,
+				APIDIAGN0011 /* Services/MokunAPIService+Diagnostics.swift */,
 				APILSP000011 /* Services/MokunAPIService+LanguageServers.swift */,
 				APISTATE0011 /* Services/MokunAPIService+State.swift */,
 				APIACTIONS011 /* Services/MokunAPIService+Actions.swift */,
@@ -3954,6 +3960,7 @@
 				HITLNOTIF01 /* App/MokunUserNotification.swift in Sources */,
 				AUXWINRET01 /* App/AuxiliaryWindowRetention.swift in Sources */,
 				MENUCMD00002 /* App/MokunMenuCommands.swift in Sources */,
+				DIAGEXP0002 /* App/MokunDiagnosticsExport.swift in Sources */,
 				HOTKEYS00002 /* App/MokunHotKeys.swift in Sources */,
 				CHATTXTSZ002 /* App/ChatTextSize.swift in Sources */,
 				KBCHROME001 /* App/MokunKeyboardChrome.swift in Sources */,
@@ -4055,6 +4062,7 @@
 				PRVR64B8C390 /* Services/MokunAPIService+Providers.swift in Sources */,
 				CGPTSERVC01 /* Services/MokunAPIService+ChatgptPlan.swift in Sources */,
 				APIBACKUP0001 /* Services/MokunAPIService+Backup.swift in Sources */,
+				APIDIAGN0001 /* Services/MokunAPIService+Diagnostics.swift in Sources */,
 				APILSP000001 /* Services/MokunAPIService+LanguageServers.swift in Sources */,
 				APISTATE0001 /* Services/MokunAPIService+State.swift in Sources */,
 				APIACTIONS001 /* Services/MokunAPIService+Actions.swift in Sources */,
