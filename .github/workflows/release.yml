@@ -80,6 +80,9 @@ jobs:
         {"name":"windows-arm64","os":"windows-11-arm","target":"aarch64-pc-windows-msvc","bundles":"setup"}]
       build: ${{ needs.plan.outputs.build }}
       release: true
+    # A called workflow sees no secret the caller does not hand on, not even
+    # those of the environment its job runs in.
+    secrets: inherit
 
   macos:
     name: macOS signed disk image
@@ -87,6 +90,7 @@ jobs:
     uses: ./.github/workflows/build-macos-app.yml
     with:
       release: true
+    secrets: inherit
 
   extension:
     name: Browser extension
