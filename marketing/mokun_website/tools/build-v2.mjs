@@ -24,6 +24,9 @@ const pageUrl = `${SITE_URL}v2/`;
  */
 const CACHE = { start: 8000, grow: 1200, rate: 680, turns: 40, shown: 30 };
 
+/** Signal, Wi-Fi and battery for the drawn iPhone's status bar. */
+const STATUS_ICONS = `<svg class="iphone__icons" viewBox="0 0 66 12" fill="currentColor"><rect x="0" y="8" width="3.2" height="4" rx="0.8" /><rect x="4.6" y="6" width="3.2" height="6" rx="0.8" /><rect x="9.2" y="3.6" width="3.2" height="8.4" rx="0.8" /><rect x="13.8" y="1" width="3.2" height="11" rx="0.8" /><path d="M29 2.2c2.9 0 5.5 1.1 7.5 3l-1.5 1.6a8.6 8.6 0 0 0-12 0l-1.5-1.6c2-1.9 4.6-3 7.5-3Zm0 4c1.8 0 3.4.7 4.6 1.9l-1.6 1.6a4.2 4.2 0 0 0-6 0l-1.6-1.6A6.4 6.4 0 0 1 29 6.2Zm0 4 1.7 1.8L29 13.7 27.3 12Z" /><rect x="42.5" y="1.5" width="20" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-opacity="0.45" /><rect x="44.5" y="3.5" width="16" height="5" rx="1.3" /><rect x="63.6" y="4.4" width="1.7" height="3.2" rx="0.8" fill-opacity="0.45" /></svg>`;
+
 const esc = (text) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -155,10 +158,10 @@ async function render() {
   const ways = [];
   for (const [shot, label, alt, soon] of c.ways.items) {
     const picture = await screen(shot, alt);
-    // The phone sits in a drawn iPhone: dark bezel, rounded screen, the island on top.
+    // The phone screen sits in a drawn iPhone, with the status bar the capture leaves out.
     const frame =
       shot === "phone-chat"
-        ? `<div class="iphone"><span class="iphone__island" aria-hidden="true"></span>${picture}</div>`
+        ? `<div class="iphone__box"><div class="iphone"><div class="iphone__screen"><div class="iphone__status" aria-hidden="true"><span>9:41</span><i class="iphone__island"></i>${STATUS_ICONS}</div>${picture}</div></div></div>`
         : `<div class="way__pic">${picture}</div>`;
     ways.push(
       `<figure class="way way--${shot} rise">${frame}<figcaption>${label}${soon ? ` <span class="soon">${c.ways.soon}</span>` : ""}</figcaption></figure>`
