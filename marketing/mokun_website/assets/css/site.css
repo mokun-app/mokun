@@ -319,16 +319,18 @@ code {
   padding: 10px max(20px, (100% - 1200px) / 2);
   color: var(--on-hero);
   background: var(--hero);
-  border-bottom: 2px solid transparent;
+  /* The rule hangs below the bar instead of taking 2 px of it, so the row stays centred
+     in what you see, with or without the rule. */
+  box-shadow: 0 2px 0 transparent;
   transition:
     background-color 0.25s,
-    border-color 0.25s;
+    box-shadow 0.25s;
 }
 .top[data-scrolled] .top__bar,
 .page--plain .top__bar {
   color: var(--ink);
   background: var(--ground);
-  border-bottom-color: var(--line-color);
+  box-shadow: 0 2px 0 var(--line-color);
 }
 .brand {
   display: inline-flex;
@@ -346,7 +348,8 @@ code {
   display: block;
   width: 74px;
   height: 20px;
-  margin-top: 3px;
+  /* Optical: the lowercase letters, not the k's ascender, line up with the links. */
+  margin-top: 1px;
   background: currentColor;
   -webkit-mask: url("../img/hand/wordmark.svg") left center / contain no-repeat;
   mask: url("../img/hand/wordmark.svg") left center / contain no-repeat;
@@ -401,9 +404,28 @@ code {
   width: 20px;
   height: 20px;
 }
+/* Narrow screens: the links move to a second row under the brand and the button. */
 @media (max-width: 900px) {
+  html {
+    scroll-padding-top: 118px;
+  }
+  .top__bar {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding-bottom: 6px;
+  }
   .top__links {
-    display: none;
+    order: 1;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .top__links a {
+    flex: none;
+    padding: 6px 10px;
+    font-size: 14px;
   }
 }
 @media (max-width: 420px) {
