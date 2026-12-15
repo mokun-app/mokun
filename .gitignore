@@ -22,6 +22,7 @@ coverage/
 *~
 .DS_Store
 .claude
+.kiro/
 xcuserdata/
 *.xcuserstate
 DerivedData/
