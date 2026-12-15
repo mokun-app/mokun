@@ -1,4 +1,4 @@
-# Dependabot version updates: weekly, grouped, majors on their own.
+# Dependabot version updates: monthly, grouped, majors on their own.
 #
 # Why these settings (see docs/Development.md "Security Audit" and AGENTS.md):
 # - Direct dependencies are pinned to exact versions (`deps:open-range:ratchet`),
@@ -12,8 +12,12 @@
 # - scripts/bundle-dep-pin.json (Node archive + sha256) and .nvmrc move only
 #   through `node scripts/update-node-pin.mjs`; Dependabot does not read them.
 # - Minor and patch updates form one PR per ecosystem; majors are one PR each.
+# - Monthly is one fixed date for ordinary updates. Security updates do not wait for
+#   it, and the Security Audit workflow checks every night.
 # - Packages that only work at matching versions form a group of their own, so one
 #   that needs work does not hold up the ordinary minor and patch updates.
+#   The collecting group excludes them by name: Dependabot otherwise prefers it over
+#   a group that matches by wildcard.
 # - `ignore` holds back what cannot move on its own; each entry says what it
 #   waits for. Every entry names `update-types`: those cover version updates
 #   only, so a security update is proposed for a held package as well.
@@ -23,8 +27,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "05:00"
       timezone: Europe/Berlin
     open-pull-requests-limit: 10
@@ -47,6 +50,16 @@ updates:
         patterns: ["eslint", "@eslint/*", "typescript-eslint", "prettier"]
         update-types: [minor, patch]
       npm-minor-patch:
+        patterns: ["*"]
+        exclude-patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@tauri-apps/*"
+          - "playwright"
+          - "eslint"
+          - "@eslint/*"
+          - "typescript-eslint"
+          - "prettier"
         update-types: [minor, patch]
     ignore:
       # Follows the Node release the app ships.
@@ -76,8 +89,7 @@ updates:
   - package-ecosystem: cargo
     directory: /apps/tauri-gui/src-tauri
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "05:00"
       timezone: Europe/Berlin
     open-pull-requests-limit: 10
@@ -89,6 +101,8 @@ updates:
       tauri:
         patterns: ["tauri", "tauri-*"]
       cargo-minor-patch:
+        patterns: ["*"]
+        exclude-patterns: ["tauri", "tauri-*"]
         update-types: [minor, patch]
     ignore:
       # Tauri, wry or the keyring store bring these too. They stay at that version,
@@ -127,8 +141,7 @@ updates:
   - package-ecosystem: cargo
     directory: /apps/tauri-gui/installer
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "05:00"
       timezone: Europe/Berlin
     open-pull-requests-limit: 10
@@ -157,8 +170,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "05:00"
       timezone: Europe/Berlin
     open-pull-requests-limit: 10
