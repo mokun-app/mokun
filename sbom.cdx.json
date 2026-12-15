@@ -36869,11 +36869,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/i18next@26.4.3",
+      "bom-ref": "pkg:npm/i18next@27.2.12",
       "name": "i18next",
-      "version": "26.4.3",
+      "version": "27.2.12",
       "scope": "required",
-      "purl": "pkg:npm/i18next@26.4.3",
+      "purl": "pkg:npm/i18next@27.2.12",
       "licenses": [
         {
           "license": {

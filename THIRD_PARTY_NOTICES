@@ -1183,7 +1183,7 @@ http-errors 2.0.1 - MIT
 https 1.0.0 - ISC  (text: missing)
 human-signals 2.1.0 - Apache-2.0
 human-signals 8.0.1 - Apache-2.0
-i18next 26.4.3 - MIT
+i18next 27.2.12 - MIT
 iconv-lite 0.6.3 - MIT
 iconv-lite 0.7.3 - MIT
 idb-keyval 6.3.0 - Apache-2.0
@@ -56718,7 +56718,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: i18next 26.4.3 (LICENSE)
+Applies to: i18next 27.2.12 (LICENSE)
 
 The MIT License (MIT)
 
