@@ -1,7 +1,8 @@
-# CodeQL code scanning: the languages and the default query suite of GitHub's
-# default setup, as a workflow because Swift needs its own build command.
-# Default setup cannot pass -skipPackagePluginValidation, so its xcodebuild
-# stops at SwiftTerm's build-tool plugin and only MokunGUIKit gets scanned.
+# CodeQL code scanning: the default query suite of GitHub's default setup.
+#
+# Swift is left out. Its scan has to compile the Mac app under CodeQL's tracer,
+# and GitHub's hosted Macs (7 GB arm64, 14 GB Intel) stopped responding after
+# about 90 minutes of that build.
 #
 # Default setup must stay off (Settings → Code security → Code scanning):
 # GitHub rejects the uploads of this workflow while it is on.
@@ -23,8 +24,8 @@ permissions:
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ matrix.timeout }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
       contents: read
       security-events: write
@@ -37,12 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { language: actions, build-mode: none, runner: ubuntu-24.04, timeout: 30 }
-          - { language: javascript-typescript, build-mode: none, runner: ubuntu-24.04, timeout: 60 }
-          - { language: python, build-mode: none, runner: ubuntu-24.04, timeout: 30 }
-          - { language: rust, build-mode: none, runner: ubuntu-24.04, timeout: 60 }
-          - { language: swift, build-mode: manual, runner: macos-26, timeout: 120 }
+        language: [actions, javascript-typescript, python, rust]
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -53,33 +49,7 @@ jobs:
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
-
-      # The app compiles without the bundled runtime (bundle-runtime.sh), so
-      # the scan needs neither npm ci nor that 1 GB of resources. CodeQL's
-      # tracer starts xcodebuild as an Intel process, to which "My Mac" is an
-      # Intel Mac that cannot run an arm64-only app: hence the generic
-      # destination, with the packages held to arm64 as well. The last three
-      # settings are the ones CodeQL's own Xcode autobuild passes: a cached or
-      # in-process compile is invisible to its tracer.
-      - name: Build Mokun.app
-        if: matrix.language == 'swift'
-        working-directory: packages/swift-gui
-        run: |
-          xcodebuild \
-            -project Mokun.xcodeproj \
-            -scheme Mokun \
-            -configuration Debug \
-            -destination 'generic/platform=macOS' \
-            -derivedDataPath "$RUNNER_TEMP/mokun-derived-data" \
-            -skipPackagePluginValidation \
-            ARCHS=arm64 \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            COMPILATION_CACHE_ENABLE_CACHING=NO \
-            SWIFT_ENABLE_COMPILE_CACHE=NO \
-            SWIFT_USE_INTEGRATED_DRIVER=NO \
-            build
+          build-mode: none
 
       - name: Analyze
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
