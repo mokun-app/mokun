@@ -56,9 +56,12 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
 
       # The app compiles without the bundled runtime (bundle-runtime.sh), so
-      # the scan needs neither npm ci nor that 1 GB of resources. The last
-      # three settings are the ones CodeQL's own Xcode autobuild passes: a
-      # cached or in-process compile is invisible to its tracer.
+      # the scan needs neither npm ci nor that 1 GB of resources. CodeQL's
+      # tracer starts xcodebuild as an Intel process, to which "My Mac" is an
+      # Intel Mac that cannot run an arm64-only app: hence the generic
+      # destination, with the packages held to arm64 as well. The last three
+      # settings are the ones CodeQL's own Xcode autobuild passes: a cached or
+      # in-process compile is invisible to its tracer.
       - name: Build Mokun.app
         if: matrix.language == 'swift'
         working-directory: packages/swift-gui
@@ -67,9 +70,10 @@ jobs:
             -project Mokun.xcodeproj \
             -scheme Mokun \
             -configuration Debug \
-            -destination 'platform=macOS' \
+            -destination 'generic/platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/mokun-derived-data" \
             -skipPackagePluginValidation \
+            ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             COMPILATION_CACHE_ENABLE_CACHING=NO \
