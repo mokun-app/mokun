@@ -291,6 +291,23 @@ describe("detection and failure", () => {
     );
   });
 
+  it("counts a broken file of an archive and reads the rest", () => {
+    const dir = makeTempDir();
+    const target = path.join(dir, "export.zip");
+    fs.writeFileSync(
+      target,
+      zipSync({
+        "Conversations\\conversations-000.json": strToU8(JSON.stringify([branchedChatgpt("c1")])),
+        "Conversations/conversations-001.json": strToU8('[{"mapping": '),
+        "__MACOSX/._conversations-000.json": strToU8("not json"),
+        "Conversations/photo.dat": new Uint8Array(64)
+      })
+    );
+    const bundle = readImport({ kind: "paths", paths: [target] });
+    expect(bundle.conversations.map((c) => c.id)).toEqual(["c1"]);
+    expect(bundle.skipped).toBe(1);
+  });
+
   it("reads a pasted list with the app the client named", () => {
     const bundle = readImport({ kind: "paste", text: "- Mara likes tea", app: "gemini" });
     expect(bundle.app).toBe("gemini");

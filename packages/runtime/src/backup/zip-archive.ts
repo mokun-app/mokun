@@ -4,6 +4,7 @@
  * of regular files; reading validates the central directory first (names,
  * entry kinds, counts, declared sizes) and only then extracts, counting the
  * bytes it really writes so a lying header cannot expand past the cap.
+ * `openZipEntries` reads single entries into memory instead, at any archive size.
  */
 
 import {
@@ -20,6 +21,7 @@ import {
   writeSync
 } from "node:fs";
 import path from "node:path";
+import { inflateRawSync } from "node:zlib";
 
 import { isPathInside } from "@mokun/core";
 import { Unzip, UnzipInflate, Zip, ZipDeflate, ZipPassThrough, type UnzipFile } from "fflate";
@@ -47,6 +49,10 @@ const ZIP64_EOCD_SIGNATURE = 0x06064b50;
 /** @provenance external */
 const CENTRAL_SIGNATURE = 0x02014b50;
 /** @provenance external */
+const LOCAL_SIGNATURE = 0x04034b50;
+/** @provenance external fixed part of a local header, before the name and extra field */
+const LOCAL_HEADER_BYTES = 30;
+/** @provenance external */
 const SENTINEL_16 = 0xffff;
 /** @provenance external */
 const SENTINEL_32 = 0xffffffff;
@@ -71,6 +77,18 @@ export interface ZipEntryInfo {
   directory: boolean;
   size: number;
   executable: boolean;
+}
+
+/** Where an entry's data sits in the archive. */
+interface ZipEntryData {
+  compressedSize: number;
+  headerOffset: number;
+  deflated: boolean;
+}
+
+interface DirectoryEntry {
+  entry: ZipEntryInfo;
+  data: ZipEntryData;
 }
 
 function fail(message: string): never {
@@ -122,26 +140,32 @@ function locateDirectory(fd: number, fileSize: number): DirectoryLocation {
   };
 }
 
-/** The 64-bit size fields a header defers to its zip64 extra block, in spec order. */
-function zip64Sizes(extra: Buffer, wantSize: boolean): number | undefined {
+/**
+ * `fields` (size, compressed size, header offset) with each one the header
+ * deferred read from its zip64 extra block, which lists only those, in that order.
+ */
+function withZip64(extra: Buffer, fields: [number, number, number]): [number, number, number] {
   let at = 0;
-  while (at + 4 <= extra.length) {
-    const id = extra.readUInt16LE(at);
-    const length = extra.readUInt16LE(at + 2);
-    if (id === 0x0001 && wantSize && length >= 8) return Number(extra.readBigUInt64LE(at + 4));
-    at += 4 + length;
+  while (at + 4 <= extra.length && extra.readUInt16LE(at) !== 0x0001) {
+    at += 4 + extra.readUInt16LE(at + 2);
   }
-  return undefined;
+  if (at + 4 > extra.length) return fields;
+  const end = Math.min(extra.length, at + 4 + extra.readUInt16LE(at + 2));
+  let next = at + 4;
+  return fields.map((value) => {
+    if (value !== SENTINEL_32 || next + 8 > end) return value;
+    next += 8;
+    return Number(extra.readBigUInt64LE(next - 8));
+  }) as [number, number, number];
 }
 
-function entryFromHeader(directory: Buffer, at: number): { entry: ZipEntryInfo; next: number } {
+function entryFromHeader(directory: Buffer, at: number): DirectoryEntry & { next: number } {
   if (at + 46 > directory.length || directory.readUInt32LE(at) !== CENTRAL_SIGNATURE) {
     fail("the directory is malformed");
   }
   const host = directory.readUInt8(at + 5);
   const flags = directory.readUInt16LE(at + 8);
   const method = directory.readUInt16LE(at + 10);
-  let size = directory.readUInt32LE(at + 24);
   const nameLength = directory.readUInt16LE(at + 28);
   const extraLength = directory.readUInt16LE(at + 30);
   const commentLength = directory.readUInt16LE(at + 32);
@@ -150,9 +174,14 @@ function entryFromHeader(directory: Buffer, at: number): { entry: ZipEntryInfo; 
   const next = nameEnd + extraLength + commentLength;
   if (next > directory.length) fail("the directory is malformed");
   const name = directory.toString("utf8", at + 46, nameEnd);
-  if (size === SENTINEL_32) {
-    size = zip64Sizes(directory.subarray(nameEnd, nameEnd + extraLength), true) ?? size;
-  }
+  const [size, compressedSize, headerOffset] = withZip64(
+    directory.subarray(nameEnd, nameEnd + extraLength),
+    [
+      directory.readUInt32LE(at + 24),
+      directory.readUInt32LE(at + 20),
+      directory.readUInt32LE(at + 42)
+    ]
+  );
   if (flags & 1) fail(`${name} is encrypted`);
   if (method !== 0 && method !== 8) fail(`${name} uses an unsupported compression method`);
   const mode = host === UNIX_HOST ? (attrs >>> 16) & S_IFMT : 0;
@@ -168,6 +197,7 @@ function entryFromHeader(directory: Buffer, at: number): { entry: ZipEntryInfo; 
       size,
       executable: host === UNIX_HOST && ((attrs >>> 16) & 0o100) !== 0
     },
+    data: { compressedSize, headerOffset, deflated: method === 8 },
     next
   };
 }
@@ -181,32 +211,72 @@ function checkName(name: string, seen: Set<string>): void {
   seen.add(bare);
 }
 
-/** Every entry of the central directory, validated: nothing has been written when this throws. */
-export function readZipDirectory(archivePath: string, limits: ZipLimits): ZipEntryInfo[] {
+function listEntries(archivePath: string, maxEntries: number): DirectoryEntry[] {
   const fd = openSync(archivePath, "r");
   try {
     const fileSize = fstatSync(fd).size;
     const location = locateDirectory(fd, fileSize);
-    if (location.count > limits.maxEntries) {
-      fail(`it lists more than ${limits.maxEntries} entries`);
-    }
+    if (location.count > maxEntries) fail(`it lists more than ${maxEntries} entries`);
     if (location.offset + location.size > fileSize) fail("the directory is malformed");
     const directory = readExact(fd, location.size, location.offset);
-    const entries: ZipEntryInfo[] = [];
-    const seen = new Set<string>();
-    let declared = 0;
+    const entries: DirectoryEntry[] = [];
     for (let at = 0, i = 0; i < location.count; i += 1) {
-      const { entry, next } = entryFromHeader(directory, at);
-      checkName(entry.name, seen);
-      declared += entry.size;
-      if (declared > limits.maxExpandedBytes) fail("it expands beyond the size limit");
-      entries.push(entry);
+      const { entry, data, next } = entryFromHeader(directory, at);
+      entries.push({ entry, data });
       at = next;
     }
     return entries;
   } finally {
     closeSync(fd);
   }
+}
+
+/** Every entry of the central directory, validated: nothing has been written when this throws. */
+export function readZipDirectory(archivePath: string, limits: ZipLimits): ZipEntryInfo[] {
+  const entries = listEntries(archivePath, limits.maxEntries).map(({ entry }) => entry);
+  const seen = new Set<string>();
+  let declared = 0;
+  for (const entry of entries) {
+    checkName(entry.name, seen);
+    declared += entry.size;
+    if (declared > limits.maxExpandedBytes) fail("it expands beyond the size limit");
+  }
+  return entries;
+}
+
+function readEntry(archivePath: string, { entry, data }: DirectoryEntry): Buffer {
+  if (entry.size === 0) return Buffer.alloc(0);
+  const fd = openSync(archivePath, "r");
+  try {
+    const header = readExact(fd, LOCAL_HEADER_BYTES, data.headerOffset);
+    if (header.readUInt32LE(0) !== LOCAL_SIGNATURE) fail(`${entry.name} has no data`);
+    const start =
+      data.headerOffset + LOCAL_HEADER_BYTES + header.readUInt16LE(26) + header.readUInt16LE(28);
+    if (start + data.compressedSize > fstatSync(fd).size) fail("the file ends early");
+    const stored = readExact(fd, data.compressedSize, start);
+    const bytes = data.deflated ? inflateRawSync(stored, { maxOutputLength: entry.size }) : stored;
+    if (bytes.length !== entry.size) fail(`${entry.name} does not have its declared size`);
+    return bytes;
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/**
+ * The files of an archive, each read into memory only when asked for, so the
+ * archive itself may be of any size. The names are the archive's own and
+ * unchecked: never use one as a path to write to.
+ */
+export function openZipEntries(
+  archivePath: string
+): Array<{ name: string; size: number; read: () => Buffer }> {
+  return listEntries(archivePath, ARCHIVE_MAX_ENTRIES)
+    .filter(({ entry }) => !entry.directory)
+    .map((listed) => ({
+      name: listed.entry.name,
+      size: listed.entry.size,
+      read: () => readEntry(archivePath, listed)
+    }));
 }
 
 interface ExtractState {

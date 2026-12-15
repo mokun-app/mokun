@@ -4,7 +4,7 @@
  */
 import { readChatgptExport } from "./chatgpt-export.js";
 import { readClaudeExport } from "./claude-export.js";
-import { detectFormat } from "./detect-format.js";
+import { detectFormat, type SniffedFile } from "./detect-format.js";
 import {
   emptyBundle,
   type ImportApp,
@@ -27,6 +27,11 @@ export class ImportReadError extends Error {
     super(code === "unreadable" ? "The selected files could not be read" : "Unrecognized export");
     this.name = "ImportReadError";
   }
+}
+
+/** A JSON file that did not parse; macOS puts `._name` companions that never do into its archives. */
+function isBrokenJson({ file, value }: SniffedFile): boolean {
+  return value === undefined && file.base.endsWith(".json") && !file.base.startsWith("._");
 }
 
 function dedupe(conversations: ImportedConversation[]): ImportedConversation[] {
@@ -57,7 +62,7 @@ export function readImport(source: ImportSource): ImportBundle {
   const read = detected.app ? readers[detected.app] : undefined;
   if (!read) throw new ImportReadError("unrecognized");
   const bundle = read(detected.files);
-  bundle.skipped += unreadable;
+  bundle.skipped += unreadable + detected.files.filter(isBrokenJson).length;
   bundle.conversations = dedupe(bundle.conversations);
   for (const project of bundle.projects) project.conversations = dedupe(project.conversations);
   return bundle;
