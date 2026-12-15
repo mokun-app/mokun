@@ -25,7 +25,8 @@ paired with Mokun on a Mac, so the review notes point to the step-by-step guide 
 
 ## Pricing and Availability
 
-Free, all countries and regions.
+Free, all countries and regions except China mainland, which asks AI apps for a security assessment
+and an AIGC filing. Not offered for Apple silicon Macs: the Mac has its own app.
 
 ## App Privacy
 
@@ -47,13 +48,15 @@ ask per build.
 
 ## Age rating
 
-Answer the questionnaire as the app is: no violence, sexual content, gambling, contests or medical
-content of its own; it has no web browser of its own for open browsing (the browser pane shows the
-Mac's agent browser). It **does** include an AI chat that can produce arbitrary text: answer the
-questions about AI assistants / user-generated or unrestricted content with Yes where they apply.
-Expect 13+ or higher; take what the questionnaire gives.
+Answered 2026-12: 16+. Unrestricted Web Access is **Yes**, because the browser view has an address
+bar that opens any page on the Mac's browser. An AI chat can touch any topic when asked, so
+profanity, horror, alcohol and drug references, medical information, mature themes, cartoon violence
+and weapons are Infrequent; sexual content, realistic violence, gambling, contests and loot boxes are
+None or No. No parental controls, age assurance, user-to-user chat, location sharing or ads.
 
-## Version 1.0 — store page
+## Version — store page
+
+The version has to equal the build's (`MARKETING_VERSION`).
 
 **Promotional text (170)**
 
@@ -93,12 +96,12 @@ Mokun is free and open source under the Apache 2.0 license.
 ai agent,local ai,llm,chatbot,assistant,offline,mac,coding,voice,dictation,automation,open source
 ```
 
-| Field              | Value                                  |
-| ------------------ | -------------------------------------- |
-| Support URL        | `https://mokun.app`                    |
-| Marketing URL      | `https://mokun.app`                    |
-| Copyright          | `2026 Nikias Herzhauser`               |
-| Screenshots (6.9") | `store/screenshots/*.png`, 1320 × 2868 |
+| Field         | Value                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Support URL   | `https://mokun.app`                                                                                                                  |
+| Marketing URL | `https://mokun.app`                                                                                                                  |
+| Copyright     | `2026 Nikias Herzhauser`                                                                                                             |
+| Screenshots   | required: `store/screenshots/6.3-inch` (1206 × 2622); optional: `6.9-inch` (1320 × 2868), both under View All Sizes in Media Manager |
 
 ## App Review Information
 
@@ -108,7 +111,8 @@ ai agent,local ai,llm,chatbot,assistant,offline,mac,coding,voice,dictation,autom
 | Contact          | name, phone, `hello@mokun.app`                           |
 | Attachment       | optional: a short screen recording of pairing and a chat |
 
-**Notes** (replace `<TEST KEY>` and `<PROVIDER>` before pasting; the key goes only here):
+**Notes** (the OpenRouter test key goes only here; give it a credit limit and delete it after the
+review):
 
 ```text
 Mokun for iPhone is a companion to the free Mokun app on a Mac. The Mac does the work; the phone shows and continues its chats. No account is needed anywhere.
@@ -117,7 +121,8 @@ Step-by-step test guide (about 10 minutes): https://mokun.app/app-review.html
 
 In short:
 1. Install Mokun on a Mac with Apple silicon (macOS 26) from https://github.com/mokun-app/mokun/releases/latest
-2. In the Mac's first-start setup, choose "Show all providers", pick <PROVIDER> and paste this test key: <TEST KEY>
+2. In the Mac's first-start setup, on "Choose who does the thinking", click "Add key" next to OpenRouter, paste the test key below, click "Fetch models", tick deepseek/deepseek-v4.1-flash and save.
+   Test key: <PASTE TEST KEY HERE>
 3. On the Mac: Settings > iOS Companion > turn on "Allow iOS companion" and "Allow connections from other devices". A pairing QR code appears.
 4. On the iPhone (same Wi-Fi): tap + (Add computer) > Scan pairing QR, allow camera and local network, tap Pair.
 5. Open a chat, send a message, try dictation.
@@ -161,3 +166,7 @@ MOKUN FOR IPHONE — LICENSE AGREEMENT
 The restrictions are those of `packages/runtime/src/agent/presentation/display-catalog/speech-terms-en.ts`
 (Attachment A of the OpenRAIL-M licence); keep both in step. Have someone with legal background read
 section 1–3 once.
+
+## Upload a build
+
+`packages/ios-gui/scripts/app-store-upload.sh` archives, checks and uploads; it does not submit.

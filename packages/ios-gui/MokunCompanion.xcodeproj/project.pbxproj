@@ -363,6 +363,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Mokun;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the pairing QR code shown in Mokun on your Mac.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Mokun Companion connects to the Mokun runtime on your Mac over your local network or Tailscale.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone is used for voice dictation into the chat and for talking with Mokun out loud.";
@@ -394,6 +395,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Mokun;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the pairing QR code shown in Mokun on your Mac.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Mokun Companion connects to the Mokun runtime on your Mac over your local network or Tailscale.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone is used for voice dictation into the chat and for talking with Mokun out loud.";
