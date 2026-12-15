@@ -28,6 +28,7 @@ use tauri::{AppHandle, Manager, State};
 use tokio::sync::Mutex;
 
 use crate::companion_admin::{self, AdminTarget, PairedDevice, PairingOffer};
+use crate::companion_answer::Answered;
 use crate::recent_workspaces::{ensure_chat_workspace, mokun_data_root};
 use crate::sidecar::{spawn_companion, CompanionBind, RuntimeProcess, SidecarEnv, SidecarPaths};
 
@@ -330,10 +331,10 @@ struct Live {
     bind: Option<CompanionBind>,
     /// Per-start admin token from the ready line; never leaves this process.
     token: Option<String>,
-    pairing: Option<PairingOffer>,
-    devices: Vec<PairedDevice>,
+    pairing: Answered<Option<PairingOffer>>,
+    devices: Answered<Vec<PairedDevice>>,
     /// What the runtime reported last; unknown until it answered (it allows them by default).
-    allow_code_chats: Option<bool>,
+    allow_code_chats: Answered<Option<bool>>,
     error: Option<String>,
 }
 
@@ -436,6 +437,7 @@ impl CompanionManager {
         // A loopback URL is useless to a phone: no code for it.
         let pairing = live
             .pairing
+            .get()
             .as_ref()
             .filter(|_| running && live.bind == Some(CompanionBind::AllInterfaces))
             .and_then(|offer| pairing_status(offer, now_ms()));
@@ -452,11 +454,11 @@ impl CompanionManager {
             endpoints,
             pairing,
             devices: if running {
-                live.devices.clone()
+                live.devices.get().clone()
             } else {
                 Vec::new()
             },
-            allow_code_chats: live.allow_code_chats.unwrap_or(true),
+            allow_code_chats: live.allow_code_chats.get().unwrap_or(true),
             error: live.error.clone(),
             recent: if running {
                 current_config_dir()
@@ -483,6 +485,10 @@ impl CompanionManager {
     }
 
     pub async fn refresh_devices(&self) {
+        let (devices_asked, code_chats_asked) = {
+            let live = self.live();
+            (live.devices.ask(), live.allow_code_chats.ask())
+        };
         let Ok((port, token, fingerprint)) = self.admin_session() else {
             return;
         };
@@ -492,11 +498,14 @@ impl CompanionManager {
             fingerprint: &fingerprint,
         };
         match companion_admin::list_devices(&target).await {
-            Ok(devices) => self.live().devices = devices,
+            Ok(devices) => self.live().devices.settle(devices_asked, devices),
             Err(error) => eprintln!("[companion] device list failed: {error}"),
         }
         match companion_admin::allow_code_chats(&target).await {
-            Ok(allow) => self.live().allow_code_chats = Some(allow),
+            Ok(allow) => {
+                let mut live = self.live();
+                live.allow_code_chats.settle(code_chats_asked, Some(allow));
+            }
             Err(error) => eprintln!("[companion] code chat setting failed: {error}"),
         }
     }
@@ -510,12 +519,15 @@ impl CompanionManager {
             fingerprint: &fingerprint,
         };
         let held = companion_admin::set_allow_code_chats(&target, allow).await?;
-        self.live().allow_code_chats = Some(held);
+        self.live()
+            .allow_code_chats
+            .change(|allow_code_chats| *allow_code_chats = Some(held));
         Ok(())
     }
 
     /// A fresh one-time code for the first address a phone can reach.
     pub async fn new_pairing(&self) -> Result<(), String> {
+        let asked = self.live().pairing.supersede();
         let (port, token, fingerprint) = self.admin_session()?;
         let origin = {
             let live = self.live();
@@ -539,7 +551,7 @@ impl CompanionManager {
             fingerprint: &fingerprint,
         };
         let offer = companion_admin::new_pairing(&target, &origin).await?;
-        self.live().pairing = Some(offer);
+        self.live().pairing.settle(asked, Some(offer));
         Ok(())
     }
 
@@ -561,14 +573,22 @@ impl CompanionManager {
         };
         for id in ids {
             companion_admin::revoke_device(&target, &id).await?;
+            self.forget_device(&id);
         }
         self.refresh_devices().await;
         Ok(())
     }
 
+    fn forget_device(&self, id: &str) {
+        self.live()
+            .devices
+            .change(|devices| devices.retain(|device| device.id != id));
+    }
+
     pub fn pairing_link(&self) -> Result<String, String> {
         let live = self.live();
         live.pairing
+            .get()
             .as_ref()
             .filter(|offer| offer.expires_at > now_ms())
             .map(|offer| offer.link.clone())
@@ -801,5 +821,74 @@ mod phase_tests {
             ..Live::default()
         };
         assert!(manager.is_active());
+    }
+
+    fn phone(id: &str) -> PairedDevice {
+        PairedDevice {
+            id: id.to_owned(),
+            name: format!("Phone {id}"),
+            created_at: 1.0,
+            last_seen_at: None,
+        }
+    }
+
+    fn offer(link: &str) -> PairingOffer {
+        PairingOffer {
+            link: link.to_owned(),
+            expires_at: 1.0,
+        }
+    }
+
+    #[test]
+    fn a_device_list_asked_for_before_a_revocation_is_dropped() {
+        let manager = CompanionManager::default();
+        let first = manager.live().devices.ask();
+        manager
+            .live()
+            .devices
+            .settle(first, vec![phone("a"), phone("b")]);
+
+        let late = manager.live().devices.ask();
+        manager.forget_device("a");
+        manager
+            .live()
+            .devices
+            .settle(late, vec![phone("a"), phone("b")]);
+        assert_eq!(*manager.live().devices.get(), [phone("b")]);
+
+        let fresh = manager.live().devices.ask();
+        manager.live().devices.settle(fresh, vec![phone("c")]);
+        assert_eq!(*manager.live().devices.get(), [phone("c")]);
+    }
+
+    #[test]
+    fn only_the_newest_pairing_request_is_shown() {
+        let manager = CompanionManager::default();
+        let first = manager.live().pairing.supersede();
+        let second = manager.live().pairing.supersede();
+        manager.live().pairing.settle(second, Some(offer("new")));
+        manager.live().pairing.settle(first, Some(offer("old")));
+        assert_eq!(*manager.live().pairing.get(), Some(offer("new")));
+    }
+
+    #[test]
+    fn answers_of_a_stopped_companion_never_reach_the_next_one() {
+        let manager = CompanionManager::default();
+        let (devices, pairing, code_chats) = {
+            let mut live = manager.live();
+            (
+                live.devices.ask(),
+                live.pairing.supersede(),
+                live.allow_code_chats.ask(),
+            )
+        };
+        *manager.live() = Live::default();
+        let mut live = manager.live();
+        live.devices.settle(devices, vec![phone("a")]);
+        live.pairing.settle(pairing, Some(offer("old")));
+        live.allow_code_chats.settle(code_chats, Some(false));
+        assert!(live.devices.get().is_empty());
+        assert_eq!(*live.pairing.get(), None);
+        assert_eq!(*live.allow_code_chats.get(), None);
     }
 }

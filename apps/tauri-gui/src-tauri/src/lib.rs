@@ -27,6 +27,7 @@ mod chat_attachments;
 mod chat_projects;
 pub mod companion;
 mod companion_admin;
+mod companion_answer;
 mod companion_wake;
 pub mod credentials;
 pub mod deep_link;
