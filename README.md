@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/mokun-app/mokun/releases/latest"><strong>Download</strong></a> ·
   <a href="#what-it-does">What it does</a> ·
   <a href="#built-for-local-models">Local models</a> ·
   <a href="#where-it-runs">Where it runs</a> ·
@@ -153,7 +154,7 @@ The work always runs on your computer. These are the ways in:
   <img src="marketing/mokun_website/assets/img/shots/extension-light.webp" alt="The Chrome extension asking which tabs Mokun may use" width="480" />
 </p>
 
-Mokun 1.0.0 is being prepared for its first release. Until signed downloads are on [GitHub Releases](https://github.com/mokun-app/mokun/releases), build it from source.
+**[Download the latest release](https://github.com/mokun-app/mokun/releases/latest)** — a signed and notarized disk image for the Mac, an installer for Windows x64 and ARM, and `.deb` and `.rpm` packages for Linux x64 and ARM. The Mac and Windows apps update themselves. Or pick the right file on [mokun.app](https://mokun.app).
 
 ## Build from source
 
