@@ -589,7 +589,13 @@ enum IpcActionEnvelope {
         "previewTakeOver",
         "takeOver",
         "addDesignSystemToLibrary",
-        "sendArtifactComments"
+        "sendArtifactComments",
+        "speechSynthesize",
+        "talkStart",
+        "talkStop",
+        "talkSubmit",
+        "talkPlayback",
+        "talkInterrupt"
     ]
 
     static func body(
