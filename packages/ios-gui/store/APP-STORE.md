@@ -101,8 +101,8 @@ ai agent,local ai,llm,chatbot,assistant,offline,mac,coding,voice,dictation,autom
 | Support URL    | `https://mokun.app`                                                                                                                  |
 | Marketing URL  | `https://mokun.app`                                                                                                                  |
 | Copyright      | `2026 Nikias Herzhauser`                                                                                                             |
-| Header         | `store/header.jpg` (5244 × 2950)                                                                                                     |
-| Search results | `store/search-results.jpg` (3840 × 2560)                                                                                             |
+| Header         | `store/header.png` (5244 × 2950)                                                                                                     |
+| Search results | `store/search-results.png` (3840 × 2560)                                                                                             |
 | Screenshots    | required: `store/screenshots/6.3-inch` (1206 × 2622); optional: `6.9-inch` (1320 × 2868), both under View All Sizes in Media Manager |
 
 `node packages/ios-gui/store/store-art.mjs` renders all of these from the plain simulator captures in

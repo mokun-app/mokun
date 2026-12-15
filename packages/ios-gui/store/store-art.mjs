@@ -1,6 +1,6 @@
 // Renders every App Store image from the plain simulator captures and the brand's own art:
-//   header.jpg            5244 × 2950  product page header (a portrait phone shows its centre)
-//   search-results.jpg    3840 × 2560  the card in App Store search
+//   header.png            5244 × 2950  product page header (a portrait phone shows its centre)
+//   search-results.png    3840 × 2560  the card in App Store search
 //   screenshots/6.3-inch  1206 × 2622  the required screenshot size
 //   screenshots/6.9-inch  1320 × 2868  the optional large size
 //   node packages/ios-gui/store/store-art.mjs
@@ -52,7 +52,7 @@ const SCREEN = { width: 1320, height: 2868 };
 
 const jobs = [
   {
-    out: "header.jpg",
+    out: "header.png",
     width: 2622,
     height: 1475,
     scale: 2,
@@ -67,7 +67,7 @@ const jobs = [
     )
   },
   {
-    out: "search-results.jpg",
+    out: "search-results.png",
     width: 1920,
     height: 1280,
     scale: 2,
@@ -109,11 +109,7 @@ try {
     const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
     await tab.goto(pathToFileURL(scratch).href, { waitUntil: "networkidle" });
     await tab.evaluate(() => document.fonts.ready);
-    const jpeg = out.endsWith(".jpg");
-    await tab.screenshot({
-      path: join(store, out),
-      ...(jpeg ? { type: "jpeg", quality: 92 } : {})
-    });
+    await tab.screenshot({ path: join(store, out) });
     await tab.close();
     console.log(out);
   }
