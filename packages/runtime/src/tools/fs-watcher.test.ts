@@ -69,6 +69,19 @@ async function armed(root: string, collector: ReturnType<typeof watchCollecting>
   collector.events.length = 0;
 }
 
+/** `armed` for a watched file, which only ever reports itself: repeats `write` until it is reported. */
+async function armedByFile(
+  collector: ReturnType<typeof watchCollecting>,
+  write: () => void
+): Promise<void> {
+  await collector.watcher.ready;
+  for (let probe = 0; collector.events.length === 0; probe += 1) {
+    write();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    if (probe > 100) throw new Error("watcher never delivered an event");
+  }
+}
+
 /** Writes `sentinel` and waits for its `add`: everything written before it has been reported. */
 async function flush(root: string, collector: ReturnType<typeof watchCollecting>): Promise<void> {
   writeFileSync(path.join(root, "sentinel.txt"), "x");
@@ -147,8 +160,10 @@ describe.each<WatchBackendKind>(["native", "walk"])(
       const root = tempRoot();
       const stopped = watchCollecting(root, { backend });
       const observer = watchCollecting(root, { backend });
-      await stopped.watcher.ready;
+      await armed(root, stopped);
+      await armed(root, observer);
       stopped.stop();
+      stopped.events.length = 0;
       expect(stopped.watcher.watching).toBe(false);
 
       await flush(root, observer);
@@ -163,6 +178,8 @@ describe("createWorkspaceWatcher single-file roots", () => {
     const file = path.join(root, "installed_plugins.json");
     writeFileSync(file, "{}");
     const w = watchCollecting(file);
+    await armedByFile(w, () => appendFileSync(file, " "));
+    w.events.length = 0;
 
     writeFileSync(path.join(root, "other.json"), "{}");
     appendFileSync(file, " ");
@@ -175,7 +192,10 @@ describe("createWorkspaceWatcher single-file roots", () => {
     const file = path.join(root, "settings.json");
     const w = watchCollecting(file);
 
-    writeFileSync(file, "{}");
+    await armedByFile(w, () => {
+      rmSync(file, { force: true });
+      writeFileSync(file, "{}");
+    });
     await waitFor(() => w.seen("add", "settings.json"), "the file to appear");
   });
 });
