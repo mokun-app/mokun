@@ -45,6 +45,15 @@ export function toEpochMs(value: unknown): number | undefined {
   return undefined;
 }
 
+/** Piece types whose words belong to the message; a voice message carries its transcript. */
+const TEXT_PIECES = new Set([
+  "text",
+  "multimodal_text",
+  "input_text",
+  "output_text",
+  "audio_transcription"
+]);
+
 /** Text of a message body: a string, `{text}`, `{parts}` or an array of such pieces; non-text pieces are skipped. */
 export function textOfContent(value: unknown): string {
   if (typeof value === "string") return value;
@@ -57,12 +66,7 @@ export function textOfContent(value: unknown): string {
   const record = asRecord(value);
   if (!record) return "";
   const type = record.type ?? record.content_type;
-  if (
-    typeof type === "string" &&
-    !["text", "multimodal_text", "input_text", "output_text"].includes(type)
-  ) {
-    return "";
-  }
+  if (typeof type === "string" && !TEXT_PIECES.has(type)) return "";
   if (Array.isArray(record.parts)) return textOfContent(record.parts);
   if (Array.isArray(record.content)) return textOfContent(record.content);
   return typeof record.text === "string" ? record.text : "";

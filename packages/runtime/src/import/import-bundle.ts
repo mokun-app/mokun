@@ -71,6 +71,8 @@ export interface ImportedConversation {
   createdAt: number;
   updatedAt: number;
   messages: ImportedMessage[];
+  /** Attachments of its messages that stay behind: only text is imported. */
+  leftOut?: { images: number; files: number };
 }
 
 export interface ImportedProjectFile {
@@ -84,6 +86,8 @@ export interface ImportedProjectFile {
 export interface ImportedProject {
   id: string;
   name: string;
+  /** The source names the project by id only; `name` is the title of one of its chats. */
+  nameFromChat?: true;
   instructions?: string;
   files: ImportedProjectFile[];
   conversations: ImportedConversation[];
@@ -101,6 +105,26 @@ export interface ImportBundle {
   customInstructions?: string;
   /** Items the adapters could not read and left out. */
   skipped: number;
+  /** Chats of a kind Mokun has no place for (group chats, coding tasks). */
+  leftOutChats?: number;
+}
+
+/** What an export holds that an import does not bring along. */
+export interface LeftOutCounts {
+  images: number;
+  files: number;
+  chats: number;
+}
+
+/** The bundle's left-out totals, or undefined when everything came along. */
+export function leftOutOf(bundle: ImportBundle): LeftOutCounts | undefined {
+  const total: LeftOutCounts = { images: 0, files: 0, chats: bundle.leftOutChats ?? 0 };
+  const groups = [bundle.conversations, ...bundle.projects.map((p) => p.conversations)];
+  for (const { leftOut } of groups.flat()) {
+    total.images += leftOut?.images ?? 0;
+    total.files += leftOut?.files ?? 0;
+  }
+  return total.images + total.files + total.chats > 0 ? total : undefined;
 }
 
 export function emptyBundle(app: ImportApp): ImportBundle {

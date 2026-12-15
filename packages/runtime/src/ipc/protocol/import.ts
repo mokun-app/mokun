@@ -1,5 +1,6 @@
 import type {
   ImportApp,
+  LeftOutCounts,
   MemoryCandidate,
   ProfileProposal,
   StyleProposal
@@ -38,13 +39,18 @@ export interface IpcImportMethods {
           projects: Array<{
             id: string;
             name: string;
+            /** The export has no name for this project; `name` is the title of its latest chat. */
+            nameFromChat?: true;
             hasInstructions: boolean;
             fileCount: number;
             conversationCount: number;
           }>;
           looseConversations: { count: number; earliest?: string; latest?: string };
           customInstructions?: string;
+          /** Items of the export that could not be read. */
           skipped: number;
+          /** What the export holds that does not come along; absent when nothing is left behind. */
+          leftOut?: LeftOutCounts;
         }
       | ImportRefused;
   };

@@ -6,13 +6,15 @@
 import { randomUUID } from "node:crypto";
 
 import type { ProviderGateway } from "../provider/provider-types.js";
-import type {
-  ImportApp,
-  ImportBundle,
-  ImportedConversation,
-  MemoryCandidate,
-  ProfileProposal,
-  StyleProposal
+import {
+  leftOutOf,
+  type ImportApp,
+  type ImportBundle,
+  type ImportedConversation,
+  type LeftOutCounts,
+  type MemoryCandidate,
+  type ProfileProposal,
+  type StyleProposal
 } from "./import-bundle.js";
 import { ImportLearning } from "./import-learn.js";
 import { readImport, type ImportSource } from "./import-read.js";
@@ -24,6 +26,8 @@ const MAX_PREVIEWS = 3;
 export interface ImportProjectSummary {
   id: string;
   name: string;
+  /** The export has no name for it: the client says so, and that it can be renamed. */
+  nameFromChat?: true;
   hasInstructions: boolean;
   fileCount: number;
   conversationCount: number;
@@ -43,6 +47,8 @@ export interface ImportPreview {
   customInstructions?: string;
   /** Items the adapters could not read. */
   skipped: number;
+  /** What the export holds that does not come along; absent when nothing is left behind. */
+  leftOut?: LeftOutCounts;
 }
 
 export interface StoredPreview {
@@ -98,6 +104,7 @@ export function describePreview(
   proposals: { profile?: ProfileProposal; style?: StyleProposal }
 ): ImportPreview {
   const { bundle, previewId } = stored;
+  const leftOut = leftOutOf(bundle);
   return {
     previewId,
     app: bundle.app,
@@ -108,6 +115,7 @@ export function describePreview(
     projects: bundle.projects.map((project) => ({
       id: project.id,
       name: project.name,
+      ...(project.nameFromChat ? { nameFromChat: true as const } : {}),
       hasInstructions: Boolean(project.instructions),
       fileCount: project.files.length,
       conversationCount: project.conversations.length
@@ -117,7 +125,8 @@ export function describePreview(
       ...isoRange(bundle.conversations)
     },
     ...(bundle.customInstructions ? { customInstructions: bundle.customInstructions } : {}),
-    skipped: bundle.skipped
+    skipped: bundle.skipped,
+    ...(leftOut ? { leftOut } : {})
   };
 }
 

@@ -6,6 +6,7 @@ import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 
 import { detectFormat } from "./detect-format.js";
+import { leftOutOf } from "./import-bundle.js";
 import { ImportReadError, readImport } from "./import-read.js";
 import { readImportPaths } from "./import-source.js";
 
@@ -63,6 +64,40 @@ function branchedChatgpt(id: string, extra: Record<string, unknown> = {}): Recor
   };
 }
 
+/** A ChatGPT-shaped conversation that is one straight line of messages. */
+function linearChatgpt(
+  id: string,
+  messages: Array<Record<string, unknown>>,
+  extra: Record<string, unknown> = {}
+): Record<string, unknown> {
+  const mapping = Object.fromEntries(
+    messages.map((message, at) => [
+      `n${at}`,
+      { id: `n${at}`, parent: at ? `n${at - 1}` : null, children: [], message }
+    ])
+  );
+  return {
+    id,
+    title: id,
+    create_time: 1_700_000_000,
+    update_time: 1_700_000_300,
+    current_node: `n${messages.length - 1}`,
+    mapping,
+    ...extra
+  };
+}
+
+const said = (
+  role: string,
+  parts: unknown[],
+  metadata: Record<string, unknown> = {}
+): Record<string, unknown> => ({
+  author: { role },
+  recipient: "all",
+  content: { content_type: "multimodal_text", parts },
+  metadata
+});
+
 describe("ChatGPT export", () => {
   it("walks the active branch from current_node and cleans text", () => {
     const dir = makeTempDirSync("mokun-import-chatgpt-");
@@ -97,6 +132,101 @@ describe("ChatGPT export", () => {
       responseInstructions: "Be brief."
     });
     expect(bundle.customInstructions).toContain("Be brief.");
+  });
+
+  it("reads the transcript of a voice chat", () => {
+    const dir = makeTempDir();
+    const spoken = (text: string) => ({ content_type: "audio_transcription", text });
+    const audio = { content_type: "audio_asset_pointer", asset_pointer: "sediment://demo" };
+    writeJson(dir, "conversations.json", [
+      linearChatgpt("voice", [
+        said("user", [spoken("Where should Mara eat?"), audio]),
+        said("assistant", [spoken("At the harbour."), audio])
+      ])
+    ]);
+    const bundle = readImport({ kind: "paths", paths: [dir] });
+    expect(bundle.conversations[0]?.messages.map((m) => [m.role, m.text])).toEqual([
+      ["user", "Where should Mara eat?"],
+      ["assistant", "At the harbour."]
+    ]);
+    expect(leftOutOf(bundle)).toBeUndefined();
+  });
+
+  it("resolves citation markers in answers and leaves the user's own characters alone", () => {
+    const dir = makeTempDir();
+    const cite = "\uE200cite\uE202turn0search1\uE201";
+    writeJson(dir, "conversations.json", [
+      linearChatgpt("cited", [
+        said("user", ["~/menu \uF219 git status"]),
+        said("assistant", [`Open daily ${cite}`], {
+          content_references: [{ matched_text: cite, alt: "([menu](https://harbour.example/))" }]
+        })
+      ])
+    ]);
+    const bundle = readImport({ kind: "paths", paths: [dir] });
+    expect(bundle.conversations[0]?.messages.map((m) => m.text)).toEqual([
+      "~/menu \uF219 git status",
+      "Open daily ([menu](https://harbour.example/))"
+    ]);
+  });
+
+  it("keeps the turn of a picture sent alone and counts what stays behind", () => {
+    const dir = makeTempDir();
+    const picture = { content_type: "image_asset_pointer", asset_pointer: "sediment://demo" };
+    writeJson(dir, "conversations.json", [
+      linearChatgpt("pictures", [
+        said("user", [picture], {
+          attachments: [{ name: "harbour.jpg", mime_type: "image/jpeg" }]
+        }),
+        said("assistant", ["A harbour."]),
+        said("user", ["And this?"], {
+          attachments: [{ name: "menu.pdf", mime_type: "application/pdf" }]
+        })
+      ])
+    ]);
+    writeJson(dir, "group_chats.json", { chats: [{ id: "g1", messages: [] }] });
+    writeJson(dir, "codex.json", [
+      { id: "t1", turns: [] },
+      { id: "t2", turns: [] }
+    ]);
+    const bundle = readImport({ kind: "paths", paths: [dir] });
+    expect(bundle.conversations[0]?.messages.map((m) => m.text)).toEqual([
+      "[harbour.jpg]",
+      "A harbour.",
+      "And this?"
+    ]);
+    expect(leftOutOf(bundle)).toEqual({ images: 1, files: 1, chats: 3 });
+  });
+
+  it("names a project after its most recent titled chat when the export has only its id", () => {
+    const dir = makeTempDir();
+    const inProject = (id: string, title: string | null, update: number) =>
+      branchedChatgpt(id, {
+        title,
+        update_time: update,
+        conversation_template_id: "g-p-demo1"
+      });
+    writeJson(dir, "conversations.json", [
+      inProject("c1", "Garden beds", 1_700_000_100),
+      inProject("c2", "Harbour menu", 1_700_000_900),
+      inProject("c3", null, 1_700_001_000)
+    ]);
+    const { projects } = readImport({ kind: "paths", paths: [dir] });
+    expect(projects.map((p) => [p.id, p.name, p.nameFromChat])).toEqual([
+      ["g-p-demo1", "Harbour menu", true]
+    ]);
+  });
+
+  it("finds custom instructions in a settings file that lists accounts", () => {
+    const dir = makeTempDir();
+    writeJson(dir, "conversations.json", [branchedChatgpt("c1")]);
+    writeJson(dir, "user_settings.json", [
+      { settings: {} },
+      { custom_instructions: { about_model_message: "Be brief." } }
+    ]);
+    expect(readImport({ kind: "paths", paths: [dir] }).profile).toEqual({
+      responseInstructions: "Be brief."
+    });
   });
 
   it("has no projects when the archive carries no project info", () => {
