@@ -67,7 +67,7 @@
     "@sourcegraph/scip-typescript": "^0.6.2",
     "@upstash/context7-mcp": "^3.2.4",
     "epub2": "^3.0.2",
-    "node-pty": "1.2.0-beta.18",
+    "node-pty": "1.2.0-beta.19",
     "officeparser": "8.9.0",
     "playwright": "1.63.0",
     "wikipedia-mcp": "^1.0.3"
