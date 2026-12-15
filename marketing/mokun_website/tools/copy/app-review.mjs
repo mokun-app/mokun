@@ -11,7 +11,7 @@ export default {
   body: `
         <p>
           The Mokun iPhone app is a companion: it shows and continues the chats of
-          <strong>Mokun on a Mac</strong>, which does the actual work. The phone runs no model of its own.
+          <strong>Mokun on a Mac</strong>, which does the actual work. The phone runs no language model of its own.
           To test it you need the free Mac app and a model it can use. The steps below take about ten
           minutes.
         </p>
