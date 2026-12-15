@@ -1,8 +1,9 @@
 # Required checks for every pull request and every push to main.
 #
 # Linux runners only: the TypeScript packages and the Tauri web client are
-# platform-neutral, and macOS minutes cost ten times as much. Swift builds
-# and the full release gates stay in the manual Release Readiness workflow.
+# platform-neutral. What needs another system runs when its files change:
+# swift-apps.yml (Mac app, Companion) and tauri-native.yml (Rust on Windows
+# and Linux).
 
 name: CI
 
@@ -113,6 +114,9 @@ jobs:
 
       - name: Unit and component tests
         run: npm run tauri:test
+
+      - name: Production build
+        run: npm run tauri:build
 
   browser-extension:
     name: Browser extension

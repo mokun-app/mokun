@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Canonical Swift CI composition for release readiness (Phase 1).
-# Local equivalent: npm run release:swift:ci
+# Builds and tests the Swift package, the Mac app and the Companion: the
+# Swift apps workflow and, locally, `npm run release:swift:ci`.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

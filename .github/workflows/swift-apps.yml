@@ -1,0 +1,60 @@
+# Builds and tests the Mac app, the iPhone Companion and the Swift package they
+# share, with the script a developer runs locally (`npm run release:swift:ci`).
+#
+# One job, because GitHub has few free Macs: it cancels a job that finds none
+# within half an hour. That is why this is a workflow of its own and no part of
+# ci.yml: "job was not acquired by Runner" says nothing about the code; re-run
+# it. On main the newest push waits for the running check and replaces an older
+# one that still waits.
+
+name: Swift apps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/swift-gui/**"
+      - "packages/ios-gui/**"
+      - "packages/MokunGUIKit/**"
+      - "contracts/**"
+      - "scripts/release/swift-ci.sh"
+      - "scripts/bundle-web-preview-assets.sh"
+      - ".github/workflows/swift-apps.yml"
+  pull_request:
+    paths:
+      - "packages/swift-gui/**"
+      - "packages/ios-gui/**"
+      - "packages/MokunGUIKit/**"
+      - "contracts/**"
+      - "scripts/release/swift-ci.sh"
+      - "scripts/bundle-web-preview-assets.sh"
+      - ".github/workflows/swift-apps.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: swift-apps-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Mac app, Companion, MokunGUIKit
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The build stages the Mermaid and KaTeX files with npm. The apps compile
+      # and test without the bundled runtime, so nothing else is installed.
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Build and test
+        run: bash scripts/release/swift-ci.sh

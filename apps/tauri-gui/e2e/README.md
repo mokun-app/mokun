@@ -107,8 +107,8 @@ A global similarity number without region evidence is insufficient.
 
 ## Current CI status
 
-`ci.yml` runs the web client's typecheck and tests on pull requests,
-`tauri-gui-frontend.yml` (frontend and Rust checks) is started by hand and
+`ci.yml` runs the web client's typecheck, tests and build on pull requests,
+`tauri-native.yml` the Rust checks on Linux and Windows when that code changes, and
 `release.yml` runs on a `v*` tag. None of them makes packaged E2E a gate.
 No accepted Linux or Windows run is recorded in this repository snapshot.
 

@@ -279,10 +279,10 @@ selected integration direction.
 
 Workflows today:
 
-- `ci.yml`: typecheck and component tests of the web client on every pull request
-  and every push to `main`;
-- `tauri-gui-frontend.yml`: frontend tests/build plus Linux and Windows Rust jobs,
-  started by hand;
+- `ci.yml`: typecheck, component tests and production build of the web client on
+  every pull request and every push to `main`;
+- `tauri-native.yml`: Rust format, Clippy and tests of the shell on Linux and
+  Windows and of the Windows installer, when their files change;
 - `desktop-apps.yml`: unsigned test builds of single targets, started by hand;
 - `release.yml`: the release from a `v*` tag, with Linux deb/rpm, Windows Mokun
   Setup and its signed update feed and the notarized Mac app, as a draft.

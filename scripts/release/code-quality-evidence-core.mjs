@@ -24,7 +24,6 @@ export function shouldLoadTrackedPath(filePath) {
   if (CODE_EXT_RE.test(rel)) return true;
   if (/\.md$/i.test(rel)) return true;
   if (/(?:^|\/)package(?:-lock)?\.json$/i.test(rel)) return true;
-  if (rel === ".github/workflows/release-readiness.yml") return true;
   return rel === "tsconfig.base.json" || rel === "eslint.config.mjs" || rel === "vitest.config.ts";
 }
 

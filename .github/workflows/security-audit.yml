@@ -2,8 +2,7 @@
 #
 # Advisory databases change daily, so a build must not depend on them: this
 # workflow runs every night against main and on every change to a dependency
-# manifest or lockfile. The release gate (Release Readiness) runs the same
-# bundle check once more before shipping.
+# manifest or lockfile.
 
 name: Security Audit
 

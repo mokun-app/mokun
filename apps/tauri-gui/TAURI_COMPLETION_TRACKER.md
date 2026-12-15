@@ -775,7 +775,7 @@ are not permission to change geometry, hierarchy, colors, density or motion.
 
 ### Shared release engineering
 
-- [ ] Run the Tauri Rust checks on pull requests, not only by hand (the frontend checks run in `ci.yml`).
+- [x] Run the Tauri frontend (`ci.yml`) and Rust (`tauri-native.yml`) checks on pull requests.
 - [ ] Run packaged WebDriver E2E on both shipping operating systems.
 - [ ] Sign Windows executables/installers and updater artifacts; document key
       custody and rotation.
