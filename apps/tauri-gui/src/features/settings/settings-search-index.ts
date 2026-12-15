@@ -371,6 +371,12 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     uiText("settings.searchRows.adv.import.title"),
     uiText("settings.searchRows.adv.settingsFile")
   ),
+  row(
+    "adv.welcome",
+    "advanced",
+    uiText("settings.welcome.replay"),
+    uiText("settings.welcome.onboarding")
+  ),
   row("adv.reset", "advanced", uiText("settings.searchRows.adv.reset.title")),
   row("adv.licenses", "advanced", uiText("licenses.row"), uiText("licenses.detail")),
   row(

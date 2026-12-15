@@ -44,7 +44,7 @@ describe("app menu model (Swift MokunMenuCommands)", () => {
     expect(help(false)).not.toContain("Check for updates…");
     expect(help(true)).toEqual([
       "Keyboard shortcuts…",
-      "Show onboarding…",
+      "Show welcome again…",
       "—",
       "Check for updates…",
       "About Mokun"

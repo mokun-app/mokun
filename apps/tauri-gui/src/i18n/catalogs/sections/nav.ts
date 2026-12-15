@@ -176,7 +176,7 @@ const en = {
     findInChats: "Find in chats",
     stopGeneration: "Stop generation",
     keyboardShortcuts: "Keyboard shortcuts…",
-    showOnboarding: "Show onboarding…",
+    showOnboarding: "Show welcome again…",
     checkForUpdates: "Check for updates…",
     restartToUpdate: "Restart to update to {{version}}",
     about: "About Mokun"
@@ -357,7 +357,7 @@ export const nav: SectionCatalogs<typeof en> = {
       findInChats: "In Chats suchen",
       stopGeneration: "Generierung stoppen",
       keyboardShortcuts: "Tastenkürzel…",
-      showOnboarding: "Einrichtung anzeigen…",
+      showOnboarding: "Willkommen erneut anzeigen…",
       checkForUpdates: "Nach Updates suchen…",
       restartToUpdate: "Neu starten und auf {{version}} aktualisieren",
       about: "Über Mokun"
@@ -539,7 +539,7 @@ export const nav: SectionCatalogs<typeof en> = {
       findInChats: "Buscar en los chats",
       stopGeneration: "Detener la generación",
       keyboardShortcuts: "Atajos de teclado…",
-      showOnboarding: "Mostrar la introducción…",
+      showOnboarding: "Mostrar la bienvenida de nuevo…",
       checkForUpdates: "Buscar actualizaciones…",
       restartToUpdate: "Reiniciar y actualizar a {{version}}",
       about: "Acerca de Mokun"
@@ -722,7 +722,7 @@ export const nav: SectionCatalogs<typeof en> = {
       findInChats: "Rechercher dans les chats",
       stopGeneration: "Arrêter la génération",
       keyboardShortcuts: "Raccourcis clavier…",
-      showOnboarding: "Afficher la présentation…",
+      showOnboarding: "Afficher à nouveau l’accueil…",
       checkForUpdates: "Rechercher des mises à jour…",
       restartToUpdate: "Redémarrer pour passer à {{version}}",
       about: "À propos de Mokun"
@@ -895,7 +895,7 @@ export const nav: SectionCatalogs<typeof en> = {
       findInChats: "在聊天中查找",
       stopGeneration: "停止生成",
       keyboardShortcuts: "键盘快捷键…",
-      showOnboarding: "显示新手引导…",
+      showOnboarding: "再次显示欢迎页…",
       checkForUpdates: "检查更新…",
       restartToUpdate: "重新启动以更新到 {{version}}",
       about: "关于 Mokun"
@@ -1069,7 +1069,7 @@ export const nav: SectionCatalogs<typeof en> = {
       findInChats: "チャット内を検索",
       stopGeneration: "生成を停止",
       keyboardShortcuts: "キーボードショートカット…",
-      showOnboarding: "はじめにガイドを表示…",
+      showOnboarding: "ウェルカム画面をもう一度表示…",
       checkForUpdates: "アップデートを確認…",
       restartToUpdate: "再起動して {{version}} にアップデート",
       about: "Mokun について"

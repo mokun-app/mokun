@@ -117,7 +117,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .personalization:
             return [
                 "personalization", "answer style", "length", "tone", "emoji", "language",
-                "about me", "instructions", "custom instructions", "memory", "onboarding"
+                "about me", "instructions", "custom instructions", "memory"
             ]
         case .skills:
             return ["skill", "skills", "instructions", "scripts"]

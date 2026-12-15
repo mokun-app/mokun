@@ -212,6 +212,7 @@ final class GlobalSearchCatalogTests: XCTestCase {
         XCTAssertEqual(GlobalSearchCatalog.commands(matching: "new"), [.newChat, .newProject])
         XCTAssertEqual(GlobalSearchCatalog.commands(matching: "PROJ"), [.newProject, .customize])
         XCTAssertEqual(GlobalSearchCatalog.commands(matching: "welcome"), [.onboarding])
+        XCTAssertEqual(GlobalSearchCatalog.commands(matching: "onboard"), [.onboarding], "found by the word its title leaves out")
     }
 
     func testIncognitoCommandIsOfferedInTheChatTabOnly() {

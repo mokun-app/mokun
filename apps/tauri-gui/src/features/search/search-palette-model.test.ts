@@ -75,6 +75,7 @@ describe("search palette model", () => {
       "project-settings"
     ]);
     expect(matchingCommands("tomato", true)).toEqual([]);
+    expect(matchingCommands("Onboard", true).map((command) => command.id)).toEqual(["onboarding"]);
   });
 
   it("offers the Automations command, placed after Library", () => {

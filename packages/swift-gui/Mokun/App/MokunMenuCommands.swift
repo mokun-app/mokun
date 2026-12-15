@@ -265,7 +265,7 @@ struct MokunMenuCommands: Commands {
                 appState.presentSettings(.keyboard)
             }
 
-            Button("Show onboarding…") {
+            Button("Show welcome again…") {
                 appState.dismissModal()
                 appState.isOnboardingPresented = true
             }

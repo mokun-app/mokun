@@ -12,6 +12,11 @@ final class SettingsSearchIndexTests: XCTestCase {
     }
 
     /// Search by meaning is a machine's RAM budget, set once for every project.
+    func testOnboardingLeadsToTheWelcomeRowAlone() {
+        XCTAssertEqual(SettingsSearchIndex.hits(matching: "onboarding").map(\.id), ["adv.welcome"])
+        XCTAssertEqual(SettingsSearchIndex.categories(matching: "onboarding"), [.advanced])
+    }
+
     func testOnDeviceModelsLiveInAdvancedSettings() {
         let hits = SettingsSearchIndex.hits(matching: "semantic")
         XCTAssertEqual(hits.map(\.id), ["adv.onDeviceModels"])

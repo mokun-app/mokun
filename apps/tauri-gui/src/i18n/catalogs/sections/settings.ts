@@ -1166,6 +1166,7 @@ const en = {
   welcome: {
     title: "Welcome",
     replay: "Show welcome again",
+    onboarding: "Onboarding",
     replayDetail: "Replays the first-launch tour. Changes no settings.",
     show: "Show"
   }
@@ -2359,6 +2360,7 @@ export const settings: SectionCatalogs<typeof en> = {
     welcome: {
       title: "Willkommen",
       replay: "Willkommen erneut anzeigen",
+      onboarding: "Onboarding",
       replayDetail:
         "Spielt die Einführung vom ersten Start noch einmal ab. Ändert keine Einstellungen.",
       show: "Anzeigen"
@@ -3562,6 +3564,7 @@ export const settings: SectionCatalogs<typeof en> = {
     welcome: {
       title: "Bienvenida",
       replay: "Mostrar la bienvenida de nuevo",
+      onboarding: "Onboarding",
       replayDetail: "Repite el recorrido del primer inicio. No cambia ningún ajuste.",
       show: "Mostrar"
     }
@@ -4770,6 +4773,7 @@ export const settings: SectionCatalogs<typeof en> = {
     welcome: {
       title: "Bienvenue",
       replay: "Afficher à nouveau l’accueil",
+      onboarding: "Onboarding",
       replayDetail: "Rejoue la présentation du premier lancement. Ne modifie aucun réglage.",
       show: "Afficher"
     }
@@ -5907,6 +5911,7 @@ export const settings: SectionCatalogs<typeof en> = {
     welcome: {
       title: "欢迎",
       replay: "再次显示欢迎页",
+      onboarding: "新手引导",
       replayDetail: "重新播放首次启动时的引导。不会更改任何设置。",
       show: "显示"
     }
@@ -7084,6 +7089,7 @@ export const settings: SectionCatalogs<typeof en> = {
     welcome: {
       title: "ようこそ",
       replay: "ウェルカム画面をもう一度表示",
+      onboarding: "オンボーディング",
       replayDetail: "初回起動時のガイドをもう一度表示します。設定は変更されません。",
       show: "表示"
     }

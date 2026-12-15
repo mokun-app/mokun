@@ -240,6 +240,8 @@ export interface PaletteCommand {
   id: PaletteCommandId;
   title: string;
   glyph: string;
+  /** Words a person may type that the title does not carry (English, like the settings pages' terms). */
+  searchTerms?: readonly string[];
 }
 
 /** The app commands the palette offers (the sidebar's own actions). */
@@ -260,7 +262,12 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
     title: uiText("nav.search.commands.projectSettings"),
     glyph: "sliders-horizontal"
   },
-  { id: "onboarding", title: uiText("nav.search.commands.onboarding"), glyph: "sparkle" }
+  {
+    id: "onboarding",
+    title: uiText("nav.search.commands.onboarding"),
+    glyph: "sparkle",
+    searchTerms: ["onboarding", "setup"]
+  }
 ];
 
 /** The query's whitespace-separated words, lower-cased: the matcher style of every client-side list. */
@@ -269,7 +276,7 @@ export function queryWords(query: string): string[] {
 }
 
 /**
- * Commands whose title contains every word of the query (case-insensitive),
+ * Commands whose title or search terms contain every word of the query (case-insensitive),
  * in catalog order (the incognito chat only in the Chat tab). A fixed list of the client's
  * own actions — the runtime never sees them; no query, no commands.
  */
@@ -278,8 +285,8 @@ export function matchingCommands(query: string, incognitoOffered: boolean): Pale
   if (words.length === 0) return [];
   return PALETTE_COMMANDS.filter((command) => {
     if (command.id === "new-incognito-chat" && !incognitoOffered) return false;
-    const title = command.title.toLocaleLowerCase();
-    return words.every((word) => title.includes(word));
+    const searched = [command.title.toLocaleLowerCase(), ...(command.searchTerms ?? [])];
+    return words.every((word) => searched.some((text) => text.includes(word)));
   });
 }
 

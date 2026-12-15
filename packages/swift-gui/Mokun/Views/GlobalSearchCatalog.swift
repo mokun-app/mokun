@@ -32,6 +32,11 @@ enum GlobalSearchCommand: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// Words a person may type that the title does not carry. English on purpose, like the settings pages' terms.
+    var searchTerms: [String] {
+        self == .onboarding ? ["onboarding", "setup"] : []
+    }
+
     var systemImage: String {
         switch self {
         case .newChat: return "square.and.pencil"
@@ -123,13 +128,15 @@ enum GlobalSearchCatalog {
     static let automationCap = 3
     static let settingCap = 3
 
-    /// Commands whose title contains every word of the query, in catalog order; none without a query.
+    /// Commands whose title or search terms contain every word of the query, in catalog order; none without a query.
     /// Incognito chats exist in the Chat tab only (`offersIncognito`).
     static func commands(matching query: String, offersIncognito: Bool = false) -> [GlobalSearchCommand] {
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
         guard !words.isEmpty else { return [] }
         return GlobalSearchCommand.allCases.filter { command in
-            (offersIncognito || command != .newIncognitoChat) && words.allSatisfy { command.title.localizedCaseInsensitiveContains($0) }
+            (offersIncognito || command != .newIncognitoChat) && words.allSatisfy { word in
+                ([command.title] + command.searchTerms).contains { $0.localizedCaseInsensitiveContains(word) }
+            }
         }
     }
 

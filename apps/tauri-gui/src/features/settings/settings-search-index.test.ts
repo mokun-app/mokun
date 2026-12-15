@@ -80,6 +80,7 @@ describe("settings search index (Swift SettingsSearchIndexTests)", () => {
     expect(settingsCategoriesMatching("api key", SETTINGS_NAV)[0]?.id).toBe("providers");
     expect(settingsSearchHits("zip backup").map((hit) => hit.id)).toContain("backup.export");
     expect(settingsCategoriesMatching("restore", SETTINGS_NAV)[0]?.id).toBe("backup");
+    expect(settingsSearchHits("onboarding").map((hit) => hit.id)).toEqual(["adv.welcome"]);
   });
 
   it("drops categories the build cannot serve", () => {

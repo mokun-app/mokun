@@ -135,6 +135,7 @@ enum SettingsSearchIndex {
         .init(id: "adv.timeout", category: .advanced, label: .requestTimeout, subtitle: String(localized: "Reliability")),
         .init(id: "adv.retries", category: .advanced, label: .retries, subtitle: nil),
         .init(id: "adv.updates", category: .advanced, label: .automaticUpdates, subtitle: String(localized: "Updates")),
+        .init(id: "adv.welcome", category: .advanced, label: .showWelcome, subtitle: String(localized: "Onboarding")),
         .init(id: "adv.poolSlots", category: .advanced, label: .projectsKeptReady, subtitle: String(localized: "Background projects")),
         .init(id: "adv.onDeviceModels", category: .advanced, label: .searchByMeaning, subtitle: String(localized: "On-device search models, semantic recall, reranker")),
         .init(id: "adv.budget", category: .advanced, title: String(localized: "Task budget"), subtitle: String(localized: "Token usage, time and cost (list-price estimate) of the last request")),
@@ -227,7 +228,7 @@ enum SettingsRowLabel: CaseIterable {
     case protectBackup, backUpAndRestore, importAndReplace, rebuildIndex
     case allowCompanion, port
     case localFirst, noUsageReporting, bundledBrowser
-    case requestTimeout, automaticUpdates, retries, projectsKeptReady, searchByMeaning, forDevelopers, terseAnswers, compactToolData, moveSettings, resetSettings
+    case requestTimeout, automaticUpdates, showWelcome, retries, projectsKeptReady, searchByMeaning, forDevelopers, terseAnswers, compactToolData, moveSettings, resetSettings
 
     var title: String {
         switch self {
@@ -284,6 +285,7 @@ enum SettingsRowLabel: CaseIterable {
         case .terseAnswers: return String(localized: "Terse answers")
         case .compactToolData: return String(localized: "Compact tool data")
         case .moveSettings: return String(localized: "Move settings to another Mac")
+        case .showWelcome: return String(localized: "Show welcome again")
         case .resetSettings: return String(localized: "Reset settings to defaults")
         }
     }

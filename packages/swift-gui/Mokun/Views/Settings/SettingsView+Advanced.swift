@@ -27,7 +27,7 @@ extension SettingsView {
 
         settingsSection(String(localized: "Welcome")) {
             SettingsRow(
-                title: String(localized: "Show welcome again"),
+                title: SettingsRowLabel.showWelcome.title,
                 detail: String(localized: "Replays the first-launch tour. Changes no settings.")
             ) {
                 Button("Show") {

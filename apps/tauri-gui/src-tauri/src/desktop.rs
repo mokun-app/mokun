@@ -104,7 +104,7 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let show_onboarding = MenuItem::with_id(
         app,
         "show-onboarding",
-        "Show Onboarding…",
+        "Show Welcome Again…",
         true,
         None::<&str>,
     )?;
