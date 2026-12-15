@@ -4,7 +4,10 @@
  * page, so the check is an allow-list: every element must be a drawing
  * element, no attribute may be an event handler, references may only point
  * inside the document, and nothing may hide behind character references or
- * markup declarations. Anything else is left out rather than cleaned.
+ * markup declarations. Markup is read piece by piece, and every `<` and `>` must
+ * belong to a piece that XML and HTML parsers delimit alike; otherwise this check
+ * and the browser would see different elements. Anything else is left out rather
+ * than cleaned.
  */
 
 const DRAWING_ELEMENTS: ReadonlySet<string> = new Set([
@@ -45,8 +48,14 @@ const DRAWING_ELEMENTS: ReadonlySet<string> = new Set([
 
 const REFERENCE_ATTRIBUTES: ReadonlySet<string> = new Set(["href", "xlink:href"]);
 
-const TAG = /<\s*(\/?)\s*([^\s/>]+)([^>]*)>/g;
-const ATTRIBUTE = /([^\s=/>"']+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>"']+))?/g;
+/**
+ * A comment (no `--` inside: HTML also ends one at `<!-->` and `--!>`), the XML
+ * declaration, or a tag whose quoted values hold no angle bracket.
+ */
+const PIECE =
+  /<!--(?!-?>)(?:(?!--)[\s\S])*-->|<\?xml\s[^<>]*>|<\s*(\/?)\s*([^\s/<>"'!?]+)((?:[^<>"']|"[^"<>]*"|'[^'<>]*')*)>/iy;
+/** Only the white space HTML knows may stand around `=`: after a no-break space, `"` is part of an unquoted value. */
+const ATTRIBUTE = /([^\s=/>"']+)(?:[\t\n\f\r ]*=[\t\n\f\r ]*("[^"]*"|'[^']*'|[^\s>"']+))?/g;
 
 function unquote(value: string): string {
   const first = value[0];
@@ -68,15 +77,18 @@ function attributesAreInert(body: string): boolean {
 
 /** True when `markup` is a plain drawing: allow-listed elements, no handlers, only in-document references. */
 export function isInertSvgLogo(markup: string): boolean {
-  const withoutComments = markup.replace(/<!--[\s\S]*?-->/g, "");
-  if (/<!(?!--)|<\?(?!xml\s)/i.test(withoutComments)) return false;
   let sawSvg = false;
-  for (const match of withoutComments.matchAll(TAG)) {
-    const name = match[2]!.toLowerCase();
-    if (name.startsWith("?")) continue;
+  for (let at = 0; ; at = PIECE.lastIndex) {
+    const next = markup.indexOf("<", at);
+    if (markup.slice(at, next < 0 ? undefined : next).includes(">")) return false;
+    if (next < 0) return sawSvg;
+    PIECE.lastIndex = next;
+    const piece = PIECE.exec(markup);
+    if (!piece) return false;
+    const name = piece[2]?.toLowerCase();
+    if (name === undefined) continue;
     if (!DRAWING_ELEMENTS.has(name)) return false;
     if (name === "svg") sawSvg = true;
-    if (match[1] === "" && !attributesAreInert(match[3] ?? "")) return false;
+    if (piece[1] === "" && !attributesAreInert(piece[3] ?? "")) return false;
   }
-  return sawSvg;
 }

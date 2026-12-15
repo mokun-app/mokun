@@ -23,6 +23,12 @@ describe("isInertSvgLogo", () => {
     ["style element", "<svg><style>@import url(https://tracker.example/a.css)</style></svg>"],
     ["animation of a reference", '<svg><set attributeName="href" to="javascript:go()"/></svg>'],
     ["doctype with entities", '<!DOCTYPE svg [<!ENTITY e "x">]><svg></svg>'],
+    ["script behind an empty HTML comment", "<svg><!--><script>go()</script>--></svg>"],
+    ["script behind a --!> comment end", "<svg><!-- --!><script>go()</script>--></svg>"],
+    ["handler after a quoted >", '<svg><path d=">" onclick="go()"/></svg>'],
+    ["handler in a no-break-space value", '<svg><path d=\u00a0" onclick=go() "/></svg>'],
+    ["unclosed comment", "<svg><path d='M0 0'/></svg><!--"],
+    ["unclosed tag", "<svg><path d='M0 0'/></svg><path onclick=go()"],
     ["no svg root", '<path d="M0 0"/>']
   ])("refuses %s", (_label, markup) => {
     expect(isInertSvgLogo(markup)).toBe(false);
