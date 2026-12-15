@@ -5,8 +5,8 @@
 - [x] Create the Chrome Web Store developer account and upload the release zip
       ([store/SUBMISSION.md](store/SUBMISSION.md)).
 - [x] Put the store id (`khnpkbmlkeehkgmfbpclkmdommbjkpnn`) into `MOKUN_STORE_EXTENSION_ID`.
-- [ ] Ship a runtime release with it before the listing goes public: 1.0.0 trusts only the
-      development id `lhmpdiblijjdmcmpeeomjcggaflihpap`.
+- [x] Ship a runtime release with it before the listing goes public: 1.0.1 does, 1.0.0 trusts
+      only the development id `lhmpdiblijjdmcmpeeomjcggaflihpap`.
 - [x] Host the privacy policy: <https://mokun.app/extension-privacy.html>.
 - [ ] Have native speakers read the es / fr / ja / zh_CN listing and dashboard texts.
 - [ ] Screenshots exist only for en and de; the other listings reuse the English ones.
