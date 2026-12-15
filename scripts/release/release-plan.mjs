@@ -3,14 +3,16 @@
  * The facts every leg of one release run shares, read once: the release
  * version (`version.mjs`, which refuses a repository that disagrees with
  * itself), the build number (`build-number.mjs`), and, for a tag push, the
- * tag, which has to be `v<version>`. Prints `key=value` lines, the shape of
- * $GITHUB_OUTPUT.
+ * tag, which has to be `v<version>`. A version without release notes
+ * (`release-notes.mjs`) stops here, before anything is built. Prints
+ * `key=value` lines, the shape of $GITHUB_OUTPUT.
  *
  *   node scripts/release/release-plan.mjs [--tag v1.2.0]
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildNumber } from "./build-number.mjs";
+import { readReleaseNotes } from "./release-notes.mjs";
 import { releaseVersion, versionMismatches } from "./version.mjs";
 
 /**
@@ -32,6 +34,7 @@ export function planRelease(options = {}) {
       `tag ${tag} does not match the release version ${version} (expected v${version})`
     );
   }
+  readReleaseNotes(version, root);
   return { version, build: buildNumber({ root, env, git }), tag: `v${version}` };
 }
 

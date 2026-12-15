@@ -4,10 +4,11 @@
 # https://github.com/<repo>/releases/latest/download/<file>, which GitHub points
 # at the newest published release.
 #
-# The tag has to equal the release version (scripts/release/version.mjs), or the
-# run stops in `plan`. Run by hand (workflow_dispatch) on a branch it builds and
-# uploads the artifacts but drafts nothing. docs/Releasing.md has the steps and
-# the secrets of the `release` environment; only the jobs that sign use it.
+# The tag has to equal the release version (scripts/release/version.mjs) and the
+# version needs docs/releases/<version>.md, or the run stops in `plan`. Run by
+# hand (workflow_dispatch) on a branch it builds and uploads the artifacts but
+# drafts nothing. docs/Releasing.md has the steps and the secrets of the
+# `release` environment; only the jobs that sign use it.
 
 name: Release
 
@@ -187,15 +188,17 @@ jobs:
         with:
           subject-path: release-files/*
 
-      # Notes come from the commits since the previous release (GitHub's
-      # generated notes). A tag that already has a published release is never
-      # touched: the owner publishes, this job only drafts.
+      # The body is docs/releases/<version>.md plus the download section: the
+      # same notes the in-app update dialogs show. A tag that already has a
+      # published release is never touched: the owner publishes, this job only
+      # drafts.
       - name: Draft the GitHub Release
         if: github.ref_type == 'tag'
         env:
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
+          node scripts/release/release-notes.mjs --version "$VERSION" > release-notes.md
           if existing="$(gh release view "$TAG" --repo "$REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)"; then
             if [[ "$existing" != true ]]; then
               echo "::error::$TAG is already published; bump the version for a new release."
@@ -204,7 +207,7 @@ jobs:
             gh release upload "$TAG" release-files/* --repo "$REPOSITORY" --clobber
           else
             gh release create "$TAG" release-files/* --repo "$REPOSITORY" --draft --verify-tag \
-              --title "Mokun $VERSION" --generate-notes
+              --title "Mokun $VERSION" --notes-file release-notes.md
           fi
 
       - name: Keep the files of a manual run

@@ -5,18 +5,20 @@
  * the 32-byte Ed25519 seed, the text `generate_keys` exports) comes from
  * SPARKLE_ED_PRIVATE_KEY, never from an argument.
  *
+ * The update dialog shows the Markdown of `docs/releases/<version>.md`, embedded
+ * as the item's description. There is deliberately no releaseNotesLink: Sparkle
+ * prefers a link over the description and would render the whole web page.
+ *
  *   node scripts/release/make-appcast.mjs --dmg Mokun.dmg --version 1.2.0 --build 345 \
  *     --min-system 26.0 --download-url https://…/Mokun.dmg --out appcast.xml
- *
- * Optional: --release-notes-url (default: the GitHub release page of v<version>).
  */
 import { createPrivateKey, sign } from "node:crypto";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { readReleaseNotes } from "./release-notes.mjs";
 
-const RELEASES_URL = "https://github.com/mokun-app/mokun/releases";
 /** PKCS#8 prefix of an Ed25519 private key; the 32-byte seed follows. */
 const PKCS8_ED25519_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
 
@@ -44,7 +46,7 @@ export function privateKeyFromSparkle(base64) {
 
 /**
  * @param {{ data: Buffer, version: string, build: string, minSystem: string, downloadUrl: string,
- *   releaseNotesUrl?: string, privateKey: string, date?: Date }} input
+ *   notes: string, privateKey: string, date?: Date }} input
  */
 export function buildAppcast(input) {
   const { data, version, build, minSystem, downloadUrl, privateKey } = input;
@@ -53,8 +55,9 @@ export function buildAppcast(input) {
   if (!/^[1-9]\d*$/.test(build)) throw new Error(`--build "${build}" is not a positive integer`);
   if (!/^\d+(\.\d+){1,2}$/.test(minSystem)) throw new Error(`bad --min-system "${minSystem}"`);
   if (!/^https:\/\//.test(downloadUrl)) throw new Error("--download-url must be https");
+  if (typeof input.notes !== "string" || !input.notes.trim())
+    throw new Error("the release notes are empty");
   const signature = sign(null, data, privateKeyFromSparkle(privateKey)).toString("base64");
-  const notes = input.releaseNotesUrl ?? `${RELEASES_URL}/tag/v${version}`;
   const date = (input.date ?? new Date()).toUTCString();
   return `<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
@@ -66,7 +69,7 @@ export function buildAppcast(input) {
       <sparkle:version>${build}</sparkle:version>
       <sparkle:shortVersionString>${xmlEscape(version)}</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>${minSystem}</sparkle:minimumSystemVersion>
-      <sparkle:releaseNotesLink>${xmlEscape(notes)}</sparkle:releaseNotesLink>
+      <description sparkle:format="markdown">${xmlEscape(input.notes.trim())}</description>
       <enclosure url="${xmlEscape(downloadUrl)}" length="${data.length}" type="application/octet-stream" sparkle:edSignature="${signature}"/>
     </item>
   </channel>
@@ -82,7 +85,6 @@ function main() {
       build: { type: "string" },
       "min-system": { type: "string" },
       "download-url": { type: "string" },
-      "release-notes-url": { type: "string" },
       out: { type: "string" }
     }
   });
@@ -98,7 +100,7 @@ function main() {
     build: values.build,
     minSystem: values["min-system"],
     downloadUrl: values["download-url"],
-    releaseNotesUrl: values["release-notes-url"],
+    notes: readReleaseNotes(values.version),
     privateKey
   });
   writeFileSync(values.out, xml);

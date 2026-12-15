@@ -4,13 +4,20 @@ A release is a tag. Pushing `v<version>` runs `.github/workflows/release.yml`, w
 
 ## Cut a release
 
-1. Bump the one version, commit it: `node scripts/release/version.mjs set 1.1.0` (or `patch` / `minor` / `major`). It writes every manifest, lockfile, Cargo file and Xcode project; `check` verifies them.
-2. Tag the commit and push the tag: `git tag v1.1.0 && git push origin v1.1.0`. The tag must equal the version; the `plan` job fails otherwise.
-3. The jobs that sign pause until a reviewer of the `release` environment approves them. Approve.
-4. Wait. The build number is the commit count of the tag (`scripts/release/build-number.mjs`).
-5. Open the draft (Releases → Drafts). It holds the artifacts below and notes generated from the commits since the previous release. Check the notes, download and try the `.dmg` and the Windows installer, then **Publish**.
+1. Bump the one version: `node scripts/release/version.mjs set 1.1.0` (or `patch` / `minor` / `major`). It writes every manifest, lockfile, Cargo file and Xcode project; `check` verifies them.
+2. Write `docs/releases/1.1.0.md` (see _Release notes_) and commit it together with the bump.
+3. Tag the commit and push the tag: `git tag v1.1.0 && git push origin v1.1.0`. The tag must equal the version and the version needs its notes file; the `plan` job fails otherwise, before anything is built.
+4. The jobs that sign pause until a reviewer of the `release` environment approves them. Approve.
+5. Wait. The build number is the commit count of the tag (`scripts/release/build-number.mjs`).
+6. Open the draft (Releases → Drafts). It holds the artifacts below and the notes from `docs/releases/1.1.0.md` followed by the download section. Download and try the `.dmg` and the Windows installer, then **Publish**.
 
 `release.yml` run by hand (Actions → Release → Run workflow) on a branch builds everything and keeps the files as an artifact; it drafts nothing. `desktop-apps.yml` builds single unsigned targets for testing.
+
+## Release notes
+
+`docs/releases/<version>.md` is the one source of the release text. `scripts/release/release-notes.mjs` reads it for three consumers: the body of the GitHub release (followed by the download section of `docs/releases/downloads.md`, where `{{version}}` is the version), the Mac appcast (Sparkle shows it in the update dialog) and the signed Windows update manifest. Edit the file, not the draft: changing the body on GitHub later does not change what the in-app update dialogs show.
+
+Write what people should read inside the app: no title line (the dialog has its own), short sections with headings, paragraphs, lists, **bold**, links and `inline code`. No tables and no images, the update dialogs do not draw them. Download links and install commands belong to `docs/releases/downloads.md`, not to the notes.
 
 ## What a release holds
 
@@ -65,7 +72,7 @@ Mokun loads or starts a few LGPL components unmodified: libvips (a shared librar
 
 The Mac app updates itself with Sparkle 2. It reads `https://github.com/mokun-app/mokun/releases/latest/download/appcast.xml`; GitHub redirects that to the newest published release, so publishing a draft release is the rollout. Updates are signed with EdDSA only: the app carries the public key (`SUPublicEDKey` in `packages/swift-gui/Mokun/Info.plist`), the release carries a signature of the DMG in the appcast.
 
-- `scripts/release/make-appcast.mjs` writes `appcast.xml` for one release: `--dmg <path> --version <x.y.z> --build <n> --min-system 26.0 --download-url <url> --out <appcast.xml>` (optional `--release-notes-url`, default the GitHub release page of `v<version>`). It signs the DMG with the private key in the environment variable `SPARKLE_ED_PRIVATE_KEY` (base64 of the 32-byte seed, the text Sparkle's `generate_keys` exports). `release.yml` runs it after the DMG is stapled and uploads `appcast.xml` as an asset of the release.
+- `scripts/release/make-appcast.mjs` writes `appcast.xml` for one release: `--dmg <path> --version <x.y.z> --build <n> --min-system 26.0 --download-url <url> --out <appcast.xml>`. It embeds `docs/releases/<version>.md` as the item's Markdown description (never a `releaseNotesLink`: Sparkle prefers a link and would show the whole web page) and signs the DMG with the private key in the environment variable `SPARKLE_ED_PRIVATE_KEY` (base64 of the 32-byte seed, the text Sparkle's `generate_keys` exports). `release.yml` runs it after the DMG is stapled and uploads `appcast.xml` as an asset of the release.
 - `--build` is the build number (`scripts/release/build-number.mjs`), which must equal the app's `CFBundleVersion`; Sparkle compares it, not the version.
 - The app is not sandboxed, so Sparkle's installer XPC services are not needed. The release build compiles with `CODE_SIGNING_ALLOWED=NO`; `scripts/sign-mac-app.sh` then signs everything inside the app, `Sparkle.framework` included, with the one Developer ID identity. Never sign the framework with another team.
 

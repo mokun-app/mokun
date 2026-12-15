@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
+import { readReleaseNotes } from "./release-notes.mjs";
 import { buildAppcast, privateKeyFromSparkle, xmlEscape } from "./make-appcast.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "make-appcast.mjs");
@@ -33,7 +34,7 @@ describe("make-appcast", () => {
         "--dmg",
         dmg,
         "--version",
-        "1.2.3",
+        "1.0.2",
         "--build",
         "456",
         "--min-system",
@@ -47,11 +48,11 @@ describe("make-appcast", () => {
     );
     const xml = readFileSync(out, "utf8");
     expect(xml).toContain("<sparkle:version>456</sparkle:version>");
-    expect(xml).toContain("<sparkle:shortVersionString>1.2.3</sparkle:shortVersionString>");
+    expect(xml).toContain("<sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>");
     expect(xml).toContain("<sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>");
-    expect(xml).toContain(
-      "<sparkle:releaseNotesLink>https://github.com/mokun-app/mokun/releases/tag/v1.2.3</sparkle:releaseNotesLink>"
-    );
+    expect(xml).not.toContain("releaseNotesLink");
+    expect(xml).toContain(xmlEscape(readReleaseNotes("1.0.2")));
+    expect(xml).toMatch(/<description sparkle:format="markdown">[^<]+<\/description>/);
     expect(xml).toContain(`url="https://example.test/dl/Mokun.dmg" length="${bytes.length}"`);
     const signature = /sparkle:edSignature="([^"]+)"/.exec(xml)?.[1];
     expect(signature).toBeTruthy();
@@ -78,6 +79,7 @@ describe("make-appcast", () => {
       build: "1",
       minSystem: "26.0",
       downloadUrl: "https://example.test/a.dmg",
+      notes: "Fixed things.",
       privateKey: asSparkle(seed)
     };
     expect(() => buildAppcast({ ...base, build: "0" })).toThrow(/build/);
@@ -85,8 +87,33 @@ describe("make-appcast", () => {
       /https/
     );
     expect(xmlEscape(`a&b<"c">`)).toBe("a&amp;b&lt;&quot;c&quot;&gt;");
+    expect(() => buildAppcast({ ...base, notes: " \n" })).toThrow(/notes/);
     expect(buildAppcast({ ...base, downloadUrl: "https://example.test/a.dmg?x=1&y=2" })).toContain(
       "x=1&amp;y=2"
     );
+  });
+
+  it("embeds the notes as an escaped Markdown description that reads back unchanged", () => {
+    const { seed } = throwawayKey();
+    const notes =
+      'Fixes **A & B** if x < y > z, "quoted" and `a]]>b`.\n\n- [link](https://example.test/?a=1&b=2)';
+    const xml = buildAppcast({
+      data: Buffer.from("x"),
+      version: "1.0.0",
+      build: "1",
+      minSystem: "26.0",
+      downloadUrl: "https://example.test/a.dmg",
+      notes,
+      privateKey: asSparkle(seed)
+    });
+    expect(xml).not.toContain("CDATA");
+    expect(xml).not.toContain("releaseNotesLink");
+    const body = /<description sparkle:format="markdown">([\s\S]*)<\/description>/.exec(xml)?.[1];
+    const unescaped = body
+      .replace(/&quot;/g, '"')
+      .replace(/&gt;/g, ">")
+      .replace(/&lt;/g, "<")
+      .replace(/&amp;/g, "&");
+    expect(unescaped).toBe(notes);
   });
 });

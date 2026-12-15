@@ -7,7 +7,7 @@ import { planRelease } from "./release-plan.mjs";
 import { VERSION_SITES } from "./version.mjs";
 
 /** A made-up tree whose every version site holds `version`, except as `overrides` says. */
-function tree(version, overrides = {}) {
+function tree(version, overrides = {}, notes = "Fixed things.") {
   const root = makeTempDirSync("release-plan-");
   for (const { file, kind } of VERSION_SITES) {
     const full = path.join(root, file);
@@ -26,6 +26,10 @@ function tree(version, overrides = {}) {
       xcode: `MARKETING_VERSION = ${v};\n`
     }[kind];
     writeFileSync(full, text);
+  }
+  if (notes) {
+    mkdirSync(path.join(root, "docs", "releases"), { recursive: true });
+    writeFileSync(path.join(root, "docs", "releases", `${version}.md`), notes);
   }
   return root;
 }
@@ -52,6 +56,13 @@ describe("planRelease", () => {
     expect(() => planRelease({ root: tree("1.2.0"), env, tag: "1.2.0" })).toThrow(
       /expected v1.2.0/
     );
+  });
+
+  it("stops a version that has no release notes before anything is built", () => {
+    expect(() => planRelease({ root: tree("1.2.0", {}, null), env })).toThrow(
+      /write docs\/releases\/1\.2\.0\.md/
+    );
+    expect(() => planRelease({ root: tree("1.2.0", {}, "\n"), env })).toThrow(/is empty/);
   });
 
   it("refuses a repository whose version sites disagree", () => {
