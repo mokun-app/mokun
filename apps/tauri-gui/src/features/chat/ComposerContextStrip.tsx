@@ -1,7 +1,7 @@
 /**
  * The composer's context strip — what goes along with the next message, as
- * chips above the field: the working folder, skills (a live dot and the
- * names while a skill works this turn), MCP servers, attachments and picked element
+ * chips above the field: the working folder, skills (their names while they
+ * work this turn), MCP servers, attachments and picked element
  * references, and the slash command the draft starts with. Absent when none
  * applies. The skills and MCP chips open the same pickers as the "+" menu
  * (`ComposerPopoverAnchor`, one open-state in `useComposerPickers`).
@@ -10,15 +10,9 @@
 import type { JSX, ReactNode } from "react";
 import type { AttachmentDraft } from "../../application/attachment-store.js";
 import type { ToolDiagnosticsView } from "../../domain/composer-tool-surface.js";
+import { Icon } from "../../ui/icons/Icon.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import {
-  fontStacks,
-  paletteFor,
-  withAlpha,
-  type ThemeMode,
-  radii,
-  iconSizes
-} from "../../ui/theme/tokens.js";
+import { fontStacks, paletteFor, type ThemeMode, radii, iconSizes } from "../../ui/theme/tokens.js";
 import { Attachments } from "./Attachments.js";
 import { chipStyle } from "../../ui/primitives/Chip.js";
 import { ComposerFolderChip, type ComposerFolderChipProps } from "./ComposerFolderChip.js";
@@ -67,6 +61,7 @@ export interface ComposerContextStripProps {
   editing?: ComposerEditing | null | undefined;
 }
 
+/** Skills and MCP servers: as quiet as the project chip beside them, told apart by their icon. */
 function PickerChip({
   mode,
   label,
@@ -91,7 +86,7 @@ function PickerChip({
       data-popover-trigger=""
       onClick={onToggle}
       className="cx-ctx-chip cx-chip"
-      style={{ ...chipStyle(mode, { tone: "accent" }), cursor: "default" }}
+      style={{ ...chipStyle(mode), cursor: "default" }}
     >
       {children}
     </button>
@@ -170,7 +165,6 @@ function closeThenOf(close: () => void): (action?: () => void) => (() => void) |
 
 export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Element | null {
   const { mode, pickers } = props;
-  const palette = paletteFor(mode);
   const pinned = pickers.pinnedMcpServers.size;
   const liveSkills = props.activeSkillNames;
   // What the turn is using shows where the surface offers skills.
@@ -224,18 +218,7 @@ export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Elem
                 open={pickers.open === "skills"}
                 onToggle={() => pickers.toggle("skills")}
               >
-                <span
-                  aria-hidden="true"
-                  data-live-skills=""
-                  className="cx-pulse"
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: "50%",
-                    background: palette.accent,
-                    boxShadow: `0 0 0 3px ${withAlpha(palette.accentFill, 0.16)}`
-                  }}
-                />
+                <PhosphorGlyph id="book" size={iconSizes.control} />
                 <span className="cx-chip-label">{liveSkills.join(", ")}</span>
                 <span className="cx-chip-short">{liveSkills.length}</span>
               </PickerChip>
@@ -276,7 +259,7 @@ export function ComposerContextStrip(props: ComposerContextStripProps): JSX.Elem
                 open={pickers.open === "mcp"}
                 onToggle={() => pickers.toggle("mcp")}
               >
-                <PhosphorGlyph id="plug" size={iconSizes.control} />
+                <Icon id="mcp" size={iconSizes.control} />
                 <span className="cx-chip-label">
                   {uiText("composer.mcpCount", { count: pinned })}
                 </span>

@@ -130,7 +130,7 @@ describe("Composer bar", () => {
     expect((dictate as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("marks live skills with a dot on the skills chip", async () => {
+  it("names the live skills on the skills chip", async () => {
     render(
       <Composer
         {...props({
@@ -140,8 +140,8 @@ describe("Composer bar", () => {
         })}
       />
     );
-    await screen.findByRole("button", { name: "Skills" });
-    expect(document.querySelector("[data-live-skills]")).not.toBeNull();
+    const chip = await screen.findByRole("button", { name: "Skills" });
+    expect(chip.textContent).toContain("Alpha");
   });
 
   it("opens the skills picker from its chip and dismisses it with Escape", async () => {

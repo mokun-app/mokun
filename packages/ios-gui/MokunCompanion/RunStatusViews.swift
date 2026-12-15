@@ -190,7 +190,7 @@ struct RunStatusStrip: View {
             }
             if let skills = state.activeSkills, !skills.isEmpty {
                 chip(
-                    icon: "sparkles",
+                    icon: "text.book.closed",
                     text: skills.count == 1 ? skills[0].name : String(localized: "\(skills.count) skills"),
                     tint: CompanionTheme.inkSecondary
                 )

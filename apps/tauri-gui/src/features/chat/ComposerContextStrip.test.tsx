@@ -86,13 +86,30 @@ describe("ComposerContextStrip", () => {
     expect(onRemove).toHaveBeenCalledWith("d1");
   });
 
-  it("shows a skill working this turn", () => {
-    const { container } = render(
-      <ComposerContextStrip {...strip({ activeSkillNames: ["Alpha"] })} />
+  it("draws skills and connectors as quiet as the project chip, each with its own icon", () => {
+    render(
+      <ComposerContextStrip
+        {...strip({
+          activeSkillNames: ["Alpha"],
+          pickers: { ...pickers, pinnedMcpServers: new Set(["github"]) },
+          projectTag: {
+            mode: "light",
+            project: { id: "p1", name: "Garden", icon: "folder", color: "orange" },
+            loadInstructions: () => Promise.resolve(null),
+            onOpen: () => {}
+          }
+        })}
+      />
     );
-    expect(screen.getByRole("button", { name: "Skills" })).toBeDefined();
-    expect(container.querySelector("[data-live-skills]")).not.toBeNull();
+    const project = screen.getByText("Garden").closest("button");
+    const skills = screen.getByRole("button", { name: "Skills" });
+    const connectors = screen.getByRole("button", { name: "Connectors" });
     expect(screen.getByText("Alpha")).toBeDefined();
+    for (const chip of [skills, connectors]) {
+      expect(chip.style.background).toBe(project?.style.background);
+      expect(chip.style.color).toBe(project?.style.color);
+    }
+    expect(connectors.querySelector("[data-icon='mcp']")).not.toBeNull();
   });
 
   it("drops skills and MCP chips on a surface that does not offer them", () => {

@@ -4,21 +4,7 @@
 
 import SwiftUI
 
-/// The small dot that marks a skill working on this turn; still under Reduce Motion.
-struct ComposerLiveDot: View {
-    @State private var dim = false
-
-    var body: some View {
-        Circle()
-            .fill(MokunTheme.accent)
-            .frame(width: MokunIconSize.statusDot, height: MokunIconSize.statusDot)
-            .opacity(dim ? 0.35 : 1)
-            .onAppear { withAnimation(MokunMotion.pulse) { dim = true } }
-            .accessibilityHidden(true)
-    }
-}
-
-/// Skills chip: the live dot and the names of the skills working in the running turn.
+/// Skills chip: the names of the skills working in the running turn, as quiet as the project chip beside it.
 struct ComposerSkillsChip: View {
     let skills: [SkillState]
     let activeNames: [String]
@@ -30,8 +16,7 @@ struct ComposerSkillsChip: View {
 
     var body: some View {
         Button { isOpen.toggle() } label: {
-            MokunChip(tone: .accent) {
-                ComposerLiveDot()
+            MokunChip(systemImage: MokunSymbol.skill) {
                 Text(label)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -79,8 +64,7 @@ struct ComposerMcpChip: View {
 
     var body: some View {
         Button { isOpen.toggle() } label: {
-            MokunChip(tone: .neutral) {
-                MokunSymbolImage(name: MokunSymbol.mcp, pointSize: MokunIconSize.inline, weight: .medium)
+            MokunChip(systemImage: MokunSymbol.mcp) {
                 Text(label)
                     .lineLimit(1)
                     .truncationMode(.tail)
