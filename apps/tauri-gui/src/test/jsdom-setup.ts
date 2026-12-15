@@ -6,6 +6,7 @@
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 import "./range-layout-stub.js";
+import "./react-effects-settled.js";
 
 // Node 25+ defines its own file-less Web Storage globals, which shadow jsdom's;
 // the app under test must read the browser's.

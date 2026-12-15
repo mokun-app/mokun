@@ -43,9 +43,11 @@ describe("archiving from the palette", () => {
     fireEvent.keyDown(field, { key: "Backspace", metaKey: true });
     await waitFor(() => expect(setSessionArchived).toHaveBeenCalledWith("s1", true));
     await screen.findByText("“Garden plan” archived");
-    await waitFor(() => expect(executeRaw).toHaveBeenCalledTimes(2));
-    // The refreshed listing asks for a fresh runtime snapshot.
-    expect(executeRaw.mock.calls[1]?.[1]).toMatchObject({ fresh: true });
+    // One listing for the opening, one after the archiving; the second asks for a fresh runtime snapshot.
+    const listings = () =>
+      executeRaw.mock.calls.filter(([method]) => method === "searchEverything");
+    await waitFor(() => expect(listings()).toHaveLength(2));
+    expect(listings()[1]?.[1]).toMatchObject({ fresh: true });
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     await waitFor(() => expect(setSessionArchived).toHaveBeenLastCalledWith("s1", false));
     await waitFor(() => expect(screen.queryByText("“Garden plan” archived")).toBeNull());
