@@ -61,7 +61,9 @@ describe("pairing token", () => {
   it("asks when the proof is wrong, missing or malformed", async () => {
     const store = memoryStore();
     const proof = await computeTokenProof(getOrCreateAuthToken(store), RELAY);
-    expect(await isValidTokenProof(proof.slice(0, -2) + "AA", RELAY, store)).toBe(false);
+    // The first character carries only proof bits, and it is swapped for a different one whatever it is.
+    const forged = (proof.startsWith("A") ? "B" : "A") + proof.slice(1);
+    expect(await isValidTokenProof(forged, RELAY, store)).toBe(false);
     expect(await isValidTokenProof(undefined, RELAY, store)).toBe(false);
     expect(await isValidTokenProof("not base64 !", RELAY, store)).toBe(false);
     expect(await isValidTokenProof(proof + "A", RELAY, store)).toBe(false);
