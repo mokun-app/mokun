@@ -1,7 +1,7 @@
 # App Store Connect — Mokun for iPhone
 
 Everything App Store Connect asks for, ready to paste. The iPhone app is a companion: it works only
-paired with Mokun on a Mac, so the review notes point to the step-by-step guide on the website.
+paired with Mokun on a computer (Mac, Windows or Linux), so the review notes point to the step-by-step guide on the website.
 
 ## New app
 
@@ -18,7 +18,7 @@ paired with Mokun on a Mac, so the review notes point to the step-by-step guide 
 
 | Field             | Value                                                      |
 | ----------------- | ---------------------------------------------------------- |
-| Subtitle (30)     | `Your Mac's AI agent, anywhere`                            |
+| Subtitle (30)     | `Your AI agent, anywhere`                                  |
 | Category          | Primary: Productivity · Secondary: Developer Tools         |
 | Content rights    | Does not contain, show or access third-party content       |
 | License Agreement | Custom, text under [License Agreement](#license-agreement) |
@@ -61,31 +61,31 @@ The version has to equal the build's (`MARKETING_VERSION`).
 **Promotional text (170)**
 
 ```text
-Take Mokun with you. Continue your chats, follow a coding job and answer its questions from your iPhone, while your Mac and your own model do the work.
+Take Mokun with you. Continue your chats, follow a coding job and answer its questions from your iPhone, while your computer and your own model do the work.
 ```
 
 **Description**
 
 ```text
-Mokun is an open-source AI agent that runs on your own computer, built for local models in LM Studio, Ollama or llama.cpp and just as happy with Claude, GPT or Gemini. This app is its iPhone companion: it connects to Mokun on your Mac and lets you work with it from anywhere in your home, or on the road over Tailscale.
+Mokun is an open-source AI agent that runs on your own computer, built for local models in LM Studio, Ollama or llama.cpp and just as happy with Claude, GPT or Gemini. This app is its iPhone companion: it connects to Mokun on your Mac, Windows or Linux computer and lets you work with it from anywhere in your home, or on the road over Tailscale.
 
-The work stays on your Mac. The phone shows your chats, sends your messages and streams the answers as they come in.
+The work stays on your computer. The phone shows your chats, sends your messages and streams the answers as they come in.
 
-• Continue any chat from the Mac, or start a new one from the phone.
+• Continue any chat from your computer, or start a new one from the phone.
 • Follow a coding job: see the steps, the files it changed and the checks it ran.
 • Answer the agent's questions and approve or deny its actions when it asks.
 • Dictate, or talk with Mokun out loud, hands-free.
 • Share text, links, photos and files from other apps straight into a chat.
 • Open what Mokun made — documents, pages, slides — and share them on.
-• Watch the agent work in its browser on the Mac.
+• Watch the agent work in its browser on your computer.
 
 Private by design
-The app connects only to your own Mac, over an encrypted connection pinned to that Mac when you pair. There are no accounts, no analytics and no tracking, and nothing passes through our servers.
+The app connects only to your own computer, over an encrypted connection pinned to it when you pair. There are no accounts, no analytics and no tracking, and nothing passes through our servers.
 
 What you need
-• Mokun on a Mac with Apple silicon and macOS 26 (free, from mokun.app).
+• Mokun on a Mac with Apple silicon and macOS 26, a Windows 10 or 11 PC, or a Linux PC (free, from mokun.app).
 • A model: a local one in LM Studio, Ollama or llama.cpp, or a key for a cloud provider.
-• Pair once: Mokun on the Mac shows a QR code, the app scans it.
+• Pair once: Mokun on your computer shows a QR code, the app scans it.
 
 Mokun is free and open source under the Apache 2.0 license.
 ```
@@ -120,7 +120,7 @@ ai agent,local ai,llm,chatbot,assistant,offline,mac,coding,voice,dictation,autom
 review):
 
 ```text
-Mokun for iPhone is a companion to the free Mokun app on a Mac. The Mac does the work; the phone shows and continues its chats. No account is needed anywhere.
+Mokun for iPhone is a companion to the free Mokun app on a computer (macOS, Windows or Linux; these steps use a Mac). The computer does the work; the phone shows and continues its chats. No account is needed anywhere.
 
 Step-by-step test guide (about 10 minutes): https://mokun.app/app-review.html
 

@@ -43,10 +43,10 @@ const PAPER = { ground: "#fcf8f0", ink: "#1f1410", print: "#eba06a", grain: 0.35
 const INK = { ground: "#1f1410", ink: "#fbf3ea", print: "#eba06a", bezel: "#57433a", grain: 0 };
 
 const SCREENS = [
-  ["01-chat.png", APRICOT, "Your Mac’s AI agent in your *pocket*"],
+  ["01-chat.png", APRICOT, "Your own AI agent in your *pocket*"],
   ["03-working.png", PAPER, "Watch it work and *steer* it on the way"],
   ["02-table.png", INK, "The answer comes with a *table*"],
-  ["04-chats.png", APRICOT, "Every chat and project from your *Mac*"]
+  ["04-chats.png", APRICOT, "Every chat and project from your *computer*"]
 ];
 const SCREEN = { width: 1320, height: 2868 };
 
@@ -75,7 +75,7 @@ const jobs = [
       1920,
       1280,
       APRICOT,
-      `<h1 style="left:130px;top:400px;width:900px;font-size:148px">${marked("Your Mac’s AI agent in your *pocket*")}</h1>` +
+      `<h1 style="left:130px;top:400px;width:900px;font-size:148px">${marked("Your own AI agent in your *pocket*")}</h1>` +
         phone("01-chat.png", 640, "left:1130px;top:330px") +
         `<img class="cup" style="left:1280px;top:20px;width:340px" src="${site}img/hand/cup.svg" />`
     )
