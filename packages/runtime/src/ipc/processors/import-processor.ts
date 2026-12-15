@@ -60,7 +60,11 @@ async function preview(
     });
     return { handled: true, result: { success: true, ...result } };
   } catch (error) {
-    if (error instanceof ImportReadError) return refused(error.code, error.message);
+    if (error instanceof ImportReadError) {
+      const { code, message, phrase } = error;
+      const result = { success: false, code, error: message, displayPhrases: { error: phrase } };
+      return { handled: true, result };
+    }
     return refused("unavailable", unknownErrorMessage(error, "previewImport failed"));
   }
 }

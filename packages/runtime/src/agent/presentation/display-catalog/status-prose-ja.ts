@@ -218,6 +218,10 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "plan.refused.feedback_required": "先に変更してほしい内容を入力してください。",
   "plan.refused.not_sent": "プランへの回答を送信できませんでした。もう一度お試しください。",
   "plan.refused.answered": "このプランにはすでに回答済みです。",
+  "import.error.unreadable": "選択したファイルを読み取れませんでした。",
+  "import.error.unrecognized": "この書き出しは Mokun では読み込めません。",
+  "import.error.download_list":
+    "このファイルにチャットは含まれず、Claude のダウンロードリンクだけが入っています。Claude にサインインしているブラウザでリンクを開き、ダウンロードした ZIP ファイルをここで選択してください。リンクは 24 時間有効です。",
   "design.error.project_not_found": "このデザインが見つかりません。",
   "design.error.no_pages": "このデザインにはまだページがありません。",
   "design.error.invalid_params": "リクエストの内容が不足しています。",

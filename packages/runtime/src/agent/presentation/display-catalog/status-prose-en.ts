@@ -219,6 +219,10 @@ export const STATUS_PROSE_EN = {
   "plan.refused.feedback_required": "Describe the changes you want first.",
   "plan.refused.not_sent": "The plan could not be answered. Try again.",
   "plan.refused.answered": "This plan was already answered.",
+  "import.error.unreadable": "The selected files could not be read.",
+  "import.error.unrecognized": "This is not an export Mokun can read.",
+  "import.error.download_list":
+    "This file holds no chats, only Claude’s download links. Open the links in it in the browser where you are signed in to Claude, then choose the downloaded ZIP files here. The links work for 24 hours.",
   "design.error.project_not_found": "This design was not found.",
   "design.error.no_pages": "This design has no pages yet.",
   "design.error.invalid_params": "The request is incomplete.",

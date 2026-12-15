@@ -2,9 +2,11 @@
  * Source → bundle: pasted text or picked paths become one `ImportBundle`,
  * through the adapter the structure of the files names.
  */
+import { phrase, renderBasePhrase } from "../agent/presentation/display-catalog/render-phrase.js";
+import type { DisplayPhrase } from "../agent/presentation/types.js";
 import { readChatgptExport } from "./chatgpt-export.js";
 import { readClaudeExport } from "./claude-export.js";
-import { detectFormat, type SniffedFile } from "./detect-format.js";
+import { detectFormat, isDownloadList, type SniffedFile } from "./detect-format.js";
 import {
   emptyBundle,
   type ImportApp,
@@ -21,11 +23,17 @@ export type ImportSource =
   | { kind: "paste"; text: string; app?: ImportApp }
   | { kind: "paths"; paths: string[] };
 
-/** Why a source produced nothing: no path could be read, or no adapter knows the files. */
+/** Why a source produced nothing (`import.error.<code>` in the display catalog). */
+export type ImportReadErrorCode = "unreadable" | "unrecognized" | "download_list";
+
 export class ImportReadError extends Error {
-  constructor(readonly code: "unreadable" | "unrecognized") {
-    super(code === "unreadable" ? "The selected files could not be read" : "Unrecognized export");
+  readonly phrase: DisplayPhrase;
+
+  constructor(readonly code: ImportReadErrorCode) {
+    const said = phrase(`import.error.${code}`);
+    super(renderBasePhrase(said));
     this.name = "ImportReadError";
+    this.phrase = said;
   }
 }
 
@@ -60,7 +68,10 @@ export function readImport(source: ImportSource): ImportBundle {
     lmstudio: readLmstudioFolder
   };
   const read = detected.app ? readers[detected.app] : undefined;
-  if (!read) throw new ImportReadError("unrecognized");
+  if (!read) {
+    const onlyLinks = detected.files.some(isDownloadList);
+    throw new ImportReadError(onlyLinks ? "download_list" : "unrecognized");
+  }
   const bundle = read(detected.files);
   bundle.skipped += unreadable + detected.files.filter(isBrokenJson).length;
   bundle.conversations = dedupe(bundle.conversations);

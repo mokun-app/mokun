@@ -16,6 +16,8 @@ const MIN_ITEM_GRAPHEMES = 3;
 
 const FENCE_RE = /^\s*(?:`{3,}|~{3,})/;
 const HEADING_RE = /^\s{0,3}#{1,6}(?:\s|$)/;
+/** A line that is nothing but bold or italic text heads what follows. */
+const EMPHASIS_HEADING_RE = /^\s*(\*{1,3}|_{1,3})[^*_]+\1\s*$/;
 const RULE_RE = /^\s*(?:[-*_=]\s*){3,}$/;
 const LIST_MARKER_RE = /^\s*(?:[-*+•·▪◦‣–—]\s+|\(?\d{1,4}[.)]\s+|\[[ xX]\]\s+)+/u;
 const LEADING_WRAP_RE = /^[*_`[(]+/;
@@ -52,9 +54,10 @@ function splitLine(line: string): PastedItem | undefined {
 export function splitPastedList(raw: string): PastedItem[] {
   const items: PastedItem[] = [];
   for (const line of raw.replace(/\r\n?/g, "\n").split("\n")) {
-    if (!line.trim() || FENCE_RE.test(line) || HEADING_RE.test(line) || RULE_RE.test(line)) {
-      continue;
-    }
+    const isStructure = [FENCE_RE, HEADING_RE, EMPHASIS_HEADING_RE, RULE_RE].some((re) =>
+      re.test(line)
+    );
+    if (!line.trim() || isStructure) continue;
     const item = splitLine(line);
     if (item) items.push(item);
     if (items.length >= MAX_PASTED_ITEMS) break;

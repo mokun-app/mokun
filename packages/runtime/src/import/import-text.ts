@@ -72,6 +72,17 @@ export function textOfContent(value: unknown): string {
   return typeof record.text === "string" ? record.text : "";
 }
 
+/** What a turn shows: its words, or the names of its files when it was only files, so an answer keeps its question. */
+export function textOrNames(text: string, names: readonly string[]): string {
+  return text.trim() || names.map((name) => `[${name}]`).join(" ");
+}
+
+/** The records of a list; anything else in it is dropped. */
+export function recordsOf(value: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(value)) return [];
+  return (value as unknown[]).map(asRecord).filter((record) => record !== undefined);
+}
+
 /** A conversation title: cleaned, one line, bounded. */
 export function cleanTitle(value: unknown, fallback: string): string {
   const text = cleanImportText(typeof value === "string" ? value : "")

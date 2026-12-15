@@ -48,11 +48,14 @@ function attachFile(
 /** `stagingRoot`: a folder of Mokun's own where files that came as text are written for the attach. */
 export function createImportedProject(
   deps: ProjectDeps,
-  input: Pick<ImportedProject, "name" | "instructions" | "files">,
+  input: Pick<ImportedProject, "name" | "summary" | "instructions" | "files">,
   stagingRoot: string
 ): CreatedProject {
   if (!deps.createChatProject) throw new Error("Projects are not available in this runtime");
-  const project = deps.createChatProject({ name: input.name });
+  const project = deps.createChatProject({
+    name: input.name,
+    ...(input.summary ? { summary: input.summary } : {})
+  });
   if (input.instructions) {
     deps.updateChatProject?.({ id: project.id, instructions: input.instructions });
   }

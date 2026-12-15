@@ -22,8 +22,10 @@ import {
   cleanImportText,
   cleanTitle,
   nonEmptyString,
+  recordsOf,
   sourceId,
   textOfContent,
+  textOrNames,
   toEpochMs
 } from "./import-text.js";
 
@@ -74,11 +76,6 @@ function shownMessage(node: unknown): Record<string, unknown> | undefined {
   return message;
 }
 
-function recordsOf(value: unknown): Record<string, unknown>[] {
-  if (!Array.isArray(value)) return [];
-  return (value as unknown[]).map(asRecord).filter((record) => record !== undefined);
-}
-
 interface MessageMedia {
   images: number;
   files: number;
@@ -108,9 +105,7 @@ function readMessage(
   if (role !== "user" && role !== "assistant") return undefined;
   const written = textOfContent(message.content);
   const seen = role === "assistant" ? resolveChatgptMarkers(written, message.metadata) : written;
-  // A turn that was only a picture keeps its place, so the answer to it still has a question.
-  const shown = seen.trim() || media.names.map((name) => `[${name}]`).join(" ");
-  const text = cleanAndMask(shown).text.trim();
+  const text = cleanAndMask(textOrNames(seen, media.names)).text.trim();
   if (!text) return undefined;
   return { role, text, createdAt: toEpochMs(message.create_time) ?? fallbackTime };
 }

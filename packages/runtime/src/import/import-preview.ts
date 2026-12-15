@@ -42,6 +42,8 @@ export interface ImportPreview {
   style?: StyleProposal;
   memories: MemoryCandidate[];
   projects: ImportProjectSummary[];
+  /** The export does not say which chat belongs to which project, so every chat is a loose one. */
+  projectChatsUnknown?: true;
   looseConversations: { count: number; earliest?: string; latest?: string };
   /** What the source stored as its standing instructions, verbatim. */
   customInstructions?: string;
@@ -120,6 +122,7 @@ export function describePreview(
       fileCount: project.files.length,
       conversationCount: project.conversations.length
     })),
+    ...(bundle.projectChatsUnknown ? { projectChatsUnknown: true as const } : {}),
     looseConversations: {
       count: bundle.conversations.length,
       ...isoRange(bundle.conversations)

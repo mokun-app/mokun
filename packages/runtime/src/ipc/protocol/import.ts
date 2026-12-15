@@ -5,8 +5,10 @@ import type {
   ProfileProposal,
   StyleProposal
 } from "../../import/import-bundle.js";
+import type { ImportReadErrorCode } from "../../import/import-read.js";
 
-export type ImportErrorCode = "unreadable" | "unrecognized" | "expired" | "unavailable" | "invalid";
+/** `download_list`: the picked file only lists the links of the real export. */
+export type ImportErrorCode = ImportReadErrorCode | "expired" | "unavailable" | "invalid";
 export type ImportRefused = { success: false; code: ImportErrorCode; error: string };
 
 export type ImportChatChoice = "sidebar" | "searchable" | "none";
@@ -45,6 +47,8 @@ export interface IpcImportMethods {
             fileCount: number;
             conversationCount: number;
           }>;
+          /** The export does not say which chat belongs to which project: all chats are loose. */
+          projectChatsUnknown?: true;
           looseConversations: { count: number; earliest?: string; latest?: string };
           customInstructions?: string;
           /** Items of the export that could not be read. */

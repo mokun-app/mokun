@@ -88,6 +88,8 @@ export interface ImportedProject {
   name: string;
   /** The source names the project by id only; `name` is the title of one of its chats. */
   nameFromChat?: true;
+  /** One short text about the project, as its page shows it. */
+  summary?: string;
   instructions?: string;
   files: ImportedProjectFile[];
   conversations: ImportedConversation[];
@@ -105,6 +107,8 @@ export interface ImportBundle {
   customInstructions?: string;
   /** Items the adapters could not read and left out. */
   skipped: number;
+  /** The export has projects but does not say which chat belongs to which. */
+  projectChatsUnknown?: true;
   /** Chats of a kind Mokun has no place for (group chats, coding tasks). */
   leftOutChats?: number;
 }

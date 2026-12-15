@@ -192,6 +192,10 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "plan.refused.feedback_required": "请先描述你希望的修改。",
   "plan.refused.not_sent": "无法提交对计划的回复，请重试。",
   "plan.refused.answered": "此计划已被回复。",
+  "import.error.unreadable": "无法读取所选文件。",
+  "import.error.unrecognized": "Mokun 无法读取此导出。",
+  "import.error.download_list":
+    "这个文件不含聊天，只有 Claude 的下载链接。请在已登录 Claude 的浏览器中打开其中的链接，然后在这里选择下载的 ZIP 文件。链接 24 小时内有效。",
   "design.error.project_not_found": "找不到此设计。",
   "design.error.no_pages": "此设计还没有页面。",
   "design.error.invalid_params": "请求不完整。",

@@ -224,6 +224,10 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "plan.refused.feedback_required": "Décrivez d’abord les modifications souhaitées.",
   "plan.refused.not_sent": "Impossible de répondre au plan. Réessayez.",
   "plan.refused.answered": "Ce plan a déjà reçu une réponse.",
+  "import.error.unreadable": "Impossible de lire les fichiers sélectionnés.",
+  "import.error.unrecognized": "Mokun ne peut pas lire cet export.",
+  "import.error.download_list":
+    "Ce fichier ne contient aucun chat, seulement les liens de téléchargement de Claude. Ouvrez ces liens dans le navigateur où vous êtes connecté à Claude, puis choisissez ici les fichiers ZIP téléchargés. Les liens sont valables 24 heures.",
   "design.error.project_not_found": "Ce design est introuvable.",
   "design.error.no_pages": "Ce design n’a pas encore de pages.",
   "design.error.invalid_params": "La requête est incomplète.",

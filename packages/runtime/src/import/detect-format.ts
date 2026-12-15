@@ -40,6 +40,8 @@ function isConversationRecord(record: Record<string, unknown>): ImportApp | unde
   if (typeof record.uuid === "string" && ("prompt_template" in record || "docs" in record)) {
     return "claude";
   }
+  if (typeof record.uuid === "string" && Array.isArray(record.messages)) return "claude";
+  if ("conversations_memory" in record || "memory_files" in record) return "claude";
   return undefined;
 }
 
@@ -54,6 +56,15 @@ export function sniffJsonApp(value: unknown): ImportApp | undefined {
     : value;
   const record = asRecord(first);
   return record ? isConversationRecord(record) : undefined;
+}
+
+/**
+ * Claude first hands out a list of links, one per part of the export. It is
+ * JSON like the export itself, so it is easily picked in its place.
+ */
+export function isDownloadList({ value }: SniffedFile): boolean {
+  const parts = asRecord(value)?.data_files;
+  return Array.isArray(parts) && typeof asRecord(parts[0])?.export_url === "string";
 }
 
 export function detectFormat(files: readonly ImportFile[]): DetectedSource {
