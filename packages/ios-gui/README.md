@@ -18,7 +18,7 @@ Phone client for a Mac (or a Windows / Linux PC running the Tauri client) with t
 
 ## Before an App Store release
 
-- **EULA addendum for the speech model.** The Companion ships Supertonic 3 (BigScience OpenRAIL-M, see `docs/License-Inventory.md`). Section 4(a) of that licence needs its Attachment A use restrictions in an agreement that governs use; Apple's standard EULA has no such clause. In App Store Connect → the app → App Information → License Agreement, add a custom EULA (or an addendum to the standard one) with the same paragraph the in-app model terms show (runtime display catalog, „Bedingungen für mitgelieferte Modelle“). Have someone with legal background read it once.
+- **EULA addendum for the speech model.** The Companion ships Supertonic 3 (BigScience OpenRAIL-M, see `docs/License-Inventory.md`). Section 4(a) of that licence needs its Attachment A use restrictions in an agreement that governs use; Apple's standard EULA has no such clause. In App Store Connect → the app → App Information → License Agreement, add a custom EULA (or an addendum to the standard one) with the same paragraph the in-app model terms show (runtime display catalog, „Bedingungen für mitgelieferte Modelle“). Have someone with legal background read it once. The text, and every other App Store Connect field, is in [store/APP-STORE.md](store/APP-STORE.md).
 
 ## Connect
 

@@ -13,6 +13,9 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Only iOS's own TLS (with the Mac's certificate pinned): exempt from export documentation. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- The Mac's certificate is self-signed and pinned by fingerprint (CertificatePinning.swift). ATS lets it
 	     through on private addresses only, so a Mac reached over Tailscale is named by its MagicDNS name. -->
 	<key>NSAppTransportSecurity</key>
