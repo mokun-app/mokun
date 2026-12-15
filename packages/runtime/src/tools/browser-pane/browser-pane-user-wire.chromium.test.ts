@@ -327,7 +327,8 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("pane user wire (C
     expect(error?.url).toBe(deadUrl);
     expect(error?.code).toBe("ERR_CONNECTION_REFUSED");
     expect(error?.message).toContain("ERR_CONNECTION_REFUSED");
-    expect((await host!.navigate(`${base}/`, "user")).ok).toBe(true);
+    // The whole answer, so that a failure names its reason.
+    expect(await host!.navigate(`${base}/`, "user")).toMatchObject({ ok: true });
     expect(host!.state()!.loadError).toBeUndefined();
   }, 40_000);
 

@@ -10,7 +10,7 @@ import { clickWithModifiers, type BrowserPaneGestures } from "./browser-pane-ges
 import { endPageComposition, setPageComposition } from "./browser-pane-page-cdp.js";
 import { withPaneDeadline } from "./browser-pane-deadline.js";
 import { explainActionFailure } from "./browser-pane-failure.js";
-import { navigatePastErrorPage, settleLoad, withSettledActivity } from "./browser-pane-settle.js";
+import { navigateToEnd, settleLoad, withSettledActivity } from "./browser-pane-settle.js";
 import {
   describeBrowserPaneTarget,
   resolveBrowserPaneTarget,
@@ -140,9 +140,9 @@ export async function stepPageHistory(
   const resubmits = options.holdResubmits ? await holdResubmits(page) : undefined;
   try {
     if (direction === "reload") {
-      await navigatePastErrorPage(() => page.reload(navigation));
+      await navigateToEnd(page, () => page.reload(navigation));
     } else {
-      const moved = await navigatePastErrorPage(() =>
+      const moved = await navigateToEnd(page, () =>
         direction === "back" ? page.goBack(navigation) : page.goForward(navigation)
       );
       if (moved === null && !resubmits?.held() && !(await urlChangedFrom(page, beforeUrl))) {

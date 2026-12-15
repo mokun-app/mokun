@@ -11,7 +11,7 @@ import {
   type PageHistoryDirection,
   type PaneActionOutcome
 } from "./browser-pane-actions.js";
-import { navigatePastErrorPage } from "./browser-pane-settle.js";
+import { navigateToEnd } from "./browser-pane-settle.js";
 import { CRASHED_TAB_MESSAGE, letGoMessage } from "./browser-pane-agent-guard.js";
 import type { BrowserPaneDrive } from "./browser-pane-drive.js";
 import type { BrowserPaneIntentTracker } from "./browser-pane-intent.js";
@@ -123,7 +123,7 @@ export async function gotoPage(
     if (session.activeCrashed) await session.replaceCrashedActive();
     const { page } = session;
     const response = await withPaneDeadline("navigate", (timeout) =>
-      navigatePastErrorPage(() => page.goto(url, { waitUntil: "domcontentloaded", timeout }))
+      navigateToEnd(page, () => page.goto(url, { waitUntil: "domcontentloaded", timeout }))
     );
     await settleLoad(page);
     const status = response?.status();

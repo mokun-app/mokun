@@ -8,7 +8,7 @@
  * animation) simply stops being waited for.
  */
 
-import type { Page, Request } from "playwright";
+import type { Frame, Page, Request } from "playwright";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { paneDeadlineMs } from "./browser-pane-deadline.js";
 import { racePageRead } from "./browser-pane-page-state.js";
@@ -130,20 +130,36 @@ export async function settleLoad(page: Page): Promise<void> {
   await waitDomQuiet(page, deadline - Date.now());
 }
 
-/** Chromium's own error page for a load that failed, which it commits after the failing navigation already rejected. */
-const ERROR_PAGE_INTERRUPTION = /interrupted by another navigation to "chrome-error:/;
+/** A load Chromium gave up on ends in its own error page; only a cancelled one (`ERR_ABORTED`) leaves the old page. */
+const ENDS_IN_ERROR_PAGE = /net::ERR_(?!ABORTED)/;
 
 /**
- * Run `navigate` (goto, back, forward, reload). A navigation started right after
- * a failed load can be cut off by that load's error page committing late; it is
- * the previous load's leftover, not a navigation anyone asked for, so it runs once more.
+ * Run `navigate` (goto, back, forward, reload) to its real end. A failed load
+ * rejects some 25 ms before Chromium commits its error page, and that commit
+ * cuts off a navigation started in between, also when it is tried again. The
+ * failure is therefore passed on once the error page is there.
  */
-export async function navigatePastErrorPage<T>(navigate: () => Promise<T>): Promise<T> {
+export async function navigateToEnd<T>(page: Page, navigate: () => Promise<T>): Promise<T> {
+  let committed = (): void => undefined;
+  const errorPage = new Promise<void>((resolve) => {
+    committed = resolve;
+  });
+  const onNavigated = (frame: Frame): void => {
+    if (frame === page.mainFrame() && frame.url().startsWith("chrome-error:")) committed();
+  };
+  page.on("framenavigated", onNavigated);
+  let giveUp: NodeJS.Timeout | undefined;
   try {
     return await navigate();
   } catch (error) {
-    if (!ERROR_PAGE_INTERRUPTION.test(unknownErrorMessage(error))) throw error;
-    return navigate();
+    if (ENDS_IN_ERROR_PAGE.test(unknownErrorMessage(error))) {
+      giveUp = setTimeout(committed, Math.round(paneDeadlineMs("action") / 2));
+      await errorPage;
+    }
+    throw error;
+  } finally {
+    clearTimeout(giveUp);
+    page.off("framenavigated", onNavigated);
   }
 }
 

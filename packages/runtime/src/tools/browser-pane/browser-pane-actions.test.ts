@@ -47,6 +47,8 @@ function makePage(
     waitForTimeout: async (ms: number) => {
       calls.push(`waitForTimeout:${ms}`);
     },
+    on: () => undefined,
+    off: () => undefined,
     waitForLoadState: async () => {
       calls.push("waitForLoadState");
     },
