@@ -779,6 +779,11 @@ The updater (`src-tauri/src/app_update.rs`) acts only for installs made by
 public key reports `unsupported` and never touches the network. Registering a
 partially configured updater is not allowed.
 
+A staged update reports `ready { version, notes }`; `notes` is the release's
+Markdown changelog from the signed manifest (null when the release has none).
+The webview shows it as rendered text in a dialog with Later and Restart; an
+update without notes keeps the plain Restart toast.
+
 Before install:
 
 1. block new actions;

@@ -28,6 +28,10 @@ pub struct Release {
     /// The shell executable, relative to the version folder.
     pub exe: String,
     pub components: Vec<Component>,
+    /// What changed, as Markdown. Lives in the signed manifest and is recorded
+    /// with the install, so a staged update still has it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -197,7 +201,27 @@ pub(crate) mod tests {
                     sha256: digest('b'),
                 },
             }],
+            notes: None,
         }
+    }
+
+    #[test]
+    fn parses_a_manifest_written_before_notes_existed() {
+        let mut value = serde_json::to_value(sample_release(7)).unwrap();
+        assert!(value.as_object_mut().unwrap().remove("notes").is_none());
+        let release = Release::parse(&serde_json::to_vec(&value).unwrap()).unwrap();
+        assert_eq!(release.notes, None);
+    }
+
+    #[test]
+    fn notes_round_trip_and_stay_out_of_a_release_without_them() {
+        let mut release = sample_release(7);
+        assert!(!String::from_utf8(serde_json::to_vec(&release).unwrap())
+            .unwrap()
+            .contains("notes"));
+        release.notes = Some("## Fixed\n\n- A thing".into());
+        let bytes = serde_json::to_vec(&release).unwrap();
+        assert_eq!(Release::parse(&bytes).unwrap().notes, release.notes);
     }
 
     #[test]

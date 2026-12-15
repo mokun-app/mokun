@@ -108,6 +108,8 @@ export interface AppMenuState {
   updatesAvailable: boolean;
   /** A staged update waiting for a restart (its shown version), else null. */
   updateReadyVersion: string | null;
+  /** The staged update has release notes: the command opens a dialog first. */
+  updateReadyOpensDialog?: boolean;
 }
 
 /** `contracts/shortcuts.json` with Cmd → the platform primary modifier; keys are its ids. */
@@ -352,7 +354,8 @@ export function buildAppMenu(state: AppMenuState): AppMenuSection[] {
           ? [
               item(
                 "restart-to-update",
-                uiText("nav.menu.restartToUpdate", { version: state.updateReadyVersion }),
+                uiText("nav.menu.restartToUpdate", { version: state.updateReadyVersion }) +
+                  (state.updateReadyOpensDialog ? "…" : ""),
                 true
               )
             ]

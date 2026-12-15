@@ -13,7 +13,8 @@ import { isRecord } from "../../domain/is-record.js";
 export type AppUpdateStatus =
   | { state: "unsupported" | "idle" | "checking" | "upToDate" }
   | { state: "downloading"; version: string; done: number; total: number }
-  | { state: "ready"; version: string }
+  /** `notes`: the release's Markdown changelog, null when its manifest has none. */
+  | { state: "ready"; version: string; notes: string | null }
   | { state: "failed"; message: string };
 
 export interface AppUpdateReport {
@@ -23,6 +24,10 @@ export interface AppUpdateReport {
 
 const UPDATE_EVENT = "mokun://app-update";
 const UNSUPPORTED: AppUpdateReport = { current: "", status: { state: "unsupported" } };
+
+function notes(status: Record<string, unknown>): string | null {
+  return typeof status.notes === "string" && status.notes.trim() !== "" ? status.notes : null;
+}
 
 export function readAppUpdateReport(value: unknown): AppUpdateReport {
   if (!isRecord(value) || !isRecord(value.status)) return UNSUPPORTED;
@@ -47,7 +52,10 @@ export function readAppUpdateReport(value: unknown): AppUpdateReport {
         }
       };
     case "ready":
-      return { current, status: { state: "ready", version: text("version") } };
+      return {
+        current,
+        status: { state: "ready", version: text("version"), notes: notes(status) }
+      };
     case "failed":
       return { current, status: { state: "failed", message: text("message") } };
     default:

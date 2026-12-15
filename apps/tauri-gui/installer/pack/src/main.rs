@@ -3,10 +3,13 @@
 //! ```text
 //! mokun-pack release --map <src>=<dest>… --components <json> --version <v>
 //!            --build <n> --commit <sha> --target <triple> --out <feed>
-//!            [--signing-key <file>] [--level <zstd level>]
+//!            [--signing-key <file>] [--level <zstd level>] [--notes <markdown file>]
 //! mokun-pack installer --setup <mokun-setup.exe> --feed <feed> --out <Mokun-Setup.exe>
 //! mokun-pack keygen --out <file>
 //! ```
+//!
+//! `--notes` is the release's changelog; it is trimmed and travels inside the
+//! signed manifest (an empty file means no notes).
 //!
 //! The signing key is a base64 PKCS#8 ed25519 key, read from `--signing-key`
 //! or `MOKUN_RELEASE_SIGNING_KEY`. Without one the release is unsigned: the
@@ -123,6 +126,7 @@ fn release(args: &Args) -> Result<(), String> {
         target: args.one("target")?.into(),
         exe: "Mokun.exe".into(),
         components,
+        notes: release_notes(args)?,
     };
     release.validate().map_err(|e| e.to_string())?;
     let manifest = serde_json::to_vec_pretty(&release).expect("release serializes");
@@ -160,6 +164,14 @@ fn release(args: &Args) -> Result<(), String> {
         if signed { "signed" } else { "UNSIGNED" }
     );
     Ok(())
+}
+
+fn release_notes(args: &Args) -> Result<Option<String>, String> {
+    let Some(path) = args.opt("notes") else {
+        return Ok(None);
+    };
+    let text = String::from_utf8(read(Path::new(path))?).map_err(|e| format!("--notes: {e}"))?;
+    Ok(Some(text.trim().to_string()).filter(|t| !t.is_empty()))
 }
 
 fn installer(args: &Args) -> Result<(), String> {
@@ -238,4 +250,29 @@ fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 fn mb(bytes: u64) -> String {
     format!("{:.1} MB", bytes as f64 / 1_000_000.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args_with_notes(path: &Path) -> Args {
+        Args::parse(&["--notes".into(), path.display().to_string()])
+    }
+
+    #[test]
+    fn notes_are_trimmed_and_an_empty_file_means_none() {
+        let dir = std::env::temp_dir().join(format!("mokun-pack-notes-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("notes.md");
+        fs::write(&file, "\n  ## Fixed\n\n- A thing\n\n").unwrap();
+        assert_eq!(
+            release_notes(&args_with_notes(&file)).unwrap().as_deref(),
+            Some("## Fixed\n\n- A thing")
+        );
+        fs::write(&file, " \n").unwrap();
+        assert_eq!(release_notes(&args_with_notes(&file)).unwrap(), None);
+        assert_eq!(release_notes(&Args::parse(&[])).unwrap(), None);
+        fs::remove_dir_all(&dir).unwrap();
+    }
 }

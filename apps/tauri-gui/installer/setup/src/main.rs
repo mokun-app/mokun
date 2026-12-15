@@ -163,6 +163,7 @@ mod tests {
             target: "aarch64-pc-windows-msvc".into(),
             exe: "Mokun.exe".into(),
             components: vec![],
+            notes: None,
         }
     }
 

@@ -9,6 +9,9 @@ const en = {
   update: {
     ready: "Mokun {{version}} is ready.",
     restart: "Restart",
+    dialogTitle: "Mokun {{version}} is ready",
+    whatsNew: "What’s new",
+    later: "Later",
     upToDate: "Mokun is up to date.",
     downloading: "Downloading Mokun {{version}}…",
     failed: "Couldn’t update Mokun: {{reason}}"
@@ -847,6 +850,9 @@ export const app: SectionCatalogs<typeof en> = {
     update: {
       ready: "Mokun {{version}} ist bereit.",
       restart: "Neu starten",
+      dialogTitle: "Mokun {{version}} ist bereit",
+      whatsNew: "Was ist neu",
+      later: "Später",
       upToDate: "Mokun ist auf dem neuesten Stand.",
       downloading: "Mokun {{version}} wird heruntergeladen…",
       failed: "Mokun konnte nicht aktualisiert werden: {{reason}}"
@@ -1689,6 +1695,9 @@ export const app: SectionCatalogs<typeof en> = {
     update: {
       ready: "Mokun {{version}} está listo.",
       restart: "Reiniciar",
+      dialogTitle: "Mokun {{version}} está listo",
+      whatsNew: "Novedades",
+      later: "Más tarde",
       upToDate: "Mokun está actualizado.",
       downloading: "Descargando Mokun {{version}}…",
       failed: "No se pudo actualizar Mokun: {{reason}}"
@@ -2557,6 +2566,9 @@ export const app: SectionCatalogs<typeof en> = {
     update: {
       ready: "Mokun {{version}} est prêt.",
       restart: "Redémarrer",
+      dialogTitle: "Mokun {{version}} est prêt",
+      whatsNew: "Nouveautés",
+      later: "Plus tard",
       upToDate: "Mokun est à jour.",
       downloading: "Téléchargement de Mokun {{version}}…",
       failed: "Impossible de mettre à jour Mokun : {{reason}}"
@@ -3432,6 +3444,9 @@ export const app: SectionCatalogs<typeof en> = {
     update: {
       ready: "Mokun {{version}} 已准备就绪。",
       restart: "重新启动",
+      dialogTitle: "Mokun {{version}} 已准备就绪",
+      whatsNew: "新功能",
+      later: "稍后",
       upToDate: "Mokun 已是最新版本。",
       downloading: "正在下载 Mokun {{version}}…",
       failed: "无法更新 Mokun：{{reason}}"
@@ -4231,6 +4246,9 @@ export const app: SectionCatalogs<typeof en> = {
     update: {
       ready: "Mokun {{version}} の準備ができました。",
       restart: "再起動",
+      dialogTitle: "Mokun {{version}} の準備ができました",
+      whatsNew: "新機能",
+      later: "あとで",
       upToDate: "Mokun は最新です。",
       downloading: "Mokun {{version}} をダウンロード中…",
       failed: "Mokun をアップデートできませんでした：{{reason}}"

@@ -1,8 +1,8 @@
 /**
  * Window chrome composition extracted from `App.tsx`: builds the app-menu
  * model from live shell/chat facts and renders the `WindowChrome` overlay
- * plus the About alert. Commands route through the single
- * `useNativeShellWiring().dispatchCommand` plane.
+ * plus the About alert and the update notes dialog. Commands route through the
+ * single `useNativeShellWiring().dispatchCommand` plane.
  */
 
 import type { JSX, ReactNode } from "react";
@@ -17,6 +17,7 @@ import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
 import { buildAppMenu, type AppCommand } from "../application/app-menu-model.js";
 import type { DesktopPlatform } from "../domain/capabilities.js";
 import type { CompactPanelsState } from "../features/shell/CompactPanels.js";
+import { UpdateNotesDialog } from "../features/shell/UpdateNotesDialog.js";
 import { WindowChrome } from "../features/shell/WindowChrome.js";
 import { useStableActions } from "../features/chat/stable-actions.js";
 import { AlertDialog } from "../ui/primitives/AlertDialog.js";
@@ -58,6 +59,15 @@ export interface WindowChromeInput {
   updatesAvailable: boolean;
   /** Help › Restart to update, while a staged update waits. */
   updateReadyVersion: string | null;
+  /** The staged update has notes, so Restart to update opens the dialog. */
+  updateReadyOpensDialog: boolean;
+  /** The release-notes dialog of a staged update, while it is open. */
+  updateNotes: {
+    version: string;
+    notes: string;
+    onRestart: () => void;
+    onLater: () => void;
+  } | null;
   aboutOpen: boolean;
   closeAbout: () => void;
 }
@@ -100,7 +110,8 @@ export function useWindowChrome(input: WindowChromeInput): JSX.Element {
         canvasExpanded: input.canvasExpanded,
         activeFileRevealable: input.activeFileRevealable,
         updatesAvailable: input.updatesAvailable,
-        updateReadyVersion: input.updateReadyVersion
+        updateReadyVersion: input.updateReadyVersion,
+        updateReadyOpensDialog: input.updateReadyOpensDialog
       }),
     [
       platform,
@@ -115,7 +126,8 @@ export function useWindowChrome(input: WindowChromeInput): JSX.Element {
       input.canvasExpanded,
       input.activeFileRevealable,
       input.updatesAvailable,
-      input.updateReadyVersion
+      input.updateReadyVersion,
+      input.updateReadyOpensDialog
     ]
   );
   const version = useAppVersion(input.aboutOpen);
@@ -175,6 +187,7 @@ export function useWindowChrome(input: WindowChromeInput): JSX.Element {
         menuSections={sections}
         onCommand={stable.dispatchCommand}
       />
+      {input.updateNotes ? <UpdateNotesDialog mode={input.theme} {...input.updateNotes} /> : null}
       {input.aboutOpen ? (
         <AlertDialog
           mode={input.theme}

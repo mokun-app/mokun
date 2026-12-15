@@ -38,6 +38,20 @@ describe("app menu model (Swift MokunMenuCommands)", () => {
     expect(help).not.toContain("Check for updates…");
   });
 
+  it("ends Restart to update with an ellipsis only when it opens the notes dialog", () => {
+    const help = (updateReadyOpensDialog: boolean) =>
+      labels(
+        buildAppMenu({
+          ...state,
+          updatesAvailable: true,
+          updateReadyVersion: "0.2.0",
+          updateReadyOpensDialog
+        }).find((s) => s.id === "help")!
+      );
+    expect(help(true)).toContain("Restart to update to 0.2.0…");
+    expect(help(false)).toContain("Restart to update to 0.2.0");
+  });
+
   it("offers Check for updates only on a copy that can update itself", () => {
     const help = (updatesAvailable: boolean) =>
       labels(buildAppMenu({ ...state, updatesAvailable }).find((s) => s.id === "help")!);

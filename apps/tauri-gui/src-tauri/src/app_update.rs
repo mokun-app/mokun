@@ -49,6 +49,8 @@ pub enum UpdateStatus {
     #[serde(rename_all = "camelCase")]
     Ready {
         version: String,
+        /// The release's Markdown changelog, when its manifest carries one.
+        notes: Option<String>,
     },
     #[serde(rename_all = "camelCase")]
     Failed {
@@ -176,7 +178,7 @@ pub async fn check_and_stage(app: &AppHandle) {
     }
     updater.set(app, UpdateStatus::Checking);
     let status = match run(app, &ctx, &running).await {
-        Ok(Some(version)) => UpdateStatus::Ready { version },
+        Ok(Some(ready)) => ready,
         Ok(None) => UpdateStatus::UpToDate,
         Err(message) => {
             eprintln!("[update] {message}");
@@ -190,11 +192,11 @@ async fn run(
     app: &AppHandle,
     ctx: &Context,
     running: &InstalledRelease,
-) -> Result<Option<String>, String> {
+) -> Result<Option<UpdateStatus>, String> {
     // An update staged by an earlier round (or another window) is already active.
     if let Some(active) = ctx.root.current_release().map_err(|e| e.to_string())? {
         if active.release.build > running.release.build {
-            return Ok(Some(shown_version(&active.release, &running.release)));
+            return Ok(Some(ready_status(&active.release, &running.release)));
         }
     }
     let client = reqwest::Client::builder()
@@ -240,7 +242,15 @@ async fn run(
         "[update] activated {label} ({} downloaded)",
         plan.download_size()
     );
-    Ok(Some(shown_version(&plan.release, &running.release)))
+    Ok(Some(ready_status(&plan.release, &running.release)))
+}
+
+/// A staged release as the UI shows it: version label plus the manifest's notes.
+pub(crate) fn ready_status(next: &Release, running: &Release) -> UpdateStatus {
+    UpdateStatus::Ready {
+        version: shown_version(next, running),
+        notes: next.notes.clone(),
+    }
 }
 
 /// The version people see: the build number joins it when only the build differs.

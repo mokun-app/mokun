@@ -28,6 +28,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildNumber } from "../../../scripts/release/build-number.mjs";
+import { releaseNotesFile } from "../../../scripts/release/release-notes.mjs";
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_ROOT = path.resolve(APP_DIR, "../..");
@@ -53,6 +54,16 @@ function git(args) {
 function hostTarget() {
   const info = execFileSync("rustc", ["-vV"], { cwd: SHELL_DIR, encoding: "utf8" });
   return /^host: (.+)$/m.exec(info)?.[1] ?? "unknown";
+}
+
+/**
+ * `--notes <file>` for the version's release notes. A test build between a
+ * version bump and its notes goes without; the release workflow's plan job is
+ * what insists on the file.
+ */
+export function notesArgs(version, root = REPO_ROOT) {
+  const file = releaseNotesFile(version, root);
+  return existsSync(file) ? ["--notes", file] : [];
 }
 
 /** `--map src=dest` for the exe and every bundled resource folder. */
@@ -134,6 +145,7 @@ function main() {
     commit,
     "--target",
     target,
+    ...notesArgs(version),
     "--out",
     feed
   ]);

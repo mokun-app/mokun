@@ -23,13 +23,19 @@ file belongs to which component is `components.json` (longest path prefix
 wins): the shell and Mokun's own JavaScript change on every build, third-party
 `node_modules`, Node, Python, ffmpeg, Chromium and the models rarely do. A
 component's digest covers its files' paths, sizes and hashes, so equal digests
-mean identical files whatever the compressor did.
+mean identical files whatever the compressor did. The manifest also carries the
+release's changelog as optional Markdown `notes` (`mokun-pack release --notes
+<file>`, trimmed, an empty file means none; `build-windows-installer.mjs` passes
+`docs/releases/<version>.md` when it exists). It sits in the signed manifest, not
+in the unsigned pointer, so the release signature covers the text, and it is
+recorded with the install, so an update staged earlier still has its notes.
+Manifests without the field still parse; older clients ignore it.
 
 ```text
 feed/
   latest.json                 → which build is current (unsigned pointer; a release
                                 publishes it flat as latest-<target>.json, see below)
-  <build>/manifest.json(.sig) → components, digests, packs
+  <build>/manifest.json(.sig) → components, digests, packs, release notes
   packs/<sha256>.tar.zst      → content-addressed, shared by every build
 ```
 
@@ -72,8 +78,12 @@ stays for rollback until a later cleanup.
   every six hours the shell fetches `latest-<target>.json` (`feed::pointer_file`); for a newer build it
   verifies the manifest against the release key compiled into the shell,
   downloads only the packs of changed components to `downloads\`, stages,
-  activates, and the webview shows "Mokun <version> is ready — Restart"
-  (`app/use-app-update.ts`). Restart starts `Uninstall Mokun.exe
+  activates, and the webview says "Mokun <version> is ready"
+  (`app/use-app-update.ts`). With release notes the toast offers "What's new",
+  which opens `features/shell/UpdateNotesDialog.tsx` (the notes rendered by
+  `MarkdownRenderer`, Later / Restart); a manual check and Help › Restart to
+  update open it directly. Without notes the toast says "Restart". Restart
+  starts `Uninstall Mokun.exe
 --relaunch-after <pid>`, which waits for the app to quit and starts the new
   `Mokun.exe`. Help › Check for updates runs a round now.
 

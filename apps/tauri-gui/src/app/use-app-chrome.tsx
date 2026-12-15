@@ -153,7 +153,17 @@ export function useAppChrome(input: AppChromeInput) {
     modeSwitch: designSurface.modeSwitch,
     dispatchCommand: withUpdateCommands(native.dispatchCommand, update),
     updatesAvailable: capabilities.autoUpdate.available,
-    updateReadyVersion: update.readyVersion,
+    updateReadyVersion: update.ready?.version ?? null,
+    updateReadyOpensDialog: Boolean(update.ready?.notes),
+    updateNotes:
+      update.notesOpen && update.ready?.notes
+        ? {
+            version: update.ready.version,
+            notes: update.ready.notes,
+            onRestart: update.restartNow,
+            onLater: update.closeNotes
+          }
+        : null,
     aboutOpen: ui.aboutOpen,
     closeAbout: () => ui.setAboutOpen(false)
   });
