@@ -229,6 +229,30 @@ function CompanionAddresses({
   );
 }
 
+interface ReadOrder {
+  /** Whether an answer requested now may still be shown when it arrives. */
+  begin(): () => boolean;
+  /** Drops every answer still on its way; returns the check for the request that does. */
+  supersede(): () => boolean;
+}
+
+/** One count for all status answers, raised by every user action and every requested code:
+ *  an answer asked for under an older count describes the listener before that change. */
+function createReadOrder(): ReadOrder {
+  let changes = 0;
+  const begin = (): (() => boolean) => {
+    const asked = changes;
+    return () => changes === asked;
+  };
+  return {
+    begin,
+    supersede: () => {
+      changes += 1;
+      return begin();
+    }
+  };
+}
+
 export function CompanionSettings({ mode, bridge, platform }: CompanionSettingsProps): JSX.Element {
   const [status, setStatus] = useState<CompanionStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -236,6 +260,7 @@ export function CompanionSettings({ mode, bridge, platform }: CompanionSettingsP
   const [portDraft, setPortDraft] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   const busyRef = useRef(false);
+  const [reads] = useState(createReadOrder);
 
   const apply = useCallback((next: CompanionStatus) => {
     setStatus(next);
@@ -244,16 +269,16 @@ export function CompanionSettings({ mode, bridge, platform }: CompanionSettingsP
 
   const refresh = useCallback(async (): Promise<void> => {
     if (!bridge || busyRef.current) return;
+    const isCurrent = reads.begin();
     try {
       const next = await bridge.status();
-      if (!busyRef.current) {
-        setStatus(next);
-        setPortDraft((draft) => (draft === "" ? String(next.port) : draft));
-      }
+      if (!isCurrent()) return;
+      setStatus(next);
+      setPortDraft((draft) => (draft === "" ? String(next.port) : draft));
     } catch (error) {
-      setLocalError(unknownErrorMessage(error));
+      if (isCurrent()) setLocalError(unknownErrorMessage(error));
     }
-  }, [bridge]);
+  }, [bridge, reads]);
 
   useEffect(() => {
     void refresh();
@@ -264,6 +289,7 @@ export function CompanionSettings({ mode, bridge, platform }: CompanionSettingsP
 
   const run = useCallback(
     async (work: () => Promise<CompanionStatus>): Promise<void> => {
+      reads.supersede();
       busyRef.current = true;
       setBusy(true);
       setLocalError(null);
@@ -277,7 +303,7 @@ export function CompanionSettings({ mode, bridge, platform }: CompanionSettingsP
         setPendingEnabled(null);
       }
     },
-    [apply]
+    [apply, reads]
   );
 
   // A fresh code on open, and again once a phone used the last one (Swift
@@ -287,19 +313,17 @@ export function CompanionSettings({ mode, bridge, platform }: CompanionSettingsP
   const deviceCount = status?.devices.length ?? 0;
   useEffect(() => {
     if (!bridge || !pairAddress) return;
-    let current = true;
+    const isCurrent = reads.supersede();
     void bridge
       .newPairing()
       .then((next) => {
-        if (current) setStatus(next);
+        if (isCurrent()) setStatus(next);
       })
       .catch((error: unknown) => {
-        if (current) setLocalError(unknownErrorMessage(error));
+        if (isCurrent()) setLocalError(unknownErrorMessage(error));
       });
-    return () => {
-      current = false;
-    };
-  }, [bridge, pairAddress, deviceCount]);
+    return () => void reads.supersede();
+  }, [bridge, pairAddress, deviceCount, reads]);
 
   if (!bridge) {
     return <CompanionPreview mode={mode} />;

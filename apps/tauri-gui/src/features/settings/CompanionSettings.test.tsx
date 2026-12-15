@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { CompanionSettings, companionStatusText } from "./CompanionSettings.js";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { COMPANION_POLL_MS, CompanionSettings, companionStatusText } from "./CompanionSettings.js";
 import {
   readCompanionStatus,
   type CompanionBridge,
@@ -77,6 +77,17 @@ function bridge(initial: CompanionStatus, overrides: Partial<CompanionBridge> = 
     ...overrides
   };
   return impl;
+}
+
+/** A promise the test settles itself, to put two native answers in a chosen order. */
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((onResolve, onReject) => {
+    resolve = onResolve;
+    reject = onReject;
+  });
+  return { promise, resolve, reject };
 }
 
 afterEach(() => {
@@ -235,6 +246,93 @@ describe("CompanionSettings", () => {
     unmount();
     await vi.advanceTimersByTimeAsync(9000);
     expect(vi.mocked(native.status).mock.calls.length).toBe(calls);
+  });
+});
+
+describe("CompanionSettings answers that arrive late", () => {
+  const PORT_CONFLICT: CompanionStatus = {
+    ...STOPPED,
+    enabled: true,
+    error: "Port 8790 is already in use on this Mac."
+  };
+
+  /** Opens the pane on a paired listener with `overrides` for the reads under test. */
+  async function openPane(overrides: Partial<CompanionBridge>): Promise<void> {
+    vi.useFakeTimers();
+    const native = bridge(RUNNING_NETWORK, {
+      revokeAll: vi.fn(async () => PORT_CONFLICT),
+      ...overrides
+    });
+    render(<CompanionSettings mode="light" bridge={native} platform="linux" />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+  }
+
+  const revokeAll = (): void => {
+    fireEvent.click(screen.getByRole("button", { name: "Revoke all devices" }));
+  };
+
+  const expectPortConflict = (): void => {
+    expect(screen.getByRole("alert").textContent).toContain("already in use");
+    expect(screen.getByRole("status").textContent).toContain("Not running");
+    expect(screen.queryByText(PHONE.name)).toBeNull();
+  };
+
+  it("drops a poll answer requested before the action", async () => {
+    const poll = deferred<CompanionStatus>();
+    const status = vi.fn(() => poll.promise).mockResolvedValueOnce(RUNNING_NETWORK);
+    await openPane({ status });
+    await act(() => vi.advanceTimersByTimeAsync(COMPANION_POLL_MS));
+    expect(status).toHaveBeenCalledTimes(2);
+
+    await act(async () => revokeAll());
+    expectPortConflict();
+    await act(async () => poll.resolve(RUNNING_NETWORK));
+    expectPortConflict();
+  });
+
+  it("drops a poll failure requested before the action", async () => {
+    const poll = deferred<CompanionStatus>();
+    const status = vi.fn(() => poll.promise).mockResolvedValueOnce(RUNNING_NETWORK);
+    await openPane({ status });
+    await act(() => vi.advanceTimersByTimeAsync(COMPANION_POLL_MS));
+
+    await act(async () => revokeAll());
+    await act(async () => poll.reject(new Error("The companion did not answer.")));
+    expectPortConflict();
+  });
+
+  it("drops a pairing answer that lands together with the action's result", async () => {
+    const pairing = deferred<CompanionStatus>();
+    const revoked = deferred<CompanionStatus>();
+    await openPane({
+      newPairing: vi.fn(() => pairing.promise),
+      revokeAll: vi.fn(() => revoked.promise)
+    });
+
+    revokeAll();
+    await act(async () => {
+      revoked.resolve(PORT_CONFLICT);
+      pairing.resolve(RUNNING_NETWORK);
+    });
+    expectPortConflict();
+  });
+
+  it("drops a pairing answer once a newer code was requested", async () => {
+    const first = deferred<CompanionStatus>();
+    const second = deferred<CompanionStatus>();
+    const unpaired: CompanionStatus = { ...RUNNING_NETWORK, devices: [] };
+    const newPairing = vi.fn(() => second.promise).mockReturnValueOnce(first.promise);
+    await openPane({
+      status: vi.fn(async () => unpaired).mockResolvedValueOnce(RUNNING_NETWORK),
+      newPairing
+    });
+    await act(() => vi.advanceTimersByTimeAsync(COMPANION_POLL_MS));
+    expect(newPairing).toHaveBeenCalledTimes(2);
+
+    await act(async () => first.resolve(RUNNING_NETWORK));
+    expect(screen.queryByText(PHONE.name)).toBeNull();
+    await act(async () => second.resolve({ ...unpaired, pairing: null }));
+    expect(screen.queryByRole("img", { name: "Pairing QR code" })).toBeNull();
   });
 });
 
