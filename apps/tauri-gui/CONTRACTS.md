@@ -794,7 +794,8 @@ Before install:
 6. verify the signed artifact;
 7. install and restart or produce an actionable failure.
 
-Release requires signed Windows artifacts, checksums, SBOM/provenance, clean
+The Windows update feed is signed with the release key; an Authenticode signature
+of the installer is open. A release also requires checksums, SBOM/provenance, clean
 install/upgrade/uninstall evidence, packaged E2E, sandbox tests and accepted
 visual comparisons on every supported target.
 

@@ -31,7 +31,7 @@ We credit reporters in the advisory unless you prefer to stay anonymous. Please 
 
 ## Supported versions
 
-Mokun is pre-1.0. Security fixes land on `main` and in the **latest release** only; older builds do not receive backports. Please update before reporting, and check whether the issue still reproduces.
+Security fixes land on `main` and in the **latest release** only; older builds do not receive backports. Please update before reporting, and check whether the issue still reproduces.
 
 ## Scope
 

@@ -85,7 +85,7 @@ A thinking-only turn (reasoning with no tool or answer) is preserved and the loo
 
 ## Sub-agents
 
-Sub-agents are a user opt-in (Customize → Sub-Agents, per project, `subAgentsEnabled`, default off; `maxConcurrentSubAgents`, default 2). Only when enabled does the agent (code, and chat through the fixed builtin block) see two tools, executed by the orchestrator's `SubAgentHandler` (`orchestrator/sub-agent-handler.ts`):
+Sub-agents are a user opt-in (project settings → Sub-Agents, `subAgentsEnabled`, default off; `maxConcurrentSubAgents`, default 2). Only when enabled does the agent (code, and chat through the fixed builtin block) see two tools, executed by the orchestrator's `SubAgentHandler` (`orchestrator/sub-agent-handler.ts`):
 
 - **`spawn_subagent`** `{prompt, description?, agent_type: "explore"|"general"|<named agent>, background?, ctx_files?}` — `explore` is read-only (locate, trace, review, plan); `general` has the main agent's code tools minus the sub-agent tools (no recursion). The sub-agent explores the repo itself, works up to 50 turns per run, and returns a report — the main agent sees only the report. `background: true` returns immediately; the report arrives later as a history notice, and the main agent cannot finish its answer while a background report is outstanding.
 - **`subagent_task`** `{action: "message"|"wait"|"stop"|"list", agent_id?, message?, background?}` — `message` resumes a finished sub-agent with its conversation intact or queues a message into a running one (read at its next turn); `wait` collects background reports; `stop` cancels; `list` shows the roster.
@@ -156,7 +156,7 @@ Every generated model turn emits `turn_ended` after stream content, reasoning, t
 | `main`     | Every code and chat turn — the composer model picker is its only owner |
 | `subagent` | Spawned sub-agents                                                     |
 
-Images go to the main model itself — there is no vision role. `subagent` is an optional Customize → Sub-Agents override (provider + model); empty falls back to the chat's model. Setting a new default model keeps this override. Overrides are applied from `AppSettings` on startup and on every settings update.
+Images go to the main model itself — there is no vision role. `subagent` is an optional project settings → Sub-Agents override (provider + model); empty falls back to the chat's model. Setting a new default model keeps this override. Overrides are applied from `AppSettings` on startup and on every settings update.
 
 ---
 
@@ -198,12 +198,12 @@ Ambient facts stay on the Epoch plane so baseline sections stay byte-stable with
 
 Mokun does not treat "the model stopped calling tools" as proof the task is done.
 
-| Stage               | Mechanism                                                                                                     | User-visible signal                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Session start       | Dependency-budget policy and file-acquisition playbook in the submit-start layer block                        | Context in the thread                                                     |
-| After every write   | `runHarnessAutoVerification` at `post_write`, again at changed-file milestones 2 and 5                        | `[AUTO VERIFY — post_write]`, `[AUTO VERIFY — 2]`, …                      |
-| Before final answer | Final-turn gates → structural yield (one open-work reminder) → final auto-verify (`major` tier) → done checks | `[AUTO VERIFY — final]`, `[QA GATE]`, blockers like `[REGRESSION LEDGER]` |
-| Per workplan slice  | The slice's `requiredHarnessChecks` must pass before it advances                                              | slice-verify advisory                                                     |
+| Stage               | Mechanism                                                                                                     | User-visible signal                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Session start       | Dependency-budget policy and file-acquisition playbook in the submit-start layer block                        | Context in the thread                                                                                              |
+| After every write   | `runHarnessAutoVerification` at `post_write`, again at changed-file milestones 2 and 5                        | `[AUTO VERIFY — post_write]`, `[AUTO VERIFY — 2]`, …                                                               |
+| Before final answer | Final-turn gates → structural yield (one open-work reminder) → final auto-verify (`major` tier) → done checks | `[AUTO VERIFY — final]`, `[QA GATE]`; a failed `regression_ledger` check is reported inside the auto-verify report |
+| Per workplan slice  | The slice's `requiredHarnessChecks` must pass before it advances                                              | slice-verify advisory                                                                                              |
 
 **Browser loops:** repeated browser observation turns without code changes trip the loop-cycle guard's browser-only advisory (one decisive interaction, or switch to workspace tools / static verification).
 

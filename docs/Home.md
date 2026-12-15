@@ -1,6 +1,6 @@
 # Mokun Documentation
 
-Mokun is a local-first AI agent for code and knowledge work: a Node runtime driven by a native macOS app, a Linux/Windows client (Tauri, internal alpha), an iPhone companion, or headless from the CLI.
+Mokun is a local-first AI agent for code and knowledge work: a Node runtime driven by a native macOS app, a Windows and Linux app (Tauri), an iPhone companion, or headless from the CLI.
 
 This hub is the **product + contributor** entry point. Engineering trackers and dated audits live under `docs/tracker/` on maintainer machines only (gitignored) — they record intent and history, not current behavior. When a doc and the code disagree, the code wins.
 
@@ -12,7 +12,7 @@ This hub is the **product + contributor** entry point. Engineering trackers and 
 | ----------------------------------------------- | ------------------------------------------------------------------------------ |
 | [README](../README.md)                          | Overview, quick start, known limits, feature summary, trust model              |
 | [Feature catalog](Features.md)                  | Tools, surfaces, slash commands, artifacts, settings                           |
-| [GUI Guide](GUI-Guide.md)                       | macOS app reference — layout, chat, settings, Customize, shortcuts             |
+| [GUI Guide](GUI-Guide.md)                       | macOS app reference — layout, chat, settings, projects, shortcuts              |
 | [Knowledge Systems](Knowledge-Systems.md)       | Memory, DocSync, project knowledge                                             |
 | [Web Engines](Web-Engines.md)                   | Search backends, page reading, deep research                                   |
 | [Guardrails](Guardrails.md)                     | Project rules, checkpoints, permissions, OS shell sandbox, hooks, supply chain |
@@ -20,7 +20,7 @@ This hub is the **product + contributor** entry point. Engineering trackers and 
 | [MCP Integration](MCP-Integration.md)           | Connecting MCP servers (stdio / streamable-http, OAuth, MCP Apps)              |
 | [Mokun as an MCP server](Mokun-MCP-Server.md)   | `mokun mcp` — expose chats, memory and task runs to other agents               |
 | [Skill System](Skill-System.md)                 | `SKILL.md` packages, Claude Code plugins, installs, setup bundles              |
-| [iOS Companion setup](ios-companion-setup.md)   | Phone client against a Mac runtime                                             |
+| [iOS Companion setup](ios-companion-setup.md)   | Phone client for the runtime on your computer                                  |
 
 ## Contributor guides
 

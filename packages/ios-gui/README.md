@@ -1,6 +1,6 @@
 # Mokun Companion (iOS)
 
-Phone client for a Mac (or a Windows / Linux PC running the Tauri client) with the Mokun companion runtime enabled. **User setup:** [docs/ios-companion-setup.md](../../docs/ios-companion-setup.md). Contributor notes: `docs/tracker/ios-companion-plan.md`, `docs/tracker/ios-companion-build-log.md` (internal).
+Phone client for a Mac (or a Windows / Linux PC running the Tauri client) with the Mokun companion runtime enabled. **User setup:** [docs/ios-companion-setup.md](../../docs/ios-companion-setup.md).
 
 ## Build & run
 

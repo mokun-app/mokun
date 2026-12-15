@@ -21,7 +21,7 @@
 - [ ] Windows and Linux: browser executable and profile lookup.
 - [ ] The real opener: the runtime spawns the browser with the connect URL. The test opens the page
       itself.
-- [ ] Finding a store-installed extension (needs the store id above).
+- [ ] Finding a store-installed extension (the runtime knows the store id since 1.0.1).
 - [ ] The whole path through the installed Mokun app: build, install, chat with `engine: "chrome"`.
 
 ## Known gaps on the chrome engine

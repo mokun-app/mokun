@@ -23,7 +23,7 @@ This file records what exists and what has actually been proven.
 | Native backend fidelity | Partial; identity, initial-state and reconnect mechanisms are implemented, but packaged Linux/Windows proof is absent |
 | Visual parity           | Full-frame diagnostic pixel comparison exists; no screen meets the final accepted parity gate yet                     |
 | Linux/Windows parity    | Workflow definitions exist; clean packaged E2E and visual matrix are not yet recorded                                 |
-| Release quality         | Internal alpha                                                                                                        |
+| Release quality         | Released since 1.0.0; the packaged evidence above is still open                                                       |
 
 Planning estimate: approximately 70–80% UI/feature coverage and 40–50% release
 readiness. This estimate must not be used as a release gate.

@@ -1,5 +1,9 @@
 # Mokun Tauri GUI — Build and Delivery Plan
 
+> **Planning paper from September 2026, before the first release.** Mokun has shipped for Windows and Linux since
+> 1.0.0. What exists today is in [`PROJECT_MAP.md`](PROJECT_MAP.md), how it is released in
+> [docs/Releasing.md](../../docs/Releasing.md). Percentages, test counts and "alpha" below describe the state of that time.
+
 Status: architecture implemented in part; delivery program active
 
 Last verified: 2026-09-14
@@ -244,7 +248,7 @@ part of parity.
 - Test Unicode/long paths, junctions, non-admin use, Defender and profile paths.
 - Test frameless window controls and DPI transitions across monitors.
 - Verify Job Object cleanup, while treating it only as lifecycle management.
-- Sign binaries/installers and validate NSIS install, upgrade and uninstall.
+- Sign binaries/installers and validate Mokun Setup install, upgrade and uninstall.
 
 ### Linux
 
@@ -273,11 +277,15 @@ selected integration direction.
 
 ## 9. Build and CI plan
 
-Current workflows are manual-only:
+Workflows today:
 
-- `tauri-gui-frontend.yml`: frontend tests/build plus Linux and Windows Rust jobs;
-- `desktop-apps.yml`: target-native Linux deb/rpm and Windows NSIS builds for
-  amd64 and arm64 plus the macOS app, optionally creating a draft release.
+- `ci.yml`: typecheck and component tests of the web client on every pull request
+  and every push to `main`;
+- `tauri-gui-frontend.yml`: frontend tests/build plus Linux and Windows Rust jobs,
+  started by hand;
+- `desktop-apps.yml`: unsigned test builds of single targets, started by hand;
+- `release.yml`: the release from a `v*` tag, with Linux deb/rpm, Windows Mokun
+  Setup and its signed update feed and the notarized Mac app, as a draft.
 
 Before beta, pull requests must automatically run app checks and Rust tests on
 both targets. Before release, the workflow must additionally run sidecar manifest

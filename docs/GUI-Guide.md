@@ -1,12 +1,14 @@
 # GUI Guide
 
-A complete reference for the Mokun macOS app. Linux and Windows use the Tauri client in [`apps/tauri-gui`](../apps/tauri-gui/PROJECT_MAP.md) (internal alpha), which talks to the same runtime; this guide describes the Mac app.
+A complete reference for the Mokun macOS app. Windows and Linux use the Tauri client in [`apps/tauri-gui`](../apps/tauri-gui/PROJECT_MAP.md), which talks to the same runtime and follows the Mac app; this guide describes the Mac app.
+
+**Updates.** The Mac app is signed with a Developer ID, notarized by Apple and updates itself (app menu → **Check for Updates…**); the Windows app updates itself too. Both show what is new before they install an update. Linux has no self-update: install the new `.deb` or `.rpm` over the old one. The Windows installer has no Windows certificate yet, so SmartScreen may warn on the first run.
 
 ---
 
 ## Code mode vs Chat mode
 
-Mokun has three surfaces: **Code**, **Chat** and **Design**. The **Code / Chat / Design** switch sits at the top of the conversation column (the welcome screen offers Code and Chat on first launch), and **⌘1 / ⌘2 / ⌘3** jump between them. Design is a tab of the same app that works on the same runtime as Chat (see [Design](#design)). The table compares Code and Chat:
+Mokun has three surfaces: **Code**, **Chat** and **Design**. The **Code / Chat / Design** switch sits at the top of the conversation column (the welcome screen offers Code and Chat on first launch; Help → **Show welcome again…** brings it back), and **⌘1 / ⌘2 / ⌘3** jump between them. Design is a tab of the same app that works on the same runtime as Chat (see [Design](#design)). The table compares Code and Chat:
 
 |                      | **Code mode**                                                                               | **Chat mode**                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -237,24 +239,24 @@ Settings search also finds per-project options and opens the matching project pa
 
 Categories appear in this order; Skills, Connectors and Memory & search are paired with a project pane (scope switch **All projects** / **This project**).
 
-| Pane                                | What it holds                                                                                                                                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Providers                           | Accounts, API keys (Keychain), endpoints, extra custom endpoints, which models appear in the composer                                                                                                                                 |
-| Personalization                     | Answer style and **About you**: instructions added to Mokun's own, never replacing them                                                                                                                                               |
-| Skills, Connectors, Memory & search | See _Skills, Connectors and Memory_ below                                                                                                                                                                                             |
-| Context                             | Match the model's context size automatically (default on), fixed size (default 64k), room kept for the answer                                                                                                                         |
-| Appearance                          | Theme, text size, token usage, how answers appear (smooth / instant), tool-step detail, desk pet                                                                                                                                      |
-| Chats & attachments                 | Chat folder (applies after restart), largest image, notifications (off / important / all), Open Mokun at login, Office rendering pack                                                                                                 |
-| Active tools                        | The tools every chat sends to the model, with their token cost; one you turn off stays reachable and loads when a chat needs it                                                                                                       |
-| Web search                          | One engine choice (built-in multi-search, Exa, DuckDuckGo, Brave, SearXNG) and how pages are opened (JavaScript rendering)                                                                                                            |
-| Shell & security                    | **Allowed commands**: shell prefixes that run without asking, in every project; **Permission Rules** (allow / ask / deny rules from Mokun's permission files and Claude Code settings — deny wins over ask, ask over allow)           |
-| Voice                               | Dictation microphone and language, read-aloud output device                                                                                                                                                                           |
-| Language servers                    | Detected language servers per language, one-click install for npm-based servers (exact versions from `packages/runtime/src/lsp/lsp-pin.json`, refreshed with `npm run lsp:update-pins`)                                               |
-| Import data                         | Memories, chats and projects from ChatGPT, Claude and other assistants; every import made so far and its undo. On the Code tab it leads to the Chat tab                                                                               |
-| Backup                              | Local backup (export, import merge / replace; optional password), **Share setup** (`.mokun-setup` export / import), rebuild the project index                                                                                         |
-| iOS Companion                       | See [iOS Companion](#ios-companion)                                                                                                                                                                                                   |
-| Privacy, Keyboard                   | Data and permission overview; remappable shortcuts                                                                                                                                                                                    |
-| Advanced                            | Connection (timeout, retries), On-device search models (search by meaning, app-wide), Save tokens (terse answers, compact tool data), settings file export / import, reset; harness counters and task budget under **For developers** |
+| Pane                                | What it holds                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Providers                           | Accounts, API keys (Keychain), endpoints, extra custom endpoints, which models appear in the composer                                                                                                                                                                                                                           |
+| Personalization                     | Answer style and **About you**: instructions added to Mokun's own, never replacing them                                                                                                                                                                                                                                         |
+| Skills, Connectors, Memory & search | See _Skills, Connectors and Memory_ below                                                                                                                                                                                                                                                                                       |
+| Context                             | Match the model's context size automatically (default on), fixed size (default 64k), room kept for the answer                                                                                                                                                                                                                   |
+| Appearance                          | Theme, text size, token usage, how answers appear (smooth / instant), tool-step detail, desk pet                                                                                                                                                                                                                                |
+| Chats & attachments                 | Chat folder (applies after restart), largest image, notifications (off / important / all), Open Mokun at login, Office rendering pack                                                                                                                                                                                           |
+| Active tools                        | The tools every chat sends to the model, with their token cost; one you turn off stays reachable and loads when a chat needs it                                                                                                                                                                                                 |
+| Web search                          | One engine choice (built-in multi-search, Exa, DuckDuckGo, Brave, SearXNG) and how pages are opened (JavaScript rendering)                                                                                                                                                                                                      |
+| Shell & security                    | **Allowed commands**: shell prefixes that run without asking, in every project; **Permission Rules** (allow / ask / deny rules from Mokun's permission files and Claude Code settings — deny wins over ask, ask over allow)                                                                                                     |
+| Voice                               | Dictation microphone and language, read-aloud output device                                                                                                                                                                                                                                                                     |
+| Language servers                    | Detected language servers per language, one-click install for npm-based servers (exact versions from `packages/runtime/src/lsp/lsp-pin.json`, refreshed with `npm run lsp:update-pins`)                                                                                                                                         |
+| Import data                         | Memories, chats and projects from ChatGPT, Claude and other assistants; every import made so far and its undo. On the Code tab it leads to the Chat tab                                                                                                                                                                         |
+| Backup                              | Local backup (export, import merge / replace; optional password), **Share setup** (`.mokun-setup` export / import), rebuild the project index                                                                                                                                                                                   |
+| iOS Companion                       | See [iOS Companion](#ios-companion)                                                                                                                                                                                                                                                                                             |
+| Privacy, Keyboard                   | Data and permission overview; remappable shortcuts                                                                                                                                                                                                                                                                              |
+| Advanced                            | Connection (timeout, retries), Updates (check automatically), Show welcome again, projects kept ready in the background, On-device search models (search by meaning, app-wide), Save tokens (terse answers, compact tool data), settings file export / import, reset; harness counters and task budget under **For developers** |
 
 The main model and the thinking level are chosen in the composer only. Task Budget is a usage meter: this-submit tokens when observed, session sums only when every counted turn has provider usage. Cost shows as **Provider-reported** when the host sent `usage.cost`; for a hosted endpoint without it, Mokun shows an **Estimated** cost from list prices; a local endpoint shows tokens only.
 
@@ -322,35 +324,35 @@ Supply-chain guardrails: see [Verification Harness](Verification-Harness.md#supp
 
 Settings → **Providers**. Mokun supports 27 provider types:
 
-| Provider             | Type  | Notes                                                                  |
-| -------------------- | ----- | ---------------------------------------------------------------------- |
-| LM Studio            | Local | Default; OpenAI-compatible at `localhost:1234`                         |
-| Ollama               | Local | `localhost:11434` by default                                           |
-| llama.cpp            | Local | `llama-server`, OpenAI-compatible at `127.0.0.1:8080/v1`               |
-| OpenAI               | Cloud | API key required                                                       |
-| Azure OpenAI         | Cloud | Endpoint + API key + deployment names                                  |
-| Anthropic            | Cloud | API key + optional base URL override                                   |
-| OpenRouter           | Cloud | API key required                                                       |
-| Google Gemini        | Cloud | API key required                                                       |
-| DeepSeek             | Cloud | API key required                                                       |
-| Mistral              | Cloud | API key required                                                       |
-| xAI (Grok)           | Cloud | API key required                                                       |
-| Groq                 | Cloud | API key required                                                       |
-| Together AI          | Cloud | API key required                                                       |
-| Fireworks AI         | Cloud | API key required                                                       |
-| Eden AI              | Cloud | API key; one key for many labs (`provider/model` ids), global or EU    |
-| Cerebras             | Cloud | API key; very fast open-weight inference                               |
-| SambaNova            | Cloud | API key; fast open-weight inference                                    |
-| DeepInfra            | Cloud | API key; low-cost open-weight hosting                                  |
-| Novita AI            | Cloud | API key; low-cost open-weight hosting                                  |
-| Nebius               | Cloud | API key; Nebius Token Factory                                          |
-| Moonshot AI          | Cloud | API key; Kimi models, international or China endpoint                  |
-| Z.AI                 | Cloud | API key; GLM models, international, coding plan or China (BigModel)    |
-| Alibaba Model Studio | Cloud | API key; Qwen via DashScope, Singapore, Beijing or Virginia            |
-| MiniMax              | Cloud | API key; international or China endpoint                               |
-| OpenCode Go          | Cloud | API key; open-weight coding models on the OpenCode Go plan             |
-| ChatGPT              | Cloud | Sign in with your ChatGPT plan; no API key                             |
-| Custom               | Any   | OpenAI-compatible endpoint + optional API key; add as many as you need |
+| Provider             | Type  | Notes                                                                                                                      |
+| -------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| LM Studio            | Local | OpenAI-compatible at `localhost:1234`; what `mokun exec` uses without a setting. In the app you pick the provider yourself |
+| Ollama               | Local | `localhost:11434` by default                                                                                               |
+| llama.cpp            | Local | `llama-server`, OpenAI-compatible at `127.0.0.1:8080/v1`                                                                   |
+| OpenAI               | Cloud | API key required                                                                                                           |
+| Azure OpenAI         | Cloud | Endpoint + API key + deployment names                                                                                      |
+| Anthropic            | Cloud | API key + optional base URL override                                                                                       |
+| OpenRouter           | Cloud | API key required                                                                                                           |
+| Google Gemini        | Cloud | API key required                                                                                                           |
+| DeepSeek             | Cloud | API key required                                                                                                           |
+| Mistral              | Cloud | API key required                                                                                                           |
+| xAI (Grok)           | Cloud | API key required                                                                                                           |
+| Groq                 | Cloud | API key required                                                                                                           |
+| Together AI          | Cloud | API key required                                                                                                           |
+| Fireworks AI         | Cloud | API key required                                                                                                           |
+| Eden AI              | Cloud | API key; one key for many labs (`provider/model` ids), global or EU                                                        |
+| Cerebras             | Cloud | API key; very fast open-weight inference                                                                                   |
+| SambaNova            | Cloud | API key; fast open-weight inference                                                                                        |
+| DeepInfra            | Cloud | API key; low-cost open-weight hosting                                                                                      |
+| Novita AI            | Cloud | API key; low-cost open-weight hosting                                                                                      |
+| Nebius               | Cloud | API key; Nebius Token Factory                                                                                              |
+| Moonshot AI          | Cloud | API key; Kimi models, international or China endpoint                                                                      |
+| Z.AI                 | Cloud | API key; GLM models, international, coding plan or China (BigModel)                                                        |
+| Alibaba Model Studio | Cloud | API key; Qwen via DashScope, Singapore, Beijing or Virginia                                                                |
+| MiniMax              | Cloud | API key; international or China endpoint                                                                                   |
+| OpenCode Go          | Cloud | API key; open-weight coding models on the OpenCode Go plan                                                                 |
+| ChatGPT              | Cloud | Sign in with your ChatGPT plan; no API key                                                                                 |
+| Custom               | Any   | OpenAI-compatible endpoint + optional API key; add as many as you need                                                     |
 
 API keys are stored in the macOS Keychain — never written to disk in plaintext. The local providers (LM Studio, Ollama, llama.cpp) take an optional key too, for `llama-server --api-key`, LM Studio authentication or a reverse proxy: it is kept as `providerApiKey:<id>`, sent as `Authorization: Bearer` on every request and on the model fetch and server detection to that provider's own loopback address, and omitted while the field is empty.
 
@@ -425,7 +427,7 @@ The Skills pane shows all discovered skills with their name and description (no 
 Settings → **Voice**
 
 - **Dictation** — microphone button in the composer; pick the microphone and language in Settings
-- **Read aloud** — in an assistant message's actions; uses macOS speech
+- **Read aloud** — in an assistant message's actions; Mokun's own on-device speech models speak the text, no cloud service is involved
 
 Read-aloud output device: system default or a specific audio device.
 
@@ -543,7 +545,7 @@ See [Knowledge Systems — DocSync](Knowledge-Systems.md#docsync).
 
 ## Keyboard shortcuts
 
-App shortcuts are remappable in Settings → **Keyboard** (Help → **Keyboard Shortcuts…**); system edit shortcuts stay fixed.
+App shortcuts are remappable in Settings → **Keyboard** (Help → **Keyboard shortcuts…**); system edit shortcuts stay fixed.
 
 | Shortcut             | Action                                          |
 | -------------------- | ----------------------------------------------- |

@@ -78,7 +78,7 @@ Before beta, packaged E2E must cover:
 - artifact/static preview plus hostile interactive-preview denial;
 - window controls, menus, keyboard shortcuts, open/reveal and save dialogs;
 - explicit app quit and zero owned runtime descendants;
-- updater flow once signing is configured.
+- updater flow (the signed feed exists, packaged evidence does not).
 
 ## Required security matrix
 
@@ -107,8 +107,9 @@ A global similarity number without region evidence is insufficient.
 
 ## Current CI status
 
-The frontend/Rust and release workflows are manual `workflow_dispatch` jobs.
-Neither currently makes packaged E2E a pull-request or release-publication gate.
+`ci.yml` runs the web client's typecheck and tests on pull requests,
+`tauri-gui-frontend.yml` (frontend and Rust checks) is started by hand and
+`release.yml` runs on a `v*` tag. None of them makes packaged E2E a gate.
 No accepted Linux or Windows run is recorded in this repository snapshot.
 
 Release readiness requires automated target runners, retained screenshots/logs,

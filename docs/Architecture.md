@@ -227,7 +227,7 @@ Cross-client wire contracts live in `contracts/`: runtime tests generate or pin 
 
 ### Model role routing
 
-`ModelSelectionStore` maps model roles (`main`, `subagent`) to model IDs; `models/role-provider-policy.ts` resolves each role's provider. `main` is the composer model picker (`defaultModel` + `provider`) and has no other owner; it also reads every image. `subagent` is an optional Customize → Sub-Agents override (provider + model); unconfigured, it falls back to the chat's pick. Setting a new default model keeps the sub-agent override. Overrides are applied from `AppSettings` on startup and on every settings update.
+`ModelSelectionStore` maps model roles (`main`, `subagent`) to model IDs; `models/role-provider-policy.ts` resolves each role's provider. `main` is the composer model picker (`defaultModel` + `provider`) and has no other owner; it also reads every image. `subagent` is an optional project settings → Sub-Agents override (provider + model); unconfigured, it falls back to the chat's pick. Setting a new default model keeps the sub-agent override. Overrides are applied from `AppSettings` on startup and on every settings update.
 
 ### History compaction
 

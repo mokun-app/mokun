@@ -312,7 +312,7 @@ The heads `[AUTO VERIFY]`, `[RECOVERY MODE: …]`, `[SCAFFOLD]`, `[ATTACHMENT ER
 | `[EXPLORE → ACT]`             | `explore-budget-policy.ts`                                       | The model re-reads the same files for several turns                | `summary` of a structured advisory      | Already advisory; the summary line is its only prose                                                                                        |
 | `[TURN EFFICIENCY: …]`        | `turn-efficiency-advisor.ts`                                     | Serial single reads, or searches without output                    | Two fixed sentences of an advisory      | Already `TurnEfficiencyAdvisory`                                                                                                            |
 | `[CONTEXT BUDGET — n%]`       | `context-budget-advisor.ts`                                      | The window passes a pressure threshold                             | Percentage plus guidance                | Already: `ContextBudgetNudge` carries `pct` / `budgetTokens`; `renderContextBudget` is the one writer (locale-free digits)                  |
-| `[WEB COLLECTION MODE]`       | `web-collection-policy.ts`, `web-collection-redirect.ts`         | A collection task or a screenshot loop wants `web_fetch` collect   | Three fixed instructions                | `RecoveryMode` kind `web_collect_redirect`                                                                                                  |
+| `[WEB COLLECTION MODE]`       | `web-collection-policy.ts`, `web-collection-redirect.ts`         | A collection task or a screenshot loop wants `web_fetch` collect   | Three fixed instructions                | Not a `RecoveryMode`: `web-collection-redirect.ts` records a `loop_recovery` with a budget, the text is fixed                               |
 | `[RESEARCH MODE]`             | `phases/assemble-request-tails.ts`                               | A research answer is requested; the tail drops todo planning       | Per-submit mode line (volatility 1)     | Mode field of `TaskHarnessContext`                                                                                                          |
 | `[PLAN MODE]`                 | `permissions/approval-mode.ts`                                   | The user chose plan-first approval                                 | Describes the permission mode           | Permission-mode run-control                                                                                                                 |
 | `[TALK MODE]`                 | `speech/talk/talk-mode-notice.ts` (`phases/assemble-request.ts`) | The conversation's talk session is on (`AgentState.talk`)          | Describes the reply medium (read aloud) | Run control `talk-mode`, informational note, written append-only into history; the plan-mode note is the precedent. Never the system prompt |
@@ -345,12 +345,12 @@ The heads `[AUTO VERIFY]`, `[RECOVERY MODE: …]`, `[SCAFFOLD]`, `[ATTACHMENT ER
 
 #### Sub-agents, sessions and hooks
 
-| Head                                  | Writer                              | Fires when                                              | Why prose                  | Structured form                                        |
-| ------------------------------------- | ----------------------------------- | ------------------------------------------------------- | -------------------------- | ------------------------------------------------------ |
-| `[BACKGROUND SUB-AGENT FINISHED]`     | `phases/execute-tools-subagents.ts` | A background sub-agent's report is delivered            | Heading of the report body | `subagent_batch_complete` envelope (§17)               |
-| `[PARALLEL SESSION]`                  | `session-manifest.ts`               | Another live session works in the same checkout         | Session manifest line (§3) | Manifest field                                         |
-| `[PROJECT HOOK BLOCKED CONTINUATION]` | `tool-call-post-effects-hooks.ts`   | A `PostToolBatch` hook blocks continuation              | The hook's own reason text | `RecoveryMode` kind `hook_blocked` carrying the reason |
-| `[BEHAVIORAL BUG REPORT]`             | `behavioral-bug-policy.ts`          | The task context classifies the request as a bug report | Task-shape context block   | `TaskHarnessContext` field                             |
+| Head                                  | Writer                              | Fires when                                              | Why prose                  | Structured form                                                            |
+| ------------------------------------- | ----------------------------------- | ------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------- |
+| `[BACKGROUND SUB-AGENT FINISHED]`     | `phases/execute-tools-subagents.ts` | A background sub-agent's report is delivered            | Heading of the report body | `subagent_batch_complete` envelope (§17)                                   |
+| `[PARALLEL SESSION]`                  | `session-manifest.ts`               | Another live session works in the same checkout         | Session manifest line (§3) | Manifest field                                                             |
+| `[PROJECT HOOK BLOCKED CONTINUATION]` | `tool-call-post-effects-hooks.ts`   | A `PostToolBatch` hook blocks continuation              | The hook's own reason text | Not a `RecoveryMode`: a system message with the head and the hook's reason |
+| `[BEHAVIORAL BUG REPORT]`             | `behavioral-bug-policy.ts`          | The task context classifies the request as a bug report | Task-shape context block   | `TaskHarnessContext` field                                                 |
 
 #### Context packs
 
@@ -399,7 +399,7 @@ add a rule; prose alone did not stop any of these bugs the first time.
 Rule 7 is enforced by three enumerating contracts rather than one:
 `policy/guard-registry.test.ts` (guard ids ↔ their users, both directions),
 `tools/definitions/handlers/shell/shell-policies.test.ts` (every shell refusal
-carries a marker `isHarnessRefusal` recognises) and
+carries a marker `looksLikePolicyBlockContent` recognises) and
 `orchestrator/recovery-budget-consumed.test.ts` (every `recordRecovery` call
 site reads its verdict). All three read the sources, so each carries a floor
 assertion — a scanner whose regex rots goes green, not red. If you add a fourth,
@@ -426,7 +426,7 @@ copy that floor.
   `stopWithAnswer` (`phases/complete-turn.ts`): the canonical stop comes first and
   the model's draft is kept below it under an explicit "unverified" label.
   Corollary: any predicate that detects such a stop must not be anchored to the
-  start of the text (`isHarnessCompletionStopMessage`). _(D1, D5)_
+  start of the text. _(D1, D5)_
 - **Whoever removes context resets the counters that punish getting it back.**
   Compaction and retention tell the model to re-read, so they pay for it:
   `HistoryManager.onContextRemoved` → `LoopTurnContext.noteContextRemoved`. A new
@@ -448,7 +448,7 @@ copy that floor.
   with such a contract: `contracts/agent-state-patchable-keys.json`, asserted by
   BOTH sides. Nearly every P0/P1 in this audit had the opposite shape — two lists
   with a comment between them: guard-registry ids ↔ their users, stop texts ↔ the
-  predicate that recognises them, refusal markers ↔ `isHarnessRefusal`. Within one
+  predicate that recognises them, refusal markers ↔ `looksLikePolicyBlockContent`. Within one
   language the robust contract is enumerating the module's exports (see the
   Rule-1 property test in `harness-rules.test.ts`); across a language boundary,
   a file in `contracts/`.
@@ -465,7 +465,7 @@ copy that floor.
 
   Corollary: **a finding can be right about the symptom and wrong about the
   mechanism.** One audit finding counted four refusal vocabularies correctly but
-  named `isHarnessRefusal`, which structurally never sees three of them;
+  named a marker predicate that structurally never sees three of them;
   implementing it would have produced a green test over a dead path. Prove
   reachability for findings that came from a measurement too, not just for the
   ones that came from reading.
@@ -513,8 +513,8 @@ regression:
 | `[SYSTEM: NO-MUTATE LIMIT …]`                                                                        | `buildNoMutateToolCycleRecoveryMode` (loop-cycle guard) / the explore-budget voice (`explore-budget-policy.ts`) → `setStructuredRunControl`                                                                                                            |
 | `[SYSTEM: EXPLORE → ACT …]`                                                                          | `buildExploreThinkingDemoteAdvisory`                                                                                                                                                                                                                   |
 | `[SYSTEM: ONE TOOL PER TURN …]` / `[SYSTEM: RESEARCH WITHOUT OUTPUT …]`                              | `observeTurnEfficiency` → `TurnEfficiencyAdvisory`                                                                                                                                                                                                     |
-| Blocking-decision retry `[SYSTEM: …]`                                                                | `looksLikeAssistantBlockingQuestion` → budgeted `text_only_plan` RecoveryMode run-control                                                                                                                                                              |
-| `[EDIT FALLBACK]` / `[ADAPTIVE MODE]` (precision-edit thrash)                                        | `buildPrecisionEditRecoveryMode` / `buildPrecisionEditExhaustedRecoveryMode` → structured run-control (`edit-recovery-policy`)                                                                                                                         |
+| Blocking-decision retry `[SYSTEM: …]`                                                                | Final-turn gates (`final-turn-gates.ts`) → budgeted `text_only_plan` RecoveryMode (`buildTextOnlyPlanRecoveryMode`)                                                                                                                                    |
+| `[EDIT FALLBACK]` / `[ADAPTIVE MODE]` (precision-edit thrash)                                        | `buildPrecisionEditRecoveryMode` → structured run-control (`edit-recovery-policy`)                                                                                                                                                                     |
 | `[SYSTEM: Your previous … write did not complete]` (artifact/chunked write)                          | `buildArtifactWriteRecoveryMode` → `setStructuredRunControl` / write-completion plane                                                                                                                                                                  |
 | Sub-agent all-failed / explore-only free-form `[SYSTEM:…]`                                           | `buildFailureRecoveryMode` / `buildExploreRecoveryMode` rendered via `buildRecoveryModeMessage` (injection stays system-message — §17 sub-agent asymmetry)                                                                                             |
 | Sub-agent malformed-JSON / narrated-implementation / empty-response `[SYSTEM:…]`                     | `buildStreamRetryRecoveryMode` / `buildTextOnlyPlanRecoveryMode` via `sub-agent-loop-guards.ts` (same system-message asymmetry)                                                                                                                        |

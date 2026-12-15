@@ -246,11 +246,11 @@ sherpa-onnx, for its on-device voice engine (below).
 
 ## Fonts
 
-| Font                                      | Ships in                                          | License                                     | Notes                                                 |
-| ----------------------------------------- | ------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
-| Phosphor icon font (`Phosphor.ttf`)       | Mac `Resources/Fonts`, Tauri `src/ui/theme/fonts` | MIT (font `name` table)                     |                                                       |
-| Geist (`GeistVariable*.woff2`)            | Tauri `src/ui/theme/fonts`                        | SIL OFL 1.1 (`GEIST-LICENSE.txt`)           |                                                       |
-| TeX Gyre Pagella (`texgyrepagella-*.otf`) | Tauri `src/ui/theme/fonts`                        | GUST Font License (summary in `NOTICE.txt`) | **Open** — the license text itself is not in the repo |
+| Font                                      | Ships in                                          | License                                                                                          | Notes |
+| ----------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----- |
+| Phosphor icon font (`Phosphor.ttf`)       | Mac `Resources/Fonts`, Tauri `src/ui/theme/fonts` | MIT (font `name` table)                                                                          |       |
+| Geist (`GeistVariable*.woff2`)            | Tauri `src/ui/theme/fonts`                        | SIL OFL 1.1 (`GEIST-LICENSE.txt`)                                                                |       |
+| TeX Gyre Pagella (`texgyrepagella-*.otf`) | Tauri `src/ui/theme/fonts`                        | GUST Font License 1.0 (`GUST-FONT-LICENSE.txt` beside the font, with the LPPL 1.3c it points to) |       |
 
 ## Tauri client (Linux / Windows)
 
@@ -291,9 +291,9 @@ Where users find them:
 - **iOS Companion:** Settings › About › "Open-Source Licenses". The iPhone app
   links the first-party `MokunGUIKit` and the remote sherpa-onnx package
   (Apache-2.0, with ONNX Runtime, MIT); besides that it ships `mermaid.min.js`
-  (MIT, with its own embedded npm dependencies), whose licence
-  `scripts/bundle-web-preview-assets.sh` stages as `mermaid-LICENSE.txt`, and
-  two Phosphor glyphs (MIT). The screen shows those texts and links to the
+  (MIT, with its own embedded npm dependencies) and KaTeX (MIT), whose licences
+  `scripts/bundle-web-preview-assets.sh` stages as `mermaid-LICENSE.txt` and
+  `katex-LICENSE.txt`, and two Phosphor glyphs (MIT). The screen shows those texts and links to the
   repository's `THIRD_PARTY_NOTICES` for the per-package list.
 
 `third-party-notices.inventory.test.mjs` pins that the names and folders the
