@@ -175,6 +175,7 @@ extension RuntimeManager {
         companionPort = nil
         companionPairing = nil
         companionDevices = []
+        companionReads.supersedeAll()
         return proc
     }
 
@@ -188,27 +189,31 @@ extension RuntimeManager {
     /// them must pair again.
     func revokeAllCompanionDevices() async {
         await refreshCompanionDevices()
-        for device in companionDevices { _ = await companionAdmin("devices/revoke", ["id": device.id]) }
-        await refreshCompanionDevices()
+        await revokeCompanionDevices(companionDevices)
     }
 
     /// Reads the "Allow code chats from the iPhone" switch from the companion runtime.
     func refreshCompanionAllowCodeChats() async {
+        let read = companionReads.begin(.codeChats)
         guard let data = await companionAdmin("settings", nil),
               let reply = try? JSONDecoder().decode(CompanionSettingsReply.self, from: data)
         else { return }
+        guard companionReads.isCurrent(read) else { return }
         companionAllowCodeChats = reply.allowCodeChats
     }
 
     /// Sets the switch; the shown value follows the runtime's answer, so a refused write snaps back.
     func setCompanionAllowCodeChats(_ allow: Bool) async {
         companionAllowCodeChats = allow
+        let write = companionReads.supersede(.codeChats)
         guard let data = await companionAdmin("settings", ["allowCodeChats": allow]),
               let reply = try? JSONDecoder().decode(CompanionSettingsReply.self, from: data)
         else {
             await refreshCompanionAllowCodeChats()
             return
         }
+        guard companionReads.isCurrent(write) else { return }
+        companionReads.supersede(.codeChats)
         companionAllowCodeChats = reply.allowCodeChats
     }
 
@@ -255,23 +260,37 @@ extension RuntimeManager {
     }
 
     func revokeCompanionDevice(_ device: CompanionDevice) async {
-        _ = await companionAdmin("devices/revoke", ["id": device.id])
+        await revokeCompanionDevices([device])
+    }
+
+    /// Takes every phone the companion confirmed off the list at once, then reads it again.
+    private func revokeCompanionDevices(_ devices: [CompanionDevice]) async {
+        var revoked: Set<String> = []
+        for device in devices where await companionAdmin("devices/revoke", ["id": device.id]) != nil {
+            revoked.insert(device.id)
+        }
+        companionReads.supersede(.devices)
+        companionDevices.removeAll { revoked.contains($0.id) }
         await refreshCompanionDevices()
     }
 
     func refreshCompanionDevices() async {
+        let read = companionReads.begin(.devices)
         guard let data = await companionAdmin("devices", nil),
               let reply = try? JSONDecoder().decode(CompanionDeviceList.self, from: data)
         else { return }
+        guard companionReads.isCurrent(read) else { return }
         companionDevices = reply.devices
     }
 
     /// A fresh one-time pairing code, already wrapped in the link the QR carries.
     func newCompanionPairing(address: String) async {
         let port = companionPort ?? 0
+        let request = companionReads.supersede(.pairing)
         guard let data = await companionAdmin("pairing", ["url": "https://\(address):\(port)"]),
               let reply = try? JSONDecoder().decode(CompanionPairingReply.self, from: data)
         else { return }
+        guard companionReads.isCurrent(request) else { return }
         companionPairing = CompanionPairingOffer(
             link: reply.link,
             expiresAt: Date(timeIntervalSince1970: reply.expiresAt / 1000)
@@ -293,6 +312,7 @@ extension RuntimeManager {
     private func companionAdmin(
         _ route: String, _ body: [String: Any]?, timeout: TimeInterval? = nil
     ) async -> Data? {
+        if let companionAdminStub { return await companionAdminStub(route, body) }
         guard let port = companionPort, let token = companionToken,
               let pin = Self.companionCertificateFingerprint(),
               let url = URL(string: "https://127.0.0.1:\(port)/api/companion/\(route)")
@@ -336,6 +356,37 @@ extension RuntimeManager {
         while process.isRunning, Date() < deadline {
             try? await Task.sleep(for: .milliseconds(50))
         }
+    }
+}
+
+/// Orders the companion's answers with the changes made on this Mac. Every change raises the
+/// count of its field, and an answer asked for under an older count is dropped. One count per
+/// field, so a new pairing code does not discard a device list on its way.
+struct CompanionReadOrder {
+    enum Field: CaseIterable { case devices, pairing, codeChats }
+
+    struct Request: Equatable {
+        fileprivate let field: Field
+        fileprivate let count: Int
+    }
+
+    private var counts: [Field: Int] = [:]
+
+    func begin(_ field: Field) -> Request {
+        Request(field: field, count: counts[field, default: 0])
+    }
+
+    func isCurrent(_ request: Request) -> Bool { begin(request.field) == request }
+
+    /// Drops every answer for `field` still on its way; returns the request that does.
+    @discardableResult
+    mutating func supersede(_ field: Field) -> Request {
+        counts[field, default: 0] += 1
+        return begin(field)
+    }
+
+    mutating func supersedeAll() {
+        for field in Field.allCases { supersede(field) }
     }
 }
 

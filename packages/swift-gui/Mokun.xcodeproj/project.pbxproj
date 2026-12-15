@@ -911,6 +911,7 @@
 		TESTCANVASST1 /* ChatCanvasStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCANVASST2 /* ChatCanvasStoreTests.swift */; };
 		TESTCHATPROJ1 /* ChatProjectStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCHATPROJ2 /* ChatProjectStoreTests.swift */; };
 		TESTCHR001 /* CompanionHostRankingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCHR011 /* CompanionHostRankingTests.swift */; };
+		TESTCRO001 /* CompanionReadOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCRO011 /* CompanionReadOrderTests.swift */; };
 		TESTRAILRW01 /* TurnRailRowsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTRAILRW02 /* TurnRailRowsTests.swift */; };
 		TESTCOLLAP1 /* ChatTurnGroupsWireTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCOLLAP2 /* ChatTurnGroupsWireTests.swift */; };
 		TESTCOMPQUE01 /* ComposerQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCOMPQUE02 /* ComposerQueueTests.swift */; };
@@ -2074,6 +2075,7 @@
 		TESTCANVASST2 /* ChatCanvasStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasStoreTests.swift; sourceTree = "<group>"; };
 		TESTCHATPROJ2 /* ChatProjectStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectStoreTests.swift; sourceTree = "<group>"; };
 		TESTCHR011 /* CompanionHostRankingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionHostRankingTests.swift; sourceTree = "<group>"; };
+		TESTCRO011 /* CompanionReadOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionReadOrderTests.swift; sourceTree = "<group>"; };
 		TESTRAILRW02 /* TurnRailRowsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnRailRowsTests.swift; sourceTree = "<group>"; };
 		TESTCOLLAP2 /* ChatTurnGroupsWireTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTurnGroupsWireTests.swift; sourceTree = "<group>"; };
 		TESTCOMPQUE02 /* ComposerQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerQueueTests.swift; sourceTree = "<group>"; };
@@ -3427,6 +3429,7 @@
 				TESTGENPH11 /* GenerationIdlePhraseTests.swift */,
 				TESTPET011 /* CompanionPetBehaviorTests.swift */,
 				TESTCHR011 /* CompanionHostRankingTests.swift */,
+				TESTCRO011 /* CompanionReadOrderTests.swift */,
 				TESTRBA011 /* AudioTransportTests.swift */,
 				TESTSUBAG11 /* SubAgentSupportTests.swift */,
 				TESTSUBRL11 /* SubAgentRailRunTests.swift */,
@@ -4865,6 +4868,7 @@
 				TESTGENPH01 /* GenerationIdlePhraseTests.swift in Sources */,
 				TESTPET001 /* CompanionPetBehaviorTests.swift in Sources */,
 				TESTCHR001 /* CompanionHostRankingTests.swift in Sources */,
+				TESTCRO001 /* CompanionReadOrderTests.swift in Sources */,
 				TESTRBA001 /* AudioTransportTests.swift in Sources */,
 				TESTSUBAG01 /* SubAgentSupportTests.swift in Sources */,
 				TESTSUBRL01 /* SubAgentRailRunTests.swift in Sources */,

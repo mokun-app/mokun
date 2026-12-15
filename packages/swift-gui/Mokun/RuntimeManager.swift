@@ -57,6 +57,10 @@ final class RuntimeManager {
     var companionStopRequested = false
     /// The Mac's "Allow code chats from the iPhone" switch, as the companion runtime holds it.
     var companionAllowCodeChats = true
+    /// Which of the companion's answers may still be stored when they arrive.
+    @ObservationIgnored var companionReads = CompanionReadOrder()
+    /// Answers the companion's Mac-only routes in tests; nil asks the running companion.
+    @ObservationIgnored var companionAdminStub: (@MainActor (_ route: String, _ body: [String: Any]?) async -> Data?)?
     /// The long poll that starts code runtimes the phone asked for (`GET /api/companion/wake`).
     var companionWakeTask: Task<Void, Never>? = nil
 
