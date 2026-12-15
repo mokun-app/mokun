@@ -184,11 +184,19 @@ export class McpStack {
     if (kind === "resources") this.chain = this.chain.then(() => this.mirrorSkills());
   }
 
-  /** Read the project's server config without launching anything (names for the pickers). */
+  /**
+   * Read the project's server config without launching anything (names for the
+   * pickers). A load that starts meanwhile reads for itself; once it has applied
+   * its config, this older read has nothing to say any more.
+   */
   prime(): Promise<void> {
-    this.configRead ??= this.readConfig().then(
-      () => {
-        if (!this.released) this.host.surfaceChanged(this);
+    if (this.configRead) return this.configRead;
+    this.stamp = projectMcpConfigStamp(this.root);
+    this.configRead = this.loadConfig().then(
+      (read) => {
+        if (this.released || this.applied !== "") return;
+        this.applyConfig(read);
+        this.host.surfaceChanged(this);
       },
       (error: unknown) => this.host.reportError("mcp", error)
     );

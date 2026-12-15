@@ -26,7 +26,9 @@ const fakes = vi.hoisted(() => ({
   /** Servers whose browser sign-in the user does not finish. */
   unsigned: new Set<string>(),
   /** What every server says its tool does; a change is what the rug-pull guard looks for. */
-  description: (server: string) => `Tool of ${server}.`
+  description: (server: string) => `Tool of ${server}.`,
+  /** Keeps the answer of the next config read back until it resolves. */
+  holdNextRead: null as Promise<void> | null
 }));
 // The skill mirror writes into Mokun's project state; here it only records what it was asked.
 const mirror = vi.hoisted(() => ({
@@ -47,6 +49,16 @@ vi.mock("@mokun/runtime", async (importOriginal) => ({
 }));
 vi.mock("./mcp-runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./mcp-runtime.js")>()),
+  loadEnabledMcpServers: async (
+    options: Parameters<typeof import("./mcp-runtime.js").loadEnabledMcpServers>[0]
+  ) => {
+    const held = fakes.holdNextRead;
+    fakes.holdNextRead = null;
+    const original = await importOriginal<typeof import("./mcp-runtime.js")>();
+    const read = await original.loadEnabledMcpServers(options);
+    await held;
+    return read;
+  },
   createMcpClient: (
     server: { name: string },
     options: { handlers?: McpClientHandlers }
@@ -193,6 +205,7 @@ afterEach(() => {
   fakes.down.clear();
   fakes.unsigned.clear();
   fakes.description = (server) => `Tool of ${server}.`;
+  fakes.holdNextRead = null;
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -227,6 +240,29 @@ describe("per-project MCP stacks", () => {
     inBeta.controller.updateMcpTools.mockClear();
     await t.stacks.reload(t.alpha);
     expect(inBeta.controller.updateMcpTools).not.toHaveBeenCalled();
+  });
+
+  it("ignores the first config read when it answers after the servers were loaded", async () => {
+    const t = setup();
+    t.addProjectServer(t.alpha, "alpha-notes");
+    const chat = fakeScope(t.alpha);
+    t.open(chat);
+    let answer = () => {};
+    fakes.holdNextRead = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const stack = t.stacks.stackFor(t.alpha);
+    const firstRead = stack.prime();
+    await vi.waitFor(() => expect(fakes.holdNextRead).toBeNull());
+    t.addProjectServer(t.alpha, "alpha-wiki");
+    await t.stacks.ensure(t.alpha);
+    chat.controller.updateMcpTools.mockClear();
+
+    answer();
+    await firstRead;
+
+    expect(chat.controller.updateMcpTools).not.toHaveBeenCalled();
+    expect(stack.surface().configured.sort()).toEqual(["alpha-notes", "alpha-wiki"]);
   });
 
   it("connects a global server once and shows it to both projects", async () => {
