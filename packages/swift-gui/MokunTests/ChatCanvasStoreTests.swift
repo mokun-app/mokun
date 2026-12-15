@@ -162,7 +162,10 @@ final class ComposerResizeTests: XCTestCase {
             let heights = [1_600.0, 820, 560, 340].map { width -> CGFloat in
                 var bar = toolbar
                 bar.tier = ComposerWidthTier(cardWidth: width)
-                return NSHostingView(rootView: bar.frame(width: width).fixedSize()).fittingSize.height
+                let root = bar.frame(width: width).fixedSize()
+                    .environment(MokunAppState())
+                    .environment(MokunAPIService.shared)
+                return NSHostingView(rootView: root).fittingSize.height
             }
             XCTAssertEqual(Set(heights).count, 1, "bar height per width: \(heights)")
             XCTAssertLessThanOrEqual(heights[0], 40)

@@ -124,6 +124,8 @@ import SwiftUI
         onOpenMcpSettings: {},
         onOpenSkillsSettings: {}
     )
+    .environment(MokunAppState())
+    .environment(MokunAPIService.shared)
     .padding(12)
     .frame(width: 640)
     .background(MokunTheme.panelBackground)
