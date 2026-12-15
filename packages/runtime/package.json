@@ -62,7 +62,7 @@
     "ws": "8.23.2"
   },
   "optionalDependencies": {
-    "@colbymchenry/codegraph": "^0.9.9",
+    "@colbymchenry/codegraph": "^1.6.7",
     "@excel.js/exceljs": "0.15.0",
     "@sourcegraph/scip-typescript": "^0.6.2",
     "@upstash/context7-mcp": "^3.2.4",
