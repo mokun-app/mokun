@@ -1,7 +1,7 @@
 /**
  * Dev-only page for the tool rail: a folded group, open groups (all rows visible, rows folded
  * behind "N earlier steps") and the live thinking line. vite dev serves `/dev-harness/rail.html`;
- * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|thinking`,
+ * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|commands|thinking`,
  * `theme=light|dark`. Invented data.
  */
 
@@ -36,6 +36,7 @@ interface Spec {
   deletions?: number;
   running?: boolean;
   facts?: { label: string; value: string }[];
+  output?: { preview: string; truncated: boolean; command: string; exitCode?: number };
 }
 
 function toStep(spec: Spec): Record<string, unknown> {
@@ -58,7 +59,7 @@ function toStep(spec: Spec): Record<string, unknown> {
 }
 
 function toolMessage(spec: Spec): ChatMessage[] {
-  if (!spec.facts) return [];
+  if (!spec.facts && !spec.output) return [];
   const message = readChatMessage({
     id: `m-${spec.id}`,
     order: 1,
@@ -71,7 +72,7 @@ function toolMessage(spec: Spec): ChatMessage[] {
       title: spec.title,
       summary: "",
       icon: spec.icon,
-      detail: { facts: spec.facts }
+      detail: { facts: spec.facts, output: spec.output }
     }
   });
   return message ? [message] : [];
@@ -171,6 +172,51 @@ const many: Spec[] = [
   }
 ];
 
+/** Opened shell rows: a wrapped command with short output, a long script that failed, a one-liner. */
+const commands: Spec[] = [
+  {
+    id: "d1",
+    title: "Check whether the leaf model can be downloaded",
+    summary: "",
+    icon: "terminal",
+    toolName: "shell_exec",
+    output: {
+      preview:
+        "HTTP/2 403\ncontent-type: text/plain\n\n---\nhttps://registry.example.org/@garden/seed-tools/-/seed-tools-1.4.0.tgz",
+      truncated: false,
+      command:
+        "curl -sIL --max-time 20 https://storage.example.org/garden-models/leaf_landmarker/float16/1/leaf_landmarker.task | head -12; echo '---'; npm view @garden/seed-tools dist.tarball 2>&1 | tail -2"
+    }
+  },
+  {
+    id: "d2",
+    title: "Counts the packets per bed",
+    summary: "",
+    icon: "terminal",
+    toolName: "shell_exec",
+    output: {
+      preview: Array.from(
+        { length: 9 },
+        (_, index) => `bed ${index + 1}: 12 packets, 3 missing`
+      ).join("\n"),
+      truncated: true,
+      command: `python3 - <<'PY'\n${Array.from(
+        { length: 12 },
+        (_, index) => `print('bed', ${index + 1}, count(${index + 1}))`
+      ).join("\n")}\nPY`,
+      exitCode: 2
+    }
+  },
+  {
+    id: "d3",
+    title: "Lists the beds folder",
+    summary: "",
+    icon: "terminal",
+    toolName: "shell_exec",
+    output: { preview: "north\nsouth", truncated: false, command: "ls planner/beds" }
+  }
+];
+
 const REASONING = Array.from(
   { length: 20 },
   (_, index) =>
@@ -210,37 +256,39 @@ function Scene(): JSX.Element {
     return <TurnSteps mode={mode} live turn={turn} streamingReasoning={REASONING} />;
   }
   const picked =
-    scene === "open"
-      ? hydrate(
-          open,
-          { chips: [worked("Worked 21s"), chip("explore.read", "Explored 1 file")] },
-          false,
-          true
-        )
-      : scene === "open-folded"
+    scene === "commands"
+      ? hydrate(commands, { chips: [chip("explore.commands", "3 commands")] }, false, true)
+      : scene === "open"
         ? hydrate(
-            many,
-            {
-              chips: [
-                chip("explore.read", "Explored 4 files"),
-                chip("edit.files", "Edited 3 files")
-              ]
-            },
-            true,
+            open,
+            { chips: [worked("Worked 21s"), chip("explore.read", "Explored 1 file")] },
+            false,
             true
           )
-        : hydrate(
-            folded,
-            {
-              chips: [
-                worked("Worked 3m 57s"),
-                chip("explore.read", "Explored 2 files"),
-                chip("edit.files", "Edited 2 files")
-              ]
-            },
-            false,
-            false
-          );
+        : scene === "open-folded"
+          ? hydrate(
+              many,
+              {
+                chips: [
+                  chip("explore.read", "Explored 4 files"),
+                  chip("edit.files", "Edited 3 files")
+                ]
+              },
+              true,
+              true
+            )
+          : hydrate(
+              folded,
+              {
+                chips: [
+                  worked("Worked 3m 57s"),
+                  chip("explore.read", "Explored 2 files"),
+                  chip("edit.files", "Edited 2 files")
+                ]
+              },
+              false,
+              false
+            );
   return (
     <StepDetailProvider messages={picked.messages}>
       <TurnSteps mode={mode} live={scene === "open-folded"} turn={picked.turn} />

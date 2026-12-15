@@ -48,20 +48,18 @@ enum StepDetailText {
         return text
     }
 
-    /// Output past this many lines or characters scrolls inside its own block.
-    static func scrolls(_ text: String) -> Bool {
-        var characters = 0
-        var newlines = 0
-        for character in text {
-            characters += 1
-            if characters > 1_600 { return true }
-            if character == "\n" {
-                newlines += 1
-                if newlines >= 14 { return true }
-            }
+    /// Whether a text takes more than `rows` rows of the block, long lines counted as they wrap.
+    static func exceeds(_ text: String, rows: Int) -> Bool {
+        var used = 0
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            used += max(1, (line.count + charactersPerRow - 1) / charactersPerRow)
+            if used > rows { return true }
         }
         return false
     }
+
+    /// Code characters on one row at the usual chat column width.
+    private static let charactersPerRow = 80
 }
 
 struct TurnStepDetailBody: View {
@@ -223,7 +221,7 @@ private struct StepChecksList: View {
         let text = Text(check.label).foregroundStyle(MokunTheme.inkSecondary)
         if check.code == true {
             text
-                .font(MokunType.chatMono(fontSize, offset: -1, min: 11, max: fontSize))
+                .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(check.label)
@@ -237,7 +235,9 @@ private struct StepChecksList: View {
     }
 }
 
-/// Verbatim output under its `$ command`, height-capped with its own scrolling.
+/// Verbatim output under its command, in the diff card's frame and code size. The command is the
+/// card's head; head and output each scroll past their own row cap, so a long script never pushes
+/// its result out of sight.
 private struct StepOutputBlock: View {
     let output: StepDetailOutput
     let fullText: String?
@@ -245,43 +245,77 @@ private struct StepOutputBlock: View {
     let onShowAll: () -> Void
     @Environment(\.chatFontSize) private var fontSize
 
-    private static let maxHeight: CGFloat = 240
+    private static let commandRows = 6
+    private static let outputRows = 10
+
+    private var codeSize: CGFloat {
+        MokunType.chatSize(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption)
+    }
+    private var rowGap: CGFloat { (codeSize * MokunType.secondaryLineSpacing / 2).rounded() }
 
     var body: some View {
         let text = fullText ?? output.preview
         VStack(alignment: .leading, spacing: 4) {
-            block(text)
+            card(text)
             footer
         }
     }
 
-    @ViewBuilder
-    private func block(_ text: String) -> some View {
-        let content = VStack(alignment: .leading, spacing: 4) {
+    private func card(_ text: String) -> some View {
+        let shape = RoundedRectangle(cornerRadius: MokunRadius.toolbarButton, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
             if let command = output.command, !command.isEmpty {
-                Text(formattedShellCommand(command))
-                    .foregroundStyle(MokunTheme.inkSecondary)
+                let typed = command.hasPrefix("$ ") ? String(command.dropFirst(2)) : command
+                capped(typed, rows: Self.commandRows) { commandLine(typed) }
+                    .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
             }
             if !text.isEmpty {
-                Text(text).foregroundStyle(MokunTheme.inkMuted)
+                capped(text, rows: Self.outputRows) {
+                    Text(text)
+                        .lineSpacing(rowGap)
+                        .foregroundStyle(MokunTheme.inkMuted)
+                        .textSelection(.enabled)
+                }
             }
         }
-        .font(MokunType.chatMono(fontSize, offset: -1, min: 11, max: fontSize))
-        .textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(MokunType.glyph(codeSize, design: .monospaced))
+        .clipShape(shape)
+        .overlay(shape.stroke(MokunTheme.borderSoft.opacity(MokunOpacity.dimmed), lineWidth: 0.8))
+    }
 
-        Group {
-            if StepDetailText.scrolls(text) {
-                ScrollView(.vertical) { content }.frame(height: Self.maxHeight)
-            } else {
-                content
-            }
+    /// The prompt stands in its own column: wrapped lines align under the command, and copying
+    /// the command leaves the prompt behind.
+    private func commandLine(_ command: String) -> some View {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = rowGap
+        return HStack(alignment: .top, spacing: 6) {
+            Text(verbatim: "$")
+                .foregroundStyle(MokunTheme.inkMuted)
+                .accessibilityHidden(true)
+            WrappedCodeText(attributed: NSAttributedString(string: command, attributes: [
+                .font: NSFont.monospacedSystemFont(ofSize: codeSize, weight: .regular),
+                .foregroundColor: NSColor(MokunTheme.inkSecondary),
+                .paragraphStyle: paragraph
+            ]))
         }
-        .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous)
-                .fill(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
-        )
+    }
+
+    /// The content at its own height, or `rows` rows of it and half of the next inside a scroller.
+    @ViewBuilder
+    private func capped(_ text: String, rows: Int, @ViewBuilder content: () -> some View) -> some View {
+        let padded = content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+        if StepDetailText.exceeds(text, rows: rows) {
+            let rowHeight = NSLayoutManager().defaultLineHeight(
+                for: .monospacedSystemFont(ofSize: codeSize, weight: .regular)
+            ) + rowGap
+            ScrollView(.vertical) { padded }
+                .frame(height: (rowHeight * (CGFloat(rows) + 0.5)).rounded() + 6)
+        } else {
+            padded
+        }
     }
 
     @ViewBuilder

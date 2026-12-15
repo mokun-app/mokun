@@ -377,4 +377,47 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
             try await render(liveShut, name: "live-folded", dir: dir, scheme: scheme, height: 90)
         }
     }
+
+    /// Opened shell rows: a wrapped command with short output, a long script that failed, a one-liner.
+    private func commandRows() throws -> some View {
+        let rows: [(step: TurnStepSnapshot, output: StepDetailOutput)] = [
+            (tool("s1", "Check whether the leaf model can be downloaded", icon: .terminal, name: "shell_exec", program: "curl"),
+             .init(
+                preview: "HTTP/2 403\ncontent-type: text/plain\n\n---\nhttps://registry.example.org/@garden/seed-tools/-/seed-tools-1.4.0.tgz",
+                truncated: false,
+                command: "curl -sIL --max-time 20 https://storage.example.org/garden-models/leaf_landmarker/float16/1/leaf_landmarker.task | head -12; echo '---'; npm view @garden/seed-tools dist.tarball 2>&1 | tail -2"
+             )),
+            (tool("s2", "Counts the packets per bed", icon: .terminal, name: "shell_exec", program: "python3"),
+             .init(
+                preview: (1...9).map { "bed \($0): 12 packets, 3 missing" }.joined(separator: "\n"), truncated: true,
+                command: "python3 - <<'PY'\n" + (1...12).map { "print('bed', \($0), count(\($0)))" }.joined(separator: "\n") + "\nPY",
+                exitCode: 2
+             )),
+            (tool("s3", "Lists the beds folder", icon: .terminal, name: "shell_exec", program: "ls"),
+             .init(preview: "north\nsouth", truncated: false, command: "ls planner/beds"))
+        ]
+        let messages = try rows.map { row in
+            let output = String(decoding: try JSONEncoder().encode(row.output), as: UTF8.self)
+            return try JSONDecoder().decode(StoreMessage.self, from: Data("""
+            {"id":"m-\(row.step.id)","order":1,"role":"tool","text":"","createdAt":1000,"toolName":"shell_exec","toolCallId":"\(row.step.id)",
+             "presentation":{"kind":"tool","phase":"completed","title":"","summary":"","icon":"terminal","detail":{"output":\(output)}}}
+            """.utf8))
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            ForEach(rows.map(\.step)) { TurnCursorStepLine(step: $0) }
+        }
+        .environment(\.chatToolMessageIndex, ChatToolMessageIndex.build(from: messages))
+        .environment(\.railBodies, RailBodies(generation: 1, open: true))
+    }
+
+    func testRenderOpenedCommands() async throws {
+        guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
+            throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR to render the rail")
+        }
+        let dir = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for scheme in [ColorScheme.light, .dark] {
+            try await render(try commandRows(), name: "commands", dir: dir, scheme: scheme, height: 720)
+        }
+    }
 }

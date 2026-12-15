@@ -4,7 +4,7 @@
  * selectable; a value that is a web address opens in the OS browser.
  */
 
-import type { JSX, ReactNode } from "react";
+import type { CSSProperties, JSX, ReactNode } from "react";
 import type {
   StepDetailCheckView,
   StepDetailFactView,
@@ -14,7 +14,16 @@ import type {
 } from "../../domain/presentation.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { citationOpenTarget } from "../../ui/markdown/safe-link-policy.js";
-import { fontStacks, paletteFor, radii, withAlpha, type ThemeMode } from "../../ui/theme/tokens.js";
+import {
+  chatSize,
+  fontStacks,
+  opacity,
+  paletteFor,
+  radii,
+  typeScale,
+  withAlpha,
+  type ThemeMode
+} from "../../ui/theme/tokens.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { openCitationSource } from "./Citations.js";
 
@@ -214,19 +223,63 @@ export function StepRecordList({
   );
 }
 
+/**
+ * Row height of the code in an opened step, as a multiple of its size.
+ * @provenance design
+ */
+const CODE_LINE_HEIGHT = 1.35;
+/**
+ * Rows of the command before it scrolls (Swift `StepOutputBlock.commandRows`).
+ * @provenance design
+ */
+const COMMAND_ROWS = 6;
+/**
+ * Rows of the output before it scrolls (Swift `StepOutputBlock.outputRows`).
+ * @provenance design
+ */
+const OUTPUT_ROWS = 10;
+
+/** A part of the block scrolls past `rows` rows; half of the next one shows that it goes on. */
+function cappedRows(rows: number): CSSProperties {
+  return {
+    padding: "6px 8px",
+    maxHeight: `calc(${(rows + 0.5) * CODE_LINE_HEIGHT}em + 6px)`,
+    boxSizing: "border-box",
+    overflowY: "auto"
+  };
+}
+
+/**
+ * The command heads the block. Its prompt stands in its own column: wrapped lines
+ * align under the command, and copying the command leaves the prompt behind.
+ */
 function CommandLine({ mode, command }: { mode: ThemeMode; command: string }): JSX.Element {
+  const palette = paletteFor(mode);
   return (
     <div
       data-role="step-command"
-      data-selectable=""
-      style={{ color: paletteFor(mode).inkSecondary, overflowWrap: "anywhere" }}
+      style={{
+        ...cappedRows(COMMAND_ROWS),
+        display: "flex",
+        background: withAlpha(palette.panelMuted, opacity.dimmed),
+        color: palette.inkSecondary
+      }}
     >
-      {`$ ${command}`}
+      <span aria-hidden style={{ flexShrink: 0, userSelect: "none", color: palette.inkMuted }}>
+        {"$ "}
+      </span>
+      <span data-selectable="" style={{ minWidth: 0 }}>
+        {command}
+      </span>
     </div>
   );
 }
 
-/** Verbatim output; `more` is the "Show all" control while the preview is cut. */
+/**
+ * Verbatim output under its command, in the diff card's frame and code size. Head and
+ * output each scroll past their own cap, so a long script never pushes its result out
+ * of sight. `more` is the "Show all" control while the preview is cut.
+ */
 export function StepOutputBlock({
   mode,
   uiSize,
@@ -248,22 +301,24 @@ export function StepOutputBlock({
         data-role="step-output"
         style={{
           margin: 0,
-          padding: 8,
-          borderRadius: radii.control,
-          background: withAlpha(palette.panelMuted, 0.9),
+          borderRadius: radii.toolbarButton,
+          border: `1px solid ${withAlpha(palette.borderSoft, opacity.dimmed)}`,
+          overflow: "hidden",
           fontFamily: fontStacks.mono,
-          // `chatMono(fontSize, offset: -1, min: 11, max: fontSize)`.
-          fontSize: Math.min(uiSize + 2, Math.max(11, uiSize + 1)),
-          lineHeight: 1.3,
+          // `uiSize` sits 2 under the chat text size, the diff card's code 4 under it.
+          fontSize: chatSize(uiSize, -2, typeScale.sectionLabel, typeScale.caption),
+          lineHeight: CODE_LINE_HEIGHT,
           color: palette.inkMuted,
           whiteSpace: "pre-wrap",
-          overflowWrap: "anywhere",
-          maxHeight: 260,
-          overflowY: "auto"
+          overflowWrap: "anywhere"
         }}
       >
         {output.command ? <CommandLine mode={mode} command={output.command} /> : null}
-        {text}
+        {text ? (
+          <div data-selectable="" style={cappedRows(OUTPUT_ROWS)}>
+            {text}
+          </div>
+        ) : null}
       </pre>
       {failedExit ? (
         <span

@@ -77,10 +77,11 @@ extension ToolImagePreviewTests {
         XCTAssertTrue(StepDetailText.linked("plain value").runs.allSatisfy { $0.link == nil })
     }
 
-    func testLongOutputScrollsInItsOwnBlock() {
-        XCTAssertFalse(StepDetailText.scrolls("one\ntwo"))
-        XCTAssertTrue(StepDetailText.scrolls(Array(repeating: "line", count: 20).joined(separator: "\n")))
-        XCTAssertTrue(StepDetailText.scrolls(String(repeating: "x", count: 2_000)))
+    func testRowCapCountsLinesAndWraps() {
+        XCTAssertFalse(StepDetailText.exceeds("one\ntwo", rows: 2))
+        XCTAssertTrue(StepDetailText.exceeds("one\n\nthree", rows: 2))
+        XCTAssertFalse(StepDetailText.exceeds(String(repeating: "x", count: 160), rows: 2))
+        XCTAssertTrue(StepDetailText.exceeds(String(repeating: "x", count: 161), rows: 2))
     }
 }
 
