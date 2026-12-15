@@ -211,6 +211,8 @@ final class CompanionStatePatchTests: XCTestCase {
             "gitStrip",
             // Mac chrome: provider catalog health, MCP counts, the todo epoch and the project summary.
             "providerCatalogStatus", "mcpConnected", "mcpTotal",
+            // Feeds the provider settings on the computer; the phone's model picker names them from `modelChoices`.
+            "connectedProviders",
             "activeTodoObligationEpochId", "workspaceSummary"
         ]
         let missing = Set(contract.keys).subtracting(CompanionState.decodedWireKeys)

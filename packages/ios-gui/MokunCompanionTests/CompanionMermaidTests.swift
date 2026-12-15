@@ -49,10 +49,29 @@ final class CompanionMermaidTests: XCTestCase {
         guard MermaidAssets.isBundled else { throw XCTSkip("mermaid.min.js is not bundled in this build") }
     }
 
-    func testTokensResolveToTheCompanionPaletteInBothAppearances() {
-        XCTAssertEqual(CompanionTheme.hex(of: CompanionTheme.ink, dark: false), "#1f1d1b")
-        XCTAssertEqual(CompanionTheme.hex(of: CompanionTheme.ink, dark: true), "#ece9e4")
-        XCTAssertEqual(CompanionTheme.hex(of: CompanionTheme.panelBackground, dark: false), "#ffffff")
+    /// The expected values come from the token file every client's palette is generated from.
+    func testTokensResolveToTheCompanionPaletteInBothAppearances() throws {
+        struct Tokens: Decodable {
+            struct Token: Decodable {
+                struct Value: Decodable { let hex: String }
+                let value: Value
+                enum CodingKeys: String, CodingKey { case value = "$value" }
+            }
+            let light: [String: Token]
+            let dark: [String: Token]
+        }
+        let tokensURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent() // MokunCompanionTests
+            .deletingLastPathComponent() // ios-gui
+            .deletingLastPathComponent() // packages
+            .deletingLastPathComponent() // repo root
+            .appendingPathComponent("design/tokens/palette.tokens.json")
+        let tokens = try JSONDecoder().decode(Tokens.self, from: Data(contentsOf: tokensURL))
+
+        for (name, color) in [("ink", CompanionTheme.ink), ("panelBackground", CompanionTheme.panelBackground)] {
+            XCTAssertEqual(CompanionTheme.hex(of: color, dark: false), try XCTUnwrap(tokens.light[name]).value.hex, name)
+            XCTAssertEqual(CompanionTheme.hex(of: color, dark: true), try XCTUnwrap(tokens.dark[name]).value.hex, name)
+        }
     }
 
     /// WebKit rejects a rule list whose regex uses alternation; a list that does not compile loads no diagram.
