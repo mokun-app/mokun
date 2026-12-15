@@ -39,10 +39,7 @@ pub async fn save_diagnostics_export(
         .save_file(move |selected| {
             let _ = tx.send(selected.and_then(|file| file.into_path().ok()));
         });
-    let Some(destination) = rx
-        .await
-        .map_err(|_| "save dialog unavailable".to_owned())?
-    else {
+    let Some(destination) = rx.await.map_err(|_| "save dialog unavailable".to_owned())? else {
         return Ok(None);
     };
 

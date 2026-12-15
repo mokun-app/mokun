@@ -156,9 +156,7 @@ mod tests {
     fn the_entry_describes_mokun_and_quotes_the_launcher() {
         let text = xdg_entry_text("/home/alice/Apps/Mokun \"beta\"/mokun");
         assert!(text.contains("Comment=Starts Mokun in the background for scheduled automations\n"));
-        assert!(
-            text.contains("Exec=\"/home/alice/Apps/Mokun \\\"beta\\\"/mokun\" --background\n")
-        );
+        assert!(text.contains("Exec=\"/home/alice/Apps/Mokun \\\"beta\\\"/mokun\" --background\n"));
         assert!(text.contains("Icon=mokun-tauri\n"));
         assert!(!text.contains("startup script"));
     }

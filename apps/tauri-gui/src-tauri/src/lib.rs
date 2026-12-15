@@ -19,7 +19,6 @@ use tokio::sync::Mutex;
 
 pub mod app_update;
 pub mod artifact_export;
-pub mod diagnostics_export;
 pub mod artifact_preview;
 mod audio_input;
 mod browser_pane_files;
@@ -35,6 +34,7 @@ mod design_handoff;
 pub mod design_preview;
 mod design_sources;
 pub mod desktop;
+pub mod diagnostics_export;
 pub mod host_time_zone;
 mod import_assistants;
 mod indexed_roots;
