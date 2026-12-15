@@ -36,6 +36,14 @@ final class ImportFlowModel {
     /// Called once a commit went through; the host leaves or advances.
     var onFinished: ((ImportOutcome) -> Void)?
 
+    init() {}
+
+    /// The flow with an export already read, as after `readArchive`.
+    init(archive preview: ImportPreview, paths: [String]) {
+        self.paths = paths
+        adopt(preview)
+    }
+
     var cameFromArchive: Bool { !paths.isEmpty }
 
     // MARK: - Navigation

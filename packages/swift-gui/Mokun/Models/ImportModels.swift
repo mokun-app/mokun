@@ -102,6 +102,8 @@ struct ImportMemoryCandidate: Decodable, Identifiable, Equatable, Sendable {
 struct ImportPreviewProject: Decodable, Identifiable, Equatable, Sendable {
     let id: String
     let name: String
+    /// The export has no name for it: `name` is the title of its latest chat.
+    let nameFromChat: Bool?
     let hasInstructions: Bool
     let fileCount: Int
     let conversationCount: Int
@@ -111,6 +113,13 @@ struct ImportLooseChats: Decodable, Equatable, Sendable {
     let count: Int
     let earliest: String?
     let latest: String?
+}
+
+/// What an export holds that an import does not bring along.
+struct ImportLeftOut: Decodable, Equatable, Sendable {
+    let images: Int
+    let files: Int
+    let chats: Int
 }
 
 struct ImportPreview: Decodable, Equatable, Sendable {
@@ -123,7 +132,10 @@ struct ImportPreview: Decodable, Equatable, Sendable {
     let projects: [ImportPreviewProject]
     let looseConversations: ImportLooseChats
     let customInstructions: String?
+    /// Items of the export the runtime could not read.
     let skipped: Int
+    /// Absent when nothing is left behind.
+    let leftOut: ImportLeftOut?
 
     var totalChats: Int { looseConversations.count + projects.reduce(0) { $0 + $1.conversationCount } }
 }

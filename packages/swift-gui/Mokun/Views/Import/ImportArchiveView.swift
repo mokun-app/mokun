@@ -50,6 +50,11 @@ struct ImportArchiveView: View {
                     Text(ImportCountText.archiveLine(preview))
                         .font(MokunType.chrome(MokunType.caption))
                         .foregroundStyle(MokunTheme.inkSecondary)
+                    if let leftOut = ImportCountText.leftOutLine(preview) {
+                        Text(verbatim: leftOut)
+                            .font(MokunType.chrome(MokunType.caption))
+                            .foregroundStyle(MokunTheme.inkMuted)
+                    }
                 }
                 Spacer(minLength: 8)
                 Button(action: addFile) {
@@ -82,6 +87,12 @@ struct ImportArchiveView: View {
                 .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
                 .foregroundStyle(MokunTheme.ink)
                 .accessibilityAddTraits(.isHeader)
+            if preview.projects.contains(where: { $0.nameFromChat == true }) {
+                Text("The \(app.displayName) export does not include project names. Mokun uses the title of each project’s latest chat; you can rename the projects after the import.")
+                    .font(MokunType.chrome(MokunType.caption))
+                    .foregroundStyle(MokunTheme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             ForEach(preview.projects) { project in
                 Toggle(isOn: projectBinding(project.id)) {
                     VStack(alignment: .leading, spacing: 2) {

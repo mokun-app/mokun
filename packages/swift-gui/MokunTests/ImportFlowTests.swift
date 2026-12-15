@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Mokun
 
@@ -27,6 +28,21 @@ final class ImportModelsTests: XCTestCase {
         XCTAssertEqual(preview.memories.count, 4)
         XCTAssertEqual(preview.totalChats, 14)
         XCTAssertEqual(preview.profile?.preferredName, "Alex")
+        XCTAssertNil(preview.projects.first?.nameFromChat, "a runtime that names every project sends no flag")
+    }
+
+    func testTheArchiveSaysWhatStaysBehind() throws {
+        let full = try decodePreview(sample)
+        XCTAssertNil(full.leftOut)
+        XCTAssertEqual(ImportCountText.leftOutLine(full)?.contains("1"), true, "an unreadable item is said")
+        let nothing = try decodePreview(sample.replacingOccurrences(of: "\"skipped\":1", with: "\"skipped\":0"))
+        XCTAssertNil(ImportCountText.leftOutLine(nothing))
+        let some = try decodePreview(sample.replacingOccurrences(
+            of: "\"skipped\":1", with: "\"skipped\":0,\"leftOut\":{\"images\":17,\"files\":0,\"chats\":4}"
+        ))
+        let line = try XCTUnwrap(ImportCountText.leftOutLine(some))
+        XCTAssertTrue(line.contains("17") && line.contains("4"))
+        XCTAssertFalse(line.contains("0"), "zero counts stay out")
     }
 
     func testAnAppFromANewerRuntimeReadsAsOther() throws {
@@ -111,5 +127,101 @@ final class ImportModelsTests: XCTestCase {
         XCTAssertTrue(text.contains("5"))
         XCTAssertTrue(text.contains("12"))
         XCTAssertFalse(text.contains("0 projects"))
+    }
+}
+
+/// Opt-in renders of an export's preview and of an imported chat in the chat window, light + dark. Skipped unless
+/// the runner gets `TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR`. The content is invented; a local JSON file shows a real
+/// one, which never enters the repository: `TEST_RUNNER_MOKUN_SNAPSHOT_CHAT` (`{title, messages: [{role, text}]}`),
+/// `TEST_RUNNER_MOKUN_SNAPSHOT_IMPORT_PREVIEW` (what `previewImport` answered).
+@MainActor
+final class ImportedChatSnapshotTests: XCTestCase {
+    private static let inventedPreview = """
+    {"previewId":"p1","app":"chatgpt","sorted":false,"memories":[],
+     "projects":[{"id":"a","name":"Cafes at the harbour","nameFromChat":true,"hasInstructions":false,"fileCount":0,"conversationCount":9}],
+     "looseConversations":{"count":120,"earliest":"2024-01-05T10:00:00.000Z","latest":"2025-05-20T10:00:00.000Z"},
+     "skipped":0,"leftOut":{"images":17,"files":3,"chats":1}}
+    """
+
+    private func outputDirectory() throws -> URL {
+        guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
+            throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR to render visual snapshots")
+        }
+        let dir = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    func testRenderArchivePreview() async throws {
+        let dir = try outputDirectory()
+        let file = ProcessInfo.processInfo.environment["MOKUN_SNAPSHOT_IMPORT_PREVIEW"]
+        let json = try file.map { try Data(contentsOf: URL(fileURLWithPath: $0)) } ?? Data(Self.inventedPreview.utf8)
+        let preview = try JSONDecoder().decode(ImportPreview.self, from: json)
+        for scheme in [ColorScheme.light, .dark] {
+            let model = ImportFlowModel(archive: preview, paths: ["/Users/alice/Downloads/export.zip"])
+            let host = NSHostingView(rootView: ImportArchiveView(model: model)
+                .environment(MokunAPIService.shared)
+                .environment(\.colorScheme, scheme)
+                .padding(32)
+                .frame(width: 980)
+                .shellWindowBackground())
+            host.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
+            host.frame = NSRect(origin: .zero, size: host.fittingSize)
+            let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
+            window.appearance = host.appearance
+            window.contentView = host
+            window.orderFrontRegardless()
+            try await Task.sleep(for: .milliseconds(800))
+            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: rep)
+            let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+            try png.write(to: dir.appendingPathComponent("import-preview-\(scheme == .dark ? "dark" : "light").png"))
+            window.orderOut(nil)
+        }
+    }
+
+    private struct Transcript: Decodable {
+        struct Message: Decodable {
+            let role: String
+            let text: String
+        }
+        let title: String
+        let messages: [Message]
+    }
+
+    private static let invented = Transcript(title: "Cafes at the harbour", messages: [
+        .init(role: "user", text: "Where should Mara eat at the harbour?"),
+        .init(role: "assistant", text: """
+        Two places are open **all day**:
+
+        1. **Blue Cup**: small and quiet. ([harbour.example](https://harbour.example/blue-cup))
+        2. **Pier Nine**: good fish, often full. ([harbour.example](https://harbour.example/pier-nine))
+        """)
+    ])
+
+    func testRenderImportedChat() async throws {
+        let dir = try outputDirectory()
+        let transcript = try ProcessInfo.processInfo.environment["MOKUN_SNAPSHOT_CHAT"].map {
+            try JSONDecoder().decode(Transcript.self, from: Data(contentsOf: URL(fileURLWithPath: $0)))
+        } ?? Self.invented
+        var scenario = SidebarScenario(
+            projects: [.init(id: "chatgpt", name: "ChatGPT", icon: "coffee", color: "terracotta", updatedAt: 1)],
+            chats: [.init(id: "chat-open", title: transcript.title, project: "chatgpt", ageMinutes: 60 * 24 * 90)]
+        )
+        scenario.openMessages = transcript.messages.map { ($0.role, $0.text) }
+        let opened = scenario.sessions[0]
+        let row = SessionSummary(
+            id: opened.id, title: opened.title, updatedAt: opened.updatedAt, messageCount: transcript.messages.count,
+            projectName: opened.projectName, workspaceRoot: opened.workspaceRoot, projectId: opened.projectId,
+            projectIcon: opened.projectIcon, projectColor: opened.projectColor,
+            importedFrom: SessionImportOrigin(app: "chatgpt", batchId: "batch")
+        )
+        for scheme in [ColorScheme.light, .dark] {
+            let world = try SidebarWorld(scheme: scheme, scenario: scenario, size: CGSize(width: 1280, height: 900)) { _ in
+                MokunAPIService.shared.cachedSessions = [row]
+            }
+            try await world.writeWindow(to: dir, name: "imported-chat", scheme: scheme)
+            world.close()
+        }
     }
 }

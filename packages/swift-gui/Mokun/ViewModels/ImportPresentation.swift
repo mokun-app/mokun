@@ -58,10 +58,32 @@ enum ImportCountText {
     static func projectLine(_ project: ImportPreviewProject) -> String {
         var parts = [chats(project.conversationCount)]
         if project.hasInstructions { parts.append(String(localized: "Instructions", comment: "Import archive: the project carries instructions")) }
-        if project.fileCount > 0 {
-            parts.append(String(localized: "\(project.fileCount) files", comment: "Import archive: files of a project"))
-        }
+        if project.fileCount > 0 { parts.append(files(project.fileCount)) }
         return parts.joined(separator: " · ")
+    }
+
+    private static func files(_ count: Int) -> String {
+        String(localized: "\(count) files", comment: "Import archive: files of a project")
+    }
+
+    /// "Not included: 3 images · 1 file"; nil when the whole export comes along.
+    static func leftOutLine(_ preview: ImportPreview) -> String? {
+        var parts: [String] = []
+        if let leftOut = preview.leftOut {
+            if leftOut.images > 0 {
+                parts.append(String(localized: "\(leftOut.images) images", comment: "Import archive: pictures of an export that are not imported"))
+            }
+            if leftOut.files > 0 { parts.append(files(leftOut.files)) }
+            if leftOut.chats > 0 {
+                parts.append(String(localized: "\(leftOut.chats) group or Codex chats", comment: "Import archive: chats of an export that are not imported"))
+            }
+        }
+        if preview.skipped > 0 {
+            parts.append(String(localized: "\(preview.skipped) unreadable items", comment: "Import archive: items of an export that could not be read"))
+        }
+        guard !parts.isEmpty else { return nil }
+        let list = parts.joined(separator: " · ")
+        return String(localized: "Not included: \(list)", comment: "Import archive: what an export holds that is not imported, as a list of counts")
     }
 }
 

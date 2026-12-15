@@ -41,7 +41,8 @@ const previewResult = {
   memories: [],
   projects: [],
   looseConversations: { count: 0 },
-  skipped: 0
+  skipped: 0,
+  leftOut: { images: 0, files: 0, chats: 0 }
 };
 
 beforeEach(() => {

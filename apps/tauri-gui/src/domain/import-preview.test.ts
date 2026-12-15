@@ -38,7 +38,8 @@ describe("import preview readers", () => {
           { id: "pr1", name: "Garden", hasInstructions: true, fileCount: 2, conversationCount: 5 }
         ],
         looseConversations: { count: 3, earliest: "2024-01-05" },
-        skipped: 1
+        skipped: 1,
+        leftOut: { images: 4, files: "many" }
       },
       "failed"
     );
@@ -49,6 +50,7 @@ describe("import preview readers", () => {
     expect(outcome.preview.memories[2]).toMatchObject({ past: true, supersededBy: "m1" });
     expect([...defaultKept(outcome.preview.memories)]).toEqual(["m1"]);
     expect(outcome.preview.looseConversations).toEqual({ count: 3, earliest: "2024-01-05" });
+    expect(outcome.preview.leftOut).toEqual({ images: 4, files: 0, chats: 0 });
   });
 
   it("reads a refusal, a cancelled picker and a commit", () => {

@@ -38,6 +38,8 @@ export interface ImportMemory {
 export interface ImportProject {
   id: string;
   name: string;
+  /** The export has no name for it: `name` is the title of its latest chat. */
+  nameFromChat?: true;
   hasInstructions: boolean;
   fileCount: number;
   conversationCount: number;
@@ -67,7 +69,10 @@ export interface ImportPreview {
   projects: ImportProject[];
   looseConversations: { count: number; earliest?: string; latest?: string };
   customInstructions?: string;
+  /** Items of the export the runtime could not read. */
   skipped: number;
+  /** What the export holds that does not come along. */
+  leftOut: { images: number; files: number; chats: number };
 }
 
 /** A preview, a refusal in the runtime's words, or the user closing the picker. */
@@ -157,6 +162,7 @@ function readProject(value: unknown): ImportProject | null {
   return {
     id,
     name: text(value.name) ?? id,
+    ...(value.nameFromChat === true ? { nameFromChat: true as const } : {}),
     hasInstructions: value.hasInstructions === true,
     fileCount: count(value.fileCount),
     conversationCount: count(value.conversationCount)
@@ -205,6 +211,7 @@ export function readPreviewOutcome(result: unknown, fallback: string): ImportPre
   const earliest = text(loose.earliest);
   const latest = text(loose.latest);
   const customInstructions = text(result.customInstructions);
+  const leftOut = isRecord(result.leftOut) ? result.leftOut : {};
   return {
     kind: "ok",
     preview: {
@@ -221,7 +228,12 @@ export function readPreviewOutcome(result: unknown, fallback: string): ImportPre
         ...(latest ? { latest } : {})
       },
       ...(customInstructions ? { customInstructions } : {}),
-      skipped: count(result.skipped)
+      skipped: count(result.skipped),
+      leftOut: {
+        images: count(leftOut.images),
+        files: count(leftOut.files),
+        chats: count(leftOut.chats)
+      }
     }
   };
 }

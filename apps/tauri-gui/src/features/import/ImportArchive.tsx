@@ -44,6 +44,19 @@ export function fileSummary(preview: ImportPreview): string {
   return parts.join(" · ");
 }
 
+/** "Not included: 3 images · 1 file", or null when the whole export comes along. */
+export function leftOutSummary({ leftOut, skipped }: ImportPreview): string | null {
+  const { images, files, chats } = leftOut;
+  const parts = [
+    images > 0 ? uiText("importAssistants.archive.leftOutImages", { count: images }) : null,
+    files > 0 ? uiText("importAssistants.archive.projectFiles", { count: files }) : null,
+    chats > 0 ? uiText("importAssistants.archive.leftOutChats", { count: chats }) : null,
+    skipped > 0 ? uiText("importAssistants.archive.unreadable", { count: skipped }) : null
+  ].filter((part) => part !== null);
+  if (parts.length === 0) return null;
+  return uiText("importAssistants.archive.leftOut", { items: parts.join(" · ") });
+}
+
 function projectMeta(preview: ImportPreview["projects"][number]): string {
   const parts: string[] = [
     uiText("importAssistants.archive.projectChats", { count: preview.conversationCount })
@@ -65,8 +78,19 @@ function ArchiveProjects({
   onToggle: (id: string) => void;
 }): JSX.Element | null {
   if (preview.projects.length === 0) return null;
+  const unnamed = preview.projects.some((project) => project.nameFromChat);
   return (
-    <ImportCard mode={mode} title={uiText("importAssistants.archive.projectsTitle")}>
+    <ImportCard
+      mode={mode}
+      title={uiText("importAssistants.archive.projectsTitle")}
+      {...(unnamed
+        ? {
+            hint: uiText("importAssistants.archive.projectsUnnamed", {
+              app: importAppName(preview.app)
+            })
+          }
+        : {})}
+    >
       {preview.projects.map((project) => (
         <CheckRow
           key={project.id}
@@ -201,6 +225,7 @@ export function ImportArchive({
     preview.memories.length > 0;
   const ready = hasWork && (!asksChats || chats !== null) && (!asksLearn || learn !== null);
   const projectCount = projectIds.size;
+  const leftOut = leftOutSummary(preview);
   const note = { ...sizeStyle("bodySmall"), color: palette.inkSecondary };
 
   const toggleProject = (id: string): void =>
@@ -231,9 +256,12 @@ export function ImportArchive({
         <StepHeading mode={mode} title={uiText("importAssistants.archive.title", { app })} />
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <span style={{ ...sizeStyle("body"), color: palette.ink }}>
-          {fileSummary(preview) || uiText("importAssistants.archive.nothing")}
-        </span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <span style={{ ...sizeStyle("body"), color: palette.ink }}>
+            {fileSummary(preview) || uiText("importAssistants.archive.nothing")}
+          </span>
+          {leftOut ? <span style={note}>{leftOut}</span> : null}
+        </div>
         {onAddFile ? (
           <Button
             mode={mode}

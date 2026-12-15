@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ImportCommitParams, ImportPreview } from "../../domain/import-preview.js";
 import type { ImportDeps } from "./import-deps.js";
+import { leftOutSummary } from "./ImportArchive.js";
 import { ImportFlow } from "./ImportFlow.js";
 
 afterEach(cleanup);
@@ -20,7 +21,8 @@ const pastePreview: ImportPreview = {
   ],
   projects: [],
   looseConversations: { count: 0 },
-  skipped: 0
+  skipped: 0,
+  leftOut: { images: 0, files: 0, chats: 0 }
 };
 
 const archivePreview: ImportPreview = {
@@ -39,7 +41,8 @@ const archivePreview: ImportPreview = {
     latest: "2026-05-20T10:00:00Z"
   },
   customInstructions: "Answer briefly.",
-  skipped: 0
+  skipped: 0,
+  leftOut: { images: 0, files: 0, chats: 0 }
 };
 
 function makeDeps(over: Partial<ImportDeps> = {}): ImportDeps {
@@ -64,6 +67,37 @@ function makeDeps(over: Partial<ImportDeps> = {}): ImportDeps {
     ...over
   };
 }
+
+describe("what an export leaves behind", () => {
+  it("is said in one line without zero counts, and not at all when everything comes along", () => {
+    expect(leftOutSummary(archivePreview)).toBeNull();
+    const partial = { ...archivePreview, skipped: 1, leftOut: { images: 17, files: 0, chats: 1 } };
+    expect(leftOutSummary(partial)).toBe(
+      "Not included: 17 images · 1 group or Codex chat · 1 unreadable item"
+    );
+  });
+});
+
+describe("projects an export leaves unnamed", () => {
+  const note = /does not include project names/;
+  const openArchive = async (preview: ImportPreview): Promise<void> => {
+    const deps = makeDeps({ pick: vi.fn(async () => ({ kind: "ok" as const, preview })) });
+    render(<ImportFlow mode="light" deps={deps} onKept={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose an export" }));
+    await screen.findByText("Balcony garden");
+  };
+
+  it("says where the names come from and that they can be changed", async () => {
+    const projects = archivePreview.projects.map((p) => ({ ...p, nameFromChat: true as const }));
+    await openArchive({ ...archivePreview, projects });
+    expect(screen.getByText(note).textContent).toContain("rename the projects after the import");
+  });
+
+  it("says nothing when the export names them", async () => {
+    await openArchive(archivePreview);
+    expect(screen.queryByText(note)).toBeNull();
+  });
+});
 
 describe("paste → review → keep", () => {
   it("commits the ticked memories with their edits and the profile", async () => {
