@@ -1,10 +1,16 @@
-# Publishes the marketing site (marketing/mokun_website) to GitHub Pages. Started by hand
-# only until launch day (launch plan step 5); then add back the push trigger on main for
-# marketing/mokun_website/** and this file. One-time setup: Settings → Pages → Source:
-# "GitHub Actions". The page tooling (tools/) and its notes (*.md) are not published.
+# Publishes the marketing site (marketing/mokun_website) to GitHub Pages at mokun.app,
+# on every push to main that touches the site or this file, or by hand. Pages is set to
+# "GitHub Actions" with the custom domain in the repository settings (a CNAME file is
+# ignored for Actions deployments). The page tooling (tools/) and its notes (*.md) are not
+# published.
 name: Website
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "marketing/mokun_website/**"
+      - ".github/workflows/website.yml"
   workflow_dispatch:
 
 permissions:
