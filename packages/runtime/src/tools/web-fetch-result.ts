@@ -52,9 +52,9 @@ export function formatWebFetchEngineNotice(engine?: string, detail?: string): st
 export function parseWebFetchEngineNotice(
   content: string
 ): { engine: string; rendered: boolean } | null {
-  const match = /^\[engine: (\S+)([^\]]*)\]/m.exec(content);
+  const match = /^\[engine: ([^\s\]]+)(?: ([^\]\n]*))?\]/m.exec(content);
   if (!match) return null;
-  return { engine: match[1]!, rendered: /\btier=(?:2|ghost)/.test(match[2]!) };
+  return { engine: match[1]!, rendered: /\btier=(?:2|ghost)/.test(match[2] ?? "") };
 }
 
 export function prependWebFetchRedirectNotice(content: string, meta: WebFetchPageMeta): string {

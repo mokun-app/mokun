@@ -110,7 +110,7 @@ export function widgetDetailPhraseFromOutput(rawOutput: string): DisplayPhrase |
   }
 }
 
-export const HARNESS_NOTE_LINE_RE = /^\[[^\n]*\s[^\n]*\]$/;
+export const HARNESS_NOTE_LINE_RE = /^\[\S*\s[^\n]*\]$/;
 
 /** First line of a failed text search (`(search error: …)` / `(error: …)`), else undefined. */
 export function searchErrorLine(rawOutput: string): string | undefined {
@@ -153,7 +153,7 @@ export function countSearchMatchLines(rawOutput: string): number | undefined {
       .slice(documentHeaderAt)
       .split("\n")
       .slice(1)
-      .filter((line) => /^\S.*#\S+ {2}/.test(line)).length;
+      .filter((line) => /^\S.*#[^\s#]+ {2}/.test(line)).length;
     body = body.slice(0, documentHeaderAt).trim();
     if (!body || body === "(no matches)") return documentHits;
   }

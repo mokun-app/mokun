@@ -20,6 +20,7 @@ import {
   unknownErrorMessage,
   noteSuppressedError
 } from "../../../utils/unknown-error.js";
+import { removeSpans } from "../../../utils/text-utils.js";
 import { decodeDelimitedBytes } from "../../run-analysis-delimited-text.js";
 import { currentToolCallSignal } from "../../tool-call-context.js";
 import { findLibreOffice } from "../office-render.js";
@@ -204,11 +205,10 @@ export async function readEpubChapters(
       try {
         const html = await book.getChapterRawAsync(chapter.id);
         if (!html) continue;
-        const text = html
-          .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
-          .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
+        const styleless = removeSpans(html, /<style\b/gi, /<\/style\b[^<>]*>/gi);
+        const text = removeSpans(styleless, /<script\b/gi, /<\/script\b[^<>]*>/gi)
           .replace(/<\/(p|div|h\d|li|tr)>/gi, "\n")
-          .replace(/<[^>]+>/g, " ")
+          .replace(/<[^<>]+>/g, " ")
           .replace(/[ \t]{2,}/g, " ")
           .replace(/\n\s*\n+/g, "\n\n")
           .trim();

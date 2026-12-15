@@ -2,7 +2,7 @@ import { parseJsonLenient } from "../../tools/json-repair.js";
 import {
   decodeStringifiedContainer,
   itemsMayBeText,
-  JSON_FENCE_RE,
+  jsonFenceBody,
   looksLikeContainerText
 } from "./string-container.js";
 import {
@@ -28,9 +28,9 @@ export function normalizeWireArguments(
 ): WireNormalizationResult | null {
   const notes: string[] = [];
   let source = raw.trim();
-  const fenced = source.match(JSON_FENCE_RE);
-  if (fenced?.[1]) {
-    source = fenced[1];
+  const fenced = jsonFenceBody(source);
+  if (fenced) {
+    source = fenced;
     notes.push("strip_json_fence");
   }
   let parsed: unknown;

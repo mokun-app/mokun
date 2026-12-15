@@ -65,7 +65,7 @@ const SKELETON_MAX_CHARS = 3_500;
 function stripTags(html: string): string {
   return decodeEntities(
     html
-      .replace(/<[^>]+>/g, " ")
+      .replace(/<[^<>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim()
   );
@@ -75,7 +75,8 @@ function stripTags(html: string): string {
 export function formatHtmlSkeleton(html: string): string {
   const links: string[] = [];
   const seenHref = new Set<string>();
-  const aRe = /<a\s[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  // Tags end at the next `<` and link text at the next `<a`: an unclosed one never scans the rest of the page.
+  const aRe = /<a\s[^<>]*href\s*=\s*["']([^"']+)["'][^<>]*>([^<]*(?:<(?!\/?a[\s>])[^<]*)*)<\/a>/gi;
   let match: RegExpExecArray | null;
   while ((match = aRe.exec(html)) !== null && links.length < SKELETON_MAX_LINKS) {
     const href = match[1]!.trim();
@@ -88,7 +89,7 @@ export function formatHtmlSkeleton(html: string): string {
   }
 
   const images: string[] = [];
-  const imgRe = /<img\b[^>]*>/gi;
+  const imgRe = /<img\b[^<>]*>/gi;
   while ((match = imgRe.exec(html)) !== null && images.length < SKELETON_MAX_IMAGES) {
     const tag = match[0] ?? "";
     const src = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1]?.trim();

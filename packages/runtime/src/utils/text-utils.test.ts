@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   decodeUriComponentOrRaw,
   numericCore,
+  removeSpans,
+  trimTrailing,
   truncate,
   truncateStart,
   truncateTrimmed,
@@ -126,5 +128,23 @@ describe("truncateWithin", () => {
     expect(truncateWithin("abcde", 5)).toBe("abcde");
     expect(truncateWithin("abcdef", 5)).toBe("abcd…");
     expect(truncateWithin("abcdef", 5)).toHaveLength(5);
+  });
+});
+
+describe("trimTrailing", () => {
+  it("drops only the run that ends the text", () => {
+    expect(trimTrailing("https://a.example/x?!.,", ".,;:!?")).toBe("https://a.example/x");
+    expect(trimTrailing("a,b", ",")).toBe("a,b");
+    expect(trimTrailing(",,,", ",")).toBe("");
+  });
+});
+
+describe("removeSpans", () => {
+  const strip = (text: string) => removeSpans(text, /<style\b/gi, /<\/style\b[^<>]*>/gi);
+
+  it("removes every closed span and keeps one that never closes", () => {
+    expect(strip("a<style>x</style>b<STYLE media=print>y</Style >c")).toBe("abc");
+    expect(strip("a<style>x</style>b<style>rest")).toBe("ab<style>rest");
+    expect(strip("plain </style>")).toBe("plain </style>");
   });
 });

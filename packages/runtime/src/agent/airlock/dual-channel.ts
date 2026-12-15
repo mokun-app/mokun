@@ -61,7 +61,7 @@ export interface DualChannelSplit {
  */
 const CHANNEL_NONCE = randomBytes(8).toString("hex");
 export const CHANNEL_TRAILER_MARKER = `<!--mokun-channel:${CHANNEL_NONCE}`;
-const CHANNEL_TRAILER_RE = new RegExp(`\\n*${CHANNEL_TRAILER_MARKER}(\\{[\\s\\S]*?\\})-->\\s*$`);
+const CHANNEL_TRAILER_RE = new RegExp(`${CHANNEL_TRAILER_MARKER}(\\{[\\s\\S]*?\\})-->\\s*$`);
 
 const MAX_CHANNEL_SOURCES = 12; // @provenance cap
 
@@ -131,7 +131,7 @@ export function attachDualChannelTrailer(body: string, channel: DualChannelPaylo
   ) {
     return body;
   }
-  return `${body.replace(/\s+$/, "")}\n\n${CHANNEL_TRAILER_MARKER}${JSON.stringify(payload)}-->`;
+  return `${body.trimEnd()}\n\n${CHANNEL_TRAILER_MARKER}${JSON.stringify(payload)}-->`;
 }
 
 /** Split body from an optional dual-channel trailer. */
@@ -195,7 +195,7 @@ export function splitDualChannelTrailer(raw: string): DualChannelSplit {
       Boolean(channel.mcpApp) ||
       Boolean(channel.detail);
     return {
-      body: raw.slice(0, match.index).replace(/\s+$/, ""),
+      body: raw.slice(0, match.index).trimEnd(),
       channel: hasChannel ? channel : null
     };
   } catch {
@@ -217,5 +217,5 @@ export function appendModelAttachments(
         : "text";
     return `\n\n[tool attachment: ${item.mediaType}]\n\`\`\`${fence}\n${item.text.trimEnd()}\n\`\`\``;
   });
-  return `${body.replace(/\s+$/, "")}${blocks.join("")}`;
+  return `${body.trimEnd()}${blocks.join("")}`;
 }

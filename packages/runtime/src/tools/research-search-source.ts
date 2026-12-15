@@ -7,6 +7,7 @@
  */
 
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
+import { trimTrailing } from "../utils/text-utils.js";
 
 export interface ResearchSearchHit {
   title: string;
@@ -71,7 +72,7 @@ export function linkedResultsOf(text: string): ResearchSearchHit[] {
       continue;
     }
     pending.push(line);
-    const url = line.match(LINK)?.[0]?.replace(/[.,;:]+$/, "");
+    const url = trimTrailing(line.match(LINK)?.[0] ?? "", ".,;:");
     if (!url) continue;
     hits.push(hitOf(pending, url));
     pending = [];

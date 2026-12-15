@@ -146,6 +146,9 @@ describe("MIME parsing", () => {
 
   it("renders html as text", () => {
     expect(htmlToText("<p>A &amp; B</p><ul><li>eins</li></ul>")).toBe("A & B\n• eins");
+    expect(htmlToText("<header>Hi</header><script>x()</script >there")).toBe("Hithere");
+    // `&amp;lt;` is the text `&lt;`, and an impossible code point is no reason to lose the mail.
+    expect(htmlToText("&amp;lt;b&amp;gt; &#99999999;")).toBe("&lt;b&gt; &#99999999;");
   });
 
   it("splits an mbox and unescapes >From lines", async () => {

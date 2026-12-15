@@ -16,7 +16,7 @@ import type { Address, Email } from "postal-mime";
 
 import type { DocumentUnit } from "../types.js";
 import { ParseIsolationError, runIsolatedParse } from "../isolated-parse.js";
-import { truncate } from "../../../utils/text-utils.js";
+import { decodeHtmlEntities, removeSpans, truncate } from "../../../utils/text-utils.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 
 /** The MIME parser loads with the first mail read. */
@@ -52,20 +52,24 @@ export interface ParsedMail {
   attachments: MailAttachment[];
 }
 
+const INVISIBLE_ELEMENTS = ["script", "style", "head"].map(
+  (name) => [new RegExp(`<${name}\\b`, "gi"), new RegExp(`</${name}\\b[^<>]*>`, "gi")] as const
+);
+
+/** The readable text of a mail's HTML body, which anyone can send: every pass is linear in its length. */
 export function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|tr|li|h\d|table|blockquote)>/gi, "\n")
-    .replace(/<li[^>]*>/gi, "• ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#(\d+);/g, (_m, n: string) => String.fromCodePoint(Number(n)))
-    .replace(/[ \t]+\n/g, "\n")
+  const visible = INVISIBLE_ELEMENTS.reduce(
+    (text, [open, close]) => removeSpans(text, open, close),
+    html
+  );
+  return decodeHtmlEntities(
+    visible
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(p|div|tr|li|h\d|table|blockquote)>/gi, "\n")
+      .replace(/<li\b[^<>]*>/gi, "• ")
+      .replace(/<[^<>]+>/g, "")
+  )
+    .replace(/(?<![ \t])[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

@@ -32,8 +32,9 @@ const OPENERS: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
 const SYMMETRIC_QUOTES = new Set(['"', "`"]);
 
 const EXAMPLE_MARKER_RE = /(?:,\s*|\s*\(|\s+)(?:e\.g\.|i\.e\.),?\s/;
+/** Each character belongs to one alternative only (`(e.g.,` = `(`, `e.g.`, `,`): MCP servers write these texts. */
 const DANGLING_TAIL_RE =
-  /(?:[\s,;:(–—-]|\b(?:e\.g|i\.e)\.?,?|\((?:e\.g|i\.e)\.?,?|\b(?:and|or|the|a|an|to|of|for|with)\b)+$/i;
+  /(?:[\s,;:(–—-]|\b(?:e\.g|i\.e)\.?|\b(?:and|or|the|a|an|to|of|for|with)\b)+$/i;
 
 function wordBefore(text: string, index: number): string {
   let start = index;

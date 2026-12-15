@@ -5,8 +5,9 @@ import { validateSandbox } from "./workspace-write/guards.js";
 import { countTokensMemo } from "../utils/tokenizer.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
+/** One run for the whole path: a group per folder would try every split of a long path. */
 const FILE_PATH_RE =
-  /(?:^|\s)(?:[-*]\s*)?`?((?:[\w@./-]+\/)*[\w@./-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rs|swift|java|kt|cs|rb|php|vue|svelte|json|yaml|yml|md|toml|css|scss|html))`?(?:\s*[:—-]\s*|$)/gi;
+  /(?:^|\s)(?:[-*]\s*)?`?([\w@./-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rs|swift|java|kt|cs|rb|php|vue|svelte|json|yaml|yml|md|toml|css|scss|html))`?(?:\s*[:—-]\s*|$)/gi;
 
 export function extractRelevantFilePaths(bridgeSummary: string, maxFiles = 8): string[] {
   const paths = new Set<string>();

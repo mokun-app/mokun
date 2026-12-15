@@ -3,10 +3,15 @@ import { isRepairableJsonText } from "../../tools/tool-arg-normalize.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
-export const JSON_FENCE_RE = /^```(?:json)?\s*([\s\S]*?)\s*```$/i;
+/** The trimmed body of a text that is one ``` or ```json fence; undefined for any other text. */
+export function jsonFenceBody(text: string): string | undefined {
+  const open = /^```(?:json)?/i.exec(text)?.[0].length;
+  if (open === undefined || text.length < open + 3 || !text.endsWith("```")) return undefined;
+  return text.slice(open, -3).trim();
+}
 
 function unfence(text: string): string {
-  return JSON_FENCE_RE.exec(text.trim())?.[1] ?? text;
+  return jsonFenceBody(text.trim()) ?? text;
 }
 
 export interface DecodedContainer {

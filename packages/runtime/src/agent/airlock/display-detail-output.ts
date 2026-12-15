@@ -82,7 +82,7 @@ export function outputBlock(
   previewChars: number,
   extra: { command?: string; exitCode?: number } = {}
 ): StepDetailOutput | undefined {
-  const value = text.replace(/\s+$/, "");
+  const value = text.trimEnd();
   if (!value.trim()) return undefined;
   const preview = truncate(value, previewChars, "");
   return {
@@ -110,7 +110,7 @@ function terminalsText(record: Record<string, unknown>): string | undefined {
     .map((terminal) => {
       const head =
         shown.length > 1 && typeof terminal.command === "string" ? `$ ${terminal.command}\n` : "";
-      return `${head}${String(terminal.text).replace(/\s+$/, "")}`;
+      return `${head}${String(terminal.text).trimEnd()}`;
     })
     .join("\n\n");
 }

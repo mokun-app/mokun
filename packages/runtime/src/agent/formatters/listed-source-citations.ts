@@ -8,6 +8,7 @@
  * come at least once per {@link LIST_CHARS_PER_SOURCE} characters.
  */
 
+import { trimTrailing } from "../../utils/text-utils.js";
 import type { MessageCitation } from "../agent-store.js";
 
 /**
@@ -45,7 +46,7 @@ export function extractListedSourceCitations(output: string): MessageCitation[] 
       title = titleOf(lines[back]!);
     }
     itemStart = index + 1;
-    citations.push({ url: url.replace(/[.,;)]+$/, ""), ...(title ? { title } : {}) });
+    citations.push({ url: trimTrailing(url, ".,;)"), ...(title ? { title } : {}) });
   });
   return citations.length * LIST_CHARS_PER_SOURCE >= output.length ? citations : [];
 }

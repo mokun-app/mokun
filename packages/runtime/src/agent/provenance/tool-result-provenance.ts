@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import type { ProvenanceClass, ToolResultProvenance } from "./types.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
+import { trimTrailing } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { resultCarriesForeignText } from "./result-origin.js";
 
@@ -123,7 +124,7 @@ export function extractUrlsAndDomains(text: string): { urls: string[]; domains: 
   const seenDomains = new Set<string>();
 
   for (const match of text.matchAll(URL_RE)) {
-    const raw = match[0]?.replace(/[.,;:!?]+$/g, "");
+    const raw = trimTrailing(match[0], ".,;:!?");
     if (!raw || seenUrls.has(raw)) continue;
     seenUrls.add(raw);
     urls.push(raw);

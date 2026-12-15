@@ -5,7 +5,7 @@ import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { resolveValidatedWriteTarget, type WriteTargetContext } from "../write-target.js";
 import { displayGrantedPath } from "./sandbox-roots.js";
 
-import { truncate } from "../../../utils/text-utils.js";
+import { trimTrailing, truncate } from "../../../utils/text-utils.js";
 export interface WebCollectPage {
   url: string;
   engine: "crawl4ai" | "web_fetch";
@@ -246,7 +246,7 @@ function extractLinks(text: string): Array<{ label: string; url: string; image?:
     });
   }
   for (const match of text.matchAll(/(?<!\()https?:\/\/[^\s<>)"']+/g)) {
-    const url = (match[0] ?? "").replace(/[),.;]+$/, "");
+    const url = trimTrailing(match[0], "),.;");
     if (!links.some((link) => link.url === url)) {
       links.push({ label: url, url });
     }

@@ -10,6 +10,7 @@
  */
 
 import { isUnspacedScriptWord } from "./text-segmentation.js";
+import { trimTrailing } from "./text-utils.js";
 
 /** Private-use brackets around a stash index; the input is scrubbed of them first. */
 const STASH_OPEN = "\uE000";
@@ -17,14 +18,15 @@ const STASH_CLOSE = "\uE001";
 const STASH_RE = /\uE000(\d+)\uE001/gu;
 const SENTINEL_RE = /[\uE000\uE001]/gu;
 
-const CODE_OR_ESCAPE_RE = /\\([!-/:-@[-`{-~])|(`+)(?!`)([\s\S]*?[^`])\2(?!`)/gu;
+/** A code span opens at the first backtick of its run only (an escaped one before it is no part of the run). */
+const CODE_OR_ESCAPE_RE = /\\([!-/:-@[-`{-~])|(?<!(?<!\\)`)(`+)(?!`)([\s\S]*?[^`])\2(?!`)/gu;
 const LINK_RE =
   /(!?)\[((?:[^[\]\n]|\[[^[\]\n]*\])*)\]\(\s*(?:<([^<>\n]*)>|([^\s()<>]*(?:\([^\s()]*\)[^\s()<>]*)*))(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?\s*\)/gu;
 const AUTOLINK_RE = /<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]+)>/gu;
 const BARE_URL_RE = /https?:\/\/\S*[^\s.,;:!?)'"*_~\]]/gu;
 
 const FENCE_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/u;
-const HEADING_RE = /^( {0,3})#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/u;
+const HEADING_MARK_RE = /^( {0,3})#{1,6}(?=[ \t]|$)/u;
 const RULE_RE = /^ {0,3}([*_-])(?:[ \t]*\1){2,}[ \t]*$/u;
 const SETEXT_RE = /^ {0,3}(?:=+|-{2,})[ \t]*$/u;
 const QUOTE_PREFIX_RE = /^(?:[ \t]*>)*[ \t]*/u;
@@ -186,9 +188,12 @@ function proseLineToPlain(line: string, speakable: boolean): string {
 }
 
 function headingToPlain(line: string, speakable: boolean): string | undefined {
-  const match = HEADING_RE.exec(line);
-  if (!match) return undefined;
-  return (speakable ? "" : match[1]) + inlineToPlain(match[2] ?? "", speakable);
+  const mark = HEADING_MARK_RE.exec(line);
+  if (!mark) return undefined;
+  // The optional closing marks (`# Title ##`) are no part of the title.
+  const marked = trimTrailing(line.slice(mark[0].length), " \t").replace(/(?<=[ \t])#+$/u, "");
+  const title = trimTrailing(marked, " \t").replace(/^[ \t]+/u, "");
+  return (speakable ? "" : mark[1]) + inlineToPlain(title, speakable);
 }
 
 interface FenceLine {
@@ -256,7 +261,7 @@ function projectLine(raw: string, state: ProjectorState, speakable: boolean): st
     state.blockStart = false;
     return undefined;
   }
-  const line = raw.replace(/[ \t]+$/u, "");
+  const line = trimTrailing(raw, " \t");
   if (state.afterParagraph && SETEXT_RE.test(line)) {
     state.afterParagraph = false;
     return undefined;

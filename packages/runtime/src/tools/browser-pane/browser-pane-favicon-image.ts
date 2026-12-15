@@ -38,6 +38,19 @@ function ascii(bytes: Uint8Array, from: number, to: number): string {
   return String.fromCharCode(...bytes.subarray(from, to));
 }
 
+/** What may stand before the root element, one piece per match so a run of comments has one reading. */
+const PROLOGUE_PIECE = /\s+|<\?xml[^>]*\?>|<!--[\s\S]*?-->|<!doctype[^>]*>/iy;
+
+function opensWithSvg(head: string): boolean {
+  let at = 0;
+  do {
+    PROLOGUE_PIECE.lastIndex = at;
+    if (!PROLOGUE_PIECE.test(head)) break;
+    at = PROLOGUE_PIECE.lastIndex;
+  } while (at < head.length);
+  return /^<svg[\s>]/i.test(head.slice(at, at + 5));
+}
+
 /** Which image `bytes` are, judged by their leading bytes; null for anything else. */
 export function sniffFavicon(bytes: Uint8Array): FaviconKind | null {
   if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
@@ -54,11 +67,7 @@ export function sniffFavicon(bytes: Uint8Array): FaviconKind | null {
     return { kind: "raster", mime: "image/webp" };
   }
   const head = new TextDecoder().decode(bytes.subarray(0, 1024)).replace(/^\uFEFF/, "");
-  return /^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!doctype[^>]*>\s*)?<svg[\s>]/i.test(
-    head
-  )
-    ? { kind: "svg" }
-    : null;
+  return opensWithSvg(head) ? { kind: "svg" } : null;
 }
 
 /** The data URL of a raster favicon; null when it is no accepted raster or exceeds the cap. */
