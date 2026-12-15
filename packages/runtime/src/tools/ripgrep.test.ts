@@ -91,7 +91,9 @@ describe("rgSearch context lines", () => {
     await writeFile(path.join(dir, "other.py"), "x = 0\nworkers = 1\ny = 2\n", "utf8");
     const out = await rgSearch(dir, "workers", { contextLines: 1 });
     const lines = out.split("\n");
-    expect(lines.filter((line) => /^\S+:\d+:/.test(line))).toEqual([
+    // ripgrep searches files in parallel, so which file comes first is open.
+    const matches = lines.filter((line) => /^\S+:\d+:/.test(line)).sort();
+    expect(matches).toEqual([
       expect.stringMatching(/jobs\.py:3:workers = 4$/),
       expect.stringMatching(/jobs\.py:9:workers = 8$/),
       expect.stringMatching(/other\.py:2:workers = 1$/)
