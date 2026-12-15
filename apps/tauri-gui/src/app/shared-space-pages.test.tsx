@@ -33,11 +33,16 @@ function transportWithSharedSpace(): FakeTransport {
 }
 
 /** The app group's entry for each pane, the first of its name in the Settings window. */
-const PANE_LABELS = { skills: "Skills", mcp: "Connectors", memory: "Memory & search" } as const;
+const PANE_LABELS = {
+  skills: "Skills",
+  mcp: "Connectors",
+  memory: "Memory & search",
+  dataImport: "Import data"
+} as const;
 
 /** Opens Settings through the footer gear and the app group's page for `pane`. */
 async function openSettingsOn(
-  pane: "skills" | "mcp" | "memory",
+  pane: keyof typeof PANE_LABELS,
   tab: "Chat" | "Code" = "Chat"
 ): Promise<{ dialog: HTMLElement; transport: FakeTransport }> {
   Object.defineProperty(window, "innerWidth", { value: 1400, configurable: true });
@@ -102,6 +107,28 @@ describe("the pages of the Settings window that are not about one project", () =
     const search = await within(dialog).findByRole("switch", { name: "Search documents" });
     expect(memory.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(dialog).getByRole("switch", { name: "Remember automatically" })).toBeTruthy();
+  });
+
+  it("start an import on Import data, and no longer on Memory & search", async () => {
+    const { dialog } = await openSettingsOn("dataImport");
+    expect(await within(dialog).findByRole("button", { name: "Import…" })).toBeTruthy();
+    fireEvent.click(within(dialog).getAllByRole("button", { name: "Memory & search" })[0]!);
+    await within(dialog).findByRole("switch", { name: "Use memory in general chats" });
+    expect(within(dialog).queryByRole("button", { name: "Import…" })).toBeNull();
+  });
+
+  it("lead from Import data on the Code tab to the Chat tab, with Settings still open", async () => {
+    const { dialog } = await openSettingsOn("dataImport", "Code");
+    expect(
+      await within(dialog).findByText("Imported chats and projects go to the Chat tab.")
+    ).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Switch to the Chat tab" }));
+    await waitFor(() =>
+      expect(
+        within(dialog).queryByText("Imported chats and projects go to the Chat tab.")
+      ).toBeNull()
+    );
+    expect(dialog.isConnected).toBe(true);
   });
 
   it("send Memory & search on the Code tab to the open code project's memory", async () => {

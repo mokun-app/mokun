@@ -20,11 +20,11 @@ struct ImportChooserView: View {
                 HStack(alignment: .top, spacing: 16) { cards }
                 VStack(spacing: 16) { cards }
             }
-            takeAlongGrid
             OnboardingFootnote(
                 systemImage: "lock",
-                text: String(localized: "Read and sorted on this Mac. You decide what Mokun keeps; you can change it later in Settings › Memory & search.")
+                text: String(localized: "Read and sorted on this Mac. You decide what Mokun keeps, and you can import later or undo it at any time in Settings › Import data.")
             )
+            takeAlongGrid
         }
     }
 
@@ -41,7 +41,8 @@ struct ImportChooserView: View {
             Button("Start with memories") { model.show(.paste) }
                 .buttonStyle(MokunPrimaryButtonStyle(size: .large))
         }
-        .frame(minWidth: 280)
+        // Text asks for its one-line width; an ideal width lets the two cards sit side by side.
+        .frame(minWidth: 280, idealWidth: 320, maxWidth: .infinity)
         ImportCard {
             cardHead(title: String(localized: "Chats & projects"), badge: String(localized: "From an export file"))
             Text("Drop the export your old assistant emails you. Projects become Mokun projects, your chats become searchable history.")
@@ -56,7 +57,7 @@ struct ImportChooserView: View {
             .buttonStyle(MokunSecondaryButtonStyle(size: .large))
             .disabled(model.isWorking)
         }
-        .frame(minWidth: 280)
+        .frame(minWidth: 280, idealWidth: 320, maxWidth: .infinity)
     }
 
     private func cardHead(title: String, badge: String) -> some View {
@@ -93,9 +94,18 @@ struct ImportChooserView: View {
                             .font(MokunType.chrome(MokunType.caption))
                             .foregroundStyle(MokunTheme.inkSecondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        if let guide = source.guide {
+                            Link(destination: guide) {
+                                Label("How to export", systemImage: "arrow.up.right")
+                                    .labelStyle(.titleAndIcon)
+                                    .font(MokunType.chrome(MokunType.caption, weight: .medium))
+                                    .foregroundStyle(MokunTheme.accent)
+                            }
+                            .accessibilityLabel(Text(verbatim: "\(source.name): \(String(localized: "How to export"))"))
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .contain)
                 }
             }
         }
@@ -104,12 +114,13 @@ struct ImportChooserView: View {
     private struct Source {
         let name: String
         let detail: String
+        var guide: URL? = nil
     }
 
     private static var sources: [Source] {
         [
-            Source(name: "ChatGPT", detail: String(localized: "Memories by prompt · chats as export (by email, up to 7 days)")),
-            Source(name: "Claude", detail: String(localized: "Memories by prompt · chats as export (link valid 24 h)")),
+            Source(name: "ChatGPT", detail: String(localized: "Memories by prompt · chats as export (by email, up to 7 days)"), guide: ImportApp.chatgpt.exportGuide),
+            Source(name: "Claude", detail: String(localized: "Chats, projects and memories as export (valid 24 h). If Claude gives you a file with links, open each one and choose the ZIP files here."), guide: ImportApp.claude.exportGuide),
             Source(name: "Gemini", detail: String(localized: "Memories by prompt · chats via Google Takeout")),
             Source(name: "Copilot", detail: String(localized: "Memories by prompt")),
             Source(name: "Open WebUI", detail: String(localized: "Chats: Settings › Data Controls › Export")),

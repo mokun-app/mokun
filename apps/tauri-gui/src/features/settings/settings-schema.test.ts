@@ -153,6 +153,7 @@ describe("settings-categories", () => {
       "Shell & security",
       "Voice",
       "Language servers",
+      "Import data",
       "Backup",
       "iOS Companion",
       "Privacy",

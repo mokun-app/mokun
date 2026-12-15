@@ -45,6 +45,24 @@ final class ImportModelsTests: XCTestCase {
         XCTAssertFalse(line.contains("0"), "zero counts stay out")
     }
 
+    func testTheArchiveSaysWhatTheExportDoesNotSayAboutItsProjects() throws {
+        XCTAssertNil(ImportCountText.projectsNote(try decodePreview(sample)))
+        let unlinked = try decodePreview(sample.replacingOccurrences(of: "\"looseConversations\"", with: "\"projectChatsUnknown\":true,\"looseConversations\""))
+        XCTAssertNotNil(ImportCountText.projectsNote(unlinked))
+    }
+
+    func testAProjectLineLeavesOutWhatIsNotThere() {
+        let project = { (chats: Int, files: Int) in
+            ImportPreviewProject(id: "p", name: "P", nameFromChat: nil, hasInstructions: false, fileCount: files, conversationCount: chats)
+        }
+        XCTAssertEqual(ImportCountText.projectLine(project(0, 0)), "")
+        XCTAssertFalse(ImportCountText.projectLine(project(0, 3)).contains("0"))
+    }
+
+    func testOnlyAssistantsWithAnArticleHaveAnExportGuide() {
+        XCTAssertEqual(ImportApp.allCases.filter { $0.exportGuide != nil }, [.chatgpt, .claude])
+    }
+
     func testAnAppFromANewerRuntimeReadsAsOther() throws {
         XCTAssertEqual(try JSONDecoder().decode([ImportApp].self, from: Data("[\"open-webui\",\"someday\"]".utf8)), [.openWebui, .other])
     }
@@ -157,10 +175,26 @@ final class ImportedChatSnapshotTests: XCTestCase {
         let file = ProcessInfo.processInfo.environment["MOKUN_SNAPSHOT_IMPORT_PREVIEW"]
         let json = try file.map { try Data(contentsOf: URL(fileURLWithPath: $0)) } ?? Data(Self.inventedPreview.utf8)
         let preview = try JSONDecoder().decode(ImportPreview.self, from: json)
+        let model = ImportFlowModel(archive: preview, paths: ["/Users/alice/Downloads/export.zip"])
+        try await write("import-preview", to: dir) { ImportArchiveView(model: model) }
+        try await write("import-chooser", to: dir) { ImportChooserView(model: ImportFlowModel()) }
+    }
+
+    func testRenderImportSettingsPage() async throws {
+        let dir = try outputDirectory()
+        try await write("import-settings", to: dir) { SettingsPage(scrolls: false) { ImportedFromAssistantsSection() } }
+        try await write("import-settings-code", to: dir) { ImportGoesToChatNote().frame(height: 120) }
+    }
+
+    private func write(_ name: String, to dir: URL, @ViewBuilder content: () -> some View) async throws {
+        let view = content()
         for scheme in [ColorScheme.light, .dark] {
-            let model = ImportFlowModel(archive: preview, paths: ["/Users/alice/Downloads/export.zip"])
-            let host = NSHostingView(rootView: ImportArchiveView(model: model)
+            let host = NSHostingView(rootView: view
                 .environment(MokunAPIService.shared)
+                .environment(MokunAppState())
+                .environment(RuntimeManager())
+                .environment(RecentProjectsStore())
+                .environment(ChatProjectStore())
                 .environment(\.colorScheme, scheme)
                 .padding(32)
                 .frame(width: 980)
@@ -175,7 +209,7 @@ final class ImportedChatSnapshotTests: XCTestCase {
             let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: rep)
             let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
-            try png.write(to: dir.appendingPathComponent("import-preview-\(scheme == .dark ? "dark" : "light").png"))
+            try png.write(to: dir.appendingPathComponent("\(name)-\(scheme == .dark ? "dark" : "light").png"))
             window.orderOut(nil)
         }
     }

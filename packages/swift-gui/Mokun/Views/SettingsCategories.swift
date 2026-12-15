@@ -17,6 +17,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case shell
     case voice
     case languageServers
+    case dataImport
     case backup
     case companion
     case privacy
@@ -40,6 +41,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .shell: return String(localized: "Shell & security", comment: "Customize pane")
         case .voice: return String(localized: "Voice")
         case .languageServers: return String(localized: "Language servers")
+        case .dataImport: return String(localized: "Import data", comment: "Settings page")
         case .backup: return String(localized: "Backup")
         case .companion: return String(localized: "iOS Companion")
         case .privacy: return String(localized: "Privacy")
@@ -64,6 +66,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .shell: return String(localized: "Shell commands that may run without asking, in every project.")
         case .voice: return String(localized: "Dictation and read-aloud audio.")
         case .languageServers: return String(localized: "Give Mokun the same code understanding your editor has.")
+        case .dataImport: return String(localized: "Bring memories, chats and projects over from ChatGPT, Claude and other assistants.")
         case .backup: return String(localized: "Back up this Mac's Mokun data and share your setup.")
         case .companion: return String(localized: "Let the Mokun iPhone app connect to this Mac over your local network.")
         case .privacy: return String(localized: "What stays on your machine.")
@@ -93,6 +96,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .shell: return "lock.shield"
         case .voice: return "speaker.wave.2"
         case .languageServers: return "chevron.left.forwardslash.chevron.right"
+        case .dataImport: return "square.and.arrow.down"
         case .backup: return "archivebox"
         case .companion: return "iphone"
         case .privacy: return "hand.raised"
@@ -160,6 +164,11 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             return [
                 "voice", "dictation", "microphone", "read aloud", "speech", "language"
             ]
+        case .dataImport:
+            return [
+                "import", "chatgpt", "claude", "gemini", "copilot", "open webui", "librechat",
+                "lm studio", "migrate", "move", "memories", "chats", "projects"
+            ]
         case .backup:
             return ["backup", "export", "import", "zip", "restore", "rebuild index", "share setup", "mokun-setup"]
         case .companion:
@@ -189,7 +198,8 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
 
     /// Memory & search speaks for the shared space of the chats that belong to no project. The runtime that owns
     /// that space is the Chat tab's; the Code tab's runtime answers for its folder only.
-    var speaksForSharedSpace: Bool { self == .memory }
+    /// An import brings chats and projects to that tab, so Import data speaks for it too.
+    var speaksForSharedSpace: Bool { self == .memory || self == .dataImport }
 
     /// The pages that fill the window beside the category list with their own header and body.
     var hasOwnColumn: Bool { speaksForApp || speaksForSharedSpace }
@@ -211,16 +221,16 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     }
 }
 
-/// What the Memory & search page shows. It edits what the chat runtime owns, so it is live only while that runtime
-/// is the one the window talks to; on the Code tab the project keeps its own memory and the page says so.
+/// What the Memory & search and Import data pages show. They edit what the chat runtime owns, so they are live only
+/// while that runtime is the one the window talks to; on the Code tab each says where its content is instead.
 enum SharedSpacePageAccess: Equatable {
     case live
     /// The Chat tab is up but its runtime is still coming up: the page shows its loading state.
     case starting
-    case keepsOwnMemory
+    case belongsToChat
 
     static func resolve(surfaceMode: MokunSurfaceMode, runtimeServesChat: Bool) -> SharedSpacePageAccess {
-        guard surfaceMode == .chat else { return .keepsOwnMemory }
+        guard surfaceMode == .chat else { return .belongsToChat }
         return runtimeServesChat ? .live : .starting
     }
 }

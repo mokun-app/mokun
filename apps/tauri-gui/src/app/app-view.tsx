@@ -420,6 +420,7 @@ function shellModalNode(model: AppModel, props: AppWorkspaceProps): JSX.Element 
         env: dialogs.projectPaneEnv,
         projects: model.commands.projects,
         connected: model.view.connection === "ready",
+        onOpenChatTab: surfaces.destinations.toChatTab,
         onOpenProjectMemory: projectName !== null ? () => dialogs.presentCustomize("memory") : null
       }}
       project={{

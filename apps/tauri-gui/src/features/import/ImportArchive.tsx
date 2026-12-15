@@ -8,7 +8,7 @@ import { Button } from "../../ui/primitives/Button.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { StepHeading } from "../onboarding/StepHeading.js";
-import { memorySearchPath } from "../personalization/paths.js";
+import { dataImportPath } from "../personalization/paths.js";
 import type { ImportContext, ImportModelContext } from "./import-deps.js";
 import { CheckRow, ImportCard, RadioGroupBlock, RadioRow } from "./ImportControls.js";
 import { importAppName, monthYear } from "./import-labels.js";
@@ -40,6 +40,9 @@ export function fileSummary(preview: ImportPreview): string {
   if (preview.projects.length > 0) {
     parts.push(uiText("importAssistants.archive.projects", { count: preview.projects.length }));
   }
+  if (preview.memories.length > 0) {
+    parts.push(uiText("importAssistants.counts.memories", { count: preview.memories.length }));
+  }
   if (preview.customInstructions) parts.push(uiText("importAssistants.archive.customInstructions"));
   return parts.join(" · ");
 }
@@ -57,13 +60,28 @@ export function leftOutSummary({ leftOut, skipped }: ImportPreview): string | nu
   return uiText("importAssistants.archive.leftOut", { items: parts.join(" · ") });
 }
 
-function projectMeta(preview: ImportPreview["projects"][number]): string {
-  const parts: string[] = [
-    uiText("importAssistants.archive.projectChats", { count: preview.conversationCount })
-  ];
-  if (preview.hasInstructions) parts.push(uiText("importAssistants.archive.projectInstructions"));
-  parts.push(uiText("importAssistants.archive.projectFiles", { count: preview.fileCount }));
-  return parts.join(" · ");
+/** What comes along in one project; "" for an empty one. */
+function projectMeta({
+  conversationCount: chats,
+  hasInstructions,
+  fileCount: files
+}: ImportPreview["projects"][number]): string {
+  return [
+    chats > 0 ? uiText("importAssistants.archive.projectChats", { count: chats }) : null,
+    hasInstructions ? uiText("importAssistants.archive.projectInstructions") : null,
+    files > 0 ? uiText("importAssistants.archive.projectFiles", { count: files }) : null
+  ]
+    .filter((part) => part !== null)
+    .join(" · ");
+}
+
+/** What the export does not say about its projects, so a gap is not taken for an import mistake. */
+function projectsNote({ app, projects, projectChatsUnknown }: ImportPreview): string | undefined {
+  const named = { app: importAppName(app) };
+  if (projectChatsUnknown) return uiText("importAssistants.archive.projectChatsUnknown", named);
+  return projects.some((project) => project.nameFromChat)
+    ? uiText("importAssistants.archive.projectsUnnamed", named)
+    : undefined;
 }
 
 function ArchiveProjects({
@@ -78,18 +96,12 @@ function ArchiveProjects({
   onToggle: (id: string) => void;
 }): JSX.Element | null {
   if (preview.projects.length === 0) return null;
-  const unnamed = preview.projects.some((project) => project.nameFromChat);
+  const hint = projectsNote(preview);
   return (
     <ImportCard
       mode={mode}
       title={uiText("importAssistants.archive.projectsTitle")}
-      {...(unnamed
-        ? {
-            hint: uiText("importAssistants.archive.projectsUnnamed", {
-              app: importAppName(preview.app)
-            })
-          }
-        : {})}
+      {...(hint ? { hint } : {})}
     >
       {preview.projects.map((project) => (
         <CheckRow
@@ -305,7 +317,7 @@ export function ImportArchive({
       />
       <ImportCard mode={mode} title={uiText("importAssistants.archive.waitTitle")}>
         <span style={note}>
-          {uiText("importAssistants.archive.waitText", { where: memorySearchPath() })}
+          {uiText("importAssistants.archive.waitText", { where: dataImportPath() })}
         </span>
       </ImportCard>
       {error ? (

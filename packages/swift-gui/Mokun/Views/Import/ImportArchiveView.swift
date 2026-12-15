@@ -87,8 +87,8 @@ struct ImportArchiveView: View {
                 .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
                 .foregroundStyle(MokunTheme.ink)
                 .accessibilityAddTraits(.isHeader)
-            if preview.projects.contains(where: { $0.nameFromChat == true }) {
-                Text("The \(app.displayName) export does not include project names. Mokun uses the title of each project’s latest chat; you can rename the projects after the import.")
+            if let note = ImportCountText.projectsNote(preview) {
+                Text(verbatim: note)
                     .font(MokunType.chrome(MokunType.caption))
                     .foregroundStyle(MokunTheme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -99,9 +99,12 @@ struct ImportArchiveView: View {
                         Text(verbatim: project.name)
                             .font(MokunType.chrome(MokunType.body, weight: .medium))
                             .foregroundStyle(MokunTheme.ink)
-                        Text(ImportCountText.projectLine(project))
-                            .font(MokunType.chrome(MokunType.caption))
-                            .foregroundStyle(MokunTheme.inkSecondary)
+                        let line = ImportCountText.projectLine(project)
+                        if !line.isEmpty {
+                            Text(line)
+                                .font(MokunType.chrome(MokunType.caption))
+                                .foregroundStyle(MokunTheme.inkSecondary)
+                        }
                     }
                 }
                 .toggleStyle(.mokunCheckbox)
@@ -121,7 +124,7 @@ struct ImportArchiveView: View {
     private func chatsCard(_ preview: ImportPreview) -> some View {
         let count = preview.looseConversations.count
         return ImportCard(spacing: 10) {
-            Text(preview.projects.isEmpty
+            Text(preview.projects.allSatisfy { $0.conversationCount == 0 }
                  ? String(localized: "Where should the \(count) chats go?", comment: "Import archive: question about the chats that belong to no project")
                  : String(localized: "Where should the other \(count) chats go?", comment: "Import archive: question about the chats outside the projects"))
                 .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
@@ -191,7 +194,7 @@ struct ImportArchiveView: View {
                 .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
                 .foregroundStyle(MokunTheme.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("ChatGPT emails it, which can take up to 7 days; Claude's link works for 24 hours. Finish setup now and import it later from Settings › Memory & search.")
+            Text("ChatGPT emails it, which can take up to 7 days; Claude's link works for 24 hours. Finish setup now and import it later from Settings › Import data.")
                 .modifier(ImportCardText())
         }
     }

@@ -6,8 +6,14 @@ import { Button } from "../../ui/primitives/Button.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 import { paletteFor, radii, sizeStyle, withAlpha, type ThemeMode } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
-import { memorySearchPath } from "../personalization/paths.js";
+import { dataImportPath } from "../personalization/paths.js";
 import { StepHeading } from "../onboarding/StepHeading.js";
+
+/** The assistants' own help articles on exporting; without a language in the address they open in the reader's. */
+export const EXPORT_GUIDES = {
+  ChatGPT: "https://help.openai.com/articles/7260999",
+  Claude: "https://support.claude.com/articles/9450526"
+} as const;
 
 const GRID = [
   { name: "ChatGPT", text: "chatgpt" },
@@ -63,13 +69,39 @@ function Card({
   );
 }
 
+function ExportGuideLink({
+  mode,
+  app,
+  onOpenUrl
+}: {
+  mode: ThemeMode;
+  app: keyof typeof EXPORT_GUIDES;
+  onOpenUrl: (url: string) => void;
+}): JSX.Element {
+  const label = uiText("importAssistants.chooser.exportGuide");
+  return (
+    <div style={{ marginLeft: -8 }}>
+      <Button
+        mode={mode}
+        variant="ghost"
+        size="compact"
+        aria-label={`${app}: ${label}`}
+        onClick={() => onOpenUrl(EXPORT_GUIDES[app])}
+      >
+        {label} ↗
+      </Button>
+    </div>
+  );
+}
+
 export function ImportChooser({
   mode,
   busy,
   error,
   canPick,
   onPaste,
-  onPick
+  onPick,
+  onOpenUrl
 }: {
   mode: ThemeMode;
   busy: boolean;
@@ -78,6 +110,7 @@ export function ImportChooser({
   canPick: boolean;
   onPaste: () => void;
   onPick: (kind: "files" | "folder") => void;
+  onOpenUrl: (url: string) => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
   return (
@@ -124,6 +157,9 @@ export function ImportChooser({
           {uiText("importAssistants.chooser.noPicker")}
         </span>
       )}
+      <p style={{ margin: 0, ...sizeStyle("bodySmall"), color: palette.inkMuted }}>
+        {uiText("importAssistants.chooser.footnote", { where: dataImportPath() })}
+      </p>
       <section
         aria-label={uiText("importAssistants.chooser.gridTitle")}
         style={{ display: "flex", flexDirection: "column", gap: 8 }}
@@ -146,14 +182,18 @@ export function ImportChooser({
               <dt style={{ ...sizeStyle("body", "semibold"), color: palette.ink }}>{row.name}</dt>
               <dd style={{ margin: 0, ...sizeStyle("bodySmall"), color: palette.inkSecondary }}>
                 {uiText(`importAssistants.chooser.grid.${row.text}`)}
+                {row.name in EXPORT_GUIDES ? (
+                  <ExportGuideLink
+                    mode={mode}
+                    app={row.name as keyof typeof EXPORT_GUIDES}
+                    onOpenUrl={onOpenUrl}
+                  />
+                ) : null}
               </dd>
             </div>
           ))}
         </dl>
       </section>
-      <p style={{ margin: 0, ...sizeStyle("bodySmall"), color: palette.inkMuted }}>
-        {uiText("importAssistants.chooser.footnote", { where: memorySearchPath() })}
-      </p>
     </>
   );
 }

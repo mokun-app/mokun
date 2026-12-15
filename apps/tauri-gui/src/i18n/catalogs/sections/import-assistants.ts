@@ -2,7 +2,7 @@ import type { SectionCatalogs } from "../section.js";
 
 /**
  * Bringing memories, chats and projects over from another assistant: the
- * onboarding step, the Settings › Memory & search section and the read-only
+ * onboarding step, the Settings › Import data page and the read-only
  * banner of an imported chat. One flow, so one catalog.
  */
 const en = {
@@ -37,9 +37,11 @@ const en = {
       folder: "Choose a folder"
     },
     gridTitle: "What each assistant lets you take along",
+    exportGuide: "How to export",
     grid: {
       chatgpt: "Memories by prompt · chats as export (by email, up to 7 days)",
-      claude: "Memories by prompt · chats as export (link valid 24 h)",
+      claude:
+        "Chats, projects and memories as export (valid 24 h). If Claude gives you a file with links, open each one and choose the ZIP files here.",
       gemini: "Memories by prompt · chats via Google Takeout",
       copilot: "Memories by prompt",
       openWebui: "Chats: Settings › Data Controls › Export",
@@ -48,7 +50,7 @@ const en = {
       codingTools: "Nothing to import: Mokun reads CLAUDE.md and Cursor rules"
     },
     footnote:
-      "Read and sorted on {{device}}. You decide what Mokun keeps; you can change it later in {{where}}.",
+      "Read and sorted on {{device}}. You decide what Mokun keeps, and you can import later or undo it at any time in {{where}}.",
     noPicker: "Choosing a file needs the desktop app."
   },
   paste: {
@@ -129,6 +131,8 @@ const en = {
     projectsTitle: "Projects",
     projectsUnnamed:
       "The {{app}} export does not include project names. Mokun uses the title of each project’s latest chat; you can rename the projects after the import.",
+    projectChatsUnknown:
+      "The {{app}} export does not say which chat belongs to which project, so the chats come along outside the projects.",
     projectChats_one: "{{count, number}} chat",
     projectChats_other: "{{count, number}} chats",
     projectInstructions: "instructions",
@@ -167,7 +171,9 @@ const en = {
   settings: {
     title: "Imported from other assistants",
     import: "Import from another assistant",
-    empty: "Nothing imported yet.",
+    start: "Import…",
+    chatTabNote: "Imported chats and projects go to the Chat tab.",
+    chatTabSwitch: "Switch to the Chat tab",
     batch: "{{app}} · {{date}}",
     undo: "Undo import",
     confirmTitle: "Undo this import?",
@@ -219,9 +225,11 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         folder: "Ordner wählen"
       },
       gridTitle: "Was dir jeder Assistent mitgibt",
+      exportGuide: "So exportierst du",
       grid: {
         chatgpt: "Erinnerungen per Prompt · Chats als Export (per E-Mail, bis zu 7 Tage)",
-        claude: "Erinnerungen per Prompt · Chats als Export (Link 24 Std. gültig)",
+        claude:
+          "Chats, Projekte und Erinnerungen als Export (24 Std. gültig). Bekommst du eine Datei mit Links, öffne jeden davon und wähle hier die ZIP-Dateien aus.",
         gemini: "Erinnerungen per Prompt · Chats über Google Takeout",
         copilot: "Erinnerungen per Prompt",
         openWebui: "Chats: Einstellungen › Datenkontrolle › Exportieren",
@@ -230,7 +238,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         codingTools: "Nichts zu importieren: Mokun liest CLAUDE.md und Cursor-Regeln"
       },
       footnote:
-        "Wird auf {{device}} gelesen und sortiert. Du entscheidest, was Mokun behält; später änderst du das in {{where}}.",
+        "Wird auf {{device}} gelesen und sortiert. Du entscheidest, was Mokun behält. Importieren oder rückgängig machen geht auch später jederzeit unter {{where}}.",
       noPicker: "Eine Datei auszuwählen geht nur in der Desktop-App."
     },
     paste: {
@@ -314,6 +322,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       projectsTitle: "Projekte",
       projectsUnnamed:
         "Im Export von {{app}} fehlen die Projektnamen. Mokun nimmt dafür den Titel des neuesten Chats; nach dem Import kannst du die Projekte umbenennen.",
+      projectChatsUnknown:
+        "Im Export von {{app}} steht nicht, welcher Chat zu welchem Projekt gehört. Die Chats kommen deshalb außerhalb der Projekte mit.",
       projectChats_one: "{{count, number}} Chat",
       projectChats_other: "{{count, number}} Chats",
       projectInstructions: "Anweisungen",
@@ -353,7 +363,9 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     settings: {
       title: "Aus anderen Assistenten importiert",
       import: "Aus einem anderen Assistenten importieren",
-      empty: "Noch nichts importiert.",
+      start: "Importieren…",
+      chatTabNote: "Importierte Chats und Projekte landen im Chat-Tab.",
+      chatTabSwitch: "Zum Chat-Tab wechseln",
       batch: "{{app}} · {{date}}",
       undo: "Import rückgängig machen",
       confirmTitle: "Diesen Import rückgängig machen?",
@@ -405,9 +417,11 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         folder: "Elegir una carpeta"
       },
       gridTitle: "Lo que te deja llevar cada asistente",
+      exportGuide: "Cómo exportar",
       grid: {
         chatgpt: "Recuerdos con un prompt · chats como exportación (por correo, hasta 7 días)",
-        claude: "Recuerdos con un prompt · chats como exportación (enlace válido 24 h)",
+        claude:
+          "Chats, proyectos y recuerdos como exportación (válida 24 h). Si recibes un archivo con enlaces, abre cada uno y elige aquí los archivos ZIP.",
         gemini: "Recuerdos con un prompt · chats con Google Takeout",
         copilot: "Recuerdos con un prompt",
         openWebui: "Chats: Ajustes › Controles de datos › Exportar",
@@ -416,7 +430,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         codingTools: "Nada que importar: Mokun lee CLAUDE.md y las reglas de Cursor"
       },
       footnote:
-        "Se lee y se ordena en {{device}}. Tú decides qué conserva Mokun; puedes cambiarlo después en {{where}}.",
+        "Se lee y se ordena en {{device}}. Tú decides qué conserva Mokun, y puedes importar más tarde o deshacerlo cuando quieras en {{where}}.",
       noPicker: "Elegir un archivo requiere la app de escritorio."
     },
     paste: {
@@ -505,6 +519,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       projectsTitle: "Proyectos",
       projectsUnnamed:
         "La exportación de {{app}} no incluye los nombres de los proyectos. Mokun usa el título del chat más reciente de cada uno; puedes renombrarlos después de importar.",
+      projectChatsUnknown:
+        "La exportación de {{app}} no indica a qué proyecto pertenece cada chat, así que los chats llegan fuera de los proyectos.",
       projectChats_one: "{{count, number}} chat",
       projectChats_many: "{{count, number}} chats",
       projectChats_other: "{{count, number}} chats",
@@ -551,7 +567,9 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     settings: {
       title: "Importado de otros asistentes",
       import: "Importar de otro asistente",
-      empty: "Aún no se ha importado nada.",
+      start: "Importar…",
+      chatTabNote: "Los chats y proyectos importados van a la pestaña Chat.",
+      chatTabSwitch: "Ir a la pestaña Chat",
       batch: "{{app}} · {{date}}",
       undo: "Deshacer importación",
       confirmTitle: "¿Deshacer esta importación?",
@@ -603,9 +621,11 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         folder: "Choisir un dossier"
       },
       gridTitle: "Ce que chaque assistant vous laisse emporter",
+      exportGuide: "Comment exporter",
       grid: {
         chatgpt: "Souvenirs par invite · chats en export (par e-mail, jusqu’à 7 jours)",
-        claude: "Souvenirs par invite · chats en export (lien valable 24 h)",
+        claude:
+          "Chats, projets et souvenirs en export (valable 24 h). Si vous recevez un fichier de liens, ouvrez chacun d’eux et choisissez ici les fichiers ZIP.",
         gemini: "Souvenirs par invite · chats via Google Takeout",
         copilot: "Souvenirs par invite",
         openWebui: "Chats : Paramètres › Contrôles des données › Exporter",
@@ -614,7 +634,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         codingTools: "Rien à importer : Mokun lit CLAUDE.md et les règles Cursor"
       },
       footnote:
-        "Lu et trié sur {{device}}. Vous décidez de ce que Mokun conserve ; vous pourrez le modifier plus tard dans {{where}}.",
+        "Lu et trié sur {{device}}. Vous décidez de ce que Mokun conserve, et vous pouvez importer plus tard ou annuler à tout moment dans {{where}}.",
       noPicker: "Le choix d’un fichier nécessite l’app de bureau."
     },
     paste: {
@@ -703,6 +723,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       projectsTitle: "Projets",
       projectsUnnamed:
         "L’export de {{app}} ne contient pas les noms des projets. Mokun reprend le titre du chat le plus récent de chacun ; vous pourrez les renommer après l’import.",
+      projectChatsUnknown:
+        "L’export de {{app}} n’indique pas à quel projet appartient chaque chat ; les chats arrivent donc hors des projets.",
       projectChats_one: "{{count, number}} chat",
       projectChats_many: "{{count, number}} chats",
       projectChats_other: "{{count, number}} chats",
@@ -750,7 +772,9 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     settings: {
       title: "Importé depuis d’autres assistants",
       import: "Importer depuis un autre assistant",
-      empty: "Rien n’a encore été importé.",
+      start: "Importer…",
+      chatTabNote: "Les chats et projets importés arrivent dans l’onglet Chat.",
+      chatTabSwitch: "Passer à l’onglet Chat",
       batch: "{{app}} · {{date}}",
       undo: "Annuler l’import",
       confirmTitle: "Annuler cet import ?",
@@ -796,9 +820,11 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         folder: "フォルダを選択"
       },
       gridTitle: "各アシスタントから引き継げるもの",
+      exportGuide: "書き出し方法",
       grid: {
         chatgpt: "メモリはプロンプトで · チャットは書き出し（メールで届く、最大 7 日）",
-        claude: "メモリはプロンプトで · チャットは書き出し（リンクは 24 時間有効）",
+        claude:
+          "チャット、プロジェクト、メモリを書き出し（24 時間有効）。リンクの入ったファイルが届いた場合は、各リンクを開き、ZIP ファイルをここで選択してください。",
         gemini: "メモリはプロンプトで · チャットは Google Takeout から",
         copilot: "メモリはプロンプトで",
         openWebui: "チャット：設定 › データコントロール › 書き出し",
@@ -807,7 +833,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         codingTools: "読み込むものはありません：Mokun は CLAUDE.md と Cursor のルールを読み取ります"
       },
       footnote:
-        "{{device}} 上で読み込み、整理します。Mokun が何を保持するかは自分で決められます。あとから {{where}} で変更できます。",
+        "{{device}} 上で読み取り、整理します。Mokun が何を保持するかは自分で決められます。読み込みと取り消しは、あとからいつでも {{where}} でできます。",
       noPicker: "ファイルの選択にはデスクトップアプリが必要です。"
     },
     paste: {
@@ -883,6 +909,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       projectsTitle: "プロジェクト",
       projectsUnnamed:
         "{{app}} の書き出しにはプロジェクト名が含まれていません。代わりに各プロジェクトの最新のチャットのタイトルを使います。読み込んだ後に名前を変更できます。",
+      projectChatsUnknown:
+        "{{app}} の書き出しには、どのチャットがどのプロジェクトのものかが記録されていません。そのため、チャットはプロジェクトの外に読み込まれます。",
       projectChats_other: "チャット {{count, number}} 件",
       projectInstructions: "指示あり",
       projectFiles_other: "ファイル {{count, number}} 件",
@@ -917,7 +945,9 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     settings: {
       title: "ほかのアシスタントから読み込み済み",
       import: "ほかのアシスタントから読み込む",
-      empty: "まだ何も読み込まれていません。",
+      start: "読み込む…",
+      chatTabNote: "読み込んだチャットとプロジェクトは「チャット」タブに入ります。",
+      chatTabSwitch: "「チャット」タブに切り替える",
       batch: "{{app}} · {{date}}",
       undo: "読み込みを取り消す",
       confirmTitle: "この読み込みを取り消しますか？",
@@ -963,9 +993,11 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         folder: "选择文件夹"
       },
       gridTitle: "各个助手能让你带走什么",
+      exportGuide: "导出方法",
       grid: {
         chatgpt: "记忆用提示词获取 · 聊天以导出文件提供（通过邮件，最多 7 天）",
-        claude: "记忆用提示词获取 · 聊天以导出文件提供（链接 24 小时有效）",
+        claude:
+          "聊天、项目和记忆以导出文件提供（24 小时内有效）。如果收到的是包含链接的文件，请逐个打开链接，然后在这里选择 ZIP 文件。",
         gemini: "记忆用提示词获取 · 聊天通过 Google Takeout",
         copilot: "记忆用提示词获取",
         openWebui: "聊天：设置 › 数据控制 › 导出",
@@ -973,7 +1005,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         lmStudio: "聊天：直接从它的文件夹读取",
         codingTools: "无需导入：Mokun 会读取 CLAUDE.md 和 Cursor 规则"
       },
-      footnote: "在{{device}}上读取和整理。保留什么由你决定，之后可以在 {{where}} 中更改。",
+      footnote:
+        "在{{device}}上读取和整理。保留什么由你决定，之后随时可以在 {{where}} 中导入或撤销。",
       noPicker: "选择文件需要桌面应用。"
     },
     paste: {
@@ -1046,6 +1079,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       projectsTitle: "项目",
       projectsUnnamed:
         "{{app}} 的导出不包含项目名称。Mokun 会使用每个项目最近一次聊天的标题；导入后你可以重命名项目。",
+      projectChatsUnknown: "{{app}} 的导出没有说明聊天属于哪个项目，因此聊天会导入到项目之外。",
       projectChats_other: "{{count, number}} 个聊天",
       projectInstructions: "指令",
       projectFiles_other: "{{count, number}} 个文件",
@@ -1077,7 +1111,9 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     settings: {
       title: "从其他助手导入的内容",
       import: "从其他助手导入",
-      empty: "还没有导入任何内容。",
+      start: "导入…",
+      chatTabNote: "导入的聊天和项目会出现在“聊天”标签页中。",
+      chatTabSwitch: "切换到“聊天”标签页",
       batch: "{{app}} · {{date}}",
       undo: "撤销导入",
       confirmTitle: "要撤销这次导入吗？",

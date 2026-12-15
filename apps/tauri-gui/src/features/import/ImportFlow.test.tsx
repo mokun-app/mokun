@@ -78,6 +78,24 @@ describe("what an export leaves behind", () => {
   });
 });
 
+describe("the way to an export", () => {
+  it("opens the help article of ChatGPT and of Claude", () => {
+    const deps = makeDeps();
+    render(<ImportFlow mode="light" deps={deps} onKept={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "ChatGPT: How to export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Claude: How to export" }));
+    expect(vi.mocked(deps.openUrl).mock.calls).toEqual([
+      ["https://help.openai.com/articles/7260999"],
+      ["https://support.claude.com/articles/9450526"]
+    ]);
+  });
+
+  it("says that importing is possible later, and where", () => {
+    render(<ImportFlow mode="light" deps={makeDeps()} onKept={vi.fn()} />);
+    expect(screen.getByText(/import later .* in Settings › Import data/)).toBeTruthy();
+  });
+});
+
 describe("projects an export leaves unnamed", () => {
   const note = /does not include project names/;
   const openArchive = async (preview: ImportPreview): Promise<void> => {
@@ -91,6 +109,13 @@ describe("projects an export leaves unnamed", () => {
     const projects = archivePreview.projects.map((p) => ({ ...p, nameFromChat: true as const }));
     await openArchive({ ...archivePreview, projects });
     expect(screen.getByText(note).textContent).toContain("rename the projects after the import");
+  });
+
+  it("says that the chats come along outside the projects when the export does not link them", async () => {
+    const projects = archivePreview.projects.map((p) => ({ ...p, conversationCount: 0 }));
+    await openArchive({ ...archivePreview, projects, projectChatsUnknown: true });
+    expect(screen.getByText(/does not say which chat belongs to which project/)).toBeTruthy();
+    expect(screen.getByText("instructions · 2 files")).toBeTruthy();
   });
 
   it("says nothing when the export names them", async () => {

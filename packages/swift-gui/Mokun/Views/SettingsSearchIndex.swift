@@ -113,6 +113,9 @@ enum SettingsSearchIndex {
         .init(id: "voice.lang", category: .voice, label: .language, subtitle: nil),
         .init(id: "voice.output", category: .voice, label: .output, subtitle: nil),
 
+        // Import data
+        .init(id: "dataImport.start", category: .dataImport, label: .importFromAssistant, subtitle: String(localized: "ChatGPT · Claude · Gemini · Copilot · any other")),
+
         // Backup
         .init(id: "backup.password", category: .backup, label: .protectBackup, subtitle: nil),
         .init(id: "backup.export", category: .backup, label: .backUpAndRestore, subtitle: String(localized: "Zip backup")),
@@ -220,6 +223,7 @@ enum SettingsRowLabel: CaseIterable {
     case searchWith, apiKey, serverURL, openPages, developerMode, browserSearchEngine
     case addPrefix, permissionRules
     case microphone, output
+    case importFromAssistant
     case protectBackup, backUpAndRestore, importAndReplace, rebuildIndex
     case allowCompanion, port
     case localFirst, noUsageReporting, bundledBrowser
@@ -264,6 +268,7 @@ enum SettingsRowLabel: CaseIterable {
         case .output: return String(localized: "Output")
         case .protectBackup: return String(localized: "Protect with a password")
         case .backUpAndRestore: return String(localized: "Back up and restore")
+        case .importFromAssistant: return String(localized: "Import from another assistant")
         case .importAndReplace: return String(localized: "Import and replace")
         case .rebuildIndex: return String(localized: "Rebuild index")
         case .allowCompanion: return String(localized: "Allow iOS companion")

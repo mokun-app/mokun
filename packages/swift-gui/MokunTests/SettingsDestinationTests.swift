@@ -138,8 +138,8 @@ final class SettingsDestinationTests: XCTestCase {
         let all = SettingsCategory.allCases
         XCTAssertEqual(Array(all.prefix(6)), [.providers, .personalization, .skills, .connectors, .memory, .context])
         XCTAssertEqual(all.filter(\.speaksForApp), [.skills, .connectors])
-        XCTAssertEqual(all.filter(\.speaksForSharedSpace), [.memory])
-        XCTAssertEqual(all.filter(\.hasOwnColumn), [.skills, .connectors, .memory])
+        XCTAssertEqual(all.filter(\.speaksForSharedSpace), [.memory, .dataImport])
+        XCTAssertEqual(all.filter(\.hasOwnColumn), [.skills, .connectors, .memory, .dataImport])
     }
 
     func testEntryPointsWithoutAProjectMapToThePageOfTheirConcept() {
@@ -197,8 +197,8 @@ final class SettingsDestinationTests: XCTestCase {
     func testMemoryIsLiveOnTheChatTabOnceItsRuntimeServesAndTheCodeTabPointsToTheProject() {
         XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .chat, runtimeServesChat: true), .live)
         XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .chat, runtimeServesChat: false), .starting)
-        XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .code, runtimeServesChat: false), .keepsOwnMemory)
-        XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .code, runtimeServesChat: true), .keepsOwnMemory,
+        XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .code, runtimeServesChat: false), .belongsToChat)
+        XCTAssertEqual(SharedSpacePageAccess.resolve(surfaceMode: .code, runtimeServesChat: true), .belongsToChat,
                        "a warm chat runtime beside the code one is not the one the window talks to")
     }
 

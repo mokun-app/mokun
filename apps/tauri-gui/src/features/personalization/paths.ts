@@ -23,7 +23,7 @@ export function activeToolsPath(): string {
   return `${uiText("nav.search.commands.settings")}${SEPARATOR}${uiText("settings.categories.activeTools.label")}`;
 }
 
-/** The pointer to the Memory & search page, where past imports are listed and undone. */
-export function memorySearchPath(): string {
-  return `${uiText("nav.search.commands.settings")}${SEPARATOR}${uiText("settings.categories.memory.label")}`;
+/** The pointer to the Import data page, where an import starts and past ones are undone. */
+export function dataImportPath(): string {
+  return `${uiText("nav.search.commands.settings")}${SEPARATOR}${uiText("settings.categories.dataImport.label")}`;
 }

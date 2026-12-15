@@ -73,6 +73,7 @@ export function ImportFlow({
       canPick={deps.pick !== null}
       onPaste={flow.showPaste}
       onPick={(kind) => void flow.pick(kind, false)}
+      onOpenUrl={deps.openUrl}
     />
   );
 }

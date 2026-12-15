@@ -1,4 +1,4 @@
-/** Memory & search › "Imported from other assistants", wired to the runtime and the native picker. */
+/** The Import data page's body, wired to the runtime and the native picker. */
 
 import type { JSX } from "react";
 import { useMemo } from "react";

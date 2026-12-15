@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The Skills, Connectors and Memory & search pages. Skills and Connectors hold the app's switches and lists on
-/// every tab; Memory & search holds the shared space of the chats that belong to no project. `ContentView.paneScope`
+/// The Skills, Connectors, Memory & search and Import data pages. Skills and Connectors hold the app's switches and lists on
+/// every tab; Memory & search and Import data hold the shared space of the chats that belong to no project. `ContentView.paneScope`
 /// binds the panes to that level while one of these pages is up.
 extension SettingsView {
     func ownColumn(_ category: SettingsCategory) -> some View {
@@ -10,8 +10,8 @@ extension SettingsView {
             runtimeServesChat: MokunAppPaths.isChatWorkspace(runtimeManager.currentWorkspace)
         )
         return VStack(spacing: 0) {
-            // The note below already says each code project keeps its own memory.
-            MokunPageHeader(title: category.title, subtitle: access == .keepsOwnMemory ? nil : category.subtitle)
+            // On the Code tab the note below already says what the page is about.
+            MokunPageHeader(title: category.title, subtitle: access == .belongsToChat ? nil : category.subtitle)
             Group {
                 switch access {
                 case .live: ownBody(category)
@@ -20,7 +20,8 @@ extension SettingsView {
                         .padding(.horizontal, ShellModalMetrics.contentInset)
                         .padding(.top, 12)
                         .frame(maxHeight: .infinity, alignment: .top)
-                case .keepsOwnMemory: codeProjectMemoryNote
+                case .belongsToChat:
+                    if category == .dataImport { ImportGoesToChatNote() } else { codeProjectMemoryNote }
                 }
             }
             .id(category)
@@ -68,7 +69,6 @@ extension SettingsView {
                     if !MemoryViewModel.isOffInSharedSpace(apiService) {
                         MemoryView().frame(height: 420)
                     }
-                    SettingsPage(scrolls: false) { ImportedFromAssistantsSection() }
                     SettingsPage(scrolls: false) {
                         ProjectIndexSettings(model: viewModel, sharedSpace: true)
                         KnowledgeIndexView(embedded: true, sharedSpace: true)
@@ -76,6 +76,8 @@ extension SettingsView {
                 }
                 .padding(.bottom, 24)
             }
+        case .dataImport:
+            SettingsPage { ImportedFromAssistantsSection() }
         default:
             EmptyView()
         }

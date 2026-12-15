@@ -424,7 +424,7 @@ struct SettingsView: View {
             }
         case .personalization:
             personalizationSection(settings)
-        case .skills, .connectors, .memory:
+        case .skills, .connectors, .memory, .dataImport:
             // Their lists need a page of their own; search lands on it from its hit row.
             EmptyView()
         case .context:

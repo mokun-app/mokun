@@ -1,7 +1,7 @@
 /**
- * Settings › Memory & search › "Imported from other assistants": the button
- * that opens the import flow in a dialog, one row per past import with its
- * undo, and the progress of the background pass that learns from imported chats.
+ * Settings › Import data: the button that opens the import flow in a dialog,
+ * then one row per past import with its undo and the progress of the
+ * background pass that learns from imported chats.
  */
 
 import type { JSX } from "react";
@@ -81,6 +81,7 @@ export function ImportedAssistantsSettings({
   const [message, setMessage] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const confirm = useConfirmAlert(mode);
+  const batches = status?.batches ?? [];
 
   const undo = (batch: ImportBatch): void => {
     setMessage(null);
@@ -109,43 +110,44 @@ export function ImportedAssistantsSettings({
 
   return (
     <>
-      <SettingsPaneCard mode={mode} title={uiText("importAssistants.settings.title")}>
-        {(status?.batches ?? []).map((batch) => (
-          <SettingsRow
-            key={batch.batchId}
-            mode={mode}
-            title={batchTitle(batch)}
-            detail={countsLabel({ profile: false, ...batch.counts })}
-          >
-            <SettingsButton mode={mode} onClick={() => ask(batch)}>
-              {uiText("importAssistants.settings.undo")}
-            </SettingsButton>
-          </SettingsRow>
-        ))}
-        {status && status.batches.length === 0 ? (
-          <SettingsNote mode={mode}>{uiText("importAssistants.settings.empty")}</SettingsNote>
-        ) : null}
-        {status?.learning ? (
-          <SettingsNote mode={mode}>
-            {uiText("importAssistants.settings.learning", {
-              done: status.learning.done,
-              total: status.learning.total
-            })}
-          </SettingsNote>
-        ) : null}
-        {message ? <SettingsNote mode={mode}>{message}</SettingsNote> : null}
-        {error || failure ? <InlineError mode={mode}>{error ?? failure}</InlineError> : null}
-        <div>
+      <SettingsPaneCard mode={mode} title={uiText("importAssistants.settings.import")}>
+        <SettingsRow mode={mode} title={uiText("importAssistants.chooser.memories.sources")}>
           <SettingsButton
             mode={mode}
             variant="primary"
             disabled={deps === null}
             onClick={() => setOpen(true)}
           >
-            {uiText("importAssistants.settings.import")}
+            {uiText("importAssistants.settings.start")}
           </SettingsButton>
-        </div>
+        </SettingsRow>
+        {message ? <SettingsNote mode={mode}>{message}</SettingsNote> : null}
+        {error || failure ? <InlineError mode={mode}>{error ?? failure}</InlineError> : null}
       </SettingsPaneCard>
+      {batches.length > 0 ? (
+        <SettingsPaneCard mode={mode} title={uiText("importAssistants.settings.title")}>
+          {batches.map((batch) => (
+            <SettingsRow
+              key={batch.batchId}
+              mode={mode}
+              title={batchTitle(batch)}
+              detail={countsLabel({ profile: false, ...batch.counts })}
+            >
+              <SettingsButton mode={mode} onClick={() => ask(batch)}>
+                {uiText("importAssistants.settings.undo")}
+              </SettingsButton>
+            </SettingsRow>
+          ))}
+          {status?.learning ? (
+            <SettingsNote mode={mode}>
+              {uiText("importAssistants.settings.learning", {
+                done: status.learning.done,
+                total: status.learning.total
+              })}
+            </SettingsNote>
+          ) : null}
+        </SettingsPaneCard>
+      ) : null}
       {confirm.element}
       {open && deps ? (
         <Dialog

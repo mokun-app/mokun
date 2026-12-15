@@ -46,7 +46,7 @@ describe("ImportedAssistantsSettings", () => {
     await screen.findByText("Import undone.");
   });
 
-  it("says so when nothing was imported yet and opens the flow in a dialog", async () => {
+  it("shows no list when nothing was imported yet and opens the flow in a dialog", async () => {
     const manage = manageDeps({ status: vi.fn(async () => ({ batches: [] })) });
     const deps = {
       previewPaste: vi.fn(),
@@ -57,8 +57,9 @@ describe("ImportedAssistantsSettings", () => {
       forget: vi.fn()
     } as unknown as ImportDeps;
     render(<ImportedAssistantsSettings mode="light" deps={deps} manage={manage} />);
-    await screen.findByText("Nothing imported yet.");
-    fireEvent.click(screen.getByRole("button", { name: "Import from another assistant" }));
+    await waitFor(() => expect(manage.status).toHaveBeenCalled());
+    expect(screen.queryByText("Imported from other assistants")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
     expect(
       await screen.findByRole("heading", { name: "Bring what other assistants know" })
     ).toBeTruthy();

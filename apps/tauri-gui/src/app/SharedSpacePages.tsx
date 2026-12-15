@@ -5,7 +5,6 @@
  * (`use-project-panes.tsx`), so no ambient scope is involved.
  */
 
-import { ImportedAssistantsSection } from "./ImportedAssistantsSection.js";
 import type { JSX, ReactNode } from "react";
 import type { ChatStore } from "../application/chat-store.js";
 import type { ChatProjectSummary } from "../application/session-store.js";
@@ -21,7 +20,8 @@ import { SHELL_MODAL_METRICS } from "../application/derived/shell-modal-metrics.
 import { uiText } from "../i18n/ui-text.js";
 import { PageSkeleton } from "../ui/primitives/PageSkeleton.js";
 import { paletteFor, roleStyle, type ThemeMode } from "../ui/theme/tokens.js";
-import { CodeProjectMemoryNote } from "./CodeProjectMemoryNote.js";
+import { DataImportPage } from "./DataImportPage.js";
+import { PageNote } from "./PageNote.js";
 import { useProjectPanes, type PaneScope, type ProjectPaneEnv } from "./use-project-panes.js";
 
 /** Each page and the project panes it shows, top to bottom. */
@@ -54,6 +54,8 @@ export interface SharedSpaceInput {
   surface: ProjectGroupSurface;
   /** Closes Settings on the open code project's memory; null while none is open. */
   onOpenProjectMemory: (() => void) | null;
+  /** Switches the window to the Chat tab, with Settings still open. */
+  onOpenChatTab: () => void;
   /** The runtime connection is up: right after a tab switch it is not, and the panes would load into the gap. */
   connected: boolean;
 }
@@ -61,7 +63,16 @@ export interface SharedSpaceInput {
 function SharedSpacePage(props: SharedSpaceInput & { page: SharedSpacePageId }): JSX.Element {
   if (props.page === "memory" && props.surface === "code") {
     return (
-      <CodeProjectMemoryNote mode={props.mode} onOpenProjectMemory={props.onOpenProjectMemory} />
+      <PageNote
+        mode={props.mode}
+        text={uiText("settings.sharedMemoryCodeNote")}
+        action={
+          props.onOpenProjectMemory && {
+            label: uiText("settings.sharedOpenProjectMemory"),
+            run: props.onOpenProjectMemory
+          }
+        }
+      />
     );
   }
   return props.connected ? <SharedSpaceBody {...props} /> : <PageSkeleton mode={props.mode} />;
@@ -129,11 +140,6 @@ function SharedSpaceBody(props: SharedSpaceInput & { page: SharedSpacePageId }):
             <ProjectPaneBody mode={mode} name={label} content={paneContent(pane)} />
           </div>
         ))}
-        {page === "memory" ? (
-          <div style={{ padding: `12px ${SHELL_MODAL_METRICS.contentInset}px`, flexShrink: 0 }}>
-            <ImportedAssistantsSection mode={mode} chatStore={props.chatStore} />
-          </div>
-        ) : null}
       </div>
     </div>
   );
@@ -154,15 +160,18 @@ function PaneHeading({ mode, pane }: { mode: ThemeMode; pane: string }): JSX.Ele
   );
 }
 
-/** The window's page bodies for the three shared-space pages, keyed by category id. */
+/** The window's page bodies that speak for the chats of no project, keyed by category id. */
 export function sharedSpaceSections(input: SharedSpaceInput): Record<string, ReactNode> {
-  return Object.fromEntries(
-    (Object.keys(PAGE_PANES) as SharedSpacePageId[]).map((page) => [
-      page,
-      <SharedSpacePage key={page} page={page} {...input} />
-    ])
-  );
+  return {
+    ...Object.fromEntries(
+      (Object.keys(PAGE_PANES) as SharedSpacePageId[]).map((page) => [
+        page,
+        <SharedSpacePage key={page} page={page} {...input} />
+      ])
+    ),
+    dataImport: <DataImportPage key="dataImport" {...input} />
+  };
 }
 
 /** The pages that own their scrolling like Providers: a settings card above a list that fills the rest. */
-export const SHARED_SPACE_PAGE_IDS: readonly string[] = Object.keys(PAGE_PANES);
+export const SHARED_SPACE_PAGE_IDS: readonly string[] = [...Object.keys(PAGE_PANES), "dataImport"];

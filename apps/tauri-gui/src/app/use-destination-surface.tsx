@@ -92,6 +92,8 @@ export interface DestinationSurface {
   searchPalette: SearchPaletteSurface;
   /** Opens the Archive page; from the Design tab the Chat tab comes first. */
   showArchive: () => void;
+  /** Switches the window to the Chat tab. */
+  toChatTab: () => void;
   /** The Agents editor's runs, for the banner above their chats. */
 }
 
@@ -250,6 +252,7 @@ export function useDestinationSurface(input: DestinationSurfaceInput): Destinati
     page,
     pageKey: destination?.page ?? null,
     searchPalette,
-    showArchive
+    showArchive,
+    toChatTab
   };
 }

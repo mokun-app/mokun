@@ -1,5 +1,5 @@
 // ViewModels/ImportBatchesModel.swift
-// The imports already made (Settings › Memory & search): one row per batch, the learning pass in
+// The imports already made (Settings › Import data): one row per batch, the learning pass in
 // flight, and the undo that removes exactly what a batch created.
 
 import Foundation

@@ -28,6 +28,7 @@ export type SettingsCategoryId =
   | "shell"
   | "voice"
   | "languageServers"
+  | "dataImport"
   | "backup"
   | "companion"
   | "privacy"
@@ -217,6 +218,27 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
       "rename",
       "diagnostics",
       "intellisense"
+    ]
+  },
+  {
+    id: "dataImport",
+    label: uiText("settings.categories.dataImport.label"),
+    description: uiText("settings.categories.dataImport.description"),
+    glyph: "download-simple",
+    searchTerms: [
+      "import",
+      "chatgpt",
+      "claude",
+      "gemini",
+      "copilot",
+      "open webui",
+      "librechat",
+      "lm studio",
+      "migrate",
+      "move",
+      "memories",
+      "chats",
+      "projects"
     ]
   },
   {

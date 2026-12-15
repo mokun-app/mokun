@@ -157185,40 +157185,6 @@
         }
       }
     },
-    "Memories by prompt · chats as export (link valid 24 h)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erinnerungen per Prompt · Chats als Export (Link 24 Std. gültig)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recuerdos con un prompt · chats como exportación (enlace válido 24 h)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Souvenirs par prompt · chats en export (lien valable 24 h)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリはプロンプトで · チャットは書き出しファイルで（リンクの有効期間 24 時間）"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记忆通过提示词 · 聊天通过导出文件（链接 24 小时内有效）"
-          }
-        }
-      }
-    },
     "Memories by prompt · chats via Google Takeout" : {
       "localizations" : {
         "de" : {
@@ -157419,40 +157385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无需导入：Mokun 会读取 CLAUDE.md 和 Cursor 规则"
-          }
-        }
-      }
-    },
-    "Read and sorted on this Mac. You decide what Mokun keeps; you can change it later in Settings › Memory & search." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird auf diesem Mac gelesen und sortiert. Du entscheidest, was Mokun behält, und kannst das später unter Einstellungen › Erinnerungen & Suche ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se lee y se ordena en este Mac. Tú decides qué conserva Mokun y puedes cambiarlo después en Ajustes › Memoria y búsqueda."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lu et trié sur ce Mac. Vous décidez de ce que Mokun conserve et pouvez le modifier plus tard dans Réglages › Mémoire et recherche."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この Mac 上で読み取り、整理します。Mokun が何を保持するかは自分で決められ、あとから「設定 › メモリと検索」で変更できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这台 Mac 上读取和整理。保留什么由你决定，之后可以在“设置 › 记忆与搜索”中更改。"
           }
         }
       }
@@ -159642,40 +159574,6 @@
         }
       }
     },
-    "ChatGPT emails it, which can take up to 7 days; Claude's link works for 24 hours. Finish setup now and import it later from Settings › Memory & search." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT schickt ihn per E-Mail, was bis zu 7 Tage dauern kann; der Link von Claude funktioniert 24 Stunden. Schließe die Einrichtung jetzt ab und importiere ihn später unter Einstellungen › Erinnerungen & Suche."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT lo envía por correo, lo que puede tardar hasta 7 días; el enlace de Claude funciona 24 horas. Termina la configuración ahora e impórtalo más tarde desde Ajustes › Memoria y búsqueda."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT l’envoie par e-mail, ce qui peut prendre jusqu’à 7 jours ; le lien de Claude fonctionne 24 heures. Terminez la configuration maintenant et importez-le plus tard depuis Réglages › Mémoire et recherche."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT はメールで送られてくるため、最長 7 日かかることがあります。Claude のリンクは 24 時間有効です。いまは設定を完了し、あとで「設定 › メモリと検索」から読み込めます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT 会通过邮件发送，最长可能需要 7 天；Claude 的链接 24 小时内有效。你可以先完成设置，之后在“设置 › 记忆与搜索”中导入。"
-          }
-        }
-      }
-    },
     "Nothing is saved until you continue. One click in Settings undoes the whole import." : {
       "localizations" : {
         "de" : {
@@ -161167,6 +161065,314 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的导出不包含项目名称。Mokun 会使用每个项目最近一次聊天的标题；导入后你可以重命名项目。"
+          }
+        }
+      }
+    },
+    "The %@ export does not say which chat belongs to which project, so the chats come along outside the projects." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Export von %@ steht nicht, welcher Chat zu welchem Projekt gehört. Die Chats kommen deshalb außerhalb der Projekte mit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La exportación de %@ no indica a qué proyecto pertenece cada chat, así que los chats llegan fuera de los proyectos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’export de %@ n’indique pas à quel projet appartient chaque chat ; les chats arrivent donc hors des projets."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の書き出しには、どのチャットがどのプロジェクトのものかが記録されていません。そのため、チャットはプロジェクトの外に読み込まれます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的导出没有说明聊天属于哪个项目，因此聊天会导入到项目之外。"
+          }
+        }
+      }
+    },
+    "Chats, projects and memories as export (valid 24 h). If Claude gives you a file with links, open each one and choose the ZIP files here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chats, Projekte und Erinnerungen als Export (24 Std. gültig). Bekommst du eine Datei mit Links, öffne jeden davon und wähle hier die ZIP-Dateien aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chats, proyectos y recuerdos como exportación (válida 24 h). Si recibes un archivo con enlaces, abre cada uno y elige aquí los archivos ZIP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chats, projets et souvenirs en export (valable 24 h). Si vous recevez un fichier de liens, ouvrez chacun d’eux et choisissez ici les fichiers ZIP."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャット、プロジェクト、メモリを書き出し（24 時間有効）。リンクの入ったファイルが届いた場合は、各リンクを開き、ZIP ファイルをここで選択してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天、项目和记忆以导出文件提供（24 小时内有效）。如果收到的是包含链接的文件，请逐个打开链接，然后在这里选择 ZIP 文件。"
+          }
+        }
+      }
+    },
+    "How to export" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So exportierst du"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo exportar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment exporter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出し方法"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出方法"
+          }
+        }
+      },
+      "comment" : "Import: link to the help article of ChatGPT or Claude about exporting your data"
+    },
+    "Import data" : {
+      "comment" : "Settings page",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten importieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer des données"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを読み込む"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入数据"
+          }
+        }
+      }
+    },
+    "Bring memories, chats and projects over from ChatGPT, Claude and other assistants." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol Erinnerungen, Chats und Projekte aus ChatGPT, Claude und anderen Assistenten zu Mokun."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trae recuerdos, chats y proyectos de ChatGPT, Claude y otros asistentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupérez souvenirs, chats et projets depuis ChatGPT, Claude et d’autres assistants."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT、Claude などのアシスタントからメモリ、チャット、プロジェクトを引き継ぎます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 ChatGPT、Claude 和其他助手带来记忆、聊天和项目。"
+          }
+        }
+      }
+    },
+    "Imported chats and projects go to the Chat tab." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importierte Chats und Projekte landen im Chat-Tab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los chats y proyectos importados van a la pestaña Chat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les chats et projets importés arrivent dans l’onglet Chat."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込んだチャットとプロジェクトは「チャット」タブに入ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入的聊天和项目会出现在“聊天”标签页中。"
+          }
+        }
+      }
+    },
+    "Switch to the Chat tab" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Chat-Tab wechseln"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir a la pestaña Chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer à l’onglet Chat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「チャット」タブに切り替える"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到“聊天”标签页"
+          }
+        }
+      }
+    },
+    "Read and sorted on this Mac. You decide what Mokun keeps, and you can import later or undo it at any time in Settings › Import data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf diesem Mac gelesen und sortiert. Du entscheidest, was Mokun behält. Importieren oder rückgängig machen geht auch später jederzeit unter Einstellungen › Daten importieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lee y se ordena en este Mac. Tú decides qué conserva Mokun, y puedes importar más tarde o deshacerlo cuando quieras en Ajustes › Importar datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lu et trié sur ce Mac. Vous décidez de ce que Mokun conserve, et vous pouvez importer plus tard ou annuler à tout moment dans Réglages › Importer des données."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac 上で読み取り、整理します。Mokun が何を保持するかは自分で決められます。読み込みと取り消しは、あとからいつでも「設定 › データを読み込む」でできます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 Mac 上读取和整理。保留什么由你决定，之后随时可以在“设置 › 导入数据”中导入或撤销。"
+          }
+        }
+      }
+    },
+    "ChatGPT emails it, which can take up to 7 days; Claude's link works for 24 hours. Finish setup now and import it later from Settings › Import data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT schickt ihn per E-Mail, was bis zu 7 Tage dauern kann; der Link von Claude funktioniert 24 Stunden. Schließe die Einrichtung jetzt ab und importiere ihn später unter Einstellungen › Daten importieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT lo envía por correo, lo que puede tardar hasta 7 días; el enlace de Claude funciona 24 horas. Termina la configuración ahora e impórtalo más tarde desde Ajustes › Importar datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT l’envoie par e-mail, ce qui peut prendre jusqu’à 7 jours ; le lien de Claude fonctionne 24 heures. Terminez la configuration maintenant et importez-le plus tard depuis Réglages › Importer des données."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT はメールで送られてくるため、最長 7 日かかることがあります。Claude のリンクは 24 時間有効です。いまは設定を完了し、あとで「設定 › データを読み込む」から読み込めます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 会通过邮件发送，最长可能需要 7 天；Claude 的链接 24 小时内有效。你可以先完成设置，之后在“设置 › 导入数据”中导入。"
           }
         }
       }

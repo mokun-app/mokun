@@ -259,6 +259,13 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
   row("voice.mic", "voice", uiText("settings.searchRows.voice.mic.title")),
   row("voice.terms", "voice", uiText("settings.searchRows.voice.terms.title")),
 
+  row(
+    "dataImport.start",
+    "dataImport",
+    uiText("importAssistants.settings.import"),
+    uiText("importAssistants.chooser.memories.sources")
+  ),
+
   row("backup.password", "backup", uiText("settings.backup.encrypt")),
   row(
     "backup.export",

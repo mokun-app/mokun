@@ -36,6 +36,15 @@ enum ImportApp: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// The assistant's own help article on exporting; without a language in the address it opens in the reader's.
+    var exportGuide: URL? {
+        switch self {
+        case .chatgpt: return URL(string: "https://help.openai.com/articles/7260999")
+        case .claude: return URL(string: "https://support.claude.com/articles/9450526")
+        default: return nil
+        }
+    }
+
     static let pasteSources: [ImportApp] = [.chatgpt, .claude, .gemini, .copilot]
 }
 
@@ -130,6 +139,8 @@ struct ImportPreview: Decodable, Equatable, Sendable {
     let style: ImportStyle?
     let memories: [ImportMemoryCandidate]
     let projects: [ImportPreviewProject]
+    /// The export does not say which chat belongs to which project.
+    let projectChatsUnknown: Bool?
     let looseConversations: ImportLooseChats
     let customInstructions: String?
     /// Items of the export the runtime could not read.

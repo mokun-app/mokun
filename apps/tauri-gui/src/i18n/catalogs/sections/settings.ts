@@ -268,6 +268,11 @@ const en = {
       label: "Language servers",
       description: "Give Mokun the same code understanding your editor has."
     },
+    dataImport: {
+      label: "Import data",
+      description:
+        "Bring memories, chats and projects over from ChatGPT, Claude and other assistants."
+    },
     backup: {
       label: "Backup",
       description: "Back up {{device}}'s Mokun data and share your setup."
@@ -1441,6 +1446,11 @@ export const settings: SectionCatalogs<typeof en> = {
       languageServers: {
         label: "Language Server",
         description: "Gib Mokun dasselbe Codeverständnis wie deinem Editor."
+      },
+      dataImport: {
+        label: "Daten importieren",
+        description:
+          "Hol Erinnerungen, Chats und Projekte aus ChatGPT, Claude und anderen Assistenten zu Mokun."
       },
       backup: {
         label: "Backup",
@@ -2629,6 +2639,10 @@ export const settings: SectionCatalogs<typeof en> = {
       languageServers: {
         label: "Servidores de lenguaje",
         description: "Dale a Mokun la misma comprensión del código que tiene tu editor."
+      },
+      dataImport: {
+        label: "Importar datos",
+        description: "Trae recuerdos, chats y proyectos de ChatGPT, Claude y otros asistentes."
       },
       backup: {
         label: "Copia de seguridad",
@@ -3827,6 +3841,11 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "Serveurs de langage",
         description: "Donnez à Mokun la même compréhension du code que votre éditeur."
       },
+      dataImport: {
+        label: "Importer des données",
+        description:
+          "Récupérez souvenirs, chats et projets depuis ChatGPT, Claude et d’autres assistants."
+      },
       backup: {
         label: "Sauvegarde",
         description: "Sauvegardez les données Mokun de {{device}} et partagez votre configuration."
@@ -5013,6 +5032,11 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "语言服务器",
         description: "让 Mokun 拥有与你的编辑器相同的代码理解能力。"
       },
+      dataImport: {
+        label: "データを読み込む",
+        description:
+          "ChatGPT、Claude などのアシスタントからメモリ、チャット、プロジェクトを引き継ぎます。"
+      },
       backup: {
         label: "备份",
         description: "备份{{device}}上的 Mokun 数据，并分享你的配置。"
@@ -6158,6 +6182,10 @@ export const settings: SectionCatalogs<typeof en> = {
       languageServers: {
         label: "言語サーバ",
         description: "エディタと同じコード理解を Mokun にも。"
+      },
+      dataImport: {
+        label: "导入数据",
+        description: "从 ChatGPT、Claude 和其他助手带来记忆、聊天和项目。"
       },
       backup: {
         label: "バックアップ",

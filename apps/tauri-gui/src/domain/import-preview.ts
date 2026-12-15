@@ -67,6 +67,8 @@ export interface ImportPreview {
   style: ImportStyle;
   memories: ImportMemory[];
   projects: ImportProject[];
+  /** The export does not say which chat belongs to which project. */
+  projectChatsUnknown?: true;
   looseConversations: { count: number; earliest?: string; latest?: string };
   customInstructions?: string;
   /** Items of the export the runtime could not read. */
@@ -222,6 +224,7 @@ export function readPreviewOutcome(result: unknown, fallback: string): ImportPre
       style: readStyle(result.style),
       memories: readList(result.memories, readMemory),
       projects: readList(result.projects, readProject),
+      ...(result.projectChatsUnknown === true ? { projectChatsUnknown: true as const } : {}),
       looseConversations: {
         count: count(loose.count),
         ...(earliest ? { earliest } : {}),

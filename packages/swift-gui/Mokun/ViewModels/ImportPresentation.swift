@@ -50,13 +50,15 @@ enum ImportCountText {
             }
         }
         if !preview.projects.isEmpty { parts.append(projects(preview.projects.count)) }
+        if !preview.memories.isEmpty { parts.append(memories(preview.memories.count)) }
         if preview.customInstructions != nil { parts.append(String(localized: "Custom instructions")) }
         return parts.joined(separator: " · ")
     }
 
     /// "12 chats · Instructions · 3 files" under a project of the archive.
     static func projectLine(_ project: ImportPreviewProject) -> String {
-        var parts = [chats(project.conversationCount)]
+        var parts: [String] = []
+        if project.conversationCount > 0 { parts.append(chats(project.conversationCount)) }
         if project.hasInstructions { parts.append(String(localized: "Instructions", comment: "Import archive: the project carries instructions")) }
         if project.fileCount > 0 { parts.append(files(project.fileCount)) }
         return parts.joined(separator: " · ")
@@ -64,6 +66,16 @@ enum ImportCountText {
 
     private static func files(_ count: Int) -> String {
         String(localized: "\(count) files", comment: "Import archive: files of a project")
+    }
+
+    /// What the export does not say about its projects, so a gap is not taken for an import mistake.
+    static func projectsNote(_ preview: ImportPreview) -> String? {
+        let app = preview.app.displayName
+        if preview.projectChatsUnknown == true {
+            return String(localized: "The \(app) export does not say which chat belongs to which project, so the chats come along outside the projects.")
+        }
+        guard preview.projects.contains(where: { $0.nameFromChat == true }) else { return nil }
+        return String(localized: "The \(app) export does not include project names. Mokun uses the title of each project’s latest chat; you can rename the projects after the import.")
     }
 
     /// "Not included: 3 images · 1 file"; nil when the whole export comes along.
