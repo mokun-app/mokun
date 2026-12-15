@@ -48,10 +48,9 @@ function chromeHome(profiles: Record<string, unknown>): { home: string; applicat
 }
 
 describe("trusted extension ids", () => {
-  it("holds the development id, and the store id once it exists", () => {
-    expect(TRUSTED_EXTENSION_IDS).toContain(MOKUN_DEV_EXTENSION_ID);
-    expect(TRUSTED_EXTENSION_IDS).not.toContain("");
-    expect(typeof MOKUN_STORE_EXTENSION_ID).toBe("string");
+  it("holds the store id and the development id, both well-formed", () => {
+    expect(TRUSTED_EXTENSION_IDS).toEqual([MOKUN_STORE_EXTENSION_ID, MOKUN_DEV_EXTENSION_ID]);
+    for (const id of TRUSTED_EXTENSION_IDS) expect(id).toMatch(/^[a-p]{32}$/);
   });
 });
 

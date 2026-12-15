@@ -19,8 +19,8 @@ import {
 /** The id of unpacked builds, fixed by the public key in the extension's manifest. */
 export const MOKUN_DEV_EXTENSION_ID = "lhmpdiblijjdmcmpeeomjcggaflihpap";
 
-/** The id the Chrome Web Store assigned; empty until the first store upload. */
-export const MOKUN_STORE_EXTENSION_ID = "";
+/** The id the Chrome Web Store assigned to the listed extension. */
+export const MOKUN_STORE_EXTENSION_ID = "khnpkbmlkeehkgmfbpclkmdommbjkpnn";
 
 /** Ids whose connect page and extension socket Mokun trusts. */
 export const TRUSTED_EXTENSION_IDS: readonly string[] = [
