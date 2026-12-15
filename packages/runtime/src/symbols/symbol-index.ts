@@ -99,6 +99,9 @@ class SymbolIndexStore {
   private writing: Promise<void> | null = null;
   /** The running scan; a lookup that finds nothing waits for it. */
   private scan: Promise<void> | null = null;
+  /** When each file was last changed through `updateFile` / `removeFile`, in calls. */
+  private lastChange = new Map<string, number>();
+  private changes = 0;
   private warnedOversize = false;
   private starting: Promise<void> | null = null;
 
@@ -109,6 +112,7 @@ class SymbolIndexStore {
     this.files.clear();
     this.byName.clear();
     this.fileOrder.clear();
+    this.lastChange.clear();
     this.loadFromDisk();
     this.starting = Promise.resolve().then(() => {
       this.scan = this.runBackgroundScan();
@@ -166,6 +170,17 @@ class SymbolIndexStore {
       if (!perFile) this.byName.set(name, (perFile = new Map<string, IndexedSymbol[]>()));
       perFile.set(relPath, syms);
     }
+  }
+
+  /**
+   * Registers a change of one file. The returned check says whether it is still
+   * the newest one: reading and parsing take time, and an answer about an older
+   * state must not replace a newer one.
+   */
+  private beginChange(relPath: string): () => boolean {
+    const change = ++this.changes;
+    this.lastChange.set(relPath, change);
+    return () => this.lastChange.get(relPath) === change;
   }
 
   private deleteEntry(relPath: string): boolean {
@@ -265,6 +280,10 @@ class SymbolIndexStore {
   }
 
   private async scanWorkspace(): Promise<void> {
+    const before = this.changes;
+    // A file changed since the scan began is newer in the index than what the scan knows of it.
+    const changedMeanwhile = (relPath: string): boolean =>
+      (this.lastChange.get(relPath) ?? 0) > before;
     const discovered = await findWorkspaceFiles({
       workspaceRoot: this.projectRoot,
       limit: MAX_INDEXED_FILES,
@@ -295,6 +314,7 @@ class SymbolIndexStore {
             };
           }
           const entry = await indexFile(absolutePath, languageParsers);
+          if (changedMeanwhile(relPath)) continue;
           if (entry) {
             this.setEntry(relPath, entry);
             changed = true;
@@ -310,7 +330,8 @@ class SymbolIndexStore {
 
     // Entries of files the scan no longer sees (ignored, vendored, deleted) leave the index.
     for (const relPath of [...this.files.keys()]) {
-      if (!present.has(relPath) && this.deleteEntry(relPath)) changed = true;
+      if (present.has(relPath) || changedMeanwhile(relPath)) continue;
+      if (this.deleteEntry(relPath)) changed = true;
     }
 
     if (changed) this.markDirty();
@@ -346,9 +367,11 @@ class SymbolIndexStore {
     if (!this.projectRoot) return;
     const relPath = path.relative(this.projectRoot, absolutePath);
     if (!this.shouldIndexFile(relPath)) return;
+    const isNewest = this.beginChange(relPath);
     try {
       const languageParsers = await loadRequiredLanguageParsers([absolutePath]);
       const entry = await indexFile(absolutePath, languageParsers);
+      if (!isNewest()) return;
       if (entry) {
         this.setEntry(relPath, entry);
         this.markDirty();
@@ -363,6 +386,7 @@ class SymbolIndexStore {
   removeFile(absolutePath: string): void {
     if (!this.projectRoot) return;
     const relPath = path.relative(this.projectRoot, absolutePath);
+    this.beginChange(relPath);
     if (this.deleteEntry(relPath)) this.markDirty();
   }
 }

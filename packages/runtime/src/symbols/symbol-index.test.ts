@@ -13,6 +13,26 @@ import {
   splitQualifiedSymbol
 } from "./symbol-index.js";
 
+/**
+ * Keeps the next parser load for a file below `root` back: the first one of a
+ * fresh store is its scan's. Scans of earlier tests may still run beside it.
+ */
+const parsers = vi.hoisted(() => ({ hold: null as { root: string; until: Promise<void> } | null }));
+vi.mock("./language-parser.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("./language-parser.js")>();
+  return {
+    ...original,
+    loadRequiredLanguageParsers: async (files: string[]) => {
+      const hold = parsers.hold;
+      if (hold && files.some((file) => file.startsWith(hold.root))) {
+        parsers.hold = null;
+        await hold.until;
+      }
+      return original.loadRequiredLanguageParsers(files);
+    }
+  };
+});
+
 async function seedWorkspace(): Promise<{
   root: string;
   files: { a: string; b: string; c: string };
@@ -113,6 +133,44 @@ describe("symbol index persistence", () => {
       files: Record<string, unknown>;
     };
     expect(Object.keys(afterRemove.files)).not.toContain("src/b.ts");
+  });
+});
+
+describe("symbol index edits while the first scan runs", () => {
+  /** A store whose scan has listed the files and waits before it reads the first one. */
+  async function pausedScan() {
+    const { root, files } = await seedWorkspace();
+    let resume = () => {};
+    const until = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    parsers.hold = { root, until };
+    const store = getSymbolIndexStore(root);
+    await store.initialize(root);
+    await vi.waitFor(() => expect(parsers.hold).toBeNull());
+    const finishScan = async () => {
+      resume();
+      await store.whenScanned();
+    };
+    return { root, files, store, finishScan };
+  }
+
+  it("does not bring back a file that was removed meanwhile", async () => {
+    const { root, files, store, finishScan } = await pausedScan();
+    store.removeFile(files.b);
+    await finishScan();
+    expect(
+      getIndexedSymbols(root, "shared", "definition").map((h) => path.basename(h.path))
+    ).toEqual(["a.ts"]);
+  });
+
+  it("keeps a file that was created and indexed meanwhile", async () => {
+    const { root, finishScan } = await pausedScan();
+    const added = path.join(root, "src", "added.ts");
+    await writeFile(added, "export function brandNew() {}\n");
+    await reindexSymbolFile(root, added);
+    await finishScan();
+    expect(getIndexedSymbols(root, "brandNew", "definition")).toHaveLength(1);
   });
 });
 
