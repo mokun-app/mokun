@@ -14,12 +14,18 @@ import {
 } from "./model-host-wire.js";
 import type { RpcWorker } from "./worker-rpc-client.js";
 
-/** A stand-in model worker: answers every request with the thread it ran on. */
+/**
+ * A stand-in model worker: answers every request with the thread it ran on and
+ * its place in the order served. `holdUntil` keeps a request running until that file exists.
+ */
 const FAKE_WORKER = `
+import { existsSync } from "node:fs";
 import { parentPort, threadId } from "node:worker_threads";
+let served = 0;
 parentPort.on("message", async (m) => {
-  if (m.ms) await new Promise((r) => setTimeout(r, m.ms));
-  parentPort.postMessage({ type: "ok", id: m.id, value: m.value, device: m.device, threadId });
+  const place = served++;
+  while (m.holdUntil && !existsSync(m.holdUntil)) await new Promise((r) => setTimeout(r, 5));
+  parentPort.postMessage({ type: "ok", id: m.id, value: m.value, device: m.device, threadId, place });
 });
 `;
 
@@ -54,7 +60,7 @@ async function host(where: { address: string; dir: string }, graceMs = 60_000) {
 }
 
 /** A client that sends raw messages and collects replies in arrival order. */
-async function client(where: { address: string }, arrivals: unknown[] = []) {
+async function client(where: { address: string }) {
   const socket = net.connect(where.address);
   sockets.push(socket);
   await new Promise((resolve) => socket.once("connect", resolve));
@@ -65,7 +71,6 @@ async function client(where: { address: string }, arrivals: unknown[] = []) {
     modelHostMessageReader(
       (message) => {
         replies.push(message);
-        arrivals.push(message.value);
         waiters.splice(0).forEach((wake) => wake());
       },
       () => undefined
@@ -118,18 +123,31 @@ describe("startModelHost", () => {
   it("lets an interactive request overtake a bulk backlog", async () => {
     const where = address();
     await host(where);
-    const arrivals: unknown[] = [];
-    const indexer = await client(where, arrivals);
-    const chat = await client(where, arrivals);
+    const indexer = await client(where);
+    const chat = await client(where);
+    const release = path.join(where.dir, "release");
 
-    indexer.send({ type: "embed", id: 1, value: "bulk-running", lane: "bulk", ms: 150 });
+    indexer.send({ type: "embed", id: 1, value: "bulk-running", lane: "bulk", holdUntil: release });
     indexer.send({ type: "embed", id: 2, value: "bulk-queued-1", lane: "bulk" });
     indexer.send({ type: "embed", id: 3, value: "bulk-queued-2", lane: "bulk" });
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    // The host answers a dispose itself, in the order a client sent it: the requests before it are queued.
+    indexer.send({ type: "dispose", id: 4 });
+    await indexer.until(1);
     chat.send({ type: "embed", id: 1, value: "interactive", lane: "interactive" });
+    chat.send({ type: "dispose", id: 2 });
+    await chat.until(1);
+    writeFileSync(release, "");
 
-    await Promise.all([indexer.until(3), chat.until(1)]);
-    expect(arrivals).toEqual(["bulk-running", "interactive", "bulk-queued-1", "bulk-queued-2"]);
+    // The order the worker served them in; replies on two sockets arrive in any order.
+    const replies = [...(await indexer.until(4)), ...(await chat.until(2))];
+    const served = replies.filter((reply) => "place" in reply);
+    served.sort((a, b) => Number(a.place) - Number(b.place));
+    expect(served.map((reply) => reply.value)).toEqual([
+      "bulk-running",
+      "interactive",
+      "bulk-queued-1",
+      "bulk-queued-2"
+    ]);
   });
 
   it("keeps the model on CPU once any runtime asked for CPU", async () => {
