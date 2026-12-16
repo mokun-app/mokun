@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import en from "./copy/en.mjs";
 import appReview from "./copy/app-review.mjs";
-import { SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
+import { EXTENSION_STORE_URL, SITE_URL, REPO, legalFooterLinks } from "./legal-pages.mjs";
 import { siteHead, siteHeader, siteFooter, tourVideo } from "./page-chrome.mjs";
 import { structuredData } from "./structured-data.mjs";
 
@@ -278,7 +278,8 @@ async function render() {
                 )
                 .join("\n              ")}
             </ul>
-            <p class="getmokun__later">${g.later.icons.map((id) => icon(id)).join("")}<span>${g.later.text}</span><span class="soon">${g.soon}</span></p>
+            <p class="getmokun__row">${icon(g.extension.icon)}<span>${g.extension.text}</span><a class="dlcard__pkg" href="${EXTENSION_STORE_URL}">${g.extension.link}</a></p>
+            <p class="getmokun__row getmokun__row--soon">${icon(g.later.icon)}<span>${g.later.text}</span><span class="soon">${g.soon}</span></p>
             <p class="getmokun__source"><a href="https://github.com/${REPO}/releases">${g.all}</a> · ${g.source.replace("{repo}", `https://github.com/${REPO}`)}</p>
           </div>
         </div>

@@ -1470,7 +1470,7 @@ code {
   justify-content: center;
 }
 
-/* ---------- get Mokun: desktop ready, phone and browser soon ---------- */
+/* ---------- get Mokun: desktop and browser ready, phone soon ---------- */
 
 .getmokun {
   position: relative;
@@ -1598,8 +1598,8 @@ code {
   width: 16px;
   height: 16px;
 }
-/* The extension and the phone app: one line, said once in this card. */
-.getmokun__later {
+/* The extension and the phone app: one line each below the desktop cards. */
+.getmokun__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1607,16 +1607,23 @@ code {
   gap: 10px 12px;
   margin-top: clamp(16px, 2vw, 24px);
   padding: 14px 20px;
-  border: 2px dashed var(--print);
+  border: 2px solid var(--print);
   border-radius: 14px;
   font-size: 15px;
+  background: #ffffff;
+}
+.getmokun__row + .getmokun__row {
+  margin-top: 12px;
+}
+.getmokun__row--soon {
+  border-style: dashed;
   background: color-mix(in srgb, #ffffff 45%, transparent);
 }
-.getmokun__later .icon {
+.getmokun__row > .icon {
   width: 24px;
   height: 24px;
 }
-.getmokun__later .soon {
+.getmokun__row .soon {
   color: #ffffff;
   background: var(--print);
 }

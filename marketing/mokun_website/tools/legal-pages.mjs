@@ -5,6 +5,8 @@
 
 export const SITE_URL = "https://mokun.app/";
 export const REPO = "mokun-app/mokun";
+export const EXTENSION_STORE_URL =
+  "https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn";
 
 export const LEGAL_LAST_UPDATED = { en: "13 December 2026", de: "13. Dezember 2026" };
 

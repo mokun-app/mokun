@@ -89,6 +89,7 @@ export default {
 
     privacy: {
       title: "Datenschutzerklärung (Website)",
+      date: "16. Dezember 2026",
       heading: "Datenschutzerklärung für die Website",
       description:
         "Datenschutzerklärung für mokun.app nach Art. 13 DSGVO: Hosting bei GitHub Pages, Kontakt per E-Mail, keine Cookies, kein Tracking.",
@@ -145,8 +146,9 @@ export default {
         </p>
         <p>
           Wenn Sie einen Download oder einen Link zu GitHub anklicken, verlassen Sie diese Website; ab dann
-          gilt die Datenschutzerklärung von GitHub. Dasselbe gilt für Links zu App Store und Chrome Web
-          Store, sobald sie angeboten werden.
+          gilt die Datenschutzerklärung von GitHub. Dasselbe gilt für den Link zum Chrome Web Store, dort
+          mit der Datenschutzerklärung von Google, und für einen Link zu Apples App Store, sobald er
+          angeboten wird.
         </p>
 
         <h2>5. Speicher im Browser (§ 25 TDDDG)</h2>

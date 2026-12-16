@@ -62,7 +62,7 @@ function render(lang, key) {
     <main id="main" class="shell legal">
       <article>
         <h1>${page.heading}</h1>
-        <p class="legal__stand">${copy.updated}: ${copy.date}</p>
+        <p class="legal__stand">${copy.updated}: ${page.date ?? copy.date}</p>
 ${page.body}
       </article>
     </main>

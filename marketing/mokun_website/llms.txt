@@ -8,7 +8,7 @@
 - Code: reads a project, edits files, runs the build and the tests in an operating-system sandbox, and only calls a fix done once they pass. Every change is a checkpoint that can be rewound.
 - Design: slides, landing pages, dashboards and invoices built as pages beside the chat, from 147 templates or your own design system; export to PowerPoint or PDF.
 - Automations: jobs that run on a schedule or when a file lands in a folder, with a dry run first.
-- Also: projects, memory kept on your disk, a whiteboard, skills in the Claude Code format (SKILL.md) and plugins from a GitHub link, 77 built-in MCP connectors, a built-in browser, a Chrome extension (coming soon), voice, and an iPhone app (coming soon).
+- Also: projects, memory kept on your disk, a whiteboard, skills in the Claude Code format (SKILL.md) and plugins from a GitHub link, 77 built-in MCP connectors, a built-in browser, an extension for Chrome, Edge and Brave that lets the agent work in your own signed-in tabs, voice, and an iPhone app (coming soon).
 
 ## Built for local models
 
@@ -37,5 +37,6 @@ Mokun is an independent project, built by one person for their own use first. No
 - [Website](https://mokun.app/)
 - [Source code (Apache 2.0)](https://github.com/mokun-app/mokun)
 - [Downloads](https://github.com/mokun-app/mokun/releases/latest)
+- [Chrome extension in the Chrome Web Store](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn)
 - [App privacy policy](https://mokun.app/app-privacy.html)
 - [Contact](mailto:hello@mokun.app)

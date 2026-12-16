@@ -26,8 +26,8 @@ https://evilmartians.com/chronicles/we-studied-100-devtool-landing-pages-here-is
    features (projects, memory, whiteboard, skills, connectors, Office files, browser, voice,
    checkpoints).
 6. **Privacy** as one sentence on the ink band.
-7. **Ways in.** Desktop, the extension and the iPhone (drawn phone), the last two "Coming soon";
-   the download card says so once more, in one line.
+7. **Ways in.** Desktop, the extension and the iPhone (drawn phone), the phone "Coming soon";
+   the download card links the extension in the Chrome Web Store and says "Coming soon" for the phone.
 8. **Open source**, the **download cards** (ready for the first release), the **questions**.
 
 ## Brand rules

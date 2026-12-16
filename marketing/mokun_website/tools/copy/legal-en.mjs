@@ -90,6 +90,7 @@ export default {
 
     privacy: {
       title: "Privacy policy (website)",
+      date: "16 December 2026",
       heading: "Privacy policy for the website",
       description:
         "Privacy policy for mokun.app under Art. 13 GDPR: hosting on GitHub Pages, contact by e-mail, no cookies, no tracking.",
@@ -145,8 +146,8 @@ export default {
         </p>
         <p>
           When you click a download or a link to GitHub you leave this website; GitHub’s privacy statement
-          applies from then on. The same holds for links to the App Store and the Chrome Web Store once they
-          are offered.
+          applies from then on. The same holds for the link to the Chrome Web Store, where Google’s privacy
+          policy applies, and for a link to Apple’s App Store once it is offered.
         </p>
 
         <h2>5. Storage in your browser (§ 25 TDDDG)</h2>

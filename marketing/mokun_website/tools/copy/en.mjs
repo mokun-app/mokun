@@ -168,7 +168,7 @@ export default {
         "Mokun comparing three laptop quotes on the desktop",
         false
       ],
-      ["extension", "Chrome extension", "The Mokun extension asking which tabs it may use", true],
+      ["extension", "Chrome extension", "The Mokun extension asking which tabs it may use", false],
       ["phone-chat", "iPhone app", "The Mokun iPhone app with a drafted email", true]
     ]
   },
@@ -259,9 +259,14 @@ export default {
         ]
       }
     ],
+    extension: {
+      icon: "google-chrome-logo",
+      text: "Let Mokun work in your own Chrome, Edge or Brave tabs, signed in as you.",
+      link: "Add to Chrome"
+    },
     later: {
-      icons: ["google-chrome-logo", "app-store-logo"],
-      text: "The Chrome extension and the iPhone app are on their way."
+      icon: "app-store-logo",
+      text: "The iPhone app is on its way."
     },
     all: "All releases",
     source:

@@ -55,13 +55,14 @@ from the site root (`/`), because Pages shows it at any depth.
 
 ## Downloads
 
-The download cards (`get` in the copy) look the same before and after the first release: macOS,
-Windows and Linux with their buttons, the Chrome extension and the iPhone app as "Coming soon".
-Every button starts on the latest release page; `assets/js/site.js` asks the GitHub API for the
+The download cards (`get` in the copy) are macOS, Windows and Linux with their buttons. Below them
+one line links the extension in the Chrome Web Store (`EXTENSION_STORE_URL` in
+`tools/legal-pages.mjs`) and one says the iPhone app is "Coming soon".
+Every download button starts on the latest release page; `assets/js/site.js` asks the GitHub API for the
 latest release of `mokun-app/mokun` and points each button at its own file (the patterns follow
 `scripts/release/assemble-release.mjs`). The visitor's system gets the "This computer" mark, and
-Windows on ARM gets the ARM installer as its main button. When the iPhone app and the extension
-are in their stores, give their cards a link in the copy.
+Windows on ARM gets the ARM installer as its main button. When the iPhone app is in
+the App Store, give its line a link the same way.
 
 ## Structure
 
@@ -199,5 +200,5 @@ Read from the code, not from the docs — when one changes, change the copy:
    Review Information → Notes, together with the cloud provider and a test key with a small spending
    limit (the key goes only into those notes, never onto the page), and attach a short screen
    recording of pairing and a chat. Check the page's steps against the release you submit with.
-5. When the iPhone app and the extension are in their stores, put their links into the copy files and
-   into the privacy sections that say "once they are offered".
+5. When the iPhone app is in the App Store, put its link on the page and into the website privacy
+   section that says "once it is offered" (German: "sobald er angeboten wird").
