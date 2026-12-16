@@ -8,10 +8,10 @@
  * up and down, and closer, which is what a tracking page needs to be checked.
  */
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { makeHostStagingDir } from "../../platform/host-staging.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { workspaceScanPath } from "../workspace-scan-utils.js";
 
@@ -105,7 +105,7 @@ async function renderClip(picture: Buffer): Promise<Buffer> {
 
 /**
  * The camera a `camera` argument names, or why there is none. A picture's clip
- * lives in a private temp folder for this one run: what the user showed the
+ * lives in a private staging folder for this one run: what the user showed the
  * page is kept nowhere.
  */
 export async function prepareFakeCamera(
@@ -137,7 +137,7 @@ export async function prepareFakeCamera(
   };
   try {
     const clip = await renderClip(await readFile(file));
-    scratch = await mkdtemp(path.join(tmpdir(), "mokun-verify-camera-"));
+    scratch = await makeHostStagingDir("verify-camera-");
     const clipFile = path.join(scratch, "camera.mjpeg");
     await writeFile(clipFile, clip);
     return {
