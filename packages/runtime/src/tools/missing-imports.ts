@@ -55,8 +55,7 @@ function bindPattern(target: Node | null, bound: Set<string>): void {
     return;
   }
   if (!PATTERNS.has(target.type)) return;
-  const inner =
-    target.childForFieldName("left") ?? (target.childForFieldName("value") as Node | null);
+  const inner = target.childForFieldName("left") ?? target.childForFieldName("value");
   if (inner) return bindPattern(inner, bound);
   for (const child of target.namedChildren) bindPattern(child, bound);
 }
