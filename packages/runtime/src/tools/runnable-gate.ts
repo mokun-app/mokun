@@ -13,7 +13,12 @@ import {
 import { buildDeadline, runCommandDetailed } from "./stack-bootstrap/run-command.js";
 import type { ProjectVerifyCheck } from "./project-verify-static-checks.js";
 import { truncateTrimmed } from "../utils/text-utils.js";
-import { declaresPackageDependencies, readPackageJsonShape } from "./project-tooling-probe.js";
+import { needsInstalledPackages } from "./node-modules-need.js";
+import {
+  declaresPackageDependencies,
+  readPackageJsonShape,
+  type PackageJsonShape
+} from "./project-tooling-probe.js";
 
 const OUTPUT_MAX_CHARS = 1_500;
 
@@ -137,6 +142,35 @@ async function discoverRunnableRoots(
   return { roots: [...roots], truncated };
 }
 
+/** Installed, not needed (`node-modules-need.ts`), or missing. */
+async function dependenciesInstalledCheck(
+  workspaceRoot: string,
+  dependencyBoundary: string,
+  pkg: PackageJsonShape
+): Promise<ProjectVerifyCheck> {
+  const check = "dependencies-installed";
+  if (findNodeModulesRoot(workspaceRoot, dependencyBoundary) !== null) {
+    return { check, success: true, output: "node_modules present." };
+  }
+  if (!(await needsInstalledPackages(workspaceRoot, pkg))) {
+    return {
+      check,
+      success: true,
+      skipped: true,
+      skipReason: "nothing loads the declared dependencies from node_modules",
+      notApplicable: true,
+      output:
+        "node_modules missing, and not needed: no script or source of this package resolves a declared dependency from it."
+    };
+  }
+  return {
+    check,
+    success: false,
+    output:
+      "node_modules missing — run npm ci (with lockfile) or npm install before declaring done."
+  };
+}
+
 async function runNodeRunnableChecks(
   workspaceRoot: string,
   dependencyBoundary = workspaceRoot,
@@ -158,15 +192,7 @@ async function runNodeRunnableChecks(
         output: "No dependencies declared — skipped node_modules requirement."
       });
     } else {
-      const nodeModulesRoot = findNodeModulesRoot(workspaceRoot, dependencyBoundary);
-      const nodeModules = nodeModulesRoot !== null;
-      checks.push({
-        check: "dependencies-installed",
-        success: nodeModules,
-        output: nodeModules
-          ? "node_modules present."
-          : "node_modules missing — run npm ci (with lockfile) or npm install before declaring done."
-      });
+      checks.push(await dependenciesInstalledCheck(workspaceRoot, dependencyBoundary, pkg!));
     }
   }
 

@@ -39,6 +39,11 @@ async function repo(withEntries: boolean) {
   git(root, "init", "-q");
   write(root, "package.json", manifest);
   write(root, "src/util.ts", "export const util = 1;\n");
+  write(
+    root,
+    "src/label.tsx",
+    'import { createElement } from "react";\nexport { createElement };\n'
+  );
   if (withEntries) {
     write(root, "src/main.tsx", "export {};\n");
     write(root, "src/App.tsx", "export {};\n");
