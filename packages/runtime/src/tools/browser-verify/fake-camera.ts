@@ -32,6 +32,11 @@ export interface FakeCamera {
 }
 
 const FAKE_DEVICE = "--use-fake-device-for-media-stream";
+/**
+ * A verify browser without a `camera`: it has none at all. Otherwise a page
+ * would see whether the user's machine has one and fail differently for it.
+ */
+export const NO_CAMERA_LAUNCH_ARGS: readonly string[] = [`${FAKE_DEVICE}=device-count=0`];
 /** Headless Chromium has no permission prompt: this answers it, with yes or with no. */
 const ANSWER_YES = "--use-fake-ui-for-media-stream";
 const ANSWER_NO = `${ANSWER_YES}=deny`;

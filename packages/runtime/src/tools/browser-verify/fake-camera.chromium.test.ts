@@ -111,7 +111,7 @@ describe.skipIf(!chromiumAvailable())("the camera of a verify page", () => {
   it("has a test pattern, a refusal, and no camera by default", async () => {
     expect(String(answers(await verify(root, "test_pattern"))[0])).toMatch(/^on \d+x\d+$/);
     expect(answers(await verify(root, "denied"))[0]).toBe("NotAllowedError");
-    expect(answers(await verify(root))[0]).toMatch(/^Not(?:Found|Allowed)Error$/);
+    expect(answers(await verify(root))[0]).toBe("NotFoundError");
   }, 60_000);
 
   it("leaves no clip behind", async () => {

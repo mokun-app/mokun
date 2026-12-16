@@ -175,7 +175,7 @@ export async function acquireVerifyBrowser(
   playwright: PlaywrightModule,
   url: string,
   warmKey: string | undefined,
-  launchArgs: readonly string[] = []
+  launchArgs: readonly string[]
 ): Promise<AcquiredBrowser> {
   reportToolProgress({ activity: phrase("progress.starting_browser") });
   if (warmKey) {

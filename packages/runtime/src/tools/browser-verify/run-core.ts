@@ -7,6 +7,7 @@
 
 import { describeVerifyFailure, markPostClick } from "./verify-failure.js";
 import { runEvaluateItems, type BrowserVerifyPage } from "./evaluate.js";
+import { NO_CAMERA_LAUNCH_ARGS } from "./fake-camera.js";
 import {
   detectCanvasApp,
   runCanvasPointerProbe,
@@ -289,7 +290,7 @@ export async function runBrowserVerifyCore(
       playwright,
       urlCheck.url,
       warmKey,
-      options.camera?.launchArgs
+      options.camera?.launchArgs ?? NO_CAMERA_LAUNCH_ARGS
     );
     if (!acquired.ok) return acquired.result;
     ({ browser, fromPool } = acquired);
