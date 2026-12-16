@@ -8,12 +8,8 @@ import type {
   PermissionAskPreflightInput
 } from "./permission-ask-types.js";
 import type { PermissionRememberRule } from "./permission-ask-types.js";
-import {
-  gitRememberRule,
-  parseWideningRule,
-  sessionEscalationRule,
-  shellStartDirectory
-} from "../permissions/session-shell-grants.js";
+import { sessionEscalationRule, shellStartDirectory } from "../permissions/session-shell-grants.js";
+import { gitRememberRule, parseWideningRule } from "../permissions/session-shell-rules.js";
 import { suggestShellCommandAllowPrefixes } from "../tools/shell-allow-prefix-policy.js";
 import type { classifyWorkspaceShellFileAccess } from "../tools/shell-file-access.js";
 import { splitShellCommandDisplaySteps } from "../tools/shell-command-segments.js";

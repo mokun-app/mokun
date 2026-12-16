@@ -3,8 +3,6 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 import {
-  inSandboxSwitchNote,
-  withInSandboxSwitch,
   deniedRepositoryFolder,
   deniedResourceOf,
   isSeatbeltDenialLine,
@@ -13,6 +11,7 @@ import {
   storePlaceholderNote,
   WITHHELD_LAUNCH_REFUSAL
 } from "./denial-signatures.js";
+import { inSandboxSwitchNote, withInSandboxSwitch } from "./in-sandbox-switches.js";
 import type { ShellContainment } from "./types.js";
 
 const seatbelt = (offline: boolean): ShellContainment => ({ helper: "sandbox-exec", offline });

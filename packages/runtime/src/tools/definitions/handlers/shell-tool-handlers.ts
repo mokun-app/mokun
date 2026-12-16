@@ -40,7 +40,7 @@ import { modelShellText, readModelShellWindow } from "./shell/terminal-text.js";
 import { shellOutputTotalChars } from "./shell/shell-output-window.js";
 import { waitForShellChange } from "./shell/shell-output-wait.js";
 import { resolveShellTaskHandlerName } from "../../shell-task-actions.js";
-import { inSandboxSwitchNote } from "../../shell-sandbox/denial-signatures.js";
+import { inSandboxSwitchNote } from "../../shell-sandbox/in-sandbox-switches.js";
 import type { SandboxWideningStore } from "../../shell-sandbox/types.js";
 import {
   inContextDocuments,

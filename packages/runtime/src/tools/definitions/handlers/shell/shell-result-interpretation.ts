@@ -3,7 +3,6 @@ import { parseShell } from "../../../shell-parse.js";
 import { truncate } from "../../../../utils/text-utils.js";
 import { commandLineWords, commandOf } from "../../../shell-safety-commands.js";
 import {
-  inSandboxSwitchNote,
   refusedHostsHint,
   sandboxDenialFacts,
   isSeatbeltDenialLine,
@@ -11,6 +10,7 @@ import {
   showsSandboxDenial,
   storePlaceholderNote
 } from "../../../shell-sandbox/denial-signatures.js";
+import { inSandboxSwitchNote } from "../../../shell-sandbox/in-sandbox-switches.js";
 import type {
   ReadOnlyDocument,
   SandboxWidening,

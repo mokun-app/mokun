@@ -13,7 +13,8 @@ import type {
   PermissionAskPreflightInput
 } from "./permission-ask-types.js";
 import { findConsentBearingWrite } from "./policy/path-boundary-policy.js";
-import { gitGrantCovers, shellStartDirectory } from "../permissions/session-shell-grants.js";
+import { shellStartDirectory } from "../permissions/session-shell-grants.js";
+import { gitGrantCovers } from "../permissions/session-shell-rules.js";
 import { classifyWorkspaceShellFileAccess } from "../tools/shell-file-access.js";
 import { resolveShellTaskHandlerName } from "../tools/shell-task-actions.js";
 import { isRunningTaskUnsandboxed } from "../tools/definitions/handlers/shell/shell-task-manager.js";

@@ -23,6 +23,7 @@ import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { grantableCredentialFile } from "./credential-deny.js";
 import { holdsGitRepository } from "./git-protected-paths.js";
 import { segmentCommandWord, splitShellCommandSegments } from "../shell-command-segments.js";
+import { SWIFT_IN_SANDBOX_FLAG } from "./in-sandbox-switches.js";
 import type { OsSandboxHelper } from "./os-sandbox-readiness.js";
 import { windowsLoopbackClosed } from "./windows-sandbox.js";
 import type { ReadOnlyDocument, SandboxWidening, ShellContainment } from "./types.js";
@@ -85,78 +86,6 @@ const ABORTED_PROCESS = /\bSIGABRT\b|\bAbort trap: 6\b/;
  */
 function showsChildLaunchCrash(output: string): boolean {
   return ABORTED_PROCESS.test(output) && APP_BUNDLE_EXECUTABLE.test(output);
-}
-
-interface InSandboxSwitch {
-  flag: string;
-  subcommands: readonly string[];
-  /** The argv already carries a switch of this kind (the harness adds none then). */
-  has: (args: readonly string[]) => boolean;
-  /** Said up front to a contained command that lacks the switch: it hangs instead of failing. */
-  silentHang?: (args: readonly string[]) => string | undefined;
-}
-
-const MSBUILD_NODE_SWITCH = /^(?:-{1,2}|\/)(?:m|maxcpucount)(?::(\d+))?$/i;
-
-/**
- * Programs that need a switch of their own inside this Seatbelt sandbox.
- * SwiftPM starts a sandbox of its own, which cannot nest (it fails at once).
- * MSBuild hands a parallel build to worker nodes over sockets it creates in
- * `/tmp`; the sandbox keeps `/tmp` sockets closed (connecting there would
- * also reach nodes started outside it), so the build waits on its nodes
- * until it is killed, without one line of output. One node needs no socket.
- */
-const IN_SANDBOX_SWITCHES: Readonly<Record<string, InSandboxSwitch>> = {
-  swift: {
-    flag: "--disable-sandbox",
-    subcommands: ["build", "test", "run", "package"],
-    has: (args) => args.includes("--disable-sandbox")
-  },
-  dotnet: {
-    flag: "-m:1",
-    subcommands: ["build", "test", "run", "pack", "publish", "msbuild"],
-    has: (args) => args.some((arg) => MSBUILD_NODE_SWITCH.test(arg)),
-    silentHang: (args) =>
-      args.some((arg) => MSBUILD_NODE_SWITCH.exec(arg)?.[1] === "1")
-        ? undefined
-        : "In this sandbox `dotnet` needs `-m:1`: MSBuild's worker nodes talk over sockets in /tmp, which the sandbox keeps closed, so without it the build waits on them until it is killed, printing nothing. Pass `-m:1` (one node, no socket); no escalate needed."
-  }
-};
-
-/**
- * `argv` with the program's own switch for running inside Seatbelt, for a
- * command the harness itself runs there (a verify build, the Done gate's test
- * run): without it the program fails before it starts or hangs.
- */
-export function withInSandboxSwitch(argv: readonly string[]): string[] {
-  const [program, subcommand, ...rest] = argv;
-  const entry = program ? IN_SANDBOX_SWITCHES[path.basename(program)] : undefined;
-  if (!entry || !subcommand || !entry.subcommands.includes(subcommand)) return [...argv];
-  if (entry.has(rest)) return [...argv];
-  return [program!, subcommand, entry.flag, ...rest];
-}
-
-/**
- * The note for a contained shell command whose program hangs in Seatbelt
- * without its switch; "" when no segment of `command` is one.
- */
-export function inSandboxSwitchNote(
-  helper: OsSandboxHelper | undefined,
-  command: string | undefined
-): string {
-  if (helper !== "sandbox-exec" || !command) return "";
-  for (const segment of splitShellCommandSegments(command)) {
-    const program = segmentCommandWord(segment);
-    const entry = IN_SANDBOX_SWITCHES[program];
-    if (!entry?.silentHang) continue;
-    const words = segment.trim().split(/\s+/);
-    const at = words.findIndex((word) => path.basename(word).toLowerCase() === program);
-    const args = words.slice(at + 1);
-    if (at < 0 || !entry.subcommands.includes(args[0] ?? "")) continue;
-    const note = entry.silentHang(args.slice(1));
-    if (note) return note;
-  }
-  return "";
 }
 
 /** A plain `permission denied` (docker socket, Java-style clients) and Node's `connect EPERM` on a denied port. */
@@ -607,8 +536,7 @@ function nestedSandboxNote(
   output: string | undefined
 ): string {
   if (helper !== "sandbox-exec" || !output || !NESTED_SANDBOX_DENIAL.test(output)) return "";
-  const swift = IN_SANDBOX_SWITCHES.swift!;
-  return `The program tried to start its own macOS sandbox, which cannot run inside this one; no escalate needed: run it again with its switch for that (SwiftPM: \`swift build ${swift.flag}\`, the same for \`swift test\` and \`swift run\`). The shell stays contained. `;
+  return `The program tried to start its own macOS sandbox, which cannot run inside this one; no escalate needed: run it again with its switch for that (SwiftPM: \`swift build ${SWIFT_IN_SANDBOX_FLAG}\`, the same for \`swift test\` and \`swift run\`). The shell stays contained. `;
 }
 
 /**

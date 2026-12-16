@@ -5,7 +5,8 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { loadProjectSandboxGrants, saveProjectSandboxGrants } from "./project-sandbox-grants.js";
-import { createSessionShellGrants, wideningRule } from "./session-shell-grants.js";
+import { createSessionShellGrants } from "./session-shell-grants.js";
+import { wideningRule } from "./session-shell-rules.js";
 
 function project() {
   const configDir = makeTempDirSync("mokun-sandbox-grants-config-");

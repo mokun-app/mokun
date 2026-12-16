@@ -22,9 +22,9 @@ import { resolveDeferredExecutionPaths } from "../tools/shell-sandbox/cache-path
 import { resolvePermissionAskPreflight } from "./permission-ask-policy.js";
 import {
   createSessionShellGrants,
-  wideningRule,
   type SessionShellGrants
 } from "../permissions/session-shell-grants.js";
+import { wideningRule } from "../permissions/session-shell-rules.js";
 
 const toolCall = {
   id: "call-1",

@@ -12,7 +12,8 @@ import {
   systemSpelledTempPath
 } from "./cache-paths.js";
 import { credentialStoreStandInEnv } from "./credential-stores.js";
-import { WITHHELD_LAUNCH_REFUSAL, withInSandboxSwitch } from "./denial-signatures.js";
+import { WITHHELD_LAUNCH_REFUSAL } from "./denial-signatures.js";
+import { withInSandboxSwitch } from "./in-sandbox-switches.js";
 import { quotePosixShellArg } from "./linux-bwrap.js";
 import { sandboxProtectedLoopbackPorts } from "./network-policy.js";
 import { buildSeatbeltProfile } from "./profile-generator.js";

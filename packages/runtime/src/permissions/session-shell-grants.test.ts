@@ -7,18 +7,20 @@ import {
   chatShellSandboxClosed,
   createSessionShellGrants,
   escalationGrantCovers,
+  sessionEscalationRule,
+  downgradedEscalation,
+  widenedRunNote
+} from "./session-shell-grants.js";
+import {
   gitGrantKey,
   parseSessionGitRule,
   parseSessionShellRule,
-  sessionEscalationRule,
   sessionGitRule,
   parseWideningRule,
-  downgradedEscalation,
   wideningRule,
   sessionShellLabel,
-  sessionShellRule,
-  widenedRunNote
-} from "./session-shell-grants.js";
+  sessionShellRule
+} from "./session-shell-rules.js";
 
 describe("sessionShellRule", () => {
   it("labels programs only and keeps the full prefixes in the rule", () => {
