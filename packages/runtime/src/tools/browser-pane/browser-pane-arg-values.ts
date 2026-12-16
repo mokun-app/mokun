@@ -149,7 +149,7 @@ export function emulationFromArgs(args: Record<string, unknown>): ArgReading<Bro
   if (unusable || Object.keys(emulation).length === 0) {
     return {
       problem:
-        "viewport needs a preset (mobile, tablet, desktop), width and height, or color_scheme (light, dark)."
+        "viewport needs a preset (mobile, tablet, desktop, fit), width and height, or color_scheme (light, dark)."
     };
   }
   return { value: emulation };

@@ -3,7 +3,7 @@
  * against real Chromium: what the page itself sees (media queries, touch,
  * user agent), that the override outlives navigations and pane resizes, that
  * screenshots, frame metadata and click coordinates follow the emulated CSS
- * viewport, and that `desktop` hands the pane's size back. The page is invented.
+ * viewport, and that `fit` hands the pane's size back. The page is invented.
  */
 
 import { createServer, type Server } from "node:http";
@@ -177,17 +177,17 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       expect(pixels.width).toBeGreaterThanOrEqual(frame.width);
       expect(Math.abs(pixels.height / pixels.width - 812 / 375)).toBeLessThan(0.01);
 
-      await shop.interactions.emulate({ preset: "desktop" });
+      await shop.interactions.emulate({ preset: "fit" });
       await frameAt(shop, 900, 700);
     }, 40_000);
 
-    it("resets to the pane with desktop and takes a custom size on the desktop engine", async () => {
+    it("resets to the pane with fit and takes a custom size on the desktop engine", async () => {
       if (!(await loadPlaywrightModule())) return;
       const { host: shop } = await openShop();
       await shop.interactions.emulate({ preset: "tablet", colorScheme: "dark" });
       expect(await probe(shop)).toMatchObject({ width: 768, height: 1024, coarse: true });
 
-      const reset = await shop.interactions.emulate({ preset: "desktop" });
+      const reset = await shop.interactions.emulate({ preset: "fit" });
       expect(reset.detail).toBe("Viewport 900x700 (follows the pane).");
       const back = await probe(shop);
       expect(back).toMatchObject({ width: 900, height: 700, touchPoints: 0, coarse: false });
@@ -195,6 +195,12 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       expect(back.userAgent).not.toContain("Pixel");
       expect(shop.state()?.emulation).toBeUndefined();
       expect(shop.state()?.viewport).toEqual({ width: 900, height: 700 });
+
+      // Wider than the pane: the page really lays out at desktop width, and clicks still land.
+      const desktop = await shop.interactions.emulate({ preset: "desktop" });
+      expect(desktop.detail).toBe("Viewport 1280x800.");
+      expect(await probe(shop)).toMatchObject({ width: 1280, height: 800, coarse: false });
+      await frameAt(shop, 1280, 800);
 
       expect((await shop.interactions.emulate({ width: 500, height: 420 })).ok).toBe(true);
       expect(await probe(shop)).toMatchObject({ width: 500, height: 420, coarse: false });

@@ -26,25 +26,25 @@ const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   default: {
     "intent-off": {
       count: 59,
-      bytes: 80410,
-      hash: "32685fa5e91d4932894cd3719e4611131e224b0a5c7ffb8d541eefa7ad54a605"
+      bytes: 80416,
+      hash: "3af592138f9878e6f84b39616c7e87074b0d73917bca66e9be16f6d69745bfdf"
     },
     "intent-on": {
       count: 59,
-      bytes: 81684,
-      hash: "838aedbbddc8f14b7375ccc6271754fae86ab8c2c3a1576ae6380c3d65f07867"
+      bytes: 81690,
+      hash: "d1d1730fcd721a5d4b34ba1a7f9e9511c05b5c7a90ce5327edcc493d06a85fbe"
     }
   },
   project: {
     "intent-off": {
       count: 61,
-      bytes: 81567,
-      hash: "d5463e00283c25257638cfd2944d55a067745583b9d0ec259a75bc896f7a0554"
+      bytes: 81573,
+      hash: "7b3a41f58c317ff2adf2eec4a057ad19436b456b6ae5386dc62439ff2509b220"
     },
     "intent-on": {
       count: 61,
-      bytes: 82885,
-      hash: "44db556689ca7b29effc1a8bd3530e90579f0e59e011fd2f79086aeeb8024518"
+      bytes: 82891,
+      hash: "0951e4d06cc448116053614c9e459d9388bf35d6fe7fe20eecbb190e7d6893ca"
     }
   },
 
@@ -111,13 +111,13 @@ const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   "design-design_system": {
     "intent-off": {
       count: 30,
-      bytes: 39701,
-      hash: "018fbce80fa5ad4c114a89d478d0dfcefd146eeac8fae5e6bf3d68e8f1686a34"
+      bytes: 39707,
+      hash: "9a915471cf20ab1202b96146413f3a287596ad2274d57b81897d9f10c750f183"
     },
     "intent-on": {
       count: 30,
-      bytes: 40338,
-      hash: "b1214565f3a9d0fd607f92616ba91502a7f3cdf985dfb0eee0039f9131ce8496"
+      bytes: 40344,
+      hash: "9616c82cee8cc622ae3fc6db0adda8bea9f3bff58f2204ad9630997b41eb7b0c"
     }
   },
   "design-research": {
@@ -135,13 +135,13 @@ const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   "design-auto": {
     "intent-off": {
       count: 32,
-      bytes: 44083,
-      hash: "ff2905bf3c1543a6bdc81ee40429c514af3c4eb481509ec0bec2ec2e96517827"
+      bytes: 44089,
+      hash: "e799b6ad7b43cf58d8c5dc35063fb2ab53dde7a82d2277b5fd2595298b5760a5"
     },
     "intent-on": {
       count: 32,
-      bytes: 44764,
-      hash: "0033f5beee21762204b55ae69e11917f7b5ecf3bf88981182bceef5f27be7fb4"
+      bytes: 44770,
+      hash: "14d29f80e338483f0772442872be8f12a65a27b739c5ccbb25394cae0c78e081"
     }
   }
 };

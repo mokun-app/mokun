@@ -53,7 +53,7 @@ export const BROWSER_PANE_DEVELOPER_ACTIONS: readonly BrowserPaneToolAction[] = 
 /** Where a `browser` call runs: the pane beside the chat, or the user's own Chrome through the Mokun extension. */
 export const BROWSER_PANE_ENGINES = ["pane", "chrome"] as const;
 
-export const BROWSER_PANE_VIEWPORT_PRESETS = ["mobile", "tablet", "desktop"] as const;
+export const BROWSER_PANE_VIEWPORT_PRESETS = ["mobile", "tablet", "desktop", "fit"] as const;
 export const BROWSER_PANE_COLOR_SCHEMES = ["light", "dark"] as const;
 export const BROWSER_PANE_CLICK_BUTTONS = ["left", "right", "middle"] as const;
 

@@ -64,10 +64,10 @@ export class BrowserPaneInteractions {
     return this.host.act((_page, session) => emulateViewport(session, options));
   }
 
-  /** The user's reset: no agent caption, same result as the agent's `desktop`. */
+  /** The user's reset: no agent caption, same result as the agent's `fit`. */
   reset(): Promise<BrowserPaneActionResult> {
     return this.host.act(async (_page, session) => {
-      const outcome = await emulateViewport(session, { preset: "desktop" });
+      const outcome = await emulateViewport(session, { preset: "fit" });
       delete outcome.label;
       return outcome;
     });

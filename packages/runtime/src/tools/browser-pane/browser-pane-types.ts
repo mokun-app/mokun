@@ -228,9 +228,9 @@ export interface BrowserPaneAgentIntent {
   tabId?: string;
 }
 
-/** A device / appearance the page is shown in (`viewport` action); `desktop` returns to the pane's own size. */
+/** A device / appearance the page is shown in (`viewport` action); `fit` returns to the pane's own size. */
 export interface BrowserPaneEmulation {
-  preset?: "mobile" | "tablet" | "desktop";
+  preset?: "mobile" | "tablet" | "desktop" | "fit";
   width?: number;
   height?: number;
   colorScheme?: "light" | "dark";

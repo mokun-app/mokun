@@ -19,8 +19,10 @@
  *     preset resize that device.
  *   - `width` + `height` alone = a custom CSS-px viewport; a tab already shown as
  *     mobile / tablet keeps that device and is only resized.
- *   - `preset: "desktop"` removes the device and the color scheme and returns to
- *     the pane's own size; a `colorScheme` given with it still applies.
+ *   - `preset: "desktop"` = 1280x800 (the Design preview's desktop) without
+ *     touch, however narrow the pane is.
+ *   - `preset: "fit"` removes the device and the color scheme and returns to the
+ *     pane's own size; a `colorScheme` given with it still applies.
  *   - `colorScheme` alone sets `prefers-color-scheme` and leaves the size.
  * - Sizes outside the allowed side range are refused, never clamped.
  * - Agent clicks and the user's pane input keep working in the emulated CSS px
@@ -39,6 +41,7 @@
  */
 
 import type { CDPSession, Page } from "playwright";
+import { DESIGN_DEVICE_PRESETS } from "../../design/design-devices.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PaneActionOutcome } from "./browser-pane-actions.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
@@ -94,13 +97,20 @@ export function resolveEmulation(
     const problem = sizeProblem(options.width!, options.height!);
     if (problem) return { ok: false, error: problem };
   }
-  const resets = options.preset === "desktop";
+  const resets = options.preset === "fit";
   const scheme = resets ? options.colorScheme : (options.colorScheme ?? current?.colorScheme);
   let device: Pick<BrowserPaneEmulationStatus, "device" | "width" | "height"> | undefined;
   if (options.preset === "mobile" || options.preset === "tablet") {
     const preset = PRESET_VIEWPORTS[options.preset];
     device = {
       device: options.preset,
+      width: sized ? Math.round(options.width!) : preset.width,
+      height: sized ? Math.round(options.height!) : preset.height
+    };
+  } else if (options.preset === "desktop") {
+    const preset = DESIGN_DEVICE_PRESETS.desktop;
+    device = {
+      device: "custom",
       width: sized ? Math.round(options.width!) : preset.width,
       height: sized ? Math.round(options.height!) : preset.height
     };

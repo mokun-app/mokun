@@ -70,7 +70,7 @@ describe("BrowserPaneInteractions", () => {
 });
 
 describe("BrowserPaneInteractions.reset", () => {
-  it("resets as the user: the desktop preset, and no agent caption for it", async () => {
+  it("resets as the user: the fit preset, and no agent caption for it", async () => {
     modules.emulateViewport.mockResolvedValueOnce({
       ok: true,
       label: "Reset the viewport",
@@ -85,7 +85,7 @@ describe("BrowserPaneInteractions.reset", () => {
     );
     const reset = await new BrowserPaneInteractions({ act, session: () => session }).reset();
     expect(reset).toBe(done);
-    expect(modules.emulateViewport).toHaveBeenCalledWith(session, { preset: "desktop" });
+    expect(modules.emulateViewport).toHaveBeenCalledWith(session, { preset: "fit" });
     expect(outcomes).toEqual([{ ok: true, detail: "Viewport 900x600 (follows the pane)." }]);
   });
 });
@@ -98,7 +98,7 @@ describe("BrowserPaneHost.interactions without a page", () => {
     expect(hovered.error).toMatch(/No page is open/);
     expect((await host.interactions.drag({ ref: "e1" }, { ref: "e2" })).ok).toBe(false);
     expect((await host.interactions.setValue({ ref: "e1" }, true)).ok).toBe(false);
-    expect((await host.interactions.emulate({ preset: "desktop" })).ok).toBe(false);
+    expect((await host.interactions.emulate({ preset: "fit" })).ok).toBe(false);
     await expect(host.interactions.find({ target: { text: "x" } })).rejects.toThrow(
       /No page is open/
     );

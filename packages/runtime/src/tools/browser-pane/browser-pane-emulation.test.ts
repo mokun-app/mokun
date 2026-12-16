@@ -73,9 +73,23 @@ describe("resolveEmulation", () => {
     expect(resolved(undefined, { colorScheme: "dark" })).toEqual({ colorScheme: "dark" });
   });
 
-  it("resets to nothing with desktop, which keeps only a scheme given with it", () => {
-    expect(resolved(mobile, { preset: "desktop" })).toBeUndefined();
-    expect(resolved(mobile, { preset: "desktop", colorScheme: "light" })).toEqual({
+  it("shows a desktop-sized page without touch, whatever the pane or the device before was", () => {
+    expect(resolved(undefined, { preset: "desktop" })).toEqual({
+      device: "custom",
+      width: 1280,
+      height: 800
+    });
+    expect(resolved(mobile, { preset: "desktop", width: 1440, height: 900 })).toEqual({
+      device: "custom",
+      width: 1440,
+      height: 900,
+      colorScheme: "dark"
+    });
+  });
+
+  it("resets to nothing with fit, which keeps only a scheme given with it", () => {
+    expect(resolved(mobile, { preset: "fit" })).toBeUndefined();
+    expect(resolved(mobile, { preset: "fit", colorScheme: "light" })).toEqual({
       colorScheme: "light"
     });
   });
@@ -223,7 +237,7 @@ describe("emulateViewport", () => {
 
   it("answers a reset with the pane's own size", async () => {
     const { session, setEmulation } = sessionAt(mobile);
-    const outcome = await emulateViewport(session, { preset: "desktop" });
+    const outcome = await emulateViewport(session, { preset: "fit" });
     expect(setEmulation).toHaveBeenCalledWith(undefined);
     expect(outcome.detail).toBe("Viewport 1000x600 (follows the pane).");
   });
