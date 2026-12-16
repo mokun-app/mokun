@@ -7,14 +7,12 @@
  * A picture becomes a short looping clip that holds still, then moves sideways,
  * up and down, and closer, which is what a tracking page needs to be checked.
  */
-import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { ensureProjectStateDir } from "../../project-state/project-state-dir.js";
-import { writeFileAtomic } from "../../utils/atomic-write.js";
-import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
+import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { workspaceScanPath } from "../workspace-scan-utils.js";
 
 /** Named cameras; any other value is the workspace path of a picture. */
@@ -25,10 +23,12 @@ export interface FakeCamera {
   launchArgs: readonly string[];
   /** Whether the page's request is allowed; false answers it like a user who says no. */
   granted: boolean;
-  /** Tells browsers with different cameras apart in the warm pool. */
-  id: string;
+  /** Where the warm pool keeps browsers with this camera; absent = the run starts and closes its own. */
+  poolId?: string;
   /** What the page was shown, for the result. */
   shows: string;
+  /** Removes what the camera left on disk; call it when the run is over. */
+  dispose?: () => Promise<void>;
 }
 
 const FAKE_DEVICE = "--use-fake-device-for-media-stream";
@@ -44,9 +44,6 @@ const FRAME = { width: 640, height: 480 }; // @provenance design
 const SCENE = { width: 1600, height: 1200, pictureWidth: 1000, pictureHeight: 750 };
 /** Frames rendered at once; each is a few milliseconds of native work. @provenance design */
 const FRAME_BATCH = 16;
-/** Part of the state entry's name, so a changed motion is not answered from an old clip. */
-const CLIP_REVISION = 1;
-
 const CLIP_STORY =
   "8 s loop from the moment the page starts the camera: 0-2 s still, 2-4 s sideways, 4-6 s up and down, 6-8 s closer and back";
 
@@ -106,27 +103,10 @@ async function renderClip(picture: Buffer): Promise<Buffer> {
   return Buffer.concat(frames);
 }
 
-/** Clips (about 10 MB each) a project keeps; a warm browser may still be reading the latest ones. @provenance cap */
-const KEPT_CLIPS = 4;
-
-async function dropOldClips(dir: string): Promise<void> {
-  try {
-    const clips = await Promise.all(
-      (await readdir(dir)).map(async (name) => {
-        const file = path.join(dir, name);
-        return { file, at: (await stat(file)).mtimeMs };
-      })
-    );
-    clips.sort((a, b) => b.at - a.at);
-    await Promise.all(clips.slice(KEPT_CLIPS).map(({ file }) => rm(file, { force: true })));
-  } catch (error) {
-    noteSuppressedError("fake-camera.dropOldClips", error, "best-effort");
-  }
-}
-
 /**
  * The camera a `camera` argument names, or why there is none. A picture's clip
- * is rendered once per content and kept in the project's state folder.
+ * lives in a private temp folder for this one run: what the user showed the
+ * page is kept nowhere.
  */
 export async function prepareFakeCamera(
   workspaceRoot: string,
@@ -135,13 +115,13 @@ export async function prepareFakeCamera(
   if (value === "test_pattern") {
     return {
       ok: true,
-      camera: { launchArgs: [FAKE_DEVICE, ANSWER_YES], granted: true, id: value, shows: value }
+      camera: { launchArgs: [FAKE_DEVICE, ANSWER_YES], granted: true, poolId: value, shows: value }
     };
   }
   if (value === "denied") {
     return {
       ok: true,
-      camera: { launchArgs: [FAKE_DEVICE, ANSWER_NO], granted: false, id: value, shows: value }
+      camera: { launchArgs: [FAKE_DEVICE, ANSWER_NO], granted: false, poolId: value, shows: value }
     };
   }
   const file = workspaceScanPath(workspaceRoot, value);
@@ -151,26 +131,26 @@ export async function prepareFakeCamera(
       error: `camera must be ${NAMED_CAMERAS.join(", ")} or the path of a picture in the workspace (got ${JSON.stringify(value)}).`
     };
   }
+  let scratch: string | undefined;
+  const dispose = async (): Promise<void> => {
+    if (scratch) await rm(scratch, { recursive: true, force: true });
+  };
   try {
-    const picture = await readFile(file);
-    const hash = createHash("sha256").update(picture).digest("hex").slice(0, 16);
-    const dir = path.join(ensureProjectStateDir(workspaceRoot), "verify-camera");
-    const clip = path.join(dir, `${hash}-v${CLIP_REVISION}.mjpeg`);
-    if (!existsSync(clip)) {
-      await mkdir(dir, { recursive: true });
-      writeFileAtomic(clip, await renderClip(picture), { durable: false });
-      await dropOldClips(dir);
-    }
+    const clip = await renderClip(await readFile(file));
+    scratch = await mkdtemp(path.join(tmpdir(), "mokun-verify-camera-"));
+    const clipFile = path.join(scratch, "camera.mjpeg");
+    await writeFile(clipFile, clip);
     return {
       ok: true,
       camera: {
-        launchArgs: [FAKE_DEVICE, ANSWER_YES, `--use-file-for-fake-video-capture=${clip}`],
+        launchArgs: [FAKE_DEVICE, ANSWER_YES, `--use-file-for-fake-video-capture=${clipFile}`],
         granted: true,
-        id: hash,
-        shows: `${value}: ${CLIP_STORY}`
+        shows: `${value}: ${CLIP_STORY}`,
+        dispose
       }
     };
   } catch (error) {
+    await dispose();
     return {
       ok: false,
       error: `camera: ${JSON.stringify(value)} could not be read as a picture (${unknownErrorMessage(error)}).`

@@ -66,7 +66,7 @@ const SESSION_ROOT = [
 const PURGED_WITH_CHAT = ["chat-generated-images.ts"];
 
 /** Writes into a private temp folder that the same call removes in its `finally`: nothing outlives the call. */
-const CALL_SCRATCH = ["document/transcribe-whisper.ts"];
+const CALL_SCRATCH = ["browser-verify/fake-camera.ts", "document/transcribe-whisper.ts"];
 
 /** Host settings or tool setup: no query, page or message of a chat. Durable tools are refused in incognito by `durable-effects.ts`. */
 const NO_CHAT_CONTENT = [

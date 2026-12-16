@@ -261,7 +261,7 @@ export async function workspaceBrowserVerifyFromArgs(
   const slideArg = Number(args.slide);
   const deckSlide = Number.isInteger(slideArg) && slideArg >= 1 ? slideArg : undefined;
   const allowRelaxedConsole = mode === "inspect" && args.no_console_errors === false;
-  return workspaceBrowserVerify({
+  const run = workspaceBrowserVerify({
     workspaceRoot,
     ...(visionDeps?.grantRoots?.length ? { grantRoots: visionDeps.grantRoots } : {}),
     ...(typeof args.url === "string" ? { url: args.url } : {}),
@@ -296,4 +296,9 @@ export async function workspaceBrowserVerifyFromArgs(
     ...(visionDeps?.visionAvailable === false ? { visionAvailable: false } : {}),
     ...(visionDeps?.paneState ? { paneState: visionDeps.paneState } : {})
   });
+  try {
+    return await run;
+  } finally {
+    await camera?.camera.dispose?.();
+  }
 }

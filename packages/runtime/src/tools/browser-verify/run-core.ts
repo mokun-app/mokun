@@ -243,6 +243,13 @@ function failedRunResult(
   };
 }
 
+/** The warm browser this run may share. A browser keeps the camera it was started with, so each camera has its own. */
+function warmPoolKey(options: BrowserVerifyRunOptions): string | undefined {
+  const key = options.warmKey?.trim() || undefined;
+  if (!key || !options.camera) return key;
+  return options.camera.poolId ? `${key}::camera:${options.camera.poolId}` : undefined;
+}
+
 export async function runBrowserVerifyCore(
   options: BrowserVerifyRunOptions,
   onBrowser?: (browser: Awaited<ReturnType<PlaywrightModule["chromium"]["launch"]>>) => void
@@ -271,9 +278,7 @@ export async function runBrowserVerifyCore(
 
   const { navigation, timeoutMs, waitAfterLoadMs } = verifyTimeouts(options);
   const capture = createPageCapture();
-  const pool = options.warmKey?.trim() || undefined;
-  // A browser keeps the camera it was started with.
-  const warmKey = pool && options.camera ? `${pool}::camera:${options.camera.id}` : pool;
+  const warmKey = warmPoolKey(options);
   let browser: Awaited<ReturnType<PlaywrightModule["chromium"]["launch"]>> | undefined;
   let context: BrowserContext | undefined;
   let fromPool = false;

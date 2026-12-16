@@ -9,7 +9,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { workspaceBrowserVerifyFromArgs } from "../workspace-browser-verify.js";
-import { cameraWindow } from "./fake-camera.js";
+import { cameraWindow, prepareFakeCamera } from "./fake-camera.js";
 import { resetBrowserVerifyLoopTrackers } from "./verify-loop-trackers.js";
 import { disposeAllWarmBrowsers } from "./warm-session.js";
 
@@ -113,6 +113,15 @@ describe.skipIf(!chromiumAvailable())("the camera of a verify page", () => {
     expect(answers(await verify(root, "denied"))[0]).toBe("NotAllowedError");
     expect(answers(await verify(root))[0]).toMatch(/^Not(?:Found|Allowed)Error$/);
   }, 60_000);
+
+  it("leaves no clip behind", async () => {
+    const made = await prepareFakeCamera(root, "face.png");
+    if (!made.ok) throw new Error(made.error);
+    const clip = made.camera.launchArgs.at(-1)!.split("=")[1]!;
+    expect(existsSync(clip)).toBe(true);
+    await made.camera.dispose?.();
+    expect(existsSync(path.dirname(clip))).toBe(false);
+  });
 
   it("says what it takes when the value is neither", async () => {
     for (const camera of ["missing.png", "../outside.png", "index.html"]) {
