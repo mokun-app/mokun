@@ -251,7 +251,7 @@ const STEP_LABEL_PROSE_JA: StepLabelProseTable = {
   "label.switching_tabs": "タブを切り替え中",
   "label.closing_a_tab": "タブを閉じています",
   "label.closing_the_browser": "ブラウザを閉じています",
-  "label.in_your_chrome": "お使いの Chrome で{action}",
+  "label.in_your_browser": "ご自身のブラウザで{action}",
   "label.using_the_browser": "ブラウザを使用中",
   "summary.failed_on": "{path} で失敗",
   "summary.failed": "失敗",

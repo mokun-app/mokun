@@ -257,7 +257,7 @@ const STEP_LABEL_PROSE_ES: StepLabelProseTable = {
   "label.switching_tabs": "cambiando de pestaña",
   "label.closing_a_tab": "cerrando una pestaña",
   "label.closing_the_browser": "cerrando el navegador",
-  "label.in_your_chrome": "{action} en tu Chrome",
+  "label.in_your_browser": "{action} en tu propio navegador",
   "label.using_the_browser": "usando el navegador",
   "summary.failed_on": "Falló en {path}",
   "summary.failed": "Falló",

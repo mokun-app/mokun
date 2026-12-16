@@ -30,10 +30,10 @@ export function browserActionSubject(rawArgs: Record<string, unknown>): string |
   return undefined;
 }
 
-/** The step in words, said "in your Chrome" when the call runs in the user's own browser. */
+/** The step in words, said "in your own browser" when the call runs in the user's own browser. */
 export function browserActionPhrase(rawArgs: Record<string, unknown>): DisplayPhrase {
   const step = actionPhrase(rawArgs);
-  return rawArgs.engine === "chrome" ? phrase("label.in_your_chrome", { action: step }) : step;
+  return rawArgs.engine === "chrome" ? phrase("label.in_your_browser", { action: step }) : step;
 }
 
 function actionPhrase(rawArgs: Record<string, unknown>): DisplayPhrase {

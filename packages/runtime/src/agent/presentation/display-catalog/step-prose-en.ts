@@ -269,7 +269,7 @@ const STEP_LABEL_PROSE_EN = {
   "label.switching_tabs": "switching tabs",
   "label.closing_a_tab": "closing a tab",
   "label.closing_the_browser": "closing the browser",
-  "label.in_your_chrome": "{action} in your Chrome",
+  "label.in_your_browser": "{action} in your own browser",
   "label.using_the_browser": "using the browser",
   "summary.failed_on": "Failed on {path}",
   "summary.failed": "Failed",

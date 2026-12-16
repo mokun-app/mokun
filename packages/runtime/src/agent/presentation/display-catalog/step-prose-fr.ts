@@ -259,7 +259,7 @@ const STEP_LABEL_PROSE_FR: StepLabelProseTable = {
   "label.switching_tabs": "changement d’onglet",
   "label.closing_a_tab": "fermeture d’un onglet",
   "label.closing_the_browser": "fermeture du navigateur",
-  "label.in_your_chrome": "{action} dans votre Chrome",
+  "label.in_your_browser": "{action} dans votre propre navigateur",
   "label.using_the_browser": "utilisation du navigateur",
   "summary.failed_on": "Échec sur {path}",
   "summary.failed": "Échec",

@@ -128,7 +128,7 @@ describe("the ask for the user's Chrome", () => {
   });
 
   it("says it is the user's own Chrome", () => {
-    expect(describeBrowserCallForApproval(NAVIGATE_CHROME)).toMatch(/in your Chrome/);
+    expect(describeBrowserCallForApproval(NAVIGATE_CHROME)).toMatch(/in your own browser/);
     expect(describeBrowserCallForApproval(NAVIGATE)).not.toMatch(/Chrome/);
   });
 });

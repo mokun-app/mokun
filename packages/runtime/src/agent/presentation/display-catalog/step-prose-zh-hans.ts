@@ -250,7 +250,7 @@ const STEP_LABEL_PROSE_ZH_HANS: StepLabelProseTable = {
   "label.switching_tabs": "正在切换标签页",
   "label.closing_a_tab": "正在关闭标签页",
   "label.closing_the_browser": "正在关闭浏览器",
-  "label.in_your_chrome": "在你的 Chrome 中{action}",
+  "label.in_your_browser": "在你自己的浏览器中{action}",
   "label.using_the_browser": "正在使用浏览器",
   "summary.failed_on": "在 {path} 上失败",
   "summary.failed": "失败",

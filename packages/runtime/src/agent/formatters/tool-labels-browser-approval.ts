@@ -421,7 +421,7 @@ export function browserApprovalPhrase(
   page?: BrowserApprovalPage
 ): DisplayPhrase {
   const step = approvalStep(args, page);
-  return isChromeEngineCall(args) ? phrase("label.in_your_chrome", { action: step }) : step;
+  return isChromeEngineCall(args) ? phrase("label.in_your_browser", { action: step }) : step;
 }
 
 function approvalStep(args: Record<string, unknown>, page?: BrowserApprovalPage): DisplayPhrase {
