@@ -59,8 +59,9 @@ export class FakeExtension {
     this.socket.send(JSON.stringify({ method, params }));
   }
 
-  close(): void {
-    this.socket.close();
+  close(reason?: string): void {
+    if (reason === undefined) this.socket.close();
+    else this.socket.close(1000, reason);
   }
 
   private onCommand(message: Message): void {

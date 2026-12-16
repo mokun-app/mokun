@@ -23,6 +23,8 @@ function pane(options: { start?: string; moveOnClick?: string; prompt?: unknown 
     state: vi.fn(() => ({ url, title: "Page", prompt: options.prompt })),
     blockingPrompt: vi.fn(() => options.prompt ?? null),
     developerMode: vi.fn(() => false),
+    isOpen: () => true,
+    engine: {},
     navigate: vi.fn(async (target: string) => {
       url = target;
       return result();

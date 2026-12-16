@@ -30,7 +30,8 @@ const ENVELOPE_KEYS: ReadonlySet<string> = new Set([
   "detail",
   "error",
   "tabChange",
-  "pageErrors"
+  "pageErrors",
+  "connection"
 ]);
 
 function stepLine(index: number, call: BrowserPaneCall, json: Record<string, unknown> | undefined) {

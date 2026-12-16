@@ -1,14 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import {
-  ChromeConnectError,
-  ChromeConnector,
-  type ExtensionPageOpener
-} from "./extension-connect.js";
+import { BrowserConnectError } from "../browser-pane-connection.js";
+import { ChromeConnector, type ExtensionPageOpener } from "./extension-connect.js";
 import { FakeExtension } from "./extension-fixture.js";
+import { runWithObservedToolResults } from "../../tool-call-context.js";
 import { createMemorySecretStore } from "../../../utils/os-secret-store.js";
 import { ChromePairingStore, chromePairingPath } from "./extension-pairing.js";
+import { USER_DISCONNECTED } from "./extension-protocol.js";
 import { tokenProof } from "./extension-relay.js";
 import { MOKUN_DEV_EXTENSION_ID, type ExtensionProfile } from "./extension-profiles.js";
 import type { ExtensionRelay } from "./extension-relay.js";
@@ -60,12 +59,91 @@ function connector(
   };
 }
 
+/** `run` as a `browser` call of the conversation after `messages` user messages. */
+function inTurn<T>(messages: number, subject: ChromeConnector, run: () => T): T {
+  const user = { texts: Array.from({ length: messages }, () => "go on"), nonText: false };
+  return runWithObservedToolResults(
+    () => Object.assign([], { user }),
+    () => {
+      subject.noteCall();
+      return run();
+    }
+  );
+}
+
+const until = async (met: () => boolean): Promise<void> => {
+  for (let tries = 0; !met() && tries < 100; tries += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+};
+
+describe("a connection the user ends", () => {
+  async function connected() {
+    const opened: string[] = [];
+    let answers = true;
+    const made = connector(async ({ url }) => {
+      opened.push(url);
+      if (answers) await connectPage(page(url).relayUrl);
+    });
+    await made.pairing.set("chrome:Default", "stored-token");
+    const { relay } = await inTurn(1, made.connector, () => made.connector.connect());
+    relays.push(relay);
+    return { ...made, opened, relay, stopAnswering: () => (answers = false) };
+  }
+
+  it("is not made again in the run the user stopped, and asks them in a later one", async () => {
+    const { connector: subject, opened, stopAnswering } = await connected();
+    expect(subject.state).toBe("connected");
+    inTurn(3, subject, () => undefined);
+    extensions.at(-1)!.close(USER_DISCONNECTED);
+    await until(() => subject.state !== "connected");
+    expect(subject.state).toBe("disconnected_by_user");
+
+    const refused = await inTurn(3, subject, () => subject.connect()).catch((e: unknown) => e);
+    expect((refused as BrowserConnectError).kind).toBe("disconnected");
+    expect(String(refused)).toMatch(/Google Chrome/);
+    expect(opened).toHaveLength(1);
+
+    // A new message may ask again, but without the stored token: the user decides and picks tabs.
+    stopAnswering();
+    const asked = await inTurn(4, subject, () => subject.connect()).catch((e: unknown) => e);
+    expect((asked as BrowserConnectError).kind).toBe("awaiting-user");
+    expect(page(opened[1] ?? "").proof).toBeNull();
+    expect(subject.state).toBe("awaiting_user");
+    subject.dispose();
+  });
+
+  it("reconnects with the token after any other end", async () => {
+    const { connector: subject, opened } = await connected();
+    extensions.at(-1)!.close();
+    await until(() => subject.state !== "connected");
+    expect(subject.state).toBe("connection_ended");
+    const again = await inTurn(1, subject, () => subject.connect());
+    relays.push(again.relay);
+    expect(page(opened[1] ?? "").proof).not.toBeNull();
+    expect(subject.connects).toBe(2);
+  });
+
+  it("gives two connections two tab groups, and the name back when one ends", async () => {
+    const first = await connected();
+    const second = await connected();
+    const groups = [first, second].map((each) =>
+      new URL(each.opened[0] ?? "").searchParams.get("tabGroupTitle")
+    );
+    expect(groups).toEqual(["Mokun", "Mokun 2"]);
+    expect([first.connector.tabGroup, second.connector.tabGroup]).toEqual(groups);
+    first.relay.stop();
+    const third = await connected();
+    expect(third.connector.tabGroup).toBe("Mokun");
+  });
+});
+
 describe("ChromeConnector", () => {
   it("tells the model when the extension is installed nowhere", async () => {
     const { connector: subject } = connector(async () => undefined, undefined, []);
     const error = await subject.connect().catch((caught: unknown) => caught);
-    expect(error).toBeInstanceOf(ChromeConnectError);
-    expect((error as ChromeConnectError).kind).toBe("unavailable");
+    expect(error).toBeInstanceOf(BrowserConnectError);
+    expect((error as BrowserConnectError).kind).toBe("unavailable");
   });
 
   it("waits for the user without a token, keeps the relay, and attaches on the next call", async () => {
@@ -74,7 +152,7 @@ describe("ChromeConnector", () => {
       opened.push(url);
     });
     const first = await subject.connect().catch((caught: unknown) => caught);
-    expect((first as ChromeConnectError).kind).toBe("awaiting-user");
+    expect((first as BrowserConnectError).kind).toBe("awaiting-user");
     expect(String(first)).toMatch(/Google Chrome/);
     expect(page(opened[0] ?? "").proof).toBeNull();
 
@@ -111,7 +189,7 @@ describe("ChromeConnector", () => {
     });
     await pairing.set("chrome:Default", "rotated-away");
     const first = await subject.connect().catch((caught: unknown) => caught);
-    expect((first as ChromeConnectError).kind).toBe("awaiting-user");
+    expect((first as BrowserConnectError).kind).toBe("awaiting-user");
     // The page asks like a first connect; the user answers without pairing again.
     await connectPage(page(opened[0] ?? "").relayUrl);
     const { relay } = await subject.connect();

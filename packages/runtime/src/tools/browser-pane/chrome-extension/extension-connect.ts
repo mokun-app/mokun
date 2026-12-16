@@ -5,7 +5,9 @@
  * asking; without one the user must press Allow, and the relay keeps waiting
  * between tool calls so the call after that attaches at once. A stored token
  * that no longer works (rotated in the extension) makes the page ask, and is
- * forgotten once the user answered without handing over a new one.
+ * forgotten once the user answered without handing over a new one. Once the user
+ * pressed Disconnect, the run they stopped does not connect again, and the next
+ * connection asks them even with a token.
  */
 
 import { spawn } from "node:child_process";
@@ -17,6 +19,12 @@ import {
   resolveDeadline,
   type DeadlineBounds
 } from "../../../utils/learned-deadline.js";
+import { currentObservedUserInput } from "../../tool-call-context.js";
+import {
+  BrowserConnectError,
+  type BrowserPaneConnection,
+  type BrowserPaneConnectionState
+} from "../browser-pane-connection.js";
 import { ChromePairingStore } from "./extension-pairing.js";
 import {
   findExtensionProfiles,
@@ -24,8 +32,9 @@ import {
   type ExtensionProfile
 } from "./extension-profiles.js";
 import { ExtensionRelay, redactRelaySecrets } from "./extension-relay.js";
+import { holdTabGroupName } from "./extension-tab-group.js";
 
-/** Tab group of the agent's tabs in the user's browser: its title and Chrome's orange. */
+/** Tab group of the agent's tabs in the user's browser: its default title and Chrome's orange. */
 const TAB_GROUP = { title: "Mokun", color: "orange" } as const;
 
 /**
@@ -50,17 +59,6 @@ const ASK_WAIT_MS = 20_000;
  */
 const PENDING_CEILING_MS = 5 * 60_000;
 
-/** Why the browser is not connected, said so that the model can act on it. */
-export class ChromeConnectError extends Error {
-  constructor(
-    message: string,
-    readonly kind: "unavailable" | "awaiting-user"
-  ) {
-    super(message);
-    this.name = "ChromeConnectError";
-  }
-}
-
 export type ExtensionPageOpener = (page: {
   url: string;
   profile: ExtensionProfile;
@@ -69,7 +67,7 @@ export type ExtensionPageOpener = (page: {
 /** Opens `url` in the profile's own browser; a running browser takes it into its open window. */
 export const openInBrowserProfile: ExtensionPageOpener = async ({ url, profile }) => {
   if (!profile.executablePath) {
-    throw new ChromeConnectError(
+    throw new BrowserConnectError(
       `${profile.browserName} was not found at a standard location, so Mokun cannot open it. Ask the user to open ${profile.browserName} and the Mokun extension themselves.`,
       "unavailable"
     );
@@ -103,6 +101,8 @@ export interface ChromeConnectorOptions {
   open?: ExtensionPageOpener;
   /** The name the connect page shows for this client. */
   clientName?: string;
+  /** What the tab group is called ("Mokun" when absent); numbered while another connection holds the name. */
+  tabGroupTitle?: string;
   /** Test seam: how long a call waits for the extension, and how long a relay waits for the user's Allow. */
   waitMs?: { paired?: number; asking?: number; ceiling?: number };
 }
@@ -110,21 +110,57 @@ export interface ChromeConnectorOptions {
 interface Pending {
   relay: ExtensionRelay;
   profile: ExtensionProfile;
+  tabGroup: string;
   startedAt: number;
 }
 
-export class ChromeConnector {
+export class ChromeConnector implements BrowserPaneConnection {
   private pending: Pending | null = null;
+  /** The newest connection, kept after it ended: how it ended decides what comes next. */
+  private latest: Pending | null = null;
+  connects = 0;
+  /** User messages the newest `browser` call could see: the same number is the same run. */
+  private turn: number | undefined;
+  /** The turn the user pressed Disconnect in. */
+  private stoppedTurn: number | undefined;
 
   constructor(private readonly options: ChromeConnectorOptions = {}) {}
 
+  noteCall(): void {
+    this.turn = currentObservedUserInput()?.texts.length;
+  }
+
+  get state(): BrowserPaneConnectionState {
+    if (this.pending && !this.pending.relay.isStopped) return "awaiting_user";
+    const relay = this.latest?.relay;
+    if (!relay) return "not_connected";
+    if (relay.isConnected) return "connected";
+    return relay.isEndedByUser ? "disconnected_by_user" : "connection_ended";
+  }
+
+  get browser(): string | undefined {
+    return (this.pending ?? this.latest)?.profile.browserName;
+  }
+
+  get tabGroup(): string | undefined {
+    return (this.pending ?? this.latest)?.tabGroup;
+  }
+
   /** A relay whose extension is connected; its Playwright client is yet to come. */
   async connect(): Promise<{ relay: ExtensionRelay; profile: ExtensionProfile }> {
+    const stoppedByUser = this.state === "disconnected_by_user";
+    if (stoppedByUser && this.stoppedTurn !== undefined && this.stoppedTurn === this.turn) {
+      throw new BrowserConnectError(
+        `The user disconnected Mokun in ${this.browser}. Do not reconnect in this run: go on without their browser, or tell them you need it.`,
+        "disconnected"
+      );
+    }
     const waiting = this.livePending();
     if (waiting) return this.finish(waiting, await this.waitFor(waiting, this.askingWait()));
     const profile = await this.chooseProfile();
     const pairing = this.options.pairing;
-    const token = await pairing?.get(profile.id);
+    // Without the token the extension asks, and the user picks the tabs anew.
+    const token = stoppedByUser ? undefined : await pairing?.get(profile.id);
     const pending = await this.start(profile, token);
     if (!token) return this.finish(pending, await this.waitFor(pending, this.askingWait()));
     const key = opClass("chrome-extension", "connect");
@@ -159,7 +195,7 @@ export class ChromeConnector {
     const profiles = await (this.options.profiles ?? (() => findExtensionProfiles()))();
     const first = profiles[0];
     if (!first) {
-      throw new ChromeConnectError(
+      throw new BrowserConnectError(
         "The Mokun browser extension is not installed in any Chrome, Edge or Brave profile on this computer. Ask the user to install it in their browser, or use the browser pane instead.",
         "unavailable"
       );
@@ -173,10 +209,11 @@ export class ChromeConnector {
   }
 
   private async start(profile: ExtensionProfile, token: string | undefined): Promise<Pending> {
+    const group = holdTabGroupName(this.options.tabGroupTitle ?? TAB_GROUP.title);
     const pending: Pending = {
       relay: new ExtensionRelay({
         clientName: this.options.clientName ?? "Mokun",
-        tabGroup: TAB_GROUP,
+        tabGroup: { ...TAB_GROUP, title: group.name },
         // The user's browser stays where it is: the agent's tabs open behind the one they are looking at.
         background: true,
         trustedExtensionIds: TRUSTED_EXTENSION_IDS.includes(profile.extensionId)
@@ -188,9 +225,14 @@ export class ChromeConnector {
             .catch((error: unknown) =>
               noteSuppressedError("chrome-extension.pairing-save", error, "best-effort")
             );
+        },
+        onStopped: () => {
+          group.release();
+          if (pending.relay.isEndedByUser) this.stoppedTurn = this.turn;
         }
       }),
       profile,
+      tabGroup: group.name,
       startedAt: Date.now()
     };
     try {
@@ -221,7 +263,7 @@ export class ChromeConnector {
       ]);
     } catch (error) {
       this.pending = null;
-      throw new ChromeConnectError(
+      throw new BrowserConnectError(
         `The Mokun extension in ${pending.profile.browserName} disconnected before it was ready (${redactRelaySecrets(unknownErrorMessage(error))}). Call the browser tool again to reconnect.`,
         "unavailable"
       );
@@ -235,12 +277,15 @@ export class ChromeConnector {
     connected: boolean
   ): { relay: ExtensionRelay; profile: ExtensionProfile } {
     if (!connected) {
-      throw new ChromeConnectError(
+      throw new BrowserConnectError(
         `Mokun opened a page in ${pending.profile.browserName} asking the user to allow the connection. Ask them to press Allow there (ticking "connect without asking" skips this next time), then call the browser tool again.`,
         "awaiting-user"
       );
     }
     this.pending = null;
+    this.latest = pending;
+    this.stoppedTurn = undefined;
+    this.connects += 1;
     return { relay: pending.relay, profile: pending.profile };
   }
 }

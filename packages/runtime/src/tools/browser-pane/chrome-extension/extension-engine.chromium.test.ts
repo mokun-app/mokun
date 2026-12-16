@@ -12,10 +12,12 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import type { BrowserContext } from "playwright";
+import type { BrowserContext, Page } from "playwright";
 import { makeTempDir } from "@mokun/core/test-support";
 
 import { loadPlaywrightModule } from "../../browser-verify/playwright.js";
+import { runWithObservedToolResults } from "../../tool-call-context.js";
+import { handleBrowserPaneTool } from "../../definitions/handlers/browser-pane-tool-handlers.js";
 import { BrowserPaneHost } from "../browser-pane-host.js";
 import type { ExtensionPageOpener } from "./extension-connect.js";
 import { createMemorySecretStore } from "../../../utils/os-secret-store.js";
@@ -91,10 +93,9 @@ function userOpener(
     await connectPage.goto(url);
     if (!answer.allow) return;
     const asks = connectPage.getByRole("button", { name: "Allow" });
-    if (await asks.isVisible({ timeout: 5_000 }).catch(() => false)) {
-      if (answer.pair) await connectPage.getByLabel(/connect without asking/i).check();
-      await asks.click();
-    }
+    await asks.waitFor({ timeout: 5_000 });
+    if (answer.pair) await connectPage.getByLabel(/connect without asking/i).check();
+    await asks.click();
   };
 }
 
@@ -116,6 +117,44 @@ function chromeHost(
   });
   hosts.push(host);
   return host;
+}
+
+type Answer = Record<string, unknown> & {
+  tabs?: Array<{ url: string; active: boolean }>;
+  connection?: { state: string; browser?: string; note?: string };
+};
+
+/** A `browser` call of the conversation after `messages` user messages. */
+async function ask(host: BrowserPaneHost, args: Record<string, unknown>, messages = 1) {
+  const user = { texts: Array.from({ length: messages }, () => "go on"), nonText: false };
+  const raw = await runWithObservedToolResults(
+    () => Object.assign([], { user }),
+    () => handleBrowserPaneTool("browser", args, host)
+  );
+  return JSON.parse((raw ?? "null").split("\n")[0] ?? "null") as Answer;
+}
+
+/** A page the user has open, with something typed into it. */
+async function userPage(user: BrowserContext, url: string): Promise<Page> {
+  const page = await user.newPage();
+  await page.goto(url);
+  await page.locator("#q").fill("half-written order");
+  return page;
+}
+
+async function pairedStore(): Promise<ChromePairingStore> {
+  return new ChromePairingStore(
+    chromePairingPath(await makeTempDir("mokun-pairing-")),
+    createMemorySecretStore()
+  );
+}
+
+async function untilTrue(met: () => Promise<boolean> | boolean): Promise<void> {
+  for (let tries = 0; tries < 100; tries += 1) {
+    if (await met()) return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error("The expected state never came.");
 }
 
 describe.skipIf(SKIPPED || !BUILT)(
@@ -181,6 +220,78 @@ describe.skipIf(SKIPPED || !BUILT)(
       const again = await paired.navigate(`${base}/?again`, "agent");
       expect(again.ok).toBe(true);
       expect((await paired.readText()).text).toContain("Seed packets");
+    }, 120_000);
+
+    it("shows a tab the user picked, and opens other pages beside it", async () => {
+      const base = await startServer();
+      const user = await startUserBrowser();
+      const mine = await userPage(user, `${base}/?mine`);
+      const host = chromeHost(user, await pairedStore(), { allow: false, pair: false });
+
+      expect((await ask(host, { action: "tabs" })).connection?.state).toBe("awaiting_user");
+      const connectPage = user.pages().find((page) => page.url().includes("connect.html"))!;
+      await connectPage.getByText("Seed packets").first().click();
+      await connectPage.getByRole("button", { name: "Allow" }).click();
+
+      // The first look connects and names the tab; the second one reads it.
+      const first = await ask(host, { action: "snapshot" });
+      expect(first.success).toBe(false);
+      expect(first.connection).toEqual({ state: "connected", browser: "Chromium" });
+      expect(first.tabs).toMatchObject([{ url: `${base}/?mine`, active: true }]);
+      const second = await ask(host, { action: "snapshot" });
+      expect(String(second.snapshot)).toContain("half-written order");
+
+      const opened = await ask(host, { action: "navigate", url: `${base}/?other` });
+      expect(opened).toMatchObject({ success: true, url: `${base}/?other` });
+      expect(opened.detail).toMatch(/user's own tab stays/);
+      expect(mine.url()).toBe(`${base}/?mine`);
+      expect(await mine.locator("#q").inputValue()).toBe("half-written order");
+      // Its own tab is navigated in place.
+      await ask(host, { action: "navigate", url: `${base}/?third` });
+      expect((await ask(host, { action: "tabs" })).tabs).toHaveLength(2);
+    }, 120_000);
+
+    it("with a stored pairing: names the group, takes a tab dragged into it, and respects Disconnect", async () => {
+      const base = await startServer();
+      const user = await startUserBrowser();
+      const pairing = await pairedStore();
+      const pair = chromeHost(user, pairing, { allow: true, pair: true });
+      expect((await ask(pair, { action: "tabs" })).success).toBe(true);
+      await ask(pair, { action: "close" });
+
+      const mine = await userPage(user, `${base}/?mine`);
+      // Open before the connection: Chrome may put a later tab into Mokun's group.
+      const manage = await user.newPage();
+      await manage.goto(`chrome-extension://${MOKUN_DEV_EXTENSION_ID}/manage.html`);
+      const host = chromeHost(user, pairing, { allow: false, pair: false });
+      const alone = await ask(host, { action: "tabs" });
+      expect(alone).toMatchObject({ success: true, connection: { state: "connected" } });
+      expect(alone.connection?.note).toContain('tab group "Mokun"');
+
+      // The user drags their tab into the group.
+      await manage.evaluate(
+        `(async () => {
+          const [group] = await chrome.tabGroups.query({ title: "Mokun", color: "orange" });
+          const [tab] = await chrome.tabs.query({ url: ${JSON.stringify(`${base}/?mine`)} });
+          await chrome.tabs.group({ groupId: group.id, tabIds: [tab.id] });
+        })()`
+      );
+      await untilTrue(() => host.holdsBorrowedTab());
+      const shared = await ask(host, { action: "tabs" });
+      expect(shared.tabs?.map((tab) => tab.url)).toContain(`${base}/?mine`);
+      expect(shared.connection?.note).toBeUndefined();
+
+      await manage.getByRole("button", { name: "Disconnect" }).first().click();
+      await untilTrue(() => !host.isOpen());
+      const refused = await ask(host, { action: "tabs" });
+      expect(refused).toMatchObject({
+        success: false,
+        connection: { state: "disconnected_by_user" }
+      });
+      // A later message may ask again: the extension asks the user, pairing or not.
+      const later = await ask(host, { action: "tabs" }, 2);
+      expect(later.connection?.state).toBe("awaiting_user");
+      expect(mine.isClosed()).toBe(false);
     }, 120_000);
   }
 );

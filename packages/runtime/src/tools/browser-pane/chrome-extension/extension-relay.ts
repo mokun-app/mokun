@@ -49,7 +49,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { asRecord } from "../../../utils/unknown-record.js";
 import { BrowserModel, type CDPMessage } from "./extension-browser-model.js";
-import { VERSION } from "./extension-protocol.js";
+import { USER_DISCONNECTED, VERSION } from "./extension-protocol.js";
 
 export interface ExtensionRelayOptions {
   clientName: string;
@@ -61,6 +61,8 @@ export interface ExtensionRelayOptions {
   trustedExtensionIds: readonly string[];
   /** The user paired the browser profile: the token lets later connects skip the question. */
   onPaired(token: string): void;
+  /** The relay ended, for whatever reason; called once. */
+  onStopped?(): void;
 }
 
 /** base64url (no padding) HMAC-SHA256, key = the token, message = the `mcpRelayUrl` value. */
@@ -90,6 +92,7 @@ export class ExtensionRelay {
   private stopped = false;
   private settleReady!: { resolve(): void; reject(error: Error): void };
   private isReady = false;
+  private endedByUser = false;
   /** Settles once the extension connected and reported its initial tabs. */
   readonly ready: Promise<void>;
 
@@ -133,6 +136,11 @@ export class ExtensionRelay {
     return this.isReady && !this.stopped;
   }
 
+  /** The user ended the connection in the extension. */
+  get isEndedByUser(): boolean {
+    return this.endedByUser;
+  }
+
   get isStopped(): boolean {
     return this.stopped;
   }
@@ -165,6 +173,7 @@ export class ExtensionRelay {
     for (const client of this.sockets.clients) client.terminate();
     this.http.close();
     this.http.closeAllConnections();
+    this.options.onStopped?.();
   }
 
   private onUpgrade(request: IncomingMessage, socket: Duplex, head: Buffer): void {
@@ -205,6 +214,7 @@ export class ExtensionRelay {
       },
       onPaired: (token) => this.options.onPaired(token),
       onClose: (reason) => {
+        this.endedByUser = !this.stopped && reason === USER_DISCONNECTED;
         if (!this.isReady) {
           this.settleReady.reject(
             new Error(`Extension disconnected before initialization: ${reason}`)

@@ -41,8 +41,9 @@ since 2026-12-16 (version 0.1.0).
 - [ ] Zoom and device emulation are refused (they would resize the user's window).
 - [ ] The Mokun clients show nothing about the chrome engine: there is no indicator that Chrome is
       connected and no mirror of what the agent does there.
-- [ ] Two Mokun chats connected at the same time get the same orange "Mokun" tab group. The runtime
-      could pass the chat title as the group title.
+- [ ] With a stored pairing the connect page skips the tab choice, so a tab is shared only by dragging
+      it into Mokun's group. The Connections page could list the free tabs (`TabPicker.candidates`)
+      with a button to hand one over.
 - [ ] Playwright's own console output is not redacted for relay secrets (Mokun's errors are).
 
 ## Hardening ideas

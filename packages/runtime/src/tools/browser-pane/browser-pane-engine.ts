@@ -9,6 +9,7 @@
 
 import type { Browser, BrowserContext, Page } from "playwright";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
+import type { BrowserPaneConnection } from "./browser-pane-connection.js";
 import type { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
 import { openPaneContext } from "./browser-pane-context.js";
 import type { BrowserPaneDisplay } from "./browser-pane-display.js";
@@ -26,6 +27,8 @@ export interface BrowserPaneEngineCapabilities {
   answersCertificateErrors: boolean;
   /** The pane draws the page's dropdowns and passkey prompts itself and shows its favicons; otherwise the browser's own UI does. */
   drawsPageUi: boolean;
+  /** Some tabs are the user's own: the agent's `navigate` opens beside them instead of over them. */
+  borrowsTabs: boolean;
 }
 
 /** An opened browser: its context, the tabs already in it and how to let go of it. */
@@ -41,6 +44,8 @@ export interface BrowserPaneEngineSession {
 export interface BrowserPaneEngine {
   readonly kind: BrowserPaneEngineKind;
   readonly capabilities: BrowserPaneEngineCapabilities;
+  /** Present when the browser is the user's and Mokun connects to it. */
+  readonly connection?: BrowserPaneConnection;
   open(
     display: BrowserPaneDisplay,
     options: { cookies?: BrowserPaneCookieJar; guard?: BrowserPaneNetworkGuard }
@@ -66,7 +71,12 @@ async function sealStorage(
 /** The headless Chromium of the pane: its own context, the shared cookie profile, ad blocking. */
 export const PANE_ENGINE: BrowserPaneEngine = {
   kind: "pane",
-  capabilities: { sizesViewport: true, answersCertificateErrors: true, drawsPageUi: true },
+  capabilities: {
+    sizesViewport: true,
+    answersCertificateErrors: true,
+    drawsPageUi: true,
+    borrowsTabs: false
+  },
   async open(display, options) {
     const browser = await launchChromium();
     try {

@@ -106,8 +106,10 @@ describe("the chrome engine", () => {
     expect(engine.capabilities).toEqual({
       sizesViewport: false,
       answersCertificateErrors: false,
-      drawsPageUi: false
+      drawsPageUi: false,
+      borrowsTabs: true
     });
+    expect(engine.connection?.state).toBe("not_connected");
   });
 
   it("connects to the relay, takes the default context and never makes a context of its own", async () => {
@@ -144,6 +146,9 @@ describe("the chrome engine", () => {
     expect(context.addInitScript).not.toHaveBeenCalled();
     expect(context.addCookies).not.toHaveBeenCalled();
     expect(session.viewport).toEqual({ width: 901, height: 702 });
+    // The tab it found is the user's, and the engine says where it stands.
+    expect(session.activeIsBorrowed).toBe(true);
+    expect(engine.connection).toMatchObject({ state: "connected", browser: "Google Chrome" });
     await expect(session.setZoom(1.5)).rejects.toThrow(/sizes its pages with its window/);
     await expect(
       session.setEmulation({ device: "mobile", width: 390, height: 844 })
@@ -161,7 +166,9 @@ describe("the pane engine", () => {
     expect(engine.capabilities).toEqual({
       sizesViewport: true,
       answersCertificateErrors: true,
-      drawsPageUi: true
+      drawsPageUi: true,
+      borrowsTabs: false
     });
+    expect(engine.connection).toBeUndefined();
   });
 });

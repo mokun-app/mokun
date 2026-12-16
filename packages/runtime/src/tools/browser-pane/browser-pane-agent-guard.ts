@@ -19,7 +19,7 @@ export const CRASHED_TAB_MESSAGE =
 
 /** What the agent is told while a dialog holds the page. */
 export function pageWaitsMessage(prompt: BrowserPanePrompt): string {
-  return `The page is waiting for the user to answer ${describeBrowserPanePrompt(prompt)} in the browser pane. Ask them to answer it, then try again.`;
+  return `The page is waiting for the user to answer ${describeBrowserPanePrompt(prompt)} in the browser. Ask them to answer it, then try again.`;
 }
 
 /**

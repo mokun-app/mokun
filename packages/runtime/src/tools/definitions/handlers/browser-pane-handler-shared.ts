@@ -23,6 +23,8 @@ export interface BrowserPaneToolDeps {
   attachImageFromPath?: (sessionId: string, sourcePath: string) => Promise<ImageAttachment>;
   /** A durable per-chat copy of a tool image: its path, or the given path when none can be kept. */
   keepToolImage?: (sessionId: string, sourcePath: string) => Promise<string>;
+  /** The browser of the other `engine`, when this chat has made one: a call without a page names where one is open. */
+  otherBrowser?: () => BrowserPaneHost | undefined;
   /** False when the live model cannot see images: the screenshot stays a path. */
   visionAvailable?: boolean;
 }

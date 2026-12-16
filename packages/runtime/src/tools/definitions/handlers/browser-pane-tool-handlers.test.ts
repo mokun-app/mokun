@@ -47,6 +47,8 @@ function fakeHost(overrides: Partial<Record<keyof BrowserPaneHost, unknown>> = {
     })),
     state: vi.fn(() => ({ url: okResult.url, title: "App" })),
     developerMode: vi.fn(() => true),
+    isOpen: vi.fn(() => true),
+    engine: {},
     recorder: {
       noteSnapshot: vi.fn(),
       stableTargetOf: vi.fn(),

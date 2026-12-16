@@ -14,6 +14,8 @@ function pane() {
     snapshot: vi.fn(async () => ({ url: ok.url, title: ok.title, snapshot: '- button "Pay"' })),
     state: vi.fn(() => ({ url: ok.url, title: ok.title })),
     blockingPrompt: () => null,
+    isOpen: () => true,
+    engine: {},
     recorder: { noteSnapshot: vi.fn(), isActive: () => false, add: vi.fn() }
   };
   return { host: host as unknown as BrowserPaneHost & typeof host, drive };

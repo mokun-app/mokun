@@ -17,7 +17,9 @@ const pane = {
   state: vi.fn(() => ({ url: "http://localhost:3000/", title: "App" })),
   blockingPrompt: vi.fn(() => null),
   drive: new BrowserPaneDrive(() => undefined),
-  recorder: { isActive: () => false, add: vi.fn() }
+  recorder: { isActive: () => false, add: vi.fn() },
+  isOpen: () => true,
+  engine: {}
 } as unknown as BrowserPaneHost;
 
 function attachDouble() {

@@ -30,6 +30,7 @@ import {
   type BrowserPaneLogEntry,
   type BrowserPaneNetworkEntry
 } from "./browser-pane-diagnostics.js";
+import { BrowserPaneTabBook } from "./browser-pane-tab-book.js";
 import { BrowserPaneLoadErrors } from "./browser-pane-load-errors.js";
 import { installPagePrompts, watchPagePrompts } from "./browser-pane-page-prompts.js";
 import { racePageRead, readHistoryFlags } from "./browser-pane-page-state.js";
@@ -81,10 +82,7 @@ export class BrowserPanePageSession {
   private readonly crashed = new WeakSet<Page>();
   private visible = false;
   private closed = false;
-  private readonly openers = new WeakMap<Page, Page | null>();
-  /** Tabs in opening order (closed ones removed). */
-  private readonly order: Page[] = [];
-  private readonly tabIds = new WeakMap<Page, string>();
+  private readonly book = new BrowserPaneTabBook();
   private readonly tabTitles = new WeakMap<Page, string>();
   /** Tabs shown as another device or color scheme (`browser-pane-emulation.ts`). */
   private readonly emulations = new WeakMap<Page, BrowserPaneEmulationStatus>();
@@ -92,7 +90,6 @@ export class BrowserPanePageSession {
   private readonly zooms = new WeakMap<Page, number>();
   /** Failed main-frame navigations per tab, until a page commits. */
   readonly loadErrors = new BrowserPaneLoadErrors();
-  private nextTabId = 1;
   /** Tab switches run one after another; the page asked for last wins. */
   private adoptChain: Promise<void> = Promise.resolve();
   private wanted: Page | undefined;
@@ -133,6 +130,8 @@ export class BrowserPanePageSession {
       const [existing, ...others] = opened.pages;
       const page = existing ?? (await context.newPage());
       const session = new BrowserPanePageSession(engine, opened, page, display, callbacks);
+      // A connection that was lent no tab starts on a blank one of its own (first still the connect page).
+      if (!existing || !/^(?:https?|file):/i.test(page.url())) session.book.markOwn(page);
       if (engine.capabilities.drawsPageUi) {
         await installPagePrompts(context, session.prompts, {
           userInputRecent: () => Date.now() - session.userInputAt < USER_INPUT_WINDOW_MS
@@ -259,8 +258,8 @@ export class BrowserPanePageSession {
 
   /** Open tabs in order; the active one is marked. */
   tabs(): BrowserPaneTab[] {
-    return this.order.map((page) => ({
-      id: this.tabIdOf(page),
+    return this.book.order.map((page) => ({
+      id: this.book.idOf(page),
       title: page === this.active ? this.title : (this.tabTitles.get(page) ?? ""),
       url: redactBrowserPaneUrl(page === this.active ? this.url : page.url()),
       active: page === this.active,
@@ -270,13 +269,23 @@ export class BrowserPanePageSession {
 
   /** A new blank tab, made active. */
   async openTab(): Promise<void> {
-    const page = await this.context.newPage();
-    await this.adopt(page);
+    await this.adopt(this.book.markOwn(await this.context.newPage()));
+  }
+
+  /** The active tab is one the user lent: Mokun did not open it. */
+  get activeIsBorrowed(): boolean {
+    return this.engine.capabilities.borrowsTabs && this.book.isForeign(this.active);
+  }
+
+  /** The user lent at least one of the open tabs. */
+  get holdsBorrowedTab(): boolean {
+    const { order } = this.book;
+    return this.engine.capabilities.borrowsTabs && order.some((page) => this.book.isForeign(page));
   }
 
   /** False when no open tab has `id`. */
   async selectTab(id: string): Promise<boolean> {
-    const page = this.tabById(id);
+    const page = this.book.byId(id);
     if (!page) return false;
     if (page !== this.active || !this.screencast) await this.adopt(page);
     return true;
@@ -284,7 +293,7 @@ export class BrowserPanePageSession {
 
   /** False when no open tab has `id`. Closing the last tab ends the session. */
   async closeTab(id: string): Promise<boolean> {
-    const page = this.tabById(id);
+    const page = this.book.byId(id);
     if (!page) return false;
     await page.close();
     return true;
@@ -311,15 +320,8 @@ export class BrowserPanePageSession {
 
   /** The tab's listeners, opener, id and place in the tab order, once. */
   private async register(page: Page): Promise<void> {
-    if (this.openers.has(page)) return;
-    this.openers.set(
-      page,
-      await page.opener().catch((error: unknown) => {
-        noteSuppressedError("browser-pane-page-session.adoptNow", error, "probe");
-        return null;
-      })
-    );
-    const opener = this.openers.get(page);
+    if (!(await this.book.meet(page))) return;
+    const opener = this.book.openerOf(page);
     const inherited = opener ? this.emulations.get(opener) : undefined;
     if (inherited && !this.emulations.has(page)) {
       this.storeEmulation(page, inherited);
@@ -328,8 +330,7 @@ export class BrowserPanePageSession {
       });
     }
     this.attachListeners(page);
-    this.tabIdOf(page);
-    if (!this.order.includes(page)) this.order.push(page);
+    this.book.enter(page);
   }
 
   private async adoptNow(page: Page): Promise<void> {
@@ -374,7 +375,7 @@ export class BrowserPanePageSession {
   async replaceCrashedActive(): Promise<string> {
     const dead = this.active;
     const url = dead.url();
-    const fresh = await this.context.newPage();
+    const fresh = this.book.markOwn(await this.context.newPage());
     const emulation = this.emulations.get(dead);
     if (emulation) this.storeEmulation(fresh, emulation);
     await this.adopt(fresh);
@@ -441,9 +442,9 @@ export class BrowserPanePageSession {
 
   /** The console / network collector of tab `id` (the active tab when none) and that tab's id. */
   logsOf(id?: string): { tabId: string; logs: BrowserPaneDiagnostics } | undefined {
-    const page = id === undefined ? this.active : this.tabById(id);
+    const page = id === undefined ? this.active : this.book.byId(id);
     const logs = page && this.tabLogs.collector(page);
-    return page && logs ? { tabId: this.tabIdOf(page), logs } : undefined;
+    return page && logs ? { tabId: this.book.idOf(page), logs } : undefined;
   }
 
   consoleEntries(): BrowserPaneLogEntry[] {
@@ -498,7 +499,7 @@ export class BrowserPanePageSession {
   }
 
   private releaseTabLogs(): void {
-    for (const tab of this.order) this.tabLogs.release(tab);
+    for (const tab of this.book.order) this.tabLogs.release(tab);
   }
 
   /** The bound for every viewport at the client's scale, so a resize never restarts the screencast. */
@@ -540,20 +541,6 @@ export class BrowserPanePageSession {
       if (rethrow) throw error;
       console.warn(`[browser-pane] viewport update failed: ${unknownErrorMessage(error)}`);
     }
-  }
-
-  private tabIdOf(page: Page): string {
-    let id = this.tabIds.get(page);
-    if (!id) {
-      id = `tab-${this.nextTabId}`;
-      this.nextTabId += 1;
-      this.tabIds.set(page, id);
-    }
-    return id;
-  }
-
-  private tabById(id: string): Page | undefined {
-    return this.order.find((page) => this.tabIds.get(page) === id && !page.isClosed());
   }
 
   /** A background tab keeps its title / url current for the tab strip. */
@@ -611,15 +598,14 @@ export class BrowserPanePageSession {
   }
 
   private async handlePageClosed(page: Page): Promise<void> {
-    const index = this.order.indexOf(page);
-    if (index >= 0) this.order.splice(index, 1);
+    const index = this.book.leave(page);
     if (this.closed) return;
     if (page !== this.active) {
       this.callbacks.onChange();
       return;
     }
-    const opener = this.openers.get(page);
-    const open = this.order.filter((candidate) => !candidate.isClosed());
+    const opener = this.book.openerOf(page);
+    const open = this.book.order.filter((candidate) => !candidate.isClosed());
     const neighbour = open[Math.min(Math.max(index, 0), open.length - 1)];
     const next = opener && !opener.isClosed() ? opener : neighbour;
     if (next) {

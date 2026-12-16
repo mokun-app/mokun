@@ -4,7 +4,7 @@
  * actions (the live session, the browser launch, navigation, the answer).
  */
 
-import { conciseError } from "./browser-pane-actions.js";
+import { openFailure } from "./browser-pane-connection.js";
 import { openTabStep, tabStep } from "./browser-pane-host-state.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
 import type { BrowserPaneNavigateOptions } from "./browser-pane-navigation.js";
@@ -49,7 +49,7 @@ export class BrowserPaneTabs {
       } catch (error) {
         return host.result(null, {
           ok: false,
-          error: `The browser could not start: ${conciseError(error)}`
+          error: openFailure(error)
         });
       }
       return host.result(host.live(), { ok: true });

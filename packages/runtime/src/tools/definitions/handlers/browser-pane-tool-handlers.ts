@@ -16,6 +16,7 @@ import { ignoredArgumentNotes } from "../../browser-pane/browser-pane-argument-u
 import type { BrowserPaneCall } from "../../browser-pane/browser-pane-call.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import type { BrowserPaneNavigateOptions } from "../../browser-pane/browser-pane-navigation.js";
+import { NO_PAGE_ERROR } from "../../browser-pane/browser-pane-tabs.js";
 import { normalizeBrowserPaneUrl } from "../../browser-pane/browser-pane-url.js";
 import { isPrivateNavigationApproved } from "../../../permissions/private-navigation.js";
 import { BROWSER_PANE_READ_DEFAULT } from "../../browser-pane/browser-pane-diagnostics.js";
@@ -24,6 +25,14 @@ import { saveToolScreenshot } from "../../browser-verify/verify-screenshots.js";
 import { appendToolVisionMarker } from "../../tool-result-vision.js";
 import { BROWSER_PANE_ACTIONS, type BrowserPaneToolAction } from "../browser-pane-tools.js";
 import { runBrowserBatch } from "./browser-pane-batch-handler.js";
+import {
+  answerWithoutPage,
+  closedDetail,
+  connectFailure,
+  lacksPage,
+  openElsewhere,
+  withConnection
+} from "./browser-pane-connection-answer.js";
 import { runHandoffAction } from "./browser-pane-handoff-handlers.js";
 import { runInteractionAction } from "./browser-pane-interaction-handlers.js";
 import {
@@ -71,8 +80,7 @@ async function tabAction(
 ): Promise<string> {
   const { action } = call;
   const tabs = host.state()?.tabs ?? [];
-  if (tabs.length === 0)
-    return failure(action, "No page is open in the browser. Navigate to a URL first.");
+  if (tabs.length === 0) return failure(action, NO_PAGE_ERROR);
   const tab = resolveTabRef(tabs, call.tabRef);
   if (!tab) {
     return JSON.stringify({
@@ -283,13 +291,17 @@ async function runNavigationAction(
     case "reload":
       return respond(action, await host.reload("agent"));
     case "tabs": {
+      const refused = await connectFailure(host);
+      if (refused) return failure(action, refused);
       const state = host.state();
+      const elsewhere = state ? "" : openElsewhere(deps).trim();
       return JSON.stringify({
         success: true,
         action,
         url: state?.url ?? "",
         title: state?.title ?? "",
-        tabs: tabList(host)
+        tabs: tabList(host),
+        ...(elsewhere ? { note: elsewhere } : {})
       });
     }
     case "new_tab":
@@ -303,7 +315,7 @@ async function runNavigationAction(
         action,
         url: "",
         title: "",
-        detail: "The browser is closed."
+        detail: closedDetail(host)
       });
   }
 }
@@ -414,7 +426,8 @@ async function runAction(
 
 /**
  * One call run to its JSON answer; an action that throws is answered as a
- * failure. A call waits first while the user drives the page.
+ * failure. A call waits first while the user drives the page; one that needs a
+ * page where none is open says what there is instead.
  */
 async function runCall(
   call: BrowserPaneCall,
@@ -422,6 +435,7 @@ async function runCall(
   deps: BrowserPaneToolDeps
 ): Promise<string> {
   try {
+    if (lacksPage(call, host)) return await answerWithoutPage(call, host, deps);
     const gate = await gateOnUser(host.drive);
     if (!gate.go) return failure(call.action, gate.message);
     const answer = await runAction(call, host, deps);
@@ -466,34 +480,41 @@ async function runGuardedCall(
   if (toolCallAborted()) return stopped(call.action);
   const refusal = dialogRefusal(call, host);
   if (refusal) return refusal;
+  const { connection } = host.engine;
+  connection?.noteCall();
+  const connectsBefore = connection?.connects ?? 0;
   const response = await untilStopped(call.action, runCall(call, host, deps));
   captureWorkflowStep(host, call, response);
-  return response;
+  return withConnection(response, call, host, connectsBefore);
 }
 
-/** The hosts a `browser` call may run on: the pane, and the user's own Chrome when this session offers it. */
+/** The hosts a `browser` call may run on: the pane, and the user's own browser when this session offers it. */
 export interface BrowserPaneHosts {
   pane?: BrowserPaneHost | undefined;
   /** The host of `engine: "chrome"`, or the reason this session cannot have one. */
   chrome?: (() => BrowserPaneHost | string) | undefined;
+  /** That host only when the chat already made it. */
+  openedChrome?: (() => BrowserPaneHost | undefined) | undefined;
 }
 
 /** The host `args.engine` names, or the failure answer when this session cannot offer it. */
 export function pickBrowserPaneHost(
   args: Record<string, unknown>,
   hosts: BrowserPaneHosts
-): { host: BrowserPaneHost | undefined } | { answer: string } {
-  if (stringArg(args.engine) !== "chrome") return { host: hosts.pane };
+): { host: BrowserPaneHost | undefined; other: BrowserPaneHost | undefined } | { answer: string } {
+  if (stringArg(args.engine) !== "chrome") {
+    return { host: hosts.pane, other: hosts.openedChrome?.() };
+  }
   const chrome = hosts.chrome?.();
   if (chrome === undefined || typeof chrome === "string") {
     return {
       answer: failure(
         stringArg(args.action) ?? "browser",
-        chrome ?? "The user's own Chrome is not available in this session."
+        chrome ?? "The user's own browser is not available in this session."
       )
     };
   }
-  return { host: chrome };
+  return { host: chrome, other: hosts.pane };
 }
 
 /** Dispatch the `browser` tool. Returns undefined when `name` is not handled here. */

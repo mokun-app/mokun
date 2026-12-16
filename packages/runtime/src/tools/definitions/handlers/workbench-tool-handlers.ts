@@ -27,8 +27,10 @@ export interface WorkbenchToolDeps {
   userTerminalRoots?: () => readonly string[];
   /** This session's persistent browser (the browser pane). */
   browserPane?: BrowserPaneHost;
-  /** The host behind `engine: "chrome"` (the user's own Chrome), made on first use; a string says why there is none. */
+  /** The host behind `engine: "chrome"` (the user's own browser), made on first use; a string says why there is none. */
   chromeBrowserPane?: () => BrowserPaneHost | string;
+  /** The same host only when this chat already made it. */
+  openedChromeBrowserPane?: () => BrowserPaneHost | undefined;
   /** Screenshot vision: same inputs the scan tools get from the executor. */
   sessionId?: string;
   attachImageFromPath?: (sessionId: string, sourcePath: string) => Promise<ImageAttachment>;
@@ -75,13 +77,16 @@ export async function handleWorkbenchTool(
   if (name !== "browser") return null;
   const picked = pickBrowserPaneHost(args, {
     pane: deps.browserPane,
-    chrome: deps.chromeBrowserPane
+    chrome: deps.chromeBrowserPane,
+    openedChrome: deps.openedChromeBrowserPane
   });
   if ("answer" in picked) return picked.answer;
+  const { other } = picked;
   return (
     (await handleBrowserPaneTool(name, args, picked.host, {
       workspaceRoot,
       resolveLocalFile: grantedLocalFileResolver(workspaceRoot, grants),
+      ...(other ? { otherBrowser: () => other } : {}),
       ...toolImageDeps(deps, deps.sessionId),
       ...(deps.keepToolImage ? { keepToolImage: deps.keepToolImage } : {})
     })) ?? null

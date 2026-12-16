@@ -19,22 +19,37 @@ import { redactRelaySecrets, type ExtensionRelay } from "./extension-relay.js";
 
 export type ChromeEngineOptions = ChromeConnectorOptions;
 
-/** The engine options of the product: pairings kept per browser profile in the config dir. */
-export function chromeEngineOptionsFor(configDir: string): ChromeEngineOptions {
-  return { pairing: new ChromePairingStore(chromePairingPath(configDir), sharedOsSecretStore()) };
+/**
+ * The engine options of the product: pairings kept per browser profile in the config dir, and the
+ * tab group named after the app's mode (Chat and Code run in processes that do not know each other).
+ */
+export function chromeEngineOptionsFor(
+  configDir: string,
+  mode: { chat: boolean }
+): ChromeEngineOptions {
+  return {
+    pairing: new ChromePairingStore(chromePairingPath(configDir), sharedOsSecretStore()),
+    tabGroupTitle: mode.chat ? "Mokun" : "Mokun Code"
+  };
 }
 
 export function createChromeEngine(options: ChromeEngineOptions = {}): BrowserPaneEngine {
   const connector = new ChromeConnector(options);
   return {
     kind: "chrome",
-    capabilities: { sizesViewport: false, answersCertificateErrors: false, drawsPageUi: false },
+    capabilities: {
+      sizesViewport: false,
+      answersCertificateErrors: false,
+      drawsPageUi: false,
+      borrowsTabs: true
+    },
+    connection: connector,
     async open(_display, { guard }) {
       const playwright = await loadPlaywrightModule();
       if (!playwright) throw new Error("Playwright is not installed in the Mokun runtime.");
-      const { relay } = await connector.connect();
+      const { relay, profile } = await connector.connect();
       try {
-        return await withinAttachDeadline(relay, async () => {
+        return await withinAttachDeadline(relay, profile.browserName, async () => {
           const browser = await playwright.chromium.connectOverCDP(relay.cdpEndpoint());
           const context = browser.contexts()[0];
           if (!context) throw new Error("The browser opened no context.");
@@ -59,6 +74,7 @@ export function createChromeEngine(options: ChromeEngineOptions = {}): BrowserPa
 /** `attach`, cut when the browser stops answering mid-attach (a tab that is navigating answers late or never); the relay ends so its pending calls fail. */
 async function withinAttachDeadline<T>(
   relay: ExtensionRelay,
+  browserName: string,
   attach: () => Promise<T>
 ): Promise<T> {
   const ms = paneDeadlineMs("navigate");
@@ -68,7 +84,7 @@ async function withinAttachDeadline<T>(
       relay.stop();
       reject(
         new Error(
-          `Chrome did not answer within ${Math.round(ms / 1000)} s while Mokun attached to its tabs. Call the browser tool again.`
+          `${browserName} did not answer within ${Math.round(ms / 1000)} s while Mokun attached to its tabs. Call the browser tool again.`
         )
       );
     }, ms);

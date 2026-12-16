@@ -19,8 +19,13 @@ describe("pickBrowserPaneHost", () => {
   it("runs on the Chrome host when the session offers one", () => {
     expect(
       pickBrowserPaneHost({ action: "tabs", engine: "chrome" }, { pane, chrome: () => chrome })
-    ).toEqual({
-      host: chrome
+    ).toEqual({ host: chrome, other: pane });
+  });
+
+  it("names the other browser only once the chat made it", () => {
+    expect(pickBrowserPaneHost({ action: "click" }, { pane, openedChrome: () => chrome })).toEqual({
+      host: pane,
+      other: chrome
     });
   });
 

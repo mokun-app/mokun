@@ -50,7 +50,7 @@ export const BROWSER_PANE_DEVELOPER_ACTIONS: readonly BrowserPaneToolAction[] = 
   "evaluate"
 ];
 
-/** Where a `browser` call runs: the pane beside the chat, or the user's own Chrome through the Mokun extension. */
+/** Where a `browser` call runs: the pane beside the chat, or the user's own Chromium browser through the Mokun extension. */
 export const BROWSER_PANE_ENGINES = ["pane", "chrome"] as const;
 
 export const BROWSER_PANE_VIEWPORT_PRESETS = ["mobile", "tablet", "desktop", "fit"] as const;
@@ -136,7 +136,7 @@ export function browserPaneToolDefinition(
                   type: "string",
                   enum: [...BROWSER_PANE_ENGINES],
                   description:
-                    "chrome: the user's own Chrome with their sign-ins, via the Mokun extension; only when they ask for their own browser. Default pane."
+                    "chrome: the user's own browser (Chrome, Edge, Brave…) with their sign-ins, via the Mokun extension; only when they ask for it. Start there with tabs: it connects and lists the tabs they shared. Repeat engine in every call meant for it. Default pane."
                 }
               }
             : {}),

@@ -242,6 +242,11 @@ export class BrowserPaneHost {
     return this.life.live() !== null;
   }
 
+  /** The user lent at least one of the open tabs (only in a browser Mokun borrows). */
+  holdsBorrowedTab(): boolean {
+    return this.life.live()?.holdsBorrowedTab ?? false;
+  }
+
   /** A client polls the frames (or did within `BROWSER_PANE_WATCH_GRACE_MS`). */
   isWatched(): boolean {
     return this.life.isWatched;

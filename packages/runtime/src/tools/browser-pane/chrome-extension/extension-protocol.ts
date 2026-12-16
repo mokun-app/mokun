@@ -25,6 +25,9 @@
 /** Sent to the extension, which rejects a client that asks for a version it does not support. */
 export const VERSION = 2;
 
+/** The close reason of the extension when the user pressed Disconnect on its Connections page. */
+export const USER_DISCONNECTED = "User disconnected";
+
 import { isRecord } from "../../../utils/unknown-record.js";
 
 // Structural mirrors of the chrome.* shapes used over the wire.

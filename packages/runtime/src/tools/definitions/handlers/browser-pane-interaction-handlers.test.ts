@@ -21,6 +21,8 @@ function host(overrides: Record<string, unknown> = {}) {
       height: 20
     })),
     state: vi.fn(() => ({ url: ok.url, title: ok.title })),
+    isOpen: () => true,
+    engine: {},
     interactions: {
       hover: vi.fn(async () => ok),
       drag: vi.fn(async () => ok),

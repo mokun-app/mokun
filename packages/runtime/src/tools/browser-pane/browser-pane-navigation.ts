@@ -3,13 +3,10 @@
  * agent and the user alike.
  */
 
-import {
-  conciseError,
-  PAGE_HISTORY_LABELS,
-  type PageHistoryDirection
-} from "./browser-pane-actions.js";
+import { PAGE_HISTORY_LABELS, type PageHistoryDirection } from "./browser-pane-actions.js";
 import { watchAction } from "./browser-pane-action-watch.js";
 import { admitPaneAddress } from "./browser-pane-admit.js";
+import { openFailure } from "./browser-pane-connection.js";
 import type { BrowserPaneDownloads } from "./browser-pane-downloads.js";
 import type { BrowserPaneLifecycle } from "./browser-pane-lifecycle.js";
 import type { BrowserPaneLocalFiles, LocalFileResolver } from "./browser-pane-local-files.js";
@@ -19,6 +16,7 @@ import { NO_PAGE_ERROR } from "./browser-pane-tabs.js";
 import {
   gotoPage,
   historyStep,
+  openTabStep,
   paneResult,
   refreshPaneSession
 } from "./browser-pane-host-state.js";
@@ -41,6 +39,9 @@ export interface PaneNavigationParts {
   life: BrowserPaneLifecycle;
   downloads: BrowserPaneDownloads;
 }
+
+const OPENED_BESIDE_USER_TAB =
+  "Opened in a new tab; the user's own tab stays as it was (switch_tab returns to it).";
 
 export interface PaneNavigationHooks {
   /** The agent opened a page while the pane was unwatched. */
@@ -77,17 +78,29 @@ export async function openPaneAddress(
   } catch (error) {
     return paneResult(localFiles, null, {
       ok: false,
-      error: `The browser could not start: ${conciseError(error)}`
+      error: openFailure(error)
     });
   }
   life.arm();
   if (actor === "agent" && !life.isWatched) hooks.reveal();
+  // A tab the user lent keeps its page: what they typed there is theirs.
+  const besideUserTab = actor === "agent" && session.activeIsBorrowed;
+  if (besideUserTab) {
+    const tab = await openTabStep(session);
+    if (!tab.ok) return paneResult(localFiles, session, tab);
+  }
   session.markLoading();
   const watch = watchAction(session, downloads);
   const opened = await gotoPage(session, admitted.url, () => guard.takeRefusal());
   await refreshPaneSession(session, hooks.notify);
   if (opened.ok) hooks.record(actor, `Opened ${admitted.label}`);
-  return paneResult(localFiles, session, { ...opened, changes: await watch.finish() });
+  return paneResult(localFiles, session, {
+    ...opened,
+    ...(besideUserTab && opened.ok
+      ? { detail: [opened.detail, OPENED_BESIDE_USER_TAB].filter(Boolean).join(" ") }
+      : {}),
+    changes: await watch.finish()
+  });
 }
 
 export async function stepPaneHistory(

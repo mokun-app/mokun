@@ -495,6 +495,8 @@ describe("workbench processor — browser workflows", () => {
           stop: stopRecording
         },
         blockingPrompt: () => null,
+        isOpen: () => true,
+        engine: {},
         drive: new BrowserPaneDrive(() => undefined),
         navigate,
         state: () => ({ url: "https://a.test", title: "A" })

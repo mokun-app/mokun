@@ -13,10 +13,10 @@ import {
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
 const NOT_OFFERED_REFUSAL =
-  "The user's own Chrome was not offered in this chat (the Mokun extension is not installed in their browser). Use the browser pane.";
+  "The user's own browser was not offered in this chat: the Mokun extension was not installed in it when the chat began. Use the browser pane, or ask the user to install the extension and start a new chat.";
 
 const INCOGNITO_REFUSAL =
-  "The user's own Chrome is not available in an incognito chat: it would not be incognito there. Use the browser pane, or ask the user to leave incognito.";
+  "The user's own browser is not available in an incognito chat: it would not be incognito there. Use the browser pane, or ask the user to leave incognito.";
 
 export interface ChromeBrowserPaneSlot {
   /** The host, or the reason this chat cannot have one. */
@@ -43,7 +43,7 @@ export function createChromeBrowserPaneSlot(
       if (offered !== true) return NOT_OFFERED_REFUSAL;
       host ??= new BrowserPaneHost({
         engine: "chrome",
-        chromeEngine: chromeEngineOptionsFor(ctx.configDir),
+        chromeEngine: chromeEngineOptionsFor(ctx.configDir, { chat: ctx.isChatMode }),
         developerMode: () => ctx.settings.browserDeveloperMode === true,
         searchTemplate: () =>
           resolveBrowserSearchTemplate(
@@ -68,7 +68,8 @@ export function browserPanesOf(scope: {
 }) {
   return {
     browserPane: scope.browserPane,
-    chromeBrowserPane: () => scope.chromeBrowserPane.get()
+    chromeBrowserPane: () => scope.chromeBrowserPane.get(),
+    openedChromeBrowserPane: () => scope.chromeBrowserPane.current()
   };
 }
 
