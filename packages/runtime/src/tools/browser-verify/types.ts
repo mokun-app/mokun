@@ -1,3 +1,4 @@
+import type { FakeCamera } from "./fake-camera.js";
 import type { BrowserContext } from "playwright";
 
 import type { DesignDevice } from "../../design/design-devices.js";
@@ -81,6 +82,8 @@ export interface BrowserVerifyRunOptions {
   device?: VerifyDevice;
   /** Load the page with this `prefers-color-scheme`. Absent = the browser's own. */
   colorScheme?: VerifyColorScheme;
+  /** The camera the page finds (`fake-camera.ts`). Absent = none. */
+  camera?: FakeCamera;
   /** A deck page: open it at this slide (1-based) instead of sheeting every slide for the screenshot. */
   deckSlide?: number;
   /** Measure the loaded page's computed styles (`style_capture`) for a comparison with another page. */

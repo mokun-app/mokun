@@ -26,6 +26,8 @@ export interface VerifyReportInput {
   device?: VerifyDevice;
   /** The `prefers-color-scheme` the page was loaded with, when one was asked for. */
   color_scheme?: VerifyColorScheme;
+  /** What the page's camera showed (`FakeCamera.shows`). */
+  camera?: string;
   /** `compare_to`: the style comparison with a second page. */
   compare?: CompareReport;
 }
@@ -132,6 +134,7 @@ export function buildVerifyReport(input: VerifyReportInput): string {
     mode: input.mode,
     ...(input.device ? { device: input.device, viewport: verifyDeviceViewport(input.device) } : {}),
     ...(input.color_scheme ? { color_scheme: input.color_scheme } : {}),
+    ...(input.camera ? { camera: input.camera } : {}),
     ...(input.screenshotRel
       ? {
           screenshot_path: input.screenshotRel,

@@ -1,6 +1,7 @@
 import path from "node:path";
 import { runBrowserVerify, type BrowserVerifyRunOptions } from "./browser-verify-runner.js";
 import { isBrowserVerificationInfrastructureFailure } from "./browser-verify/infrastructure-failure.js";
+import { prepareFakeCamera } from "./browser-verify/fake-camera.js";
 import {
   normalizeBrowserVerifyMode,
   resolveBrowserVerifyProfile
@@ -69,6 +70,7 @@ function runOptionsFor(
     ...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
     ...(options.device ? { device: options.device } : {}),
     ...(options.colorScheme ? { colorScheme: options.colorScheme } : {}),
+    ...(options.camera ? { camera: options.camera } : {}),
     ...(options.slide !== undefined ? { deckSlide: options.slide } : {}),
     ...(screenshots.screenshotPath ? { screenshotPath: screenshots.screenshotPath } : {}),
     ...(profile.screenshotOnFail ? { screenshotOnFail: true } : {}),
@@ -191,6 +193,7 @@ export async function workspaceBrowserVerify(
       failure,
       ...(options.device ? { device: options.device } : {}),
       ...(options.colorScheme ? { color_scheme: options.colorScheme } : {}),
+      ...(options.camera ? { camera: options.camera.shows } : {}),
       ...(compared
         ? {
             compare: {
@@ -251,6 +254,9 @@ export async function workspaceBrowserVerifyFromArgs(
       summary: `color_scheme must be one of ${VERIFY_COLOR_SCHEMES.join(", ")} (got ${JSON.stringify(args.color_scheme)}). Omit it for the browser's own.`
     });
   }
+  const cameraArg = typeof args.camera === "string" ? args.camera.trim() : "";
+  const camera = cameraArg ? await prepareFakeCamera(workspaceRoot, cameraArg) : undefined;
+  if (camera && !camera.ok) return JSON.stringify({ success: false, summary: camera.error });
   const mode = typeof args.mode === "string" ? normalizeBrowserVerifyMode(args.mode) : "verify";
   const slideArg = Number(args.slide);
   const deckSlide = Number.isInteger(slideArg) && slideArg >= 1 ? slideArg : undefined;
@@ -275,6 +281,7 @@ export async function workspaceBrowserVerifyFromArgs(
     ...(deckSlide !== undefined ? { slide: deckSlide } : {}),
     ...(device ? { device } : {}),
     ...(colorScheme ? { colorScheme } : {}),
+    ...(camera ? { camera: camera.camera } : {}),
     ...(args.screenshot === true ? { screenshot: true } : {}),
     ...(args.screenshot === false ? { screenshot: false } : {}),
     ...(args.snapshot === true ? { snapshot: true } : {}),

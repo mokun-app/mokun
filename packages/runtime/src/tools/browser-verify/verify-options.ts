@@ -1,3 +1,4 @@
+import type { FakeCamera } from "./fake-camera.js";
 import type { ImageAttachment } from "../../image/types.js";
 import type { BrowserContext } from "playwright";
 import type {
@@ -42,6 +43,8 @@ export interface WorkspaceBrowserVerifyOptions {
    * lists where its colors, type, spacing and radii differ from the page under test.
    */
   compareTo?: string;
+  /** The camera the page finds (`prepareFakeCamera`); absent = none. */
+  camera?: FakeCamera;
   /** A deck page opens at this slide (1-based); its screenshot is then the page as it stands, not the contact sheets. */
   slide?: number;
   /** Explicit screenshot request (also implied by mode:inspect). */

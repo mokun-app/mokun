@@ -271,14 +271,21 @@ export async function runBrowserVerifyCore(
 
   const { navigation, timeoutMs, waitAfterLoadMs } = verifyTimeouts(options);
   const capture = createPageCapture();
-  const warmKey = options.warmKey?.trim() || undefined;
+  const pool = options.warmKey?.trim() || undefined;
+  // A browser keeps the camera it was started with.
+  const warmKey = pool && options.camera ? `${pool}::camera:${options.camera.id}` : pool;
   let browser: Awaited<ReturnType<PlaywrightModule["chromium"]["launch"]>> | undefined;
   let context: BrowserContext | undefined;
   let fromPool = false;
   let ownedBrowser = false;
 
   try {
-    const acquired = await acquireVerifyBrowser(playwright, urlCheck.url, warmKey);
+    const acquired = await acquireVerifyBrowser(
+      playwright,
+      urlCheck.url,
+      warmKey,
+      options.camera?.launchArgs
+    );
     if (!acquired.ok) return acquired.result;
     ({ browser, fromPool } = acquired);
     ownedBrowser = acquired.owned;

@@ -311,6 +311,11 @@ export const WORKSPACE_QA_TOOL_SCHEMAS: ProviderToolDefinition[] = [
             description:
               "Load the page with this prefers-color-scheme (light or dark). Default: the browser's."
           },
+          camera: {
+            type: "string",
+            description:
+              "Webcam for the page: a picture's path, test_pattern, or denied. Without it the page finds no camera; it is never the user's own. A picture (a face, a QR code) becomes a clip that holds still, then moves; the result says when."
+          },
           storage_state: {
             type: "string",
             enum: ["session", "none"],

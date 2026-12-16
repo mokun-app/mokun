@@ -60,6 +60,12 @@ export async function createVerifyContext(
     ...(options.colorScheme ? { colorScheme: options.colorScheme } : {})
   });
   try {
+    // Only ever beside the fake device's launch argument: without it the grant would open the real one.
+    if (options.camera?.granted) {
+      await context.grantPermissions(["camera", "microphone"], {
+        origin: new URL(options.url).origin
+      });
+    }
     await installVerifyNetworkGuard(context, options.url);
     await options.applyState?.(context);
   } catch (error) {
@@ -168,12 +174,13 @@ export type AcquiredBrowser =
 export async function acquireVerifyBrowser(
   playwright: PlaywrightModule,
   url: string,
-  warmKey: string | undefined
+  warmKey: string | undefined,
+  launchArgs: readonly string[] = []
 ): Promise<AcquiredBrowser> {
   reportToolProgress({ activity: phrase("progress.starting_browser") });
   if (warmKey) {
     try {
-      const acquired = await acquireWarmBrowser(warmKey);
+      const acquired = await acquireWarmBrowser(warmKey, launchArgs);
       return { ok: true, browser: acquired.browser, fromPool: acquired.fromPool, owned: false };
     } catch (warmError) {
       const message = unknownErrorMessage(warmError);
@@ -186,7 +193,7 @@ export async function acquireVerifyBrowser(
   try {
     const browser = await launchChromiumEnsured(
       playwright,
-      { headless: true },
+      { headless: true, args: [...launchArgs] },
       looksLikeBrowserInfrastructureError
     );
     return { ok: true, browser, fromPool: false, owned: true };
