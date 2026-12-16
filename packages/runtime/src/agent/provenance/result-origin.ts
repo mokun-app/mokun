@@ -20,6 +20,7 @@ import {
 import { segmentRedirectsToFile } from "../../tools/shell-redirect-targets.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
+import { PACKAGE_MANAGER_DIRS } from "../../tools/third-party-names.js";
 import { SHELL_WRITE_TOOLS } from "../../tools/tool-effects.js";
 import {
   extractContentReadPaths,
@@ -39,15 +40,6 @@ const USER_TERMINAL_READ_TOOL = "read_terminal";
 /** Their result is a task view that records the task's `command`. */
 const SHELL_TASK_VIEW_TOOLS = new Set(["shell_wait", "shell_read", "shell_task"]);
 
-/** Directories only a package manager fills: nobody keeps first-party source there, so the name alone is proof at any depth. */
-const DEPENDENCY_DIRS = new Set([
-  "node_modules",
-  "bower_components",
-  "site-packages",
-  ".venv",
-  "Pods",
-  "Carthage"
-]);
 /**
  * Names a package manager fills but a team also uses for checked-in files
  * (`backend/vendor/notes.md`, Rails `vendor/assets`). At the workspace's top
@@ -161,11 +153,12 @@ export function isDependencyTreePath(filePath: string, workspaceRoot?: string): 
   }
   if (below === undefined) {
     return segments.some(
-      (segment) => DEPENDENCY_DIRS.has(segment) || Object.hasOwn(AMBIGUOUS_DEPENDENCY_DIRS, segment)
+      (segment) =>
+        PACKAGE_MANAGER_DIRS.has(segment) || Object.hasOwn(AMBIGUOUS_DEPENDENCY_DIRS, segment)
     );
   }
   return below.some(
-    (segment, index) => DEPENDENCY_DIRS.has(segment) || isAmbiguousDependencyDir(below, index)
+    (segment, index) => PACKAGE_MANAGER_DIRS.has(segment) || isAmbiguousDependencyDir(below, index)
   );
 }
 

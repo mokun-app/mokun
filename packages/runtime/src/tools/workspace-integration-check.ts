@@ -21,6 +21,7 @@ import {
   parseReturnExports,
   type HtmlLocalRef
 } from "./workspace-integration-source.js";
+import { notJudgedField } from "./third-party-source.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 type IntegrationSeverity = "error" | "warning";
@@ -358,7 +359,7 @@ export async function workspaceIntegrationCheck(
       )
     : undefined;
 
-  const initialScanPaths = await resolveCandidateScanPaths({
+  const { paths: initialScanPaths, thirdParty } = await resolveCandidateScanPaths({
     workspaceRoot,
     ...(requested && requested.length > 0 ? { requestedPaths: requested } : {}),
     filePattern: /\.(?:[cm]?[jt]sx?|mjs|cjs|html?)$/i,
@@ -395,6 +396,7 @@ export async function workspaceIntegrationCheck(
     html_entry_count: htmlEntries.length,
     error_count: errors.length,
     warning_count: warnings.length,
+    ...notJudgedField(thirdParty),
     findings: findings.slice(0, 40)
   });
 }

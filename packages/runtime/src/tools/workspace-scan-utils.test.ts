@@ -28,7 +28,7 @@ describe("workspace-scan-utils", () => {
       filePattern: /\.ts$/i,
       maxFiles: 10
     });
-    expect(paths).toEqual(["packages/runtime/src/index.ts"]);
+    expect(paths.paths).toEqual(["packages/runtime/src/index.ts"]);
   });
 
   it("resolveCandidateScanPaths caps results at maxFiles", async () => {
@@ -38,7 +38,7 @@ describe("workspace-scan-utils", () => {
       filePattern: /\.ts$/i,
       maxFiles: 2
     });
-    expect(paths).toHaveLength(2);
+    expect(paths.paths).toHaveLength(2);
   });
 
   it("lists tracked, staged and untracked changes with their real (unquoted) names", async () => {
@@ -83,7 +83,7 @@ describe("workspace-scan-utils", () => {
         filePattern: pattern,
         maxFiles: 10
       })
-    ).toEqual(["own.ts", path.join(root, "own.ts")]);
+    ).toEqual({ paths: ["own.ts", path.join(root, "own.ts")], thirdParty: [] });
   });
 
   it("reads a file only inside the scan size cap", async () => {

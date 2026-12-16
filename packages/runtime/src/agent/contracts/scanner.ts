@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import {
   BROAD_CODE_FILE_RE,
-  findWorkspaceFiles,
+  findAuthoredFiles,
   normalizeRelPath
 } from "../../tools/workspace-scan-utils.js";
 import { stripComments } from "../../tools/source-lexer.js";
@@ -347,7 +347,7 @@ export function detectContractDrift(
 }
 
 export async function scanProjectContracts(workspaceRoot: string): Promise<ProjectContracts> {
-  const relPaths = await findWorkspaceFiles({
+  const { paths: relPaths } = await findAuthoredFiles({
     workspaceRoot,
     limit: MAX_SCAN_FILES,
     filePattern: CONTRACT_FILE_RE

@@ -4,11 +4,19 @@ import { validateSandbox } from "./workspace-write/guards.js";
 import {
   JS_TS_CODE_FILE_RE,
   TS_JS_FILE_RE,
+  findAuthoredFiles,
   normalizeRelPath,
-  resolveCandidateScanPaths
+  readScannableText,
+  resolveCandidateScanPaths,
+  workspaceScanPath
 } from "./workspace-scan-utils.js";
-import { findModuleScopeUndefinedRefs } from "./module-scope-refs.js";
+import { freeCapitalizedNames } from "./missing-imports.js";
 import { stripComments } from "./source-lexer.js";
+import {
+  notJudgedField,
+  thirdPartyKindOfPath,
+  thirdPartyKindOfText
+} from "./third-party-source.js";
 import {
   resolveEcosystemConsistencyPaths,
   runEcosystemConsistencyChecks
@@ -267,16 +275,56 @@ async function readModules(
       continue;
     }
     if (TS_JS_FILE_RE.test(rel)) modules.push(extractModuleInfo(rel, content));
-    for (const refFinding of findModuleScopeUndefinedRefs(content, rel)) {
+  }
+  return { modules, findings };
+}
+
+/** The first other module that exports each name: the scanned ones, then the rest of the project. */
+async function exportIndex(
+  workspaceRoot: string,
+  modules: readonly ModuleInfo[],
+  maxFiles: number
+): Promise<Map<string, string>> {
+  const known = new Map(modules.map((mod) => [mod.path, mod.exports]));
+  const { paths } = await findAuthoredFiles({
+    workspaceRoot,
+    limit: maxFiles,
+    filePattern: TS_JS_FILE_RE
+  });
+  for (const rel of paths) {
+    const abs = known.has(rel) ? null : workspaceScanPath(workspaceRoot, rel);
+    const text = abs ? await readScannableText(abs) : null;
+    if (text !== null) known.set(rel, extractModuleInfo(rel, text).exports);
+  }
+  const index = new Map<string, string>();
+  for (const [rel, names] of known) {
+    for (const name of names) if (!index.has(name)) index.set(name, rel);
+  }
+  return index;
+}
+
+/** Names a module uses, does not import, and another module of the project exports. */
+async function missingImportFindings(
+  workspaceRoot: string,
+  modules: readonly ModuleInfo[],
+  maxFiles: number
+): Promise<ConsistencyFinding[]> {
+  const findings: ConsistencyFinding[] = [];
+  let index: Map<string, string> | undefined;
+  for (const mod of modules) {
+    for (const { name, line } of await freeCapitalizedNames(mod.content, mod.path)) {
+      index ??= await exportIndex(workspaceRoot, modules, maxFiles);
+      const source = index.get(name);
+      if (!source || source === mod.path) continue;
       findings.push({
         severity: "error",
-        file: rel,
-        message: refFinding.message,
-        detail: `line ${refFinding.line}`
+        file: mod.path,
+        message: `\`${name}\` is used but not imported; ${source} exports it.`,
+        detail: `line ${line}`
       });
     }
   }
-  return { modules, findings };
+  return findings;
 }
 
 /** Named imports of relative modules that resolve nowhere or name an export the target lacks. */
@@ -300,8 +348,12 @@ async function namedImportFindings(
         if (resolved && !modulesByPath.has(resolved)) {
           try {
             const abs = validateSandbox(workspaceRoot, resolved);
-            const targetInfo = extractModuleInfo(resolved, await readFile(abs, "utf8"));
-            modules.push(targetInfo);
+            const text = await readFile(abs, "utf8");
+            const targetInfo = extractModuleInfo(resolved, text);
+            // A library answers for the names it exports; its own code is not judged.
+            if (!thirdPartyKindOfPath(resolved) && !thirdPartyKindOfText(resolved, text)) {
+              modules.push(targetInfo);
+            }
             modulePaths.add(resolved);
             modulesByPath.set(resolved, targetInfo);
           } catch (error) {
@@ -362,7 +414,7 @@ export async function workspaceConsistencyCheck(
       )
     : undefined;
 
-  const uniquePaths = await resolveCandidateScanPaths({
+  const { paths: uniquePaths, thirdParty } = await resolveCandidateScanPaths({
     workspaceRoot,
     ...(requested ? { requestedPaths: requested } : {}),
     filePattern: JS_TS_CODE_FILE_RE,
@@ -370,16 +422,18 @@ export async function workspaceConsistencyCheck(
     fallbackLimit: Math.min(maxFiles, 80)
   });
 
-  const ecosystemPaths = await resolveEcosystemConsistencyPaths(
+  const ecosystem = await resolveEcosystemConsistencyPaths(
     workspaceRoot,
     requested ?? uniquePaths,
     maxFiles
   );
+  const ecosystemPaths = ecosystem.paths;
   const allCheckedPaths = [...new Set([...uniquePaths, ...ecosystemPaths])];
 
   const { modules, findings: readFindings } = await readModules(workspaceRoot, uniquePaths);
   const findings: ConsistencyFinding[] = readFindings;
 
+  findings.push(...(await missingImportFindings(workspaceRoot, modules, maxFiles)));
   findings.push(...(await namedImportFindings(workspaceRoot, modules)));
 
   const spellingGroups = collectIdentifierSpellings(modules);
@@ -414,6 +468,7 @@ export async function workspaceConsistencyCheck(
     {
       success: errorCount === 0,
       checked_files: allCheckedPaths,
+      ...notJudgedField([...thirdParty, ...ecosystem.thirdParty]),
       summary:
         errorCount === 0 && warningCount === 0
           ? "Consistency check passed."

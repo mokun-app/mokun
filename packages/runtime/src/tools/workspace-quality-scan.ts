@@ -10,10 +10,11 @@ import {
   resolveCandidateScanPaths
 } from "./workspace-scan-utils.js";
 import { lexSource, maskSource, type LexToken } from "./source-lexer.js";
+import { notJudgedField } from "./third-party-source.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 const CODE_FILE_RE = BROAD_CODE_FILE_RE;
-const GENERATED_RE = /(?:^|\/)dist\/|(?:^|\/)build\/|\.min\.|\.generated\.|__generated__/i;
+const BUILD_OUTPUT_RE = /(?:^|\/)(?:dist|build)\//i;
 
 export type QualitySeverity = "error" | "warning" | "info";
 
@@ -124,7 +125,7 @@ export function countLines(content: string): number {
 }
 
 function isScannablePath(rel: string): boolean {
-  if (GENERATED_RE.test(rel)) return false;
+  if (BUILD_OUTPUT_RE.test(rel)) return false;
   return CODE_FILE_RE.test(rel);
 }
 
@@ -410,15 +411,15 @@ export async function workspaceQualityScan(options: WorkspaceQualityScanOptions)
       )
     : undefined;
 
-  const uniquePaths = (
-    await resolveCandidateScanPaths({
-      workspaceRoot,
-      ...(requested && requested.length > 0 ? { requestedPaths: requested } : {}),
-      filePattern: CODE_FILE_RE,
-      maxFiles,
-      fallbackLimit: Math.min(maxFiles, 40)
-    })
-  ).filter((p) => isScannablePath(p));
+  const { paths, thirdParty } = await resolveCandidateScanPaths({
+    workspaceRoot,
+    ...(requested && requested.length > 0 ? { requestedPaths: requested } : {}),
+    filePattern: CODE_FILE_RE,
+    maxFiles,
+    fallbackLimit: Math.min(maxFiles, 40)
+  });
+  const uniquePaths = paths.filter((p) => isScannablePath(p));
+  const notJudged = notJudgedField(thirdParty);
 
   const findings: QualityFinding[] = [];
   const filesByPath = new Map<string, LexedFile>();
@@ -473,6 +474,7 @@ export async function workspaceQualityScan(options: WorkspaceQualityScanOptions)
       success: true,
       scanned_files: 0,
       summary: "No scannable code files in the requested paths.",
+      ...notJudged,
       findings: []
     });
   }
@@ -482,6 +484,7 @@ export async function workspaceQualityScan(options: WorkspaceQualityScanOptions)
     scanned_files: uniquePaths.length,
     error_count: errors,
     warning_count: warnings,
+    ...notJudged,
     summary: success
       ? warnings > 0
         ? `Quality scan passed with ${warnings} warning(s). Review before shipping.`

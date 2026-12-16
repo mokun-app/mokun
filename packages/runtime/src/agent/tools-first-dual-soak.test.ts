@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { LoopTurnContext } from "./orchestrator/loop-turn-context.js";
 import { prepareControllerTools } from "./prepare-tools.js";
 import { CODE_PLANNING_TOOLS, resolveFullCodeSurfacePins } from "./code-surface-policy.js";
-import { findModuleScopeUndefinedRefs } from "../tools/module-scope-refs.js";
+import { freeCapitalizedNames } from "../tools/missing-imports.js";
 import { assessWriteHighRiskAction } from "./provenance/high-risk-action-guard.js";
 import { buildToolResultProvenance } from "./provenance/tool-result-provenance.js";
 import { UntrustedContentLedger } from "./provenance/untrusted-content-ledger.js";
@@ -61,7 +61,7 @@ describe("Tools-First dual soak (Phase 6)", () => {
     expect(first.exposedToolNames).toContain("workspace_verify_project");
   });
 
-  it("research facts may land in a new HTML file; dotted members are not consistency lies", () => {
+  it("research facts may land in a new HTML file; dotted members are not consistency lies", async () => {
     const ledger = new UntrustedContentLedger();
     ledger.noteToolResult(buildToolResultProvenance("web_fetch", FACTS), FACTS);
     const [row] = assessWriteHighRiskAction({
@@ -84,7 +84,7 @@ export function boot() {
   return new THREE.Scene();
 }
 `;
-    expect(findModuleScopeUndefinedRefs(namespaced, "js/main.js")).toEqual([]);
+    expect(await freeCapitalizedNames(namespaced, "js/main.js")).toEqual([]);
   });
 
   it("existing-tree polish still does not invent slices", async () => {

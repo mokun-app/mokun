@@ -2,7 +2,11 @@ import { readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { validateSandbox } from "../workspace-write/guards.js";
-import { normalizeRelPath, resolveCandidateScanPaths } from "../workspace-scan-utils.js";
+import {
+  normalizeRelPath,
+  resolveCandidateScanPaths,
+  type CandidateScanPaths
+} from "../workspace-scan-utils.js";
 import { analyzePythonConsistency } from "./python-consistency.js";
 import { analyzeRustConsistency } from "./rust-consistency.js";
 import { analyzeGoConsistency, parseGoModulePath } from "./go-consistency.js";
@@ -102,7 +106,7 @@ export async function resolveEcosystemConsistencyPaths(
   workspaceRoot: string,
   requested: string[] | undefined,
   maxFiles: number
-): Promise<string[]> {
+): Promise<CandidateScanPaths> {
   return resolveCandidateScanPaths({
     workspaceRoot,
     ...(requested && requested.length > 0 ? { requestedPaths: requested } : {}),

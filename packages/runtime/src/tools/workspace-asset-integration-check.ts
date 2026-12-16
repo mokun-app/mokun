@@ -8,6 +8,7 @@ import {
   resolveCandidateScanPaths,
   workspaceScanPath
 } from "./workspace-scan-utils.js";
+import { notJudgedField } from "./third-party-source.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 type AssetSeverity = "error" | "warning";
@@ -91,7 +92,7 @@ export async function workspaceAssetIntegrationCheck(
         .map((item) => normalizeRelPath(item.trim()))
     : undefined;
 
-  const scanPaths = await resolveCandidateScanPaths({
+  const { paths: scanPaths, thirdParty } = await resolveCandidateScanPaths({
     workspaceRoot,
     ...(requestedPaths && requestedPaths.length > 0 ? { requestedPaths } : {}),
     filePattern: IMAGE_WIRING_FILE_RE,
@@ -183,6 +184,7 @@ export async function workspaceAssetIntegrationCheck(
     zip_count: zips.length,
     error_count: errors.length,
     warning_count: warnings.length,
+    ...notJudgedField(thirdParty),
     findings: findings.slice(0, 40)
   });
 }

@@ -11,6 +11,7 @@ import {
   resolveCandidateScanPaths,
   TS_JS_FILE_RE
 } from "./workspace-scan-utils.js";
+import { notJudgedField } from "./third-party-source.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
 const TS_JS_RE = TS_JS_FILE_RE;
@@ -207,7 +208,7 @@ export async function workspacePerfScan(options: WorkspacePerfScanOptions): Prom
       )
     : undefined;
 
-  const uniquePaths = await resolveCandidateScanPaths({
+  const { paths: uniquePaths, thirdParty } = await resolveCandidateScanPaths({
     workspaceRoot,
     ...(requested && requested.length > 0 ? { requestedPaths: requested } : {}),
     filePattern: TS_JS_RE,
@@ -255,6 +256,7 @@ export async function workspacePerfScan(options: WorkspacePerfScanOptions): Prom
     {
       success: errorCount === 0,
       checked_files: uniquePaths,
+      ...notJudgedField(thirdParty),
       interactive_files: interactiveFileCount,
       summary:
         interactiveFileCount === 0

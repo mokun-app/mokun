@@ -4,6 +4,12 @@ import path from "node:path";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { hostGitLearned } from "./host-git.js";
+import {
+  projectSortsItsFiles,
+  splitAuthoredFiles,
+  thirdPartyKindOfPath,
+  type ThirdPartyFile
+} from "./third-party-source.js";
 import { validateSandbox } from "./workspace-write/guards.js";
 
 export const DEFAULT_SCAN_IGNORED_DIRS = new Set([
@@ -59,6 +65,8 @@ export interface FindWorkspaceFilesOptions {
   /** Extra path-level admission, applied after `filePattern` and before the limit. */
   accept?: (relPath: string) => boolean;
   ignoredDirs?: Set<string>;
+  /** Leaves out a whole folder of a project without git; a git listing only goes through `accept`. */
+  skipDir?: (relPath: string) => boolean;
   /** Deepest folder level listed (0 = root files only); shallow files come first, so the limit keeps an overview. */
   maxDepth?: number;
 }
@@ -171,6 +179,7 @@ export async function findWorkspaceFiles(options: FindWorkspaceFilesOptions): Pr
     limit,
     filePattern,
     accept,
+    skipDir,
     ignoredDirs = DEFAULT_SCAN_IGNORED_DIRS,
     maxDepth = Number.POSITIVE_INFINITY
   } = options;
@@ -216,7 +225,7 @@ export async function findWorkspaceFiles(options: FindWorkspaceFilesOptions): Pr
       const rel = current.rel ? `${current.rel}/${entry.name}` : entry.name;
       const abs = path.join(current.abs, entry.name);
       if (entry.isDirectory()) {
-        if (!ignoredDirs.has(entry.name) && current.depth < maxDepth) {
+        if (!ignoredDirs.has(entry.name) && current.depth < maxDepth && !skipDir?.(rel)) {
           queue.push({ abs, rel, depth: current.depth + 1 });
         }
         continue;
@@ -232,33 +241,86 @@ export async function findWorkspaceFiles(options: FindWorkspaceFilesOptions): Pr
   return files;
 }
 
+export interface CandidateScanPaths {
+  /** The project's own files, at most `maxFiles`. */
+  paths: string[];
+  /** Files (or whole folders, ending in `/`) left out because nobody here writes them. */
+  thirdParty: ThirdPartyFile[];
+}
+
+/** Keeps the admissible candidates of a scan and sorts third-party files out of them. */
+async function sortCandidates(
+  workspaceRoot: string,
+  candidates: readonly string[],
+  filePattern: RegExp,
+  limit: number
+): Promise<CandidateScanPaths> {
+  const relPaths = [...new Set(candidates.map((p) => normalizeRelPath(p)))].filter(
+    (p) => filePattern.test(p) && workspaceScanPath(workspaceRoot, p)
+  );
+  const split = await splitAuthoredFiles({
+    workspaceRoot,
+    relPaths,
+    limit,
+    readText: async (rel) => {
+      const abs = workspaceScanPath(workspaceRoot, rel);
+      return abs ? readScannableText(abs) : null;
+    }
+  });
+  return { paths: split.authored, thirdParty: split.thirdParty };
+}
+
+/**
+ * The project's own files, shallow paths first. Third-party ones are sorted out
+ * before the limit counts, so a vendored library never uses up the places of
+ * the project's own code.
+ */
+export async function findAuthoredFiles(options: {
+  workspaceRoot: string;
+  limit: number;
+  filePattern: RegExp;
+}): Promise<CandidateScanPaths> {
+  const { workspaceRoot, limit, filePattern } = options;
+  const thirdParty: ThirdPartyFile[] = [];
+  const leaveOut = (rel: string, shown: string): boolean => {
+    const kind = thirdPartyKindOfPath(rel);
+    if (kind) thirdParty.push({ path: shown, kind });
+    return kind !== undefined;
+  };
+  const found = await findWorkspaceFiles({
+    workspaceRoot,
+    limit,
+    filePattern,
+    // A project that sorts its files itself is asked about each one.
+    ...(projectSortsItsFiles(workspaceRoot)
+      ? {}
+      : {
+          accept: (rel) => !leaveOut(rel, rel),
+          skipDir: (rel) => leaveOut(`${rel}/_`, `${rel}/`)
+        })
+  });
+  const sorted = await sortCandidates(workspaceRoot, found, filePattern, limit);
+  return { paths: sorted.paths, thirdParty: [...thirdParty, ...sorted.thirdParty] };
+}
+
+/**
+ * The files a scan judges: the requested ones, else git's changes, else the
+ * shallowest files of the project. The scan result names the third-party files
+ * among them (`notJudgedField`).
+ */
 export async function resolveCandidateScanPaths(options: {
   workspaceRoot: string;
   requestedPaths?: string[];
   filePattern: RegExp;
   maxFiles: number;
   fallbackLimit?: number;
-}): Promise<string[]> {
+}): Promise<CandidateScanPaths> {
   const { workspaceRoot, requestedPaths, filePattern, maxFiles } = options;
-  const fallbackLimit = options.fallbackLimit ?? Math.min(maxFiles, 80);
-  const gitPaths =
+  const named =
     requestedPaths && requestedPaths.length > 0
       ? requestedPaths
       : await gitChangedFiles(workspaceRoot);
-  const candidatePaths =
-    gitPaths.length > 0
-      ? gitPaths
-      : await findWorkspaceFiles({
-          workspaceRoot,
-          limit: fallbackLimit,
-          filePattern
-        });
-
-  return [
-    ...new Set(
-      candidatePaths
-        .map((p) => normalizeRelPath(p))
-        .filter((p) => filePattern.test(p) && workspaceScanPath(workspaceRoot, p))
-    )
-  ].slice(0, maxFiles);
+  if (named.length > 0) return sortCandidates(workspaceRoot, named, filePattern, maxFiles);
+  const limit = Math.min(maxFiles, options.fallbackLimit ?? Math.min(maxFiles, 80));
+  return findAuthoredFiles({ workspaceRoot, limit, filePattern });
 }

@@ -23,7 +23,7 @@ Subordinate to the root `AGENTS.md`. Read before adding or changing an agent too
 
 ## New scan / verifier
 
-1. Implement in `packages/runtime/src/tools/workspace-<name>-scan.ts` (or `-check.ts`), using `workspace-scan-utils` for path resolution.
+1. Implement in `packages/runtime/src/tools/workspace-<name>-scan.ts` (or `-check.ts`), using `workspace-scan-utils` for path resolution. A scan that judges how code is written takes its files from `resolveCandidateScanPaths` / `findAuthoredFiles` and puts `notJudgedField(thirdParty)` into its result: third-party, generated and minified files are sorted out in one place (`third-party-source.ts`), never with a path test of the scan's own. A new ecosystem is a name in `third-party-names.ts`.
 2. Register in `tools/definitions/handlers/scan-tool-handlers.ts`.
 3. Expose it to code mode as a `checks` entry of the `workspace_verify_project` frontdoor (`tools/definitions/workspace-qa-tool-schemas.ts`) — individual scan tools are legacy frontdoors excluded from the code wire. A standalone tool needs a real reason (like `workspace_browser_verify`).
 4. If it should run after writes, hook it into auto-verify (`harness-auto-verify.ts` / `verification-router.ts`).

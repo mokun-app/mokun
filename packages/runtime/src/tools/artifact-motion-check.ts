@@ -35,6 +35,7 @@ import {
   type MotionPageSources
 } from "./artifact-motion-source.js";
 import { isLocalReference, pageReferences, resolveContainedReference } from "./page-references.js";
+import { thirdPartyKindOfPath, thirdPartyKindOfText } from "./third-party-source.js";
 
 /** Thumbnail scale of a sampled frame: 1280 px wide becomes 128. @provenance design */
 const THUMBNAIL_SCALE = 0.1;
@@ -42,8 +43,6 @@ const THUMBNAIL_SCALE = 0.1;
 const MAX_SOURCE_BYTES = 1024 * 1024;
 /** Findings the one-line report names before it counts the rest. @provenance cap */
 export const MAX_REPORTED_MOTION_FINDINGS = 6;
-/** Files of a library (vendored, minified) are not the author's script. */
-const LIBRARY_FILE = /(?:^|[\\/])vendor[\\/]|\.min\.js$/i;
 const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
 const INLINE_STYLE = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
 
@@ -69,10 +68,11 @@ export function collectMotionSources(html: string, baseDir: string | undefined):
   if (baseDir && existsSync(baseDir)) {
     const root = realpathSync(baseDir);
     for (const { ref, kind } of pageReferences(html)) {
-      if (kind === "asset" || !isLocalReference(ref) || LIBRARY_FILE.test(ref)) continue;
+      if (kind === "asset" || !isLocalReference(ref) || thirdPartyKindOfPath(ref)) continue;
       const file = resolveContainedReference(ref, baseDir, root);
       const text = file ? readLocal(file) : null;
-      if (text !== null) (kind === "script" ? scripts : styles).push(text);
+      if (text !== null && !thirdPartyKindOfText(ref, text))
+        (kind === "script" ? scripts : styles).push(text);
     }
   }
   return { html, scripts, styles };
