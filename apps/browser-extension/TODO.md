@@ -1,6 +1,9 @@
 # Browser extension — open items
 
-## Before the store submission
+## Store
+
+Public in the [Chrome Web Store](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn)
+since 2026-12-16 (version 0.1.0).
 
 - [x] Create the Chrome Web Store developer account and upload the release zip
       ([store/SUBMISSION.md](store/SUBMISSION.md)).

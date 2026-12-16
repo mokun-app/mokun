@@ -35,7 +35,7 @@
   <sub>Every screen in this README is the real app. The people, files and numbers in them are made up.</sub>
 </p>
 
-Mokun is a free, open-source AI agent that runs on your own computer. Hand it a job the way you would ask a colleague — sort a receipts folder, compare three quotes, fix a bug, make ten slides — and you get a file you can use, not a chat to copy from. A Node runtime does the work; a native macOS app, a Windows / Linux app or the command line is the way in, and an iPhone app and a Chrome extension are on their way to the App Store and the Chrome Web Store.
+Mokun is a free, open-source AI agent that runs on your own computer. Hand it a job the way you would ask a colleague — sort a receipts folder, compare three quotes, fix a bug, make ten slides — and you get a file you can use, not a chat to copy from. A Node runtime does the work; a native macOS app, a Windows / Linux app or the command line is the way in. A [Chrome extension](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn) lets it work in your own browser tabs, and an iPhone app is on its way to the App Store.
 
 It gets real work out of a model on your own machine — LM Studio, Ollama, llama.cpp, vLLM, Splash, oMLX or any other OpenAI-compatible server — and works just as well with Anthropic, OpenAI, Gemini, a ChatGPT plan or 20-odd other providers. No account, no analytics.
 
@@ -130,13 +130,13 @@ The complete list lives in the [feature catalog](docs/Features.md).
 
 The work always runs on your computer. These are the ways in:
 
-| Client               | What it is                                                                                                                                                                                                           |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **macOS**            | The native SwiftUI app — the reference client. macOS 26 (Tahoe) on Apple silicon.                                                                                                                                    |
-| **Windows / Linux**  | [`apps/tauri-gui`](apps/tauri-gui/PROJECT_MAP.md), React + Tauri, x64 and ARM. Windows gets an installer that updates in place, Linux a `.deb` or `.rpm`. It follows the Mac app; a few features arrive there later. |
-| **iPhone**           | A companion for your computer's runtime, paired by QR code: type, dictate or talk on the way. iOS 26 — [setup](docs/ios-companion-setup.md).                                                                         |
-| **Chrome extension** | Hands Mokun only the tabs you pick, signed in as you, in Chrome, Edge or Brave — [`apps/browser-extension`](apps/browser-extension/design.md).                                                                       |
-| **CLI**              | `mokun exec` for scripts and CI, `mokun mcp` to expose Mokun to other agents.                                                                                                                                        |
+| Client               | What it is                                                                                                                                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **macOS**            | The native SwiftUI app — the reference client. macOS 26 (Tahoe) on Apple silicon.                                                                                                                                                       |
+| **Windows / Linux**  | [`apps/tauri-gui`](apps/tauri-gui/PROJECT_MAP.md), React + Tauri, x64 and ARM. Windows gets an installer that updates in place, Linux a `.deb` or `.rpm`. It follows the Mac app; a few features arrive there later.                    |
+| **iPhone**           | A companion for your computer's runtime, paired by QR code: type, dictate or talk on the way. iOS 26 — [setup](docs/ios-companion-setup.md).                                                                                            |
+| **Chrome extension** | Hands Mokun only the tabs you pick, signed in as you, in Chrome, Edge or Brave — [Chrome Web Store](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn), [how it works](apps/browser-extension/design.md). |
+| **CLI**              | `mokun exec` for scripts and CI, `mokun mcp` to expose Mokun to other agents.                                                                                                                                                           |
 
 <p align="center">
   <picture>
@@ -154,7 +154,7 @@ The work always runs on your computer. These are the ways in:
   <img src="marketing/mokun_website/assets/img/shots/extension-light.webp" alt="The Chrome extension asking which tabs Mokun may use" width="480" />
 </p>
 
-**[Download the latest release](https://github.com/mokun-app/mokun/releases/latest)** — a signed and notarized disk image for the Mac, an installer for Windows x64 and ARM, and `.deb` and `.rpm` packages for Linux x64 and ARM. The Mac and Windows apps update themselves. Or pick the right file on [mokun.app](https://mokun.app).
+**[Download the latest release](https://github.com/mokun-app/mokun/releases/latest)** — a signed and notarized disk image for the Mac, an installer for Windows x64 and ARM, and `.deb` and `.rpm` packages for Linux x64 and ARM. The Mac and Windows apps update themselves. Or pick the right file on [mokun.app](https://mokun.app). The browser extension comes from the [Chrome Web Store](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn) and needs Mokun 1.0.1 or newer.
 
 ## Build from source
 

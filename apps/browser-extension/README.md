@@ -4,6 +4,12 @@ Lets the Mokun app work in tabs of your own Chrome, Edge or Brave profile, with 
 Playwright browser extension (`NOTICE`); `design.md` describes the architecture and the connect flow. The app and the
 extension talk over a loopback WebSocket that the app opens for each request.
 
+## Install
+
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn);
+Edge and Brave install from there too. It needs the Mokun desktop app, version 1.0.1 or newer. Start a new chat
+afterwards and ask Mokun to use your own browser.
+
 ## Develop
 
 ```bash
@@ -24,4 +30,4 @@ extension after each build.
 
 Texts live in `public/_locales/<lang>/messages.json` (en, de, es, fr, ja, zh_CN) and follow the glossaries in
 `contracts/l10n-glossary`. Colors come from the Tauri palette (`apps/tauri-gui/src/ui/theme`). `store/` holds the
-Chrome Web Store listing; `store/SUBMISSION.md` is the upload checklist.
+Chrome Web Store listing; `store/SUBMISSION.md` is the checklist for uploading a new version.

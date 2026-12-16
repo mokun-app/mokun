@@ -1,10 +1,12 @@
 # Submit to the Chrome Web Store
 
+The extension is public: <https://chromewebstore.google.com/detail/mokun/khnpkbmlkeehkgmfbpclkmdommbjkpnn>. A new version starts at _Each version_.
+
 ## Once
 
 1. Register a developer account at the Chrome Web Store developer dashboard (one-time fee of US$5, Google account with 2-step verification).
 2. Fill in the publisher contact and the trader status that the dashboard asks for (EU rules). A trader's address is shown on the listing.
-3. The privacy policy page is built into the website: <https://mokun.app/extension-privacy.html> (source: `marketing/mokun_website/tools/copy/legal-en.mjs`; `PRIVACY.md` is its copy). Enter that address in the dashboard once the site is live. Chrome asks for a Limited Use statement on the homepage or one click away: the site footer links the page from every page.
+3. The privacy policy page is built into the website: <https://mokun.app/extension-privacy.html> (source: `marketing/mokun_website/tools/copy/legal-en.mjs`; `PRIVACY.md` is its copy). That address is the privacy policy URL in the dashboard. Chrome asks for a Limited Use statement on the homepage or one click away: the site footer links the page from every page.
 
 ## Each version
 
@@ -17,6 +19,6 @@
 7. **Distribution**: public (or unlisted for a first test), all regions.
 8. **Submit for review.** The `debugger` permission usually gets a manual review that takes longer than a normal one.
 
-## After the first upload
+## Extension ids
 
-The store assigns an extension id that differs from the development id `lhmpdiblijjdmcmpeeomjcggaflihpap`. Copy it from the dashboard (or from the URL of the store page) into `MOKUN_STORE_EXTENSION_ID` in `packages/runtime/src/tools/browser-pane/chrome-extension/extension-profiles.ts`, so the runtime trusts the store build next to the unpacked build. Ship a runtime release with it before the extension is public.
+The store build has the id `khnpkbmlkeehkgmfbpclkmdommbjkpnn`, the unpacked build the development id `lhmpdiblijjdmcmpeeomjcggaflihpap`. The store id is `MOKUN_STORE_EXTENSION_ID` in `packages/runtime/src/tools/browser-pane/chrome-extension/extension-profiles.ts`, so the runtime trusts both builds. Mokun 1.0.0 knows only the development id; 1.0.1 and newer know both.
