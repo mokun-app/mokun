@@ -121,6 +121,10 @@ export class ChromeConnector implements BrowserPaneConnection {
   connects = 0;
   /** User messages the newest `browser` call could see: the same number is the same run. */
   private turn: number | undefined;
+  /** The browsers the last scan found the extension in. */
+  private installed: readonly string[] = [];
+  /** The browser the model asked for by name. */
+  private chosen: string | undefined;
   /** The turn the user pressed Disconnect in. */
   private stoppedTurn: number | undefined;
 
@@ -144,6 +148,35 @@ export class ChromeConnector implements BrowserPaneConnection {
 
   get tabGroup(): string | undefined {
     return (this.pending ?? this.latest)?.tabGroup;
+  }
+
+  get others(): readonly string[] {
+    return this.installed.filter((name) => name !== this.browser);
+  }
+
+  async choose(name: string): Promise<{ refusal: string } | { moves: boolean }> {
+    const profiles = await this.scan();
+    const wanted = name.trim().toLowerCase();
+    const match = profiles.find(
+      ({ browser, browserName }) =>
+        browserName.toLowerCase().includes(wanted) || wanted.split(/\s+/).includes(browser)
+    );
+    if (!match) {
+      return {
+        refusal: `No browser called "${name}" has the Mokun extension. It is in: ${this.installed.join(", ") || "none"}.`
+      };
+    }
+    const moves = this.browser !== undefined && this.browser !== match.browserName;
+    this.chosen = match.browserName;
+    // A page that waits for Allow in the browser left behind must not connect any more.
+    if (moves) this.dispose();
+    return { moves };
+  }
+
+  private async scan(): Promise<ExtensionProfile[]> {
+    const profiles = await (this.options.profiles ?? (() => findExtensionProfiles()))();
+    this.installed = [...new Set(profiles.map((profile) => profile.browserName))];
+    return profiles;
   }
 
   /** A relay whose extension is connected; its Playwright client is yet to come. */
@@ -192,7 +225,9 @@ export class ChromeConnector implements BrowserPaneConnection {
   }
 
   private async chooseProfile(): Promise<ExtensionProfile> {
-    const profiles = await (this.options.profiles ?? (() => findExtensionProfiles()))();
+    const found = await this.scan();
+    const named = found.filter((profile) => profile.browserName === this.chosen);
+    const profiles = named.length > 0 ? named : found;
     const first = profiles[0];
     if (!first) {
       throw new BrowserConnectError(

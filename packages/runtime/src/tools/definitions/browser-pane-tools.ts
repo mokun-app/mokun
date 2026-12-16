@@ -95,6 +95,11 @@ const VIEWPORT_KEYS = {
   color_scheme: { type: "string", enum: [...BROWSER_PANE_COLOR_SCHEMES] }
 } as const;
 
+/** Said on the tool: the wire cuts a parameter's description to one short sentence. */
+const OWN_BROWSER_DESCRIPTION =
+  ' engine "chrome" works in the user\'s own browser (Chrome, Edge, Brave…) with their sign-ins: only when they ask for it, and then in every call. ' +
+  "Start there with tabs: it connects and lists the tabs they shared; value names the browser if they did.";
+
 /**
  * The `browser` definition for one developer-mode state. With it off the
  * console / network / evaluate actions and the `expression` key are absent
@@ -118,7 +123,8 @@ export function browserPaneToolDefinition(
         "navigate opens a URL; snapshot lists elements as [ref=eN] to click/hover/type/set_value/drag/scroll with target {ref} (or role+name, text, x+y). " +
         "find lists refs; read_text returns text; screenshot shows the page; viewport emulates a device; batch runs steps in one call. " +
         "tabs/new_tab/switch_tab/close_tab manage tabs; record_start/record_stop/run_workflow/list_workflows save and replay. " +
-        "dialog answers a page dialog; upload sends files; downloads lists saved files; pdf prints the page.",
+        "dialog answers a page dialog; upload sends files; downloads lists saved files; pdf prints the page." +
+        (chromeEngine ? OWN_BROWSER_DESCRIPTION : ""),
       parameters: {
         type: "object" as const,
         properties: {
@@ -136,7 +142,7 @@ export function browserPaneToolDefinition(
                   type: "string",
                   enum: [...BROWSER_PANE_ENGINES],
                   description:
-                    "chrome: the user's own browser (Chrome, Edge, Brave…) with their sign-ins, via the Mokun extension; only when they ask for it. Start there with tabs: it connects and lists the tabs they shared. Repeat engine in every call meant for it. Default pane."
+                    "chrome: the user's own browser, via the Mokun extension (default pane)."
                 }
               }
             : {}),

@@ -130,7 +130,8 @@ export type BrowserPaneCall =
   | { action: "switch_tab" | "close_tab"; tabRef: string | number | undefined }
   | { action: "snapshot"; target: BrowserPaneTarget | undefined; depth: number | undefined }
   | { action: "downloads" | "pdf" }
-  | { action: "back" | "forward" | "reload" | "tabs" | "close" };
+  | { action: "tabs"; browser: string | undefined }
+  | { action: "back" | "forward" | "reload" | "close" };
 
 export function coerceBrowserPaneAction(value: unknown): BrowserPaneToolAction | undefined {
   if (typeof value !== "string") return undefined;
@@ -358,6 +359,8 @@ export function resolveBrowserPaneCall(
         target: targetFromArgs(args, { includeText: true }),
         files: filesFromArgs(args)
       };
+    case "tabs":
+      return { action, browser: stringArg(args.value) };
     case "new_tab":
       return { action, url: stringArg(args.url) ?? stringArg(args.value) };
     case "switch_tab":

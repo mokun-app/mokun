@@ -66,7 +66,7 @@ const ACTION_KEYS: Readonly<Record<BrowserPaneToolAction, readonly string[]>> = 
   back: [],
   forward: [],
   reload: [],
-  tabs: [],
+  tabs: ["value"],
   close: []
 };
 

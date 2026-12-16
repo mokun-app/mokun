@@ -24,6 +24,10 @@ export interface BrowserPaneConnection {
   readonly tabGroup: string | undefined;
   /** How many times it connected: an answer that finds it raised reports a new connection. */
   readonly connects: number;
+  /** The other browsers that have the extension too, by name. */
+  readonly others: readonly string[];
+  /** From now on connect to the browser called `name`; why that is not possible, or whether it is another one than now. */
+  choose(name: string): Promise<{ refusal: string } | { moves: boolean }>;
   /** A `browser` call starts: the connection learns which user message it answers. */
   noteCall(): void;
 }

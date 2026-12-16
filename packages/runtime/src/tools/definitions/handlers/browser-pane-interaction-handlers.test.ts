@@ -318,7 +318,10 @@ describe("browser schema grouping", () => {
       if (node.items) walk(node.items, `${at}[]`);
     };
     for (const developerMode of [true, false]) {
-      walk(browserPaneToolDefinition(developerMode).function.parameters as Schema, "browser");
+      for (const chromeEngine of [true, false]) {
+        const { parameters } = browserPaneToolDefinition(developerMode, chromeEngine).function;
+        walk(parameters as Schema, "browser");
+      }
     }
     expect(cut).toEqual([]);
   });

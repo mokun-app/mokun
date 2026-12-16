@@ -291,7 +291,7 @@ async function runNavigationAction(
     case "reload":
       return respond(action, await host.reload("agent"));
     case "tabs": {
-      const refused = await connectFailure(host);
+      const refused = await connectFailure(host, call.browser);
       if (refused) return failure(action, refused);
       const state = host.state();
       const elsewhere = state ? "" : openElsewhere(deps).trim();

@@ -138,6 +138,41 @@ describe("a connection the user ends", () => {
   });
 });
 
+describe("several browsers with the extension", () => {
+  const EDGE = { ...PROFILE, id: "edge:Default", browser: "edge", browserName: "Microsoft Edge" };
+
+  it("takes the paired one until the call names another, then that one", async () => {
+    const opened: string[] = [];
+    const { connector: subject, pairing } = connector(
+      async ({ url, profile }) => {
+        opened.push(profile.browserName);
+        await connectPage(page(url).relayUrl);
+      },
+      undefined,
+      [EDGE, PROFILE]
+    );
+    await pairing.set(PROFILE.id, "stored-token");
+    relays.push((await subject.connect()).relay);
+    expect(subject.others).toEqual(["Microsoft Edge"]);
+
+    expect(await subject.choose("chrome")).toEqual({ moves: false });
+    expect(await subject.choose("Edge")).toEqual({ moves: true });
+    relays[0]!.stop();
+    relays.push((await subject.connect()).relay);
+    expect(opened).toEqual(["Google Chrome", "Microsoft Edge"]);
+    expect(subject.others).toEqual(["Google Chrome"]);
+  });
+
+  it("says where the extension is when the named browser has none", async () => {
+    const { connector: subject } = connector(async () => undefined, undefined, [EDGE, PROFILE]);
+    const answer = await subject.choose("Firefox");
+    expect(answer).toEqual({
+      refusal:
+        'No browser called "Firefox" has the Mokun extension. It is in: Microsoft Edge, Google Chrome.'
+    });
+  });
+});
+
 describe("ChromeConnector", () => {
   it("tells the model when the extension is installed nowhere", async () => {
     const { connector: subject } = connector(async () => undefined, undefined, []);
