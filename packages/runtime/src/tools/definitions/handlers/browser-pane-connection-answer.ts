@@ -135,7 +135,7 @@ function connectionNote(host: BrowserPaneHost, isNew: boolean): string | undefin
       : "";
   const alone = host.holdsBorrowedTab()
     ? ""
-    : `The user has shared no tab; only Mokun's own are listed. For a page they already have open, ask them to drag its tab into the tab group "${connection.tabGroup}" in ${connection.browser}, then call tabs again. For any other page, use navigate.`;
+    : `The user has shared no tab; only Mokun's own are listed. For a page they already have open, ask them to right-click its tab in ${connection.browser} and add it to the orange tab group "${connection.tabGroup}" (so far that group holds only Mokun's own tab; a grey one is from an ended connection), then call tabs again. The browser's own pages and its extension store cannot be shared. For any other page, use navigate.`;
   return (renewed + alone + elsewhere).trim() || undefined;
 }
 

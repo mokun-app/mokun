@@ -121,7 +121,10 @@ describe("tabs in the user's own browser", () => {
       tabs: [{ tab: "tab-1", url: "about:blank" }],
       connection: { state: "connected", browser: "Microsoft Edge" }
     });
-    expect(answer.connection?.note).toMatch(/shared no tab.*"Mokun 2".*Microsoft Edge/);
+    expect(answer.connection?.note).toMatch(
+      /shared no tab.*Microsoft Edge.*orange tab group "Mokun 2"/
+    );
+    expect(answer.connection?.note).toMatch(/extension store cannot be shared/);
   });
 
   it("lists a shared tab without advice", async () => {
