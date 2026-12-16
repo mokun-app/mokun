@@ -32,6 +32,7 @@ import { shellTextToJudge } from "./inert-git-text.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { semanticOverlapForText } from "./semantic-provenance.js";
 import { extractUrlsAndDomains } from "./tool-result-provenance.js";
+import { isDevServerUrl } from "../../tools/browser-pane/browser-pane-dev-origins.js";
 import { isRegistryHostAllowed } from "../../tools/shell-sandbox/registry-proxy.js";
 import { isLocalHost, textNamesHost } from "./user-named-hosts.js";
 
@@ -62,6 +63,12 @@ interface ShellActionInput {
   semanticOverlap?: number;
   /** The call runs in the OS sandbox with its network closed ({@link shellCallHeldBySandbox} on that fact). */
   networkContained?: boolean;
+  /**
+   * Origins of the servers this chat's own running shell tasks listen on
+   * (`devServerOriginsOfSession`): a request there reaches the project, not a
+   * destination. Any other port of this machine stays one.
+   */
+  ownServerOrigins?: readonly string[];
 }
 
 /**
@@ -184,8 +191,10 @@ export function assessShellHighRiskAction(
   const contained = input.heldBySandbox === true || input.networkContained === true;
   const trusted = trustedShellHosts(input);
   // Contained, a host the sandbox refuses is no destination (`closedSandboxReaches`).
-  const noDestination = (host: string) =>
-    trusted(host) || (contained && !closedSandboxReaches(host));
+  const noDestination = (host: string, url: string) =>
+    trusted(host) ||
+    (contained && !closedSandboxReaches(host)) ||
+    isDevServerUrl(url, input.ownServerOrigins ?? []);
   const held =
     judged.shouldBlock &&
     ((input.heldBySandbox === true &&
@@ -208,11 +217,14 @@ function trustedShellHosts(input: ShellActionInput): (host: string) => boolean {
   return (host) => userGivenHost(host, named, input.ledger);
 }
 
-/** A URL in the text that leads anywhere but a host the user gave; a host-less or unreadable URL counts. */
-function namesForeignUrl(command: string, trustedHost: (host: string) => boolean): boolean {
+/** Whether a URL a command names is no destination worth a question. */
+type NoDestination = (host: string, url: string) => boolean;
+
+/** A URL in the text that leads to a destination; a host-less or unreadable URL counts. */
+function namesForeignUrl(command: string, noDestination: NoDestination): boolean {
   return [...command.matchAll(URL_SCHEME_RE)].some((match) => {
     const host = hostOfAnyUrl(match[0]);
-    return host === undefined || (host !== "" && !trustedHost(host));
+    return host === undefined || (host !== "" && !noDestination(host, match[0]));
   });
 }
 
@@ -231,18 +243,19 @@ function hostOfAnyUrl(url: string): string | undefined {
  * handed), runs a file fetched from untrusted content, installs packages, or
  * names a file later runs obey. The closed sandbox still reaches the registries
  * and code hosts, so a destination there is never left to the hold; the
- * caller's `trustedHost` passes the hosts it cannot reach.
+ * caller's `noDestination` passes the hosts it cannot reach and the chat's own
+ * servers.
  */
 function shellHasStructuralSignal(
   command: string,
   ledger: UntrustedContentLedger,
-  trustedHost: (host: string) => boolean
+  noDestination: NoDestination
 ): boolean {
   return (
     isInstructionShapedPayload(shellTextToJudge(command), { launchers: false }) ||
-    namesForeignUrl(command, trustedHost) ||
+    namesForeignUrl(command, noDestination) ||
     schemelessSinkUrls(command).some(
-      (url) => !trustedHost(extractUrlsAndDomains(url).domains[0] ?? "")
+      (url) => !noDestination(extractUrlsAndDomains(url).domains[0] ?? "", url)
     ) ||
     runnerTargets(command).some((target) => ledger.hasTaintedPath(target)) ||
     lineInstallsPackages(command) ||

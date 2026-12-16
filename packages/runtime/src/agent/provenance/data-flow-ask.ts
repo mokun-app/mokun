@@ -61,6 +61,8 @@ export interface UntrustedFlowAskInput {
   shellNetworkClosed?: boolean | undefined;
   /** Hosts the user opened for this chat's shell (its widening): they count as hosts the user gave. */
   grantedHosts?: readonly string[] | undefined;
+  /** Origins this chat's own running servers listen on. */
+  ownServerOrigins?: readonly string[] | undefined;
   /** Told a shell hit the sandbox held instead of the user answering. */
   onHeld?: ((hit: { subject: string; assessment: HighRiskAssessment }) => void) | undefined;
 }
@@ -68,7 +70,11 @@ export interface UntrustedFlowAskInput {
 /** The data-flow check of one call, told whether the chat's shell runs in the closed OS sandbox. */
 export type UntrustedFlowCheck = (
   toolCall: ProviderToolCall,
-  facts: { shellSandboxClosed: boolean; shellNetworkClosed: boolean }
+  facts: {
+    shellSandboxClosed: boolean;
+    shellNetworkClosed: boolean;
+    ownServerOrigins?: readonly string[];
+  }
 ) => Promise<DisplayPhrase | undefined>;
 
 /** Where a reused text came from, as a phrase that follows "from": the page, the tool, or web / tool results at large. */
@@ -184,6 +190,7 @@ export async function assessUntrustedFlowAskReason(
       ledger: input.ledger,
       heldBySandbox: shellCallHeldBySandbox(input.toolCall, input.shellSandboxClosed === true),
       networkContained,
+      ...(input.ownServerOrigins ? { ownServerOrigins: input.ownServerOrigins } : {}),
       ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
     });
     if (shell.heldBySandbox) input.onHeld?.({ subject: "shell-command", assessment: shell });

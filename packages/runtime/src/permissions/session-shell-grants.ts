@@ -291,14 +291,24 @@ export function chatShellSandboxClosed(
 
 /**
  * What the data-flow check of a shell call is told: whether the chat's sandbox
- * is closed, and whether it is active with its network closed (it may hold
- * widenings, which open files and the user's hosts, never the network).
+ * is closed, whether it is active with its network closed (it may hold
+ * widenings, which open files and the user's hosts, never the network), and
+ * which local origins the chat's own servers listen on.
  */
 export function chatShellSandboxFacts(
   grants: SessionShellGrants,
-  host: Parameters<typeof chatShellSandboxClosed>[1]
-): { shellSandboxClosed: boolean; shellNetworkClosed: boolean } {
+  host:
+    | (NonNullable<Parameters<typeof chatShellSandboxClosed>[1]> & {
+        devServerOrigins?: readonly string[];
+      })
+    | undefined
+): {
+  shellSandboxClosed: boolean;
+  shellNetworkClosed: boolean;
+  ownServerOrigins?: readonly string[];
+} {
   return {
+    ...(host?.devServerOrigins ? { ownServerOrigins: host.devServerOrigins } : {}),
     shellSandboxClosed: chatShellSandboxClosed(grants, host),
     shellNetworkClosed: host?.osSandboxActive === true && shellSandboxSettingsAreClosed()
   };

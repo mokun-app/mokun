@@ -451,7 +451,7 @@ export function wirePermissionMiddleware(
             config.hookRunner?.hookAllowed(toolCallId, args) === true
         : undefined,
       ({ rule }) => config.onRememberPermissionRule?.(rule),
-      (toolCall: ProviderToolCall, { shellSandboxClosed, shellNetworkClosed }) =>
+      (toolCall: ProviderToolCall, { shellSandboxClosed, shellNetworkClosed, ownServerOrigins }) =>
         assessUntrustedFlowAskReason({
           ledger,
           provider: provenanceEmbeddingProvider(),
@@ -459,6 +459,7 @@ export function wirePermissionMiddleware(
           toolCall,
           shellSandboxClosed,
           shellNetworkClosed,
+          ownServerOrigins,
           grantedHosts: config.sessionShellGrants?.granted().hosts ?? [],
           workspaceRoot: currentToolWorkspace()?.root ?? target.workspaceRoot,
           onAsk: flowDecisionRecorder(target, toolCall, "ask"),
