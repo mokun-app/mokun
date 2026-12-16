@@ -80,6 +80,8 @@ export interface SandboxWideningStore {
   granted(): SandboxWidening;
   /** A denial of `command` named these; its next escalate ask may offer them. */
   noteDenied(facts: SandboxWidening, command: string): void;
+  /** Whether a denial of this chat already named `host`. */
+  hostDenied(host: string): boolean;
   /** This chat's identity at the registry proxy (credentials of the proxy URL). */
   hostToken(): string;
 }

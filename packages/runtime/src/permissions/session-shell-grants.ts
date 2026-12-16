@@ -568,6 +568,8 @@ class SessionShellGrantsStore implements SessionShellGrants {
       this.denied.delete(this.denied.keys().next().value!);
   };
 
+  hostDenied = (host: string): boolean => this.namedByDenial("hosts", host);
+
   pending = (command: string): SandboxWidening => {
     const asked = command.trim();
     const programs = programsOf(asked);

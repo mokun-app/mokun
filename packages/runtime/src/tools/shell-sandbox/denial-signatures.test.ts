@@ -154,6 +154,24 @@ describe("showsSandboxDenial", () => {
     expect(showsSandboxDenial(srtWin(true), WITHHELD_LAUNCH_REFUSAL)).toBe(false);
   });
 
+  it("counts an application bundle that aborted under a script, and no other abort", () => {
+    const bundle = "/Users/demo/Library/Caches/tool/Demo Browser.app/Contents/MacOS/Demo Browser";
+    for (const output of [
+      `<launching> ${bundle} --headless\n<process did exit: exitCode=null, signal=SIGABRT>`,
+      `Command '['${bundle}']' died with <Signals.SIGABRT: 6>.`,
+      `run.sh: line 3: 4242 Abort trap: 6           "${bundle}" --version`
+    ]) {
+      expect(showsSandboxDenial(seatbelt(true), output), output).toBe(true);
+      expect(showsSandboxDenial(bwrap(true), output), output).toBe(false);
+    }
+    for (const output of [
+      "./build/solver: died with <Signals.SIGABRT: 6>",
+      `<launching> ${bundle}\n<process did exit: exitCode=1, signal=null>`
+    ]) {
+      expect(showsSandboxDenial(seatbelt(true), output), output).toBe(false);
+    }
+  });
+
   it("names a page-viewing tool next to a refused launch only when it is offered", () => {
     const hint = (offered?: string[]): string =>
       sandboxEscalateHint("sandbox-exec", {

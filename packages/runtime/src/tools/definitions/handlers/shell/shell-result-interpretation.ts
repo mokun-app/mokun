@@ -4,6 +4,7 @@ import { truncate } from "../../../../utils/text-utils.js";
 import { commandLineWords, commandOf } from "../../../shell-safety-commands.js";
 import {
   inSandboxSwitchNote,
+  refusedHostsHint,
   sandboxDenialFacts,
   isSeatbeltDenialLine,
   sandboxEscalateHint,
@@ -154,7 +155,7 @@ export function reportsProgramExit(
 export interface SandboxHintContext {
   /** How the spawn plan wrapped this command (`ShellTask.containment`). */
   containment: ShellContainment;
-  /** The command failed; a successful run never gets the hint. */
+  /** The command failed; a run that did not fail is told only which hosts the proxy refused it. */
   failed: boolean;
   /** The command line; names a program whose service the profile withholds. */
   command?: string;
@@ -224,6 +225,23 @@ function refusedByProxyDuringRun(context: SandboxHintContext): boolean {
 }
 
 /**
+ * The hosts the proxy refused a command that did not fail: a pipeline reports
+ * its last stage, so `curl … | head` exits 0 on a bare `403`. Said once per host
+ * and chat — a tool's own background request (telemetry, an update check) is
+ * refused on every run.
+ */
+function refusedHostsNote(context: SandboxHintContext): string {
+  const scope = context.widening;
+  if (!scope || !refusedByProxyDuringRun(context)) return "";
+  const hosts = takeProxyRefusals(scope.store.hostToken()).filter(
+    (host) => !scope.store.hostDenied(host)
+  );
+  if (hosts.length === 0) return "";
+  scope.store.noteDenied({ credentialFiles: [], hosts }, context.command ?? "");
+  return refusedHostsHint(hosts, context);
+}
+
+/**
  * The escalate guidance when a command that ran inside a containment failed and
  * its output shows a denial, else undefined-equivalent (the output unchanged).
  * `hintSource` is the full captured output when the caller only holds a slice
@@ -234,8 +252,9 @@ function refusedByProxyDuringRun(context: SandboxHintContext): boolean {
  * (`showsSandboxDenial`) or a proxy refusal while it ran (silent clients such
  * as `curl -s` print nothing to match). Without containment (escalated,
  * unsandboxed) a "not permitted" is the program's own error and escalating
- * cannot help; a successful run, a silent failure (`which`, `cmp -s`) and a
- * killed task are never blamed on the sandbox. The unified log carries no
+ * cannot help; a silent failure (`which`, `cmp -s`) and a killed task are never
+ * blamed on the sandbox, and a run that did not fail is told only the hosts the
+ * proxy refused it (`refusedHostsNote`). The unified log carries no
  * violation record for a `sandbox-exec -p` profile (measured), so there is no
  * denial feed to read.
  */
@@ -249,7 +268,10 @@ export function appendOsSandboxHint(
   // rides on every result of the command, a running or killed one included.
   const hangNote = inSandboxSwitchNote(context.containment.helper, context.command);
   if (hangNote && !output.includes(hangNote)) return `${output.trimEnd()}\n\n${hangNote}`;
-  if (context.failed !== true) return output;
+  if (context.failed !== true) {
+    const note = refusedHostsNote(context);
+    return note ? `${output.trimEnd()}\n\n${note}` : output;
+  }
   const placeholder = storePlaceholderNote(hintSource);
   if (placeholder && !showsSandboxDenial(context.containment, hintSource)) {
     return output.includes(placeholder) ? output : `${output.trimEnd()}\n\n${placeholder}`;
@@ -270,7 +292,7 @@ export function appendSkillBuildRecoveryHint(
   output: string,
   command: string,
   exitCode: number,
-  /** Spawn fact; failure branches pass it, a successful run passes none and gets no hint. */
+  /** Spawn fact; an uncontained run has none and gets no hint. */
   sandboxFact?: SandboxHintContext
 ): string {
   // A skill's own recovery block is already in `output` verbatim; only Mokun's

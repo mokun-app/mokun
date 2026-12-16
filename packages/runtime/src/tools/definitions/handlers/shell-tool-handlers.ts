@@ -281,10 +281,12 @@ export function formatForegroundExecBody(
   }
   const semanticNote =
     exitInfo.message && exitCode !== 0 ? `\n(${exitInfo.message}; exit ${exitCode})` : "";
+  const sandboxFact = sandboxHintContextFor(current, false, offeredTools);
   if (!trimmed.length) {
-    return `(exit ${exitCode}: no output${exitInfo.message ? `; ${exitInfo.message}` : ""})`;
+    const silent = `(exit ${exitCode}: no output${exitInfo.message ? `; ${exitInfo.message}` : ""})`;
+    return appendOsSandboxHint(silent, "", sandboxFact);
   }
-  const body = appendSkillBuildRecoveryHint(trimmed, current.command, exitCode);
+  const body = appendSkillBuildRecoveryHint(trimmed, current.command, exitCode, sandboxFact);
   return `${body}${semanticNote}${suffix}`;
 }
 

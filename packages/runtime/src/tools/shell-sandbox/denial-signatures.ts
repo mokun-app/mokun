@@ -73,6 +73,20 @@ export const WITHHELD_LAUNCH_REFUSAL =
 
 const LAUNCH_REFUSAL_SHAPE = /Not run: the macOS shell sandbox closes the window server\b/;
 
+/** The executable of an application bundle, as a launcher prints the path it started. */
+const APP_BUNDLE_EXECUTABLE = /[^\n/]+\.app\/Contents\/MacOS\//;
+/** An abort as launchers word it: Node / Playwright / Python name the signal, sh and bash the trap. */
+const ABORTED_PROCESS = /\bSIGABRT\b|\bAbort trap: 6\b/;
+
+/**
+ * A program the command started launched an application itself (a test script
+ * its browser), which the spawn plan cannot see: the application aborted
+ * without the withheld services. Its output names the bundle and the abort.
+ */
+function showsChildLaunchCrash(output: string): boolean {
+  return ABORTED_PROCESS.test(output) && APP_BUNDLE_EXECUTABLE.test(output);
+}
+
 interface InSandboxSwitch {
   flag: string;
   subcommands: readonly string[];
@@ -196,9 +210,10 @@ const OFFLINE_NETWORK_DENIAL =
 type DeniedResource = "network" | "filesystem" | "credential" | "service";
 
 /** A service shape counts only under the adapter whose policy withholds that service. */
-type DenialShape =
-  | { pattern: RegExp; denied: Exclude<DeniedResource, "service"> }
-  | { pattern: RegExp; denied: "service"; helper: OsSandboxHelper };
+type DenialShape = { pattern: Pick<RegExp, "test"> } & (
+  | { denied: Exclude<DeniedResource, "service"> }
+  | { denied: "service"; helper: OsSandboxHelper }
+);
 
 /** Literal output of the named tool (libc `gai_strerror`, Go `net`, JDK, `tunnel`, urllib3, undici, libcurl, git, RubyGems, R). */
 const DENIAL_SHAPES: readonly DenialShape[] = [
@@ -233,6 +248,7 @@ const DENIAL_SHAPES: readonly DenialShape[] = [
   { pattern: SIMULATOR_SERVICE_DENIAL, denied: "service", helper: "sandbox-exec" },
   { pattern: NESTED_SANDBOX_DENIAL, denied: "service", helper: "sandbox-exec" },
   { pattern: LAUNCH_REFUSAL_SHAPE, denied: "service", helper: "sandbox-exec" },
+  { pattern: { test: showsChildLaunchCrash }, denied: "service", helper: "sandbox-exec" },
   // The restricted token of the Windows sandbox has no Schannel credentials.
   { pattern: SCHANNEL_TLS_DENIAL, denied: "service", helper: "srt-win" }
 ];
@@ -322,9 +338,10 @@ function fetchSteer(
 
 const PAGE_VIEW_TOOLS = ["workspace_browser_verify", "browser"];
 
-/** A refused application launch is often a headless browser run for a page screenshot. */
+/** An application launch that cannot work here is often a headless browser run for a page check. */
 function launchSteer(output: string | undefined, offered: ReadonlySet<string> | undefined): string {
-  if (!output || !offered || !LAUNCH_REFUSAL_SHAPE.test(output)) return "";
+  if (!output || !offered) return "";
+  if (!LAUNCH_REFUSAL_SHAPE.test(output) && !showsChildLaunchCrash(output)) return "";
   const tools = PAGE_VIEW_TOOLS.filter((tool) => offered.has(tool));
   if (tools.length === 0) return "";
   const names = tools.map((tool) => `\`${tool}\``).join(" / ");
@@ -394,6 +411,12 @@ function credentialNote(output: string | undefined, facts: SandboxWidening | und
     ? "the user is asked and can allow reading it for this project while the sandbox stays on"
     : "the user is asked and can allow it for this chat, and the run then leaves the sandbox";
   return `\`${file}\` is a credential file: the OS sandbox keeps it closed to the shell, whatever the command is, so a program that loads it fails here. Retry with escalate=true when the command needs it (a dev server reading its \`.env\`): ${outcome}. Otherwise do not read it. `;
+}
+
+/** An application a script started aborts without a word about the sandbox: say that nothing is wrong with it. */
+function childLaunchNote(helper: OsSandboxHelper | undefined, output: string | undefined): string {
+  if (helper !== "sandbox-exec" || !output || !showsChildLaunchCrash(output)) return "";
+  return "The application this command started aborted because the sandbox closes the window server and LaunchServices; its installation and version are fine, and another application bundle aborts the same way. ";
 }
 
 function hostNote(facts: SandboxWidening | undefined): string {
@@ -618,5 +641,18 @@ export function sandboxEscalateHint(
     : inSandbox
       ? "Only if that does not work, retry with escalate=true to leave the sandbox after a permission prompt. "
       : "Retry with escalate=true to leave the sandbox after a permission prompt — e.g. git push over SSH. ";
-  return `${inSandbox}OS sandbox denied a path, device, or network (${facts.join("; ")}). ${specific}${steer}${escalate}Stay inside the project; do not treat the shell tool as unavailable.`;
+  return `${inSandbox}${childLaunchNote(helper, fetch?.output)}OS sandbox denied a path, device, or network (${facts.join("; ")}). ${specific}${steer}${escalate}Stay inside the project; do not treat the shell tool as unavailable.`;
+}
+
+/**
+ * The note for a command that did not fail although the proxy refused it these
+ * hosts: which ones, how the user can open them, and which tool fetches without
+ * the shell.
+ */
+export function refusedHostsHint(
+  hosts: readonly string[],
+  fetch: { command?: string; offeredTools?: ReadonlySet<string> }
+): string {
+  const steer = fetchSteer(fetch.command, undefined, fetch.offeredTools);
+  return `${hostNote({ credentialFiles: [], hosts: [...hosts] })}${steer}`.trimEnd();
 }

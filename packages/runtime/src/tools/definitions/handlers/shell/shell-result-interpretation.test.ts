@@ -117,6 +117,26 @@ describe("OS sandbox hint from the spawn fact", () => {
     }
   });
 
+  it("recognizes an application a script started, and lets the next escalate ask at once", () => {
+    const store = createSessionShellGrants();
+    const command = "cd scratch && node check.mjs";
+    const output = [
+      "browserType.launch: Target page, context or browser has been closed",
+      "<launching> /Applications/Demo Browser.app/Contents/MacOS/Demo Browser --headless",
+      "[pid=4242] <process did exit: exitCode=null, signal=SIGABRT>"
+    ].join("\n");
+    const body = appendOsSandboxHint(output, output, {
+      ...failed,
+      command,
+      widening: { store, roots: [] },
+      offeredTools: new Set(["workspace_browser_verify"])
+    });
+    expect(body).toContain("its installation and version are fine");
+    expect(body).toContain("`workspace_browser_verify`");
+    expect(body).toMatch(/escalate=true/);
+    expect(store.claimSandboxFirst(command)).toBe(false);
+  });
+
   it("builds the context only for a sandboxed spawn", () => {
     expect(sandboxHintContextFor({ command: "open x" }, true)).toBeUndefined();
     expect(
@@ -343,6 +363,33 @@ describe("a silent client the proxy refused", () => {
     });
     expect(hint).toContain("`rates.example.org`");
     expect(hint).toContain("web_fetch");
+    releaseProxyIdentity(token);
+  });
+
+  it("names the host once when a pipeline hid the refusal behind exit 0", async () => {
+    const store = createSessionShellGrants();
+    const token = store.hostToken();
+    const command = "curl -sI https://cdn.example.org/lib.js | head -5";
+    const answer = "HTTP/1.1 403 Forbidden\ncontent-type: text/plain";
+    const run = async (): Promise<string> => {
+      const startedAt = Date.now();
+      await refuse(token, "cdn.example.org");
+      return appendOsSandboxHint(answer, answer, {
+        containment,
+        failed: false,
+        command,
+        startedAt,
+        widening: { store, roots: [] },
+        offeredTools: new Set(["download_file"])
+      });
+    };
+    const first = await run();
+    expect(first.startsWith(answer)).toBe(true);
+    expect(first).toContain("`cdn.example.org`");
+    expect(first).toContain("`download_file`");
+    expect(first).not.toContain("OS sandbox denied");
+    expect(store.pending(command).hosts).toEqual(["cdn.example.org"]);
+    expect(await run()).toBe(answer);
     releaseProxyIdentity(token);
   });
 
