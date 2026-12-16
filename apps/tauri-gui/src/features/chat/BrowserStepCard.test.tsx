@@ -204,6 +204,56 @@ describe("browser step card in the rail", () => {
     );
   });
 
+  describe("for steps in the user's own browser", () => {
+    const own = readTurnStep({
+      id: "o1",
+      kind: "tool",
+      phase: "completed",
+      title: "Browser",
+      summary: "",
+      toolName: "browser",
+      browser: {
+        card: {
+          ...card,
+          show: undefined,
+          host: "garden.example",
+          title: "Microsoft Edge · garden.example · 3 steps",
+          ownBrowser: "Microsoft Edge"
+        }
+      }
+    })!.browser!.card!;
+    const renderOwn = (shown: BrowserStepCardView) =>
+      render(
+        <BrowserStepHostProvider port={fakePort()} reveal={vi.fn()} tabs={[]}>
+          <ul>
+            <BrowserStepCard mode="light" card={shown} chatFontSize={14} />
+          </ul>
+        </BrowserStepHostProvider>
+      ).container;
+
+    it("names the browser and the page, and leads nowhere in the pane", () => {
+      const container = renderOwn(own);
+      expect(container.querySelector('[data-role="browser-card-header"]')?.textContent).toContain(
+        "Microsoft Edge"
+      );
+      expect(container.querySelector('[data-role="browser-card-title"]')?.textContent).toBe(
+        "garden.example"
+      );
+      expect(container.querySelector('[data-role="browser-card-window"]')).toBeNull();
+      expect(screen.queryByRole("button", { name: /Open in browser/ })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Save as flow" })).toBeNull();
+    });
+
+    it("shows a screenshot in the window, which opens nothing", () => {
+      const container = renderOwn({ ...own, image: "shots/beds.png" });
+      expect(container.querySelector('[data-role="browser-card-address"]')?.textContent).toBe(
+        "garden.example"
+      );
+      expect(container.querySelector('[data-role="browser-card-title"]')).toBeNull();
+      expect(container.querySelector('[data-role="browser-card-window-open"]')).toBeNull();
+    });
+  });
+
   it("names the failure on a failed card", () => {
     const failed: BrowserStepCardView = {
       ...card,

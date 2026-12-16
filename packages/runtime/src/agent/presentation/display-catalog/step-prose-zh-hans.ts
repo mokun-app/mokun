@@ -293,6 +293,7 @@ const STEP_LABEL_PROSE_ZH_HANS: StepLabelProseTable = {
   "collapse.searched_web": (a) => (a.count === 1 ? "已搜索网页" : `已搜索网页 ${a.count} 次`),
   "collapse.searched_workspace": (a) => (a.count === 1 ? "已搜索项目" : `已搜索项目 ${a.count} 次`),
   "collapse.browser_actions": (a) => `${a.count} 次浏览器操作`,
+  "browser_card.own": "你的浏览器",
   "browser_card.steps": (a) => `${a.count} 步`,
   "collapse.more": "另有 {count} 项",
   "collapse.failed_count": "{count} 项失败",

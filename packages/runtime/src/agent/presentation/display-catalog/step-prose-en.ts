@@ -316,6 +316,7 @@ const STEP_LABEL_PROSE_EN = {
     a.count === 1 ? "Searched the project" : `Searched the project ${a.count} times`,
   "collapse.browser_actions": (a) =>
     a.count === 1 ? "1 browser action" : `${a.count} browser actions`,
+  "browser_card.own": "Your browser",
   "browser_card.steps": (a) => (a.count === 1 ? "1 step" : `${a.count} steps`),
   "collapse.more": "+{count} more",
   "collapse.failed_count": "{count} failed",

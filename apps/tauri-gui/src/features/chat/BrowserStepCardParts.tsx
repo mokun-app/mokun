@@ -51,9 +51,10 @@ function LiveDot(): JSX.Element {
   );
 }
 
-/** "Browser" on the left; "Working · 5 steps" (the one place the count is said) on the right. */
+/** "Browser", or the user's own one by name, on the left; "Working · 5 steps" (the one place the count is said) on the right. */
 export function BrowserCardHeader(props: {
   mode: ThemeMode;
+  title: string;
   phase: string;
   stepCount: string;
   chatFontSize: number;
@@ -76,7 +77,7 @@ export function BrowserCardHeader(props: {
           color: palette.ink
         }}
       >
-        {uiText("browser.pane.title")}
+        {props.title}
       </span>
       <span style={{ flex: 1 }} />
       <span data-role="browser-card-status" data-outcome={outcome} role="status">

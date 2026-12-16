@@ -33,11 +33,13 @@ struct BrowserStepCard: Codable, Hashable {
     let title: String
     var steps: [Step] = []
     var show: Target? = nil
+    /// The user's own browser the steps ran in ("Microsoft Edge"); nil for the browser pane.
+    var ownBrowser: String? = nil
     var image: String? = nil
 
     var isRunning: Bool { phase == "running" || phase == "pending" }
 
-    init(phase: String, count: Int, title: String, host: String? = nil, steps: [Step] = [], show: Target? = nil, image: String? = nil) {
+    init(phase: String, count: Int, title: String, host: String? = nil, steps: [Step] = [], show: Target? = nil, ownBrowser: String? = nil, image: String? = nil) {
         self.stepIds = steps.map(\.stepId)
         self.phase = phase
         self.count = count
@@ -45,6 +47,7 @@ struct BrowserStepCard: Codable, Hashable {
         self.title = title
         self.steps = steps
         self.show = show
+        self.ownBrowser = ownBrowser
         self.image = image
     }
 
@@ -58,11 +61,15 @@ struct BrowserStepCard: Codable, Hashable {
         title = try container.decodeIfPresent(String.self, forKey: .title) ?? ""
         steps = try container.decodeIfPresent([Step].self, forKey: .steps) ?? []
         show = try? container.decodeIfPresent(Target.self, forKey: .show)
+        ownBrowser = try container.decodeIfPresent(String.self, forKey: .ownBrowser)
         image = try container.decodeIfPresent(String.self, forKey: .image)
     }
 
     /// A stretch of one call stays the ordinary row.
     var drawsAsCard: Bool { count >= 2 && !steps.isEmpty }
+
+    /// The pane has no picture of the user's own browser: its window shows only a screenshot.
+    var showsWindow: Bool { ownBrowser == nil || image != nil }
 }
 
 enum BrowserStepFold {
@@ -100,12 +107,22 @@ enum BrowserShowTarget: Equatable {
 enum BrowserCardPresentation {
     /// The page title when the pane still has the page open, else the host.
     static func title(_ card: BrowserStepCard, tabs: [BrowserPaneTab]) -> String {
-        if let target = card.show,
-           case .selectTab(let id) = BrowserShowTarget.resolve(target, tabs: tabs),
-           let title = tabs.first(where: { $0.id == id })?.title.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
-            return title
-        }
-        return host(of: card) ?? String(localized: "Browser")
+        pageTitle(card, tabs: tabs) ?? host(of: card) ?? card.ownBrowser ?? String(localized: "Browser")
+    }
+
+    /// The line under the window: what neither the header nor the address strip says already.
+    static func heading(_ card: BrowserStepCard, tabs: [BrowserPaneTab]) -> String? {
+        guard card.showsWindow else { return host(of: card) }
+        guard let title = pageTitle(card, tabs: tabs), title != host(of: card), title != address(card, title: "") else { return nil }
+        return title
+    }
+
+    private static func pageTitle(_ card: BrowserStepCard, tabs: [BrowserPaneTab]) -> String? {
+        guard let target = card.show,
+              case .selectTab(let id) = BrowserShowTarget.resolve(target, tabs: tabs),
+              let title = tabs.first(where: { $0.id == id })?.title.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty
+        else { return nil }
+        return title
     }
 
     /// Host and path under the title; once the host is the title, only the path (nil when the page is the root).

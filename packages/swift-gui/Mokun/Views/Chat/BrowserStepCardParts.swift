@@ -29,7 +29,7 @@ struct BrowserCardPreview: View {
 
     @ViewBuilder
     private var picture: some View {
-        if card.isRunning, let store, store.hasFrame, store.frameIsLive, store.frameSessionId == apiService.displayedSessionId {
+        if card.ownBrowser == nil, card.isRunning, let store, store.hasFrame, store.frameIsLive, store.frameSessionId == apiService.displayedSessionId {
             BrowserCardLiveFrame(store: store)
         } else if let screenshot {
             Image(nsImage: screenshot)
@@ -147,7 +147,7 @@ struct BrowserCardHeader: View {
             MokunSymbolImage(name: "globe", pointSize: MokunIconSize.inline, weight: .medium)
                 .foregroundStyle(MokunTheme.accent)
                 .accessibilityHidden(true)
-            Text("Browser")
+            (card.ownBrowser.map { Text(verbatim: $0) } ?? Text("Browser"))
                 .font(MokunType.chatUi(fontSize, weight: .semibold))
                 .foregroundStyle(MokunTheme.ink)
             Spacer(minLength: 8)

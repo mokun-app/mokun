@@ -312,6 +312,7 @@ const STEP_LABEL_PROSE_FR: StepLabelProseTable = {
     Number(a.count) <= 1
       ? `${a.count} action dans le navigateur`
       : `${a.count} actions dans le navigateur`,
+  "browser_card.own": "Votre navigateur",
   "browser_card.steps": (a) => (Number(a.count) <= 1 ? `${a.count} étape` : `${a.count} étapes`),
   "collapse.more": "+{count} autres",
   "collapse.failed_count": "{count} en échec",

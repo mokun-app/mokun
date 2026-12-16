@@ -1,13 +1,15 @@
 /**
  * Dev-only page for the tool rail: a folded group, open groups (all rows visible, rows folded
  * behind "N earlier steps") and the live thinking line. vite dev serves `/dev-harness/rail.html`;
- * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|commands|thinking`,
+ * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|commands|thinking|own-browser`,
  * `theme=light|dark`. Invented data.
  */
 
 import type { JSX } from "react";
 import { createRoot } from "react-dom/client";
 import { readChatMessage, type ChatMessage } from "../src/domain/presentation.js";
+import type { BrowserStepCardView } from "../src/domain/presentation-browser-step.js";
+import { BrowserStepCard } from "../src/features/chat/BrowserStepCard.js";
 import { StepDetailProvider } from "../src/features/chat/step-detail-host.js";
 import { turnGroupExpansion } from "../src/features/chat/turn-group-expansion.js";
 import { TurnSteps } from "../src/features/chat/TurnSteps.js";
@@ -223,7 +225,37 @@ const REASONING = Array.from(
     `Step ${index + 1}: the watering planner should skip a bed whose soil probe reads above the threshold, then carry the missed slot into the next free window before it checks frost.`
 ).join("\n");
 
+/** Browser cards of the user's own browser beside one of the pane. */
+function browserCard(extra: Partial<BrowserStepCardView>): BrowserStepCardView {
+  return {
+    stepIds: ["e1", "e2"],
+    phase: "completed",
+    count: 2,
+    title: "Browser",
+    steps: [
+      { stepId: "e1", label: "looking at open tabs", phase: "completed" },
+      { stepId: "e2", label: "reading the page", phase: extra.phase ?? "completed" }
+    ],
+    ...extra
+  };
+}
+
+const browserCards: BrowserStepCardView[] = [
+  browserCard({ ownBrowser: "Google Chrome" }),
+  browserCard({ ownBrowser: "Microsoft Edge", host: "garden.example", phase: "running" }),
+  browserCard({ host: "localhost:5173", show: { url: "http://localhost:5173/fair" } })
+];
+
 function Scene(): JSX.Element {
+  if (scene === "own-browser") {
+    return (
+      <ul style={{ display: "grid", gap: 16, margin: 0, padding: 0, listStyle: "none" }}>
+        {browserCards.map((card, index) => (
+          <BrowserStepCard key={index} mode={mode} card={card} chatFontSize={14} />
+        ))}
+      </ul>
+    );
+  }
   const hydrate = (
     specs: Spec[],
     header: Parameters<typeof withGroups>[1],

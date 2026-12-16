@@ -24,9 +24,10 @@ final class BrowserFlowSaveModel {
         self.client = client
     }
 
-    /// A card that is still running, or one without call ids, has nothing to save yet.
+    /// A card that is still running, or one without call ids, has nothing to save yet; a flow replays in the pane,
+    /// so steps from the user's own browser are none.
     static func canOffer(_ card: BrowserStepCard) -> Bool {
-        !card.isRunning && !card.stepIds.isEmpty
+        !card.isRunning && !card.stepIds.isEmpty && card.ownBrowser == nil
     }
 
     var isNaming: Bool { phase == .naming }

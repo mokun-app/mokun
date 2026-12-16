@@ -200,7 +200,14 @@ function localizeBrowserCard(step: WireRecord, locale: DisplayLocale): WireRecor
   const browser = step.browser;
   const card = isRecord(browser) ? browser.card : undefined;
   if (!isRecord(browser) || !isRecord(card)) return step;
-  const titled = localizePhrased(card, [["title", "titlePhrase"]], locale);
+  const titled = localizePhrased(
+    card,
+    [
+      ["title", "titlePhrase"],
+      ["ownBrowser", "ownBrowserPhrase"]
+    ],
+    locale
+  );
   const rows: unknown[] = Array.isArray(card.steps) ? card.steps : [];
   const labelled = rows.map((row) =>
     isRecord(row) ? localizePhrased(row, [["label", "labelPhrase"]], locale) : row

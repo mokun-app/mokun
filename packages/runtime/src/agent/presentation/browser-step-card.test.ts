@@ -138,6 +138,77 @@ describe("browser step card", () => {
     expect(facts).toMatchObject({ url: "http://a.test/" });
   });
 
+  describe("steps in the user's own browser", () => {
+    const EDGE = { connection: { state: "connected", browser: "Microsoft Edge" } };
+    const own = (
+      tracker: LiveTurnTracker,
+      id: string,
+      action: string,
+      extra = {},
+      shots?: string[]
+    ) =>
+      browserCall(
+        tracker,
+        id,
+        { action, engine: "chrome" },
+        result("https://garden.example/beds", { tabChange: { activeTab: "t9" }, ...extra }),
+        shots
+      );
+    const cardsOf = (tracker: LiveTurnTracker) =>
+      tracker
+        .getPresentation()!
+        .steps.flatMap((step) => (step.browser?.card ? [step.browser.card] : []));
+
+    it("are a card that names the browser once and offers nothing in the pane", () => {
+      const tracker = new LiveTurnTracker();
+      own(tracker, "o1", "tabs", EDGE);
+      own(tracker, "o2", "snapshot");
+      const [card] = cardsOf(tracker);
+      expect(card).toMatchObject({
+        count: 2,
+        ownBrowser: "Microsoft Edge",
+        host: "garden.example",
+        title: "Microsoft Edge · garden.example · 2 steps"
+      });
+      expect(card!.show).toBeUndefined();
+      expect(card!.steps.map((step) => step.label)).toEqual([
+        "looking at open tabs",
+        "reading the page"
+      ]);
+    });
+
+    it("make a card apart from the pane's steps", () => {
+      const tracker = loginFlow();
+      own(tracker, "o1", "tabs", EDGE);
+      own(tracker, "o2", "screenshot", {}, ["shots/beds.png"]);
+      const [pane, mine] = cardsOf(tracker);
+      expect(pane).toMatchObject({ count: 3, show: { tabId: "t1" } });
+      expect(pane!.ownBrowser).toBeUndefined();
+      expect(mine).toMatchObject({ count: 2, image: "shots/beds.png" });
+    });
+
+    it("stay one card while a step runs, under a worded name until an answer gives the browser's", () => {
+      const tracker = new LiveTurnTracker();
+      own(tracker, "o1", "snapshot");
+      tracker.upsertTool({
+        toolCallId: "o2",
+        toolName: "browser",
+        args: { action: "click", engine: "chrome", target: { name: "Beds" } }
+      });
+      const [card, ...others] = cardsOf(tracker);
+      expect(others).toEqual([]);
+      expect(card).toMatchObject({ phase: "running", count: 2, ownBrowser: "Your browser" });
+      const steps = tracker.getPresentation()!.steps;
+      const german = localizeLiveTurn({ turnId: "t", steps }, "de") as {
+        steps: Array<{ browser?: { card?: { ownBrowser?: string; title: string } } }>;
+      };
+      expect(german.steps[0]!.browser!.card).toMatchObject({
+        ownBrowser: "Dein Browser",
+        title: "Dein Browser · garden.example · 2 Schritte"
+      });
+    });
+  });
+
   it("words the card in the client's language and keeps data as is", () => {
     const steps = loginFlow().getPresentation()!.steps;
     const live = localizeLiveTurn({ turnId: "t", steps }, "de") as {

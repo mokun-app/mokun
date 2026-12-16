@@ -28,6 +28,8 @@ export interface BrowserStepCardView {
   title: string;
   steps: BrowserCardStepView[];
   show?: BrowserShowTarget;
+  /** The user's own browser the steps ran in ("Microsoft Edge"); absent for the browser pane. */
+  ownBrowser?: string;
   image?: string;
 }
 
@@ -67,6 +69,7 @@ function readCard(value: unknown): BrowserStepCardView | undefined {
   const show = readShow(value.show);
   const host = optionalString(value.host);
   const image = optionalString(value.image);
+  const ownBrowser = optionalString(value.ownBrowser);
   return {
     stepIds: Array.isArray(value.stepIds)
       ? value.stepIds.filter((id): id is string => typeof id === "string")
@@ -77,6 +80,7 @@ function readCard(value: unknown): BrowserStepCardView | undefined {
     steps,
     ...(host ? { host } : {}),
     ...(show ? { show } : {}),
+    ...(ownBrowser ? { ownBrowser } : {}),
     ...(image ? { image } : {})
   };
 }

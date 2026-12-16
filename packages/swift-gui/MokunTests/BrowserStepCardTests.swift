@@ -102,6 +102,35 @@ final class BrowserStepCardTests: XCTestCase {
         XCTAssertEqual(BrowserCardPresentation.address(root, title: "Home"), "localhost:5173")
     }
 
+    @MainActor
+    func testACardOfTheUsersOwnBrowserNamesItAndLeadsNowhereInThePane() throws {
+        let step = try decode(stepJSON(id: "a", browser: """
+        {"engine":"chrome","browserName":"Microsoft Edge",
+         "card":{"stepIds":["a","b"],"phase":"completed","count":2,"host":"garden.example",
+                 "title":"Microsoft Edge · garden.example · 2 steps","ownBrowser":"Microsoft Edge",
+                 "steps":[{"stepId":"a","label":"looking at open tabs","phase":"completed"},
+                          {"stepId":"b","label":"reading the page","phase":"completed"}]}}
+        """))
+        var own = try XCTUnwrap(step.browser?.card)
+        XCTAssertEqual(own.ownBrowser, "Microsoft Edge")
+        XCTAssertTrue(own.drawsAsCard)
+        XCTAssertFalse(own.showsWindow)
+        XCTAssertFalse(BrowserFlowSaveModel.canOffer(own))
+        XCTAssertEqual(BrowserCardPresentation.heading(own, tabs: []), "garden.example")
+        // With a screenshot the address strip says the host, so the line under it does not.
+        own.image = "/ws/beds.png"
+        XCTAssertTrue(own.showsWindow)
+        XCTAssertNil(BrowserCardPresentation.heading(own, tabs: []))
+    }
+
+    func testTheHeadingIsOnlyWhatHeaderAndAddressDoNotSay() {
+        let tabs = [BrowserPaneTab(id: "tab-2", title: "Sign in · Garden", url: "http://localhost:5173/login", active: true)]
+        XCTAssertEqual(BrowserCardPresentation.heading(card("completed"), tabs: tabs), "Sign in · Garden")
+        XCTAssertNil(BrowserCardPresentation.heading(card("completed"), tabs: []))
+        let blank = BrowserStepCard(phase: "completed", count: 2, title: "Browser · 2 steps")
+        XCTAssertNil(BrowserCardPresentation.heading(blank, tabs: []))
+    }
+
     func testARunningCardNamesOnlyTheCurrentStepAndAFinishedOneNone() {
         XCTAssertEqual(BrowserCardPresentation.outcome(card("running")), .running(step: "Clicks Sign in"))
         XCTAssertEqual(BrowserCardPresentation.outcome(card("completed")), .finished)
@@ -201,6 +230,13 @@ final class BrowserStepCardSnapshotTests: XCTestCase {
             show: .init(url: "http://garden.test:8099/fair"), image: image)
     }
 
+    private func ownBrowserCard(phase: String, host: String?, name: String, image: String? = nil) -> BrowserStepCard {
+        BrowserStepCard(
+            phase: phase, count: 2, title: name, host: host,
+            steps: steps(["looking at open tabs", "reading the page"], running: phase == "running"),
+            ownBrowser: name, image: image)
+    }
+
     /// The pane's open tab on the card's page, with a title the card can show.
     private func seedTab(title: String?) throws {
         var state = try JSONSerialization.jsonObject(with: PreviewFixtures.data(named: "state")) as? [String: Any] ?? [:]
@@ -268,5 +304,11 @@ final class BrowserStepCardSnapshotTests: XCTestCase {
         }
         try await write(two, name: "\(prefix)-5-two-groups", width: 680, to: dir)
         try await write(BrowserStepCardView(card: card(phase: "completed", image: page), startsExpanded: true), name: "\(prefix)-7-expanded", width: 680, to: dir)
+        let own = VStack(alignment: .leading, spacing: 16) {
+            BrowserStepCardView(card: ownBrowserCard(phase: "completed", host: nil, name: "Google Chrome"))
+            BrowserStepCardView(card: ownBrowserCard(phase: "running", host: "garden.test", name: "Microsoft Edge"))
+            BrowserStepCardView(card: ownBrowserCard(phase: "completed", host: "garden.test", name: "Microsoft Edge", image: page))
+        }
+        try await write(own, name: "\(prefix)-8-own-browser", width: 680, to: dir)
     }
 }

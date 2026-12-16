@@ -3,7 +3,8 @@
  * folds it): a header with the run's state ("Working · 5 steps"), the page in a small browser window
  * (the pane's newest picture, live while the agent works), the page's title when it says more than the
  * address, the newest steps with older ones folded, and "Open in browser" with "Save as flow" beside it.
- * The window opens the pane on that page. The strings arrive in the user's language; this only draws them.
+ * The window opens the pane on that page. Steps in the user's own browser name it in the header, show only a
+ * screenshot and lead nowhere in the pane. The strings arrive in the user's language; this only draws them.
  */
 
 import { useState, type JSX } from "react";
@@ -52,7 +53,10 @@ export function BrowserStepCard({
   enter?: boolean;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const host = useBrowserStepHost();
+  // The pane's host: none for steps in the user's own browser, which the pane cannot open, show or replay.
+  const paneHost = useBrowserStepHost();
+  const host = card.ownBrowser ? null : paneHost;
+  const showsWindow = !card.ownBrowser || card.image !== undefined;
   const imageHost = useStepImageHost();
   const [expanded, setExpanded] = useState(false);
   const save = useBrowserStepSave(mode, host, card.stepIds);
@@ -61,6 +65,7 @@ export function BrowserStepCard({
   const pageTitle = page?.title ?? "";
   const address = `${where.host}${where.path}`;
   const label = pageTitle || where.host || card.title;
+  const heading = showsWindow ? (pageTitle === where.host ? "" : pageTitle) : where.host;
   const open = (): void => {
     if (host) host.show(card.show ?? { url: "" });
   };
@@ -87,25 +92,28 @@ export function BrowserStepCard({
       >
         <BrowserCardHeader
           mode={mode}
+          title={card.ownBrowser ?? uiText("browser.pane.title")}
           phase={card.phase}
           stepCount={uiText("chat.turn.steps", { count: card.count })}
           chatFontSize={chatFontSize}
         />
-        <div style={{ padding: "0 16px" }}>
-          <BrowserStepPreview
-            mode={mode}
-            imageHost={imageHost}
-            imageRef={card.image}
-            host={page ? where.host : ""}
-            address={address}
-            favicon={page?.favicon}
-            alt={label}
-            live={browserOutcome(card.phase) === "running"}
-            onOpen={host ? open : null}
-          />
-        </div>
-        <div style={{ display: "grid", gap: 14, padding: "14px 16px 16px" }}>
-          {pageTitle && pageTitle !== where.host ? (
+        {showsWindow ? (
+          <div style={{ padding: "0 16px 14px" }}>
+            <BrowserStepPreview
+              mode={mode}
+              imageHost={imageHost}
+              imageRef={card.image}
+              host={page ? where.host : ""}
+              address={address}
+              favicon={page?.favicon}
+              alt={label}
+              live={browserOutcome(card.phase) === "running"}
+              onOpen={host ? open : null}
+            />
+          </div>
+        ) : null}
+        <div style={{ display: "grid", gap: 14, padding: "0 16px 16px" }}>
+          {heading ? (
             <span
               data-role="browser-card-title"
               style={{
@@ -115,7 +123,7 @@ export function BrowserStepCard({
                 color: palette.ink
               }}
             >
-              {pageTitle}
+              {heading}
             </span>
           ) : null}
           <BrowserStepList

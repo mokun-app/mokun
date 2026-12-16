@@ -306,6 +306,7 @@ const STEP_LABEL_PROSE_ES: StepLabelProseTable = {
     a.count === 1 ? "Búsqueda en el proyecto" : `${a.count} búsquedas en el proyecto`,
   "collapse.browser_actions": (a) =>
     a.count === 1 ? "1 acción en el navegador" : `${a.count} acciones en el navegador`,
+  "browser_card.own": "Tu navegador",
   "browser_card.steps": (a) => (a.count === 1 ? "1 paso" : `${a.count} pasos`),
   "collapse.more": "+{count} más",
   "collapse.failed_count": "{count} fallidos",

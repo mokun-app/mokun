@@ -4,7 +4,7 @@ import { buildToolPresentation } from "./build-tool-presentation.js";
 import type { DisplayPhrase } from "./types.js";
 import type { StepTarget } from "./resolve-step-target.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
-import { foldBrowserSteps } from "./browser-step-card.js";
+import { foldBrowserSteps, runningBrowserFacts } from "./browser-step-card.js";
 import { turnCollapseFields } from "./build-turn-collapse-summary.js";
 import type { LiveTurnSeedEntry } from "./live-turn-seed.js";
 import { reuseFilesChangedSummary, reuseTurnGroups } from "./presentation-identity.js";
@@ -280,6 +280,7 @@ export class LiveTurnTracker {
       ...(input.args ? { args: input.args } : {}),
       ...(input.argsPreview ? { argsPreview: input.argsPreview } : {})
     });
+    const browser = runningBrowserFacts(input.toolName, input.args, !streamActivity);
     const existingId = this.toolStepIds.get(input.toolCallId);
     if (existingId) {
       const index = this.steps.findIndex((step) => step.id === existingId);
@@ -305,6 +306,7 @@ export class LiveTurnTracker {
           summary: presentation.summary,
           ...phrasesOf(presentation),
           phase: "running",
+          ...browser,
           ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
           ...(presentation.targetPath ? { targetPath: presentation.targetPath } : {}),
           ...(presentation.command ? { command: presentation.command } : {}),
@@ -331,6 +333,7 @@ export class LiveTurnTracker {
       toolCallId: input.toolCallId,
       toolName: input.toolName,
       startedAt: Date.now(),
+      ...browser,
       ...this.todoStamp(),
       ...(presentation.mcpServer ? { mcpServer: presentation.mcpServer } : {}),
       ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),

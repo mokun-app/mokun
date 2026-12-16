@@ -4,13 +4,17 @@
  * reference a client needs for "show in the pane". The fold marks steps, it
  * removes none: the first step of a stretch carries `browser.card`, the later
  * ones `browser.foldedInto`; clients draw the card where the first step is and
- * skip the folded ones (thinking between them stays).
+ * skip the folded ones (thinking between them stays). Steps in the user's own
+ * browser make a card of their own: the pane holds neither that page nor a way
+ * to it, so the card names the browser and has nothing to show in the pane.
  */
 
+import type { BrowserPaneEngineKind } from "../../tools/browser-pane/browser-pane-engine.js";
 import { redactBrowserPaneUrl } from "../../tools/browser-pane/browser-pane-diagnostics.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { browserActionPhrase } from "../formatters/tool-labels-browser.js";
+import { isChromeEngineCall } from "../../tools/browser-pane/browser-pane-permission.js";
 import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
 import type { DisplayPhrase, PresentationPhase, TurnStepSnapshot } from "./types.js";
 
@@ -22,6 +26,10 @@ export interface BrowserStepFacts {
   url?: string;
   /** The tab the call opened or switched to; absent when the call did neither. */
   tabId?: string;
+  /** The browser the call runs in, from its arguments; absent while those are still written. */
+  engine?: BrowserPaneEngineKind;
+  /** The user's own browser by name ("Microsoft Edge"), when the answer said it. */
+  browserName?: string;
   /** Newest picture of the call (a screenshot): a path like `StepDetail.images`. */
   image?: string;
   /** Later step of a folded stretch: the id of the step that carries the card. */
@@ -56,6 +64,9 @@ export interface BrowserStepCard {
   titlePhrase: DisplayPhrase[];
   steps: BrowserStepCardStep[];
   show?: BrowserStepCardTarget;
+  /** The user's own browser the steps ran in ("Microsoft Edge", else "Your browser"); absent for the pane. */
+  ownBrowser?: string;
+  ownBrowserPhrase?: DisplayPhrase;
   /** Picture of the newest step that has one. */
   image?: string;
 }
@@ -74,6 +85,17 @@ function resultHead(output: string): Record<string, unknown> | undefined {
   }
 }
 
+/** What a running `browser` call already says: whose browser it is, as soon as its arguments do. */
+export function runningBrowserFacts(
+  toolName: string,
+  args: Record<string, unknown> | undefined,
+  complete: boolean
+): { browser?: BrowserStepFacts } {
+  if (toolName !== BROWSER_TOOL || !args) return {};
+  if (isChromeEngineCall(args)) return { browser: { engine: "chrome" } };
+  return complete ? { browser: { engine: "pane" } } : {};
+}
+
 /** The facts of a finished `browser` call; undefined when the call's arguments are unknown. */
 export function browserStepFacts(input: {
   args: Record<string, unknown> | undefined;
@@ -86,10 +108,15 @@ export function browserStepFacts(input: {
   const change = isRecord(head?.tabChange) ? head.tabChange : undefined;
   const tabId = typeof change?.activeTab === "string" && change.activeTab ? change.activeTab : "";
   const image = input.images?.at(-1);
+  const own = isChromeEngineCall(input.args);
+  const connection = isRecord(head?.connection) ? head.connection : undefined;
+  const name = typeof connection?.browser === "string" ? connection.browser : "";
   return {
     label: browserActionPhrase(input.args),
     ...(url ? { url } : {}),
-    ...(tabId ? { tabId } : {}),
+    ...(tabId && !own ? { tabId } : {}),
+    engine: own ? "chrome" : "pane",
+    ...(own && name ? { browserName: name } : {}),
     ...(image ? { image } : {})
   };
 }
@@ -103,9 +130,19 @@ function hostOf(url: string): string | undefined {
   }
 }
 
-/** A step's label: the call's own phrase once it finished, else its rail title. */
+const IN_OWN_BROWSER = "label.in_your_browser";
+
+/** A step's label: the call's own phrase once it finished, else its rail title. The card says whose browser it is, so the label does not. */
 function labelOf(step: TurnStepSnapshot): DisplayPhrase {
-  return step.browser?.label ?? step.phrases?.title ?? textPhrase(step.title);
+  const label = step.browser?.label ?? step.phrases?.title ?? textPhrase(step.title);
+  const action = label.key === IN_OWN_BROWSER ? label.args?.action : undefined;
+  return typeof action === "object" ? action : label;
+}
+
+function ownBrowserPhrase(run: readonly TurnStepSnapshot[]): DisplayPhrase | undefined {
+  if (!run.some((step) => step.browser?.engine === "chrome")) return undefined;
+  const name = run.findLast((step) => step.browser?.browserName)?.browser?.browserName;
+  return name ? textPhrase(name) : phrase("browser_card.own");
 }
 
 function cardPhase(run: readonly TurnStepSnapshot[]): PresentationPhase {
@@ -119,8 +156,9 @@ export function buildBrowserStepCard(run: readonly TurnStepSnapshot[]): BrowserS
   const tabId =
     withUrl?.browser?.tabId ?? run.findLast((step) => step.browser?.tabId)?.browser?.tabId;
   const image = run.findLast((step) => step.browser?.image)?.browser?.image;
+  const own = ownBrowserPhrase(run);
   const titlePhrase: DisplayPhrase[] = [
-    { key: "browser" },
+    own ?? { key: "browser" },
     ...(host ? [textPhrase(host)] : []),
     phrase("browser_card.steps", { count: run.length })
   ];
@@ -140,22 +178,29 @@ export function buildBrowserStepCard(run: readonly TurnStepSnapshot[]): BrowserS
         phase: step.phase
       };
     }),
-    ...(withUrl?.browser?.url
+    ...(own ? { ownBrowser: renderBasePhrase(own), ownBrowserPhrase: own } : {}),
+    ...(withUrl?.browser?.url && !own
       ? { show: { url: withUrl.browser.url, ...(tabId ? { tabId } : {}) } }
       : {}),
     ...(image ? { image } : {})
   };
 }
 
-/** The runs of consecutive browser steps (thinking between them does not end one). */
+/** The runs of consecutive steps in one browser (thinking between them does not end one, the other browser does). */
 function browserRuns(steps: readonly TurnStepSnapshot[]): TurnStepSnapshot[][] {
   const runs: TurnStepSnapshot[][] = [];
   let open: TurnStepSnapshot[] | undefined;
+  let engine: BrowserPaneEngineKind | undefined;
   for (const step of steps) {
     if (step.kind === "thinking") continue;
     if (step.kind === "tool" && step.toolName === BROWSER_TOOL) {
-      if (!open) runs.push((open = []));
+      const next = step.browser?.engine;
+      if (!open || (engine && next && next !== engine)) {
+        runs.push((open = []));
+        engine = undefined;
+      }
       open.push(step);
+      engine ??= next;
     } else {
       open = undefined;
     }

@@ -2,7 +2,8 @@ import SwiftUI
 
 /// A stretch of browser calls as one card in the rail: a header with the run's state, the page in a small
 /// browser window (live while the pane streams it), the last steps, and "Open in browser". The window opens the
-/// page in the pane; the step toggle, the flow save and the button are controls of their own.
+/// page in the pane; the step toggle, the flow save and the button are controls of their own. Steps in the user's
+/// own browser name it in the header and lead nowhere in the pane.
 struct BrowserStepCardView: View {
     let card: BrowserStepCard
     var startsExpanded = false
@@ -29,16 +30,16 @@ struct BrowserStepCardBody: View {
         _save = State(initialValue: BrowserFlowSaveModel(stepIds: card.stepIds, client: client))
     }
 
-    private var title: String { BrowserCardPresentation.title(card, tabs: apiService.workspace.browserPane?.tabs ?? []) }
+    private var tabs: [BrowserPaneTab] { apiService.workspace.browserPane?.tabs ?? [] }
     private var address: String? { BrowserCardPresentation.address(card, title: "") }
-    private var pageTitle: String? { title == address || title == card.host ? nil : title }
+    private var pageTitle: String? { BrowserCardPresentation.heading(card, tabs: tabs) }
     private var canShow: Bool { card.show != nil && BrowserPaneChatRouter.show != nil }
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             BrowserCardHeader(card: card)
-            window
+            if card.showsWindow { window.padding(.bottom, 14) }
             VStack(alignment: .leading, spacing: 14) {
                 if let pageTitle {
                     Text(verbatim: pageTitle)
@@ -51,7 +52,6 @@ struct BrowserStepCardBody: View {
                 if canShow || BrowserFlowSaveModel.canOffer(card) { actions }
             }
             .padding(.horizontal, 16)
-            .padding(.top, 14)
             .padding(.bottom, 16)
             if save.phase != .idle, !save.isNaming {
                 MokunDivider()
@@ -100,6 +100,6 @@ struct BrowserStepCardBody: View {
     }
 
     private var accessibilityLabel: String {
-        [title, address, BrowserCardStatus.plainText(card)].compactMap { $0 }.joined(separator: ", ")
+        [BrowserCardPresentation.title(card, tabs: tabs), address, BrowserCardStatus.plainText(card)].compactMap { $0 }.joined(separator: ", ")
     }
 }

@@ -297,6 +297,7 @@ const STEP_LABEL_PROSE_JA: StepLabelProseTable = {
   "collapse.searched_workspace": (a) =>
     a.count === 1 ? "プロジェクトを検索済み" : `プロジェクトを ${a.count} 回検索済み`,
   "collapse.browser_actions": (a) => `ブラウザ操作 ${a.count} 件`,
+  "browser_card.own": "ご自身のブラウザ",
   "browser_card.steps": (a) => `${a.count} ステップ`,
   "collapse.more": "ほか {count} 件",
   "collapse.failed_count": "{count} 件失敗",
