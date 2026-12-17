@@ -12,17 +12,27 @@ import { hasOutsideContent, userAuthoredText } from "../user-authored-text.js";
 
 const SYNTHETIC_VISION_TURN_RE = /^\[(?:Workspace vision|Browser verify vision)\]/;
 
-/** Arguments of the call a tool result answers: its origin depends on what it was asked. */
-function callArgumentsFor(
+/** The assistant call a tool result answers: the result row itself carries only the call id. */
+function callFor(
   messages: readonly ProviderMessage[],
   toolCallId: string | undefined
-): string | undefined {
+): { name?: string; arguments?: string } | undefined {
   if (!toolCallId) return undefined;
   for (const message of messages) {
     const call = message.tool_calls?.find((candidate) => candidate.id === toolCallId);
-    if (call) return call.function?.arguments || "{}";
+    if (call) return { name: call.function?.name, arguments: call.function?.arguments || "{}" };
   }
   return undefined;
+}
+
+/** Tool that produced a result: its call in the region, `name` only on legacy rows; undefined when neither is known. */
+export function toolNameFor(
+  message: ProviderMessage,
+  region: readonly ProviderMessage[]
+): string | undefined {
+  const called = callFor(region, message.tool_call_id)?.name;
+  if (called) return called;
+  return typeof message.name === "string" && message.name ? message.name : undefined;
 }
 
 /**
@@ -61,8 +71,9 @@ export function isUntrustedBridgeSource(
     );
   }
   if (message.role === "tool") {
-    const name = typeof message.name === "string" ? message.name : "";
-    const argumentsJson = callArgumentsFor(region, message.tool_call_id);
+    const name = toolNameFor(message, region);
+    if (name === undefined) return true;
+    const argumentsJson = callFor(region, message.tool_call_id)?.arguments;
     return (
       classifyToolResultProvenanceClass(name, {
         ...(argumentsJson !== undefined ? { argumentsJson } : {}),

@@ -22,6 +22,7 @@ import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js"
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { isToolResultFailure } from "../tool-result-outcome.js";
 import {
   extractConfigKeyNames,
   isConfigKeysBullet,
@@ -32,6 +33,7 @@ import {
   bridgeMessageText,
   isOutsideTaskStart,
   isUntrustedBridgeSource,
+  toolNameFor,
   sanitizeBridgeFact
 } from "./context-bridge-source.js";
 import { authoredOrOutsideStub } from "../user-authored-text.js";
@@ -426,7 +428,12 @@ function noteShellCommands(shellCommands: Map<string, string>, message: Provider
  * never become goals, constraints, errors or paths in a system-priority
  * bridge. Attachments keep only their identity (name → path).
  */
-function scanUntrustedMessage(scan: RegionScan, message: ProviderMessage, text: string): void {
+function scanUntrustedMessage(
+  scan: RegionScan,
+  message: ProviderMessage,
+  text: string,
+  region: readonly ProviderMessage[]
+): void {
   if (isDocumentContextPayload(text)) {
     for (const doc of parseDocumentContextIdentities(text)) {
       const name = sanitizeBridgeFact(doc.filename ?? doc.path ?? "attachment");
@@ -438,7 +445,7 @@ function scanUntrustedMessage(scan: RegionScan, message: ProviderMessage, text: 
     }
   }
   if (message.role === "tool") {
-    const name = typeof message.name === "string" ? message.name : "tool";
+    const name = toolNameFor(message, region) ?? "tool";
     pushToolReceipt(scan.toolReceipts, `${toolResultFailed(name, text) ? "fail" : "ok"}:${name}`);
   }
 }
@@ -447,9 +454,10 @@ function scanToolResult(
   scan: RegionScan,
   shellCommands: ReadonlyMap<string, string>,
   message: ProviderMessage,
-  text: string
+  text: string,
+  region: readonly ProviderMessage[]
 ): void {
-  const name = typeof message.name === "string" ? message.name : "tool";
+  const name = toolNameFor(message, region) ?? "tool";
   const failed = toolResultFailed(name, text);
   if ((name === "shell_exec" || name === "shell_start") && failed) {
     const command = message.tool_call_id ? shellCommands.get(message.tool_call_id) : undefined;
@@ -469,7 +477,8 @@ function scanTrustedMessage(
   scan: RegionScan,
   shellCommands: ReadonlyMap<string, string>,
   message: ProviderMessage,
-  text: string
+  text: string,
+  region: readonly ProviderMessage[]
 ): void {
   for (const match of text.matchAll(PATH_RE)) {
     const p = match[1]?.trim();
@@ -484,7 +493,7 @@ function scanTrustedMessage(
     const words = flat.slice(0, latinEquivalentCutIndex(flat, 160));
     if (words) scan.userWords.push(words);
   }
-  if (message.role === "tool") scanToolResult(scan, shellCommands, message, text);
+  if (message.role === "tool") scanToolResult(scan, shellCommands, message, text, region);
 }
 
 function scanBridgeRegion(
@@ -506,10 +515,10 @@ function scanBridgeRegion(
     const text = messageContentText(message.content);
     if (!text) continue;
     if (isUntrustedBridgeSource(message, text, messages)) {
-      scanUntrustedMessage(scan, message, text);
+      scanUntrustedMessage(scan, message, text, messages);
       continue;
     }
-    scanTrustedMessage(scan, shellCommands, message, bridgeMessageText(message));
+    scanTrustedMessage(scan, shellCommands, message, bridgeMessageText(message), messages);
   }
   return scan;
 }
@@ -580,18 +589,14 @@ export function extractStructuredBridgeSeed(
 }
 
 /**
- * Whether a tool result reports failure, read from its structure (exit code,
- * success flag, error prefix) — safe on untrusted output, whose text never
- * enters the bridge but whose outcome still does.
+ * Whether a tool result reports failure — the shared outcome classifier plus a
+ * shell exit code. Safe on untrusted output, whose text never enters the
+ * bridge but whose outcome still does.
  */
 function toolResultFailed(name: string, text: string): boolean {
   const exitCode =
     name === "shell_exec" || name === "shell_start" ? extractShellResultExitCode(text) : null;
-  return (
-    (exitCode !== null && exitCode !== 0) ||
-    /^\s*\{[^}]*"success"\s*:\s*false/i.test(text) ||
-    text.startsWith("Error")
-  );
+  return (exitCode !== null && exitCode !== 0) || isToolResultFailure(text, name);
 }
 
 function uniqueCap(items: string[], max: number): string[] {
