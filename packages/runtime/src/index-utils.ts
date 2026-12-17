@@ -58,7 +58,6 @@ export {
   saveProjectScopedSettingsOrThrow,
   clearProjectScopedSettingsOrThrow,
   loadStoredProjectScopedSettings,
-  readLegacySwitches,
   projectSettingsStamp,
   PROJECT_SCOPED_SETTING_KEYS,
   getProjectSettingsPath

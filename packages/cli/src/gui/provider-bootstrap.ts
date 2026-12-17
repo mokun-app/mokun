@@ -39,8 +39,6 @@ import {
   buildProjectKnowledgeConfig,
   knowledgeDocumentCacheDir
 } from "./project-knowledge-config.js";
-import { migrateSharedSpace } from "./shared-space-migration.js";
-import { migrateAppSwitches } from "./app-switches-migration.js";
 import { managedChatProjectRoot } from "./chat-project-index.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
@@ -51,12 +49,10 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
  * `ctx.modelDiscovery`, and `ctx.projectKnowledgeIndex`.
  */
 export async function bootstrapProviderAndSettings(ctx: GuiRuntimeContext): Promise<void> {
-  // ── Settings (with skills migration) ─────────────────────────────────
+  // ── Settings ─────────────────────────────────
   // The Settings window's slice (provider, models, app preferences) is
   // app-wide in Application Support; what Customize shows stays per workspace
   // in .mokun/settings.json. The shell allowlist is app-wide in its own file.
-  migrateAppSwitches(ctx);
-  migrateSharedSpace(ctx);
   const projectFile = seedProjectFromGlobal(
     ctx.configDir,
     loadProjectSettings(ctx.workspaceRoot, ctx.configDir)

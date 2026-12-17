@@ -280,32 +280,6 @@ export function loadStoredProjectScopedSettings(
 }
 
 /**
- * The app-defaulted switches as a process root's own file held them
- * before the app owned them, read the way the old load did: a value is the
- * user's when it carries Mokun's seal or equals the default (which never
- * needed one). `unverified` names a deviating value without a matching seal
- * (or whose seal store could not be read): it decided nothing then, it stays
- * on disk now, and nothing may delete it.
- */
-export function readLegacySwitches(
-  workspaceRoot: string,
-  configDir: string
-): { honoured: Partial<AppSettings>; unverified: string[] } {
-  const filePath = getProjectSettingsPath(workspaceRoot);
-  const stored = existsSync(filePath) ? readStoredSettings(filePath) : undefined;
-  const seals = readSeals(configDir, workspaceRoot);
-  const honoured: Record<string, unknown> = {};
-  const unverified: string[] = [];
-  for (const key of GLOBAL_PROJECT_DEFAULT_KEYS) {
-    const value = stored?.[key];
-    if (value === undefined) continue;
-    if (!isDeviation(key, value) || seals[key] === valueDigest(value)) honoured[key] = value;
-    else unverified.push(key);
-  }
-  return { honoured: honoured as Partial<AppSettings>, unverified };
-}
-
-/**
  * Write exactly the project-scoped keys of `patch` into the project's file, each
  * one explicitly (a value equal to the default still overrides what the project
  * would inherit), and seal the consent values like a full save does. Other keys
