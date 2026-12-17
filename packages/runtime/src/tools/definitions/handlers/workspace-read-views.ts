@@ -160,11 +160,11 @@ export async function readReducedViews(
   deps: WorkspaceReadToolDeps
 ): Promise<string> {
   const { workspaceRoot, sessionId } = deps;
-  const opened: string[] = [];
   const sections = await Promise.all(
     targets.map(async (target) => {
       const filePath = mapReadPath(target, deps.workingFolder, workspaceRoot);
-      if (!filePath) return `=== ${target} ===\nError: workspace_read view requires a path`;
+      if (!filePath)
+        return { text: `=== ${target} ===\nError: workspace_read view requires a path` };
       try {
         const content = isExtractableDocumentPath(filePath)
           ? await readWorkspacePathContent(target, filePath, readDepsForPath(deps), {})
@@ -173,15 +173,17 @@ export async function readReducedViews(
               ...(maxChars !== undefined ? { maxChars } : {}),
               ...(sessionId ? { sessionId } : {})
             });
-        if (!isToolResultFailure(content, "workspace_read")) opened.push(target);
-        return targets.length > 1 ? `=== ${target} ===\n${content}` : content;
+        return {
+          text: targets.length > 1 ? `=== ${target} ===\n${content}` : content,
+          opened: !isToolResultFailure(content, "workspace_read")
+        };
       } catch (error) {
-        return `=== ${target} ===\nError: ${unknownErrorMessage(error, "read failed")}`;
+        return { text: `=== ${target} ===\nError: ${unknownErrorMessage(error, "read failed")}` };
       }
     })
   );
-  if (targets.length > 1) reportOpenedFiles(opened);
-  return sections.join("\n\n");
+  if (targets.length > 1) reportOpenedFiles(targets.filter((_, i) => sections[i]!.opened));
+  return sections.map((section) => section.text).join("\n\n");
 }
 
 /** One section per file, the line limit and the character budget shared among them. */
@@ -196,7 +198,6 @@ export async function readFanout(
       ? Math.max(50, Math.min(2000, args.limit))
       : Math.max(150, Math.floor(900 / multiPaths.length));
   const share = Math.floor(readFanoutBudget(readCharLimit(args.max_chars)) / multiPaths.length);
-  const opened: string[] = [];
   const sections = await Promise.all(
     multiPaths.map(async (pLogical) => {
       const p = mapReadPath(pLogical, deps.workingFolder, deps.workspaceRoot);
@@ -205,13 +206,15 @@ export async function readFanout(
           ...readOptions,
           limit: perFileLimit
         });
-        if (!isToolResultFailure(content, "workspace_read")) opened.push(pLogical);
-        return formatReadFanoutSection(pLogical, capReadResult(content, share));
+        return {
+          text: formatReadFanoutSection(pLogical, capReadResult(content, share)),
+          opened: !isToolResultFailure(content, "workspace_read")
+        };
       } catch (err) {
-        return `=== ${pLogical} ===\nError: ${unknownErrorMessage(err, "read failed")}`;
+        return { text: `=== ${pLogical} ===\nError: ${unknownErrorMessage(err, "read failed")}` };
       }
     })
   );
-  reportOpenedFiles(opened);
-  return sections.join("\n\n");
+  reportOpenedFiles(multiPaths.filter((_, i) => sections[i]!.opened));
+  return sections.map((section) => section.text).join("\n\n");
 }
