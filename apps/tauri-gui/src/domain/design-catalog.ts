@@ -161,9 +161,6 @@ export function designLastViewedAt(project: Readonly<Record<string, unknown>>): 
 export const designPageId = (page: Pick<DesignPreviewPage, "sessionId" | "ref">): string =>
   `${page.sessionId}/${page.ref}`;
 
-export const designUnitId = (unit: Pick<DesignPreviewUnit, "sessionId" | "unit">): string =>
-  `${unit.sessionId}/${unit.unit}`;
-
 /**
  * While following: the most recently written page of the shown chat, else of
  * the whole project. Otherwise the user's pick while it still exists (Swift

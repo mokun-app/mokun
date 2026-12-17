@@ -121,10 +121,6 @@ const ACTION_LABELS: Record<GitStripAction, string> = {
   fix_ci: uiText("app.domain.git.fixCi")
 };
 
-export function gitStripActionLabel(action: GitStripAction): string {
-  return ACTION_LABELS[action];
-}
-
 export type GitStripPrimary =
   | { kind: "action"; action: GitStripAction; label: string }
   | { kind: "open"; url: string; label: string };

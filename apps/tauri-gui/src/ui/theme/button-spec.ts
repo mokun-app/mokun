@@ -48,5 +48,3 @@ export const buttonSpec = {
     separator: 0.75
   }
 } as const;
-
-export type ButtonStep = keyof typeof buttonSpec.sizes;

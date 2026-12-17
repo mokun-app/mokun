@@ -6,7 +6,6 @@
 
 import type { JSX, ReactNode } from "react";
 import {
-  controlSizes,
   paletteFor,
   radii,
   withAlpha,
@@ -16,8 +15,6 @@ import {
 } from "../../ui/theme/tokens.js";
 import { Eyebrow } from "../../ui/primitives/Eyebrow.js";
 import { SettingsSectionHeader } from "../../ui/primitives/SettingsPaneCard.js";
-
-export const FIELD_HEIGHT = controlSizes.secondaryButtonHeight;
 
 export function Field({
   mode,

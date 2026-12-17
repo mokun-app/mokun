@@ -6,8 +6,7 @@
  */
 
 import { isRecord } from "./is-record.js";
-import { readDesignPinAnchor, type DesignPinAnchor } from "./design-catalog.js";
-import { readTextRuns } from "./design-text-runs.js";
+import { type DesignPinAnchor } from "./design-catalog.js";
 
 const str = (value: unknown): string => (typeof value === "string" ? value : "");
 
@@ -61,26 +60,6 @@ export interface DesignEditImageView {
   alt?: string;
   /** Computed `object-fit` (`fill` when none is set). */
   objectFit: string;
-}
-
-export function readDesignEditTarget(value: unknown): DesignEditTargetView | null {
-  const anchor = isRecord(value) ? readDesignPinAnchor(value.anchor) : null;
-  if (!anchor || !isRecord(value)) return null;
-  const element = isRecord(value.element) ? value.element : {};
-  const style = isRecord(element.style)
-    ? Object.fromEntries(
-        Object.entries(element.style).filter(
-          (entry): entry is [string, string] => typeof entry[1] === "string"
-        )
-      )
-    : {};
-  const runs = readTextRuns(element.runs);
-  return {
-    anchor,
-    ...(str(element.text) ? { text: str(element.text) } : {}),
-    ...(runs ? { runs } : {}),
-    style
-  };
 }
 
 /** A number with its unit; the slider spans 0 to three times the declared value (Swift `DesignTokenNumber`). */

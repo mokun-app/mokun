@@ -586,8 +586,6 @@ export const layers = {
   toast: 90
 } as const;
 
-export type LayerName = keyof typeof layers;
-
 export const statusColors = {
   generating: "accent",
   success: "success",

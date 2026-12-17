@@ -127,10 +127,6 @@ export function visibleTarget(text: string, hideActiveTrailingTables = true): st
   return hideActiveTrailingDeferredBlock(tableSafe);
 }
 
-export function hasActiveTrailingTable(text: string): boolean {
-  return activeTrailingTableRange(text) !== null;
-}
-
 function matchesAt(chars: string, index: number, literal: string): boolean {
   if (index + literal.length > chars.length) return false;
   return chars.slice(index, index + literal.length).toLowerCase() === literal.toLowerCase();

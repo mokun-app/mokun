@@ -348,10 +348,6 @@ export async function attachChatFileFromGrant(
   });
 }
 
-export async function openSelectedPath(grantId: string): Promise<void> {
-  await invoke("open_selected_path", { grantId });
-}
-
 /** Open an external http(s) URL through the OS opener (Citations, docs). */
 export async function openExternalUrl(url: string): Promise<void> {
   await invoke("open_external_url", { url });

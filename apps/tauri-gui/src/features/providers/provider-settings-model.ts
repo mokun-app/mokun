@@ -91,15 +91,6 @@ export function withSettingValue(
   return { ...record, [mapped.map]: { ...asRecord(record[mapped.map]), [mapped.id]: value } };
 }
 
-/** What a settings field shows: its dirty draft, else the stored value. */
-export function shownFieldValue(
-  field: FieldState,
-  settings: SettingsRecord | null,
-  key: string
-): string {
-  return field.dirty ? field.draft : readSettingString(settings, key);
-}
-
 export function readSettingString(settings: SettingsRecord | null, key: string): string {
   const direct = settings?.[key];
   if (typeof direct === "string") return direct;

@@ -12,8 +12,6 @@ import type { SidebarMode } from "./derived/shell-layout.js";
 /** What the window switcher shows: the two runtime surfaces plus the Design tab. */
 export type ClientSurface = MokunSurfaceMode | "design";
 
-export const CLIENT_SURFACES: readonly ClientSurface[] = ["code", "chat", "design"];
-
 export function runtimeSurfaceOf(surface: ClientSurface): MokunSurfaceMode {
   return surface === "code" ? "code" : "chat";
 }

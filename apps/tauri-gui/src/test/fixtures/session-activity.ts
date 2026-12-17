@@ -25,9 +25,3 @@ export function activityFixture(over: Partial<SessionActivityView> = {}): Sessio
           : "idle";
   return { status, ...flags };
 }
-
-/** The same row as a runtime wire object (`error` omitted when empty). */
-export function activityWire(over: Partial<SessionActivityView> = {}): Record<string, unknown> {
-  const { error, ...row } = activityFixture(over);
-  return error === null ? row : { ...row, error };
-}

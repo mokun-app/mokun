@@ -5,14 +5,7 @@
  * these rules only keep the form honest before the round trip.
  */
 
-import type {
-  AgentFolderTrigger,
-  AgentModelRef,
-  AgentNotifyMode,
-  AgentScheduleTrigger,
-  AgentTrigger,
-  AgentView
-} from "./agents.js";
+import type { AgentModelRef, AgentNotifyMode, AgentTrigger, AgentView } from "./agents.js";
 
 /** `agent-definitions.ts` `NAME_RE`. */
 export const AGENT_HANDLE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
@@ -322,14 +315,6 @@ export function effectiveModel(
   appDefault: AgentModelRef | null
 ): AgentModelRef | null {
   return pick ?? appDefault;
-}
-
-export function isFolderTrigger(trigger: AgentTrigger): trigger is AgentFolderTrigger {
-  return trigger.kind === "folder";
-}
-
-export function isScheduleTrigger(trigger: AgentTrigger): trigger is AgentScheduleTrigger {
-  return trigger.kind === "schedule";
 }
 
 /**

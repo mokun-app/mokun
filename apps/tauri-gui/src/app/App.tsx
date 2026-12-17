@@ -13,8 +13,6 @@
  */
 
 import type { JSX } from "react";
-import type { TransportAdapter } from "../infrastructure/runtime/runtime-client.js";
-import type { WelcomeRecentSpace } from "../features/welcome/WelcomeRecentSpaceRow.js";
 import { unavailableTransport } from "../infrastructure/runtime/unavailable-transport.js";
 import { appView } from "./app-view.js";
 import { LaunchScreen, useFirstConnectPending } from "../features/shell/LaunchScreen.js";
@@ -22,18 +20,6 @@ import { useAppModel, type AppWorkspaceProps } from "./use-app-model.js";
 
 export { unavailableTransport };
 export { AppRoot } from "./AppRoot.js";
-
-export interface AppProps {
-  transport?: TransportAdapter;
-  workspaceRoot?: string;
-  workspaceName?: string;
-  workspaceGrantId?: string;
-  /** Durable native workspace lease (recent-workspaces record id). */
-  workspaceLeaseId?: string;
-  /** Deterministic fixture input for visual parity captures. */
-  welcomeRecentSpaces?: WelcomeRecentSpace[];
-  welcomeGreeting?: string;
-}
 
 export function App(props: AppWorkspaceProps): JSX.Element {
   const model = useAppModel(props);

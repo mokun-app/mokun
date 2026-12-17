@@ -144,11 +144,6 @@ function describe(element: Element): string {
   return `${element.tagName.toLowerCase()}${role ? `[role=${role}]` : ""}`;
 }
 
-export interface A11yOptions {
-  /** Interactive elements allowed to stay unnamed (never needed so far). */
-  allow?: readonly string[];
-}
-
 /** Collect every accessibility violation under `root`. */
 export function auditAccessibility(root: ParentNode, scope = "test"): string[] {
   const issues: string[] = [];
