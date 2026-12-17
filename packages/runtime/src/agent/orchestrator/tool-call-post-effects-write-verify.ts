@@ -1,7 +1,7 @@
 /**
  * Post-write verification pipeline for applyRegularToolPostEffects: the
  * harness auto-verify at post_write and
- * milestone checkpoints, the slice-verify nudge, and the project-map consistency check.
+ * milestone checkpoints, and the project-map consistency check.
  * Runs only when `collectAndAnnounceWrites` found at least one write.
  *
  * This is the PostToolUse-style verify plane: evidence attaches after every
@@ -12,8 +12,7 @@ import { truncate } from "../../utils/text-utils.js";
 import { isHarnessScratchPath } from "../policy/path-boundary-policy.js";
 import { presentChangedFiles, runHarnessAutoVerification } from "../harness-auto-verify.js";
 import { nextMidTaskMilestone, sliceRequiresBrowserVerification } from "../verification-router.js";
-import { formatProjectMapRequirement, latestEvidenceOutcome } from "../qa-gate.js";
-import { getActiveSlice } from "../slice-orchestrator.js";
+import { formatProjectMapRequirement } from "../qa-gate.js";
 import { tryAdvanceSliceFromAutoVerify } from "./slice-advance.js";
 import {
   loadProjectMap,
@@ -256,36 +255,6 @@ async function runMilestoneAutoVerify(
 /** Slice steers are served once; the next evidence recomputes them. */
 const ONE_SHOT = { oneShot: true } as const;
 
-/** The check a slice needs before it may advance; the advisory names it. */
-const SLICE_VERIFY_CHECK = "workspace_verify_project";
-
-/** Slice plan with three or more files written and no passing project verify: nudge once. */
-function nudgeSliceVerify(ctx: PostEffectContext, fileCount: number): void {
-  const { loopCtx } = ctx;
-  if (
-    ctx.isCodeMode &&
-    loopCtx.plan.slicePlanState &&
-    fileCount >= 3 &&
-    latestEvidenceOutcome(loopCtx.evidenceLedger, SLICE_VERIFY_CHECK)?.outcome !== "pass" &&
-    !loopCtx.notes.has("slice_verify")
-  ) {
-    loopCtx.notes.mark("slice_verify");
-    const active = getActiveSlice(loopCtx.plan.slicePlanState);
-    ctx.sink.addStructuredControl(
-      "slice-verify",
-      {
-        kind: "advisory",
-        family: "verification_follow_up",
-        summary:
-          `Active slice **${active?.title ?? "current"}** requires project verification before advancing. ` +
-          `Mokun will run \`${SLICE_VERIFY_CHECK}\` automatically at the next verification milestone or completion. ` +
-          "Any cited [AUTO VERIFY] failures remain open evidence."
-      },
-      ONE_SHOT
-    );
-  }
-}
-
 /** Marks the written paths in the project map and reports consistency errors. */
 async function checkProjectMapConsistency(
   ctx: PostEffectContext,
@@ -336,8 +305,6 @@ export async function applyPostWriteVerification(
     loopCtx.verificationMilestonesIssued.add(milestone);
     await runMilestoneAutoVerify(ctx, registryToolNames, milestone as 2 | 5);
   }
-
-  nudgeSliceVerify(ctx, fileCount);
 
   if (isCodeMode && loopCtx.bootstrapRecord.projectMapEnabled) {
     await checkProjectMapConsistency(ctx, successfulWrites);

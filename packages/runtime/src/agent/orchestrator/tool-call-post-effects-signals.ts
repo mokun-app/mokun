@@ -129,7 +129,6 @@ export function applyBootstrapAndVerifySignals(ctx: PostEffectContext): void {
 
   const verifyResult = results.find((res) => res.name === "workspace_verify_project");
   if (verifyResult) {
-    loopCtx.notes.release("slice_verify");
     const parsed = parseProjectVerifyResult(verifyResult.content);
     if (parsed.success) {
       // A passing project verify resolves only the verification recovery

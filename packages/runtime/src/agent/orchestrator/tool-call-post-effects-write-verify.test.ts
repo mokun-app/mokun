@@ -99,39 +99,6 @@ describe("applyPostWriteVerification verified progress", () => {
     expect(loopCtx.verify.harnessVerifiedProgress).toBe(false);
   });
 
-  it("nudges slice verification once as a run-control, not as a history head", async () => {
-    const loopCtx = new LoopTurnContext();
-    loopCtx.plan.setSlicePlan({
-      activeIndex: 0,
-      slices: [{ id: "core", title: "Core", allowedPatterns: ["*"], acceptanceChecks: [] }]
-    });
-    const addStructuredControl = vi.fn();
-    const addSystemMessage = vi.fn();
-    const ctx = {
-      ...makeCtx(loopCtx),
-      registryToolNames: [],
-      sink: { addSystemMessage, addStructuredControl }
-    } as unknown as PostEffectContext;
-    const batch = {
-      successfulWrites: [{ path: "a.ts", tool: "workspace_replace" }],
-      fileCount: 3,
-      changedPaths: ["a.ts"]
-    };
-
-    await applyPostWriteVerification(ctx, batch);
-    await applyPostWriteVerification(ctx, batch);
-
-    expect(addSystemMessage).not.toHaveBeenCalled();
-    expect(addStructuredControl).toHaveBeenCalledTimes(1);
-    const [key, state, options] = addStructuredControl.mock.calls[0]!;
-    expect(key).toBe("slice-verify");
-    expect(state).toMatchObject({ kind: "advisory", family: "verification_follow_up" });
-    expect(state.summary).toContain("**Core**");
-    expect(state.summary).toContain("workspace_verify_project");
-    expect(state.summary).not.toMatch(/^\[/);
-    expect(options).toEqual({ oneShot: true });
-  });
-
   it("traces each auto-verify check with the head of a failure", async () => {
     const loopCtx = new LoopTurnContext();
     runHarnessAutoVerification.mockResolvedValue({

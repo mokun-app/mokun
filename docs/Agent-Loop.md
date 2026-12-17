@@ -203,7 +203,7 @@ Mokun does not treat "the model stopped calling tools" as proof the task is done
 | Session start       | Dependency-budget policy and file-acquisition playbook in the submit-start layer block                        | Context in the thread                                                                                              |
 | After every write   | `runHarnessAutoVerification` at `post_write`, again at changed-file milestones 2 and 5                        | `[AUTO VERIFY — post_write]`, `[AUTO VERIFY — 2]`, …                                                               |
 | Before final answer | Final-turn gates → structural yield (one open-work reminder) → final auto-verify (`major` tier) → done checks | `[AUTO VERIFY — final]`, `[QA GATE]`; a failed `regression_ledger` check is reported inside the auto-verify report |
-| Per workplan slice  | The slice's `requiredHarnessChecks` must pass before it advances                                              | slice-verify advisory                                                                                              |
+| Per workplan slice  | The slice's `requiredHarnessChecks` must pass before it advances                                              | slice-acceptance advisory                                                                                          |
 
 **Browser loops:** repeated browser observation turns without code changes trip the loop-cycle guard's browser-only advisory (one decisive interaction, or switch to workspace tools / static verification).
 
