@@ -79,7 +79,7 @@ const DEFINITIONS: GuardDefinition[] = [
     id: "workspace_create_existing",
     tier: "recoverable_block",
     stickyRecoverable: true,
-    strictnessClass: "evidence_gated",
+    strictnessClass: "universal",
     evidence: {
       kind: "safety",
       note: "Only an empty payload is refused, because it would wipe the file."

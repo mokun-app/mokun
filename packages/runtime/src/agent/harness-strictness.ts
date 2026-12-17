@@ -32,8 +32,6 @@ export interface GuardEvidenceContext {
   stackBootstrapped?: boolean;
   scaffoldEstablished?: boolean;
   occupancy?: WorkspaceOccupancy;
-  /** Per-call fact supplied by the detector that owns the evidence. */
-  existingTarget?: boolean;
 }
 
 export interface ResolveEffectiveStrictnessInput {
@@ -55,8 +53,6 @@ export function isGuardEvidenceLive(
         evidence?.scaffoldEstablished !== true &&
         evidence?.occupancy !== "existing"
       );
-    case "workspace_create_existing":
-      return evidence?.existingTarget === true;
     default:
       return true;
   }

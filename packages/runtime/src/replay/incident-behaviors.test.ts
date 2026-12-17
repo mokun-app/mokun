@@ -134,8 +134,7 @@ describe("incident behaviors — 11 guard-spam", () => {
       guardId: "workspace_create_existing",
       subject: "src/app.ts",
       refusal: { code: "test_guard", body: "file exists" },
-      remedy: { description: "use an edit tool", verifiable: () => true },
-      context: { evidence: { existingTarget: true } }
+      remedy: { description: "use an edit tool", verifiable: () => true }
     };
     expect(engine.evaluate(block).verdict.kind).toBe("recoverable_block");
     expect(engine.evaluate(block).verdict.kind).toBe("recoverable_block");
@@ -153,8 +152,7 @@ describe("incident behaviors — 11 guard-spam", () => {
       guardId: "workspace_create_existing",
       subject: "src/app.ts",
       refusal: { code: "test_guard", body: "file exists" },
-      remedy: { description: "no way to check this", verifiable: () => false },
-      context: { evidence: { existingTarget: true } }
+      remedy: { description: "no way to check this", verifiable: () => false }
     });
     expect(decision.verdict.kind).toBe("steer");
     expect(engine.incidents().some((i) => i.reason === "unverifiable_remedy")).toBe(true);

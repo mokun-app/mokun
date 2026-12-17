@@ -4151,15 +4151,8 @@ describe("AgentOrchestrator in-band dialect transport", () => {
   });
 });
 
-describe("sticky recoverable blocks de-escalate in a real loop (G3)", () => {
-  /**
-   * Every one of the 12 registered `recoverable_block` guards is
-   * `stickyRecoverable: true`, so the policy engine's demotion branch was dead
-   * code could never run.
-   * The audit's acceptance criterion asks for exactly this: one guard reaching
-   * an exit lane after N repeats, observable in an integration test.
-   */
-  it("grants one exit lane after repeated identical rejections", async () => {
+describe("an empty create over an existing file stays refused in a real loop", () => {
+  it("never lets the empty create through, however often it repeats", async () => {
     const workspaceRoot = await makeTempDir("mokun-sticky-lane-");
     await writeFile(
       path.join(workspaceRoot, "existing.ts"),
@@ -4231,9 +4224,8 @@ describe("sticky recoverable blocks de-escalate in a real loop (G3)", () => {
       const history = JSON.stringify(orchestrator.getHistory());
       // The brake still bites: the create is refused, repeatedly.
       expect(history).toContain("workspace_create_existing");
-      // …but it is no longer absolute — exactly one occurrence was let through
-      // as guidance. The grant is one, not a general amnesty.
-      expect(executed.filter((p) => p === "existing.ts")).toHaveLength(1);
+      // The brake has no exit lane: an empty payload would wipe the file.
+      expect(executed).toEqual([]);
     } finally {
       await rm(workspaceRoot, { recursive: true, force: true });
     }

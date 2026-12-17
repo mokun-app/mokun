@@ -246,16 +246,14 @@ export async function applyCreateExistingGuard(input: {
     remedy: {
       description: "edit the existing file with workspace_replace after reading it",
       verifiable: () => true
-    },
-    evidence: { existingTarget: true }
+    }
   };
   // Block trace and steer note are both projections of `mode`.
   const blocked = applyPolicyGuard({
     ...input,
     refusal,
     meta,
-    mode,
-    context: { evidence: { existingTarget: true } }
+    mode
   });
   if (blocked) {
     input.sink.addStructuredControl?.("create-on-existing", { kind: "recovery-mode", mode });

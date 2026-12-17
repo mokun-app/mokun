@@ -228,21 +228,6 @@ describe("HarnessPolicyEngine", () => {
     expect(decision.verdict.kind).toBe("pass");
   });
 
-  it("does not arm per-call evidence guards without their detector fact", () => {
-    const engine = new HarnessPolicyEngine();
-    const remedy = { description: "repair", verifiable: () => true };
-    for (const guardId of ["workspace_create_existing"]) {
-      const decision = engine.evaluate({
-        guardId,
-        subject: "subject",
-        refusal: { code: "test_guard", body: "guard" },
-        remedy,
-        context: { servingClass: "local_fragile" }
-      });
-      expect(decision.verdict.kind, guardId).toBe("pass");
-    }
-  });
-
   it("steers greenfield bootstrap while scaffold is absent — bootstrap-forcing fails open", () => {
     const engine = new HarnessPolicyEngine();
     const decision = engine.evaluate({
@@ -275,12 +260,25 @@ describe("HarnessPolicyEngine", () => {
 });
 
 describe("sticky recoverable blocks get one exit lane (G3)", () => {
+  beforeAll(() => {
+    DEFAULT_GUARD_REGISTRY.set("test_sticky_lane", {
+      id: "test_sticky_lane",
+      tier: "recoverable_block",
+      stickyRecoverable: true,
+      strictnessClass: "evidence_gated",
+      evidence: { kind: "incident", note: "test fixture" },
+      description: "test sticky guard that may grant the exit lane"
+    });
+  });
+  afterAll(() => {
+    DEFAULT_GUARD_REGISTRY.delete("test_sticky_lane");
+  });
+
   const stickyInput = {
-    guardId: "workspace_create_existing",
+    guardId: "test_sticky_lane",
     subject: "src/a.ts",
     refusal: { code: "test_guard", body: "refused" },
-    remedy: { description: "edit the existing file", verifiable: () => true },
-    context: { evidence: { existingTarget: true } }
+    remedy: { description: "edit the existing file", verifiable: () => true }
   };
 
   it("keeps blocking for the first three identical rejections", () => {
@@ -334,6 +332,25 @@ describe("sticky recoverable blocks get one exit lane (G3)", () => {
       expect(engine.incidents()).toEqual([]);
     } finally {
       DEFAULT_GUARD_REGISTRY.delete("test_universal_sticky_block");
+    }
+  });
+});
+
+describe("workspace_create_existing stays a brake", () => {
+  it("refuses the fourth and every later identical empty create on every serving class", () => {
+    for (const servingClass of ["local_fragile", "local_capable", "hosted"] as const) {
+      const engine = new HarnessPolicyEngine();
+      for (let i = 0; i < 6; i++) {
+        const decision = engine.evaluate({
+          guardId: "workspace_create_existing",
+          subject: "src/a.ts",
+          refusal: { code: "workspace_create_existing", body: "already exists" },
+          remedy: { description: "edit the existing file", verifiable: () => true },
+          context: { servingClass }
+        });
+        expect(decision.verdict.kind, `${servingClass}#${i + 1}`).toBe("recoverable_block");
+      }
+      expect(engine.incidents(), servingClass).toEqual([]);
     }
   });
 });
