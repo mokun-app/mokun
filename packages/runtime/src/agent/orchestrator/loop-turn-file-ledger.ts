@@ -73,18 +73,6 @@ export class LoopTurnFileLedger {
    */
   readonly writeChurn: WriteChurnLedger = createWriteChurnLedger();
   readonly modifiedPathReadCounts = new Map<string, number>();
-  /** Path → last read window fingerprint (offset/anchor/limit); streak for identical windows. */
-  readonly identicalReadWindowStreak = new Map<string, number>();
-  readonly lastReadWindowFingerprint = new Map<string, string>();
-  /**
-   * Successful workspace_read count per path since the last successful write to
-   * that path — but only RE-READS of an already-seen read window. Distinct
-   * windows (new lines) never increment, so exploring a large file one slice at
-   * a time is not punished; only re-reading lines the model already received
-   * this session is. Counting every read would flag 4 distinct slices of one
-   * file.
-   */
-  readonly pathReadCountSinceWrite = new Map<string, number>();
   /** Path → every read-window fingerprint already returned this session (offset/anchor_line/limit/mode). */
   readonly pathReadWindows = new Map<string, Set<string>>();
 
@@ -107,9 +95,6 @@ export class LoopTurnFileLedger {
   /** Read-thrash counters that must not survive the harness removing context. */
   protected clearReadThrashCounters(): void {
     this.modifiedPathReadCounts.clear();
-    this.pathReadCountSinceWrite.clear();
     this.pathReadWindows.clear();
-    this.identicalReadWindowStreak.clear();
-    this.lastReadWindowFingerprint.clear();
   }
 }

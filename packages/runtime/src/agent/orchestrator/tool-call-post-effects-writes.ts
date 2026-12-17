@@ -203,7 +203,6 @@ function collectSuccessfulWrites(ctx: PostEffectContext): Array<{ path: string; 
           recordManifestRewriteThrash(loopCtx.thrashAccumulator, rel, createdThisSession);
         }
         loopCtx.modifiedPathReadCounts.set(p, 0);
-        loopCtx.pathReadCountSinceWrite.set(p, 0);
         loopCtx.pathReadWindows.delete(p);
         // Prefix-commit still missed a later hunk — do not treat that as
         // proof the path is editable again.

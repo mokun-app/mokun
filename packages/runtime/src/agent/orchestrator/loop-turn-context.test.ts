@@ -322,14 +322,12 @@ describe("LoopTurnContext context-removal reset (H1)", () => {
     ctx.explore.setTurns(6);
     ctx.explore.steerLatches.add("thinking_demote");
     ctx.modifiedPathReadCounts.set("src/a.ts", 4);
-    ctx.pathReadCountSinceWrite.set("src/a.ts", 4);
 
     ctx.noteContextRemoved();
 
     expect(ctx.explore.turns).toBe(0);
     expect(ctx.explore.steerLatches.size).toBe(0);
     expect(ctx.modifiedPathReadCounts.size).toBe(0);
-    expect(ctx.pathReadCountSinceWrite.size).toBe(0);
   });
 
   it("promotes already-touched paths to localized so the exit lane admits a re-read", () => {

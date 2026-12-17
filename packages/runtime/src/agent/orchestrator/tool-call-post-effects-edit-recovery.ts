@@ -145,9 +145,7 @@ export async function applyEditFailureTracking(ctx: PostEffectContext): Promise<
 /**
  * Watch `workspace_read` calls: a read of the guarded path resolves the
  * stale-write obligation (the model has seen the current bytes, so declining
- * the edit is as valid as re-applying it), nudge when the same read window is
- * repeated or the same path is thrashed without a write, and track full reads
- * of spec Markdown for the greenfield-task detector.
+ * the edit is as valid as re-applying it) and book the read window.
  */
 
 export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
@@ -188,33 +186,14 @@ export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
         limit: args.limit ?? null,
         mode: args.mode ?? null
       });
-      const prev = loopCtx.lastReadWindowFingerprint.get(p);
-      if (prev === fingerprint) {
-        loopCtx.identicalReadWindowStreak.set(
-          p,
-          (loopCtx.identicalReadWindowStreak.get(p) ?? 1) + 1
-        );
-      } else {
-        loopCtx.lastReadWindowFingerprint.set(p, fingerprint);
-        loopCtx.identicalReadWindowStreak.set(p, 1);
-      }
-
-      // Outcome-based thrash: count only RE-READS of a window whose bytes the
-      // model already received this session. A distinct window (new lines)
-      // records the fingerprint but never increments, so progressive
-      // page-through of a large file is not punished — only re-reading the
-      // exact same lines is.
+      // Windows whose bytes the model already received; the modified-read
+      // guard counts only re-reads of these.
       let readWindows = loopCtx.pathReadWindows.get(p);
       if (!readWindows) {
         readWindows = new Set<string>();
         loopCtx.pathReadWindows.set(p, readWindows);
       }
-      const isRedundantRead = readWindows.has(fingerprint);
       readWindows.add(fingerprint);
-      if (isRedundantRead) {
-        const pathReads = (loopCtx.pathReadCountSinceWrite.get(p) ?? 0) + 1;
-        loopCtx.pathReadCountSinceWrite.set(p, pathReads);
-      }
     }
   }
 }

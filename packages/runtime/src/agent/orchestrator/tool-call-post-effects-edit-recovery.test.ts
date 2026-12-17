@@ -8,8 +8,6 @@ import { collectRecoveryObligationBlockers } from "./phases/finalize-turn-recove
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { formatToolDiagnosticEnvelope } from "../tool-diagnostic-envelope.js";
 
-const PATH_READS = 4;
-
 function makeReadCall(id: string, path: string, extra: Record<string, unknown> = {}) {
   return {
     id,
@@ -21,99 +19,20 @@ function makeReadCall(id: string, path: string, extra: Record<string, unknown> =
   };
 }
 
-describe("trackWorkspaceReadEffects path thrash", () => {
-  it("does NOT nudge after many DISTINCT read windows of the same file (outcome-based)", () => {
-    // Regression for the old count-every-read shape: reading a large file one
-    // slice at a time (different anchor_line / offset) is valuable exploration
-    // and must never count toward read-thrash.
+describe("trackWorkspaceReadEffects read windows", () => {
+  it("books each distinct window once, however often it is re-read", () => {
     const loopCtx = new LoopTurnContext();
-    const messages: string[] = [];
-    const sink = {
-      addSystemMessage: (content: string) => messages.push(content)
-    };
-
-    for (let i = 0; i < PATH_READS * 2; i++) {
-      const ctx = {
-        regularCalls: [
-          makeReadCall(`r${i}`, "js/core/CanvasRenderer.js", { offset: i * 50, limit: 50 })
-        ],
+    const sink = { addSystemMessage: () => undefined };
+    const offsets = [100, 300, 100, 300, 100];
+    offsets.forEach((offset, i) => {
+      trackWorkspaceReadEffects({
+        regularCalls: [makeReadCall(`r${i}`, "js/core/CanvasRenderer.js", { offset, limit: 50 })],
         results: [{ id: `r${i}`, name: "workspace_read", content: "ok" }],
         loopCtx,
         sink
-      } as unknown as PostEffectContext;
-      trackWorkspaceReadEffects(ctx);
-    }
-
-    expect(messages.some((m) => m.includes("[RECOVERY MODE: read_stall]"))).toBe(false);
-  });
-
-  it("does not arm a recovery for repeated reads of the same window", () => {
-    const loopCtx = new LoopTurnContext();
-    const messages: string[] = [];
-    const sink = {
-      addSystemMessage: (content: string) => messages.push(content)
-    };
-
-    // First read seeds the window; every identical read after that is a re-read.
-    const reads = 1 + PATH_READS;
-    for (let i = 0; i < reads; i++) {
-      const ctx = {
-        regularCalls: [
-          makeReadCall(`r${i}`, "js/core/CanvasRenderer.js", { offset: 100, limit: 50 })
-        ],
-        results: [{ id: `r${i}`, name: "workspace_read", content: "ok" }],
-        loopCtx,
-        sink
-      } as unknown as PostEffectContext;
-      trackWorkspaceReadEffects(ctx);
-    }
-
-    expect(messages.some((m) => m.includes("[RECOVERY MODE: read_stall]"))).toBe(false);
-    expect(loopCtx.pathReadCountSinceWrite.get("js/core/CanvasRenderer.js")).toBe(PATH_READS);
-  });
-
-  it("catches re-reads of any seen window even when NOT back-to-back (cycle thrash)", () => {
-    // The identical-window *streak* only sees the last read. A model cycling
-    // A,B,A,B reads no window twice in a row, so the streak stays 1 — but it
-    // IS re-reading lines it already has. The seen-window counter is the net
-    // that catches that, without ever firing on a run of distinct windows.
-    const loopCtx = new LoopTurnContext();
-    const messages: string[] = [];
-    const sink = {
-      addSystemMessage: (content: string) => messages.push(content)
-    };
-    const windows = [100, 300];
-    // 2 distinct seeds, then 4 interleaved re-reads (A,B,A,B,A,B) — never two
-    // of the same window back-to-back, so the streak stays 1 yet the counter
-    // reaches the threshold.
-    const reads = 2 + PATH_READS;
-    for (let i = 0; i < reads; i++) {
-      const ctx = {
-        regularCalls: [
-          makeReadCall(`r${i}`, "js/core/CanvasRenderer.js", {
-            offset: windows[i % 2]!,
-            limit: 50
-          })
-        ],
-        results: [{ id: `r${i}`, name: "workspace_read", content: "ok" }],
-        loopCtx,
-        sink
-      } as unknown as PostEffectContext;
-      trackWorkspaceReadEffects(ctx);
-    }
-
-    expect(loopCtx.pathReadCountSinceWrite.get("js/core/CanvasRenderer.js")).toBe(PATH_READS);
-    expect(messages.some((m) => m.includes("[RECOVERY MODE: read_stall]"))).toBe(false);
-  });
-
-  it("resets thrash count and seen windows after a successful write to that path", () => {
-    const loopCtx = new LoopTurnContext();
-    loopCtx.pathReadCountSinceWrite.set("js/a.js", PATH_READS - 1);
-    loopCtx.pathReadWindows.set("js/a.js", new Set(['{"offset":100,"limit":50}']));
-    loopCtx.pathReadCountSinceWrite.set("js/a.js", 0);
-    loopCtx.pathReadWindows.delete("js/a.js");
-    expect(loopCtx.pathReadCountSinceWrite.get("js/a.js")).toBe(0);
-    expect(loopCtx.pathReadWindows.has("js/a.js")).toBe(false);
+      } as unknown as PostEffectContext);
+    });
+    expect(loopCtx.pathReadWindows.get("js/core/CanvasRenderer.js")?.size).toBe(2);
   });
 });
 
