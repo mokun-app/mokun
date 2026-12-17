@@ -107,28 +107,31 @@ export async function applyToolchainInstallSignals(ctx: PostEffectContext): Prom
   }
 }
 
-/** Record the stack-bootstrap and workspace_verify_project tool results onto QA state. */
+/**
+ * Record the stack-bootstrap and workspace_verify_project tool results onto QA
+ * state. Every result of the batch counts, in model order: the last verify
+ * decides what stays armed.
+ */
 export function applyBootstrapAndVerifySignals(ctx: PostEffectContext): void {
   const { results, loopCtx, sink } = ctx;
 
-  const bootstrapResult = results.find((res) => res.name === "workspace_bootstrap_stack");
-  if (bootstrapResult && !isToolError(bootstrapResult.content)) {
-    // Compat/detection only — mutation visibility comes from TOOL_EFFECTS write
-    // path (collectSuccessfulWrites). Keep legacy glyphs for restored sessions.
-    if (
-      /^(?:OK:|\[✓\])|Already bootstrapped|node_modules present|bootstrapped\./i.test(
-        bootstrapResult.content
-      )
-    ) {
-      // `greenfield_bootstrap` resolves on this evidence in LoopTurnContext —
-      // the same exit a hand-written scaffold + install reaches.
-      loopCtx.scaffold.markEstablished();
-      noteScaffoldProgress(ctx);
-    }
+  // Compat/detection only — mutation visibility comes from TOOL_EFFECTS write
+  // path (collectSuccessfulWrites). Keep legacy glyphs for restored sessions.
+  const bootstrapped = results.some(
+    (res) =>
+      res.name === "workspace_bootstrap_stack" &&
+      !isToolError(res.content) &&
+      /^(?:OK:|\[✓\])|Already bootstrapped|node_modules present|bootstrapped\./i.test(res.content)
+  );
+  if (bootstrapped) {
+    // `greenfield_bootstrap` resolves on this evidence in LoopTurnContext —
+    // the same exit a hand-written scaffold + install reaches.
+    loopCtx.scaffold.markEstablished();
+    noteScaffoldProgress(ctx);
   }
 
-  const verifyResult = results.find((res) => res.name === "workspace_verify_project");
-  if (verifyResult) {
+  for (const verifyResult of results) {
+    if (verifyResult.name !== "workspace_verify_project") continue;
     const parsed = parseProjectVerifyResult(verifyResult.content);
     if (parsed.success) {
       // A passing project verify resolves only the verification recovery

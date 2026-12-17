@@ -35,6 +35,20 @@ function makeContext(
   return { ctx, retireRunControl, loopCtx };
 }
 
+describe("applyBootstrapAndVerifySignals bootstrap", () => {
+  it("reads every bootstrap result of the batch, not just the first", () => {
+    const { ctx, loopCtx } = makeContext("{}", buildWriteRecoveryMode("src/app.ts"));
+    (ctx as { results: unknown[] }).results = [
+      { id: "b1", name: "workspace_bootstrap_stack", content: "Error: stack unknown" },
+      { id: "b2", name: "workspace_bootstrap_stack", content: "OK: bootstrapped." }
+    ];
+
+    applyBootstrapAndVerifySignals(ctx);
+
+    expect(loopCtx.scaffold.scaffoldEstablished).toBe(true);
+  });
+});
+
 describe("applyBootstrapAndVerifySignals verification recovery", () => {
   it.each(["local_fragile", "hosted"] as const)(
     "clears verification_blocked and retires the partial voice after a passing verify (%s)",
@@ -107,6 +121,39 @@ describe("applyBootstrapAndVerifySignals verification recovery", () => {
         "verification-partial",
         expect.objectContaining({ kind: "recovery-mode" })
       );
+    });
+
+    it("lets the last verify of a batch decide: a failure after a pass still arms", () => {
+      const { ctx, loopCtx, addStructuredControl } = withStructuredSink(
+        JSON.stringify({ success: true, summary: "all checks passed" })
+      );
+      (ctx as { results: unknown[] }).results.push({
+        id: "verify-2",
+        name: "workspace_verify_project",
+        content: partial(["typecheck"], "Project verification failed: typecheck.")
+      });
+
+      applyBootstrapAndVerifySignals(ctx);
+
+      expect(loopCtx.activeRecoveryMode?.kind).toBe("verification_blocked");
+      expect(addStructuredControl).toHaveBeenCalledTimes(1);
+    });
+
+    it("retires the partial voice a pass later in the same batch supersedes", () => {
+      const { ctx, loopCtx, retireRunControl, addStructuredControl } = withStructuredSink(
+        partial(["typecheck"], "Project verification failed: typecheck.")
+      );
+      (ctx as { results: unknown[] }).results.push({
+        id: "verify-2",
+        name: "workspace_verify_project",
+        content: JSON.stringify({ success: true, summary: "all checks passed" })
+      });
+
+      applyBootstrapAndVerifySignals(ctx);
+
+      expect(addStructuredControl).toHaveBeenCalledTimes(1);
+      expect(retireRunControl).toHaveBeenCalledWith("verification-partial");
+      expect(loopCtx.activeRecoveryMode).toBeNull();
     });
   });
 });
