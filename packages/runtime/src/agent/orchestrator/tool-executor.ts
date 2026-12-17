@@ -74,11 +74,20 @@ export interface ExecutedToolResult {
   programResult?: true;
   /** With `programResult`: the program exited with a failure verdict (thrash accounting only). */
   programFailed?: true;
+  /**
+   * The executor answered without running the call: the run was cancelled, or
+   * the tool is not in this request's surface. Distinct from `harnessRefusal`
+   * (a refusal charges the refused-batch budget; an unavailable tool belongs to
+   * the failing-batch router).
+   */
+  unrun?: UnrunReason;
   /** The tool (or a middleware) threw; `content` is the harness's wrapper of the error, not tool output. */
   threw?: true;
   /** A collection call's resolved write targets (see `reportCollectTargets`); never on the wire. */
   collectTargets?: CollectTargets;
 }
+
+export type UnrunReason = "cancelled" | "unavailable";
 
 const CANCELLED_TOOL_RESULT = JSON.stringify({
   success: false,
@@ -240,6 +249,24 @@ function presentWithoutAirlock(
   };
 }
 
+/**
+ * Answer a call the executor does not run. An unavailable tool is announced
+ * like every other refused call; a cancelled one is not (a start event would
+ * park the turn on an input request that never runs).
+ */
+function answerWithoutRunning(
+  toolCall: ProviderToolCall,
+  text: string,
+  unrun: UnrunReason,
+  hooks?: ToolExecutionHooks
+): ExecutedToolResult {
+  if (unrun === "unavailable") {
+    hooks?.onStart?.(toolCall);
+    hooks?.onResult?.(toolCall, text, text);
+  }
+  return { content: text, modelContent: text, unrun };
+}
+
 /** Emits the result event and builds the executed result. */
 function reportExecutedTool(
   toolCall: ProviderToolCall,
@@ -248,6 +275,7 @@ function reportExecutedTool(
   hooks: ToolExecutionHooks | undefined,
   facts: {
     harnessRefusal: boolean;
+    unrun?: UnrunReason;
     programResult: boolean;
     programFailed: boolean;
     collectTargets?: CollectTargets | undefined;
@@ -272,6 +300,7 @@ function reportExecutedTool(
     content: contentForUi,
     modelContent,
     ...(facts.harnessRefusal ? { harnessRefusal: true as const } : {}),
+    ...(facts.unrun ? { unrun: facts.unrun } : {}),
     ...(facts.programResult ? { programResult: true as const } : {}),
     ...(facts.programFailed ? { programFailed: true as const } : {}),
     ...(facts.collectTargets ? { collectTargets: facts.collectTargets } : {}),
@@ -330,18 +359,24 @@ export async function executeToolWithMiddleware(
   airlock: AirlockMode | AirlockExecutionOptions = "off",
   signal?: AbortSignal
 ): Promise<ExecutedToolResult> {
-  if (signal?.aborted) {
-    return { content: CANCELLED_TOOL_RESULT, modelContent: CANCELLED_TOOL_RESULT };
-  }
+  if (signal?.aborted) return answerWithoutRunning(toolCall, CANCELLED_TOOL_RESULT, "cancelled");
   if (!isToolInSnapshot(snapshot, toolCall.function.name)) {
-    const unavailable = `[tool ${toolCall.function.name} not available in this request snapshot — tool set was frozen at turn start]`;
-    return { content: unavailable, modelContent: unavailable };
+    return answerWithoutRunning(
+      toolCall,
+      `[tool ${toolCall.function.name} not available in this request snapshot — tool set was frozen at turn start]`,
+      "unavailable",
+      hooks
+    );
   }
 
   const tool = registry.get(toolCall.function.name);
   if (!tool) {
-    const missing = `[tool ${toolCall.function.name} not found in registry]`;
-    return { content: missing, modelContent: missing };
+    return answerWithoutRunning(
+      toolCall,
+      `[tool ${toolCall.function.name} not found in registry]`,
+      "unavailable",
+      hooks
+    );
   }
 
   hooks?.onStart?.(toolCall);
@@ -509,6 +544,7 @@ export async function executeToolCalls(
     displayActions?: string[];
     structuredEvidence?: { failingTests?: string[] };
     harnessRefusal?: true;
+    unrun?: UnrunReason;
     programResult?: true;
     programFailed?: true;
     collectTargets?: CollectTargets;
@@ -536,6 +572,7 @@ export async function executeToolCalls(
           ...(result.displayActions ? { displayActions: result.displayActions } : {}),
           ...(result.structuredEvidence ? { structuredEvidence: result.structuredEvidence } : {}),
           ...(result.harnessRefusal ? { harnessRefusal: true as const } : {}),
+          ...(result.unrun ? { unrun: result.unrun } : {}),
           ...(result.programResult ? { programResult: true as const } : {}),
           ...(result.programFailed ? { programFailed: true as const } : {}),
           ...(result.collectTargets ? { collectTargets: result.collectTargets } : {})

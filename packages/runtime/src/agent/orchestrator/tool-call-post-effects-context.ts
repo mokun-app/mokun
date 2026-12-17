@@ -10,6 +10,7 @@ import type { ModelRole } from "../../models/types.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { type ModelRuntimeProfile } from "../../models/model-runtime-profile.js";
 import type { ToolResultProvenance } from "../provenance/types.js";
+import type { UnrunReason } from "./tool-executor.js";
 import type { HistoryManager } from "./history-manager.js";
 import type { LoopGuard } from "./loop-guards.js";
 import type { LoopTurnContext } from "./loop-turn-context.js";
@@ -25,6 +26,8 @@ export interface ExecutedToolResult {
   provenance: ToolResultProvenance;
   /** The harness wrote this result instead of the tool (see `ExecutedToolResult.harnessRefusal` in tool-executor). */
   harnessRefusal?: true;
+  /** The executor answered without running the call (see `ExecutedToolResult.unrun` in tool-executor). */
+  unrun?: UnrunReason;
   /** The result is a program's own report (see `ExecutedToolResult.programResult` in tool-executor). */
   programResult?: true;
   /** With `programResult`: the program exited with a failure verdict. */

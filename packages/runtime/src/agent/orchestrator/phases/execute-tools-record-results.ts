@@ -39,6 +39,7 @@ import { demandsWorkspaceWrite } from "../recovery-mode.js";
 import { isWebFetchCollectionCall } from "../web-collection-policy.js";
 import { retryAfterRecovery } from "./complete-turn.js";
 import type { RetryTurn } from "./complete-turn.js";
+import type { UnrunReason } from "../tool-executor.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";
 import type { CollectTargets } from "../../../tools/tool-call-context.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
@@ -51,6 +52,8 @@ export type RawExecutedToolResultRow = {
   structuredEvidence?: { failingTests?: string[] };
   /** The harness wrote this result instead of the tool: its own refusals stay readable. */
   harnessRefusal?: true;
+  /** The executor answered without running the call (see `ExecutedToolResult.unrun` in tool-executor). */
+  unrun?: UnrunReason;
   /** A program's own report: the tool ran. */
   programResult?: true;
   programFailed?: true;

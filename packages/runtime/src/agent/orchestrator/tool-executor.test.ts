@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { executeToolCalls, executeToolCallsWithScheduler, isToolError } from "./tool-executor.js";
+import {
+  executeToolCalls,
+  executeToolCallsWithScheduler,
+  executeToolWithMiddleware,
+  isToolError
+} from "./tool-executor.js";
 import { ToolRegistry, toRegisteredTool } from "../tool-registry.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import { refuseAsHarness, reportProgramResult } from "../../tools/tool-call-context.js";
@@ -296,5 +301,67 @@ describe("executeToolCalls — a call the user denied never ran", () => {
     expect(outcomes).toEqual([expect.objectContaining({ status: "error" })]);
     expect(row!.modelContent).toBe(DENIED);
     expect(isToolError(row!.content)).toBe(true);
+  });
+});
+
+describe("executeToolCalls — calls the executor answers without running", () => {
+  const callOf = (name: string): ProviderToolCall => ({
+    id: `call-${name}`,
+    type: "function",
+    function: { name, arguments: "{}" }
+  });
+
+  it("announces an unknown tool like any refused call and marks it unavailable", async () => {
+    const registry = new ToolRegistry();
+    registry.register(toRegisteredTool({ name: "known_tool", execute: async () => "ok" }));
+    const events: string[] = [];
+    const rows = await executeToolCalls(
+      [callOf("known_tool"), callOf("ghost_tool")],
+      registry,
+      [],
+      {
+        onStart: (call) => events.push(`start:${call.function.name}`),
+        onResult: (call) => events.push(`result:${call.function.name}`)
+      }
+    );
+    expect(events.sort()).toEqual([
+      "result:ghost_tool",
+      "result:known_tool",
+      "start:ghost_tool",
+      "start:known_tool"
+    ]);
+    expect(rows[0]!.unrun).toBeUndefined();
+    expect(rows[1]!.unrun).toBe("unavailable");
+    expect(rows[1]!.harnessRefusal).toBeUndefined();
+  });
+
+  it("marks a call outside the frozen snapshot unavailable", async () => {
+    const registry = new ToolRegistry();
+    registry.register(toRegisteredTool({ name: "known_tool", execute: async () => "ok" }));
+    const [row] = await executeToolCalls([callOf("known_tool")], registry, [], undefined, {
+      requestId: "r1",
+      executableToolNames: new Set<string>(),
+      toolSpecs: []
+    });
+    expect(row!.unrun).toBe("unavailable");
+  });
+
+  it("marks a call answered after the cancel as cancelled, without announcing it", async () => {
+    const registry = new ToolRegistry();
+    registry.register(toRegisteredTool({ name: "known_tool", execute: async () => "ok" }));
+    const controller = new AbortController();
+    controller.abort();
+    const events: string[] = [];
+    const row = await executeToolWithMiddleware(
+      callOf("known_tool"),
+      registry,
+      [],
+      { onStart: () => events.push("start"), onResult: () => events.push("result") },
+      undefined,
+      "off",
+      controller.signal
+    );
+    expect(row.unrun).toBe("cancelled");
+    expect(events).toEqual([]);
   });
 });
