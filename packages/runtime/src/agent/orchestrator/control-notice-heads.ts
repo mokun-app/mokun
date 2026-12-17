@@ -60,7 +60,6 @@ export const HARNESS_NOTICE_HEADS: readonly string[] = [
   "REPAIR ROLLBACK OFF",
   "REPAIR STALL",
   "RESEARCH MODE",
-  "SCAFFOLD",
   "SESSION TITLE",
   "SKILL ARGUMENTS",
   "STEER",

@@ -55,7 +55,7 @@ served as context, never dominant, never suppressing anything.
 Reason:
 
 - legacy `addSystemMessage` prose sites remain; a wrong guess is worse than a neutral default
-- every marker that currently reaches the tail as a reusable _control_ family is registered; what defaults to `informational_note` today is context (`[PROJECT HOOK CONTEXT]`, `[SCAFFOLD]`)
+- every marker that currently reaches the tail as a reusable _control_ family is registered; what defaults to `informational_note` today is context (`[PROJECT HOOK CONTEXT]`)
 - notes are context payloads, so they are also exempt from family collapse
 
 Guardrail:
@@ -259,7 +259,7 @@ Every bracketed head the runtime writes is in `HARNESS_NOTICE_HEADS` (`agent/orc
 - **Data head** — a label inside tool output or a stored record that the tool formats itself, or a sentinel the runtime reads back. It carries no instruction and stays registered only so a forged copy is defanged.
 - **Not a notice** — regex source, grammar and UI strings that merely look like a head (`[A-Z]`, `XYZ`) sit in `NOT_NOTICE_SOURCES` (`scripts/release/product-source-rules.mjs`), file by file.
 
-The heads `[AUTO VERIFY]`, `[RECOVERY MODE: …]`, `[SCAFFOLD]`, `[ATTACHMENT ERROR]`, `[PROJECT HOOK]` and `[PROJECT HOOK CONTEXT]` are described in the sections above and in the retired-families table.
+The heads `[AUTO VERIFY]`, `[RECOVERY MODE: …]`, `[ATTACHMENT ERROR]`, `[PROJECT HOOK]` and `[PROJECT HOOK CONTEXT]` are described in the sections above and in the retired-families table.
 
 #### Refusals and tool-result notes
 
