@@ -367,7 +367,6 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/orchestrator/chat-html-render-check.ts": 1,
   "agent/orchestrator/discovery-craft-policy.ts": 1,
   "agent/orchestrator/explore-budget-policy.ts": 1,
-  "agent/orchestrator/history-aging-policy.ts": 1,
   "agent/orchestrator/loop-guards.ts": 1,
   "agent/orchestrator/slice-advance.ts": 1,
   "agent/orchestrator/tool-risk-map.ts": 1,
