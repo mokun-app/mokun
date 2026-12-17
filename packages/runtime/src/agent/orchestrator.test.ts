@@ -3014,13 +3014,19 @@ describe("AgentOrchestrator loop recovery", () => {
     expect(thirdRequestText).toContain("auth.txt");
   });
 
-  it("turns repeated post-edit reads into an explicit repair instruction", async () => {
+  it("ends identical post-edit reads through the generic tool-cycle recovery", async () => {
     const workspaceRoot = await makeTempDir("mokun-orch-rewrite-");
     const requests: Array<{ messages: Array<{ content?: unknown }> }> = [];
     let reads = 0;
     let creates = 0;
     const gateway = {
       async *streamChatCompletion(request: { messages: Array<{ content?: unknown }> }) {
+        const last = String(request.messages.at(-1)?.content ?? "");
+        if (last.includes("reviewing an AI coding agent that got stuck")) {
+          yield contentChunk("Write the file instead of reading it again.");
+          yield finishChunk();
+          return;
+        }
         requests.push(request);
         if (requests.length === 1) {
           yield toolCallChunk({
@@ -3109,15 +3115,13 @@ describe("AgentOrchestrator loop recovery", () => {
     const result = await orchestrator.execute("repair it", undefined, "main");
 
     expect(result).toBe("done");
-    expect(reads).toBe(2);
+    expect(reads).toBe(1);
     expect(creates).toBe(1);
     const recoveryRequestText = requests[4]!.messages
       .map((message) => String(message.content ?? ""))
       .join("\n");
-    expect(recoveryRequestText).toContain("[RECOVERY MODE: read_stall]");
-    expect(recoveryRequestText).toMatch(
-      /Repair hint:|workspace_create for a clean full-file repair|workspace_replace/i
-    );
+    expect(recoveryRequestText).toContain("[RECOVERY MODE: tool_cycle]");
+    expect(recoveryRequestText).toContain("code=repeated_call_rejected");
   });
 
   it("delivers a turn-ending question as the answer instead of intercepting it", async () => {

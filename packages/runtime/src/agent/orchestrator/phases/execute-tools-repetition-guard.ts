@@ -1,22 +1,16 @@
 /**
  * execute-tools sub-phase: post-tool-call loop bookkeeping (resetting
- * per-submit recovery budgets) and the exact-repeat / repeated-read
+ * per-submit recovery budgets) and the exact-repeat
  * repetition guard. Runs once the turn is known to have requested tools.
  * See `runExecuteToolsPhase` for the overall phase spine.
  */
 
-import { readPathsFromToolCalls } from "../tool-call-parsing.js";
 import { isBrowserQaToolName } from "../../qa-gate.js";
 import { shouldOfferWebCollectionLoopRecovery } from "../web-collection-policy.js";
-import { targetedRepairHint } from "../../edit-guidance.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { toolCallSignature } from "../../stream-accumulator.js";
-import { retryAfterRecovery, stopWithAnswer, type RetryTurn } from "./complete-turn.js";
-import {
-  IDENTICAL_CALL_WARN_LIMIT,
-  MODIFIED_READ_REPETITION_LIMIT,
-  OBSERVATION_STALL_STEER_LIMIT
-} from "./loop-guard-budgets.js";
+import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
+import { IDENTICAL_CALL_WARN_LIMIT, OBSERVATION_STALL_STEER_LIMIT } from "./loop-guard-budgets.js";
 import {
   resultTimedOutWaiting,
   toolCallObservesLiveState
@@ -28,11 +22,7 @@ import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import { renderHarnessAnswer } from "../../airlock/outcome-renderer.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { TRANSPORT_STREAM_RECOVERY_BUDGET_KEY } from "../stream-transport-recovery.js";
-import {
-  buildRecoveryModeMessageResolved,
-  buildToolCycleRecoveryMode,
-  resolveModifiedReadAgainstVerification
-} from "../recovery-mode.js";
+import { buildToolCycleRecoveryMode } from "../recovery-mode.js";
 
 /**
  * A tool batch is progress: it refunds the windows of the stream-level
@@ -84,75 +74,6 @@ function recordGuardRejectionInHistory(
 }
 
 type RepetitionVerdict = ReturnType<OrchestratorHost["loopGuard"]["checkRepetition"]>;
-
-type ModifiedReadRepetitionHost = RunControlHost &
-  Pick<OrchestratorHost, "eventEmitter" | "history" | "id" | "loopGuard" | "recordRecovery">;
-
-/** Re-reading a file this session already modified: one repair nudge instead of another read. */
-function recoverModifiedReadRepetition(
-  host: ModifiedReadRepetitionHost,
-  tctx: TurnContext,
-  toolCalls: ProviderToolCall[],
-  rep: RepetitionVerdict
-): RetryTurn | null {
-  const { loopCtx, modelProfile } = tctx;
-  const repeatedModifiedReadPaths = readPathsFromToolCalls(toolCalls).filter((p) =>
-    loopCtx.filesModifiedThisSession.has(p)
-  );
-  const modifiedReadRecovery =
-    (rep.shouldWarn || rep.shouldAbort) && repeatedModifiedReadPaths.length > 0
-      ? host.recordRecovery(
-          {
-            kind: "loop_recovery",
-            subject: repeatedModifiedReadPaths.join(", "),
-            causeCode: "modified_read_repetition",
-            budgetKey: "modified_read_repetition",
-            cause: "the model re-read a file it already modified this session",
-            remedy: "repair the file from the saved state instead of re-reading it",
-            scope: "submit"
-          },
-          MODIFIED_READ_REPETITION_LIMIT
-        )
-      : null;
-  if (!modifiedReadRecovery?.allowed) return null;
-  const resolved = resolveModifiedReadAgainstVerification({
-    active: loopCtx.activeRecoveryMode,
-    paths: repeatedModifiedReadPaths,
-    format: modelProfile.preferredEditFormat
-  });
-  const mode = resolved.mode;
-  if (resolved.arm) loopCtx.armRecoveryMode(mode);
-  const repairHint = targetedRepairHint(modelProfile.preferredEditFormat);
-  // One voice: RecoveryMode + repair hint travel together. Put the contract in
-  // the tool rejection (history) so an ephemeral-tail byte clamp cannot erase
-  // the only copy the model can observe (AGENTS.md KV tail budget).
-  if (resolved.arm) {
-    setStructuredRunControl(
-      host,
-      "recovery-mode",
-      {
-        kind: "recovery-mode",
-        mode,
-        evidence: `Repair hint: ${repairHint}.`
-      },
-      { oneShot: true }
-    );
-  }
-  recordGuardRejectionInHistory(
-    host,
-    toolCalls,
-    renderHarnessAnswer({
-      status: "not_run",
-      code: "repeated_read",
-      fields: { paths: repeatedModifiedReadPaths.join(", ") },
-      body:
-        `${buildRecoveryModeMessageResolved(mode, loopCtx.taskHarness.servingClass)} Repair hint: ${repairHint}. ` +
-        "Your edits are saved. Repair the file instead of re-reading it."
-    })
-  );
-  host.loopGuard.reset();
-  return retryAfterRecovery(modifiedReadRecovery);
-}
 
 type IdenticalCallLoopHost = RunControlHost &
   Parameters<typeof stopWithAnswer>[0] &
@@ -293,14 +214,11 @@ function warnIdenticalCall(
   return retryAfterRecovery(warnRecovery);
 }
 
-export type RepetitionGuardHost = ModifiedReadRepetitionHost &
-  IdenticalCallLoopHost &
-  IdenticalCallWarnHost;
+export type RepetitionGuardHost = IdenticalCallLoopHost & IdenticalCallWarnHost;
 
 /**
- * Detects two failure shapes: repeatedly re-reading a file already modified
- * this session (immediate one-shot repair nudge), and the exact-same-tool-
- * call repetition loop (escalating warn → router-diagnosed recovery).
+ * Detects the exact-same-tool-call repetition loop (escalating warn →
+ * router-diagnosed recovery).
  */
 export async function checkToolCallRepetitionGuard(
   host: RepetitionGuardHost,
@@ -308,8 +226,6 @@ export async function checkToolCallRepetitionGuard(
   toolCalls: ProviderToolCall[]
 ): Promise<TurnOutcome | null> {
   const rep = host.loopGuard.checkRepetition(toolCalls, batchObservesLiveState(toolCalls));
-  const modifiedReadRetry = recoverModifiedReadRepetition(host, tctx, toolCalls, rep);
-  if (modifiedReadRetry) return modifiedReadRetry;
   if (rep.shouldAbort) return recoverIdenticalCallLoop(host, tctx, toolCalls, rep);
   if (rep.shouldWarn) return warnIdenticalCall(host, tctx.loopCtx, toolCalls, rep);
   return null;

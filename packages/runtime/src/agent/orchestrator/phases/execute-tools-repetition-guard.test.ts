@@ -165,4 +165,29 @@ describe("identical-call abort", () => {
     expect(invokeLoopRecovery).toHaveBeenCalledTimes(1);
     expect(maybeRefreshToolsForContext).not.toHaveBeenCalled();
   });
+
+  it("ends an identical read loop of a file modified this session through the generic guard", async () => {
+    const { host, history } = makeHost();
+    const invokeLoopRecovery = vi.fn(async () => "edit instead");
+    Object.assign(host as unknown as Record<string, unknown>, {
+      invokeLoopRecovery,
+      maxLoopRecoveries: 4,
+      registry: { has: () => false },
+      submitCounters: { loopRecoveryCount: 1, noteLoopRecovery: vi.fn() }
+    });
+    const loopCtx = new LoopTurnContext();
+    loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_replace");
+    const turn = { loopCtx } as unknown as TurnContext;
+    const read = () => [call("workspace_read", { path: "src/a.ts" })];
+    const batches = [read(), read(), read()];
+    expect(await checkToolCallRepetitionGuard(host, turn, batches[0]!)).toBeNull();
+    expect(await checkToolCallRepetitionGuard(host, turn, batches[1]!)).not.toBeNull();
+    expect(await checkToolCallRepetitionGuard(host, turn, batches[2]!)).not.toBeNull();
+    expect(invokeLoopRecovery).toHaveBeenCalledTimes(1);
+    expect(history.map((m) => (m as { tool_call_id?: string }).tool_call_id)).toEqual([
+      batches[1]![0]!.id,
+      batches[2]![0]!.id
+    ]);
+    expect(history.at(-1)?.content).toContain("code=repeated_call_rejected");
+  });
 });

@@ -119,7 +119,6 @@
   "packages/runtime/src/agent/orchestrator/phases/finalize-turn-done-checks.ts#MAX_FAILURE_OUTPUT_CHARS",
   "packages/runtime/src/agent/orchestrator/phases/finalize-turn-stop-hook.ts#MAX_REASON_CHARS",
   "packages/runtime/src/agent/orchestrator/phases/loop-guard-budgets.ts#IDENTICAL_CALL_WARN_LIMIT",
-  "packages/runtime/src/agent/orchestrator/phases/loop-guard-budgets.ts#MODIFIED_READ_REPETITION_LIMIT",
   "packages/runtime/src/agent/orchestrator/prompt-compaction-policy.ts#DEFAULT_COMPACTION_BUDGET_SHARE",
   "packages/runtime/src/agent/orchestrator/prompt-compaction-policy.ts#DEFAULT_COMPACTION_KEEP_RECENT_TURNS",
   "packages/runtime/src/agent/orchestrator/prompt-compaction-policy.ts#MIN_COMPACTION_KEEP_RECENT_TURNS",

@@ -11,9 +11,6 @@
 import type { RecoveryEvent } from "../recovery-engine.js";
 import type { OrchestratorHost } from "./types.js";
 
-/** Re-reads of a file modified this session before the generic loop handling owns it. */
-export const MODIFIED_READ_REPETITION_LIMIT = 3;
-
 /** Warn-threshold repeats of one identical call; the abort threshold (`loop_global`) still bounds the class. */
 export const IDENTICAL_CALL_WARN_LIMIT = 4;
 

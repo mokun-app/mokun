@@ -123,13 +123,3 @@ export function fingerprintAppendContent(content: string | undefined): string | 
   if (!normalized || normalized.length < 80) return undefined;
   return `${normalized.length}:${normalized.slice(0, 512)}:${normalized.slice(-512)}`;
 }
-
-export function readPathsFromToolCalls(toolCalls: ProviderToolCall[]): string[] {
-  const paths: string[] = [];
-  for (const tc of toolCalls) {
-    if (tc.function.name !== "workspace_read") continue;
-    const p = parseToolPath(tc.function.arguments);
-    if (p) paths.push(p);
-  }
-  return paths;
-}
