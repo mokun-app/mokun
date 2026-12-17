@@ -77,17 +77,12 @@ function learnFromProviderRejection(
   return { overflow, learnedLimit, completionOnly };
 }
 
-function armContextPressureRetry(
-  host: RunControlHost,
-  loopCtx: TurnContext["loopCtx"],
-  overflow: boolean
-): void {
+function armContextPressureRetry(host: RunControlHost, overflow: boolean): void {
   const mode = buildProviderRetryRecoveryMode(
     overflow
       ? "The provider rejected the previous request because the prompt exceeded the live model context window."
       : "The provider rejected or timed out because the conversation history / serialized payload was too large."
   );
-  loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(
     host,
     "provider-retry",
@@ -138,7 +133,7 @@ export async function retryAfterContextPressure(
   }
   if (!completionOnly) {
     await compactForContextPressure(host, tctx, error, { overflow, learnedLimit });
-    armContextPressureRetry(host, loopCtx, overflow);
+    armContextPressureRetry(host, overflow);
   }
   const retry = retryAfterRecovery(recovery);
   rollbackTurnForRecovery(loopCtx, retry);

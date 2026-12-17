@@ -217,8 +217,7 @@ function deferForOpenWork(
   structuralOpenWork: StructuralOpenWork,
   openWorkRecovery: RecoveryEvent
 ): TurnOutcome {
-  const { host, tctx, discardCurrentAssistantTurn } = options;
-  const { loopCtx } = tctx;
+  const { host, discardCurrentAssistantTurn } = options;
   discardCurrentAssistantTurn("open_work_incomplete");
   const mode = buildOpenWorkRecoveryMode(
     structuralOpenWork.items.map((todo) => todo.content),
@@ -232,7 +231,6 @@ function deferForOpenWork(
       ]
     }
   );
-  loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(host, "open-work", { kind: "recovery-mode", mode }, { oneShot: true });
   return retryAfterRecovery(openWorkRecovery);
 }

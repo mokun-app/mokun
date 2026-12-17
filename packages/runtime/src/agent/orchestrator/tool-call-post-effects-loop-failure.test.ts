@@ -12,6 +12,7 @@ import {
 } from "./tool-call-post-effects-loop-failure.js";
 import { renderRunControlState } from "./run-controls-render.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
+import { armingStructuredControl } from "./run-control-test-support.js";
 
 const MISS = "Error: old_string not found in src/app.ts\nclosest match at line 12";
 
@@ -61,7 +62,7 @@ function batchCtx(
     preferredEditFormat: "replace",
     requestLoopRecovery: request,
     runLoopRecovery: run,
-    sink: { addSystemMessage: vi.fn(), addStructuredControl: vi.fn() }
+    sink: { addSystemMessage: vi.fn(), addStructuredControl: armingStructuredControl(loopCtx) }
   } as unknown as PostEffectContext;
 }
 

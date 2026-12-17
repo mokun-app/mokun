@@ -8,6 +8,7 @@ import { buildVerificationBlockedRecoveryMode } from "./recovery-mode.js";
 import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
 import { modifiedReadLoopStep } from "./tool-call-pre-guards-read-loops.js";
 import type { PreGuardStep } from "./tool-call-pre-guards-types.js";
+import { armingStructuredControl } from "./run-control-test-support.js";
 
 function call(id: string, name: string, args: Record<string, unknown>): ProviderToolCall {
   return { id, type: "function", function: { name, arguments: JSON.stringify(args) } };
@@ -52,7 +53,10 @@ async function run(
       preferredEditFormat: "replace",
       workspaceRoot: "/tmp/ws",
       ...(options.policyEngine ? { policyEngine: options.policyEngine } : {}),
-      sink: options.sink ?? makeSink().sink
+      sink: options.sink ?? {
+        ...makeSink().sink,
+        addStructuredControl: armingStructuredControl(loopCtx)
+      }
     },
     ...(options.steps ? [options.steps] : [])
   );

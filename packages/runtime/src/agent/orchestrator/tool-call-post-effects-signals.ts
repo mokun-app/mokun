@@ -151,7 +151,6 @@ export function applyBootstrapAndVerifySignals(ctx: PostEffectContext): void {
       const mode = buildVerificationBlockedRecoveryMode(
         `Verification failed: ${parsed.failed_checks.join(", ")}.`
       );
-      loopCtx.armRecoveryMode(mode);
       sink.addStructuredControl("verification-partial", {
         kind: "recovery-mode",
         mode,

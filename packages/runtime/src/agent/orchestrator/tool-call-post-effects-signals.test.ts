@@ -9,6 +9,7 @@ import {
   applyBootstrapAndVerifySignals,
   applyToolchainInstallSignals
 } from "./tool-call-post-effects-signals.js";
+import { armingStructuredControl } from "./run-control-test-support.js";
 
 function makeContext(
   content: string,
@@ -91,8 +92,9 @@ describe("applyBootstrapAndVerifySignals verification recovery", () => {
     function withStructuredSink(content: string) {
       const made = makeContext(content, buildWriteRecoveryMode("src/app.ts"));
       const addStructuredControl = vi.fn();
-      (made.ctx.sink as unknown as Record<string, unknown>)["addStructuredControl"] =
-        addStructuredControl;
+      (made.ctx.sink as unknown as Record<string, unknown>)["addStructuredControl"] = vi.fn(
+        armingStructuredControl(made.loopCtx, addStructuredControl)
+      );
       return { ...made, addStructuredControl };
     }
 

@@ -267,7 +267,6 @@ export async function applyFailureLoopRecovery(
       `The last ${loopGuard.getConsecutiveFailures()} tool batches failed (${stuckTool}${where}) and the router already diagnosed a different path.${lastError}`,
       { subjectPaths: failedBatch.paths }
     );
-    ctx.loopCtx.armRecoveryMode(mode);
     sink.addStructuredControl("failure-recovery", {
       kind: "recovery-mode",
       mode,

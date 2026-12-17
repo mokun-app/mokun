@@ -10,6 +10,8 @@ import {
   type RepetitionGuardHost
 } from "./execute-tools-repetition-guard.js";
 import { OBSERVATION_STALL_STEER_LIMIT } from "./loop-guard-budgets.js";
+import { setStructuredRunControl } from "../run-controls.js";
+import { armingStructuredControl } from "../run-control-test-support.js";
 import type { TurnContext } from "./types.js";
 
 vi.mock("../run-controls.js", async (importOriginal) => ({
@@ -94,6 +96,10 @@ describe("identical shell commands are judged by their result", () => {
   it("steers once on repeated identical results, every call having run", async () => {
     const { host } = makeHost();
     const ctx = new LoopTurnContext();
+    const register = armingStructuredControl(ctx);
+    vi.mocked(setStructuredRunControl).mockImplementation((_host, key, state, options) =>
+      register(key, state, options)
+    );
     for (let i = 0; i < 5; i++) {
       const batch = [call("shell_exec", { command: "ls -la" })];
       // The ring only bounds the run from the third identical result on; the

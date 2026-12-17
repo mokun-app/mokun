@@ -196,7 +196,6 @@ export function modifiedReadLoopStep(state: GuardExecutionState): void {
         format: preferredEditFormat
       });
       if (resolved.arm) {
-        loopCtx.armRecoveryMode(resolved.mode);
         sink.addStructuredControl("modified-read-recovery", {
           kind: "recovery-mode",
           mode: resolved.mode

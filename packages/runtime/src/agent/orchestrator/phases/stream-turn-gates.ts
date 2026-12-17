@@ -42,7 +42,6 @@ export async function runStreamTurnGates(
   tctx: TurnContext,
   input: StreamTurnGateInput
 ): Promise<StreamTurnOutcome> {
-  const { loopCtx } = tctx;
   const state: StreamTurnGateMutableState = {
     toolCalls: input.toolCalls,
     content: input.content
@@ -52,7 +51,6 @@ export async function runStreamTurnGates(
     mode: RecoveryModeState,
     options?: { oneShot?: boolean; ttlTurns?: number }
   ): void => {
-    loopCtx.armRecoveryMode(mode);
     setStructuredRunControl(host, key, { kind: "recovery-mode", mode }, options);
   };
   const setStreamRetryText = (

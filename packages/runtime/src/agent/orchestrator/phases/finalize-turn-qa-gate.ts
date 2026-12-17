@@ -130,7 +130,6 @@ export async function runCompletionGates(
 /** Unresolved partial deliverables: one budgeted retry with the airlock's remedy, then a harness stop. */
 function runFidelityGate(options: CompletionGateOptions): TurnOutcome | null {
   const { host, tctx, discardCurrentAssistantTurn, assistantText } = options;
-  const { loopCtx } = tctx;
   if (host.unresolvedPartialDeliverables.size === 0) return null;
   host.transitionTurn("verifying", "fidelity_gate");
   const details = [...host.unresolvedPartialDeliverables.values()]
@@ -154,7 +153,6 @@ function runFidelityGate(options: CompletionGateOptions): TurnOutcome | null {
     const mode = buildDeliverableFidelityRecoveryMode([
       ...host.unresolvedPartialDeliverables.keys()
     ]);
-    loopCtx.armRecoveryMode(mode);
     setStructuredRunControl(
       host,
       "airlock-partial-deliverable",

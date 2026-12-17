@@ -21,6 +21,7 @@ import {
 } from "./tool-call-pre-guards-explore-budget.js";
 import { modifiedReadLoopStep } from "./tool-call-pre-guards-read-loops.js";
 import type { PreGuardStep } from "./tool-call-pre-guards-types.js";
+import { armingStructuredControl } from "./run-control-test-support.js";
 
 const read = (id: string, path = "src/a.ts"): ProviderToolCall => ({
   id,
@@ -45,8 +46,9 @@ function harness(servingClass: ServingClass = "local_fragile", actClass?: UserAc
     emitToolResult: () => undefined,
     addSteerNote: () => undefined,
     recordTurnFailed: () => undefined,
-    addStructuredControl: (key, state) =>
+    addStructuredControl: armingStructuredControl(loopCtx, (key, state) =>
       controls.push(`${key}:${state.kind === "recovery-mode" ? state.mode.kind : state.kind}`)
+    )
   };
   const engine = new RecoveryEngine();
   const recordRecovery = (

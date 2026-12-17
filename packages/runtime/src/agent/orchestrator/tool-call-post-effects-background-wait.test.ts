@@ -17,6 +17,7 @@ import {
 } from "./tool-call-post-effects-background-wait.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
+import { armingStructuredControl } from "./run-control-test-support.js";
 
 function sleepCall(id: string, seconds: number): ProviderToolCall {
   return {
@@ -52,11 +53,12 @@ function buildCtx(
   const served: string[] = [];
   const sink = {
     addSystemMessage: (content: string) => served.push(content),
-    addStructuredControl: (
-      _key: string,
-      state: { kind: string; mode: { kind: string }; evidence?: string }
-    ) =>
-      served.push(`[${state.kind}:${state.mode.kind}]${state.evidence ? " " + state.evidence : ""}`)
+    addStructuredControl: armingStructuredControl(loopCtx, (_key, state) => {
+      if (state.kind !== "recovery-mode") return;
+      served.push(
+        `[${state.kind}:${state.mode.kind}]${state.evidence ? " " + state.evidence : ""}`
+      );
+    })
   };
   return {
     ctx: {

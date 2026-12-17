@@ -8,6 +8,7 @@ import {
 import { collectRecoveryObligationBlockers } from "./phases/finalize-turn-recovery-obligations.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { formatToolDiagnosticEnvelope } from "../tool-diagnostic-envelope.js";
+import { armingStructuredControl } from "./run-control-test-support.js";
 
 function makeReadCall(id: string, path: string, extra: Record<string, unknown> = {}) {
   return {
@@ -140,7 +141,10 @@ describe("stale-write guard obligation", () => {
       ],
       results: [{ id: "w1", name: "workspace_replace", content: STALE("src/app.ts") }],
       loopCtx,
-      sink,
+      sink: {
+        ...sink,
+        addStructuredControl: armingStructuredControl(loopCtx, sink.addStructuredControl)
+      },
       resolveModelProfile: async () => ({ preferredEditFormat: "replace" })
     } as unknown as PostEffectContext);
   }
@@ -234,7 +238,10 @@ describe("match_miss streak accounting", () => {
       ],
       results: [{ id: "w1", name: "workspace_replace", content }],
       loopCtx,
-      sink,
+      sink: {
+        ...sink,
+        addStructuredControl: armingStructuredControl(loopCtx, sink.addStructuredControl)
+      },
       resolveModelProfile: async () => ({ preferredEditFormat: "replace" })
     } as unknown as PostEffectContext);
   }

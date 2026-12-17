@@ -105,7 +105,6 @@ export function retryRejectedModelOutput(
   const mode = buildRejectedModelOutputRecoveryMode(tools, {
     answerAllowed: host.responseMode === "chat"
   });
-  tctx.loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(
     host,
     "malformed-tool-json",

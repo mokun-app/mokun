@@ -459,7 +459,6 @@ function blockDone(
     subjectPaths: changed.slice(0, 12),
     evidenceScope: RECOVERY_EVIDENCE_SCOPE.outstandingVerification
   });
-  tctx.loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(
     host,
     failure.checkId === AFFECTED_TESTS_CHECK_ID ? "affected-tests" : "project-compile",

@@ -160,7 +160,6 @@ async function diagnoseToolCycle(
     noMutateStall && priorRecoveries >= 1
       ? buildNoMutateToolCycleRecoveryMode(recoverySummary, toolNames)
       : buildToolCycleRecoveryMode(recoverySummary, toolNames, !canSwitchToWebCollection);
-  tctx.loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(host, "recovery-mode", { kind: "recovery-mode", mode }, { ttlTurns: 3 });
   host.loopGuard.reset();
   return retryAfterRecovery(loopRecovery);

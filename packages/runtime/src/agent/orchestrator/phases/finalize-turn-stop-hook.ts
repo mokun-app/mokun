@@ -99,7 +99,6 @@ export async function runStopHookGate(options: {
     "Completion is blocked by the project's Stop hook.",
     { evidenceScope: RECOVERY_EVIDENCE_SCOPE.outstandingVerification }
   );
-  tctx.loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(
     host,
     "stop-hook",

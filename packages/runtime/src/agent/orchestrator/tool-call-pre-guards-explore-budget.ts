@@ -335,7 +335,6 @@ function speakExploreExhausted(state: GuardExecutionState): boolean {
     loopCtx.runGoal,
     loopCtx.taskHarness.actClass
   );
-  loopCtx.armRecoveryMode(exploreMode);
   emitRecoveryModeControl(state, exploreMode);
   return true;
 }

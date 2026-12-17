@@ -37,7 +37,6 @@ export function applyDiscoveryCraftPostEffects(ctx: PostEffectContext): void {
     if (resolveHighRungExitTools(registryToolNames ?? []).length === 0) {
       // No exit on the wire — steer, never arm.
       const steered = browseStallWriteMode(mode);
-      loopCtx.armRecoveryMode(steered);
       sink.addStructuredControl(
         "recovery-mode",
         { kind: "recovery-mode", mode: steered },

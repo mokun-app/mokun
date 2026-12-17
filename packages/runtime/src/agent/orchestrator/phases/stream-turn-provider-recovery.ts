@@ -138,7 +138,6 @@ async function retryAfterTransportFailure(
     ...(endpoint ? { baseUrl: endpoint } : {})
   });
   if (plan.mode) {
-    loopCtx.armRecoveryMode(plan.mode);
     setStructuredRunControl(
       host,
       "transport-retry",
@@ -179,7 +178,6 @@ function retryProviderRequest(
   evidence: string,
   reason: string
 ): StreamTurnOutcome {
-  tctx.loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(
     host,
     "provider-retry",

@@ -143,7 +143,6 @@ async function recoverIdenticalCallLoop(
     }),
     toolCalls.map(toolCallSignature)
   );
-  loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(host, "recovery-mode", { kind: "recovery-mode", mode }, { ttlTurns: 3 });
   recordGuardRejectionInHistory(
     host,
@@ -194,7 +193,6 @@ function warnIdenticalCall(
     true,
     toolCalls.map(toolCallSignature)
   );
-  loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(
     host,
     "recovery-mode",
@@ -282,7 +280,6 @@ export function judgeObservationBatch(
     true,
     toolCalls.map(toolCallSignature)
   );
-  loopCtx.armRecoveryMode(mode);
   setStructuredRunControl(
     host,
     "recovery-mode",

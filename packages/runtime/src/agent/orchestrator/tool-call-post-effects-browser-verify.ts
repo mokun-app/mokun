@@ -81,7 +81,6 @@ export async function applyBrowserVerifyRecoveryEffects(ctx: PostEffectContext):
       ladderSatisfied,
       ...(htmlPath ? { htmlPath } : {})
     });
-    loopCtx.armRecoveryMode(mode);
     const evidence =
       "FIXATION / VERIFY LOOP CAP — stop identical verify thrash; Done uses smoke + waiver ladder when applicable";
     sink.addStructuredControl("verify-thrash", {

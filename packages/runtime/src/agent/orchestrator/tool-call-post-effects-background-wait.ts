@@ -110,7 +110,6 @@ export function applyBackgroundWaitEscalation(ctx: PostEffectContext): void {
   if (running.length === 0) return;
 
   const mode = buildBackgroundWaitRecoveryMode(running);
-  loopCtx.armRecoveryMode(mode);
   const evidence = `running background tasks: ${running.map((t) => t.id).join(", ")}`;
   sink.addStructuredControl(
     "background-wait",

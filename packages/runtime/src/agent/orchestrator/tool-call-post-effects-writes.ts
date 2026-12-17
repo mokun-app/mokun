@@ -117,7 +117,6 @@ function armWriteChurnRecovery(ctx: PostEffectContext, verdict: ChurnVerdict): v
     paths,
     RECOVERY_EVIDENCE_SCOPE.writesSinceVerify
   );
-  loopCtx.armRecoveryMode(mode);
   sink.addStructuredControl(
     "write-churn",
     { kind: "recovery-mode", mode },

@@ -82,7 +82,6 @@ export async function applyEditFailureTracking(ctx: PostEffectContext): Promise<
           const mode = buildMatchMissStreakRecoveryMode(failedPath, {
             hasSuggestedOldString: Boolean(anchor?.suggestedOldString || anchor?.preview)
           });
-          loopCtx.armRecoveryMode(mode);
           sink.addStructuredControl("match-miss-streak", {
             kind: "recovery-mode",
             mode,
@@ -101,7 +100,6 @@ export async function applyEditFailureTracking(ctx: PostEffectContext): Promise<
       recovery.fallbackAnnouncedPaths.add(announceKey);
       const profile = await resolveModelProfile(role);
       const mode = buildPrecisionEditRecoveryMode(failedPath, profile.preferredEditFormat);
-      loopCtx.armRecoveryMode(mode);
       sink.addStructuredControl("precision-edit-recovery", {
         kind: "recovery-mode",
         mode,
@@ -131,7 +129,6 @@ export async function applyEditFailureTracking(ctx: PostEffectContext): Promise<
       loopCtx.qaGateState.anchorRecoveryPath,
       preferredEditFormat
     );
-    loopCtx.armRecoveryMode(mode);
     sink.addStructuredControl(
       "write-recovery",
       {

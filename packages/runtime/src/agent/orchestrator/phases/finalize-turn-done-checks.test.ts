@@ -149,7 +149,11 @@ describe("affected tests completion gate", () => {
     const outcome = await run();
     expect(outcome).toMatchObject({ kind: "retry_turn" });
     expect(discard).toHaveBeenCalledWith("affected_tests_failed");
-    expect(loopCtx.armRecoveryMode).toHaveBeenCalledTimes(1);
+    expect(setStructuredRunControl).toHaveBeenCalledTimes(1);
+    expect(setStructuredRunControl.mock.calls[0]?.[2]).toMatchObject({
+      kind: "recovery-mode",
+      mode: { kind: "verification_blocked" }
+    });
     expect(String(setStructuredRunControl.mock.calls[0]?.[2]?.evidence)).toContain(
       "parser handles commas"
     );
@@ -401,7 +405,7 @@ describe("a red affected-tests check that is not a regression of this run", () =
     const outcome = await run();
     expect((outcome as { kind: string }).kind).toBe("complete");
     expect(discard).not.toHaveBeenCalledWith("affected_tests_failed");
-    expect(loopCtx.armRecoveryMode).not.toHaveBeenCalled();
+    expect(setStructuredRunControl).not.toHaveBeenCalled();
     expect(host.recordRecovery).not.toHaveBeenCalled();
     expect(host.emitTurnEndedToClient).toHaveBeenCalledTimes(1);
     const answer = String(host.emitTurnEndedToClient.mock.calls[0]?.[0]);
