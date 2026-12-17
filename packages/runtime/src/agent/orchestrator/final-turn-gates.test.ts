@@ -570,6 +570,20 @@ describe("numeric-claims gate (Phase 5, fail-open)", () => {
       expect(revision(shown)).toContain("addressing this check or the system instead of the user");
   });
 
+  it("does not fire on an answer read off an attached image", () => {
+    const answer = "Die Lizenzkosten stiegen von 12.500 € auf 13.900 € (+11 %).";
+    const run = (imageAttached: boolean) =>
+      runPipeline(
+        input({
+          responseMode: "chat",
+          trimmed: answer,
+          documentEvidence: { documentToolsRan: true, values: evidence, imageAttached }
+        })
+      );
+    expect(run(false)?.gateId).toBe("numeric-claims");
+    expect(run(true)?.gateId).not.toBe("numeric-claims");
+  });
+
   it("passes figures the tools returned, and stays out of code mode / tool-less submits", () => {
     expect(
       chat("Lizenzkosten 2024: 12.500 €, 2025: 13.800 € (Lizenzen.xlsx · Kosten!C5).")?.gateId

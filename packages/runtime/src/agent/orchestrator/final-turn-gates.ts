@@ -164,6 +164,8 @@ export const FINAL_TURN_GATES: FinalTurnGate[] = [
     evaluate(ctx) {
       const evidence = ctx.documentEvidence;
       if (ctx.responseMode !== "chat" || !evidence?.documentToolsRan) return null;
+      // Figures read off an image have no text evidence to compare with.
+      if (evidence.imageAttached) return null;
       if (extractClaimNumbers(ctx.trimmed).length < 2) return null;
       const unverified = unverifiedClaims(ctx.trimmed, evidence.values, evidence.passages);
       if (unverified.length === 0) return null;

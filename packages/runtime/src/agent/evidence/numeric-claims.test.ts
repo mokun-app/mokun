@@ -72,10 +72,12 @@ describe("numeric claims", () => {
     expect(
       unverifiedClaims("Ø Lebensmittel 418 €, Januar 1.517 €, Juli 1.826 €", evidence)
     ).toEqual([]);
-    // A wrong factor, the same precision with another value, a scale step: still open.
+    // A wrong factor, the same precision with another value, another mantissa in a larger unit: still open.
     expect(
-      unverifiedClaims("Basic 9 Monate: 71,92 €; Ø 417,60 €; Volumen 1,5 Mio. €", evidence)
-    ).toEqual(["71,92 €", "417,60 €", "1,5"]);
+      unverifiedClaims("Basic 9 Monate: 71,92 €; Ø 417,60 €; Volumen 1,6 Mio. €", evidence)
+    ).toEqual(["71,92 €", "417,60 €", "1,6"]);
+    // The same value written in millions at its own precision is backed.
+    expect(unverifiedClaims("Volumen 1,5 Mio. €", evidence)).toEqual([]);
   });
 
   it("reads CJK numeral multipliers and any currency sign", () => {

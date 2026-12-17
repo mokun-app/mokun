@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { defaultTaskHarnessContext, type TaskHarnessContext } from "../../task-harness-types.js";
 import { LoopTurnContext } from "../loop-turn-context.js";
 import type { LoopSubmitFacts } from "../loop-turn-submit-facts.js";
 import { FINAL_TURN_GATES } from "../final-turn-gates.js";
-import { buildTextOnlyGateContext } from "./finalize-turn-gate-pipeline.js";
+import { buildTextOnlyGateContext, runFinalTurnGates } from "./finalize-turn-gate-pipeline.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 
 const ANSWER =
@@ -142,5 +142,40 @@ describe("buildTextOnlyGateContext deliverable gate", () => {
   it("still recovers when the request only read", () => {
     const fired = chatGate([{ name: "workspace_read", args: '{"path":"notes/rules.md"}' }]);
     expect(fired).toContain("text-only-no-action:recover_plan");
+  });
+});
+
+describe("runFinalTurnGates after a gate has steered", () => {
+  const answer = {
+    text: "Die Kosten stiegen von 12.500 € auf 13.900 € (+11 %).",
+    reasoningContent: ""
+  };
+  const gateCtx = () => {
+    const { ctx } = gateContext({ servingClass: "local_fragile" });
+    return {
+      ...ctx,
+      responseMode: "chat" as const,
+      trimmed: answer.text,
+      documentEvidence: { documentToolsRan: true, values: new Set(["12500", "13800"]) }
+    };
+  };
+  const run = (spentSteers: number) => {
+    const recordRecovery = vi.fn(() => ({ allowed: false }));
+    const host = {
+      recordRecovery,
+      recoveryCount: (key: string) => (key === "final_turn_gate:numeric-claims" ? spentSteers : 0)
+    };
+    const verdict = runFinalTurnGates(host as never, {} as never, answer as never, gateCtx());
+    return { verdict, recorded: recordRecovery.mock.calls.length };
+  };
+
+  it("judges the first answer, and asks the budget for the steer", () => {
+    expect(run(0).recorded).toBe(1);
+  });
+
+  it("does not judge the correction note again, nor record a denied attempt", () => {
+    const { verdict, recorded } = run(1);
+    expect(recorded).toBe(0);
+    expect(verdict.kind).toBe("fallthrough");
   });
 });

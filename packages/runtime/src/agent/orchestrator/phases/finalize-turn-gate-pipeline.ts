@@ -202,7 +202,7 @@ export type FinalTurnGateVerdict =
  * must not hold the run hostage); an exhausted plan recovery delivers.
  */
 export function runFinalTurnGates(
-  host: TextOnlyRecoveryHost,
+  host: TextOnlyRecoveryHost & Pick<OrchestratorHost, "recoveryCount">,
   tctx: TurnContext,
   answer: FinalizedAnswer,
   gateCtx: FinalTurnGateContext
@@ -218,6 +218,11 @@ export function runFinalTurnGates(
     ) {
       continue;
     }
+    // A gate whose steer is spent has said its piece: the answer that follows
+    // (a correction note quoting the figures it named) is not judged by it again.
+    const budgetKey = `final_turn_gate:${gate.id}`;
+    const limit = gate.maxRetries ?? FINAL_TURN_GATE_RETRY_LIMIT;
+    if (host.recoveryCount(budgetKey, "submit") >= limit) continue;
     const action = gate.evaluate(gateCtx);
     if (!action) continue;
     if (action.kind === "deliver") return { kind: "deliver" };
@@ -227,12 +232,12 @@ export function runFinalTurnGates(
           kind: "response_repair",
           subject: `final-turn gate ${gate.id}`,
           causeCode: action.code,
-          budgetKey: `final_turn_gate:${gate.id}`,
+          budgetKey,
           cause: `final-turn gate ${gate.id} discarded the text-only answer`,
           remedy: "retry the turn under the gate's recovery mode",
           scope: "submit"
         },
-        gate.maxRetries ?? FINAL_TURN_GATE_RETRY_LIMIT
+        limit
       );
       if (!recovery.allowed) continue;
       rollbackAssistantTurnOutput(host, tctx, answer, {

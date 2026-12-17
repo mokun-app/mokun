@@ -6,9 +6,9 @@
  * rounded-by-memory or invented ones. This module compares the "claim
  * numbers" of an answer (amounts, percentages, ≥4-digit values; years, dates
  * and small counts are ignored) with every number in this submit's tool
- * results and the user's own messages, across EN/DE spellings (13800 =
+ * results, the user's own messages and the arguments the model passed to its tools (never what it wrote into a file), across EN/DE spellings (13800 =
  * 13.800 = 13,800.00 €, 19 % = 0.19); a figure shown coarser than a backed
- * value, rounded at its own precision ("418 €" for 417,67), and a figure one
+ * value, rounded at its own precision, also in a larger unit ("418 €" for 417,67; "82,2 Mio." for 82.211.508), and a figure one
  * step from backed figures count as backed (`numeric-derivation.ts`). Pure and language-neutral; the
  * final-turn gate that uses it fails open (one steer, never a block).
  */
@@ -204,8 +204,10 @@ export function unbackedClaims(
 
 /**
  * A figure shown with fewer decimals than a backed value, rounded half up at
- * its own precision: "418 €" for 417,67, "1.517 €" for 1.516,78. Only decimals
- * are dropped — "1,5 Mio." for 1.487.000 or "417,60" for 417,67 stay open.
+ * its own precision: "418 €" for 417,67, "1.517 €" for 1.516,78. The same value
+ * may be written in a larger unit — a power of 1000 apart, its digits unchanged:
+ * "82,2 Mio." for 82.211.508, "5.4 MB" for 5.417.198 bytes. Only decimals are
+ * dropped otherwise — "1,5 Mio." for 1.487.000 or "417,60" for 417,67 stay open.
  */
 function backedByRounding(claim: ClaimNumber, evidenceNumbers: readonly number[]): boolean {
   const decimals = shownDecimals(claim.raw);
@@ -214,7 +216,12 @@ function backedByRounding(claim: ClaimNumber, evidenceNumbers: readonly number[]
   return evidenceNumbers.some((value) => {
     const exact = Math.abs(value);
     const rounded = Number(exact.toFixed(decimals));
-    return rounded !== exact && shown.includes(rounded);
+    if (rounded !== exact && shown.includes(rounded)) return true;
+    for (let scale = 1e3; !percentClaim(claim) && scale <= exact && scale <= 1e12; scale *= 1e3) {
+      const scaled = Number((exact / scale).toFixed(decimals));
+      if (shown.includes(scaled) && String(scaled).replace(/\D/g, "").length >= 2) return true;
+    }
+    return false;
   });
 }
 
@@ -261,6 +268,8 @@ export interface SubmitDocumentEvidence {
   values: Set<string>;
   /** Tool-result figures by line, for one-step derivations (`numeric-derivation.ts`). */
   passages?: EvidencePassages;
+  /** The conversation carries an image: figures read from it cannot be checked here. */
+  imageAttached?: boolean;
 }
 
 /** Text parts of a message — never image data. */
@@ -295,6 +304,7 @@ export function collectSubmitDocumentEvidence(
   }
   const toolNames = new Map<string, string>();
   const texts: string[] = [];
+  const argumentTexts: string[] = [];
   const userTexts = history.filter((message) => message.role === "user").map(textOf);
   let documentToolsRan = false;
   const callArguments = new Map<string, string>();
@@ -306,6 +316,9 @@ export function collectSubmitDocumentEvidence(
       for (const call of message.tool_calls ?? []) {
         toolNames.set(call.id, call.function.name);
         callArguments.set(call.id, call.function.arguments);
+        // Figures the model itself passed to a tool (a constant in a script it ran)
+        // are its input; what it wrote INTO a file is the deliverable under check.
+        if (!FILE_WRITE_TOOLS.has(call.function.name)) argumentTexts.push(call.function.arguments);
       }
       continue;
     }
@@ -326,7 +339,13 @@ export function collectSubmitDocumentEvidence(
   }
   return {
     documentToolsRan,
-    values: evidenceValues([...userTexts, ...texts]),
-    passages: buildEvidencePassages(texts)
+    values: evidenceValues([...userTexts, ...texts, ...argumentTexts]),
+    passages: buildEvidencePassages(texts),
+    imageAttached: history.some(
+      (message) =>
+        message.role === "user" &&
+        Array.isArray(message.content) &&
+        message.content.some((part) => part.type === "image_url")
+    )
   };
 }

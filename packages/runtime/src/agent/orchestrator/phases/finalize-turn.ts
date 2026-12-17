@@ -75,6 +75,7 @@ type CompletionTierHost = CompletionGateHost &
 /** Everything the final-answer path reads: the gate pipeline, the completion tier and the client commit. */
 export type CommitAnswerHost = CompletionTierHost &
   TextOnlyRecoveryHost &
+  Pick<OrchestratorHost, "recoveryCount"> &
   SteerAbsorbHost &
   UnreadAttachmentsHost &
   Parameters<typeof applyTaskBudgetObservation>[0] &

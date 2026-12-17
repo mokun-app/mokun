@@ -57,6 +57,7 @@ function makeHost(emitted: string[]): CommitAnswerHost {
       emitted.push(content);
     },
     discardVisibleAssistantTurn: vi.fn(),
+    recoveryCount: () => 0,
     recordRecovery: vi.fn(() => ({
       kind: "fidelity_nudge",
       subject: "report.docx",
