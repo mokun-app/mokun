@@ -28,6 +28,24 @@ async function webWorkspace(): Promise<string> {
 }
 
 describe("applyNestedInstructionAdmits", () => {
+  it("admits nothing for a call the harness refused", async () => {
+    const workspaceRoot = await webWorkspace();
+    const loopCtx = new LoopTurnContext({ responseMode: "code" });
+    const addSystemNoticeOnce = vi.fn(() => true);
+    applyNestedInstructionAdmits({
+      workspaceRoot,
+      isCodeMode: true,
+      loopCtx,
+      regularCalls: [makeCall("workspace_read", { path: "packages/web/src/app.ts" })],
+      results: [
+        { id: "c1", name: "workspace_read", content: "[permission denied]", harnessRefusal: true }
+      ],
+      history: { addSystemNoticeOnce }
+    } as unknown as PostEffectContext);
+    expect(addSystemNoticeOnce).not.toHaveBeenCalled();
+    expect(loopCtx.admittedNestedInstructionRelPaths.size).toBe(0);
+  });
+
   it("admits nearest nested AGENTS.md on workspace_read as a history notice", async () => {
     const workspaceRoot = await webWorkspace();
     const loopCtx = new LoopTurnContext({ responseMode: "code" });
@@ -41,6 +59,7 @@ describe("applyNestedInstructionAdmits", () => {
       workspaceRoot,
       isCodeMode: true,
       loopCtx,
+      results: [],
       regularCalls: [makeCall("workspace_read", { path: "packages/web/src/app.ts" })],
       history: { addSystemNoticeOnce }
     } as unknown as PostEffectContext);
@@ -55,6 +74,7 @@ describe("applyNestedInstructionAdmits", () => {
       workspaceRoot,
       isCodeMode: true,
       loopCtx,
+      results: [],
       regularCalls: [makeCall("workspace_read", { path: "packages/web/src/other.ts" })],
       history: { addSystemNoticeOnce }
     } as unknown as PostEffectContext);
@@ -74,6 +94,7 @@ describe("applyNestedInstructionAdmits", () => {
       workspaceRoot,
       isCodeMode: false,
       loopCtx: chatCtx,
+      results: [],
       regularCalls: [makeCall("workspace_read", { path: "packages/web/src/app.ts" })],
       history: { addSystemNoticeOnce }
     } as unknown as PostEffectContext);
@@ -84,6 +105,7 @@ describe("applyNestedInstructionAdmits", () => {
       workspaceRoot,
       isCodeMode: true,
       loopCtx: codeCtx,
+      results: [],
       regularCalls: [makeCall("workspace_read", { path: "README.md" })],
       history: { addSystemNoticeOnce }
     } as unknown as PostEffectContext);
@@ -93,6 +115,7 @@ describe("applyNestedInstructionAdmits", () => {
       workspaceRoot,
       isCodeMode: true,
       loopCtx: codeCtx,
+      results: [],
       regularCalls: [
         makeCall("workspace_read", { paths: ["packages/web/src/a.ts", "packages/web/src/b.ts"] })
       ],

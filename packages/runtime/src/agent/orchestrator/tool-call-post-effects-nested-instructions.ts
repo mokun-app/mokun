@@ -6,6 +6,7 @@
  */
 
 import { collectNestedInstructionAdmits } from "../project-instructions.js";
+import { callNeverRan } from "./turn-budget-rollback.js";
 import { parseWriteToolPaths } from "./tool-call-parsing.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
@@ -33,7 +34,10 @@ export function applyNestedInstructionAdmits(ctx: PostEffectContext): void {
   if (!ctx.isCodeMode) return;
   const admits = collectNestedInstructionAdmits({
     workspaceRoot: ctx.workspaceRoot,
-    touchedRelPaths: collectTouchedRelPaths(ctx.regularCalls),
+    // A refused call touched nothing: its subtree's rules are not due yet.
+    touchedRelPaths: collectTouchedRelPaths(
+      ctx.regularCalls.filter((_, index) => !callNeverRan(ctx.results[index]))
+    ),
     alreadyAdmitted: ctx.loopCtx.admittedNestedInstructionRelPaths
   });
   for (const admit of admits) {
