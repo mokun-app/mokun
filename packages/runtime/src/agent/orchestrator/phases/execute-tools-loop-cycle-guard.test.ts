@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { buildLoopWarningAdvisory } from "./execute-tools-loop-cycle-guard.js";
+import { describe, expect, it, vi } from "vitest";
+import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
+import {
+  buildLoopWarningAdvisory,
+  checkToolCallLoopCycle,
+  type ToolCallLoopCycleHost
+} from "./execute-tools-loop-cycle-guard.js";
+import type { TurnContext } from "./types.js";
 
 describe("buildLoopWarningAdvisory", () => {
   it("is a structured optimization nudge, never free-form [SYSTEM WARNING:] prose", () => {
@@ -16,5 +22,71 @@ describe("buildLoopWarningAdvisory", () => {
   it("keeps the browser-observation case distinct", () => {
     expect(buildLoopWarningAdvisory(true).summary).toMatch(/browser observation/);
     expect(buildLoopWarningAdvisory(false).summary).not.toMatch(/browser/);
+  });
+});
+
+describe("web-collection switch from a browser observation loop", () => {
+  function setup(fallbackNotified: boolean, collected: boolean) {
+    const setRunControl = vi.fn();
+    const noteWebCollectionFallback = vi.fn();
+    const addMessage = vi.fn();
+    const history = collected
+      ? [{ role: "tool", content: JSON.stringify({ tool: "web_fetch", mode: "collect" }) }]
+      : [];
+    const host = {
+      history: { getHistory: () => history, addMessage },
+      maybeRedirectWebCollectionDetour: () => null,
+      loopGuard: {
+        checkTurnCycle: () => ({ shouldAbort: true, shouldWarn: true }),
+        reset: vi.fn()
+      },
+      registry: { has: (name: string) => name === "web_fetch" },
+      submitCounters: {
+        loopRecoveryCount: 4,
+        webCollectionBrowserFallbackNotified: fallbackNotified,
+        noteWebCollectionFallback
+      },
+      maxLoopRecoveries: 4,
+      recordRecovery: (_input: unknown, limit: number) => ({ allowed: true, attempt: 1, limit }),
+      setRunControl
+    } as unknown as ToolCallLoopCycleHost;
+    const tctx = {
+      role: "main",
+      loopCtx: {
+        taskHarness: { webIntent: "collection" },
+        steering: { recentProductiveTurnStreak: 0, activeRecoveryProgress: 0 }
+      }
+    } as unknown as TurnContext;
+    const calls = [
+      { id: "c1", type: "function", function: { name: "browser_screenshot", arguments: "{}" } }
+    ] as ProviderToolCall[];
+    const run = () => checkToolCallLoopCycle(host, tctx, "", undefined, calls, () => {});
+    return { run, setRunControl, noteWebCollectionFallback, addMessage };
+  }
+
+  it("speaks through a run control, never a raw history message", async () => {
+    const f = setup(false, false);
+    expect(await f.run()).not.toBeNull();
+    expect(f.addMessage).not.toHaveBeenCalled();
+    expect(f.setRunControl).toHaveBeenCalledWith(
+      "web-collection-detour",
+      expect.any(String),
+      expect.objectContaining({ ttlTurns: 3 })
+    );
+  });
+
+  it("books the fallback latch once and does not repeat a fallback already sent", async () => {
+    const first = setup(false, true);
+    await first.run();
+    expect(first.noteWebCollectionFallback).toHaveBeenCalledTimes(1);
+    expect(first.setRunControl).toHaveBeenCalledWith(
+      "web-collection-fallback",
+      expect.any(String),
+      expect.objectContaining({ oneShot: true })
+    );
+    const again = setup(true, true);
+    await again.run();
+    expect(again.setRunControl).not.toHaveBeenCalled();
+    expect(again.addMessage).not.toHaveBeenCalled();
   });
 });

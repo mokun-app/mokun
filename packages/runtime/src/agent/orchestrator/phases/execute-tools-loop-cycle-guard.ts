@@ -65,18 +65,23 @@ type DiscardAssistantTurn = (code?: string) => void;
 
 /** Browser observation loop while web collection is possible: steer the model to `web_fetch` collect mode. */
 function switchLoopToWebCollection(
-  host: Pick<OrchestratorHost, "history" | "loopGuard">,
+  host: Pick<OrchestratorHost, "loopGuard" | "setRunControl"> &
+    SubmitCountersHost<"webCollectionBrowserFallbackNotified" | "noteWebCollectionFallback">,
   webCollectionAlreadyRan: boolean,
   webSwitch: RecoveryEvent,
   discardCurrentAssistantTurn: DiscardAssistantTurn
 ): RetryTurn {
   discardCurrentAssistantTurn();
-  host.history.addMessage({
-    role: "system",
-    content: webCollectionAlreadyRan
-      ? webCollectionBrowserFallbackInstruction()
-      : webCollectionInstruction("observation_loop")
-  });
+  if (!webCollectionAlreadyRan) {
+    host.setRunControl("web-collection-detour", webCollectionInstruction("observation_loop"), {
+      ttlTurns: 3
+    });
+  } else if (!host.submitCounters.webCollectionBrowserFallbackNotified) {
+    host.submitCounters.noteWebCollectionFallback();
+    host.setRunControl("web-collection-fallback", webCollectionBrowserFallbackInstruction(), {
+      oneShot: true
+    });
+  }
   host.loopGuard.reset();
   return retryAfterRecovery(webSwitch);
 }
@@ -163,6 +168,7 @@ async function diagnoseToolCycle(
 
 type AbortToolCycleHost = DiagnoseToolCycleHost &
   Parameters<typeof spendWebCollectionSwitch>[0] &
+  Parameters<typeof switchLoopToWebCollection>[0] &
   Pick<OrchestratorHost, "history" | "loopGuard" | "registry">;
 
 /** A cycle past the abort threshold: the once-per-submit web-collection switch, else the diagnosed recovery. */
