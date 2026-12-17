@@ -107,7 +107,6 @@
   "packages/runtime/src/agent/harness-check-plan.ts#MAJOR_DONE_MIN_FILES",
   "packages/runtime/src/agent/harness-check-plan.ts#TRIVIAL_DONE_MAX_LINES",
   "packages/runtime/src/agent/orchestrator/discovery-auto-locate.ts#MIN_QUERY_CHARS",
-  "packages/runtime/src/agent/orchestrator/edit-recovery-policy.ts#CAPABLE_MATCH_MISS_STREAK",
   "packages/runtime/src/agent/orchestrator/empty-turn-policy.ts#MIN_SUBSTANTIAL_FINAL_ANSWER_CHARS",
   "packages/runtime/src/agent/orchestrator/final-turn-gates.ts#LONG_ANALYSIS_THRESHOLD",
   "packages/runtime/src/agent/orchestrator/history-aging-policy.ts#DOC_CONTEXT_AGE_LIMIT",
