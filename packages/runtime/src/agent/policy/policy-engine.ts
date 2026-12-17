@@ -157,9 +157,7 @@ export class HarnessPolicyEngine {
         break;
     }
 
-    if (verdict.kind !== "pass") {
-      recordIntervention({ guardId: input.guardId });
-    }
+    recordIntervention({ guardId: input.guardId });
 
     const decision: GuardDecision = {
       guardId: input.guardId,
