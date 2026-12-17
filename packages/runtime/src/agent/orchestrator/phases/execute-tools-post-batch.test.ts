@@ -47,7 +47,7 @@ function fixture(registryNames: string[] = ["workspace_verify_project"]) {
     emitTurnEndedToClient: vi.fn(),
     maybeRefreshToolsForContext,
     modelProfileCache: new Map(),
-    getWarmTurnSurface: () => undefined,
+    invokeLoopRecovery: vi.fn(async () => "diagnosis"),
     setRunControl: vi.fn()
   } as unknown as OrchestratorHost;
   const loopCtx = new LoopTurnContext({ responseMode: "code" });
@@ -110,6 +110,14 @@ describe("runPostToolBatchEffects", () => {
       ceiling
     });
     expect(recordRecovery).toHaveBeenCalledWith(expect.anything(), 8, ceiling);
+  });
+
+  it("diagnoses a stuck loop through the host's one role-aware recovery call", async () => {
+    const f = fixture();
+    await runPostToolBatchEffects(f.host, f.tctx, [call("t1", "shell_exec")], [], [], [], "");
+    const ctx = vi.mocked(applyRegularToolPostEffects).mock.calls.at(-1)![0];
+    await expect(ctx.runLoopRecovery("shell_exec", "repeats", "main")).resolves.toBe("diagnosis");
+    expect(f.host.invokeLoopRecovery).toHaveBeenCalledWith("shell_exec", "repeats", "main");
   });
 
   it("answers same-batch spawn_subagent calls before a post-batch stop", async () => {

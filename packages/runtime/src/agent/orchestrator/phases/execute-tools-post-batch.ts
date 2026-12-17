@@ -24,7 +24,6 @@ import {
   resolveModelRuntimeProfile,
   type ModelRuntimeProfile
 } from "../../../models/model-runtime-profile.js";
-import { resolveEditFormatForRole, runLoopRecovery } from "../loop-recovery.js";
 import { recordUnrunCalls } from "./execute-tools-subagents.js";
 import type { ModelRole } from "../../../models/types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
@@ -169,32 +168,6 @@ async function resolveProfileForRole(
   return profile;
 }
 
-/** The recovery router's diagnosis, run as an append-turn on the live prefix. */
-async function diagnoseStuckLoop(
-  host: Pick<
-    OrchestratorHost,
-    "gateway" | "getWarmTurnSurface" | "history" | "modelForRole" | "modelProfileCache"
-  >,
-  abortSignal: AbortSignal | undefined,
-  stuckOn: string,
-  loopDescription: string | undefined,
-  activeRole: ModelRole
-): Promise<string> {
-  return runLoopRecovery({
-    stuckOn,
-    ...(loopDescription ? { loopDescription } : {}),
-    activeRole,
-    recentHistory: host.history.getHistory().slice(-12),
-    // Append-turn instead of a side request — see `RunLoopRecoveryOptions.warmSurface`.
-    ...(host.getWarmTurnSurface() ? { warmSurface: host.getWarmTurnSurface() } : {}),
-    modelForRole: (r) => host.modelForRole(r),
-    resolveEditFormat: (r) =>
-      resolveEditFormatForRole(r, (mr) => host.modelForRole(mr), host.modelProfileCache),
-    gateway: host.gateway,
-    abortSignal
-  });
-}
-
 type PostEffectsSinkHost = RunControlHost & Pick<OrchestratorHost, "history" | "setRunControl">;
 
 /** Where the post-effects write: history notices, run controls. */
@@ -219,7 +192,7 @@ function buildPostEffectsSink(host: PostEffectsSinkHost): PostToolEffectsSink {
 
 type ApplyPostEffectsHost = PostEffectsRecoveryHost &
   PostEffectsSinkHost &
-  Parameters<typeof diagnoseStuckLoop>[0] &
+  Pick<OrchestratorHost, "invokeLoopRecovery"> &
   Parameters<typeof resolveProfileForRole>[0] &
   Pick<
     OrchestratorHost,
@@ -262,7 +235,7 @@ function applyPostEffects(
     registryToolNames: host.registry.all().map((tool) => tool.name),
     resolveModelProfile: (activeRole) => resolveProfileForRole(host, activeRole),
     runLoopRecovery: (stuckOn, loopDescription, activeRole) =>
-      diagnoseStuckLoop(host, tctx.abortSignal, stuckOn, loopDescription, activeRole),
+      host.invokeLoopRecovery(stuckOn, loopDescription, activeRole),
     sink: buildPostEffectsSink(host)
   });
 }
