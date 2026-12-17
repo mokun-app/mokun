@@ -24,6 +24,7 @@ import type { AgentOrchestratorConfig } from "./types.js";
 import { PromptStabilityMonitor } from "./prompt-stability.js";
 import type { TurnStateMachine } from "./turn-state-machine.js";
 import type { RecoveryEngine } from "./recovery-engine.js";
+import type { ControlDelivery } from "./run-control-delivery.js";
 import { LoopGuard } from "./loop-guards.js";
 import type { HistoryManager } from "./history-manager.js";
 import type { SubAgentHandler } from "./sub-agent-handler.js";
@@ -134,7 +135,7 @@ export abstract class AgentOrchestratorState {
   readonly unresolvedPartialDeliverables = new Map<string, ToolOutcomePresentation>();
   readonly untrustedContentLedger: UntrustedContentLedger;
   readonly activeRunControls = new Map<string, RunControlEntry>();
-  readonly controlDeliveries = new Map<string, { content: string; turn: number }>();
+  readonly controlDeliveries = new Map<string, ControlDelivery>();
 
   /** Pre-bootstrap defaults; `bootstrapOrchestrator` replaces the config-derived ones. */
   protected constructor(config: AgentOrchestratorConfig) {

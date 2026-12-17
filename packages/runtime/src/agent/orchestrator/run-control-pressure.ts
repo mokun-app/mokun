@@ -3,13 +3,11 @@
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import type { LoopTurnContext } from "./loop-turn-context.js";
 import type { RunControlEntry } from "./phases/types.js";
-import { arbitrateControlSet } from "./control-arbitration.js";
 import { compareTailVolatility, isAttachmentContextBlock } from "./tail-volatility.js";
 import { prepareControlInjection } from "./control-injection.js";
 import { renderProviderControlBlock } from "./history-message-sanitizer.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import type { RunControlHost } from "./run-controls.js";
-import { runControlWriteBytes, type ControlDeliveryHost } from "./run-control-delivery.js";
 
 type PressureHost = {
   activeRunControls: Map<string, RunControlEntry>;
@@ -174,27 +172,6 @@ export function compactDominantRecoveryControls(
     });
     return [key, compacted];
   });
-}
-
-/** Bytes the controls this turn serves write into the prompt (already written ones are free). */
-export function servedRunControlBytes(host: PressureHost & ControlDeliveryHost): number {
-  const ranked = arbitrateControlSet(
-    [...host.activeRunControls.entries()],
-    host.run.activeLoopCtx
-  ).sort((a, b) =>
-    compareTailVolatility(
-      { content: messageContentText(a[1].message.content), key: a[0] },
-      { content: messageContentText(b[1].message.content), key: b[0] }
-    )
-  );
-  const writeBytes = (key: string, entry: RunControlEntry): number =>
-    runControlWriteBytes(host, key, entry);
-  const { kept } = clampRankedRunControlsToByteBudget(
-    ranked,
-    EPHEMERAL_TAIL_BYTE_BUDGET,
-    writeBytes
-  );
-  return kept.reduce((total, [key, entry]) => total + writeBytes(key, entry), 0);
 }
 
 function listAutoKeyedRunControlKeys(host: PressureHost): string[] {

@@ -8,10 +8,10 @@ import {
 } from "./run-controls.js";
 import {
   clampRankedRunControlsToByteBudget,
-  EPHEMERAL_TAIL_BYTE_BUDGET,
-  servedRunControlBytes
+  EPHEMERAL_TAIL_BYTE_BUDGET
 } from "./run-control-pressure.js";
-import { controlWriteBytes } from "./run-control-delivery.js";
+import { controlBytesWrittenThisTurn, controlWriteBytes } from "./run-control-delivery.js";
+import { appendEphemeralTails } from "./phases/assemble-request-tails.js";
 import type { RunControlEntry } from "./phases/types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { RunHandleState } from "./host-run-state.js";
@@ -89,7 +89,7 @@ describe("ephemeral tail byte budget", () => {
     const served = withRunControls(host, []);
     const servedBytes = served.reduce((n, m) => n + String(m.content ?? "").length, 0);
     expect(servedBytes).toBeLessThanOrEqual(EPHEMERAL_TAIL_BYTE_BUDGET);
-    expect(servedRunControlBytes(host)).toBeLessThanOrEqual(EPHEMERAL_TAIL_BYTE_BUDGET);
+    expect(controlBytesWrittenThisTurn(host)).toBeLessThanOrEqual(EPHEMERAL_TAIL_BYTE_BUDGET);
     expect(host.activeRunControls.has("contracts")).toBe(true);
     expect([...host.activeRunControls.keys()].some((key) => key.startsWith("post-effect:"))).toBe(
       true
@@ -166,19 +166,34 @@ describe("ephemeral tail byte budget", () => {
     expect(controlWriteBytes(host, control)).toBe(Buffer.byteLength(message.content, "utf8"));
 
     setRunControl(host, "post-effect:note", message.content);
-    const held = host.activeRunControls.get("post-effect:note");
-    expect(servedRunControlBytes(host)).toBe(
-      Buffer.byteLength(String(held?.message.content), "utf8")
-    );
+    const held = host.activeRunControls.get("post-effect:note")!;
     withRunControls(host, []);
-    expect(servedRunControlBytes(host)).toBe(0);
-    expect(controlWriteBytes(host, { ...control, message: held!.message })).toBe(0);
+    const written = Buffer.byteLength(String(held.message.content), "utf8");
+    expect(controlBytesWrittenThisTurn(host)).toBe(written);
+    expect(controlWriteBytes(host, { ...control, message: held.message })).toBe(0);
+  });
+
+  it("weighs the tail extras against the controls written this turn, not against held ones", () => {
+    const host = Object.assign(makeHost(), {
+      acc: { inbandTools: [] },
+      buildTodoTailReminder: () => "todos: " + "t".repeat(900)
+    }) as unknown as Parameters<typeof appendEphemeralTails>[0] & Host;
+    const input = { researchOnlyTurn: false } as Parameters<typeof appendEphemeralTails>[1];
+    setRunControl(host, "contracts", "[PROJECT CONTRACTS] " + "stable.".repeat(230));
+
+    const first = withRunControls(host, []);
+    expect(first).toHaveLength(1);
+    expect(appendEphemeralTails(host, input, first)).toEqual(first);
+
+    host.run.activeLoopCtx!.output.beginTurn();
+    const second = withRunControls(host, first);
+    expect(second).toEqual(first);
+    expect(appendEphemeralTails(host, input, second)).toHaveLength(2);
   });
 
   it("does not drop when the arbitrated tail already fits", () => {
     const host = makeHost();
     setRunControl(host, "hint", "[TOOL CONTEXT] short");
-    expect(servedRunControlBytes(host)).toBeLessThanOrEqual(EPHEMERAL_TAIL_BYTE_BUDGET);
     expect(withRunControls(host, []).length).toBe(1);
     expect(host.activeRunControls.has("hint")).toBe(true);
   });

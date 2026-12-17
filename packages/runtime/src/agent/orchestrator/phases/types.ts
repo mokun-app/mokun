@@ -155,7 +155,7 @@ export interface OrchestratorHost {
   readonly unresolvedPartialDeliverables: Map<string, ToolOutcomePresentation>;
   readonly activeRunControls: Map<string, RunControlEntry>;
   /** Last history write per served control (`run-control-delivery.ts`). */
-  readonly controlDeliveries: Map<string, { content: string; turn: number }>;
+  readonly controlDeliveries: Map<string, import("../run-control-delivery.js").ControlDelivery>;
   readonly untrustedContentLedger: UntrustedContentLedger;
   readonly modelProfileCache: Map<string, ModelRuntimeProfile>;
 

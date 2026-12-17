@@ -41,14 +41,21 @@ export interface ServedControl {
   commanding: boolean;
 }
 
+/** A control's last delivery: its content, the loop turn, and the bytes it wrote (0 when history already held it). */
+export interface ControlDelivery {
+  content: string;
+  turn: number;
+  bytes: number;
+}
+
 export interface ControlDeliveryHost
   extends Partial<Pick<RunControlHost, "traceRecorder">>, SubmitInputHost<"traceSubmitId"> {
   history: {
     getHistory(): ProviderMessage[];
     addMessage(message: ProviderMessage): void;
   };
-  /** key → content and loop turn of its last write into history. */
-  controlDeliveries: Map<string, { content: string; turn: number }>;
+  /** Last delivery per key; see `ControlDelivery`. */
+  controlDeliveries: Map<string, ControlDelivery>;
   readonly run: {
     readonly activeLoopCtx?:
       | { readonly output: Pick<RunOutputState, "turnCount"> }
@@ -156,6 +163,16 @@ export function runControlWriteBytes(
   });
 }
 
+/** Bytes the controls delivered so far wrote into the prompt this turn. */
+export function controlBytesWrittenThisTurn(host: ControlDeliveryHost): number {
+  const turn = host.run.activeLoopCtx?.output.turnCount ?? 0;
+  let total = 0;
+  for (const delivery of host.controlDeliveries.values()) {
+    if (delivery.turn === turn) total += delivery.bytes;
+  }
+  return total;
+}
+
 /** The delivery owner's own record of what this turn's steering cost the prompt. */
 function recordControlWrite(host: ControlDeliveryHost, control: ServedControl, content: string) {
   if (!host.traceRecorder) return;
@@ -188,12 +205,18 @@ export function deliverControlsToHistory(
     const last = host.controlDeliveries.get(control.key);
     // Compaction or aging may have dropped an earlier write: write it again.
     if (!mustWrite(host, control, turn, history, answered)) {
-      if (last?.content !== content) host.controlDeliveries.set(control.key, { content, turn });
+      if (last?.content !== content) {
+        host.controlDeliveries.set(control.key, { content, turn, bytes: 0 });
+      }
       continue;
     }
     const message = { ...control.message };
     host.history.addMessage(message);
-    host.controlDeliveries.set(control.key, { content, turn });
+    host.controlDeliveries.set(control.key, {
+      content,
+      turn,
+      bytes: Buffer.byteLength(content, "utf8")
+    });
     recordControlWrite(host, control, content);
     appended.push(message);
     answered = false;

@@ -6,12 +6,13 @@
 import { messageContentText } from "../../../provider/openai-provider-types.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import {
+  controlBytesWrittenThisTurn,
   controlWriteBytes,
   deliverControlsToHistory,
   type ServedControl
 } from "../run-control-delivery.js";
 import { compareTailVolatility } from "../tail-volatility.js";
-import { EPHEMERAL_TAIL_BYTE_BUDGET, servedRunControlBytes } from "../run-control-pressure.js";
+import { EPHEMERAL_TAIL_BYTE_BUDGET } from "../run-control-pressure.js";
 import { prepareControlInjection } from "../control-injection.js";
 import { renderProviderControlBlock } from "../history-message-sanitizer.js";
 import { isImplementationActClass } from "../../task-harness-act-class.js";
@@ -61,8 +62,7 @@ export type TailHost = Pick<
   "acc" | "activeRunControls" | "buildTodoTailReminder"
 > &
   RunHandleHost<"controlCanary"> &
-  Parameters<typeof deliverControlsToHistory>[0] &
-  Parameters<typeof servedRunControlBytes>[0];
+  Parameters<typeof deliverControlsToHistory>[0];
 
 function asTailControl(
   canary: string | null,
@@ -131,7 +131,8 @@ export function appendEphemeralTails(
   base: ProviderMessage[]
 ): ProviderMessage[] {
   const tails = collectTailControls(host, input);
-  const remaining = Math.max(0, EPHEMERAL_TAIL_BYTE_BUDGET - servedRunControlBytes(host));
+  // The run controls of this turn are already written when the extras are weighed.
+  const remaining = Math.max(0, EPHEMERAL_TAIL_BYTE_BUDGET - controlBytesWrittenThisTurn(host));
   const kept: ServedControl[] = [];
   let used = 0;
   for (const tail of tails) {
