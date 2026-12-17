@@ -145,7 +145,10 @@ export async function applyEditFailureTracking(ctx: PostEffectContext): Promise<
 /**
  * Watch `workspace_read` calls: a read of the guarded path resolves the
  * stale-write obligation (the model has seen the current bytes, so declining
- * the edit is as valid as re-applying it) and book the read window.
+ * the edit is as valid as re-applying it) and book the read window. A
+ * successful read, or run_analysis, of a single file books it as read; a list
+ * of files returns one result with a section per file and no per-file status,
+ * so only a single named file is proven read.
  */
 
 export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
@@ -154,9 +157,12 @@ export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
   for (let i = 0; i < regularCalls.length; i++) {
     const tc = regularCalls[i]!;
     const res = results[i];
-    if (tc.function.name !== "workspace_read" || !res || isToolError(res.content, tc.function.name))
-      continue;
-    const paths = readTargetPaths(tc.function.name, tc.function.arguments);
+    const name = tc.function.name;
+    if ((name !== "workspace_read" && name !== "run_analysis") || !res) continue;
+    if (isToolError(res.content, name)) continue;
+    const paths = readTargetPaths(name, tc.function.arguments);
+    if (paths.length === 1) loopCtx.filesReadThisSession.add(paths[0]!);
+    if (name !== "workspace_read") continue;
     if (
       loopCtx.qaGateState.anchorRecoveryRequired &&
       paths.some((p) => isMatchingRecoveryPath(p, loopCtx.qaGateState.anchorRecoveryPath))

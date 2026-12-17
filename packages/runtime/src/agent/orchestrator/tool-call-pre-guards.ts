@@ -15,7 +15,6 @@ import type {
 } from "./tool-call-pre-guards-types.js";
 import { preToolUseBlockBody } from "../../hooks/project-hooks.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { readTargetPaths } from "./tool-call-parsing.js";
 
 export type {
   FilterRegularToolCallsOptions,
@@ -27,16 +26,6 @@ export interface FilterRegularToolCallsResult {
   regularCalls: ProviderToolCall[];
   shouldContinueLoop: boolean;
 }
-
-const recordWorkspaceReadPathsStep: PreGuardStep = (state) => {
-  const { loopCtx } = state.options;
-  for (const tc of state.regularCalls) {
-    if (tc.function.name !== "workspace_read" && tc.function.name !== "run_analysis") continue;
-    for (const p of readTargetPaths(tc.function.name, tc.function.arguments)) {
-      loopCtx.filesReadThisSession.add(p);
-    }
-  }
-};
 
 /**
  * Content writes by generic file tools onto renderer-owned files (Office
@@ -66,9 +55,6 @@ const rendererOwnedWriteStep: PreGuardStep = (state) => {
  * something when its actual problem is re-reading a file it just wrote.
  * Since a step that rejects a batch stops the sequence, general-before-specific
  * silently suppresses every narrower guard behind it.
- *
- * `recordWorkspaceReadPathsStep` runs last so only survivors widen
- * `filesReadThisSession`.
  */
 /**
  * User PreToolUse hooks own the first decision: a block is the user's own
@@ -106,8 +92,7 @@ const PRE_GUARD_SEQUENCE: readonly PreGuardStep[] = [
   exploreBudgetStep,
   verifyRepeatPreGuardStep,
   rendererOwnedWriteStep,
-  perCallPipelineStep,
-  recordWorkspaceReadPathsStep
+  perCallPipelineStep
 ];
 
 /**

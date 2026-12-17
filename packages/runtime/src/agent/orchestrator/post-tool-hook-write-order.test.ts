@@ -10,8 +10,7 @@ vi.mock("./tool-call-post-effects-background-wait.js", () => ({
 }));
 vi.mock("./turn-budget-rollback.js", () => ({
   didOnlyRefuseAndNeverRun: vi.fn(() => false),
-  rollbackDeniedBudgets: vi.fn(),
-  rollbackNeverRanReadCounters: vi.fn()
+  rollbackDeniedBudgets: vi.fn()
 }));
 vi.mock("./tool-call-post-effects-workplan.js", () => ({
   advanceSliceFromToolEvidence: vi.fn(async () => undefined),

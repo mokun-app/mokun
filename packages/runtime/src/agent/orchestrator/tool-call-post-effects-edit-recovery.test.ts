@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { LoopTurnContext } from "./loop-turn-context.js";
+import { readFailed } from "../../tools/definitions/handlers/workspace-read-content.js";
 import {
   applyEditFailureTracking,
   trackWorkspaceReadEffects
@@ -33,6 +34,33 @@ describe("trackWorkspaceReadEffects read windows", () => {
       } as unknown as PostEffectContext);
     });
     expect(loopCtx.pathReadWindows.get("js/core/CanvasRenderer.js")?.size).toBe(2);
+  });
+});
+
+describe("trackWorkspaceReadEffects read booking", () => {
+  const run = (loopCtx: LoopTurnContext, name: string, args: unknown, content = "ok"): void =>
+    trackWorkspaceReadEffects({
+      regularCalls: [
+        { id: "r", type: "function", function: { name, arguments: JSON.stringify(args) } }
+      ],
+      results: [{ id: "r", name, content }],
+      loopCtx,
+      sink: { addSystemMessage: () => undefined }
+    } as unknown as PostEffectContext);
+
+  it("books a file only after its read succeeded", () => {
+    const loopCtx = new LoopTurnContext();
+    run(loopCtx, "workspace_read", { path: "src/missing.ts" }, readFailed("file not found"));
+    expect([...loopCtx.filesReadThisSession]).toEqual([]);
+    run(loopCtx, "workspace_read", { path: "src/a.ts" });
+    run(loopCtx, "run_analysis", { file: "data/x.csv" });
+    expect([...loopCtx.filesReadThisSession]).toEqual(["src/a.ts", "data/x.csv"]);
+  });
+
+  it("books nothing for a list of files, which carries no per-file status", () => {
+    const loopCtx = new LoopTurnContext();
+    run(loopCtx, "workspace_read", { paths: ["src/a.ts", "src/b.ts"] });
+    expect([...loopCtx.filesReadThisSession]).toEqual([]);
   });
 });
 

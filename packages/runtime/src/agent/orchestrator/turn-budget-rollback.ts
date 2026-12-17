@@ -31,7 +31,6 @@ import type { RetryTurn } from "./phases/complete-turn.js";
 import { retryCause } from "./phases/complete-turn.js";
 import type { LoopTurnContext } from "./loop-turn-context.js";
 import type { VerificationBlockerFingerprint } from "../verification-enablement.js";
-import { readTargetPaths } from "./tool-call-parsing.js";
 
 export interface TurnBudgetSnapshot {
   exploreOnlyTurns: number;
@@ -94,25 +93,6 @@ export function batchWasFullyRefused(
   });
 }
 
-/**
- * Roll back read counters for individual calls that were execution-refused
- * Pre-guard survivors may have already widened `filesReadThisSession`
- * before the harness refused at the tool boundary.
- */
-export function rollbackNeverRanReadCounters(
-  loopCtx: LoopTurnContext,
-  regularCalls: ProviderToolCall[],
-  results: Array<RefusalReadableResult | undefined>
-): void {
-  for (let i = 0; i < regularCalls.length; i++) {
-    if (!callNeverRan(results[i])) continue;
-    const tc = regularCalls[i]!;
-    if (tc.function.name !== "workspace_read" && tc.function.name !== "run_analysis") continue;
-    for (const p of readTargetPaths(tc.function.name, tc.function.arguments)) {
-      loopCtx.filesReadThisSession.delete(p);
-    }
-  }
-}
 /** Roll back a counted turn only for a finite recovery retry. */
 export function rollbackTurnForRecovery(loopCtx: LoopTurnContext, retry: RetryTurn): void {
   if (retryCause(retry).kind !== "recovery") {

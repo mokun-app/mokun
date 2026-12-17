@@ -15,11 +15,7 @@ import {
   applyShellEditHint,
   applyShellHarnessPathNote
 } from "./tool-call-post-effects-shell-hint.js";
-import {
-  didOnlyRefuseAndNeverRun,
-  rollbackDeniedBudgets,
-  rollbackNeverRanReadCounters
-} from "./turn-budget-rollback.js";
+import { didOnlyRefuseAndNeverRun, rollbackDeniedBudgets } from "./turn-budget-rollback.js";
 import { settleExploreBudgetAfterRefusals } from "./tool-call-pre-guards-explore-budget.js";
 import {
   advanceSliceFromToolEvidence,
@@ -88,7 +84,6 @@ export async function applyRegularToolPostEffects(
   ) {
     rollbackDeniedBudgets(ctx.loopCtx, ctx.loopCtx.explore.turnEntryBudgets);
   }
-  rollbackNeverRanReadCounters(ctx.loopCtx, ctx.regularCalls, ctx.results);
   // …and the partial case: the whole-batch rollback above never ran, so if
   // execution refusals left only research behind, credit the explore turn
   // back (otherwise a blocked shell call buys the next search).

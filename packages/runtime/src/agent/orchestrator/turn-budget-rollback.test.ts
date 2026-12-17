@@ -6,7 +6,6 @@ import {
   didOnlyRefuseAndNeverRun,
   callNeverRan,
   rollbackDeniedBudgets,
-  rollbackNeverRanReadCounters,
   type RefusalReadableResult
 } from "./turn-budget-rollback.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
@@ -83,7 +82,7 @@ describe("a refused batch does not finance its own bypass", () => {
   });
 });
 
-describe("didOnlyRefuseAndNeverRun / rollbackNeverRanReadCounters (M8/M9)", () => {
+describe("didOnlyRefuseAndNeverRun", () => {
   const call = (name: string, args = "{}") => ({
     id: name,
     type: "function" as const,
@@ -93,37 +92,5 @@ describe("didOnlyRefuseAndNeverRun / rollbackNeverRanReadCounters (M8/M9)", () =
   it("aliases batchWasFullyRefused", () => {
     expect(didOnlyRefuseAndNeverRun([call("shell_exec")], [REFUSED])).toBe(true);
     expect(didOnlyRefuseAndNeverRun([call("shell_exec")], [{}])).toBe(false);
-  });
-
-  it("rolls back filesReadThisSession for refused calls", () => {
-    const loopCtx = new LoopTurnContext();
-    loopCtx.filesReadThisSession.add("src/a.ts");
-
-    rollbackNeverRanReadCounters(
-      loopCtx,
-      [
-        call("workspace_read", JSON.stringify({ path: "src/a.ts" })),
-        call("workspace_ls", JSON.stringify({ path: "src" }))
-      ],
-      [REFUSED, REFUSED]
-    );
-
-    expect(loopCtx.filesReadThisSession.has("src/a.ts")).toBe(false);
-  });
-
-  it("does not roll back counters for genuine tool failures", () => {
-    const loopCtx = new LoopTurnContext();
-    loopCtx.filesReadThisSession.add("src/a.ts");
-
-    rollbackNeverRanReadCounters(
-      loopCtx,
-      [
-        call("workspace_read", JSON.stringify({ path: "src/a.ts" })),
-        call("workspace_ls", JSON.stringify({ path: "src" }))
-      ],
-      [{}, {}]
-    );
-
-    expect(loopCtx.filesReadThisSession.has("src/a.ts")).toBe(true);
   });
 });
