@@ -194,6 +194,19 @@ describe("web collection detour policy", () => {
     ).toBe(true);
   });
 
+  it("reads only the current request's history for a collection or a browser hint", () => {
+    const collected = {
+      role: "tool",
+      content: JSON.stringify({ tool: "web_fetch", mode: "collect" })
+    };
+    const hinted = { role: "tool", content: JSON.stringify({ dynamic_browser_recommended: true }) };
+    const earlier = [collected, hinted, { role: "user", content: "next task" }];
+    expect(historyIncludesWebCollectionExecution(earlier)).toBe(false);
+    expect(historyRecommendedDynamicBrowser(earlier)).toBe(false);
+    expect(historyIncludesWebCollectionExecution([...earlier, collected])).toBe(true);
+    expect(historyRecommendedDynamicBrowser([...earlier, hinted])).toBe(true);
+  });
+
   it("recognizes only web_fetch collection-mode calls as current-turn completion", () => {
     expect(
       isWebFetchCollectionCall({

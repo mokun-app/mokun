@@ -2,6 +2,7 @@ import type { SubmitWebIntent } from "../task-harness-types.js";
 import { parseJsonLenient } from "../../tools/json-repair.js";
 import { messageContentText, type ProviderMessage } from "../../provider/openai-provider-types.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
+import { messagesSinceLastUser } from "./tool-call-parsing.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { WebCollectRecord } from "../../tools/definitions/handlers/web-collect-records.js";
 
@@ -57,11 +58,13 @@ function messageShowsWebCollection(message: { content?: ProviderMessage["content
   return shown;
 }
 
-/** True when a collection result is already in working history for this run. */
+/** True when a collection result is already in this request's working history. */
 export function historyIncludesWebCollectionExecution(
   messages: Array<{ role: string; content?: ProviderMessage["content"] }>
 ): boolean {
-  return messages.some((message) => message.role === "tool" && messageShowsWebCollection(message));
+  return messagesSinceLastUser(messages).some(
+    (message) => message.role === "tool" && messageShowsWebCollection(message)
+  );
 }
 
 /** True only for the canonical current-turn collection frontdoor call. */
@@ -80,15 +83,17 @@ export function isWebFetchCollectionCall(toolCall: {
 
 const DYNAMIC_BROWSER_RECOMMENDED = /"dynamic_browser_recommended"\s*:\s*true/;
 
-/** True when a recent tool result explicitly recommended dynamic browser collection. */
+/** True when a recent tool result of this request explicitly recommended dynamic browser collection. */
 export function historyRecommendedDynamicBrowser(
   messages: Array<{ role: string; content?: ProviderMessage["content"] }>,
   lookback = 24
 ): boolean {
-  return messages.slice(-lookback).some((message) => {
-    if (message.role !== "tool") return false;
-    return DYNAMIC_BROWSER_RECOMMENDED.test(messageContentText(message.content));
-  });
+  return messagesSinceLastUser(messages)
+    .slice(-lookback)
+    .some((message) => {
+      if (message.role !== "tool") return false;
+      return DYNAMIC_BROWSER_RECOMMENDED.test(messageContentText(message.content));
+    });
 }
 
 export interface WebCollectionDetourInput {

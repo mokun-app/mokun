@@ -31,6 +31,14 @@ export function lastUserAuthoredText(messages: ProviderMessage[]): string {
   return "";
 }
 
+/** The messages after the latest user message: the current request's working history. */
+export function messagesSinceLastUser<T extends { role: string }>(messages: readonly T[]): T[] {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i]!.role === "user") return messages.slice(i + 1);
+  }
+  return [...messages];
+}
+
 /**
  * True when a call matching `names` (a name set or a predicate) returned a
  * result since the latest user message — scoped to the current request, so an

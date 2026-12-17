@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { renderSessionMessage } from "../session-messages.js";
-import { lastUserAuthoredText, lastUserMessageText, readTargetPaths } from "./tool-call-parsing.js";
+import {
+  lastUserAuthoredText,
+  lastUserMessageText,
+  messagesSinceLastUser,
+  readTargetPaths
+} from "./tool-call-parsing.js";
 
 describe("lastUserAuthoredText", () => {
   const fromPeer = renderSessionMessage("Bump the schema version.", {
@@ -57,5 +62,20 @@ describe("readTargetPaths", () => {
 
   it("reads the file of run_analysis", () => {
     expect(readTargetPaths("run_analysis", '{"file":"data/x.csv"}')).toEqual(["data/x.csv"]);
+  });
+});
+
+describe("messagesSinceLastUser", () => {
+  it("returns what followed the latest user message, or everything without one", () => {
+    const rows = [
+      { role: "tool", content: "old" },
+      { role: "user", content: "first" },
+      { role: "tool", content: "mid" },
+      { role: "user", content: "second" },
+      { role: "tool", content: "new" }
+    ];
+    expect(messagesSinceLastUser(rows).map((m) => m.content)).toEqual(["new"]);
+    expect(messagesSinceLastUser(rows.slice(0, 1))).toEqual(rows.slice(0, 1));
+    expect(messagesSinceLastUser(rows.slice(0, 4))).toEqual([]);
   });
 });
