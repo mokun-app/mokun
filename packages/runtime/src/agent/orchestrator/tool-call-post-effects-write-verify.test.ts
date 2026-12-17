@@ -310,4 +310,49 @@ describe("applyPostWriteVerification selection write scope", () => {
     const { checks } = await writeTurn(BEFORE, null);
     expect(checks).toEqual([expect.objectContaining({ outcome: "unavailable" })]);
   });
+
+  it.each([
+    ["only a skipped check", [{ check: "browser", success: true, skipped: true }]],
+    [
+      "only a check with parts not checked",
+      [{ check: "verify", success: true, notChecked: [{ check: "test", reason: "time limit" }] }]
+    ]
+  ])("does not mark progress for %s", async (_label, results) => {
+    const loopCtx = new LoopTurnContext();
+    runHarnessAutoVerification.mockResolvedValue({
+      milestone: "post_write",
+      results: results.map((r) => ({ summary: "ok", findings: [], ...r })),
+      allPassed: true,
+      message: "[AUTO VERIFY — post_write] ok"
+    });
+
+    await applyPostWriteVerification(makeCtx(loopCtx), {
+      successfulWrites: [{ path: "a.ts", tool: "workspace_replace" }],
+      fileCount: 1,
+      changedPaths: ["a.ts"]
+    });
+
+    expect(loopCtx.verify.harnessVerifiedProgress).toBe(false);
+  });
+
+  it("keeps a real pass as progress beside an infra skip", async () => {
+    const loopCtx = new LoopTurnContext();
+    runHarnessAutoVerification.mockResolvedValue({
+      milestone: "post_write",
+      results: [
+        { check: "lint", success: true, summary: "ok", findings: [] },
+        { check: "browser", success: true, skipped: true, summary: "no browser", findings: [] }
+      ],
+      allPassed: true,
+      message: "[AUTO VERIFY — post_write] ok"
+    });
+
+    await applyPostWriteVerification(makeCtx(loopCtx), {
+      successfulWrites: [{ path: "a.ts", tool: "workspace_replace" }],
+      fileCount: 1,
+      changedPaths: ["a.ts"]
+    });
+
+    expect(loopCtx.verify.harnessVerifiedProgress).toBe(true);
+  });
 });

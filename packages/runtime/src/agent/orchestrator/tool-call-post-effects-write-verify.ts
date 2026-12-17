@@ -166,11 +166,15 @@ function runAutoVerify(
 /** @provenance cap — enough for a tool's first error lines, small beside a trace row. */
 const VERIFY_DETAIL_CHARS = 600;
 
+/** A check stopped by its deadline or skipped reports success with parts not checked: not "clean". */
+function checkDidNotRun(result: AutoVerifyReport["results"][number]): boolean {
+  return Boolean(result.skipped) || (result.notChecked?.length ?? 0) > 0;
+}
+
 /** One trace row per auto-verify check: its failure text otherwise lives only in the model's history. */
 function traceAutoVerifyChecks(ctx: PostEffectContext, report: AutoVerifyReport): void {
   for (const result of report.results) {
-    // A check stopped by its deadline reports success with parts not checked: not "clean".
-    const notRun = Boolean(result.skipped) || (result.notChecked?.length ?? 0) > 0;
+    const notRun = checkDidNotRun(result);
     const failed = !result.success && !notRun;
     ctx.traceRecorder?.record({
       type: "verification_check",
@@ -201,8 +205,9 @@ async function settleAutoVerifyReport(
   const { loopCtx, workspaceRoot, sink } = ctx;
   sink.addSystemMessage(report.message, HISTORY_CHANNEL);
   traceAutoVerifyChecks(ctx, report);
-  // Empty plans (allPassed with zero results) are not a green state.
-  if (report.allPassed) {
+  // Verified progress needs a check that really ran and passed: an empty plan or
+  // only skipped / partly unchecked results are not a green state.
+  if (report.allPassed && report.results.some((r) => r.success && !checkDidNotRun(r))) {
     loopCtx.verify.noteHarnessVerified();
   }
   if (loopCtx.plan.slicePlanState) {
