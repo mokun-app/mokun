@@ -196,7 +196,8 @@ const en = {
       title: "File changes",
       subtitle: "When the agent asks before it changes files in this project.",
       ask: "Ask before writes",
-      askHelp: "Off keeps autonomy; Risky gates medium+ risk tools; Every write gates all writes.",
+      askHelp:
+        "Never keeps autonomy; Risky tools asks for medium or higher risk; Every write asks before each change to a project file. Documents, Office files and whiteboards the agent creates for you are made without asking.",
       never: "Never",
       risky: "Risky tools",
       every: "Every write"
@@ -1365,7 +1366,7 @@ export const settings: SectionCatalogs<typeof en> = {
         subtitle: "Wann der Agent fragt, bevor er Dateien in diesem Projekt ändert.",
         ask: "Vor dem Schreiben fragen",
         askHelp:
-          "„Nie“: Der Agent entscheidet allein. „Riskante Tools“: Rückfrage ab mittlerem Risiko. „Jeder Schreibvorgang“: Rückfrage bei jedem Schreibzugriff.",
+          "„Nie“: Der Agent entscheidet allein. „Riskante Tools“: Rückfrage ab mittlerem Risiko. „Jeder Schreibvorgang“: Rückfrage vor jeder Änderung an einer Projektdatei. Dokumente, Office-Dateien und Whiteboards, die der Agent für dich anlegt, entstehen ohne Rückfrage.",
         never: "Nie",
         risky: "Riskante Tools",
         every: "Jeder Schreibvorgang"
@@ -2548,7 +2549,7 @@ export const settings: SectionCatalogs<typeof en> = {
         subtitle: "Cuándo pregunta el agente antes de cambiar archivos en este proyecto.",
         ask: "Preguntar antes de escribir",
         askHelp:
-          "Nunca: el agente trabaja con autonomía. Herramientas arriesgadas: pregunta en las de riesgo medio o alto. Cada escritura: pregunta antes de toda escritura.",
+          "Nunca: el agente trabaja con autonomía. Herramientas arriesgadas: pregunta en las de riesgo medio o alto. Cada escritura: pregunta antes de cada cambio en un archivo del proyecto. Los documentos, archivos de Office y pizarras que el agente crea para ti se generan sin preguntar.",
         never: "Nunca",
         risky: "Herramientas arriesgadas",
         every: "Cada escritura"
@@ -3743,7 +3744,7 @@ export const settings: SectionCatalogs<typeof en> = {
         subtitle: "Quand l’agent demande avant de modifier des fichiers dans ce projet.",
         ask: "Demander avant d’écrire",
         askHelp:
-          "Jamais conserve l’autonomie ; Outils risqués demande pour les outils à risque moyen ou plus ; Chaque écriture demande pour toutes les écritures.",
+          "Jamais conserve l’autonomie ; Outils risqués demande pour les outils à risque moyen ou plus ; Chaque écriture demande avant chaque modification d’un fichier du projet. Les documents, fichiers Office et tableaux blancs que l’agent crée pour vous sont générés sans confirmation.",
         never: "Jamais",
         risky: "Outils risqués",
         every: "Chaque écriture"
@@ -4928,7 +4929,7 @@ export const settings: SectionCatalogs<typeof en> = {
         subtitle: "智能体在更改此项目中的文件前何时询问。",
         ask: "写入前询问",
         askHelp:
-          "从不：保持自主；有风险的工具：对中等及以上风险的工具询问；每次写入：所有写入都询问。",
+          "从不：保持自主；有风险的工具：对中等及以上风险的工具询问；每次写入：修改项目文件前都询问。智能体为你创建的文档、Office 文件和白板不会询问。",
         never: "从不",
         risky: "有风险的工具",
         every: "每次写入"
@@ -6071,7 +6072,7 @@ export const settings: SectionCatalogs<typeof en> = {
           "このプロジェクトのファイルを変更する前に、エージェントが確認するタイミングです。",
         ask: "書き込み前に確認",
         askHelp:
-          "しない：自律性を保ちます。危険なツール：中リスク以上のツールで確認します。すべての書き込み：すべての書き込みで確認します。",
+          "しない：自律性を保ちます。危険なツール：中リスク以上のツールで確認します。すべての書き込み：プロジェクト内のファイルを変更するたびに確認します。エージェントが作成するドキュメント、Officeファイル、ホワイトボードは確認なしで作られます。",
         never: "しない",
         risky: "危険なツール",
         every: "すべての書き込み"
