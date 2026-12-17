@@ -20,7 +20,7 @@ import {
   buildCreateTargetExistsRefusal,
   resolveCreateOnExistingDisposition
 } from "./orchestrator/create-on-existing-policy.js";
-import { MAX_EXPLORE_ONLY_TURNS } from "./orchestrator/explore-budget-policy.js";
+import { exploreBudgetLimit } from "./orchestrator/explore-budget-policy.js";
 import { LoopTurnContext } from "./orchestrator/loop-turn-context.js";
 import { partitionToolSnapshotMisses } from "./orchestrator/offered-surface-fidelity.js";
 import { filterRegularToolCalls, type ToolGuardSink } from "./orchestrator/tool-call-pre-guards.js";
@@ -129,7 +129,7 @@ describe("loop steers -> advised call", () => {
   it("explore budget steer: the advised edit passes the same guards", async () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
-    for (let i = 0; i <= MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i <= exploreBudgetLimit(); i++) {
       await runGuards(loopCtx, sink, [call(`s${i}`, "workspace_search", { query: "needle" })]);
     }
     const steer = sink.systemMessages.join("\n");

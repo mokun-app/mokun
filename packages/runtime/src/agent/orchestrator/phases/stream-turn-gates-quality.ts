@@ -29,13 +29,6 @@ import type { SubmitInputHost } from "../host-submit-input-state.js";
 /** Submit budget for discarding discovery calls that conflict with a tabular attachment. */
 const TABULAR_REDIRECT_RETRY_LIMIT = 2;
 
-/**
- * Thinking-only continuations per submit, across every refund (never reset):
- * a tool refresh refunds the per-class window, so this ceiling bounds the submit.
- */
-export const REASONING_ONLY_ABSOLUTE_LIMIT =
-  resolveReasoningOnlyRetryLimits("local_fragile").ceiling;
-
 function persistThinkingOnlyTurn(
   host: Pick<OrchestratorHost, "emitTurnEndedToClient" | "history">,
   reasoningForTurn: string,

@@ -5,10 +5,7 @@ import type { ToolRequestSnapshot } from "../tool-snapshot.js";
 import { resolveReasoningOnlyRetryLimits } from "../../harness-strictness.js";
 import { LoopTurnContext } from "../loop-turn-context.js";
 import { retryCause, type RetryTurn } from "./complete-turn.js";
-import {
-  handleQualityAndToolIntegrity,
-  REASONING_ONLY_ABSOLUTE_LIMIT
-} from "./stream-turn-gates-quality.js";
+import { handleQualityAndToolIntegrity } from "./stream-turn-gates-quality.js";
 import type {
   StreamTurnGateHelpers,
   StreamTurnGateMutableState
@@ -298,8 +295,8 @@ describe("thinking-only ceiling", () => {
     expect(calls.map(([input]) => input.budgetKey)).toEqual(["reasoning_only"]);
     expect(calls[0]?.[2]).toEqual({
       budgetKey: "reasoning_only:ceiling",
-      limit: REASONING_ONLY_ABSOLUTE_LIMIT
+      limit: resolveReasoningOnlyRetryLimits("local_fragile").ceiling
     });
-    expect(REASONING_ONLY_ABSOLUTE_LIMIT).toBeLessThanOrEqual(64);
+    expect(resolveReasoningOnlyRetryLimits("local_fragile").ceiling).toBeLessThanOrEqual(64);
   });
 });

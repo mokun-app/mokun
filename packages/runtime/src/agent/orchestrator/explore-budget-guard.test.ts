@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
-import { MAX_EXPLORE_ONLY_TURNS } from "./explore-budget-policy.js";
+import { exploreBudgetLimit } from "./explore-budget-policy.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { buildVerifyThrashRecoveryMode } from "../behavioral-bug-policy.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
@@ -104,7 +104,7 @@ describe("explore_budget pre-guard (all roles)", () => {
   it("does not spend or replace verify-thrash recovery while its subject is read", async () => {
     const loopCtx = new LoopTurnContext();
     const subject = "src/page.html";
-    loopCtx.explore.setTurns(MAX_EXPLORE_ONLY_TURNS);
+    loopCtx.explore.setTurns(exploreBudgetLimit());
     loopCtx.armRecoveryMode(buildVerifyThrashRecoveryMode({ htmlPath: subject }));
     const sink = makeSink();
 
@@ -118,7 +118,7 @@ describe("explore_budget pre-guard (all roles)", () => {
       sink
     });
 
-    expect(loopCtx.explore.turns).toBe(MAX_EXPLORE_ONLY_TURNS);
+    expect(loopCtx.explore.turns).toBe(exploreBudgetLimit());
     expect(loopCtx.activeRecoveryMode?.kind).toBe("verify_thrash");
     expect(sink.systemMessages.some((message) => message.includes("discovery_stall"))).toBe(false);
   });
@@ -127,7 +127,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS + 3; i++) {
+    for (let i = 0; i < exploreBudgetLimit() + 3; i++) {
       await filterRegularToolCalls({
         regularCalls: [readCall(`r${i}`, `src/file-${i}.ts`, { offset: 1, limit: 40 })],
         spawnCallCount: 0,
@@ -145,7 +145,7 @@ describe("explore_budget pre-guard (all roles)", () => {
 
     const paging = new LoopTurnContext();
     const pagingSink = makeSink();
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS + 3; i++) {
+    for (let i = 0; i < exploreBudgetLimit() + 3; i++) {
       await filterRegularToolCalls({
         regularCalls: [readCall(`p${i}`, "src/large.ts", { offset: i * 40 + 1, limit: 40 })],
         spawnCallCount: 0,
@@ -165,7 +165,7 @@ describe("explore_budget pre-guard (all roles)", () => {
   it("steers when the same line window is read again without a new segment", async () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       await filterRegularToolCalls({
         regularCalls: [readCall(`r${i}`, "src/large.ts", { offset: 1, limit: 40 })],
         spawnCallCount: 0,
@@ -194,7 +194,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       const result = await filterRegularToolCalls({
         regularCalls: [searchCall(`r${i}`, "needle")],
         spawnCallCount: 0,
@@ -233,7 +233,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS + 2; i++) {
+    for (let i = 0; i < exploreBudgetLimit() + 2; i++) {
       await filterRegularToolCalls({
         regularCalls: [searchCall(`r${i}`, `needle-${i}`)],
         spawnCallCount: 0,
@@ -254,7 +254,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       await filterRegularToolCalls({
         regularCalls: [searchCall(`r${i}`, "needle")],
         spawnCallCount: 0,
@@ -341,7 +341,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       await filterRegularToolCalls({
         regularCalls: [searchCall(`r${i}`, "a")],
         spawnCallCount: 0,
@@ -352,7 +352,7 @@ describe("explore_budget pre-guard (all roles)", () => {
         sink
       });
     }
-    expect(loopCtx.explore.turns).toBe(MAX_EXPLORE_ONLY_TURNS);
+    expect(loopCtx.explore.turns).toBe(exploreBudgetLimit());
 
     await filterRegularToolCalls({
       regularCalls: [
@@ -379,7 +379,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       const result = await filterRegularToolCalls({
         regularCalls: [readCall(`r${i}`, "file.ts"), shellCall(`s${i}`, "npx tsc --noEmit")],
         spawnCallCount: 0,
@@ -420,7 +420,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     });
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       await filterRegularToolCalls({
         regularCalls: [readCall(`r${i}`, "file.ts"), shellCall(`s${i}`, "npx tsc --noEmit")],
         spawnCallCount: 0,
@@ -451,7 +451,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     const sink = makeSink();
     const policyEngine = new HarnessPolicyEngine();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       await filterRegularToolCalls({
         regularCalls: [searchCall(`r${i}`, "needle")],
         spawnCallCount: 0,
@@ -486,7 +486,7 @@ describe("explore_budget pre-guard (all roles)", () => {
 describe("explore_budget steer-only admission and denial accounting", () => {
   /** Drive the streak to exactly the point where the next explore batch blocks. */
   async function exhaustBudget(loopCtx: LoopTurnContext, sink: ToolGuardSink) {
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       await filterRegularToolCalls({
         regularCalls: [searchCall(`warm${i}`, "needle")],
         spawnCallCount: 0,
@@ -593,7 +593,7 @@ describe("explore_budget steer-only admission and denial accounting", () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS; i++) {
+    for (let i = 0; i < exploreBudgetLimit(); i++) {
       await filterRegularToolCalls({
         regularCalls: [shellCall(`c${i}`, "cat src/same.ts")],
         spawnCallCount: 0,
@@ -604,7 +604,7 @@ describe("explore_budget steer-only admission and denial accounting", () => {
         sink
       });
     }
-    expect(loopCtx.explore.turns).toBe(MAX_EXPLORE_ONLY_TURNS);
+    expect(loopCtx.explore.turns).toBe(exploreBudgetLimit());
   });
 });
 
@@ -616,7 +616,7 @@ describe("archived tool output is budget-neutral (R1)", () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
-    for (let i = 0; i < MAX_EXPLORE_ONLY_TURNS + 3; i++) {
+    for (let i = 0; i < exploreBudgetLimit() + 3; i++) {
       const result = await filterRegularToolCalls({
         regularCalls: [archiveRead(`a${i}`)],
         spawnCallCount: 0,

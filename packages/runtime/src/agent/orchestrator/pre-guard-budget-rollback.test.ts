@@ -170,7 +170,7 @@ describe("an execution refusal restores the streak it reset (G27)", () => {
     expect(result.regularCalls).toHaveLength(1);
     expect(loopCtx.explore.turns).toBe(0);
 
-    // What post-effects does when `batchWasFullyRefused` — production wiring:
+    // What post-effects does when `didOnlyRefuseAndNeverRun` — production wiring:
     // the snapshot comes from `loopCtx.explore.turnEntryBudgets`, set by the budget step.
     rollbackDeniedBudgets(loopCtx, loopCtx.explore.turnEntryBudgets!);
 

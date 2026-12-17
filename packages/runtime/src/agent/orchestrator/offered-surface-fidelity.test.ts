@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  partitionToolSnapshotMisses,
-  protectOfferedToolsPastCap
-} from "./offered-surface-fidelity.js";
+import { partitionToolSnapshotMisses } from "./offered-surface-fidelity.js";
 
 describe("offered-surface-fidelity", () => {
   it("partitions known surface misses from true unknown names", () => {
@@ -25,19 +22,5 @@ describe("offered-surface-fidelity", () => {
     );
     expect(part.knownMisses).toEqual([]);
     expect(part.unknownMisses).toEqual([]);
-  });
-
-  it("re-admits protected tools past the freeze slice without resurrecting absent ones", () => {
-    const candidates = [
-      { name: "a" },
-      { name: "b" },
-      { name: "workspace_replace" },
-      { name: "verify_x" }
-    ];
-    const frozen = candidates.slice(0, 2);
-    const protect = new Set(["workspace_replace", "verify_x", "ghost_mcp"]);
-    const offered = protectOfferedToolsPastCap(frozen, candidates, protect);
-    expect(offered.map((t) => t.name)).toEqual(["a", "b", "workspace_replace", "verify_x"]);
-    expect(offered.map((t) => t.name)).not.toContain("ghost_mcp");
   });
 });

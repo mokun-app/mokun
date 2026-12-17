@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import { renderRunControlState } from "./run-controls-render.js";
 import {
   EXPLORE_THINKING_DEMOTE_AFTER,
-  MAX_EXPLORE_ONLY_TURNS,
-  MAX_EXPLORE_ONLY_TURNS_INVESTIGATE,
   exploreBudgetLimit,
   buildExploreThinkingDemoteAdvisory,
   isExploreOnlyBatch,
@@ -94,16 +92,15 @@ describe("explore-budget-policy", () => {
   });
 
   it("steers at the configured limit", () => {
-    expect(exploreBudgetLimit("change")).toBe(MAX_EXPLORE_ONLY_TURNS);
-    expect(exploreBudgetLimit("investigate")).toBe(MAX_EXPLORE_ONLY_TURNS_INVESTIGATE);
-    expect(MAX_EXPLORE_ONLY_TURNS_INVESTIGATE).toBeGreaterThan(MAX_EXPLORE_ONLY_TURNS + 1);
+    expect(exploreBudgetLimit("change")).toBe(exploreBudgetLimit());
+    expect(exploreBudgetLimit("investigate")).toBeGreaterThan(exploreBudgetLimit() + 1);
     const investigate = buildExploreRecoveryMode(6, "investigate");
     expect(investigate.requiredNextAction).toBe("answer_from_reasoning");
     expect(renderBlockedRefusal(refusalFromMode(investigate))).toContain("findings");
   });
 
   it("raises explore/no-mutate budgets for capable serving", () => {
-    expect(exploreBudgetLimit("change", "local_capable")).toBeGreaterThan(MAX_EXPLORE_ONLY_TURNS);
+    expect(exploreBudgetLimit("change", "local_capable")).toBeGreaterThan(exploreBudgetLimit());
     expect(exploreBudgetLimit("change", "hosted")).toBeGreaterThan(
       exploreBudgetLimit("change", "local_capable")
     );

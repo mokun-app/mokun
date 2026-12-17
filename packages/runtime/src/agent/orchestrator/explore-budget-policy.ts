@@ -9,13 +9,8 @@
  * Reading a new file or a new line window is progress and resets the streak —
  * pagination of a large file is exploration, not a reread loop.
  *
- * A sibling **no-mutate** counter covers the hole where `shell_exec` (tsc/find)
- * resets explore budget while producing no writes — read+verify spirals that
- * never author files.
- *
- * This module is the ONE exploration owner: the five
- * exploration voices — exhausted budget, armed high-rung locate, floor
- * discovery, outside-only shell theater, thinking demote — are chosen by
+ * This module is the ONE exploration owner: the
+ * exploration voices (exhausted budget, thinking demote) are chosen by
  * {@link dueExplorationVoices} in one precedence order, and at most one speaks
  * per batch. Classifiers stay with their domain owners (floor/high-rung tiers
  * in `discovery-*-policy.ts`, shell file touches in `shell-path-resolution.ts`).
@@ -68,25 +63,6 @@ export function isToolOutputArchiveCall(toolCall: ProviderToolCall): boolean {
   }
   return false;
 }
-
-/** Consecutive explore-only turns allowed before the next explore batch is blocked (fragile baseline). */
-export const MAX_EXPLORE_ONLY_TURNS = resolveHarnessBudgetLimit({
-  kind: "explore_only",
-  servingClass: "local_fragile",
-  goal: "change"
-});
-
-/**
- * Investigation requests terminate in an answer, not a write — they need a
- * longer browse window before the budget demands synthesis; at the change-run
- * limit a bug-audit would still be mapping the tree and then be told to edit a
- * file the user never asked to change.
- */
-export const MAX_EXPLORE_ONLY_TURNS_INVESTIGATE = resolveHarnessBudgetLimit({
-  kind: "explore_only",
-  servingClass: "local_fragile",
-  goal: "investigate"
-});
 
 export function exploreBudgetLimit(
   goal: RunGoal = "change",

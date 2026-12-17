@@ -3,7 +3,6 @@ import {
   NEXT_ACTION_IMPERATIVES,
   renderRecoveryModeMessage,
   recoveryModeVoice,
-  renderRecoveryModeMessageWithEvidence,
   resolveSteeringForServingClass,
   type PolicyRefusal
 } from "../steering-render.js";
@@ -182,18 +181,6 @@ export function buildRecoveryModeMessageResolved(
   servingClass?: ServingClass
 ): string {
   return buildRecoveryModeMessageForServing(state, servingClass ?? "local_fragile");
-}
-
-/**
- * Contract plus the observation that justifies it. Evidence is never a second
- * imperative — the mode already said what to do and when it is over.
- */
-export function buildRecoveryModeMessageWithEvidence(
-  state: RecoveryModeState,
-  evidence: string | undefined,
-  options: { steering: SteeringVerbosity }
-): string {
-  return renderRecoveryModeMessageWithEvidence(state, evidence, options.steering);
 }
 
 export { NEXT_ACTION_IMPERATIVES };

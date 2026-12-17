@@ -15,8 +15,7 @@
  *
  * Two invariants:
  * 1. Never drop a previously offered name that is still in the capability pool
- *    (monotonic keep in `prepare-tools` — `protectOfferedToolsPastCap` is the
- *    shared helper if a caller ever freezes a prefix of candidates).
+ *    (monotonic keep in `prepare-tools`).
  * 2. A call whose name is known in the capability pool but absent from the live
  *    snapshot is a *surface miss*, not a hallucination — same recovery family as
  *    narrated-missing / tool_failure (`partitionToolSnapshotMisses`). A true
@@ -54,22 +53,4 @@ export function partitionToolSnapshotMisses(
     else unknown.add(name);
   }
   return { knownMisses: [...known], unknownMisses: [...unknown] };
-}
-
-/**
- * After the monotonic freeze slice, re-admit tools that must not be sacrificed
- * to the schema budget: turn pins (correctness) and previously offered names
- * still present in `candidates` (offered-surface fidelity).
- *
- * `candidates` must already be filtered to the live capability pool — this does
- * not resurrect disconnected MCP tools.
- */
-export function protectOfferedToolsPastCap<T extends { name: string }>(
-  frozen: readonly T[],
-  candidates: readonly T[],
-  protect: ReadonlySet<string>
-): T[] {
-  const frozenNames = new Set(frozen.map((tool) => tool.name));
-  const extras = candidates.filter((tool) => !frozenNames.has(tool.name) && protect.has(tool.name));
-  return extras.length === 0 ? [...frozen] : [...frozen, ...extras];
 }

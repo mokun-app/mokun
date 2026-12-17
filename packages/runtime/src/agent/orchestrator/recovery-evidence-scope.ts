@@ -1,7 +1,7 @@
 /**
  * Catalog of recovery `evidenceScope` strings.
  *
- * Builder defaults must come from here so scopes stay a finite, reviewable set
+ * Builder defaults must come from here so scopes stay a finite, reviewable set.
  * Dynamic scopes (file lists, tool+path) use
  * `dynamicEvidenceScope` and are marked as such — not free-form prose sprinkled
  * across call sites.
@@ -9,20 +9,14 @@
 
 export const RECOVERY_EVIDENCE_SCOPE = {
   exploreOnlyTurns: "consecutive explore-only turns",
-  shallowLocateTurns: "consecutive shallow text/filename locate turns",
-  floorBrowseTurns: "consecutive floor browse turns",
-  hostCodeLocalization: "host code localization",
-  hostRepoContextMap: "host repo context map",
   rejectedStructuralPattern: "rejected structural pattern",
   alreadyEditedReread: "already-edited files being re-read",
   failedPrecisionEdit: "failed precision edit",
   matchMissStreak: "match_miss / identical-intent replace streak",
-  readThrashInContext: "repeatedly read file already in context",
   guardedWriteRecovery: "guarded write recovery path",
   narratedPlanWithoutTool: "narrated plan without required tool call",
   answerClaimsWithoutEvidence: "answer figures no tool result of this request contains",
   thinkingWithoutAnswer: "prior turn with thinking but no visible answer",
-  currentTargetSlice: "current target slice",
   repeatedToolFailures: "repeated tool/argument failures",
   writesSinceVerify: "writes since the last passing verification",
   currentWorkspaceState: "current workspace state",
@@ -36,11 +30,6 @@ export const RECOVERY_EVIDENCE_SCOPE = {
   openImplementationTodos: "remaining open implementation todos",
   requestedDeliverables: "requested deliverable outputs",
   failingVerificationChecks: "failing verification checks",
-  noMutateWithoutAnswer: "consecutive observe/verify turns without an answer",
-  filesModifiedAndVerified: "filesModifiedThisSession + harnessVerifiedProgress",
-  filesModifiedThisSession: "filesModifiedThisSession",
-  noMutateWithoutWrite: "consecutive observe/verify turns without a workspace write",
-  unresolvedDoneGate: "unresolved strict done-gate blockers",
   outstandingVerification: "outstanding verification requirements",
   skillBuildVerification: "skill build verification",
   failingFinalChecks: "failing final checks",

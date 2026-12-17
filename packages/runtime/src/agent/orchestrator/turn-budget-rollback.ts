@@ -66,31 +66,15 @@ export function callNeverRan(result: RefusalReadableResult | undefined): boolean
 
 /**
  * True when every regular call in the batch was refused by the harness, so
- * nothing the model asked for actually ran.
- *
- * Canonical name for the Class-B invariant ("a batch that never ran must not
- * have moved the budget / failure / work counters"). Prefer this at new call
- * sites; `batchWasFullyRefused` remains as the historical export.
+ * nothing the model asked for actually ran: a batch that never ran must not
+ * have moved the budget / failure / work counters.
  */
 export function didOnlyRefuseAndNeverRun(
   regularCalls: ProviderToolCall[],
   results: Array<RefusalReadableResult | undefined>
 ): boolean {
-  return batchWasFullyRefused(regularCalls, results);
-}
-
-/**
- * True when every regular call in the batch was refused by the harness, so
- * nothing the model asked for actually ran.
- */
-export function batchWasFullyRefused(
-  regularCalls: ProviderToolCall[],
-  results: Array<RefusalReadableResult | undefined>
-): boolean {
   if (regularCalls.length === 0) return false;
-  return regularCalls.every((_call, index) => {
-    return callNeverRan(results[index]);
-  });
+  return regularCalls.every((_call, index) => callNeverRan(results[index]));
 }
 
 /** Roll back a counted turn only for a finite recovery retry. */

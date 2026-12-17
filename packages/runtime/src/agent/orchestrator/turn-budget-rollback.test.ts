@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  batchWasFullyRefused,
   captureBudgets,
   didOnlyRefuseAndNeverRun,
   callNeverRan,
@@ -32,7 +31,7 @@ describe("callNeverRan", () => {
   });
 });
 
-describe("batchWasFullyRefused", () => {
+describe("didOnlyRefuseAndNeverRun", () => {
   const call = (name: string) => ({
     id: name,
     type: "function" as const,
@@ -40,18 +39,18 @@ describe("batchWasFullyRefused", () => {
   });
 
   it("is true only when nothing in the batch ran", () => {
-    expect(batchWasFullyRefused([call("shell_exec")], [REFUSED])).toBe(true);
+    expect(didOnlyRefuseAndNeverRun([call("shell_exec")], [REFUSED])).toBe(true);
   });
 
   it("is false when any call actually executed", () => {
-    expect(batchWasFullyRefused([call("shell_exec"), call("workspace_read")], [REFUSED, {}])).toBe(
-      false
-    );
+    expect(
+      didOnlyRefuseAndNeverRun([call("shell_exec"), call("workspace_read")], [REFUSED, {}])
+    ).toBe(false);
   });
 
   it("is false when a tool's output merely looks like a refusal", () => {
     expect(
-      batchWasFullyRefused(
+      didOnlyRefuseAndNeverRun(
         [call("mcp_srv_fetch")],
         [{ content: SHELL_SEARCH_REFUSAL } as RefusalReadableResult]
       )
@@ -59,7 +58,7 @@ describe("batchWasFullyRefused", () => {
   });
 
   it("is false for an empty batch", () => {
-    expect(batchWasFullyRefused([], [])).toBe(false);
+    expect(didOnlyRefuseAndNeverRun([], [])).toBe(false);
   });
 });
 
@@ -79,18 +78,5 @@ describe("a refused batch does not finance its own bypass", () => {
 
     rollbackDeniedBudgets(loopCtx, entry);
     expect(loopCtx.explore.turns).toBe(7);
-  });
-});
-
-describe("didOnlyRefuseAndNeverRun", () => {
-  const call = (name: string, args = "{}") => ({
-    id: name,
-    type: "function" as const,
-    function: { name, arguments: args }
-  });
-
-  it("aliases batchWasFullyRefused", () => {
-    expect(didOnlyRefuseAndNeverRun([call("shell_exec")], [REFUSED])).toBe(true);
-    expect(didOnlyRefuseAndNeverRun([call("shell_exec")], [{}])).toBe(false);
   });
 });
