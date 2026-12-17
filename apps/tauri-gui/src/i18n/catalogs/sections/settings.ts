@@ -3744,7 +3744,7 @@ export const settings: SectionCatalogs<typeof en> = {
         subtitle: "Quand l’agent demande avant de modifier des fichiers dans ce projet.",
         ask: "Demander avant d’écrire",
         askHelp:
-          "Jamais conserve l’autonomie ; Outils risqués demande pour les outils à risque moyen ou plus ; Chaque écriture demande avant chaque modification d’un fichier du projet. Les documents, fichiers Office et tableaux blancs que l’agent crée pour vous sont générés sans confirmation.",
+          "Jamais conserve l’autonomie ; Outils risqués demande pour les outils à risque moyen ou plus ; Chaque écriture demande avant chaque modification d’un fichier du projet. Les documents, fichiers Office et tableaux blancs que l’agent crée pour vous sont générés sans confirmation.",
         never: "Jamais",
         risky: "Outils risqués",
         every: "Chaque écriture"
@@ -6072,7 +6072,7 @@ export const settings: SectionCatalogs<typeof en> = {
           "このプロジェクトのファイルを変更する前に、エージェントが確認するタイミングです。",
         ask: "書き込み前に確認",
         askHelp:
-          "しない：自律性を保ちます。危険なツール：中リスク以上のツールで確認します。すべての書き込み：プロジェクト内のファイルを変更するたびに確認します。エージェントが作成するドキュメント、Officeファイル、ホワイトボードは確認なしで作られます。",
+          "しない：自律性を保ちます。危険なツール：中リスク以上のツールで確認します。すべての書き込み：プロジェクト内のファイルを変更するたびに確認します。エージェントが作成するドキュメント、Office ファイル、ホワイトボードは確認なしで作られます。",
         never: "しない",
         risky: "危険なツール",
         every: "すべての書き込み"
