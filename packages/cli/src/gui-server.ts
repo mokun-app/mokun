@@ -167,8 +167,15 @@ export async function bootRuntime(
 
   // Run one-time idempotent migrations (non-fatal, fire-and-forget).
   void (async () => {
-    const sessionRoots = listSessions().flatMap((s) => (s.workspaceRoot ? [s.workspaceRoot] : []));
-    await runStartupMigrations({ configDir: ctx.configDir, sessionRoots });
+    // One process walks the known folders: the app's chat runtime.
+    const sessionRoots =
+      ctx.isChatMode && !mode.headless
+        ? listSessions().flatMap((s) => (s.workspaceRoot ? [s.workspaceRoot] : []))
+        : undefined;
+    await runStartupMigrations({
+      configDir: ctx.configDir,
+      ...(sessionRoots ? { sessionRoots } : {})
+    });
   })().catch((e: unknown) => {
     console.error("[gui-server] Startup migrations failed (non-fatal):", e);
   });

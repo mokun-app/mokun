@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
+import { runStartupMigrations } from "./migrations.js";
 import { readMigrationJournal } from "./migrations-journal.js";
 import { LEGACY_FORMATS_MIGRATION_ID, runLegacyFormatsSweep } from "./migrations-legacy-formats.js";
 
@@ -115,5 +116,16 @@ describe("legacy-formats-v1", () => {
     writeJson(plan, { schemaVersion: 1, ...EMPTY_PLAN });
     await runLegacyFormatsSweep(opts);
     expect(readJson(plan).schemaVersion).toBe(1);
+  });
+
+  it("leaves the folders to the process that passes the session roots", async () => {
+    const { configDir, root } = setup();
+    const plan = path.join(root, ".mokun", "workplan.json");
+    writeJson(plan, { schemaVersion: 1, ...EMPTY_PLAN });
+    await runStartupMigrations({ configDir });
+    expect(readJson(plan).schemaVersion).toBe(1);
+    expect(readMigrationJournal(configDir).completed).not.toContain(LEGACY_FORMATS_MIGRATION_ID);
+    await runStartupMigrations({ configDir, sessionRoots: [root] });
+    expect(readMigrationJournal(configDir).completed).toContain(LEGACY_FORMATS_MIGRATION_ID);
   });
 });

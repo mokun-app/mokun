@@ -13,9 +13,11 @@ export type { StartupMigrationOptions };
 
 /**
  * Run the startup migrations that have not completed yet. The provider sweep
- * finishes before this returns its promise; the folder sweep settles with it.
+ * finishes before this returns its promise. The folder sweep walks every known
+ * folder, so only the process that passes the session roots runs it: the app's
+ * chat runtime, not each code runtime starting beside it.
  */
 export async function runStartupMigrations(opts: StartupMigrationOptions): Promise<void> {
   runProviderFlatFieldsSweep(opts);
-  await runLegacyFormatsSweep(opts);
+  if (opts.sessionRoots) await runLegacyFormatsSweep(opts);
 }
