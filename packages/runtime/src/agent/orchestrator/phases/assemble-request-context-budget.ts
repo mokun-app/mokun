@@ -176,14 +176,22 @@ function buildBridgeTurn(
     modelProfile: input.modelProfile,
     tools: input.toolSpecs,
     enableThinking: input.sessionTemplateThinking,
-    reasoningEffort: resolveSessionReasoningEffort({
-      thinkingDemoted: host.submitInput.thinkingDemotedThisSubmit,
-      templateThinking: input.sessionTemplateThinking,
-      reasoningEffort: host.reasoningEffort,
-      disableEffort: host.submitInput.reasoningDisableEffort
-    }),
+    reasoningEffort: sessionReasoningEffortOf(host, input),
     renderLivePrefix,
     abortSignal
+  });
+}
+
+/** The effort the wire carries (stream-turn-provider.ts): the budget estimate must measure the same bytes. */
+function sessionReasoningEffortOf(
+  host: AssembleContextBudgetHost,
+  input: AssembleContextBudgetInput
+): ReturnType<typeof resolveSessionReasoningEffort> {
+  return resolveSessionReasoningEffort({
+    thinkingDemoted: host.submitInput.thinkingDemotedThisSubmit,
+    templateThinking: input.sessionTemplateThinking,
+    reasoningEffort: host.reasoningEffort,
+    disableEffort: host.submitInput.reasoningDisableEffort
   });
 }
 
@@ -304,19 +312,20 @@ function buildWireTarget(
   };
 }
 
-function renderTransportMeasurement(
+export function renderTransportMeasurement(
   host: AssembleContextBudgetHost,
   input: AssembleContextBudgetInput,
   wireTarget: ProviderPayloadTarget,
   messages: ProviderMessage[],
   maxTokens: number
 ): TransportMeasurement {
+  const reasoningEffort = sessionReasoningEffortOf(host, input);
   return renderProviderBudgetRequest({
     model: input.selectedModel,
     messages,
     ...(input.toolSpecs ? { toolSpecs: input.toolSpecs } : {}),
     enableThinking: input.sessionTemplateThinking,
-    ...(host.reasoningEffort ? { reasoningEffort: host.reasoningEffort } : {}),
+    ...(reasoningEffort ? { reasoningEffort } : {}),
     maxTokens,
     target: wireTarget
   });
