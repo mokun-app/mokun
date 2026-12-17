@@ -12,7 +12,7 @@ export const CHAT_PROJECT_HISTORY_SENTINEL = "[MOKUN_CHAT_PROJECT_HISTORY]";
  * Rerank reason of the once-per-submit prepare — the only SPECULATIVE call.
  *
  * Every other reason (`narrated_missing*`, `enable_mcp_server:*`,
- * `tool_failure`, `loop_stall`, `repeated_tool_call`,
+ * `tool_failure`, `loop_stall`,
  * `mcp_circuit_open:*`, …) comes from a caller that hit a concrete capability
  * gap and knowingly pays one re-prefill for it. See the monotonic-growth gate.
  */

@@ -164,13 +164,12 @@ type IdenticalCallLoopHost = RunControlHost &
     | "invokeLoopRecovery"
     | "loopGuard"
     | "maxLoopRecoveries"
-    | "maybeRefreshToolsForContext"
     | "recordRecovery"
     | "registry"
   > &
   SubmitCountersHost<"loopRecoveryCount" | "noteLoopRecovery">;
 
-/** The exact same call again past the abort threshold: refresh the surface, else router-diagnosed recovery. */
+/** The exact same call again past the abort threshold: router-diagnosed recovery. */
 async function recoverIdenticalCallLoop(
   host: IdenticalCallLoopHost,
   tctx: TurnContext,
@@ -178,23 +177,6 @@ async function recoverIdenticalCallLoop(
   rep: RepetitionVerdict
 ): Promise<TurnOutcome> {
   const { role, loopCtx } = tctx;
-  const refreshRecovery = await host.maybeRefreshToolsForContext(
-    "repeated_tool_call",
-    toolCalls.map((tc) => tc.function.name).join(", ")
-  );
-  if (refreshRecovery) {
-    recordGuardRejectionInHistory(
-      host,
-      toolCalls,
-      renderHarnessAnswer({
-        status: "not_run",
-        code: "repeated_call_refreshed",
-        body: "The tool surface was refreshed instead. Pick the tool that actually answers the question."
-      })
-    );
-    host.loopGuard.reset();
-    return retryAfterRecovery(refreshRecovery);
-  }
   const stuckTool = toolCalls.map((tc) => tc.function.name).join(", ");
   const loopRecovery = host.recordRecovery(
     {

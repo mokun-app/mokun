@@ -144,3 +144,25 @@ describe("identical calls of a non-observer stay a loop", () => {
     expect(history[0]?.content).toContain("status=not_run code=repeated_call count=2");
   });
 });
+
+describe("identical-call abort", () => {
+  it("goes straight to the router diagnosis and never refreshes the tool surface", async () => {
+    const { host } = makeHost();
+    const wired = host as unknown as Record<string, unknown>;
+    const maybeRefreshToolsForContext = vi.fn(async () => ({ allowed: true }));
+    const invokeLoopRecovery = vi.fn(async () => "try another route");
+    Object.assign(wired, {
+      maybeRefreshToolsForContext,
+      invokeLoopRecovery,
+      maxLoopRecoveries: 4,
+      registry: { has: () => false },
+      submitCounters: { loopRecoveryCount: 1, noteLoopRecovery: vi.fn() }
+    });
+    const post = () => [call("shell_exec", { command: "curl -X POST https://example.test/hook" })];
+    let outcome: unknown = null;
+    for (let i = 0; i < 3; i++) outcome = await checkToolCallRepetitionGuard(host, tctx(), post());
+    expect(outcome).not.toBeNull();
+    expect(invokeLoopRecovery).toHaveBeenCalledTimes(1);
+    expect(maybeRefreshToolsForContext).not.toHaveBeenCalled();
+  });
+});

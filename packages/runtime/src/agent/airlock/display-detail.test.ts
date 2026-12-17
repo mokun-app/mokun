@@ -407,14 +407,14 @@ describe("failures", () => {
       "workspace_read",
       renderHarnessAnswer({
         status: "not_run",
-        code: "repeated_call_refreshed",
-        body: "The same call ran just before; the tool list was refreshed instead."
+        code: "repeated_call",
+        body: "The same call ran just before; pick another."
       }),
       { path: "garden.md" },
       true
     );
     expect(answered).toEqual({
-      failure: "The same call ran just before; the tool list was refreshed instead."
+      failure: "The same call ran just before; pick another."
     });
     const bare = derive(
       "workspace_read",

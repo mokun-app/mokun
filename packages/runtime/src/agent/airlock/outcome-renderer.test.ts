@@ -19,8 +19,8 @@ describe("renderHarnessAnswer", () => {
   });
 
   it("writes a bare head when there is no body", () => {
-    expect(renderHarnessAnswer({ status: "not_run", code: "repeated_call_refreshed" })).toBe(
-      "[TOOL OUTCOME] status=not_run code=repeated_call_refreshed"
+    expect(renderHarnessAnswer({ status: "not_run", code: "repeated_call" })).toBe(
+      "[TOOL OUTCOME] status=not_run code=repeated_call"
     );
   });
 });

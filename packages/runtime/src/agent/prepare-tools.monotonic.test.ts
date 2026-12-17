@@ -165,34 +165,31 @@ describe("prepareControllerTools — monotonic router surface", () => {
     expect(refreshed.exposedToolNames.length).toBeGreaterThan(first.exposedToolNames.length);
   });
 
-  it.each([
-    "enable_mcp_server:playwright",
-    "tool_failure",
-    "loop_stall",
-    "repeated_tool_call",
-    "mcp_circuit_open:jira"
-  ])("treats %s as demand-driven too, not as speculative growth", async (rerankReason) => {
-    // Matching only the `narrated_missing` prefix silently disabled every other
-    // refresh route from a session's second submit on: `enable_mcp_server`
-    // returned `success: true` while its tools never reached the surface, and
-    // `tool_failure` — the model called a tool that is not in the registry —
-    // could no longer load it back and only burned one of four rerank
-    // recoveries. Only the per-submit `initial` prepare is speculative.
-    const first = await prepareControllerTools({
-      ...baseCtx(),
-      sessionExposedToolNames: NARROW_WARM_SURFACE
-    });
-    const refreshed = await prepareControllerTools({
-      ...baseCtx(),
-      query: "commit everything and push to git",
-      sessionExposedToolNames: first.exposedToolNames,
-      rerankReason
-    });
-    for (const name of first.exposedToolNames) {
-      expect(refreshed.exposedToolNames).toContain(name);
+  it.each(["enable_mcp_server:playwright", "tool_failure", "loop_stall", "mcp_circuit_open:jira"])(
+    "treats %s as demand-driven too, not as speculative growth",
+    async (rerankReason) => {
+      // Matching only the `narrated_missing` prefix silently disabled every other
+      // refresh route from a session's second submit on: `enable_mcp_server`
+      // returned `success: true` while its tools never reached the surface, and
+      // `tool_failure` — the model called a tool that is not in the registry —
+      // could no longer load it back and only burned one of four rerank
+      // recoveries. Only the per-submit `initial` prepare is speculative.
+      const first = await prepareControllerTools({
+        ...baseCtx(),
+        sessionExposedToolNames: NARROW_WARM_SURFACE
+      });
+      const refreshed = await prepareControllerTools({
+        ...baseCtx(),
+        query: "commit everything and push to git",
+        sessionExposedToolNames: first.exposedToolNames,
+        rerankReason
+      });
+      for (const name of first.exposedToolNames) {
+        expect(refreshed.exposedToolNames).toContain(name);
+      }
+      expect(refreshed.exposedToolNames.length).toBeGreaterThan(first.exposedToolNames.length);
     }
-    expect(refreshed.exposedToolNames.length).toBeGreaterThan(first.exposedToolNames.length);
-  });
+  );
 
   it("keeps turn pins callable on a warm speculative follow-up", async () => {
     // Warm speculative prepares do not rank-in new tools, but correctness pins
