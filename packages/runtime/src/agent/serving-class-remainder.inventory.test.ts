@@ -148,17 +148,10 @@ describe("serving-class remainder", () => {
       classes.map((servingClass) => [
         servingClass,
         {
-          fragileBaselineFirstSteer: resolveEffectiveStrictness({
+          fragileBaseline: resolveEffectiveStrictness({
             domain: "guard",
             strictnessClass: "fragile_baseline",
-            servingClass,
-            steerEmissions: 0
-          }),
-          fragileBaselineRepeatedSteer: resolveEffectiveStrictness({
-            domain: "guard",
-            strictnessClass: "fragile_baseline",
-            servingClass,
-            steerEmissions: 5
+            servingClass
           }),
           universal: resolveEffectiveStrictness({
             domain: "guard",
@@ -181,8 +174,7 @@ describe("serving-class remainder", () => {
     );
     expect(matrix).toEqual({
       local_fragile: {
-        fragileBaselineFirstSteer: "steer",
-        fragileBaselineRepeatedSteer: "enforce",
+        fragileBaseline: "steer",
         universal: "enforce",
         evidenceGatedLive: "enforce",
         modelTextHeuristics: true,
@@ -192,8 +184,7 @@ describe("serving-class remainder", () => {
         designSkillsServeChat: false
       },
       local_capable: {
-        fragileBaselineFirstSteer: "off",
-        fragileBaselineRepeatedSteer: "off",
+        fragileBaseline: "off",
         universal: "enforce",
         evidenceGatedLive: "enforce",
         modelTextHeuristics: false,
@@ -203,8 +194,7 @@ describe("serving-class remainder", () => {
         designSkillsServeChat: false
       },
       hosted: {
-        fragileBaselineFirstSteer: "off",
-        fragileBaselineRepeatedSteer: "off",
+        fragileBaseline: "off",
         universal: "enforce",
         evidenceGatedLive: "enforce",
         modelTextHeuristics: false,

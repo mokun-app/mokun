@@ -56,15 +56,12 @@ export class HarnessPolicyEngine {
   private readonly recoverableEvidence = new Map<string, string>();
   /** `[guardId, subject]` keys that already spent their one sticky exit lane. */
   private readonly stickyExitLanesUsed = new Set<string>();
-  private readonly emittedNudges = new Set<string>();
-  /** Steer ladder: steer emissions per guard before local-serving escalation. */
-  private readonly steerEmissions = new Map<string, number>();
   private readonly incidentLog: GuardIncident[] = [];
   private steering: SteeringVerbosity = "verbose";
 
   constructor(private readonly onDecision?: (decision: GuardDecision) => void) {}
 
-  /** Adapt steer/nudge verbosity from ModelRuntimeProfile. */
+  /** Adapt steer verbosity from ModelRuntimeProfile. */
   setSteering(steering: SteeringVerbosity): void {
     this.steering = steering;
   }
@@ -79,12 +76,10 @@ export class HarnessPolicyEngine {
     const key = JSON.stringify([input.guardId, input.subject]);
     const servingClass = input.context?.servingClass ?? "local_fragile";
     const evidence = input.context?.evidence;
-    const steerCount = this.steerEmissions.get(input.guardId) ?? 0;
     const effectiveTier = resolveEffectiveGuardTier({
       definition,
       servingClass,
       ...(evidence ? { evidence } : {}),
-      steerEmissions: steerCount,
       ...(input.strictnessOverride ? { strictnessOverride: input.strictnessOverride } : {})
     });
     if (effectiveTier === null) {
@@ -114,13 +109,6 @@ export class HarnessPolicyEngine {
           kind: "await_authorization",
           request: input.permission ?? { reason: note }
         };
-        break;
-      case "nudge":
-        if (this.emittedNudges.has(key)) verdict = { kind: "pass" };
-        else {
-          this.emittedNudges.add(key);
-          verdict = { kind: "nudge", systemNote: guidanceNote };
-        }
         break;
       case "recoverable_block": {
         if (!input.remedy?.verifiable()) {
@@ -169,10 +157,6 @@ export class HarnessPolicyEngine {
         break;
     }
 
-    if (verdict.kind === "steer" || verdict.kind === "nudge") {
-      this.steerEmissions.set(input.guardId, steerCount + 1);
-    }
-
     if (verdict.kind !== "pass") {
       recordIntervention({ guardId: input.guardId });
     }
@@ -197,8 +181,6 @@ export class HarnessPolicyEngine {
     this.recoverableBlocks.clear();
     this.recoverableEvidence.clear();
     this.stickyExitLanesUsed.clear();
-    this.emittedNudges.clear();
-    this.steerEmissions.clear();
     this.incidentLog.length = 0;
   }
 

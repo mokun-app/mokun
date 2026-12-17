@@ -63,82 +63,17 @@ describe("resolveEffectiveStrictness", () => {
     ).toBe("enforce");
   });
 
-  it("fragile_baseline is off on local_capable regardless of steer history (D4)", () => {
-    for (const steerEmissions of [0, 3, 10]) {
+  it("fragile_baseline steers on fragile and is off on capable and hosted", () => {
+    const expected = { local_fragile: "steer", local_capable: "off", hosted: "off" } as const;
+    for (const [servingClass, strictness] of Object.entries(expected)) {
       expect(
         resolveEffectiveStrictness({
           domain: "guard",
           strictnessClass: "fragile_baseline",
-          servingClass: "local_capable",
-          steerEmissions
-        })
-      ).toBe("off");
-    }
-  });
-
-  it("fragile_baseline steers on fragile until escalation at threshold 2", () => {
-    expect(
-      resolveEffectiveStrictness({
-        domain: "guard",
-        strictnessClass: "fragile_baseline",
-        servingClass: "local_fragile",
-        steerEmissions: 0
-      })
-    ).toBe("steer");
-    expect(
-      resolveEffectiveStrictness({
-        domain: "guard",
-        strictnessClass: "fragile_baseline",
-        servingClass: "local_fragile",
-        steerEmissions: 1
-      })
-    ).toBe("steer");
-    expect(
-      resolveEffectiveStrictness({
-        domain: "guard",
-        strictnessClass: "fragile_baseline",
-        servingClass: "local_fragile",
-        steerEmissions: 2
-      })
-    ).toBe("enforce");
-  });
-
-  it("fragile_baseline matrix: steer-first then enforce per serving class", () => {
-    const cases: Array<{
-      servingClass: "local_fragile" | "local_capable" | "hosted";
-      steerEmissions: number;
-      expected: "enforce" | "steer" | "off";
-    }> = [
-      { servingClass: "local_fragile", steerEmissions: 0, expected: "steer" },
-      { servingClass: "local_fragile", steerEmissions: 2, expected: "enforce" },
-      { servingClass: "local_capable", steerEmissions: 0, expected: "off" },
-      { servingClass: "local_capable", steerEmissions: 3, expected: "off" },
-      { servingClass: "hosted", steerEmissions: 0, expected: "off" },
-      { servingClass: "hosted", steerEmissions: 3, expected: "off" }
-    ];
-    for (const row of cases) {
-      expect(
-        resolveEffectiveStrictness({
-          domain: "guard",
-          strictnessClass: "fragile_baseline",
-          servingClass: row.servingClass,
-          steerEmissions: row.steerEmissions
+          servingClass: servingClass as keyof typeof expected
         }),
-        `${row.servingClass}@${row.steerEmissions}`
-      ).toBe(row.expected);
-    }
-  });
-
-  it("hosted turns fragile_baseline off regardless of steer history", () => {
-    for (const steerEmissions of [0, 3, 10]) {
-      expect(
-        resolveEffectiveStrictness({
-          domain: "guard",
-          strictnessClass: "fragile_baseline",
-          servingClass: "hosted",
-          steerEmissions
-        })
-      ).toBe("off");
+        servingClass
+      ).toBe(strictness);
     }
   });
 });
@@ -315,7 +250,7 @@ describe("resolveEffectiveGuardTier", () => {
     ).toBeNull();
   });
 
-  it("demotes a fragile recoverable_block to steer on fragile before escalation, off on capable", () => {
+  it("demotes a fragile recoverable_block to steer on fragile and off on capable", () => {
     const definition = {
       ...DEFAULT_GUARD_REGISTRY.get("workspace_create_existing")!,
       strictnessClass: "fragile_baseline" as const
@@ -323,15 +258,13 @@ describe("resolveEffectiveGuardTier", () => {
     expect(
       resolveEffectiveGuardTier({
         definition,
-        servingClass: "local_fragile",
-        steerEmissions: 0
+        servingClass: "local_fragile"
       })
     ).toBe("steer");
     expect(
       resolveEffectiveGuardTier({
         definition,
-        servingClass: "local_capable",
-        steerEmissions: 0
+        servingClass: "local_capable"
       })
     ).toBeNull();
   });
@@ -398,7 +331,7 @@ describe("resolveEffectiveGuardTier", () => {
     }
   });
 
-  it("still escalates a remedied fragile recoverable_block guard after repeated steers", () => {
+  it("keeps a remedied fragile recoverable_block guard steering however often it fires", () => {
     DEFAULT_GUARD_REGISTRY.set("test_fragile_block", {
       id: "test_fragile_block",
       tier: "recoverable_block",
@@ -410,7 +343,7 @@ describe("resolveEffectiveGuardTier", () => {
     try {
       const engine = new HarnessPolicyEngine();
       const verdicts = Array.from(
-        { length: 4 },
+        { length: 6 },
         () =>
           engine.evaluate({
             guardId: "test_fragile_block",
@@ -420,7 +353,7 @@ describe("resolveEffectiveGuardTier", () => {
             context: { servingClass: "local_fragile" }
           }).verdict.kind
       );
-      expect(verdicts).toEqual(["steer", "steer", "recoverable_block", "recoverable_block"]);
+      expect(new Set(verdicts)).toEqual(new Set(["steer"]));
     } finally {
       DEFAULT_GUARD_REGISTRY.delete("test_fragile_block");
     }

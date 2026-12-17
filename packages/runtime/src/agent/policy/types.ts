@@ -1,4 +1,4 @@
-export type GuardTier = "steer" | "nudge" | "recoverable_block" | "await_authorization" | "deny";
+export type GuardTier = "steer" | "recoverable_block" | "await_authorization" | "deny";
 
 /** How a guard adapts to serving class (see harness-strictness.ts). */
 export type StrictnessClass = "universal" | "evidence_gated" | "fragile_baseline";
@@ -25,7 +25,6 @@ export interface PermissionRequest {
 export type GuardVerdict =
   | { kind: "pass" }
   | { kind: "steer"; note: string }
-  | { kind: "nudge"; systemNote: string }
   | { kind: "recoverable_block"; reason: string; remedy: GuardRemedy }
   | { kind: "await_authorization"; request: PermissionRequest }
   | { kind: "deny"; reason: string };

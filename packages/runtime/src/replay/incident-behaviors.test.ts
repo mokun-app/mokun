@@ -14,7 +14,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MemoryService } from "../memory/memory-service.js";
 import { projectToolCallTransitions } from "../agent/tool-call-record.js";
 import { HarnessPolicyEngine } from "../agent/policy/policy-engine.js";
-import { DEFAULT_GUARD_REGISTRY } from "../agent/policy/guard-registry.js";
 import { EvidenceLedger } from "../agent/evidence/evidence-ledger.js";
 import { recordVerificationEvidence } from "../agent/evidence/verification-evidence.js";
 import { createQaGateState } from "../agent/qa-gate.js";
@@ -128,30 +127,7 @@ describe("incident behaviors — 08 missing-import-shipped-done", () => {
   });
 });
 
-describe("incident behaviors — 11 guard-nudge-spam", () => {
-  it("nudges fire once per (guardId, subject) (L4/§5.4)", () => {
-    // No production guard is nudge-tier today; register one to pin the tier's contract.
-    DEFAULT_GUARD_REGISTRY.set("test_nudge", {
-      id: "test_nudge",
-      tier: "nudge",
-      strictnessClass: "fragile_baseline",
-      evidence: { kind: "incident", note: "test fixture" },
-      description: "test nudge"
-    });
-    try {
-      const engine = new HarnessPolicyEngine();
-      const nudge = {
-        guardId: "test_nudge",
-        subject: "src/app.ts",
-        refusal: { code: "test_guard", body: "check impact" }
-      };
-      expect(engine.evaluate(nudge).verdict.kind).toBe("nudge");
-      expect(engine.evaluate(nudge).verdict.kind).toBe("pass");
-    } finally {
-      DEFAULT_GUARD_REGISTRY.delete("test_nudge");
-    }
-  });
-
+describe("incident behaviors — 11 guard-spam", () => {
   it("keeps a sticky recoverable block hard on repeat, with no incident", () => {
     const engine = new HarnessPolicyEngine();
     const block = {

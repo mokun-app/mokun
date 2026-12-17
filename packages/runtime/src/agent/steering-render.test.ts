@@ -108,11 +108,9 @@ describe("refusal rendering", () => {
         "[BLOCKED: outside_workspace] Write inside the project."
       );
     }
-    for (const kind of ["steer", "nudge"] as const) {
-      expect(renderRefusalForVerdict(kind, refusal)).toBe(
-        "[GUIDANCE: outside_workspace] Write inside the project."
-      );
-    }
+    expect(renderRefusalForVerdict("steer", refusal)).toBe(
+      "[GUIDANCE: outside_workspace] Write inside the project."
+    );
   });
 
   it("classifies every refusal family a call site hands over as blocked", () => {

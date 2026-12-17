@@ -107,11 +107,9 @@ function traceGuardDecision(
     ...(decision.incident ? { incident: decision.incident.reason } : {}),
     ...(decision.verdict.kind === "steer"
       ? { reason: decision.verdict.note }
-      : decision.verdict.kind === "nudge"
-        ? { reason: decision.verdict.systemNote }
-        : decision.verdict.kind === "recoverable_block" || decision.verdict.kind === "deny"
-          ? { reason: decision.verdict.reason }
-          : {}),
+      : decision.verdict.kind === "recoverable_block" || decision.verdict.kind === "deny"
+        ? { reason: decision.verdict.reason }
+        : {}),
     ...stampPolicyDecisionHarness(loopCtx)
   });
 }

@@ -1,31 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { HarnessPolicyEngine } from "./policy-engine.js";
 import { DEFAULT_GUARD_REGISTRY } from "./guard-registry.js";
-import type { GuardEvaluationInput } from "./policy-engine.js";
-
-/** Fragile steer-first ladder: burn two steers before recoverable_block arms. */
-function escalateToRecoverableBlock(engine: HarnessPolicyEngine, input: GuardEvaluationInput) {
-  expect(engine.evaluate(input).verdict.kind).toBe("steer");
-  expect(engine.evaluate(input).verdict.kind).toBe("steer");
-  return engine.evaluate(input);
-}
-
-/** The registry currently ships no nudge-tier guard; tests register one to exercise the tier. */
-function withTestNudgeGuard<T>(fn: () => T): T {
-  DEFAULT_GUARD_REGISTRY.set("test_nudge", {
-    id: "test_nudge",
-    tier: "nudge",
-    strictnessClass: "fragile_baseline",
-    evidence: { kind: "incident", note: "test fixture" },
-    description: "test nudge"
-  });
-  try {
-    return fn();
-  } finally {
-    DEFAULT_GUARD_REGISTRY.delete("test_nudge");
-  }
-}
 
 /** Ids these tests exercise as steer-tier fragile-baseline guards; the shipped registry does not carry them. */
 const STEER_FIXTURE_IDS = ["slice_scope", "greenfield_bootstrap"] as const;
@@ -58,38 +34,26 @@ describe("HarnessPolicyEngine", () => {
     ).toBe("steer");
   });
 
-  it("renders a steer or nudge verdict as guidance from the typed refusal", () =>
-    withTestNudgeGuard(() => {
-      const engine = new HarnessPolicyEngine();
-      const steer = engine.evaluate({
-        guardId: "modified_read_loop",
-        subject: "src/new.ts",
-        refusal: { code: "project_map", body: "plan the path first" },
-        context: { servingClass: "local_fragile" }
-      });
-      const nudge = engine.evaluate({
-        guardId: "test_nudge",
-        subject: "Foo",
-        refusal: { code: "impact", body: "inspect downstream callers" }
-      });
-      expect(steer.verdict.kind).toBe("steer");
-      if (steer.verdict.kind === "steer") {
-        expect(steer.verdict.note).toBe("[GUIDANCE: project_map] plan the path first");
-        expect(steer.verdict.note).not.toContain("[BLOCKED:");
-      }
-      expect(nudge.verdict.kind).toBe("nudge");
-      if (nudge.verdict.kind === "nudge") {
-        expect(nudge.verdict.systemNote).toBe("[GUIDANCE: impact] inspect downstream callers");
-        expect(nudge.verdict.systemNote).not.toContain("[BLOCKED:");
-      }
-    }));
+  it("renders a steer verdict as guidance from the typed refusal", () => {
+    const steer = new HarnessPolicyEngine().evaluate({
+      guardId: "modified_read_loop",
+      subject: "src/new.ts",
+      refusal: { code: "project_map", body: "plan the path first" },
+      context: { servingClass: "local_fragile" }
+    });
+    expect(steer.verdict.kind).toBe("steer");
+    if (steer.verdict.kind === "steer") {
+      expect(steer.verdict.note).toBe("[GUIDANCE: project_map] plan the path first");
+      expect(steer.verdict.note).not.toContain("[BLOCKED:");
+    }
+  });
 
   it("stickyRecoverable never demotes when set on a guard", () => {
     DEFAULT_GUARD_REGISTRY.set("test_sticky_block", {
       id: "test_sticky_block",
       tier: "recoverable_block",
       stickyRecoverable: true,
-      strictnessClass: "fragile_baseline",
+      strictnessClass: "universal",
       evidence: { kind: "incident", note: "test fixture" },
       description: "test sticky"
     });
@@ -101,7 +65,7 @@ describe("HarnessPolicyEngine", () => {
         refusal: { code: "test_guard", body: "sticky test" },
         remedy: { description: "retry", verifiable: () => true }
       };
-      expect(escalateToRecoverableBlock(engine, input).verdict.kind).toBe("recoverable_block");
+      expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
       expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
       expect(engine.incidents()).toEqual([]);
     } finally {
@@ -115,7 +79,7 @@ describe("HarnessPolicyEngine", () => {
     DEFAULT_GUARD_REGISTRY.set("test_demote_block", {
       id: "test_demote_block",
       tier: "recoverable_block",
-      strictnessClass: "fragile_baseline",
+      strictnessClass: "universal",
       evidence: { kind: "incident", note: "test fixture" },
       description: "test demote"
     });
@@ -126,7 +90,7 @@ describe("HarnessPolicyEngine", () => {
         refusal: { code: "test_guard", body: "read with anchors first" },
         remedy: { description: "anchored read", verifiable: () => true }
       };
-      expect(escalateToRecoverableBlock(engine, input).verdict.kind).toBe("recoverable_block");
+      expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
       expect(engine.evaluate(input).verdict.kind).toBe("steer");
       expect(engine.incidents()).toEqual([
         expect.objectContaining({ reason: "repeated_recoverable_block" })
@@ -142,7 +106,7 @@ describe("HarnessPolicyEngine", () => {
       id: "test_sticky_block",
       tier: "recoverable_block",
       stickyRecoverable: true,
-      strictnessClass: "fragile_baseline",
+      strictnessClass: "universal",
       evidence: { kind: "incident", note: "test fixture" },
       description: "test sticky"
     });
@@ -153,7 +117,7 @@ describe("HarnessPolicyEngine", () => {
         refusal: { code: "test_guard", body: "refused" },
         remedy: { description: "read first", verifiable: () => true }
       };
-      expect(escalateToRecoverableBlock(engine, input).verdict.kind).toBe("recoverable_block");
+      expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
       expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
       expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
       expect(engine.incidents()).toEqual([]);
@@ -178,7 +142,7 @@ describe("HarnessPolicyEngine", () => {
     DEFAULT_GUARD_REGISTRY.set("test_demote_block", {
       id: "test_demote_block",
       tier: "recoverable_block",
-      strictnessClass: "fragile_baseline",
+      strictnessClass: "universal",
       evidence: { kind: "incident", note: "test fixture" },
       description: "test demote"
     });
@@ -191,7 +155,7 @@ describe("HarnessPolicyEngine", () => {
         evidenceKey: "unverified",
         remedy: { description: "verify", verifiable: () => true }
       };
-      expect(escalateToRecoverableBlock(engine, first).verdict.kind).toBe("recoverable_block");
+      expect(engine.evaluate(first).verdict.kind).toBe("recoverable_block");
       expect(engine.evaluate({ ...first, evidenceKey: "stale-screenshot" }).verdict.kind).toBe(
         "recoverable_block"
       );
@@ -234,27 +198,6 @@ describe("HarnessPolicyEngine", () => {
       reason: "[BLOCKED: skill_package_scope] The package is read-only."
     });
   });
-
-  it("deduplicates nudges by guard and subject", () =>
-    withTestNudgeGuard(() => {
-      const sink = vi.fn();
-      const engine = new HarnessPolicyEngine(sink);
-      expect(
-        engine.evaluate({
-          guardId: "test_nudge",
-          subject: "Foo",
-          refusal: { code: "test_guard", body: "inspect impact" }
-        }).verdict.kind
-      ).toBe("nudge");
-      expect(
-        engine.evaluate({
-          guardId: "test_nudge",
-          subject: "Foo",
-          refusal: { code: "test_guard", body: "inspect impact" }
-        }).verdict.kind
-      ).toBe("pass");
-      expect(sink).toHaveBeenCalledTimes(2);
-    }));
 
   it("shortens steer notes when steering is minimal (L9)", () => {
     const engine = new HarnessPolicyEngine();

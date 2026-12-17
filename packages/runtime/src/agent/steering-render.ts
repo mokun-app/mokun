@@ -102,15 +102,15 @@ export function renderBlockedRefusal(refusal: PolicyRefusal): string {
   return renderRefusal("blocked", refusal);
 }
 
-/** Verdicts that stop the call speak as a refusal; steer and nudge let it run. */
+/** Verdicts that stop the call speak as a refusal; steer lets it run. */
 export function renderRefusalForVerdict(
   kind: GuardVerdict["kind"],
   refusal: PolicyRefusal
 ): string {
-  return renderRefusal(kind === "steer" || kind === "nudge" ? "guidance" : "blocked", refusal);
+  return renderRefusal(kind === "steer" ? "guidance" : "blocked", refusal);
 }
 
-/** Soft cap for a minimal steer / nudge note (chars). */
+/** Soft cap for a minimal steer note (chars). */
 export const MINIMAL_STEER_CHARS = 160;
 
 /**

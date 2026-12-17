@@ -55,11 +55,11 @@ export interface GuardMeta {
  * | Universal deny (path/sandbox/secret) | block | block + record | block |
  * | Permission / await_authorization | defer | defer + record | defer |
  * | recoverable_block | block | record; allow | no intervention |
- * | steer / nudge | emit; allow | record; allow | no intervention |
+ * | steer | emit; allow | record; allow | no intervention |
  *
  * `await_authorization` is never treated as allow.
  */
-export type GuardPolicyAction = "allow" | "block" | "steer" | "nudge" | "await_authorization";
+export type GuardPolicyAction = "allow" | "block" | "steer" | "await_authorization";
 
 function isUniversalSafetyGuard(guardId: string): boolean {
   const definition = getGuardDefinition(guardId);
@@ -88,7 +88,6 @@ export function resolveGuardPolicyAction(input: {
   if (verdict.kind === "deny") return "block";
   if (safety) return "block";
   if (verdict.kind === "steer") return "steer";
-  if (verdict.kind === "nudge") return "nudge";
   return "block";
 }
 
@@ -129,8 +128,6 @@ function verdictShapeForTier(tier: GuardTier): GuardVerdict {
       return { kind: "deny", reason: "" };
     case "await_authorization":
       return { kind: "await_authorization", request: { reason: "" } };
-    case "nudge":
-      return { kind: "nudge", systemNote: "" };
     case "steer":
       return { kind: "steer", note: "" };
     case "recoverable_block":
@@ -199,10 +196,6 @@ export function applyPolicyGuard(input: {
         : {})
     });
     sink.addSteerNote?.(toolCall.id, steerNote);
-    return false;
-  }
-  if (action === "nudge" && verdict && verdict.kind === "nudge") {
-    sink.addSystemMessage(verdict.systemNote, { channel: "history" });
     return false;
   }
   if (action === "allow") return false;

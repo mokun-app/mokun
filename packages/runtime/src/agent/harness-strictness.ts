@@ -41,11 +41,7 @@ export interface ResolveEffectiveStrictnessInput {
   strictnessClass: StrictnessClass;
   servingClass: ServingClass;
   evidenceLive?: boolean;
-  /** Repeat steer emissions for the steer ladder (local serving classes only). */
-  steerEmissions?: number;
 }
-
-const FRAGILE_STEER_ESCALATION_THRESHOLD = 2;
 
 /** Evidence keys for `evidence_gated` guards — one resolver, not per-guard forks. */
 export function isGuardEvidenceLive(
@@ -112,11 +108,8 @@ export function resolveEffectiveStrictness(
   if (input.strictnessClass === "evidence_gated") {
     return input.evidenceLive === true ? "enforce" : "off";
   }
-  // fragile_baseline — steer-first for local serving; escalate on repeat steers.
-  if (input.servingClass === "local_fragile") {
-    const escalated = (input.steerEmissions ?? 0) >= FRAGILE_STEER_ESCALATION_THRESHOLD;
-    return escalated ? "enforce" : "steer";
-  }
+  // fragile_baseline — steer-only for fragile local serving.
+  if (input.servingClass === "local_fragile") return "steer";
   // Capable and hosted models never run model-weakness heuristics
   //: safety, evidence and budgets stay; steering the
   // model's exploration or wording is a fragile-local contract.
@@ -203,7 +196,6 @@ export interface ResolveEffectiveGuardTierInput {
   definition: GuardDefinition;
   servingClass: ServingClass;
   evidence?: GuardEvidenceContext;
-  steerEmissions?: number;
   strictnessOverride?: import("./policy/types.js").StrictnessClass;
 }
 
@@ -238,15 +230,11 @@ function resolveStrictnessGuardTier(input: ResolveEffectiveGuardTierInput): Guar
     domain: "guard",
     strictnessClass: strictness,
     servingClass: input.servingClass,
-    evidenceLive,
-    ...(input.steerEmissions !== undefined ? { steerEmissions: input.steerEmissions } : {})
+    evidenceLive
   });
 
   if (effective === "off") return null;
 
-  // Escalation enforces the CONFIGURED tier; it never promotes a steer guard to
-  // a block. A steer guard carries no remedy, so a promoted block could only
-  // demote back to steer as an `unverifiable_remedy` incident.
   const configured = input.definition.tier;
   if (effective === "enforce") return configured;
 
@@ -441,7 +429,7 @@ export function buildSubAgentGuardEvidence(input: {
   };
 }
 
-/** Steer/nudge guards do not hard-block tool execution. */
+/** Steer guards do not hard-block tool execution. */
 export function guardTierBlocksToolExecution(tier: GuardTier | null): boolean {
   if (tier === null) return false;
   return tier === "deny" || tier === "recoverable_block" || tier === "await_authorization";

@@ -76,7 +76,6 @@ export function applyPolicyDecisionToObservability(
       next.verdictsAllow += 1;
       break;
     case "steer":
-    case "nudge":
       next.verdictsSteer += 1;
       break;
     case "recoverable_block":
