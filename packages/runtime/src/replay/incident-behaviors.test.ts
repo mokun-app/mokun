@@ -230,15 +230,3 @@ describe("incident behaviors — 13 failed-verify-never-replanned", () => {
     expect(replanned).not.toContain("workspace_verify_project");
   });
 });
-
-describe("incident behaviors — 14 acceptance-contract-merges-forever", () => {
-  it("nothing derives or merges acceptance criteria from user text any more (§6.4)", async () => {
-    // The class is closed by subtraction: the contract file is a legacy read
-    // (workplan migration + candidate verifier); no submit writes or merges it.
-    const contractModule = await import("../agent/acceptance-contract.js");
-    expect(Object.keys(contractModule).sort()).toEqual([
-      "ACCEPTANCE_CONTRACT_REL",
-      "loadAcceptanceContract"
-    ]);
-  });
-});

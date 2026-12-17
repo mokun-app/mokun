@@ -104,6 +104,21 @@ describe("EvidenceLedger", () => {
     }
   });
 
+  it("refuses a ledger stored under the retired envelope and leaves it as it is", async () => {
+    const root = await makeTempDir("mokun-evidence-retired-");
+    try {
+      await mkdir(path.join(root, ".mokun"));
+      const file = path.join(root, ".mokun/evidence-ledger.json");
+      const original = JSON.stringify({ schemaVersion: 1, records: [] });
+      await writeFile(file, original);
+      const store = new WorkspaceEvidenceStore(root);
+      await expect(store.loadInto(new EvidenceLedger())).rejects.toThrow(/unsupported-legacy/);
+      expect(await readFile(file, "utf8")).toBe(original);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("persists reusable evidence while retaining its identity", async () => {
     const root = await makeTempDir("mokun-evidence-");
     await writeFile(path.join(root, "app.ts"), "export const version = 1;\n");

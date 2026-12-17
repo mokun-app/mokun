@@ -4,38 +4,13 @@ import { finishSubAgentRun } from "./presentation/sub-agent-run.js";
 import type { SubAgentRunPresentation } from "./presentation/types.js";
 import type { SessionData } from "./theme.js";
 import type { StoreMessage } from "./agent-store.js";
-import { assignTodoIds, type TodoItem, type TodoStatus } from "./todo.js";
+import type { TodoItem } from "./todo.js";
 import { normalizeTodoListInput, TodoListInputError } from "../tools/todo-list-input.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { buildCompactionDigest } from "./presentation/compaction-digest.js";
 import { settleRestoredCheckpoint, type CompactionCheckpoint } from "./compaction-checkpoint.js";
 import { compactionRowFields } from "./agent-store-compaction-reducers.js";
-
-/** Read-only migration for markdown session todos — not a live write path. */
-function migrateLegacyTodoMarkdown(
-  markdown: string,
-  previous: readonly TodoItem[] = []
-): TodoItem[] {
-  const drafts: Array<{ content: string; status: TodoStatus }> = [];
-  for (const line of markdown.replace(/\r\n|\n|\r/g, "\n").split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    const match = trimmed.match(/^(?:(?:[-*]|\d+[.)])\s*)?\[([ xX\-~])\]\s*(.+)$/);
-    if (!match?.[2]) continue;
-    const statusChar = match[1]!.toLowerCase();
-    const status: TodoStatus =
-      statusChar === "x"
-        ? "completed"
-        : statusChar === "-"
-          ? "in_progress"
-          : statusChar === "~"
-            ? "cancelled"
-            : "pending";
-    drafts.push({ content: match[2].trim(), status });
-  }
-  return assignTodoIds(previous, drafts);
-}
 
 export function parseTodosFromRaw(
   value: unknown,
@@ -46,9 +21,8 @@ export function parseTodosFromRaw(
   try {
     return normalizeTodoListInput(value, previous, options);
   } catch (err) {
-    if (err instanceof TodoListInputError && typeof value === "string") {
-      return migrateLegacyTodoMarkdown(value, previous);
-    }
+    // A markdown checklist string is no stored shape any more: it restores no todos.
+    if (err instanceof TodoListInputError && typeof value === "string") return [];
     throw err;
   }
 }

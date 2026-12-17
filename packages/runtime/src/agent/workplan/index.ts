@@ -7,11 +7,7 @@ export {
   upsertWorkplanEpoch
 } from "./store.js";
 export type { LoadWorkplanOutcome } from "./store.js";
-export {
-  ensureWorkplanForSubmit,
-  migrateLegacyWorkplan,
-  retireLegacyPlanFiles
-} from "./migrate.js";
+export { ensureWorkplanForSubmit } from "./migrate.js";
 export { formatWorkplanPrompt, workplanStepProgress } from "./render.js";
 export type { WorkplanStepProgress } from "./render.js";
 export {

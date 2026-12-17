@@ -98,11 +98,8 @@ describe("session-restore", () => {
     ]);
   });
 
-  it("parseTodosFromRaw accepts markdown strings", () => {
-    const todos = parseTodosFromRaw("- [ ] First\n- [x] Done");
-    expect(todos).toHaveLength(2);
-    expect(todos[0]?.status).toBe("pending");
-    expect(todos[1]?.status).toBe("completed");
+  it("parseTodosFromRaw restores no todos from a markdown string", () => {
+    expect(parseTodosFromRaw("- [ ] First\n- [x] Done")).toEqual([]);
   });
 
   it("restoreTodosFromSession prefers saved session todos", () => {
@@ -228,18 +225,9 @@ describe("session-restore", () => {
     ]);
   });
 
-  it("restore migration matrix: legacy markdown session todos", () => {
-    const session = {
-      messages: [],
-      todos: "- [-] Old markdown step\n- [ ] Next"
-    } as unknown as SessionData;
-    const todos = restoreTodosFromSession(session, []);
-    expect(todos).toHaveLength(2);
-    expect(todos[0]).toMatchObject({ content: "Old markdown step", status: "in_progress" });
-    expect(todos[1]).toMatchObject({ content: "Next", status: "pending" });
-  });
-
-  it("restore migration matrix: markdown-era tool args without kind", () => {
+  it("restores no todos from markdown session todos or markdown tool arguments", () => {
+    const stored = { messages: [], todos: "- [-] Old markdown step\n- [ ] Next" };
+    expect(restoreTodosFromSession(stored as unknown as SessionData, [])).toEqual([]);
     const restored: StoreMessage[] = [
       {
         id: "m1",
@@ -253,19 +241,15 @@ describe("session-restore", () => {
             type: "function",
             function: {
               name: "update_todo_list",
-              arguments: JSON.stringify({
-                todos: "- [x] Done via markdown\n- [~] Dropped"
-              })
+              arguments: JSON.stringify({ todos: "- [x] Done via markdown\n- [~] Dropped" })
             }
           }
         ]
       }
     ];
-    const todos = restoreTodosFromSession({ messages: [] } as unknown as SessionData, restored);
-    expect(todos).toHaveLength(2);
-    expect(todos[0]).toMatchObject({ content: "Done via markdown", status: "completed" });
-    expect(todos[1]).toMatchObject({ content: "Dropped", status: "cancelled" });
-    expect(todos.every((t) => t.kind === undefined)).toBe(true);
+    expect(restoreTodosFromSession({ messages: [] } as unknown as SessionData, restored)).toEqual(
+      []
+    );
   });
 
   it("restore migration matrix: unknown status becomes pending", () => {

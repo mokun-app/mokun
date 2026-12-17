@@ -3,7 +3,6 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { loadAcceptanceContract } from "../../agent/acceptance-contract.js";
 import { loadCommandFiles } from "../../agent/command-files.js";
 import { loadContractMap } from "../../agent/contracts/store.js";
 import { loadProjectMap } from "../../agent/project-map/project-map-store.js";
@@ -56,13 +55,11 @@ describe("host loaders of .mokun files refuse planted links", () => {
     const { root } = plantedWorkspace({
       ".mokun/contract-map.json": JSON.stringify({ version: 1, symbols: [], bindings: [] }),
       ".mokun/project-map.json": JSON.stringify({ version: 1, entries: [], conventions: {} }),
-      ".mokun/acceptance-contract.json": JSON.stringify({ version: 1, criteria: [] }),
       ".mokun/stack-bootstrap.json": JSON.stringify({ version: 1, stack: "x", family: "y" }),
       ".mokun/docs/sources.json": "[]"
     });
     expect(await loadContractMap(root)).toBeNull();
     expect(await loadProjectMap(root)).toBeNull();
-    expect(await loadAcceptanceContract(root)).toBeNull();
     expect(await readBootstrapMarker(root)).toBeNull();
     expect(readHarnessOwnedText(root, ".mokun/docs/sources.json")).toBeNull();
     expect(loadUserDocSources(root)).toEqual([]);

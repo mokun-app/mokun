@@ -1,68 +1,30 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { activeWorkplanEpoch, loadWorkplan, saveWorkplan, upsertWorkplanEpoch } from "./store.js";
-import { ensureWorkplanForSubmit, migrateLegacyWorkplan } from "./migrate.js";
+import { ensureWorkplanForSubmit } from "./migrate.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 /** Single-conversation plan location (the pre-session path). */
 const scopeOf = (workspaceRoot: string) => ({ workspaceRoot, sessionId: "" });
 
-describe("migrateLegacyWorkplan", () => {
-  it("adapts authored legacy plans without carrying their progress flags forward", async () => {
+describe("ensureWorkplanForSubmit", () => {
+  it("opens an epoch from the request and leaves old plan files untouched", async () => {
     const root = await makeTempDir("mokun-workplan-");
     await mkdir(path.join(root, ".mokun"));
-    await writeFile(
-      path.join(root, ".mokun", "implementation-plan.json"),
-      JSON.stringify({
-        version: 1,
-        updatedAt: "2026-01-01T00:00:00.000Z",
-        steps: [{ id: "core", title: "Implement core", status: "completed", note: "old progress" }]
-      })
-    );
-    await writeFile(
-      path.join(root, ".mokun", "slice-plan.json"),
-      JSON.stringify({
-        activeIndex: 0,
-        slices: [
-          {
-            id: "verify",
-            title: "Verify",
-            allowedPatterns: ["src/**"],
-            acceptanceChecks: ["Run workspace_verify_project"],
-            requiredHarnessChecks: ["workspace_verify_project"]
-          }
-        ]
-      })
-    );
-    await writeFile(
-      path.join(root, ".mokun", "project-map.json"),
-      JSON.stringify({
-        version: 1,
-        updatedAt: "2026-01-01T00:00:00.000Z",
-        conventions: { naming: ["Use kebab-case paths"] },
-        entries: [
-          { path: "src/app.ts", status: "planned", role: "app.entry" },
-          { path: "src/old.ts", status: "exists", role: "old" }
-        ]
-      })
-    );
+    const planFile = path.join(root, ".mokun", "slice-plan.json");
+    const body = JSON.stringify({
+      activeIndex: 0,
+      slices: [{ id: "verify", title: "Verify", allowedPatterns: [], acceptanceChecks: [] }]
+    });
+    await writeFile(planFile, body);
     try {
-      const migrated = await migrateLegacyWorkplan(
-        scopeOf(root),
-        "Implement the requested application."
-      );
-      const epoch = activeWorkplanEpoch(migrated)!;
-      expect(epoch.steps.map((step) => step.id)).toEqual(
-        expect.arrayContaining(["core", "verify"])
-      );
-      expect(epoch.steps.find((step) => step.id === "verify")?.requirements[0]?.checkRefs).toEqual([
-        "workspace_verify_project"
-      ]);
-      expect(epoch.layout).toEqual([{ path: "src/app.ts", role: "app.entry" }]);
-      expect(epoch.conventions).toEqual(["Use kebab-case paths"]);
-      expect(epoch).not.toHaveProperty("progress");
+      const workplan = await ensureWorkplanForSubmit(scopeOf(root), "Implement the application.");
+      const epoch = activeWorkplanEpoch(workplan)!;
+      expect(epoch.goal).toBe("Implement the application.");
+      expect(epoch.steps.map((step) => step.id)).not.toContain("verify");
       expect((await loadWorkplan(scopeOf(root)))?.activeEpochId).toBe(epoch.id);
+      expect(await readFile(planFile, "utf8")).toBe(body);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

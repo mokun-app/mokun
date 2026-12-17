@@ -412,7 +412,6 @@ export {
   ensureWorkplanForSubmit,
   formatWorkplanPrompt,
   loadWorkplan,
-  migrateLegacyWorkplan,
   removeSessionTaskState,
   saveWorkplan,
   upsertWorkplanEpoch
