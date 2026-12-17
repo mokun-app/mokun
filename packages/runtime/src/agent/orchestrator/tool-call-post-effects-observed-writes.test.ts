@@ -1,4 +1,8 @@
+import { mkdir, writeFile, access } from "node:fs/promises";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { makeTempDir } from "@mokun/core/test-support";
+import { VANILLA_WEB_STUBS } from "../../tools/stack-bootstrap/scaffold-fingerprint.js";
 
 import { defaultTaskHarnessContext } from "../task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
@@ -65,6 +69,23 @@ describe("collectAndAnnounceWrites observed paths", () => {
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["src/old.ts", "src/new.ts"]);
     expect(loopCtx.filesModifiedThisSession.get("src/old.ts")).toBe("workspace_move");
     expect(loopCtx.filesModifiedThisSession.get("src/new.ts")).toBe("workspace_move");
+  });
+
+  it("leaves a stub stylesheet on disk when another stylesheet is written", async () => {
+    const root = await makeTempDir("mokun-css-write-");
+    await mkdir(path.join(root, "css"), { recursive: true });
+    await writeFile(path.join(root, "css/styles.css"), VANILLA_WEB_STUBS["css/styles.css"]!);
+    const loopCtx = new LoopTurnContext();
+    const { ctx, systemMessages } = makeCtx(loopCtx);
+    (ctx as { workspaceRoot: string }).workspaceRoot = root;
+    await announce(
+      ctx,
+      [call("1", "workspace_create", { path: "css/main.css", content: "body{}" })],
+      ['{"success":true,"path":"css/main.css"}']
+    );
+    await expect(access(path.join(root, "css/styles.css"))).resolves.toBeUndefined();
+    expect(loopCtx.filesModifiedThisSession.has("css/styles.css")).toBe(false);
+    expect(systemMessages.join("\n")).not.toContain("orphan");
   });
 
   it("records every workspace_delete paths[] entry", async () => {

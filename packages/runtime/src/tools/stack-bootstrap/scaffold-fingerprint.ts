@@ -4,7 +4,7 @@
  * clobbering real content. Keep stub bytes identical to the writer.
  */
 
-import { readFile, unlink } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
@@ -61,28 +61,5 @@ export async function isBootstrapStubFile(
   } catch (error) {
     noteSuppressedError("scaffold-fingerprint.isBootstrapStubFile", error, "probe");
     return false;
-  }
-}
-
-/**
- * When `css/main.css` is written, delete leftover bootstrap `css/styles.css`
- * only if it still matches the stub fingerprint. Returns the removed path or null.
- */
-export async function removeOrphanBootstrapStylesheetIfStub(
-  workspaceRoot: string
-): Promise<string | null> {
-  const orphan = "css/styles.css";
-  if (!(await isBootstrapStubFile(workspaceRoot, orphan))) return null;
-  try {
-    await unlink(path.join(workspaceRoot, orphan));
-    return orphan;
-  } catch (error) {
-    noteSuppressedError(
-      "scaffold-fingerprint.removeOrphanBootstrapStylesheetIfStub",
-      error,
-      "best-effort"
-    );
-
-    return null;
   }
 }

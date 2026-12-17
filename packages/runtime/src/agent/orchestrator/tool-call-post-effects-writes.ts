@@ -1,15 +1,13 @@
 /**
  * Write-collection cluster of applyRegularToolPostEffects: gather the
  * successful writes from this batch, then run the immediate write-triggered
- * effects (orphan stylesheet cleanup, stale-write recovery satisfaction,
- * the write-ledger system message, and the
+ * effects (stale-write recovery satisfaction, the write-ledger system message, and the
  * chat-artifact write ledger). Returns the write summary that
  * `tool-call-post-effects-write-verify.ts` needs for the heavier
  * verification pipeline, or `null` when nothing was written.
  */
 
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
-import { removeOrphanBootstrapStylesheetIfStub } from "../../tools/stack-bootstrap/scaffold-fingerprint.js";
 import { isGreenfieldScaffoldPath } from "../../tools/stack-bootstrap/scaffold-guard.js";
 import { isMatchingRecoveryPath } from "./anchor-recovery-policy.js";
 import { isHarnessScratchPath } from "../policy/path-boundary-policy.js";
@@ -242,7 +240,7 @@ function collectSuccessfulWrites(ctx: PostEffectContext): Array<{ path: string; 
 export async function collectAndAnnounceWrites(
   ctx: PostEffectContext
 ): Promise<WriteBatchSummary | null> {
-  const { loopCtx, workspaceRoot, preferredEditFormat, isCodeMode, sink } = ctx;
+  const { loopCtx, preferredEditFormat, isCodeMode, sink } = ctx;
   const successfulWrites = collectSuccessfulWrites(ctx);
   // Before the early return: a batch that only ran tests is still an observation.
   const churn = detectWriteChurn(ctx);
@@ -262,20 +260,6 @@ export async function collectAndAnnounceWrites(
   // a write is exactly what a churning run keeps producing.
   armWriteChurnRecovery(ctx, churn);
 
-  const wroteMainCss = successfulWrites.some(
-    (entry) => entry.path.replace(/\\/g, "/") === "css/main.css"
-  );
-  if (wroteMainCss) {
-    const removed = await removeOrphanBootstrapStylesheetIfStub(workspaceRoot);
-    if (removed) {
-      loopCtx.noteFileWrite(removed, "scaffold_orphan_cleanup");
-      sink.addSystemMessage(
-        `[SCAFFOLD] Removed orphan bootstrap stylesheet \`${removed}\` after \`css/main.css\` was written. ` +
-          `Keep a single CSS entry — update \`index.html\` if it still links the stub path.`,
-        HISTORY_CHANNEL
-      );
-    }
-  }
   if (loopCtx.qaGateState.anchorRecoveryRequired) {
     // The write tool re-checks freshness itself, so a write it accepted on the
     // guarded path is the repair — no harness-side read bookkeeping required.

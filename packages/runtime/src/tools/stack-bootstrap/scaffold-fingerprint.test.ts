@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { mkdir, writeFile, readFile, access } from "node:fs/promises";
-import { constants } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   VANILLA_WEB_STUBS,
   isBootstrapStubContent,
-  isBootstrapStubFile,
-  removeOrphanBootstrapStylesheetIfStub
+  isBootstrapStubFile
 } from "./scaffold-fingerprint.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
@@ -26,21 +24,5 @@ describe("scaffold-fingerprint", () => {
 
     await writeFile(path.join(root, "js/main.js"), "export function boot() {}\n", "utf8");
     expect(await isBootstrapStubFile(root, "js/main.js")).toBe(false);
-  });
-
-  it("removes orphan styles.css only while it is still a stub", async () => {
-    const root = await makeTempDir("mokun-orphan-css-");
-    await mkdir(path.join(root, "css"), { recursive: true });
-    await writeFile(
-      path.join(root, "css/styles.css"),
-      VANILLA_WEB_STUBS["css/styles.css"]!,
-      "utf8"
-    );
-    expect(await removeOrphanBootstrapStylesheetIfStub(root)).toBe("css/styles.css");
-    await expect(access(path.join(root, "css/styles.css"), constants.F_OK)).rejects.toThrow();
-
-    await writeFile(path.join(root, "css/styles.css"), "body { color: red; }\n", "utf8");
-    expect(await removeOrphanBootstrapStylesheetIfStub(root)).toBeNull();
-    expect(await readFile(path.join(root, "css/styles.css"), "utf8")).toContain("color: red");
   });
 });
