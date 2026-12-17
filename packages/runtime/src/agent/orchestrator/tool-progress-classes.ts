@@ -5,9 +5,10 @@
  * classification surface for momentum, turn-efficiency, and momentum signals.
  */
 
-import { toolClosesTurn, toolWritesFiles } from "../../tools/tool-effects.js";
+import { toolCallWritesFiles, toolClosesTurn } from "../../tools/tool-effects.js";
 import { isToolError } from "./tool-executor.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { workplanCallChangesPlan, WORKPLAN_TOOL_NAME } from "../workplan/tool.js";
 
 /**
  * Tools that look at the workspace without changing it — the explore budget
@@ -48,7 +49,7 @@ const RESEARCH_TOOL_NAMES = [
 const SHELL_PROGRESS_TOOL_NAMES = ["shell_exec", "shell_start", "shell_task"] as const;
 
 /** Durable plan updates — silence research-burst, but do not inflate momentum. */
-const PLAN_PROGRESS_TOOL_NAMES = ["update_todo_list", "workplan"] as const;
+const PLAN_PROGRESS_TOOL_NAMES = ["update_todo_list", WORKPLAN_TOOL_NAME] as const;
 
 /** Verify tools arm productive-turn momentum (recovery progress), not efficiency “produced”. */
 const VERIFY_PROGRESS_TOOL_NAMES = ["workspace_verify_project"] as const;
@@ -80,21 +81,47 @@ export function isResearchToolName(name: string): boolean {
   return RESEARCH.has(name);
 }
 
+/** One call as the progress classes read it: the arguments decide a selector frontdoor. */
+interface ProgressCall {
+  id: string;
+  function: { name: string; arguments?: string };
+}
+
 /**
  * Something the user asked for landed (file/artifact/shell/plan). A file or
- * artifact mutation is every `writesFiles` row of the effects registry.
+ * artifact mutation is a call whose effects row resolves to `writesFiles`: a
+ * computing `run_analysis` or a plain `web_fetch` is none, a `workplan` status
+ * read is no plan change.
  * Used by turn-efficiency to silence “research without output”.
  */
-export function countsAsEfficiencyProgress(name: string): boolean {
-  return toolWritesFiles(name) || SHELL_PROGRESS.has(name) || PLAN_PROGRESS.has(name);
+export function countsAsEfficiencyProgress(
+  name: string,
+  argumentsJson: string | undefined
+): boolean {
+  return (
+    toolCallWritesFiles(name, argumentsJson) ||
+    SHELL_PROGRESS.has(name) ||
+    (PLAN_PROGRESS.has(name) && (name !== WORKPLAN_TOOL_NAME || workplanChangesPlan(argumentsJson)))
+  );
+}
+
+function workplanChangesPlan(argumentsJson: string | undefined): boolean {
+  return workplanCallChangesPlan(
+    parseNormalizedToolArguments(argumentsJson ?? "", { toolName: WORKPLAN_TOOL_NAME })
+  );
 }
 
 /**
  * Arms `recentProductiveTurnStreak` / recovery progress.
  * Plan-only updates deliberately do not inflate momentum.
  */
-export function countsAsMomentumProductive(name: string): boolean {
-  return toolWritesFiles(name) || name === "shell_exec" || VERIFY_PROGRESS.has(name);
+export function countsAsMomentumProductive(
+  name: string,
+  argumentsJson: string | undefined
+): boolean {
+  return (
+    toolCallWritesFiles(name, argumentsJson) || name === "shell_exec" || VERIFY_PROGRESS.has(name)
+  );
 }
 
 /**
@@ -106,12 +133,12 @@ export function countsAsMomentumProductive(name: string): boolean {
  * a result row stays productive (nothing contradicted it).
  */
 export function batchCountsAsMomentum(
-  calls: ReadonlyArray<{ id: string; function: { name: string } }>,
+  calls: ReadonlyArray<ProgressCall>,
   results: ReadonlyArray<{ id: string; content?: string }>,
-  counts: (name: string) => boolean = countsAsMomentumProductive
+  counts: (name: string, argumentsJson: string | undefined) => boolean = countsAsMomentumProductive
 ): boolean {
   return calls.some((call) => {
-    if (!counts(call.function.name)) return false;
+    if (!counts(call.function.name, call.function.arguments)) return false;
     const result = results.find((row) => row.id === call.id);
     return !(result && isToolError(result.content ?? "", call.function.name));
   });
@@ -146,13 +173,13 @@ export function batchClosesTurn(
  * the trivial success the failing-batch ceiling exists to see through.
  */
 export function batchMadeWorkspaceProgress(
-  calls: ReadonlyArray<{ id: string; function: { name: string } }>,
+  calls: ReadonlyArray<ProgressCall>,
   results: ReadonlyArray<{ id: string; content?: string }>
 ): boolean {
   return batchCountsAsMomentum(
     calls,
     results,
-    (name) => toolWritesFiles(name) || VERIFY_PROGRESS.has(name)
+    (name, argumentsJson) => toolCallWritesFiles(name, argumentsJson) || VERIFY_PROGRESS.has(name)
   );
 }
 

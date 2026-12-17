@@ -59,6 +59,7 @@ import { setStructuredRunControl, type RunControlHost } from "../run-controls.js
 import { applyTaskBudgetObservation } from "./task-budget-observe.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { batchCountsAsMomentum } from "../tool-progress-classes.js";
+import { callNeverRan } from "../turn-budget-rollback.js";
 import {
   REFUSED_BATCH_BUDGET_KEY,
   REFUSED_BATCH_LIMIT
@@ -253,11 +254,16 @@ function trackBatchMomentum(
 function adviseTurnEfficiency(
   host: RunControlHost,
   loopCtx: TurnContext["loopCtx"],
-  regularCalls: readonly ProviderToolCall[]
+  regularCalls: readonly ProviderToolCall[],
+  results: ToolGuardAndExecuteResult["results"]
 ): void {
   const efficiencyAdvice = observeTurnEfficiency(
     loopCtx.turnEfficiency,
-    regularCalls.map((call) => ({ name: call.function.name, arguments: call.function.arguments })),
+    regularCalls.map((call, index) => ({
+      name: call.function.name,
+      arguments: call.function.arguments,
+      neverRan: callNeverRan(results[index])
+    })),
     {
       loopCtx,
       answerIsDeliverable: answerIsDeliverable(loopCtx.taskHarness, loopCtx.responseMode),
@@ -305,7 +311,7 @@ async function recordBatchAndRunEffects(
   if (recorded.outcome) return { outcome: recorded.outcome };
 
   trackBatchMomentum(loopCtx, regularCalls, guardAndRun.results);
-  adviseTurnEfficiency(host, loopCtx, regularCalls);
+  adviseTurnEfficiency(host, loopCtx, regularCalls, guardAndRun.results);
 
   // Meter only — never returns a halt outcome.
   applyTaskBudgetObservation(host, tctx);

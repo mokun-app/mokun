@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FILE_WRITE_TOOLS } from "../../tools/tool-effects.js";
+import { FILE_WRITE_TOOLS, TOOL_EFFECTS } from "../../tools/tool-effects.js";
 import {
   batchClosesTurn,
   batchCountsAsMomentum,
@@ -48,19 +48,19 @@ describe("tool-progress-classes", () => {
   });
 
   it("treats plan updates as efficiency progress but not momentum", () => {
-    expect(countsAsEfficiencyProgress("update_todo_list")).toBe(true);
-    expect(countsAsMomentumProductive("update_todo_list")).toBe(false);
+    expect(countsAsEfficiencyProgress("update_todo_list", "{}")).toBe(true);
+    expect(countsAsMomentumProductive("update_todo_list", "{}")).toBe(false);
   });
 
   it("treats verify as momentum but not efficiency progress", () => {
-    expect(countsAsMomentumProductive("workspace_verify_project")).toBe(true);
-    expect(countsAsEfficiencyProgress("workspace_verify_project")).toBe(false);
+    expect(countsAsMomentumProductive("workspace_verify_project", "{}")).toBe(true);
+    expect(countsAsEfficiencyProgress("workspace_verify_project", "{}")).toBe(false);
   });
 
   it("counts shell_start as efficiency progress only", () => {
-    expect(countsAsEfficiencyProgress("shell_start")).toBe(true);
-    expect(countsAsMomentumProductive("shell_start")).toBe(false);
-    expect(countsAsMomentumProductive("shell_exec")).toBe(true);
+    expect(countsAsEfficiencyProgress("shell_start", "{}")).toBe(true);
+    expect(countsAsMomentumProductive("shell_start", "{}")).toBe(false);
+    expect(countsAsMomentumProductive("shell_exec", "{}")).toBe(true);
   });
 });
 
@@ -168,11 +168,12 @@ describe("batchClosesTurn", () => {
     expect(batchClosesTurn([call("a", "show_places")], [result("a", ok)])).toBe(false);
   });
 
-  it("counts every writesFiles effects row as a workspace mutation", () => {
+  it("counts every writesFiles effects row without per-call variants as a workspace mutation", () => {
     expect(FILE_WRITE_TOOLS.size).toBeGreaterThan(0);
     for (const name of FILE_WRITE_TOOLS) {
-      expect(countsAsEfficiencyProgress(name), name).toBe(true);
-      expect(countsAsMomentumProductive(name), name).toBe(true);
+      if (TOOL_EFFECTS[name]?.resolveCall) continue;
+      expect(countsAsEfficiencyProgress(name, "{}"), name).toBe(true);
+      expect(countsAsMomentumProductive(name, "{}"), name).toBe(true);
       const calls = [{ id: "c1", function: { name } }];
       expect(batchMadeWorkspaceProgress(calls, [{ id: "c1", content: "{}" }]), name).toBe(true);
     }
@@ -180,9 +181,38 @@ describe("batchClosesTurn", () => {
 
   it("lets an artifact-only turn clear the research-without-output and momentum classes", () => {
     for (const name of ["create_artifact", "update_artifact", "save_project_document"]) {
-      expect(countsAsEfficiencyProgress(name), name).toBe(true);
-      expect(countsAsMomentumProductive(name), name).toBe(true);
+      expect(countsAsEfficiencyProgress(name, "{}"), name).toBe(true);
+      expect(countsAsMomentumProductive(name, "{}"), name).toBe(true);
     }
-    expect(countsAsEfficiencyProgress("web_search")).toBe(false);
+    expect(countsAsEfficiencyProgress("web_search", "{}")).toBe(false);
+  });
+
+  it("reads the call's arguments: a computation or a plain fetch is no file progress", () => {
+    const compute = JSON.stringify({ code: "df['a'].sum()" });
+    const save = JSON.stringify({ code: "df.to_csv('x')", output_file: "out/x.csv" });
+    expect(countsAsEfficiencyProgress("run_analysis", compute)).toBe(false);
+    expect(countsAsMomentumProductive("run_analysis", compute)).toBe(false);
+    expect(countsAsEfficiencyProgress("run_analysis", save)).toBe(true);
+    const plain = JSON.stringify({ url: "https://example.org/a" });
+    const collect = JSON.stringify({ url: "https://example.org/a", mode: "collect" });
+    expect(countsAsEfficiencyProgress("web_fetch", plain)).toBe(false);
+    expect(countsAsEfficiencyProgress("web_fetch", collect)).toBe(true);
+    const calls = [{ id: "a", function: { name: "run_analysis", arguments: compute } }];
+    expect(batchMadeWorkspaceProgress(calls, [result("a", "42")])).toBe(false);
+    expect(batchCountsAsMomentum(calls, [result("a", "42")])).toBe(false);
+  });
+
+  it("counts a workplan call as plan progress only when it changes the plan", () => {
+    expect(countsAsEfficiencyProgress("workplan", JSON.stringify({ action: "status" }))).toBe(
+      false
+    );
+    expect(countsAsEfficiencyProgress("workplan", "{}")).toBe(false);
+    expect(
+      countsAsEfficiencyProgress(
+        "workplan",
+        JSON.stringify({ action: "complete_step", step_id: "s1" })
+      )
+    ).toBe(true);
+    expect(countsAsEfficiencyProgress("update_todo_list", "{}")).toBe(true);
   });
 });

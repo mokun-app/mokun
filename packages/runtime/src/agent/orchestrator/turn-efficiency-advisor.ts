@@ -210,6 +210,8 @@ function resetSingleReadStreak(state: TurnEfficiencyState): void {
 export interface TurnEfficiencyCall {
   name: string;
   arguments?: string;
+  /** The harness refused the call, so nothing ran and nothing landed. */
+  neverRan?: boolean;
 }
 
 /**
@@ -230,7 +232,9 @@ export function observeTurnEfficiency(
     return undefined;
   }
 
-  if (toolNames.some((name) => countsAsEfficiencyProgress(name))) {
+  if (
+    calls.some((call) => !call.neverRan && countsAsEfficiencyProgress(call.name, call.arguments))
+  ) {
     state.producedAnything = true;
   }
 

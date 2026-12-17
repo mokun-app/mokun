@@ -24,6 +24,7 @@ import { extractUiDiff } from "../../../tools/workspace-write/diff-preview.js";
 import { stampPolicyDecisionHarness } from "../policy-decision-stamp.js";
 import { routeHarnessMessage } from "../harness-message-channel.js";
 import { applyPolicySteerSuffix } from "./execute-tools-record-results.js";
+import type { RefusalReadableResult } from "../turn-budget-rollback.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { overlayAdmittedTools, type AdmittedTool } from "../capability-call-admission.js";
 import { bindNestedToolCalls } from "../../nested-tool-calls.js";
@@ -43,7 +44,9 @@ export interface ToolGuardAndExecuteResult {
   batchRejected?: boolean;
   regularCalls: ProviderToolCall[];
   /** Index-aligned with `regularCalls`; a cancelled batch leaves holes for calls that never ran. */
-  results: Array<{ id: string; name: string; content: string; modelContent: string }>;
+  results: Array<
+    { id: string; name: string; content: string; modelContent: string } & RefusalReadableResult
+  >;
   guardSteerNotes: Map<string, string[]>;
 }
 

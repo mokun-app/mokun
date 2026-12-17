@@ -187,6 +187,25 @@ describe("observeTurnEfficiency — outcome-aware batching (Workstream E)", () =
   });
 });
 
+describe("observeTurnEfficiency — what counts as produced", () => {
+  it("ignores a refused write, a workplan status read and a pure computation", () => {
+    const state = createTurnEfficiencyState();
+    observeTurnEfficiency(state, [{ name: "workspace_create", arguments: "{}", neverRan: true }]);
+    observeTurnEfficiency(state, [{ name: "workplan", arguments: '{"action":"status"}' }]);
+    observeTurnEfficiency(state, [{ name: "run_analysis", arguments: '{"code":"1+1"}' }]);
+    expect(state.producedAnything).toBe(false);
+  });
+
+  it("counts a ran write and a plan change", () => {
+    const first = createTurnEfficiencyState();
+    observeTurnEfficiency(first, [{ name: "workspace_create", arguments: "{}" }]);
+    expect(first.producedAnything).toBe(true);
+    const second = createTurnEfficiencyState();
+    observeTurnEfficiency(second, [{ name: "workplan", arguments: '{"action":"add_step"}' }]);
+    expect(second.producedAnything).toBe(true);
+  });
+});
+
 describe("extractReadSubjectsFromToolCalls", () => {
   it("pulls path/query subjects from read-only calls", () => {
     expect(

@@ -31,6 +31,16 @@ import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-er
  */
 export const WORKPLAN_TOOL_NAME = "workplan";
 
+/** The action a call names; no action reads the plan. */
+function workplanAction(args: { action?: unknown }): string {
+  return typeof args.action === "string" ? args.action.trim().toLowerCase() : "status";
+}
+
+/** A `status` call only reads the plan; every other action authors or moves it. */
+export function workplanCallChangesPlan(args: { action?: unknown }): boolean {
+  return workplanAction(args) !== "status";
+}
+
 const STEP_STATUS_MAP: Record<string, WorkplanStep["status"]> = {
   add_step: "pending",
   start_step: "active",
@@ -101,7 +111,7 @@ export async function handleWorkplanToolCall(
   args: WorkplanToolArgs
 ): Promise<string | null> {
   if (name !== WORKPLAN_TOOL_NAME) return null;
-  const action = typeof args.action === "string" ? args.action.trim().toLowerCase() : "status";
+  const action = workplanAction(args);
 
   const loaded = await loadWorkplanForMutation(scope);
   if (!loaded.ok) {
