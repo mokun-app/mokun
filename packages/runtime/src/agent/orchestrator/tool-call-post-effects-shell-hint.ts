@@ -24,6 +24,7 @@ import {
 } from "../../tools/shell-redirect-targets.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { REPO_CONTEXT_MAP_FILE_RE } from "../../tools/workspace-scan-utils.js";
+import { callNeverRan } from "./turn-budget-rollback.js";
 import { resolveEffectiveStrictness } from "../harness-strictness.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
@@ -114,16 +115,23 @@ export function shellRedirectedWorkspacePaths(command: string, workspaceRoot: st
  * path rule is the write boundary's own.
  */
 export function applyShellHarnessPathNote(ctx: PostEffectContext): void {
-  const { regularCalls, sink, workspaceRoot } = ctx;
-  const owned = regularCalls.flatMap((tc) => {
+  const { regularCalls, results, sink, workspaceRoot } = ctx;
+  // The target is read from the command (observed effects drop these paths),
+  // but only for a call that ran and did not exit with a failure verdict; a
+  // background start has not written anything yet.
+  const owned = regularCalls.flatMap((tc, index) => {
     if (tc.function.name !== "shell_exec" && tc.function.name !== "shell_start") return [];
+    const result = results[index];
+    if (callNeverRan(result) || result?.programFailed) return [];
     const command = commandOf(tc.function.arguments);
-    return command ? shellRedirectedWorkspacePaths(command, workspaceRoot) : [];
+    const paths = command ? shellRedirectedWorkspacePaths(command, workspaceRoot) : [];
+    return paths.map((path) => ({ path, started: tc.function.name === "shell_start" }));
   });
-  const hits = owned.filter(isUnsanctionedHarnessPath);
+  const hits = owned.filter((hit) => isUnsanctionedHarnessPath(hit.path));
   if (hits.length === 0) return;
+  const verb = hits.every((hit) => hit.started) ? "writes to" : "wrote";
   const summary =
-    `The shell command wrote ${hits[0]!}${hits.length > 1 ? ` and ${hits.length - 1} more path(s)` : ""} ` +
+    `The shell command ${verb} ${hits[0]!.path}${hits.length > 1 ? ` and ${hits.length - 1} more path(s)` : ""} ` +
     "inside a directory Mokun owns, which file tools will not edit or delete. " +
     "Scratch files belong in this session's own folder below `.mokun/tmp/` (named in the session context; other chats share `.mokun/tmp/`): Mokun clears it when the chat closes, so it needs no `rm`.";
   sink.addStructuredControl(

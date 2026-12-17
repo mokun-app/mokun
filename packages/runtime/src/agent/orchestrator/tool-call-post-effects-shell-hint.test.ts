@@ -107,17 +107,21 @@ describe("applyShellEditHint", () => {
 });
 
 describe("applyShellHarnessPathNote", () => {
-  function run(command: string): string[] {
+  function run(
+    command: string,
+    result: { harnessRefusal?: true; programResult?: true; programFailed?: true } = {},
+    tool = "shell_exec"
+  ): string[] {
     const served: string[] = [];
     const ctx = {
       regularCalls: [
         {
           id: "c1",
           type: "function",
-          function: { name: "shell_exec", arguments: JSON.stringify({ command }) }
+          function: { name: tool, arguments: JSON.stringify({ command }) }
         }
       ],
-      results: [{ id: "c1", name: "shell_exec", content: "(exit 0)" }],
+      results: [{ id: "c1", name: tool, content: "(exit 0)", ...result }],
       workspaceRoot: "/work/proj",
       sink: {
         addSystemMessage: (text: string) => served.push(text),
@@ -134,6 +138,19 @@ describe("applyShellHarnessPathNote", () => {
     expect(served).toHaveLength(1);
     expect(served[0]).toContain(".mokun/debug.py");
     expect(served[0]).toContain(".mokun/tmp/");
+  });
+
+  it("says nothing for a call that never ran or exited with a failure", () => {
+    const command = "echo hi > .mokun/debug.txt";
+    expect(run(command, { harnessRefusal: true })).toHaveLength(0);
+    expect(run(command, { programResult: true, programFailed: true })).toHaveLength(0);
+  });
+
+  it("does not claim a write for a background start", () => {
+    const served = run("echo hi > .mokun/debug.txt", {}, "shell_start");
+    expect(served).toHaveLength(1);
+    expect(served[0]).toContain("writes to .mokun/debug.txt");
+    expect(served[0]).not.toContain("wrote");
   });
 
   it("stays quiet for the scratch zone, project files and settings read-only access", () => {
