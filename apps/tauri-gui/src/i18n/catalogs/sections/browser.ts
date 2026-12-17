@@ -67,8 +67,7 @@ const en = {
     title: "Before and after",
     noBaseline: "There is no earlier picture of this page yet.",
     noPage: "No page is open, or a dialog is waiting on it.",
-    localOnly: "Before and after is compared from {{device}} only.",
-    failed: "The comparison did not work out."
+    localOnly: "Before and after is compared from {{device}} only."
   },
   prompt: {
     passkeyCreateTitle: "This site wants to create a passkey",
@@ -116,8 +115,7 @@ const en = {
     pickArea: "Select an area to attach as an image",
     suggestions: "Address suggestions",
     leaveHint: "Keys go to the page. Press Ctrl+F6 or Shift+Esc to reach the browser controls.",
-    areaCaption: "Drag over the page to select an area · Esc cancels",
-    areaFailed: "The area could not be attached."
+    areaCaption: "Drag over the page to select an area · Esc cancels"
   },
   find: {
     label: "Find in page",
@@ -164,7 +162,6 @@ const en = {
     show: "Open in browser",
     ended: "Ended",
     collapse: "Collapse steps",
-    more: "More actions",
     save: "Save as flow",
     saveTitle: "Save as flow",
     saveHint: "Replays this stretch of browser steps later at no cost. Typed text is not stored.",
@@ -314,8 +311,7 @@ export const browser: SectionCatalogs<typeof en> = {
       title: "Vorher und nachher",
       noBaseline: "Von dieser Seite gibt es noch kein früheres Bild.",
       noPage: "Keine Seite geöffnet, oder ein Dialog wartet darauf.",
-      localOnly: "Vorher/Nachher lässt sich nur von {{device}} aus vergleichen.",
-      failed: "Der Vergleich hat nicht geklappt."
+      localOnly: "Vorher/Nachher lässt sich nur von {{device}} aus vergleichen."
     },
     prompt: {
       passkeyCreateTitle: "Diese Website möchte einen Passkey erstellen",
@@ -365,8 +361,7 @@ export const browser: SectionCatalogs<typeof en> = {
       suggestions: "Adressvorschläge",
       leaveHint:
         "Tasten gehen an die Seite. Mit Strg+F6 oder Umschalt+Esc erreichst du die Browser-Steuerung.",
-      areaCaption: "Ziehe über die Seite, um einen Bereich auszuwählen · Esc bricht ab",
-      areaFailed: "Der Bereich konnte nicht angehängt werden."
+      areaCaption: "Ziehe über die Seite, um einen Bereich auszuwählen · Esc bricht ab"
     },
     find: {
       label: "In Seite suchen",
@@ -413,7 +408,6 @@ export const browser: SectionCatalogs<typeof en> = {
       show: "Im Browser öffnen",
       ended: "Beendet",
       collapse: "Schritte einklappen",
-      more: "Weitere Aktionen",
       save: "Als Ablauf speichern",
       saveTitle: "Als Ablauf speichern",
       saveHint:
@@ -562,8 +556,7 @@ export const browser: SectionCatalogs<typeof en> = {
       title: "Antes y después",
       noBaseline: "Aún no hay una imagen anterior de esta página.",
       noPage: "No hay ninguna página abierta o un cuadro de diálogo está esperando.",
-      localOnly: "El antes y después solo se compara desde {{device}}.",
-      failed: "La comparación no ha funcionado."
+      localOnly: "El antes y después solo se compara desde {{device}}."
     },
     prompt: {
       passkeyCreateTitle: "Este sitio quiere crear una llave de acceso",
@@ -613,8 +606,7 @@ export const browser: SectionCatalogs<typeof en> = {
       suggestions: "Sugerencias de direcciones",
       leaveHint:
         "Las teclas van a la página. Pulsa Ctrl+F6 o Mayús+Esc para llegar a los controles del navegador.",
-      areaCaption: "Arrastra sobre la página para seleccionar un área · Esc cancela",
-      areaFailed: "No se pudo adjuntar el área."
+      areaCaption: "Arrastra sobre la página para seleccionar un área · Esc cancela"
     },
     find: {
       label: "Buscar en la página",
@@ -661,7 +653,6 @@ export const browser: SectionCatalogs<typeof en> = {
       show: "Abrir en el navegador",
       ended: "Terminado",
       collapse: "Contraer pasos",
-      more: "Más acciones",
       save: "Guardar como flujo",
       saveTitle: "Guardar como flujo",
       saveHint:
@@ -816,8 +807,7 @@ export const browser: SectionCatalogs<typeof en> = {
       title: "Avant et après",
       noBaseline: "Il n’existe pas encore d’image antérieure de cette page.",
       noPage: "Aucune page n’est ouverte, ou une boîte de dialogue attend une réponse.",
-      localOnly: "Le comparatif avant/après se fait uniquement depuis {{device}}.",
-      failed: "La comparaison n’a pas abouti."
+      localOnly: "Le comparatif avant/après se fait uniquement depuis {{device}}."
     },
     prompt: {
       passkeyCreateTitle: "Ce site veut créer une clé d’accès",
@@ -867,8 +857,7 @@ export const browser: SectionCatalogs<typeof en> = {
       suggestions: "Suggestions d’adresses",
       leaveHint:
         "Les touches vont à la page. Appuyez sur Ctrl+F6 ou Maj+Échap pour atteindre les commandes du navigateur.",
-      areaCaption: "Faites glisser sur la page pour sélectionner une zone · Échap annule",
-      areaFailed: "La zone n’a pas pu être jointe."
+      areaCaption: "Faites glisser sur la page pour sélectionner une zone · Échap annule"
     },
     find: {
       label: "Rechercher dans la page",
@@ -915,7 +904,6 @@ export const browser: SectionCatalogs<typeof en> = {
       show: "Ouvrir dans le navigateur",
       ended: "Terminé",
       collapse: "Réduire les étapes",
-      more: "Plus d’actions",
       save: "Enregistrer comme parcours",
       saveTitle: "Enregistrer comme parcours",
       saveHint:
@@ -1067,8 +1055,7 @@ export const browser: SectionCatalogs<typeof en> = {
       title: "之前与之后",
       noBaseline: "这个页面还没有更早的图片。",
       noPage: "没有打开的页面，或有对话框在等待处理。",
-      localOnly: "只能在{{device}}上比较前后效果。",
-      failed: "比较没有成功。"
+      localOnly: "只能在{{device}}上比较前后效果。"
     },
     prompt: {
       passkeyCreateTitle: "此网站想要创建通行密钥",
@@ -1115,8 +1102,7 @@ export const browser: SectionCatalogs<typeof en> = {
       pickArea: "选择区域并作为图片附加",
       suggestions: "地址建议",
       leaveHint: "按键会发送到页面。按 Ctrl+F6 或 Shift+Esc 可回到浏览器控件。",
-      areaCaption: "在页面上拖动以选择区域 · 按 Esc 取消",
-      areaFailed: "无法附加该区域。"
+      areaCaption: "在页面上拖动以选择区域 · 按 Esc 取消"
     },
     find: {
       label: "在页面中查找",
@@ -1163,7 +1149,6 @@ export const browser: SectionCatalogs<typeof en> = {
       show: "在浏览器中打开",
       ended: "已结束",
       collapse: "收起步骤",
-      more: "更多操作",
       save: "另存为流程",
       saveTitle: "另存为流程",
       saveHint: "以后可免费重放这些浏览器步骤。输入的文字不会被保存。",
@@ -1305,8 +1290,7 @@ export const browser: SectionCatalogs<typeof en> = {
       title: "変更前と変更後",
       noBaseline: "このページにはまだ以前の画像がありません。",
       noPage: "ページが開かれていないか、ダイアログが応答を待っています。",
-      localOnly: "変更前と変更後の比較は、{{device}}でのみ行えます。",
-      failed: "比較できませんでした。"
+      localOnly: "変更前と変更後の比較は、{{device}}でのみ行えます。"
     },
     prompt: {
       passkeyCreateTitle: "このサイトがパスキーの作成を求めています",
@@ -1355,8 +1339,7 @@ export const browser: SectionCatalogs<typeof en> = {
       suggestions: "アドレスの候補",
       leaveHint:
         "キー入力はページに送られます。Ctrl+F6 または Shift+Esc でブラウザの操作部に移れます。",
-      areaCaption: "ページ上をドラッグして領域を選択・Esc でキャンセル",
-      areaFailed: "領域を添付できませんでした。"
+      areaCaption: "ページ上をドラッグして領域を選択・Esc でキャンセル"
     },
     find: {
       label: "ページ内を検索",
@@ -1403,7 +1386,6 @@ export const browser: SectionCatalogs<typeof en> = {
       show: "ブラウザで開く",
       ended: "終了",
       collapse: "手順を閉じる",
-      more: "その他のアクション",
       save: "フローとして保存",
       saveTitle: "フローとして保存",
       saveHint: "このブラウザ手順を後から無料で再生できます。入力したテキストは保存されません。",

@@ -28,9 +28,7 @@ const en = {
   noticeTitle: "Mokun is still running",
   noticeBody:
     "Automations keep running in the background. Open Mokun again from your app launcher to bring the window back.",
-  settingsTitle: "Background",
   autostartLabel: "Open Mokun at login",
-  autostartDetail: "Mokun starts in the background so automations with a schedule can run.",
   statusTray:
     "Closing the window keeps Mokun in the system tray while an automation has a schedule or folder trigger.",
   statusMinimize:
@@ -70,9 +68,7 @@ export const tray: SectionCatalogs<typeof en> = {
     noticeTitle: "Mokun läuft weiter",
     noticeBody:
       "Automationen laufen im Hintergrund weiter. Öffne Mokun erneut über deinen Anwendungsstarter, um das Fenster zurückzuholen.",
-    settingsTitle: "Hintergrund",
     autostartLabel: "Mokun beim Anmelden starten",
-    autostartDetail: "Mokun startet im Hintergrund, damit Automationen mit Zeitplan laufen können.",
     statusTray:
       "Beim Schließen des Fensters bleibt Mokun in der Systemleiste, solange eine Automation einen Zeitplan oder Ordner-Auslöser hat.",
     statusMinimize:
@@ -110,10 +106,7 @@ export const tray: SectionCatalogs<typeof en> = {
     noticeTitle: "Mokun sigue en marcha",
     noticeBody:
       "Las automatizaciones siguen ejecutándose en segundo plano. Abre Mokun de nuevo desde el lanzador de aplicaciones para recuperar la ventana.",
-    settingsTitle: "Segundo plano",
     autostartLabel: "Iniciar Mokun al iniciar sesión",
-    autostartDetail:
-      "Mokun se inicia en segundo plano para que las automatizaciones con horario puedan ejecutarse.",
     statusTray:
       "Al cerrar la ventana, Mokun permanece en la bandeja del sistema mientras una automatización tenga un horario o un desencadenador de carpeta.",
     statusMinimize:
@@ -151,10 +144,7 @@ export const tray: SectionCatalogs<typeof en> = {
     noticeTitle: "Mokun tourne toujours",
     noticeBody:
       "Les automatisations continuent en arrière-plan. Rouvrez Mokun depuis votre lanceur d’applications pour retrouver la fenêtre.",
-    settingsTitle: "Arrière-plan",
     autostartLabel: "Lancer Mokun à l’ouverture de session",
-    autostartDetail:
-      "Mokun démarre en arrière-plan pour que les automatisations planifiées puissent s’exécuter.",
     statusTray:
       "Fermer la fenêtre laisse Mokun dans la zone de notification tant qu’une automatisation a un planning ou un déclencheur de dossier.",
     statusMinimize:
@@ -188,9 +178,7 @@ export const tray: SectionCatalogs<typeof en> = {
     backgroundReason: "没有窗口打开时，Mokun 会让自动化按计划继续运行。",
     noticeTitle: "Mokun 仍在运行",
     noticeBody: "自动化会在后台继续运行。从应用启动器再次打开 Mokun 即可找回窗口。",
-    settingsTitle: "后台",
     autostartLabel: "登录时启动 Mokun",
-    autostartDetail: "Mokun 在后台启动，以便有计划的自动化可以运行。",
     statusTray: "只要有自动化设置了计划或文件夹触发器，关闭窗口后 Mokun 会保留在系统托盘中。",
     statusMinimize:
       "在此桌面上未找到系统托盘。只要有自动化设置了计划或文件夹触发器，关闭窗口会将其最小化。",
@@ -226,10 +214,7 @@ export const tray: SectionCatalogs<typeof en> = {
     noticeTitle: "Mokun は実行中です",
     noticeBody:
       "オートメーションはバックグラウンドで動き続けます。アプリランチャーから Mokun を開き直すとウインドウが戻ります。",
-    settingsTitle: "バックグラウンド",
     autostartLabel: "ログイン時に Mokun を起動",
-    autostartDetail:
-      "スケジュール付きのオートメーションが動けるよう、Mokun はバックグラウンドで起動します。",
     statusTray:
       "スケジュールまたはフォルダのトリガーを持つオートメーションがある間は、ウインドウを閉じても Mokun はシステムトレイに残ります。",
     statusMinimize:

@@ -40,7 +40,6 @@ const en = {
   },
   worktree: {
     newChat: "New chat in a worktree",
-    newChatTip: "New chat in its own git worktree",
     newChatHelp:
       "The chat works in a separate git worktree on a new branch, so its edits stay out of your checkout.",
     branchName: "Branch name (optional)",
@@ -110,7 +109,6 @@ export const sessions: SectionCatalogs<typeof en> = {
     },
     worktree: {
       newChat: "Neuer Chat in einem Worktree",
-      newChatTip: "Neuer Chat in eigenem Git-Worktree",
       newChatHelp:
         "Der Chat arbeitet in einem separaten Git-Worktree auf einem neuen Branch, damit seine Änderungen nicht in deinem Checkout landen.",
       branchName: "Branch-Name (optional)",
@@ -178,7 +176,6 @@ export const sessions: SectionCatalogs<typeof en> = {
     },
     worktree: {
       newChat: "Nuevo chat en un worktree",
-      newChatTip: "Nuevo chat en su propio worktree de Git",
       newChatHelp:
         "El chat trabaja en un worktree de Git independiente en una rama nueva, así que sus cambios no tocan tu checkout.",
       branchName: "Nombre de la rama (opcional)",
@@ -248,7 +245,6 @@ export const sessions: SectionCatalogs<typeof en> = {
     },
     worktree: {
       newChat: "Nouveau chat dans un worktree",
-      newChatTip: "Nouveau chat dans son propre worktree Git",
       newChatHelp:
         "Le chat travaille dans un worktree Git séparé sur une nouvelle branche : ses modifications restent hors de votre checkout.",
       branchName: "Nom de la branche (facultatif)",
@@ -318,7 +314,6 @@ export const sessions: SectionCatalogs<typeof en> = {
     },
     worktree: {
       newChat: "在工作树中新建聊天",
-      newChatTip: "在独立的 Git 工作树中新建聊天",
       newChatHelp: "此聊天在新分支上的独立 Git 工作树中工作，因此它的修改不会进入你的检出目录。",
       branchName: "分支名称（可选）",
       create: "创建",
@@ -381,7 +376,6 @@ export const sessions: SectionCatalogs<typeof en> = {
     },
     worktree: {
       newChat: "ワークツリーで新規チャット",
-      newChatTip: "専用の Git ワークツリーで新規チャット",
       newChatHelp:
         "このチャットは新しいブランチ上の別の Git ワークツリーで作業するため、編集内容が手元のチェックアウトに影響しません。",
       branchName: "ブランチ名（任意）",

@@ -110,10 +110,7 @@ const en = {
     deleteLast: "You must have at least one project",
     delete: "Delete project",
     documents: "Documents",
-    documentsHint: "Always available as project context.",
-    addDocuments: "Add documents",
     documentsEmpty: "Drop in PDFs, notes, or docs. Mokun will read the boring parts.",
-    storedInProject: "Stored in project",
     designSystem: "Design system",
     designSystemHint:
       "Every chat in this project follows its colors, type and PowerPoint template.",
@@ -146,7 +143,6 @@ const en = {
     archivedOn: "Archived {{date}}",
     restore: "Restore",
     delete: "Delete…",
-    restoreFailed: "The project could not be restored.",
     archive: "Archive project",
     archiveHint: "Hides the project and pauses its automations. Nothing is deleted."
   }
@@ -264,10 +260,7 @@ export const projects: SectionCatalogs<typeof en> = {
       deleteLast: "Du brauchst mindestens ein Projekt",
       delete: "Projekt löschen",
       documents: "Dokumente",
-      documentsHint: "Immer als Projektkontext verfügbar.",
-      addDocuments: "Dokumente hinzufügen",
       documentsEmpty: "Lege PDFs, Notizen oder Dokumente ab. Mokun liest die langweiligen Teile.",
-      storedInProject: "Im Projekt gespeichert",
       designSystem: "Designsystem",
       designSystemHint:
         "Jeder Chat in diesem Projekt folgt seinen Farben, seiner Schrift und seiner PowerPoint-Vorlage.",
@@ -302,7 +295,6 @@ export const projects: SectionCatalogs<typeof en> = {
       archivedOn: "Archiviert am {{date}}",
       restore: "Wiederherstellen",
       delete: "Löschen…",
-      restoreFailed: "Das Projekt konnte nicht wiederhergestellt werden.",
       archive: "Projekt archivieren",
       archiveHint: "Blendet das Projekt aus und pausiert seine Automationen. Nichts wird gelöscht."
     }
@@ -418,10 +410,7 @@ export const projects: SectionCatalogs<typeof en> = {
       deleteLast: "Debes tener al menos un proyecto",
       delete: "Eliminar proyecto",
       documents: "Documentos",
-      documentsHint: "Siempre disponibles como contexto del proyecto.",
-      addDocuments: "Añadir documentos",
       documentsEmpty: "Suelta PDF, notas o documentos. Mokun leerá las partes aburridas.",
-      storedInProject: "Guardado en el proyecto",
       designSystem: "Sistema de diseño",
       designSystemHint:
         "Cada chat de este proyecto sigue sus colores, su tipografía y su plantilla de PowerPoint.",
@@ -455,7 +444,6 @@ export const projects: SectionCatalogs<typeof en> = {
       archivedOn: "Archivado el {{date}}",
       restore: "Restaurar",
       delete: "Eliminar…",
-      restoreFailed: "No se pudo restaurar el proyecto.",
       archive: "Archivar proyecto",
       archiveHint: "Oculta el proyecto y pausa sus automatizaciones. No se elimina nada."
     }
@@ -571,11 +559,8 @@ export const projects: SectionCatalogs<typeof en> = {
       deleteLast: "Vous devez avoir au moins un projet",
       delete: "Supprimer le projet",
       documents: "Documents",
-      documentsHint: "Toujours disponibles comme contexte du projet.",
-      addDocuments: "Ajouter des documents",
       documentsEmpty:
         "Déposez des PDF, des notes ou des documents. Mokun lira les parties ennuyeuses.",
-      storedInProject: "Stocké dans le projet",
       designSystem: "Système de design",
       designSystemHint:
         "Chaque chat de ce projet suit ses couleurs, sa typographie et son modèle PowerPoint.",
@@ -609,7 +594,6 @@ export const projects: SectionCatalogs<typeof en> = {
       archivedOn: "Archivé le {{date}}",
       restore: "Restaurer",
       delete: "Supprimer…",
-      restoreFailed: "Le projet n’a pas pu être restauré.",
       archive: "Archiver le projet",
       archiveHint: "Masque le projet et met ses automatisations en pause. Rien n’est supprimé."
     }
@@ -723,10 +707,7 @@ export const projects: SectionCatalogs<typeof en> = {
       deleteLast: "至少需要保留一个项目",
       delete: "删除项目",
       documents: "文档",
-      documentsHint: "始终作为项目上下文可用。",
-      addDocuments: "添加文档",
       documentsEmpty: "丢进 PDF、笔记或文档，Mokun 会帮你读枯燥的部分。",
-      storedInProject: "存储在项目中",
       designSystem: "设计系统",
       designSystemHint: "此项目中的每个聊天都遵循其颜色、字体和 PowerPoint 模板。",
       readOnlyPaths: "只读路径",
@@ -756,7 +737,6 @@ export const projects: SectionCatalogs<typeof en> = {
       archivedOn: "归档于 {{date}}",
       restore: "恢复",
       delete: "删除…",
-      restoreFailed: "无法恢复该项目。",
       archive: "归档项目",
       archiveHint: "隐藏该项目并暂停其自动化。不会删除任何内容。"
     }
@@ -870,11 +850,8 @@ export const projects: SectionCatalogs<typeof en> = {
       deleteLast: "プロジェクトは少なくとも 1 つ必要です",
       delete: "プロジェクトを削除",
       documents: "ドキュメント",
-      documentsHint: "常にプロジェクトのコンテキストとして利用できます。",
-      addDocuments: "ドキュメントを追加",
       documentsEmpty:
         "PDF、メモ、ドキュメントをドロップしてください。退屈な部分は Mokun が読みます。",
-      storedInProject: "プロジェクトに保存済み",
       designSystem: "デザインシステム",
       designSystemHint:
         "このプロジェクトのすべてのチャットは、その色、フォント、PowerPoint テンプレートに従います。",
@@ -908,7 +885,6 @@ export const projects: SectionCatalogs<typeof en> = {
       archivedOn: "{{date}} にアーカイブ",
       restore: "復元",
       delete: "削除…",
-      restoreFailed: "プロジェクトを復元できませんでした。",
       archive: "プロジェクトをアーカイブ",
       archiveHint:
         "プロジェクトを非表示にし、オートメーションを一時停止します。何も削除されません。"

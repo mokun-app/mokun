@@ -68,8 +68,7 @@ const en = {
   archiveProject: "Archive project",
   loadingChats: "Loading chats…",
   loadFailed: "Couldn't load chats",
-  archivedToast: "“{{name}}” archived",
-  archiveFailed: "The project could not be archived."
+  archivedToast: "“{{name}}” archived"
 } as const;
 
 export const chatTree: SectionCatalogs<typeof en> = {
@@ -146,8 +145,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
     archiveProject: "Projekt archivieren",
     loadingChats: "Chats werden geladen…",
     loadFailed: "Chats konnten nicht geladen werden",
-    archivedToast: "„{{name}}“ archiviert",
-    archiveFailed: "Das Projekt konnte nicht archiviert werden."
+    archivedToast: "„{{name}}“ archiviert"
   },
   es: {
     projects: "Proyectos",
@@ -220,8 +218,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
     archiveProject: "Archivar proyecto",
     loadingChats: "Cargando chats…",
     loadFailed: "No se pudieron cargar los chats",
-    archivedToast: "«{{name}}» archivado",
-    archiveFailed: "No se pudo archivar el proyecto."
+    archivedToast: "«{{name}}» archivado"
   },
   fr: {
     projects: "Projets",
@@ -297,8 +294,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
     archiveProject: "Archiver le projet",
     loadingChats: "Chargement des chats…",
     loadFailed: "Impossible de charger les chats",
-    archivedToast: "« {{name}} » archivé",
-    archiveFailed: "Le projet n’a pas pu être archivé."
+    archivedToast: "« {{name}} » archivé"
   },
   ja: {
     projects: "プロジェクト",
@@ -369,8 +365,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
     archiveProject: "プロジェクトをアーカイブ",
     loadingChats: "チャットを読み込み中…",
     loadFailed: "チャットを読み込めませんでした",
-    archivedToast: "「{{name}}」をアーカイブしました",
-    archiveFailed: "プロジェクトをアーカイブできませんでした。"
+    archivedToast: "「{{name}}」をアーカイブしました"
   },
   "zh-Hans": {
     projects: "项目",
@@ -438,7 +433,6 @@ export const chatTree: SectionCatalogs<typeof en> = {
     archiveProject: "归档项目",
     loadingChats: "正在加载聊天…",
     loadFailed: "无法加载聊天",
-    archivedToast: "“{{name}}”已归档",
-    archiveFailed: "无法归档该项目。"
+    archivedToast: "“{{name}}”已归档"
   }
 };

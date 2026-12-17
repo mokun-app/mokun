@@ -891,16 +891,7 @@ const en = {
     infoNone:
       "Mokun still works. It falls back to text search and says so in the tool result rather than pretending a symbol has no callers."
   },
-  model: {
-    title: "Model",
-    subtitle: "Active model for new generations.",
-    none: "No models available",
-    filter: "Filter models",
-    search: "Search models…",
-    noMatch: "No matching models",
-    inChat: "In chat",
-    switching: "Switching…"
-  },
+  model: {},
   activeTools: {
     sentWithEveryChat: "Sent with every chat",
     tokensOfTotal: "{{on}} of {{all}}",
@@ -2079,16 +2070,7 @@ export const settings: SectionCatalogs<typeof en> = {
       infoNone:
         "Mokun funktioniert trotzdem. Es greift auf die Textsuche zurück und sagt das im Tool-Ergebnis, statt so zu tun, als hätte ein Symbol keine Aufrufer."
     },
-    model: {
-      title: "Modell",
-      subtitle: "Aktives Modell für neue Antworten.",
-      none: "Keine Modelle verfügbar",
-      filter: "Modelle filtern",
-      search: "Modelle suchen…",
-      noMatch: "Keine passenden Modelle",
-      inChat: "Im Chat",
-      switching: "Wird gewechselt…"
-    },
+    model: {},
     activeTools: {
       sentWithEveryChat: "Mit jedem Chat gesendet",
       tokensOfTotal: "{{on}} von {{all}}",
@@ -3275,16 +3257,7 @@ export const settings: SectionCatalogs<typeof en> = {
       infoNone:
         "Mokun sigue funcionando. Recurre a la búsqueda de texto y lo indica en el resultado de la herramienta, en lugar de fingir que un símbolo no tiene llamadas."
     },
-    model: {
-      title: "Modelo",
-      subtitle: "Modelo activo para las nuevas generaciones.",
-      none: "No hay modelos disponibles",
-      filter: "Filtrar modelos",
-      search: "Buscar modelos…",
-      noMatch: "No hay modelos que coincidan",
-      inChat: "En el chat",
-      switching: "Cambiando…"
-    },
+    model: {},
     activeTools: {
       sentWithEveryChat: "Se envía con cada chat",
       tokensOfTotal: "{{on}} de {{all}}",
@@ -4482,16 +4455,7 @@ export const settings: SectionCatalogs<typeof en> = {
       infoNone:
         "Mokun fonctionne toujours. Il se rabat sur la recherche textuelle et l’indique dans le résultat de l’outil, au lieu de prétendre qu’un symbole n’a aucun appelant."
     },
-    model: {
-      title: "Modèle",
-      subtitle: "Modèle actif pour les nouvelles générations.",
-      none: "Aucun modèle disponible",
-      filter: "Filtrer les modèles",
-      search: "Rechercher des modèles…",
-      noMatch: "Aucun modèle correspondant",
-      inChat: "Dans le chat",
-      switching: "Changement…"
-    },
+    model: {},
     activeTools: {
       sentWithEveryChat: "Envoyé avec chaque chat",
       tokensOfTotal: "{{on}} sur {{all}}",
@@ -5648,16 +5612,7 @@ export const settings: SectionCatalogs<typeof en> = {
       infoNone:
         "Mokun 仍可正常工作。它会退回到文本搜索，并在工具结果中说明，而不是假装某个符号没有调用方。"
     },
-    model: {
-      title: "模型",
-      subtitle: "新生成内容使用的当前模型。",
-      none: "没有可用的模型",
-      filter: "筛选模型",
-      search: "搜索模型…",
-      noMatch: "没有匹配的模型",
-      inChat: "聊天中",
-      switching: "正在切换…"
-    },
+    model: {},
     activeTools: {
       sentWithEveryChat: "随每个聊天发送",
       tokensOfTotal: "{{on}} / {{all}}",
@@ -6817,16 +6772,7 @@ export const settings: SectionCatalogs<typeof en> = {
       infoNone:
         "Mokun は引き続き動作します。テキスト検索にフォールバックし、シンボルに呼び出し元がないかのように装うのではなく、その旨をツールの結果に明記します。"
     },
-    model: {
-      title: "モデル",
-      subtitle: "新しい生成に使うモデル。",
-      none: "利用できるモデルがありません",
-      filter: "モデルを絞り込む",
-      search: "モデルを検索…",
-      noMatch: "一致するモデルはありません",
-      inChat: "チャットで使用中",
-      switching: "切り替え中…"
-    },
+    model: {},
     activeTools: {
       sentWithEveryChat: "各チャットで送信",
       tokensOfTotal: "{{on}} / {{all}}",

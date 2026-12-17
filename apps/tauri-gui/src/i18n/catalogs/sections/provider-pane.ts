@@ -43,7 +43,7 @@ const en = {
   },
   header: { serves: "Serves this chat", remove: "Remove…", removeLabel: "Remove {{name}}" },
   connection: { title: "Connection", account: "Account" },
-  field: { default: "Default · {{url}}" },
+  field: {},
   note: {
     providerOrder: "When set, requests go only to these hosts, in this order, with no fallback."
   },
@@ -215,7 +215,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
       removeLabel: "{{name}} entfernen"
     },
     connection: { title: "Verbindung", account: "Konto" },
-    field: { default: "Standard · {{url}}" },
+    field: {},
     note: {
       providerOrder:
         "Wenn gesetzt, gehen Anfragen nur an diese Hosts, in dieser Reihenfolge und ohne Ausweichen."
@@ -388,7 +388,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
     },
     header: { serves: "Atiende este chat", remove: "Quitar…", removeLabel: "Quitar {{name}}" },
     connection: { title: "Conexión", account: "Cuenta" },
-    field: { default: "Predeterminado · {{url}}" },
+    field: {},
     note: {
       providerOrder:
         "Si se define, las solicitudes van solo a estos hosts, en este orden y sin alternativa."
@@ -570,7 +570,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
     },
     header: { serves: "Sert ce chat", remove: "Supprimer…", removeLabel: "Supprimer {{name}}" },
     connection: { title: "Connexion", account: "Compte" },
-    field: { default: "Par défaut · {{url}}" },
+    field: {},
     note: {
       providerOrder:
         "Si défini, les requêtes vont uniquement à ces hôtes, dans cet ordre, sans repli."
@@ -741,7 +741,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
     },
     header: { serves: "このチャットで使用中", remove: "削除…", removeLabel: "{{name}} を削除" },
     connection: { title: "接続", account: "アカウント" },
-    field: { default: "デフォルト · {{url}}" },
+    field: {},
     note: {
       providerOrder:
         "設定すると、リクエストはこれらのホストにのみ、この順序で送られ、フォールバックはありません。"
@@ -892,7 +892,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
     },
     header: { serves: "正在为此聊天提供服务", remove: "移除…", removeLabel: "移除 {{name}}" },
     connection: { title: "连接", account: "账户" },
-    field: { default: "默认 · {{url}}" },
+    field: {},
     note: { providerOrder: "设置后，请求只发往这些主机，按此顺序，不会回退。" },
     key: {
       placeholder: "粘贴密钥并按 Enter 键",

@@ -26,7 +26,6 @@ const en = {
   },
   edit: "Edit",
   noInstructions: "Tell Mokun how to work in this project: tone, formats, what to avoid.",
-  composerSend: "Start chat",
   context: "Context",
   addInstructions: "Add instructions",
   addWorkingFolder: "Set a working folder",
@@ -58,8 +57,6 @@ const en = {
   tag: {
     active: "{{name}} is active",
     filesLine: "{{files}} files, {{paths}} paths",
-    on: "On",
-    moveChat: "Move chat…",
     designSystem: "Design system"
   },
   folderOrigin: {
@@ -107,7 +104,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     edit: "Bearbeiten",
     noInstructions:
       "Sag Mokun, wie es in diesem Projekt arbeiten soll: Ton, Formate, was es vermeiden soll.",
-    composerSend: "Chat starten",
     context: "Kontext",
     addInstructions: "Anweisungen hinzufügen",
     addWorkingFolder: "Arbeitsordner festlegen",
@@ -139,8 +135,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     tag: {
       active: "{{name}} ist aktiv",
       filesLine: "{{files}} Dateien, {{paths}} Pfade",
-      on: "Ein",
-      moveChat: "Chat verschieben…",
       designSystem: "Designsystem"
     },
     folderOrigin: {
@@ -184,7 +178,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     },
     edit: "Editar",
     noInstructions: "Dile a Mokun cómo trabajar en este proyecto: tono, formatos, qué evitar.",
-    composerSend: "Iniciar chat",
     context: "Contexto",
     addInstructions: "Añadir instrucciones",
     addWorkingFolder: "Definir una carpeta de trabajo",
@@ -218,8 +211,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     tag: {
       active: "Proyecto activo: {{name}}",
       filesLine: "{{files}} archivos, {{paths}} rutas",
-      on: "Activado",
-      moveChat: "Mover chat…",
       designSystem: "Sistema de diseño"
     },
     folderOrigin: {
@@ -264,7 +255,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     edit: "Modifier",
     noInstructions:
       "Dites à Mokun comment travailler dans ce projet : ton, formats, ce qu’il faut éviter.",
-    composerSend: "Démarrer le chat",
     context: "Contexte",
     addInstructions: "Ajouter des instructions",
     addWorkingFolder: "Définir un dossier de travail",
@@ -298,8 +288,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     tag: {
       active: "Projet actif : {{name}}",
       filesLine: "{{files}} fichiers, {{paths}} chemins",
-      on: "Activé",
-      moveChat: "Déplacer le chat…",
       designSystem: "Système de design"
     },
     folderOrigin: {
@@ -344,7 +332,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     edit: "編集",
     noInstructions:
       "このプロジェクトでの Mokun の動き方（口調、形式、避けてほしいこと）を伝えましょう。",
-    composerSend: "チャットを開始",
     context: "コンテキスト",
     addInstructions: "指示を追加",
     addWorkingFolder: "作業フォルダを設定",
@@ -375,8 +362,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     tag: {
       active: "{{name}} がアクティブです",
       filesLine: "{{files}} 件のファイル、{{paths}} 件のパス",
-      on: "オン",
-      moveChat: "チャットを移動…",
       designSystem: "デザインシステム"
     },
     folderOrigin: {
@@ -420,7 +405,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     },
     edit: "编辑",
     noInstructions: "告诉 Mokun 在这个项目中该怎么做：语气、格式、要避免的事。",
-    composerSend: "开始聊天",
     context: "上下文",
     addInstructions: "添加指令",
     addWorkingFolder: "设置工作文件夹",
@@ -450,8 +434,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
     tag: {
       active: "当前项目：{{name}}",
       filesLine: "{{files}} 个文件，{{paths}} 个路径",
-      on: "开",
-      moveChat: "移动聊天…",
       designSystem: "设计系统"
     },
     folderOrigin: {

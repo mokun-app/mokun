@@ -62,13 +62,7 @@ const en = {
     on: "{{day}}, {{time}}"
   },
   trigger: {
-    everyHours_one: "Every hour",
-    everyHours_other: "Every {{count}} hours",
-    everyDay: "Every day at {{time}}",
-    weekdays: "Weekdays at {{time}}",
-    onDays: "{{days}} at {{time}}",
     folder: "New files in {{folder}}",
-    folderPattern: "New {{pattern}} files in {{folder}}",
     manualOnly: "Only when you start it with @",
     previewFailed: "This schedule could not be checked. Try again.",
     invalid: "This is not a valid schedule.",
@@ -78,7 +72,6 @@ const en = {
     sheetSubtitle: "An automation can have several triggers. Starting with @ always works.",
     save: "Add trigger",
     kindSchedule: "Schedule",
-    kindFolder: "Folder",
     repeat: "Repeat",
     repeatHour: "Hourly",
     repeatDay: "Daily",
@@ -119,8 +112,7 @@ const en = {
     scheduleNote: "Runs on its own at the times you set.",
     folderNote: "Runs when a new file lands in the folder.",
     folderAccess:
-      "The folder is shared with the run automatically: it can read there, and change files only if you allow it under Allowed when unattended.",
-    unsupported: "A trigger this version cannot edit"
+      "The folder is shared with the run automatically: it can read there, and change files only if you allow it under Allowed when unattended."
   },
   cancel: "Cancel",
   retry: "Retry",
@@ -676,13 +668,7 @@ export const agents: SectionCatalogs<typeof en> = {
       on: "{{day}}, {{time}}"
     },
     trigger: {
-      everyHours_one: "Jede Stunde",
-      everyHours_other: "Alle {{count}} Stunden",
-      everyDay: "Jeden Tag um {{time}}",
-      weekdays: "Werktags um {{time}}",
-      onDays: "{{days}} um {{time}}",
       folder: "Neue Dateien in {{folder}}",
-      folderPattern: "Neue Dateien ({{pattern}}) in {{folder}}",
       manualOnly: "Nur, wenn du sie mit @ startest",
       previewFailed: "Dieser Zeitplan konnte nicht geprüft werden. Versuche es erneut.",
       invalid: "Das ist kein gültiger Zeitplan.",
@@ -692,7 +678,6 @@ export const agents: SectionCatalogs<typeof en> = {
       sheetSubtitle: "Eine Automation kann mehrere Auslöser haben. Der Start mit @ geht immer.",
       save: "Auslöser hinzufügen",
       kindSchedule: "Zeitplan",
-      kindFolder: "Ordner",
       repeat: "Wiederholung",
       repeatHour: "Stündlich",
       repeatDay: "Täglich",
@@ -733,8 +718,7 @@ export const agents: SectionCatalogs<typeof en> = {
       scheduleNote: "Läuft von selbst zu den Zeiten, die du festlegst.",
       folderNote: "Läuft, sobald eine neue Datei im Ordner landet.",
       folderAccess:
-        "Der Ordner wird dem Lauf automatisch freigegeben: Lesen ist erlaubt, Ändern nur, wenn du es unter „Erlaubt ohne dich“ erlaubst.",
-      unsupported: "Ein Auslöser, den diese Version nicht bearbeiten kann"
+        "Der Ordner wird dem Lauf automatisch freigegeben: Lesen ist erlaubt, Ändern nur, wenn du es unter „Erlaubt ohne dich“ erlaubst."
     },
     cancel: "Abbrechen",
     retry: "Erneut versuchen",
@@ -1298,14 +1282,7 @@ export const agents: SectionCatalogs<typeof en> = {
       on: "{{day}}, {{time}}"
     },
     trigger: {
-      everyHours_one: "Cada hora",
-      everyHours_many: "Cada {{count}} de horas",
-      everyHours_other: "Cada {{count}} horas",
-      everyDay: "Cada día a las {{time}}",
-      weekdays: "Días laborables a las {{time}}",
-      onDays: "{{days}} a las {{time}}",
       folder: "Archivos nuevos en {{folder}}",
-      folderPattern: "Archivos nuevos ({{pattern}}) en {{folder}}",
       manualOnly: "Solo cuando la inicias con @",
       previewFailed: "No se pudo comprobar esta programación. Inténtalo de nuevo.",
       invalid: "No es una programación válida.",
@@ -1316,7 +1293,6 @@ export const agents: SectionCatalogs<typeof en> = {
         "Una automatización puede tener varios activadores. Iniciarla con @ siempre funciona.",
       save: "Añadir activador",
       kindSchedule: "Horario",
-      kindFolder: "Carpeta",
       repeat: "Repetición",
       repeatHour: "Cada hora",
       repeatDay: "Cada día",
@@ -1357,8 +1333,7 @@ export const agents: SectionCatalogs<typeof en> = {
       scheduleNote: "Se ejecuta solo en los momentos que fijes.",
       folderNote: "Se ejecuta cuando llega un archivo nuevo a la carpeta.",
       folderAccess:
-        "La carpeta se comparte con la ejecución automáticamente: puede leer en ella y solo cambiar archivos si lo permites en «Permitido sin supervisión».",
-      unsupported: "Un disparador que esta versión no puede editar"
+        "La carpeta se comparte con la ejecución automáticamente: puede leer en ella y solo cambiar archivos si lo permites en «Permitido sin supervisión»."
     },
     cancel: "Cancelar",
     retry: "Reintentar",
@@ -1925,14 +1900,7 @@ export const agents: SectionCatalogs<typeof en> = {
       on: "{{day}}, {{time}}"
     },
     trigger: {
-      everyHours_one: "Toutes les heures",
-      everyHours_many: "Toutes les {{count}} heures",
-      everyHours_other: "Toutes les {{count}} heures",
-      everyDay: "Chaque jour à {{time}}",
-      weekdays: "En semaine à {{time}}",
-      onDays: "{{days}} à {{time}}",
       folder: "Nouveaux fichiers dans {{folder}}",
-      folderPattern: "Nouveaux fichiers ({{pattern}}) dans {{folder}}",
       manualOnly: "Seulement quand vous la lancez avec @",
       previewFailed: "Cette planification n’a pas pu être vérifiée. Réessayez.",
       invalid: "Ce n’est pas une planification valide.",
@@ -1943,7 +1911,6 @@ export const agents: SectionCatalogs<typeof en> = {
         "Une automatisation peut avoir plusieurs déclencheurs. Le lancement avec @ fonctionne toujours.",
       save: "Ajouter le déclencheur",
       kindSchedule: "Horaire",
-      kindFolder: "Dossier",
       repeat: "Répétition",
       repeatHour: "Toutes les heures",
       repeatDay: "Chaque jour",
@@ -1985,8 +1952,7 @@ export const agents: SectionCatalogs<typeof en> = {
       scheduleNote: "S’exécute seul aux moments que vous définissez.",
       folderNote: "S’exécute quand un nouveau fichier arrive dans le dossier.",
       folderAccess:
-        "Le dossier est partagé automatiquement avec l’exécution\u00a0: lecture autorisée, modification seulement si vous l’autorisez sous «\u202fAutorisé sans surveillance\u202f».",
-      unsupported: "Un déclencheur que cette version ne peut pas modifier"
+        "Le dossier est partagé automatiquement avec l’exécution\u00a0: lecture autorisée, modification seulement si vous l’autorisez sous «\u202fAutorisé sans surveillance\u202f»."
     },
     cancel: "Annuler",
     retry: "Réessayer",
@@ -2556,12 +2522,7 @@ export const agents: SectionCatalogs<typeof en> = {
       on: "{{day}} {{time}}"
     },
     trigger: {
-      everyHours_other: "{{count}} 時間ごと",
-      everyDay: "毎日 {{time}}",
-      weekdays: "平日 {{time}}",
-      onDays: "{{days}} {{time}}",
       folder: "{{folder}} 内の新規ファイル",
-      folderPattern: "{{folder}} 内の新規ファイル（{{pattern}}）",
       manualOnly: "@ で起動したときのみ",
       previewFailed: "このスケジュールを確認できませんでした。もう一度お試しください。",
       invalid: "有効なスケジュールではありません。",
@@ -2571,7 +2532,6 @@ export const agents: SectionCatalogs<typeof en> = {
       sheetSubtitle: "オートメーションには複数のトリガを設定できます。@ での起動は常に使えます。",
       save: "トリガを追加",
       kindSchedule: "スケジュール",
-      kindFolder: "フォルダ",
       repeat: "繰り返し",
       repeatHour: "毎時",
       repeatDay: "毎日",
@@ -2612,8 +2572,7 @@ export const agents: SectionCatalogs<typeof en> = {
       scheduleNote: "設定した時刻に自動で実行されます。",
       folderNote: "フォルダに新しいファイルが届いたときに実行されます。",
       folderAccess:
-        "フォルダは自動的に実行へ共有されます。読み取りはでき、変更は「無人実行で許可」で許可した場合のみです。",
-      unsupported: "このバージョンでは編集できないトリガー"
+        "フォルダは自動的に実行へ共有されます。読み取りはでき、変更は「無人実行で許可」で許可した場合のみです。"
     },
     cancel: "キャンセル",
     retry: "再試行",
@@ -3165,12 +3124,7 @@ export const agents: SectionCatalogs<typeof en> = {
       on: "{{day}} {{time}}"
     },
     trigger: {
-      everyHours_other: "每 {{count}} 小时",
-      everyDay: "每天 {{time}}",
-      weekdays: "工作日 {{time}}",
-      onDays: "{{days}} {{time}}",
       folder: "{{folder}} 中的新文件",
-      folderPattern: "{{folder}} 中的新文件（{{pattern}}）",
       manualOnly: "仅在你用 @ 启动时",
       previewFailed: "无法检查此计划。请重试。",
       invalid: "这不是有效的计划。",
@@ -3180,7 +3134,6 @@ export const agents: SectionCatalogs<typeof en> = {
       sheetSubtitle: "一个自动化可以有多个触发条件。用 @ 启动始终可用。",
       save: "添加触发条件",
       kindSchedule: "计划",
-      kindFolder: "文件夹",
       repeat: "重复",
       repeatHour: "每小时",
       repeatDay: "每天",
@@ -3221,8 +3174,7 @@ export const agents: SectionCatalogs<typeof en> = {
       scheduleNote: "在你设定的时间自行运行。",
       folderNote: "当文件夹中出现新文件时运行。",
       folderAccess:
-        "该文件夹会自动共享给本次运行：可以读取，只有在“无人值守时允许”中允许后才能修改文件。",
-      unsupported: "此版本无法编辑的触发器"
+        "该文件夹会自动共享给本次运行：可以读取，只有在“无人值守时允许”中允许后才能修改文件。"
     },
     cancel: "取消",
     retry: "重试",

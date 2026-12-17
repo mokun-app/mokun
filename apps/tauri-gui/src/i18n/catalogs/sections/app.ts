@@ -24,8 +24,7 @@ const en = {
     codeDetail: "Starting the local runtime and preparing this project."
   },
   modal: {
-    settings: "Settings",
-    customize: "Customize"
+    settings: "Settings"
   },
   ui: {
     closeDialog: "Close dialog",
@@ -121,8 +120,6 @@ const en = {
     noPageShown: "No page is shown.",
     changeNotSaved: "The change could not be saved.",
     handoffFailed: "The files for the app could not be prepared.",
-    markupNoPicture: "The preview has no picture to mark up yet.",
-    markupFailed: "The marked image could not be made.",
     addedToSystems: "“{{title}}” is in your design systems.",
     failure: "{{failure}}.",
     failureReason: "{{failure}}: {{reason}}",
@@ -135,9 +132,6 @@ const en = {
     notRepositoryHint:
       "“{{url}}” is not a repository link. Paste its address, like https://github.com/owner/repo.",
     sourcesNeedDesktop: "Design sources need the desktop app.",
-    sourcesNotRead: "The sources were not read.",
-    runtimeOlder:
-      "This runtime is older than the app. Pick the folders and files again, then continue.",
     systemNotCreated: "The design system was not created.",
     pickAgain: "{{reason}} Pick the folders and files again.",
     notRepository: "“{{url}}” is not a repository link.",
@@ -218,8 +212,7 @@ const en = {
       runFailed: "The run failed."
     },
     browser: {
-      newTab: "New tab",
-      agentAction: "Agent: {{label}}"
+      newTab: "New tab"
     },
     chat: {
       sendRejected: "Send rejected"
@@ -865,8 +858,7 @@ export const app: SectionCatalogs<typeof en> = {
       codeDetail: "Die lokale Runtime wird gestartet und dieses Projekt vorbereitet."
     },
     modal: {
-      settings: "Einstellungen",
-      customize: "Anpassen"
+      settings: "Einstellungen"
     },
     ui: {
       closeDialog: "Dialog schließen",
@@ -962,8 +954,6 @@ export const app: SectionCatalogs<typeof en> = {
       noPageShown: "Es wird keine Seite angezeigt.",
       changeNotSaved: "Die Änderung konnte nicht gespeichert werden.",
       handoffFailed: "Die Dateien für die App konnten nicht vorbereitet werden.",
-      markupNoPicture: "Die Vorschau hat noch kein Bild zum Markieren.",
-      markupFailed: "Das markierte Bild konnte nicht erstellt werden.",
       addedToSystems: "„{{title}}“ ist jetzt in deinen Designsystemen.",
       failure: "{{failure}}.",
       failureReason: "{{failure}}: {{reason}}",
@@ -976,9 +966,6 @@ export const app: SectionCatalogs<typeof en> = {
       notRepositoryHint:
         "„{{url}}“ ist kein Repository-Link. Füge seine Adresse ein, etwa https://github.com/owner/repo.",
       sourcesNeedDesktop: "Designquellen benötigen die Desktop-App.",
-      sourcesNotRead: "Die Quellen wurden nicht gelesen.",
-      runtimeOlder:
-        "Diese Runtime ist älter als die App. Wähle die Ordner und Dateien erneut aus und fahre dann fort.",
       systemNotCreated: "Das Designsystem wurde nicht erstellt.",
       pickAgain: "{{reason}} Wähle die Ordner und Dateien erneut aus.",
       notRepository: "„{{url}}“ ist kein Repository-Link.",
@@ -1061,8 +1048,7 @@ export const app: SectionCatalogs<typeof en> = {
         runFailed: "Der Lauf ist fehlgeschlagen."
       },
       browser: {
-        newTab: "Neuer Tab",
-        agentAction: "Agent: {{label}}"
+        newTab: "Neuer Tab"
       },
       chat: {
         sendRejected: "Senden abgelehnt"
@@ -1710,8 +1696,7 @@ export const app: SectionCatalogs<typeof en> = {
       codeDetail: "Iniciando el runtime local y preparando este proyecto."
     },
     modal: {
-      settings: "Ajustes",
-      customize: "Personalizar"
+      settings: "Ajustes"
     },
     ui: {
       closeDialog: "Cerrar diálogo",
@@ -1807,8 +1792,6 @@ export const app: SectionCatalogs<typeof en> = {
       noPageShown: "No se muestra ninguna página.",
       changeNotSaved: "No se pudo guardar el cambio.",
       handoffFailed: "No se pudieron preparar los archivos para la app.",
-      markupNoPicture: "La vista previa aún no tiene una imagen para marcar.",
-      markupFailed: "No se pudo crear la imagen marcada.",
       addedToSystems: "«{{title}}» ya está en tus sistemas de diseño.",
       failure: "{{failure}}.",
       failureReason: "{{failure}}: {{reason}}",
@@ -1821,9 +1804,6 @@ export const app: SectionCatalogs<typeof en> = {
       notRepositoryHint:
         "«{{url}}» no es un enlace a un repositorio. Pega su dirección, por ejemplo https://github.com/owner/repo.",
       sourcesNeedDesktop: "Las fuentes de diseño necesitan la app de escritorio.",
-      sourcesNotRead: "No se leyeron las fuentes.",
-      runtimeOlder:
-        "Este runtime es más antiguo que la app. Vuelve a elegir las carpetas y los archivos y continúa.",
       systemNotCreated: "No se creó el sistema de diseño.",
       pickAgain: "{{reason}} Vuelve a elegir las carpetas y los archivos.",
       notRepository: "«{{url}}» no es un enlace a un repositorio.",
@@ -1906,8 +1886,7 @@ export const app: SectionCatalogs<typeof en> = {
         runFailed: "La ejecución falló."
       },
       browser: {
-        newTab: "Nueva pestaña",
-        agentAction: "Agente: {{label}}"
+        newTab: "Nueva pestaña"
       },
       chat: {
         sendRejected: "Envío rechazado"
@@ -2581,8 +2560,7 @@ export const app: SectionCatalogs<typeof en> = {
       codeDetail: "Démarrage du runtime local et préparation de ce projet."
     },
     modal: {
-      settings: "Paramètres",
-      customize: "Personnaliser"
+      settings: "Paramètres"
     },
     ui: {
       closeDialog: "Fermer la boîte de dialogue",
@@ -2678,8 +2656,6 @@ export const app: SectionCatalogs<typeof en> = {
       noPageShown: "Aucune page n’est affichée.",
       changeNotSaved: "Impossible d’enregistrer la modification.",
       handoffFailed: "Impossible de préparer les fichiers pour l’application.",
-      markupNoPicture: "L’aperçu n’a pas encore d’image à annoter.",
-      markupFailed: "Impossible de créer l’image annotée.",
       addedToSystems: "« {{title}} » fait partie de vos systèmes de design.",
       failure: "{{failure}}.",
       failureReason: "{{failure}} : {{reason}}",
@@ -2692,9 +2668,6 @@ export const app: SectionCatalogs<typeof en> = {
       notRepositoryHint:
         "« {{url}} » n’est pas un lien de dépôt. Collez son adresse, par exemple https://github.com/owner/repo.",
       sourcesNeedDesktop: "Les sources de design nécessitent l’application de bureau.",
-      sourcesNotRead: "Les sources n’ont pas été lues.",
-      runtimeOlder:
-        "Ce runtime est plus ancien que l’application. Choisissez de nouveau les dossiers et fichiers, puis continuez.",
       systemNotCreated: "Le système de design n’a pas été créé.",
       pickAgain: "{{reason}} Choisissez de nouveau les dossiers et fichiers.",
       notRepository: "« {{url}} » n’est pas un lien de dépôt.",
@@ -2778,8 +2751,7 @@ export const app: SectionCatalogs<typeof en> = {
         runFailed: "L’exécution a échoué."
       },
       browser: {
-        newTab: "Nouvel onglet",
-        agentAction: "Agent : {{label}}"
+        newTab: "Nouvel onglet"
       },
       chat: {
         sendRejected: "Envoi refusé"
@@ -3459,8 +3431,7 @@ export const app: SectionCatalogs<typeof en> = {
       codeDetail: "正在启动本地运行时并准备此项目。"
     },
     modal: {
-      settings: "设置",
-      customize: "自定义"
+      settings: "设置"
     },
     ui: {
       closeDialog: "关闭对话框",
@@ -3556,8 +3527,6 @@ export const app: SectionCatalogs<typeof en> = {
       noPageShown: "当前未显示页面。",
       changeNotSaved: "无法保存更改。",
       handoffFailed: "无法准备应用所需的文件。",
-      markupNoPicture: "预览中还没有可标注的图片。",
-      markupFailed: "无法生成标注后的图片。",
       addedToSystems: "“{{title}}”已加入你的设计系统。",
       failure: "{{failure}}。",
       failureReason: "{{failure}}：{{reason}}",
@@ -3570,8 +3539,6 @@ export const app: SectionCatalogs<typeof en> = {
       notRepositoryHint:
         "“{{url}}”不是仓库链接。请粘贴其地址，例如 https://github.com/owner/repo。",
       sourcesNeedDesktop: "设计来源需要桌面应用。",
-      sourcesNotRead: "未读取这些来源。",
-      runtimeOlder: "此运行时比应用旧。请重新选择文件夹和文件，然后继续。",
       systemNotCreated: "未创建该设计系统。",
       pickAgain: "{{reason}} 请重新选择文件夹和文件。",
       notRepository: "“{{url}}”不是仓库链接。",
@@ -3651,8 +3618,7 @@ export const app: SectionCatalogs<typeof en> = {
         runFailed: "运行失败。"
       },
       browser: {
-        newTab: "新标签页",
-        agentAction: "智能体：{{label}}"
+        newTab: "新标签页"
       },
       chat: {
         sendRejected: "发送被拒绝"
@@ -4261,8 +4227,7 @@ export const app: SectionCatalogs<typeof en> = {
       codeDetail: "ローカルランタイムを起動し、このプロジェクトを準備しています。"
     },
     modal: {
-      settings: "設定",
-      customize: "カスタマイズ"
+      settings: "設定"
     },
     ui: {
       closeDialog: "ダイアログを閉じる",
@@ -4358,8 +4323,6 @@ export const app: SectionCatalogs<typeof en> = {
       noPageShown: "ページが表示されていません。",
       changeNotSaved: "変更を保存できませんでした。",
       handoffFailed: "アプリ用のファイルを準備できませんでした。",
-      markupNoPicture: "プレビューにはまだ書き込める画像がありません。",
-      markupFailed: "書き込み済みの画像を作成できませんでした。",
       addedToSystems: "「{{title}}」をデザインシステムに追加しました。",
       failure: "{{failure}}。",
       failureReason: "{{failure}}：{{reason}}",
@@ -4372,9 +4335,6 @@ export const app: SectionCatalogs<typeof en> = {
       notRepositoryHint:
         "「{{url}}」はリポジトリのリンクではありません。https://github.com/owner/repo のようなアドレスを貼り付けてください。",
       sourcesNeedDesktop: "デザインソースにはデスクトップアプリが必要です。",
-      sourcesNotRead: "ソースは読み込まれませんでした。",
-      runtimeOlder:
-        "このランタイムはアプリより古いバージョンです。フォルダとファイルを選び直してから続けてください。",
       systemNotCreated: "デザインシステムは作成されませんでした。",
       pickAgain: "{{reason}} フォルダとファイルを選び直してください。",
       notRepository: "「{{url}}」はリポジトリのリンクではありません。",
@@ -4454,8 +4414,7 @@ export const app: SectionCatalogs<typeof en> = {
         runFailed: "実行に失敗しました。"
       },
       browser: {
-        newTab: "新しいタブ",
-        agentAction: "エージェント：{{label}}"
+        newTab: "新しいタブ"
       },
       chat: {
         sendRejected: "送信が拒否されました"

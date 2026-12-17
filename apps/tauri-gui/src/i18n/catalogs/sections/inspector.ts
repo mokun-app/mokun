@@ -42,10 +42,8 @@ const en = {
   },
   status: {
     pending: "Pending",
-    running: "Running",
     inProgress: "In progress",
     done: "Done",
-    failed: "Failed",
     cancelled: "Cancelled"
   },
   dialog: {
@@ -132,7 +130,6 @@ const en = {
     tryAgain: "Try again",
     cleanDetail: "No local changes.",
     files: "Changed files",
-    selectFile: "Select a file to review its changes.",
     showFile: "Show changes in {{path}}",
     openFile: "Open {{path}}",
     copyPatch: "Copy patch",
@@ -283,10 +280,8 @@ export const inspector: SectionCatalogs<typeof en> = {
     },
     status: {
       pending: "Ausstehend",
-      running: "Läuft",
       inProgress: "In Arbeit",
       done: "Fertig",
-      failed: "Fehlgeschlagen",
       cancelled: "Abgebrochen"
     },
     dialog: {
@@ -375,7 +370,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       tryAgain: "Erneut versuchen",
       cleanDetail: "Keine lokalen Änderungen.",
       files: "Geänderte Dateien",
-      selectFile: "Wähle eine Datei, um ihre Änderungen anzusehen.",
       showFile: "Änderungen in {{path}} zeigen",
       openFile: "{{path}} öffnen",
       copyPatch: "Patch kopieren",
@@ -525,10 +519,8 @@ export const inspector: SectionCatalogs<typeof en> = {
     },
     status: {
       pending: "Pendiente",
-      running: "En ejecución",
       inProgress: "En curso",
       done: "Listo",
-      failed: "Error",
       cancelled: "Cancelado"
     },
     dialog: {
@@ -619,7 +611,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       tryAgain: "Reintentar",
       cleanDetail: "No hay cambios locales.",
       files: "Archivos modificados",
-      selectFile: "Selecciona un archivo para revisar sus cambios.",
       showFile: "Mostrar los cambios de {{path}}",
       openFile: "Abrir {{path}}",
       copyPatch: "Copiar parche",
@@ -769,10 +760,8 @@ export const inspector: SectionCatalogs<typeof en> = {
     },
     status: {
       pending: "En attente",
-      running: "En cours d’exécution",
       inProgress: "En cours",
       done: "Terminé",
-      failed: "Échec",
       cancelled: "Annulé"
     },
     dialog: {
@@ -863,7 +852,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       tryAgain: "Réessayer",
       cleanDetail: "Aucune modification locale.",
       files: "Fichiers modifiés",
-      selectFile: "Sélectionnez un fichier pour examiner ses modifications.",
       showFile: "Afficher les modifications de {{path}}",
       openFile: "Ouvrir {{path}}",
       copyPatch: "Copier le patch",
@@ -1011,10 +999,8 @@ export const inspector: SectionCatalogs<typeof en> = {
     },
     status: {
       pending: "待处理",
-      running: "正在运行",
       inProgress: "进行中",
       done: "完成",
-      failed: "失败",
       cancelled: "已取消"
     },
     dialog: {
@@ -1098,7 +1084,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       tryAgain: "重试",
       cleanDetail: "没有本地更改。",
       files: "已更改的文件",
-      selectFile: "选择一个文件以查看其更改。",
       showFile: "显示 {{path}} 中的更改",
       openFile: "打开 {{path}}",
       copyPatch: "复制补丁",
@@ -1245,10 +1230,8 @@ export const inspector: SectionCatalogs<typeof en> = {
     },
     status: {
       pending: "保留中",
-      running: "実行中",
       inProgress: "進行中",
       done: "完了",
-      failed: "失敗",
       cancelled: "キャンセル済み"
     },
     dialog: {
@@ -1334,7 +1317,6 @@ export const inspector: SectionCatalogs<typeof en> = {
       tryAgain: "再試行",
       cleanDetail: "ローカルの変更はありません。",
       files: "変更されたファイル",
-      selectFile: "ファイルを選択すると変更を確認できます。",
       showFile: "{{path}} の変更を表示",
       openFile: "{{path}} を開く",
       copyPatch: "パッチをコピー",

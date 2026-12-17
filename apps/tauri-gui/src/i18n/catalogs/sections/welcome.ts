@@ -37,8 +37,7 @@ const en = {
     chooseFolder: "Choose folder…",
     folderChip: "Folder: {{name}}",
     needsFolder: "Mokun works in a project folder — choose one to start.",
-    placeholder: "Describe what to build, fix or explain",
-    recentFolders: "Recent folders"
+    placeholder: "Describe what to build, fix or explain"
   },
   greetingNamed: {
     morning: "Good morning, {{name}}.",
@@ -240,8 +239,7 @@ export const welcome: SectionCatalogs<typeof en> = {
       chooseFolder: "Ordner auswählen…",
       folderChip: "Ordner: {{name}}",
       needsFolder: "Mokun arbeitet in einem Projektordner – wähle einen, um zu starten.",
-      placeholder: "Beschreibe, was gebaut, repariert oder erklärt werden soll",
-      recentFolders: "Zuletzt verwendete Ordner"
+      placeholder: "Beschreibe, was gebaut, repariert oder erklärt werden soll"
     },
     greetingNamed: {
       morning: "Guten Morgen, {{name}}.",
@@ -440,8 +438,7 @@ export const welcome: SectionCatalogs<typeof en> = {
       chooseFolder: "Elegir carpeta…",
       folderChip: "Carpeta: {{name}}",
       needsFolder: "Mokun trabaja en una carpeta de proyecto: elige una para empezar.",
-      placeholder: "Describe qué construir, arreglar o explicar",
-      recentFolders: "Carpetas recientes"
+      placeholder: "Describe qué construir, arreglar o explicar"
     },
     greetingNamed: {
       morning: "Buenos días, {{name}}.",
@@ -639,8 +636,7 @@ export const welcome: SectionCatalogs<typeof en> = {
       chooseFolder: "Choisir un dossier…",
       folderChip: "Dossier : {{name}}",
       needsFolder: "Mokun travaille dans un dossier de projet ; choisissez-en un pour commencer.",
-      placeholder: "Décrivez ce qu’il faut créer, corriger ou expliquer",
-      recentFolders: "Dossiers récents"
+      placeholder: "Décrivez ce qu’il faut créer, corriger ou expliquer"
     },
     greetingNamed: {
       morning: "Bonjour {{name}}.",
@@ -838,8 +834,7 @@ export const welcome: SectionCatalogs<typeof en> = {
       chooseFolder: "选择文件夹…",
       folderChip: "文件夹：{{name}}",
       needsFolder: "Mokun 在项目文件夹中工作，先选择一个文件夹再开始。",
-      placeholder: "描述要构建、修复或讲解的内容",
-      recentFolders: "最近的文件夹"
+      placeholder: "描述要构建、修复或讲解的内容"
     },
     greetingNamed: {
       morning: "早上好，{{name}}。",
@@ -1037,8 +1032,7 @@ export const welcome: SectionCatalogs<typeof en> = {
       chooseFolder: "フォルダを選択…",
       folderChip: "フォルダ：{{name}}",
       needsFolder: "Mokun はプロジェクトのフォルダで作業します。フォルダを選ぶと始められます。",
-      placeholder: "作りたいもの、直したいこと、知りたいことを入力",
-      recentFolders: "最近のフォルダ"
+      placeholder: "作りたいもの、直したいこと、知りたいことを入力"
     },
     greetingNamed: {
       morning: "おはようございます、{{name}}さん。",

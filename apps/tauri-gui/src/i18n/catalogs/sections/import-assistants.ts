@@ -181,9 +181,7 @@ const en = {
     undone: "Import undone.",
     undoFailed: "Mokun could not undo this import.",
     learning: "Learning from your chats: {{done}} of {{total}}",
-    loadFailed: "Imports could not be loaded.",
-    noBridge: "Importing needs the desktop app.",
-    done: "Done"
+    loadFailed: "Imports could not be loaded."
   },
   imported: {
     banner: "Imported from {{app}} · read-only",
@@ -373,9 +371,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       undone: "Import rückgängig gemacht.",
       undoFailed: "Mokun konnte diesen Import nicht rückgängig machen.",
       learning: "Lernt aus deinen Chats: {{done}} von {{total}}",
-      loadFailed: "Die Importe konnten nicht geladen werden.",
-      noBridge: "Importieren geht nur in der Desktop-App.",
-      done: "Fertig"
+      loadFailed: "Die Importe konnten nicht geladen werden."
     },
     imported: {
       banner: "Aus {{app}} importiert · schreibgeschützt",
@@ -577,9 +573,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       undone: "Importación deshecha.",
       undoFailed: "Mokun no pudo deshacer esta importación.",
       learning: "Aprendiendo de tus chats: {{done}} de {{total}}",
-      loadFailed: "No se pudieron cargar las importaciones.",
-      noBridge: "Importar requiere la app de escritorio.",
-      done: "Listo"
+      loadFailed: "No se pudieron cargar las importaciones."
     },
     imported: {
       banner: "Importado de {{app}} · solo lectura",
@@ -782,9 +776,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       undone: "Import annulé.",
       undoFailed: "Mokun n’a pas pu annuler cet import.",
       learning: "Apprentissage à partir de vos chats : {{done}} sur {{total}}",
-      loadFailed: "Impossible de charger les imports.",
-      noBridge: "L’import nécessite l’app de bureau.",
-      done: "Terminé"
+      loadFailed: "Impossible de charger les imports."
     },
     imported: {
       banner: "Importé depuis {{app}} · lecture seule",
@@ -955,9 +947,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       undone: "読み込みを取り消しました。",
       undoFailed: "Mokun はこの読み込みを取り消せませんでした。",
       learning: "チャットから学習中：{{total}} 件中 {{done}} 件",
-      loadFailed: "読み込み履歴を取得できませんでした。",
-      noBridge: "読み込みにはデスクトップアプリが必要です。",
-      done: "完了"
+      loadFailed: "読み込み履歴を取得できませんでした。"
     },
     imported: {
       banner: "{{app}} から読み込み · 読み取り専用",
@@ -1121,9 +1111,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       undone: "已撤销导入。",
       undoFailed: "Mokun 无法撤销这次导入。",
       learning: "正在从你的聊天中学习：{{done}} / {{total}}",
-      loadFailed: "无法加载导入记录。",
-      noBridge: "导入需要桌面应用。",
-      done: "完成"
+      loadFailed: "无法加载导入记录。"
     },
     imported: {
       banner: "已从 {{app}} 导入 · 只读",

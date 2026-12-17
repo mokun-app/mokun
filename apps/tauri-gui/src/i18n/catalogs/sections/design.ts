@@ -8,7 +8,6 @@ const en = {
     sending: "Sending…",
     designSystem: "Design system",
     designSystems: "Design systems",
-    allDesigns: "All designs",
     designs: "Designs",
     removeItem: "Remove {{name}}",
     openItem: "Open {{name}}",
@@ -77,7 +76,6 @@ const en = {
   comments: {
     detached: "no longer on the page",
     pin: "Pin {{number}}",
-    send: "Send this comment to Mokun",
     reopen: "Reopen comment",
     resolve: "Resolve comment",
     remove: "Delete comment",
@@ -131,7 +129,6 @@ const en = {
     partlySaved: "Part of the change was saved. {{reason}}",
     stale: "The page changed since you picked this element. Pick it again, or reload the page.",
     text: "Text",
-    textColor: "Text color",
     background: "Background",
     size: "Size",
     fontSize: "Font size",
@@ -491,7 +488,6 @@ export const design: SectionCatalogs<typeof en> = {
       sending: "Wird gesendet…",
       designSystem: "Designsystem",
       designSystems: "Designsysteme",
-      allDesigns: "Alle Designs",
       designs: "Designs",
       removeItem: "{{name}} entfernen",
       openItem: "{{name}} öffnen",
@@ -560,7 +556,6 @@ export const design: SectionCatalogs<typeof en> = {
     comments: {
       detached: "nicht mehr auf der Seite",
       pin: "Pin {{number}}",
-      send: "Kommentar an Mokun senden",
       reopen: "Kommentar wieder öffnen",
       resolve: "Als erledigt markieren",
       remove: "Kommentar löschen",
@@ -615,7 +610,6 @@ export const design: SectionCatalogs<typeof en> = {
       stale:
         "Die Seite hat sich geändert, seit du dieses Element gewählt hast. Wähle es erneut oder lade die Seite neu.",
       text: "Text",
-      textColor: "Textfarbe",
       background: "Hintergrund",
       size: "Größe",
       fontSize: "Schriftgröße",
@@ -982,7 +976,6 @@ export const design: SectionCatalogs<typeof en> = {
       sending: "Enviando…",
       designSystem: "Sistema de diseño",
       designSystems: "Sistemas de diseño",
-      allDesigns: "Todos los diseños",
       designs: "Diseños",
       removeItem: "Quitar {{name}}",
       openItem: "Abrir {{name}}",
@@ -1052,7 +1045,6 @@ export const design: SectionCatalogs<typeof en> = {
     comments: {
       detached: "ya no está en la página",
       pin: "Marca {{number}}",
-      send: "Enviar este comentario a Mokun",
       reopen: "Reabrir comentario",
       resolve: "Resolver comentario",
       remove: "Eliminar comentario",
@@ -1108,7 +1100,6 @@ export const design: SectionCatalogs<typeof en> = {
       stale:
         "La página cambió desde que elegiste este elemento. Elígelo de nuevo o recarga la página.",
       text: "Texto",
-      textColor: "Color del texto",
       background: "Fondo",
       size: "Tamaño",
       fontSize: "Tamaño de fuente",
@@ -1478,7 +1469,6 @@ export const design: SectionCatalogs<typeof en> = {
       sending: "Envoi…",
       designSystem: "Système de design",
       designSystems: "Systèmes de design",
-      allDesigns: "Tous les designs",
       designs: "Designs",
       removeItem: "Retirer {{name}}",
       openItem: "Ouvrir {{name}}",
@@ -1548,7 +1538,6 @@ export const design: SectionCatalogs<typeof en> = {
     comments: {
       detached: "n’est plus sur la page",
       pin: "Repère {{number}}",
-      send: "Envoyer ce commentaire à Mokun",
       reopen: "Rouvrir le commentaire",
       resolve: "Résoudre le commentaire",
       remove: "Supprimer le commentaire",
@@ -1604,7 +1593,6 @@ export const design: SectionCatalogs<typeof en> = {
       stale:
         "La page a changé depuis que vous avez choisi cet élément. Choisissez-le de nouveau ou rechargez la page.",
       text: "Texte",
-      textColor: "Couleur du texte",
       background: "Arrière-plan",
       size: "Taille",
       fontSize: "Taille de police",
@@ -1977,7 +1965,6 @@ export const design: SectionCatalogs<typeof en> = {
       sending: "正在发送…",
       designSystem: "设计系统",
       designSystems: "设计系统",
-      allDesigns: "所有设计",
       designs: "设计",
       removeItem: "移除 {{name}}",
       openItem: "打开 {{name}}",
@@ -2044,7 +2031,6 @@ export const design: SectionCatalogs<typeof en> = {
     comments: {
       detached: "已不在页面上",
       pin: "标记 {{number}}",
-      send: "将此评论发送给 Mokun",
       reopen: "重新打开评论",
       resolve: "解决评论",
       remove: "删除评论",
@@ -2097,7 +2083,6 @@ export const design: SectionCatalogs<typeof en> = {
       partlySaved: "更改已部分保存。{{reason}}",
       stale: "自你选择该元素后页面已更改。请重新选择，或重新加载页面。",
       text: "文本",
-      textColor: "文本颜色",
       background: "背景",
       size: "大小",
       fontSize: "字号",
@@ -2437,7 +2422,6 @@ export const design: SectionCatalogs<typeof en> = {
       sending: "送信中…",
       designSystem: "デザインシステム",
       designSystems: "デザインシステム",
-      allDesigns: "すべてのデザイン",
       designs: "デザイン",
       removeItem: "{{name}} を削除",
       openItem: "{{name}} を開く",
@@ -2505,7 +2489,6 @@ export const design: SectionCatalogs<typeof en> = {
     comments: {
       detached: "ページ上にありません",
       pin: "ピン {{number}}",
-      send: "このコメントを Mokun に送信",
       reopen: "コメントを再開",
       resolve: "コメントを解決",
       remove: "コメントを削除",
@@ -2559,7 +2542,6 @@ export const design: SectionCatalogs<typeof en> = {
       stale:
         "この要素を選択した後にページが変更されました。もう一度選択するか、ページを再読み込みしてください。",
       text: "テキスト",
-      textColor: "テキストの色",
       background: "背景",
       size: "サイズ",
       fontSize: "フォントサイズ",
