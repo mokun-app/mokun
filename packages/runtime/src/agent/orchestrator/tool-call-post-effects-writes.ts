@@ -46,8 +46,11 @@ import {
 } from "../../tools/tool-effects.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
+/** One observed write; `partial` marks a replace whose later hunks did not land. */
+export type SuccessfulWrite = { path: string; tool: string; partial?: true };
+
 export interface WriteBatchSummary {
-  successfulWrites: Array<{ path: string; tool: string }>;
+  successfulWrites: SuccessfulWrite[];
   fileCount: number;
   changedPaths: string[];
 }
@@ -153,9 +156,9 @@ function detectWriteChurn(ctx: PostEffectContext): ChurnVerdict {
   return verdict;
 }
 
-function collectSuccessfulWrites(ctx: PostEffectContext): Array<{ path: string; tool: string }> {
+function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
   const { regularCalls, results, loopCtx } = ctx;
-  const successfulWrites: Array<{ path: string; tool: string }> = [];
+  const successfulWrites: SuccessfulWrite[] = [];
   for (let i = 0; i < regularCalls.length; i++) {
     const tc = regularCalls[i]!;
     const res = results[i];
@@ -224,7 +227,11 @@ function collectSuccessfulWrites(ctx: PostEffectContext): Array<{ path: string; 
             loopCtx.appendFingerprintsByPath.set(p, fingerprints);
           }
         }
-        successfulWrites.push({ path: p, tool: tc.function.name });
+        successfulWrites.push({
+          path: p,
+          tool: tc.function.name,
+          ...(partialCommit ? { partial: true as const } : {})
+        });
       }
       if (modelOwnedScaffoldPaths.length > 0) {
         noteModelOwnedScaffold(loopCtx, modelOwnedScaffoldPaths);
@@ -254,9 +261,11 @@ export async function collectAndAnnounceWrites(
   // that changed nothing is not in `successfulWrites`, so re-sending the same
   // deliverable stays a repeat.
   ctx.loopGuard?.notchWorkspaceMutation();
+  // A partial replace did not land in full: it satisfies nothing for its own path.
+  const completedPaths = successfulWrites.filter((w) => !w.partial).map((w) => w.path);
   if (
-    shouldClearRecoveryOnSuccessfulWrite(loopCtx.activeRecoveryMode) &&
-    !ctx.results.some((row) => isPartialReplaceCommit(row.content))
+    completedPaths.length > 0 &&
+    shouldClearRecoveryOnSuccessfulWrite(loopCtx.activeRecoveryMode, completedPaths)
   ) {
     loopCtx.clearRecoveryMode();
   }

@@ -115,6 +115,15 @@ describe("recovery-mode finalize builders", () => {
     expect(shouldClearRecoveryOnSuccessfulWrite(null)).toBe(false);
   });
 
+  it("clears a path-bound repair only when the write hits its subject", () => {
+    const mode = buildPrecisionEditRecoveryMode("src/a.ts", "replace");
+    expect(shouldClearRecoveryOnSuccessfulWrite(mode, ["src/b.ts"])).toBe(false);
+    expect(shouldClearRecoveryOnSuccessfulWrite(mode, ["./src\\a.ts"])).toBe(true);
+    expect(shouldClearRecoveryOnSuccessfulWrite(buildExploreRecoveryMode(4), ["src/b.ts"])).toBe(
+      true
+    );
+  });
+
   it("keeps greenfield bootstrap recovery until the bootstrap tool succeeds", () => {
     const mode = buildGreenfieldBootstrapRecoveryMode();
     // The harness never names a stack — no user-text-derived subject.

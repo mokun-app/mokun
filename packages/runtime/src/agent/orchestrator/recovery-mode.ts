@@ -7,6 +7,7 @@ import {
   type PolicyRefusal
 } from "../steering-render.js";
 import type { ServingClass } from "../task-harness-types.js";
+import { isMatchingRecoveryPath } from "./anchor-recovery-policy.js";
 
 export type RecoveryModeKind =
   | "explore_exhausted"
@@ -86,11 +87,27 @@ export interface RecoveryModeState {
  *   editing and report. A write is the exact behaviour being ended, so letting
  *   it clear the mode would hand the run straight back to the loop that earned
  *   it — and for investigation runs a write is never the exit.
+ *
+ * A path-bound repair (`precision_edit`, `write_recovery`) is satisfied only by
+ * a write to its own subject; a write elsewhere leaves it armed. Without
+ * `writtenPaths` any write counts.
  */
 export function shouldClearRecoveryOnSuccessfulWrite(
-  mode: RecoveryModeState | null | undefined
+  mode: RecoveryModeState | null | undefined,
+  writtenPaths?: readonly string[]
 ): boolean {
   if (!mode) return false;
+  if (
+    writtenPaths &&
+    (mode.kind === "precision_edit" || mode.kind === "write_recovery") &&
+    mode.subjectPaths &&
+    mode.subjectPaths.length > 0 &&
+    !mode.subjectPaths.some((subject) =>
+      writtenPaths.some((written) => isMatchingRecoveryPath(written, subject))
+    )
+  ) {
+    return false;
+  }
   if (mode.requiredNextAction === "use_high_rung_discovery") return false;
   if (mode.requiredNextAction === "answer_from_reasoning") return false;
   // A manifest write alone is not a scaffold: the mode resolves on scaffold

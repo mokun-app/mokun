@@ -247,6 +247,48 @@ describe("collectAndAnnounceWrites observed paths", () => {
     expect(isMatchMissStreakActive(loopCtx.editRecovery, "app.ts")).toBe(true);
   });
 
+  it("keeps a path-bound recovery armed when the write lands on another file", async () => {
+    const loopCtx = new LoopTurnContext();
+    loopCtx.armRecoveryMode(buildPrecisionEditRecoveryMode("a.ts", "replace"));
+    const { ctx } = makeCtx(loopCtx);
+    await announce(
+      ctx,
+      [call("1", "workspace_replace", { path: "b.ts", old_string: "x", new_string: "y" })],
+      ['{"success":true}']
+    );
+    expect(loopCtx.activeRecoveryMode?.kind).toBe("precision_edit");
+  });
+
+  it("clears a path-bound recovery on a write to its path, beside a partial replace elsewhere", async () => {
+    const loopCtx = new LoopTurnContext();
+    loopCtx.armRecoveryMode(buildPrecisionEditRecoveryMode("a.ts", "replace"));
+    const { ctx } = makeCtx(loopCtx);
+    await announce(
+      ctx,
+      [
+        call("1", "workspace_replace", {
+          path: "b.ts",
+          edits: [{ old_string: "x", new_string: "y" }]
+        }),
+        call("2", "workspace_replace", { path: "a.ts", old_string: "x", new_string: "y" })
+      ],
+      [
+        JSON.stringify({
+          success: false,
+          partial: true,
+          path: "b.ts",
+          edits_requested: 2,
+          edits_applied: 1,
+          failed_index: 1,
+          additions: 1,
+          deletions: 0
+        }),
+        '{"success":true}'
+      ]
+    );
+    expect(loopCtx.activeRecoveryMode).toBeNull();
+  });
+
   it("still records a prefix-commit when serving as capable", async () => {
     const loopCtx = new LoopTurnContext({
       taskHarness: { ...defaultTaskHarnessContext(), servingClass: "hosted" }
