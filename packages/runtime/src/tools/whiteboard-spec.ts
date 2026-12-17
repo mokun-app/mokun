@@ -72,8 +72,8 @@ export interface NormalizedWhiteboardSpec {
 
 /**
  * Parse a loose whiteboard spec (object or JSON string) into the canonical
- * shape: clamped boxes, assigned ids, stacked default frames, legacy sections
- * coerced, illegal colors and `javascript:` hrefs dropped.
+ * shape: clamped boxes, assigned ids, stacked default frames, illegal colors
+ * and `javascript:` hrefs dropped.
  */
 export function normalizeWhiteboardSpec(input: unknown): NormalizedWhiteboardSpec {
   const dropped: string[] = [];

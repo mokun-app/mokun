@@ -107,17 +107,12 @@ describe("normalizeWhiteboardSpec", () => {
     expect(element.content.marks?.[0]?.href).toBe("https://example.com");
   });
 
-  it("coerces a legacy sections array into one frame of stacked text elements", () => {
+  it("ignores a legacy sections array: a spec without frames has none", () => {
     const { spec } = normalizeWhiteboardSpec({
       title: "Old draft",
-      sections: [
-        { title: "Hero", copy: "Welcome" },
-        { title: "Details", copy: "More text" }
-      ]
+      sections: [{ title: "Hero", copy: "Welcome" }]
     });
-    expect(spec.frames).toHaveLength(1);
-    expect(spec.frames[0]!.elements.length).toBeGreaterThanOrEqual(2);
-    expect(spec.frames[0]!.elements.every((element) => element.kind === "text")).toBe(true);
+    expect(spec.frames).toEqual([]);
   });
 
   it("clamps coordinates, fontSize, text length, and caps frame/element counts", () => {

@@ -1,14 +1,12 @@
 /**
- * Whiteboard frame normalization: frames, their elements, free board items,
- * the legacy `sections[]` coercion and the board-wide element-id claim.
+ * Whiteboard frame normalization: frames, their elements, free board items
+ * and the board-wide element-id claim.
  * Browser-safe: the editor core bundles this module.
  */
 
-import { asScalarString } from "../utils/unknown-record.js";
 import { readFont, readRadius, readShadow } from "./whiteboard-design.js";
 import { contentBottom, contentRight, expandBoxShorthand } from "./whiteboard-shorthand.js";
 import {
-  assignId,
   coerceId,
   hasMadeUpId,
   idSlug,
@@ -18,65 +16,11 @@ import {
   uniqueElementId
 } from "./whiteboard-spec-elements.js";
 import {
-  WHITEBOARD_DEFAULT_TEXT_COLOR,
   WHITEBOARD_LIMITS,
   type WhiteboardBox,
   type WhiteboardElement,
   type WhiteboardFrame
 } from "./whiteboard-spec-types.js";
-
-/** Legacy `sections[]` become one frame of text. Those type names are not tools. */
-function coerceLegacySections(sections: unknown): WhiteboardFrame | null {
-  if (!Array.isArray(sections) || sections.length === 0) return null;
-  const elements: WhiteboardElement[] = [];
-  let y = 24;
-  for (const section of sections.slice(0, 24)) {
-    const raw = section && typeof section === "object" ? (section as Record<string, unknown>) : {};
-    const textParts = [raw.title, raw.copy, raw.text].filter(
-      (part): part is string => typeof part === "string" && part.trim().length > 0
-    );
-    if (textParts.length === 0) continue;
-    const items = Array.isArray(raw.items) ? raw.items : [];
-    for (const item of items.slice(0, 24)) {
-      if (typeof item === "string" && item.trim()) textParts.push(item);
-      else if (item && typeof item === "object") {
-        const entry = item as Record<string, unknown>;
-        if (typeof entry.title === "string" && entry.title.trim()) {
-          textParts.push(
-            typeof entry.detail === "string" && entry.detail.trim()
-              ? `${entry.title} — ${entry.detail}`
-              : entry.title
-          );
-        }
-      }
-    }
-    elements.push({
-      id: assignId("el"),
-      kind: "text",
-      box: { x: 24, y, width: 672, height: 64 },
-      content: textParts.join("\n").slice(0, WHITEBOARD_LIMITS.textChars),
-      fontSize: 16,
-      color: WHITEBOARD_DEFAULT_TEXT_COLOR
-    });
-    y += 80;
-  }
-  if (elements.length === 0) return null;
-  return {
-    id: assignId("frame"),
-    name:
-      typeof sections[0] === "object" && sections[0] !== null
-        ? asScalarString((sections[0] as Record<string, unknown>).title, "Sections").slice(0, 120)
-        : "Sections",
-    box: {
-      x: 40,
-      y: 40,
-      width: WHITEBOARD_LIMITS.defaultFrameWidth,
-      height: Math.max(WHITEBOARD_LIMITS.defaultFrameHeight, y + 24)
-    },
-    tweakIds: [],
-    elements
-  };
-}
 
 /** Frames the model wrote, plus the ids of those that still need `flowFrames` to place them. */
 export interface NormalizedFrames {
@@ -91,7 +35,7 @@ interface FrameRun {
   lastBottom: number;
 }
 
-/** Frames of a loose spec; with none given, a legacy `sections[]` becomes one frame. */
+/** Frames of a loose spec. */
 export function normalizeFrames(
   raw: Record<string, unknown>,
   paper: string,
@@ -99,7 +43,6 @@ export function normalizeFrames(
   rejected: string[]
 ): NormalizedFrames {
   const rawFrames = Array.isArray(raw.frames) ? raw.frames : [];
-  const legacyFrame = rawFrames.length === 0 ? coerceLegacySections(raw.sections) : null;
   const run: FrameRun = {
     frames: [],
     seenIds: new Set<string>(),
@@ -114,7 +57,6 @@ export function normalizeFrames(
     const frame = normalizeFrame(frameValue, index, run, paper, dropped, rejected);
     if (frame) run.frames.push(frame);
   }
-  if (legacyFrame && run.frames.length === 0) run.frames.push(legacyFrame);
   return { frames: run.frames, unplacedFrameIds: run.unplacedIds };
 }
 
