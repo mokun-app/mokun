@@ -41,6 +41,7 @@ import {
   buildWriteLedgerMessage,
   collectSuccessfulWrites
 } from "./sub-agent-write-tracking.js";
+import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import type { SubAgentEventHandler } from "./types.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
 
@@ -363,7 +364,7 @@ function settleToolCallFreeTurn(
     session.state.type === "general" &&
     freshSpawn &&
     progress.turnCount <= 2 &&
-    content.trim().length > 30 &&
+    latinEquivalentLength(content.trim()) > 30 &&
     !hasStructuredSubAgentResult
   ) {
     // The narrated prose is not fed back: the retry must act, not re-read a plan.
