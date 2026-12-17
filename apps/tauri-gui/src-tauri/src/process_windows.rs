@@ -55,16 +55,16 @@ impl ProcessGuard {
         Ok(Self { job: Some(job) })
     }
 
-    pub async fn terminate(&self, _grace: Duration) -> io::Result<()> {
+    pub async fn terminate(&self, _grace: Duration) {
         let Some(job) = &self.job else {
-            return Ok(());
+            return;
         };
         // SAFETY: `handle()` is the live job handle owned by `job`, which was
         // configured `KILL_ON_JOB_CLOSE`, so termination reaps descendants.
         let terminated = unsafe { TerminateJobObject(job.handle(), 1) };
         if terminated == 0 {
-            return Err(io::Error::last_os_error());
+            let error = io::Error::last_os_error();
+            eprintln!("[process] job termination failed; descendants end with the job: {error}");
         }
-        Ok(())
     }
 }

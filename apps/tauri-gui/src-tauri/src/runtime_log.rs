@@ -117,14 +117,18 @@ impl RuntimeLog {
 }
 
 /// Runtime lines carry paths and provider error text: owner-only.
+#[cfg(unix)]
 fn private_options() -> OpenOptions {
+    use std::os::unix::fs::OpenOptionsExt;
     let mut options = OpenOptions::new();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
+    options.mode(0o600);
     options
+}
+
+/// The config directory of a Windows user is already theirs alone.
+#[cfg(not(unix))]
+fn private_options() -> OpenOptions {
+    OpenOptions::new()
 }
 
 fn create_private_dir(dir: &Path) -> std::io::Result<()> {
