@@ -58,6 +58,13 @@ archive/
 .env.*.local
 .env.*
 !.env.example
+# Signing keys and certificates a release needs locally (docs/Releasing.md)
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+/key.txt
+apps/tauri-gui/installer/key.txt
 
 # === Logs ===
 logs/
