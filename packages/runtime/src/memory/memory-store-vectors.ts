@@ -1,19 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
 
 import { encodeVector } from "../embeddings/vector-codec.js";
-import { unknownErrorMessage } from "../utils/unknown-error.js";
-import {
-  memoryEmbeddingsNeedMigration,
-  migrateMemoryEmbeddings
-} from "./memory-store-vector-migration.js";
 import { loadLiveVectors, storedVector } from "./memory-store-vector-load.js";
 import { MemoryVectorCache } from "./memory-vector-cache.js";
 
 /**
  * The embedding vectors of one memory database: the write path, the paged cold
- * load and the parsed-vector cache. A database that still stores JSON vectors
- * is converted in the background; loads wait for it and stores made meanwhile
- * are held, so callers never see the old shape.
+ * load and the parsed-vector cache.
  */
 export class MemoryVectors {
   private readonly cache = new MemoryVectorCache();
@@ -23,35 +16,15 @@ export class MemoryVectors {
    * mutators, so the cache is dropped when it moves.
    */
   private dataVersion: number | undefined;
-  /** Pending while the conversion runs. */
-  private converting: Promise<void> | undefined;
-  /** Vectors stored during the conversion (the last store per memory wins). */
-  private readonly held = new Map<string, { model: string; vector: number[] }>();
-  private readonly closing = new AbortController();
 
-  constructor(private readonly db: DatabaseSync) {
-    if (memoryEmbeddingsNeedMigration(db)) this.converting = this.convert();
-  }
-
-  /** Settles when the vectors are in the current storage shape. */
-  get ready(): Promise<void> {
-    return this.converting ?? Promise.resolve();
-  }
+  constructor(private readonly db: DatabaseSync) {}
 
   /** Drop the cache after a mutation that can touch embedding rows. */
   invalidate(): void {
     this.cache.clear();
   }
 
-  close(): void {
-    this.closing.abort();
-  }
-
   store(memoryId: string, model: string, vector: number[]): void {
-    if (this.converting) {
-      this.held.set(memoryId, { model, vector });
-      return;
-    }
     const bytes = encodeVector(vector);
     // An empty array binds as NULL, which the column refuses: no vector is no row.
     const write =
@@ -71,7 +44,6 @@ export class MemoryVectors {
     workspaceHashes: string[]
   ): Promise<Array<{ memoryId: string; vector: number[] }>> {
     if (workspaceHashes.length === 0) return [];
-    if (this.converting) await this.converting;
     this.dropCacheOnForeignWrite();
     const vectors = await this.cache.getOrLoad(
       `${model}|${[...workspaceHashes].sort().join(",")}`,
@@ -81,19 +53,6 @@ export class MemoryVectors {
       () => this.dropCacheOnForeignWrite()
     );
     return [...vectors].map(([memoryId, vector]) => ({ memoryId, vector }));
-  }
-
-  private async convert(): Promise<void> {
-    try {
-      await migrateMemoryEmbeddings(this.db, this.closing.signal);
-    } catch (error) {
-      console.error("[memory] vector migration failed:", unknownErrorMessage(error));
-    }
-    this.converting = undefined;
-    const held = [...this.held];
-    this.held.clear();
-    if (this.closing.signal.aborted) return;
-    for (const [memoryId, { model, vector }] of held) this.store(memoryId, model, vector);
   }
 
   private dropCacheOnForeignWrite(): void {

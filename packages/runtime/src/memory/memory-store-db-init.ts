@@ -1,5 +1,4 @@
 import type { DatabaseSync } from "node:sqlite";
-import { dropStaleEmbeddingStaging } from "./memory-store-vector-migration.js";
 import {
   MEMORIES_COLUMNS,
   MEMORIES_TABLE_BODY,
@@ -14,7 +13,7 @@ import { noteSuppressedError, toError, unknownErrorMessage } from "../utils/unkn
  * `PRAGMA user_version` of the memory database. 0 is every database written
  * before the version existed, whatever shape it has (old category CHECK, no
  * lifecycle columns, partly migrated); 1 means the shape migrations below
- * completed. The embedding table converts on its own (`migrateMemoryEmbeddings`).
+ * completed.
  * @provenance contract
  */
 export const MEMORY_DB_SCHEMA_VERSION = 1;
@@ -45,13 +44,28 @@ export function initializeMemoryDatabase(db: DatabaseSync, state: MemoryDbInitSt
     `CREATE VIEW IF NOT EXISTS live_memories AS SELECT * FROM memories WHERE state = 'live';`
   );
 
-  // An older table keeps its JSON shape until migrateMemoryEmbeddings swaps it.
+  dropJsonEmbeddings(db);
   db.exec(`CREATE TABLE IF NOT EXISTS memory_embeddings ${MEMORY_EMBEDDINGS_TABLE_BODY};`);
   db.exec(MEMORY_EMBEDDINGS_MODEL_INDEX);
-  dropStaleEmbeddingStaging(db);
 
   initializeFts(db, state);
   if (shapeMigrated) db.exec(`PRAGMA user_version = ${MEMORY_DB_SCHEMA_VERSION};`);
+}
+
+/**
+ * Vectors are derived from the memory text: a table that still holds JSON text
+ * in `vector_json` is dropped and `backfillMissing` embeds those memories again.
+ */
+function dropJsonEmbeddings(db: DatabaseSync): void {
+  db.exec("DROP TABLE IF EXISTS memory_embeddings_migration;");
+  const columns = new Set(
+    (db.prepare("PRAGMA table_info(memory_embeddings)").all() as Array<{ name: string }>).map(
+      (column) => column.name
+    )
+  );
+  if (columns.has("vector_json") && !columns.has("vector")) {
+    db.exec("DROP TABLE memory_embeddings;");
+  }
 }
 
 function userVersionOf(db: DatabaseSync): number {

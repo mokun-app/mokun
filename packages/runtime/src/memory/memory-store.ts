@@ -316,11 +316,6 @@ export class MemoryStore {
     this.vectors.store(memoryId, model, vector);
   }
 
-  /** Settles once the vectors are in the current storage shape (an older database converts in the background). */
-  whenVectorsReady(): Promise<void> {
-    return this.vectors.ready;
-  }
-
   /** Load all embedding vectors for a model, scoped to workspaces (a cold load yields between pages). */
   loadEmbeddingsForWorkspaces(
     model: string,
@@ -555,7 +550,6 @@ export class MemoryStore {
 
   /** Close the database connection */
   close(): void {
-    this.vectors.close();
     try {
       this.db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
     } catch (error) {
