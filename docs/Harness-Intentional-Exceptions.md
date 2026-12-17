@@ -433,14 +433,14 @@ copy that floor.
   R1)_
 - **A guard whose policy verdict is non-blocking must EXECUTE the call.** The
   twin of rule 2 and the more expensive half: there the model is missing the
-  trace of a refusal, here a _granted_ exit is removed — with no `tool` message,
+  trace of a refusal, here a call the policy let through is removed — with no `tool` message,
   so the same sanitizer erases the same turn, except the harness had just given
   permission. `applyPolicyGuard` returns `false` for `steer`/`pass`/`nudge` and
   deliberately writes nothing; gate your `blockedIds` on that boolean, the way
-  the per-call pipeline does (`if (state.guard(...)) continue;`). Eight
-  batch-level steps did not, which made the sticky exit lane — the entire G3 fix
-  — strictly worse than the block it replaced. Enforced in
-  `sticky-exit-lane-guards.test.ts`. _(G17)_
+  the per-call pipeline does (`if (state.guard(...)) continue;`). A batch-level
+  step that ignored it turned a steer verdict into a dropped call, strictly worse
+  than the block it replaced. Enforced in
+  `non-blocking-verdict-guards.test.ts`. _(G17)_
 - **A list two places must keep in sync belongs in a machine-checked contract,
   not in a comment — and the contract runs in BOTH directions.** The IPC patch
   plane is the only layer where audit patterns 7/8 find nothing, and the only one

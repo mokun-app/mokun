@@ -168,7 +168,7 @@ describe("resolveGuardPolicyAction", () => {
   it("fails closed for universal recoverable security guards", () => {
     expect(
       resolveGuardPolicyAction({
-        verdict: { kind: "steer", note: "one sticky exit-lane attempt" },
+        verdict: { kind: "steer", note: "one steer-tier occurrence" },
         guardId: "untrusted_content_in_high_risk_action"
       })
     ).toBe("block");

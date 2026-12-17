@@ -144,7 +144,6 @@
   "packages/runtime/src/agent/orchestrator/turn-efficiency-advisor.ts#SINGLE_READ_EXPANDING_LIMIT",
   "packages/runtime/src/agent/orchestrator/turn-efficiency-advisor.ts#SINGLE_READ_STAGNANT_LIMIT",
   "packages/runtime/src/agent/parameter-description-shortener.ts#PARAMETER_DESCRIPTION_MAX_CHARS",
-  "packages/runtime/src/agent/policy/policy-engine.ts#STICKY_EXIT_LANE_AFTER",
   "packages/runtime/src/agent/preflight-context.ts#MAX_SPECIFIC_KEYWORD_FILES",
   "packages/runtime/src/agent/project-instructions.ts#MAX_CHAT_MANIFEST_INSTRUCTION_CHARS",
   "packages/runtime/src/agent/project-instructions.ts#MAX_GLOBAL_CHARS",

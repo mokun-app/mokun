@@ -37,9 +37,7 @@ export interface GuardDefinition {
   evidence: InterventionEvidence;
   /**
    * When true, recoverable_block stays a hard block on repeat for the same
-   * subject instead of taking the normal repeat-demotion path. The central
-   * policy engine may grant one exit-lane guidance occurrence only for
-   * non-security sticky guards; universal security guards never use it.
+   * subject instead of taking the normal repeat-demotion path.
    */
   stickyRecoverable?: boolean;
   /**
@@ -57,12 +55,7 @@ export interface GuardDefinition {
 export interface GuardIncident {
   guardId: string;
   subject: string;
-  /**
-   * `sticky_exit_lane_granted`: a sticky recoverable block repeated so often
-   * that the model demonstrably had no legal move; the block stays armed, but
-   * ONE occurrence was let through as guidance.
-   */
-  reason: "unverifiable_remedy" | "repeated_recoverable_block" | "sticky_exit_lane_granted";
+  reason: "unverifiable_remedy" | "repeated_recoverable_block";
   at: number;
 }
 

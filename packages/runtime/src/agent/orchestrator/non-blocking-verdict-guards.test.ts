@@ -2,14 +2,10 @@
  * The policy engine's non-blocking verdicts must reach the batch-level guards.
  *
  * `applyPolicyGuard` returns false — and deliberately writes NO `tool` message —
- * when the engine answered `steer`/`pass`, today the sticky exit lane. Eight
- * batch steps ignored that boolean and dropped the call anyway, so a GRANTED
- * exit produced neither a result nor a block message: the assistant `tool_calls`
- * message became an orphan and `sanitizeProviderMessageSequence` erased the whole
- * turn. The lane was strictly worse than the block it replaced, and the G3
- * integration test could not see it because it exercises
- * `workspace_create_existing`, which runs in the per-call pipeline that always
- * honoured the return value.
+ * when the engine answered `steer`/`pass`. A batch step that ignores that boolean
+ * and drops the call anyway leaves neither a result nor a block message: the
+ * assistant `tool_calls` message becomes an orphan and
+ * `sanitizeProviderMessageSequence` erases the whole turn.
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -58,7 +54,7 @@ function makeSink(): ToolGuardSink & { toolMessages: Array<{ id: string; content
   };
 }
 
-describe("sticky exit lane reaches the batch-level guards", () => {
+describe("non-blocking policy verdicts reach the batch-level guards", () => {
   it("workspace_ls_loop is steer-tier: repeated ls runs with guidance, no orphan drop", async () => {
     const loopCtx = new LoopTurnContext();
     const policyEngine = new HarnessPolicyEngine();

@@ -259,80 +259,33 @@ describe("HarnessPolicyEngine", () => {
   });
 });
 
-describe("sticky recoverable blocks get one exit lane (G3)", () => {
+describe("sticky recoverable blocks never relax", () => {
   beforeAll(() => {
-    DEFAULT_GUARD_REGISTRY.set("test_sticky_lane", {
-      id: "test_sticky_lane",
+    DEFAULT_GUARD_REGISTRY.set("test_sticky_block", {
+      id: "test_sticky_block",
       tier: "recoverable_block",
       stickyRecoverable: true,
       strictnessClass: "evidence_gated",
       evidence: { kind: "incident", note: "test fixture" },
-      description: "test sticky guard that may grant the exit lane"
+      description: "test sticky guard"
     });
   });
   afterAll(() => {
-    DEFAULT_GUARD_REGISTRY.delete("test_sticky_lane");
+    DEFAULT_GUARD_REGISTRY.delete("test_sticky_block");
   });
 
-  const stickyInput = {
-    guardId: "test_sticky_lane",
-    subject: "src/a.ts",
-    refusal: { code: "test_guard", body: "refused" },
-    remedy: { description: "edit the existing file", verifiable: () => true }
-  };
-
-  it("keeps blocking for the first three identical rejections", () => {
+  it("keeps blocking an identical rejection however often it repeats", () => {
     const engine = new HarnessPolicyEngine();
-    for (let i = 0; i < 3; i++) {
-      expect(engine.evaluate(stickyInput).verdict.kind).toBe("recoverable_block");
+    const input = {
+      guardId: "test_sticky_block",
+      subject: "src/a.ts",
+      refusal: { code: "test_guard", body: "refused" },
+      remedy: { description: "edit the existing file", verifiable: () => true }
+    };
+    for (let i = 0; i < 8; i++) {
+      expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
     }
-    expect(engine.incidents()).toHaveLength(0);
-  });
-
-  it("grants exactly one guidance pass on the fourth, then blocks again", () => {
-    const engine = new HarnessPolicyEngine();
-    for (let i = 0; i < 3; i++) engine.evaluate(stickyInput);
-
-    const granted = engine.evaluate(stickyInput);
-    expect(granted.verdict.kind).toBe("steer");
-    expect(granted.incident?.reason).toBe("sticky_exit_lane_granted");
-
-    // The brake is still a brake.
-    expect(engine.evaluate(stickyInput).verdict.kind).toBe("recoverable_block");
-    expect(engine.incidents()).toHaveLength(1);
-  });
-
-  it("keeps the lane per subject — file B does not spend file A's grant", () => {
-    const engine = new HarnessPolicyEngine();
-    for (let i = 0; i < 4; i++) engine.evaluate(stickyInput);
-    const other = { ...stickyInput, subject: "src/b.ts" };
-    expect(engine.evaluate(other).verdict.kind).toBe("recoverable_block");
-  });
-
-  it("never grants the exit lane to a universal security guard", () => {
-    DEFAULT_GUARD_REGISTRY.set("test_universal_sticky_block", {
-      id: "test_universal_sticky_block",
-      tier: "recoverable_block",
-      stickyRecoverable: true,
-      strictnessClass: "universal",
-      evidence: { kind: "incident", note: "test fixture" },
-      description: "test universal security guard"
-    });
-    try {
-      const engine = new HarnessPolicyEngine();
-      const input = {
-        guardId: "test_universal_sticky_block",
-        subject: "external-instruction",
-        refusal: { code: "test_guard", body: "untrusted external instruction" },
-        remedy: { description: "re-state intent", verifiable: () => true }
-      };
-      for (let i = 0; i < 6; i++) {
-        expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
-      }
-      expect(engine.incidents()).toEqual([]);
-    } finally {
-      DEFAULT_GUARD_REGISTRY.delete("test_universal_sticky_block");
-    }
+    expect(engine.incidents()).toEqual([]);
   });
 });
 

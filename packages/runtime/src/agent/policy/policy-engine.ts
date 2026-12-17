@@ -16,13 +16,6 @@ import {
   type PolicyRefusal
 } from "../steering-render.js";
 
-/**
- * Identical rejections of the same `[guardId, subject]` before a non-security
- * sticky recoverable block grants its single exit lane. Three says "the model
- * has now tried and been refused three times"; security guards stay armed.
- */
-const STICKY_EXIT_LANE_AFTER = 3;
-
 export interface GuardEvaluationContext {
   servingClass?: ServingClass;
   evidence?: GuardEvidenceContext;
@@ -54,8 +47,6 @@ export class HarnessPolicyEngine {
   private readonly recoverableBlocks = new Map<string, number>();
   /** Last evidence fingerprint per `[guardId, subject]` (non-sticky). */
   private readonly recoverableEvidence = new Map<string, string>();
-  /** `[guardId, subject]` keys that already spent their one sticky exit lane. */
-  private readonly stickyExitLanesUsed = new Set<string>();
   private readonly incidentLog: GuardIncident[] = [];
   private steering: SteeringVerbosity = "verbose";
 
@@ -129,21 +120,6 @@ export class HarnessPolicyEngine {
         if (count > 1 && !definition.stickyRecoverable) {
           incident = this.incident(input, "repeated_recoverable_block");
           verdict = { kind: "steer", note: guidanceNote };
-        } else if (
-          definition.stickyRecoverable &&
-          definition.strictnessClass !== "universal" &&
-          count > STICKY_EXIT_LANE_AFTER &&
-          !this.stickyExitLanesUsed.has(key)
-        ) {
-          // The third stage between sticky and non-sticky.
-          //
-          // Sticky recoverable blocks keep their thrash brake; evidence-based demotion
-          // is the non-sticky path.
-          // Only non-security guards get the one guidance occurrence. Universal
-          // security guards never enter this lane, even when sticky.
-          this.stickyExitLanesUsed.add(key);
-          incident = this.incident(input, "sticky_exit_lane_granted");
-          verdict = { kind: "steer", note: guidanceNote };
         } else {
           verdict = { kind: "recoverable_block", reason: note, remedy: input.remedy };
         }
@@ -178,7 +154,6 @@ export class HarnessPolicyEngine {
   reset(): void {
     this.recoverableBlocks.clear();
     this.recoverableEvidence.clear();
-    this.stickyExitLanesUsed.clear();
     this.incidentLog.length = 0;
   }
 
