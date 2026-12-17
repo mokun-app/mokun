@@ -107,45 +107,7 @@ export async function applyRegularToolPostEffects(
   await applyWorkplanToolEffects(ctx);
   await applyEditFailureTracking(ctx);
   trackWorkspaceReadEffects(ctx);
-  for (let index = 0; index < ctx.regularCalls.length; index += 1) {
-    const call = ctx.regularCalls[index];
-    const result = ctx.results[index];
-    if (
-      !call ||
-      !result ||
-      call.function.name !== "workspace_read" ||
-      isToolError(result.content, call.function.name)
-    ) {
-      continue;
-    }
-    const named = readTargetPaths(call.function.name, call.function.arguments);
-    const readPaths = new Set(
-      (result.openedFiles ? named.filter((p) => result.openedFiles!.includes(p)) : named).map(
-        normalizeAttachmentEvidencePath
-      )
-    );
-    const targets = ctx.loopCtx.attachmentEvidenceTargets.filter((candidate) =>
-      readPaths.has(normalizeAttachmentEvidencePath(candidate.path))
-    );
-    for (const target of targets) {
-      if (target.kind === "image" && !result.content.includes("[MOKUN_TOOL_VISION:")) continue;
-      const subjectHashes = await hashEvidenceSubjects(ctx.workspaceRoot, [target.path]);
-      ctx.loopCtx.evidenceLedger.append({
-        checkId: ATTACHMENT_SOURCE_CONSUMED_CHECK_ID,
-        checkVersion: "1",
-        subject: [target.path],
-        outcome: "pass",
-        summary: `workspace_read consumed the current ${target.kind} attachment`,
-        identity: {
-          subjectHashes,
-          checkArgsHash: attachmentSourceConsumedArgsHash(target),
-          epoch: ctx.traceSubmitId ?? "attachment-submit"
-        },
-        ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
-        ...(ctx.parentId ? { parentId: ctx.parentId } : {})
-      });
-    }
-  }
+  await bookConsumedAttachmentSources(ctx);
   for (const result of ctx.results) {
     for (const entry of extractAttachmentAnalysisEvidence(result.name, result.content)) {
       const subjectHashes = await hashEvidenceSubjects(ctx.workspaceRoot, [entry.path]);
@@ -220,4 +182,47 @@ export async function applyRegularToolPostEffects(
   applyDiscoveryCraftPostEffects(ctx);
 
   return applyFailureLoopRecovery(ctx);
+}
+
+/** A successful `workspace_read` of the current attachment is evidence its source was consumed. */
+async function bookConsumedAttachmentSources(ctx: PostEffectContext): Promise<void> {
+  for (let index = 0; index < ctx.regularCalls.length; index += 1) {
+    const call = ctx.regularCalls[index];
+    const result = ctx.results[index];
+    if (
+      !call ||
+      !result ||
+      call.function.name !== "workspace_read" ||
+      isToolError(result.content, call.function.name)
+    ) {
+      continue;
+    }
+    const named = readTargetPaths(call.function.name, call.function.arguments);
+    const readPaths = new Set(
+      (result.openedFiles ? named.filter((p) => result.openedFiles!.includes(p)) : named).map(
+        normalizeAttachmentEvidencePath
+      )
+    );
+    const targets = ctx.loopCtx.attachmentEvidenceTargets.filter((candidate) =>
+      readPaths.has(normalizeAttachmentEvidencePath(candidate.path))
+    );
+    for (const target of targets) {
+      if (target.kind === "image" && !result.content.includes("[MOKUN_TOOL_VISION:")) continue;
+      const subjectHashes = await hashEvidenceSubjects(ctx.workspaceRoot, [target.path]);
+      ctx.loopCtx.evidenceLedger.append({
+        checkId: ATTACHMENT_SOURCE_CONSUMED_CHECK_ID,
+        checkVersion: "1",
+        subject: [target.path],
+        outcome: "pass",
+        summary: `workspace_read consumed the current ${target.kind} attachment`,
+        identity: {
+          subjectHashes,
+          checkArgsHash: attachmentSourceConsumedArgsHash(target),
+          epoch: ctx.traceSubmitId ?? "attachment-submit"
+        },
+        ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
+        ...(ctx.parentId ? { parentId: ctx.parentId } : {})
+      });
+    }
+  }
 }
