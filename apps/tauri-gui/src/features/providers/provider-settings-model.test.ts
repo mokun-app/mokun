@@ -85,19 +85,18 @@ describe("shownModelName", () => {
 describe("the default custom provider", () => {
   const fieldFor = (draft: string) => () => ({ ...EMPTY_FIELD, draft, dirty: true });
 
-  it("writes its address into the default slot and drops the flat copy", () => {
+  it("writes its address into the default slot", () => {
     const { next } = applyProviderDrafts(
-      { customProviderBaseUrl: "https://old.example.invalid/v1", customProviders: [] },
+      { customProviders: [] },
       "custom",
       fieldFor("  https://new.example.invalid/v1 ")
     );
-    expect(next).not.toHaveProperty("customProviderBaseUrl");
     expect(next.customProviders).toEqual([
       { id: "default", name: "Custom", baseUrl: "https://new.example.invalid/v1" }
     ]);
   });
 
-  it("reads the slot first and a flat address only when the slot is empty", () => {
+  it("reads its address from the default slot only", () => {
     const key = "slot:custom:baseUrl";
     expect(
       readSettingString(
@@ -109,7 +108,7 @@ describe("the default custom provider", () => {
       )
     ).toBe("https://slot.example.invalid");
     expect(readSettingString({ customProviderBaseUrl: "https://flat.example.invalid" }, key)).toBe(
-      "https://flat.example.invalid"
+      ""
     );
   });
 });

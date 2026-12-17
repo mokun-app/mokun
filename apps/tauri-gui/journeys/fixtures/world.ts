@@ -119,7 +119,7 @@ export async function startWorld(options: WorldOptions): Promise<World> {
     JSON.stringify({
       provider: "custom",
       providerUrl: stub.baseUrl,
-      customProviderBaseUrl: stub.baseUrl,
+      customProviders: [{ id: "default", name: "Custom", baseUrl: stub.baseUrl }],
       defaultModel: models[0],
       enabledModels: models.map((model) => ({ provider: "custom", model })),
       ...options.settings

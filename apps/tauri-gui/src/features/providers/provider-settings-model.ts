@@ -108,11 +108,7 @@ export function readSettingString(settings: SettingsRecord | null, key: string):
   const slotId = providerId === "custom" ? DEFAULT_CUSTOM_SLOT_ID : slotIdOf(providerId);
   const slot = customSlots(settings).find((entry) => String(entry.id) === slotId);
   const value = slot?.[field];
-  if (typeof value === "string" && value !== "") return value;
-  // A runtime that predates the slot still answers the default slot's address flat.
-  const flat =
-    providerId === "custom" && field === "baseUrl" ? settings?.customProviderBaseUrl : "";
-  return typeof flat === "string" ? flat : typeof value === "string" ? value : "";
+  return typeof value === "string" ? value : "";
 }
 
 /** Stored display name of a custom slot, falling back to the catalog name. */
@@ -152,8 +148,6 @@ export function applyProviderDrafts(
     const state = fieldFor(field.key);
     if (!state.dirty) continue;
     if (providerId === "custom") {
-      // The default slot owns the address; a stale flat copy would refill a cleared one.
-      delete next.customProviderBaseUrl;
       const idx = slots.findIndex((slot) => String(slot.id) === DEFAULT_CUSTOM_SLOT_ID);
       const stored = idx >= 0 ? slots[idx] : { id: DEFAULT_CUSTOM_SLOT_ID, name: "Custom" };
       const slot = { ...stored, baseUrl: state.draft.trim() };

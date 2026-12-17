@@ -16,7 +16,7 @@ const PARITY_SETTINGS = {
   ],
   lmStudioBaseUrl: "http://127.0.0.1:1234/v1",
   /* Swift 10-providers: the Custom card shows the saved endpoint. */
-  customProviderBaseUrl: "http://127.0.0.1:1234/v1",
+  customProviders: [{ id: "default", name: "Custom", baseUrl: "http://127.0.0.1:1234/v1" }],
   writeReviewMode: "risky",
   browserDeveloperMode: false,
   browserSearchEngine: "duckduckgo",

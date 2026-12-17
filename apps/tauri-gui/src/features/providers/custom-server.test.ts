@@ -69,7 +69,6 @@ describe("slots", () => {
   it("takes a slot back with its enabled models and the live provider", () => {
     const record = {
       provider: "custom:s1",
-      customProviderBaseUrl: "",
       customProviders: [
         { id: "s1", name: "Lab", baseUrl: "http://a/v1" },
         { id: "s2", name: "Other", baseUrl: "http://b/v1" }
