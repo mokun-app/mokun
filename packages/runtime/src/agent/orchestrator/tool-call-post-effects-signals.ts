@@ -17,7 +17,9 @@ import {
 } from "../thrash-strictness-accumulator.js";
 import { buildVerificationBlockedRecoveryMode } from "./recovery-mode.js";
 import { isToolError } from "./tool-executor.js";
-import type { PostEffectContext } from "./tool-call-post-effects-context.js";
+import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { shellResultExitedZero, type PostEffectContext } from "./tool-call-post-effects-context.js";
 
 function noteScaffoldProgress(ctx: PostEffectContext): void {
   ctx.loopCtx.onScaffoldProgress?.();
@@ -58,26 +60,38 @@ export function recordManifestRewriteThrash(
   acc.recordManifestRewrite(relPath);
 }
 
+function isTaskLifecycleCall(tc: PostEffectContext["regularCalls"][number]): boolean {
+  const verb = resolveEffectiveShellToolName(tc.function.name, tc.function.arguments);
+  return verb === "shell_wait" || verb === "shell_read";
+}
+
+function taskViewCommand(content: string): string | undefined {
+  try {
+    const { command } = JSON.parse(content) as { command?: unknown };
+    return typeof command === "string" ? command : undefined;
+  } catch (error) {
+    noteSuppressedError("post-effects.taskViewCommand", error, "probe");
+    return undefined;
+  }
+}
+
 /** Record successful package-manager installs for scaffold-established detection. */
 export async function applyToolchainInstallSignals(ctx: PostEffectContext): Promise<void> {
   const { regularCalls, results, loopCtx, workspaceRoot } = ctx;
   let sawSuccessfulInstall = false;
-  for (let i = 0; i < regularCalls.length; i++) {
+  for (let i = 0; i < regularCalls.length && !sawSuccessfulInstall; i++) {
     const tc = regularCalls[i]!;
-    const content = results[i]?.content;
-    if (typeof content !== "string" || isToolError(content)) continue;
-    if (tc.function.name !== "shell_exec" && tc.function.name !== "shell_start") continue;
-    const command = shellCommandFromToolCall(tc);
-    if (!command?.trim()) continue;
-    const exitCode = extractShellResultExitCode(content);
-    if (exitCode !== null && exitCode !== 0) continue;
-    for (const segment of expandShellCommandSegments(command)) {
-      if (isPackageManagerInstallSegment(segment)) {
-        sawSuccessfulInstall = true;
-        break;
-      }
-    }
-    if (sawSuccessfulInstall) break;
+    const result = results[i];
+    if (!result || isToolError(result.content)) continue;
+    // A background install is credited when its task settles: the task view
+    // the model reads (wait / read) names the command and its exit code.
+    const command = isTaskLifecycleCall(tc)
+      ? taskViewCommand(result.content)
+      : tc.function.name === "shell_exec" || tc.function.name === "shell_start"
+        ? shellCommandFromToolCall(tc)
+        : undefined;
+    if (!command?.trim() || !shellResultExitedZero(result)) continue;
+    sawSuccessfulInstall = expandShellCommandSegments(command).some(isPackageManagerInstallSegment);
   }
   if (!sawSuccessfulInstall) return;
   loopCtx.scaffold.noteToolchainInstall();

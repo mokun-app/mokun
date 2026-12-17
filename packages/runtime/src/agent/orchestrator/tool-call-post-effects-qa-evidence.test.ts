@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SHELL_EFFECTS_MARKER } from "../../tools/shell-effects.js";
-import { evaluateSkillBuildRecoveryState } from "../../skills/skill-build-recovery.js";
+import {
+  evaluateSkillBuildRecoveryState,
+  extractShellResultExitCode
+} from "../../skills/skill-build-recovery.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { applyQaEvidenceAndShellEffects } from "./tool-call-post-effects-qa-evidence.js";
@@ -28,7 +31,7 @@ vi.mock("../project-map/index.js", () => ({
 
 vi.mock("../../skills/skill-build-recovery.js", () => ({
   evaluateSkillBuildRecoveryState: vi.fn(() => ({ blockingOpen: false, scriptKey: "" })),
-  extractShellResultExitCode: () => 0,
+  extractShellResultExitCode: vi.fn((): number | null => 0),
   shellResultOutputText: () => ""
 }));
 
@@ -268,6 +271,37 @@ describe("applyQaEvidenceAndShellEffects shell mutation notch (L10)", () => {
 
     expect(loopCtx.qaGateState.skillBuildRecoveryOpen).toBe(true);
     expect(retireRunControl).not.toHaveBeenCalledWith("skill-build-recovery");
+  });
+
+  it("passes no exit code for a call without an observed one, so a background start clears nothing", async () => {
+    vi.mocked(extractShellResultExitCode).mockReturnValue(null);
+    const loopCtx = new LoopTurnContext();
+    const ctx = {
+      loopCtx,
+      workspaceRoot: "/tmp",
+      regularCalls: [
+        {
+          id: "1",
+          type: "function",
+          function: {
+            name: "shell_start",
+            arguments: JSON.stringify({ command: "python3 scripts/build.py" })
+          }
+        }
+      ],
+      results: [{ id: "1", name: "shell_start", content: '{"success":true,"exit_code":null}' }],
+      sink: { addSystemMessage: () => undefined },
+      loopGuard: { notchWorkspaceMutation: vi.fn() }
+    } as unknown as PostEffectContext;
+
+    await applyQaEvidenceAndShellEffects(ctx);
+    vi.mocked(extractShellResultExitCode).mockReturnValue(0);
+
+    expect(evaluateSkillBuildRecoveryState).toHaveBeenCalledWith(
+      "python3 scripts/build.py",
+      null,
+      expect.anything()
+    );
   });
 
   it("records structured shell failure catalogs in the evidence ledger", async () => {

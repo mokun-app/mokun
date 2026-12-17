@@ -18,7 +18,11 @@ import {
 } from "../../skills/skill-build-recovery.js";
 import { remediateOutOfSliceShellEffects } from "./shell-slice-remediation.js";
 import { isToolError } from "./tool-executor.js";
-import { type PostEffectContext, SHELL_TOOLS } from "./tool-call-post-effects-context.js";
+import {
+  type PostEffectContext,
+  SHELL_TOOLS,
+  shellResultExitedZero
+} from "./tool-call-post-effects-context.js";
 import { dynamicEvidenceScope, RECOVERY_EVIDENCE_SCOPE } from "./recovery-evidence-scope.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { hashEvidenceSubjects, hashEvidenceValue } from "../evidence/evidence-ledger.js";
@@ -113,7 +117,7 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
     const args = parseNormalizedToolArguments(tc.function.arguments) as { command?: unknown };
     const command = typeof args.command === "string" ? args.command : "";
     if (!command) continue;
-    const exitCode = extractShellResultExitCode(res.content) ?? 0;
+    const exitCode = shellResultExitedZero(res) ? 0 : extractShellResultExitCode(res.content);
     const output = shellResultOutputText(res.content);
     const recovery = evaluateSkillBuildRecoveryState(command, exitCode, output);
     if (recovery.blockingOpen) {

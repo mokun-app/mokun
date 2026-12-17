@@ -10,6 +10,7 @@ import type { ModelRole } from "../../models/types.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { type ModelRuntimeProfile } from "../../models/model-runtime-profile.js";
 import type { ToolResultProvenance } from "../provenance/types.js";
+import { extractShellResultExitCode } from "../../skills/skill-build-recovery.js";
 import type { UnrunReason } from "./tool-executor.js";
 import type { HistoryManager } from "./history-manager.js";
 import type { LoopGuard } from "./loop-guards.js";
@@ -176,6 +177,18 @@ export const SHELL_TOOLS = new Set([
   "shell_wait",
   "shell_read"
 ]);
+
+/**
+ * True only for an observed exit code 0: the program ran to its own end with
+ * a success verdict, or a task view reports `exit_code: 0`. A background
+ * start or a still-running task has no exit code yet and counts as neither.
+ */
+export function shellResultExitedZero(
+  result: Pick<ExecutedToolResult, "content" | "programResult" | "programFailed">
+): boolean {
+  if (result.programResult) return result.programFailed !== true;
+  return extractShellResultExitCode(result.content) === 0;
+}
 
 export function isAnchorRecoveryGuardFailure(raw: string): boolean {
   return /Safety Guard:\s*File/i.test(raw) && /workspace_read/i.test(raw);

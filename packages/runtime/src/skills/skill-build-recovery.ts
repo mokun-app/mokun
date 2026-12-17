@@ -224,7 +224,7 @@ export interface SkillBuildRecoveryEvaluation {
 
 export function evaluateSkillBuildRecoveryState(
   command: string,
-  exitCode: number,
+  exitCode: number | null,
   output: string
 ): SkillBuildRecoveryEvaluation {
   const scriptKey = skillScriptKey(command);

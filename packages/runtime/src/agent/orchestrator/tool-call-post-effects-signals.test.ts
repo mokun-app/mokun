@@ -5,7 +5,10 @@ import { buildWriteRecoveryMode } from "./recovery-mode-builders.js";
 import { defaultTaskHarnessContext } from "../task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
-import { applyBootstrapAndVerifySignals } from "./tool-call-post-effects-signals.js";
+import {
+  applyBootstrapAndVerifySignals,
+  applyToolchainInstallSignals
+} from "./tool-call-post-effects-signals.js";
 
 function makeContext(
   content: string,
@@ -105,5 +108,79 @@ describe("applyBootstrapAndVerifySignals verification recovery", () => {
         expect.objectContaining({ kind: "recovery-mode" })
       );
     });
+  });
+});
+
+describe("applyToolchainInstallSignals", () => {
+  type Row = {
+    content: string;
+    programResult?: true;
+    programFailed?: true;
+  };
+  const call = (name: string, args: object) => ({
+    id: "c1",
+    type: "function" as const,
+    function: { name, arguments: JSON.stringify(args) }
+  });
+  async function installBooked(tool: string, args: object, row: Row): Promise<boolean> {
+    const loopCtx = new LoopTurnContext();
+    await applyToolchainInstallSignals({
+      loopCtx,
+      workspaceRoot: "/tmp/no-such-workspace",
+      regularCalls: [call(tool, args)],
+      results: [{ id: "c1", name: tool, ...row }]
+    } as unknown as PostEffectContext);
+    return loopCtx.scaffold.sessionSuccessfulToolchainInstall;
+  }
+  const install = { command: "npm install" };
+  const view = (status: string, exit_code: number | null) =>
+    JSON.stringify({
+      success: true,
+      task_id: "shell_1",
+      command: "npm install",
+      status,
+      exit_code
+    });
+
+  it("books an install that ran to exit 0, plain or with a program report", async () => {
+    expect(await installBooked("shell_exec", install, { content: "added 3 packages" })).toBe(false);
+    expect(
+      await installBooked("shell_exec", install, {
+        content: "added 3 packages",
+        programResult: true
+      })
+    ).toBe(true);
+  });
+
+  it("does not book a failed install", async () => {
+    expect(
+      await installBooked("shell_exec", install, {
+        content: "added 3 packages",
+        programResult: true,
+        programFailed: true
+      })
+    ).toBe(false);
+  });
+
+  it("does not book a background start or an auto-backgrounded exec", async () => {
+    expect(await installBooked("shell_start", install, { content: view("running", null) })).toBe(
+      false
+    );
+    expect(
+      await installBooked("shell_exec", install, {
+        content: JSON.stringify({
+          success: true,
+          backgrounded: true,
+          ...JSON.parse(view("running", null))
+        })
+      })
+    ).toBe(false);
+  });
+
+  it("books the background install when its task is read with exit 0", async () => {
+    const wait = { action: "wait", task_id: "shell_1" };
+    expect(await installBooked("shell_task", wait, { content: view("running", null) })).toBe(false);
+    expect(await installBooked("shell_task", wait, { content: view("failed", 1) })).toBe(false);
+    expect(await installBooked("shell_task", wait, { content: view("completed", 0) })).toBe(true);
   });
 });

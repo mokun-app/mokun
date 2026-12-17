@@ -519,7 +519,14 @@ describe("greenfield_bootstrap resolves on a hand-written scaffold (P1-1)", () =
       expect(ctx.armRecoveryMode(buildGreenfieldBootstrapRecoveryMode()).outcome).toBe("armed");
       await applyToolchainInstallSignals({
         regularCalls: [tool("shell_exec", { command: "npm install" })],
-        results: [{ id: "1", name: "shell_exec", content: "exit code: 0\nadded 1 package" }],
+        results: [
+          {
+            id: "1",
+            name: "shell_exec",
+            content: "exit code: 0\nadded 1 package",
+            programResult: true
+          }
+        ],
         loopCtx: ctx,
         workspaceRoot,
         sink: {}
