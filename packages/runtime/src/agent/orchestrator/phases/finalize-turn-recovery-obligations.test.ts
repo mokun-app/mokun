@@ -94,6 +94,13 @@ describe("collectRecoveryObligationBlockers", () => {
     expect(blockersOf(ledger)).toHaveLength(1);
   });
 
+  it("lets a run with a named page answer a red run that named none", () => {
+    const ledger = new EvidenceLedger();
+    modelRun(ledger, "workspace_browser_verify", "fail", "red");
+    modelRun(ledger, "workspace_browser_verify", "pass", "green", { target: "index.html" });
+    expect(blockersOf(ledger)).toEqual([]);
+  });
+
   it("names two red pages, and a green page does not clear another page's red", () => {
     const ledger = new EvidenceLedger();
     modelRun(ledger, "workspace_browser_verify", "fail", "a is red", { target: "a.html" });

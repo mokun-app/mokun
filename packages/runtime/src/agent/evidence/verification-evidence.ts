@@ -73,7 +73,14 @@ export function modelCheckCall(
   };
 }
 
-/** The changed files a check really opened; every changed file when it opened none that changed. */
+/** Files only a page load can vouch for: another page, or a stylesheet no checked page used. */
+const PAGE_ONLY_FILE_RE = /\.(?:html?|css)$/i;
+
+/**
+ * What a model's check vouches for: every changed file, minus the pages and
+ * stylesheets it says it never opened. Other files (docs, manifests, scripts a
+ * page never loads) stay covered: no page check could ever open them.
+ */
 function subjectOfOpenedFiles(
   workspaceRoot: string,
   changed: readonly string[],
@@ -82,7 +89,9 @@ function subjectOfOpenedFiles(
   if (!opened?.length) return changed;
   const absolute = (file: string): string => path.resolve(workspaceRoot, file);
   const openedAbsolute = new Set(opened.map(absolute));
-  return changed.filter((file) => openedAbsolute.has(absolute(file)));
+  return changed.filter(
+    (file) => !PAGE_ONLY_FILE_RE.test(file) || openedAbsolute.has(absolute(file))
+  );
 }
 
 export function verificationCheckSpec(name: string): CheckSpec {
@@ -153,7 +162,7 @@ export function isPassingGreenProgressCheck(name: string, content: string): bool
 /**
  * Book the verification results of one tool batch. `modelCall` marks the
  * results as checks the model asked for: each keeps its call, and one that
- * says which files it opened vouches only for the changed ones among them.
+ * says which files it opened does not vouch for other pages or stylesheets.
  * Harness-run and sub-agent results cover every changed file.
  */
 export async function recordVerificationEvidence(options: {
@@ -199,6 +208,11 @@ export async function recordVerificationEvidence(options: {
     });
 }
 
+/** The same page or URL; a call that named none ran on the detected entry page and answers for any. */
+function answersTarget(later: ModelCheckCall, red: ModelCheckCall): boolean {
+  return !later.target || !red.target || later.target === red.target;
+}
+
 /**
  * The checks the model asked for that are still red on the tree it ran them
  * on: failed in this run at the current write epoch and not answered since by a
@@ -220,7 +234,7 @@ export function openFailedChecks(
       .some(
         (later) =>
           later.call !== undefined &&
-          later.call.target === call.target &&
+          answersTarget(later.call, call) &&
           later.checkId === record.checkId &&
           later.outcome !== "unknown"
       );

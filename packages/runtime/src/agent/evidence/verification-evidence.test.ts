@@ -184,6 +184,13 @@ describe("verification evidence — what a model-requested check covers", () => 
     expect(await covered(both, root, ["b.html"])).toBe(false);
   });
 
+  it("keeps covering changed files no page check could open", async () => {
+    const files = ["a.html", "README.md", "package.json", "server.js"];
+    const root = await projectWith(files);
+    const ledger = await modelVerifiesPageA(root, files);
+    expect(await covered(ledger, root, files)).toBe(true);
+  });
+
   it("still stales the page when a css file it loaded changes afterwards", async () => {
     const root = await projectWith(FILES);
     const ledger = await modelVerifiesPageA(root, ["a.html", "a.css"]);
