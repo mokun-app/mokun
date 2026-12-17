@@ -3,6 +3,7 @@ import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import {
   computeHistoryOptimizationReplacements,
+  isActiveWriteWindow,
   largeResultCharLimit,
   leadingToolOwner,
   mergeHistoryOptimizationReplacements,
@@ -10,6 +11,7 @@ import {
   resolveOptimizationCheckpoint
 } from "./history-aging-policy.js";
 import { wrapSkillBody } from "../../skills/skill-history.js";
+import { FILE_WRITE_TOOLS } from "../../tools/tool-effects.js";
 
 function toolCall(id: string, name: string, args: Record<string, unknown>) {
   return { id, type: "function" as const, function: { name, arguments: JSON.stringify(args) } };
@@ -527,5 +529,28 @@ describe("leadingToolOwner", () => {
       tool("y")
     ];
     expect(leadingToolOwner(orphans, 2)).toBeNull();
+  });
+});
+
+describe("isActiveWriteWindow", () => {
+  const callsOf = (name: string, count: number): ProviderMessage[] =>
+    Array.from({ length: count }, (_, i) => ({
+      role: "assistant" as const,
+      content: "",
+      tool_calls: [toolCall(`c${i}`, name, { path: `out/${i}.txt`, content: "x" })]
+    }));
+
+  it("counts every file-writing tool of the effects registry", () => {
+    const classic = new Set([
+      "workspace_create",
+      "workspace_replace",
+      "workspace_append",
+      "workspace_edit_anchored",
+      "workspace_write"
+    ]);
+    const other = [...FILE_WRITE_TOOLS].find((name) => !classic.has(name))!;
+    expect(isActiveWriteWindow(callsOf(other, 5))).toBe(true);
+    expect(isActiveWriteWindow(callsOf(other, 4))).toBe(false);
+    expect(isActiveWriteWindow(callsOf("workspace_read", 8))).toBe(false);
   });
 });

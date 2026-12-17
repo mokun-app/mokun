@@ -12,6 +12,7 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import { droppedActiveSkillBodies, skillBodiesIn } from "../../skills/skill-history.js";
 import { scaleToolBudget } from "../../tools/tool-call-context.js";
 import { readIdentity } from "../../tools/tool-effects-read-only.js";
+import { toolCallWritesFiles } from "../../tools/tool-effects.js";
 import { parseToolArgumentsStrict } from "../../tools/tool-arg-normalize.js";
 import {
   DOC_CONTEXT_SENTINEL,
@@ -180,20 +181,13 @@ export function isActiveWriteWindow(messages: ProviderMessage[]): boolean {
     const msg = messages[i]!;
     if (msg.role !== "assistant" || !msg.tool_calls) continue;
     for (const call of msg.tool_calls) {
-      if (WRITE_TOOL_NAMES.has(call.function.name)) writes++;
+      if (toolCallWritesFiles(call.function.name, call.function.arguments)) writes++;
       if (writes >= 5) return true;
     }
   }
   return false;
 }
 
-const WRITE_TOOL_NAMES = new Set([
-  "workspace_create",
-  "workspace_replace",
-  "workspace_append",
-  "workspace_edit_anchored",
-  "workspace_write"
-]);
 /** Aged stubs must say they can be re-read — the wording is shared. */
 export function agedReadStub(path: string): string {
   return `[${path} unchanged since an earlier read this session — content pruned to save context. workspace_read it again if you need the exact bytes.]`;
