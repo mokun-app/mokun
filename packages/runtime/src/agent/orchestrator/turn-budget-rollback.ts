@@ -31,7 +31,7 @@ import type { RetryTurn } from "./phases/complete-turn.js";
 import { retryCause } from "./phases/complete-turn.js";
 import type { LoopTurnContext } from "./loop-turn-context.js";
 import type { VerificationBlockerFingerprint } from "../verification-enablement.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { readTargetPaths } from "./tool-call-parsing.js";
 
 export interface TurnBudgetSnapshot {
   exploreOnlyTurns: number;
@@ -108,18 +108,9 @@ export function rollbackNeverRanReadCounters(
     if (!callNeverRan(results[i])) continue;
     const tc = regularCalls[i]!;
     if (tc.function.name !== "workspace_read" && tc.function.name !== "run_analysis") continue;
-    const args = parseNormalizedToolArguments(tc.function.arguments, {
-      toolName: tc.function.name
-    });
-    const paths: string[] = [];
-    if (typeof args.path === "string" && args.path.trim()) paths.push(args.path.trim());
-    if (typeof args.file === "string" && args.file.trim()) paths.push(args.file.trim());
-    if (Array.isArray(args.paths)) {
-      for (const p of args.paths) {
-        if (typeof p === "string" && p.trim()) paths.push(p.trim());
-      }
+    for (const p of readTargetPaths(tc.function.name, tc.function.arguments)) {
+      loopCtx.filesReadThisSession.delete(p);
     }
-    for (const p of paths) loopCtx.filesReadThisSession.delete(p);
   }
 }
 /** Roll back a counted turn only for a finite recovery retry. */

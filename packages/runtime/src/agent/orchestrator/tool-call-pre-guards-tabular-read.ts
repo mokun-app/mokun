@@ -27,6 +27,7 @@ import {
 } from "../attachment-evidence-policy.js";
 import { currentToolContextBudget } from "../../tools/tool-call-context.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
+import { readTargetPaths } from "./tool-call-parsing.js";
 import type { LoopTurnContext } from "./loop-turn-context.js";
 import type { RunControlOptions } from "./run-controls.js";
 import type { PolicyRefusal } from "../steering-render.js";
@@ -53,21 +54,13 @@ function normalizeWorkspacePath(value: string, workspaceRoot: string): string {
   return normalizeAttachmentEvidencePath(pathModule.relative(workspaceRoot, normalized));
 }
 
-function readPathsFromArgs(args: JsonArgs, workspaceRoot: string): string[] {
-  const paths: string[] = [];
-  for (const key of ["path", "file"] as const) {
-    if (typeof args[key] === "string" && args[key].trim()) {
-      paths.push(normalizeWorkspacePath(args[key], workspaceRoot));
-    }
-  }
-  if (Array.isArray(args.paths)) {
-    for (const value of args.paths) {
-      if (typeof value === "string" && value.trim()) {
-        paths.push(normalizeWorkspacePath(value, workspaceRoot));
-      }
-    }
-  }
-  return [...new Set(paths)];
+function readPaths(
+  tc: { function: { name: string; arguments: string } },
+  workspaceRoot: string
+): string[] {
+  return readTargetPaths(tc.function.name, tc.function.arguments).map((value) =>
+    normalizeWorkspacePath(value, workspaceRoot)
+  );
 }
 
 /** A read of one window (a document `ref`, a line window, chosen units) — never a bulk dump. */
@@ -266,13 +259,12 @@ function conflictsWithPendingAttachment(
   if (tc.function.name !== "workspace_read") return false;
   const args = parseArgs(tc.function.arguments);
   if (!args || !isTargetedWorkspaceRead(args)) return true;
-  const paths = readPathsFromArgs(args, workspaceRoot);
+  const paths = readPaths(tc, workspaceRoot);
   return (
     paths.length === 0 ||
-    paths.some((candidate) => {
-      const normalized = normalizeWorkspacePath(candidate, workspaceRoot);
-      return currentPaths.has(normalized) || isTabularPath(candidate, workspaceRoot);
-    })
+    paths.some(
+      (candidate) => currentPaths.has(candidate) || isTabularPath(candidate, workspaceRoot)
+    )
   );
 }
 
@@ -370,7 +362,7 @@ function redirectForeignUploads(
       continue;
     }
     if (tc.function.name !== "workspace_read") continue;
-    const paths = args ? readPathsFromArgs(args, workspaceRoot) : [];
+    const paths = readPaths(tc, workspaceRoot);
     const readsForeignUpload = paths.some(
       (candidate) => isUploadsPath(candidate) && !allCurrentPaths.has(candidate)
     );
@@ -398,7 +390,7 @@ async function redirectPendingAttachmentCalls(
   for (const tc of state.regularCalls) {
     if (blocker.blockedIds.has(tc.id)) continue;
     const args = parseArgs(tc.function.arguments);
-    const explicitPaths = args ? readPathsFromArgs(args, workspaceRoot) : [];
+    const explicitPaths = readPaths(tc, workspaceRoot);
     const exactCurrentAnalysis =
       tc.function.name === "run_analysis" &&
       args !== null &&
@@ -439,7 +431,7 @@ async function redirectBulkReads(
     if (tc.function.name !== "workspace_read" || blocker.blockedIds.has(tc.id)) continue;
     const args = parseArgs(tc.function.arguments);
     if (!args || isTargetedWorkspaceRead(args)) continue;
-    const tablePaths = readPathsFromArgs(args, workspaceRoot).filter(
+    const tablePaths = readPaths(tc, workspaceRoot).filter(
       (path) => currentPaths.has(path) || isTabularPath(path, workspaceRoot)
     );
     for (const tablePath of tablePaths) {

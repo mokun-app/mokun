@@ -18,7 +18,7 @@ import {
   getMatchMissAnchor,
   type MatchMissAnchor
 } from "./edit-recovery-policy.js";
-import { parseToolPath, parseWriteToolPaths } from "./tool-call-parsing.js";
+import { parseToolPath, parseWriteToolPaths, readTargetPaths } from "./tool-call-parsing.js";
 import { isToolError } from "./tool-executor.js";
 import {
   isAnchorRecoveryGuardFailure,
@@ -156,12 +156,10 @@ export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
     const res = results[i];
     if (tc.function.name !== "workspace_read" || !res || isToolError(res.content, tc.function.name))
       continue;
+    const paths = readTargetPaths(tc.function.name, tc.function.arguments);
     if (
       loopCtx.qaGateState.anchorRecoveryRequired &&
-      isMatchingRecoveryPath(
-        parseToolPath(tc.function.arguments),
-        loopCtx.qaGateState.anchorRecoveryPath
-      )
+      paths.some((p) => isMatchingRecoveryPath(p, loopCtx.qaGateState.anchorRecoveryPath))
     ) {
       loopCtx.qaGateState.anchorRecoveryRequired = false;
       delete loopCtx.qaGateState.anchorRecoveryPath;
@@ -170,8 +168,7 @@ export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
       }
       sink.retireRunControl?.("write-recovery");
     }
-    const p = parseToolPath(tc.function.arguments);
-    if (p) {
+    if (paths.length > 0) {
       const args = parseNormalizedToolArguments(tc.function.arguments, {
         toolName: "workspace_read"
       }) as {
@@ -188,12 +185,14 @@ export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
       });
       // Windows whose bytes the model already received; the modified-read
       // guard counts only re-reads of these.
-      let readWindows = loopCtx.pathReadWindows.get(p);
-      if (!readWindows) {
-        readWindows = new Set<string>();
-        loopCtx.pathReadWindows.set(p, readWindows);
+      for (const p of paths) {
+        let readWindows = loopCtx.pathReadWindows.get(p);
+        if (!readWindows) {
+          readWindows = new Set<string>();
+          loopCtx.pathReadWindows.set(p, readWindows);
+        }
+        readWindows.add(fingerprint);
       }
-      readWindows.add(fingerprint);
     }
   }
 }

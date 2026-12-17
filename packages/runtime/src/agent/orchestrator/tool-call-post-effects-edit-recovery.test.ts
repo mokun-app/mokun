@@ -36,6 +36,31 @@ describe("trackWorkspaceReadEffects read windows", () => {
   });
 });
 
+describe("trackWorkspaceReadEffects anchor recovery", () => {
+  it.each([
+    ["paths", { paths: ["src/other.ts", "src/stale.ts"] }],
+    ["file", { file: "src/stale.ts" }],
+    ["ref", { ref: "src/stale.ts#L1" }]
+  ])("resolves the stale-write obligation for a read spelled with %s", (_spelling, args) => {
+    const loopCtx = new LoopTurnContext();
+    loopCtx.qaGateState.anchorRecoveryRequired = true;
+    loopCtx.qaGateState.anchorRecoveryPath = "src/stale.ts";
+    trackWorkspaceReadEffects({
+      regularCalls: [
+        {
+          id: "r1",
+          type: "function",
+          function: { name: "workspace_read", arguments: JSON.stringify(args) }
+        }
+      ],
+      results: [{ id: "r1", name: "workspace_read", content: "ok" }],
+      loopCtx,
+      sink: { addSystemMessage: () => undefined }
+    } as unknown as PostEffectContext);
+    expect(loopCtx.qaGateState.anchorRecoveryRequired).toBe(false);
+  });
+});
+
 describe("stale-write guard obligation", () => {
   const STALE = (path: string) =>
     `Error: Safety Guard: File "${path}" was modified outside the agent. Call workspace_read before editing.`;

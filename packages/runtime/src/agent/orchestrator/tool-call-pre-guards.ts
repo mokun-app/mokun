@@ -15,7 +15,7 @@ import type {
 } from "./tool-call-pre-guards-types.js";
 import { preToolUseBlockBody } from "../../hooks/project-hooks.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { readTargetPaths } from "./tool-call-parsing.js";
 
 export type {
   FilterRegularToolCallsOptions,
@@ -32,12 +32,8 @@ const recordWorkspaceReadPathsStep: PreGuardStep = (state) => {
   const { loopCtx } = state.options;
   for (const tc of state.regularCalls) {
     if (tc.function.name !== "workspace_read" && tc.function.name !== "run_analysis") continue;
-    // Lenient parse: unparseable args yield `{}` and record nothing.
-    const args = parseNormalizedToolArguments(tc.function.arguments);
-    const listed: unknown[] = Array.isArray(args.paths) ? (args.paths as unknown[]) : [];
-    const candidates: unknown[] = [args.path, args.file, ...listed];
-    for (const p of candidates) {
-      if (typeof p === "string" && p.trim()) loopCtx.filesReadThisSession.add(p.trim());
+    for (const p of readTargetPaths(tc.function.name, tc.function.arguments)) {
+      loopCtx.filesReadThisSession.add(p);
     }
   }
 };

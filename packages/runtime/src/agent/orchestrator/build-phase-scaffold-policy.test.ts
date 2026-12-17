@@ -78,6 +78,21 @@ describe("isBuildPhaseScaffoldReadBatch", () => {
     ).toBe(true);
   });
 
+  it("counts a multi-file read neutral only when every file is scaffold", () => {
+    const established = new Set(["package.json", "tsconfig.json"]);
+    const multi = (paths: string[]): ProviderToolCall => ({
+      id: "m",
+      type: "function",
+      function: { name: "workspace_read", arguments: JSON.stringify({ paths }) }
+    });
+    expect(
+      isBuildPhaseScaffoldReadBatch([multi(["package.json", "tsconfig.json"])], 0, established)
+    ).toBe(true);
+    expect(
+      isBuildPhaseScaffoldReadBatch([multi(["package.json", "src/index.ts"])], 0, established)
+    ).toBe(false);
+  });
+
   it("rejects batches that include non-scaffold explore", () => {
     const established = new Set(["package.json"]);
     expect(

@@ -26,7 +26,7 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
 import { looksLikeShellFileReadCommand } from "../../tools/shell-file-read-policy.js";
 import { shellCommandFromToolCall } from "./discovery-craft-policy.js";
-import { parseToolPath } from "./tool-call-parsing.js";
+import { readTargetPaths } from "./tool-call-parsing.js";
 import { isWorkspaceDiscoveryCall } from "./tool-progress-classes.js";
 import type { RunGoal } from "./run-goal-policy.js";
 import type { ServingClass, UserActClass } from "../task-harness-types.js";
@@ -58,7 +58,8 @@ export function isToolOutputArchivePath(candidate: string | undefined): boolean 
 export function isToolOutputArchiveCall(toolCall: ProviderToolCall): boolean {
   const name = toolCall.function.name;
   if (name === "workspace_read" || name === "workspace_glob" || name === "workspace_ls") {
-    return isToolOutputArchivePath(parseToolPath(toolCall.function.arguments));
+    const paths = readTargetPaths(name, toolCall.function.arguments);
+    return paths.length > 0 && paths.every(isToolOutputArchivePath);
   }
   if (name === "workspace_search") {
     const args = parseNormalizedToolArguments(toolCall.function.arguments, { toolName: name });

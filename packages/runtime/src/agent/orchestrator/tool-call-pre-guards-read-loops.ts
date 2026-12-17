@@ -20,7 +20,7 @@ import {
   verificationBlockedCoversPaths
 } from "./recovery-mode.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { parseToolPath } from "./tool-call-parsing.js";
+import { readTargetPaths } from "./tool-call-parsing.js";
 import { guardActs, type GuardExecutionState } from "./tool-call-pre-guards-types.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
@@ -119,21 +119,27 @@ export function modifiedReadLoopStep(state: GuardExecutionState): void {
         toolName: tc.function.name
       });
       const intent = typeof args.intent === "string" ? args.intent.trim().toLowerCase() : undefined;
-      const p = parseToolPath(tc.function.arguments);
-      if (!p || !loopCtx.filesModifiedThisSession.has(p)) continue;
-      if (intent === "verify") continue;
-      const armed = loopCtx.activeRecoveryMode;
-      if (
-        (armed?.kind === "write_recovery" || armed?.kind === "precision_edit") &&
-        armed.subjectPaths?.includes(p)
-      ) {
-        continue;
+      let overThreshold: string | undefined;
+      for (const p of readTargetPaths(tc.function.name, tc.function.arguments)) {
+        if (!loopCtx.filesModifiedThisSession.has(p) || intent === "verify") continue;
+        const armed = loopCtx.activeRecoveryMode;
+        if (
+          (armed?.kind === "write_recovery" || armed?.kind === "precision_edit") &&
+          armed.subjectPaths?.includes(p)
+        ) {
+          continue;
+        }
+        modifiedReads.push({ callId: tc.id, path: p });
+        const charge = chargeModifiedRead(loopCtx, p, readWindowFingerprint(args));
+        charges.push({ callId: tc.id, undo: charge.undo });
+        if (charge.count > threshold) overThreshold ??= p;
       }
-      modifiedReads.push({ callId: tc.id, path: p });
-      const charge = chargeModifiedRead(loopCtx, p, args ? readWindowFingerprint(args) : "full");
-      charges.push({ callId: tc.id, undo: charge.undo });
-      if (charge.count > threshold) {
-        steer(tc, p, "repair the already-modified file or verify it instead of re-reading");
+      if (overThreshold) {
+        steer(
+          tc,
+          overThreshold,
+          "repair the already-modified file or verify it instead of re-reading"
+        );
       }
       continue;
     }

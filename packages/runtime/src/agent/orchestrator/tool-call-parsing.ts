@@ -3,6 +3,8 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
+import { asStringArray } from "../../tools/definitions/handlers/tool-arg-utils.js";
+import { WORKSPACE_READ_MAX_PATHS } from "../../tools/workspace-read/result-cap.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { extractWritePathsFromArgs } from "../../tools/tool-effects.js";
 import { isSessionSourced } from "../session-messages.js";
@@ -85,6 +87,25 @@ export function parseToolPath(argumentsJson: string, toolName = ""): string | un
   }
   const args = parseNormalizedToolArguments(argumentsJson);
   return typeof args.path === "string" && args.path.trim() ? args.path.trim() : undefined;
+}
+
+/**
+ * Every path a read call targets, as the tool itself resolves them: `path` /
+ * `file` / `ref` after the tool's alias canonicalization, plus `paths` capped at
+ * what the tool opens. A directory `.` beside a list is not a target, and a
+ * list of several files replaces the single path. Empty for a pathless call
+ * (the tool then falls back to the pending attachment).
+ */
+export function readTargetPaths(toolName: string, argumentsJson: string): string[] {
+  const args = parseNormalizedToolArguments(argumentsJson, { toolName });
+  const listed = asStringArray(args.paths, WORKSPACE_READ_MAX_PATHS);
+  if (listed.length > 1) return [...new Set(listed)];
+  const single = [args.path, args.file].find(
+    (value): value is string => typeof value === "string" && value.trim().length > 0
+  );
+  const directory = single?.trim() === "." || single?.trim() === "./";
+  const targets = single && !(directory && listed.length > 0) ? [single.trim(), ...listed] : listed;
+  return [...new Set(targets)];
 }
 
 export function parseToolContent(argumentsJson: string): string | undefined {

@@ -10,7 +10,7 @@
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
 import { delegatedToolName } from "../../tools/tool-selectors.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { parseToolPath } from "./tool-call-parsing.js";
+import { readTargetPaths } from "./tool-call-parsing.js";
 import { isExploreOnlyCall } from "./explore-budget-policy.js";
 import type { LoopTurnContext } from "./loop-turn-context.js";
 
@@ -77,8 +77,8 @@ export function isBuildPhaseScaffoldReadCall(
     name === "workspace_read_symbol" ||
     name === "workspace_reduce"
   ) {
-    const path = parseToolPath(toolCall.function.arguments);
-    return path !== undefined && pathIsEstablishedScaffold(path, established);
+    const paths = readTargetPaths(name, toolCall.function.arguments);
+    return paths.length > 0 && paths.every((path) => pathIsEstablishedScaffold(path, established));
   }
   // ls/glob of scaffold roots still counts as explore — only path-grounded reads.
   return false;

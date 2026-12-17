@@ -52,7 +52,7 @@ import {
   extractAttachmentAnalysisEvidence
 } from "../attachment-evidence-policy.js";
 import { normalizeAttachmentEvidencePath } from "../attachment-evidence-ledger.js";
-import { parseToolPath } from "./tool-call-parsing.js";
+import { readTargetPaths } from "./tool-call-parsing.js";
 import { HARNESS_STOP_PROJECT_HOOK } from "../harness-stop.js";
 import { isToolError } from "./tool-executor.js";
 import type {
@@ -116,27 +116,32 @@ export async function applyRegularToolPostEffects(
     ) {
       continue;
     }
-    const readPath = normalizeAttachmentEvidencePath(parseToolPath(call.function.arguments) ?? "");
-    const target = ctx.loopCtx.attachmentEvidenceTargets.find(
-      (candidate) => normalizeAttachmentEvidencePath(candidate.path) === readPath
+    const readPaths = new Set(
+      readTargetPaths(call.function.name, call.function.arguments).map(
+        normalizeAttachmentEvidencePath
+      )
     );
-    if (!target) continue;
-    if (target.kind === "image" && !result.content.includes("[MOKUN_TOOL_VISION:")) continue;
-    const subjectHashes = await hashEvidenceSubjects(ctx.workspaceRoot, [target.path]);
-    ctx.loopCtx.evidenceLedger.append({
-      checkId: ATTACHMENT_SOURCE_CONSUMED_CHECK_ID,
-      checkVersion: "1",
-      subject: [target.path],
-      outcome: "pass",
-      summary: `workspace_read consumed the current ${target.kind} attachment`,
-      identity: {
-        subjectHashes,
-        checkArgsHash: attachmentSourceConsumedArgsHash(target),
-        epoch: ctx.traceSubmitId ?? "attachment-submit"
-      },
-      ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
-      ...(ctx.parentId ? { parentId: ctx.parentId } : {})
-    });
+    const targets = ctx.loopCtx.attachmentEvidenceTargets.filter((candidate) =>
+      readPaths.has(normalizeAttachmentEvidencePath(candidate.path))
+    );
+    for (const target of targets) {
+      if (target.kind === "image" && !result.content.includes("[MOKUN_TOOL_VISION:")) continue;
+      const subjectHashes = await hashEvidenceSubjects(ctx.workspaceRoot, [target.path]);
+      ctx.loopCtx.evidenceLedger.append({
+        checkId: ATTACHMENT_SOURCE_CONSUMED_CHECK_ID,
+        checkVersion: "1",
+        subject: [target.path],
+        outcome: "pass",
+        summary: `workspace_read consumed the current ${target.kind} attachment`,
+        identity: {
+          subjectHashes,
+          checkArgsHash: attachmentSourceConsumedArgsHash(target),
+          epoch: ctx.traceSubmitId ?? "attachment-submit"
+        },
+        ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
+        ...(ctx.parentId ? { parentId: ctx.parentId } : {})
+      });
+    }
   }
   for (const result of ctx.results) {
     for (const entry of extractAttachmentAnalysisEvidence(result.name, result.content)) {

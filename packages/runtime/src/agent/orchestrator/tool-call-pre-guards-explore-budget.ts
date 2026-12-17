@@ -15,7 +15,7 @@ import {
 } from "./explore-budget-policy.js";
 import { extractReadSubjectsFromToolCalls } from "./turn-efficiency-advisor.js";
 import { mergeUniqueSubjects, nextStagnantBudgetTurns } from "./intervention-fingerprint-budget.js";
-import { parseToolPath } from "./tool-call-parsing.js";
+import { readTargetPaths } from "./tool-call-parsing.js";
 import {
   captureBudgets,
   callNeverRan,
@@ -52,8 +52,8 @@ export function isPrescribedRecoveryRemedyExploreBatch(
   return regularCalls.every((call) => {
     if (!suggestedTools.has(call.function.name)) return false;
     if (subjects.size === 0) return true;
-    const path = parseToolPath(call.function.arguments);
-    return path !== undefined && subjects.has(normalizeWorkspaceRelPath(path));
+    const paths = readTargetPaths(call.function.name, call.function.arguments);
+    return paths.length > 0 && paths.every((path) => subjects.has(normalizeWorkspaceRelPath(path)));
   });
 }
 
