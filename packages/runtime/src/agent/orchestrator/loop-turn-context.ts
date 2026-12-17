@@ -29,7 +29,6 @@ import { RunSteeringState } from "./loop-turn-steering-state.js";
 import { LoopBootstrapRecord } from "./loop-turn-bootstrap-record.js";
 import type { RecoveryModeState } from "./recovery-mode.js";
 import type { HarnessContextStrictness } from "../harness-strictness.js";
-import type { ThrashStrictnessAccumulator } from "../thrash-strictness-accumulator.js";
 import { createTurnEfficiencyState, type TurnEfficiencyState } from "./turn-efficiency-advisor.js";
 import { createTaskBudgetState, type TaskBudgetState } from "./task-budget.js";
 import type { AttachmentEvidenceTarget } from "../attachment-evidence-policy.js";
@@ -66,13 +65,9 @@ export class LoopTurnContext extends LoopTurnFileLedger {
   readonly taskHarness: TaskHarnessContext;
   /** Submit-start strictness — computed once at bootstrap, passed as params. */
   readonly harnessStrictness: HarnessContextStrictness;
-  /** Session thrash bump snapshot at submit start. */
-  readonly thrashBumpActive: boolean;
   /** Submit-start model identity for policy_decision traces. */
   readonly submitModelId?: string;
   readonly submitReliabilityTier?: ModelReliabilityTier;
-  /** Session owner ref — post-effects record thrash signals here. */
-  readonly thrashAccumulator: ThrashStrictnessAccumulator | undefined;
   /** Persist successful install back to orchestrator after post-effects. */
   readonly onScaffoldProgress: (() => void) | undefined;
   /** Elements of a page file the request named (a refine of a selection); the write-scope check reads them. */
@@ -94,16 +89,11 @@ export class LoopTurnContext extends LoopTurnFileLedger {
     this.workspaceRootForTier = facts.workspaceRootForTier ?? "";
     this.workplanScope = facts.workplanScope ?? { workspaceRoot: "", sessionId: "" };
     this.taskHarness = facts.taskHarness ?? defaultTaskHarnessContext();
-    this.harnessStrictness = facts.harnessStrictness ?? {
-      bootstrapRecovery: "off",
-      forceToolOnSubmit: false
-    };
-    this.thrashBumpActive = facts.thrashBumpActive ?? false;
+    this.harnessStrictness = facts.harnessStrictness ?? { bootstrapRecovery: "off" };
     if (facts.submitModelId !== undefined) this.submitModelId = facts.submitModelId;
     if (facts.submitReliabilityTier !== undefined) {
       this.submitReliabilityTier = facts.submitReliabilityTier;
     }
-    this.thrashAccumulator = facts.thrashAccumulator;
     this.onScaffoldProgress = facts.onScaffoldProgress;
     this.designSelections = facts.designSelections ?? [];
     this.attachmentEvidenceTargets = facts.attachmentEvidenceTargets ?? [];

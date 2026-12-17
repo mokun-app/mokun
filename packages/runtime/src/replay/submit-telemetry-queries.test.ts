@@ -33,7 +33,7 @@ describe("submit-telemetry-queries", () => {
     expect(rows[0]?.contextTokensWritten).toBe(40);
   });
 
-  it("extracts greenfield scaffold guard rows from log lines", () => {
+  it("extracts greenfield scaffold guard rows from log lines, old thrashBump stamps included", () => {
     const lines = [
       JSON.stringify({
         type: "policy_decision",
@@ -41,7 +41,7 @@ describe("submit-telemetry-queries", () => {
         guardId: "greenfield_bootstrap",
         decision: "steer",
         servingClass: "local_capable",
-        thrashBump: false,
+        thrashBump: true,
         actClass: "greenfield_build",
         submitId: "s2"
       }),
@@ -57,7 +57,8 @@ describe("submit-telemetry-queries", () => {
     expect(rows[0]).toMatchObject({
       guardId: "greenfield_bootstrap",
       decision: "steer",
-      servingClass: "local_capable"
+      servingClass: "local_capable",
+      thrashBump: true
     });
   });
 });

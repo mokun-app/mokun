@@ -315,21 +315,6 @@ export interface HarnessContextStrictness {
    * installs are ordinary actions, never a recovery trigger.
    */
   bootstrapRecovery: HarnessEnforcementTier;
-  /** Force `tool_choice` on first turn when greenfield scaffold is pending. */
-  forceToolOnSubmit: boolean;
-}
-
-/**
- * Escalation after scaffold thrash evidence from earlier submits: the
- * next submit arms bootstrap recovery at start and forces one tool call on its
- * first turn.
- */
-export function applyThrashBumpToStrictness(
-  base: HarnessContextStrictness,
-  bumpActive: boolean
-): HarnessContextStrictness {
-  if (!bumpActive) return base;
-  return { ...base, bootstrapRecovery: "steer", forceToolOnSubmit: true };
 }
 
 /**
@@ -369,10 +354,7 @@ function resolveBootstrapRecoveryTier(input: {
   return input.occupancy !== "existing" && input.servingClass !== "hosted" ? "steer" : "off";
 }
 
-const OFF_STRICTNESS: HarnessContextStrictness = {
-  bootstrapRecovery: "off",
-  forceToolOnSubmit: false
-};
+const OFF_STRICTNESS: HarnessContextStrictness = { bootstrapRecovery: "off" };
 
 export function resolveHarnessContextStrictness(input: {
   servingClass: ServingClass;
@@ -394,11 +376,7 @@ export function resolveHarnessContextStrictness(input: {
     servingClass: input.servingClass,
     occupancy: input.occupancy
   });
-  const forceToolOnSubmit = false;
-  return {
-    bootstrapRecovery,
-    forceToolOnSubmit
-  };
+  return { bootstrapRecovery };
 }
 
 /** Guard evidence for sub-agent parity — inherits parent harness snapshot. */

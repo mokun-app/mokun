@@ -27,7 +27,6 @@ import {
 } from "./tool-call-post-effects-edit-recovery.js";
 import {
   applyBootstrapAndVerifySignals,
-  applyScaffoldThrashSignals,
   applyToolchainInstallSignals
 } from "./tool-call-post-effects-signals.js";
 import { applyBrowserVerifyRecoveryEffects } from "./tool-call-post-effects-browser-verify.js";
@@ -153,7 +152,6 @@ export async function applyRegularToolPostEffects(
   applyNestedInstructionAdmits(ctx);
   await applyToolchainInstallSignals(ctx);
   applyBootstrapAndVerifySignals(ctx);
-  applyScaffoldThrashSignals(ctx);
   await advanceSliceFromToolEvidence(ctx);
 
   // Tool execution has already mutated disk before PostToolBatch runs. Observe

@@ -148,11 +148,11 @@ the row.
 
 ### 10. Greenfield bootstrap
 
-Greenfield strictness is resolved in one place (`harness-strictness.ts`): serving class × harness context × thrash evidence. The scaffold plane (bootstrap recovery) softens for capable/hosted; the harness imposes no install convention on the user's project.
+Greenfield strictness is resolved in one place (`harness-strictness.ts`): serving class × occupancy. The scaffold plane (bootstrap recovery) softens for capable/hosted; the harness imposes no install convention on the user's project.
 
 **Intentional exceptions (not bugs):**
 
-- **Reactive-first scaffold:** there is no call-time scaffold guard; a hand-written manifest or `npm install` is an ordinary action. `bootstrapRecovery` is `off` / `steer` only. A thrash bump (`thrash-strictness-accumulator.ts` — non-progress evidence only: repeated failing installs, repeated rewrites of a pre-existing manifest, `npm view` loops, an aborted `npm init` on disk) arms the `greenfield_bootstrap` RecoveryMode at the next submit start and forces one tool call (`loop-turn-bootstrap.ts`); it never creates a blocking tier. The stack catalog is a menu — out-of-catalog stacks are model-owned scaffolds.
+- **Reactive-first scaffold:** there is no call-time scaffold guard; a hand-written manifest or `npm install` is an ordinary action. `bootstrapRecovery` is `off` / `steer` only. Occupancy alone never forces a tool call or arms a RecoveryMode at submit start. The stack catalog is a menu — out-of-catalog stacks are model-owned scaffolds.
 - **Model-owned scaffold is a legal default**; `workspace_bootstrap_stack` is an opt-in fast path, never the only legal start. Either path resolves the mode through evidence (`isScaffoldEstablished`).
 - **Sub-agents** inherit the parent harness (`SubAgentParentHarness`) and guard classification via `resolveSubAgentGuardBlocksExecution` — not a second guard plane (`sub-agent-per-call-guards.ts`).
 - **Build-phase budget reset** applies to model-owned manifest writes via `establishBuildPhaseScaffold` in `tool-call-post-effects-writes.ts` (same mechanism as bootstrap-tool success).

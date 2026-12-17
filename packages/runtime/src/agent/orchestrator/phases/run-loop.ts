@@ -79,7 +79,6 @@ type BootstrapHost = SubmitMemoryHost &
     | "searchProjectKnowledge"
     | "sessionId"
     | "sessionSuccessfulToolchainInstall"
-    | "thrashStrictnessAccumulator"
     | "traceRecorder"
     | "workspaceRoot"
   > &
@@ -235,11 +234,9 @@ async function bootstrapSubmitLoop(host: BootstrapHost, role: ModelRole): Promis
     attachmentEvidenceTargets,
     attachmentEvidenceEpoch: host.submitInput.traceSubmitId,
     designSelections: host.submitInput.designSelections,
-    thrashStrictnessAccumulator: host.thrashStrictnessAccumulator,
     sessionSuccessfulToolchainInstall: host.sessionSuccessfulToolchainInstall,
     onScaffoldProgress: () => {
       host.sessionSuccessfulToolchainInstall = true;
-      host.thrashStrictnessAccumulator.noteScaffoldProgress();
     },
     ...(host.searchProjectKnowledge ? { searchProjectKnowledge: host.searchProjectKnowledge } : {}),
     workingFolder: host.getWorkingFolder?.() ?? null,

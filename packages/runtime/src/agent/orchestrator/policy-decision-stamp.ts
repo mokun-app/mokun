@@ -8,7 +8,6 @@ import type { LoopTurnContext } from "./loop-turn-context.js";
 
 export interface PolicyDecisionHarnessStamp {
   servingClass?: ServingClass;
-  thrashBump?: boolean;
   actClass?: string;
   occupancy?: string;
   modelId?: string;
@@ -18,7 +17,6 @@ export interface PolicyDecisionHarnessStamp {
 export function stampPolicyDecisionHarness(loopCtx: LoopTurnContext): PolicyDecisionHarnessStamp {
   return {
     servingClass: loopCtx.taskHarness.servingClass,
-    thrashBump: loopCtx.thrashBumpActive,
     actClass: loopCtx.taskHarness.actClass,
     occupancy: loopCtx.taskHarness.occupancy,
     ...(loopCtx.submitModelId ? { modelId: loopCtx.submitModelId } : {}),

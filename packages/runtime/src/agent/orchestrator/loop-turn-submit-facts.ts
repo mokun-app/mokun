@@ -4,7 +4,6 @@ import type { EvidenceLedger } from "../evidence/evidence-ledger.js";
 import type { WorkspaceEvidenceStore } from "../evidence/workspace-evidence-store.js";
 import type { TaskHarnessContext } from "../greenfield-task-detection.js";
 import type { HarnessContextStrictness } from "../harness-strictness.js";
-import type { ThrashStrictnessAccumulator } from "../thrash-strictness-accumulator.js";
 import type { WorkplanScope } from "../workplan/types.js";
 import type { ModelReliabilityTier } from "../../models/model-runtime-profile.js";
 import type { RunGoal } from "./run-goal-policy.js";
@@ -23,10 +22,8 @@ export interface LoopSubmitFacts {
   /** The goal the submit starts with; `request_run_goal` may override it once. */
   readonly runGoal: RunGoal;
   readonly harnessStrictness: HarnessContextStrictness;
-  readonly thrashBumpActive: boolean;
   readonly submitModelId: string | undefined;
   readonly submitReliabilityTier: ModelReliabilityTier | undefined;
-  readonly thrashAccumulator: ThrashStrictnessAccumulator | undefined;
   readonly onScaffoldProgress: (() => void) | undefined;
   readonly designSelections: readonly DesignSelection[];
   readonly attachmentEvidenceTargets: readonly AttachmentEvidenceTarget[];

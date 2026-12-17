@@ -20,20 +20,16 @@ import {
   formatDeliverableRoutingNote
 } from "../task-harness-deliverable-view.js";
 import {
-  isAbortedManualNodeInit,
   isScaffoldEstablished,
   isStackBootstrapped,
   resolveGreenfieldBootstrapMode
 } from "../../tools/stack-bootstrap/scaffold-guard.js";
-import { buildGreenfieldBootstrapRecoveryMode } from "./recovery-mode.js";
 import { prepareBehavioralBugRecovery } from "../behavioral-bug-policy.js";
 import {
   formatGreenfieldBootstrapLayerBlock,
   resolveHarnessContextStrictness,
-  applyThrashBumpToStrictness,
   type HarnessContextStrictness
 } from "../harness-strictness.js";
-import type { ThrashStrictnessAccumulator } from "../thrash-strictness-accumulator.js";
 import type { ContrastiveEmbedFn } from "../../embeddings/contrastive-match.js";
 import {
   recordAttachmentSourceAvailability,
@@ -86,7 +82,6 @@ export interface LoopTurnBootstrapOptions {
   provider?: string;
   reliabilityTier?: ModelReliabilityTier;
   submitModelId?: string;
-  thrashStrictnessAccumulator?: ThrashStrictnessAccumulator;
   sessionSuccessfulToolchainInstall?: boolean;
   onScaffoldProgress?: () => void;
 }
@@ -101,32 +96,6 @@ function submitAttachmentTargets(options: LoopTurnBootstrapOptions): AttachmentE
         ? { sourceEpoch: options.attachmentEvidenceEpoch }
         : {})
   }));
-}
-
-/** Submit-start strictness, bumped by thrash evidence from earlier submits. */
-function resolveSubmitStrictness(
-  userMessage: string,
-  options: LoopTurnBootstrapOptions,
-  harness: TaskHarnessContext
-): { strictness: HarnessContextStrictness; thrashBumpActive: boolean } {
-  const strictness = resolveHarnessContextStrictness({
-    servingClass: harness.servingClass,
-    actClass: harness.actClass,
-    greenfield: harness.greenfield,
-    largeTask: harness.largeTask,
-    occupancy: harness.occupancy,
-    userMessage
-  });
-  const accumulator = options.thrashStrictnessAccumulator;
-  if (!accumulator) return { strictness, thrashBumpActive: false };
-  if (isAbortedManualNodeInit(options.workspaceRoot)) {
-    accumulator.noteAbortedNodeInitOnDisk();
-  }
-  const thrashBumpActive = accumulator.snapshot().bumpActive;
-  return {
-    strictness: applyThrashBumpToStrictness(strictness, thrashBumpActive),
-    thrashBumpActive
-  };
 }
 
 /**
@@ -170,11 +139,14 @@ async function resolveSubmitFacts(
       onScanCacheHit: (label) => timer.recordCacheHit(label)
     })
   );
-  const { strictness, thrashBumpActive } = resolveSubmitStrictness(
-    userMessage,
-    options,
-    taskHarness
-  );
+  const strictness = resolveHarnessContextStrictness({
+    servingClass: taskHarness.servingClass,
+    actClass: taskHarness.actClass,
+    greenfield: taskHarness.greenfield,
+    largeTask: taskHarness.largeTask,
+    occupancy: taskHarness.occupancy,
+    userMessage
+  });
   const facts: LoopSubmitFacts = {
     userMessage,
     responseMode: options.responseMode ?? "code",
@@ -186,10 +158,8 @@ async function resolveSubmitFacts(
     // no-mutate recovery).
     runGoal: taskHarness.runGoal,
     harnessStrictness: strictness,
-    thrashBumpActive,
     submitModelId: options.submitModelId || undefined,
     submitReliabilityTier: options.reliabilityTier,
-    thrashAccumulator: options.thrashStrictnessAccumulator,
     onScaffoldProgress: options.onScaffoldProgress,
     designSelections: [...(options.designSelections ?? [])],
     attachmentEvidenceTargets,
@@ -236,15 +206,8 @@ async function prepareHarnessRecovery(
   if (strictness.bootstrapRecovery === "off") return;
   // The harness does not choose the product: no stack is inferred from
   // user text here, and the catalog is offered stack-free (the model or
-  // `workspace_bootstrap_stack` `auto` picks). A bootstrap RecoveryMode is
-  // a mandate — armed at submit start only on thrash evidence from
-  // earlier submits, never on occupancy alone.
-  if (strictness.forceToolOnSubmit) {
-    ctx.steering.requireToolChoiceNextTurn();
-  }
-  if (ctx.thrashBumpActive) {
-    ctx.armRecoveryMode(buildGreenfieldBootstrapRecoveryMode(strictness));
-  }
+  // `workspace_bootstrap_stack` `auto` picks); occupancy alone never forces
+  // a tool call or arms a mandate.
   layerBlocks.push({
     id: "greenfield-bootstrap",
     priority: 0,

@@ -19,7 +19,6 @@ import type { ModelSelectionResult } from "../sub-agent.js";
 import type { ToolOutcomePresentation } from "../airlock/types.js";
 import type { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
-import { ThrashStrictnessAccumulator } from "../thrash-strictness-accumulator.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import { PromptStabilityMonitor } from "./prompt-stability.js";
 import type { TurnStateMachine } from "./turn-state-machine.js";
@@ -85,7 +84,6 @@ export abstract class AgentOrchestratorState {
   readonly promptStability = new PromptStabilityMonitor();
   readonly run = new RunHandleState();
   /** Session-scoped scaffold thrash bump — snapshots into each submit's loop ctx. */
-  readonly thrashStrictnessAccumulator = new ThrashStrictnessAccumulator();
   /** Exit-0 package-manager install seen this session (scaffold-established). */
   sessionSuccessfulToolchainInstall = false;
 

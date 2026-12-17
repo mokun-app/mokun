@@ -28,7 +28,6 @@ vi.mock("./tool-call-post-effects-edit-recovery.js", () => ({
 }));
 vi.mock("./tool-call-post-effects-signals.js", () => ({
   applyBootstrapAndVerifySignals: vi.fn(),
-  applyScaffoldThrashSignals: vi.fn(),
   applyToolchainInstallSignals: vi.fn(async () => undefined)
 }));
 vi.mock("./tool-call-post-effects-browser-verify.js", () => ({

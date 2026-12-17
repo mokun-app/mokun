@@ -38,7 +38,6 @@ import {
   establishBuildPhaseScaffold,
   noteModelOwnedScaffold
 } from "./build-phase-scaffold-policy.js";
-import { recordManifestRewriteThrash } from "./tool-call-post-effects-signals.js";
 import {
   isUnchangedWriteResult,
   resolveObservedWritePaths,
@@ -217,10 +216,6 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
       const modelOwnedScaffoldPaths: string[] = [];
       for (const p of paths) {
         const rel = normalizeWorkspaceRelPath(p);
-        const createdThisSession =
-          loopCtx.sessionCreatedPaths.has(rel) ||
-          tc.function.name === "workspace_create" ||
-          tc.function.name === "workspace_bootstrap_stack";
         if (!loopCtx.sessionFileLineBaseline.has(rel)) {
           if (
             tc.function.name === "workspace_create" ||
@@ -232,7 +227,6 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
         }
         if (tc.function.name !== "workspace_bootstrap_stack" && isGreenfieldScaffoldPath(rel)) {
           modelOwnedScaffoldPaths.push(rel);
-          recordManifestRewriteThrash(loopCtx.thrashAccumulator, rel, createdThisSession);
         }
         loopCtx.modifiedPathReadCounts.set(p, 0);
         loopCtx.pathReadWindows.delete(p);

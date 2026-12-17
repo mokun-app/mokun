@@ -16,7 +16,6 @@ import {
   resolveHarnessContextStrictness,
   resolveSubAgentExploreBudgetForServingClass,
   shouldUseAdvisoryProjectMapLayout,
-  applyThrashBumpToStrictness,
   formatGreenfieldBootstrapLayerBlock,
   shouldArmRecoveryMode
 } from "./harness-strictness.js";
@@ -87,10 +86,7 @@ describe("resolveHarnessContextStrictness", () => {
         largeTask: true,
         occupancy: "empty"
       })
-    ).toEqual({
-      bootstrapRecovery: "steer",
-      forceToolOnSubmit: false
-    });
+    ).toEqual({ bootstrapRecovery: "steer" });
     expect(
       resolveHarnessContextStrictness({
         servingClass: "hosted",
@@ -99,10 +95,7 @@ describe("resolveHarnessContextStrictness", () => {
         largeTask: true,
         occupancy: "empty"
       })
-    ).toEqual({
-      bootstrapRecovery: "off",
-      forceToolOnSubmit: false
-    });
+    ).toEqual({ bootstrapRecovery: "off" });
     expect(
       resolveHarnessContextStrictness({
         servingClass: "local_capable",
@@ -111,10 +104,7 @@ describe("resolveHarnessContextStrictness", () => {
         largeTask: false,
         occupancy: "existing"
       })
-    ).toEqual({
-      bootstrapRecovery: "off",
-      forceToolOnSubmit: false
-    });
+    ).toEqual({ bootstrapRecovery: "off" });
   });
 
   it("keys fragile scaffold tier off occupancy, not actClass", () => {
@@ -150,7 +140,6 @@ describe("resolveHarnessContextStrictness", () => {
       userMessage: "Create a Next.js app"
     });
     expect(catalog.bootstrapRecovery).toBe("steer");
-    expect(catalog.forceToolOnSubmit).toBe(false);
     const elixir = resolveHarnessContextStrictness({
       servingClass: "local_fragile",
       actClass: "greenfield_build",
@@ -160,7 +149,6 @@ describe("resolveHarnessContextStrictness", () => {
       userMessage: "Build an Elixir Phoenix app"
     });
     expect(elixir.bootstrapRecovery).toBe("steer");
-    expect(elixir.forceToolOnSubmit).toBe(false);
   });
 
   it("capable scaffold tier steers and hosted stays off", () => {
@@ -173,7 +161,6 @@ describe("resolveHarnessContextStrictness", () => {
       userMessage: "Create a Next.js app"
     });
     expect(capable.bootstrapRecovery).toBe("steer");
-    expect(capable.forceToolOnSubmit).toBe(false);
     const hosted = resolveHarnessContextStrictness({
       servingClass: "hosted",
       actClass: "greenfield_build",
@@ -356,46 +343,6 @@ describe("resolveEffectiveGuardTier", () => {
     } finally {
       DEFAULT_GUARD_REGISTRY.delete("test_fragile_block");
     }
-  });
-});
-
-describe("applyThrashBumpToStrictness", () => {
-  it("arms submit-start bootstrap recovery and a forced first tool call on thrash evidence", () => {
-    const base = resolveHarnessContextStrictness({
-      servingClass: "local_capable",
-      actClass: "greenfield_build",
-      greenfield: true,
-      largeTask: false,
-      occupancy: "empty"
-    });
-    expect(base.bootstrapRecovery).toBe("steer");
-    const bumped = applyThrashBumpToStrictness(base, true);
-    expect(bumped.bootstrapRecovery).toBe("steer");
-    expect(bumped.forceToolOnSubmit).toBe(true);
-  });
-
-  it("turns bootstrap recovery on for a hosted greenfield only after thrash evidence", () => {
-    const base = resolveHarnessContextStrictness({
-      servingClass: "hosted",
-      actClass: "greenfield_build",
-      greenfield: true,
-      largeTask: false,
-      occupancy: "empty"
-    });
-    expect(base.bootstrapRecovery).toBe("off");
-    const bumped = applyThrashBumpToStrictness(base, true);
-    expect(bumped.bootstrapRecovery).toBe("steer");
-  });
-
-  it("leaves strictness unchanged when thrash bump is inactive", () => {
-    const base = resolveHarnessContextStrictness({
-      servingClass: "local_capable",
-      actClass: "greenfield_build",
-      greenfield: true,
-      largeTask: false,
-      occupancy: "empty"
-    });
-    expect(applyThrashBumpToStrictness(base, false)).toEqual(base);
   });
 });
 

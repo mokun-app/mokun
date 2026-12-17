@@ -161,7 +161,6 @@ export interface OrchestratorHost {
 
   // Mutable run/session-level fields read or written across phase calls.
   readonly run: RunHandleState;
-  readonly thrashStrictnessAccumulator: import("../../thrash-strictness-accumulator.js").ThrashStrictnessAccumulator;
   sessionSuccessfulToolchainInstall: boolean;
   readonly toolSurface: ToolSurfaceState;
   readonly dialect: DialectLatchState;

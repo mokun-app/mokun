@@ -8,13 +8,8 @@ import {
   expandShellCommandSegments,
   isPackageManagerInstallSegment
 } from "../../tools/shell-command-segments.js";
-import { extractShellResultExitCode } from "../../skills/skill-build-recovery.js";
 import { isScaffoldEstablished } from "../../tools/stack-bootstrap/scaffold-guard.js";
 import { shellCommandFromToolCall } from "./discovery-craft-policy.js";
-import {
-  shellCommandLooksLikeNpmViewLoop,
-  type ThrashStrictnessAccumulator
-} from "../thrash-strictness-accumulator.js";
 import { buildVerificationBlockedRecoveryMode } from "./recovery-mode.js";
 import { isToolError } from "./tool-executor.js";
 import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
@@ -23,41 +18,6 @@ import { shellResultExitedZero, type PostEffectContext } from "./tool-call-post-
 
 function noteScaffoldProgress(ctx: PostEffectContext): void {
   ctx.loopCtx.onScaffoldProgress?.();
-}
-
-/** Record scaffold thrash signals onto the session accumulator. */
-export function applyScaffoldThrashSignals(ctx: PostEffectContext): void {
-  const acc = ctx.loopCtx.thrashAccumulator;
-  if (!acc) return;
-  const { regularCalls, results } = ctx;
-
-  for (let i = 0; i < regularCalls.length; i++) {
-    const tc = regularCalls[i]!;
-    const content = results[i]?.content;
-    if (tc.function.name !== "shell_exec" && tc.function.name !== "shell_start") continue;
-    const command = shellCommandFromToolCall(tc);
-    if (!command?.trim()) continue;
-    if (shellCommandLooksLikeNpmViewLoop(command)) {
-      acc.recordNpmViewShell();
-    }
-    const exitCode = extractShellResultExitCode(content ?? "");
-    if (exitCode === null || exitCode === 0) continue;
-    for (const segment of expandShellCommandSegments(command)) {
-      if (isPackageManagerInstallSegment(segment)) {
-        acc.recordFailedInstall(segment.trim().slice(0, 120));
-        break;
-      }
-    }
-  }
-}
-
-export function recordManifestRewriteThrash(
-  acc: ThrashStrictnessAccumulator | undefined,
-  relPath: string,
-  createdThisSession: boolean
-): void {
-  if (!acc || createdThisSession) return;
-  acc.recordManifestRewrite(relPath);
 }
 
 function isTaskLifecycleCall(tc: PostEffectContext["regularCalls"][number]): boolean {

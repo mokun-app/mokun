@@ -17,12 +17,7 @@ import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { decideOpenWorkYield, shouldAcceptOpenWorkBySteer } from "../done-arbitration.js";
 import { buildOpenWorkRecoveryMode } from "../orchestrator/recovery-mode.js";
 import { getGuardDefinition } from "../policy/guard-registry.js";
-import {
-  applyThrashBumpToStrictness,
-  resolveEffectiveGuardTier,
-  resolveHarnessContextStrictness
-} from "../harness-strictness.js";
-import { ThrashStrictnessAccumulator } from "../thrash-strictness-accumulator.js";
+import { resolveEffectiveGuardTier } from "../harness-strictness.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
@@ -106,9 +101,8 @@ function snapshotInterrupts(ctx: LoopTurnContext): InterruptSnapshot {
 }
 
 /**
- * Bootstrap-forcing fails open in both regimes: however far the thrash bump
- * raised the scaffold tier, a hand-written manifest still runs — it carries a
- * steer, never a refusal (hand-written manifests stay legal).
+ * Bootstrap-forcing fails open in both regimes: a hand-written manifest still
+ * runs — it carries no steer and no refusal (hand-written manifests stay legal).
  */
 async function expectManifestWritePassesUnsteered(
   ctx: LoopTurnContext,
@@ -147,7 +141,7 @@ async function expectManifestWritePassesUnsteered(
   expect(result.shouldContinueLoop).toBe(false);
   expect(toolMessages).toEqual([]);
   // A hand-written manifest is an ordinary action: the scaffold guidance lives
-  // in the submit-start layer block / thrash RecoveryMode, never a call-time steer.
+  // in the submit-start layer block, never a call-time steer.
   expect(steerNotes).toEqual([]);
 }
 
@@ -232,36 +226,28 @@ describe("act-first replay golden (Phase 10)", () => {
     expect(ctx.taskHarness.actClass).toBe("greenfield_build");
     expect(ctx.taskHarness.servingClass).toBe("local_fragile");
     expect(ctx.harnessStrictness.bootstrapRecovery).toBe("steer");
-    expect(ctx.harnessStrictness.forceToolOnSubmit).toBe(false);
-    // Catalog offered stack-free; no bootstrap mandate without thrash evidence.
+    // Catalog offered stack-free; occupancy alone never arms a bootstrap mandate.
     expect(ctx.activeRecoveryMode?.kind).not.toBe("greenfield_bootstrap");
     expect(messages.join("\n")).toContain("workspace_bootstrap_stack");
     expect(snapshotInterrupts(ctx).greenfieldBootstrap).toBe(0);
     expect(ctx.steering.forceToolChoiceRequiredNextTurn).toBe(false);
   });
 
-  it("fragile greenfield thrash bump arms recovery but never intercepts a hand-written manifest", async () => {
-    const workspaceRoot = await makeTempDir("mokun-act-first-fragile-thrash-");
+  it("an aborted npm init on disk neither forces a tool nor arms a bootstrap mode", async () => {
+    const workspaceRoot = await makeTempDir("mokun-act-first-aborted-init-");
     tmpDirs.push(workspaceRoot);
-    const acc = new ThrashStrictnessAccumulator();
-    acc.recordNpmViewShell();
-    acc.recordNpmViewShell();
+    await writeFile(path.join(workspaceRoot, "package.json"), '{"name":"demo","version":"1.0.0"}');
     const ctx = await LoopTurnContext.bootstrap({
       workspaceRoot,
       responseMode: "code",
       getHistory: () =>
         history(["Build a vanilla HTML/CSS/JS app from scratch in this empty folder"]),
       addSystemMessage: () => undefined,
-      thrashStrictnessAccumulator: acc,
       ...LOCAL_FRAGILE
     });
 
-    expect(ctx.thrashBumpActive).toBe(true);
-    expect(ctx.harnessStrictness.bootstrapRecovery).toBe("steer");
-    expect(ctx.harnessStrictness.forceToolOnSubmit).toBe(true);
-    expect(ctx.steering.forceToolChoiceRequiredNextTurn).toBe(true);
-    // Thrash evidence from earlier submits is what arms the bootstrap mode.
-    expect(ctx.activeRecoveryMode?.kind).toBe("greenfield_bootstrap");
+    expect(ctx.steering.forceToolChoiceRequiredNextTurn).toBe(false);
+    expect(ctx.activeRecoveryMode?.kind).not.toBe("greenfield_bootstrap");
     await expectManifestWritePassesUnsteered(ctx, workspaceRoot);
   });
 });
@@ -282,7 +268,6 @@ describe("greenfield strictness replay matrix (Phase 8)", () => {
 
     expect(ctx.taskHarness.servingClass).toBe("local_capable");
     expect(ctx.harnessStrictness.bootstrapRecovery).toBe("steer");
-    expect(ctx.harnessStrictness.forceToolOnSubmit).toBe(false);
     expect(ctx.steering.forceToolChoiceRequiredNextTurn).toBe(false);
     expect(ctx.activeRecoveryMode?.kind).not.toBe("greenfield_bootstrap");
     expect(messages.join("\n")).not.toContain("hand-writing package.json");
@@ -305,36 +290,6 @@ describe("greenfield strictness replay matrix (Phase 8)", () => {
     expect(ctx.harnessStrictness.bootstrapRecovery).toBe("off");
     expect(ctx.activeRecoveryMode).toBeNull();
     expect(snapshotInterrupts(ctx).greenfieldBootstrap).toBe(0);
-  });
-
-  it("thrash bump on capable greenfield arms submit-start bootstrap recovery", async () => {
-    const workspaceRoot = await makeTempDir("mokun-act-first-thrash-gf-");
-    tmpDirs.push(workspaceRoot);
-    const acc = new ThrashStrictnessAccumulator();
-    acc.noteAbortedNodeInitOnDisk();
-    const ctx = await LoopTurnContext.bootstrap({
-      workspaceRoot,
-      responseMode: "code",
-      getHistory: () =>
-        history(["Build a vanilla HTML/CSS/JS app from scratch in this empty folder"]),
-      addSystemMessage: () => undefined,
-      thrashStrictnessAccumulator: acc,
-      ...LOCAL_CAPABLE
-    });
-
-    expect(ctx.thrashBumpActive).toBe(true);
-    expect(ctx.harnessStrictness.bootstrapRecovery).toBe("steer");
-    expect(ctx.harnessStrictness.forceToolOnSubmit).toBe(true);
-    expect(ctx.steering.forceToolChoiceRequiredNextTurn).toBe(true);
-    const base = resolveHarnessContextStrictness({
-      servingClass: "local_capable",
-      actClass: "greenfield_build",
-      greenfield: true,
-      largeTask: false,
-      occupancy: "empty"
-    });
-    expect(applyThrashBumpToStrictness(base, true)).toEqual(ctx.harnessStrictness);
-    await expectManifestWritePassesUnsteered(ctx, workspaceRoot);
   });
 
   it("hosted brownfield polish keeps explore budget off until escalation", async () => {
