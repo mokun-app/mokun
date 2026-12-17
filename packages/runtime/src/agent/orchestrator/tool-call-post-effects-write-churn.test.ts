@@ -56,17 +56,19 @@ function makeCtx(loopCtx: LoopTurnContext, recoveryLimit: number) {
 
 async function runBatch(
   ctx: PostEffectContext,
-  calls: ReturnType<typeof replaceCall>[]
+  calls: ReturnType<typeof replaceCall>[],
+  refused: readonly string[] = []
 ): Promise<void> {
   const mutable = ctx as unknown as {
     regularCalls: typeof calls;
-    results: Array<{ id: string; name: string; content: string }>;
+    results: Array<{ id: string; name: string; content: string; harnessRefusal?: boolean }>;
   };
   mutable.regularCalls = calls;
   mutable.results = calls.map((c) => ({
     id: c.id,
     name: c.function.name,
-    content: '{"success":true}'
+    content: '{"success":true}',
+    ...(refused.includes(c.id) ? { harnessRefusal: true } : {})
   }));
   await collectAndAnnounceWrites(ctx);
 }
@@ -112,6 +114,33 @@ describe("write-churn recovery wiring", () => {
     await runBatch(ctx, [shellCall("2", "npm test"), replaceCall("3", "a.ts", "b", "a")]);
 
     expect(systemMessages.join("\n")).not.toContain("RECOVERY MODE");
+  });
+
+  it("does not count a refused test run as an observation", async () => {
+    const loopCtx = new LoopTurnContext();
+    const { ctx, systemMessages } = makeCtx(loopCtx, 1);
+
+    await runBatch(ctx, [replaceCall("1", "a.ts", "a", "b")]);
+    await runBatch(ctx, [shellCall("2", "npm test")], ["2"]);
+    await runBatch(ctx, [replaceCall("3", "a.ts", "b", "a")]);
+
+    expect(systemMessages.join("\n")).toContain("RECOVERY MODE");
+  });
+
+  it("books the calls after a revert in the same batch", async () => {
+    const loopCtx = new LoopTurnContext();
+    const { ctx, recoveryRequests } = makeCtx(loopCtx, 5);
+
+    await runBatch(ctx, [replaceCall("1", "y.ts", "a", "b")]);
+    await runBatch(ctx, [
+      replaceCall("2", "x.ts", "c", "d"),
+      replaceCall("3", "x.ts", "d", "c"),
+      shellCall("4", "npm test")
+    ]);
+    expect(recoveryRequests).toHaveLength(1);
+    await runBatch(ctx, [replaceCall("5", "y.ts", "b", "a")]);
+
+    expect(recoveryRequests).toHaveLength(1);
   });
 
   it("does not say anything failed", async () => {

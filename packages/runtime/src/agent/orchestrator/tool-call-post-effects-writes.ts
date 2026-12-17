@@ -28,6 +28,7 @@ import { formatToolDiagnosticEnvelope } from "../tool-diagnostic-envelope.js";
 import { resolveHarnessBudgetLimit } from "../harness-strictness.js";
 import { EMPTY_LINE_BASELINE } from "../line-fingerprint.js";
 import { isToolError } from "./tool-executor.js";
+import { callNeverRan } from "./turn-budget-rollback.js";
 import { isPartialReplaceCommit } from "../../tools/workspace-write.js";
 import { type PostEffectContext, WRITE_TOOLS } from "./tool-call-post-effects-context.js";
 import { clearEditRecoveryForPath } from "./edit-recovery-policy.js";
@@ -121,13 +122,14 @@ function armWriteChurnRecovery(ctx: PostEffectContext, verdict: ChurnVerdict): v
 /**
  * Feed this batch's calls to the churn ledger in model order: a call that ran
  * project code counts as an observation, a directed edit is checked against
- * earlier ones; strongest verdict wins.
+ * earlier ones. Every call is booked; the last revert carries the most paths.
  */
 function detectWriteChurn(ctx: PostEffectContext): ChurnVerdict {
   let verdict: ChurnVerdict = { kind: "none" };
   for (const [index, tc] of ctx.regularCalls.entries()) {
     if (callRunsProjectCode(tc.function.name, tc.function.arguments)) {
-      ctx.loopCtx.writeChurn.observations += 1;
+      // A refused call ran nothing, so it observed nothing.
+      if (!callNeverRan(ctx.results[index])) ctx.loopCtx.writeChurn.observations += 1;
       continue;
     }
     if (!WRITE_TOOLS.has(tc.function.name)) continue;
@@ -143,7 +145,6 @@ function detectWriteChurn(ctx: PostEffectContext): ChurnVerdict {
       ...(typeof args.old_string === "string" ? { oldString: args.old_string } : {}),
       ...(typeof args.new_string === "string" ? { newString: args.new_string } : {})
     });
-    if (next.kind === "revert") return next;
     if (next.kind !== "none") verdict = next;
   }
   return verdict;
