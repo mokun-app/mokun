@@ -55,11 +55,7 @@ export function buildFtsMatchQuery(term: string | undefined): string | undefined
   return expressions.join(" OR ");
 }
 
-/**
- * Canonical column definition for the memories table. Bumping the category
- * CHECK list requires a table rebuild for existing databases (SQLite cannot
- * alter constraints) — see migrateCategoryConstraint().
- */
+/** Canonical column definition for the memories table. */
 export const MEMORIES_TABLE_BODY = `(
   id TEXT PRIMARY KEY,
   workspace_hash TEXT NOT NULL,
@@ -74,6 +70,8 @@ export const MEMORIES_TABLE_BODY = `(
   supersedes TEXT,
   tags TEXT DEFAULT '[]',
   session_id_ref TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'live' CHECK(state IN ('live', 'superseded', 'deleted')),
+  deleted_at INTEGER,
   FOREIGN KEY(supersedes) REFERENCES memories(id)
 )`;
 
@@ -87,9 +85,6 @@ export const MEMORY_EMBEDDINGS_TABLE_BODY = `(
 
 export const MEMORY_EMBEDDINGS_MODEL_INDEX =
   "CREATE INDEX IF NOT EXISTS idx_memory_embeddings_model ON memory_embeddings(model)";
-
-export const MEMORIES_COLUMNS =
-  "id, workspace_hash, session_id, category, topic, content, confidence, source, last_validated_at, created_at, supersedes, tags, session_id_ref";
 
 export function rowToRecord(row: SqlRow): MemoryRecord {
   return {

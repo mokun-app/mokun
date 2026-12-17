@@ -1,16 +1,11 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { drainStorageEvents } from "../utils/sqlite-file.js";
-import {
-  initializeFts,
-  migrateCategoryConstraint,
-  migrateLifecycleState
-} from "./memory-store-db-init.js";
 import { MEMORIES_TABLE_BODY } from "./memory-store-schema.js";
 import { MemoryStore } from "./memory-store.js";
 
@@ -26,9 +21,8 @@ function insertMemory(db: DatabaseSync, id: string, confidence = 0.9): void {
 }
 
 const LEGACY_BODY = MEMORIES_TABLE_BODY.replace(", 'preference'", "");
-/** A pre-"preference" table without the confidence range check, so a stored 5.0 cannot be rebuilt. */
-const LEGACY_UNCHECKED_BODY = LEGACY_BODY.replace(
-  "CHECK(confidence >= 0.0 AND confidence <= 1.0)",
+const LEGACY_NO_LIFECYCLE_BODY = MEMORIES_TABLE_BODY.replace(
+  /\n {2}state TEXT[^\n]*\n {2}deleted_at INTEGER,/,
   ""
 );
 
@@ -52,144 +46,43 @@ describe("the memory database", () => {
   });
 
   it.each([
-    ["no preference category and no lifecycle columns", LEGACY_BODY, false],
-    ["lifecycle columns but no preference category", LEGACY_BODY, true]
-  ])("migrates a shape with %s, keeping every row", (_name, body, withLifecycle) => {
+    ["a table from before the preference category", LEGACY_BODY],
+    ["a table without lifecycle columns", LEGACY_NO_LIFECYCLE_BODY]
+  ])("recognises %s, reports it and leaves the file as it is", (_name, body) => {
     const file = path.join(dir, "memories.db");
     const old = new DatabaseSync(file);
     old.exec(`CREATE TABLE memories ${body};`);
-    if (withLifecycle) migrateLifecycleState(old);
     insertMemory(old, "one");
-    insertMemory(old, "two", 0);
+    old.exec("PRAGMA wal_checkpoint(TRUNCATE);");
     old.close();
+    const before = sha(file);
+    const listing = names(dir);
+
+    expect(() => new MemoryStore({ dbPath: file })).toThrow(/no longer reads/);
+
+    expect(sha(file)).toBe(before);
+    expect(names(dir)).toEqual(listing);
+    expect(drainStorageEvents()).toMatchObject([
+      { kind: "database_migration_failed", database: "memories.db" }
+    ]);
+  });
+
+  it("treats a file whose setup died after the version stamp as a fresh one", () => {
+    const file = path.join(dir, "memories.db");
+    const half = new DatabaseSync(file);
+    half.exec("PRAGMA user_version = 1;");
+    half.close();
 
     const store = new MemoryStore({ dbPath: file });
-    expect(store.getById("one")?.state).toBe("live");
-    expect(store.getById("two")?.state).toBe(withLifecycle ? "live" : "deleted");
     store.create({
       workspaceHash: "ws",
       sessionId: "s",
       category: "preference",
       topic: "t",
-      content: "now accepted"
+      content: "accepted"
     });
     store.close();
-
-    expect(names(dir)).toContain("memories.db.pre-migration");
-    const copy = new DatabaseSync(path.join(dir, "memories.db.pre-migration"));
-    expect(copy.prepare("SELECT count(*) AS n FROM memories").get()).toEqual({ n: 2 });
-    copy.close();
-    const raw = new DatabaseSync(file);
-    expect(raw.prepare("PRAGMA user_version").get()).toEqual({ user_version: 1 });
-    raw.close();
     expect(drainStorageEvents()).toEqual([]);
-  });
-
-  it("keeps the old table, the copy and the unstamped version when the rebuild fails, and says so", () => {
-    const file = path.join(dir, "memories.db");
-    const old = new DatabaseSync(file);
-    old.exec(`CREATE TABLE memories ${LEGACY_UNCHECKED_BODY};`);
-    insertMemory(old, "fine");
-    insertMemory(old, "out-of-range", 5);
-    old.close();
-
-    const store = new MemoryStore({ dbPath: file });
-    expect(store.getById("out-of-range")).toBeDefined();
-    expect(() =>
-      store.create({
-        workspaceHash: "ws",
-        sessionId: "s",
-        category: "preference",
-        topic: "t",
-        content: "rejected by the old constraint"
-      })
-    ).toThrow();
-    store.close();
-
-    const raw = new DatabaseSync(file);
-    expect(raw.prepare("PRAGMA user_version").get()).toEqual({ user_version: 0 });
-    raw.close();
-    const [event] = drainStorageEvents();
-    expect(event).toMatchObject({
-      kind: "database_migration_failed",
-      database: "memories.db",
-      backup: expect.stringMatching(/memories\.db\.pre-migration$/)
-    });
-    const copy = new DatabaseSync(path.join(dir, "memories.db.pre-migration"));
-    expect(copy.prepare("SELECT count(*) AS n FROM memories").get()).toEqual({ n: 2 });
-    copy.close();
-  });
-
-  it("rolls back a rebuild that dies between drop and rename, then finishes on the next open", () => {
-    const file = path.join(dir, "memories.db");
-    const old = new DatabaseSync(file);
-    old.exec(`CREATE TABLE memories ${LEGACY_BODY};`);
-    insertMemory(old, "survivor");
-    const dying = {
-      exec: (sql: string) => {
-        if (sql.startsWith("ALTER TABLE memories_migration RENAME")) throw new Error("power cut");
-        old.exec(sql);
-      },
-      prepare: (sql: string) => old.prepare(sql)
-    } as unknown as DatabaseSync;
-
-    const failure = migrateCategoryConstraint(dying);
-    expect(failure?.message).toBe("power cut");
-    expect(old.prepare("SELECT id FROM memories").all()).toEqual([{ id: "survivor" }]);
-    expect(
-      old.prepare("SELECT name FROM sqlite_master WHERE name = 'memories_migration'").all()
-    ).toEqual([]);
-    old.close();
-
-    const store = new MemoryStore({ dbPath: file });
-    expect(store.getById("survivor")?.state).toBe("live");
-    store.close();
-  });
-
-  it("finds the rows by text after a crash between the rebuild and the index rebuild", () => {
-    const file = path.join(dir, "memories.db");
-    const old = new DatabaseSync(file);
-    old.exec(`CREATE TABLE memories ${LEGACY_BODY};`);
-    migrateLifecycleState(old);
-    initializeFts(old, { ftsAvailable: false });
-    insertMemory(old, "gone");
-    insertMemory(old, "kept");
-    old.prepare("DELETE FROM memories WHERE id = 'gone'").run();
-    // The rebuild renumbers rowids; the process dies before anything reindexes.
-    expect(migrateCategoryConstraint(old)).toBeUndefined();
-    old.close();
-
-    const store = new MemoryStore({ dbPath: file });
-    expect(
-      store.search({ workspaceHash: "ws", searchTerm: "topic-kept" }).map((m) => m.id)
-    ).toEqual(["kept"]);
-    store.close();
-  });
-
-  it("does not migrate when the copy cannot be made, and reports it", () => {
-    const file = path.join(dir, "memories.db");
-    const old = new DatabaseSync(file);
-    old.exec(`CREATE TABLE memories ${LEGACY_BODY};`);
-    insertMemory(old, "kept");
-    old.close();
-    // The copy's place is taken by a non-empty directory: the swap-in fails like a full disk would.
-    const blocker = path.join(dir, "memories.db.pre-migration");
-    mkdirSync(blocker);
-    writeFileSync(path.join(blocker, "x"), "x");
-
-    const store = new MemoryStore({ dbPath: file });
-    store.close();
-
-    const raw = new DatabaseSync(file);
-    expect(raw.prepare("PRAGMA user_version").get()).toEqual({ user_version: 0 });
-    expect(
-      raw.prepare("SELECT sql FROM sqlite_master WHERE name = 'memories'").get()
-    ).toMatchObject({
-      sql: expect.not.stringContaining("'preference'")
-    });
-    raw.close();
-    expect(names(dir).filter((n) => n.endsWith(".tmp"))).toEqual([]);
-    expect(drainStorageEvents()).toMatchObject([{ kind: "database_migration_failed" }]);
   });
 
   it("opens a newer memory database read-only and leaves it untouched", () => {

@@ -160,7 +160,7 @@ describe("memory database in a backup", () => {
     expect(shouldSkipBackupExport(asides()[0]!)).toBe(true);
   });
 
-  it("brings an older-schema snapshot to the current schema before it lands under a live store", async () => {
+  it("refuses an unversioned snapshot with a clear message and changes nothing", async () => {
     const source = await makeTempDir("mokun-memory-legacy-");
     const legacy = new DatabaseSync(path.join(source, "memories.db"));
     legacy.exec(`CREATE TABLE memories ${MEMORIES_TABLE_BODY};`);
@@ -178,10 +178,14 @@ describe("memory database in a backup", () => {
     const configDir = await makeTempDir("mokun-memory-dst-");
     const live = openStore(configDir);
     remember(live, "local-only");
-    await importMokunBackup({ configDir, archivePath: zip, mode: "replace" });
+    await expect(
+      importMokunBackup({ configDir, archivePath: zip, mode: "replace" })
+    ).rejects.toThrow(/older Mokun release.*nothing was changed/);
 
-    expect(topics(live)).toEqual(["legacy-topic"]);
-    expect(live.search({ workspaceHash: "ws", searchTerm: "legacy" })).toHaveLength(1);
+    expect(topics(live)).toEqual(["local-only"]);
+    expect(readdirSync(configDir).filter((name) => name.startsWith("memories.db.bak-"))).toEqual(
+      []
+    );
   });
 
   it("drops the live store's cached embeddings when a restore swaps the contents", async () => {

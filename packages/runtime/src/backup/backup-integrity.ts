@@ -129,18 +129,26 @@ export function assertSessionSnapshotRestorable(file: string): void {
 }
 
 /**
- * The memory database carries no version number, so "newer" means a column of
- * `memories` this Mokun's own schema does not have.
+ * Refuse a snapshot that is newer than this Mokun (a column of `memories` its
+ * own schema does not have) or unversioned, from a release whose table shapes
+ * are no longer converted: restoring it would swap in a database the store
+ * cannot open.
  */
 export function assertMemorySnapshotRestorable(file: string): void {
-  const known = new Set(
-    currentShape((probe) => new MemoryStore({ dbPath: probe }).close(), memoryColumnsOf)
+  const current = currentShape(
+    (probe) => new MemoryStore({ dbPath: probe }).close(),
+    (db) => ({ columns: new Set(memoryColumnsOf(db)), version: userVersionOf(db) })
   );
   withReadOnlyDb(file, "memory database", (db) => {
-    const unknown = memoryColumnsOf(db).find((column) => !known.has(column));
-    if (unknown) {
+    const columns = memoryColumnsOf(db);
+    if (columns.some((column) => !current.columns.has(column))) {
       throw new Error(
         "The memories in this backup come from a newer Mokun. Update Mokun to restore it."
+      );
+    }
+    if (columns.length > 0 && userVersionOf(db) < current.version) {
+      throw new Error(
+        "The memories in this backup come from an older Mokun release whose format this version no longer reads, so they were not restored and nothing was changed."
       );
     }
   });

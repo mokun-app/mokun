@@ -82,6 +82,7 @@ describe("memory DB vacuum", () => {
     // Intentionally leave auto_vacuum at NONE (default), then create tables.
     legacy.exec("PRAGMA journal_mode = WAL;");
     legacy.exec(`CREATE TABLE memories ${MEMORIES_TABLE_BODY};`);
+    legacy.exec("PRAGMA user_version = 1;");
     legacy
       .prepare(
         `INSERT INTO memories
