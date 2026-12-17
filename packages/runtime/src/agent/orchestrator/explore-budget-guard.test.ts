@@ -260,28 +260,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     }
   });
 
-  it("emits explore→act thinking demotion once the streak crosses the threshold", async () => {
-    const loopCtx = new LoopTurnContext();
-    const sink = makeSink();
-
-    for (let i = 0; i < exploreBudgetLimit(); i++) {
-      await filterRegularToolCalls({
-        regularCalls: [searchCall(`r${i}`, "needle")],
-        spawnCallCount: 0,
-        role: "main",
-        loopCtx,
-        preferredEditFormat: "replace",
-        workspaceRoot: "/tmp",
-        sink
-      });
-    }
-
-    const demoteMsgs = sink.systemMessages.filter((m) => m.includes("EXPLORE → ACT"));
-    expect(demoteMsgs).toHaveLength(1);
-    expect(demoteMsgs[0]).not.toContain("/no_think");
-  });
-
-  it("does not emit explore→act while each turn reads a new file or line window", async () => {
+  it("counts a streak only for re-reads of the same file and line window", async () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
 
@@ -314,37 +293,25 @@ describe("explore_budget pre-guard (all roles)", () => {
     });
 
     expect(loopCtx.explore.turns).toBe(1);
-    expect(sink.systemMessages.some((m) => m.includes("EXPLORE → ACT"))).toBe(false);
   });
 
-  it("emits explore→act only after re-reading the same file and line window", async () => {
+  it("stays silent on same-window re-reads short of the exhausted budget", async () => {
     const loopCtx = new LoopTurnContext();
     const sink = makeSink();
-    const sameWindow = { offset: 1, limit: 40 };
-
-    await filterRegularToolCalls({
-      regularCalls: [readCall("r0", "src/a.ts", sameWindow)],
-      spawnCallCount: 0,
-      role: "main",
-      loopCtx,
-      preferredEditFormat: "replace",
-      workspaceRoot: "/tmp",
-      sink
-    });
-    expect(sink.systemMessages.some((m) => m.includes("EXPLORE → ACT"))).toBe(false);
-
-    await filterRegularToolCalls({
-      regularCalls: [readCall("r1", "src/a.ts", sameWindow)],
-      spawnCallCount: 0,
-      role: "main",
-      loopCtx,
-      preferredEditFormat: "replace",
-      workspaceRoot: "/tmp",
-      sink
-    });
-
+    for (const id of ["r0", "r1"]) {
+      await filterRegularToolCalls({
+        regularCalls: [readCall(id, "src/a.ts", { offset: 1, limit: 40 })],
+        spawnCallCount: 0,
+        role: "main",
+        loopCtx,
+        preferredEditFormat: "replace",
+        workspaceRoot: "/tmp",
+        sink
+      });
+    }
     expect(loopCtx.explore.turns).toBe(2);
-    expect(sink.systemMessages.filter((m) => m.includes("EXPLORE → ACT"))).toHaveLength(1);
+    expect(loopCtx.activeRecoveryMode).toBeNull();
+    expect(sink.systemMessages).toEqual([]);
   });
 
   it("resets the budget after a write turn", async () => {

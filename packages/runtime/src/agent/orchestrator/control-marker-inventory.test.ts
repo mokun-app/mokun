@@ -28,7 +28,7 @@ describe("control marker inventory", () => {
     expect(resolveControlSignal({ key: "x", content: "[WEB COLLECTION MODE] body" }).kind).toBe(
       "recovery"
     );
-    expect(resolveControlSignal({ key: "x", content: "[EXPLORE → ACT] body" }).kind).toBe(
+    expect(resolveControlSignal({ key: "x", content: "[TURN EFFICIENCY] body" }).kind).toBe(
       "optimization_nudge"
     );
   });

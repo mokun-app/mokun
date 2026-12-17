@@ -111,14 +111,6 @@ describe("explore budget — a rejected batch has zero steering side effects", (
     }
   );
 
-  it("crosses the thinking-demote threshold exactly once despite a rejected attempt", async () => {
-    const h = harness();
-    await h.warmTo(1);
-    await h.run([read("r1")], [exploreBudgetStep, rejectAll]);
-    await h.run([read("r2")], [exploreBudgetStep]);
-    expect(h.controls.filter((c) => c.startsWith("explore-thinking-demote"))).toHaveLength(1);
-  });
-
   it("re-charges survivors against the PRE-batch contract, not one armed later in the batch", async () => {
     const h = harness();
     // A later step arms a verification contract while dropping one call. Had the

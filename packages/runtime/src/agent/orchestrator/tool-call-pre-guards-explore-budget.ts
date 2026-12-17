@@ -1,17 +1,11 @@
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
-import { armsModelTextHeuristics } from "../harness-strictness.js";
 import { createHash } from "node:crypto";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import {
-  buildExploreThinkingDemoteAdvisory,
-  dueExplorationVoices,
   isExploreOnlyBatch,
   isBudgetNeutralBatch,
-  settleExplorationLatches,
-  exploreBudgetLimit,
-  EXPLORE_THINKING_DEMOTE_AFTER,
-  type ExplorationVoice
+  exploreBudgetLimit
 } from "./explore-budget-policy.js";
 import { extractReadSubjectsFromToolCalls } from "./turn-efficiency-advisor.js";
 import { mergeUniqueSubjects, nextStagnantBudgetTurns } from "./intervention-fingerprint-budget.js";
@@ -257,8 +251,7 @@ function emitRecoveryModeControl(
  * Counters are charged for the batch this step sees and settled by the spine
  * against the calls that survive the later steps; the steering itself is a
  * spine `commit`, decided against those survivors — a rejected batch arms,
- * advises and steers nothing. Which voice speaks is decided by the one
- * exploration ladder (`dueExplorationVoices`) — at most one per batch.
+ * advises and steers nothing.
  */
 export const exploreBudgetStep: PreGuardStep = (state) => {
   const { spawnCallCount, loopCtx } = state.options;
@@ -285,45 +278,14 @@ export const exploreBudgetStep: PreGuardStep = (state) => {
 
 function steerExploration(state: GuardExecutionState): void {
   const { loopCtx } = state.options;
-  settleExplorationLatches(loopCtx.explore.steerLatches, { exploreTurns: loopCtx.explore.turns });
-  const due = dueExplorationVoices({
-    verdictActs: state.previewAction("explore_budget") !== "allow",
-    modelTextHeuristics: armsModelTextHeuristics(loopCtx.taskHarness.servingClass),
-    exhausted: isRunExploreBudgetExhausted(loopCtx),
-    exploreTurns: loopCtx.explore.turns,
-    latched: loopCtx.explore.steerLatches
-  });
-  for (const voice of due) {
-    if (speakExplorationVoice(voice, state)) return;
-  }
-}
-
-/** Speak one voice. False when it declined (verdict allowed every call, budget spent). */
-function speakExplorationVoice(voice: ExplorationVoice, state: GuardExecutionState): boolean {
-  const { loopCtx } = state.options;
-  switch (voice) {
-    case "explore_exhausted":
-      return speakExploreExhausted(state);
-    case "thinking_demote":
-      loopCtx.explore.steerLatches.add("thinking_demote");
-      speakThinkingDemote(state);
-      return true;
-  }
-}
-
-function speakThinkingDemote(state: GuardExecutionState): void {
-  const { loopCtx, sink } = state.options;
-  const advisory = buildExploreThinkingDemoteAdvisory(loopCtx.explore.turns, loopCtx.runGoal);
-  sink.addStructuredControl("explore-thinking-demote", advisory, {
-    oneShot: true,
-    ttlTurns: 2,
-    isResolved: (ctx) => (ctx.exploreOnlyTurns ?? 0) < EXPLORE_THINKING_DEMOTE_AFTER
-  });
+  if (state.previewAction("explore_budget") === "allow" || !isRunExploreBudgetExhausted(loopCtx))
+    return;
+  speakExploreExhausted(state);
 }
 
 /**
  * One channel: the armed mode and its run-control (written append-only into
- * history). The policy verdict already acted (`dueExplorationVoices`), so the
+ * history). The policy verdict already acted, so the
  * calls carry no steer note of their own.
  */
 function speakExploreExhausted(state: GuardExecutionState): boolean {

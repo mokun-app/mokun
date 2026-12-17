@@ -304,7 +304,6 @@ export class LoopTurnContext extends LoopTurnFileLedger {
   noteContextRemoved(): void {
     this.explore.resetStreak();
     this.explore.clearStash();
-    this.explore.steerLatches.clear();
     this.steering.resetWaitShapeCommands();
     this.clearReadThrashCounters();
     // A high-rung episode armed before a compaction points at context the

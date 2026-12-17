@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_GUARD_REGISTRY } from "./policy/guard-registry.js";
 import { HarnessPolicyEngine } from "./policy/policy-engine.js";
 import {
-  armsModelTextHeuristics,
   designSkillsServeChat,
   resolveReasoningOnlyRetryLimits,
   RECOVERY_MODE_CLASSIFICATION,
@@ -534,10 +533,7 @@ describe("recovery mode classification inventory", () => {
     expect(shouldArmRecoveryMode("open_work", "hosted")).toBe(true);
   });
 
-  it("model-text heuristics and long reasoning-only retries are fragile-only (D4)", () => {
-    expect(armsModelTextHeuristics("local_fragile")).toBe(true);
-    expect(armsModelTextHeuristics("local_capable")).toBe(false);
-    expect(armsModelTextHeuristics("hosted")).toBe(false);
+  it("long reasoning-only retries are fragile-only (D4)", () => {
     expect(resolveReasoningOnlyRetryLimits("local_fragile")).toEqual({ window: 32, ceiling: 64 });
     expect(resolveReasoningOnlyRetryLimits("hosted")).toEqual({ window: 4, ceiling: 8 });
   });

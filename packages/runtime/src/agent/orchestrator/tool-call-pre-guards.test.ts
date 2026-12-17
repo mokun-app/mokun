@@ -249,6 +249,7 @@ describe("filterRegularToolCalls", () => {
   });
   it("steers repeated reads of files modified this session once the loop threshold is exceeded", async () => {
     const loopCtx = new LoopTurnContext();
+    loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_replace");
     const sink = makeSink();
     const base = {
       spawnCallCount: 0,

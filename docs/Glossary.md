@@ -355,7 +355,7 @@ Three words come up in every entry:
 ## Voice
 
 - **Meaning:** one source of model-facing steering text: a recovery mode, a guard note, a run control. The rule is one dominant voice per turn, so competing instructions never reach the model together.
-- **Owners:** `agent/orchestrator/control-arbitration.ts`, `agent/orchestrator/explore-budget-policy.ts` (`dueExplorationVoices`: at most one per batch).
+- **Owners:** `agent/orchestrator/control-arbitration.ts`.
 
 ## Waiver
 

@@ -1,5 +1,4 @@
 import type { VerificationBlockerFingerprint } from "../verification-enablement.js";
-import type { LatchedExplorationVoice } from "./explore-budget-policy.js";
 import type { TurnBudgetSnapshot } from "./turn-budget-rollback.js";
 
 /** An explore streak: the counter with the fingerprint identity and subjects that move with it. */
@@ -9,7 +8,7 @@ export interface ExploreStreak {
   subjects: string[];
 }
 
-/** The run's explore-only budget: stagnant-streak counters, their steer latches and the localized paths. */
+/** The run's explore-only budget: stagnant-streak counters and the localized paths. */
 export class ExploreBudgetState {
   private exploreTurns = 0;
   private streakFingerprint: VerificationBlockerFingerprint | null = null;
@@ -18,13 +17,6 @@ export class ExploreBudgetState {
   private entryBudgets?: TurnBudgetSnapshot;
   private autoLocateDone = false;
   private localized: string[] = [];
-
-  /**
-   * Exploration voices that already spoke for their current streak (floor
-   * discovery, outside-only shell). One latch set for the one exploration
-   * ladder — see `explore-budget-policy.ts` `dueExplorationVoices`.
-   */
-  readonly steerLatches = new Set<LatchedExplorationVoice>();
 
   /**
    * Consecutive *stagnant* explore-only turns (same files and line windows

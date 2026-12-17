@@ -113,15 +113,6 @@ export function resolveEffectiveStrictness(
 }
 
 /**
- * Detectors that read the model's own text or police its exploration (defect
- * catalogs, ungrounded-claim advisories, explore thinking advice) arm only for
- * fragile local models.
- */
-export function armsModelTextHeuristics(servingClass?: ServingClass): boolean {
-  return (servingClass ?? "local_fragile") === "local_fragile";
-}
-
-/**
  * A one-shot structured utility reply (JSON the harness parses) is constrained
  * by a grammar on a self-hosted stack, which enforces `response_format` while
  * decoding; a hosted endpoint gets the schema in the brief and a lenient parse,

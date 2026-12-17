@@ -9,11 +9,9 @@
  * Reading a new file or a new line window is progress and resets the streak —
  * pagination of a large file is exploration, not a reread loop.
  *
- * This module is the ONE exploration owner: the
- * exploration voices (exhausted budget, thinking demote) are chosen by
- * {@link dueExplorationVoices} in one precedence order, and at most one speaks
- * per batch. Classifiers stay with their domain owners (floor/high-rung tiers
- * in `discovery-*-policy.ts`, shell file touches in `shell-path-resolution.ts`).
+ * This module is the ONE exploration owner: the exhausted-budget voice is the
+ * only one that speaks. Classifiers stay with their domain owners (floor/high-rung
+ * tiers in `discovery-*-policy.ts`, shell file touches in `shell-path-resolution.ts`).
  */
 
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
@@ -78,13 +76,6 @@ export function exploreBudgetLimit(
     ...(evidenceTier ? { evidenceTier } : {})
   });
 }
-
-/**
- * After this many consecutive identical-window explore turns, steer EXPLORE → ACT
- * until the agent acts (edit/verify/answer). Fires only on evidenced rereads of
- * the same files and line ranges — new files or new offsets reset the streak.
- */
-export const EXPLORE_THINKING_DEMOTE_AFTER = 2;
 
 /**
  * A read is a read regardless of transport. Name-only classification let
@@ -168,83 +159,8 @@ export function nextExploreOnlyTurns(
   return 0;
 }
 
-/** True when the same files/line windows have been re-read long enough to steer. */
-export function shouldDemoteThinkingForExplore(exploreOnlyTurns: number): boolean {
-  return exploreOnlyTurns >= EXPLORE_THINKING_DEMOTE_AFTER;
-}
-
-/** Structured advisory that demotes extended thinking after an explore streak. */
-export function buildExploreThinkingDemoteAdvisory(
-  exploreOnlyTurns: number,
-  goal: RunGoal = "change"
-): Extract<import("./phases/types.js").RunControlState, { kind: "advisory" }> {
-  return {
-    kind: "advisory",
-    family: "optimization_nudge",
-    summary: `[EXPLORE → ACT] You re-read the same files for ${exploreOnlyTurns} consecutive turns.`,
-    requiredNextAction:
-      goal === "investigate" ? "answer from what you already observed" : "edit a known path",
-    forbiddenPatterns: ["another read of a file window you already read"],
-    exitCondition: goal === "investigate" ? "the findings answer" : "a workspace write"
-  };
-}
-
 /**
  * The live wire renders blocked traces from `activeRecoveryMode`
  * (`renderBlockedTraceFromMode`); this file keeps no second exploration-limit
  * paragraph.
  */
-
-// ── The exploration ladder ──────────────────────────────────────────────────
-
-/**
- * Every exploration voice, highest precedence first. The first voice that is
- * due AND actually speaks (its guard verdict acts, its finite budget is not
- * spent) is the only one this batch hears: one stall, one voice.
- *
- * - `explore_exhausted` — explore budget spent: steer the calls (block trace).
- * - `thinking_demote` — same-subject reread streak at/over the demote threshold;
- *   once per streak, deferred (not lost) while a stronger voice speaks.
- */
-export const EXPLORATION_VOICE_ORDER = ["explore_exhausted", "thinking_demote"] as const;
-
-export type ExplorationVoice = (typeof EXPLORATION_VOICE_ORDER)[number];
-
-/** Voices that speak once per streak; the latch clears when the streak breaks. */
-export type LatchedExplorationVoice = "thinking_demote";
-
-export interface ExplorationFacts {
-  /** The `explore_budget` guard verdict acts (heuristic tier — fragile baseline). */
-  verdictActs: boolean;
-  /** `armsModelTextHeuristics` for the run's serving class. */
-  modelTextHeuristics: boolean;
-  exhausted: boolean;
-  /** Consecutive explore-only turns after this batch (the reread streak). */
-  exploreTurns: number;
-  latched: ReadonlySet<LatchedExplorationVoice>;
-}
-
-/**
- * The voices due for this batch, in precedence order. Pure: the step walks
- * the list and stops at the first voice that speaks.
- */
-export function dueExplorationVoices(facts: ExplorationFacts): ExplorationVoice[] {
-  const due: ExplorationVoice[] = [];
-  if (facts.verdictActs && facts.exhausted) due.push("explore_exhausted");
-  if (
-    facts.modelTextHeuristics &&
-    shouldDemoteThinkingForExplore(facts.exploreTurns) &&
-    !facts.latched.has("thinking_demote")
-  ) {
-    due.push("thinking_demote");
-  }
-  return due;
-}
-
-/** A latch survives only while its streak lasts. */
-export function settleExplorationLatches(
-  latched: Set<LatchedExplorationVoice>,
-  batch: { exploreTurns: number }
-): void {
-  if (!shouldDemoteThinkingForExplore(batch.exploreTurns)) latched.delete("thinking_demote");
-}

@@ -12,7 +12,6 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT, listProductTsFiles } from "../../../../scripts/release/product-source-scan.mjs";
 import {
-  armsModelTextHeuristics,
   designSkillsServeChat,
   RECOVERY_MODE_CLASSIFICATION,
   resolveEffectiveStrictness,
@@ -30,7 +29,6 @@ const DIRECT_SERVING_CLASS_OWNERS =
   /^(?:harness-strictness[\w-]*|edit-recovery-policy|steering-render|model-runtime-profile)\.tsx?$/;
 
 const D4_OWNER_HELPERS = [
-  "armsModelTextHeuristics",
   "resolveReasoningOnlyRetryLimits",
   "shouldUseAdvisoryProjectMapLayout",
   "resolveSubAgentExploreBudgetForServingClass",
@@ -164,7 +162,6 @@ describe("serving-class remainder", () => {
             servingClass,
             evidenceLive: true
           }),
-          modelTextHeuristics: armsModelTextHeuristics(servingClass),
           reasoningOnlyRetry: resolveReasoningOnlyRetryLimits(servingClass),
           advisoryProjectMap: shouldUseAdvisoryProjectMapLayout(servingClass),
           subAgentExploreBudget: resolveSubAgentExploreBudgetForServingClass(servingClass),
@@ -177,7 +174,6 @@ describe("serving-class remainder", () => {
         fragileBaseline: "steer",
         universal: "enforce",
         evidenceGatedLive: "enforce",
-        modelTextHeuristics: true,
         reasoningOnlyRetry: { window: 32, ceiling: 64 },
         advisoryProjectMap: false,
         subAgentExploreBudget: 3,
@@ -187,7 +183,6 @@ describe("serving-class remainder", () => {
         fragileBaseline: "off",
         universal: "enforce",
         evidenceGatedLive: "enforce",
-        modelTextHeuristics: false,
         reasoningOnlyRetry: { window: 4, ceiling: 8 },
         advisoryProjectMap: true,
         subAgentExploreBudget: 4,
@@ -197,7 +192,6 @@ describe("serving-class remainder", () => {
         fragileBaseline: "off",
         universal: "enforce",
         evidenceGatedLive: "enforce",
-        modelTextHeuristics: false,
         reasoningOnlyRetry: { window: 4, ceiling: 8 },
         advisoryProjectMap: true,
         subAgentExploreBudget: 4,
@@ -205,7 +199,6 @@ describe("serving-class remainder", () => {
       }
     });
     // An unknown serving class falls back to the fragile contract.
-    expect(armsModelTextHeuristics(undefined)).toBe(true);
     expect(resolveReasoningOnlyRetryLimits(undefined)).toEqual({ window: 32, ceiling: 64 });
   });
 

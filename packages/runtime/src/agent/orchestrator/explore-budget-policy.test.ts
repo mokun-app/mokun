@@ -1,19 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { renderRunControlState } from "./run-controls-render.js";
 import {
-  EXPLORE_THINKING_DEMOTE_AFTER,
   exploreBudgetLimit,
-  buildExploreThinkingDemoteAdvisory,
   isExploreOnlyBatch,
   isExploreOnlyCall,
   isBudgetNeutralBatch,
-  nextExploreOnlyTurns,
-  dueExplorationVoices,
-  settleExplorationLatches,
-  shouldDemoteThinkingForExplore,
-  EXPLORATION_VOICE_ORDER,
-  type ExplorationFacts,
-  type LatchedExplorationVoice
+  nextExploreOnlyTurns
 } from "./explore-budget-policy.js";
 import { isWorkspaceDiscoveryToolName } from "./tool-progress-classes.js";
 import { buildExploreRecoveryMode, refusalFromMode } from "./recovery-mode.js";
@@ -106,16 +97,6 @@ describe("explore-budget-policy", () => {
     );
   });
 
-  it("demotes thinking after a short explore streak", () => {
-    expect(shouldDemoteThinkingForExplore(EXPLORE_THINKING_DEMOTE_AFTER - 1)).toBe(false);
-    expect(shouldDemoteThinkingForExplore(EXPLORE_THINKING_DEMOTE_AFTER)).toBe(true);
-    const message = renderRunControlState(buildExploreThinkingDemoteAdvisory(2), "verbose");
-    expect(message).toContain("EXPLORE → ACT");
-    expect(message).not.toContain("/no_think");
-    expect(message).toContain("edit a known path");
-    expect(message).not.toContain("or answer");
-  });
-
   it("projects one next action from the explore recovery", () => {
     const changeMode = buildExploreRecoveryMode(6, "change");
     expect(changeMode.requiredNextAction).toBe("write_known_path");
@@ -196,60 +177,5 @@ describe("budget-neutral batches", () => {
     ).toBe(false);
     expect(isBudgetNeutralBatch([call("shell_task", '{"action":"list"}')], 0)).toBe(false);
     expect(isBudgetNeutralBatch([call("shell_task", "{}")], 0)).toBe(false);
-  });
-});
-
-// One exploration owner — two voices, one precedence order, at most one speaks
-// per batch.
-describe("exploration ladder", () => {
-  const quiet: ExplorationFacts = {
-    verdictActs: true,
-    modelTextHeuristics: true,
-    exhausted: false,
-    exploreTurns: 0,
-    latched: new Set()
-  };
-
-  it("lists due voices in the one precedence order", () => {
-    const due = dueExplorationVoices({ ...quiet, exhausted: true, exploreTurns: 2 });
-    expect(due).toEqual(["explore_exhausted", "thinking_demote"]);
-    expect(
-      due.every(
-        (v, i) =>
-          i === 0 ||
-          EXPLORATION_VOICE_ORDER.indexOf(due[i - 1]!) < EXPLORATION_VOICE_ORDER.indexOf(v)
-      )
-    ).toBe(true);
-    expect(dueExplorationVoices(quiet)).toEqual([]);
-  });
-
-  it("capable/hosted regime: heuristic voices stay silent", () => {
-    // verdict allow + no model-text heuristics = the capable/hosted shape.
-    const capable = { ...quiet, verdictActs: false, modelTextHeuristics: false };
-    expect(dueExplorationVoices({ ...capable, exhausted: true, exploreTurns: 3 })).toEqual([]);
-  });
-});
-
-describe("thinking demote is deferred, not lost", () => {
-  it("speaks on a later batch when a stronger voice outranked it, once per streak", () => {
-    const latched = new Set<LatchedExplorationVoice>();
-    const base = {
-      verdictActs: true,
-      modelTextHeuristics: true,
-      exhausted: false,
-      latched
-    };
-    // Batch 1: exhausted and demote both due — exhausted speaks first.
-    expect(dueExplorationVoices({ ...base, exhausted: true, exploreTurns: 2 })).toEqual([
-      "explore_exhausted",
-      "thinking_demote"
-    ]);
-    // Batch 2: still streaking — demote is still due (it was never spoken).
-    expect(dueExplorationVoices({ ...base, exploreTurns: 3 })).toEqual(["thinking_demote"]);
-    latched.add("thinking_demote");
-    expect(dueExplorationVoices({ ...base, exploreTurns: 4 })).toEqual([]);
-    // Streak broken: the latch clears for the next streak.
-    settleExplorationLatches(latched, { exploreTurns: 0 });
-    expect(latched.size).toBe(0);
   });
 });

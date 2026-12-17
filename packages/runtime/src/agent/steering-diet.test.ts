@@ -6,8 +6,6 @@ import {
   buildRecoveryModeMessageForServing,
   buildRecoveryModeMessageResolved
 } from "./orchestrator/recovery-mode.js";
-import { buildExploreThinkingDemoteAdvisory } from "./orchestrator/explore-budget-policy.js";
-import { renderRunControlState } from "./orchestrator/run-controls-render.js";
 import { formatAdvisorySteering, resolveSteeringForServingClass } from "./steering-render.js";
 
 describe("steering diet (WS-I)", () => {
@@ -34,15 +32,6 @@ describe("steering diet (WS-I)", () => {
     expect(buildRecoveryModeMessageResolved(mode)).toBe(
       buildRecoveryModeMessage(mode, { steering: "verbose" })
     );
-  });
-
-  it("formats explore thinking demote through the verbosity knob", () => {
-    const advisory = buildExploreThinkingDemoteAdvisory(3);
-    const verbose = renderRunControlState(advisory, "verbose");
-    const minimal = renderRunControlState(advisory, "minimal");
-    expect(minimal.length).toBeLessThan(verbose.length);
-    expect(minimal).toContain("[EXPLORE → ACT]");
-    expect(minimal.length).toBeLessThanOrEqual(160);
   });
 
   it("formatAdvisorySteering collapses minimal advisories to summary and next action", () => {

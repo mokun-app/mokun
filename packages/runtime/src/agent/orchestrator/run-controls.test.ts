@@ -33,7 +33,6 @@ import {
 } from "./recovery-mode.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
 import { clearHighRungRecoveryEpisode } from "./discovery-auto-locate.js";
-import { EXPLORE_THINKING_DEMOTE_AFTER } from "./explore-budget-policy.js";
 import {
   SYSTEM_REMINDER_CLOSE,
   SYSTEM_REMINDER_OPEN,
@@ -114,6 +113,8 @@ function listAutoCount(host: Host): number {
       key.startsWith("context:")
   ).length;
 }
+
+const STREAK_LIMIT = 2;
 
 describe("run controls", () => {
   it("wraps control injections with system-reminder and the submit canary", () => {
@@ -684,56 +685,56 @@ describe("run controls", () => {
     expect(String(afterPass[0]?.content)).toContain("BLOCKED");
   });
 
-  it("retires a deferred explore demotion once progress clears its streak", () => {
+  it("retires a deferred streak advisory once progress clears its streak", () => {
     const host = makeHost();
-    host.run.activeLoopCtx!.explore.setTurns(EXPLORE_THINKING_DEMOTE_AFTER);
+    host.run.activeLoopCtx!.explore.setTurns(STREAK_LIMIT);
     setRunControl(host, "recovery", "[RECOVERY MODE: write] act", { family: "recovery" });
     setStructuredRunControl(
       host,
-      "explore-thinking-demote",
+      "streak-advisory",
       {
         kind: "advisory",
         family: "optimization_nudge",
-        summary: "[EXPLORE → ACT] stop rereading"
+        summary: "[STREAK] stop rereading"
       },
       {
         oneShot: true,
         ttlTurns: 2,
-        isResolved: (ctx) => (ctx.exploreOnlyTurns ?? 0) < EXPLORE_THINKING_DEMOTE_AFTER
+        isResolved: (ctx) => (ctx.exploreOnlyTurns ?? 0) < STREAK_LIMIT
       }
     );
 
     // Arbitration defers the one-shot while recovery owns the turn; it must
     // remain pending rather than burning its one-shot budget unheard.
     expect(served(host)).toEqual(["[RECOVERY MODE: write] act"]);
-    expect(host.activeRunControls.has("explore-thinking-demote")).toBe(true);
+    expect(host.activeRunControls.has("streak-advisory")).toBe(true);
 
     // A new subject/action resets the explore streak. Resolution runs before
     // arbitration/byte clamping, so the deferred entry disappears immediately.
     host.run.activeLoopCtx!.explore.setTurns(0);
     expect(served(host)).toEqual(["[RECOVERY MODE: write] act"]);
-    expect(host.activeRunControls.has("explore-thinking-demote")).toBe(false);
+    expect(host.activeRunControls.has("streak-advisory")).toBe(false);
   });
 
-  it("retires a byte-deferred explore demotion when the streak clears", () => {
+  it("retires a byte-deferred streak advisory when the streak clears", () => {
     const host = makeHost();
-    host.run.activeLoopCtx!.explore.setTurns(EXPLORE_THINKING_DEMOTE_AFTER);
+    host.run.activeLoopCtx!.explore.setTurns(STREAK_LIMIT);
     beginRunControls(host, [
       { role: "system", content: `[ATTACHMENT_EVIDENCE]\n${"x".repeat(3_000)}` }
     ]);
-    setRunControl(host, "explore-thinking-demote", "[EXPLORE → ACT] stop rereading", {
+    setRunControl(host, "streak-advisory", "[STREAK] stop rereading", {
       oneShot: true,
       ttlTurns: 2,
       family: "optimization_nudge",
-      isResolved: (ctx) => (ctx.exploreOnlyTurns ?? 0) < EXPLORE_THINKING_DEMOTE_AFTER
+      isResolved: (ctx) => (ctx.exploreOnlyTurns ?? 0) < STREAK_LIMIT
     });
 
-    expect(served(host).some((text) => text.includes("EXPLORE → ACT"))).toBe(false);
-    expect(host.activeRunControls.has("explore-thinking-demote")).toBe(true);
+    expect(served(host).some((text) => text.includes("[STREAK]"))).toBe(false);
+    expect(host.activeRunControls.has("streak-advisory")).toBe(true);
 
     host.run.activeLoopCtx!.explore.setTurns(0);
-    expect(served(host).some((text) => text.includes("EXPLORE → ACT"))).toBe(false);
-    expect(host.activeRunControls.has("explore-thinking-demote")).toBe(false);
+    expect(served(host).some((text) => text.includes("[STREAK]"))).toBe(false);
+    expect(host.activeRunControls.has("streak-advisory")).toBe(false);
   });
 
   it("routes steering-channel messages to run-controls, not history (docs §17.2)", () => {
