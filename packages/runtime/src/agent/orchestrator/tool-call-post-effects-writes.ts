@@ -156,6 +156,39 @@ function detectWriteChurn(ctx: PostEffectContext): ChurnVerdict {
   return verdict;
 }
 
+/** Paths a call changed on disk; none for a failed, partial-less or no-op call. */
+function landedWritePaths(
+  tc: PostEffectContext["regularCalls"][number],
+  res: PostEffectContext["results"][number] | undefined
+): string[] | null {
+  // Call-aware: selector frontdoors (web_fetch mode:"collect") write per call.
+  if (!toolCallWritesFiles(tc.function.name, tc.function.arguments)) return null;
+  if (res && isToolError(res.content) && !isPartialReplaceCommit(res.content)) return null;
+  if (res && isNoopWriteResult(res.content)) return null;
+  return resolveObservedWritePaths({
+    toolName: tc.function.name,
+    argumentsJson: tc.function.arguments,
+    resultContent: res?.content ?? ""
+  });
+}
+
+/**
+ * Books every observed tool write into the run's file ledger. It runs before
+ * the batch's evidence, workplan and slice evaluation read the ledger, so a
+ * verify beside a create in one batch sees the file the create wrote.
+ */
+export function bookObservedToolWrites(ctx: PostEffectContext): void {
+  for (const [i, tc] of ctx.regularCalls.entries()) {
+    try {
+      for (const p of landedWritePaths(tc, ctx.results[i]) ?? []) {
+        ctx.loopCtx.noteFileWrite(p, tc.function.name);
+      }
+    } catch (error) {
+      console.warn("[post-effects] write booking failed:", error);
+    }
+  }
+}
+
 function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
   const { regularCalls, results, loopCtx } = ctx;
   const successfulWrites: SuccessfulWrite[] = [];
@@ -175,11 +208,7 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
         }
         continue;
       }
-      const paths = resolveObservedWritePaths({
-        toolName: tc.function.name,
-        argumentsJson: tc.function.arguments,
-        resultContent: res?.content ?? ""
-      });
+      const paths = landedWritePaths(tc, res) ?? [];
       if (tc.function.name === "workspace_bootstrap_stack" && paths.length > 0) {
         establishBuildPhaseScaffold(
           loopCtx,
@@ -193,7 +222,6 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
           loopCtx.sessionCreatedPaths.has(rel) ||
           tc.function.name === "workspace_create" ||
           tc.function.name === "workspace_bootstrap_stack";
-        loopCtx.noteFileWrite(p, tc.function.name);
         if (!loopCtx.sessionFileLineBaseline.has(rel)) {
           if (
             tc.function.name === "workspace_create" ||
@@ -249,9 +277,11 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
  * verification pipeline, or `null` when nothing was written this batch.
  */
 export async function collectAndAnnounceWrites(
-  ctx: PostEffectContext
+  ctx: PostEffectContext,
+  alreadyBooked = false
 ): Promise<WriteBatchSummary | null> {
   const { loopCtx, preferredEditFormat, isCodeMode, sink } = ctx;
+  if (!alreadyBooked) bookObservedToolWrites(ctx);
   const successfulWrites = collectSuccessfulWrites(ctx);
   // Before the early return: a batch that only ran tests is still an observation.
   const churn = detectWriteChurn(ctx);

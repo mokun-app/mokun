@@ -8,6 +8,7 @@ import {
 import { LoopTurnContext } from "./loop-turn-context.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { applyQaEvidenceAndShellEffects } from "./tool-call-post-effects-qa-evidence.js";
+import { recordVerificationEvidence } from "../evidence/verification-evidence.js";
 
 vi.mock("../qa-gate.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../qa-gate.js")>();
@@ -77,6 +78,40 @@ describe("applyQaEvidenceAndShellEffects shell mutation notch (L10)", () => {
 
     expect(notchWorkspaceMutation).toHaveBeenCalledOnce();
     expect(loopCtx.filesModifiedThisSession.get("src/a.ts")).toBe("shell_exec");
+  });
+
+  it("books shell-touched files before the batch's verification evidence reads the ledger", async () => {
+    const loopCtx = new LoopTurnContext();
+    let subjectsAtRecord: string[] = [];
+    vi.mocked(recordVerificationEvidence).mockImplementationOnce(async (input) => {
+      subjectsAtRecord = [...input.subjects];
+      return [];
+    });
+    const ctx = {
+      loopCtx,
+      workspaceRoot: "/tmp",
+      regularCalls: [
+        {
+          id: "1",
+          type: "function",
+          function: { name: "shell_exec", arguments: JSON.stringify({ command: "make gen" }) }
+        },
+        {
+          id: "2",
+          type: "function",
+          function: { name: "workspace_verify_project", arguments: "{}" }
+        }
+      ],
+      results: [
+        { id: "1", name: "shell_exec", content: shellResultWithEffects(["src/gen.ts"]) },
+        { id: "2", name: "workspace_verify_project", content: '{"success":false}' }
+      ],
+      sink: { addSystemMessage: () => undefined }
+    } as unknown as PostEffectContext;
+
+    await applyQaEvidenceAndShellEffects(ctx);
+
+    expect(subjectsAtRecord).toEqual(["src/gen.ts"]);
   });
 
   it("does not notch when the shell touched nothing", async () => {

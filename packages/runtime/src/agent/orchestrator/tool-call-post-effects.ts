@@ -32,7 +32,10 @@ import {
 } from "./tool-call-post-effects-signals.js";
 import { applyBrowserVerifyRecoveryEffects } from "./tool-call-post-effects-browser-verify.js";
 import { runPostToolBatchHook } from "./tool-call-post-effects-hooks.js";
-import { collectAndAnnounceWrites } from "./tool-call-post-effects-writes.js";
+import {
+  bookObservedToolWrites,
+  collectAndAnnounceWrites
+} from "./tool-call-post-effects-writes.js";
 import { applyRecoveryMoveExit } from "./recovery-mode-exit.js";
 import { applyPostWriteVerification } from "./tool-call-post-effects-write-verify.js";
 import { applyFailureLoopRecovery } from "./tool-call-post-effects-loop-failure.js";
@@ -92,6 +95,10 @@ export async function applyRegularToolPostEffects(
   // if this batch made its required move (recovery-mode-exit.ts).
   applyRecoveryMoveExit(ctx);
 
+  // Tool writes land in the file ledger before evidence, workplan and slice
+  // evaluation of this batch read it; shell writes are booked first thing in
+  // the QA/evidence cluster.
+  bookObservedToolWrites(ctx);
   await applyQaEvidenceAndShellEffects(ctx);
   await applyBrowserVerifyRecoveryEffects(ctx);
   applyBackgroundWaitEscalation(ctx);
@@ -189,7 +196,7 @@ export async function applyRegularToolPostEffects(
   // Tool execution has already mutated disk before PostToolBatch runs. Observe
   // and verify every landed write first so a later hook block (or exception)
   // cannot leave the write ledger, evidence, and verification state stale.
-  const writeSummary = await collectAndAnnounceWrites(ctx);
+  const writeSummary = await collectAndAnnounceWrites(ctx, true);
   if (writeSummary) {
     await applyPostWriteVerification(ctx, writeSummary);
   }

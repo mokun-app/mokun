@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const probes = vi.hoisted(() => ({ order: [] as string[] }));
 
 vi.mock("./tool-call-post-effects-qa-evidence.js", () => ({
-  applyQaEvidenceAndShellEffects: vi.fn(async () => undefined)
+  applyQaEvidenceAndShellEffects: vi.fn(async () => {
+    probes.order.push("evidence");
+  })
 }));
 vi.mock("./tool-call-post-effects-background-wait.js", () => ({
   applyBackgroundWaitEscalation: vi.fn()
@@ -13,8 +15,12 @@ vi.mock("./turn-budget-rollback.js", () => ({
   rollbackDeniedBudgets: vi.fn()
 }));
 vi.mock("./tool-call-post-effects-workplan.js", () => ({
-  advanceSliceFromToolEvidence: vi.fn(async () => undefined),
-  applyWorkplanToolEffects: vi.fn(async () => undefined)
+  advanceSliceFromToolEvidence: vi.fn(async () => {
+    probes.order.push("slice");
+  }),
+  applyWorkplanToolEffects: vi.fn(async () => {
+    probes.order.push("workplan");
+  })
 }));
 vi.mock("./tool-call-post-effects-edit-recovery.js", () => ({
   applyEditFailureTracking: vi.fn(async () => undefined),
@@ -29,6 +35,9 @@ vi.mock("./tool-call-post-effects-browser-verify.js", () => ({
   applyBrowserVerifyRecoveryEffects: vi.fn(async () => undefined)
 }));
 vi.mock("./tool-call-post-effects-writes.js", () => ({
+  bookObservedToolWrites: vi.fn(() => {
+    probes.order.push("book");
+  }),
   collectAndAnnounceWrites: vi.fn(async (ctx: any) => {
     probes.order.push("observe");
     if (
@@ -136,6 +145,9 @@ function options(servingClass: "local_fragile" | "hosted", hookRun: () => Promis
   };
 }
 
+/** Observed writes are booked before evidence, workplan and slice evaluation read the ledger. */
+const BATCH_ORDER = ["book", "evidence", "workplan", "slice", "observe", "verify", "hook"];
+
 describe("PostToolBatch write-effect ordering", () => {
   beforeEach(() => {
     probes.order.length = 0;
@@ -155,7 +167,7 @@ describe("PostToolBatch write-effect ordering", () => {
       expect(typeof action === "object" && action.kind === "stop" && action.stopText).toContain(
         "quality hook failed"
       );
-      expect(probes.order).toEqual(["observe", "verify", "hook"]);
+      expect(probes.order).toEqual(BATCH_ORDER);
       expect(fixture.loopCtx.filesModifiedThisSession.get("src/app.ts")).toBe("workspace_create");
       expect(fixture.loopCtx.verify.lastFinalAutoVerifyPassed).toBe(true);
       expect(collectAndAnnounceWrites).toHaveBeenCalledTimes(1);
@@ -169,7 +181,7 @@ describe("PostToolBatch write-effect ordering", () => {
     });
 
     await expect(applyRegularToolPostEffects(fixture.input)).rejects.toThrow("hook crashed");
-    expect(probes.order).toEqual(["observe", "verify", "hook"]);
+    expect(probes.order).toEqual(BATCH_ORDER);
     expect(fixture.loopCtx.filesModifiedThisSession.has("src/app.ts")).toBe(true);
   });
 
@@ -191,7 +203,7 @@ describe("PostToolBatch write-effect ordering", () => {
       kind: "stop",
       reason: "post_tool_hook"
     });
-    expect(probes.order).toEqual(["observe", "hook"]);
+    expect(probes.order).toEqual(["book", "evidence", "workplan", "slice", "observe", "hook"]);
     expect(fixture.loopCtx.filesModifiedThisSession.size).toBe(0);
     expect(collectAndAnnounceWrites).toHaveBeenCalledTimes(1);
     expect(applyPostWriteVerification).not.toHaveBeenCalled();

@@ -32,6 +32,42 @@ import { noteModelFactCheckRecords } from "./phases/finalize-turn-recovery-oblig
 export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Promise<void> {
   const { regularCalls, results, loopCtx, workspaceRoot, sink } = ctx;
 
+  // Shell-authored writes are booked before the evidence below reads the ledger.
+  const shellTouchedPaths: string[] = [];
+  for (let i = 0; i < regularCalls.length; i++) {
+    const tc = regularCalls[i]!;
+    const res = results[i];
+    if (!res || !SHELL_TOOLS.has(tc.function.name)) continue;
+    const effects = parseShellEffects(res.content);
+    if (!effects) continue;
+    for (const touchedPath of effects.touched) {
+      loopCtx.noteFileWrite(touchedPath, tc.function.name);
+      shellTouchedPaths.push(touchedPath);
+    }
+    for (const deletedPath of effects.deleted) {
+      loopCtx.noteFileWrite(deletedPath, tc.function.name);
+      shellTouchedPaths.push(deletedPath);
+    }
+    if (loopCtx.plan.slicePlanState) {
+      const remediation = remediateOutOfSliceShellEffects({
+        workspaceRoot,
+        slicePlanState: loopCtx.plan.slicePlanState,
+        effects
+      });
+      if (remediation.control) {
+        sink.addStructuredControl("slice-scope", remediation.control, { oneShot: true });
+      }
+    }
+  }
+  if (shellTouchedPaths.length > 0) {
+    // Shell-authored writes (heredoc, git apply) change the workspace
+    // the same way WRITE_TOOLS do — reset the repetition rings so the next
+    // identical verify is not treated as a loop.
+    ctx.loopGuard?.notchWorkspaceMutation();
+    loopCtx.verify.noteWorkspaceChanged();
+    await markPathsAfterWrites(workspaceRoot, [...new Set(shellTouchedPaths)]);
+  }
+
   const verificationRecords = await recordVerificationEvidence({
     ledger: loopCtx.evidenceLedger,
     workspaceRoot,
@@ -73,41 +109,6 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
       loopCtx.clearRecoveryMode();
       sink.retireRunControl?.("recovery-mode");
     }
-  }
-
-  const shellTouchedPaths: string[] = [];
-  for (let i = 0; i < regularCalls.length; i++) {
-    const tc = regularCalls[i]!;
-    const res = results[i];
-    if (!res || !SHELL_TOOLS.has(tc.function.name)) continue;
-    const effects = parseShellEffects(res.content);
-    if (!effects) continue;
-    for (const touchedPath of effects.touched) {
-      loopCtx.noteFileWrite(touchedPath, tc.function.name);
-      shellTouchedPaths.push(touchedPath);
-    }
-    for (const deletedPath of effects.deleted) {
-      loopCtx.noteFileWrite(deletedPath, tc.function.name);
-      shellTouchedPaths.push(deletedPath);
-    }
-    if (loopCtx.plan.slicePlanState) {
-      const remediation = remediateOutOfSliceShellEffects({
-        workspaceRoot,
-        slicePlanState: loopCtx.plan.slicePlanState,
-        effects
-      });
-      if (remediation.control) {
-        sink.addStructuredControl("slice-scope", remediation.control, { oneShot: true });
-      }
-    }
-  }
-  if (shellTouchedPaths.length > 0) {
-    // Shell-authored writes (heredoc, git apply) change the workspace
-    // the same way WRITE_TOOLS do — reset the repetition rings so the next
-    // identical verify is not treated as a loop.
-    ctx.loopGuard?.notchWorkspaceMutation();
-    loopCtx.verify.noteWorkspaceChanged();
-    await markPathsAfterWrites(workspaceRoot, [...new Set(shellTouchedPaths)]);
   }
 
   for (let i = 0; i < regularCalls.length; i++) {

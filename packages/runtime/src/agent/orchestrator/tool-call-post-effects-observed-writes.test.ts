@@ -6,7 +6,10 @@ import { VANILLA_WEB_STUBS } from "../../tools/stack-bootstrap/scaffold-fingerpr
 
 import { defaultTaskHarnessContext } from "../task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
-import { collectAndAnnounceWrites } from "./tool-call-post-effects-writes.js";
+import {
+  bookObservedToolWrites,
+  collectAndAnnounceWrites
+} from "./tool-call-post-effects-writes.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { buildPrecisionEditRecoveryMode } from "./recovery-mode-builders.js";
 import {
@@ -103,6 +106,40 @@ describe("collectAndAnnounceWrites observed paths", () => {
     expect(loopCtx.scaffold.establishedPaths.has("package.json")).toBe(true);
     expect(loopCtx.scaffold.scaffoldEstablished).toBe(false);
     expect(loopCtx.filesModifiedThisSession.has(".mokun/stack-bootstrap.json")).toBe(false);
+  });
+
+  it("books a create beside a failing verify once, before the batch's evidence reads the ledger", async () => {
+    const loopCtx = new LoopTurnContext();
+    const { ctx } = makeCtx(loopCtx);
+    const calls = [
+      call("1", "workspace_create", { path: "src/new.ts", content: "export {};" }),
+      call("2", "workspace_verify_project", {})
+    ];
+    const mutable = ctx as unknown as { regularCalls: typeof calls; results: unknown[] };
+    mutable.regularCalls = calls;
+    mutable.results = [
+      { id: "1", name: "workspace_create", content: '{"success":true,"path":"src/new.ts"}' },
+      { id: "2", name: "workspace_verify_project", content: '{"success":false,"summary":"red"}' }
+    ];
+
+    bookObservedToolWrites(ctx);
+    expect([...loopCtx.filesModifiedThisSession.keys()]).toEqual(["src/new.ts"]);
+    const epoch = loopCtx.writeEpoch();
+
+    const summary = await collectAndAnnounceWrites(ctx, true);
+    expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["src/new.ts"]);
+    expect(loopCtx.writeEpoch()).toBe(epoch);
+  });
+
+  it("books nothing for a failed write call", () => {
+    const loopCtx = new LoopTurnContext();
+    const { ctx } = makeCtx(loopCtx);
+    const calls = [call("1", "workspace_create", { path: "src/new.ts", content: "x" })];
+    const mutable = ctx as unknown as { regularCalls: typeof calls; results: unknown[] };
+    mutable.regularCalls = calls;
+    mutable.results = [{ id: "1", name: "workspace_create", content: "Error: target exists" }];
+    bookObservedToolWrites(ctx);
+    expect(loopCtx.filesModifiedThisSession.size).toBe(0);
   });
 
   it("records every workspace_delete paths[] entry", async () => {
