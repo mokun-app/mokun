@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
+import { realpathSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
@@ -8,7 +9,8 @@ import { disposeWarmBrowser } from "./browser-verify/warm-session.js";
 import { runBrowserVerifyCore } from "./browser-verify/run-core.js";
 import { runWithToolProgress } from "./tool-progress.js";
 import { resetBrowserVerifyLoopTrackers } from "./browser-verify/verify-loop-trackers.js";
-import { workspaceBrowserVerifyFromArgs } from "./workspace-browser-verify.js";
+import { reportServedFiles, workspaceBrowserVerifyFromArgs } from "./workspace-browser-verify.js";
+import { runWithHandlerRefusalProbe, type HandlerRefusalProbe } from "./tool-call-context.js";
 import { startStaticServer, tryWorkspaceHtmlPathFromFileUrl } from "./workspace-static-serve.js";
 
 describe("tryWorkspaceHtmlPathFromFileUrl", () => {
@@ -266,6 +268,26 @@ document.getElementById('plant').addEventListener('click', () => {
       false
     );
   }, 20_000);
+});
+
+describe("reportServedFiles", () => {
+  it("names served files as the workspace spells them, absolute for a granted root", async () => {
+    const root = await makeTempDir("mokun-served-root-");
+    // The static server answers with real paths; a temp root may sit behind a symlink.
+    const real = realpathSync(root);
+    const served = new Set([path.join(real, "site", "a.html"), path.join(real, "site", "a.js")]);
+    const probe: HandlerRefusalProbe = { refused: false };
+    runWithHandlerRefusalProbe(probe, () => reportServedFiles(root, false, served));
+    expect(probe.openedFiles?.sort()).toEqual(["site/a.html", "site/a.js"]);
+
+    const granted: HandlerRefusalProbe = { refused: false };
+    runWithHandlerRefusalProbe(granted, () => reportServedFiles(root, true, served));
+    expect(granted.openedFiles?.sort()).toEqual([...served].sort());
+
+    const none: HandlerRefusalProbe = { refused: false };
+    runWithHandlerRefusalProbe(none, () => reportServedFiles(root, false, new Set()));
+    expect(none.openedFiles).toBeUndefined();
+  });
 });
 
 describe("runBrowserVerify integration", () => {

@@ -359,9 +359,13 @@ export function loopbackRequestRefusal(
  * included) and every hidden segment (`.env`, `.git`). Shared by browser
  * verify, the web smoke check and the browser pane's local files; it
  * avoids a spawned `python3 -m http.server` polled against a deadline, which
- * fails now and then for reasons a deadline cannot fix.
+ * fails now and then for reasons a deadline cannot fix. `onServed` hears every
+ * file a GET delivered.
  */
-export async function startStaticServer(serveDir: string): Promise<StaticServer> {
+export async function startStaticServer(
+  serveDir: string,
+  onServed?: (file: string) => void
+): Promise<StaticServer> {
   const root = path.resolve(serveDir);
   let port = 0;
   const server: Server = createServer((req, res) => {
@@ -401,6 +405,7 @@ export async function startStaticServer(serveDir: string): Promise<StaticServer>
         res.end();
         return;
       }
+      onServed?.(file);
       // pipeline closes the file when the client goes away; a bare pipe() would keep the fd open.
       pipeline(createReadStream(file), res, (error) => {
         if (error) noteSuppressedError("workspace-static-serve.serve", error, "best-effort");

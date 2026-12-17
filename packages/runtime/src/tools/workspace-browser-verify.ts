@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { runBrowserVerify, type BrowserVerifyRunOptions } from "./browser-verify-runner.js";
 import { isBrowserVerificationInfrastructureFailure } from "./browser-verify/infrastructure-failure.js";
@@ -36,6 +37,8 @@ import { planScreenshotPaths } from "./browser-verify/verify-screenshots.js";
 import { resolveTargetUrl } from "./browser-verify/verify-target.js";
 import { appendBrowserVerifyVisionMarker } from "./browser-verify/verify-vision.js";
 import type { ImageAttachment } from "../image/types.js";
+import { reportOpenedFiles } from "./tool-call-context.js";
+import { normalizeWorkspaceRelPath } from "./workspace-scan-utils.js";
 import { resolveStaticPageRoot } from "./workspace-static-serve.js";
 
 export type { WorkspaceBrowserVerifyOptions };
@@ -81,6 +84,27 @@ function runOptionsFor(
     ...(options.paneState?.applyState ? { applyState: options.paneState.applyState } : {}),
     recheckConsoleAfterClicks: clicks.length > 0 || fills.length > 0 || keyboard.length > 0
   };
+}
+
+/** The files a static page's run was answered with, spelled as the tools name that root's files. */
+export function reportServedFiles(
+  root: string,
+  absolute: boolean,
+  served: ReadonlySet<string>
+): void {
+  if (served.size === 0) return;
+  const realRoot = (() => {
+    try {
+      return realpathSync(root);
+    } catch {
+      return path.resolve(root);
+    }
+  })();
+  reportOpenedFiles(
+    [...served].map((file) =>
+      absolute ? file : normalizeWorkspaceRelPath(path.relative(realRoot, file))
+    )
+  );
 }
 
 /**
@@ -142,6 +166,8 @@ export async function workspaceBrowserVerify(
     const { style_capture: targetStyle, ...result } = await runBrowserVerify(
       runOptionsFor(options, target.url, plan, profile, Boolean(compareTo), screenshots)
     );
+    if (target.servedFiles)
+      reportServedFiles(page.root, Boolean(page.displayPath), target.servedFiles);
 
     const behavioralComplete = isBehavioralComplete(result);
     const verifyKey = `${options.workspaceRoot}::${target.htmlPath ?? target.url}`;

@@ -158,6 +158,25 @@ describe("startStaticServer (in process)", () => {
     }
     await expect(fetch(`${server.origin}/`)).rejects.toThrow();
   });
+
+  it("names exactly the files a GET delivered", async () => {
+    const root = await makeTempDir("mokun-static-served-");
+    await writeFile(path.join(root, "index.html"), "<h1>ok</h1>");
+    await writeFile(path.join(root, "app.js"), "1");
+    await writeFile(path.join(root, "unused.css"), "a{}");
+    await writeFile(path.join(root, ".env"), "SECRET=1");
+    const served: string[] = [];
+    const server = await startStaticServer(root, (file) => served.push(path.basename(file)));
+    try {
+      await fetch(`${server.origin}/index.html`);
+      await fetch(`${server.origin}/app.js`, { method: "HEAD" });
+      await fetch(`${server.origin}/gone.js`);
+      await fetch(`${server.origin}/.env`);
+      expect(served).toEqual(["index.html"]);
+    } finally {
+      await server.close();
+    }
+  });
 });
 
 describe.skipIf(process.platform !== "linux")("startStaticServer aborted client", () => {

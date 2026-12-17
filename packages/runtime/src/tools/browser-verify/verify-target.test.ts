@@ -56,4 +56,28 @@ describe("resolveTargetUrl", () => {
       }
     }
   });
+
+  it("records the files the static server answered, and none for a dev-server URL", async () => {
+    const root = await makeTempDir("mokun-verify-target-");
+    await writeFile(path.join(root, "a.html"), "<!doctype html><script src=a.js></script>");
+    await writeFile(path.join(root, "a.js"), "1");
+    await writeFile(path.join(root, "b.js"), "2");
+
+    const target = await resolveTargetUrl(root, { htmlPath: "a.html" });
+    try {
+      if (!target.ok) throw new Error(target.summary);
+      await fetch(target.url);
+      await fetch(new URL("a.js", target.url));
+      await fetch(new URL("missing.js", target.url));
+      expect([...(target.servedFiles ?? [])].map((file) => path.basename(file)).sort()).toEqual([
+        "a.html",
+        "a.js"
+      ]);
+    } finally {
+      if (target.ok) await target.ephemeralServer?.close();
+    }
+
+    const dev = await resolveTargetUrl(root, { url: "http://localhost:5173" });
+    expect(dev.ok && dev.servedFiles).toBeFalsy();
+  });
 });

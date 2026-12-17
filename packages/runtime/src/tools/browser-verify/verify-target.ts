@@ -31,6 +31,8 @@ async function startEphemeralHtmlTarget(
       htmlPath?: string;
       ephemeralServer: StaticServer;
       ephemeralPort: number;
+      /** Absolute files the page's requests were answered with, filled while the server runs. */
+      servedFiles: ReadonlySet<string>;
     }
   | { ok: false; summary: string }
 > {
@@ -43,8 +45,9 @@ async function startEphemeralHtmlTarget(
   }
 
   let server: StaticServer;
+  const servedFiles = new Set<string>();
   try {
-    server = await startStaticServer(entry.serveDir);
+    server = await startStaticServer(entry.serveDir, (file) => servedFiles.add(file));
   } catch (error) {
     return {
       ok: false,
@@ -58,7 +61,8 @@ async function startEphemeralHtmlTarget(
     url: buildStaticPageUrl(port, entry.htmlPath),
     htmlPath: entry.htmlPath,
     ephemeralServer: server,
-    ephemeralPort: port
+    ephemeralPort: port,
+    servedFiles
   };
 }
 
@@ -72,6 +76,7 @@ export async function resolveTargetUrl(
       htmlPath?: string;
       ephemeralServer: StaticServer | null;
       ephemeralPort: number | null;
+      servedFiles?: ReadonlySet<string>;
     }
   | { ok: false; summary: string }
 > {
