@@ -197,8 +197,7 @@ describe("incident behaviors — 13 failed-verify-never-replanned", () => {
       servedSources: [],
       needsInteractivePerfScan: false,
       needsVanillaWebChecks: false,
-      needsPresentationWebChecks: false,
-      hasBrowserQaTool: false
+      needsPresentationWebChecks: false
     };
     const ledger = new EvidenceLedger();
     await recordVerificationEvidence({

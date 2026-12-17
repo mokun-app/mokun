@@ -25,8 +25,7 @@ const vanillaSniff: VerificationSniff = {
   servedSources: [],
   needsVanillaWebChecks: true,
   needsPresentationWebChecks: true,
-  needsInteractivePerfScan: false,
-  hasBrowserQaTool: false
+  needsInteractivePerfScan: false
 };
 
 describe("harness-check-plan", () => {
@@ -296,8 +295,7 @@ describe("harness-check-plan", () => {
         servedSources: [],
         needsVanillaWebChecks: false,
         needsPresentationWebChecks: false,
-        needsInteractivePerfScan: false,
-        hasBrowserQaTool: false
+        needsInteractivePerfScan: false
       };
       const planned = planHarnessAutoChecks({
         milestone: "post_write",
@@ -335,8 +333,7 @@ describe("WRITE_GATED_AUTO_CHECKS", () => {
     servedSources: [],
     needsVanillaWebChecks: false,
     needsPresentationWebChecks: false,
-    needsInteractivePerfScan: false,
-    hasBrowserQaTool: false
+    needsInteractivePerfScan: false
   };
 
   /**

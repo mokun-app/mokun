@@ -22,8 +22,7 @@ const plainCodeSniff: VerificationSniff = {
   servedSources: [],
   needsVanillaWebChecks: false,
   needsPresentationWebChecks: false,
-  needsInteractivePerfScan: false,
-  hasBrowserQaTool: false
+  needsInteractivePerfScan: false
 };
 
 /** `count` distinct numbered lines; `tag` makes a same-length but different text. */

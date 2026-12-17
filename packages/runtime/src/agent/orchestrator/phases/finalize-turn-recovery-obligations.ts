@@ -1,8 +1,4 @@
-import {
-  formatVerificationFixRequirement,
-  isBrowserQaToolName,
-  type QaGateState
-} from "../../qa-gate.js";
+import { formatVerificationFixRequirement, type QaGateState } from "../../qa-gate.js";
 import { checkBlocksDone } from "../../harness-check-plan.js";
 import type { EvidenceRecord } from "../../evidence/types.js";
 import { fingerprintBlockerTexts } from "../../verification-enablement.js";
@@ -131,7 +127,7 @@ export function noteModelFactCheckRecords(
   writeEpoch: number
 ): void {
   for (const record of records) {
-    if (!isBrowserQaToolName(record.checkId) && !checkBlocksDone(record.checkId)) continue;
+    if (record.checkId !== "workspace_browser_verify" && !checkBlocksDone(record.checkId)) continue;
     if (record.outcome === "fail") {
       state.failedFactCheck = { checkId: record.checkId, summary: record.summary, writeEpoch };
     } else if (state.failedFactCheck?.checkId === record.checkId && record.outcome !== "unknown") {

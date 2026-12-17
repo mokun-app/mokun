@@ -11,13 +11,7 @@ import {
   type EvidenceRequirementTier,
   type HarnessAutoCheckName
 } from "./harness-check-plan.js";
-import {
-  isBrowserQaToolName,
-  QA_CODE_FILE_RE,
-  QA_WEB_CONFIG_RE,
-  QA_WEB_FILE_RE,
-  type QaGateState
-} from "./qa-gate.js";
+import { QA_CODE_FILE_RE, QA_WEB_CONFIG_RE, QA_WEB_FILE_RE, type QaGateState } from "./qa-gate.js";
 import type { UserActClass } from "./task-harness-types.js";
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import { detectHtmlEntry, isServedSource } from "../tools/workspace-static-serve.js";
@@ -55,7 +49,6 @@ export interface VerificationSniff {
   needsVanillaWebChecks: boolean;
   /** HTML/CSS presentation surface changed — needs smoke even without scripts. */
   needsPresentationWebChecks: boolean;
-  hasBrowserQaTool: boolean;
 }
 
 /**
@@ -109,8 +102,7 @@ export async function sniffVerificationContext(
     needsPresentationWebChecks:
       looksLikePresentationWebChangedFiles(
         options.changedFiles.filter((filePath) => !servedSources.includes(filePath))
-      ) && browserSurface,
-    hasBrowserQaTool: options.registryToolNames.some((name) => isBrowserQaToolName(name))
+      ) && browserSurface
   };
 }
 
