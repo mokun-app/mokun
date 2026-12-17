@@ -13,6 +13,7 @@ import {
 } from "./recovery-mode.js";
 import {
   detectPrecisionEditFailure,
+  MAX_CONSECUTIVE_MATCH_MISS,
   recordMatchMissFailure,
   recordPrecisionEditFailure,
   getMatchMissAnchor,
@@ -76,7 +77,7 @@ export async function applyEditFailureTracking(ctx: PostEffectContext): Promise<
           failedPath,
           matchMissAnchorFromResult(res.content)
         );
-        if (streak >= 2) {
+        if (streak === MAX_CONSECUTIVE_MATCH_MISS) {
           const anchor = getMatchMissAnchor(recovery, failedPath);
           const mode = buildMatchMissStreakRecoveryMode(failedPath, {
             hasSuggestedOldString: Boolean(anchor?.suggestedOldString || anchor?.preview)

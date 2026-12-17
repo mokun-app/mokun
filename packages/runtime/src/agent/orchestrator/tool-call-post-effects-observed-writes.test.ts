@@ -9,7 +9,11 @@ import { LoopTurnContext } from "./loop-turn-context.js";
 import { collectAndAnnounceWrites } from "./tool-call-post-effects-writes.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { buildPrecisionEditRecoveryMode } from "./recovery-mode-builders.js";
-import { isMatchMissStreakActive, recordMatchMissFailure } from "./edit-recovery-policy.js";
+import {
+  consecutiveMatchMissCount,
+  MAX_CONSECUTIVE_MATCH_MISS,
+  recordMatchMissFailure
+} from "./edit-recovery-policy.js";
 
 function call(id: string, name: string, args: Record<string, unknown>) {
   return {
@@ -218,7 +222,9 @@ describe("collectAndAnnounceWrites observed paths", () => {
         nextAction: "targeted_workspace_read"
       });
     }
-    expect(isMatchMissStreakActive(loopCtx.editRecovery, "app.ts")).toBe(true);
+    expect(consecutiveMatchMissCount(loopCtx.editRecovery, "app.ts")).toBeGreaterThanOrEqual(
+      MAX_CONSECUTIVE_MATCH_MISS
+    );
     const { ctx } = makeCtx(loopCtx);
     const summary = await announce(
       ctx,
@@ -244,7 +250,9 @@ describe("collectAndAnnounceWrites observed paths", () => {
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["app.ts"]);
     expect(loopCtx.filesModifiedThisSession.get("app.ts")).toBe("workspace_replace");
     expect(loopCtx.activeRecoveryMode?.kind).toBe("precision_edit");
-    expect(isMatchMissStreakActive(loopCtx.editRecovery, "app.ts")).toBe(true);
+    expect(consecutiveMatchMissCount(loopCtx.editRecovery, "app.ts")).toBeGreaterThanOrEqual(
+      MAX_CONSECUTIVE_MATCH_MISS
+    );
   });
 
   it("keeps a path-bound recovery armed when the write lands on another file", async () => {

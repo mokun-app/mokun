@@ -15,14 +15,10 @@ import { normalizeRecoveryPath } from "./anchor-recovery-policy.js";
 /** Precision tools whose failures feed the recovery steer. */
 export const EDIT_RECOVERY_PRECISION_TOOLS = PRECISION_EDIT_TOOL_NAMES;
 
-/** Consecutive match_miss results on one path before the streak steer arms. */
+/** Consecutive match_miss results on one path at which the streak steer speaks, once. */
 export const MAX_CONSECUTIVE_MATCH_MISS = 2;
 
-/** Capable/hosted: one failed match is normal — steer only after sustained thrash. */
-export const CAPABLE_MATCH_MISS_STREAK = 5;
-
 export interface EditRecoveryLimits {
-  matchMissStreak: number;
   /**
    * Restore the file when an edit raises its `error`-severity diagnostics.
    * Fragile models dig deeper from a broken edit; capable models fix forward
@@ -34,16 +30,7 @@ export interface EditRecoveryLimits {
 export function resolveEditRecoveryLimits(
   servingClass: ServingClass = "local_fragile"
 ): EditRecoveryLimits {
-  if (servingClass === "local_fragile") {
-    return {
-      matchMissStreak: MAX_CONSECUTIVE_MATCH_MISS,
-      rollbackOnDiagnosticRegression: true
-    };
-  }
-  return {
-    matchMissStreak: CAPABLE_MATCH_MISS_STREAK,
-    rollbackOnDiagnosticRegression: false
-  };
+  return { rollbackOnDiagnosticRegression: servingClass === "local_fragile" };
 }
 
 /** Cap diagnostic snippets kept for the steer — keep control-tail small. @provenance cap */
@@ -141,15 +128,6 @@ export function consecutiveMatchMissCount(
   const pathKey = normalizeRecoveryPath(relativePath);
   if (!pathKey) return 0;
   return state.consecutiveMatchMissByPath.get(pathKey) ?? 0;
-}
-
-export function isMatchMissStreakActive(
-  state: EditRecoveryState,
-  relativePath: string | undefined,
-  servingClass: ServingClass = "local_fragile"
-): boolean {
-  const limits = resolveEditRecoveryLimits(servingClass);
-  return consecutiveMatchMissCount(state, relativePath) >= limits.matchMissStreak;
 }
 
 export function getMatchMissAnchor(

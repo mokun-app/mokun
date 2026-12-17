@@ -2,11 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   clearEditRecoveryForPath,
   createEditRecoveryState,
-  isMatchMissStreakActive,
+  consecutiveMatchMissCount,
   MAX_CONSECUTIVE_MATCH_MISS,
   recordMatchMissFailure,
   resolveEditRecoveryLimits,
-  CAPABLE_MATCH_MISS_STREAK,
   detectPrecisionEditFailure,
   recordPrecisionEditFailure
 } from "./edit-recovery-policy.js";
@@ -63,10 +62,11 @@ describe("edit-recovery-policy", () => {
     const suggested = '  <div class="card-title">Activity Log</div>';
     const miss = { nextAction: "paste_suggested_old_string", suggestedOldString: suggested };
     recordMatchMissFailure(state, "index.html", miss);
-    expect(isMatchMissStreakActive(state, "index.html")).toBe(false);
+    expect(consecutiveMatchMissCount(state, "index.html")).toBeLessThan(MAX_CONSECUTIVE_MATCH_MISS);
     recordMatchMissFailure(state, "index.html", miss);
-    expect(isMatchMissStreakActive(state, "index.html")).toBe(true);
-    expect(MAX_CONSECUTIVE_MATCH_MISS).toBe(2);
+    expect(consecutiveMatchMissCount(state, "index.html")).toBeGreaterThanOrEqual(
+      MAX_CONSECUTIVE_MATCH_MISS
+    );
   });
 
   it("clears match_miss streak state on successful write (G12)", () => {
@@ -74,23 +74,13 @@ describe("edit-recovery-policy", () => {
     recordMatchMissFailure(state, "index.html", { nextAction: "targeted_workspace_read" });
     recordMatchMissFailure(state, "index.html", { nextAction: "targeted_workspace_read" });
     clearEditRecoveryForPath(state, "index.html");
-    expect(isMatchMissStreakActive(state, "index.html")).toBe(false);
+    expect(consecutiveMatchMissCount(state, "index.html")).toBeLessThan(MAX_CONSECUTIVE_MATCH_MISS);
   });
 
   it("arms diagnostic-regression rollback only for local_fragile (D2)", () => {
     expect(resolveEditRecoveryLimits("local_fragile").rollbackOnDiagnosticRegression).toBe(true);
     expect(resolveEditRecoveryLimits("local_capable").rollbackOnDiagnosticRegression).toBe(false);
     expect(resolveEditRecoveryLimits("hosted").rollbackOnDiagnosticRegression).toBe(false);
-  });
-
-  it("raises the match_miss threshold for capable serving", () => {
-    const state = createEditRecoveryState();
-    expect(resolveEditRecoveryLimits("hosted").matchMissStreak).toBe(CAPABLE_MATCH_MISS_STREAK);
-    expect(isMatchMissStreakActive(state, "a.ts", "hosted")).toBe(false);
-    for (let i = 0; i < CAPABLE_MATCH_MISS_STREAK; i++) {
-      recordMatchMissFailure(state, "a.ts", { nextAction: "paste_suggested_old_string" });
-    }
-    expect(isMatchMissStreakActive(state, "a.ts", "hosted")).toBe(true);
   });
 
   it("does not send HTML/CSS to the symbol lane (C1)", () => {
@@ -216,7 +206,9 @@ describe("applyEditFailureTracking match_miss", () => {
       results: [{ id: "2", name: "workspace_replace", content: matchMissContent(suggested) }]
     } as unknown as PostEffectContext);
 
-    expect(isMatchMissStreakActive(loopCtx.editRecovery, "index.html")).toBe(true);
+    expect(consecutiveMatchMissCount(loopCtx.editRecovery, "index.html")).toBeGreaterThanOrEqual(
+      MAX_CONSECUTIVE_MATCH_MISS
+    );
     expect(controls.some((c) => c.key === "match-miss-streak")).toBe(true);
   });
 
@@ -264,7 +256,9 @@ describe("applyEditFailureTracking match_miss", () => {
 
       for (const path of paths) {
         expect(loopCtx.editRecovery.consecutiveMatchMissByPath.get(path)).toBe(1);
-        expect(isMatchMissStreakActive(loopCtx.editRecovery, path, servingClass)).toBe(false);
+        expect(consecutiveMatchMissCount(loopCtx.editRecovery, path)).toBeLessThan(
+          MAX_CONSECUTIVE_MATCH_MISS
+        );
       }
     }
   );

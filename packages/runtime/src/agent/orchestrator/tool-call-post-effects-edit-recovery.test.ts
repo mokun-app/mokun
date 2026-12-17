@@ -251,10 +251,8 @@ describe("match_miss streak accounting", () => {
       sink: structuredSink,
       resolveModelProfile: async () => ({ preferredEditFormat: "search_replace" })
     } as unknown as PostEffectContext;
-    await applyEditFailureTracking(call);
-    await applyEditFailureTracking(call);
-    await applyEditFailureTracking(call);
-    expect(controls).toEqual(["match-miss-streak", "match-miss-streak"]);
+    for (let miss = 0; miss < 4; miss++) await applyEditFailureTracking(call);
+    expect(controls).toEqual(["match-miss-streak"]);
   });
 
   it("does not count an external-modification refusal", async () => {

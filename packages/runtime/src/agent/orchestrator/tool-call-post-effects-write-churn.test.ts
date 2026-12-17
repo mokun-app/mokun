@@ -7,7 +7,11 @@ import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { renderRunControlState } from "./run-controls-render.js";
 import { resolveSteeringForServingClass } from "../steering-render.js";
 import type { RunControlState } from "./phases/types.js";
-import { isMatchMissStreakActive, recordMatchMissFailure } from "./edit-recovery-policy.js";
+import {
+  consecutiveMatchMissCount,
+  MAX_CONSECUTIVE_MATCH_MISS,
+  recordMatchMissFailure
+} from "./edit-recovery-policy.js";
 
 function replaceCall(id: string, path: string, oldString: string, newString: string) {
   return {
@@ -215,7 +219,9 @@ describe("write-churn recovery wiring", () => {
     recordMatchMissFailure(loopCtx.editRecovery, "index.html", {
       nextAction: "targeted_workspace_read"
     });
-    expect(isMatchMissStreakActive(loopCtx.editRecovery, "index.html")).toBe(true);
+    expect(consecutiveMatchMissCount(loopCtx.editRecovery, "index.html")).toBeGreaterThanOrEqual(
+      MAX_CONSECUTIVE_MATCH_MISS
+    );
 
     const { ctx, systemMessages } = makeCtx(loopCtx, 1);
     const calls = [replaceCall("1", "index.html", "x", "y")];
@@ -239,7 +245,9 @@ describe("write-churn recovery wiring", () => {
     const summary = await collectAndAnnounceWrites(ctx);
 
     expect(summary).toBeNull();
-    expect(isMatchMissStreakActive(loopCtx.editRecovery, "index.html")).toBe(true);
+    expect(consecutiveMatchMissCount(loopCtx.editRecovery, "index.html")).toBeGreaterThanOrEqual(
+      MAX_CONSECUTIVE_MATCH_MISS
+    );
     expect(systemMessages.join("\n")).not.toContain("RECOVERY MODE");
     expect(mutable.results[0]?.content).toContain("noop_replace");
     expect(mutable.results[0]?.content).toContain("change_replacement_values");
