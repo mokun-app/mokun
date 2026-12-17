@@ -70,8 +70,7 @@ export const BRIDGE_APPEND_TURN_OVERHEAD_TOKENS = 2_400;
  * the entire conversation behind it.
  *
  * The count and the reason still reach the operator — the callers record them on
- * their recovery events, and `MOKUN_DEBUG_PREFIX` logs them — where they cost no
- * cache. The model never needed the number.
+ * their recovery events — where they cost no cache. The model never needed the number.
  */
 export const RETAINED_HISTORY_MARKER =
   "[Older raw messages were dropped to fit the prompt budget. Use workspace tools to re-read " +

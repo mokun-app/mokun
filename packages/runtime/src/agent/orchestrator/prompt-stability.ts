@@ -30,8 +30,6 @@ interface LayerBaseline {
 
 export class PromptStabilityMonitor {
   private readonly baseline = new Map<PromptLayer, LayerBaseline>();
-  /** Last observed hash per layer, carried ACROSS submits for prefix-drift telemetry. */
-  private readonly lastSubmitHash = new Map<PromptLayer, string>();
 
   /** Layers may legitimately change across submits — reset the baselines. */
   beginSubmit(): void {
@@ -41,7 +39,6 @@ export class PromptStabilityMonitor {
   /** Provider/model/template boundaries invalidate cross-context prefix baselines. */
   resetForContextIdentity(): void {
     this.baseline.clear();
-    this.lastSubmitHash.clear();
   }
 
   /**
@@ -53,21 +50,6 @@ export class PromptStabilityMonitor {
   observe(layer: PromptLayer, content: string, generation = 0): PromptLayerDrift | null {
     const hash = createHash("sha256").update(content).digest("hex").slice(0, 16);
     const previous = this.baseline.get(layer);
-    // Cross-submit prefix-drift telemetry: on the FIRST sighting of a layer in a
-    // new submit (baseline just cleared), a hash differing from the previous
-    // submit's is exactly where the local KV-cache prefix will break — the whole
-    // request from this layer onward re-prefills. Opt-in via MOKUN_DEBUG_PREFIX
-    // so a healthy per-submit memory re-rank does not spam the log.
-    if (!previous && process.env.MOKUN_DEBUG_PREFIX) {
-      const acrossPrev = this.lastSubmitHash.get(layer);
-      if (acrossPrev !== undefined && acrossPrev !== hash) {
-        console.warn(
-          `[prefix-drift] layer "${layer}" changed across submits ` +
-            `(${acrossPrev} → ${hash}) — KV-cache prefix re-prefills from here`
-        );
-      }
-    }
-    this.lastSubmitHash.set(layer, hash);
     if (!previous || previous.generation !== generation) {
       this.baseline.set(layer, { hash, generation });
       return null;

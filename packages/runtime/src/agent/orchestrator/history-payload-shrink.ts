@@ -102,12 +102,6 @@ export function retainRecentMessagesForPayload(
   if (state.messages.length <= keep) return;
   beginPayloadShrinkBackup(state);
   const droppedCount = state.messages.length - keep;
-  if (process.env.MOKUN_DEBUG_PREFIX) {
-    console.warn(
-      `[history-retention] dropped ${droppedCount} raw messages because ${reason} ` +
-        `(kept ${keep}); marker text is constant so index 0 stays byte-stable`
-    );
-  }
   state.lastProviderPromptTokens = undefined;
   /**
    * The active task must survive every rung of the ladder.

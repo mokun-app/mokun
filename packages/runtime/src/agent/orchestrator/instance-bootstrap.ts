@@ -25,10 +25,6 @@ import { type HighRiskAssessment } from "../provenance/high-risk-action-guard.js
 import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-provider.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { resolveToolRiskMapForWriteReview } from "./tool-risk-map.js";
-import {
-  defaultStreamRecordingPath,
-  wrapGatewayWithStreamRecording
-} from "../loop-scenarios/stream-recording-tap.js";
 import { decayDialectLatchAfterCompaction } from "./reset-submit-scoped-state.js";
 import { DEFAULT_AGENT_MAX_TURNS } from "../theme-settings.js";
 import type { AgentOrchestratorConfig } from "./types.js";
@@ -110,16 +106,6 @@ function assignConfigFields(
 ): void {
   target.id = config.id ?? `agent-${randomUUID().slice(0, 8)}`;
   target.gateway = config.gateway;
-  if (process.env.MOKUN_RECORD_STREAM === "1" && target.gateway) {
-    // Manual dev action: record real chunk sequences as replayable
-    // fixtures. Zero cost when the env var is unset.
-    const recordingRoot = config.workspaceRoot ?? process.cwd();
-    target.gateway = wrapGatewayWithStreamRecording(
-      target.gateway,
-      defaultStreamRecordingPath(recordingRoot),
-      recordingRoot
-    );
-  }
   target.gatewayForRole = config.gatewayForRole;
   target.systemPrompt = config.systemPrompt;
   target.maxTurns = config.maxTurns ?? DEFAULT_AGENT_MAX_TURNS;

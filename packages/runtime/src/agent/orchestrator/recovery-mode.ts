@@ -203,30 +203,6 @@ export function demandsWorkspaceWrite(text: string): boolean {
 }
 
 /**
- * Opt-in mint trace (`MOKUN_DEBUG_RECOVERY=1`) so the next OmniTool-class
- * session is diagnosable without dumping the whole transcript.
- */
-export function noteRecoveryModeMint(input: {
-  kind: RecoveryModeKind;
-  next: RecoveryNextAction;
-  actClass?: string;
-  servingClass?: string;
-  key?: string;
-}): void {
-  if (!process.env.MOKUN_DEBUG_RECOVERY) return;
-  console.info(
-    "[recovery-mint]",
-    JSON.stringify({
-      kind: input.kind,
-      next: input.next,
-      actClass: input.actClass ?? null,
-      servingClass: input.servingClass ?? null,
-      ...(input.key ? { key: input.key } : {})
-    })
-  );
-}
-
-/**
  * One-voice refusal for a refused tool call: `[BLOCKED: <mode voice>] <imperative
  * for the mode's requiredNextAction> Exit condition: <mode.exitCondition>.`
  *

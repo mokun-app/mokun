@@ -16,7 +16,6 @@ import { resolveControlSignal, type ControlSignalKind } from "./control-arbitrat
 import { createControlCanary, prepareControlInjection } from "./control-injection.js";
 import { deliverControlsToHistory } from "./run-control-delivery.js";
 import { enforceAutoKeyedRunControlCap } from "./run-control-pressure.js";
-import { noteRecoveryModeMint } from "./recovery-mode.js";
 import {
   familyOfState,
   renderRunControlState,
@@ -131,15 +130,6 @@ export function setStructuredRunControl(
     familyOfState(resolvedState)
   );
   if (entry) entry.state = resolvedState;
-  if (resolvedState.kind === "recovery-mode") {
-    const harness = host.run.activeLoopCtx?.taskHarness;
-    noteRecoveryModeMint({
-      kind: resolvedState.mode.kind,
-      next: resolvedState.mode.requiredNextAction,
-      key,
-      ...(harness ? { actClass: harness.actClass, servingClass: harness.servingClass } : {})
-    });
-  }
 }
 
 export function nextRunControlKey(host: RunControlHost, prefix: string): string {

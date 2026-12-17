@@ -1,8 +1,7 @@
 /**
  * Stream-recording tap: record REAL provider chunk sequences — exact chunk
  * boundaries, finish_reason placement, tool-call fragmentation — as JSONL
- * fixtures that `ScriptedGateway` can later replay. Recording is a
- * manual dev action (`MOKUN_RECORD_STREAM=1`), never a runtime feature.
+ * fixtures that `ScriptedGateway` can later replay.
  */
 
 import path from "node:path";
@@ -19,15 +18,6 @@ export type StreamRecordingLine =
 
 interface RecordableGateway {
   streamChatCompletion(...args: never[]): AsyncGenerator<unknown>;
-}
-
-export function defaultStreamRecordingPath(workspaceRoot: string): string {
-  return path.join(
-    workspaceRoot,
-    ".mokun",
-    "stream-recordings",
-    `${new Date().toISOString().replace(/[:.]/g, "-")}.jsonl`
-  );
 }
 
 /**
