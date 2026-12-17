@@ -5,12 +5,15 @@ vi.mock("../tool-call-post-effects.js", () => ({
   applyRegularToolPostEffects: vi.fn(async () => postEffects.action)
 }));
 
-import { runPostToolBatchEffects } from "./execute-tools-post-batch.js";
+vi.mock("./abort-summary.js", () => ({ completeAbortedTurn: vi.fn(async () => ({})) }));
+
+import { runPostToolBatchEffects, settleAbortedBatch } from "./execute-tools-post-batch.js";
 import { applyRegularToolPostEffects } from "../tool-call-post-effects.js";
 import { LoopTurnContext } from "../loop-turn-context.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
+import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
 
 function call(id: string, name: string): ProviderToolCall {
@@ -53,6 +56,8 @@ function fixture(registryNames: string[] = ["workspace_verify_project"]) {
     loopCtx,
     modelProfile: { preferredEditFormat: "diff" },
     abortSignal: new AbortController().signal,
+    contextBudget: 0,
+    selectedModel: "test-model",
     verifierSurfaceEnsured: false,
     runBlocked: false,
     traceOutcome: "completed"
@@ -187,5 +192,65 @@ describe("runPostToolBatchEffects", () => {
     );
     expect(withoutSpawns.outcome).not.toBeNull();
     expect(withoutSpawns.deferredRetry).toBeUndefined();
+  });
+});
+
+describe("settleAbortedBatch", () => {
+  const recordHost = () => ({
+    untrustedContentLedger: new UntrustedContentLedger(),
+    gateway: {
+      getProviderIdentity: () => "test",
+      getEndpointUrl: () => "http://127.0.0.1:1/v1"
+    },
+    activeToolSnapshot: undefined,
+    middlewares: [],
+    resolveAttachments: () => []
+  });
+  it("answers a call cancelled mid-handler in history but books no post-effects for it", async () => {
+    const f = fixture(["shell_exec", "workspace_verify_project"]);
+    Object.assign(f.host, recordHost());
+    vi.mocked(applyRegularToolPostEffects).mockClear();
+    const cancelled = JSON.stringify({
+      success: false,
+      error: "cancelled by user",
+      code: "aborted"
+    });
+    await settleAbortedBatch(
+      f.host as never,
+      f.tctx,
+      {
+        regularCalls: [call("v1", "workspace_verify_project")],
+        results: [
+          {
+            id: "v1",
+            name: "workspace_verify_project",
+            content: cancelled,
+            modelContent: cancelled,
+            unrun: "cancelled"
+          }
+        ]
+      },
+      [],
+      ""
+    );
+    expect(applyRegularToolPostEffects).not.toHaveBeenCalled();
+    expect(f.history.map((m) => m.tool_call_id)).toEqual(["v1"]);
+  });
+
+  it("still books a call that ran before the cancel", async () => {
+    const f = fixture(["shell_exec"]);
+    Object.assign(f.host, recordHost());
+    vi.mocked(applyRegularToolPostEffects).mockClear();
+    await settleAbortedBatch(
+      f.host as never,
+      f.tctx,
+      {
+        regularCalls: [call("a1", "shell_exec")],
+        results: [{ id: "a1", name: "shell_exec", content: "ok", modelContent: "ok" }]
+      },
+      [],
+      ""
+    );
+    expect(applyRegularToolPostEffects).toHaveBeenCalledTimes(1);
   });
 });

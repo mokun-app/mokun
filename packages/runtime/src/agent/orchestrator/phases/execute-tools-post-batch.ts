@@ -409,8 +409,8 @@ export type SettleAbortedBatchHost = PostToolBatchHost &
 /**
  * A cancel that lands after streaming or in the middle of a batch. Calls that
  * already ran have changed the workspace, so their rows are recorded and run
- * through the post-effects (write ledger, QA evidence); every other call is
- * answered as not run, which keeps the assistant message paired. The cancel
+ * through the post-effects (write ledger, QA evidence), except those the cancel
+ * itself interrupted; every other call is answered as not run, which keeps the assistant message paired. The cancel
  * has already decided the outcome — a failing post-effect never replaces it.
  */
 export async function settleAbortedBatch(
@@ -451,15 +451,22 @@ export async function settleAbortedBatch(
   }
   try {
     if (recorded) {
-      await runPostToolBatchEffects(
-        host,
-        tctx,
-        ranCalls,
-        [],
-        recorded.results,
-        recorded.compactedResults,
-        content
+      // A call cancelled mid-handler has no outcome to book: its row is in
+      // history, but it feeds no ledger, evidence or budget.
+      const settled = ranCalls.flatMap((_, index) =>
+        recorded!.results[index]?.unrun === "cancelled" ? [] : [index]
       );
+      if (settled.length > 0) {
+        await runPostToolBatchEffects(
+          host,
+          tctx,
+          settled.map((index) => ranCalls[index]!),
+          [],
+          settled.map((index) => recorded!.results[index]!),
+          settled.map((index) => recorded!.compactedResults[index]!),
+          content
+        );
+      }
     }
   } catch (error) {
     noteSuppressedError("execute-tools.settleAbortedBatch", error, "best-effort");

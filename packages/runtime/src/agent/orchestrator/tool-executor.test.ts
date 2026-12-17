@@ -364,4 +364,25 @@ describe("executeToolCalls — calls the executor answers without running", () =
     expect(row.unrun).toBe("cancelled");
     expect(events).toEqual([]);
   });
+
+  it("marks a call cancelled while its handler runs, without calling it a refusal", async () => {
+    const registry = new ToolRegistry();
+    registry.register(
+      toRegisteredTool({ name: "slow_tool", execute: () => new Promise<string>(() => undefined) })
+    );
+    const controller = new AbortController();
+    const pending = executeToolWithMiddleware(
+      callOf("slow_tool"),
+      registry,
+      [],
+      undefined,
+      undefined,
+      "off",
+      controller.signal
+    );
+    controller.abort();
+    const row = await pending;
+    expect(row.unrun).toBe("cancelled");
+    expect(row.harnessRefusal).toBeUndefined();
+  });
 });

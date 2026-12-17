@@ -275,7 +275,7 @@ function reportExecutedTool(
   hooks: ToolExecutionHooks | undefined,
   facts: {
     harnessRefusal: boolean;
-    unrun?: UnrunReason;
+    unrun?: UnrunReason | undefined;
     programResult: boolean;
     programFailed: boolean;
     collectTargets?: CollectTargets | undefined;
@@ -433,6 +433,7 @@ export async function executeToolWithMiddleware(
       : presentWithoutAirlock(executedToolCall, outputClean);
     return reportExecutedTool(toolCall, presented, uiDiff, hooks, {
       harnessRefusal,
+      unrun: signal?.aborted && output === CANCELLED_TOOL_RESULT ? "cancelled" : undefined,
       programResult: probe.programResult === true && !harnessRefusal,
       programFailed:
         probe.programResult === true && probe.programFailed === true && !harnessRefusal,
