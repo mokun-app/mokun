@@ -130,10 +130,7 @@ describe("compaction resets the guard counters, in a running loop (H1)", () => {
     const internals = orchestrator as unknown as {
       history: { onContextRemoved?: (event: { kind: string }) => void };
       run: {
-        activeLoopCtx?: {
-          explore: ExploreBudgetState;
-          modifiedPathReadCounts: Map<string, number>;
-        };
+        activeLoopCtx?: { explore: ExploreBudgetState };
       };
     };
     const wired = internals.history.onContextRemoved;
@@ -144,14 +141,12 @@ describe("compaction resets the guard counters, in a running loop (H1)", () => {
       // that silently stopped happening cannot pass by staying at zero.
       if (loopCtx) {
         loopCtx.explore.setTurns(7);
-        loopCtx.modifiedPathReadCounts.set("src/a.ts", 4);
       }
       removals.push(event.kind);
       wired?.(event);
       if (loopCtx) {
         countersAfterRemoval.push({
-          exploreOnlyTurns: loopCtx.explore.turns,
-          modifiedPathReadCounts: loopCtx.modifiedPathReadCounts.size
+          exploreOnlyTurns: loopCtx.explore.turns
         });
       }
     };
@@ -167,10 +162,7 @@ describe("compaction resets the guard counters, in a running loop (H1)", () => {
       // the production wiring rather than a direct call (audit H1).
       expect(countersAfterRemoval.length).toBeGreaterThan(0);
       for (const counters of countersAfterRemoval) {
-        expect(counters).toEqual({
-          exploreOnlyTurns: 0,
-          modifiedPathReadCounts: 0
-        });
+        expect(counters).toEqual({ exploreOnlyTurns: 0 });
       }
     } finally {
       await rm(workspaceRoot, { recursive: true, force: true });

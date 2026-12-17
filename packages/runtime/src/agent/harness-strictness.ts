@@ -22,7 +22,6 @@ export type EffectiveStrictness = "enforce" | "steer" | "off";
 
 export type HarnessBudgetKind =
   | "explore_only"
-  | "modified_read_loop"
   | "write_churn"
   | "failing_batches"
   | "failing_batches_total";
@@ -231,7 +230,6 @@ function resolveStrictnessGuardTier(input: ResolveEffectiveGuardTierInput): Guar
 
 const BUDGET_BASE: Record<HarnessBudgetKind, { change: number; investigate: number }> = {
   explore_only: { change: 5, investigate: 12 },
-  modified_read_loop: { change: 3, investigate: 5 },
   write_churn: { change: 1, investigate: 1 },
   failing_batches: { change: 8, investigate: 12 },
   // Absolute cap behind the refunded `failing_batches` window: twice the

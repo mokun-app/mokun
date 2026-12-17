@@ -19,7 +19,6 @@ import {
   exploreBudgetStep,
   resolveRunExploreBudgetLimit
 } from "./tool-call-pre-guards-explore-budget.js";
-import { modifiedReadLoopStep } from "./tool-call-pre-guards-read-loops.js";
 import type { PreGuardStep } from "./tool-call-pre-guards-types.js";
 import { armingStructuredControl } from "./run-control-test-support.js";
 
@@ -171,18 +170,5 @@ describe("explore limit — one helper for charge and steer (P2-9)", () => {
     await h.run([read("r")], [exploreBudgetStep]);
     expect(h.loopCtx.explore.turns).toBe(7);
     expect(h.controls).not.toContain("recovery-mode:explore_exhausted");
-  });
-});
-
-describe("read-loop steers commit only for survivors", () => {
-  it("a modified-file re-read that a later guard rejected arms nothing and notes nothing", async () => {
-    const h = harness();
-    h.loopCtx.filesModifiedThisSession.set("src/a.ts", "edit");
-    for (let i = 0; i < 6; i++) {
-      await h.run([read(`m${i}`)], [modifiedReadLoopStep, rejectAll]);
-    }
-    expect(h.loopCtx.activeRecoveryMode).toBeNull();
-    expect(h.controls).toEqual([]);
-    expect(h.notes).toEqual([]);
   });
 });

@@ -282,8 +282,7 @@ export class LoopTurnContext extends LoopTurnFileLedger {
    * Compaction and payload retention each tell the model, in
    * their own words, to "re-read files when exact detail is needed". Several
    * independent counters would charge for exactly that: the explore turn
-   * budget, the floor/shallow discovery streaks, the per-path modified-read
-   * ledger, the spec full-reread block and the per-path `workspace_ls` cap. None
+   * budget, the floor/shallow discovery streaks, the spec full-reread block and the per-path `workspace_ls` cap. None
    * of them knows the harness itself caused the state they punish — this method
    * is the shared state that tells them.
    *
@@ -295,7 +294,6 @@ export class LoopTurnContext extends LoopTurnFileLedger {
     this.explore.resetStreak();
     this.explore.clearStash();
     this.steering.resetWaitShapeCommands();
-    this.clearReadThrashCounters();
     // A high-rung episode armed before a compaction points at context the
     // harness just deleted.
     if (requiresHighRungDiscovery(this.activeRecoveryMode)) {

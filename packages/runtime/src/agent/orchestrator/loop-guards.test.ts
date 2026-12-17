@@ -14,6 +14,31 @@ function toolCall(name: string, args: unknown): ProviderToolCall {
   };
 }
 
+describe("LoopGuard ends a loop of identical reads of an edited file", () => {
+  it("warns on the second identical read and aborts on the third, whatever the file's history", () => {
+    const guard = new LoopGuard();
+    const read = () => [toolCall("workspace_read", { path: "src/app.ts", offset: 1, limit: 80 })];
+    expect(guard.checkRepetition(read())).toMatchObject({ shouldWarn: false, count: 1 });
+    expect(guard.checkRepetition(read())).toMatchObject({
+      shouldWarn: true,
+      shouldAbort: false,
+      count: 2
+    });
+    expect(guard.checkRepetition(read())).toMatchObject({ shouldAbort: true, count: 3 });
+  });
+
+  it("does not count paging through different windows of the same file", () => {
+    const guard = new LoopGuard();
+    for (const offset of [1, 81, 161, 241]) {
+      expect(
+        guard.checkRepetition([
+          toolCall("workspace_read", { path: "src/app.ts", offset, limit: 80 })
+        ])
+      ).toMatchObject({ shouldWarn: false, shouldAbort: false, count: 1 });
+    }
+  });
+});
+
 describe("LoopGuard repetition detection", () => {
   it("treats JSON-equivalent tool arguments as the same repeated call", () => {
     const guard = new LoopGuard();

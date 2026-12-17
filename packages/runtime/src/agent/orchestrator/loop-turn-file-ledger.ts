@@ -68,9 +68,6 @@ export class LoopTurnFileLedger {
    * auto-verify in `finalize-turn-qa-gate.ts`.
    */
   readonly writeChurn: WriteChurnLedger = createWriteChurnLedger();
-  readonly modifiedPathReadCounts = new Map<string, number>();
-  /** Path → every read-window fingerprint already returned this session (offset/anchor_line/limit/mode). */
-  readonly pathReadWindows = new Map<string, Set<string>>();
 
   /**
    * Snapshot lines before the first write to `relPath` this session.
@@ -86,11 +83,5 @@ export class LoopTurnFileLedger {
   /** Baseline lengths only — the quality scan's god-file growth compares counts. */
   sessionFileLineCounts(): Map<string, number> {
     return new Map([...this.sessionFileLineBaseline].map(([rel, base]) => [rel, base.lines]));
-  }
-
-  /** Read-thrash counters that must not survive the harness removing context. */
-  protected clearReadThrashCounters(): void {
-    this.modifiedPathReadCounts.clear();
-    this.pathReadWindows.clear();
   }
 }

@@ -117,8 +117,6 @@ export interface GuardExecutionState {
    * not drop the call itself then, or the assistant turn is orphaned.
    */
   guard: (toolCall: ProviderToolCall, refusal: PolicyRefusal, meta: GuardMeta) => boolean;
-  /** Action returned by the policy engine for the most recent guard call. */
-  lastGuardAction: GuardPolicyAction;
   /**
    * Side-effect-free verdict for a batch-level steer that intercepts no single
    * call (RecoveryMode arming). `allow` means the policy does not act — arm
@@ -145,14 +143,3 @@ export interface GuardExecutionState {
 }
 
 export type PreGuardStep = (state: GuardExecutionState) => void | Promise<void>;
-
-/** True when the policy acted on the call (steer, nudge, block …) — arm only then. */
-export function guardActs(
-  state: GuardExecutionState,
-  toolCall: ProviderToolCall,
-  refusal: PolicyRefusal,
-  meta: GuardMeta
-): boolean {
-  state.guard(toolCall, refusal, meta);
-  return state.lastGuardAction !== "allow";
-}

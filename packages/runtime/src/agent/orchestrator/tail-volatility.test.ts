@@ -76,7 +76,9 @@ describe("tail volatility (4-10)", () => {
         "<system-reminder>\n<!--mokun-cx:cx-test-->\n[TOOL CONTEXT]\ninventory\n</system-reminder>"
       )
     ).toBe(true);
-    expect(isDerivedContextTailBlock("[RECOVERY MODE: modified_read] stop rereading")).toBe(false);
+    expect(isDerivedContextTailBlock("[RECOVERY MODE: explore_exhausted] stop rereading")).toBe(
+      false
+    );
     expect(isDerivedContextTailBlock("[TASK TRACKER]\n- [ ] fix it")).toBe(false);
     expect(isDerivedContextTailBlock("x".repeat(40))).toBe(false);
     expect(classifyTailVolatility("<system-reminder>\n[TOOL CONTEXT]\nx\n</system-reminder>")).toBe(

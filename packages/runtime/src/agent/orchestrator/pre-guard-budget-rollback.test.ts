@@ -10,7 +10,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
-import { modifiedReadLoopStep } from "./tool-call-pre-guards-read-loops.js";
 import type { PreGuardStep } from "./tool-call-pre-guards-types.js";
 import { rollbackDeniedBudgets } from "./turn-budget-rollback.js";
 
@@ -122,31 +121,6 @@ describe("a guard after the budget step does not deepen the budget (G26)", () =>
     expect(reference.explore.turns).toBeGreaterThan(1);
     expect(loopCtx.explore.turns).toBe(reference.explore.turns);
     expect(loopCtx.explore.fingerprint).toEqual(reference.explore.fingerprint);
-  });
-
-  it("does not count a modified-file re-read a later guard dropped", async () => {
-    const loopCtx = new LoopTurnContext();
-    loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_replace");
-    // A later step that refuses every read with a universal deny.
-    const refuseReads: PreGuardStep = (state) => {
-      for (const tc of state.regularCalls) {
-        state.guard(
-          tc,
-          { code: "test_refusal", body: "test refusal" },
-          { guardId: "path_boundary", subject: "x" }
-        );
-      }
-    };
-
-    const result = await run(
-      loopCtx,
-      [makeReadCall("r1", "src/a.ts")],
-      [modifiedReadLoopStep, refuseReads]
-    );
-
-    expect(result.regularCalls).toHaveLength(0);
-    expect(loopCtx.modifiedPathReadCounts.has("src/a.ts")).toBe(false);
-    expect(loopCtx.pathReadWindows.has("src/a.ts")).toBe(false);
   });
 });
 

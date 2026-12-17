@@ -148,7 +148,6 @@ export function applyPolicyGuard(input: {
   context?: GuardEvaluationContext;
   /** When present, the steer note is a projection of this mode — never `message`. */
   mode?: RecoveryModeState;
-  onAction?: (action: GuardPolicyAction) => void;
 }): boolean {
   const { sink, toolCall, refusal, policyEngine } = input;
   let verdict: GuardVerdict | null = null;
@@ -184,7 +183,6 @@ export function applyPolicyGuard(input: {
     verdict,
     guardId: input.meta.guardId
   });
-  input.onAction?.(action);
   if (action === "steer") {
     const mode = input.mode ?? input.meta.mode;
     const steerNote = renderSteerNote({

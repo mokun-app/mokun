@@ -12,7 +12,6 @@ import {
 } from "./pre-guard-policy.js";
 import {
   buildExploreRecoveryMode,
-  buildModifiedReadRecoveryMode,
   refusalFromMode,
   renderSteerNote
 } from "../orchestrator/recovery-mode.js";
@@ -258,7 +257,7 @@ describe("applyPolicyGuard", () => {
       },
       policyEngine: new HarnessPolicyEngine(),
       meta: {
-        guardId: "modified_read_loop",
+        guardId: "explore_budget",
         subject: "index.html",
         remedy: {
           description: "rewrite via workspace_create (overwrite is allowed)",
@@ -275,14 +274,8 @@ describe("applyPolicyGuard", () => {
   });
 
   it("steer-tier guard builders render truthful copy across the shared plane (H10)", () => {
-    const modifiedRead = buildModifiedReadRecoveryMode(["src/app.ts"], "replace");
     const explore = buildExploreRecoveryMode(6);
     const fixtures = [
-      {
-        guardId: "modified_read_loop",
-        toolName: "workspace_read",
-        refusal: refusalFromMode(modifiedRead)
-      },
       {
         guardId: "explore_budget",
         toolName: "workspace_search",

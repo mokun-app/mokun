@@ -150,7 +150,6 @@ export function recoveryModeVoice(kind: string): string {
   switch (kind) {
     case "explore_exhausted":
       return "discovery_stall";
-    case "modified_read":
     case "read_thrash":
       return "read_stall";
     case "provider_retry":

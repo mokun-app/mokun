@@ -141,20 +141,6 @@ describe("loop steers -> advised call", () => {
     ]);
     expect(edit.regularCalls).toHaveLength(1);
   });
-
-  it("read-loop steer: repairing the modified file passes", async () => {
-    const loopCtx = new LoopTurnContext();
-    loopCtx.filesModifiedThisSession.set("src/a.ts", 1 as never);
-    const sink = makeSink();
-    for (let i = 0; i < 8; i++) {
-      await runGuards(loopCtx, sink, [call(`r${i}`, "workspace_read", { path: "src/a.ts" })]);
-    }
-    expect(sink.systemMessages.join("\n")).toContain("src/a.ts");
-    const edit = await runGuards(loopCtx, sink, [
-      call("w", "workspace_replace", { path: "src/a.ts", old_string: "a", new_string: "b" })
-    ]);
-    expect(edit.regularCalls).toHaveLength(1);
-  });
 });
 
 describe("surface miss -> advised tool is offered", () => {

@@ -13,7 +13,6 @@ import { updateActiveEpochSliceState } from "../workplan/tool.js";
 import { RECOVERY_MODE_CLASSIFICATION } from "../harness-strictness.js";
 import {
   buildExploreRecoveryMode,
-  buildModifiedReadRecoveryMode,
   buildVerificationBlockedRecoveryMode,
   type RecoveryModeKind,
   type RecoveryModeState
@@ -356,12 +355,10 @@ describe("LoopTurnContext context-removal reset (H1)", () => {
   it("clears every counter that punishes the re-read compaction demands", () => {
     const ctx = new LoopTurnContext();
     ctx.explore.setTurns(6);
-    ctx.modifiedPathReadCounts.set("src/a.ts", 4);
 
     ctx.noteContextRemoved();
 
     expect(ctx.explore.turns).toBe(0);
-    expect(ctx.modifiedPathReadCounts.size).toBe(0);
   });
 
   it("promotes already-touched paths to localized so the exit lane admits a re-read", () => {
@@ -422,7 +419,7 @@ describe("LoopTurnContext.armRecoveryMode", () => {
   }
 
   it("covers every kind × serving class through the owner API", () => {
-    expect(kinds).toHaveLength(18);
+    expect(kinds).toHaveLength(17);
     for (const kind of kinds) {
       for (const servingClass of servingClasses) {
         const ctx = new LoopTurnContext({
@@ -470,22 +467,6 @@ describe("LoopTurnContext.armRecoveryMode", () => {
     });
     expect(armed.armRecoveryMode(stubMode("greenfield_bootstrap")).outcome).toBe("armed");
     expect(armed.activeRecoveryMode?.kind).toBe("greenfield_bootstrap");
-  });
-
-  it("does not replace verification_blocked with modified_read on the same path", () => {
-    const ctx = new LoopTurnContext();
-    const open = buildVerificationBlockedRecoveryMode("check failed", {
-      subjectPaths: ["index.html"]
-    });
-    expect(ctx.armRecoveryMode(open).outcome).toBe("armed");
-    const displaced = ctx.armRecoveryMode(buildModifiedReadRecoveryMode(["index.html"], "replace"));
-    expect(displaced.outcome).toBe("skipped");
-    expect(displaced.reason).toBe("verification_blocked_owns_subject");
-    expect(ctx.activeRecoveryMode?.kind).toBe("verification_blocked");
-
-    const other = ctx.armRecoveryMode(buildModifiedReadRecoveryMode(["other.ts"], "replace"));
-    expect(other.outcome).toBe("skipped");
-    expect(ctx.activeRecoveryMode?.kind).toBe("verification_blocked");
   });
 
   it("does not replace verification_blocked with a Done or write stall", () => {

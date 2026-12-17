@@ -26,7 +26,6 @@ import {
   type PostEffectContext,
   WRITE_TOOLS
 } from "./tool-call-post-effects-context.js";
-import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
 function matchMissAnchorFromResult(content: string): MatchMissAnchor | undefined {
   const diagnostic = parseToolDiagnosticEnvelope(content);
@@ -175,32 +174,6 @@ export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
         loopCtx.clearRecoveryMode();
       }
       sink.retireRunControl?.("write-recovery");
-    }
-    if (paths.length > 0) {
-      const args = parseNormalizedToolArguments(tc.function.arguments, {
-        toolName: "workspace_read"
-      }) as {
-        offset?: unknown;
-        anchor_line?: unknown;
-        limit?: unknown;
-        mode?: unknown;
-      };
-      const fingerprint = JSON.stringify({
-        offset: args.offset ?? null,
-        anchor_line: args.anchor_line ?? null,
-        limit: args.limit ?? null,
-        mode: args.mode ?? null
-      });
-      // Windows whose bytes the model already received; the modified-read
-      // guard counts only re-reads of these.
-      for (const p of paths) {
-        let readWindows = loopCtx.pathReadWindows.get(p);
-        if (!readWindows) {
-          readWindows = new Set<string>();
-          loopCtx.pathReadWindows.set(p, readWindows);
-        }
-        readWindows.add(fingerprint);
-      }
     }
   }
 }

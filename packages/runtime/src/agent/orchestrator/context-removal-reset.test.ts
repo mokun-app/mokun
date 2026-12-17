@@ -93,20 +93,16 @@ describe("context removal reaches the guard counters (H1)", () => {
     expect(events.map((e) => e.kind)).toContain("retention");
   });
 
-  it("resets modified-read / explore counters so re-reads are fresh after removal (H1)", async () => {
+  it("resets the explore counter so re-reads are fresh after removal (H1)", async () => {
     const loopCtx = new LoopTurnContext();
     const history = makeHistory(() => loopCtx.noteContextRemoved());
     seedBulkyHistory(history, 14);
 
-    // Seed the thrash ledgers the way a long post-edit re-read streak would.
-    // Modified-read is steer-tier now (governor demotion) — H1's contract is that
-    // context removal clears the counters so the next read is not treated as thrash.
+    // H1's contract: context removal clears the counter so the next read is not
+    // treated as thrash.
     loopCtx.filesModifiedThisSession.set("src/pipeline.ts", "workspace_replace");
-    loopCtx.modifiedPathReadCounts.set("src/pipeline.ts", 5);
-    loopCtx.pathReadWindows.set("src/pipeline.ts", new Set(["full"]));
     loopCtx.explore.setTurns(9);
 
-    expect(loopCtx.modifiedPathReadCounts.get("src/pipeline.ts")).toBe(5);
     expect(loopCtx.explore.turns).toBe(9);
 
     // Now the harness deletes the content and tells the model to re-read.

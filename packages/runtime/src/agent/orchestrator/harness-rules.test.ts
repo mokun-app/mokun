@@ -33,7 +33,6 @@ import {
   buildBackgroundWaitRecoveryMode,
   buildExploreRecoveryMode,
   buildGreenfieldBootstrapRecoveryMode,
-  buildModifiedReadRecoveryMode,
   buildOpenWorkRecoveryMode,
   buildRecoveryModeMessage,
   buildWriteRecoveryMode,
@@ -87,7 +86,6 @@ function allRecoveryModes(): Array<{ name: string; mode: RecoveryModeState }> {
 
   const sampleArgs: Record<string, unknown[]> = {
     buildExploreRecoveryMode: [6, "coder"],
-    buildModifiedReadRecoveryMode: [["src/a.ts"], "replace"],
     buildPrecisionEditRecoveryMode: ["src/a.ts", "replace"],
     buildMatchMissStreakRecoveryMode: ["src/a.ts", { hasSuggestedOldString: true }],
     buildWriteRecoveryMode: ["src/a.ts"],
@@ -311,11 +309,6 @@ describe("Rule 6b — every pre-guard mode producer holds a locked contract and 
     expectedAction: string;
   }> = [
     {
-      step: "modifiedReadLoopStep (change)",
-      buildMode: () => buildModifiedReadRecoveryMode(["src/a.ts"], "replace"),
-      expectedAction: "repair_current_file"
-    },
-    {
       step: "anchorRecoveryStep (write)",
       buildMode: () => buildWriteRecoveryMode("src/a.ts"),
       expectedAction: "complete_write_recovery"
@@ -415,12 +408,7 @@ describe("Rule 6c — one dominant general lane per turn; lanes are owned (D15)"
         lane: "locate",
         mode: buildDiscoveryCraftRecoveryMode("src/a.ts", REGISTRY)
       },
-      { step: "anchorRecoveryStep", lane: "repair", mode: buildWriteRecoveryMode("src/a.ts") },
-      {
-        step: "modifiedReadLoopStep",
-        lane: "repair",
-        mode: buildModifiedReadRecoveryMode(["src/a.ts"], "replace")
-      }
+      { step: "anchorRecoveryStep", lane: "repair", mode: buildWriteRecoveryMode("src/a.ts") }
     ];
     for (const { step, lane, mode } of rows) {
       expect(familyOfNextAction(mode.requiredNextAction), `${step}: expected lane ${lane}`).toBe(
@@ -431,7 +419,7 @@ describe("Rule 6c — one dominant general lane per turn; lanes are owned (D15)"
     }
     // Path-scoped guards explicitly carry their subject so the trace names the
     // file; the pattern-scoped craft guard names its exit tools instead.
-    for (const { step, mode } of [rows[1]!, rows[2]!]) {
+    for (const { step, mode } of [rows[1]!]) {
       expect(mode.subjectPaths?.length ?? 0, `${step} must be path-scoped`).toBeGreaterThan(0);
     }
     expect(
@@ -443,23 +431,20 @@ describe("Rule 6c — one dominant general lane per turn; lanes are owned (D15)"
 
 describe("Rule 5 — whoever removes context resets the counters that punish re-reading", () => {
   const COUNTERS_THE_AUDIT_NAMES = {
-    exploreOnlyTurns: (ctx: LoopTurnContext) => ctx.explore.turns,
-    modifiedPathReadCounts: (ctx: LoopTurnContext) => ctx.modifiedPathReadCounts
+    exploreOnlyTurns: (ctx: LoopTurnContext) => ctx.explore.turns
   };
 
   it("clears every counter the audit names", () => {
     const ctx = new LoopTurnContext();
     ctx.explore.setTurns(7);
-    ctx.modifiedPathReadCounts.set("src/a.ts", 4);
 
     ctx.noteContextRemoved();
 
     for (const [counter, read] of Object.entries(COUNTERS_THE_AUDIT_NAMES)) {
-      const value = read(ctx);
-      const cleared = typeof value === "number" ? value === 0 : value.size === 0;
-      expect(cleared, `${counter} survived a context removal — re-reading is still punished`).toBe(
-        true
-      );
+      expect(
+        read(ctx),
+        `${counter} survived a context removal — re-reading is still punished`
+      ).toBe(0);
     }
   });
 });

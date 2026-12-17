@@ -11,13 +11,11 @@ import {
   buildOpenWorkRecoveryMode,
   buildRecoveryModeMessage,
   buildTextOnlyPlanRecoveryMode,
-  buildModifiedReadRecoveryMode,
   buildToolCycleRecoveryMode,
   browseStallWriteMode,
   verificationBlockedStands,
   buildVerificationBlockedRecoveryMode,
   buildMatchMissStreakRecoveryMode,
-  resolveModifiedReadAgainstVerification,
   NEXT_ACTION_IMPERATIVES,
   renderSteerTraceFromMode,
   renderSteerTraceFromRemedy,
@@ -165,38 +163,6 @@ describe("explore recovery follows the run goal", () => {
   });
 });
 
-describe("modified-read recovery", () => {
-  it("exits on a repair edit and does not offer shell", () => {
-    const mode = buildModifiedReadRecoveryMode(["index.html"], "replace");
-    expect(mode.requiredNextAction).toBe("repair_current_file");
-    expect(mode.exitCondition).not.toMatch(/move on|verified/i);
-    expect(mode.suggestedTools).not.toContain("shell_exec");
-    expect(mode.allowedToolFamilies).toEqual(["repair edit"]);
-    expect(mode.suggestedTools).toContain("workspace_replace");
-  });
-
-  it("keeps verification_blocked when the failing check covers the re-read path", () => {
-    const open = buildVerificationBlockedRecoveryMode("node --check failed", {
-      subjectPaths: ["index.html"]
-    });
-    const resolved = resolveModifiedReadAgainstVerification({
-      active: open,
-      paths: ["index.html"],
-      format: "replace"
-    });
-    expect(resolved.arm).toBe(false);
-    expect(resolved.mode).toBe(open);
-
-    const otherFile = resolveModifiedReadAgainstVerification({
-      active: open,
-      paths: ["other.ts"],
-      format: "replace"
-    });
-    expect(otherFile.arm).toBe(true);
-    expect(otherFile.mode.kind).toBe("modified_read");
-  });
-});
-
 describe("recovery contracts agree with themselves", () => {
   it("exhausted change browse with no grant exits on a write", () => {
     const mode = buildExploreRecoveryMode(6, "change");
@@ -244,9 +210,7 @@ describe("recovery contracts agree with themselves", () => {
         exitCondition: "done"
       })
     ).toBe(true);
-    expect(
-      verificationBlockedStands(open, buildModifiedReadRecoveryMode(["other.ts"], "replace"))
-    ).toBe(true);
+    expect(verificationBlockedStands(open, buildExploreRecoveryMode(6, "change"))).toBe(true);
   });
 });
 

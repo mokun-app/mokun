@@ -227,7 +227,7 @@ describe("ephemeral tail byte budget", () => {
       control: {
         kind: "control",
         content:
-          "[RECOVERY MODE: modified_read] You are repeatedly re-reading. " +
+          "[RECOVERY MODE: explore_exhausted] You are repeatedly re-reading. " +
           "Required next action: repair_current_file. Exit condition: repair and move on. " +
           "x".repeat(400),
         source: "run-control"
@@ -235,7 +235,7 @@ describe("ephemeral tail byte budget", () => {
       message: {
         role: "system",
         content:
-          "[RECOVERY MODE: modified_read] You are repeatedly re-reading. " +
+          "[RECOVERY MODE: explore_exhausted] You are repeatedly re-reading. " +
           "Required next action: repair_current_file. Exit condition: repair and move on. " +
           "x".repeat(400)
       },
@@ -243,7 +243,7 @@ describe("ephemeral tail byte budget", () => {
       signal: {
         kind: "recovery",
         priority: 4,
-        familyKey: "recovery:RECOVERY MODE: modified_read",
+        familyKey: "recovery:RECOVERY MODE: explore_exhausted",
         dominant: true
       }
     };

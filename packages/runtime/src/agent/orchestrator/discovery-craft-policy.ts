@@ -7,7 +7,6 @@
  * text-grep when the ask is WHAT-not-WHERE).
  */
 
-import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
 import { delegatedToolName, navigationToolMention } from "../../tools/tool-selectors.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { RecoveryModeState } from "./recovery-mode.js";
@@ -178,15 +177,6 @@ export function buildDiscoveryCraftRecoveryMode(
     suggestedTools: exitTools,
     evidenceScope: RECOVERY_EVIDENCE_SCOPE.rejectedStructuralPattern
   };
-}
-
-/** Best-effort: does a shell dump command mention a workspace-relative path? */
-export function shellCommandMentionsPath(command: string, relativePath: string): boolean {
-  const norm = normalizeWorkspaceRelPath(relativePath);
-  if (!norm) return false;
-  if (command.includes(norm)) return true;
-  const base = norm.split("/").pop() ?? "";
-  return base.length > 3 && command.includes(base);
 }
 
 /** True when a tool result is a structural craft rejection: the handler's `error_code`. */

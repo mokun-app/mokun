@@ -48,7 +48,7 @@ export function establishBuildPhaseScaffold(
   filesWritten: readonly string[]
 ): void {
   for (const p of noteModelOwnedScaffold(loopCtx, [BOOTSTRAP_MARKER_REL, ...filesWritten])) {
-    // Session-established, so the floor-discovery / modified-read planes see
+    // Session-established, so the floor-discovery plane see
     // scaffold inventory as grounding, not blind browse.
     if (!loopCtx.filesModifiedThisSession.has(p)) {
       loopCtx.filesModifiedThisSession.set(p, "workspace_bootstrap_stack");

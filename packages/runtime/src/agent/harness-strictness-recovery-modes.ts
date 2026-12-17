@@ -32,15 +32,6 @@ export const RECOVERY_MODE_CLASSIFICATION: Readonly<
     evidence: { kind: "unmeasured", note: "Craft advice during discovery; no eval isolates it." },
     armsOnCapable: false
   },
-  modified_read: {
-    kind: "modified_read",
-    strictnessClass: "fragile_baseline",
-    evidence: {
-      kind: "unmeasured",
-      note: "Same guess as modified_read_loop; no eval isolates it."
-    },
-    armsOnCapable: false
-  },
   tool_cycle: {
     kind: "tool_cycle",
     strictnessClass: "universal",

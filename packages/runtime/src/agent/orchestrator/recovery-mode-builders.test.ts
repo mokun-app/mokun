@@ -7,7 +7,6 @@ import {
   browseStallWriteMode,
   buildExploreRecoveryMode,
   buildGreenfieldBootstrapRecoveryMode,
-  buildModifiedReadRecoveryMode,
   buildNoMutateToolCycleRecoveryMode
 } from "./recovery-mode-builders.js";
 import type { RecoveryModeState } from "./recovery-mode.js";
@@ -38,10 +37,7 @@ describe("fail-open guards' RecoveryMode copy never claims a block", () => {
   );
   const craft = buildDiscoveryCraftRecoveryMode("src/app.ts", discoveryRegistry);
   const FAIL_OPEN_GUARD_MODES: Record<string, RecoveryModeState[]> = {
-    explore_budget: [...exploreVariants, craft, browseStallWriteMode(craft)],
-    modified_read_loop: (["replace", "whole", "hashline"] as const).map((format) =>
-      buildModifiedReadRecoveryMode(["src/a.ts"], format)
-    )
+    explore_budget: [...exploreVariants, craft, browseStallWriteMode(craft)]
   };
   // Not a guard any more: armed only at submit start on thrash evidence, but the
   // same copy rule applies — steering must never claim a block.

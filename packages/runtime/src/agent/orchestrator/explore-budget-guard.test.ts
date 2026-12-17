@@ -7,7 +7,7 @@ import { exploreBudgetLimit } from "./explore-budget-policy.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { buildVerifyThrashRecoveryMode } from "../behavioral-bug-policy.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
-import { buildModifiedReadRecoveryMode } from "./recovery-mode.js";
+import { buildExploreRecoveryMode } from "./recovery-mode.js";
 import {
   isPrescribedRecoveryRemedyExploreBatch,
   settleExploreBudgetAfterRefusals
@@ -101,13 +101,9 @@ describe("explore_budget pre-guard (all roles)", () => {
       false
     );
 
-    const modifiedReadMode = buildModifiedReadRecoveryMode([subject], "replace");
+    const exploreMode = buildExploreRecoveryMode(6, "change");
     expect(
-      isPrescribedRecoveryRemedyExploreBatch(
-        modifiedReadMode,
-        [readCall("not-the-remedy", subject)],
-        0
-      )
+      isPrescribedRecoveryRemedyExploreBatch(exploreMode, [readCall("not-the-remedy", subject)], 0)
     ).toBe(false);
   });
 

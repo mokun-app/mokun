@@ -375,14 +375,14 @@ describe("aggregateSubmitTelemetry", () => {
         sequence: 22,
         layer: "guard",
         decision: "steer",
-        guardId: "modified_read_loop"
+        guardId: "explore_budget"
       })
     ];
     const summary = aggregateSubmitTelemetry(events);
     expect(summary.guardInterventions).toBe(2);
-    // countByKey sorts equal counts by key: modified_read_loop < tabular_read_redirect
+    // countByKey sorts equal counts by key: explore_budget < tabular_read_redirect
     expect(summary.guardFires).toEqual([
-      { guardId: "modified_read_loop", tier: "steer", count: 1 },
+      { guardId: "explore_budget", tier: "steer", count: 1 },
       { guardId: "tabular_read_redirect", tier: "recoverable_block", count: 1 }
     ]);
   });

@@ -10,7 +10,6 @@
 export const RECOVERY_EVIDENCE_SCOPE = {
   exploreOnlyTurns: "consecutive explore-only turns",
   rejectedStructuralPattern: "rejected structural pattern",
-  alreadyEditedReread: "already-edited files being re-read",
   failedPrecisionEdit: "failed precision edit",
   matchMissStreak: "match_miss / identical-intent replace streak",
   guardedWriteRecovery: "guarded write recovery path",

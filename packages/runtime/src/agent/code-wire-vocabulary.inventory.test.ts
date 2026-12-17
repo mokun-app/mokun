@@ -542,10 +542,6 @@ describe("code wire vocabulary inventory", () => {
     const renders: Record<string, () => RecoveryModeState[]> = {
       buildExploreRecoveryMode: () =>
         (["change", "investigate"] as const).map((goal) => b.buildExploreRecoveryMode(4, goal)),
-      buildModifiedReadRecoveryMode: () =>
-        (["replace", "whole", "hashline"] as const).map((format) =>
-          b.buildModifiedReadRecoveryMode(["src/app.ts", "README.md"], format)
-        ),
       buildPrecisionEditRecoveryMode: () =>
         (["replace", "whole", "hashline"] as const).flatMap((format) => [
           b.buildPrecisionEditRecoveryMode("src/app.ts", format),

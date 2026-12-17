@@ -12,7 +12,6 @@ import { isMatchingRecoveryPath } from "./anchor-recovery-policy.js";
 export type RecoveryModeKind =
   | "explore_exhausted"
   | "discovery_craft"
-  | "modified_read"
   | "tool_cycle"
   | "stream_retry"
   | "chat_continuation"
@@ -344,9 +343,6 @@ export function familyOfNextAction(action: RecoveryNextAction): MoveFamily {
 
 export {
   buildExploreRecoveryMode,
-  buildModifiedReadRecoveryMode,
-  resolveModifiedReadAgainstVerification,
-  verificationBlockedCoversPaths,
   verificationBlockedStands,
   obligationStandsAgainstStall,
   browseStallWriteMode,

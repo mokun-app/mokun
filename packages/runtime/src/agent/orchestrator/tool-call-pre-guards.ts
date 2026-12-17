@@ -5,7 +5,6 @@ import type { GuardEvaluationContext } from "../policy/policy-engine.js";
 import { buildGuardEvidenceContext } from "../harness-strictness.js";
 import { verifyRepeatPreGuardStep } from "./verify-repeat-pre-guard.js";
 import { perCallPipelineStep } from "./tool-call-per-call-guards.js";
-import { modifiedReadLoopStep } from "./tool-call-pre-guards-read-loops.js";
 import { tabularReadRedirectStep } from "./tool-call-pre-guards-tabular-read.js";
 import { exploreBudgetStep } from "./tool-call-pre-guards-explore-budget.js";
 import type {
@@ -88,7 +87,6 @@ const PRE_GUARD_SEQUENCE: readonly PreGuardStep[] = [
   // Attachment routing must own the first decision: generic ls-loop policy
   // otherwise charges/admitted discovery before the tabular airlock sees it.
   tabularReadRedirectStep,
-  modifiedReadLoopStep,
   exploreBudgetStep,
   verifyRepeatPreGuardStep,
   rendererOwnedWriteStep,
@@ -176,15 +174,11 @@ export async function filterRegularToolCalls(
         refusal,
         policyEngine,
         meta,
-        context: guardContext,
-        onAction: (action) => {
-          state.lastGuardAction = action;
-        }
+        context: guardContext
       });
       if (blocked) blockedIds.add(toolCall.id);
       return blocked;
     },
-    lastGuardAction: "allow",
     previewAction: (guardId) =>
       previewGuardPolicyAction({
         guardId,

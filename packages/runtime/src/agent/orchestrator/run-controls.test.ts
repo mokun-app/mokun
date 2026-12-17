@@ -25,7 +25,7 @@ import {
 } from "../attachment-evidence-policy.js";
 import {
   buildExploreRecoveryMode,
-  buildModifiedReadRecoveryMode,
+  buildPrecisionEditRecoveryMode,
   buildRecoveryModeMessage,
   buildStreamRetryRecoveryMode,
   buildVerificationBlockedRecoveryMode,
@@ -861,17 +861,17 @@ describe("run controls", () => {
   it("delivers a transient mode as a one-shot advisory while another contract stands", () => {
     const host = makeHost();
     const ctx = host.run.activeLoopCtx!;
-    const standing = buildModifiedReadRecoveryMode(["src/a.ts"], "replace");
-    setStructuredRunControl(host, "modified-read-recovery", {
+    const standing = buildPrecisionEditRecoveryMode("src/a.ts", "replace");
+    setStructuredRunControl(host, "precision-edit-recovery", {
       kind: "recovery-mode",
       mode: standing
     });
-    expect(ctx.activeRecoveryMode?.kind).toBe("modified_read");
+    expect(ctx.activeRecoveryMode?.kind).toBe("precision_edit");
 
     const transient = buildStreamRetryRecoveryMode("The write path was cut off mid-argument.");
     setStructuredRunControl(host, "stream-retry", { kind: "recovery-mode", mode: transient });
     // The contract slot is untouched…
-    expect(ctx.activeRecoveryMode?.kind).toBe("modified_read");
+    expect(ctx.activeRecoveryMode?.kind).toBe("precision_edit");
     // …but the model still hears why its last generation failed, once.
     expect(stateOf(host, "stream-retry")?.kind).toBe("advisory");
     expect(served(host).some((body) => body.includes("The write path was cut off"))).toBe(true);
@@ -884,8 +884,8 @@ describe("run controls", () => {
   it("speaks a skipped mode once as an advisory without taking the contract slot", () => {
     const host = makeHost();
     const ctx = host.run.activeLoopCtx!;
-    const standing = buildModifiedReadRecoveryMode(["src/a.ts"], "replace");
-    setStructuredRunControl(host, "modified-read-recovery", {
+    const standing = buildPrecisionEditRecoveryMode("src/a.ts", "replace");
+    setStructuredRunControl(host, "precision-edit-recovery", {
       kind: "recovery-mode",
       mode: standing
     });
@@ -905,7 +905,7 @@ describe("run controls", () => {
 
   it("serves a skipped mode beside the standing contract when both share one key", () => {
     const host = makeHost();
-    const standing = buildModifiedReadRecoveryMode(["src/a.ts"], "replace");
+    const standing = buildPrecisionEditRecoveryMode("src/a.ts", "replace");
     setStructuredRunControl(host, "recovery-mode", { kind: "recovery-mode", mode: standing });
     setStructuredRunControl(host, "recovery-mode", {
       kind: "recovery-mode",

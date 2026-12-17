@@ -87,17 +87,6 @@ const DEFINITIONS: GuardDefinition[] = [
     description: "Creation target already exists"
   },
   {
-    id: "modified_read_loop",
-    tier: "steer",
-    failOpen: true,
-    strictnessClass: "fragile_baseline",
-    evidence: {
-      kind: "unmeasured",
-      note: "Re-reading a file after editing is guessed to be a loop; no eval isolates it."
-    },
-    description: "Repeated post-edit read (steer — do not hard-block)"
-  },
-  {
     id: "explore_budget",
     tier: "steer",
     failOpen: true,

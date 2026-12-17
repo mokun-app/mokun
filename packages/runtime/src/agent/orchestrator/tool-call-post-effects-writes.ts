@@ -228,8 +228,6 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
         if (tc.function.name !== "workspace_bootstrap_stack" && isGreenfieldScaffoldPath(rel)) {
           modelOwnedScaffoldPaths.push(rel);
         }
-        loopCtx.modifiedPathReadCounts.set(p, 0);
-        loopCtx.pathReadWindows.delete(p);
         // Prefix-commit still missed a later hunk — do not treat that as
         // proof the path is editable again.
         if (!partialCommit) {

@@ -14,7 +14,6 @@ import type { InterventionEvidence } from "./policy/types.js";
 /** Every guard-registry id. */
 const PINNED_GUARD_IDS = [
   "explore_budget",
-  "modified_read_loop",
   "path_boundary",
   "permission_gate",
   "pre_tool_use_hook",
@@ -39,7 +38,6 @@ const PINNED_RECOVERY_KINDS = [
   "explore_exhausted",
   "failure_recovery",
   "greenfield_bootstrap",
-  "modified_read",
   "open_work",
   "precision_edit",
   "provider_retry",

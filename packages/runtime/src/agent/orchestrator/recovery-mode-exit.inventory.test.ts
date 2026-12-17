@@ -43,7 +43,6 @@ import {
   buildExploreRecoveryMode,
   buildFailureRecoveryMode,
   buildGreenfieldBootstrapRecoveryMode,
-  buildModifiedReadRecoveryMode,
   buildOpenWorkRecoveryMode,
   buildPrecisionEditRecoveryMode,
   buildProviderRetryRecoveryMode,
@@ -107,10 +106,6 @@ const EXITS: Record<RecoveryModeKind, { sample: () => RecoveryModeState; exit: E
   discovery_craft: {
     sample: () => buildDiscoveryCraftRecoveryMode("src/app.ts", DISCOVERY_REGISTRY),
     exit: { path: "dedicated_clear", owner: "discovery-auto-locate.ts" }
-  },
-  modified_read: {
-    sample: () => buildModifiedReadRecoveryMode(["src/a.ts"], "replace"),
-    exit: { path: "successful_write" }
   },
   tool_cycle: {
     sample: () => buildToolCycleRecoveryMode("cycle", ["workspace_read"], false),

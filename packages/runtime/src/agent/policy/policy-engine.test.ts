@@ -36,7 +36,7 @@ describe("HarnessPolicyEngine", () => {
 
   it("renders a steer verdict as guidance from the typed refusal", () => {
     const steer = new HarnessPolicyEngine().evaluate({
-      guardId: "modified_read_loop",
+      guardId: "explore_budget",
       subject: "src/new.ts",
       refusal: { code: "project_map", body: "plan the path first" },
       context: { servingClass: "local_fragile" }

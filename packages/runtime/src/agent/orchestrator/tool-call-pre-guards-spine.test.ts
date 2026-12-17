@@ -4,9 +4,7 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { defaultTaskHarnessContext, type ServingClass } from "../task-harness-types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
-import { buildVerificationBlockedRecoveryMode } from "./recovery-mode.js";
 import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
-import { modifiedReadLoopStep } from "./tool-call-pre-guards-read-loops.js";
 import type { PreGuardStep } from "./tool-call-pre-guards-types.js";
 import { armingStructuredControl } from "./run-control-test-support.js";
 
@@ -165,58 +163,6 @@ describe("recovery modes arm only after the verdict acts", () => {
         await run(loopCtx, [call(`s${i}`, "workspace_search", { query: "needle" })]);
       }
       expect(loopCtx.activeRecoveryMode?.kind).toBe("explore_exhausted");
-    }
-  );
-});
-
-describe("modified-read loop owns file dumps, not targeted verification", () => {
-  function verificationBlockedCtx(servingClass: ServingClass): LoopTurnContext {
-    const loopCtx = ctxFor(servingClass);
-    loopCtx.filesModifiedThisSession.set("src/calc.ts", "workspace_replace");
-    expect(
-      loopCtx.armRecoveryMode(
-        buildVerificationBlockedRecoveryMode("typecheck failed", {
-          subjectPaths: ["src/calc.ts"],
-          evidenceScope: "workspace_verify_project typecheck"
-        })
-      ).outcome
-    ).toBe("armed");
-    return loopCtx;
-  }
-
-  it.each(["local_fragile", "local_capable"] as const)(
-    "lets a test runner or typecheck on the failing file through unsteered (%s)",
-    async (servingClass) => {
-      for (const command of [
-        "npx vitest run src/calc.test.ts src/calc.ts",
-        "npx tsc --noEmit src/calc.ts",
-        "node /tmp/check-calc.mjs"
-      ]) {
-        const { sink, steerNotes, toolMessages } = makeSink();
-        const result = await run(
-          verificationBlockedCtx(servingClass),
-          [call("v", "shell_exec", { command })],
-          { steps: [modifiedReadLoopStep], sink }
-        );
-        expect(result.regularCalls, command).toHaveLength(1);
-        expect(steerNotes, command).toEqual([]);
-        expect(toolMessages, command).toEqual([]);
-      }
-    }
-  );
-
-  // D4: exploration heuristics are fragile-only; capable/hosted arm nothing.
-  it.each(["local_fragile"] as const)(
-    "steers a file dump of the failing file without dropping it (%s)",
-    async (servingClass) => {
-      const { sink, steerNotes } = makeSink();
-      const result = await run(
-        verificationBlockedCtx(servingClass),
-        [call("d", "shell_exec", { command: "cat src/calc.ts" })],
-        { steps: [modifiedReadLoopStep], sink }
-      );
-      expect(result.regularCalls).toHaveLength(1);
-      expect(steerNotes.length).toBeGreaterThan(0);
     }
   );
 });

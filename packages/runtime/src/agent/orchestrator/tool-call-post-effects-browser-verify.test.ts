@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { applyBrowserVerifyRecoveryEffects } from "./tool-call-post-effects-browser-verify.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { buildVerifyThrashRecoveryMode } from "../behavioral-bug-policy.js";
-import { buildModifiedReadRecoveryMode } from "./recovery-mode.js";
+import { buildExploreRecoveryMode } from "./recovery-mode.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
 function makeCtx(results: Array<{ name: string; id: string; content: string }>) {
@@ -130,14 +130,12 @@ describe("applyBrowserVerifyRecoveryEffects", () => {
     const { ctx, loopCtx, retired } = makeCtx([
       { name: "workspace_browser_verify", id: "r1", content: passRaw }
     ]);
-    expect(
-      loopCtx.armRecoveryMode(buildModifiedReadRecoveryMode(["/ws/a.ts"], "replace")).outcome
-    ).toBe("armed");
-    expect(loopCtx.activeRecoveryMode?.kind).toBe("modified_read");
+    expect(loopCtx.armRecoveryMode(buildExploreRecoveryMode(6, "change")).outcome).toBe("armed");
+    expect(loopCtx.activeRecoveryMode?.kind).toBe("explore_exhausted");
 
     await applyBrowserVerifyRecoveryEffects(ctx);
 
-    expect(loopCtx.activeRecoveryMode?.kind).toBe("modified_read");
+    expect(loopCtx.activeRecoveryMode?.kind).toBe("explore_exhausted");
     expect(retired).not.toContain("verify-thrash");
   });
 });

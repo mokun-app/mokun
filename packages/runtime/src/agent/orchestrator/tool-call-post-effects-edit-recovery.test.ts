@@ -21,23 +21,6 @@ function makeReadCall(id: string, path: string, extra: Record<string, unknown> =
   };
 }
 
-describe("trackWorkspaceReadEffects read windows", () => {
-  it("books each distinct window once, however often it is re-read", () => {
-    const loopCtx = new LoopTurnContext();
-    const sink = { addSystemMessage: () => undefined };
-    const offsets = [100, 300, 100, 300, 100];
-    offsets.forEach((offset, i) => {
-      trackWorkspaceReadEffects({
-        regularCalls: [makeReadCall(`r${i}`, "js/core/CanvasRenderer.js", { offset, limit: 50 })],
-        results: [{ id: `r${i}`, name: "workspace_read", content: "ok" }],
-        loopCtx,
-        sink
-      } as unknown as PostEffectContext);
-    });
-    expect(loopCtx.pathReadWindows.get("js/core/CanvasRenderer.js")?.size).toBe(2);
-  });
-});
-
 describe("trackWorkspaceReadEffects read booking", () => {
   const run = (
     loopCtx: LoopTurnContext,
@@ -77,8 +60,6 @@ describe("trackWorkspaceReadEffects read booking", () => {
       "src/b.ts"
     ]);
     expect([...loopCtx.filesReadThisSession]).toEqual(["src/a.ts", "src/b.ts"]);
-    expect(loopCtx.pathReadWindows.has("src/gone.ts")).toBe(false);
-    expect(loopCtx.pathReadWindows.has("src/a.ts")).toBe(true);
   });
 
   it("keeps the stale-write obligation open when the guarded file of a list failed to open", () => {

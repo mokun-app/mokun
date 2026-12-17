@@ -557,7 +557,7 @@ When the harness notices that the model is stalling, looping, narrating instead 
 - stream-turn retries and empty-response repair
 - final-turn narrated-plan recovery
 - provider retry / compaction recovery
-- write / precision-edit / modified-read recovery
+- write / precision-edit recovery
 - post-effect failure recovery
 - QA / verification / open-work follow-up — done-gate failures use one `verification_blocked` RecoveryMode + compact evidence; repair-packet JSON is internal, not a second command layer
 - optimization nudges (`observeTurnEfficiency`, `turn-efficiency-advisor.ts`) — outcome window: unique read subjects ≤1 (or unknown) → stagnant limit; expanding subjects → later limit

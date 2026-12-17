@@ -276,7 +276,7 @@ describe("resolveEffectiveGuardTier", () => {
       scaffoldEstablished: false,
       occupancy: "empty" as const
     };
-    for (const guardId of ["explore_budget", "modified_read_loop"]) {
+    for (const guardId of ["explore_budget"]) {
       for (const servingClass of ["local_fragile"] as const) {
         const engine = new HarnessPolicyEngine();
         const verdicts = Array.from(
@@ -296,7 +296,7 @@ describe("resolveEffectiveGuardTier", () => {
   });
 
   it("never promotes a steer-tier guard to a block, with or without a remedy", () => {
-    for (const guardId of ["modified_read_loop", "explore_budget"]) {
+    for (const guardId of ["explore_budget"]) {
       for (const servingClass of ["local_fragile"] as const) {
         for (const remedy of [undefined, { description: "act", verifiable: () => true }]) {
           const engine = new HarnessPolicyEngine();
@@ -402,7 +402,6 @@ describe("recovery mode classification inventory", () => {
   const kinds: RecoveryModeKind[] = [
     "explore_exhausted",
     "discovery_craft",
-    "modified_read",
     "tool_cycle",
     "stream_retry",
     "chat_continuation",
@@ -470,7 +469,7 @@ describe("recovery mode classification inventory", () => {
     expect(shouldArmRecoveryMode("write_recovery", "hosted")).toBe(false);
     expect(shouldArmRecoveryMode("text_only_plan", "hosted")).toBe(false);
     // D4: exploration policing and model-text heuristics are fragile-only.
-    for (const kind of ["explore_exhausted", "modified_read", "discovery_craft"] as const) {
+    for (const kind of ["explore_exhausted", "discovery_craft"] as const) {
       expect(shouldArmRecoveryMode(kind, "local_capable"), kind).toBe(false);
       expect(shouldArmRecoveryMode(kind, "hosted"), kind).toBe(false);
       expect(shouldArmRecoveryMode(kind, "local_fragile"), kind).toBe(true);

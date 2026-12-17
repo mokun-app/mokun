@@ -87,56 +87,9 @@ export function buildExploreRecoveryMode(
   };
 }
 
-/**
- * The same already-edited path keeps being re-read (the modified-read loop,
- * `tool-call-pre-guards-read-loops.ts`). The exit is the repair edit itself; a
- * failing check that already owns the path keeps `verification_blocked`
- * dominant instead (`resolveModifiedReadAgainstVerification`).
- */
-export function buildModifiedReadRecoveryMode(
-  paths: string[],
-  format: PreferredEditFormat
-): RecoveryModeState {
-  return {
-    kind: "modified_read",
-    summary: "You are repeatedly re-reading files that were already edited this session.",
-    requiredNextAction: "repair_current_file",
-    exitCondition:
-      "the subject file is repaired with a workspace edit instead of another read of the same window",
-    subjectPaths: [...new Set(paths)],
-    forbiddenPatterns: [
-      "re-reading the same saved file again",
-      "shell-dumping the file instead of editing it"
-    ],
-    allowedToolFamilies: ["repair edit"],
-    suggestedTools: [
-      format === "whole" ? "workspace_create" : "workspace_replace",
-      ...(format === "whole" ? [] : ["workspace_replace_symbol", "workspace_edit_anchored"])
-    ].filter(Boolean),
-    evidenceScope: RECOVERY_EVIDENCE_SCOPE.alreadyEditedReread
-  };
-}
-
-/**
- * A failing check already owns these paths. Re-read thrash must not replace
- * that contract with a "move on" exit — `verification_blocked` stays dominant.
- * Empty subject paths mean the failing check is submit-wide.
- */
-export function verificationBlockedCoversPaths(
-  mode: RecoveryModeState | null | undefined,
-  paths: string[]
-): boolean {
-  if (mode?.kind !== "verification_blocked") return false;
-  const subjects = mode.subjectPaths ?? [];
-  if (subjects.length === 0) return true;
-  const covered = new Set(subjects);
-  return paths.some((path) => covered.has(path));
-}
-
 const STALL_KINDS = new Set<RecoveryModeState["kind"]>([
   "explore_exhausted",
   "discovery_craft",
-  "modified_read",
   "tool_cycle",
   "text_only_plan"
 ]);
@@ -187,21 +140,6 @@ export function browseStallWriteMode(base: RecoveryModeState): RecoveryModeState
       ? { subjectPaths: base.subjectPaths }
       : {}),
     ...(base.evidenceScope ? { evidenceScope: base.evidenceScope } : {})
-  };
-}
-
-/** Mode to serve for a modified-read block, and whether it should be armed. */
-export function resolveModifiedReadAgainstVerification(input: {
-  active: RecoveryModeState | null | undefined;
-  paths: string[];
-  format: PreferredEditFormat;
-}): { mode: RecoveryModeState; arm: boolean } {
-  if (verificationBlockedCoversPaths(input.active, input.paths) && input.active) {
-    return { mode: input.active, arm: false };
-  }
-  return {
-    mode: buildModifiedReadRecoveryMode(input.paths, input.format),
-    arm: true
   };
 }
 
