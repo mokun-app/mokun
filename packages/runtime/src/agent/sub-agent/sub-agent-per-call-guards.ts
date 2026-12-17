@@ -26,6 +26,9 @@ import {
   type SkillWorkspacePolicy
 } from "../../skills/skill-workspace-policy.js";
 import { skillWriteScopeRefusal } from "../orchestrator/skill-write-scope.js";
+import { rendererOwnedWriteRefusalForCall } from "../renderer-owned-write-policy.js";
+import { createOverExistingRefusal } from "../policy/pre-guard-policy.js";
+import { toWorkspaceRelativePath } from "../../tools/workspace-path-resolve.js";
 import type { SubAgentParentBrief, SubAgentParentHarness, SubAgentType } from "./types.js";
 import {
   assessShellHighRiskAction,
@@ -308,6 +311,25 @@ export async function applySubAgentPerCallGuard(
     });
     if (boundary.decision !== "allow") {
       return refuse("path_boundary", boundaryRefusal(boundary));
+    }
+  }
+
+  // A generic file write onto a spec-owned file, or an empty create over an
+  // existing one, is refused as in the parent (both guards are universal).
+  if (callWritesFiles) {
+    const owned = rendererOwnedWriteRefusalForCall(toolCall, new Set());
+    if (owned && shouldBlockGuard("renderer_owned_write", ctx)) {
+      return refuse("renderer_owned_write", owned.refusal);
+    }
+    if (toolCall.function.name === "workspace_create" && targetPath) {
+      const refusal = await createOverExistingRefusal({
+        workspaceRoot: ctx.workspaceRoot,
+        toolCall,
+        relativePath: toWorkspaceRelativePath(targetPath, ctx.workspaceRoot)
+      });
+      if (refusal && shouldBlockGuard("workspace_create_existing", ctx)) {
+        return refuse("workspace_create_existing", refusal);
+      }
     }
   }
 

@@ -77,6 +77,25 @@ function rendererOwnedWriteRefusal(
   };
 }
 
+/** The refusal for a content write by a generic file tool onto a renderer-owned file, if this call is one. */
+export function rendererOwnedWriteRefusalForCall(
+  tc: ProviderToolCall,
+  offered: ReadonlySet<string>
+): { refusal: PolicyRefusal; filePath: string } | undefined {
+  const profile = TOOL_EFFECTS[tc.function.name]?.targetProfile;
+  if (profile !== "author" && profile !== "edit") return undefined;
+  const args = parseNormalizedToolArguments(tc.function.arguments, { toolName: tc.function.name });
+  for (const filePath of extractWritePathsFromArgs(tc.function.name, args)) {
+    const owner = rendererOwnerOf(filePath);
+    if (!owner) continue;
+    return {
+      filePath,
+      refusal: rendererOwnedWriteRefusal(tc.function.name, filePath, owner, offered.has(owner.tool))
+    };
+  }
+  return undefined;
+}
+
 /** Content writes by generic file tools onto renderer-owned files — refused, naming the tool that edits them. */
 export function applyRendererOwnedWritePreGuard(input: {
   regularCalls: ProviderToolCall[];
@@ -90,24 +109,12 @@ export function applyRendererOwnedWritePreGuard(input: {
   const offered = new Set(input.offeredToolNames ?? []);
   const blockedIds = new Set<string>();
   for (const tc of input.regularCalls) {
-    const profile = TOOL_EFFECTS[tc.function.name]?.targetProfile;
-    if (profile !== "author" && profile !== "edit") continue;
-    const args = parseNormalizedToolArguments(tc.function.arguments, {
-      toolName: tc.function.name
-    });
-    for (const filePath of extractWritePathsFromArgs(tc.function.name, args)) {
-      const owner = rendererOwnerOf(filePath);
-      if (!owner) continue;
-      const refusal = rendererOwnedWriteRefusal(
-        tc.function.name,
-        filePath,
-        owner,
-        offered.has(owner.tool)
-      );
-      if (input.guard(tc, refusal, { guardId: "renderer_owned_write", subject: filePath }))
-        blockedIds.add(tc.id);
-      break;
-    }
+    const owned = rendererOwnedWriteRefusalForCall(tc, offered);
+    if (
+      owned &&
+      input.guard(tc, owned.refusal, { guardId: "renderer_owned_write", subject: owned.filePath })
+    )
+      blockedIds.add(tc.id);
   }
   return {
     regularCalls: input.regularCalls.filter((tc) => !blockedIds.has(tc.id)),

@@ -1,3 +1,6 @@
+import { writeFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
@@ -256,4 +259,70 @@ describe("sub-agent guards when the parent has a permission dialog", () => {
       )
     ).toEqual({ blocked: true, message: PARENT_GUARD_FACTS_UNAVAILABLE_MESSAGE });
   });
+});
+
+describe("sub-agent parity with the parent write guards", () => {
+  async function ctxFor(servingClass: "local_fragile" | "hosted") {
+    const root = await makeTempDir("mokun-sub-agent-create-");
+    await mkdir(path.join(root, "src"), { recursive: true });
+    await writeFile(path.join(root, "src/app.ts"), "export const answer = 42;\n", "utf8");
+    await writeFile(path.join(root, "src/empty.ts"), "", "utf8");
+    const ctx = resolveSubAgentGuardContext({
+      parentBrief: {
+        harness: {
+          servingClass,
+          greenfieldMode: false,
+          stackBootstrapped: false,
+          scaffoldEstablished: false,
+          bootstrapRecovery: "off"
+        }
+      },
+      cwd: root,
+      agentType: "general"
+    });
+    return ctx;
+  }
+
+  for (const servingClass of ["local_fragile", "hosted"] as const) {
+    it(`refuses an empty create over an existing file, not a new or empty one (${servingClass})`, async () => {
+      const ctx = await ctxFor(servingClass);
+      expect(
+        await applySubAgentPerCallGuard(
+          call("workspace_create", { path: "src/app.ts", content: "" }),
+          ctx
+        )
+      ).toMatchObject({ blocked: true, guardId: "workspace_create_existing" });
+      expect(
+        await applySubAgentPerCallGuard(
+          call("workspace_create", { path: "src/app.ts", content: "export const answer = 43;\n" }),
+          ctx
+        )
+      ).toEqual({ blocked: false });
+      expect(
+        await applySubAgentPerCallGuard(
+          call("workspace_create", { path: "src/empty.ts", content: "" }),
+          ctx
+        )
+      ).toEqual({ blocked: false });
+      expect(
+        await applySubAgentPerCallGuard(
+          call("workspace_create", { path: "src/fresh.ts", content: "export {};\n" }),
+          ctx
+        )
+      ).toEqual({ blocked: false });
+    });
+
+    it(`refuses a text write onto a spec-owned file (${servingClass})`, async () => {
+      const ctx = await ctxFor(servingClass);
+      expect(
+        await applySubAgentPerCallGuard(
+          call("workspace_create", {
+            path: "docs/report.docx",
+            content: "plain text"
+          }),
+          ctx
+        )
+      ).toMatchObject({ blocked: true, guardId: "renderer_owned_write" });
+    });
+  }
 });

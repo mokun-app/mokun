@@ -207,17 +207,19 @@ export function applyPolicyGuard(input: {
   return true;
 }
 
-export async function applyCreateExistingGuard(input: {
+/**
+ * The refusal for an empty `workspace_create` over an existing non-stub file,
+ * or undefined when the call may run (new file, stub, or non-empty payload).
+ */
+export async function createOverExistingRefusal(input: {
   workspaceRoot: string;
   toolCall: ProviderToolCall;
   relativePath: string;
-  sink: PolicyGuardSink;
-  policyEngine: HarnessPolicyEngine;
-  /** Create payload size; parsed by the caller when available. */
+  /** Create payload size; parsed from the call when absent. */
   newContentChars?: number;
-}): Promise<boolean> {
+}): Promise<PolicyRefusal | undefined> {
   const existing = await statExistingFile(input.workspaceRoot, input.relativePath);
-  if (!existing) return false;
+  if (!existing) return undefined;
 
   // An empty file holds nothing to wipe; otherwise only the bootstrap fingerprint is disposable.
   const isStub =
@@ -234,11 +236,21 @@ export async function applyCreateExistingGuard(input: {
   });
 
   // Host-upgrade: let workspace_create overwrite (create() already O_TRUNC).
-  if (disposition.action === "host_upgrade") {
-    return false;
-  }
+  return disposition.action === "host_upgrade"
+    ? undefined
+    : buildCreateTargetExistsRefusal(input.relativePath);
+}
 
-  const refusal = buildCreateTargetExistsRefusal(input.relativePath);
+export async function applyCreateExistingGuard(input: {
+  workspaceRoot: string;
+  toolCall: ProviderToolCall;
+  relativePath: string;
+  sink: PolicyGuardSink;
+  policyEngine: HarnessPolicyEngine;
+  newContentChars?: number;
+}): Promise<boolean> {
+  const refusal = await createOverExistingRefusal(input);
+  if (!refusal) return false;
   const mode = buildCreateOnExistingRecoveryMode(input.relativePath);
   const meta = {
     guardId: "workspace_create_existing",
