@@ -88,6 +88,19 @@ describe("collectAndAnnounceWrites observed paths", () => {
     expect(systemMessages.join("\n")).not.toContain("orphan");
   });
 
+  it("does not establish the scaffold from a hand-written manifest alone", async () => {
+    const loopCtx = new LoopTurnContext();
+    const { ctx } = makeCtx(loopCtx);
+    await announce(
+      ctx,
+      [call("1", "workspace_create", { path: "package.json", content: "{}" })],
+      ['{"success":true,"path":"package.json"}']
+    );
+    expect(loopCtx.scaffold.establishedPaths.has("package.json")).toBe(true);
+    expect(loopCtx.scaffold.scaffoldEstablished).toBe(false);
+    expect(loopCtx.filesModifiedThisSession.has(".mokun/stack-bootstrap.json")).toBe(false);
+  });
+
   it("records every workspace_delete paths[] entry", async () => {
     const loopCtx = new LoopTurnContext();
     const { ctx } = makeCtx(loopCtx);

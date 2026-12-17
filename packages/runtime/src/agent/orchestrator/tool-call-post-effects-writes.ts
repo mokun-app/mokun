@@ -34,7 +34,10 @@ import { type PostEffectContext, WRITE_TOOLS } from "./tool-call-post-effects-co
 import { clearEditRecoveryForPath } from "./edit-recovery-policy.js";
 import { HISTORY_CHANNEL } from "./harness-message-channel.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "./recovery-evidence-scope.js";
-import { establishBuildPhaseScaffold } from "./build-phase-scaffold-policy.js";
+import {
+  establishBuildPhaseScaffold,
+  noteModelOwnedScaffold
+} from "./build-phase-scaffold-policy.js";
 import { recordManifestRewriteThrash } from "./tool-call-post-effects-signals.js";
 import {
   isUnchangedWriteResult,
@@ -224,7 +227,7 @@ function collectSuccessfulWrites(ctx: PostEffectContext): Array<{ path: string; 
         successfulWrites.push({ path: p, tool: tc.function.name });
       }
       if (modelOwnedScaffoldPaths.length > 0) {
-        establishBuildPhaseScaffold(loopCtx, modelOwnedScaffoldPaths);
+        noteModelOwnedScaffold(loopCtx, modelOwnedScaffoldPaths);
       }
     } catch (error) {
       console.warn("[post-effects] write accounting failed:", error);

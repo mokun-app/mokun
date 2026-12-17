@@ -22,30 +22,38 @@ export function normalizeScaffoldPath(value: string): string {
 }
 
 /**
- * Record bootstrap-authored paths and open a build-phase read window:
- * reset the explore/floor counters so inventory of the new scaffold does not
- * inherit pre-bootstrap stall debt.
+ * Scaffold files the model wrote itself only get the read window: they are
+ * exempt from the explore budget and the stall counters reset, but a manifest
+ * alone is not a scaffold — install or bootstrap evidence establishes it.
+ * Returns the normalized paths it recorded.
+ */
+export function noteModelOwnedScaffold(
+  loopCtx: LoopTurnContext,
+  filesWritten: readonly string[]
+): string[] {
+  const paths = [...new Set(filesWritten.map(normalizeScaffoldPath))].filter(
+    (p) => p !== "" && !p.endsWith("/")
+  );
+  for (const p of paths) loopCtx.scaffold.establishedPaths.add(p);
+  loopCtx.explore.resetStreak();
+  return paths;
+}
+
+/**
+ * A successful `workspace_bootstrap_stack` authored these paths: the stack
+ * marker counts as session-written grounding and the scaffold is established.
  */
 export function establishBuildPhaseScaffold(
   loopCtx: LoopTurnContext,
   filesWritten: readonly string[]
 ): void {
-  const paths = new Set<string>();
-  paths.add(BOOTSTRAP_MARKER_REL);
-  for (const raw of filesWritten) {
-    const normalized = normalizeScaffoldPath(raw);
-    if (!normalized || normalized.endsWith("/")) continue;
-    paths.add(normalized);
-  }
-  for (const p of paths) {
-    loopCtx.scaffold.establishedPaths.add(p);
-    // Treat as session-established so the floor-discovery / modified-read
-    // planes see scaffold inventory as grounding, not blind browse.
+  for (const p of noteModelOwnedScaffold(loopCtx, [BOOTSTRAP_MARKER_REL, ...filesWritten])) {
+    // Session-established, so the floor-discovery / modified-read planes see
+    // scaffold inventory as grounding, not blind browse.
     if (!loopCtx.filesModifiedThisSession.has(p)) {
       loopCtx.filesModifiedThisSession.set(p, "workspace_bootstrap_stack");
     }
   }
-  loopCtx.explore.resetStreak();
   loopCtx.scaffold.markEstablished();
 }
 

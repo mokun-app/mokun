@@ -8,7 +8,7 @@ export class ScaffoldState {
   private toolchainInstall = false;
 
   /**
-   * Paths authored by a successful `workspace_bootstrap_stack` this run.
+   * Scaffold paths written this run (the bootstrap tool's or the model's own).
    * Reading them is build-phase inventory (budget-neutral), not explore stall.
    */
   readonly establishedPaths = new Set<string>();

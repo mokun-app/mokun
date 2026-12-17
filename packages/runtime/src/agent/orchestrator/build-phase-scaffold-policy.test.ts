@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   establishBuildPhaseScaffold,
-  isBuildPhaseScaffoldReadBatch
+  isBuildPhaseScaffoldReadBatch,
+  noteModelOwnedScaffold
 } from "./build-phase-scaffold-policy.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
@@ -56,16 +57,20 @@ describe("establishBuildPhaseScaffold", () => {
   });
 });
 
-describe("establishBuildPhaseScaffold — model-owned manifests", () => {
-  it("resets the explore budget for model-owned scaffold paths (parity with bootstrap tool)", () => {
+describe("noteModelOwnedScaffold", () => {
+  it("opens the read window without establishing the scaffold or inventing a marker", () => {
     const ctx = new LoopTurnContext();
     ctx.explore.setTurns(4);
-    establishBuildPhaseScaffold(ctx, ["build.gradle"]);
+    noteModelOwnedScaffold(ctx, ["build.gradle"]);
     expect(ctx.explore.turns).toBe(0);
-    expect(ctx.scaffold.scaffoldEstablished).toBe(true);
     expect(ctx.scaffold.establishedPaths.has("build.gradle")).toBe(true);
+    expect(ctx.scaffold.establishedPaths.has(".mokun/stack-bootstrap.json")).toBe(false);
+    expect(ctx.filesModifiedThisSession.has(".mokun/stack-bootstrap.json")).toBe(false);
+    expect(ctx.scaffold.scaffoldEstablished).toBe(false);
+    expect(ctx.scaffold.stackBootstrapped).toBe(false);
   });
 });
+
 describe("isBuildPhaseScaffoldReadBatch", () => {
   it("treats pure scaffold reads as build-phase", () => {
     const established = new Set(["package.json", "src/app/layout.tsx"]);
