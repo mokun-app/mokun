@@ -5,7 +5,11 @@
 
 import { messageContentText } from "../../../provider/openai-provider-types.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
-import { deliverControlsToHistory, type ServedControl } from "../run-control-delivery.js";
+import {
+  controlWriteBytes,
+  deliverControlsToHistory,
+  type ServedControl
+} from "../run-control-delivery.js";
 import { compareTailVolatility } from "../tail-volatility.js";
 import { EPHEMERAL_TAIL_BYTE_BUDGET, servedRunControlBytes } from "../run-control-pressure.js";
 import { prepareControlInjection } from "../control-injection.js";
@@ -131,7 +135,7 @@ export function appendEphemeralTails(
   const kept: ServedControl[] = [];
   let used = 0;
   for (const tail of tails) {
-    const cost = messageContentText(tail.message.content).length;
+    const cost = controlWriteBytes(host, tail);
     if (used + cost > remaining) continue;
     kept.push(tail);
     used += cost;

@@ -13,8 +13,12 @@ import {
   unwrapTailControlBody
 } from "./tail-volatility.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
-import { arbitrateControlSet, type ControlSignalKind } from "./control-arbitration.js";
-import { controlNeedsWrite, type ServedControl } from "./run-control-delivery.js";
+import { arbitrateControlSet } from "./control-arbitration.js";
+import {
+  isCommandingSignal,
+  runControlWriteBytes,
+  type ServedControl
+} from "./run-control-delivery.js";
 import {
   clampRankedRunControlsToByteBudget,
   compactDominantRecoveryControls,
@@ -76,16 +80,6 @@ export function retireStaleRecoveryControls(
       reason: "recovery_superseded"
     });
   }
-}
-
-/** Families that tell the model what to do next — refreshed while they stay active. */
-function isCommandingSignal(kind: ControlSignalKind | undefined): boolean {
-  return (
-    kind === "safety_block" ||
-    kind === "recovery" ||
-    kind === "verification_follow_up" ||
-    kind === "task_follow_up"
-  );
 }
 
 function resolveControlContext(host: RunControlHost): ControlResolutionContext | undefined {
@@ -192,13 +186,7 @@ function rankSurvivors(
 function applyTailByteBudget(host: RunControlHost, ranked: RankedControls): RankedControls {
   // The budget charges what this turn writes; delivery skips content already in history.
   const writeBytes = (key: string, entry: RunControlEntry): number =>
-    controlNeedsWrite(host, {
-      key,
-      message: entry.message,
-      commanding: isCommandingSignal(entry.signal?.kind)
-    })
-      ? runControlBytes(entry)
-      : 0;
+    runControlWriteBytes(host, key, entry);
   let {
     kept: withinBudget,
     droppedKeys: overBudgetKeys,

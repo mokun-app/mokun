@@ -11,6 +11,7 @@ import {
   EPHEMERAL_TAIL_BYTE_BUDGET,
   servedRunControlBytes
 } from "./run-control-pressure.js";
+import { controlWriteBytes } from "./run-control-delivery.js";
 import type { RunControlEntry } from "./phases/types.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { RunHandleState } from "./host-run-state.js";
@@ -156,6 +157,22 @@ describe("ephemeral tail byte budget", () => {
 
     const third = withRunControls(host, second);
     expect(third).toEqual(second);
+  });
+
+  it("charges a control's UTF-8 bytes, and nothing once history holds it", () => {
+    const host = makeHost();
+    const message = { role: "system" as const, content: "[TOOL CONTEXT] " + "ä".repeat(100) };
+    const control = { key: "post-effect:note", message, commanding: false };
+    expect(controlWriteBytes(host, control)).toBe(Buffer.byteLength(message.content, "utf8"));
+
+    setRunControl(host, "post-effect:note", message.content);
+    const held = host.activeRunControls.get("post-effect:note");
+    expect(servedRunControlBytes(host)).toBe(
+      Buffer.byteLength(String(held?.message.content), "utf8")
+    );
+    withRunControls(host, []);
+    expect(servedRunControlBytes(host)).toBe(0);
+    expect(controlWriteBytes(host, { ...control, message: held!.message })).toBe(0);
   });
 
   it("does not drop when the arbitrated tail already fits", () => {

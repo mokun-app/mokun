@@ -19,6 +19,9 @@
  * turns, so it stays recent without being re-served on every request.
  */
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
+import { messageContentText } from "../../provider/openai-provider-types.js";
+import type { ControlSignalKind } from "./control-arbitration.js";
+import type { RunControlEntry } from "./phases/types.js";
 import { renderDerivedContextNotices } from "./history-message-sanitizer.js";
 import { countTokensMemo } from "../../utils/tokenizer.js";
 import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
@@ -121,6 +124,36 @@ export function controlNeedsWrite(host: ControlDeliveryHost, control: ServedCont
   const turn = host.run.activeLoopCtx?.output.turnCount ?? 0;
   const history = host.history.getHistory();
   return mustWrite(host, control, turn, history, endsOnAnswer(history));
+}
+
+/** UTF-8 bytes `control` adds to the prompt this turn: its text when it has to be written, nothing when history holds it. */
+export function controlWriteBytes(host: ControlDeliveryHost, control: ServedControl): number {
+  return controlNeedsWrite(host, control)
+    ? Buffer.byteLength(messageContentText(control.message.content), "utf8")
+    : 0;
+}
+
+/** Families that tell the model what to do next — refreshed while they stay active. */
+export function isCommandingSignal(kind: ControlSignalKind | undefined): boolean {
+  return (
+    kind === "safety_block" ||
+    kind === "recovery" ||
+    kind === "verification_follow_up" ||
+    kind === "task_follow_up"
+  );
+}
+
+/** `controlWriteBytes` of a run-control entry, as the byte-budget clamp charges it. */
+export function runControlWriteBytes(
+  host: ControlDeliveryHost,
+  key: string,
+  entry: Pick<RunControlEntry, "message" | "signal">
+): number {
+  return controlWriteBytes(host, {
+    key,
+    message: entry.message,
+    commanding: isCommandingSignal(entry.signal?.kind)
+  });
 }
 
 /** The delivery owner's own record of what this turn's steering cost the prompt. */
