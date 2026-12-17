@@ -96,7 +96,7 @@ export function assessVerifyFailure(
   const rootCause = result.diagnosis?.root_cause;
   const rootSource = rootCause?.source;
   const assertSig = failedEvaluateSignature(result.evaluate_results);
-  const failureSignature = (rootCause?.message ?? assertSig ?? result.error ?? "").slice(0, 160);
+  const failureSignature = (rootCause?.message || assertSig || result.error || "").slice(0, 160);
   const failureCount =
     result.success || !failureSignature || infraUnavailable
       ? 0
