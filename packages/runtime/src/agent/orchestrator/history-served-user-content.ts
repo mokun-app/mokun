@@ -60,14 +60,3 @@ export function findLastUserIndex(history: readonly ProviderMessage[]): number {
   }
   return -1;
 }
-
-export function userMessageHasImageContent(content: ProviderMessage["content"]): boolean {
-  if (!Array.isArray(content)) return false;
-  return content.some(
-    (block) =>
-      typeof block === "object" &&
-      block !== null &&
-      "type" in block &&
-      (block as { type?: string }).type === "image_url"
-  );
-}

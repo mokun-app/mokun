@@ -152,13 +152,7 @@ export function findRecentSubstantialAssistantAnswer(
   }
 
   return undefined;
-}
-
-export function shouldGracefullyStopOnEmptyResponses(messages: ProviderMessage[]): boolean {
-  return findRecentSubstantialAssistantAnswer(messages) !== undefined;
-}
-
-/** Prefer a committed history answer; fall back to accumulated run output. */
+} /** Prefer a committed history answer; fall back to accumulated run output. */
 export function resolveGracefulStopAnswer(
   messages: ProviderMessage[],
   totalOutput: string

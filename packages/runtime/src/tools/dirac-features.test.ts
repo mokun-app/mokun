@@ -3,7 +3,7 @@ import { writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { applyAnchoredEditsToFile } from "./anchored-edit.js";
 import { hashLinesStateful } from "./anchor-state-manager.js";
-import { extractFileSkeleton, extractSymbolBlock } from "./file-skeleton.js";
+import { extractFileSkeleton } from "./file-skeleton.js";
 import { extractRelevantFilePaths, commitCompactionRehydration } from "./compaction-rehydration.js";
 import { prepareControlInjection } from "../agent/orchestrator/control-injection.js";
 import {
@@ -62,13 +62,6 @@ describe("file skeleton and symbol extraction", () => {
     expect(skeleton).toContain("export function hello");
     expect(skeleton).toContain("export class Widget");
     expect(skeleton).not.toContain("return `hi");
-  });
-
-  it("extracts a named symbol block", () => {
-    const src = "function one() {}\nfunction target() {\n  return 42;\n}\n";
-    const block = extractSymbolBlock(src, "target");
-    expect(block).toContain("function target()");
-    expect(block).toContain("return 42");
   });
 });
 

@@ -257,15 +257,7 @@ export function extractSymbolRange(
     if (i < found.end) endIndex += content.startsWith("\r\n", endIndex) ? 2 : 1;
   }
   return { startIndex, endIndex, startLine: found.start, nameText: symbolName };
-}
-
-export function extractSymbolBlock(content: string, symbolName: string): string | null {
-  const lines = content.split(/\r?\n/);
-  const found = locateSymbolLines(lines, symbolName);
-  return found ? lines.slice(found.start, found.end + 1).join("\n") : null;
-}
-
-/** Inclusive line span of the first definition of `symbolName`. */
+} /** Inclusive line span of the first definition of `symbolName`. */
 function locateSymbolLines(
   lines: readonly string[],
   symbolName: string

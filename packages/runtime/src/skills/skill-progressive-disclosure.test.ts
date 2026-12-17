@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   AGENT_REFERENCE_READ_BYTES,
-  appendProgressiveDisclosureHint,
   buildClampedSkillBodyPointer,
   clampSkillBodyToTokenBudget,
   createSkillProgressiveDisclosureState,
@@ -61,8 +60,6 @@ describe("skill-progressive-disclosure", () => {
     );
     expect(third.hint).toContain("reference/a.md");
     expect(third.hint).not.toContain("PROGRESSIVE");
-    expect(appendProgressiveDisclosureHint("body", third.hint)).toContain("body");
-    expect(appendProgressiveDisclosureHint("body", third.hint)).toContain("[STEER]");
   });
 
   it("stops hinting after a skill_output deliverable write", () => {

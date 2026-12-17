@@ -83,23 +83,6 @@ export function resolveBundledPython(): StagedPython | null {
   return existsSync(pythonBin) ? { pythonBin } : null;
 }
 
-function bundledSitePackageExists(pkg: string): boolean {
-  const resources = process.env.MOKUN_RESOURCES?.trim();
-  if (!resources) return false;
-  const { sitePackages } = bundledPythonLayout(resources);
-  return sitePackages !== null && existsSync(path.join(sitePackages, pkg));
-}
-
-/** Site-packages presence check — used by tests to validate a staged bundle. */
-export function bundledPythonHasSitePackages(): boolean {
-  return bundledSitePackageExists("pandas");
-}
-
-/** Site-packages matplotlib check — plot channel activates only when bundled. */
-export function bundledPythonHasMatplotlib(): boolean {
-  return bundledSitePackageExists("matplotlib");
-}
-
 /**
  * Modules the submitted program may import. Guidance, not the boundary: the
  * audit hook (no network, no processes, writes only to OUT_DIR, reads only in

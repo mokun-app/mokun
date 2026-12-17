@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, afterAll, describe, expect, it, vi } from "vitest";
 
 import { runAnalysis } from "./run-analysis.js";
-import { bundledPythonHasMatplotlib, resolveBundledPython } from "./run-analysis-python.js";
+import { resolveBundledPython } from "./run-analysis-python.js";
 import { handleAnalysisTool } from "./definitions/handlers/analysis-tool-handlers.js";
 import { makeTempDir, makeTempDirSync } from "@mokun/core/test-support";
 
@@ -35,7 +35,8 @@ afterAll(() => {
 const python = resolveBundledPython();
 const hasPandas =
   python && spawnSync(python.pythonBin, ["-I", "-c", "import pandas, numpy"]).status === 0;
-const hasMatplotlib = bundledPythonHasMatplotlib();
+const hasMatplotlib =
+  python && spawnSync(python.pythonBin, ["-I", "-c", "import matplotlib"]).status === 0;
 const dirs: string[] = [];
 function fixture(
   name: string,

@@ -3,8 +3,6 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import {
-  bundledPythonHasMatplotlib,
-  bundledPythonHasSitePackages,
   bundledPythonLayout,
   resolveBundledPython,
   runPythonEngine
@@ -56,8 +54,6 @@ describe("staged bundle detection", () => {
     vi.stubEnv("MOKUN_RESOURCES", resources);
 
     expect(resolveBundledPython()).toEqual({ pythonBin });
-    expect(bundledPythonHasSitePackages()).toBe(true);
-    expect(bundledPythonHasMatplotlib()).toBe(false);
   });
 
   it("returns null without a staged interpreter", async () => {
@@ -65,7 +61,6 @@ describe("staged bundle detection", () => {
     vi.stubEnv("MOKUN_RESOURCES", await makeTempDir("mokun-py-empty-"));
 
     expect(resolveBundledPython()).toBeNull();
-    expect(bundledPythonHasSitePackages()).toBe(false);
   });
 });
 

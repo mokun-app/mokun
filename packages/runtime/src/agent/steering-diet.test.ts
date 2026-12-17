@@ -6,7 +6,7 @@ import {
   buildRecoveryModeMessageForServing,
   buildRecoveryModeMessageResolved
 } from "./orchestrator/recovery-mode.js";
-import { formatAdvisorySteering, resolveSteeringForServingClass } from "./steering-render.js";
+import { resolveSteeringForServingClass } from "./steering-render.js";
 
 describe("steering diet (WS-I)", () => {
   it("maps capable serving classes to minimal steering", () => {
@@ -32,18 +32,5 @@ describe("steering diet (WS-I)", () => {
     expect(buildRecoveryModeMessageResolved(mode)).toBe(
       buildRecoveryModeMessage(mode, { steering: "verbose" })
     );
-  });
-
-  it("formatAdvisorySteering collapses minimal advisories to summary and next action", () => {
-    const advisory = {
-      summary: "[EXPLORE → ACT] Long summary that would repeat forbidden patterns.",
-      requiredNextAction: "edit a known path",
-      forbiddenPatterns: ["speculative defect catalogs"],
-      exitCondition: "a write or answer"
-    };
-    const minimal = formatAdvisorySteering(advisory, "minimal");
-    // The action stays (the summary no longer repeats it); the lists go.
-    expect(minimal).toContain("Required next action: edit a known path.");
-    expect(minimal).not.toContain("speculative defect catalogs");
   });
 });

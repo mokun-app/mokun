@@ -7,7 +7,6 @@ import {
   isThinkingOnlyTurn,
   resolveGracefulStopAnswer,
   resolveExecuteReturnAnswer,
-  shouldGracefullyStopOnEmptyResponses,
   splitThinkingContent,
   synthesizeWriteOnlyCompletionAnswer
 } from "./empty-turn-policy.js";
@@ -111,7 +110,6 @@ describe("empty turn policy", () => {
       { role: "system", content: "[QA GATE] run checks" }
     ];
     expect(findRecentSubstantialAssistantAnswer(messages)).toBe(answer);
-    expect(shouldGracefullyStopOnEmptyResponses(messages)).toBe(true);
   });
 
   it("falls back to accumulated run output when history dropped the final turn", () => {
@@ -138,7 +136,6 @@ describe("empty turn policy", () => {
       }
     ];
     expect(findRecentSubstantialAssistantAnswer(messages)).toBeUndefined();
-    expect(shouldGracefullyStopOnEmptyResponses(messages)).toBe(false);
   });
 
   it("synthesizes a minimal completion line after write-only code runs", () => {

@@ -11,7 +11,6 @@ import {
   loadWorkflow,
   stableTargetsByRef,
   browserWorkflowStepFromUserInput,
-  deleteWorkflow,
   listWorkflows,
   parseWorkflow,
   readWorkflow,
@@ -156,14 +155,6 @@ describe("workflow store", () => {
     const root = await makeTempDir("mokun-workflows-");
     expect(await listWorkflows(root)).toEqual([]);
     expect(await readWorkflow(root, "missing")).toBeNull();
-  });
-
-  it("deletes a workflow and reports the second delete as absent", async () => {
-    const root = await makeTempDir("mokun-workflows-");
-    await saveWorkflow(root, { name: "Temp", now: 1, steps: [step("reload", {})] });
-    expect(await deleteWorkflow(root, "Temp")).toBe(true);
-    expect(await deleteWorkflow(root, "Temp")).toBe(false);
-    expect(await listWorkflows(root)).toEqual([]);
   });
 });
 

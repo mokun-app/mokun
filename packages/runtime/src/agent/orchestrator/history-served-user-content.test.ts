@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createServedUserContentState,
   noteServedUserContent,
-  restoreServedUserContentInHistory,
-  userMessageHasImageContent
+  restoreServedUserContentInHistory
 } from "./history-served-user-content.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 
@@ -18,6 +17,5 @@ describe("history-served-user-content (R2)", () => {
     noteServedUserContent(state, 0, multimodal);
     restoreServedUserContentInHistory(history, state);
     expect(history[0]?.content).toEqual(multimodal);
-    expect(userMessageHasImageContent(history[0]?.content)).toBe(true);
   });
 });

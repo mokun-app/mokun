@@ -14,7 +14,6 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { defaultSettings } from "../agent/theme.js";
 import {
-  assertSafeZipListing,
   isUnsafeZipEntry,
   redactBackupJsonValue,
   shouldSkipBackupExport
@@ -60,7 +59,6 @@ describe("backup include / redaction", () => {
     expect(isUnsafeZipEntry("../evil.json")).toBe(true);
     expect(isUnsafeZipEntry("/etc/passwd")).toBe(true);
     expect(isUnsafeZipEntry("sessions/ok.json")).toBe(false);
-    expect(() => assertSafeZipListing(["sessions/a.json", "../outside"])).toThrow(/unsafe path/);
   });
 
   it("clears apiKey fields and sk- class secrets", () => {

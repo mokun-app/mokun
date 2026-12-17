@@ -62,16 +62,7 @@ export function isUnsafeZipEntry(name: string): boolean {
   if (!normalized) return true;
   if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) return true;
   return normalized.split("/").includes("..");
-}
-
-export function assertSafeZipListing(names: string[]): void {
-  const unsafe = names.find((name) => isUnsafeZipEntry(name));
-  if (unsafe) {
-    throw new Error(`Backup archive has an unsafe path: ${unsafe}`);
-  }
-}
-
-/** Per-server MCP OAuth state (`mcp/mcp-oauth-store.ts`) — tokens, sealed or not. */
+} /** Per-server MCP OAuth state (`mcp/mcp-oauth-store.ts`) — tokens, sealed or not. */
 const MCP_OAUTH_DIR = "mcp-oauth";
 
 /** Never copy from a zip or from disk into a backup. */

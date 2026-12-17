@@ -41,16 +41,6 @@ function isMultiScriptJsTree(normalizedPaths: string[]): boolean {
   }
   return jsCount >= 3;
 }
-
-/**
- * Sync path-only sniff for todo gates (event bridge is sync).
- * Matches the cheap half of sniffVanillaWebWork — HTML or multi-script JS trees.
- */
-export function looksLikeVanillaWebChangedFiles(changedPaths: string[]): boolean {
-  const normalized = changedPaths.map((p) => p.replace(/\\/g, "/"));
-  return normalized.some((p) => VANILLA_HTML_RE.test(p)) || isMultiScriptJsTree(normalized);
-}
-
 export async function sniffVanillaWebWork(
   workspaceRoot: string,
   changedPaths: string[],

@@ -169,34 +169,6 @@ export function formatSteeringGuidance(note: string, steering: SteeringVerbosity
   return `${firstLine.slice(0, latinEquivalentCutIndex(firstLine, MINIMAL_STEER_CHARS - 1))}…`;
 }
 
-export interface AdvisorySteerFields {
-  summary: string;
-  requiredNextAction?: string;
-  forbiddenPatterns?: string[];
-  exitCondition?: string;
-}
-
-/** Render a structured advisory through the verbosity knob. */
-export function formatAdvisorySteering(
-  advisory: AdvisorySteerFields,
-  steering: SteeringVerbosity
-): string {
-  const next = advisory.requiredNextAction ? nextActionSentence(advisory.requiredNextAction) : "";
-  if (steering === "minimal") {
-    return formatSteeringGuidance([advisory.summary, next].filter(Boolean).join(" "), "minimal");
-  }
-  return [
-    advisory.summary,
-    next,
-    advisory.forbiddenPatterns?.length
-      ? `Avoid: ${advisory.forbiddenPatterns.map((p) => `\`${p}\``).join(", ")}.`
-      : "",
-    advisory.exitCondition ? `Exit condition: ${advisory.exitCondition}.` : ""
-  ]
-    .filter(Boolean)
-    .join(" ");
-}
-
 function formatSubjectPaths(paths: string[] | undefined): string {
   return paths && paths.length > 0
     ? ` Focus path${paths.length === 1 ? "" : "s"}: ${paths.map((path) => `\`${path}\``).join(", ")}.`

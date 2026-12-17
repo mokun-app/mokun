@@ -1,5 +1,4 @@
 import type { MemoryRecord } from "./types.js";
-import { countTokens } from "../utils/tokenizer.js";
 import { searchTerms } from "../utils/text-segmentation.js";
 
 /**
@@ -83,24 +82,4 @@ export function rankMemoryRecords(memories: MemoryRecord[], query?: string): Mem
       return b.memory.createdAt - a.memory.createdAt;
     })
     .map((entry) => entry.memory);
-}
-
-export function selectMemoryRecordsForBudget(
-  memories: MemoryRecord[],
-  options: { maxTokens: number; maxResults: number }
-): { memories: MemoryRecord[]; estimatedTokens: number } {
-  const selected: MemoryRecord[] = [];
-  let estimatedTokens = 0;
-
-  for (const memory of memories) {
-    if (selected.length >= options.maxResults) break;
-    const memoryTokens = Math.max(16, countTokens(memory.content));
-    if (estimatedTokens + memoryTokens > options.maxTokens && selected.length > 0) {
-      break;
-    }
-    selected.push(memory);
-    estimatedTokens += memoryTokens;
-  }
-
-  return { memories: selected, estimatedTokens };
 }

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MCP_CONNECTOR_ICONS } from "./connector-icons.js";
-import {
-  isMcpConnectorInstalled,
-  listMcpConnectorCatalog,
-  MCP_CONNECTOR_CATALOG
-} from "./connector-catalog.js";
+import { listMcpConnectorCatalog, MCP_CONNECTOR_CATALOG } from "./connector-catalog.js";
 
 describe("MCP connector catalog", () => {
   it("has unique ids and server names", () => {
@@ -138,8 +134,6 @@ describe("MCP connector catalog", () => {
     expect(gitlab).toBeTruthy();
     expect(linear).toBeTruthy();
     if (!gitlab || !linear) return;
-    expect(isMcpConnectorInstalled(gitlab, ["gitlab"])).toBe(true);
-    expect(isMcpConnectorInstalled(linear, ["gitlab"])).toBe(false);
     expect(MCP_CONNECTOR_CATALOG.some((entry) => entry.name === "gitlab")).toBe(true);
   });
 

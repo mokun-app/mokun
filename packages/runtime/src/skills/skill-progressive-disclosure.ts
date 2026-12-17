@@ -186,9 +186,3 @@ export function noteSkillDeliverableWrite(
   }
   return { ...state, deliverableWritten: true };
 }
-
-/** Append disclosure hint to a plain-text skill file read result. */
-export function appendProgressiveDisclosureHint(content: string, hint: string | null): string {
-  if (!hint) return content;
-  return `${content}\n\n${hint}`;
-}

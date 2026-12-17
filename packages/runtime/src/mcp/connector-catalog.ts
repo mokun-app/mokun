@@ -68,11 +68,3 @@ export function listMcpConnectorCatalog(): {
 } {
   return { connectors: [...MCP_CONNECTOR_CATALOG] };
 }
-
-export function isMcpConnectorInstalled(
-  entry: Pick<McpConnectorCatalogEntry, "name">,
-  installedNames: Iterable<string>
-): boolean {
-  const installed = installedNames instanceof Set ? installedNames : new Set(installedNames);
-  return installed.has(entry.name);
-}

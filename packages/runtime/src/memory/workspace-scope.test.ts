@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { MemoryRecord } from "./types.js";
-import { rankMemoryRecords, selectMemoryRecordsForBudget } from "./workspace-scope.js";
-import { countTokens } from "../utils/tokenizer.js";
+import { rankMemoryRecords } from "./workspace-scope.js";
 
 function memory(id: string, content: string): MemoryRecord {
   return {
@@ -23,24 +22,6 @@ function memory(id: string, content: string): MemoryRecord {
     deletedAt: undefined
   };
 }
-
-describe("selectMemoryRecordsForBudget", () => {
-  it("uses the tokenizer instead of chars/4 for memory budget selection", () => {
-    const content = "a".repeat(10_000);
-    const tokenBudget = countTokens(content) + 15;
-    const charHeuristicBudget = Math.floor(content.length / 4) + 15;
-
-    expect(tokenBudget).toBeLessThan(charHeuristicBudget);
-
-    const selected = selectMemoryRecordsForBudget(
-      [memory("first", content), memory("second", "another durable preference")],
-      { maxTokens: tokenBudget, maxResults: 5 }
-    );
-
-    expect(selected.memories.map((m) => m.id)).toEqual(["first"]);
-    expect(selected.estimatedTokens).toBeLessThan(charHeuristicBudget);
-  });
-});
 
 describe("rankMemoryRecords", () => {
   it("ranks unspaced-script memories by the words of the query", () => {

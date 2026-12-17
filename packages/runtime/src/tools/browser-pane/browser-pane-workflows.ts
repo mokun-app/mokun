@@ -16,7 +16,7 @@
  * type it.
  */
 
-import { readdir, rm } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { openHarnessOwnedDir, readPlainWorkspaceFile } from "../workspace-write/harness-fs.js";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
@@ -276,18 +276,6 @@ export async function saveWorkflow(
   await writeFileAtomicAsync(file, `${JSON.stringify(stored, null, 2)}\n`);
   return stored;
 }
-
-/** Remove a workflow; false when there was nothing to remove. */
-export async function deleteWorkflow(workspaceRoot: string, name: string): Promise<boolean> {
-  try {
-    await rm(workflowFilePath(workspaceRoot, name));
-    return true;
-  } catch (error) {
-    noteSuppressedError("browser-workflows.delete", error, "probe");
-    return false;
-  }
-}
-
 function parseWorkflowText(text: string): BrowserWorkflow | null {
   try {
     return parseWorkflow(JSON.parse(text));
