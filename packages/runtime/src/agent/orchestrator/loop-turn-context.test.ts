@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { LoopTurnContext } from "./loop-turn-context.js";
+import { recommitSubmitContextAfterCompaction } from "./compaction-facts.js";
 import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
 import {
   defaultTaskHarnessContext,
@@ -70,6 +71,41 @@ describe("LoopTurnContext response mode", () => {
       '- "Notizen/Vergaberegeln.md" — Es zählen nur gültige Angebote.'
     );
     expect(await run(null)).toEqual([]);
+  });
+
+  it("records a chat submit's context blocks so a compaction re-seats them", async () => {
+    const workspaceRoot = await makeTempDir("mokun-loop-folder-record-");
+    const folder = path.join(workspaceRoot, "Projekt");
+    const messages: string[] = [];
+    const ctx = await LoopTurnContext.bootstrap({
+      workspaceRoot,
+      responseMode: "chat",
+      getHistory: () => [{ role: "user", content: "Leg eine Tabelle pro gültigem Angebot an." }],
+      addSystemMessage: (content) => messages.push(content),
+      searchProjectKnowledge: async () => [
+        {
+          path: path.join(folder, "Notizen/Vergaberegeln.md"),
+          title: "Vergaberegeln",
+          chunkIndex: 0,
+          score: 1,
+          text: "Es zählen nur gültige Angebote."
+        }
+      ],
+      workingFolder: folder,
+      offeredToolNames: new Set(["search_project_knowledge"])
+    });
+
+    expect(messages).toHaveLength(1);
+    expect(ctx.bootstrapRecord.projectLayerBlocks).toEqual(messages);
+    const reseated: string[] = [];
+    await recommitSubmitContextAfterCompaction(ctx, {
+      addSystemNoticeOnce: (content: string) => {
+        reseated.push(content);
+        return true;
+      },
+      commitMemoryInjectionForSubmit: async () => false
+    });
+    expect(reseated).toEqual(messages);
   });
 
   it("seeds attachment evidence before chat bootstrap returns", async () => {

@@ -272,6 +272,7 @@ export async function bootstrapLoopTurnContext(
   // Code mode only: workplan prompt layer. The workplan + evidence plane own
   // done criteria.
   if (ctx.responseMode === "chat") {
+    const submitted: Array<{ text: string; id: string }> = [];
     // A chat with a working folder: the files its index matches for this request, append-only
     // (`code-localization.ts`) — every request, in any language; a greeting finds nothing.
     if (options.workingFolder && options.searchProjectKnowledge) {
@@ -283,13 +284,20 @@ export async function bootstrapLoopTurnContext(
         offeredToolNames: options.offeredToolNames ?? new Set()
       });
       endFolder();
-      if (block) options.addSystemMessage(block, FOLDER_LOCALIZATION_BLOCK_ID);
+      if (block) submitted.push({ text: block, id: FOLDER_LOCALIZATION_BLOCK_ID });
     }
     // Spec-driven artifact family of the request (any language) — a routing hint, append-only.
     const routing = harness.deliverableFamily
       ? formatDeliverableRoutingNote(harness.deliverableFamily)
       : undefined;
-    if (routing) options.addSystemMessage(routing, DELIVERABLE_ROUTING_BLOCK_ID);
+    if (routing) submitted.push({ text: routing, id: DELIVERABLE_ROUTING_BLOCK_ID });
+    // Recorded like the code-mode layer, so a compaction re-seats them.
+    ctx.bootstrapRecord.commitProjectLayer({
+      text: submitted.map((block) => block.text).join("\n\n"),
+      blocks: submitted.map((block) => block.text),
+      blockIds: submitted.map((block) => block.id)
+    });
+    for (const block of submitted) options.addSystemMessage(block.text, block.id);
     ctx.bootstrapRecord.setTiming(timer.finish());
     return ctx;
   }
