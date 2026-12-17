@@ -334,7 +334,7 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffectSpec>> = {
       const action = normalizeSelector(args.action) || "bootstrap";
       return action === "bootstrap"
         ? { ...DELIVERABLE_WRITE_BASE, uncheckpointedMutation: true }
-        : DELIVERABLE_WRITE_BASE;
+        : READ_ONLY;
     }
   },
 

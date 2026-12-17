@@ -70,6 +70,8 @@ export const DEFAULT_TOOL_RISK_MAP: Record<string, RiskTier> = {
   web_scrape: "low",
   web_monitor: "low",
   download_file: "low",
+  // Low like the other scaffolders; "all" write review asks for it (its list and
+  // status actions resolve read-only and never ask), the deliverable writers above stay without a question.
   workspace_bootstrap_stack: "low",
   // Network / browser tools that do not land bytes as a deliverable write.
   // Listed explicitly so "default low" is a decision, not an oversight
@@ -179,7 +181,8 @@ const WRITE_TOOLS_FOR_REVIEW = new Set([
   "notebook_edit",
   "workspace_append",
   ...RISKY_WRITE_TOOLS,
-  "edit_document"
+  "edit_document",
+  "workspace_bootstrap_stack"
 ]);
 
 /**

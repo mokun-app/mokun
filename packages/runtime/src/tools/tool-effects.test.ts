@@ -13,6 +13,7 @@ import {
   resolveToolCallEffects,
   SHELL_WRITE_TOOLS,
   TOOL_EFFECTS,
+  toolCallIsReadOnly,
   toolCallMutatesOutsideCheckpoint,
   toolClosesTurn,
   toolCallWritesFiles,
@@ -506,6 +507,12 @@ describe("tool-effects per-call variants", () => {
       toolCallMutatesOutsideCheckpoint("workspace_bootstrap_stack", { action: "status" })
     ).toBe(false);
     expect(toolCallMutatesOutsideCheckpoint("shell_exec", { command: "ls" })).toBe(true);
+  });
+
+  it("workspace_bootstrap_stack: the catalog and status actions write nothing", () => {
+    expect(toolCallIsReadOnly("workspace_bootstrap_stack", { action: "list" })).toBe(true);
+    expect(toolCallIsReadOnly("workspace_bootstrap_stack", { action: "status" })).toBe(true);
+    expect(toolCallIsReadOnly("workspace_bootstrap_stack", { action: "bootstrap" })).toBe(false);
   });
 
   it("every resolved variant keeps the registry invariants", () => {
