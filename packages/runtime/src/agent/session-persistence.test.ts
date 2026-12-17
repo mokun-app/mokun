@@ -14,7 +14,6 @@ import {
   loadRestoredSessionMessages,
   readSession,
   renameSession,
-  sanitizeSavedSessions,
   saveSession
 } from "./theme.js";
 import { makeTempDir } from "@mokun/core/test-support";
@@ -253,32 +252,6 @@ describe("session persistence", () => {
 
     expect(loadSession("legacy-secret")?.settings.openRouterApiKey).toBe("");
     expect(await readFile(filePath, "utf8")).not.toContain("legacy-secret-value");
-  });
-
-  it("proactively sanitizes all session files without loading them", async () => {
-    const first = path.join(getSessionsDir(), "proactive-one.json");
-    const second = path.join(getSessionsDir(), "proactive-two.json");
-    for (const [filePath, id, secret] of [
-      [first, "proactive-one", "first-visible-secret"],
-      [second, "proactive-two", "second-visible-secret"]
-    ] as const) {
-      await writeFile(
-        filePath,
-        JSON.stringify({
-          id,
-          messages: [{ role: "user", text: "hello", createdAt: 1 }],
-          settings: { ...defaultSettings, openRouterApiKey: secret },
-          createdAt: 1,
-          updatedAt: 1
-        }),
-        "utf8"
-      );
-    }
-
-    const result = sanitizeSavedSessions();
-    expect(result.sanitized).toBe(2);
-    expect(await readFile(first, "utf8")).not.toContain("first-visible-secret");
-    expect(await readFile(second, "utf8")).not.toContain("second-visible-secret");
   });
 
   it("rejects traversal and separator characters in session IDs", () => {

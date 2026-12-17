@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { LEGACY_UNSCOPED_WORKSPACE_HASH, normalizeMemoryLinkIds } from "@mokun/runtime";
 import { readChatProjectIndex, type ProjectRecord } from "./chat-project-index.js";
-import { canonicalizePath, hashWorkspace, legacyHashWorkspace } from "./lockfile.js";
+import { canonicalizePath, hashWorkspace } from "./lockfile.js";
 
 export type ResolvedMemoryLinks = {
   hashes: string[];
@@ -47,7 +47,7 @@ export function admitMemoryLinks(
 function hashesForRoot(rootPath: string): string[] {
   if (!rootPath || !fs.existsSync(rootPath)) return [];
   const root = canonicalizePath(rootPath);
-  return [hashWorkspace(root), legacyHashWorkspace(root)];
+  return [hashWorkspace(root)];
 }
 
 /**

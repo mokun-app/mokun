@@ -24,8 +24,12 @@ import {
   writeFileAtomic
 } from "@mokun/runtime";
 
-import { backupFileOnce, readMigrationJournal } from "./migrations-journal.js";
-import { runJournaled, type SessionSweepOptions } from "./migrations-session-sweeps.js";
+import {
+  backupFileOnce,
+  readMigrationJournal,
+  runJournaled,
+  type StartupMigrationOptions
+} from "./migrations-journal.js";
 
 export const PROVIDER_FLAT_FIELDS_MIGRATION_ID = "provider-flat-fields-v1";
 
@@ -79,9 +83,7 @@ function readStoredSettings(file: string): Record<string, unknown> | null {
 }
 
 /** Create or complete the default slot once; an unreadable file is skipped and listed in the journal. */
-export function runProviderFlatFieldsSweep(
-  opts: Pick<SessionSweepOptions, "configDir" | "beforeApply">
-): void {
+export function runProviderFlatFieldsSweep(opts: StartupMigrationOptions): void {
   if (readMigrationJournal(opts.configDir).completed.includes(PROVIDER_FLAT_FIELDS_MIGRATION_ID)) {
     return;
   }

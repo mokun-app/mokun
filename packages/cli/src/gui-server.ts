@@ -5,7 +5,6 @@ import {
   MediaService,
   ModelSelectionStore,
   configureConfigDirStores,
-  getSessionsDir,
   disposeRuntimeProcessResources,
   unknownErrorMessage,
   noteSuppressedError,
@@ -167,10 +166,7 @@ export async function bootRuntime(
 
   // Run one-time idempotent migrations (non-fatal, fire-and-forget).
   try {
-    runStartupMigrations({
-      configDir: ctx.configDir,
-      sessionsDirs: [getSessionsDir(), path.join(os.homedir(), ".mokun", "sessions")]
-    });
+    runStartupMigrations({ configDir: ctx.configDir });
   } catch (e) {
     console.error("[gui-server] Startup migrations failed (non-fatal):", e);
   }

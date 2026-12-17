@@ -77,7 +77,6 @@ export {
   OAuthAuthorizationIncompleteError
 } from "./mcp/oauth-provider.js";
 export { sharedOsSecretStore, type OsSecretStore } from "./utils/os-secret-store.js";
-export { adoptLegacyMcpOAuthFile, nameKeyedCandidates } from "./mcp/mcp-oauth-store.js";
 export {
   probeMcpServer,
   type McpProbeReport,

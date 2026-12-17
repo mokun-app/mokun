@@ -56,11 +56,6 @@ export function hashWorkspace(workspaceRoot: string): string {
   return createHash("sha256").update(canonicalizePath(workspaceRoot)).digest("hex").slice(0, 16);
 }
 
-/** Hash without path normalization — kept for migration use only. */
-export function legacyHashWorkspace(workspaceRoot: string): string {
-  return createHash("sha256").update(workspaceRoot).digest("hex").slice(0, 16);
-}
-
 export interface LockfileData {
   port: number;
   pid: number;

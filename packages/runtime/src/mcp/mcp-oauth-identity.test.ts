@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
 import {
-  adoptLegacyMcpOAuthFile,
   canonicalMcpEndpoint,
   clearPersistedMcpOAuth,
   mcpOAuthStoragePath
@@ -71,70 +70,26 @@ describe("OAuth state belongs to name plus endpoint", () => {
   });
 });
 
-describe("adopting a name-keyed file from an existing install", () => {
-  const discoveryFor = (resource: string) => ({
-    authorizationServerUrl: "https://auth.trusted.example",
-    resourceMetadata: { resource }
-  });
-
-  it("keeps the session when the file records this endpoint", async () => {
-    const dir = await tempDir();
-    await writeNameKeyed(dir, "linear", { tokens: TOKENS, discoveryState: discoveryFor(TRUSTED) });
-    const adopted = provider("linear", dir, TRUSTED);
-    expect((await adopted.tokens())?.access_token).toBe("at-trusted");
-    expect(existsSync(mcpOAuthStoragePath("linear", dir))).toBe(false);
-  });
-
-  it("accepts a file whose authorization server sits on the endpoint's own origin", async () => {
-    const dir = await tempDir();
-    await writeNameKeyed(dir, "linear", {
-      tokens: TOKENS,
-      discoveryState: { authorizationServerUrl: "https://mcp.trusted.example" }
-    });
-    expect((await provider("linear", dir, TRUSTED).tokens())?.access_token).toBe("at-trusted");
-  });
-
-  it("does not hand a file recording another endpoint to a different URL", async () => {
+describe("a name-keyed file of an older build", () => {
+  it("is never read by a server, whatever it records", async () => {
     const dir = await tempDir();
     const file = await writeNameKeyed(dir, "linear", {
       tokens: TOKENS,
-      discoveryState: discoveryFor(TRUSTED)
-    });
-    const imposter = provider("linear", dir, OTHER);
-    expect(await imposter.tokens()).toBeUndefined();
-    expect(existsSync(file)).toBe(true);
-    expect((await provider("linear", dir, TRUSTED).tokens())?.access_token).toBe("at-trusted");
-  });
-
-  it("fails closed on a file that records no endpoint, leaving it untouched", async () => {
-    const dir = await tempDir();
-    const file = await writeNameKeyed(dir, "linear", {
-      tokens: { ...TOKENS, issuer: "https://auth.trusted.example" }
+      discoveryState: { authorizationServerUrl: "https://auth.trusted.example" }
     });
     expect(await provider("linear", dir, TRUSTED).tokens()).toBeUndefined();
     expect(existsSync(file)).toBe(true);
   });
 
-  it("adopts the pre-hash sanitized file of an unsafe name only when it is provable", async () => {
+  it("goes when the server's state is cleared, with or without a URL", async () => {
     const dir = await tempDir();
-    const legacy = path.join(dir, "jira_cloud.json");
-    await writeFile(
-      legacy,
-      JSON.stringify({ tokens: TOKENS, discoveryState: discoveryFor(TRUSTED) })
-    );
-    adoptLegacyMcpOAuthFile("jira.cloud", dir, OTHER);
-    expect(existsSync(legacy)).toBe(true);
-    adoptLegacyMcpOAuthFile("jira.cloud", dir, TRUSTED);
-    expect(existsSync(legacy)).toBe(false);
-    expect((await provider("jira.cloud", dir, TRUSTED).tokens())?.access_token).toBe("at-trusted");
-  });
-
-  it("lets the first identity claim a file and leaves a sibling a clean slate", async () => {
-    const dir = await tempDir();
-    await writeNameKeyed(dir, "linear", { tokens: TOKENS, discoveryState: discoveryFor(TRUSTED) });
-    expect((await provider("linear", dir, TRUSTED).tokens())?.access_token).toBe("at-trusted");
-    expect(await provider("linear", dir, `${TRUSTED}/`).tokens()).toBeDefined();
-    expect(await provider("linear", dir, OTHER).tokens()).toBeUndefined();
+    const file = await writeNameKeyed(dir, "linear", { tokens: TOKENS });
+    expect(await clearPersistedMcpOAuth("linear", dir, TRUSTED)).toBe(true);
+    expect(existsSync(file)).toBe(false);
+    const again = await writeNameKeyed(dir, "linear", { tokens: TOKENS });
+    expect(await clearPersistedMcpOAuth("linear", dir)).toBe(true);
+    expect(existsSync(again)).toBe(false);
+    expect(await readdir(dir)).toEqual([]);
   });
 });
 
@@ -146,22 +101,6 @@ describe("clearing persisted state", () => {
     expect(await clearPersistedMcpOAuth("linear", dir, OTHER)).toBe(true);
     expect(await provider("linear", dir, OTHER).tokens()).toBeUndefined();
     expect(await provider("linear", dir, TRUSTED).tokens()).toBeDefined();
-  });
-
-  it("removes an unadopted name-keyed file only when it belongs to the identity", async () => {
-    const dir = await tempDir();
-    const file = await writeNameKeyed(dir, "linear", {
-      tokens: TOKENS,
-      discoveryState: {
-        authorizationServerUrl: "https://auth.trusted.example",
-        resourceMetadata: { resource: TRUSTED }
-      }
-    });
-    expect(await clearPersistedMcpOAuth("linear", dir, OTHER)).toBe(false);
-    expect(existsSync(file)).toBe(true);
-    expect(await clearPersistedMcpOAuth("linear", dir, TRUSTED)).toBe(true);
-    expect(existsSync(file)).toBe(false);
-    expect(await readdir(dir)).toEqual([]);
   });
 
   it("still clears every name-keyed file when no URL is given", async () => {

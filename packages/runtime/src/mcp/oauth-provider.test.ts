@@ -127,34 +127,6 @@ describe("token file names", () => {
     expect((await new MokunOAuthProvider("a.b", dir).tokens())?.access_token).toBe("two");
   });
 
-  it("carries a token file saved under the pre-hash name over to the new one", async () => {
-    const dir = await tempDir();
-    await writeFile(
-      path.join(dir, "jira_cloud.json"),
-      JSON.stringify({
-        tokens: { access_token: "kept", token_type: "Bearer" },
-        discoveryState: { authorizationServerUrl: "https://mcp.jira.example" }
-      }),
-      "utf8"
-    );
-    const url = "https://mcp.jira.example/mcp";
-
-    const provider = new MokunOAuthProvider(
-      "jira.cloud",
-      dir,
-      undefined,
-      undefined,
-      null,
-      undefined,
-      undefined,
-      url
-    );
-
-    expect((await provider.tokens())?.access_token).toBe("kept");
-    expect(existsSync(path.join(dir, "jira_cloud.json"))).toBe(false);
-    expect(existsSync(mcpOAuthStoragePath("jira.cloud", dir, url))).toBe(true);
-  });
-
   it("clearing a server also removes a pre-hash file, so a re-add asks for consent", async () => {
     const dir = await tempDir();
     await writeFile(path.join(dir, "jira_cloud.json"), JSON.stringify({ tokens: {} }), "utf8");

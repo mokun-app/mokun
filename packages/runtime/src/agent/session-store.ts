@@ -33,7 +33,6 @@ import { applyPendingSourceSanitize } from "./session-store-sanitize.js";
 import { truncate } from "../utils/text-utils.js";
 export type { SessionMeta } from "./session-list-store.js";
 export { getSessionSearchDirs, getSessionsDir } from "./session-file-io.js";
-export { sanitizeSavedSessions } from "./session-store-sanitize.js";
 export type { SessionData, SessionSaveState } from "./session-data.js";
 
 /**

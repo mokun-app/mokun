@@ -30,7 +30,7 @@ export interface MigrationJournal {
   skipped?: Record<string, string[]>;
 }
 
-export function migrationJournalPath(configDir: string): string {
+function migrationJournalPath(configDir: string): string {
   return path.join(configDir, JOURNAL_FILE);
 }
 
@@ -90,20 +90,6 @@ export function markMigrationCompleted(
   };
 }
 
-/** Keep a pre-image that is not a file of its own (database rows) once, under the migration's backup folder. */
-export function backupJsonOnce(
-  configDir: string,
-  migrationId: string,
-  name: string,
-  value: unknown
-): void {
-  const dir = path.join(configDir, "migration-backups", migrationId);
-  const target = path.join(dir, name);
-  if (existsSync(target)) return;
-  mkdirSync(dir, { recursive: true });
-  writeFileAtomic(target, JSON.stringify(value, null, 2));
-}
-
 /** Keep a file's bytes once, owner-only, under the migration's backup folder (never overwritten on retry). */
 export function backupFileOnce(
   configDir: string,
@@ -120,4 +106,29 @@ export function backupFileOnce(
   copyFileSync(source, partial);
   chmodSync(partial, 0o600);
   renameSync(partial, target);
+}
+
+export interface StartupMigrationOptions {
+  configDir: string;
+  /** Test seam: runs after the plan is journaled and before anything changes (simulate a crash). */
+  beforeApply?: (migrationId: string) => void;
+}
+
+/**
+ * Journal the plan, run `apply`, then record completion; a throw keeps the
+ * plan pending. `apply` may return the inputs it left untouched, which the
+ * journal keeps beside the completion.
+ */
+export function runJournaled(
+  opts: StartupMigrationOptions,
+  id: string,
+  plan: string[],
+  apply: () => readonly string[] | void
+): void {
+  let journal: MigrationJournal = readMigrationJournal(opts.configDir);
+  journal = { ...journal, pending: { ...journal.pending, [id]: { items: plan } } };
+  writeMigrationJournal(opts.configDir, journal);
+  opts.beforeApply?.(id);
+  const skipped = apply() ?? [];
+  writeMigrationJournal(opts.configDir, markMigrationCompleted(journal, id, skipped));
 }

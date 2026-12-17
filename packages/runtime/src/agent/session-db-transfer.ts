@@ -15,7 +15,6 @@ import {
   withSessionTx
 } from "./session-db.js";
 import { importSessionFile } from "./session-db-import.js";
-import { sessionTranscriptCache } from "./session-file-io.js";
 import { snapshotInto } from "../utils/sqlite-file.js";
 
 export interface SessionRestoreCounts {
@@ -47,57 +46,6 @@ export function storedSessionIdsIn(sessionsDir: string): Set<string> {
     return new Set(
       (db.prepare("SELECT id FROM sessions").all() as Array<{ id: string }>).map((r) => r.id)
     );
-  } finally {
-    db.close();
-  }
-}
-
-export interface RootlessSession {
-  id: string;
-  projectName: string | null;
-}
-
-/** The stored sessions of `sessionsDir`'s database that have no workspace root (empty without a database). */
-export function rootlessSessionsIn(sessionsDir: string): RootlessSession[] {
-  const file = sessionDbPathFor(sessionsDir);
-  if (!existsSync(file)) return [];
-  const db = openSessionDbFile(file);
-  try {
-    return (
-      db
-        .prepare(
-          "SELECT id, project_name FROM sessions WHERE workspace_root IS NULL OR TRIM(workspace_root) = '' ORDER BY id"
-        )
-        .all() as Array<{ id: string; project_name: string | null }>
-    ).map((row) => ({ id: row.id, projectName: row.project_name }));
-  } finally {
-    db.close();
-  }
-}
-
-/**
- * Give the listed sessions that still have no root `root`, in one write
- * transaction (all or nothing). A session that has a root by now is left
- * alone, so a replay after a crash changes nothing twice. Returns the ids stamped.
- */
-export function assignSessionRootIn(
-  sessionsDir: string,
-  ids: readonly string[],
-  root: string
-): string[] {
-  const file = sessionDbPathFor(sessionsDir);
-  if (ids.length === 0 || !existsSync(file)) return [];
-  const db = openSessionDbFile(file);
-  try {
-    const stamped = withSessionTx(db, () => {
-      const update = db.prepare(
-        `UPDATE sessions SET workspace_root = ?, project_name = ?, rev = rev + 1
-         WHERE id = ? AND (workspace_root IS NULL OR TRIM(workspace_root) = '')`
-      );
-      return ids.filter((id) => Number(update.run(root, path.basename(root), id).changes) > 0);
-    });
-    for (const id of stamped) sessionTranscriptCache.invalidate(id);
-    return stamped;
   } finally {
     db.close();
   }

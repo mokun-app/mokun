@@ -232,11 +232,6 @@ export { AgentController, type AgentControllerDeps } from "./agent/agent-control
 export { DocSyncController, type DocSyncControllerState } from "./docsync/docsync-controller.js";
 export { handleSlashCommand } from "./agent/slash-handlers.js";
 export { sessionDbPathFor } from "./agent/session-db.js";
-export { assignSessionRootIn, rootlessSessionsIn } from "./agent/session-db-transfer.js";
-export {
-  importJsonSessionArchives,
-  type JsonArchiveImportResult
-} from "./agent/json-session-archive-import.js";
 export { surfaceStorageEvents } from "./agent/storage-notices.js";
 export {
   getCavemanSystemPrompt,
@@ -249,7 +244,6 @@ export {
   loadRestoredSessionMessages,
   readSession,
   listSessions,
-  sanitizeSavedSessions,
   getSessionSearchDirs,
   getSessionsDir,
   renameSession,

@@ -17,7 +17,7 @@ import {
   resolveLibraryDocument,
   type DesignProjectFact
 } from "@mokun/runtime";
-import { canonicalizePath, hashWorkspace, legacyHashWorkspace } from "./lockfile.js";
+import { canonicalizePath, hashWorkspace } from "./lockfile.js";
 import { resolveMemoryLinks } from "./memory-links.js";
 import { isOrphanProjectRoot } from "./chat-project-index.js";
 import { findDesignFolder } from "./design-folder-index.js";
@@ -368,14 +368,7 @@ function buildMemoryWorkspaceHashes(
     }
   }
 
-  // Include both the normalized hash (current) and the raw-string hash (legacy) so that
-  // memories written before path normalization are still found during the migration window.
-  const hashes = new Set<string>();
-  for (const scopePath of scopePaths) {
-    hashes.add(hashWorkspace(scopePath));
-    hashes.add(legacyHashWorkspace(scopePath)); // Set deduplicates if they're equal
-  }
-  return Array.from(hashes);
+  return [...new Set([...scopePaths].map((scopePath) => hashWorkspace(scopePath)))];
 }
 
 /**

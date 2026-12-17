@@ -9,7 +9,6 @@ import type {
 import { validateClientMetadataUrl } from "@modelcontextprotocol/client";
 import { OAuthAuthorizationIncompleteError, OAuthCallbackServer } from "./oauth-callback-server.js";
 import {
-  adoptLegacyMcpOAuthFile,
   hasSecrets,
   mcpOAuthStoragePath,
   readMcpOAuthState,
@@ -125,7 +124,6 @@ export class MokunOAuthProvider implements OAuthClientProvider {
     this.callbackServer = new OAuthCallbackServer(serverId, this.pinnedPort, (port) =>
       this.notify?.({ kind: "callback_port_busy", port })
     );
-    if (serverUrl !== undefined) adoptLegacyMcpOAuthFile(serverId, storageDir, serverUrl);
     this.storagePath = mcpOAuthStoragePath(serverId, storageDir, serverUrl);
     const metadataUrl = this.options.clientMetadataUrl?.trim();
     if (metadataUrl && this.isInteractive && !this.hasStaticClient) {

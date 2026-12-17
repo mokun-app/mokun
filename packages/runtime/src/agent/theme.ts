@@ -23,7 +23,6 @@ export {
   type SessionMeta,
   getSessionSearchDirs,
   getSessionsDir,
-  sanitizeSavedSessions,
   saveSession,
   readSession,
   loadSession,

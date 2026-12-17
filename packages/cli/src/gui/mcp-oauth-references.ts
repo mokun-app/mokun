@@ -69,16 +69,3 @@ export function isMcpOAuthIdentityReferenced(
     remoteServersIn(file).some((server) => sameIdentity(server, identity))
   );
 }
-
-/** Every remote server the global config and the chat roots list, once per name and endpoint. */
-export function knownMcpOAuthIdentities(configDir: string): McpOAuthIdentity[] {
-  const files = [
-    path.join(configDir, "mcp.json"),
-    ...knownMcpConfigRoots(configDir, []).map((root) => path.join(root, ".mokun", "mcp.json"))
-  ];
-  const unique: McpOAuthIdentity[] = [];
-  for (const server of files.flatMap(remoteServersIn)) {
-    if (!unique.some((known) => sameIdentity(known, server))) unique.push(server);
-  }
-  return unique;
-}

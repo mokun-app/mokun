@@ -18,7 +18,6 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, renameSync } from "node:fs";
 import { readFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import type {
@@ -93,7 +92,7 @@ export function canonicalMcpEndpoint(serverUrl: string): string {
   }
 }
 
-/** The name-keyed file every install had before state was bound to an endpoint. */
+/** The name-keyed file of builds before state was bound to an endpoint; nothing reads it, `clearPersistedMcpOAuth` removes it. */
 function nameKeyedPath(serverId: string, storageDir: string): string {
   if (FILE_SAFE_ID.test(serverId)) return path.join(storageDir, `${serverId}.json`);
   const hash = createHash("sha256").update(serverId).digest("hex").slice(0, 8);
@@ -106,8 +105,7 @@ function nameKeyedPath(serverId: string, storageDir: string): string {
  * `<stem>.<hash of name and endpoint>.json` (a dot never occurs in a
  * name-keyed file name, so the two families cannot collide), and a server of
  * the same name at another URL never sees it. Without `serverUrl` this is the
- * name-keyed file, which only migration and `clearPersistedMcpOAuth` still
- * address. A name with characters outside the file-safe set keeps a sanitized
+ * name-keyed file, which only `clearPersistedMcpOAuth` still addresses. A name with characters outside the file-safe set keeps a sanitized
  * stem, so `a b` and `a.b` never share a file.
  */
 export function mcpOAuthStoragePath(
@@ -123,91 +121,12 @@ export function mcpOAuthStoragePath(
   return path.join(storageDir, `${sanitizedFileStem(serverId)}.${hash}.json`);
 }
 
-/** The name an unsafe id's file had before the hash suffix; null for file-safe ids. */
-function legacyMcpOAuthStoragePath(serverId: string, storageDir: string): string | null {
-  return FILE_SAFE_ID.test(serverId)
-    ? null
-    : path.join(storageDir, `${sanitizedFileStem(serverId)}.json`);
-}
-
-/** Name-keyed files a server of this name may still own, newest layout first. */
-export function nameKeyedCandidates(serverId: string, storageDir: string): string[] {
-  const legacy = legacyMcpOAuthStoragePath(serverId, storageDir);
-  return [nameKeyedPath(serverId, storageDir), ...(legacy ? [legacy] : [])];
-}
-
-function originOf(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  try {
-    return new URL(value).origin;
-  } catch (error) {
-    noteSuppressedError("mcp-oauth-store.originOf", error, "probe");
-    return null;
-  }
-}
-
-/**
- * True only when the file's own discovery record names this endpoint's origin
- * (protected-resource identifier, the metadata URL found on it, or an
- * authorization server on that very origin, which then issued the tokens to
- * its own host). Tokens and
- * client registration carry just the authorization server's issuer, which a
- * server may name freely, so they prove nothing about who the state was
- * issued for; a file without a discovery record is unprovable.
- */
-function nameKeyedFileBelongsTo(file: string, serverUrl: string): boolean {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(file, "utf8"));
-  } catch (error) {
-    noteSuppressedError("mcp-oauth-store.nameKeyedFile", error, "probe");
-    return false;
-  }
-  const discovery = isRecord(parsed) ? parsed.discoveryState : undefined;
-  if (!isRecord(discovery)) return false;
-  const resource = isRecord(discovery.resourceMetadata)
-    ? discovery.resourceMetadata.resource
-    : null;
-  const wanted = originOf(serverUrl);
-  return (
-    wanted !== null &&
-    [
-      originOf(resource),
-      originOf(discovery.resourceMetadataUrl),
-      originOf(discovery.authorizationServerUrl)
-    ].some((origin) => origin === wanted)
-  );
-}
-
-/**
- * Move a name-keyed token file (either pre-identity layout) to the identity's
- * path so existing sign-ins survive. Only a file provably issued for this
- * endpoint moves; an unprovable one stays where it is, unread, and the server
- * signs in once more. The first identity to claim a file keeps it; renaming
- * (not copying) stops a sibling from also reading its tokens.
- */
-export function adoptLegacyMcpOAuthFile(
-  serverId: string,
-  storageDir: string,
-  serverUrl: string
-): void {
-  const current = mcpOAuthStoragePath(serverId, storageDir, serverUrl);
-  if (existsSync(current)) return;
-  for (const legacy of nameKeyedCandidates(serverId, storageDir)) {
-    if (!existsSync(legacy)) continue;
-    if (!nameKeyedFileBelongsTo(legacy, serverUrl)) {
-      console.warn(
-        `[mcp-oauth] ${path.basename(legacy)} does not record ${serverId}'s endpoint; signing in again instead of reusing it`
-      );
-      continue;
-    }
-    try {
-      renameSync(legacy, current);
-      return;
-    } catch (error) {
-      noteSuppressedError("mcp-oauth-store.adoptLegacy", error, "best-effort");
-    }
-  }
+/** Name-keyed files an older build may have left: the hashed name, and the sanitized stem an unsafe id had before the hash suffix. */
+function nameKeyedFiles(serverId: string, storageDir: string): string[] {
+  const files = [nameKeyedPath(serverId, storageDir)];
+  if (!FILE_SAFE_ID.test(serverId))
+    files.push(path.join(storageDir, `${sanitizedFileStem(serverId)}.json`));
+  return files;
 }
 
 /**
@@ -215,8 +134,8 @@ export function adoptLegacyMcpOAuthFile(
  * (`serverUrl` given) or for every file of that name (not given).
  * Delete-server must call this so a later re-add re-prompts consent.
  * Disable must not — silent reconnect is the point of a toggle.
- * A name-keyed file goes only when it belongs to the identity. Missing files
- * are a no-op (`false`). The shared data key stays: it seals other servers'
+ * A name-keyed file left by an older build is nothing a server reads any more
+ * and goes with either. Missing files are a no-op (`false`). The shared data key stays: it seals other servers'
  * files and holds no credential by itself.
  */
 export async function clearPersistedMcpOAuth(
@@ -224,14 +143,11 @@ export async function clearPersistedMcpOAuth(
   storageDir: string,
   serverUrl?: string
 ): Promise<boolean> {
-  const named = nameKeyedCandidates(serverId, storageDir);
+  const named = nameKeyedFiles(serverId, storageDir);
   const files =
     serverUrl === undefined
       ? named
-      : [
-          mcpOAuthStoragePath(serverId, storageDir, serverUrl),
-          ...named.filter((file) => existsSync(file) && nameKeyedFileBelongsTo(file, serverUrl))
-        ];
+      : [mcpOAuthStoragePath(serverId, storageDir, serverUrl), ...named];
   let removed = false;
   for (const file of files) {
     try {
