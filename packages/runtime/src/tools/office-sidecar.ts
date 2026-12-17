@@ -9,13 +9,17 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { storedJsonIdentity } from "../utils/canonical-json.js";
 import { validateSandbox } from "./workspace-write/guards.js";
-import { openHarnessOwnedDir, readHarnessOwnedTextBeside } from "./workspace-write/harness-fs.js";
-import { writeFileAtomicAsync } from "../utils/atomic-write.js";
+import {
+  openHarnessOwnedDir,
+  openHarnessOwnedDirSync,
+  readHarnessOwnedTextBeside
+} from "./workspace-write/harness-fs.js";
+import { writeFileAtomic, writeFileAtomicAsync } from "../utils/atomic-write.js";
 import type { OfficeDroppedItem, OfficeDroppedKind } from "./office-dropped.js";
 import { coerceArray } from "./office-table-normalize.js";
 import { isRecord } from "../utils/unknown-record.js";
@@ -59,6 +63,28 @@ function readSidecarFile<TSpec>(
     noteSuppressedError("office-sidecar.readSidecarFile", error, "probe");
     return null;
   }
+}
+
+/**
+ * Move a visible `<file>.spec.json` neighbour to `.mokun/specs/`, keeping its
+ * content. A neighbour that is not a readable spec, or whose target already
+ * exists, is left where it is.
+ */
+export function moveLegacyOfficeSidecar(artifactAbsPath: string): "moved" | "kept" | "unreadable" {
+  const target = officeSidecarPath(artifactAbsPath);
+  if (existsSync(target)) return "kept";
+  const legacy = legacyOfficeSidecarPath(artifactAbsPath);
+  const sidecar = readSidecarFile<unknown>(legacy, artifactAbsPath);
+  if (!sidecar) return "unreadable";
+  const specsDir = path.dirname(target);
+  const harnessDir = path.dirname(specsDir);
+  openHarnessOwnedDirSync(
+    path.dirname(harnessDir),
+    path.join(path.basename(harnessDir), path.basename(specsDir))
+  );
+  writeFileAtomic(target, JSON.stringify(sidecar, null, 2));
+  rmSync(legacy, { force: true });
+  return "moved";
 }
 
 /**

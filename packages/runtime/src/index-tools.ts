@@ -346,6 +346,9 @@ export {
   registerActiveSessionWriteScope,
   unregisterActiveSessionWriteScope
 } from "./agent/session-write-conflict.js";
+export { upgradeWorkplanFile, workplanEnvelopeIsOlder } from "./agent/workplan/store.js";
+export { moveLegacyOfficeSidecar } from "./tools/office-sidecar.js";
+export { findWorkspaceFiles } from "./tools/workspace-scan-utils.js";
 export { removeSessionScratch } from "./agent/session-scratch.js";
 export {
   migrateTurnPresentations,

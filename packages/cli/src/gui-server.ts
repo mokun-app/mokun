@@ -6,6 +6,7 @@ import {
   ModelSelectionStore,
   configureConfigDirStores,
   disposeRuntimeProcessResources,
+  listSessions,
   unknownErrorMessage,
   noteSuppressedError,
   pruneStaleCompileCaches,
@@ -165,11 +166,12 @@ export async function bootRuntime(
   installCodeActivityFeed(ctx);
 
   // Run one-time idempotent migrations (non-fatal, fire-and-forget).
-  try {
-    runStartupMigrations({ configDir: ctx.configDir });
-  } catch (e) {
+  void (async () => {
+    const sessionRoots = listSessions().flatMap((s) => (s.workspaceRoot ? [s.workspaceRoot] : []));
+    await runStartupMigrations({ configDir: ctx.configDir, sessionRoots });
+  })().catch((e: unknown) => {
     console.error("[gui-server] Startup migrations failed (non-fatal):", e);
-  }
+  });
 
   // The shared chat space entry must exist before any client lists projects.
   try {

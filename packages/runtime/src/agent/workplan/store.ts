@@ -12,7 +12,9 @@ import path from "node:path";
 import {
   readVersionedStore,
   readVersionedStoreOutcome,
+  readVersionedStoreOutcomeSync,
   writeVersionedStore,
+  writeVersionedStoreSync,
   type VersionedReadOutcome
 } from "../../utils/storage-kit.js";
 import type { Requirement } from "../evidence/types.js";
@@ -303,6 +305,47 @@ export async function loadWorkplan(scope: WorkplanScope): Promise<Workplan | nul
     validate: isWorkplan,
     migrate: migrateWorkplanPayload
   });
+}
+
+const storedWorkplanOptions = {
+  dataSchemaVersion: 2,
+  validate: isWorkplan,
+  migrate: migrateWorkplanPayload
+} as const;
+
+/** True when the file is a JSON record written under an older storage envelope than the current one. */
+export function workplanEnvelopeIsOlder(file: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+    return (
+      isRecord(parsed) &&
+      typeof parsed.schemaVersion === "number" &&
+      parsed.schemaVersion < STORE_VERSION
+    );
+  } catch (error) {
+    noteSuppressedError("store.workplanEnvelopeIsOlder", error, "probe");
+    return false;
+  }
+}
+
+/**
+ * Rewrite a stored plan under the current envelope. A file that is missing,
+ * newer, unreadable or not a plan is left as it is (`unreadable`).
+ */
+export function upgradeWorkplanFile(file: string): "current" | "upgraded" | "unreadable" {
+  const outcome = readVersionedStoreOutcomeSync<Workplan>(file, {
+    schemaVersion: STORE_VERSION,
+    ...storedWorkplanOptions
+  });
+  if (outcome.state !== "ok") return "unreadable";
+  if (!workplanEnvelopeIsOlder(file)) return "current";
+  writeVersionedStoreSync(
+    file,
+    STORE_VERSION,
+    migrateWorkplanInner(outcome.data),
+    storedWorkplanOptions
+  );
+  return "upgraded";
 }
 
 export type LoadWorkplanOutcome = VersionedReadOutcome<Workplan>;
