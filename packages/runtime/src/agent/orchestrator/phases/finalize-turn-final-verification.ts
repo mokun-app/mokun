@@ -13,6 +13,7 @@ import {
   type HarnessAutoVerifyReport
 } from "../../harness-auto-verify.js";
 import { tryAdvanceSliceFromAutoVerify } from "../slice-advance.js";
+import { traceAutoVerifyChecks } from "../tool-call-post-effects-write-verify.js";
 import {
   buildOutstandingVerificationPlan,
   sliceRequiresBrowserVerification
@@ -134,6 +135,14 @@ async function runFinalAutoVerify(
     // Standard abort completion: commits the deferred answer + cancel summary.
     return completeAbortedTurn(host, tctx, assistantText);
   }
+  traceAutoVerifyChecks(
+    {
+      traceRecorder: host.traceRecorder,
+      traceSubmitId: host.submitInput.traceSubmitId,
+      agentId: host.id
+    },
+    autoReport
+  );
   loopCtx.verify.noteFinalAutoVerifyRan();
   // Only fact checks hold Done (`checkBlocksDone`); heuristic findings stay
   // in the report and the evidence ledger without retrying the turn.

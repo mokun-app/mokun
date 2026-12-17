@@ -612,6 +612,64 @@ describe("runCompletionGates final verification ownership", () => {
 
     expect(loopCtx.activeRecoveryMode?.kind).toBe("verification_blocked");
   });
+
+  it("traces each final auto-verify check like the mid-run tiers do", async () => {
+    const { host, tctx } = makeContext(await makeTempDir("mokun-qa-trace-"), {
+      responseMode: "code",
+      userMessage: "build the app"
+    });
+    tctx.loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    tctx.loopCtx.scaffold.seed({
+      stackBootstrapped: false,
+      scaffoldEstablished: false,
+      greenfieldMode: true
+    });
+    expect(tctx.loopCtx.resolveDoneGateEvidenceTierSync()).toBe("major");
+    vi.mocked(runHarnessAutoVerification).mockClear();
+    const traced: unknown[] = [];
+    Object.assign(host, {
+      responseMode: "code",
+      finalQaGateMode: "proportional",
+      id: "qa-trace-test",
+      registry: { all: () => [] },
+      transitionTurn: vi.fn(),
+      emitTurnEndedToClient: vi.fn(),
+      history: { addMessage: vi.fn(), addSystemNoticeOnce: vi.fn(), hasSystemNotice: () => false },
+      recordRecovery: vi.fn(),
+      getTodos: () => [],
+      recordOutcomeAwareQaNudge: vi.fn(() => qaNudgeEvent(true, 1)),
+      traceRecorder: { record: (event: unknown) => traced.push(event) }
+    });
+    vi.mocked(buildOutstandingVerificationPlan).mockResolvedValue({
+      autoChecks: ["workspace_verify_project"]
+    });
+    vi.mocked(runHarnessAutoVerification).mockResolvedValue({
+      milestone: "final",
+      results: [
+        { check: "workspace_verify_project", success: true, summary: "passed", findings: [] }
+      ],
+      allPassed: true,
+      message: "passed"
+    });
+
+    await runCompletionGates({
+      host,
+      tctx,
+      discardCurrentAssistantTurn: vi.fn(),
+      assistantText: "The app is ready."
+    });
+
+    expect(runHarnessAutoVerification).toHaveBeenCalled();
+    expect(traced).toContainEqual(
+      expect.objectContaining({
+        type: "verification_check",
+        check: "auto_verify:workspace_verify_project",
+        outcome: "clean",
+        submitId: "test-submit",
+        agentId: "qa-trace-test"
+      })
+    );
+  });
 });
 
 describe("runCompletionGates final verification that could not run", () => {

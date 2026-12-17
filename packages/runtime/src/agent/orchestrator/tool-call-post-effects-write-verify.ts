@@ -172,7 +172,12 @@ function checkDidNotRun(result: AutoVerifyReport["results"][number]): boolean {
 }
 
 /** One trace row per auto-verify check: its failure text otherwise lives only in the model's history. */
-function traceAutoVerifyChecks(ctx: PostEffectContext, report: AutoVerifyReport): void {
+export function traceAutoVerifyChecks(
+  ctx: {
+    [K in "traceRecorder" | "traceSubmitId" | "agentId"]?: PostEffectContext[K] | undefined;
+  },
+  report: Pick<AutoVerifyReport, "results">
+): void {
   for (const result of report.results) {
     const notRun = checkDidNotRun(result);
     const failed = !result.success && !notRun;
