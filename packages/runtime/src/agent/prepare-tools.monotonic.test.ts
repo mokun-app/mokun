@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { prepareControllerTools } from "./prepare-tools.js";
-import { CODE_VERIFIER_REFRESH_REASON } from "./code-surface-policy.js";
 
 /**
  * The tool block sits at the FRONT of the prompt prefix, so any change to it
@@ -24,6 +23,19 @@ const NARROW_WARM_SURFACE = ["shell_exec", "workspace_ls", "workspace_read"];
 const OTHER_INTENT = "commit everything and push to git";
 
 describe("prepareControllerTools — monotonic router surface", () => {
+  it("always offers the verify front door on the code surface, whatever the query", async () => {
+    for (const query of ["read the config file", OTHER_INTENT]) {
+      const cold = await prepareControllerTools({ ...baseCtx(), query });
+      expect(cold.exposedToolNames).toContain("workspace_verify_project");
+    }
+    const warm = await prepareControllerTools({
+      ...baseCtx(),
+      query: OTHER_INTENT,
+      sessionExposedToolNames: NARROW_WARM_SURFACE
+    });
+    expect(warm.exposedToolNames).toContain("workspace_verify_project");
+  });
+
   it("does not re-expose removed chat legacy frontdoors during recovery", async () => {
     const first = await prepareControllerTools({
       ...baseCtx(),
@@ -266,7 +278,7 @@ describe("prepareControllerTools — monotonic router surface", () => {
       ...baseCtx(),
       query: "files were written; the done gates need workspace_verify_project evidence",
       sessionExposedToolNames: withWrite.exposedToolNames,
-      rerankReason: CODE_VERIFIER_REFRESH_REASON
+      rerankReason: "narrated_missing"
     });
     expect(afterVerify.exposedToolNames).toContain("workspace_replace");
     for (const name of withWrite.exposedToolNames) {

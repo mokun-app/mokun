@@ -339,7 +339,6 @@ function createTurnContext(
     turnStart: 0,
     taskBudgetObservedThisTurn: false,
     lastProviderUsage: undefined,
-    verifierSurfaceEnsured: false,
     toolSpecs: undefined,
     selectedModel: "",
     modelProfile: resolveModelRuntimeProfile(""),

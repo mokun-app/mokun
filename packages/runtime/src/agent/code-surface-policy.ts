@@ -189,27 +189,3 @@ export interface CodeSurfacePinSets {
    */
   runtimePins: string[];
 }
-
-/**
- * Refresh reason for the post-first-write verifier invariant refresh
- * (`execute-tools-post-batch.ts`). Every non-initial reason is demand-driven in
- * `prepareControllerTools`; the `narrated_missing` prefix files it with the
- * other surface-miss recoveries in traces and the live-eval plane matcher.
- */
-export const CODE_VERIFIER_REFRESH_REASON = "narrated_missing_verifier";
-
-/**
- * Canonical verifier frontdoors the refresh query names. Demand-driven refresh
- * pins every capability-pool tool NAMED in the query; legacy check names stay
- * executable for auto-verify/evidence but are not refresh targets.
- */
-export const CODE_VERIFIER_REFRESH_TOOLS = [
-  "workspace_verify_project",
-  "workspace_browser_verify"
-] as const;
-
-/** Context text for the verifier refresh, so the reranker still sees why it happened. */
-export function codeVerifierRefreshQuery(reason?: string): string {
-  const names = CODE_VERIFIER_REFRESH_TOOLS.join(" ");
-  return reason?.trim() ? `${reason.trim()}\n${names}` : names;
-}

@@ -9,7 +9,6 @@ import {
 } from "./harness-check-plan.js";
 import {
   CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS,
-  CODE_VERIFIER_REFRESH_TOOLS,
   CODE_VERIFY_PIN_TOOLS
 } from "./code-surface-policy.js";
 import type { VerificationSniff } from "./verification-router.js";
@@ -379,15 +378,11 @@ describe("WRITE_GATED_AUTO_CHECKS", () => {
 });
 
 describe("WRITE_GATED_VERIFIER_WIRE_TOOLS", () => {
-  /**
-   * Internal auto-check ids are not wire tools. The post-write surface
-   * invariant probes this list; probing the check ids (legacy frontdoors
-   * excluded from the code wire) made every writing submit refresh the tools.
-   */
-  it("names only tools offered on the code wire, and the refresh query can load them", () => {
+  /** Internal auto-check ids are not wire tools; this list is. */
+  it("names only tools offered on the code wire, and the code surface cold-pins them", () => {
     for (const name of WRITE_GATED_VERIFIER_WIRE_TOOLS) {
       expect(CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS.has(name), name).toBe(false);
-      expect(CODE_VERIFIER_REFRESH_TOOLS as readonly string[]).toContain(name);
+      expect(CODE_VERIFY_PIN_TOOLS as readonly string[]).toContain(name);
       expect(WRITE_GATED_AUTO_CHECKS).toContain(name);
     }
   });

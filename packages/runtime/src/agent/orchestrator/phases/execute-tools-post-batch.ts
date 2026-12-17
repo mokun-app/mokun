@@ -41,11 +41,6 @@ import { completeAbortedTurn } from "./abort-summary.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import type { ToolResultProvenance } from "../../provenance/types.js";
 import {
-  CODE_VERIFIER_REFRESH_REASON,
-  codeVerifierRefreshQuery
-} from "../../code-surface-policy.js";
-import { WRITE_GATED_VERIFIER_WIRE_TOOLS } from "../../harness-check-plan.js";
-import {
   completeTurn,
   continueAfterProgress,
   retryAfterRecovery,
@@ -62,63 +57,6 @@ type ExecutedToolResultRow = {
   modelContent: string;
   provenance: ToolResultProvenance;
 };
-
-/**
- * Put a verifier on the wire the moment the run first writes.
- *
- * The code surface cold-pins the whole verify family; this refresh is the
- * invariant check for a surface that still lacks one (a pin keyed on writes is
- * computed before the first write, so it only takes effect on the *next*
- * submit), which would arm the done gates with no verifier on the wire.
- *
- * The first write is the event that arms `shouldEnforceFinalQaGate`, so it is
- * also the right moment to make the evidence obtainable. One refresh per submit,
- * on the same route `narrated_missing` uses — the re-prefill this costs is the
- * one AGENTS.md explicitly sanctions for a real capability gap.
- *
- * The probe asks about the model-facing FRONTDOOR that produces evidence for
- * every write-gated check (`WRITE_GATED_VERIFIER_WIRE_TOOLS`), never about the
- * internal auto-check ids (`WRITE_GATED_AUTO_CHECKS`). Those ids are legacy
- * frontdoors excluded from the code wire, so probing them made every writing
- * code submit spend a refresh slot and log a false `verifier_surface` warning.
- */
-async function ensureVerifierReachableAfterFirstWrite(
-  host: Pick<OrchestratorHost, "maybeRefreshToolsForContext" | "registry" | "traceRecorder"> &
-    SubmitInputHost<"traceSubmitId">,
-  tctx: TurnContext
-): Promise<void> {
-  if (tctx.loopCtx.responseMode !== "code") return;
-  if (tctx.verifierSurfaceEnsured) return;
-  if (tctx.loopCtx.filesModifiedThisSession.size === 0) return;
-  tctx.verifierSurfaceEnsured = true;
-  const missing = WRITE_GATED_VERIFIER_WIRE_TOOLS.filter((name) => !host.registry.has(name));
-  if (missing.length === 0) return;
-  const refreshed = await host.maybeRefreshToolsForContext(
-    CODE_VERIFIER_REFRESH_REASON,
-    codeVerifierRefreshQuery(
-      `files were written; the done gates will require evidence from ${missing.join(", ")}`
-    )
-  );
-  // The refresh can be refused (rerank budget spent, no refresh host), and the
-  // run then reaches the final milestone with the verifiers still absent. The
-  // gates stay silent, so leave an explanation in the trace.
-  if (!refreshed) {
-    // This is an internal capability assertion/telemetry event. Missing
-    // verifiers after a refused refresh is not a model-facing guard: the
-    // final QA owner decides whether completion can proceed.
-    host.traceRecorder?.record({
-      type: "policy_decision",
-      submitId: host.submitInput.traceSubmitId,
-      callId: "verifier-surface",
-      toolName: missing[0] ?? "workspace_verify_project",
-      layer: "snapshot",
-      decision: "warn",
-      artifactId: "verifier_surface",
-      subject: missing.join(", "),
-      reason: "write-gated verifiers are missing and the surface refresh was refused"
-    });
-  }
-}
 
 type RefundFailingBatchesHost = Pick<OrchestratorHost, "resetSubmitRecoveryBudget">;
 
@@ -376,8 +314,7 @@ async function resolvePostBatchAction(
 
 export type PostToolBatchHost = ApplyPostEffectsHost &
   ResolvePostActionHost &
-  RefundFailingBatchesHost &
-  Parameters<typeof ensureVerifierReachableAfterFirstWrite>[0];
+  RefundFailingBatchesHost;
 
 /**
  * Runs `applyRegularToolPostEffects`, and then — only when nothing above asked to
@@ -394,8 +331,6 @@ export async function runPostToolBatchEffects(
   compactedResults: CompactedToolResultRow[],
   content: string
 ): Promise<PostToolBatchOutcome> {
-  await ensureVerifierReachableAfterFirstWrite(host, tctx);
-
   refundFailingBatchesOnProgress(host, regularCalls, results);
   const postAction = await applyPostEffects(host, tctx, regularCalls, results, compactedResults);
   return resolvePostBatchAction(host, tctx, regularCalls, spawnCalls, results, content, postAction);

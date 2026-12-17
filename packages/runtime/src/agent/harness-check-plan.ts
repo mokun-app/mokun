@@ -146,9 +146,8 @@ export const WRITE_GATED_AUTO_CHECKS: readonly HarnessAutoCheckName[] = [
  * the verify frontdoor that produces evidence for every
  * {@link WRITE_GATED_AUTO_CHECKS} id (its `checks` selection covers the static
  * scans). The ids above are INTERNAL auto-check names — several are legacy
- * frontdoors deliberately excluded from the code wire — so a surface invariant
- * must probe this list, never the check-id list (probing the ids made every
- * writing code submit spend a refresh slot on a false "missing verifier").
+ * frontdoors deliberately excluded from the code wire — so a surface check
+ * must use this list, never the check-id list.
  */
 export const WRITE_GATED_VERIFIER_WIRE_TOOLS = ["workspace_verify_project"] as const;
 

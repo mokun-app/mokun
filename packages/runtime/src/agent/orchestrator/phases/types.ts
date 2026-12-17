@@ -357,8 +357,6 @@ export interface TurnContext {
   taskBudgetObservedThisTurn: boolean;
   /** Host-reported usage for this turn only — never guessed from stream deltas. */
   lastProviderUsage: import("../usage-ledger.js").ProviderUsageReport | undefined;
-  /** One verifier-surface refresh per submit, after the first write. */
-  verifierSurfaceEnsured: boolean;
   toolSpecs: ProviderToolDefinition[] | undefined;
   selectedModel: string;
   modelProfile: ModelRuntimeProfile;

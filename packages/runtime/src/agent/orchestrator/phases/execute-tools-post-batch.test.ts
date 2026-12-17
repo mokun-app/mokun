@@ -58,7 +58,6 @@ function fixture(registryNames: string[] = ["workspace_verify_project"]) {
     abortSignal: new AbortController().signal,
     contextBudget: 0,
     selectedModel: "test-model",
-    verifierSurfaceEnsured: false,
     runBlocked: false,
     traceOutcome: "completed"
   } as unknown as TurnContext;
@@ -111,21 +110,6 @@ describe("runPostToolBatchEffects", () => {
       ceiling
     });
     expect(recordRecovery).toHaveBeenCalledWith(expect.anything(), 8, ceiling);
-  });
-
-  it("does not refresh the surface for internal check ids once the verify frontdoor is on the wire", async () => {
-    const f = fixture(["workspace_verify_project", "workspace_replace"]);
-    f.loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_replace");
-    await runPostToolBatchEffects(
-      f.host,
-      f.tctx,
-      [call("r1", "workspace_replace")],
-      [],
-      [],
-      [],
-      ""
-    );
-    expect(f.maybeRefreshToolsForContext).not.toHaveBeenCalled();
   });
 
   it("answers same-batch spawn_subagent calls before a post-batch stop", async () => {

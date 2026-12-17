@@ -7,9 +7,6 @@ import {
   CODE_MODE_NON_CODING_EXCLUSIONS,
   CODE_PLANNING_TOOLS,
   CODE_VERIFY_PIN_TOOLS,
-  CODE_VERIFIER_REFRESH_REASON,
-  CODE_VERIFIER_REFRESH_TOOLS,
-  codeVerifierRefreshQuery,
   resolveCodeMicroCorePins,
   resolveFullCodeSurfacePins
 } from "./code-surface-policy.js";
@@ -75,17 +72,6 @@ describe("code-surface-policy", () => {
       expect(CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS.has(name)).toBe(true);
     }
     expect(CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS.has("shell_task")).toBe(false);
-  });
-
-  it("keeps the verifier refresh on the narrated_missing route and names cold-pinned frontdoors", () => {
-    expect(CODE_VERIFIER_REFRESH_REASON).toMatch(/^narrated_missing/);
-    const pinned = new Set(resolveFullCodeSurfacePins().verifyPins);
-    const query = codeVerifierRefreshQuery("files were written");
-    expect(query.startsWith("files were written\n")).toBe(true);
-    for (const name of CODE_VERIFIER_REFRESH_TOOLS) {
-      expect(pinned.has(name), `${name} must be cold-pinned`).toBe(true);
-      expect(query).toContain(name);
-    }
   });
 
   it("has no query-intent pin helpers left (the pool is not routed by phrasing)", () => {
