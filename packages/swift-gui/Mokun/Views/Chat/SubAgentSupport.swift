@@ -98,12 +98,6 @@ func parseSubAgentContent(_ text: String) -> (name: String, content: String)? {
     return (name, String(text[contentStart...]).trimmingCharacters(in: .whitespacesAndNewlines))
 }
 
-func subAgentDisplayTitle(_ agent: SubAgentInfo) -> String {
-    let name = agent.name.trimmingCharacters(in: .whitespacesAndNewlines)
-    if !name.isEmpty { return name }
-    return subAgentTypeLabel(agent.type) ?? String(localized: "Sub-agent")
-}
-
 func subAgentStatusLabel(_ status: String) -> String {
     switch status {
     case "running": return String(localized: "Running")

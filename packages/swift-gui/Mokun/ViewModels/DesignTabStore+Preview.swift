@@ -175,12 +175,6 @@ extension DesignTabStore {
         selectPage(variant.id)
     }
 
-    func selectUnit(_ id: String) {
-        guard let unit = units.first(where: { $0.id == id }) else { return }
-        let newest = unit.pages.max { $0.modifiedAt < $1.modifiedAt } ?? unit.pages.first
-        if let newest { selectPage(newest.id) }
-    }
-
     /// "New version ready — View": show it and follow the newest again.
     func viewNewVersion() {
         guard let id = newVersionPageId else { return }

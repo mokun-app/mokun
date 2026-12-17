@@ -293,13 +293,3 @@ extension String {
         return trimmed.isEmpty ? nil : trimmed
     }
 }
-
-extension Array where Element == String {
-    func shellQuoted() -> String {
-        map { value in
-            "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
-        }
-        .joined(separator: " ")
-    }
-}
-

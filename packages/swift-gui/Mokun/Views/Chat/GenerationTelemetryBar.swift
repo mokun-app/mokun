@@ -291,31 +291,3 @@ struct LiveActivityPulseRow: View {
         )
     }
 }
-
-struct TypewriterPhrase: View {
-    let text: String
-    var revealDuration: TimeInterval = 1.15
-    @State private var visible = 0
-    @State private var task: Task<Void, Never>?
-
-    var body: some View {
-        Text(String(text.prefix(visible)))
-            .onAppear { fire(text) }
-            .onChange(of: text) { _, new in fire(new) }
-            .onDisappear { task?.cancel() }
-    }
-
-    private func fire(_ str: String) {
-        task?.cancel()
-        visible = 0
-        guard !str.isEmpty else { return }
-        task = Task {
-            let ms = max(18, Int((revealDuration * 1000) / Double(max(str.count, 1))))
-            for i in 1...str.count {
-                try? await Task.sleep(for: .milliseconds(ms))
-                if Task.isCancelled { return }
-                visible = i
-            }
-        }
-    }
-}

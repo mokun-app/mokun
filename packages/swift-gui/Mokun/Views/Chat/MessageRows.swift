@@ -311,10 +311,3 @@ struct TurnActivityEllipsis: View {
         .frame(width: size, height: size)
     }
 }
-
-struct TypingDotsView: View {
-    var body: some View {
-        // Legacy alias — rail + status lines use TurnActivityEllipsis directly.
-        TurnActivityEllipsis(size: TurnActivityMetrics.iconSize)
-    }
-}

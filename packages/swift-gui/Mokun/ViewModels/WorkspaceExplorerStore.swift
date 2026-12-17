@@ -261,15 +261,6 @@ final class WorkspaceExplorerStore {
         setDecorations(ExplorerDecorations.chat(changes))
     }
 
-    // MARK: - Git
-
-    func reloadGitStatus() async {
-        guard profile.usesGit, let root = workspaceRoot else { return }
-        let git = await WorkspaceGitStatusLoader.load(workspaceRoot: root)
-        guard workspaceRoot == root else { return }
-        setDecorations(ExplorerDecorations.git(git))
-    }
-
     // MARK: - Quick filter
 
     func updateFilter(_ query: String) {

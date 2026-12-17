@@ -56,25 +56,6 @@ func parseWorkspaceFiles(from summary: String) -> [FileSuggestion] {
 
 // MARK: - Fuzzy Match
 
-/// Simple fuzzy match: all characters of the query appear in order in the target.
-func fuzzyMatch(query: String, target: String) -> Bool {
-    guard !query.isEmpty else { return true }
-    let q = query.lowercased()
-    let t = target.lowercased()
-
-    var qi = q.startIndex
-    var ti = t.startIndex
-
-    while qi < q.endIndex && ti < t.endIndex {
-        if q[qi] == t[ti] {
-            qi = q.index(after: qi)
-        }
-        ti = t.index(after: ti)
-    }
-
-    return qi == q.endIndex
-}
-
 /// Score a fuzzy match — lower is better. Returns nil if no match.
 func fuzzyScore(query: String, target: String) -> Int? {
     guard !query.isEmpty else { return 0 }

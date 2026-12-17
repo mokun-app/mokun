@@ -16,7 +16,6 @@ final class ProvidersViewModel {
     var testResult: TestConnectionResult?
     var availableModels: [String] = []
     var isLoadingModels = false
-    var isRecheckingCatalog = false
     var errorMessage: String?
     /// All models (every provider's checked ones) instead of one provider's detail.
     var showsAllModels = false
@@ -36,7 +35,6 @@ final class ProvidersViewModel {
     @ObservationIgnored let saves = SerialTaskQueue()
     @ObservationIgnored private let testSlot = LatestTaskSlot()
     @ObservationIgnored private let modelsSlot = LatestTaskSlot()
-    @ObservationIgnored private let recheckSlot = LatestTaskSlot()
 
     var liveProviderId: String { settings?.liveProviderId ?? "" }
 
@@ -54,13 +52,11 @@ final class ProvidersViewModel {
         saves.cancelAll()
         testSlot.cancel()
         modelsSlot.cancel()
-        recheckSlot.cancel()
         chatgptPlan.stopPolling()
         pendingSaves = 0
         isLoading = false
         isTesting = false
         isLoadingModels = false
-        isRecheckingCatalog = false
     }
 
     func loadSettings(apiService: MokunAPIService) {
@@ -267,30 +263,6 @@ final class ProvidersViewModel {
         }
     }
 
-    /// Explicit re-check of one provider's model list (the runtime bypasses its
-    /// retry backoff for it). The banner reads the outcome from `providerCatalogStatus`.
-    func recheckCatalog(provider: String, apiService: MokunAPIService) {
-        isRecheckingCatalog = true
-        recheckSlot.start({ [weak self] isCurrent in
-            await self?.performRecheckCatalog(provider: provider, apiService: apiService, isCurrent: isCurrent)
-        }, finally: { [weak self] in self?.isRecheckingCatalog = false })
-    }
-
-    private func performRecheckCatalog(
-        provider: String,
-        apiService: MokunAPIService,
-        isCurrent: @MainActor () -> Bool
-    ) async {
-        do {
-            let models = try await apiService.getModelsForProvider(provider)
-            guard isCurrent() else { return }
-            if provider == editingProviderId, !models.isEmpty { availableModels = models }
-        } catch {
-            guard isCurrent() else { return }
-            if provider == editingProviderId { errorMessage = error.localizedDescription }
-        }
-    }
-
     /// Onboarding "Save": the edited provider's catalog entries become exactly
     /// `chosen` (overrides of kept ones stay), written and awaited. With
     /// `makeLive` the first chosen model also becomes the live one. Returns
@@ -356,11 +328,6 @@ final class ProvidersViewModel {
         guard let current = settings else { return }
         settings = current.removingEnabledModel(provider: entry.provider, model: entry.model)
         saveSettings(apiService: apiService)
-    }
-
-    /// The checked entry of `model` under the provider being edited, with its overrides.
-    func enabledEntry(_ model: String) -> EnabledProviderModel? {
-        settings?.enabledModels.first { $0.provider == editingProviderId && $0.model == model }
     }
 
     func setModelOverrides(

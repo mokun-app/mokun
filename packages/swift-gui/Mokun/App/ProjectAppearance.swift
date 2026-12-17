@@ -245,24 +245,3 @@ struct ProjectIconBadge: View {
         .frame(width: size, height: size)
     }
 }
-
-extension ProjectAppearance {
-    /// Rasterize a project badge into a non-template `NSImage`. SwiftUI `Menu`/
-    /// `MenuBarExtra` render icons as template images and strip `.foregroundStyle`
-    /// color, so colored menu icons must be pre-baked with `isTemplate = false`.
-    @MainActor
-    static func badgeImage(iconId: String?, colorId: String?, size: CGFloat = 16) -> NSImage? {
-        let badge = ProjectIconBadge(
-            iconId: iconId,
-            colorId: colorId,
-            size: size,
-            glyphSize: size * 0.66,
-            emphasized: true
-        )
-        let renderer = ImageRenderer(content: badge)
-        renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
-        guard let image = renderer.nsImage else { return nil }
-        image.isTemplate = false
-        return image
-    }
-}

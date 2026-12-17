@@ -512,10 +512,6 @@ extension RuntimeManager {
         let nodeModulesPath = FileManager.default.fileExists(atPath: nodeModules) ? nodeModules : nil
         return RuntimeBundle(entry: found, root: rootURL.path, nodeModulesPath: nodeModulesPath, buildHash: nil)
     }
-
-    func findRuntimeEntry() -> String? {
-        findRuntimeBundle()?.entry
-    }
 }
 
 

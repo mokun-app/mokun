@@ -110,9 +110,6 @@ final class OpenInDesignFlow {
             return nil
         }
     }
-
-    /// The design a failed try for the same source found.
-    func clearExisting() { existing = nil }
 }
 
 extension ChatProjectStore {

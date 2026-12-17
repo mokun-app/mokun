@@ -39,11 +39,6 @@ enum MokunSymbol {
     static func usesMcpLogomark(_ name: String) -> Bool {
         name == mcp
     }
-
-    /// Legacy name kept so call sites that checked the asset catalog still compile.
-    static func usesAssetCatalog(_ name: String) -> Bool {
-        usesMcpLogomark(name)
-    }
 }
 
 /// Official MCP connector mark as stroked paths.

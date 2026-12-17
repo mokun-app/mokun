@@ -316,10 +316,6 @@ final class ChatTimelineViewModel {
         )
     }
 
-    func clearSettlingReveal() {
-        settlingReveal = nil
-    }
-
     func clearSettlingIfMatches(_ assistantMessageId: String) {
         if settlingReveal?.assistantMessageId == assistantMessageId {
             settlingReveal = nil

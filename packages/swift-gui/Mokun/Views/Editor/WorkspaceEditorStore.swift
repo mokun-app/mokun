@@ -223,10 +223,6 @@ final class WorkspaceEditorStore {
         activeTabId = visible[next].id
     }
 
-    func closePanelIfEmpty() {
-        if visibleTabs.isEmpty { isPanelVisible = false }
-    }
-
     // MARK: - Editing
 
     func updateContent(for id: String, content: String) {

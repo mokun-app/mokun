@@ -33,11 +33,6 @@ final class AppShellViewModel {
         }
     }
 
-    func reportUnresolvedPermission(apiService: MokunAPIService, appState: MokunAppState) {
-        appState.showToast(String(localized: "That approval no longer applied — showing the current request."), isError: true)
-        refreshState(apiService: apiService)
-    }
-
     func resolvePermission(
         allowed: Bool,
         toolCallId: String,
@@ -62,43 +57,6 @@ final class AppShellViewModel {
                     allowed
                         ? String(localized: "Could not allow permission — \(reason)")
                         : String(localized: "Could not deny permission — \(reason)"),
-                    isError: true
-                )
-            }
-        }
-    }
-
-    func resolveAllowAlways(
-        prefixes: [String],
-        toolCallId: String,
-        apiService: MokunAPIService,
-        appState: MokunAppState,
-        onUnresolved: @escaping () -> Void
-    ) {
-        permissionQueue.enqueue {
-            do {
-                let saved = try await apiService.addAllowedCommands(prefixes)
-                let ok = try await apiService.resolvePermission(
-                    allowed: true,
-                    toolCallId: toolCallId
-                )
-                guard !Task.isCancelled else { return }
-                if !ok {
-                    onUnresolved()
-                } else if !saved {
-                    appState.showToast(
-                        String(localized: "Could not save allow-always rules — allowed this command once."),
-                        isError: true
-                    )
-                }
-            } catch {
-                guard !Task.isCancelled else { return }
-                _ = try? await apiService.resolvePermission(
-                    allowed: false,
-                    toolCallId: toolCallId
-                )
-                appState.showToast(
-                    String(localized: "Permission update failed — \(error.localizedDescription)"),
                     isError: true
                 )
             }

@@ -255,10 +255,6 @@ struct SubAgentStatusGlyph: View {
 
 // MARK: - Helpers
 
-func subAgentRailLabel(for message: StoreMessage) -> String {
-    parseSubAgentRailStep(message.text).label
-}
-
 func parseSubAgentRailStep(_ text: String) -> (label: String, toolName: String?) {
     let body: String
     if let (_, content) = parseSubAgentContent(text) {

@@ -231,14 +231,6 @@ enum MokunTheme {
         .custom(palatinoFaceName(for: weight), size: size)
     }
 
-    static func readingFont(_ size: CGFloat) -> Font {
-        proseFont(size)
-    }
-
-    static func readingItalicFont(_ size: CGFloat) -> Font {
-        .custom("Palatino-Italic", size: size)
-    }
-
     static func serifNSFont(size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
         let name = palatinoFaceName(forNSWeight: weight)
         return NSFont(name: name, size: size)
@@ -248,10 +240,6 @@ enum MokunTheme {
                 guard let descriptor = base.fontDescriptor.withDesign(.serif) else { return base }
                 return NSFont(descriptor: descriptor, size: size) ?? base
             }()
-    }
-
-    static func readingNSFont(size: CGFloat) -> NSFont {
-        serifNSFont(size: size)
     }
 
     private static let palatinoBold = "Palatino-Bold"

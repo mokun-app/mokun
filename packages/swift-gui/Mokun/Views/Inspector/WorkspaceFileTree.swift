@@ -7,22 +7,19 @@ struct WorkspaceFileNode: Identifiable, Hashable {
     let relativePath: String
     let isDirectory: Bool
     var children: [WorkspaceFileNode]?
-    var childrenLoaded: Bool
 
     init(
         id: String,
         name: String,
         relativePath: String,
         isDirectory: Bool,
-        children: [WorkspaceFileNode]? = nil,
-        childrenLoaded: Bool = false
+        children: [WorkspaceFileNode]? = nil
     ) {
         self.id = id
         self.name = name
         self.relativePath = relativePath
         self.isDirectory = isDirectory
         self.children = children
-        self.childrenLoaded = childrenLoaded
     }
 }
 
@@ -59,8 +56,7 @@ enum WorkspaceFileTreeBuilder {
                     name: name,
                     relativePath: childRel,
                     isDirectory: isDirectory,
-                    children: isDirectory ? [] : nil,
-                    childrenLoaded: !isDirectory
+                    children: isDirectory ? [] : nil
                 )
             }
             .sorted { lhs, rhs in
@@ -71,15 +67,6 @@ enum WorkspaceFileTreeBuilder {
 
     /// Never shown: git internals (the Changes tab owns git) and Finder litter.
     static let hiddenEntryNames: Set<String> = [".git", ".DS_Store"]
-
-    static func loadChildren(workspaceRoot: String, for node: WorkspaceFileNode) -> WorkspaceFileNode {
-        guard node.isDirectory else { return node }
-        let children = listImmediateChildren(workspaceRoot: workspaceRoot, relativePath: node.relativePath)
-        var updated = node
-        updated.children = children
-        updated.childrenLoaded = true
-        return updated
-    }
 
     static func rootNode(workspaceRoot: String) -> WorkspaceFileNode? {
         let url = URL(fileURLWithPath: workspaceRoot, isDirectory: true)
@@ -93,8 +80,7 @@ enum WorkspaceFileTreeBuilder {
             name: url.lastPathComponent,
             relativePath: "",
             isDirectory: true,
-            children: children,
-            childrenLoaded: true
+            children: children
         )
     }
 

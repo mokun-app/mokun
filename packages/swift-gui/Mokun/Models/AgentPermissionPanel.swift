@@ -52,18 +52,3 @@ struct AgentDryRunResult: Equatable {
         neededGrants.filter { rule in !grants.contains(rule) }
     }
 }
-
-enum AgentGrantSuggestionText {
-    /// "Allow reading any website?" / "Allow reading <folder>?" from the runtime's words for the rule.
-    static func title(_ suggestion: AgentGrantSuggestion, item: AgentGrantsDescription.Item?) -> String {
-        if suggestion.basis == "domains" {
-            if item?.family == "browser" { return String(localized: "Allow using the browser on any website?") }
-            return String(localized: "Allow reading any website?")
-        }
-        if let subject = item?.subject, !subject.isEmpty {
-            let folder = AgentTriggerFormat.folderName(subject)
-            return String(localized: "Allow reading \(folder)?")
-        }
-        return String(localized: "Allow \(item?.label ?? suggestion.rule)?")
-    }
-}

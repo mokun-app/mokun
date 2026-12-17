@@ -494,13 +494,6 @@ func resolveChatGenerationStatus(
     return .hidden
 }
 
-func waitingProviderStatusLabel(promptProgress: Double?) -> String {
-    if let progress = promptProgress, progress >= 0, progress < 1 {
-        return String(localized: "Prefill \(min(99, Int(progress * 100)))%")
-    }
-    return String(localized: "Waiting for provider…")
-}
-
 func liveWorkActivityPulseStatus(for state: AgentState, mode: MokunSurfaceMode) -> ChatGenerationStatusKind? {
     guard state.generating else { return nil }
     let status = resolveChatGenerationStatus(

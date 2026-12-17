@@ -344,15 +344,6 @@ extension SettingsRow where Control == EmptyView {
     }
 }
 
-@MainActor
-func settingsRowLabel(
-    _ label: String,
-    infoTitle: String? = nil,
-    infoSections: [(title: String, body: String)] = []
-) -> some View {
-    SettingsRowText(title: label, infoTitle: infoTitle, infoSections: infoSections)
-}
-
 /// A switch row with an optional plain-language description — "should Mokun
 /// do X?". `isEnabled: false` keeps it visible with a lock (GUI rule P4).
 struct SettingsToggleRow: View {

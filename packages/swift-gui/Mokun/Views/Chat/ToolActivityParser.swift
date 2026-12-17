@@ -377,16 +377,6 @@ private func hostLabel(from value: String) -> String? {
     return nil
 }
 
-private func compactTarget(_ value: String, fallback: String = "") -> String {
-    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return fallback }
-    if let host = hostLabel(from: trimmed) { return host }
-    if trimmed.count > 90 {
-        return String(trimmed.prefix(42)) + "…" + String(trimmed.suffix(28))
-    }
-    return trimmed
-}
-
 
 private func toolActivityKey(for message: StoreMessage) -> String {
     if let key = toolCallKey(for: message) { return key }

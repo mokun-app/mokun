@@ -206,11 +206,6 @@ extension MokunAPIService {
 
     // MARK: - Settings (shared by SettingsView + ProvidersView)
 
-    @MainActor
-    func setCachedSettings(_ settings: AppSettings) {
-        cachedSettings = settings
-    }
-
     /// The panels share these caches, but a chat project's effective settings (its own
     /// project-scoped keys) never enter `cachedSettings`: an app-wide editor saves that
     /// whole object without a root, which would store one project's values for every project.
