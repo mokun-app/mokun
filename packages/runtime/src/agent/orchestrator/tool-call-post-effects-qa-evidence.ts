@@ -26,7 +26,6 @@ import {
 import { dynamicEvidenceScope, RECOVERY_EVIDENCE_SCOPE } from "./recovery-evidence-scope.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { hashEvidenceSubjects, hashEvidenceValue } from "../evidence/evidence-ledger.js";
-import { noteModelFactCheckRecords } from "./phases/finalize-turn-recovery-obligations.js";
 
 /** Record QA marks, evidence, shell-touched paths, and skill-build recovery state. */
 export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Promise<void> {
@@ -68,7 +67,7 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
     await markPathsAfterWrites(workspaceRoot, [...new Set(shellTouchedPaths)]);
   }
 
-  const verificationRecords = await recordVerificationEvidence({
+  await recordVerificationEvidence({
     ledger: loopCtx.evidenceLedger,
     workspaceRoot,
     subjects: [...loopCtx.filesModifiedThisSession.keys()],
@@ -82,7 +81,6 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
     ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
     ...(ctx.parentId ? { parentId: ctx.parentId } : {})
   });
-  noteModelFactCheckRecords(loopCtx.qaGateState, verificationRecords, loopCtx.writeEpoch());
   for (const result of results) {
     const failingTests = result.structuredEvidence?.failingTests;
     if (!failingTests?.length) continue;

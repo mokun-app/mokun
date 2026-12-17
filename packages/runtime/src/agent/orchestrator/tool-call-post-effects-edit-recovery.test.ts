@@ -71,13 +71,10 @@ describe("trackWorkspaceReadEffects read booking", () => {
 
   it("books exactly the files of a list that were opened", () => {
     const loopCtx = new LoopTurnContext();
-    run(
-      loopCtx,
-      "workspace_read",
-      { paths: ["src/a.ts", "src/gone.ts", "src/b.ts"] },
-      "ok",
-      ["src/a.ts", "src/b.ts"]
-    );
+    run(loopCtx, "workspace_read", { paths: ["src/a.ts", "src/gone.ts", "src/b.ts"] }, "ok", [
+      "src/a.ts",
+      "src/b.ts"
+    ]);
     expect([...loopCtx.filesReadThisSession]).toEqual(["src/a.ts", "src/b.ts"]);
     expect(loopCtx.pathReadWindows.has("src/gone.ts")).toBe(false);
     expect(loopCtx.pathReadWindows.has("src/a.ts")).toBe(true);
@@ -163,7 +160,11 @@ describe("stale-write guard obligation", () => {
     expect(loopCtx.qaGateState.anchorRecoveryRequired).toBe(true);
     expect(loopCtx.qaGateState.anchorRecoveryPath).toBe("src/app.ts");
     expect(
-      collectRecoveryObligationBlockers(loopCtx.qaGateState, loopCtx.writeEpoch())
+      collectRecoveryObligationBlockers(
+        loopCtx.qaGateState,
+        loopCtx.evidenceLedger,
+        loopCtx.writeEpoch()
+      )
     ).toHaveLength(1);
   });
 
@@ -179,9 +180,13 @@ describe("stale-write guard obligation", () => {
     expect(loopCtx.qaGateState.anchorRecoveryPath).toBeUndefined();
     expect(loopCtx.activeRecoveryMode).toBeNull();
     expect(sink.retireRunControl).toHaveBeenCalledWith("write-recovery");
-    expect(collectRecoveryObligationBlockers(loopCtx.qaGateState, loopCtx.writeEpoch())).toEqual(
-      []
-    );
+    expect(
+      collectRecoveryObligationBlockers(
+        loopCtx.qaGateState,
+        loopCtx.evidenceLedger,
+        loopCtx.writeEpoch()
+      )
+    ).toEqual([]);
   });
 
   it("keeps the obligation open when a different path is read", async () => {
@@ -195,7 +200,11 @@ describe("stale-write guard obligation", () => {
     expect(loopCtx.qaGateState.anchorRecoveryPath).toBe("src/app.ts");
     expect(sink.retireRunControl).not.toHaveBeenCalled();
     expect(
-      collectRecoveryObligationBlockers(loopCtx.qaGateState, loopCtx.writeEpoch())
+      collectRecoveryObligationBlockers(
+        loopCtx.qaGateState,
+        loopCtx.evidenceLedger,
+        loopCtx.writeEpoch()
+      )
     ).toHaveLength(1);
   });
 });

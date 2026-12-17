@@ -199,6 +199,34 @@ export async function recordVerificationEvidence(options: {
     });
 }
 
+/**
+ * The checks the model asked for that are still red on the tree it ran them
+ * on: failed in this run at the current write epoch and not answered since by a
+ * run of the same check on the same page or URL that did anything but fail.
+ * Newest red per check and target; the caller decides which checks count.
+ */
+export function openFailedChecks(
+  ledger: EvidenceLedger,
+  writeEpoch: number,
+  countsAsFactCheck: (checkId: string) => boolean
+): EvidenceRecord[] {
+  const records = ledger.all();
+  return records.filter((record, index) => {
+    const { call } = record;
+    if (!call || record.outcome !== "fail" || call.writeEpoch !== writeEpoch) return false;
+    if (!countsAsFactCheck(record.checkId)) return false;
+    return !records
+      .slice(index + 1)
+      .some(
+        (later) =>
+          later.call !== undefined &&
+          later.call.target === call.target &&
+          later.checkId === record.checkId &&
+          later.outcome !== "unknown"
+      );
+  });
+}
+
 interface FreshVerificationOptions {
   ledger: EvidenceLedger;
   workspaceRoot: string;

@@ -164,11 +164,6 @@ export interface QaGateState {
   skillBuildRecoverySummary?: string;
   /** `skillScriptKey` of the script that opened the obligation; only it can clear it. */
   skillBuildRecoveryScript?: string;
-  /**
-   * A fact check the model ran itself came back red. Open while the tree is
-   * unchanged since (`writeEpoch`) and no later run of the same check passed.
-   */
-  failedFactCheck?: { checkId: string; summary: string; writeEpoch: number };
 }
 
 export function createQaGateState(): QaGateState {

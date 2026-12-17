@@ -1,6 +1,7 @@
 import { formatVerificationFixRequirement, type QaGateState } from "../../qa-gate.js";
 import { checkBlocksDone } from "../../harness-check-plan.js";
-import type { EvidenceRecord } from "../../evidence/types.js";
+import type { EvidenceLedger } from "../../evidence/evidence-ledger.js";
+import { openFailedChecks } from "../../evidence/verification-evidence.js";
 import { fingerprintBlockerTexts } from "../../verification-enablement.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
@@ -28,7 +29,11 @@ export function runRecoveryObligationGate(
   const { loopCtx } = tctx;
   if (host.finalQaGateMode === "off") return null;
 
-  const blockers = collectRecoveryObligationBlockers(loopCtx.qaGateState, loopCtx.writeEpoch());
+  const blockers = collectRecoveryObligationBlockers(
+    loopCtx.qaGateState,
+    loopCtx.evidenceLedger,
+    loopCtx.writeEpoch()
+  );
   if (blockers.length === 0) return null;
 
   const evidence = blockers.join("\n\n");
@@ -53,7 +58,11 @@ export function runRecoveryObligationGate(
     {
       oneShot: true,
       isResolved: () =>
-        collectRecoveryObligationBlockers(loopCtx.qaGateState, loopCtx.writeEpoch()).length === 0
+        collectRecoveryObligationBlockers(
+          loopCtx.qaGateState,
+          loopCtx.evidenceLedger,
+          loopCtx.writeEpoch()
+        ).length === 0
     }
   );
   discardCurrentAssistantTurn("recovery_obligation_open");
@@ -69,6 +78,7 @@ export function runRecoveryObligationGate(
  */
 export function collectRecoveryObligationBlockers(
   state: QaGateState,
+  ledger: EvidenceLedger,
   currentWriteEpoch: number
 ): string[] {
   const blockers: string[] = [];
@@ -97,8 +107,7 @@ export function collectRecoveryObligationBlockers(
       )
     );
   }
-  const failed = state.failedFactCheck;
-  if (failed && failed.writeEpoch === currentWriteEpoch) {
+  for (const failed of openFailedChecks(ledger, currentWriteEpoch, countsAsFactCheck)) {
     blockers.push(
       formatVerificationFixRequirement(
         "FAILED CHECK",
@@ -114,24 +123,12 @@ export function collectRecoveryObligationBlockers(
 }
 
 /**
- * Opens or clears `failedFactCheck` from the verification records of one tool
- * batch, in call order. A browser verify asserts what the model chose to
- * check; the other checks that count are the tree facts that hold Done anyway
- * (`checkBlocksDone`) — quality, perf, contract and harness-authored
- * behavioral checks stay heuristics. A skip (infrastructure, verify-loop cap) or a partial
- * (pre-existing failures) of the open check clears it like a pass.
+ * A browser verify asserts what the model chose to check; the other checks that
+ * count are the tree facts that hold Done anyway (`checkBlocksDone`) — quality,
+ * perf, contract and harness-authored behavioral checks stay heuristics. A skip
+ * (infrastructure, verify-loop cap) or a partial (pre-existing failures) of the
+ * same check on the same target answers a red run like a pass.
  */
-export function noteModelFactCheckRecords(
-  state: QaGateState,
-  records: ReadonlyArray<Pick<EvidenceRecord, "checkId" | "outcome" | "summary">>,
-  writeEpoch: number
-): void {
-  for (const record of records) {
-    if (record.checkId !== "workspace_browser_verify" && !checkBlocksDone(record.checkId)) continue;
-    if (record.outcome === "fail") {
-      state.failedFactCheck = { checkId: record.checkId, summary: record.summary, writeEpoch };
-    } else if (state.failedFactCheck?.checkId === record.checkId && record.outcome !== "unknown") {
-      delete state.failedFactCheck;
-    }
-  }
+function countsAsFactCheck(checkId: string): boolean {
+  return checkId === "workspace_browser_verify" || checkBlocksDone(checkId);
 }
