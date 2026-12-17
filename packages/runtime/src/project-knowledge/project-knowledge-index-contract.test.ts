@@ -6,12 +6,14 @@
  */
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 import { afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import type { EmbeddingProvider } from "../embeddings/embedding-provider.js";
 import { ProjectKnowledgeIndex } from "./project-knowledge-index.js";
+import { initializeProjectKnowledgeSchema } from "./project-knowledge-schema.js";
 import { KnowledgeIndexClient } from "./project-knowledge-index-client.js";
 import type { KnowledgeIndex } from "./project-knowledge-index-types.js";
 import { loopbackTransport } from "./project-knowledge-loopback.js";
@@ -22,7 +24,6 @@ import {
 import { writeV4Index } from "./project-knowledge-v4-fixture.js";
 import { KnowledgeWorkerHost, knowledgeWorkerAvailable } from "./project-knowledge-worker-host.js";
 import type {
-  KnowledgeMigrationProgress,
   ProjectKnowledgeIndexOptions,
   ProjectKnowledgeSource
 } from "./project-knowledge-types.js";
@@ -147,7 +148,6 @@ describe.each(legs)("knowledge index contract ($name)", ({ name, open, enabled }
     const root = await folder(NOTES);
     const sources: ProjectKnowledgeSource[] = [{ path: root, label: "Ablage", kind: "read-only" }];
     const index = await openIndex();
-    await index.whenReady();
     await index.sync(sources);
 
     expect(await index.countFilesUnder(path.join(root, "Urlaub"))).toBe(1);
@@ -312,29 +312,55 @@ describe.each(legs)("knowledge index contract ($name)", ({ name, open, enabled }
     expect((await index.storage()).embeddedChunkCount).toBe(0);
   });
 
-  it$("reports a storage migration while it runs and resolves whenReady after it", async () => {
+  it$("rebuilds an index of an older schema from the sources and keeps the pause", async () => {
+    const root = await folder(NOTES);
     const workspaceRoot = await makeTempDir(`mokun-contract-${name}-v4-`);
     const dbPath = path.join(workspaceRoot, ".mokun", "project-knowledge.db");
     mkdirSync(path.dirname(dbPath), { recursive: true });
-    const note = path.join(workspaceRoot, "alt.md");
-    writeFileSync(note, "Alter Bestand.\n");
     writeV4Index(dbPath, workspaceRoot, [
-      { path: note, chunks: [{ title: "Alt", text: "Alter Bestand zur Wartung." }] }
+      { path: path.join(root, "Alt.md"), chunks: [{ title: "Alt", text: "Alter Bestand." }] }
     ]);
-    const progress: KnowledgeMigrationProgress[] = [];
-    const { provider } = recordingProvider();
-    const index = await openIndex({
-      workspaceRoot,
-      dbPath,
-      embeddingProvider: provider,
-      embeddingsEnabled: true,
-      onMigrationProgress: (step) => progress.push(step)
+    const old = new DatabaseSync(dbPath);
+    old.exec("INSERT INTO project_knowledge_meta VALUES ('indexing_paused', '1')");
+    old.close();
+    const index = await openIndex({ workspaceRoot, dbPath, embeddingsEnabled: false });
+
+    expect((await index.status()).fileCount).toBe(0);
+    expect(await index.isPaused()).toBe(true);
+    const status = await index.sync([{ path: root, kind: "read-only" }]);
+
+    expect(status.fileCount).toBe(3);
+    expect((await index.search("Alter Bestand", 3)).map((hit) => hit.path)).not.toContain(
+      path.join(root, "Alt.md")
+    );
+    expect((await index.search("Serverraum", 3)).length).toBeGreaterThan(0);
+  });
+
+  it$("leaves an index of a newer schema as it is and reads it", async () => {
+    const workspaceRoot = await makeTempDir(`mokun-contract-${name}-newer-`);
+    const dbPath = path.join(workspaceRoot, ".mokun", "project-knowledge.db");
+    mkdirSync(path.dirname(dbPath), { recursive: true });
+    const future = new DatabaseSync(dbPath);
+    initializeProjectKnowledgeSchema(future);
+    for (const name of ["a", "b", "c"]) {
+      future.exec(
+        `INSERT INTO project_knowledge_files VALUES ('${name}', '/${name}.md', '${name}', 'document', 1, 1, 'h', 1, NULL)`
+      );
+    }
+    future.exec(
+      "INSERT INTO project_knowledge_chunks (file_id, path, title, chunk_index, text, token_estimate, indexed_at) VALUES ('a', '/a.md', 't', 0, 'x', 1, 1)"
+    );
+    future.exec("PRAGMA user_version = 99");
+    future.close();
+
+    const index = await openIndex({ workspaceRoot, dbPath, embeddingsEnabled: false });
+
+    expect((await index.status()).fileCount).toBe(3);
+    const after = new DatabaseSync(dbPath, { readOnly: true });
+    expect(after.prepare("SELECT COUNT(*) AS n FROM project_knowledge_files").get()).toEqual({
+      n: 3
     });
-
-    await index.whenReady();
-
-    expect(progress.length).toBeGreaterThan(0);
-    expect((await index.search("Wartung", 3))[0]?.text).toContain("Alter Bestand");
+    after.close();
   });
 
   it$("sets a damaged index file aside and rebuilds it from the sources", async () => {

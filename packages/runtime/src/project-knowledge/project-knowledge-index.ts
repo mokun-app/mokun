@@ -36,17 +36,12 @@ import type {
   KnowledgeSearchOptions,
   KnowledgeSyncOptions
 } from "./project-knowledge-index-types.js";
-import { discardKnowledgeIndex } from "./project-knowledge-migration.js";
-import {
-  startKnowledgeMigration,
-  type RunningMigration
-} from "./project-knowledge-migration-host.js";
 import { searchKnowledge } from "./project-knowledge-query.js";
 import {
   KNOWLEDGE_SCHEMA_VERSION,
+  discardKnowledgeIndex,
   initializeProjectKnowledgeSchema,
   readKnowledgePaused,
-  type KnowledgeSchemaState,
   writeKnowledgePaused
 } from "./project-knowledge-schema.js";
 import {
@@ -71,7 +66,7 @@ import { KnowledgeVectorCache } from "./project-knowledge-vector-cache.js";
 import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
 
 /**
- * How long `clear()` waits for a migration worker that was just stopped to let go of the file.
+ * How long `clear()` waits for the checkpoint worker that was just stopped to let go of the file.
  * @provenance cap
  */
 const CLEAR_BUSY_TIMEOUT_MS = 10_000;
@@ -121,8 +116,6 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
   private reranker?: ProjectKnowledgeRerankerConfig | undefined;
   private folderRerank = false;
   private readonly vectorCache: KnowledgeVectorCache;
-  private readonly migration: RunningMigration | null;
-  private readonly ready: Promise<void>;
   private readonly checkpoint: KnowledgeCheckpointWorker;
   private readonly changes: KnowledgeChangeSignal;
   private readonly statusCounts: ChangeKeyedCache<
@@ -142,39 +135,16 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
     this.dbPath = options.dbPath ?? openWorkspaceKnowledgeDbPath(this.workspaceRoot);
     // A damaged file is set aside and the index rebuilt by the next sync: its rows
     // are derived from the user's files, and chunks salvaged without their text
-    // rows would never be re-read.
-    let schema = "ready" as KnowledgeSchemaState;
+    // rows would never be re-read. An older schema is discarded the same way.
     this.db = openGuardedSqlite(this.dbPath, {
       label: "knowledge",
       schemaVersion: KNOWLEDGE_SCHEMA_VERSION,
       salvage: false,
-      setup: (db) => {
-        schema = initializeProjectKnowledgeSchema(db);
-      }
+      setup: initializeProjectKnowledgeSchema
     });
-    // An index written by an older schema converts off the event loop; status
-    // reads keep working on the files and chunks tables meanwhile.
-    this.migration =
-      schema === "ready"
-        ? null
-        : startKnowledgeMigration({
-            db: this.db,
-            dbPath: this.dbPath,
-            workspaceRoot: this.workspaceRoot,
-            onProgress: options.onMigrationProgress
-          });
-    this.ready = this.migration?.done ?? Promise.resolve();
-    this.ready.catch((error: unknown) =>
-      noteSuppressedError("knowledge-index.migration", error, "best-effort")
-    );
     this.vectorCache = new KnowledgeVectorCache(this.db);
     this.checkpoint = new KnowledgeCheckpointWorker(this.db, this.dbPath);
-    // Not while a migration holds the file: its VACUUM waits on every other writer's checkpoint.
-    this.ready
-      .then(() => this.checkpoint.start())
-      .catch((error: unknown) =>
-        noteSuppressedError("knowledge-index.checkpoint", error, "best-effort")
-      );
+    this.checkpoint.start();
     this.changes = new KnowledgeChangeSignal(this.dbPath);
     this.statusCounts = new ChangeKeyedCache(this.changes);
     this.embeddedCounts = new ChangeKeyedCache(this.changes);
@@ -190,14 +160,8 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
       this.db,
       this.embeddingProvider,
       () => this.embeddingsEnabled,
-      this.ready,
       this.budget
     );
-  }
-
-  /** Resolves once the storage is in the current schema (immediately unless a migration runs). */
-  whenReady(): Promise<void> {
-    return this.ready;
   }
 
   configure(config: ProjectKnowledgeRetrievalConfig): void {
@@ -207,7 +171,6 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
   }
 
   close(): Promise<void> {
-    this.migration?.cancel();
     this.backfill.stop();
     this.checkpoint.close();
     this.changes.close();
@@ -281,8 +244,8 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
 
   /**
    * Delete every file, chunk, vector and FTS row, then give the space back: the
-   * tables are dropped and created again in the current schema, so this also
-   * ends a migration that was still running. Only the pause survives. Safe
+   * tables are dropped and created again in the current schema. Only the pause
+   * survives. Safe
    * beside a running backfill: its buffered rows are dropped, and a vector it
    * still writes for a deleted chunk finds no row to attach to (chunk ids are
    * never reused); a file a pass was reading when this ran is discarded instead
@@ -291,7 +254,6 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
   clear(): Promise<void> {
     const paused = readKnowledgePaused(this.db);
     this.syncEngine.invalidate();
-    this.migration?.cancel();
     this.checkpoint.stop();
     this.db.exec(`PRAGMA busy_timeout = ${CLEAR_BUSY_TIMEOUT_MS}`);
     try {
@@ -328,7 +290,6 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
     sources: ProjectKnowledgeSource[],
     options: KnowledgeSyncOptions = {}
   ): Promise<ProjectKnowledgeStatus> {
-    await this.ready;
     resetMediaTranscriptionCache();
     const pass = () =>
       runKnowledgeSyncPass(
@@ -347,8 +308,7 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
   }
 
   /** Drop every file under none of `retainedRoots` — see `ProjectKnowledgeSyncEngine.pruneOutside`. */
-  async pruneOutside(retainedRoots: readonly string[]): Promise<{ files: number; chunks: number }> {
-    await this.ready;
+  pruneOutside(retainedRoots: readonly string[]): Promise<{ files: number; chunks: number }> {
     return this.syncEngine.pruneOutside(retainedRoots);
   }
 
@@ -371,7 +331,6 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
     sources: ProjectKnowledgeSource[],
     options: ProjectKnowledgeSyncOptions & { waitForVectors?: boolean } = {}
   ): Promise<ProjectKnowledgeStatus> {
-    await this.ready;
     resetMediaTranscriptionCache();
     const maxFileBytes = options.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
     const removed: string[] = [];
@@ -403,10 +362,7 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
     return this.readStatus();
   }
 
-  async searchCandidates(
-    request: KnowledgeCandidateQuery
-  ): Promise<ProjectKnowledgeSearchResult[]> {
-    await this.ready;
+  searchCandidates(request: KnowledgeCandidateQuery): Promise<ProjectKnowledgeSearchResult[]> {
     return searchKnowledgeCandidates(this.db, this.vectorCache, this.embeddingProvider.id, request);
   }
 
@@ -430,8 +386,7 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
   }
 
   /** Word-FTS lane alone, with the substring scan when it finds nothing (tests, diagnostics). */
-  async searchFts(query: string, limit: number): Promise<ProjectKnowledgeSearchResult[]> {
-    await this.ready;
+  searchFts(query: string, limit: number): Promise<ProjectKnowledgeSearchResult[]> {
     return searchKnowledgeFts(this.db, query, limit);
   }
 }

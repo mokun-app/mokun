@@ -13,7 +13,6 @@ import type { EmbeddingKind } from "../embeddings/embedding-provider.js";
 import type { KnowledgeCandidateQuery } from "./project-knowledge-index-types.js";
 import type { FolderIndexProgressSink } from "./project-knowledge-progress.js";
 import type {
-  KnowledgeMigrationProgress,
   ProjectKnowledgeIndexOptions,
   ProjectKnowledgeSearchResult,
   ProjectKnowledgeSource,
@@ -34,8 +33,6 @@ export interface KnowledgeWorkerInit {
   >;
   /** The one provider stays with the owner; the worker only needs to know whose vectors it stores. */
   provider: { id: string; dimensions: number };
-  /** The owner listens for `migration` events. */
-  migrationProgress: boolean;
 }
 
 /** A pass's progress sink and control stay with the owner; the worker refers to them by id. */
@@ -50,7 +47,6 @@ export type KnowledgeSyncWire = ProjectKnowledgeSyncOptions & {
 };
 
 export interface KnowledgeCalls {
-  whenReady: { args: void; result: void };
   status: { args: void; result: ProjectKnowledgeStatus };
   storage: { args: void; result: ProjectKnowledgeStorage };
   countFilesUnder: { args: string; result: number };
@@ -84,7 +80,6 @@ export interface KnowledgeNotifications {
 export interface KnowledgeEvents {
   /** The sink calls a pass made since the last batch, in order. */
   progress: { passId: number; calls: Array<[method: string, args: unknown[]]> };
-  migration: KnowledgeMigrationProgress;
 }
 
 export interface EmbedRows {

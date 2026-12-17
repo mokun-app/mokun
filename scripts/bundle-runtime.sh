@@ -79,7 +79,6 @@ for WORKER_ENTRY in \
   embeddings/embedding-worker.js \
   embeddings/reranker-worker.js \
   project-knowledge/project-knowledge-worker.js \
-  project-knowledge/project-knowledge-migration-worker.js \
   project-knowledge/project-knowledge-checkpoint-worker.js; do
   if [ ! -f "$DEST/runtime-dist/$WORKER_ENTRY" ]; then
     echo "  ✗ runtime-dist/$WORKER_ENTRY missing — build the runtime (tsc -b) before bundling."

@@ -1,9 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
 
-import { embedsChunksOf } from "./project-knowledge-helpers.js";
-import { withTransaction } from "./project-knowledge-storage.js";
-import type { ProjectKnowledgeSourceKind } from "./project-knowledge-types.js";
-
 /**
  * Storage shape of the index, stored in meta `schema_version`. It is not the
  * chunk-shape fingerprint (`INDEX_VERSION`): a storage change must not make
@@ -11,13 +7,12 @@ import type { ProjectKnowledgeSourceKind } from "./project-knowledge-types.js";
  *
  * 5: vectors are Float32 BLOBs; word FTS and trigram are contentless (rowid =
  * chunk id, the text lives once, in `project_knowledge_chunks`); the file
- * shrinks through incremental vacuum.
+ * shrinks through incremental vacuum. An index of any other shape is derived
+ * data: it is discarded and the next sync fills it again. A higher number is
+ * never touched (`openGuardedSqlite` opens it read-only through `user_version`).
  * @provenance contract
  */
 export const KNOWLEDGE_SCHEMA_VERSION = 5;
-
-/** `needs-migration`: a database written before this schema; see `project-knowledge-migration.ts`. */
-export type KnowledgeSchemaState = "ready" | "needs-migration";
 
 const AUTO_VACUUM_INCREMENTAL = 2;
 
@@ -92,6 +87,7 @@ export function writeKnowledgeSchemaVersion(db: DatabaseSync, version: number): 
     `INSERT INTO project_knowledge_meta (key, value) VALUES ('schema_version', ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value`
   ).run(String(version));
+  db.exec(`PRAGMA user_version = ${version}`);
 }
 
 const PAUSED_META_KEY = "indexing_paused";
@@ -111,31 +107,84 @@ export function writeKnowledgePaused(db: DatabaseSync, paused: boolean): void {
   ).run(PAUSED_META_KEY, paused ? "1" : "0");
 }
 
-/** Schema version 5 and the file already shrinks through incremental vacuum. */
-export function knowledgeSchemaCurrent(db: DatabaseSync): boolean {
-  const { auto_vacuum: autoVacuum } = db.prepare("PRAGMA auto_vacuum").get() as {
-    auto_vacuum: number;
-  };
+/** The chunk and file tables carry every column and constraint the current code writes. */
+function hasCurrentTableShape(db: DatabaseSync): boolean {
+  const columns = new Set(
+    (
+      db.prepare("PRAGMA table_info(project_knowledge_chunks)").all() as Array<{ name: string }>
+    ).map((column) => column.name)
+  );
+  const files = db
+    .prepare(
+      "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'project_knowledge_files'"
+    )
+    .get() as { sql?: string } | undefined;
   return (
-    readKnowledgeSchemaVersion(db) === KNOWLEDGE_SCHEMA_VERSION &&
-    autoVacuum === AUTO_VACUUM_INCREMENTAL
+    ["ref", "kind", "embeds"].every((name) => columns.has(name)) &&
+    Boolean(files?.sql?.includes("'code'"))
   );
 }
 
+const PLAIN_TABLES = [
+  "project_knowledge_embeddings",
+  "project_knowledge_chunks",
+  "project_knowledge_files",
+  "project_knowledge_meta"
+];
+
 /**
- * Open or create the index tables. A new database is created in the current
- * shape; an older one keeps its tables and is reported `needs-migration` —
- * the caller migrates before any read or write of vectors or text.
+ * Drop every table of the index and give the pages back. The rows are derived
+ * from the user's files, so an empty index in the current shape that the next
+ * sync fills is the cheapest way out of any state; only the pause is not
+ * derived (`initializeProjectKnowledgeSchema` and `clear` carry it over).
  */
-export function initializeProjectKnowledgeSchema(db: DatabaseSync): KnowledgeSchemaState {
-  const fresh = !db
-    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name GLOB 'project_knowledge_*'")
-    .get();
+export function discardKnowledgeIndex(db: DatabaseSync): void {
+  db.exec("PRAGMA foreign_keys = OFF;");
+  try {
+    // An FTS table owns its shadow tables; they go with it, never on their own.
+    for (const table of ["project_knowledge_fts", "project_knowledge_trigram", ...PLAIN_TABLES]) {
+      db.exec(`DROP TABLE IF EXISTS ${table}`);
+    }
+    db.exec("PRAGMA auto_vacuum = INCREMENTAL;");
+    db.exec("VACUUM;");
+  } finally {
+    db.exec("PRAGMA foreign_keys = ON;");
+  }
+}
+
+/**
+ * Open or create the index tables in the current shape. An index written by an
+ * older schema is discarded (pause kept) and the next sync rebuilds it; one
+ * written by a newer schema is left exactly as it is.
+ */
+export function initializeProjectKnowledgeSchema(db: DatabaseSync): void {
+  const tablesExist = Boolean(
+    db
+      .prepare(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name GLOB 'project_knowledge_*'"
+      )
+      .get()
+  );
+  if (tablesExist) {
+    const version = readKnowledgeSchemaVersion(db);
+    if (version > KNOWLEDGE_SCHEMA_VERSION) return;
+    if (version < KNOWLEDGE_SCHEMA_VERSION || !hasCurrentTableShape(db)) {
+      const paused = tableExists(db, "project_knowledge_meta") && readKnowledgePaused(db);
+      discardKnowledgeIndex(db);
+      createKnowledgeTables(db);
+      if (paused) writeKnowledgePaused(db, true);
+      return;
+    }
+  }
+  createKnowledgeTables(db);
+}
+
+function createKnowledgeTables(db: DatabaseSync): void {
+  const fresh = !tableExists(db, "project_knowledge_meta");
   // Only effective before the first table exists (or after a VACUUM).
   if (fresh) db.exec(`PRAGMA auto_vacuum = ${AUTO_VACUUM_INCREMENTAL};`);
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
-
   db.exec(`
     CREATE TABLE IF NOT EXISTS project_knowledge_meta (
       key TEXT PRIMARY KEY,
@@ -163,114 +212,17 @@ export function initializeProjectKnowledgeSchema(db: DatabaseSync): KnowledgeSch
       text TEXT NOT NULL,
       token_estimate INTEGER NOT NULL,
       indexed_at INTEGER NOT NULL,
+      ref TEXT,
+      kind TEXT NOT NULL DEFAULT 'chunk',
+      embeds INTEGER NOT NULL DEFAULT 1,
       FOREIGN KEY(file_id) REFERENCES project_knowledge_files(id) ON DELETE CASCADE
     );
 
     CREATE INDEX IF NOT EXISTS idx_project_knowledge_files_path ON project_knowledge_files(path);
     CREATE INDEX IF NOT EXISTS idx_project_knowledge_chunks_file ON project_knowledge_chunks(file_id);
+    CREATE INDEX IF NOT EXISTS idx_project_knowledge_chunks_kind ON project_knowledge_chunks(kind);
   `);
-  migrateSourceKindConstraint(db);
-  migrateChunkAddressColumns(db);
-
   if (fresh) writeKnowledgeSchemaVersion(db, KNOWLEDGE_SCHEMA_VERSION);
-  else if (!knowledgeSchemaCurrent(db)) return "needs-migration";
   createEmbeddingsTable(db);
   createTextIndexes(db);
-  return "ready";
-}
-
-/**
- * `ref` (document address), `kind` (`chunk` | `card`) and `embeds` (the chunk
- * gets a vector, `embedsChunksOf`) on chunks — additive ALTERs.
- */
-function migrateChunkAddressColumns(db: DatabaseSync): void {
-  const columns = new Set(
-    (
-      db.prepare("PRAGMA table_info(project_knowledge_chunks)").all() as Array<{ name: string }>
-    ).map((column) => column.name)
-  );
-  if (!columns.has("ref")) db.exec("ALTER TABLE project_knowledge_chunks ADD COLUMN ref TEXT");
-  if (!columns.has("kind")) {
-    db.exec("ALTER TABLE project_knowledge_chunks ADD COLUMN kind TEXT NOT NULL DEFAULT 'chunk'");
-  }
-  db.exec(
-    "CREATE INDEX IF NOT EXISTS idx_project_knowledge_chunks_kind ON project_knowledge_chunks(kind)"
-  );
-  if (!columns.has("embeds")) {
-    db.exec("ALTER TABLE project_knowledge_chunks ADD COLUMN embeds INTEGER NOT NULL DEFAULT 1");
-    settleEmbedsOfIndexedFiles(db);
-  }
-}
-
-/**
- * The rows written before `embeds` existed: mark the chunks of source files and
- * drop the vectors they had, once, instead of re-reading every file.
- */
-function settleEmbedsOfIndexedFiles(db: DatabaseSync): void {
-  const files = db
-    .prepare("SELECT id, path, source_kind FROM project_knowledge_files")
-    .all() as Array<{ id: string; path: string; source_kind: ProjectKnowledgeSourceKind }>;
-  const unmark = db.prepare("UPDATE project_knowledge_chunks SET embeds = 0 WHERE file_id = ?");
-  withTransaction(db, () => {
-    for (const file of files) {
-      if (!embedsChunksOf(file.path, file.source_kind)) unmark.run(file.id);
-    }
-  });
-  const hasEmbeddings = db
-    .prepare(
-      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'project_knowledge_embeddings'"
-    )
-    .get();
-  if (hasEmbeddings) {
-    db.exec(`DELETE FROM project_knowledge_embeddings
-             WHERE chunk_id IN (SELECT id FROM project_knowledge_chunks WHERE embeds = 0)`);
-  }
-}
-
-/**
- * Widen `project_knowledge_files.source_kind` to accept 'code'.
- *
- * `node:sqlite` cannot alter a CHECK constraint, so an existing database keeps
- * the old two-value constraint and every code-file insert would fail. This is
- * the table-rebuild dance from AGENTS.md: create with the new schema, copy,
- * drop, rename, recreate indexes. `project_knowledge_chunks` references files
- * by id and is repopulated on the next sync, so no FTS rowid rebuild is needed
- * here — the copy preserves ids.
- */
-function migrateSourceKindConstraint(db: DatabaseSync): void {
-  const schema = db
-    .prepare(
-      "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'project_knowledge_files'"
-    )
-    .get() as { sql?: string } | undefined;
-  if (!schema?.sql || schema.sql.includes("'code'")) return;
-
-  db.exec("PRAGMA foreign_keys = OFF;");
-  try {
-    db.exec("BEGIN");
-    db.exec(`
-      CREATE TABLE project_knowledge_files_migration (
-        id TEXT PRIMARY KEY,
-        path TEXT NOT NULL UNIQUE,
-        label TEXT NOT NULL,
-        source_kind TEXT NOT NULL CHECK(source_kind IN ('document', 'read-only', 'code')),
-        size_bytes INTEGER NOT NULL,
-        mtime_ms REAL NOT NULL,
-        content_hash TEXT NOT NULL,
-        indexed_at INTEGER NOT NULL,
-        error TEXT
-      );
-      INSERT INTO project_knowledge_files_migration
-        SELECT id, path, label, source_kind, size_bytes, mtime_ms, content_hash, indexed_at, error
-        FROM project_knowledge_files;
-      DROP TABLE project_knowledge_files;
-      ALTER TABLE project_knowledge_files_migration RENAME TO project_knowledge_files;
-      CREATE INDEX IF NOT EXISTS idx_project_knowledge_files_path ON project_knowledge_files(path);
-    `);
-    db.exec("COMMIT");
-  } catch {
-    db.exec("ROLLBACK");
-  } finally {
-    db.exec("PRAGMA foreign_keys = ON;");
-  }
 }

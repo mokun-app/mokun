@@ -13,14 +13,6 @@ export interface ProjectKnowledgeSource {
   kind: ProjectKnowledgeSourceKind;
 }
 
-export type KnowledgeMigrationStep = "vectors" | "text" | "compact";
-
-export interface KnowledgeMigrationProgress {
-  step: KnowledgeMigrationStep;
-  done: number;
-  total: number;
-}
-
 export interface ProjectKnowledgeIndexOptions {
   workspaceRoot: string;
   dbPath?: string | undefined;
@@ -36,8 +28,6 @@ export interface ProjectKnowledgeIndexOptions {
    * the extraction code it runs, so a pass on another thread sees it too.
    */
   documentCacheDir?: string | undefined;
-  /** Progress of a storage migration of an index written by an older version. */
-  onMigrationProgress?: ((progress: KnowledgeMigrationProgress) => void) | undefined;
 }
 
 /** The bundled on-device Qwen3-Reranker (`embeddings/local-reranker.ts`). */

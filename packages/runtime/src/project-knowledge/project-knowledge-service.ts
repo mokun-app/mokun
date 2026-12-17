@@ -14,7 +14,6 @@ import {
   KNOWLEDGE_PROTOCOL_VERSION,
   type KnowledgeCallName,
   type KnowledgeCalls,
-  type KnowledgeEvents,
   type KnowledgeNotifications,
   type KnowledgePassRef,
   type KnowledgeWorkerInit
@@ -54,13 +53,7 @@ export function startKnowledgeService(
         endpoint,
         init.provider.id,
         init.provider.dimensions
-      ),
-      ...(init.migrationProgress
-        ? {
-            onMigrationProgress: (progress) =>
-              endpoint.emit("migration", progress satisfies KnowledgeEvents["migration"])
-          }
-        : {})
+      )
     });
   } catch (error) {
     opened = toError(error);
@@ -88,7 +81,6 @@ export function startKnowledgeService(
 function failingHandlers(error: Error): Handlers {
   const fail = (): Promise<never> => Promise.reject(error);
   return {
-    whenReady: fail,
     status: fail,
     storage: fail,
     countFilesUnder: fail,
@@ -121,7 +113,6 @@ function passParts(
 
 function indexHandlers(index: ProjectKnowledgeIndex, endpoint: WorkerEndpoint): Handlers {
   return {
-    whenReady: () => index.whenReady(),
     status: () => index.status(),
     storage: () => index.storage(),
     countFilesUnder: (folder) => index.countFilesUnder(folder),

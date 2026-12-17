@@ -20,7 +20,6 @@ export function scopedKnowledgeIndex(
   defaults: () => KnowledgeSearchOptions = () => ({})
 ): KnowledgeIndex {
   return {
-    whenReady: () => index.whenReady(),
     configure: (config) => index.configure(config),
     isEmbeddingsEnabled: () => index.isEmbeddingsEnabled(),
     close: () => index.close(),

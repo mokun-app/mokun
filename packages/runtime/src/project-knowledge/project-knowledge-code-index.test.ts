@@ -77,14 +77,13 @@ describe("project knowledge code indexing", () => {
     expect(hit?.text).not.toContain("formatAuditTrail");
   });
 
-  it("widens the source_kind CHECK constraint on a pre-existing database", async () => {
+  it("rebuilds a pre-existing database from before `code` existed", async () => {
     const root = await workspaceWithSource();
     const dbPath = path.join(root, ".mokun", "test-knowledge.db");
     await mkdir(path.dirname(dbPath), { recursive: true });
 
-    // Recreate the schema as it shipped before `code` existed, with a row in
-    // it — node:sqlite cannot ALTER a CHECK constraint, so this is the case
-    // that would otherwise reject every code insert.
+    // The schema as it shipped before `code` existed, with a row in it: its
+    // CHECK constraint would reject every code insert, so the index is rebuilt.
     const legacy = new DatabaseSync(dbPath);
     legacy.exec(`
       CREATE TABLE project_knowledge_files (

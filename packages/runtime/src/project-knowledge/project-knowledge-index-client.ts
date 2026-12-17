@@ -36,7 +36,6 @@ import {
 import { searchKnowledge } from "./project-knowledge-query.js";
 import type { KnowledgeHostHooks, KnowledgeTransport } from "./project-knowledge-worker-host.js";
 import type {
-  KnowledgeMigrationProgress,
   ProjectKnowledgeIndexOptions,
   ProjectKnowledgeRerankerConfig,
   ProjectKnowledgeRetrievalConfig,
@@ -105,13 +104,8 @@ export class KnowledgeIndexClient implements KnowledgeIndex {
         ...(sizeBudget ? { sizeBudget } : {}),
         ...(documentCacheDir ? { documentCacheDir } : {})
       },
-      provider: { id: this.provider.id, dimensions: this.provider.dimensions },
-      migrationProgress: this.options.onMigrationProgress !== undefined
+      provider: { id: this.provider.id, dimensions: this.provider.dimensions }
     };
-  }
-
-  whenReady(): Promise<void> {
-    return this.call("whenReady", undefined);
   }
 
   configure(config: ProjectKnowledgeRetrievalConfig): void {
@@ -263,9 +257,6 @@ export class KnowledgeIndexClient implements KnowledgeIndex {
 
   private onEvent(event: string, data: unknown): void {
     if (event === "progress") this.replayProgress(data as KnowledgeEvents["progress"]);
-    else if (event === "migration") {
-      this.options.onMigrationProgress?.(data as KnowledgeMigrationProgress);
-    }
   }
 
   private replayProgress({ passId, calls }: KnowledgeEvents["progress"]): void {

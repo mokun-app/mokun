@@ -9,7 +9,6 @@ const SOURCES = [{ path: ROOT, kind: "document" as const }];
 
 /** One call per member; a member added to `KnowledgeIndex` fails to compile until it is listed here. */
 const CALLS: Record<keyof KnowledgeIndex, (index: KnowledgeIndex) => unknown> = {
-  whenReady: (index) => index.whenReady(),
   configure: (index) => index.configure({ embeddingsEnabled: true }),
   isEmbeddingsEnabled: (index) => index.isEmbeddingsEnabled(),
   close: (index) => index.close(),

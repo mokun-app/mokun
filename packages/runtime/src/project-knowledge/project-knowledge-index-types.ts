@@ -80,8 +80,6 @@ export interface KnowledgeCandidateQuery {
  * get one.
  */
 export interface KnowledgeIndex {
-  /** Resolves once the storage is in the current schema (immediately unless a migration runs). */
-  whenReady(): Promise<void>;
   /** Synchronous: retrieval settings are mirrored by the caller's side, the next request sees them. */
   configure(config: ProjectKnowledgeRetrievalConfig): void;
   /** Semantic retrieval is on: chunks get vectors. */

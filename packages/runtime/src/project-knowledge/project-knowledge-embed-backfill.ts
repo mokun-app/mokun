@@ -102,8 +102,6 @@ export class KnowledgeEmbedBackfill {
     private readonly db: DatabaseSync,
     private readonly provider: EmbeddingProvider,
     private readonly enabled: () => boolean,
-    /** Settles once the index storage is in its current shape (a migration may be running). */
-    private readonly storageReady: Promise<void> = Promise.resolve(),
     /** At a stop on the embeddings family or the total, a pass ends without more vectors. */
     private readonly budget?: KnowledgeBudgetMonitor
   ) {}
@@ -177,7 +175,6 @@ export class KnowledgeEmbedBackfill {
   }
 
   private async run(): Promise<void> {
-    await this.storageReady;
     if (this.stopped) return;
     if (!this.staleModelsPruned) {
       this.staleModelsPruned = await this.pruneStaleModels();

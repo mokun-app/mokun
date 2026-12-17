@@ -8,6 +8,7 @@ import { INDEX_VERSION } from "./project-knowledge-helpers.js";
 import {
   initializeProjectKnowledgeSchema,
   KNOWLEDGE_SCHEMA_VERSION,
+  readKnowledgePaused,
   readKnowledgeSchemaVersion
 } from "./project-knowledge-schema.js";
 import { reclaimFreePages } from "./project-knowledge-storage.js";
@@ -30,7 +31,7 @@ describe("project knowledge schema", () => {
 
   it("creates a new database in the current shape with incremental vacuum", () => {
     const { db } = open("new.db");
-    expect(initializeProjectKnowledgeSchema(db)).toBe("ready");
+    initializeProjectKnowledgeSchema(db);
     expect(readKnowledgeSchemaVersion(db)).toBe(KNOWLEDGE_SCHEMA_VERSION);
     expect(KNOWLEDGE_SCHEMA_VERSION).toBe(5);
     expect(INDEX_VERSION).toBe(5);
@@ -61,49 +62,11 @@ describe("project knowledge schema", () => {
     db.prepare(
       "INSERT INTO project_knowledge_files VALUES ('f', '/a.md', 'a', 'document', 1, 1, 'h', 1, NULL)"
     ).run();
-    expect(initializeProjectKnowledgeSchema(db)).toBe("ready");
+    initializeProjectKnowledgeSchema(db);
     expect(db.prepare("SELECT COUNT(*) AS n FROM project_knowledge_files").get()).toEqual({ n: 1 });
   });
 
-  it("marks the chunks of source files written before `embeds` existed and drops their vectors", () => {
-    const { db } = open("before-embeds.db");
-    initializeProjectKnowledgeSchema(db);
-    // The shape a database had before the column: drop it again.
-    db.exec("ALTER TABLE project_knowledge_chunks DROP COLUMN embeds");
-    const file = db.prepare(
-      "INSERT INTO project_knowledge_files VALUES (?, ?, ?, ?, 1, 1, 'h', 1, NULL)"
-    );
-    file.run("doc", "/w/Notiz.md", "Notiz.md", "read-only");
-    file.run("py", "/w/rabatt.py", "rabatt.py", "read-only");
-    file.run("ts", "/w/kasse.md", "kasse.md", "code");
-    const chunk = db.prepare(
-      "INSERT INTO project_knowledge_chunks (file_id, path, title, chunk_index, text, token_estimate, indexed_at) VALUES (?, ?, 't', 0, 'x', 1, 1)"
-    );
-    const vector = db.prepare("INSERT INTO project_knowledge_embeddings VALUES (?, 'm', 2, ?)");
-    for (const [id, filePath] of [
-      ["doc", "/w/Notiz.md"],
-      ["py", "/w/rabatt.py"],
-      ["ts", "/w/kasse.md"]
-    ] as const) {
-      const chunkId = Number(chunk.run(id, filePath).lastInsertRowid);
-      vector.run(chunkId, encodeVector([1, 0]));
-    }
-
-    expect(initializeProjectKnowledgeSchema(db)).toBe("ready");
-    const rows = db
-      .prepare(
-        `SELECT c.file_id AS file, c.embeds, (SELECT COUNT(*) FROM project_knowledge_embeddings e WHERE e.chunk_id = c.id) AS vectors
-         FROM project_knowledge_chunks c ORDER BY c.file_id`
-      )
-      .all();
-    expect(rows).toEqual([
-      { file: "doc", embeds: 1, vectors: 1 },
-      { file: "py", embeds: 0, vectors: 0 },
-      { file: "ts", embeds: 0, vectors: 0 }
-    ]);
-  });
-
-  it("reports an older database as needing migration and leaves its tables alone", () => {
+  it("discards an index of an older schema and keeps only the pause", () => {
     const { db, dbPath, dir } = open("old.db");
     db.close();
     opened.pop();
@@ -112,14 +75,49 @@ describe("project knowledge schema", () => {
     ]);
     const old = new DatabaseSync(dbPath);
     opened.push(old);
-    expect(initializeProjectKnowledgeSchema(old)).toBe("needs-migration");
-    const embeddings = old
-      .prepare("PRAGMA table_info(project_knowledge_embeddings)")
-      .all() as Array<{
-      name: string;
-    }>;
-    expect(embeddings.map((column) => column.name)).toContain("vector_json");
-    expect(readKnowledgeSchemaVersion(old)).toBe(4);
+    old.exec("INSERT INTO project_knowledge_meta VALUES ('indexing_paused', '1')");
+
+    initializeProjectKnowledgeSchema(old);
+
+    expect(readKnowledgeSchemaVersion(old)).toBe(KNOWLEDGE_SCHEMA_VERSION);
+    expect(old.prepare("SELECT COUNT(*) AS n FROM project_knowledge_files").get()).toEqual({
+      n: 0
+    });
+    expect(old.prepare("SELECT COUNT(*) AS n FROM project_knowledge_chunks").get()).toEqual({
+      n: 0
+    });
+    expect(readKnowledgePaused(old)).toBe(true);
+    expect(old.prepare("PRAGMA auto_vacuum").get()).toEqual({ auto_vacuum: 2 });
+    expect(old.prepare("PRAGMA user_version").get()).toEqual({ user_version: 5 });
+  });
+
+  it("discards a current-version index whose chunk table lacks a column", () => {
+    const { db } = open("no-embeds.db");
+    initializeProjectKnowledgeSchema(db);
+    db.exec(
+      "INSERT INTO project_knowledge_files VALUES ('f', '/a.md', 'a', 'document', 1, 1, 'h', 1, NULL)"
+    );
+    db.exec("ALTER TABLE project_knowledge_chunks DROP COLUMN embeds");
+
+    initializeProjectKnowledgeSchema(db);
+
+    expect(db.prepare("SELECT COUNT(*) AS n FROM project_knowledge_files").get()).toEqual({ n: 0 });
+    expect(db.prepare("SELECT embeds FROM project_knowledge_chunks").all()).toEqual([]);
+  });
+
+  it("leaves an index of a newer schema untouched", () => {
+    const { db } = open("newer.db");
+    initializeProjectKnowledgeSchema(db);
+    db.exec(
+      "INSERT INTO project_knowledge_files VALUES ('f', '/a.md', 'a', 'document', 1, 1, 'h', 1, NULL)"
+    );
+    db.exec("UPDATE project_knowledge_meta SET value = '6' WHERE key = 'schema_version'");
+    db.exec("ALTER TABLE project_knowledge_chunks DROP COLUMN embeds");
+
+    initializeProjectKnowledgeSchema(db);
+
+    expect(readKnowledgeSchemaVersion(db)).toBe(6);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM project_knowledge_files").get()).toEqual({ n: 1 });
   });
 
   it("gives deleted pages back to the file once enough are free", () => {
