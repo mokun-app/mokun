@@ -6,24 +6,32 @@ use std::path::PathBuf;
 use super::indexed_roots::index_roots_from_status;
 use super::recent_workspaces::resolve_managed_path;
 
+/// An invented path that is absolute on this system: Windows wants a drive.
+fn absolute(path: &str) -> String {
+    if cfg!(windows) {
+        format!("C:{path}")
+    } else {
+        path.to_owned()
+    }
+}
+
 #[test]
 fn reads_folder_rows_and_leftover_failed_files_only() {
+    let folder = absolute("/Users/me/Kunden");
+    let leftover = absolute("/Users/me/Alt/kaputt.docx");
     let status = serde_json::json!({
         "available": true,
         "enabled": true,
-        "lastError": "/elsewhere/ignored.docx",
+        "lastError": absolute("/elsewhere/ignored.docx"),
         "sources": [
-            { "path": "/Users/me/Kunden", "label": "Kunden", "kind": "read-only" },
+            { "path": folder, "label": "Kunden", "kind": "read-only" },
             { "path": "relative/not-a-root", "label": "x", "kind": "read-only" }
         ],
-        "other": { "errors": [{ "path": "/Users/me/Alt/kaputt.docx", "error": "unreadable" }] }
+        "other": { "errors": [{ "path": leftover, "error": "unreadable" }] }
     });
     assert_eq!(
         index_roots_from_status(&status),
-        vec![
-            PathBuf::from("/Users/me/Kunden"),
-            PathBuf::from("/Users/me/Alt/kaputt.docx")
-        ]
+        vec![PathBuf::from(&folder), PathBuf::from(&leftover)]
     );
 }
 
