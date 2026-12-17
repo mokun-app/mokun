@@ -74,8 +74,11 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
     subjects: [...loopCtx.filesModifiedThisSession.keys()],
     results: regularCalls.map((tc, index) => ({
       name: tc.function.name,
-      content: results[index]?.content ?? ""
+      content: results[index]?.content ?? "",
+      args: tc.function.arguments,
+      ...(results[index]?.openedFiles ? { openedFiles: results[index]!.openedFiles } : {})
     })),
+    modelCall: { writeEpoch: loopCtx.writeEpoch() },
     ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
     ...(ctx.parentId ? { parentId: ctx.parentId } : {})
   });

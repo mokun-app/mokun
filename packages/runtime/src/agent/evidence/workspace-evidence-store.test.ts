@@ -52,4 +52,25 @@ describe("WorkspaceEvidenceStore", () => {
     await store.loadInto(reloaded);
     expect(reloaded.all()).toHaveLength(1);
   });
+
+  it("drops the call of a record loaded from an earlier run", async () => {
+    const root = await makeTempDir("mokun-evidence-store-");
+    const earlier = new EvidenceLedger();
+    earlier.append({
+      checkId: "workspace_browser_verify",
+      checkVersion: "1",
+      subject: ["a.html"],
+      outcome: "fail",
+      summary: "red",
+      identity: { epoch: "workspace", subjectHashes: { "a.html": "h" }, checkArgsHash: "a" },
+      call: { argsHash: "x", target: "a.html", writeEpoch: 0 }
+    });
+    const store = new WorkspaceEvidenceStore(root);
+    await store.save(earlier);
+
+    const next = new EvidenceLedger();
+    await store.loadInto(next);
+    expect(next.all()).toHaveLength(1);
+    expect(next.all()[0]?.call).toBeUndefined();
+  });
 });

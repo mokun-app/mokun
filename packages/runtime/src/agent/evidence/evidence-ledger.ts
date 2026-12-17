@@ -185,9 +185,14 @@ export class EvidenceLedger {
     this.records.length = 0;
   }
 
+  /** Records from an earlier run: its write epochs mean nothing here, so the call is dropped. */
   hydrate(records: readonly EvidenceRecord[]): void {
     this.clear();
-    for (const record of records) this.append(record);
+    for (const record of records) {
+      const kept = { ...record };
+      delete kept.call;
+      this.append(kept);
+    }
   }
 
   hasFreshPass(query: EvidenceQuery): boolean {

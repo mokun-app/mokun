@@ -4,9 +4,18 @@ import {
   hashesMatchForSubjects,
   EvidenceLedger
 } from "./evidence-ledger.js";
-import type { CheckSpec, EvidenceOutcome, EvidenceRecord, Requirement } from "./types.js";
+import type {
+  CheckSpec,
+  EvidenceOutcome,
+  EvidenceRecord,
+  ModelCheckCall,
+  Requirement
+} from "./types.js";
+import path from "node:path";
 import { isBrowserVerificationInfrastructureFailure } from "../../tools/browser-verify/infrastructure-failure.js";
 import { shouldRecordBrowserVerifyAsEvidenceSkip } from "../../tools/browser-verify/verify-evidence.js";
+import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
 
 export const VERIFICATION_EPOCH = "workspace";
 
@@ -37,6 +46,43 @@ export const GREEN_PROGRESS_CHECK_IDS = new Set([
 export interface VerificationToolResult {
   name: string;
   content: string;
+  /** The call's arguments as the model sent them; read only for a model-requested check. */
+  args?: string;
+  /** The workspace files the call really opened (`reportOpenedFiles`); absent = the tool did not say. */
+  openedFiles?: readonly string[];
+}
+
+/** What a model-requested check asked for: its arguments, its page or URL, the tree it saw. */
+export function modelCheckCall(
+  name: string,
+  argumentsJson: string,
+  writeEpoch: number
+): ModelCheckCall {
+  const args = parseNormalizedToolArguments(argumentsJson, { toolName: name });
+  const ordered = Object.keys(args)
+    .sort()
+    .map((key) => [key, args[key]]);
+  const field = (key: string): string =>
+    typeof args[key] === "string" ? (args[key] as string).trim() : "";
+  const page = normalizeWorkspaceRelPath(field("html_path"));
+  const target = name === "workspace_browser_verify" ? page || field("url") : "";
+  return {
+    argsHash: hashEvidenceValue(ordered),
+    ...(target ? { target } : {}),
+    writeEpoch
+  };
+}
+
+/** The changed files a check really opened; every changed file when it opened none that changed. */
+function subjectOfOpenedFiles(
+  workspaceRoot: string,
+  changed: readonly string[],
+  opened: readonly string[] | undefined
+): readonly string[] {
+  if (!opened?.length) return changed;
+  const absolute = (file: string): string => path.resolve(workspaceRoot, file);
+  const openedAbsolute = new Set(opened.map(absolute));
+  return changed.filter((file) => openedAbsolute.has(absolute(file)));
 }
 
 export function verificationCheckSpec(name: string): CheckSpec {
@@ -104,34 +150,49 @@ export function isPassingGreenProgressCheck(name: string, content: string): bool
   return outcomeFromVerificationResult(content).outcome === "pass";
 }
 
+/**
+ * Book the verification results of one tool batch. `modelCall` marks the
+ * results as checks the model asked for: each keeps its call, and one that
+ * says which files it opened vouches only for the changed ones among them.
+ * Harness-run and sub-agent results cover every changed file.
+ */
 export async function recordVerificationEvidence(options: {
   ledger: EvidenceLedger;
   workspaceRoot: string;
   subjects: string[];
   results: readonly VerificationToolResult[];
+  modelCall?: { writeEpoch: number };
   epoch?: string;
   agentId?: string;
   parentId?: string;
 }): Promise<EvidenceRecord[]> {
-  const subject = [...new Set(options.subjects)].sort();
-  const subjectHashes = await hashEvidenceSubjects(options.workspaceRoot, subject);
+  const changed = [...new Set(options.subjects)].sort();
+  const changedHashes = await hashEvidenceSubjects(options.workspaceRoot, changed);
   return options.results
     .filter((result) => VERIFICATION_CHECK_IDS.has(result.name))
     .map((result) => {
       const spec = verificationCheckSpec(result.name);
       const parsed = outcomeFromVerificationResult(result.content);
+      const call =
+        options.modelCall && result.args !== undefined
+          ? modelCheckCall(result.name, result.args, options.modelCall.writeEpoch)
+          : undefined;
+      const subject = call
+        ? subjectOfOpenedFiles(options.workspaceRoot, changed, result.openedFiles)
+        : changed;
       return options.ledger.append({
         checkId: spec.id,
         checkVersion: spec.version,
-        subject,
+        subject: [...subject],
         outcome: parsed.outcome,
         summary: parsed.summary,
         ...(parsed.preexisting ? { preexisting: true as const } : {}),
         identity: {
-          subjectHashes,
+          subjectHashes: Object.fromEntries(subject.map((file) => [file, changedHashes[file]!])),
           checkArgsHash: hashEvidenceValue(spec.args),
           epoch: options.epoch ?? VERIFICATION_EPOCH
         },
+        ...(call ? { call } : {}),
         ...(options.agentId ? { agentId: options.agentId } : {}),
         ...(options.parentId ? { parentId: options.parentId } : {})
       });

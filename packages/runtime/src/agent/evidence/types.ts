@@ -27,6 +27,15 @@ export interface EvidenceIdentity {
   ttl?: number;
 }
 
+export interface ModelCheckCall {
+  /** Hash of the call's normalized arguments, key order independent. */
+  argsHash: string;
+  /** The page (`html_path`) or URL the check ran against. */
+  target?: string;
+  /** `writeEpoch` of the run when the check ran; meaningless in any other run. */
+  writeEpoch: number;
+}
+
 export interface EvidenceRecord {
   id: string;
   checkId: string;
@@ -44,6 +53,12 @@ export interface EvidenceRecord {
   failingTests?: string[];
   artifacts?: string[];
   identity: EvidenceIdentity;
+  /**
+   * Present only on a check the model itself asked for, in the run that wrote
+   * it: the arguments it passed, the page or URL it targeted and the write
+   * epoch it saw. `identity.checkArgsHash` stays the check spec's.
+   */
+  call?: ModelCheckCall;
   at: number;
   /** Sub-agent / orchestrator that produced this evidence. */
   agentId?: string;

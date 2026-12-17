@@ -10,7 +10,8 @@ import {
   outcomeFromVerificationResult,
   preexistingFailureResult,
   recordVerificationEvidence,
-  isBrowserVerifyInfrastructureWaived
+  isBrowserVerifyInfrastructureWaived,
+  modelCheckCall
 } from "./verification-evidence.js";
 
 describe("verification evidence — browser infra skip", () => {
@@ -131,5 +132,131 @@ describe("verification evidence — browser infra skip", () => {
         subjects: ["index.html"]
       })
     ).resolves.toBe(true);
+  });
+});
+
+describe("verification evidence — what a model-requested check covers", () => {
+  const PASS = JSON.stringify({ success: true, summary: "page ok" });
+  const FILES = ["a.html", "a.css", "a.js", "b.html"];
+
+  async function projectWith(files: string[]): Promise<string> {
+    const root = await makeTempDir("mokun-call-evidence-");
+    for (const file of files) await writeFile(path.join(root, file), `/* ${file} */`, "utf8");
+    return root;
+  }
+
+  async function modelVerifiesPageA(root: string, changed: string[]): Promise<EvidenceLedger> {
+    const ledger = new EvidenceLedger();
+    await recordVerificationEvidence({
+      ledger,
+      workspaceRoot: root,
+      subjects: changed,
+      results: [
+        {
+          name: "workspace_browser_verify",
+          content: PASS,
+          args: JSON.stringify({ html_path: "a.html" }),
+          openedFiles: ["a.html", "a.css", "a.js"]
+        }
+      ],
+      modelCall: { writeEpoch: 3 }
+    });
+    return ledger;
+  }
+
+  const covered = (ledger: EvidenceLedger, root: string, subjects: string[]) =>
+    hasFreshVerificationPass({
+      ledger,
+      workspaceRoot: root,
+      checkId: "workspace_browser_verify",
+      subjects
+    });
+
+  it("covers the page and the css and js it loaded, not another changed page", async () => {
+    const root = await projectWith(FILES);
+    const ledger = await modelVerifiesPageA(root, ["a.html", "a.css", "a.js"]);
+    expect(await covered(ledger, root, ["a.html", "a.css", "a.js"])).toBe(true);
+
+    const both = await modelVerifiesPageA(root, FILES);
+    expect(ledger.all()[0]?.subject).toEqual(["a.css", "a.html", "a.js"]);
+    expect(both.all()[0]?.subject).toEqual(["a.css", "a.html", "a.js"]);
+    expect(await covered(both, root, FILES)).toBe(false);
+    expect(await covered(both, root, ["b.html"])).toBe(false);
+  });
+
+  it("still stales the page when a css file it loaded changes afterwards", async () => {
+    const root = await projectWith(FILES);
+    const ledger = await modelVerifiesPageA(root, ["a.html", "a.css"]);
+    expect(await covered(ledger, root, ["a.html", "a.css"])).toBe(true);
+    await writeFile(path.join(root, "a.css"), "body{color:red}", "utf8");
+    expect(await covered(ledger, root, ["a.html", "a.css"])).toBe(false);
+  });
+
+  it("covers every changed file when the tool did not say what it opened", async () => {
+    const root = await projectWith(FILES);
+    const ledger = new EvidenceLedger();
+    await recordVerificationEvidence({
+      ledger,
+      workspaceRoot: root,
+      subjects: FILES,
+      results: [
+        {
+          name: "workspace_browser_verify",
+          content: PASS,
+          args: JSON.stringify({ url: "http://localhost:5173/" })
+        }
+      ],
+      modelCall: { writeEpoch: 1 }
+    });
+    expect(await covered(ledger, root, FILES)).toBe(true);
+    expect(ledger.all()[0]?.call?.target).toBe("http://localhost:5173/");
+  });
+
+  it("keeps the call only for the model's own checks and the spec identity for every check", async () => {
+    const root = await projectWith(FILES);
+    const ledger = new EvidenceLedger();
+    const result = { name: "workspace_browser_verify", content: PASS, args: "{}" };
+    await recordVerificationEvidence({
+      ledger,
+      workspaceRoot: root,
+      subjects: FILES,
+      results: [result]
+    });
+    await recordVerificationEvidence({
+      ledger,
+      workspaceRoot: root,
+      subjects: FILES,
+      results: [result],
+      modelCall: { writeEpoch: 2 }
+    });
+    const [harness, model] = ledger.all();
+    expect(harness?.call).toBeUndefined();
+    expect(model?.call?.writeEpoch).toBe(2);
+    expect(model?.identity.checkArgsHash).toBe(harness?.identity.checkArgsHash);
+  });
+
+  it("hashes arguments independent of key order", () => {
+    const one = modelCheckCall(
+      "workspace_browser_verify",
+      '{"html_path":"a.html","clicks":["#x"]}',
+      1
+    );
+    const two = modelCheckCall(
+      "workspace_browser_verify",
+      '{"clicks":["#x"],"html_path":"./a.html"}',
+      1
+    );
+    const other = modelCheckCall(
+      "workspace_browser_verify",
+      '{"html_path":"a.html","clicks":["#y"]}',
+      1
+    );
+    expect(one.target).toBe("a.html");
+    expect(two.target).toBe("a.html");
+    expect(one.argsHash).not.toBe(other.argsHash);
+    expect(
+      modelCheckCall("workspace_browser_verify", '{"clicks":["#x"],"html_path":"a.html"}', 1)
+        .argsHash
+    ).toBe(one.argsHash);
   });
 });
