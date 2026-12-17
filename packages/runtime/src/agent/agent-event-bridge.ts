@@ -218,9 +218,8 @@ export class AgentEventBridge {
      */
     readonly getServingContext?: () => ServingContextInputs | undefined,
     /**
-     * Workspace root — where the channel-markup soak log lives
-     * (`evidence-diff.log` in the project state dir) and what answer file links and
-     * a running step's file resolve against. Optional so tests and headless
+     * Workspace root — what answer file links and a running step's file
+     * resolve against. Optional so tests and headless
      * callers need not supply it.
      */
     readonly workspaceRoot?: string,

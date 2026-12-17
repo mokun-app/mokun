@@ -79,15 +79,6 @@ class AppendOnlySignalScan {
   }
 }
 
-/**
- * A display text, plus the text the channel-markup soak should check for
- * residue (null when channel markup is ruled out, so there is nothing to find).
- */
-export interface DisplayText {
-  text: string;
-  soakText: string | null;
-}
-
 /** Per-bridge sanitizers; each keeps the scan state of the buffer it follows. */
 export class StreamingDisplaySanitizer {
   private readonly rawContent = new AppendOnlySignalScan(hasMarkupSignal);
@@ -102,28 +93,23 @@ export class StreamingDisplaySanitizer {
   }
 
   /** What the store shows of the (already markup-stripped) answer so far. */
-  contentForDisplay(stripped: string): DisplayText {
+  contentForDisplay(stripped: string): string {
     if (!this.strippedContent.update(stripped)) {
-      return { text: neutralizeRemoteMarkdownImages(stripped.trim()), soakText: null };
+      return neutralizeRemoteMarkdownImages(stripped.trim());
     }
-    const text = neutralizeRemoteMarkdownImages(stripChannelMarkupForDisplay(stripped));
-    return { text, soakText: text };
+    return neutralizeRemoteMarkdownImages(stripChannelMarkupForDisplay(stripped));
   }
 
   /** What the store shows of the cumulative reasoning so far, trimmed. */
-  reasoningForDisplay(reasoning: string): DisplayText {
+  reasoningForDisplay(reasoning: string): string {
     const markup = this.markupInReasoning.update(reasoning);
     if (!markup && !this.controlInReasoning.update(reasoning)) {
       const trimmed = reasoning.trim();
       const prose = this.blankRunsInReasoning.update(reasoning)
         ? normalizeUncontrolledProse(trimmed)
         : trimmed;
-      return { text: neutralizeRemoteMarkdownImages(prose).trim(), soakText: null };
+      return neutralizeRemoteMarkdownImages(prose).trim();
     }
-    const stripped = stripChannelMarkupTokens(reasoning);
-    return {
-      text: sanitizeUserVisibleAssistantText(stripped).trim(),
-      soakText: markup ? stripped : null
-    };
+    return sanitizeUserVisibleAssistantText(stripChannelMarkupTokens(reasoning)).trim();
   }
 }

@@ -4,7 +4,6 @@ import {
   stripChannelMarkupForDisplay,
   stripChannelMarkupTokens
 } from "./formatters/channel-markup.js";
-import { hasChannelResidue } from "./formatters/channel-markup-soak.js";
 import { stripXmlToolCallMarkup } from "./formatters/xml-tool-markup.js";
 import {
   hasHarnessControlSignal,
@@ -131,18 +130,8 @@ function expectStreamEquivalent(text: string, seed: number): void {
   for (const cumulative of cumulativeSteps(seed, text)) {
     const stripped = sanitizer.stripContentMarkup(cumulative);
     expect(stripped).toBe(fullContentStrip(cumulative));
-    const content = sanitizer.contentForDisplay(stripped);
-    const expectedContent = fullContentDisplay(stripped);
-    expect(content.text).toBe(expectedContent);
-    if (content.soakText === null) expect(hasChannelResidue(expectedContent)).toBe(false);
-
-    const reasoning = sanitizer.reasoningForDisplay(cumulative);
-    expect(reasoning.text).toBe(fullReasoningDisplay(cumulative));
-    if (reasoning.soakText === null) {
-      expect(hasChannelResidue(stripChannelMarkupTokens(cumulative))).toBe(false);
-    } else {
-      expect(reasoning.soakText).toBe(stripChannelMarkupTokens(cumulative));
-    }
+    expect(sanitizer.contentForDisplay(stripped)).toBe(fullContentDisplay(stripped));
+    expect(sanitizer.reasoningForDisplay(cumulative)).toBe(fullReasoningDisplay(cumulative));
   }
 }
 
@@ -151,9 +140,6 @@ describe("StreamingDisplaySanitizer equivalence with the full pipelines", () => 
     for (let seed = 1; seed <= 60; seed++) {
       const text = buildStream(seed, PLAIN);
       expectStreamEquivalent(text, seed);
-      const sanitizer = new StreamingDisplaySanitizer();
-      expect(sanitizer.reasoningForDisplay(text).soakText).toBeNull();
-      expect(sanitizer.contentForDisplay(sanitizer.stripContentMarkup(text)).soakText).toBeNull();
     }
   });
 
@@ -191,13 +177,10 @@ describe("StreamingDisplaySanitizer equivalence with the full pipelines", () => 
   it("recovers when the text is not an extension of the previous one", () => {
     const sanitizer = new StreamingDisplaySanitizer();
     const first = "<|channel|>final<|message|>Answer one.";
-    expect(sanitizer.reasoningForDisplay(first).text).toBe(fullReasoningDisplay(first));
+    expect(sanitizer.reasoningForDisplay(first)).toBe(fullReasoningDisplay(first));
     const second = "A fresh thought without any markup.\n\n\nSecond paragraph.";
-    expect(sanitizer.reasoningForDisplay(second)).toEqual({
-      text: fullReasoningDisplay(second),
-      soakText: null
-    });
-    expect(sanitizer.reasoningForDisplay("")).toEqual({ text: "", soakText: null });
+    expect(sanitizer.reasoningForDisplay(second)).toBe(fullReasoningDisplay(second));
+    expect(sanitizer.reasoningForDisplay("")).toBe("");
   });
 
   it("sees a pattern whose whitespace run spans several scan windows", () => {
@@ -210,7 +193,7 @@ ${filler}`;
     const sanitizer = new StreamingDisplaySanitizer();
     for (let end = 1; end <= text.length; end += 7) {
       const cumulative = text.slice(0, end);
-      expect(sanitizer.reasoningForDisplay(cumulative).text).toBe(fullReasoningDisplay(cumulative));
+      expect(sanitizer.reasoningForDisplay(cumulative)).toBe(fullReasoningDisplay(cumulative));
     }
     expect(fullReasoningDisplay(text)).toBe(`${filler}\n\n${filler}`.trim());
   });
@@ -220,9 +203,9 @@ ${filler}`;
     let text = "Opening thought.\n\n<system-reminder>do not show this</system-reminder>\n\n";
     for (let i = 0; i < 50; i++) {
       text += `Paragraph ${i} of ordinary reasoning about the cache.\n\n`;
-      expect(sanitizer.reasoningForDisplay(text).text).toBe(fullReasoningDisplay(text));
+      expect(sanitizer.reasoningForDisplay(text)).toBe(fullReasoningDisplay(text));
     }
-    expect(sanitizer.reasoningForDisplay(text).text).not.toContain("do not show this");
+    expect(sanitizer.reasoningForDisplay(text)).not.toContain("do not show this");
   });
 });
 

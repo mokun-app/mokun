@@ -1,5 +1,4 @@
 import type { ModelRuntimeProfile } from "./model-runtime-profile.js";
-import { CAPABLE_CATALOG_SOAK_JUSTIFICATION } from "./model-catalog-soak.js";
 import { QWEN3_SAMPLING } from "./sampling-policy.js";
 
 type DefaultProfile = Omit<ModelRuntimeProfile, "idPattern" | "label">;
@@ -15,7 +14,6 @@ export function qwenProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfi
       ...DEFAULT_PROFILE,
       idPattern: /qwen3\.?8[-_/ ]*27b/i,
       label: "Qwen3.8-27B",
-      soakJustification: CAPABLE_CATALOG_SOAK_JUSTIFICATION,
       maxContextTokens: 262_144,
       toolLoopMaxTokens: 65_536,
       finalMaxTokens: 32_768,
@@ -30,7 +28,6 @@ export function qwenProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfi
       ...DEFAULT_PROFILE,
       idPattern: /qwen3\.?8[-_/ ]*(?:2\.?4t|max|a95b)/i,
       label: "Qwen3.8-Max",
-      soakJustification: CAPABLE_CATALOG_SOAK_JUSTIFICATION,
       maxContextTokens: 262_144,
       toolLoopMaxTokens: 65_536,
       finalMaxTokens: 32_768,
@@ -78,7 +75,6 @@ export function qwenProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfi
       ...DEFAULT_PROFILE,
       idPattern: /qwen3\.?6[-_/ ]*27b/i,
       label: "Qwen3.6-27B",
-      soakJustification: CAPABLE_CATALOG_SOAK_JUSTIFICATION,
       maxContextTokens: 1_048_576,
       // See 35B note: lift the ceiling so large single-file writes fit in one shot
       // (chunking stays as the fallback). max_tokens is a ceiling, not a target.
@@ -126,7 +122,6 @@ export function qwenProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfi
       ...DEFAULT_PROFILE,
       idPattern: /qwen3(?:\.?[568])?\b/i,
       label: "Qwen3",
-      soakJustification: CAPABLE_CATALOG_SOAK_JUSTIFICATION,
       maxContextTokens: 131_072,
       reasoningMode: "thinking",
       disableReasoningRequestMode: "omit",

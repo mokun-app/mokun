@@ -6,7 +6,6 @@
  */
 import type { AgentEventBridge } from "./agent-event-bridge.js";
 import type { ContentAgentEvent } from "./events.js";
-import { recordChannelResidue } from "./formatters/channel-markup-soak.js";
 import { liveReasoningRailPreviewFromSanitized } from "./live-reasoning-rail.js";
 import { presentStreamingToolCalls } from "./event-bridge-streaming-tools.js";
 import {
@@ -17,31 +16,12 @@ import {
 /** Keep runtime pushes close to display cadence; the client does the visual pacing. @provenance design */
 const STREAMING_UI_THROTTLE_MS = 50;
 
-/**
- * Note when stripped output STILL contains channel markup — that means this
- * side is incomplete and the client copy is still load-bearing. Fire-and-forget;
- * diagnostics never delay the stream.
- *
- * Log: `evidence-diff.log` in the project state dir (`projectStateDir`), on unless `MOKUN_CHANNEL_SOAK=off`.
- */
-function recordChannelSoak(
-  bridge: AgentEventBridge,
-  field: "streamingText" | "streamingReasoning",
-  text: string
-): void {
-  if (!bridge.workspaceRoot) return;
-  void recordChannelResidue(bridge.workspaceRoot, field, text);
-}
-
 function doFlushStreaming(bridge: AgentEventBridge): void {
   let flushed = false;
   // Reasoning before content: a same-flush pair must not completeThinking()
   // then immediately upsert a new thought (Thought ↔ Thinking flicker).
   if (bridge.pendingStreamingReasoning !== null) {
-    const { text: cleaned, soakText } = bridge.displaySanitizer.reasoningForDisplay(
-      bridge.pendingStreamingReasoning
-    );
-    if (soakText !== null) recordChannelSoak(bridge, "streamingReasoning", soakText);
+    const cleaned = bridge.displaySanitizer.reasoningForDisplay(bridge.pendingStreamingReasoning);
     // The running thought's whole body on streamingReasoning (wire: append deltas) —
     // its own text, not the call's cumulative stream, which repeats the finished
     // thoughts under it. Short tail only on the rail step so liveTurnDelta stays
@@ -72,14 +52,10 @@ function doFlushStreaming(bridge: AgentEventBridge): void {
  */
 export function flushPendingStreamingContent(bridge: AgentEventBridge): boolean {
   if (bridge.pendingStreamingContent === null) return false;
-  // Channel markup is stripped here, and the client strips it again
-  // (idempotent) until the soak proves this side is complete.
+  // Channel markup is stripped here, and the client strips it again (idempotent).
   // Remote markdown images never auto-load mid-stream either (exfil guard).
-  const { text: content, soakText } = bridge.displaySanitizer.contentForDisplay(
-    bridge.pendingStreamingContent
-  );
+  const content = bridge.displaySanitizer.contentForDisplay(bridge.pendingStreamingContent);
   bridge.store.setStreamingText(content);
-  if (soakText !== null) recordChannelSoak(bridge, "streamingText", soakText);
   bridge.pendingStreamingContent = null;
   // Visible answer tokens end the thinking phase — leave Thinking green,
   // not spinning above the prose that follows.

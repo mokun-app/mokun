@@ -6,9 +6,8 @@ import path from "node:path";
 
 import { reportToolProgress } from "../tool-progress.js";
 import { phrase } from "../../agent/presentation/display-catalog/render-phrase.js";
-import { PPOCR_LOW_CONFIDENCE, ppocrModelDir } from "./ocr/ppocr.js";
-import { portableOcrSoakEnabled, soakLogRoot, soakPortableOcr } from "./portable-ocr-soak.js";
-import { chromiumAvailable, getPlatformCapabilities } from "./platform-capabilities.js";
+import { PPOCR_LOW_CONFIDENCE } from "./ocr/ppocr.js";
+import { getPlatformCapabilities } from "./platform-capabilities.js";
 import { callHelper, helperPath, withSlot } from "./platform-helper.js";
 import { chromiumPages } from "./platform-raster.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
@@ -225,12 +224,6 @@ export async function ocrPdfPages(
         const batch = pages.slice(start, start + OCR_HELPER_BATCH_PAGES);
         reportOcrProgress(filePath, start, batch.length, pages.length);
         results.push(...(await helperOcrBatch(filePath, batch, languages, caps.ocr.engine)));
-      }
-      // Standing soak: Vision is the reference for the portable tier (background, opt-in).
-      if (portableOcrSoakEnabled() && ppocrModelDir() && chromiumAvailable()) {
-        void soakPortableOcr(soakLogRoot(), filePath, results, (wanted) =>
-          portableOcrPages(filePath, wanted, options.languages)
-        );
       }
       return results;
     }

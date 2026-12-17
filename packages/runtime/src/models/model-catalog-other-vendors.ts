@@ -1,5 +1,4 @@
 import type { ModelRuntimeProfile } from "./model-runtime-profile.js";
-import { CAPABLE_CATALOG_SOAK_JUSTIFICATION } from "./model-catalog-soak.js";
 import {
   GRANITE_SAMPLING,
   HERMES_SAMPLING,
@@ -21,7 +20,6 @@ export function otherVendorProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRunti
       ...DEFAULT_PROFILE,
       idPattern: /llama[-_/ ]*4|llama4/i,
       label: "Llama 4",
-      soakJustification: CAPABLE_CATALOG_SOAK_JUSTIFICATION,
       sampling: LLAMA4_SAMPLING,
       maxContextTokens: 1_048_576,
       toolLoopMaxTokens: 16_384,
@@ -34,7 +32,6 @@ export function otherVendorProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRunti
       ...DEFAULT_PROFILE,
       idPattern: /muse[-_/ ]*glimmer/i,
       label: "Muse Glimmer",
-      soakJustification: CAPABLE_CATALOG_SOAK_JUSTIFICATION,
       sampling: MUSE_GLIMMER_SAMPLING,
       maxContextTokens: 262_144,
       toolLoopMaxTokens: 16_384,
@@ -46,7 +43,6 @@ export function otherVendorProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRunti
       ...DEFAULT_PROFILE,
       idPattern: /ling[-_/ ]*3(?:\.0)?\b/i,
       label: "Ling-3.0",
-      soakJustification: CAPABLE_CATALOG_SOAK_JUSTIFICATION,
       sampling: LING3_SAMPLING,
       maxContextTokens: 131_072,
       toolLoopMaxTokens: 12_288,
@@ -58,7 +54,6 @@ export function otherVendorProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRunti
       ...DEFAULT_PROFILE,
       idPattern: /nemotron[-_/ ]*3(?:\.5)?\b/i,
       label: "Nemotron 3.5",
-      soakJustification: CAPABLE_CATALOG_SOAK_JUSTIFICATION,
       sampling: NEMOTRON_SAMPLING,
       maxContextTokens: 262_144,
       toolLoopMaxTokens: 16_384,

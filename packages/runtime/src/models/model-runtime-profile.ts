@@ -126,12 +126,6 @@ export interface ModelRuntimeProfile extends ModelAdaptivity {
    */
   preferStructuredToolCalls: boolean;
   /**
-   * Soak evidence for catalog rows classified as `local_capable` via
-   * {@link reliabilityTierFromProfile}. Required on every capable catalog entry
-   * (inventory: `model-runtime-catalog.inventory.test.ts`).
-   */
-  soakJustification?: string;
-  /**
    * Official per-mode sampling recommendations for this model family. When
    * present, the orchestrator resolves the right row per turn type (thinking
    * general / thinking precise / non-thinking) and sends it with the request.

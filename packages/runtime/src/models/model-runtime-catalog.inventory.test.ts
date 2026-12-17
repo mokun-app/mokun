@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { CAPABLE_CATALOG_SOAK_JUSTIFICATION } from "./model-catalog-soak.js";
 import { buildModelRuntimeProfiles } from "./model-runtime-catalog.js";
 import {
   deriveModelAdaptivity,
@@ -26,24 +25,11 @@ const DEFAULT_PROFILE: Omit<ModelRuntimeProfile, "idPattern" | "label"> = {
   preferStructuredToolCalls: false
 };
 
-describe("model-runtime-catalog capable soak inventory", () => {
+describe("model-runtime-catalog inventory", () => {
   const profiles = buildModelRuntimeProfiles(DEFAULT_PROFILE);
 
-  it("every catalog row with capable soak justification documents it", () => {
-    const capableCatalog = profiles.filter((p) => p.soakJustification !== undefined);
-    expect(capableCatalog.length).toBeGreaterThan(10);
-    for (const profile of capableCatalog) {
-      expect(profile.soakJustification, profile.label).toBeTruthy();
-      expect(profile.soakJustification!.length).toBeGreaterThan(20);
-    }
-  });
-
-  it("fragile MoE catalog rows do not require soak justification", () => {
+  it("fragile MoE catalog rows prefer the structured envelope", () => {
     const fragile = profiles.filter((p) => reliabilityTierFromProfile(p) === "fragile");
     expect(fragile.every((p) => p.preferStructuredToolCalls === true)).toBe(true);
-  });
-
-  it("exports a non-empty shared capable soak string", () => {
-    expect(CAPABLE_CATALOG_SOAK_JUSTIFICATION).toContain("2026-08-28");
   });
 });
