@@ -21,7 +21,6 @@ export {
 export {
   type SessionData,
   type SessionMeta,
-  getSessionSearchDirs,
   getSessionsDir,
   saveSession,
   readSession,

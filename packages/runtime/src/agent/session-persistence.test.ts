@@ -198,11 +198,14 @@ describe("session persistence", () => {
     await writeFile(
       filePath,
       JSON.stringify({
-        id: "peek-only",
-        messages: [{ role: "user", text: "hello", createdAt: 1 }],
-        settings: { ...defaultSettings, openRouterApiKey: "peek-secret" },
-        createdAt: 1,
-        updatedAt: 1
+        schemaVersion: 1,
+        data: {
+          id: "peek-only",
+          messages: [{ role: "user", text: "hello", createdAt: 1 }],
+          settings: { ...defaultSettings, openRouterApiKey: "peek-secret" },
+          createdAt: 1,
+          updatedAt: 1
+        }
       }),
       "utf8"
     );
@@ -241,11 +244,14 @@ describe("session persistence", () => {
     await writeFile(
       filePath,
       JSON.stringify({
-        id: "legacy-secret",
-        messages: [{ role: "user", text: "hello", createdAt: 1 }],
-        settings: { ...defaultSettings, openRouterApiKey: "legacy-secret-value" },
-        createdAt: 1,
-        updatedAt: 1
+        schemaVersion: 1,
+        data: {
+          id: "legacy-secret",
+          messages: [{ role: "user", text: "hello", createdAt: 1 }],
+          settings: { ...defaultSettings, openRouterApiKey: "legacy-secret-value" },
+          createdAt: 1,
+          updatedAt: 1
+        }
       }),
       "utf8"
     );
@@ -547,7 +553,7 @@ describe("session persistence", () => {
     expect(outcome.error).toBeUndefined();
   });
 
-  it("cleans current, legacy and configured copies only after every sidecar succeeds", async () => {
+  it("cleans current and configured copies only after every sidecar succeeds", async () => {
     saveSession(
       "copies",
       { messages: [{ role: "user", text: "copies", createdAt: 1 }] },
@@ -555,23 +561,20 @@ describe("session persistence", () => {
       "/tmp/project"
     );
     const current = await writeArchiveCopy("copies");
-    const legacyDir = path.join(process.env.HOME!, ".mokun", "sessions");
     const configuredDir = path.join(process.env.HOME!, "configured");
     const raw = await readFile(current, "utf8");
-    for (const dir of [legacyDir, configuredDir]) {
-      await mkdir(dir, { recursive: true });
-      await writeFile(path.join(dir, "copies.json"), raw);
-      await writeFile(path.join(dir, "copies.events.jsonl"), "event");
-    }
+    await mkdir(configuredDir, { recursive: true });
+    await writeFile(path.join(configuredDir, "copies.json"), raw);
+    await writeFile(path.join(configuredDir, "copies.events.jsonl"), "event");
     const blocked = path.join(configuredDir, "copies.events.jsonl");
     await rm(blocked);
     await mkdir(blocked);
     expect((await deleteSession("copies", { extraDirs: [configuredDir] })).ok).toBe(false);
-    for (const dir of [getSessionsDir(), legacyDir, configuredDir])
+    for (const dir of [getSessionsDir(), configuredDir])
       expect(await readFile(path.join(dir, "copies.json"), "utf8")).toBe(raw);
     await rm(blocked, { recursive: true });
     expect((await deleteSession("copies", { extraDirs: [configuredDir] })).ok).toBe(true);
-    for (const dir of [getSessionsDir(), legacyDir, configuredDir])
+    for (const dir of [getSessionsDir(), configuredDir])
       await expect(stat(path.join(dir, "copies.json"))).rejects.toThrow();
   });
 

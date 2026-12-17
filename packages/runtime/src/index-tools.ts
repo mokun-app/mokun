@@ -244,7 +244,6 @@ export {
   loadRestoredSessionMessages,
   readSession,
   listSessions,
-  getSessionSearchDirs,
   getSessionsDir,
   renameSession,
   fileSession,

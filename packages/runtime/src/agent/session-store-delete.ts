@@ -18,7 +18,7 @@ import {
 } from "./session-workspace-scope.js";
 import {
   SESSION_SCHEMA_VERSION,
-  getSessionSearchDirs,
+  getSessionsDir,
   sessionTranscriptCache
 } from "./session-file-io.js";
 import { deleteSessionRow, ensureSessionDb, getSessionRow, withSessionTx } from "./session-db.js";
@@ -56,9 +56,7 @@ export async function deleteSession(
     if (!isValidSessionId(id)) throw new Error("Invalid session identity");
     const db = ensureSessionDb();
     const dirs = [
-      ...new Set(
-        [...getSessionSearchDirs(), ...(options.extraDirs ?? [])].map(canonicalizeSessionWorkspace)
-      )
+      ...new Set([getSessionsDir(), ...(options.extraDirs ?? [])].map(canonicalizeSessionWorkspace))
     ];
     const row = getSessionRow(db, id);
     const snapshots = dirs.flatMap((dir) => {

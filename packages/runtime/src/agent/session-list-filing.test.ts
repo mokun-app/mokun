@@ -165,12 +165,15 @@ describe("session filing persistence", () => {
     await writeFile(
       file,
       JSON.stringify({
-        id: "legacy-chat",
-        workspaceRoot: "/tmp/filing-project",
-        createdAt: 1,
-        updatedAt: 2,
-        settings: defaultSettings,
-        messages: [{ role: "user", text: "old", createdAt: 1 }]
+        schemaVersion: 1,
+        data: {
+          id: "legacy-chat",
+          workspaceRoot: "/tmp/filing-project",
+          createdAt: 1,
+          updatedAt: 2,
+          settings: defaultSettings,
+          messages: [{ role: "user", text: "old", createdAt: 1 }]
+        }
       })
     );
     const row = listSessions("/tmp/filing-project").find((entry) => entry.id === "legacy-chat");

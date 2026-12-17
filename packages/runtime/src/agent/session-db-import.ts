@@ -17,11 +17,7 @@ import { isValidSessionId } from "../chat/session-id.js";
 import { redactSessionTranscript } from "../replay/redaction.js";
 import { redactSessionRecordForPersistence } from "../utils/settings-redaction.js";
 import { migrateTurnPresentations } from "./presentation/turn-presentation-migrate.js";
-import {
-  getSessionSearchDirs,
-  readSessionData,
-  sessionTranscriptCache
-} from "./session-file-io.js";
+import { getSessionsDir, readSessionData, sessionTranscriptCache } from "./session-file-io.js";
 import { isReadOnlyHandle } from "../utils/sqlite-file.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -74,31 +70,26 @@ const systemFeedClock: FeedClock = { now: () => Date.now(), statDir: (dir) => st
 export function feedJsonSessions(db: DatabaseSync, clock: FeedClock = systemFeedClock): number {
   // A database from a newer Mokun is read, never written: nothing is imported into it.
   if (isReadOnlyHandle(db)) return 0;
-  let imported = 0;
-  let imports: Map<string, ImportedFileState> | undefined;
-  for (const dir of getSessionSearchDirs()) {
-    if (!existsSync(dir)) continue;
-    let dirMtimeMs: number;
-    let scannedAt: number;
-    try {
-      scannedAt = clock.now();
-      dirMtimeMs = clock.statDir(dir).mtimeMs;
-    } catch (error) {
-      noteSuppressedError("session-db-import.feedJsonSessions.statDir", error, "probe");
-      continue;
-    }
-    if (getImportedDirMtime(db, dir) === dirMtimeMs) continue;
-    imports ??= sessionImportsMap(db);
-    const result = feedDir(db, dir, imports);
-    imported += result.imported;
-    // Record the pre-scan mtime: a file added during the scan leaves the
-    // directory newer than this, so the next call rescans. A file left for a
-    // retry keeps the directory open.
-    if (result.complete && mtimeIsTrustworthy(dirMtimeMs, scannedAt)) {
-      recordImportedDir(db, dir, dirMtimeMs);
-    }
+  const dir = getSessionsDir();
+  if (!existsSync(dir)) return 0;
+  let dirMtimeMs: number;
+  let scannedAt: number;
+  try {
+    scannedAt = clock.now();
+    dirMtimeMs = clock.statDir(dir).mtimeMs;
+  } catch (error) {
+    noteSuppressedError("session-db-import.feedJsonSessions.statDir", error, "probe");
+    return 0;
   }
-  return imported;
+  if (getImportedDirMtime(db, dir) === dirMtimeMs) return 0;
+  const result = feedDir(db, dir, sessionImportsMap(db));
+  // Record the pre-scan mtime: a file added during the scan leaves the
+  // directory newer than this, so the next call rescans. A file left for a
+  // retry keeps the directory open.
+  if (result.complete && mtimeIsTrustworthy(dirMtimeMs, scannedAt)) {
+    recordImportedDir(db, dir, dirMtimeMs);
+  }
+  return result.imported;
 }
 
 /** Import the new or changed `*.json` files of one directory; `complete` is false when a file must be retried. */

@@ -29,14 +29,17 @@ describe("session list performance", () => {
     await writeFile(
       path.join(sessionsDir, "large.json"),
       JSON.stringify({
-        id: "large",
-        title: "Large history",
-        workspaceRoot,
-        projectName: "Project",
-        settings: defaultSettings,
-        createdAt: 1,
-        updatedAt: 2,
-        messages
+        schemaVersion: 1,
+        data: {
+          id: "large",
+          title: "Large history",
+          workspaceRoot,
+          projectName: "Project",
+          settings: defaultSettings,
+          createdAt: 1,
+          updatedAt: 2,
+          messages
+        }
       })
     );
 

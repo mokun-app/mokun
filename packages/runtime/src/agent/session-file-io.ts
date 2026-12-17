@@ -21,25 +21,11 @@ export function getSessionsDir(): string {
   return path.join(getGlobalConfigDirFromEnv(), "sessions");
 }
 
-function getLegacySessionsDir(): string {
-  const home = process.env.HOME || process.env.USERPROFILE || "";
-  return path.join(home, ".mokun", "sessions");
-}
-
-export function getSessionSearchDirs(): string[] {
-  return Array.from(new Set([getSessionsDir(), getLegacySessionsDir()]));
-}
-
 export function findSessionFile(id: string): string | null {
-  if (!isValidSessionId(id)) return null;
-  const preferred = resolveSessionFilePath(getSessionsDir(), id);
-  if (existsSync(preferred)) return preferred;
-  const legacy = resolveSessionFilePath(getLegacySessionsDir(), id);
-  if (existsSync(legacy)) return legacy;
-  return preferred;
+  return isValidSessionId(id) ? resolveSessionFilePath(getSessionsDir(), id) : null;
 }
 
-/** Read session JSON — versioned envelope or bare legacy SessionData. */
+/** Read session JSON from its versioned envelope. */
 export function readSessionData(
   filePath: string,
   options: { quarantine?: boolean } = {}
@@ -62,18 +48,11 @@ export function readSessionData(
   }
   if (!parsed || typeof parsed !== "object") return null;
   const obj = parsed as Record<string, unknown>;
-  if (typeof obj.schemaVersion === "number") {
-    if (obj.schemaVersion > SESSION_SCHEMA_VERSION) return null;
-    if (obj.schemaVersion < SESSION_SCHEMA_VERSION) {
-      // No older versioned schemas yet — refuse rather than guess.
-      return null;
-    }
-    if (isValidSessionData(obj.data)) return obj.data;
-    if (quarantine) quarantineSessionFile(filePath);
-    return null;
-  }
-  // Bare pre–storage-kit session JSON — accepted and rewritten on next save.
-  return isValidSessionData(parsed) ? parsed : null;
+  // A bare record (no envelope) or another schema version is left as it is.
+  if (obj.schemaVersion !== SESSION_SCHEMA_VERSION) return null;
+  if (isValidSessionData(obj.data)) return obj.data;
+  if (quarantine) quarantineSessionFile(filePath);
+  return null;
 }
 
 export function writeSessionData(filePath: string, data: SessionData): void {
