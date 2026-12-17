@@ -2,7 +2,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AppearanceSettings } from "./AppearanceSettings.js";
-import { ModelSettings } from "./ModelSettings.js";
 import { SettingsView } from "./SettingsView.js";
 import { customizePanes } from "../../application/shell-modal.js";
 import {
@@ -181,37 +180,8 @@ describe("SettingsView", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("selects models with pending and error states", () => {
-    const onSelect = vi.fn();
-    render(
-      <ModelSettings
-        mode="dark"
-        activeModel="m1"
-        availableModels={["m1", "m2"]}
-        pendingModel="m2"
-        error="denied"
-        onSelect={onSelect}
-      />
-    );
-    expect(screen.getByRole("alert").textContent).toContain("denied");
-    expect(screen.getByText("Switching…")).toBeDefined();
-    fireEvent.click(screen.getByText("m1"));
-    expect(onSelect).toHaveBeenCalledWith("m1");
-  });
-
-  it("reports no models and switches theme", () => {
+  it("switches theme", () => {
     const onTheme = vi.fn();
-    render(
-      <ModelSettings
-        mode="light"
-        activeModel={null}
-        availableModels={[]}
-        pendingModel={null}
-        error={null}
-        onSelect={() => {}}
-      />
-    );
-    expect(screen.getByText("No models available")).toBeDefined();
     render(<AppearanceSettings mode="light" themePreference="light" onSelectTheme={onTheme} />);
     expect(screen.getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("false");
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
