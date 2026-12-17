@@ -146,7 +146,7 @@ async function diagnoseToolCycle(
     .filter(Boolean)
     .join(" ");
   const recovery = await host.invokeLoopRecovery(
-    `repeated reasoning/tool pattern: ${stuckPattern}`,
+    stuckPattern,
     loopDescriptionWithEvidence,
     tctx.role
   );

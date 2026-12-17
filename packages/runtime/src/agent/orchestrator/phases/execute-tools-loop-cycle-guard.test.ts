@@ -6,6 +6,12 @@ import {
   type ToolCallLoopCycleHost
 } from "./execute-tools-loop-cycle-guard.js";
 import type { TurnContext } from "./types.js";
+import { LoopTurnContext } from "../loop-turn-context.js";
+
+vi.mock("../run-controls.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../run-controls.js")>()),
+  setStructuredRunControl: vi.fn()
+}));
 
 describe("buildLoopWarningAdvisory", () => {
   it("is a structured optimization nudge, never free-form [SYSTEM WARNING:] prose", () => {
@@ -88,5 +94,37 @@ describe("web-collection switch from a browser observation loop", () => {
     await again.run();
     expect(again.setRunControl).not.toHaveBeenCalled();
     expect(again.addMessage).not.toHaveBeenCalled();
+  });
+});
+
+describe("tool-cycle diagnosis", () => {
+  it("hands the router the tool names themselves, so a single writer is not read as a no-mutate stall", async () => {
+    const invokeLoopRecovery = vi.fn(async () => "edit differently");
+    const host = {
+      history: { getHistory: () => [] },
+      maybeRedirectWebCollectionDetour: () => null,
+      loopGuard: {
+        checkTurnCycle: () => ({ shouldAbort: true, shouldWarn: true }),
+        previousResultSummary: () => undefined,
+        reset: vi.fn()
+      },
+      registry: { has: () => false },
+      eventEmitter: { emit: vi.fn() },
+      id: "orch",
+      submitCounters: { loopRecoveryCount: 1, noteLoopRecovery: vi.fn() },
+      maxLoopRecoveries: 4,
+      recordRecovery: (_input: unknown, limit: number) => ({ allowed: true, attempt: 1, limit }),
+      invokeLoopRecovery
+    } as unknown as ToolCallLoopCycleHost;
+    const tctx = { role: "main", loopCtx: new LoopTurnContext() } as unknown as TurnContext;
+    const calls = [
+      { id: "c1", type: "function", function: { name: "workspace_replace", arguments: "{}" } }
+    ] as ProviderToolCall[];
+    await checkToolCallLoopCycle(host, tctx, "", undefined, calls, () => {});
+    expect(invokeLoopRecovery).toHaveBeenCalledWith(
+      "workspace_replace",
+      expect.any(String),
+      "main"
+    );
   });
 });
