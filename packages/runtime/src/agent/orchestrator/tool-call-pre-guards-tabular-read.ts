@@ -257,15 +257,9 @@ function conflictsWithPendingAttachment(
       : discoveryTargetsUploads(args);
   }
   if (tc.function.name !== "workspace_read") return false;
-  const args = parseArgs(tc.function.arguments);
-  if (!args || !isTargetedWorkspaceRead(args)) return true;
+  if (!parseArgs(tc.function.arguments)) return true;
   const paths = readPaths(tc, workspaceRoot);
-  return (
-    paths.length === 0 ||
-    paths.some(
-      (candidate) => currentPaths.has(candidate) || isTabularPath(candidate, workspaceRoot)
-    )
-  );
+  return paths.length === 0 || paths.some((candidate) => currentPaths.has(candidate));
 }
 
 /**

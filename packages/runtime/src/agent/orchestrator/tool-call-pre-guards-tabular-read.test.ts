@@ -144,16 +144,14 @@ describe("tabularReadRedirectStep", () => {
           args: { file: "uploads/current-session/sales.csv" }
         }
       ],
-      "/workspace"
+      "/workspace",
+      { attachmentEvidenceTargets: [analysisTarget("uploads/current-session/sales.csv")] }
     );
-    state.options.loopCtx.seedAttachmentPaths([
-      analysisTarget("uploads/current-session/sales.csv")
-    ]);
 
     await tabularReadRedirectStep(state);
 
     expect(state.regularCalls.map((call) => call.id)).toEqual(["current-analysis"]);
-    expect(blocked.map((call) => call.id)).toEqual(["ls", "glob", "old-read"]);
+    expect(blocked.map((call) => call.id).sort()).toEqual(["glob", "ls", "old-read"]);
     expect(blocked.every((call) => call.message)).toBe(true);
   });
 
@@ -167,20 +165,51 @@ describe("tabularReadRedirectStep", () => {
     expect(blocked).toHaveLength(0);
   });
   it("blocks file hunts and reads of the pending attachment; a content search stays allowed", async () => {
-    const { state, blocked } = chatState([
-      { id: "targeted-current", args: { path: "uploads/current/sales.csv", limit: 10 } },
-      { id: "exact-glob", name: "workspace_glob", args: { pattern: "uploads/current/sales.csv" } },
-      { id: "search", name: "workspace_search", args: { query: "sales" } },
-      { id: "directory", args: { path: "uploads/old-session" } }
-    ]);
-    state.options.loopCtx.seedAttachmentPaths([analysisTarget("uploads/current/sales.csv")]);
+    const { state, blocked } = chatState(
+      [
+        { id: "targeted-current", args: { path: "uploads/current/sales.csv", limit: 10 } },
+        {
+          id: "exact-glob",
+          name: "workspace_glob",
+          args: { pattern: "uploads/current/sales.csv" }
+        },
+        { id: "search", name: "workspace_search", args: { query: "sales" } },
+        { id: "directory", args: { path: "uploads/old-session" } }
+      ],
+      process.cwd(),
+      { attachmentEvidenceTargets: [analysisTarget("uploads/current/sales.csv")] }
+    );
 
     await tabularReadRedirectStep(state);
 
     // Decided from call arguments, not the user's wording: a content search
     // outside uploads/ is not the file-hunt waste class.
     expect(state.regularCalls.map((call) => call.id)).toEqual(["search"]);
-    expect(blocked.map((call) => call.id)).toEqual(["targeted-current", "exact-glob", "directory"]);
+    expect(blocked.map((call) => call.id).sort()).toEqual([
+      "directory",
+      "exact-glob",
+      "targeted-current"
+    ]);
+  });
+
+  it("leaves reads elsewhere in the workspace alone while an attachment awaits analysis", async () => {
+    const { state, blocked } = chatState(
+      [
+        { id: "source", args: { path: "src/index.ts" } },
+        { id: "readme", args: { paths: ["README.md", "docs/guide.md"] } },
+        { id: "windowed", args: { path: "src/index.ts", limit: 20 } },
+        { id: "pathless", args: {} },
+        { id: "by-ref", args: { ref: "uploads/current/sales.csv#Sheet1!A1:C5" } },
+        { id: "in-list", args: { paths: ["src/index.ts", "uploads/current/sales.csv"] } }
+      ],
+      process.cwd(),
+      { attachmentEvidenceTargets: [analysisTarget("uploads/current/sales.csv")] }
+    );
+
+    await tabularReadRedirectStep(state);
+
+    expect(state.regularCalls.map((call) => call.id)).toEqual(["source", "readme", "windowed"]);
+    expect(blocked.map((call) => call.id).sort()).toEqual(["by-ref", "in-list", "pathless"]);
   });
 
   it("forces a discovery-only batch to retry instead of executing uploads searches", async () => {
