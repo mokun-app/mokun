@@ -37,7 +37,7 @@ vi.mock("./tool-call-post-effects-writes.js", () => ({
   bookObservedToolWrites: vi.fn(() => {
     probes.order.push("book");
   }),
-  collectAndAnnounceWrites: vi.fn(async (ctx: any) => {
+  collectAndAnnounceWrites: vi.fn((ctx: any) => {
     probes.order.push("observe");
     if (
       ctx.compactedResults.some((result: any) =>
