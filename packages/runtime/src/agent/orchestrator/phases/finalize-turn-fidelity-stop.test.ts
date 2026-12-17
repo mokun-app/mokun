@@ -101,4 +101,29 @@ describe("commitAnswerAndFinalize with the fidelity retry budget spent", () => {
     expect(outcome.kind).toBe("complete");
     expect(tctx.runBlocked).toBe(true);
   });
+
+  it("still checks a long fragile-tier answer the text-only gate would deliver", async () => {
+    const emitted: string[] = [];
+    const host = makeHost(emitted);
+    const loopCtx = new LoopTurnContext({ responseMode: "chat" });
+    const tctx = {
+      loopCtx,
+      role: "main",
+      modelProfile: {},
+      runBlocked: false,
+      forceRequiredToolChoiceThisTurn: false,
+      taskBudgetObservedThisTurn: true,
+      abortSignal: new AbortController().signal,
+      totalOutputBeforeTurn: "",
+      lastSubstantialDeliverableBeforeTurn: ""
+    } as unknown as TurnContext;
+    host.loopGuard.getConsecutiveTextOnlyTurns = () => 1;
+    const longAnswer = "The comparison of both quarters follows. ".repeat(200);
+
+    const outcome = await commitAnswerAndFinalize(host, tctx, longAnswer, undefined, false);
+
+    expect(emitted[1]).toContain("table 2: no rows");
+    expect(outcome.kind).toBe("complete");
+    expect(tctx.runBlocked).toBe(true);
+  });
 });

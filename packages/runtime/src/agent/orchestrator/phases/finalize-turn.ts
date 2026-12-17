@@ -20,12 +20,7 @@ import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { applyTaskBudgetObservation } from "./task-budget-observe.js";
 import { runCompletionGates, type CompletionGateHost } from "./finalize-turn-qa-gate.js";
-import {
-  requiresFinalVerificationTier,
-  noFinalVerificationOptOut,
-  verificationOptOut
-} from "./completion-verification.js";
-import { shouldEnforceStructuralYieldGate } from "./finalize-turn-open-work.js";
+import { verificationOptOut } from "./completion-verification.js";
 import { completeTurn, continueAfterProgress, retryAfterRecovery } from "./complete-turn.js";
 import { drainSteeredUserInput } from "./assemble-request-steer.js";
 import type { RunControlHost } from "../run-controls.js";
@@ -155,23 +150,6 @@ async function runFinalizeTurnPhase(
 
   const gate = runFinalTurnGates(host, tctx, answer, gateCtx);
   if (gate.kind === "retry") return retryAfterRecovery(gate.recovery);
-  // A phrase-triggered deliver must not skip structural yield (open todos /
-  // unfinished slices) or host verification: either plane armed falls through
-  // to the completion gates.
-  if (
-    gate.kind === "deliver" &&
-    !requiresFinalVerificationTier(host, loopCtx) &&
-    !shouldEnforceStructuralYieldGate(host, loopCtx)
-  ) {
-    return settleClientAnswerCommit(
-      host,
-      tctx,
-      answer,
-      "final_turn_gate_deliver",
-      verificationOptOut(noFinalVerificationOptOut(host.responseMode))
-    );
-  }
-
   const attachmentRecovery = await recoverUnreadAttachments(
     host,
     tctx,
