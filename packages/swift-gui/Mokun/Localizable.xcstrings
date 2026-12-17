@@ -15051,42 +15051,6 @@
         }
       }
     },
-    "3 AM? Legends are built at this hour." : {
-      "comment" : "Welcome greeting",
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3 Uhr nachts? Zu dieser Stunde entstehen Legenden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Las 3 de la mañana? A esta hora nacen las leyendas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3 h du matin ? C’est à cette heure-ci que naissent les légendes."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "午前 3 時？伝説はこの時間に生まれます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "凌晨 3 点？传奇就在此刻诞生。"
-          }
-        }
-      }
-    },
     "100 %" : {
       "localizations" : {
         "de" : {
@@ -20213,41 +20177,6 @@
         }
       }
     },
-    "All colors and sizes · %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Farben und Größen · %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los colores y tamaños · %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les couleurs et tailles · %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての色とサイズ · %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有颜色和尺寸 · %lld"
-          }
-        }
-      }
-    },
     "All designs" : {
       "localizations" : {
         "de" : {
@@ -20450,41 +20379,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所有项目"
-          }
-        }
-      }
-    },
-    "All projects (global)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Projekte (global)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los proyectos (global)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous les projets (global)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのプロジェクト（グローバル）"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有项目（全局）"
           }
         }
       }
@@ -20792,40 +20686,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许 %@"
-          }
-        }
-      }
-    },
-    "Allow %@?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ erlauben?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Permitir %@?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser %@ ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ を許可しますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许 %@？"
           }
         }
       }
@@ -21272,74 +21132,6 @@
         }
       }
     },
-    "Allow reading %@?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lesen in „%@“ erlauben?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Permitir leer la carpeta %@?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser la lecture de %@ ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ の読み取りを許可しますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许读取 %@？"
-          }
-        }
-      }
-    },
-    "Allow reading any website?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lesen auf jeder Website erlauben?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Permitir leer cualquier sitio web?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser la lecture de n’importe quel site web ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての Web サイトの読み取りを許可しますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许读取任意网站？"
-          }
-        }
-      }
-    },
     "Allow rules in the %@ file are ignored — a project cannot grant itself access. Add allow rules to User instead." : {
       "localizations" : {
         "de" : {
@@ -21404,40 +21196,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无人值守时允许此命令"
-          }
-        }
-      }
-    },
-    "Allow using the browser on any website?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den Browser auf jeder Website erlauben?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Permitir usar el navegador en cualquier sitio web?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser l’usage du navigateur sur n’importe quel site web ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての Web サイトでのブラウザの使用を許可しますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许在任意网站上使用浏览器？"
           }
         }
       }
@@ -45687,40 +45445,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法保存 %@"
-          }
-        }
-      }
-    },
-    "Could not save allow-always rules — allowed this command once." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regeln für „Immer erlauben“ konnten nicht gespeichert werden – dieser Befehl wurde einmalig erlaubt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron guardar las reglas de «Permitir siempre»: se permitió este comando una vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’enregistrer les règles « Toujours autoriser » — cette commande a été autorisée une seule fois."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「常に許可」ルールを保存できませんでした。このコマンドは今回のみ許可しました。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法保存“始终允许”规则——已仅允许此命令一次。"
           }
         }
       }
@@ -72230,76 +71954,6 @@
         }
       }
     },
-    "In the project · %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Projekt · %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En el proyecto · %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans le projet · %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロジェクト内 · %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在项目中 · %lld"
-          }
-        }
-      }
-    },
-    "In this chat" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In diesem Chat"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En este chat"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans ce chat"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このチャット内"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此聊天中"
-          }
-        }
-      }
-    },
     "in use" : {
       "comment" : "Badge: this provider serves the current chat",
       "localizations" : {
@@ -89517,41 +89171,6 @@
         }
       }
     },
-    "No designs yet — describe one on the right." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine Designs – beschreibe rechts eines."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay diseños: describe uno a la derecha."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun design pour l’instant — décrivez-en un à droite."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "デザインはまだありません。右側で説明してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有设计——在右侧描述一个。"
-          }
-        }
-      }
-    },
     "No differences" : {
       "localizations" : {
         "de" : {
@@ -98444,76 +98063,6 @@
         }
       }
     },
-    "Options for the chats that belong to no project." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionen für die Chats, die zu keinem Projekt gehören."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opciones para los chats que no pertenecen a ningún proyecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Options des chats qui n’appartiennent à aucun projet."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どのプロジェクトにも属さないチャットのオプション。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不属于任何项目的聊天的选项。"
-          }
-        }
-      }
-    },
-    "Options…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optionen…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opciones…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Options…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オプション…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选项…"
-          }
-        }
-      }
-    },
     "Order designs" : {
       "localizations" : {
         "de" : {
@@ -100894,40 +100443,6 @@
         }
       }
     },
-    "Permission update failed — %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Berechtigungen konnten nicht aktualisiert werden – %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron actualizar los permisos: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échec de la mise à jour des autorisations — %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "権限の更新に失敗しました：%@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "权限更新失败——%@"
-          }
-        }
-      }
-    },
     "Permission update failed: %@" : {
       "localizations" : {
         "de" : {
@@ -102868,40 +102383,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "偏好"
-          }
-        }
-      }
-    },
-    "Prefill %lld%%" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prefill %lld %%"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prefill %lld %%"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prefill %lld %%"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プリフィル %lld%%"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "预填充 %lld%%"
           }
         }
       }
@@ -124331,41 +123812,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示文件"
-          }
-        }
-      }
-    },
-    "Show the files this chat saved to the project" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien zeigen, die dieser Chat im Projekt gesichert hat"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar los archivos que este chat guardó en el proyecto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher les fichiers que ce chat a enregistrés dans le projet"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このチャットがプロジェクトに保存したファイルを表示"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示此聊天保存到项目的文件"
           }
         }
       }
