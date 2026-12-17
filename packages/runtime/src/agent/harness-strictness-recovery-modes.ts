@@ -143,7 +143,10 @@ export const RECOVERY_MODE_CLASSIFICATION: Readonly<
   verify_thrash: {
     kind: "verify_thrash",
     strictnessClass: "evidence_gated",
-    evidence: { kind: "unmeasured", note: "Same workflow preference as verify_thrash_read_first." },
+    evidence: {
+      kind: "unmeasured",
+      note: "Reading the source after repeated verify failures is a workflow preference; no eval measured it."
+    },
     armsOnCapable: false
   },
   greenfield_bootstrap: {

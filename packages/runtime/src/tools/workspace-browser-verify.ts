@@ -39,10 +39,6 @@ import type { ImageAttachment } from "../image/types.js";
 import { resolveStaticPageRoot } from "./workspace-static-serve.js";
 
 export type { WorkspaceBrowserVerifyOptions };
-export {
-  VERIFY_FAIL_ATTEMPT_CAP,
-  peekVerifyFailAttemptCount
-} from "./browser-verify/verify-loop-trackers.js";
 
 function runOptionsFor(
   options: WorkspaceBrowserVerifyOptions,

@@ -316,7 +316,10 @@ describe("resolveEffectiveGuardTier", () => {
   });
 
   it("demotes a fragile recoverable_block to steer on fragile before escalation, off on capable", () => {
-    const definition = DEFAULT_GUARD_REGISTRY.get("verify_thrash_read_first")!;
+    const definition = {
+      ...DEFAULT_GUARD_REGISTRY.get("workspace_create_existing")!,
+      strictnessClass: "fragile_baseline" as const
+    };
     expect(
       resolveEffectiveGuardTier({
         definition,

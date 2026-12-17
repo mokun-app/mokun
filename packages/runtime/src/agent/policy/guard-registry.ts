@@ -141,19 +141,6 @@ const DEFINITIONS: GuardDefinition[] = [
       "Identical passing browser verify with no workspace write since — answered from the cached result, no new run"
   },
   {
-    id: "verify_thrash_read_first",
-    tier: "recoverable_block",
-    stickyRecoverable: true,
-    failOpen: true,
-    strictnessClass: "fragile_baseline",
-    evidence: {
-      kind: "unmeasured",
-      note: "Reading the source after repeated verify failures is a workflow preference; no eval measured it."
-    },
-    description:
-      "Repeated browser-verify failures without reading the HTML/script source first (steered toward a workspace_read; never a hard block)"
-  },
-  {
     id: "tabular_read_redirect",
     tier: "recoverable_block",
     stickyRecoverable: true,

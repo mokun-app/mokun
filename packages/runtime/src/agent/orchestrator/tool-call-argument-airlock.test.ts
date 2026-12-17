@@ -3,7 +3,7 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import { shellCommandFromToolCall } from "./discovery-craft-policy.js";
 import { isToolOutputArchiveCall } from "./explore-budget-policy.js";
 import { parseShellCommandFromToolCall } from "./verification-pre-guards.js";
-import { parseBrowserVerifyHtmlPath } from "./verify-thrash-pre-guard.js";
+import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { resolveForcedFinalAnswerTool } from "./structured-tool-mode.js";
 import { canRunToolInParallel } from "./tool-executor.js";
 
@@ -31,7 +31,8 @@ describe("tool-call argument parsing goes through the airlock normalizer", () =>
     ["cyrillic", "страница.html"]
   ])("reads the verify target of a slipped call (%s)", (_script, path) => {
     const raw = `{"html_path": "${path}",}`;
-    expect(parseBrowserVerifyHtmlPath(call("workspace_browser_verify", raw))).toBe(path);
+    const args = parseNormalizedToolArguments(raw, { toolName: "workspace_browser_verify" });
+    expect(args.html_path).toBe(path);
   });
 
   it("returns null/undefined for unparseable arguments, as before", () => {

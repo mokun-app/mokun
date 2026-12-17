@@ -41,16 +41,16 @@ describe("fail-open guards' RecoveryMode copy never claims a block", () => {
     explore_budget: [...exploreVariants, craft, browseStallWriteMode(craft)],
     modified_read_loop: (["replace", "whole", "hashline"] as const).map((format) =>
       buildModifiedReadRecoveryMode(["src/a.ts"], format)
-    ),
-    verify_thrash_read_first: [
-      buildVerifyThrashRecoveryMode(),
-      buildVerifyThrashRecoveryMode({ htmlPath: "index.html" }),
-      buildVerifyThrashRecoveryMode({ ladderSatisfied: true, htmlPath: "index.html" })
-    ]
+    )
   };
   // Not a guard any more: armed only at submit start on thrash evidence, but the
   // same copy rule applies — steering must never claim a block.
   const STEER_ONLY_MODES: Record<string, RecoveryModeState[]> = {
+    verify_thrash: [
+      buildVerifyThrashRecoveryMode(),
+      buildVerifyThrashRecoveryMode({ htmlPath: "index.html" }),
+      buildVerifyThrashRecoveryMode({ ladderSatisfied: true, htmlPath: "index.html" })
+    ],
     greenfield_bootstrap: [
       buildGreenfieldBootstrapRecoveryMode(),
       buildGreenfieldBootstrapRecoveryMode({ bootstrapRecovery: "off" })

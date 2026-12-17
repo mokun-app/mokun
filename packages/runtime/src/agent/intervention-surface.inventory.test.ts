@@ -27,7 +27,6 @@ const PINNED_GUARD_IDS = [
   "tabular_read_redirect",
   "untrusted_content_in_high_risk_action",
   "verify_repeat_cached",
-  "verify_thrash_read_first",
   "workspace_create_existing"
 ] as const;
 

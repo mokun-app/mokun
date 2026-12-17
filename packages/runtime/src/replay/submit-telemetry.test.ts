@@ -362,13 +362,13 @@ describe("aggregateSubmitTelemetry", () => {
         sequence: 20,
         layer: "guard",
         decision: "recoverable_block",
-        guardId: "verify_thrash_read_first"
+        guardId: "tabular_read_redirect"
       }),
       policy({
         sequence: 21,
         layer: "guard",
         decision: "block",
-        guardId: "verify_thrash_read_first"
+        guardId: "tabular_read_redirect"
       }),
       // A DIFFERENT guard on the same call is a separate intervention.
       policy({
@@ -380,10 +380,10 @@ describe("aggregateSubmitTelemetry", () => {
     ];
     const summary = aggregateSubmitTelemetry(events);
     expect(summary.guardInterventions).toBe(2);
-    // countByKey sorts equal counts by key: modified_read_loop < verify_thrash_read_first
+    // countByKey sorts equal counts by key: modified_read_loop < tabular_read_redirect
     expect(summary.guardFires).toEqual([
       { guardId: "modified_read_loop", tier: "steer", count: 1 },
-      { guardId: "verify_thrash_read_first", tier: "recoverable_block", count: 1 }
+      { guardId: "tabular_read_redirect", tier: "recoverable_block", count: 1 }
     ]);
   });
 
@@ -396,14 +396,14 @@ describe("aggregateSubmitTelemetry", () => {
         callId: "lmstudio_tool_0",
         layer: "guard",
         decision: "recoverable_block",
-        guardId: "verify_thrash_read_first"
+        guardId: "tabular_read_redirect"
       }),
       policy({
         sequence: sequence + 2,
         callId: "lmstudio_tool_0",
         layer: "guard",
         decision: "block",
-        guardId: "verify_thrash_read_first"
+        guardId: "tabular_read_redirect"
       }),
       {
         type: "tool_result",
@@ -418,7 +418,7 @@ describe("aggregateSubmitTelemetry", () => {
     const summary = aggregateSubmitTelemetry([...turnBlock(1), ...turnBlock(10)]);
     expect(summary.guardInterventions).toBe(2);
     expect(summary.guardFires).toEqual([
-      { guardId: "verify_thrash_read_first", tier: "recoverable_block", count: 2 }
+      { guardId: "tabular_read_redirect", tier: "recoverable_block", count: 2 }
     ]);
   });
 

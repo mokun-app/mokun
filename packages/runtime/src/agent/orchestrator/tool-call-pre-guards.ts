@@ -3,7 +3,6 @@ import { applyPolicyGuard, previewGuardPolicyAction } from "../policy/pre-guard-
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import type { GuardEvaluationContext } from "../policy/policy-engine.js";
 import { buildGuardEvidenceContext } from "../harness-strictness.js";
-import { verifyThrashPreGuardStep } from "./verify-thrash-pre-guard.js";
 import { verifyRepeatPreGuardStep } from "./verify-repeat-pre-guard.js";
 import { perCallPipelineStep } from "./tool-call-per-call-guards.js";
 import { modifiedReadLoopStep } from "./tool-call-pre-guards-read-loops.js";
@@ -109,7 +108,6 @@ const PRE_GUARD_SEQUENCE: readonly PreGuardStep[] = [
   tabularReadRedirectStep,
   modifiedReadLoopStep,
   exploreBudgetStep,
-  verifyThrashPreGuardStep,
   verifyRepeatPreGuardStep,
   rendererOwnedWriteStep,
   perCallPipelineStep,

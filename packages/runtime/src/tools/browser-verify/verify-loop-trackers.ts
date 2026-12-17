@@ -10,7 +10,7 @@ import type { BrowserVerifyRunResult, VerifyDiagnosis } from "./types.js";
 /** Same assertion/root-cause signature — stop editing product code for the verifier. */
 const ASSERT_FIXATION_LIMIT = 3;
 /** Any failures on the same target in-window — hard cap thrashing even when args change. */
-export const VERIFY_FAIL_ATTEMPT_CAP = 5; // @provenance cap
+const VERIFY_FAIL_ATTEMPT_CAP = 5; // @provenance cap
 const REPEAT_VERIFY_WINDOW_MS = 15 * 60 * 1000;
 // FAILURE trackers: (1) identical signature fixation (2) total fail attempts.
 // Assertion-only fails often have no diagnosis.root_cause — signature must
@@ -52,14 +52,6 @@ function trackVerifyFailAttempt(key: string): number {
 export function clearVerifyFailures(key: string): void {
   recentVerifyFailures.delete(key);
   recentVerifyFailAttempts.delete(key);
-}
-
-/** Pre-guard peek — fail attempts on the same html path within the verify window. */
-export function peekVerifyFailAttemptCount(workspaceRoot: string, htmlPath: string): number {
-  const key = `${workspaceRoot}::${htmlPath}`;
-  const entry = recentVerifyFailAttempts.get(key);
-  if (!entry || Date.now() - entry.firstAt > REPEAT_VERIFY_WINDOW_MS) return 0;
-  return entry.count;
 }
 
 /** Test hook — clears in-memory verify loop trackers. */
