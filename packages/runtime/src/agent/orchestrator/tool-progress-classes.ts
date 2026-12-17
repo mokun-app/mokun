@@ -5,7 +5,7 @@
  * classification surface for momentum, turn-efficiency, and momentum signals.
  */
 
-import { toolClosesTurn } from "../../tools/tool-effects.js";
+import { toolClosesTurn, toolWritesFiles } from "../../tools/tool-effects.js";
 import { isToolError } from "./tool-executor.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 
@@ -44,23 +44,6 @@ const RESEARCH_TOOL_NAMES = [
   "web_research_ledger"
 ] as const;
 
-/** File / artifact mutations that change the workspace deliverable. */
-const WORKSPACE_MUTATION_TOOL_NAMES = [
-  "workspace_create",
-  "workspace_replace",
-  "workspace_append",
-  "workspace_edit_anchored",
-  "workspace_replace_symbol",
-  "workspace_rename_symbol",
-  "notebook_edit",
-  "workspace_delete",
-  "workspace_move",
-  "create_document",
-  "create_spreadsheet",
-  "create_presentation",
-  "create_whiteboard_artifact"
-] as const;
-
 /** Shell that mutates or runs work — both count as efficiency progress. */
 const SHELL_PROGRESS_TOOL_NAMES = ["shell_exec", "shell_start", "shell_task"] as const;
 
@@ -72,7 +55,6 @@ const VERIFY_PROGRESS_TOOL_NAMES = ["workspace_verify_project"] as const;
 
 const WORKSPACE_DISCOVERY = new Set<string>(WORKSPACE_DISCOVERY_TOOL_NAMES);
 const RESEARCH = new Set<string>(RESEARCH_TOOL_NAMES);
-const WORKSPACE_MUTATION = new Set<string>(WORKSPACE_MUTATION_TOOL_NAMES);
 const SHELL_PROGRESS = new Set<string>(SHELL_PROGRESS_TOOL_NAMES);
 const PLAN_PROGRESS = new Set<string>(PLAN_PROGRESS_TOOL_NAMES);
 const VERIFY_PROGRESS = new Set<string>(VERIFY_PROGRESS_TOOL_NAMES);
@@ -99,11 +81,12 @@ export function isResearchToolName(name: string): boolean {
 }
 
 /**
- * Something the user asked for landed (file/artifact/shell/plan).
+ * Something the user asked for landed (file/artifact/shell/plan). A file or
+ * artifact mutation is every `writesFiles` row of the effects registry.
  * Used by turn-efficiency to silence “research without output”.
  */
 export function countsAsEfficiencyProgress(name: string): boolean {
-  return WORKSPACE_MUTATION.has(name) || SHELL_PROGRESS.has(name) || PLAN_PROGRESS.has(name);
+  return toolWritesFiles(name) || SHELL_PROGRESS.has(name) || PLAN_PROGRESS.has(name);
 }
 
 /**
@@ -111,7 +94,7 @@ export function countsAsEfficiencyProgress(name: string): boolean {
  * Plan-only updates deliberately do not inflate momentum.
  */
 export function countsAsMomentumProductive(name: string): boolean {
-  return WORKSPACE_MUTATION.has(name) || name === "shell_exec" || VERIFY_PROGRESS.has(name);
+  return toolWritesFiles(name) || name === "shell_exec" || VERIFY_PROGRESS.has(name);
 }
 
 /**
@@ -169,7 +152,7 @@ export function batchMadeWorkspaceProgress(
   return batchCountsAsMomentum(
     calls,
     results,
-    (name) => WORKSPACE_MUTATION.has(name) || VERIFY_PROGRESS.has(name)
+    (name) => toolWritesFiles(name) || VERIFY_PROGRESS.has(name)
   );
 }
 

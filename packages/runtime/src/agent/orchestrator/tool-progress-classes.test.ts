@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FILE_WRITE_TOOLS } from "../../tools/tool-effects.js";
 import {
   batchClosesTurn,
   batchCountsAsMomentum,
@@ -165,5 +166,23 @@ describe("batchClosesTurn", () => {
       )
     ).toBe(false);
     expect(batchClosesTurn([call("a", "show_places")], [result("a", ok)])).toBe(false);
+  });
+
+  it("counts every writesFiles effects row as a workspace mutation", () => {
+    expect(FILE_WRITE_TOOLS.size).toBeGreaterThan(0);
+    for (const name of FILE_WRITE_TOOLS) {
+      expect(countsAsEfficiencyProgress(name), name).toBe(true);
+      expect(countsAsMomentumProductive(name), name).toBe(true);
+      const calls = [{ id: "c1", function: { name } }];
+      expect(batchMadeWorkspaceProgress(calls, [{ id: "c1", content: "{}" }]), name).toBe(true);
+    }
+  });
+
+  it("lets an artifact-only turn clear the research-without-output and momentum classes", () => {
+    for (const name of ["create_artifact", "update_artifact", "save_project_document"]) {
+      expect(countsAsEfficiencyProgress(name), name).toBe(true);
+      expect(countsAsMomentumProductive(name), name).toBe(true);
+    }
+    expect(countsAsEfficiencyProgress("web_search")).toBe(false);
   });
 });
