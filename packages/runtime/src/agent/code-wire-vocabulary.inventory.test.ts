@@ -645,7 +645,7 @@ describe("code wire vocabulary inventory", () => {
         (
           ["chunked_create_append", "read_then_replace", "run_analysis", "artifact"] as const
         ).flatMap((kind) =>
-          (["truncated", "create_exists", "match_miss"] as const).map((reason) =>
+          (["truncated", "create_exists"] as const).map((reason) =>
             buildWriteCompletionRecoveryMode({
               kind,
               reason,

@@ -113,27 +113,6 @@ function cutWriteRecovery(
   };
 }
 
-function chunkedCreateRecovery(
-  strategy: WriteCompletionStrategy,
-  focus: string,
-  tool: string
-): RecoveryModeState {
-  return {
-    kind: "write_recovery",
-    summary:
-      `${tool} must write ${focus} incrementally. ` +
-      "Use workspace_create for the first chunk, then workspace_append for the rest — or small workspace_replace hunks after create.",
-    requiredNextAction: "complete_write_recovery",
-    exitCondition:
-      "the file is written via workspace_create for the first chunk then workspace_append, or via small workspace_replace hunks",
-    forbiddenPatterns: ["pasting the entire deliverable into one tool argument"],
-    allowedToolFamilies: ["workspace write", "incremental edit"],
-    suggestedTools: ["workspace_create", "workspace_append", "workspace_replace"],
-    ...(strategy.path ? { subjectPaths: [strategy.path] } : {}),
-    evidenceScope: dynamicEvidenceScope([`chunked write for ${focus}`])
-  };
-}
-
 export function buildWriteCompletionRecoveryMode(
   strategy: WriteCompletionStrategy
 ): RecoveryModeState {
@@ -147,9 +126,7 @@ export function buildWriteCompletionRecoveryMode(
   // chunked_create_append — new / missing paths only; an existing path is
   // read_then_replace (`existingFileRewriteLane`). A saved prefix is continued —
   // also an append's on an existing path, since a cut prefix only ever adds bytes.
-  return strategy.reason === "truncated"
-    ? cutWriteRecovery(strategy, focus, tool)
-    : chunkedCreateRecovery(strategy, focus, tool);
+  return cutWriteRecovery(strategy, focus, tool);
 }
 
 /** The UI discard line for truncated writes — strategy-aware. */

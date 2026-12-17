@@ -1,9 +1,9 @@
 /**
  * Write-completion plane — single owner of "how to finish writing path P".
  *
- * Truncation, CREATE TARGET EXISTS (block path), and match-miss
- * recovery must not emit contradictory next actions (create/append vs
- * replace-only), so one strategy decides them. This module owns the strategy;
+ * Truncation and CREATE TARGET EXISTS (block path) recovery must not emit
+ * contradictory next actions (create/append vs replace-only), so one strategy
+ * decides them. This module owns the strategy;
  * the recovery copy is `write-completion-recovery.ts`, the cut-write gate
  * `truncated-write-gate.ts`, and the copy for a cut call of any other tool
  * `cut-tool-call-recovery.ts`.
@@ -27,7 +27,7 @@ export const WRITE_COMPLETION_TOOLS = new Set([
  */
 export const MAX_TRUNCATED_WRITE_RETRIES = 2;
 
-export type WriteCompletionReason = "truncated" | "create_exists" | "match_miss";
+export type WriteCompletionReason = "truncated" | "create_exists";
 
 export type WriteCompletionKind =
   | "chunked_create_append"

@@ -93,9 +93,9 @@ describe("resolveWriteCompletionStrategy", () => {
   });
 
   it("infers exists=true for replace when pathExists is omitted", () => {
-    expect(
-      resolveWriteCompletionStrategy({ toolName: "workspace_replace", reason: "match_miss" }).kind
-    ).toBe("read_then_replace");
+    expect(resolveWriteCompletionStrategy({ toolName: "workspace_replace" }).kind).toBe(
+      "read_then_replace"
+    );
   });
 
   it("routes a create on an existing path to read + replace, never chunked create→append", () => {
