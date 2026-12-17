@@ -62,8 +62,10 @@ export function modelCheckCall(
   const ordered = Object.keys(args)
     .sort()
     .map((key) => [key, args[key]]);
-  const field = (key: string): string =>
-    typeof args[key] === "string" ? (args[key] as string).trim() : "";
+  const field = (key: string): string => {
+    const value: unknown = args[key];
+    return typeof value === "string" ? value.trim() : "";
+  };
   const page = normalizeWorkspaceRelPath(field("html_path"));
   const target = name === "workspace_browser_verify" ? page || field("url") : "";
   return {

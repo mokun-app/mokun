@@ -55,9 +55,9 @@ export function renderMessage(message: ProviderMessage): string {
   const wire = wireSnapshot(message);
   let out = `<|im_start|>${message.role}\n${contentString(message.content)}`;
   if (wire.toolCalls) out += `\nTOOLCALLS:${JSON.stringify(wire.toolCalls)}`;
-  if (wire.toolCallId) out += `\nTCID:${String(wire.toolCallId)}`;
-  if (wire.name) out += `\nNAME:${String(wire.name)}`;
-  if (wire.reasoning) out += `\nREASONING:${String(wire.reasoning)}`;
+  if (wire.toolCallId) out += `\nTCID:${JSON.stringify(wire.toolCallId)}`;
+  if (wire.name) out += `\nNAME:${JSON.stringify(wire.name)}`;
+  if (wire.reasoning) out += `\nREASONING:${JSON.stringify(wire.reasoning)}`;
   return `${out}<|im_end|>\n`;
 }
 

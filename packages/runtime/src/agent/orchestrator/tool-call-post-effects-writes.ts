@@ -267,9 +267,7 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
  * write-triggered effects. Returns the write summary for the follow-up
  * verification pipeline, or `null` when nothing was written this batch.
  */
-export async function collectAndAnnounceWrites(
-  ctx: PostEffectContext
-): Promise<WriteBatchSummary | null> {
+export function collectAndAnnounceWrites(ctx: PostEffectContext): WriteBatchSummary | null {
   const { loopCtx, preferredEditFormat, isCodeMode, sink } = ctx;
   const successfulWrites = collectSuccessfulWrites(ctx);
   // Before the early return: a batch that only ran tests is still an observation.

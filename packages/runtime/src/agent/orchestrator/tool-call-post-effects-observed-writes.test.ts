@@ -127,7 +127,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
     expect([...loopCtx.filesModifiedThisSession.keys()]).toEqual(["src/new.ts"]);
     const epoch = loopCtx.writeEpoch();
 
-    const summary = await collectAndAnnounceWrites(ctx);
+    const summary = collectAndAnnounceWrites(ctx);
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["src/new.ts"]);
     expect(loopCtx.writeEpoch()).toBe(epoch);
   });

@@ -78,7 +78,7 @@ async function runBatch(
     ...(refused.includes(c.id) ? { harnessRefusal: true } : {})
   }));
   bookObservedToolWrites(ctx);
-  await collectAndAnnounceWrites(ctx);
+  collectAndAnnounceWrites(ctx);
 }
 
 function shellCall(id: string, command: string) {
@@ -247,7 +247,7 @@ describe("write-churn recovery wiring", () => {
       }
     ];
     bookObservedToolWrites(ctx);
-    const summary = await collectAndAnnounceWrites(ctx);
+    const summary = collectAndAnnounceWrites(ctx);
 
     expect(summary).toBeNull();
     expect(consecutiveMatchMissCount(loopCtx.editRecovery, "index.html")).toBeGreaterThanOrEqual(
@@ -271,7 +271,7 @@ describe("write-churn recovery wiring", () => {
       { id: "1", name: "workspace_replace", content: "Error: old_string not found" }
     ];
     bookObservedToolWrites(ctx);
-    await collectAndAnnounceWrites(ctx);
+    collectAndAnnounceWrites(ctx);
 
     expect(systemMessages.join("\n")).not.toContain("RECOVERY MODE");
   });

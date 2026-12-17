@@ -157,7 +157,7 @@ export async function applyRegularToolPostEffects(
   // Tool execution has already mutated disk before PostToolBatch runs. Observe
   // and verify every landed write first so a later hook block (or exception)
   // cannot leave the write ledger, evidence, and verification state stale.
-  const writeSummary = await collectAndAnnounceWrites(ctx);
+  const writeSummary = collectAndAnnounceWrites(ctx);
   if (writeSummary) {
     await applyPostWriteVerification(ctx, writeSummary);
   }

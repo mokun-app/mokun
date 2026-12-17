@@ -361,8 +361,9 @@ export async function settleAbortedBatch(
     if (recorded) {
       // A call cancelled mid-handler has no outcome to book: its row is in
       // history, but it feeds no ledger, evidence or budget.
+      const { results, compactedResults } = recorded;
       const settled = ranCalls.flatMap((_, index) =>
-        recorded!.results[index]?.unrun === "cancelled" ? [] : [index]
+        results[index]?.unrun === "cancelled" ? [] : [index]
       );
       if (settled.length > 0) {
         await runPostToolBatchEffects(
@@ -370,8 +371,8 @@ export async function settleAbortedBatch(
           tctx,
           settled.map((index) => ranCalls[index]!),
           [],
-          settled.map((index) => recorded!.results[index]!),
-          settled.map((index) => recorded!.compactedResults[index]!),
+          settled.map((index) => results[index]!),
+          settled.map((index) => compactedResults[index]!),
           content
         );
       }

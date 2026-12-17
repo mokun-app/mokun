@@ -68,7 +68,7 @@ async function runWrite(ctx: PostEffectContext, id: string, unchanged: boolean) 
   mutable.regularCalls = [spreadsheetCall(id)];
   mutable.results = [{ id, name: "create_spreadsheet", content: spreadsheetResult(unchanged) }];
   bookObservedToolWrites(ctx);
-  return { summary: await collectAndAnnounceWrites(ctx), result: mutable.results[0]! };
+  return { summary: collectAndAnnounceWrites(ctx), result: mutable.results[0]! };
 }
 
 describe("post-effects — writes that changed nothing", () => {
@@ -152,7 +152,7 @@ describe("post-effects — a call the user denied", () => {
       }
     ];
     bookObservedToolWrites(ctx);
-    expect(await collectAndAnnounceWrites(ctx)).toBeNull();
+    expect(collectAndAnnounceWrites(ctx)).toBeNull();
     expect(loopCtx.appendFingerprintsByPath.size).toBe(0);
   });
 });

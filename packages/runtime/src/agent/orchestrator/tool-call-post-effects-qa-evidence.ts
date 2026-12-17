@@ -71,12 +71,15 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
     ledger: loopCtx.evidenceLedger,
     workspaceRoot,
     subjects: [...loopCtx.filesModifiedThisSession.keys()],
-    results: regularCalls.map((tc, index) => ({
-      name: tc.function.name,
-      content: results[index]?.content ?? "",
-      args: tc.function.arguments,
-      ...(results[index]?.openedFiles ? { openedFiles: results[index]!.openedFiles } : {})
-    })),
+    results: regularCalls.map((tc, index) => {
+      const openedFiles = results[index]?.openedFiles;
+      return {
+        name: tc.function.name,
+        content: results[index]?.content ?? "",
+        args: tc.function.arguments,
+        ...(openedFiles ? { openedFiles } : {})
+      };
+    }),
     modelCall: { writeEpoch: loopCtx.writeEpoch() },
     ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
     ...(ctx.parentId ? { parentId: ctx.parentId } : {})
