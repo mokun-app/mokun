@@ -118,8 +118,9 @@ export async function applyRegularToolPostEffects(
     ) {
       continue;
     }
+    const named = readTargetPaths(call.function.name, call.function.arguments);
     const readPaths = new Set(
-      readTargetPaths(call.function.name, call.function.arguments).map(
+      (result.openedFiles ? named.filter((p) => result.openedFiles!.includes(p)) : named).map(
         normalizeAttachmentEvidencePath
       )
     );

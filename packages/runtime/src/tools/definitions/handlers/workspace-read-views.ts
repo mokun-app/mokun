@@ -25,6 +25,8 @@ import { mapReadPath } from "./workspace-read-paths.js";
 import { capReadResult, readCharLimit, readFanoutBudget } from "../../workspace-read/result-cap.js";
 
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
+import { isToolResultFailure } from "../../../agent/tool-result-outcome.js";
+import { reportOpenedFiles } from "../../tool-call-context.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";
 import { readDepsForPath, readFailed, readWorkspacePathContent } from "./workspace-read-content.js";
 
@@ -66,6 +68,7 @@ export async function readSkeletonSections(
   const includeAnchors = args.include_anchors === true;
   let anchored = false;
   const sections: string[] = [];
+  const opened: string[] = [];
   for (const logicalPath of paths) {
     const relPath = mapReadPath(logicalPath, deps.workingFolder, workspaceRoot);
     try {
@@ -78,6 +81,7 @@ export async function readSkeletonSections(
           (error: unknown) =>
             noteSuppressedError("workspace-read.document-skeleton", error, "best-effort")
         );
+        opened.push(logicalPath);
         continue;
       }
       const guarded = await readGuardedText(abs, logicalPath);
@@ -100,11 +104,13 @@ export async function readSkeletonSections(
         }
       );
       sections.push(`=== ${logicalPath} (skeleton) ===\n${skeleton}`);
+      opened.push(logicalPath);
       anchored = includeAnchors;
     } catch (err) {
       sections.push(`=== ${logicalPath} ===\nError: ${unknownErrorMessage(err, "read failed")}`);
     }
   }
+  if (paths.length > 1) reportOpenedFiles(opened);
   const body = sections.join("\n\n");
   return anchored ? withHashlineDisclosure(body) : body;
 }
@@ -154,6 +160,7 @@ export async function readReducedViews(
   deps: WorkspaceReadToolDeps
 ): Promise<string> {
   const { workspaceRoot, sessionId } = deps;
+  const opened: string[] = [];
   const sections = await Promise.all(
     targets.map(async (target) => {
       const filePath = mapReadPath(target, deps.workingFolder, workspaceRoot);
@@ -166,12 +173,14 @@ export async function readReducedViews(
               ...(maxChars !== undefined ? { maxChars } : {}),
               ...(sessionId ? { sessionId } : {})
             });
+        if (!isToolResultFailure(content, "workspace_read")) opened.push(target);
         return targets.length > 1 ? `=== ${target} ===\n${content}` : content;
       } catch (error) {
         return `=== ${target} ===\nError: ${unknownErrorMessage(error, "read failed")}`;
       }
     })
   );
+  if (targets.length > 1) reportOpenedFiles(opened);
   return sections.join("\n\n");
 }
 
@@ -187,6 +196,7 @@ export async function readFanout(
       ? Math.max(50, Math.min(2000, args.limit))
       : Math.max(150, Math.floor(900 / multiPaths.length));
   const share = Math.floor(readFanoutBudget(readCharLimit(args.max_chars)) / multiPaths.length);
+  const opened: string[] = [];
   const sections = await Promise.all(
     multiPaths.map(async (pLogical) => {
       const p = mapReadPath(pLogical, deps.workingFolder, deps.workspaceRoot);
@@ -195,11 +205,13 @@ export async function readFanout(
           ...readOptions,
           limit: perFileLimit
         });
+        if (!isToolResultFailure(content, "workspace_read")) opened.push(pLogical);
         return formatReadFanoutSection(pLogical, capReadResult(content, share));
       } catch (err) {
         return `=== ${pLogical} ===\nError: ${unknownErrorMessage(err, "read failed")}`;
       }
     })
   );
+  reportOpenedFiles(opened);
   return sections.join("\n\n");
 }

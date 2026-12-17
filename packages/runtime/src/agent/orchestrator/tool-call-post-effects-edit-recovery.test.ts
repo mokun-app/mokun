@@ -38,12 +38,18 @@ describe("trackWorkspaceReadEffects read windows", () => {
 });
 
 describe("trackWorkspaceReadEffects read booking", () => {
-  const run = (loopCtx: LoopTurnContext, name: string, args: unknown, content = "ok"): void =>
+  const run = (
+    loopCtx: LoopTurnContext,
+    name: string,
+    args: unknown,
+    content = "ok",
+    openedFiles?: string[]
+  ): void =>
     trackWorkspaceReadEffects({
       regularCalls: [
         { id: "r", type: "function", function: { name, arguments: JSON.stringify(args) } }
       ],
-      results: [{ id: "r", name, content }],
+      results: [{ id: "r", name, content, ...(openedFiles ? { openedFiles } : {}) }],
       loopCtx,
       sink: { addSystemMessage: () => undefined }
     } as unknown as PostEffectContext);
@@ -57,10 +63,32 @@ describe("trackWorkspaceReadEffects read booking", () => {
     expect([...loopCtx.filesReadThisSession]).toEqual(["src/a.ts", "data/x.csv"]);
   });
 
-  it("books nothing for a list of files, which carries no per-file status", () => {
+  it("books nothing for a list of files when the tool names none as opened", () => {
     const loopCtx = new LoopTurnContext();
     run(loopCtx, "workspace_read", { paths: ["src/a.ts", "src/b.ts"] });
     expect([...loopCtx.filesReadThisSession]).toEqual([]);
+  });
+
+  it("books exactly the files of a list that were opened", () => {
+    const loopCtx = new LoopTurnContext();
+    run(
+      loopCtx,
+      "workspace_read",
+      { paths: ["src/a.ts", "src/gone.ts", "src/b.ts"] },
+      "ok",
+      ["src/a.ts", "src/b.ts"]
+    );
+    expect([...loopCtx.filesReadThisSession]).toEqual(["src/a.ts", "src/b.ts"]);
+    expect(loopCtx.pathReadWindows.has("src/gone.ts")).toBe(false);
+    expect(loopCtx.pathReadWindows.has("src/a.ts")).toBe(true);
+  });
+
+  it("keeps the stale-write obligation open when the guarded file of a list failed to open", () => {
+    const loopCtx = new LoopTurnContext();
+    loopCtx.qaGateState.anchorRecoveryRequired = true;
+    loopCtx.qaGateState.anchorRecoveryPath = "src/stale.ts";
+    run(loopCtx, "workspace_read", { paths: ["src/a.ts", "src/stale.ts"] }, "ok", ["src/a.ts"]);
+    expect(loopCtx.qaGateState.anchorRecoveryRequired).toBe(true);
   });
 });
 

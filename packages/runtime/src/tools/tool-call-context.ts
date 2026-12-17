@@ -87,6 +87,8 @@ export interface HandlerRefusalProbe {
   programFailed?: boolean;
   /** The files a collection call resolved on the write plane, for the browser-rendered follow-up. */
   collectTargets?: CollectTargets;
+  /** The workspace files a multi-file read or a static page check really opened; absent = the tool did not say. */
+  openedFiles?: string[];
 }
 
 /** One write target the handler resolved: absolute path and its display form. */
@@ -106,6 +108,12 @@ export interface CollectTargets {
 export function reportCollectTargets(targets: CollectTargets): void {
   const probe = refusalScope.getStore();
   if (probe) probe.collectTargets = targets;
+}
+
+/** Record the files the running call really opened (paths as the call named them). */
+export function reportOpenedFiles(paths: readonly string[]): void {
+  const probe = refusalScope.getStore();
+  if (probe) probe.openedFiles = [...new Set(paths)];
 }
 
 /** Run a handler so a refusal it returns on the harness's behalf is recorded on `probe`. */

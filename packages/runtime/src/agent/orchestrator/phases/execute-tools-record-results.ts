@@ -59,6 +59,8 @@ export type RawExecutedToolResultRow = {
   programFailed?: true;
   /** What a collection call resolved on the write plane; the browser-rendered follow-up writes exactly these. */
   collectTargets?: CollectTargets;
+  /** The workspace files the call really opened (see `ExecutedToolResult.openedFiles` in tool-executor). */
+  openedFiles?: string[];
 };
 
 type ExecutedToolResultRow = RawExecutedToolResultRow & {

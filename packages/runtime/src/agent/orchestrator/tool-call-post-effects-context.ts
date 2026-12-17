@@ -33,6 +33,8 @@ export interface ExecutedToolResult {
   programResult?: true;
   /** With `programResult`: the program exited with a failure verdict. */
   programFailed?: true;
+  /** The workspace files the call really opened (see `ExecutedToolResult.openedFiles` in tool-executor). */
+  openedFiles?: string[];
   /** Machine-readable evidence carried outside model/display content. */
   structuredEvidence?: { failingTests?: string[] };
 }

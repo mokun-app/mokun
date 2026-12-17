@@ -85,6 +85,8 @@ export interface ExecutedToolResult {
   threw?: true;
   /** A collection call's resolved write targets (see `reportCollectTargets`); never on the wire. */
   collectTargets?: CollectTargets;
+  /** The workspace files the call really opened (see `reportOpenedFiles`); absent = the tool did not say. */
+  openedFiles?: string[];
 }
 
 export type UnrunReason = "cancelled" | "unavailable";
@@ -279,6 +281,7 @@ function reportExecutedTool(
     programResult: boolean;
     programFailed: boolean;
     collectTargets?: CollectTargets | undefined;
+    openedFiles?: string[] | undefined;
   }
 ): ExecutedToolResult {
   const { contentBody, modelContent, displaySummary, displayPhrase, displayActions } = presented;
@@ -304,6 +307,7 @@ function reportExecutedTool(
     ...(facts.programResult ? { programResult: true as const } : {}),
     ...(facts.programFailed ? { programFailed: true as const } : {}),
     ...(facts.collectTargets ? { collectTargets: facts.collectTargets } : {}),
+    ...(facts.openedFiles ? { openedFiles: facts.openedFiles } : {}),
     ...(displaySummary ? { displaySummary } : {}),
     ...(displayActions ? { displayActions } : {}),
     ...(structuredEvidence ? { structuredEvidence } : {})
@@ -437,7 +441,8 @@ export async function executeToolWithMiddleware(
       programResult: probe.programResult === true && !harnessRefusal,
       programFailed:
         probe.programResult === true && probe.programFailed === true && !harnessRefusal,
-      collectTargets: harnessRefusal ? undefined : probe.collectTargets
+      collectTargets: harnessRefusal ? undefined : probe.collectTargets,
+      openedFiles: harnessRefusal ? undefined : probe.openedFiles
     });
   } catch (error) {
     return reportToolFailure(toolCall, executedToolCall, prepared, finalizeOptions, hooks, error);
@@ -549,6 +554,7 @@ export async function executeToolCalls(
     programResult?: true;
     programFailed?: true;
     collectTargets?: CollectTargets;
+    openedFiles?: string[];
   }>
 > {
   return runWithToolBatch(toolCalls, () =>
@@ -576,7 +582,8 @@ export async function executeToolCalls(
           ...(result.unrun ? { unrun: result.unrun } : {}),
           ...(result.programResult ? { programResult: true as const } : {}),
           ...(result.programFailed ? { programFailed: true as const } : {}),
-          ...(result.collectTargets ? { collectTargets: result.collectTargets } : {})
+          ...(result.collectTargets ? { collectTargets: result.collectTargets } : {}),
+          ...(result.openedFiles ? { openedFiles: result.openedFiles } : {})
         };
       },
       signal,

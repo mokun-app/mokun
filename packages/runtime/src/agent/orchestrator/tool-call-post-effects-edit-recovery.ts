@@ -148,8 +148,8 @@ export async function applyEditFailureTracking(ctx: PostEffectContext): Promise<
  * stale-write obligation (the model has seen the current bytes, so declining
  * the edit is as valid as re-applying it) and book the read window. A
  * successful read, or run_analysis, of a single file books it as read; a list
- * of files returns one result with a section per file and no per-file status,
- * so only a single named file is proven read.
+ * of files books exactly the files the tool reports as opened, and none when
+ * it reports nothing.
  */
 
 export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
@@ -161,8 +161,12 @@ export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
     const name = tc.function.name;
     if ((name !== "workspace_read" && name !== "run_analysis") || !res) continue;
     if (isToolError(res.content, name)) continue;
-    const paths = readTargetPaths(name, tc.function.arguments);
-    if (paths.length === 1) loopCtx.filesReadThisSession.add(paths[0]!);
+    const named = readTargetPaths(name, tc.function.arguments);
+    const { openedFiles } = res;
+    const paths = openedFiles ? named.filter((p) => openedFiles.includes(p)) : named;
+    for (const p of openedFiles || paths.length === 1 ? paths : []) {
+      loopCtx.filesReadThisSession.add(p);
+    }
     if (name !== "workspace_read") continue;
     if (
       loopCtx.qaGateState.anchorRecoveryRequired &&

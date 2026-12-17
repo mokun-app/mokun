@@ -11,6 +11,10 @@ import { buildMinimalPdf } from "../../document/fixtures/minimal-pdf.js";
 import { jpegWithExif } from "../../document/fixtures/minimal-jpeg.js";
 import { parseToolVisionMarker } from "../../tool-result-vision.js";
 import { isToolError } from "../../../agent/orchestrator/tool-executor.js";
+import {
+  runWithHandlerRefusalProbe,
+  type HandlerRefusalProbe
+} from "../../tool-call-context.js";
 import { HASHLINE_FOOTER_DISCLOSURE, HASHLINE_READ_DISCLOSURE } from "../../line-hashing.js";
 
 describe("handleWorkspaceReadTool deliverable scoping", () => {
@@ -612,4 +616,42 @@ describe("handleWorkspaceReadTool image reads and the turn's image input", () =>
     expect(out).not.toContain("embedded");
     expect(out).toContain("300×150");
   }, 60_000);
+});
+
+describe("workspace_read opened files", () => {
+  let ws = "";
+
+  afterEach(() => {
+    if (ws) fs.rmSync(ws, { recursive: true, force: true });
+    ws = "";
+  });
+
+  const opened = async (args: Record<string, unknown>, name = "workspace_read") => {
+    const probe: HandlerRefusalProbe = { refused: false };
+    await runWithHandlerRefusalProbe(probe, () =>
+      handleWorkspaceReadTool(name, args, { workspaceRoot: ws })
+    );
+    return probe.openedFiles;
+  };
+
+  it.each([
+    ["full", {}],
+    ["excerpt", { view: "excerpt" }],
+    ["reduce", { view: "reduce" }],
+    ["skeleton", { view: "skeleton" }]
+  ])("names only the files whose section delivered content (%s view)", async (_view, extra) => {
+    ws = makeTempDirSync("mokun-ws-opened-");
+    fs.writeFileSync(path.join(ws, "a.js"), "function alpha(){ return 1; }\n");
+    fs.writeFileSync(path.join(ws, "b.js"), "function beta(){ return 2; }\n");
+    expect(await opened({ paths: ["a.js", "missing.js", "b.js"], ...extra })).toEqual([
+      "a.js",
+      "b.js"
+    ]);
+  });
+
+  it("says nothing for a single file", async () => {
+    ws = makeTempDirSync("mokun-ws-opened-single-");
+    fs.writeFileSync(path.join(ws, "a.js"), "let a = 1;\n");
+    expect(await opened({ path: "a.js" })).toBeUndefined();
+  });
 });
