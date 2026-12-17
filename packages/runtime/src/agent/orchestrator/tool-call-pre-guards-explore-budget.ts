@@ -17,6 +17,10 @@ import { extractReadSubjectsFromToolCalls } from "./turn-efficiency-advisor.js";
 import { mergeUniqueSubjects, nextStagnantBudgetTurns } from "./intervention-fingerprint-budget.js";
 import { readTargetPaths } from "./tool-call-parsing.js";
 import {
+  isEffectiveHighRungDiscoveryCall,
+  isHighRungDiscoveryToolName
+} from "./discovery-craft-policy.js";
+import {
   captureBudgets,
   callNeverRan,
   rollbackDeniedBudgets,
@@ -51,6 +55,13 @@ export function isPrescribedRecoveryRemedyExploreBatch(
   const subjects = new Set((mode.subjectPaths ?? []).map(normalizeWorkspaceRelPath));
   return regularCalls.every((call) => {
     if (!suggestedTools.has(call.function.name)) return false;
+    // A locate the discovery gate would not accept is no remedy either.
+    if (
+      isHighRungDiscoveryToolName(call.function.name) &&
+      !isEffectiveHighRungDiscoveryCall(call)
+    ) {
+      return false;
+    }
     if (subjects.size === 0) return true;
     const paths = readTargetPaths(call.function.name, call.function.arguments);
     return paths.length > 0 && paths.every((path) => subjects.has(normalizeWorkspaceRelPath(path)));

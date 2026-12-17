@@ -91,6 +91,16 @@ describe("explore_budget pre-guard (all roles)", () => {
     };
     expect(isPrescribedRecoveryRemedyExploreBatch(discoveryMode, [highRungCall], 0)).toBe(true);
 
+    const navigateMode = buildDiscoveryCraftRecoveryMode("$NODE", ["workspace_navigate"]);
+    const unresolvedNavigate: ProviderToolCall = {
+      id: "navigate",
+      type: "function",
+      function: { name: "workspace_navigate", arguments: JSON.stringify({ query: "write path" }) }
+    };
+    expect(isPrescribedRecoveryRemedyExploreBatch(navigateMode, [unresolvedNavigate], 0)).toBe(
+      false
+    );
+
     const modifiedReadMode = buildModifiedReadRecoveryMode([subject], "replace");
     expect(
       isPrescribedRecoveryRemedyExploreBatch(
