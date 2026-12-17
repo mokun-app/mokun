@@ -164,7 +164,7 @@ function resolveStrictnessGuardTier(input: ResolveEffectiveGuardTierInput): Guar
   const configured = input.definition.tier;
   if (effective === "enforce") return configured;
 
-  // steer path — a recoverable block demotes to steer; the sticky safety tiers stay.
+  // steer path — a recoverable block demotes to steer; the other tiers stay.
   return configured === "recoverable_block" ? "steer" : configured;
 }
 

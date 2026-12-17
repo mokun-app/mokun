@@ -214,7 +214,6 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "advisory.degraded_detail":
     "{reasons}. Mokun arbeitet ohne das weiter, aber erzwungene Tool-Aufrufe oder das Denken können schwächer sein. Prüfe die Einstellungen von Anbieter/Route oder wähle eine Route, die es unterstützt.",
   "harness.rolled_back": "Harness hat Arbeit zurückgerollt ({subject}): {cause}",
-  "harness.relaxed_guard": "Harness hat eine wiederholte Prüfung ({guard}) für {subject} gelockert",
   "harness.demoted_block": "Harness hat eine nicht überprüfbare Sperre abgeschwächt ({guard})",
   "error.detail.model_not_in_list":
     "„{model}“ ist nicht in der aktuellen Modellliste von {provider}. Wähle in der Modellauswahl ein anderes Modell und sende erneut.",

@@ -87,13 +87,7 @@ export function applyPolicyDecisionToObservability(
       break;
   }
   let notice: DisplayPhrase | undefined;
-  if (decision.incident?.reason === "repeated_recoverable_block") {
-    next.demotions += 1;
-    notice = phrase("harness.relaxed_guard", {
-      guard: decision.guardId,
-      subject: decision.subject
-    });
-  } else if (decision.incident?.reason === "unverifiable_remedy") {
+  if (decision.incident?.reason === "unverifiable_remedy") {
     next.demotions += 1;
     notice = phrase("harness.demoted_block", { guard: decision.guardId });
   }

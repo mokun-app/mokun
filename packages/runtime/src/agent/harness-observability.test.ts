@@ -56,7 +56,7 @@ describe("harness-observability", () => {
     expect(next.fidelityWarnings).toBe(1);
   });
 
-  it("records demotion inline notice for repeated recoverable blocks", () => {
+  it("records a demotion inline notice for an unverifiable remedy", () => {
     const update = applyPolicyDecisionToObservability(emptyHarnessObservability(), {
       guardId: "shell-write",
       subject: "file",
@@ -65,11 +65,11 @@ describe("harness-observability", () => {
       incident: {
         guardId: "shell-write",
         subject: "file",
-        reason: "repeated_recoverable_block",
+        reason: "unverifiable_remedy",
         at: Date.now()
       }
     });
     expect(update.observability.demotions).toBe(1);
-    expect(update.inlineNotice).toMatch(/relaxed/i);
+    expect(update.inlineNotice).toMatch(/demoted/i);
   });
 });

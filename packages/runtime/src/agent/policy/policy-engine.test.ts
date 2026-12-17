@@ -48,64 +48,11 @@ describe("HarnessPolicyEngine", () => {
     }
   });
 
-  it("stickyRecoverable never demotes when set on a guard", () => {
-    DEFAULT_GUARD_REGISTRY.set("test_sticky_block", {
-      id: "test_sticky_block",
-      tier: "recoverable_block",
-      stickyRecoverable: true,
-      strictnessClass: "universal",
-      evidence: { kind: "incident", note: "test fixture" },
-      description: "test sticky"
-    });
-    try {
-      const engine = new HarnessPolicyEngine();
-      const input = {
-        guardId: "test_sticky_block",
-        subject: "js/engine/input.js",
-        refusal: { code: "test_guard", body: "sticky test" },
-        remedy: { description: "retry", verifiable: () => true }
-      };
-      expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
-      expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
-      expect(engine.incidents()).toEqual([]);
-    } finally {
-      DEFAULT_GUARD_REGISTRY.delete("test_sticky_block");
-    }
-  });
-
-  it("demotes the second verified recoverable block for one subject", () => {
-    const engine = new HarnessPolicyEngine();
-    // Use a non-sticky recoverable guard so demotion remains testable.
-    DEFAULT_GUARD_REGISTRY.set("test_demote_block", {
-      id: "test_demote_block",
-      tier: "recoverable_block",
-      strictnessClass: "universal",
-      evidence: { kind: "incident", note: "test fixture" },
-      description: "test demote"
-    });
-    try {
-      const input = {
-        guardId: "test_demote_block",
-        subject: "src/a.ts",
-        refusal: { code: "test_guard", body: "read with anchors first" },
-        remedy: { description: "anchored read", verifiable: () => true }
-      };
-      expect(engine.evaluate(input).verdict.kind).toBe("recoverable_block");
-      expect(engine.evaluate(input).verdict.kind).toBe("steer");
-      expect(engine.incidents()).toEqual([
-        expect.objectContaining({ reason: "repeated_recoverable_block" })
-      ]);
-    } finally {
-      DEFAULT_GUARD_REGISTRY.delete("test_demote_block");
-    }
-  });
-
-  it("keeps sticky recoverable guards blocked across repeats", () => {
+  it("keeps a recoverable block blocking across repeats", () => {
     const engine = new HarnessPolicyEngine();
     DEFAULT_GUARD_REGISTRY.set("test_sticky_block", {
       id: "test_sticky_block",
       tier: "recoverable_block",
-      stickyRecoverable: true,
       strictnessClass: "universal",
       evidence: { kind: "incident", note: "test fixture" },
       description: "test sticky"
@@ -136,35 +83,6 @@ describe("HarnessPolicyEngine", () => {
     });
     expect(decision.verdict.kind).toBe("steer");
     expect(decision.incident?.reason).toBe("unverifiable_remedy");
-  });
-
-  it("resets the L4 repeat count when evidence for the same subject changes", () => {
-    DEFAULT_GUARD_REGISTRY.set("test_demote_block", {
-      id: "test_demote_block",
-      tier: "recoverable_block",
-      strictnessClass: "universal",
-      evidence: { kind: "incident", note: "test fixture" },
-      description: "test demote"
-    });
-    try {
-      const engine = new HarnessPolicyEngine();
-      const first = {
-        guardId: "test_demote_block",
-        subject: "index.html",
-        refusal: { code: "test_guard", body: "verify first" },
-        evidenceKey: "unverified",
-        remedy: { description: "verify", verifiable: () => true }
-      };
-      expect(engine.evaluate(first).verdict.kind).toBe("recoverable_block");
-      expect(engine.evaluate({ ...first, evidenceKey: "stale-screenshot" }).verdict.kind).toBe(
-        "recoverable_block"
-      );
-      expect(engine.evaluate({ ...first, evidenceKey: "stale-screenshot" }).verdict.kind).toBe(
-        "steer"
-      );
-    } finally {
-      DEFAULT_GUARD_REGISTRY.delete("test_demote_block");
-    }
   });
 
   it("never demotes deny or authorization verdicts", () => {
@@ -228,12 +146,11 @@ describe("HarnessPolicyEngine", () => {
   });
 });
 
-describe("sticky recoverable blocks never relax", () => {
+describe("recoverable blocks never relax", () => {
   beforeAll(() => {
     DEFAULT_GUARD_REGISTRY.set("test_sticky_block", {
       id: "test_sticky_block",
       tier: "recoverable_block",
-      stickyRecoverable: true,
       strictnessClass: "universal",
       evidence: { kind: "incident", note: "test fixture" },
       description: "test sticky guard"

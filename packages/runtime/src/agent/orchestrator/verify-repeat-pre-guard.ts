@@ -54,7 +54,6 @@ export function verifyRepeatPreGuardStep(state: GuardExecutionState): void {
     state.guard(toolCall, buildCachedVerifyRefusal(hit.htmlPath, hit), {
       guardId: "verify_repeat_cached",
       subject: hit.htmlPath,
-      evidenceKey: `pass-${hit.passes}`,
       remedy: {
         description: "change code (or the checks) before verifying again",
         verifiable: () => loopCtx.writeEpoch() === epoch

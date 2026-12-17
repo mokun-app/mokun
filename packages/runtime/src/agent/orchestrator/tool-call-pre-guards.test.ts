@@ -336,9 +336,9 @@ describe("filterRegularToolCalls", () => {
       });
     const first = await run();
     expect(first.regularCalls).toHaveLength(0);
-    // This guard is stickyRecoverable for a reason: demoting to steer lets the
-    // call through, and the call wipes a real file. The model always has a legal alternative
-    // (read, then workspace_replace), so a permanent block is not a deadlock.
+    // A steer would let the call through, and the call wipes a real file. The
+    // model always has a legal alternative (read, then workspace_replace), so a
+    // permanent block is not a deadlock.
     const second = await run();
     expect(second.regularCalls).toHaveLength(0);
     const blocked = sink.toolMessages.join("\n");

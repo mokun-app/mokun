@@ -128,7 +128,7 @@ describe("incident behaviors — 08 missing-import-shipped-done", () => {
 });
 
 describe("incident behaviors — 11 guard-spam", () => {
-  it("keeps a sticky recoverable block hard on repeat, with no incident", () => {
+  it("keeps a recoverable block hard on repeat, with no incident", () => {
     const engine = new HarnessPolicyEngine();
     const block = {
       guardId: "workspace_create_existing",
@@ -142,11 +142,8 @@ describe("incident behaviors — 11 guard-spam", () => {
   });
 
   it("records an incident when a recoverable block arrives without a verifiable remedy", () => {
-    // The demote-to-steer path for *repeated* recoverable blocks currently has
-    // no live guard: every recoverable_block in guard-registry.ts is
-    // stickyRecoverable, so `count > 1` never demotes. The unverifiable-remedy
-    // branch is the one that still fires, and it is what this covers. If a
-    // non-sticky recoverable guard is ever added, assert its demote here too.
+    // A recoverable block repeats unchanged; only a remedy that cannot be
+    // verified demotes it to a steer, and that is what this covers.
     const engine = new HarnessPolicyEngine();
     const decision = engine.evaluate({
       guardId: "workspace_create_existing",

@@ -120,20 +120,6 @@ describe("the guard registry and its users agree", () => {
     );
   });
 
-  it("a universal recoverable_block guard is sticky: a repeat must not demote the refusal to a steer", () => {
-    // A non-sticky guard turns its 2nd block into a steer, and a steer lets the
-    // call through — for a fail-closed guard that is the opposite of its row.
-    const relaxable = [...DEFAULT_GUARD_REGISTRY.values()]
-      .filter(
-        (def) =>
-          def.tier === "recoverable_block" &&
-          def.strictnessClass === "universal" &&
-          !def.stickyRecoverable
-      )
-      .map((def) => def.id);
-    expect(relaxable).toEqual([]);
-  });
-
   it.each(["tabular_read_redirect", "renderer_owned_write"])(
     "%s keeps blocking on a repeat for the same subject without a relax incident",
     (guardId) => {

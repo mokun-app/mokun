@@ -36,11 +36,6 @@ export interface GuardDefinition {
   strictnessClass: StrictnessClass;
   evidence: InterventionEvidence;
   /**
-   * When true, recoverable_block stays a hard block on repeat for the same
-   * subject instead of taking the normal repeat-demotion path.
-   */
-  stickyRecoverable?: boolean;
-  /**
    * Heuristic interception (AGENTS.md "default is act; interrupt on evidence"):
    * budget/loop/bootstrap steers whose trigger is a guess about the model's
    * strategy, not a safety fact. Their effective tier is capped at `steer` for
@@ -55,7 +50,7 @@ export interface GuardDefinition {
 export interface GuardIncident {
   guardId: string;
   subject: string;
-  reason: "unverifiable_remedy" | "repeated_recoverable_block";
+  reason: "unverifiable_remedy";
   at: number;
 }
 

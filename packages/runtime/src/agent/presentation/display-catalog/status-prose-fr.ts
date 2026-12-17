@@ -212,7 +212,6 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "advisory.degraded_detail":
     "{reasons}. Mokun continue sans cela, mais le forçage d’outils ou la réflexion peuvent être plus faibles. Vérifiez les réglages du fournisseur/de la route ou choisissez une route qui le prend en charge.",
   "harness.rolled_back": "Le harness a annulé du travail ({subject})\u00a0: {cause}",
-  "harness.relaxed_guard": "Le harness a assoupli une protection répétée ({guard}) sur {subject}",
   "harness.demoted_block": "Le harness a assoupli un blocage invérifiable ({guard})",
   "error.detail.model_not_in_list":
     "«\u202f{model}\u202f» ne figure pas dans la liste actuelle des modèles de {provider}. Choisissez un autre modèle dans le sélecteur, puis renvoyez.",

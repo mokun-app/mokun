@@ -9,7 +9,7 @@
   "expected": {
     "outcome": "behavior-asserted",
     "assertions": [
-      "incident-behaviors.test.ts: nudges dedupe per (guardId, subject); second recoverable_block demotes to steer and files an incident (L4, §5.4)"
+      "incident-behaviors.test.ts: nudges dedupe per (guardId, subject); a repeated recoverable_block stays a block without an incident"
     ]
   }
 }

@@ -207,7 +207,6 @@ export const STATUS_PROSE_EN = {
   "advisory.degraded_detail":
     "{reasons}. Mokun keeps working without it, but tool forcing or reasoning may be weaker. Check the provider/route settings or pick a route that supports it.",
   "harness.rolled_back": "Harness rolled back work ({subject}): {cause}",
-  "harness.relaxed_guard": "Harness relaxed a repeated guard ({guard}) on {subject}",
   "harness.demoted_block": "Harness demoted an unverifiable block ({guard})",
   "error.detail.model_not_in_list":
     "“{model}” is not in {provider}'s current model list. Pick another model in the model picker, then send again.",

@@ -78,7 +78,6 @@ const DEFINITIONS: GuardDefinition[] = [
   {
     id: "workspace_create_existing",
     tier: "recoverable_block",
-    stickyRecoverable: true,
     strictnessClass: "universal",
     evidence: {
       kind: "safety",
@@ -100,7 +99,6 @@ const DEFINITIONS: GuardDefinition[] = [
   {
     id: "renderer_owned_write",
     tier: "recoverable_block",
-    stickyRecoverable: true,
     strictnessClass: "universal",
     evidence: { kind: "safety", note: "A generic write would corrupt a file a renderer owns." },
     description:
@@ -109,7 +107,6 @@ const DEFINITIONS: GuardDefinition[] = [
   {
     id: "untrusted_content_in_high_risk_action",
     tier: "recoverable_block",
-    stickyRecoverable: true,
     strictnessClass: "universal",
     evidence: {
       kind: "safety",
@@ -120,7 +117,6 @@ const DEFINITIONS: GuardDefinition[] = [
   {
     id: "verify_repeat_cached",
     tier: "recoverable_block",
-    stickyRecoverable: true,
     strictnessClass: "universal",
     evidence: {
       kind: "incident",
@@ -132,7 +128,6 @@ const DEFINITIONS: GuardDefinition[] = [
   {
     id: "tabular_read_redirect",
     tier: "recoverable_block",
-    stickyRecoverable: true,
     strictnessClass: "universal",
     evidence: {
       kind: "incident",

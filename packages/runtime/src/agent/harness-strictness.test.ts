@@ -271,7 +271,6 @@ describe("resolveEffectiveGuardTier", () => {
     DEFAULT_GUARD_REGISTRY.set("test_fragile_block", {
       id: "test_fragile_block",
       tier: "recoverable_block",
-      stickyRecoverable: true,
       strictnessClass: "fragile_baseline",
       evidence: { kind: "incident", note: "test fixture" },
       description: "test fragile block"

@@ -27,19 +27,9 @@ export interface GuardEvaluationInput {
   remedy?: GuardRemedy;
   permission?: PermissionRequest;
   context?: GuardEvaluationContext;
-  /**
-   * Identity of the evidence that justified this block. Same
-   * `[guardId, subject]` with a *changed* fingerprint is a new situation
-   * (count resets). Omitted → `remedy.description`. Sticky thrash brakes
-   * ignore this and keep counting by subject only.
-   */
-  evidenceKey?: string;
 }
 
 export class HarnessPolicyEngine {
-  private readonly recoverableBlocks = new Map<string, number>();
-  /** Last evidence fingerprint per `[guardId, subject]` (non-sticky). */
-  private readonly recoverableEvidence = new Map<string, string>();
   private readonly incidentLog: GuardIncident[] = [];
   private steering: SteeringVerbosity = "verbose";
 
@@ -57,7 +47,6 @@ export class HarnessPolicyEngine {
 
   evaluate(input: GuardEvaluationInput): GuardDecision {
     const definition = getGuardDefinition(input.guardId);
-    const key = JSON.stringify([input.guardId, input.subject]);
     const servingClass = input.context?.servingClass ?? "local_fragile";
     const effectiveTier = resolveEffectiveGuardTier({
       definition,
@@ -97,22 +86,7 @@ export class HarnessPolicyEngine {
           verdict = { kind: "steer", note: guidanceNote };
           break;
         }
-        if (!definition.stickyRecoverable) {
-          const fingerprint = input.evidenceKey ?? input.remedy.description;
-          const last = this.recoverableEvidence.get(key);
-          if (last !== undefined && last !== fingerprint) {
-            this.recoverableBlocks.set(key, 0);
-          }
-          this.recoverableEvidence.set(key, fingerprint);
-        }
-        const count = (this.recoverableBlocks.get(key) ?? 0) + 1;
-        this.recoverableBlocks.set(key, count);
-        if (count > 1 && !definition.stickyRecoverable) {
-          incident = this.incident(input, "repeated_recoverable_block");
-          verdict = { kind: "steer", note: guidanceNote };
-        } else {
-          verdict = { kind: "recoverable_block", reason: note, remedy: input.remedy };
-        }
+        verdict = { kind: "recoverable_block", reason: note, remedy: input.remedy };
         break;
       }
       case "steer":
@@ -142,8 +116,6 @@ export class HarnessPolicyEngine {
   }
 
   reset(): void {
-    this.recoverableBlocks.clear();
-    this.recoverableEvidence.clear();
     this.incidentLog.length = 0;
   }
 

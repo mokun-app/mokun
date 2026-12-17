@@ -180,7 +180,6 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "advisory.degraded_detail":
     "{reasons}。Mokun 仍可在没有它的情况下工作，但强制工具调用或推理可能会变弱。请检查提供商/路由设置，或选择支持它的路由。",
   "harness.rolled_back": "Harness 回滚了工作（{subject}）：{cause}",
-  "harness.relaxed_guard": "Harness 放宽了针对 {subject} 的重复防护（{guard}）",
   "harness.demoted_block": "Harness 降级了一项无法验证的拦截（{guard}）",
   "error.detail.model_not_in_list":
     "“{model}”不在 {provider} 当前的模型列表中。请在模型选择器中选择其他模型后重新发送。",

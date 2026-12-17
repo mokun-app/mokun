@@ -206,7 +206,6 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "advisory.degraded_detail":
     "{reasons}。Mokun はそれなしでも動作しますが、ツールの強制や推論が弱くなる可能性があります。プロバイダ/ルートの設定を確認するか、対応するルートを選んでください。",
   "harness.rolled_back": "ハーネス が作業をロールバックしました（{subject}）：{cause}",
-  "harness.relaxed_guard": "ハーネス が {subject} に対する繰り返しのガード（{guard}）を緩めました",
   "harness.demoted_block": "ハーネス が検証できないブロックを格下げしました（{guard}）",
   "error.detail.model_not_in_list":
     "「{model}」は {provider} の現在のモデル一覧にありません。モデル選択で別のモデルを選び、もう一度送信してください。",

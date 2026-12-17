@@ -40,7 +40,6 @@ export interface GuardMeta {
   guardId: string;
   subject: string;
   remedy?: GuardRemedy | undefined;
-  evidenceKey?: string | undefined;
   /** When the caller already has a RecoveryMode, steer projects it — not the block string. */
   mode?: RecoveryModeState | undefined;
 }
@@ -154,7 +153,6 @@ export function applyPolicyGuard(input: {
       subject: meta.subject,
       refusal,
       ...(meta.remedy ? { remedy: meta.remedy } : {}),
-      ...(meta.evidenceKey ? { evidenceKey: meta.evidenceKey } : {}),
       ...(input.context ? { context: input.context } : {})
     });
     sink.recordGuardDecision?.(toolCall, decision);
