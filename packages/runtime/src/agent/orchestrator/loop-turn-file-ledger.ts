@@ -1,6 +1,5 @@
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
 import { lineBaselineOf, type LineBaseline } from "../line-fingerprint.js";
-import type { VerifyPassRecord } from "./verify-repeat-pre-guard.js";
 import { createWriteChurnLedger, type WriteChurnLedger } from "./write-churn-policy.js";
 
 /** The write half of the ledger — shared by the run and by sub-agent write booking. */
@@ -31,9 +30,6 @@ export class LoopTurnFileLedger {
   readonly filesModifiedThisSession = new Map<string, string>();
   /** Monotonic per-path generations distinguish repeated writes by the same tool. */
   readonly fileWriteGenerations = new Map<string, number>();
-
-  /** Last passing verify per page + arguments (`verify-repeat-pre-guard.ts`). */
-  readonly verifyPasses = new Map<string, VerifyPassRecord>();
 
   /** Changes whenever any workspace file is written; equal epochs mean an unchanged tree. */
   writeEpoch(): number {

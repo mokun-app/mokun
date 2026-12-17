@@ -227,6 +227,30 @@ export function openFailedChecks(
   });
 }
 
+/**
+ * How many times in a row the model's identical check (same arguments) passed
+ * on the current tree, with the newest summary; null when the newest readable
+ * run of it on this tree was not a pass. A write moves the epoch and starts the count over.
+ */
+export function repeatedModelPass(
+  ledger: EvidenceLedger,
+  checkId: string,
+  call: ModelCheckCall
+): { passes: number; summary: string } | null {
+  const same = ledger
+    .all()
+    .filter(
+      (record) =>
+        record.checkId === checkId &&
+        record.outcome !== "unknown" &&
+        record.call?.argsHash === call.argsHash &&
+        record.call.writeEpoch === call.writeEpoch
+    );
+  let passes = 0;
+  while (passes < same.length && same[same.length - 1 - passes]!.outcome === "pass") passes += 1;
+  return passes > 0 ? { passes, summary: same[same.length - 1]!.summary } : null;
+}
+
 interface FreshVerificationOptions {
   ledger: EvidenceLedger;
   workspaceRoot: string;

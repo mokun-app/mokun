@@ -9,7 +9,6 @@ import { shouldRecordBrowserVerifyAsEvidenceSkip } from "../../tools/browser-ver
 import { type RecoveryModeState } from "./recovery-mode.js";
 import { outcomeFromVerificationResult } from "../evidence/verification-evidence.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
-import { recordVerifyPass } from "./verify-repeat-pre-guard.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /** The page a verify result ran against (`html_path`); absent for a URL target. */
@@ -47,8 +46,6 @@ export async function applyBrowserVerifyRecoveryEffects(ctx: PostEffectContext):
       continue;
     }
     const raw = res.content;
-    const call = ctx.regularCalls.find((tc) => tc.id === res.id);
-    if (call && res.name === "workspace_browser_verify") recordVerifyPass(loopCtx, call, raw);
 
     // A passing verify of the contract's page retires it: the condition the mode
     // watched is satisfied, so the standing advisory must not ride the

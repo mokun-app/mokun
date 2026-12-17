@@ -138,7 +138,7 @@ const DEFINITIONS: GuardDefinition[] = [
       note: "A session re-ran an identical passing browser verify ~25 times; an unchanged tree cannot answer differently."
     },
     description:
-      "Identical passing browser verify with no workspace write since — answered from the cached result, no new run"
+      "Identical passing browser verify of a static page with no workspace write since — answered from the evidence ledger, no new run"
   },
   {
     id: "tabular_read_redirect",
