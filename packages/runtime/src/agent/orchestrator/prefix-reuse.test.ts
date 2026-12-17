@@ -523,3 +523,21 @@ describe("mid-run steer (D1) is append-only", () => {
     expect(JSON.stringify(second.slice(0, head.length))).toBe(JSON.stringify(head));
   });
 });
+
+describe("renderMessage covers every serialized field", () => {
+  it("renders name, reasoning_content and image identity", () => {
+    const base: ProviderMessage = { role: "assistant", content: "ok" };
+    const render = (message: ProviderMessage) => renderRequestView({ messages: [message] });
+    expect(render({ ...base, name: "a" })).not.toBe(render({ ...base, name: "b" }));
+    expect(render({ ...base, reasoning_content: "x" })).not.toBe(
+      render({ ...base, reasoning_content: "y" })
+    );
+    const image = (url: string): ProviderMessage => ({
+      role: "user",
+      content: [{ type: "image_url", image_url: { url } }]
+    });
+    expect(render(image("data:image/png;base64,AAAA"))).not.toBe(
+      render(image("data:image/png;base64,BBBB"))
+    );
+  });
+});

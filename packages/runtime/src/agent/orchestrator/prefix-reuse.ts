@@ -1,18 +1,21 @@
 /**
  * Prefix-reuse metric.
  *
- * Same approximation as `scripts/kv-audit.mjs`: render tools + ChatML-ish
+ * Approximation of the wire: render tools + ChatML-ish
  * messages, then measure the longest common prefix between two consecutive
  * request views. Absolute token counts are approximate; the *divergence
  * position* is exact because both sides use the same renderer — which is what
  * a regression test needs.
  */
 
+import { createHash } from "node:crypto";
+
 import type {
   ProviderMessage,
   ProviderToolDefinition
 } from "../../provider/openai-compatible-gateway.js";
 import { serializeToolSpecs } from "../wire-tool-specs.js";
+import { wireSnapshot } from "./prefix-stability-log.js";
 
 export interface RequestView {
   messages: ProviderMessage[];
@@ -36,16 +39,25 @@ function contentString(content: ProviderMessage["content"]): string {
   if (content == null) return "";
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
-    return content.map((part) => (part.type === "text" ? part.text : `[${part.type}]`)).join("");
+    return content
+      .map((part) =>
+        part.type === "text"
+          ? part.text
+          : `[image_url:${createHash("sha1").update(part.image_url.url).digest("hex")}]`
+      )
+      .join("");
   }
   return JSON.stringify(content);
 }
 
-/** ChatML-ish message render — mirrors `scripts/kv-audit.mjs`. */
+/** ChatML-ish message render over every field `wireSnapshot` pins. */
 export function renderMessage(message: ProviderMessage): string {
+  const wire = wireSnapshot(message);
   let out = `<|im_start|>${message.role}\n${contentString(message.content)}`;
-  if (message.tool_calls) out += `\nTOOLCALLS:${JSON.stringify(message.tool_calls)}`;
-  if (message.tool_call_id) out += `\nTCID:${message.tool_call_id}`;
+  if (wire.toolCalls) out += `\nTOOLCALLS:${JSON.stringify(wire.toolCalls)}`;
+  if (wire.toolCallId) out += `\nTCID:${String(wire.toolCallId)}`;
+  if (wire.name) out += `\nNAME:${String(wire.name)}`;
+  if (wire.reasoning) out += `\nREASONING:${String(wire.reasoning)}`;
   return `${out}<|im_end|>\n`;
 }
 
@@ -103,7 +115,7 @@ function classifyTurn(
   return "HISTORY-REWRITE";
 }
 
-/** Compare two consecutive request views the way `kv-audit.mjs` does. */
+/** Compare two consecutive request views by their rendered bytes. */
 export function measurePrefixReuse(previous: RequestView, next: RequestView): PrefixReuseResult {
   const previousRender = renderViewOnce(previous);
   const nextRender = renderViewOnce(next);

@@ -46,7 +46,7 @@ export interface PrefixPinResult {
  * ones; the tool fields matter just as much because a rewritten `tool_calls`
  * array changes the rendered prompt exactly like a rewritten string would.
  */
-interface WireSnapshot {
+export interface WireSnapshot {
   role: string;
   content: unknown;
   toolCalls: unknown;
@@ -95,7 +95,8 @@ function sameWireValue(live: unknown, snap: unknown): boolean {
   );
 }
 
-function wireSnapshot(message: ProviderMessage): WireSnapshot {
+/** The field catalogue shared with `renderMessage` (prefix-reuse.ts). */
+export function wireSnapshot(message: ProviderMessage): WireSnapshot {
   return {
     role: message.role,
     content: snapshotWireValue(message.content),
