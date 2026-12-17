@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
-import { collectAndAnnounceWrites } from "./tool-call-post-effects-writes.js";
+import {
+  bookObservedToolWrites,
+  collectAndAnnounceWrites
+} from "./tool-call-post-effects-writes.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 import { renderRunControlState } from "./run-controls-render.js";
 import { resolveSteeringForServingClass } from "../steering-render.js";
@@ -74,6 +77,7 @@ async function runBatch(
     content: '{"success":true}',
     ...(refused.includes(c.id) ? { harnessRefusal: true } : {})
   }));
+  bookObservedToolWrites(ctx);
   await collectAndAnnounceWrites(ctx);
 }
 
@@ -242,6 +246,7 @@ describe("write-churn recovery wiring", () => {
         })
       }
     ];
+    bookObservedToolWrites(ctx);
     const summary = await collectAndAnnounceWrites(ctx);
 
     expect(summary).toBeNull();
@@ -265,6 +270,7 @@ describe("write-churn recovery wiring", () => {
     mutable.results = [
       { id: "1", name: "workspace_replace", content: "Error: old_string not found" }
     ];
+    bookObservedToolWrites(ctx);
     await collectAndAnnounceWrites(ctx);
 
     expect(systemMessages.join("\n")).not.toContain("RECOVERY MODE");

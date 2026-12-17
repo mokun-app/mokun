@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { LoopGuard } from "./loop-guards.js";
 import { LoopTurnContext } from "./loop-turn-context.js";
-import { collectAndAnnounceWrites } from "./tool-call-post-effects-writes.js";
+import {
+  bookObservedToolWrites,
+  collectAndAnnounceWrites
+} from "./tool-call-post-effects-writes.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
 /**
@@ -64,6 +67,7 @@ async function runWrite(ctx: PostEffectContext, id: string, unchanged: boolean) 
   };
   mutable.regularCalls = [spreadsheetCall(id)];
   mutable.results = [{ id, name: "create_spreadsheet", content: spreadsheetResult(unchanged) }];
+  bookObservedToolWrites(ctx);
   return { summary: await collectAndAnnounceWrites(ctx), result: mutable.results[0]! };
 }
 
@@ -147,6 +151,7 @@ describe("post-effects — a call the user denied", () => {
           "[permission denied by user] Do not repeat this call: continue another way, or ask the user what to do instead."
       }
     ];
+    bookObservedToolWrites(ctx);
     expect(await collectAndAnnounceWrites(ctx)).toBeNull();
     expect(loopCtx.appendFingerprintsByPath.size).toBe(0);
   });
