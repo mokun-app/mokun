@@ -6,8 +6,7 @@ import {
   buildFolderLocalizationBlock,
   formatCodeLocalizationBlock,
   formatFolderLocalizationBlock,
-  localizationTokensForLayer,
-  parseFolderLocalizationFiles
+  localizationTokensForLayer
 } from "./code-localization.js";
 import { countTokens } from "../utils/tokenizer.js";
 import { failOpenBounds } from "../utils/deadline.js";
@@ -219,15 +218,9 @@ describe("folder localization (chat with a working folder)", () => {
     expect(block).toContain("`search_project_knowledge`");
   });
 
-  it("round-trips: the parser returns exactly the files the block lists", () => {
+  it("says what the block cannot show", () => {
     const block = formatFolderLocalizationBlock(hits, folder, new Set());
-    expect(parseFolderLocalizationFiles(block)).toEqual([
-      "Notizen/Vergaberegeln.md",
-      "Angebote/CloudNord_Angebot.eml",
-      "Korrespondenz/CloudNord_Korrektur.eml"
-    ]);
     expect(block).toContain("can only be stated after reading or searching");
-    expect(parseFolderLocalizationFiles("kein Block")).toEqual([]);
   });
 
   it("keeps a path containing # or the excerpt separator intact", () => {
@@ -237,11 +230,13 @@ describe("folder localization (chat with a working folder)", () => {
       folderHit("Notes/日本語 — メモ.md", "本文")
     ];
     const block = formatFolderLocalizationBlock(tricky, folder, new Set());
-    expect(parseFolderLocalizationFiles(block)).toEqual([
+    for (const path of [
       "Notes/C# basics — draft.md",
       'Notes/say "hi" #2.md',
       "Notes/日本語 — メモ.md"
-    ]);
+    ]) {
+      expect(block).toContain(`- ${JSON.stringify(path)}`);
+    }
   });
 
   it("lists every matched file, however many the result page holds", () => {

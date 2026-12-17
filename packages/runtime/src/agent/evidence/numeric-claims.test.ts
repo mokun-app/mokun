@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildEvidencePassages, usableFactor } from "./numeric-derivation.js";
-import { formatFolderLocalizationBlock } from "../code-localization.js";
 import {
-  FOLDER_INDEX_MARKER,
   collectSubmitDocumentEvidence,
   evidenceValues,
   extractClaimNumbers,
@@ -180,7 +178,6 @@ describe("numeric claims", () => {
     ] as never[];
     const evidence = collectSubmitDocumentEvidence(history);
     expect(evidence.documentToolsRan).toBe(true);
-    expect(evidence.toolResults).toBe(1);
     expect(
       unverifiedClaims(
         "a: 48.250 EUR, 31.900 EUR; b: 51.000 EUR",
@@ -347,45 +344,5 @@ describe("numeric claims", () => {
     expect(unverifiedClaims("Lizenzen 2026: 15.180 € (+10 %), danach 16.698 €.", values)).toEqual(
       []
     );
-  });
-});
-
-describe("folder match of the current request", () => {
-  const block = formatFolderLocalizationBlock(
-    [
-      {
-        path: "/ws/Lizenzen.xlsx",
-        ref: "Kosten!A5",
-        text: "Lizenzkosten 13.800",
-        score: 1
-      } as never
-    ],
-    "/ws",
-    new Set()
-  );
-
-  it("reads the pre-localization block the folder index writes", () => {
-    expect(block.startsWith(FOLDER_INDEX_MARKER)).toBe(true);
-    const evidence = collectSubmitDocumentEvidence(
-      [
-        { role: "user", content: "Wie hoch waren die Lizenzkosten 2025?" },
-        { role: "system", content: block }
-      ],
-      "chat"
-    );
-    expect(evidence.folderFiles).toEqual(["Lizenzen.xlsx"]);
-    expect(evidence.toolResults).toBe(0);
-  });
-
-  it("counts only this request's block", () => {
-    const evidence = collectSubmitDocumentEvidence(
-      [
-        { role: "user", content: "Erste Frage" },
-        { role: "system", content: block },
-        { role: "user", content: "Hallo!" }
-      ],
-      "chat"
-    );
-    expect(evidence.folderFiles).toEqual([]);
   });
 });

@@ -10,8 +10,7 @@
  *  - the array order IS the decision order (golden-tested);
  *  - no gate is built on phrase heuristics; every gate reads structure:
  *    the submit snapshot (run goal, research / deliverable views), writes,
- *    tool results and the folder match of this request, trailing punctuation,
- *    length, consecutive-turn counts, XML remnants.
+ *    tool results, trailing punctuation, length, consecutive-turn counts, XML remnants.
  *
  * Behavior contract: gates stay pure; the interpreter in `finalize-turn.ts`
  * owns side effects. The answer-commit plane (`answer-commit-policy.ts`) owns
@@ -86,21 +85,6 @@ export interface FinalTurnGate {
   /** Per-submit discard budget; default FINAL_TURN_GATE_RETRY_LIMIT. */
   maxRetries?: number;
   evaluate(ctx: FinalTurnGateContext): FinalTurnGateAction | null;
-}
-
-/** First listed file the text names by relative path or base name as an exact token. */
-function namedListedFile(text: string, files: readonly string[]): string | null {
-  for (const file of files) {
-    for (const name of [file, file.slice(file.lastIndexOf("/") + 1)]) {
-      if (!name) continue;
-      const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (
-        new RegExp(`(?<![A-Za-z0-9_./\\\\-])${escaped}(?![A-Za-z0-9_/-]|\\.[A-Za-z0-9])`).test(text)
-      )
-        return file;
-    }
-  }
-  return null;
 }
 
 export const FINAL_TURN_GATES: FinalTurnGate[] = [
@@ -201,51 +185,6 @@ export const FINAL_TURN_GATES: FinalTurnGate[] = [
                 : {}),
               forbiddenPatterns: ["figures from memory or rounding presented as read values"],
               answerRevision: { shownToUser }
-            }
-          ),
-          ctx.servingClass
-        )
-      };
-    }
-  },
-  {
-    // An answer that names a file the folder index listed for this request
-    // must rest on a read of it: no tool ran, so the file's content is a
-    // guess. Structure, not claim words: the answer carries a listed path or
-    // base name as an exact token (any language). One steer, then fail open.
-    id: "unsearched-file-claim",
-    strictnessClass: "fragile_baseline",
-    evidence: {
-      kind: "unmeasured",
-      note: "Naming an unread listed file is guessed to be a guess; no eval measured it."
-    },
-    maxRetries: 1,
-    evaluate(ctx) {
-      const evidence = ctx.documentEvidence;
-      if (!evidence?.filesOnlyViaTools || (evidence.toolResults ?? 0) > 0) return null;
-      if (ctx.signals.endsWithQuestion) return null;
-      const named = namedListedFile(ctx.trimmed, evidence.folderFiles ?? []);
-      if (!named) return null;
-      // A file the user named themselves is their reference, not a claim about its content.
-      if (namedListedFile(evidence.requestText ?? "", [named])) return null;
-      const searchTools = [
-        "workspace_search",
-        "workspace_navigate",
-        "search_project_knowledge",
-        "workspace_read"
-      ].filter((name) => ctx.offeredToolNames.has(name));
-      return {
-        kind: "discard_retry",
-        code: "unsearched_file_claim",
-        controlKey: "unsearched-file-claim",
-        controlMessage: buildRecoveryModeMessageResolved(
-          buildTextOnlyPlanRecoveryMode(
-            `Your answer names \`${named}\`, which no tool read in this request.`,
-            {
-              exitCondition:
-                "the answer rests on a read of the files it names, done in this request",
-              ...(searchTools.length ? { suggestedTools: searchTools } : {}),
-              forbiddenPatterns: ["reporting a file's content without reading it"]
             }
           ),
           ctx.servingClass

@@ -135,7 +135,7 @@ export function buildTextOnlyGateContext(
       : {}),
     ...deliverableGateInput(taskHarness.deliverableFamily, history),
     pendingBackgroundShellTasks: pendingSubmitBackgroundWork(host, tctx),
-    documentEvidence: collectSubmitDocumentEvidence(history, host.responseMode),
+    documentEvidence: collectSubmitDocumentEvidence(history),
     answerShownToUser: loopCtx.output.answerAwaitingClientCommit && answer.text.length > 0
   });
 }

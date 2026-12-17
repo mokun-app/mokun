@@ -14,7 +14,6 @@
  */
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { parseFolderLocalizationFiles } from "../code-localization.js";
 import { asciiDigits } from "../../utils/text-utils.js";
 import { FILE_WRITE_TOOLS, resolveObservedWritePaths } from "../../tools/tool-effects.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
@@ -262,36 +261,6 @@ export interface SubmitDocumentEvidence {
   values: Set<string>;
   /** Tool-result figures by line, for one-step derivations (`numeric-derivation.ts`). */
   passages?: EvidencePassages;
-  /** Tool results of this submit (any tool). */
-  toolResults?: number;
-  /**
-   * The user's files are visible only through tools: code mode, or a chat with
-   * a working folder attached — and no document content came with the message.
-   */
-  filesOnlyViaTools?: boolean;
-  /** Workspace-relative files the folder index block of this request listed. */
-  folderFiles?: string[];
-  /** What the user wrote in this request's message. */
-  requestText?: string;
-}
-
-const WORKING_FOLDER_NOTICE = "[WORKING FOLDER] ";
-const DOC_CONTEXT_MARKER = "[DOC_CONTEXT]";
-/** Opens the per-request folder pre-localization block (`code-localization.ts`). */
-export const FOLDER_INDEX_MARKER = "[FOLDER INDEX]";
-
-/** The latest `mokun/folder` notice in history says a folder is attached (not detached). */
-function workingFolderAttached(history: readonly ProviderMessage[]): boolean {
-  for (let i = history.length - 1; i >= 0; i--) {
-    const message = history[i]!;
-    if (message.role !== "system" || typeof message.content !== "string") continue;
-    const at = message.content.indexOf(WORKING_FOLDER_NOTICE);
-    if (at < 0) continue;
-    return !/^\S+ was detached from this chat/.test(
-      message.content.slice(at + WORKING_FOLDER_NOTICE.length)
-    );
-  }
-  return false;
 }
 
 /** Text parts of a message — never image data. */
@@ -311,13 +280,11 @@ function textOf(message: ProviderMessage): string {
  * Evidence of the conversation: every tool result still in history (an earlier
  * turn's read stays citable in a follow-up comparison) plus what the user wrote
  * (figures the user gives are the user's material — a dashboard built from deals
- * listed in the prompt is not invented). Whether documents were read, written
- * paths, the tool-result count and the folder index stay per submit (after the
- * last user message).
+ * listed in the prompt is not invented). Whether documents were read and written
+ * paths stay per submit (after the last user message).
  */
 export function collectSubmitDocumentEvidence(
-  history: readonly ProviderMessage[],
-  responseMode: "chat" | "code" = "chat"
+  history: readonly ProviderMessage[]
 ): SubmitDocumentEvidence {
   let start = 0;
   for (let i = history.length - 1; i >= 0; i--) {
@@ -330,12 +297,6 @@ export function collectSubmitDocumentEvidence(
   const texts: string[] = [];
   const userTexts = history.filter((message) => message.role === "user").map(textOf);
   let documentToolsRan = false;
-  let toolResults = 0;
-  const folderFiles: string[] = [];
-  // Documents the user attached (this or an earlier message) are in context — answering from them needs no tool.
-  const attachedDocuments = userTexts.some((text) => text.includes(DOC_CONTEXT_MARKER));
-  const filesOnlyViaTools =
-    !attachedDocuments && (responseMode === "code" || workingFolderAttached(history));
   const callArguments = new Map<string, string>();
   const written: string[] = [];
   for (let index = 0; index < history.length; index++) {
@@ -348,16 +309,9 @@ export function collectSubmitDocumentEvidence(
       }
       continue;
     }
-    if (inSubmit && message.role === "system" && textOf(message).includes(FOLDER_INDEX_MARKER)) {
-      for (const file of parseFolderLocalizationFiles(textOf(message))) {
-        if (!folderFiles.includes(file)) folderFiles.push(file);
-      }
-      continue;
-    }
     if (message.role !== "tool") continue;
     if (typeof message.content === "string") texts.push(message.content);
     if (!inSubmit) continue;
-    toolResults += 1;
     const name = message.tool_call_id ? toolNames.get(message.tool_call_id) : undefined;
     const argumentsJson = (message.tool_call_id && callArguments.get(message.tool_call_id)) || "";
     if (name && FILE_WRITE_TOOLS.has(name)) {
@@ -373,10 +327,6 @@ export function collectSubmitDocumentEvidence(
   return {
     documentToolsRan,
     values: evidenceValues([...userTexts, ...texts]),
-    passages: buildEvidencePassages(texts),
-    toolResults,
-    filesOnlyViaTools,
-    folderFiles,
-    requestText: userTexts.length > 0 ? userTexts[userTexts.length - 1]! : ""
+    passages: buildEvidencePassages(texts)
   };
 }

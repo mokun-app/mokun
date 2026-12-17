@@ -258,21 +258,3 @@ export function formatFolderLocalizationBlock(
     `These are candidates, not answers: rules, corrections or dates among them can change the result — read what bears on the request before you compute. What the files do or do not contain can only be stated after reading or searching them.${more}`
   ].join("\n");
 }
-
-/** A listed file's path is a JSON string, so no character in it can end the token early. */
-const LISTED_FILE_RE = /^- ("(?:[^"\\]|\\.)*")/;
-
-/**
- * The workspace-relative files a `[FOLDER INDEX]` block lists — the inverse of
- * the line format `formatFolderLocalizationBlock` writes (`- "rel" #ref — excerpt`).
- */
-export function parseFolderLocalizationFiles(block: string): string[] {
-  const files: string[] = [];
-  for (const line of block.split("\n")) {
-    const token = LISTED_FILE_RE.exec(line)?.[1];
-    if (!token) continue;
-    const rel: unknown = JSON.parse(token);
-    if (typeof rel === "string" && rel && !files.includes(rel)) files.push(rel);
-  }
-  return files;
-}

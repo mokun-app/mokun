@@ -63,7 +63,6 @@ describe("final-turn gate pipeline", () => {
       "background-shell-pending",
       "xml-remnant",
       "numeric-claims",
-      "unsearched-file-claim",
       "text-only-no-action"
     ]);
   });
@@ -486,105 +485,6 @@ describe("final-turn gate pipeline", () => {
       })
     );
     expect(result?.gateId).not.toBe("background-shell-pending");
-  });
-});
-
-describe("unsearched-file-claim gate (fail-open)", () => {
-  const claim = "Laut Lizenzen.xlsx lagen die Kosten 2025 bei einem Plus von zehn Prozent.";
-  const evidence = (
-    overrides: Partial<{
-      toolResults: number;
-      filesOnlyViaTools: boolean;
-      folderFiles: string[];
-      requestText: string;
-    }> = {}
-  ) => ({
-    documentToolsRan: false,
-    values: new Set<string>(),
-    toolResults: 0,
-    filesOnlyViaTools: true,
-    folderFiles: ["finance/Lizenzen.xlsx", "notes/budget.md"],
-    ...overrides
-  });
-
-  it("steers once when the answer names a listed file and no tool ran — any language", () => {
-    for (const trimmed of [
-      claim,
-      "Selon finance/Lizenzen.xlsx, les coûts ont augmenté.",
-      "budget.mdによると、クラウド予算は増えています。"
-    ]) {
-      const result = runPipeline(
-        input({ responseMode: "chat", trimmed, documentEvidence: evidence() })
-      );
-      expect(result?.gateId, trimmed).toBe("unsearched-file-claim");
-    }
-  });
-
-  it("lets a clarifying question and a file the user named pass", () => {
-    const question = runPipeline(
-      input({
-        responseMode: "chat",
-        trimmed: "Welches Blatt von Lizenzen.xlsx meinst du, das von 2025 oder 2026?",
-        documentEvidence: evidence()
-      })
-    );
-    expect(question?.gateId).not.toBe("unsearched-file-claim");
-    const userNamed = runPipeline(
-      input({
-        responseMode: "chat",
-        trimmed: claim,
-        documentEvidence: evidence({ requestText: "Vergleiche Lizenzen.xlsx mit dem Vorjahr" })
-      })
-    );
-    expect(userNamed?.gateId).not.toBe("unsearched-file-claim");
-    const other = runPipeline(
-      input({
-        responseMode: "chat",
-        trimmed: claim,
-        documentEvidence: evidence({ requestText: "Wie war das Budget?" })
-      })
-    );
-    expect(other?.gateId).toBe("unsearched-file-claim");
-  });
-
-  it("states what is true and names only the offered file tools", () => {
-    const result = runPipeline(
-      input({
-        responseMode: "chat",
-        trimmed: claim,
-        offeredToolNames: new Set(["workspace_search", "workspace_read", "web_search"]),
-        documentEvidence: evidence()
-      })
-    );
-    expect(result?.gateId).toBe("unsearched-file-claim");
-    const action = result?.action as Extract<FinalTurnGateAction, { kind: "discard_retry" }>;
-    expect(action.controlMessage).toContain("`finance/Lizenzen.xlsx`");
-    expect(action.controlMessage).toContain("workspace_search");
-    expect(action.controlMessage).not.toContain("web_search");
-    expect(FINAL_TURN_GATES.find((gate) => gate.id === "unsearched-file-claim")?.maxRetries).toBe(
-      1
-    );
-  });
-
-  it("leaves a general answer alone even though the folder matched", () => {
-    const gateId = (trimmed: string, overrides: Parameters<typeof evidence>[0] = {}) =>
-      runPipeline(input({ responseMode: "chat", trimmed, documentEvidence: evidence(overrides) }))
-        ?.gateId;
-    const general = "Ein Ringpuffer überschreibt die ältesten Einträge, sobald er voll ist.";
-    expect(gateId(general)).not.toBe("unsearched-file-claim");
-    // A name that is not listed, or only part of a longer token, is not a claim.
-    expect(gateId("Die Datei Preise.xlsx kenne ich nicht.")).not.toBe("unsearched-file-claim");
-    expect(gateId("Siehe OldLizenzen.xlsx.bak dafür.")).not.toBe("unsearched-file-claim");
-  });
-
-  it("stays out when a tool ran or the files are in context", () => {
-    const gateId = (overrides: Parameters<typeof evidence>[0]) =>
-      runPipeline(
-        input({ responseMode: "chat", trimmed: claim, documentEvidence: evidence(overrides) })
-      )?.gateId;
-    expect(gateId({ toolResults: 2 })).not.toBe("unsearched-file-claim");
-    expect(gateId({ filesOnlyViaTools: false })).not.toBe("unsearched-file-claim");
-    expect(gateId({ folderFiles: [] })).not.toBe("unsearched-file-claim");
   });
 });
 
