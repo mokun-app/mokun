@@ -49,10 +49,7 @@ export function buildBackgroundWaitRecoveryMode(
     .join(", ");
   return {
     kind: "background_wait",
-    summary:
-      runningTasks.length > 0
-        ? `Background tasks are still running (${summary}). You keep waiting with \`sleep\`/readiness checks instead of collecting them.`
-        : "You keep waiting with `sleep`/readiness checks while background shell tasks are still running.",
+    summary: `Background tasks are still running (${summary}). You keep waiting with \`sleep\`/readiness checks instead of collecting them.`,
     requiredNextAction: "wait_on_background_task",
     exitCondition:
       "call `shell_task` with action=wait on a running task (or action=read/action=kill), or land a workspace write — no more `sleep`-based waiting",

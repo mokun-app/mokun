@@ -19,6 +19,7 @@ import { splitShellCommandSegments } from "../../tools/shell-command-segments.js
 import { resolveEffectiveStrictness } from "../harness-strictness.js";
 import { resolveEffectiveShellToolName } from "../../tools/shell-task-actions.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
+import { callNeverRan } from "./turn-budget-rollback.js";
 import { buildBackgroundWaitRecoveryMode } from "./recovery-mode.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
@@ -63,7 +64,9 @@ export function isBackgroundLifecycleCall(
 }
 
 export function applyBackgroundWaitEscalation(ctx: PostEffectContext): void {
-  const { regularCalls, loopCtx, workspaceRoot, sink } = ctx;
+  const { loopCtx, workspaceRoot, sink } = ctx;
+  // A refused call neither engaged a handle nor polled.
+  const regularCalls = ctx.regularCalls.filter((_, index) => !callNeverRan(ctx.results[index]));
 
   // The model engaged a background task by handle — it learned the pattern,
   // so the counter resets and no escalation is due.
@@ -104,15 +107,14 @@ export function applyBackgroundWaitEscalation(ctx: PostEffectContext): void {
     console.warn("[background-wait] could not list running shell tasks.", error);
   }
 
+  if (running.length === 0) return;
+
   const mode = buildBackgroundWaitRecoveryMode(running);
   loopCtx.armRecoveryMode(mode);
-  const evidence =
-    running.length > 0
-      ? `running background tasks: ${running.map((t) => t.id).join(", ")}`
-      : undefined;
+  const evidence = `running background tasks: ${running.map((t) => t.id).join(", ")}`;
   sink.addStructuredControl(
     "background-wait",
-    { kind: "recovery-mode", mode, ...(evidence ? { evidence } : {}) },
+    { kind: "recovery-mode", mode, evidence },
     { oneShot: true, ttlTurns: 2 }
   );
 }

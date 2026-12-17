@@ -1,4 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const shellTasks = vi.hoisted(() => ({ running: [] as Array<{ id: string }> }));
+vi.mock("../../tools/definitions/handlers/shell/shell-task-manager.js", () => ({
+  listRunningShellTasks: () => shellTasks.running
+}));
+vi.mock("../../tools/definitions/handlers/shell/shell-task-owner.js", () => ({
+  currentShellTaskOwner: () => ({ orchestrator: "orch-1" })
+}));
+
 import { LoopTurnContext } from "./loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 import {
@@ -38,7 +47,7 @@ function waitCall(id: string): ProviderToolCall {
 function buildCtx(
   loopCtx: LoopTurnContext,
   calls: ProviderToolCall[],
-  results: Array<{ id: string; name: string; content: string }>
+  results: Array<{ id: string; name: string; content: string; harnessRefusal?: true }>
 ): { ctx: PostEffectContext; served: string[] } {
   const served: string[] = [];
   const sink = {
@@ -61,6 +70,10 @@ function buildCtx(
   };
 }
 
+beforeEach(() => {
+  shellTasks.running = [{ id: "shell_9" }];
+});
+
 describe("applyBackgroundWaitEscalation", () => {
   it("counts wait-shape commands and serves the RecoveryMode with live handles at the threshold", () => {
     const loopCtx = new LoopTurnContext({
@@ -79,6 +92,41 @@ describe("applyBackgroundWaitEscalation", () => {
     expect(loopCtx.activeRecoveryMode?.kind).toBe("background_wait");
     expect(loopCtx.activeRecoveryMode?.requiredNextAction).toBe("wait_on_background_task");
     expect(loopCtx.activeRecoveryMode?.suggestedTools).toContain("shell_task");
+  });
+
+  it("does not arm the recovery when no task of this orchestrator is running", () => {
+    shellTasks.running = [];
+    const loopCtx = new LoopTurnContext({
+      taskHarness: { ...defaultTaskHarnessContext(), servingClass: "local_fragile" }
+    });
+    for (const id of ["a", "b", "c"]) {
+      const { ctx, served } = buildCtx(loopCtx, [sleepCall(id, 60)], [ranResult(id)]);
+      applyBackgroundWaitEscalation(ctx);
+      expect(served).toHaveLength(0);
+    }
+    expect(loopCtx.activeRecoveryMode).toBeFalsy();
+  });
+
+  it("neither counts a refused sleep nor lets a refused wait reset the counter", () => {
+    const loopCtx = new LoopTurnContext({
+      taskHarness: { ...defaultTaskHarnessContext(), servingClass: "local_fragile" }
+    });
+    const refused = (id: string, name: string) => ({
+      id,
+      name,
+      content: "[permission denied]",
+      harnessRefusal: true as const
+    });
+    applyBackgroundWaitEscalation(
+      buildCtx(loopCtx, [sleepCall("a", 60)], [refused("a", "shell_exec")]).ctx
+    );
+    expect(loopCtx.steering.waitShapeCommands).toBe(0);
+
+    loopCtx.steering.noteWaitShapeCommand();
+    applyBackgroundWaitEscalation(
+      buildCtx(loopCtx, [waitCall("w")], [refused("w", "shell_task")]).ctx
+    );
+    expect(loopCtx.steering.waitShapeCommands).toBe(1);
   });
 
   it("resets the counter when the model engages a background task by handle", () => {
