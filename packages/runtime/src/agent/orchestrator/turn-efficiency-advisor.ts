@@ -1,32 +1,23 @@
 /**
- * Two ways a run burns turns without moving: never batching, and researching
- * without ever building.
+ * A run that never batches: an interactive app issuing 86 of 86 turns with
+ * exactly one tool call is 86 sequential provider round-trips where independent
+ * reads could have travelled together.
  *
- * Examples: an interactive app issuing 86 of 86 turns with exactly one tool
- * call — 86 sequential provider round-trips where independent reads could have
- * travelled together — or a research-heavy run opening with 13 consecutive
- * `web_search` calls before the first file exists.
+ * Not an error, so it may not block. The pattern is only visible across turns,
+ * which is why it lives here and not in a per-call guard: a single read-only
+ * turn is normal, six in a row is a habit worth naming.
  *
- * Neither is an error, so neither may block. Both are patterns only visible
- * across turns, which is why they live here and not in a per-call guard: a
- * single read-only turn is normal, six in a row is a habit worth naming.
- *
- * Emits structured advisories (`RunControlState`) — never free-form `[SYSTEM:…]`
+ * Emits a structured advisory (`RunControlState`) — never free-form `[SYSTEM:…]`
  * recovery prose. Callers register via `setStructuredRunControl`.
  *
  * Outcome window: batching fires at the stagnant limit when the
  * unique read-subject set stays ≤1 (or subjects are unknown), and later when
- * the window is still expanding. Research stays quiet once any efficiency
- * progress tool has landed. Tool classes live in `tool-progress-classes.ts`.
+ * the window is still expanding. Tool classes live in `tool-progress-classes.ts`.
  */
 
 import { hasControlMomentum, type ControlMomentumState } from "./control-arbitration.js";
 import type { RunControlState } from "./phases/types.js";
-import {
-  countsAsEfficiencyProgress,
-  isWorkspaceDiscoveryCall,
-  isResearchToolName
-} from "./tool-progress-classes.js";
+import { isWorkspaceDiscoveryCall } from "./tool-progress-classes.js";
 import { resolveWorkspaceReadSeek } from "../../tools/workspace-read-seek-policy.js";
 import {
   pagerReadTargets,
@@ -45,8 +36,6 @@ const SINGLE_READ_STAGNANT_LIMIT = 3;
  * round-trips — advise later than the stagnant case.
  */
 const SINGLE_READ_EXPANDING_LIMIT = 6;
-/** Consecutive research turns with nothing produced yet. */
-const RESEARCH_BURST_LIMIT = 6;
 
 export interface TurnEfficiencyState {
   consecutiveSingleReadTurns: number;
@@ -57,10 +46,7 @@ export interface TurnEfficiencyState {
    * class (legacy threshold). True only when every turn supplied subjects.
    */
   streakHasSubjectTelemetry: boolean;
-  consecutiveResearchTurns: number;
-  producedAnything: boolean;
   batchingAdvised: boolean;
-  researchAdvised: boolean;
 }
 
 export function createTurnEfficiencyState(): TurnEfficiencyState {
@@ -68,10 +54,7 @@ export function createTurnEfficiencyState(): TurnEfficiencyState {
     consecutiveSingleReadTurns: 0,
     streakReadSubjects: [],
     streakHasSubjectTelemetry: true,
-    consecutiveResearchTurns: 0,
-    producedAnything: false,
-    batchingAdvised: false,
-    researchAdvised: false
+    batchingAdvised: false
   };
 }
 
@@ -89,18 +72,6 @@ const BATCHING_ADVISORY: TurnEfficiencyAdvisory = {
   exitCondition: "a multi-call read batch, a write, or a final answer"
 };
 
-const RESEARCH_ADVISORY: TurnEfficiencyAdvisory = {
-  kind: "advisory",
-  family: "optimization_nudge",
-  summary:
-    "[TURN EFFICIENCY: research without output] You have run several searches in a row without producing anything yet. " +
-    "Research is preparation, not progress.",
-  requiredNextAction:
-    "write down what you have — a file, a plan entry, or a first implementation — then search only for what that step needs; if the task is a question, answer with what you have",
-  forbiddenPatterns: ["open-ended search bursts with no deliverable"],
-  exitCondition: "a producing tool call or a durable plan/todo update"
-};
-
 export interface TurnEfficiencyObserveOptions {
   loopCtx?: ControlMomentumState;
   /**
@@ -108,8 +79,6 @@ export interface TurnEfficiencyObserveOptions {
    * advisor treats the streak as stagnant (legacy threshold behaviour).
    */
   readSubjects?: readonly string[];
-  /** The deliverable is the text answer (`TaskHarnessContext.researchOnly`): research is the work, not a prelude. */
-  answerIsDeliverable?: boolean;
 }
 
 /**
@@ -210,14 +179,12 @@ function resetSingleReadStreak(state: TurnEfficiencyState): void {
 export interface TurnEfficiencyCall {
   name: string;
   arguments?: string;
-  /** The harness refused the call, so nothing ran and nothing landed. */
-  neverRan?: boolean;
 }
 
 /**
  * Fold one completed turn into the state and return a structured advisory when a
- * pattern has just crossed its (outcome-aware) threshold. Each advice fires at
- * most once per run.
+ * pattern has just crossed its (outcome-aware) threshold. It fires at most
+ * once per run.
  */
 export function observeTurnEfficiency(
   state: TurnEfficiencyState,
@@ -225,17 +192,9 @@ export function observeTurnEfficiency(
   options?: TurnEfficiencyObserveOptions
 ): TurnEfficiencyAdvisory | undefined {
   const momentumActive = hasControlMomentum(options?.loopCtx);
-  const toolNames = calls.map((call) => call.name);
-  if (toolNames.length === 0) {
+  if (calls.length === 0) {
     resetSingleReadStreak(state);
-    state.consecutiveResearchTurns = 0;
     return undefined;
-  }
-
-  if (
-    calls.some((call) => !call.neverRan && countsAsEfficiencyProgress(call.name, call.arguments))
-  ) {
-    state.producedAnything = true;
   }
 
   const singleReadTurn =
@@ -256,20 +215,6 @@ export function observeTurnEfficiency(
     }
   } else {
     resetSingleReadStreak(state);
-  }
-
-  const researchTurn = toolNames.every((name) => isResearchToolName(name));
-  state.consecutiveResearchTurns = researchTurn ? state.consecutiveResearchTurns + 1 : 0;
-
-  if (
-    !momentumActive &&
-    !options?.answerIsDeliverable &&
-    !state.researchAdvised &&
-    !state.producedAnything &&
-    state.consecutiveResearchTurns >= RESEARCH_BURST_LIMIT
-  ) {
-    state.researchAdvised = true;
-    return RESEARCH_ADVISORY;
   }
 
   // Unique ≤1 (or no telemetry) → stagnant window; unique >1 → expanding window.

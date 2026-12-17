@@ -2,13 +2,12 @@
  * One vocabulary for “what kind of tool progress is this?”.
  *
  * Parallel per-call-site Sets drift apart; predicates here are the only
- * classification surface for momentum, turn-efficiency, and momentum signals.
+ * classification surface for momentum and turn-efficiency signals.
  */
 
 import { toolCallWritesFiles, toolClosesTurn } from "../../tools/tool-effects.js";
 import { isToolError } from "./tool-executor.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
-import { workplanCallChangesPlan, WORKPLAN_TOOL_NAME } from "../workplan/tool.js";
 
 /**
  * Tools that look at the workspace without changing it — the explore budget
@@ -35,29 +34,10 @@ const WORKSPACE_DISCOVERY_TOOL_NAMES = [
 
 const CODEGRAPH_TOOL_MARKER = "codegraph";
 
-const RESEARCH_TOOL_NAMES = [
-  "web_search",
-  "web_fetch",
-  "web_collect",
-  "web_scrape",
-  "web_monitor",
-  "deep_research",
-  "web_research_ledger"
-] as const;
-
-/** Shell that mutates or runs work — both count as efficiency progress. */
-const SHELL_PROGRESS_TOOL_NAMES = ["shell_exec", "shell_start", "shell_task"] as const;
-
-/** Durable plan updates — silence research-burst, but do not inflate momentum. */
-const PLAN_PROGRESS_TOOL_NAMES = ["update_todo_list", WORKPLAN_TOOL_NAME] as const;
-
 /** Verify tools arm productive-turn momentum (recovery progress), not efficiency “produced”. */
 const VERIFY_PROGRESS_TOOL_NAMES = ["workspace_verify_project"] as const;
 
 const WORKSPACE_DISCOVERY = new Set<string>(WORKSPACE_DISCOVERY_TOOL_NAMES);
-const RESEARCH = new Set<string>(RESEARCH_TOOL_NAMES);
-const SHELL_PROGRESS = new Set<string>(SHELL_PROGRESS_TOOL_NAMES);
-const PLAN_PROGRESS = new Set<string>(PLAN_PROGRESS_TOOL_NAMES);
 const VERIFY_PROGRESS = new Set<string>(VERIFY_PROGRESS_TOOL_NAMES);
 
 export function isWorkspaceDiscoveryToolName(name: string): boolean {
@@ -77,38 +57,10 @@ export function isWorkspaceDiscoveryCall(name: string, argumentsJson?: string): 
   return !has("code") && !has("script");
 }
 
-export function isResearchToolName(name: string): boolean {
-  return RESEARCH.has(name);
-}
-
 /** One call as the progress classes read it: the arguments decide a selector frontdoor. */
 interface ProgressCall {
   id: string;
   function: { name: string; arguments?: string };
-}
-
-/**
- * Something the user asked for landed (file/artifact/shell/plan). A file or
- * artifact mutation is a call whose effects row resolves to `writesFiles`: a
- * computing `run_analysis` or a plain `web_fetch` is none, a `workplan` status
- * read is no plan change.
- * Used by turn-efficiency to silence “research without output”.
- */
-export function countsAsEfficiencyProgress(
-  name: string,
-  argumentsJson: string | undefined
-): boolean {
-  return (
-    toolCallWritesFiles(name, argumentsJson) ||
-    SHELL_PROGRESS.has(name) ||
-    (PLAN_PROGRESS.has(name) && (name !== WORKPLAN_TOOL_NAME || workplanChangesPlan(argumentsJson)))
-  );
-}
-
-function workplanChangesPlan(argumentsJson: string | undefined): boolean {
-  return workplanCallChangesPlan(
-    parseNormalizedToolArguments(argumentsJson ?? "", { toolName: WORKPLAN_TOOL_NAME })
-  );
 }
 
 /**

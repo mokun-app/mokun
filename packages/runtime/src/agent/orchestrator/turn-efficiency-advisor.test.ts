@@ -74,54 +74,21 @@ describe("observeTurnEfficiency — batching", () => {
   });
 });
 
-describe("observeTurnEfficiency — research burst", () => {
-  it("flags searching without producing anything", () => {
-    const messages = run(
-      createTurnEfficiencyState(),
-      Array.from({ length: 6 }, () => ["web_search"])
-    );
-    expect(messages).toHaveLength(1);
-    expect(messages[0]!.summary).toContain("research without output");
-  });
-
-  it("stays quiet once something has been produced", () => {
+describe("observeTurnEfficiency — research turns", () => {
+  it("never advises on a long run of research turns, whatever was produced", () => {
     const state = createTurnEfficiencyState();
-    observeTurnEfficiency(state, named(["workspace_create"]));
     expect(
       run(
         state,
-        Array.from({ length: 9 }, () => ["web_search"])
+        Array.from({ length: 12 }, () => ["web_search"])
       )
     ).toEqual([]);
-  });
-
-  it("stays quiet when the text answer is the deliverable", () => {
-    const state = createTurnEfficiencyState();
-    const advice = Array.from({ length: 10 }, () =>
-      observeTurnEfficiency(state, named(["web_search"]), { answerIsDeliverable: true })
-    ).filter(Boolean);
-    expect(advice).toEqual([]);
-  });
-
-  it("treats a non-research turn as breaking the burst", () => {
     expect(
-      run(createTurnEfficiencyState(), [
-        ["web_search"],
-        ["web_search"],
-        ["web_search"],
-        ["workspace_ls"],
-        ["web_search"],
-        ["web_search"]
-      ])
+      run(
+        state,
+        Array.from({ length: 12 }, () => ["web_fetch", "web_search"])
+      )
     ).toEqual([]);
-  });
-
-  it("reports the research burst before the batching habit", () => {
-    const messages = run(
-      createTurnEfficiencyState(),
-      Array.from({ length: 8 }, () => ["web_search"])
-    );
-    expect(messages[0]!.summary).toContain("research without output");
   });
 
   it("ignores turns with no tool calls", () => {
@@ -136,7 +103,7 @@ describe("observeTurnEfficiency — research burst", () => {
     const loopCtx = new LoopTurnContext();
     loopCtx.steering.noteProductiveTurn(true);
     const messages = Array.from({ length: 8 }, () =>
-      observeTurnEfficiency(state, named(["web_search"]), { loopCtx })
+      observeTurnEfficiency(state, named(["workspace_read"]), { loopCtx })
     ).filter(Boolean);
     expect(messages).toEqual([]);
   });
@@ -173,36 +140,6 @@ describe("observeTurnEfficiency — outcome-aware batching (Workstream E)", () =
     ).filter(Boolean);
     expect(fired).toHaveLength(1);
     expect(state.streakReadSubjects).toEqual(["same.ts"]);
-  });
-
-  it("treats update_todo_list as research progress", () => {
-    const state = createTurnEfficiencyState();
-    observeTurnEfficiency(state, named(["update_todo_list"]));
-    expect(state.producedAnything).toBe(true);
-    expect(
-      Array.from({ length: 9 }, () => observeTurnEfficiency(state, named(["web_search"]))).filter(
-        Boolean
-      )
-    ).toEqual([]);
-  });
-});
-
-describe("observeTurnEfficiency — what counts as produced", () => {
-  it("ignores a refused write, a workplan status read and a pure computation", () => {
-    const state = createTurnEfficiencyState();
-    observeTurnEfficiency(state, [{ name: "workspace_create", arguments: "{}", neverRan: true }]);
-    observeTurnEfficiency(state, [{ name: "workplan", arguments: '{"action":"status"}' }]);
-    observeTurnEfficiency(state, [{ name: "run_analysis", arguments: '{"code":"1+1"}' }]);
-    expect(state.producedAnything).toBe(false);
-  });
-
-  it("counts a ran write and a plan change", () => {
-    const first = createTurnEfficiencyState();
-    observeTurnEfficiency(first, [{ name: "workspace_create", arguments: "{}" }]);
-    expect(first.producedAnything).toBe(true);
-    const second = createTurnEfficiencyState();
-    observeTurnEfficiency(second, [{ name: "workplan", arguments: '{"action":"add_step"}' }]);
-    expect(second.producedAnything).toBe(true);
   });
 });
 

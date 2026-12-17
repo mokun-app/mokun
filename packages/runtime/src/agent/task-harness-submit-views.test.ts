@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   actClassRunGoal,
-  answerIsDeliverable,
   foldRunGoal,
   resolveOpenRunGoal,
   resolveResearchOnly
@@ -58,15 +57,5 @@ describe("resolveSubmitWebIntent (snapshot web view)", () => {
     expect(actClassRunGoal("bounded_act")).toBeUndefined();
     expect(actClassRunGoal("bug_report")).toBeUndefined();
     await expect(resolveOpenRunGoal("Explique-moi le routeur")).resolves.toBe("change");
-  });
-
-  it("takes the answer as the deliverable for a chat submit without a deliverable family", () => {
-    const research = { researchOnly: true };
-    const plain = { researchOnly: false };
-    const deck = { researchOnly: false, deliverableFamily: "whiteboard" as const };
-    expect(answerIsDeliverable(research, "code")).toBe(true);
-    expect(answerIsDeliverable(plain, "chat")).toBe(true);
-    expect(answerIsDeliverable(plain, "code")).toBe(false);
-    expect(answerIsDeliverable(deck, "chat")).toBe(false);
   });
 });

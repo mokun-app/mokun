@@ -140,7 +140,6 @@
   "packages/runtime/src/agent/orchestrator/tool-result-budget.ts#HIGH_SIGNAL_TOOL_RESULT_HISTORY_CHAR_LIMIT",
   "packages/runtime/src/agent/orchestrator/tool-result-budget.ts#MAIN_TOOL_RESULT_HISTORY_CHAR_LIMIT",
   "packages/runtime/src/agent/orchestrator/tool-result-budget.ts#NOISY_TOOL_RESULT_HISTORY_CHAR_LIMIT",
-  "packages/runtime/src/agent/orchestrator/turn-efficiency-advisor.ts#RESEARCH_BURST_LIMIT",
   "packages/runtime/src/agent/orchestrator/turn-efficiency-advisor.ts#SINGLE_READ_EXPANDING_LIMIT",
   "packages/runtime/src/agent/orchestrator/turn-efficiency-advisor.ts#SINGLE_READ_STAGNANT_LIMIT",
   "packages/runtime/src/agent/parameter-description-shortener.ts#PARAMETER_DESCRIPTION_MAX_CHARS",

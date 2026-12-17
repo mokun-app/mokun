@@ -36,11 +36,6 @@ function workplanAction(args: { action?: unknown }): string {
   return typeof args.action === "string" ? args.action.trim().toLowerCase() : "status";
 }
 
-/** A `status` call only reads the plan; every other action authors or moves it. */
-export function workplanCallChangesPlan(args: { action?: unknown }): boolean {
-  return workplanAction(args) !== "status";
-}
-
 const STEP_STATUS_MAP: Record<string, WorkplanStep["status"]> = {
   add_step: "pending",
   start_step: "active",

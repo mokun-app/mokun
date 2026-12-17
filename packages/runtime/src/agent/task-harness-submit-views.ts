@@ -13,7 +13,6 @@ import type {
   RunGoal,
   RunGoalSource,
   SubmitWebIntent,
-  TaskHarnessContext,
   UserActClass
 } from "./task-harness-types.js";
 
@@ -28,21 +27,6 @@ export async function resolveSubmitWebIntent(
 /** `[RESEARCH MODE]` view: an `ask` the web answers. */
 export function resolveResearchOnly(webIntent: SubmitWebIntent, actClass: UserActClass): boolean {
   return actClass === "ask" && webIntent === "research";
-}
-
-/**
- * The submit's deliverable is the text answer: the research view, or a chat
- * submit with no deliverable family — nothing else is produced there, so
- * reading and searching is the work. Structure, not a classifier hit: an
- * overlay miss on a research question does not turn it into a prelude.
- */
-export function answerIsDeliverable(
-  harness: Pick<TaskHarnessContext, "researchOnly" | "deliverableFamily">,
-  responseMode: "chat" | "code"
-): boolean {
-  return (
-    harness.researchOnly || (responseMode === "chat" && harness.deliverableFamily === undefined)
-  );
 }
 
 /**

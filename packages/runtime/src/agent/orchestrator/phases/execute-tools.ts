@@ -19,7 +19,6 @@
 
 import type { RunHandleHost } from "../host-run-state.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
-import { answerIsDeliverable } from "../../task-harness-submit-views.js";
 import { commitAnswerAndFinalize } from "./finalize-turn.js";
 import {
   checkToolCallLoopCycle,
@@ -59,7 +58,6 @@ import { setStructuredRunControl, type RunControlHost } from "../run-controls.js
 import { applyTaskBudgetObservation } from "./task-budget-observe.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { batchCountsAsMomentum } from "../tool-progress-classes.js";
-import { callNeverRan } from "../turn-budget-rollback.js";
 import {
   REFUSED_BATCH_BUDGET_KEY,
   REFUSED_BATCH_LIMIT
@@ -254,19 +252,16 @@ function trackBatchMomentum(
 function adviseTurnEfficiency(
   host: RunControlHost,
   loopCtx: TurnContext["loopCtx"],
-  regularCalls: readonly ProviderToolCall[],
-  results: ToolGuardAndExecuteResult["results"]
+  regularCalls: readonly ProviderToolCall[]
 ): void {
   const efficiencyAdvice = observeTurnEfficiency(
     loopCtx.turnEfficiency,
-    regularCalls.map((call, index) => ({
+    regularCalls.map((call) => ({
       name: call.function.name,
-      arguments: call.function.arguments,
-      neverRan: callNeverRan(results[index])
+      arguments: call.function.arguments
     })),
     {
       loopCtx,
-      answerIsDeliverable: answerIsDeliverable(loopCtx.taskHarness, loopCtx.responseMode),
       readSubjects: extractReadSubjectsFromToolCalls(
         regularCalls.map((call) => ({
           name: call.function.name,
@@ -311,7 +306,7 @@ async function recordBatchAndRunEffects(
   if (recorded.outcome) return { outcome: recorded.outcome };
 
   trackBatchMomentum(loopCtx, regularCalls, guardAndRun.results);
-  adviseTurnEfficiency(host, loopCtx, regularCalls, guardAndRun.results);
+  adviseTurnEfficiency(host, loopCtx, regularCalls);
 
   // Meter only — never returns a halt outcome.
   applyTaskBudgetObservation(host, tctx);
