@@ -122,8 +122,7 @@ function expireRunControls(
       recordRunControlLifecycle(host, "expire_ttl", key, entry.signal?.kind);
       continue;
     }
-    // oneShot already served on a prior turn (including text-only turns, which
-    // the tool-path-only expireServedOneShotRunControls does not reach).
+    // oneShot already served on a prior turn (text-only turns included).
     if (entry.oneShot === true && entry.timesServed > 0) {
       host.activeRunControls.delete(key);
       recordRunControlLifecycle(host, "expire_oneshot", key, entry.signal?.kind);

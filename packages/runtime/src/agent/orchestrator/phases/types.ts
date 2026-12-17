@@ -240,7 +240,6 @@ export interface OrchestratorHost {
     toolCalls: ProviderToolCall[],
     ending?: import("../../agent-store-types.js").TurnEnding
   ): void;
-  expireServedOneShotRunControls(): void;
   invokeLoopRecovery(
     stuckOn: string,
     loopDescription: string | undefined,

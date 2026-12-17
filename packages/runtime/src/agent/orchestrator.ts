@@ -37,8 +37,7 @@ import {
   setRunControl as setRunControlImpl,
   nextRunControlKey as nextRunControlKeyImpl,
   type RunControlOptions,
-  withRunControls as withRunControlsImpl,
-  expireServedOneShotRunControls as expireServedOneShotRunControlsImpl
+  withRunControls as withRunControlsImpl
 } from "./orchestrator/run-controls.js";
 import {
   discardVisibleAssistantTurn as discardVisibleAssistantTurnImpl,
@@ -329,10 +328,6 @@ export class AgentOrchestrator extends AgentOrchestratorState {
 
   withRunControls(messages: ProviderMessage[]): ProviderMessage[] {
     return withRunControlsImpl(this, messages);
-  }
-
-  expireServedOneShotRunControls(): void {
-    expireServedOneShotRunControlsImpl(this);
   }
 
   setResolveAttachments(resolveAttachments: AgentOrchestratorConfig["resolveAttachments"]): void {

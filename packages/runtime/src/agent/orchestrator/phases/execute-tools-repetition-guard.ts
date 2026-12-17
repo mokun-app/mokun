@@ -41,13 +41,9 @@ import {
  * so a refund never re-banners the user.
  */
 export function applyPostToolCallBookkeeping(
-  host: Pick<
-    OrchestratorHost,
-    "expireServedOneShotRunControls" | "loopGuard" | "resetSubmitRecoveryBudget"
-  >
+  host: Pick<OrchestratorHost, "loopGuard" | "resetSubmitRecoveryBudget">
 ): void {
   host.loopGuard.recordTurn(true);
-  host.expireServedOneShotRunControls();
   host.resetSubmitRecoveryBudget("reasoning_only");
   host.resetSubmitRecoveryBudget("empty_response");
   host.resetSubmitRecoveryBudget("stream_repetition");

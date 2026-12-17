@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   beginRunControls,
-  expireServedOneShotRunControls,
   nextRunControlKey,
   retireRecoveryRunControl,
   setRunControl,
@@ -351,7 +350,6 @@ describe("run controls", () => {
     setRunControl(host, "ambient", "check the tests");
     setRunControl(host, "urgent", "check the tests", { oneShot: true });
     expect(served(host)).toEqual(["check the tests", "check the tests"]);
-    expireServedOneShotRunControls(host);
     expect(served(host)).toEqual(["check the tests"]);
   });
 
@@ -549,7 +547,6 @@ describe("run controls", () => {
     });
 
     expect(served(host)).toHaveLength(1);
-    expireServedOneShotRunControls(host);
     // Silenced, not spent: once the recovery expires the nudge still gets a turn.
     host.activeRunControls.delete("recovery-mode");
     expect(served(host)).toEqual(["[TURN EFFICIENCY: batch reads] batch reads"]);
@@ -575,12 +572,11 @@ describe("run controls", () => {
     expect(host.activeRunControls.has("turn-efficiency")).toBe(false);
   });
 
-  it("removes a served oneShot on the next text-only turn without expireServedOneShot (M5)", () => {
+  it("removes a served oneShot on the next text-only turn on the next text-only turn", () => {
     const host = makeHost();
     setRunControl(host, "empty-response", "Call a tool or answer.", { oneShot: true });
     expect(served(host)).toEqual(["Call a tool or answer."]);
-    // Previously only expireServedOneShotRunControls (tool path) deleted this;
-    // a text-only follow-up would re-serve the "one-shot".
+    // A text-only follow-up must not re-serve the "one-shot".
     expect(host.activeRunControls.has("empty-response")).toBe(false);
     expect(served(host)).toEqual([]);
   });

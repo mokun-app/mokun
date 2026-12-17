@@ -14,7 +14,6 @@ import { isAttachmentContextBlock } from "./tail-volatility.js";
 import { resolveRecoveryRunControl, resolveRunControlKey } from "./run-control-recovery.js";
 import { resolveControlSignal, type ControlSignalKind } from "./control-arbitration.js";
 import { createControlCanary, prepareControlInjection } from "./control-injection.js";
-import { recordRunControlLifecycle } from "./run-control-lifecycle.js";
 import { deliverControlsToHistory } from "./run-control-delivery.js";
 import { enforceAutoKeyedRunControlCap } from "./run-control-pressure.js";
 import { noteRecoveryModeMint } from "./recovery-mode.js";
@@ -169,19 +168,4 @@ export function retireRecoveryRunControl(host: RunControlHost, key: string): voi
   const entry = host.activeRunControls.get(key);
   if (!entry) return;
   entry.resolved = true;
-}
-
-export function expireServedOneShotRunControls(host: RunControlHost): void {
-  // withRunControls owns oneShot expiry on every turn. This pass covers any
-  // control served outside withRunControls (should be none) and is idempotent.
-  for (const [key, entry] of host.activeRunControls) {
-    if (entry.oneShot && entry.timesServed > 0) {
-      host.activeRunControls.delete(key);
-      recordRunControlLifecycle(host, "expire_oneshot", key, entry.signal?.kind);
-    }
-    if (entry.resolved) {
-      host.activeRunControls.delete(key);
-      recordRunControlLifecycle(host, "retire", key, entry.signal?.kind);
-    }
-  }
 }
