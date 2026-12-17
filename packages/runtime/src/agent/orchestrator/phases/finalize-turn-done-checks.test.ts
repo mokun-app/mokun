@@ -145,7 +145,7 @@ describe("affected tests completion gate", () => {
       stdout: "",
       stderr: "FAIL src/a.test.ts > parser handles commas\n  at parse (src/a.ts:3:9)"
     });
-    const { run, discard, loopCtx } = setup();
+    const { run, discard } = setup();
     const outcome = await run();
     expect(outcome).toMatchObject({ kind: "retry_turn" });
     expect(discard).toHaveBeenCalledWith("affected_tests_failed");
