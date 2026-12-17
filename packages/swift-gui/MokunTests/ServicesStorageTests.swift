@@ -63,7 +63,7 @@ final class ServicesStorageTests: XCTestCase {
             [
                 "customProviderBaseUrl": "https://llm.example.invalid/v1",
                 "customProviderApiKey": "sk-test-flat",
-                "customProviders": [["id": "default", "name": "Custom", "baseUrl": "", "apiKey": ""]],
+                "customProviders": [["id": "default", "name": "Custom", "baseUrl": "https://slot.example.invalid/v1", "apiKey": "sk-test-slot"]],
                 "theme": "dark",
             ],
             root: nil, replaceAllowedCommands: false, clearOverrides: []
@@ -74,29 +74,7 @@ final class ServicesStorageTests: XCTestCase {
         XCTAssertEqual(settings["theme"] as? String, "dark")
         let slots = try XCTUnwrap(settings["customProviders"] as? [[String: Any]])
         XCTAssertEqual(slots.count, 1)
-        XCTAssertEqual(slots[0]["baseUrl"] as? String, "https://llm.example.invalid/v1")
-        XCTAssertEqual(slots[0]["apiKey"] as? String, "sk-test-flat")
-    }
-
-    @MainActor
-    func testProviderWritesKeepAFilledSlotAndCreateAMissingOne() throws {
-        let filled = MokunAPIService.nestedProviderFields([
-            "customProviderBaseUrl": "https://old.example.invalid/v1",
-            "customProviders": [["id": "default", "name": "Custom", "baseUrl": "https://new.example.invalid/v1", "apiKey": ""]],
-        ])
-        let kept = try XCTUnwrap((filled["customProviders"] as? [[String: Any]])?.first)
-        XCTAssertEqual(kept["baseUrl"] as? String, "https://new.example.invalid/v1")
-
-        let created = MokunAPIService.nestedProviderFields([
-            "customProviderBaseUrl": "https://llm.example.invalid/v1",
-            "customProviders": [["id": "extra", "name": "Custom 2", "baseUrl": "https://x.example.invalid", "apiKey": ""]],
-        ])
-        let slots = try XCTUnwrap(created["customProviders"] as? [[String: Any]])
-        XCTAssertEqual(slots.map { $0["id"] as? String }, ["default", "extra"])
-        XCTAssertEqual(slots[0]["baseUrl"] as? String, "https://llm.example.invalid/v1")
-
-        let none = MokunAPIService.nestedProviderFields(["customProviderBaseUrl": "", "customProviderApiKey": ""])
-        XCTAssertNil(none["customProviders"])
-        XCTAssertNil(none["customProviderBaseUrl"])
+        XCTAssertEqual(slots[0]["baseUrl"] as? String, "https://slot.example.invalid/v1")
+        XCTAssertEqual(slots[0]["apiKey"] as? String, "sk-test-slot")
     }
 }

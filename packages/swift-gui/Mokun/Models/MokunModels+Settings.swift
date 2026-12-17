@@ -103,8 +103,6 @@ struct AppSettings: Codable {
     var fireworksApiKey: String
     var ollamaBaseUrl: String
     var lmStudioBaseUrl: String
-    var customProviderBaseUrl: String
-    var customProviderApiKey: String
     var customProviders: [CustomProviderSlot]
     var enabledModels: [EnabledProviderModel]
 
@@ -141,7 +139,7 @@ struct AppSettings: Codable {
         case geminiApiKey, deepSeekApiKey, mistralApiKey, xAiApiKey
         case groqApiKey, togetherApiKey, fireworksApiKey
         case ollamaBaseUrl, lmStudioBaseUrl
-        case customProviderBaseUrl, customProviderApiKey, customProviders, enabledModels
+        case customProviders, enabledModels
         case answerLength, answerTone, answerStructure, answerEmoji, answerLanguage, preferredName, aboutUser, responseInstructions
         case allowedCommands, shellAutoApprove, shellOsSandboxMode, shellSandboxFullNetwork, shellSandboxLocalServers, shellSandboxDockerAccess, shellSandboxFilesystem, modelReliabilityTierOverride
     }
@@ -223,16 +221,8 @@ struct AppSettings: Codable {
         fireworksApiKey     = (try? c.decode(String.self,   forKey: .fireworksApiKey)) ?? ""
         ollamaBaseUrl       = (try? c.decode(String.self,   forKey: .ollamaBaseUrl)) ?? ""
         lmStudioBaseUrl     = (try? c.decode(String.self,   forKey: .lmStudioBaseUrl)) ?? ""
-        customProviderBaseUrl = (try? c.decode(String.self, forKey: .customProviderBaseUrl)) ?? ""
-        customProviderApiKey  = (try? c.decode(String.self, forKey: .customProviderApiKey)) ?? ""
         // Row by row: this object is saved back whole, so a list emptied by one bad row would erase it on disk.
-        let decodedSlots      = c.decodeLossy(CustomProviderSlot.self, forKey: .customProviders)
-        customProviders       = decodedSlots
-        // The default slot carries the address and key; the flat fields of an older runtime only fill what it lacks.
-        if let slot = decodedSlots.first(where: { $0.id == Self.legacyCustomSlotId }) {
-            if slot.baseUrl.isEmpty == false { customProviderBaseUrl = slot.baseUrl }
-            if slot.apiKey.isEmpty == false { customProviderApiKey = slot.apiKey }
-        }
+        customProviders       = c.decodeLossy(CustomProviderSlot.self, forKey: .customProviders)
         enabledModels         = c.decodeLossy(EnabledProviderModel.self, forKey: .enabledModels)
         answerLength          = try? c.decodeIfPresent(String.self, forKey: .answerLength)
         answerTone            = try? c.decodeIfPresent(String.self, forKey: .answerTone)

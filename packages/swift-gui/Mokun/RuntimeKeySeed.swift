@@ -18,7 +18,7 @@ enum RuntimeKeySeed {
         else { return false }
         let filled = KeychainService.inject(into: current)
         let answer = await action(
-            "updateSettings", params: ["settings": MokunAPIService.nestedProviderFields(filled)], baseURL: baseURL, token: token, session: session
+            "updateSettings", params: ["settings": MokunAPIService.withoutFlatProviderFields(filled)], baseURL: baseURL, token: token, session: session
         )
         return answer != nil
     }

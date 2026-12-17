@@ -160,7 +160,8 @@ final class ProvidersViewModel {
         let wireId = "custom:\(slotId)"
         snapshot.enabledModels.removeAll { $0.provider == wireId }
         if snapshot.provider == wireId {
-            let legacyUrl = snapshot.customProviderBaseUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+            let legacyUrl = (snapshot.customProviders.first { $0.id == AppSettings.legacyCustomSlotId }?.baseUrl ?? "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             snapshot.provider = legacyUrl.isEmpty ? "" : "custom"
         }
         settings = snapshot
@@ -181,7 +182,6 @@ final class ProvidersViewModel {
         for index in snapshot.customProviders.indices {
             snapshot.customProviders[index].name = snapshot.customProviders[index].displayName
         }
-        syncLegacyCustomFields(&snapshot)
         settings = snapshot
         pendingSaves += 1
         lastSaveSucceeded = false
@@ -365,41 +365,24 @@ final class ProvidersViewModel {
     }
 
     func bindingBaseUrl() -> String {
-        if editingProviderId == "custom" {
-            return settings?.customProviderBaseUrl ?? ""
-        }
-        if let slotId = parseCustomSlotId(editingProviderId) {
-            return settings?.customProviders.first(where: { $0.id == slotId })?.baseUrl ?? ""
-        }
-        return ""
+        editingSlot?.baseUrl ?? ""
     }
 
     func setEditingBaseUrl(_ value: String) {
-        if editingProviderId == "custom" {
-            settings?.customProviderBaseUrl = value
-            mutateEditingSlot { $0.baseUrl = value }
-            return
-        }
         mutateEditingSlot { $0.baseUrl = value }
     }
 
     func bindingApiKey() -> String {
-        if editingProviderId == "custom" {
-            return settings?.customProviderApiKey ?? ""
-        }
-        if let slotId = parseCustomSlotId(editingProviderId) {
-            return settings?.customProviders.first(where: { $0.id == slotId })?.apiKey ?? ""
-        }
-        return ""
+        editingSlot?.apiKey ?? ""
     }
 
     func setEditingApiKey(_ value: String) {
-        if editingProviderId == "custom" {
-            settings?.customProviderApiKey = value
-            mutateEditingSlot { $0.apiKey = value }
-            return
-        }
         mutateEditingSlot { $0.apiKey = value }
+    }
+
+    private var editingSlot: CustomProviderSlot? {
+        guard let slotId = parseCustomSlotId(editingProviderId) else { return nil }
+        return settings?.customProviders.first { $0.id == slotId }
     }
 
     private func mutateEditingSlot(_ update: (inout CustomProviderSlot) -> Void) {
@@ -412,28 +395,15 @@ final class ProvidersViewModel {
             update(&slot)
             snapshot.customProviders.insert(slot, at: 0)
         }
-        syncLegacyCustomFields(&snapshot)
         settings = snapshot
     }
 
     private func ensureDefaultCustomSlot(_ snapshot: inout AppSettings) {
         if !snapshot.customProviders.contains(where: { $0.id == AppSettings.legacyCustomSlotId }) {
             snapshot.customProviders.insert(
-                CustomProviderSlot(
-                    id: AppSettings.legacyCustomSlotId,
-                    name: "Custom",
-                    baseUrl: snapshot.customProviderBaseUrl,
-                    apiKey: snapshot.customProviderApiKey
-                ),
+                CustomProviderSlot(id: AppSettings.legacyCustomSlotId, name: "Custom"),
                 at: 0
             )
-        }
-    }
-
-    private func syncLegacyCustomFields(_ snapshot: inout AppSettings) {
-        if let def = snapshot.customProviders.first(where: { $0.id == AppSettings.legacyCustomSlotId }) {
-            snapshot.customProviderBaseUrl = def.baseUrl
-            snapshot.customProviderApiKey = def.apiKey
         }
     }
 

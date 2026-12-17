@@ -59,34 +59,16 @@ extension MokunAPIService {
         replaceAllowedCommands: Bool,
         clearOverrides: [SwitchKey]
     ) -> [String: Any] {
-        var params = scoped(["settings": nestedProviderFields(settings)], root: root, write: true)
+        var params = scoped(["settings": withoutFlatProviderFields(settings)], root: root, write: true)
         if replaceAllowedCommands { params["replaceAllowedCommands"] = true }
         if !clearOverrides.isEmpty, root?.isEmpty == false { params["clearOverrides"] = clearOverrides.map(\.rawValue) }
         return params
     }
 
-    /// The default custom slot of `customProviders` carries the URL and key; the flat
-    /// `customProviderBaseUrl` / `customProviderApiKey` fill only the slot's empty parts
-    /// and are not sent.
-    nonisolated static func nestedProviderFields(_ settings: [String: Any]) -> [String: Any] {
-        var out = settings
-        let flatUrl = (out.removeValue(forKey: "customProviderBaseUrl") as? String) ?? ""
-        let flatKey = (out.removeValue(forKey: "customProviderApiKey") as? String) ?? ""
-        guard !flatUrl.isEmpty || !flatKey.isEmpty else { return out }
-        var slots = (out["customProviders"] as? [[String: Any]]) ?? []
-        func isEmpty(_ value: Any?) -> Bool {
-            ((value as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        }
-        if let index = slots.firstIndex(where: { ($0["id"] as? String) == AppSettings.legacyCustomSlotId }) {
-            if isEmpty(slots[index]["baseUrl"]) && !flatUrl.isEmpty { slots[index]["baseUrl"] = flatUrl }
-            if isEmpty(slots[index]["apiKey"]) && !flatKey.isEmpty { slots[index]["apiKey"] = flatKey }
-        } else {
-            var slot: [String: Any] = ["id": AppSettings.legacyCustomSlotId, "name": "Custom", "baseUrl": flatUrl]
-            if !flatKey.isEmpty { slot["apiKey"] = flatKey }
-            slots.insert(slot, at: 0)
-        }
-        out["customProviders"] = slots
-        return out
+    /// The default custom slot of `customProviders` carries the URL and key; the runtime still mirrors them
+    /// into flat fields of its snapshots, and those are never sent back.
+    nonisolated static func withoutFlatProviderFields(_ settings: [String: Any]) -> [String: Any] {
+        settings.filter { $0.key != "customProviderBaseUrl" && $0.key != "customProviderApiKey" }
     }
 
     func resetSettings() async throws -> AppSettings {

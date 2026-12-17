@@ -258,7 +258,6 @@ final class ProvidersViewModelTests: XCTestCase {
         let viewModel = ProvidersViewModel()
         var settings = try sampleSettings()
         settings.provider = "custom:eden"
-        settings.customProviderBaseUrl = ""
         settings.customProviders = [
             CustomProviderSlot(id: "eden", name: "Eden", baseUrl: "https://api.edenai.co/v2/llm")
         ]
@@ -274,8 +273,10 @@ final class ProvidersViewModelTests: XCTestCase {
         let viewModel = ProvidersViewModel()
         var settings = try sampleSettings()
         settings.provider = "custom:eden"
-        settings.customProviderBaseUrl = "https://example.invalid/v1"
-        settings.customProviders = [CustomProviderSlot(id: "eden", name: "Eden")]
+        settings.customProviders = [
+            CustomProviderSlot(id: "eden", name: "Eden"),
+            CustomProviderSlot(id: AppSettings.legacyCustomSlotId, name: "Custom", baseUrl: "https://example.invalid/v1")
+        ]
         viewModel.settings = settings
         viewModel.removeCustomSlot("eden", apiService: .shared)
         XCTAssertEqual(viewModel.settings?.liveProviderId, "custom")
