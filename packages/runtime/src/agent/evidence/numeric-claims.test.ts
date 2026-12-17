@@ -78,6 +78,10 @@ describe("numeric claims", () => {
     ).toEqual(["71,92 €", "417,60 €", "1,6"]);
     // The same value written in millions at its own precision is backed.
     expect(unverifiedClaims("Volumen 1,5 Mio. €", evidence)).toEqual([]);
+    // A short whole amount is no larger unit of a value that happens to round to it.
+    expect(unverifiedClaims("Ersparnis 12 €", evidenceValues(["Saldo 11536.53"]))).toEqual([
+      "12 €"
+    ]);
   });
 
   it("reads CJK numeral multipliers and any currency sign", () => {

@@ -219,7 +219,9 @@ function backedByRounding(claim: ClaimNumber, evidenceNumbers: readonly number[]
     if (rounded !== exact && shown.includes(rounded)) return true;
     for (let scale = 1e3; !percentClaim(claim) && scale <= exact && scale <= 1e12; scale *= 1e3) {
       const scaled = Number((exact / scale).toFixed(decimals));
-      if (shown.includes(scaled) && String(scaled).replace(/\D/g, "").length >= 2) return true;
+      // A short whole number ("12 €") meets some value's thousands by chance.
+      const distinctive = decimals > 0 || scaled >= 100;
+      if (distinctive && shown.includes(scaled)) return true;
     }
     return false;
   });
