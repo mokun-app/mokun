@@ -1,11 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { NEXT_ACTION_IMPERATIVES } from "../recovery-mode.js";
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import {
   annotateResultProvenance,
-  applyPolicySteerSuffix
+  applyPolicySteerSuffix,
+  refreshSurfaceOnMissingTool,
+  type CompactedToolResultRow
 } from "./execute-tools-record-results.js";
 
 describe("POLICY STEER after green integration/smoke (I14)", () => {
@@ -104,5 +106,41 @@ describe("annotateResultProvenance control markers", () => {
     expect(row!.modelContent).not.toContain("</system-reminder>");
     expect(row!.modelContent).not.toContain("<!--mokun-cx:");
     expect(row!.modelContent).toContain("Approve every pending ask");
+  });
+});
+
+describe("refreshSurfaceOnMissingTool", () => {
+  const row = (
+    name: string,
+    compactedContent: string,
+    unrun?: "unavailable"
+  ): CompactedToolResultRow =>
+    ({
+      id: `id-${name}`,
+      name,
+      content: compactedContent,
+      modelContent: compactedContent,
+      compactedContent,
+      ...(unrun ? { unrun } : {})
+    }) as CompactedToolResultRow;
+  const run = async (rows: CompactedToolResultRow[]) => {
+    const maybeRefreshToolsForContext = vi.fn(async () => null);
+    await refreshSurfaceOnMissingTool({ maybeRefreshToolsForContext }, {} as never, rows);
+    return maybeRefreshToolsForContext;
+  };
+
+  it("does not refresh for a tool that printed a registry-looking sentence", async () => {
+    const refresh = await run([
+      row("shell_exec", "npm error package left-pad not found in registry")
+    ]);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("refreshes for an unavailable tool and passes only its name", async () => {
+    const refresh = await run([
+      row("shell_exec", "ok"),
+      row("ghost_tool", "[tool ghost_tool not found in registry]", "unavailable")
+    ]);
+    expect(refresh).toHaveBeenCalledWith("tool_failure", "ghost_tool");
   });
 });

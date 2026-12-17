@@ -312,18 +312,15 @@ function compactResultsForHistory(
 }
 
 /** A tool missing from the registry or snapshot: refresh the surface and arm the deferred retry. */
-async function refreshSurfaceOnMissingTool(
+export async function refreshSurfaceOnMissingTool(
   host: Pick<RecordToolResultsHost, "maybeRefreshToolsForContext">,
   loopCtx: TurnContext["loopCtx"],
   compactedResults: readonly CompactedToolResultRow[]
 ): Promise<RetryTurn | undefined> {
   let retryAfterEffects: RetryTurn | undefined;
-  if (
-    compactedResults.some((result) =>
-      /not found in registry|not available in this request snapshot/i.test(result.compactedContent)
-    )
-  ) {
-    const toolNames = compactedResults.map((result) => result.name).join(", ");
+  const missing = compactedResults.filter((result) => result.unrun === "unavailable");
+  if (missing.length > 0) {
+    const toolNames = missing.map((result) => result.name).join(", ");
     const refreshRecovery = await host.maybeRefreshToolsForContext("tool_failure", toolNames);
     if (refreshRecovery) {
       retryAfterEffects = retryAfterRecovery(refreshRecovery);
