@@ -150,10 +150,6 @@ describe("the guard registry and its users agree", () => {
     }
   );
 
-  it("has no call-time scaffold guard: installs and hand-written manifests are ordinary actions", () => {
-    expect(DEFAULT_GUARD_REGISTRY.has("greenfield_bootstrap")).toBe(false);
-  });
-
   it("the exception list has no stale entries", () => {
     const stale = Object.keys(UNUSED_BY_DESIGN).filter(
       (id) => !DEFAULT_GUARD_REGISTRY.has(id) || used.has(id)

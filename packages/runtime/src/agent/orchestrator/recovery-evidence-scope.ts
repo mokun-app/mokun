@@ -32,7 +32,6 @@ export const RECOVERY_EVIDENCE_SCOPE = {
   outstandingVerification: "outstanding verification requirements",
   skillBuildVerification: "skill build verification",
   failingFinalChecks: "failing final checks",
-  unbootstrappedGreenfield: "unbootstrapped greenfield workspace",
   backgroundWaitThrash: "repeated sleep/wait refusals while a background shell task is running",
   pendingBackgroundWork: "auto-backgrounded shell work still running at the final answer",
   verifyFixationThrash: "browser verify fixation / loop-cap thrash"

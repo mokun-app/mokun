@@ -842,20 +842,15 @@ describe("run controls", () => {
   it("does not emit a recovery control when evidence-gated arming is skipped", () => {
     const host = makeHost();
     const ctx = host.run.activeLoopCtx!;
-    ctx.scaffold.seed({
-      stackBootstrapped: false,
-      scaffoldEstablished: false,
-      greenfieldMode: false
-    });
     const mode = {
-      kind: "greenfield_bootstrap" as const,
-      summary: "Bootstrap the empty workspace.",
-      requiredNextAction: "write_known_path" as const,
-      exitCondition: "the scaffold exists"
+      kind: "open_work" as const,
+      summary: "Finish the remaining items.",
+      requiredNextAction: "continue_open_work" as const,
+      exitCondition: "the items are done"
     };
-    setStructuredRunControl(host, "greenfield-bootstrap", { kind: "recovery-mode", mode });
+    setStructuredRunControl(host, "open-work", { kind: "recovery-mode", mode });
     expect(ctx.activeRecoveryMode).toBeNull();
-    expect(host.activeRunControls.has("greenfield-bootstrap")).toBe(false);
+    expect(host.activeRunControls.has("open-work")).toBe(false);
   });
 
   it("delivers a transient mode as a one-shot advisory while another contract stands", () => {

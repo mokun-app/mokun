@@ -382,7 +382,7 @@ describe("explore_budget pre-guard (all roles)", () => {
     expect(sink.systemMessages.some((m) => m.includes("[RECOVERY MODE: no_mutate]"))).toBe(false);
   });
 
-  it("D11: greenfield pre-bootstrap keeps greenfield_bootstrap dominant over no_mutate", async () => {
+  it("D11: greenfield pre-bootstrap is not given a no_mutate mode", async () => {
     const loopCtx = new LoopTurnContext({
       taskHarness: { ...defaultTaskHarnessContext(), occupancy: "empty", greenfield: true }
     });

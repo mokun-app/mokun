@@ -300,7 +300,6 @@ describe("LoopTurnContext slice persistence across continue", () => {
     expect(ctx.plan.slicePlanState).toBeNull();
     expect(ctx.scaffold.greenfieldMode).toBe(false);
     expect(ctx.activeRecoveryMode?.requiredNextAction).not.toBe("verify_before_edit");
-    expect(ctx.activeRecoveryMode?.kind).not.toBe("greenfield_bootstrap");
     expect(messages.join("\n")).not.toContain("foundation & core wiring");
     expect(messages.join("\n")).not.toContain("SLICE PLAN");
     expect(messages.join("\n")).not.toContain("verify_before_edit");
@@ -323,7 +322,6 @@ describe("LoopTurnContext greenfield bootstrap arming", () => {
     expect(ctx.taskHarness.actClass).toBe("greenfield_build");
     expect(ctx.scaffold.greenfieldMode).toBe(true);
     // Occupancy alone is not evidence: no RecoveryMode mandate at submit start.
-    expect(ctx.activeRecoveryMode?.kind).not.toBe("greenfield_bootstrap");
     expect(messages.join("\n")).toContain("workspace_bootstrap_stack");
   });
 
@@ -407,29 +405,21 @@ describe("LoopTurnContext.armRecoveryMode", () => {
     };
   }
 
-  function expectedOutcome(
-    kind: RecoveryModeKind,
-    servingClass: ServingClass,
-    evidenceLive: boolean
-  ) {
+  function expectedOutcome(kind: RecoveryModeKind, servingClass: ServingClass) {
     const row = RECOVERY_MODE_CLASSIFICATION[kind];
     if (servingClass !== "local_fragile" && !row.armsOnCapable) return "steered";
-    if (row.strictnessClass === "evidence_gated" && !evidenceLive) return "skipped";
     return "armed";
   }
 
   it("covers every kind × serving class through the owner API", () => {
-    expect(kinds).toHaveLength(17);
+    expect(kinds).toHaveLength(16);
     for (const kind of kinds) {
       for (const servingClass of servingClasses) {
         const ctx = new LoopTurnContext({
           taskHarness: { ...defaultTaskHarnessContext(), servingClass }
         });
-        const evidenceLive = kind !== "greenfield_bootstrap";
         const result = ctx.armRecoveryMode(stubMode(kind));
-        expect(result.outcome, `${kind} ${servingClass}`).toBe(
-          expectedOutcome(kind, servingClass, evidenceLive)
-        );
+        expect(result.outcome, `${kind} ${servingClass}`).toBe(expectedOutcome(kind, servingClass));
         if (result.outcome === "armed") {
           expect(ctx.activeRecoveryMode?.kind).toBe(kind);
         } else {
@@ -453,20 +443,14 @@ describe("LoopTurnContext.armRecoveryMode", () => {
     }
   });
 
-  it("skips greenfield_bootstrap without evidence and arms when live", () => {
+  it("skips an evidence-gated mode that carries no evidence and arms one that does", () => {
+    const bare = { ...stubMode("open_work"), subjectPaths: [] };
     const skipped = new LoopTurnContext();
-    expect(skipped.armRecoveryMode(stubMode("greenfield_bootstrap")).outcome).toBe("skipped");
+    expect(skipped.armRecoveryMode(bare).outcome).toBe("skipped");
 
-    const armed = new LoopTurnContext({
-      taskHarness: { ...defaultTaskHarnessContext(), occupancy: "empty" }
-    });
-    armed.scaffold.seed({
-      stackBootstrapped: false,
-      scaffoldEstablished: false,
-      greenfieldMode: true
-    });
-    expect(armed.armRecoveryMode(stubMode("greenfield_bootstrap")).outcome).toBe("armed");
-    expect(armed.activeRecoveryMode?.kind).toBe("greenfield_bootstrap");
+    const armed = new LoopTurnContext();
+    expect(armed.armRecoveryMode(stubMode("open_work")).outcome).toBe("armed");
+    expect(armed.activeRecoveryMode?.kind).toBe("open_work");
   });
 
   it("does not replace verification_blocked with a Done or write stall", () => {

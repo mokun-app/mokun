@@ -1,8 +1,7 @@
 /**
  * Every RecoveryModeKind has a reachable clear path that matches its exit
  * condition. A mode that cannot resolve silences every other recovery of the
- * submit (`active_contract_stands`) — `greenfield_bootstrap` did exactly that
- * after a legal hand-written scaffold. The Record type makes a new kind a
+ * submit (`active_contract_stands`). The Record type makes a new kind a
  * compile error here until its exit path is declared AND proven; the variant
  * table + source scan below extend that to every builder VARIANT: each
  * (kind, requiredNextAction) pair a mode literal can produce must map to a
@@ -30,8 +29,6 @@ import {
   buildDiscoveryCraftRecoveryMode,
   requiresHighRungDiscovery
 } from "./discovery-craft-policy.js";
-import { LoopTurnContext } from "./loop-turn-context.js";
-import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 import {
   buildCutAnswerRecoveryMode,
   buildRepetitionRetryRecoveryMode
@@ -42,7 +39,6 @@ import {
   buildDeliverableFidelityRecoveryMode,
   buildExploreRecoveryMode,
   buildFailureRecoveryMode,
-  buildGreenfieldBootstrapRecoveryMode,
   buildOpenWorkRecoveryMode,
   buildPrecisionEditRecoveryMode,
   buildProviderRetryRecoveryMode,
@@ -68,7 +64,6 @@ import { NEXT_ACTION_IMPERATIVES } from "./recovery-mode.js";
 import { isRecoveryMoveMade, type ExecutedMove } from "./recovery-mode-exit.js";
 import { buildStreamWritePathRecoveryMode } from "./stream-write-path-policy.js";
 import { buildWriteCompletionRecoveryMode } from "./write-completion-recovery.js";
-import { makeTempDir } from "@mokun/core/test-support";
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 
@@ -81,8 +76,6 @@ type ExitPath =
   | { path: "successful_write" }
   /** `stream-turn.ts` clears transient kinds on the next well-formed turn. */
   | { path: "well_formed_turn" }
-  /** `LoopTurnContext` resolves an evidence-gated mode once its evidence is gone. */
-  | { path: "exit_evidence"; retireEvidence: (ctx: LoopTurnContext) => void }
   /**
    * `recovery-mode-exit.ts` resolves the mode when the batch made its move;
    * `notAMove` is an executed call that must NOT resolve it (the cycle itself,
@@ -166,16 +159,6 @@ const EXITS: Record<RecoveryModeKind, { sample: () => RecoveryModeState; exit: E
   verify_thrash: {
     sample: () => buildVerifyThrashRecoveryMode({ htmlPath: "index.html" }),
     exit: { path: "successful_write" }
-  },
-  greenfield_bootstrap: {
-    sample: () => buildGreenfieldBootstrapRecoveryMode(),
-    exit: {
-      path: "exit_evidence",
-      // Any legal scaffold path: catalog tool, or hand-written manifests + install.
-      retireEvidence: (ctx) => {
-        ctx.scaffold.markEstablished();
-      }
-    }
   },
   background_wait: {
     sample: () => buildBackgroundWaitRecoveryMode([{ id: "task-1" }]),
@@ -313,18 +296,6 @@ const VARIANTS: Array<{ name: string; sample: () => RecoveryModeState; exit: Exi
   }
 ];
 
-function greenfieldCtx(): LoopTurnContext {
-  const ctx = new LoopTurnContext({
-    taskHarness: {
-      ...defaultTaskHarnessContext(),
-      occupancy: "empty",
-      servingClass: "local_fragile"
-    }
-  });
-  ctx.scaffold.seed({ stackBootstrapped: false, scaffoldEstablished: false, greenfieldMode: true });
-  return ctx;
-}
-
 function ownerSource(owner: string): ts.SourceFile {
   const file = path.join(THIS_DIR, owner);
   return parseSource(readFileSync(file, "utf8"), file);
@@ -347,14 +318,6 @@ function proveExit(mode: RecoveryModeState, exit: ExitPath): void {
     case "well_formed_turn":
       expect(isTransientRecoveryMode(mode.kind)).toBe(true);
       break;
-    case "exit_evidence": {
-      expect(RECOVERY_MODE_CLASSIFICATION[mode.kind].strictnessClass).toBe("evidence_gated");
-      const ctx = greenfieldCtx();
-      expect(ctx.armRecoveryMode(mode).outcome).toBe("armed");
-      exit.retireEvidence(ctx);
-      expect(ctx.activeRecoveryMode).toBeNull();
-      break;
-    }
     case "exit_move":
       expect(isRecoveryMoveMade(mode, [{ call: exit.move, content: "ok" }])).toBe(true);
       // A refused move never reached its tool and resolves nothing.
@@ -500,45 +463,5 @@ describe("the mode-literal scan reads syntax", () => {
       namesKind(parse('if (mode.kind === "failure") clearRecoveryMode(ctx);'), "failure")
     ).toBe(true);
     expect(namesKind(parse('// "failure" clears here'), "failure")).toBe(false);
-  });
-});
-
-describe("greenfield_bootstrap resolves on a hand-written scaffold (P1-1)", () => {
-  it("frees the contract slot once the scaffold is established by a toolchain install", async () => {
-    const { applyToolchainInstallSignals } = await import("./tool-call-post-effects-signals.js");
-    const { writeFile, rm } = await import("node:fs/promises");
-    const workspaceRoot = await makeTempDir("mokun-gf-exit-");
-    try {
-      await writeFile(path.join(workspaceRoot, "package.json"), '{"name":"x","version":"1.0.0"}');
-      const ctx = greenfieldCtx();
-      expect(ctx.armRecoveryMode(buildGreenfieldBootstrapRecoveryMode()).outcome).toBe("armed");
-      await applyToolchainInstallSignals({
-        regularCalls: [tool("shell_exec", { command: "npm install" })],
-        results: [
-          {
-            id: "1",
-            name: "shell_exec",
-            content: "exit code: 0\nadded 1 package",
-            programResult: true
-          }
-        ],
-        loopCtx: ctx,
-        workspaceRoot,
-        sink: {}
-      } as never);
-      expect(ctx.scaffold.scaffoldEstablished).toBe(true);
-      expect(ctx.activeRecoveryMode).toBeNull();
-      // Other recoveries can arm again.
-      expect(ctx.armRecoveryMode(buildFailureRecoveryMode("f")).outcome).toBe("armed");
-    } finally {
-      await rm(workspaceRoot, { recursive: true, force: true });
-    }
-  });
-
-  it("a write alone (manifest without install) does not resolve it", () => {
-    const ctx = greenfieldCtx();
-    ctx.armRecoveryMode(buildGreenfieldBootstrapRecoveryMode());
-    expect(shouldClearRecoveryOnSuccessfulWrite(ctx.activeRecoveryMode)).toBe(false);
-    expect(ctx.activeRecoveryMode?.kind).toBe("greenfield_bootstrap");
   });
 });

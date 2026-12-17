@@ -6,7 +6,6 @@ import {
   buildDeliverableFidelityRecoveryMode,
   buildExploreRecoveryMode,
   buildFailureRecoveryMode,
-  buildGreenfieldBootstrapRecoveryMode,
   buildPrecisionEditRecoveryMode,
   buildOpenWorkRecoveryMode,
   buildRecoveryModeMessage,
@@ -119,19 +118,6 @@ describe("recovery-mode finalize builders", () => {
     expect(shouldClearRecoveryOnSuccessfulWrite(mode, ["./src\\a.ts"])).toBe(true);
     expect(shouldClearRecoveryOnSuccessfulWrite(buildExploreRecoveryMode(4), ["src/b.ts"])).toBe(
       true
-    );
-  });
-
-  it("keeps greenfield bootstrap recovery until the bootstrap tool succeeds", () => {
-    const mode = buildGreenfieldBootstrapRecoveryMode();
-    // The harness never names a stack — no user-text-derived subject.
-    expect(mode.subjectPaths).toBeUndefined();
-    expect(mode.kind).toBe("greenfield_bootstrap");
-    expect(mode.requiredNextAction).toBe("execute_required_tool");
-    expect(mode.suggestedTools).toContain("workspace_bootstrap_stack");
-    expect(shouldClearRecoveryOnSuccessfulWrite(mode)).toBe(false);
-    expect(buildRecoveryModeMessage(mode, { steering: "verbose" })).toContain(
-      "[RECOVERY MODE: greenfield_bootstrap]"
     );
   });
 

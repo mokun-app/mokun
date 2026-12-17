@@ -7,7 +7,6 @@ import { aggregateSubmitTelemetry } from "./submit-telemetry.js";
 import type { SubmitTelemetrySummary } from "./submit-telemetry.js";
 import type { ReplaySubmitTelemetryEventV1, ReplayTraceEventV1 } from "./types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { asScalarString } from "../utils/unknown-record.js";
 
 /** Load trace file and return the stamped submit_telemetry row if present. */
 export async function readSubmitTelemetryFromTrace(
@@ -59,50 +58,6 @@ export const PARITY_JQ_RECIPES = {
   designMoments:
     'select(.type=="design_moment") | {moment, variant, outcome, servingClass, durationMs}'
 } as const;
-
-export interface GreenfieldPolicyDecisionRow {
-  guardId?: string;
-  decision?: string;
-  servingClass?: string;
-  thrashBump?: boolean;
-  actClass?: string;
-  submitId?: string;
-}
-
-/** Parse greenfield/scaffold guard rows from exported runtime.log JSONL lines. */
-export function extractGreenfieldPolicyDecisionsFromLogLines(
-  lines: readonly string[]
-): GreenfieldPolicyDecisionRow[] {
-  const rows: GreenfieldPolicyDecisionRow[] = [];
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    try {
-      const event = JSON.parse(trimmed) as Record<string, unknown>;
-      if (event.type !== "policy_decision" || event.layer !== "guard") continue;
-      const guardId = asScalarString(event.guardId);
-      if (!/(greenfield|scaffold|bootstrap)/i.test(guardId)) continue;
-      rows.push({
-        guardId,
-        ...(event.decision !== undefined ? { decision: asScalarString(event.decision) } : {}),
-        ...(event.servingClass !== undefined
-          ? { servingClass: asScalarString(event.servingClass) }
-          : {}),
-        ...(event.thrashBump === true ? { thrashBump: true } : {}),
-        ...(event.actClass !== undefined ? { actClass: asScalarString(event.actClass) } : {}),
-        ...(event.submitId !== undefined ? { submitId: asScalarString(event.submitId) } : {})
-      });
-    } catch (error) {
-      // skip non-JSON log lines
-      noteSuppressedError(
-        "submit-telemetry-queries.extractGreenfieldPolicyDecisionsFromLogLines",
-        error,
-        "probe"
-      );
-    }
-  }
-  return rows;
-}
 
 export const PARITY_SQLITE_TRACE_SCHEMA = `
 -- Import trace JSONL into SQLite for ad-hoc queries:

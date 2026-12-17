@@ -77,7 +77,6 @@ function history(contents: string[]): ProviderMessage[] {
 interface InterruptSnapshot {
   slicePlan: number;
   sliceQualityScan: number;
-  greenfieldBootstrap: number;
   openWorkAcceptBySteer: number;
 }
 
@@ -90,7 +89,6 @@ function snapshotInterrupts(ctx: LoopTurnContext): InterruptSnapshot {
     )
       ? 1
       : 0,
-    greenfieldBootstrap: ctx.activeRecoveryMode?.kind === "greenfield_bootstrap" ? 1 : 0,
     openWorkAcceptBySteer: shouldAcceptOpenWorkBySteer({
       actClass: ctx.taskHarness.actClass,
       mode: buildOpenWorkRecoveryMode(["finish remaining polish"])
@@ -148,7 +146,6 @@ async function expectManifestWritePassesUnsteered(
 const ZERO_INTERRUPTS: InterruptSnapshot = {
   slicePlan: 0,
   sliceQualityScan: 0,
-  greenfieldBootstrap: 0,
   openWorkAcceptBySteer: 0
 };
 
@@ -227,9 +224,7 @@ describe("act-first replay golden (Phase 10)", () => {
     expect(ctx.taskHarness.servingClass).toBe("local_fragile");
     expect(ctx.harnessStrictness.bootstrapRecovery).toBe("steer");
     // Catalog offered stack-free; occupancy alone never arms a bootstrap mandate.
-    expect(ctx.activeRecoveryMode?.kind).not.toBe("greenfield_bootstrap");
     expect(messages.join("\n")).toContain("workspace_bootstrap_stack");
-    expect(snapshotInterrupts(ctx).greenfieldBootstrap).toBe(0);
     expect(ctx.steering.forceToolChoiceRequiredNextTurn).toBe(false);
   });
 
@@ -247,7 +242,6 @@ describe("act-first replay golden (Phase 10)", () => {
     });
 
     expect(ctx.steering.forceToolChoiceRequiredNextTurn).toBe(false);
-    expect(ctx.activeRecoveryMode?.kind).not.toBe("greenfield_bootstrap");
     await expectManifestWritePassesUnsteered(ctx, workspaceRoot);
   });
 });
@@ -269,7 +263,6 @@ describe("greenfield strictness replay matrix (Phase 8)", () => {
     expect(ctx.taskHarness.servingClass).toBe("local_capable");
     expect(ctx.harnessStrictness.bootstrapRecovery).toBe("steer");
     expect(ctx.steering.forceToolChoiceRequiredNextTurn).toBe(false);
-    expect(ctx.activeRecoveryMode?.kind).not.toBe("greenfield_bootstrap");
     expect(messages.join("\n")).not.toContain("hand-writing package.json");
   });
 
@@ -289,7 +282,6 @@ describe("greenfield strictness replay matrix (Phase 8)", () => {
     expect(ctx.harnessStrictness.bootstrapRecovery).toBe("off");
     expect(ctx.harnessStrictness.bootstrapRecovery).toBe("off");
     expect(ctx.activeRecoveryMode).toBeNull();
-    expect(snapshotInterrupts(ctx).greenfieldBootstrap).toBe(0);
   });
 
   it("hosted brownfield polish keeps explore budget off until escalation", async () => {

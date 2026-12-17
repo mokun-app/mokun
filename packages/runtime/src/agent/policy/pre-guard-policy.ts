@@ -13,7 +13,7 @@ import {
 import type { RecoveryModeState } from "../orchestrator/recovery-mode.js";
 import { renderSteerNote } from "../orchestrator/recovery-mode.js";
 import type { HarnessPolicyEngine, GuardEvaluationContext } from "./policy-engine.js";
-import { resolveEffectiveGuardTier, type GuardEvidenceContext } from "../harness-strictness.js";
+import { resolveEffectiveGuardTier } from "../harness-strictness.js";
 import { getGuardDefinition } from "./guard-registry.js";
 import type { GuardDecision, GuardRemedy, GuardTier, GuardVerdict } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
@@ -41,9 +41,6 @@ export interface GuardMeta {
   subject: string;
   remedy?: GuardRemedy | undefined;
   evidenceKey?: string | undefined;
-  strictnessOverride?: import("./types.js").StrictnessClass | undefined;
-  /** Detector-owned evidence, merged into the central guard context. */
-  evidence?: GuardEvidenceContext | undefined;
   /** When the caller already has a RecoveryMode, steer projects it — not the block string. */
   mode?: RecoveryModeState | undefined;
 }
@@ -113,8 +110,7 @@ export function previewGuardPolicyAction(input: {
   }
   const tier = resolveEffectiveGuardTier({
     definition: getGuardDefinition(input.guardId),
-    servingClass: input.context?.servingClass ?? "local_fragile",
-    ...(input.context?.evidence ? { evidence: input.context.evidence } : {})
+    servingClass: input.context?.servingClass ?? "local_fragile"
   });
   return resolveGuardPolicyAction({
     verdict: tier === null ? { kind: "pass" } : verdictShapeForTier(tier),
@@ -159,22 +155,7 @@ export function applyPolicyGuard(input: {
       refusal,
       ...(meta.remedy ? { remedy: meta.remedy } : {}),
       ...(meta.evidenceKey ? { evidenceKey: meta.evidenceKey } : {}),
-      ...(meta.strictnessOverride ? { strictnessOverride: meta.strictnessOverride } : {}),
-      ...(input.context || meta.evidence
-        ? {
-            context: {
-              ...(input.context ?? {}),
-              ...(meta.evidence
-                ? {
-                    evidence: {
-                      ...(input.context?.evidence ?? {}),
-                      ...meta.evidence
-                    }
-                  }
-                : {})
-            }
-          }
-        : {})
+      ...(input.context ? { context: input.context } : {})
     });
     sink.recordGuardDecision?.(toolCall, decision);
     verdict = decision.verdict;

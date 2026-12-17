@@ -534,9 +534,6 @@ describe("code wire vocabulary inventory", () => {
   it("renders code-mode prompts and every RecoveryMode builder without unreachable calls", () => {
     const summary = "root: /tmp/mokun-code-wire\nproject: code";
     const b = recoveryModeBuilders;
-    const strict = {
-      bootstrapRecovery: "steer"
-    } as const;
     // One row per exported RecoveryMode builder; the coverage assertion below
     // fails when a new builder lands without being rendered here.
     const renders: Record<string, () => RecoveryModeState[]> = {
@@ -594,10 +591,6 @@ describe("code wire vocabulary inventory", () => {
       ],
       buildVerificationBlockedRecoveryMode: () => [
         b.buildVerificationBlockedRecoveryMode("verify failed", { subjectPaths: ["src/app.ts"] })
-      ],
-      buildGreenfieldBootstrapRecoveryMode: () => [
-        b.buildGreenfieldBootstrapRecoveryMode(),
-        b.buildGreenfieldBootstrapRecoveryMode(strict)
       ],
       buildBackgroundWaitRecoveryMode: () => [
         b.buildBackgroundWaitRecoveryMode([{ id: "task-1", status: "running" }])

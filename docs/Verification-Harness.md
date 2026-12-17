@@ -228,7 +228,7 @@ Implementation: `packages/runtime/src/agent/file-acquisition-playbook.ts`
 
 ### Greenfield stack bootstrap
 
-`workspace_bootstrap_stack` is an **opt-in catalog**, never a mandate: an unbootstrapped greenfield run may call it as a fast path, or write its own manifests and run the toolchain install — both establish the scaffold, and no call-time guard intercepts a manifest write or a shell scaffold command. The tool is in **`TOOL_EFFECTS`** as a file writer, so a scaffold counts as a workspace mutation. The `greenfield_bootstrap` RecoveryMode resolves once the scaffold is established by either path. The model names the stack id; without one the tool answers with the catalog and scaffolds nothing. Curated pins live in `tools/stack-bootstrap/node-manifest.ts`.
+`workspace_bootstrap_stack` is an **opt-in catalog**, never a mandate: an unbootstrapped greenfield run may call it as a fast path, or write its own manifests and run the toolchain install — both establish the scaffold, and no call-time guard intercepts a manifest write or a shell scaffold command. The tool is in **`TOOL_EFFECTS`** as a file writer, so a scaffold counts as a workspace mutation. The model names the stack id; without one the tool answers with the catalog and scaffolds nothing. Curated pins live in `tools/stack-bootstrap/node-manifest.ts`.
 
 ### `npmIgnoreScripts` mode (opt-in)
 

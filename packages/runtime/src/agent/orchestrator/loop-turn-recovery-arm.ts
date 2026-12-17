@@ -17,32 +17,6 @@ export interface ArmRecoveryResult {
   mode: RecoveryModeState;
 }
 
-/** Disk / submit facts the evidence-gated recovery rows are checked against. */
-export interface RecoveryArmEvidence {
-  greenfieldMode: boolean;
-  scaffoldEstablished: boolean;
-  occupancy: TaskHarnessContext["occupancy"];
-  actClass: TaskHarnessContext["actClass"];
-}
-
-/**
- * Exit-by-evidence: an `evidence_gated` mode is armed only while its evidence is
- * live, so it is resolved the moment that evidence is gone. This is the exit of
- * `greenfield_bootstrap` for every legal scaffold path (catalog tool, or
- * hand-written manifests + a successful toolchain install both set
- * `scaffoldEstablished`); before, only the catalog tool cleared it and a hand
- * scaffold left it standing — silencing every other recovery for the submit.
- */
-export function isRecoveryModeResolvedByEvidence(
-  mode: RecoveryModeState,
-  evidence: RecoveryArmEvidence
-): boolean {
-  return (
-    RECOVERY_MODE_CLASSIFICATION[mode.kind].strictnessClass === "evidence_gated" &&
-    !isRecoveryModeEvidenceLive(mode, evidence)
-  );
-}
-
 /**
  * Pure arming verdict for `LoopTurnContext.armRecoveryMode`. Consults
  * `RECOVERY_MODE_CLASSIFICATION` / `shouldArmRecoveryMode` so capable/hosted
@@ -53,7 +27,6 @@ export function decideRecoveryArm(input: {
   active: RecoveryModeState | null;
   mode: RecoveryModeState;
   servingClass: TaskHarnessContext["servingClass"];
-  evidence: RecoveryArmEvidence;
 }): ArmRecoveryResult {
   const { active, mode, servingClass } = input;
   const base = { servingClass, kind: mode.kind, mode };
@@ -61,10 +34,7 @@ export function decideRecoveryArm(input: {
   if (!shouldArmRecoveryMode(mode.kind, servingClass)) {
     return { outcome: "steered", reason: "armsOnCapable_false", ...base };
   }
-  if (
-    row.strictnessClass === "evidence_gated" &&
-    !isRecoveryModeEvidenceLive(mode, input.evidence)
-  ) {
+  if (row.strictnessClass === "evidence_gated" && !isRecoveryModeEvidenceLive(mode)) {
     return { outcome: "skipped", reason: "evidence_not_live", ...base };
   }
   const precedence = resolveRecoveryArmPrecedence(active, mode.kind);

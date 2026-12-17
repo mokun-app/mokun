@@ -84,8 +84,6 @@ export function applyBootstrapAndVerifySignals(ctx: PostEffectContext): void {
       /^(?:OK:|\[✓\])|Already bootstrapped|node_modules present|bootstrapped\./i.test(res.content)
   );
   if (bootstrapped) {
-    // `greenfield_bootstrap` resolves on this evidence in LoopTurnContext —
-    // the same exit a hand-written scaffold + install reaches.
     loopCtx.scaffold.markEstablished();
     noteScaffoldProgress(ctx);
   }

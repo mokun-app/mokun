@@ -4,7 +4,7 @@ import { HarnessPolicyEngine } from "./policy-engine.js";
 import { DEFAULT_GUARD_REGISTRY } from "./guard-registry.js";
 
 /** Ids these tests exercise as steer-tier fragile-baseline guards; the shipped registry does not carry them. */
-const STEER_FIXTURE_IDS = ["slice_scope", "greenfield_bootstrap"] as const;
+const STEER_FIXTURE_IDS = ["slice_scope"] as const;
 
 describe("HarnessPolicyEngine", () => {
   beforeAll(() => {
@@ -216,37 +216,6 @@ describe("HarnessPolicyEngine", () => {
     }
   });
 
-  it("passes evidence_gated guards on hosted when evidence is absent", () => {
-    const engine = new HarnessPolicyEngine();
-    const decision = engine.evaluate({
-      guardId: "greenfield_bootstrap",
-      subject: "package.json",
-      refusal: { code: "test_guard", body: "bootstrap first" },
-      remedy: { description: "bootstrap", verifiable: () => true },
-      context: { servingClass: "hosted", evidence: { greenfieldMode: false } }
-    });
-    expect(decision.verdict.kind).toBe("pass");
-  });
-
-  it("steers greenfield bootstrap while scaffold is absent — bootstrap-forcing fails open", () => {
-    const engine = new HarnessPolicyEngine();
-    const decision = engine.evaluate({
-      guardId: "greenfield_bootstrap",
-      subject: "workspace-bootstrap",
-      refusal: { code: "test_guard", body: "bootstrap first" },
-      remedy: { description: "bootstrap or write a manifest", verifiable: () => true },
-      context: {
-        servingClass: "local_fragile",
-        evidence: {
-          greenfieldMode: true,
-          scaffoldEstablished: false,
-          occupancy: "empty"
-        }
-      }
-    });
-    expect(decision.verdict.kind).toBe("steer");
-  });
-
   it("passes fragile_baseline steer guards on hosted without escalation", () => {
     const engine = new HarnessPolicyEngine();
     const decision = engine.evaluate({
@@ -265,7 +234,7 @@ describe("sticky recoverable blocks never relax", () => {
       id: "test_sticky_block",
       tier: "recoverable_block",
       stickyRecoverable: true,
-      strictnessClass: "evidence_gated",
+      strictnessClass: "universal",
       evidence: { kind: "incident", note: "test fixture" },
       description: "test sticky guard"
     });

@@ -140,15 +140,6 @@ export const RECOVERY_MODE_CLASSIFICATION: Readonly<
     },
     armsOnCapable: false
   },
-  greenfield_bootstrap: {
-    kind: "greenfield_bootstrap",
-    strictnessClass: "evidence_gated",
-    evidence: {
-      kind: "unmeasured",
-      note: "Bootstrap steering on an empty folder; no eval isolates it."
-    },
-    armsOnCapable: false
-  },
   background_wait: {
     kind: "background_wait",
     strictnessClass: "universal",

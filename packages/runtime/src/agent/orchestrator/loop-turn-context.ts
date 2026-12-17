@@ -35,12 +35,7 @@ import type { AttachmentEvidenceTarget } from "../attachment-evidence-policy.js"
 import type { DesignSelection } from "../../design/design-selection-write-scope.js";
 import { LoopTurnFileLedger } from "./loop-turn-file-ledger.js";
 import { WorkplanRunState } from "./loop-turn-workplan-state.js";
-import {
-  decideRecoveryArm,
-  isRecoveryModeResolvedByEvidence,
-  type ArmRecoveryResult,
-  type RecoveryArmEvidence
-} from "./loop-turn-recovery-arm.js";
+import { decideRecoveryArm, type ArmRecoveryResult } from "./loop-turn-recovery-arm.js";
 import {
   resolveDoneGateEvidenceTier,
   resolveDoneGateEvidenceTierSync,
@@ -161,31 +156,7 @@ export class LoopTurnContext extends LoopTurnFileLedger {
   private _activeRecoveryMode: RecoveryModeState | null = null;
 
   get activeRecoveryMode(): RecoveryModeState | null {
-    return this.resolveActiveRecoveryMode();
-  }
-
-  /**
-   * Reading the mode is its evidence resolution point: an evidence-gated mode
-   * whose arming evidence is gone (e.g. `greenfield_bootstrap` once the scaffold
-   * is established by ANY legal path) resolves here, so no exit path has to
-   * remember to clear it (`isRecoveryModeResolvedByEvidence`).
-   */
-  private resolveActiveRecoveryMode(): RecoveryModeState | null {
-    const mode = this._activeRecoveryMode;
-    if (mode && isRecoveryModeResolvedByEvidence(mode, this.recoveryArmEvidence())) {
-      this.clearRecoveryMode();
-      return null;
-    }
-    return mode;
-  }
-
-  private recoveryArmEvidence(): RecoveryArmEvidence {
-    return {
-      greenfieldMode: this.scaffold.greenfieldMode,
-      scaffoldEstablished: this.scaffold.scaffoldEstablished,
-      occupancy: this.taskHarness.occupancy,
-      actClass: this.taskHarness.actClass
-    };
+    return this._activeRecoveryMode;
   }
 
   /**
@@ -195,10 +166,9 @@ export class LoopTurnContext extends LoopTurnFileLedger {
    */
   armRecoveryMode(mode: RecoveryModeState): ArmRecoveryResult {
     const result = decideRecoveryArm({
-      active: this.resolveActiveRecoveryMode(),
+      active: this.activeRecoveryMode,
       mode,
-      servingClass: this.taskHarness.servingClass,
-      evidence: this.recoveryArmEvidence()
+      servingClass: this.taskHarness.servingClass
     });
     if (result.outcome === "armed") this._activeRecoveryMode = mode;
     return result;

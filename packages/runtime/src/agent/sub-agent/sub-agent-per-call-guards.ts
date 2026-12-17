@@ -8,10 +8,7 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import path from "node:path";
 import { toolCallWritesFiles } from "../../tools/tool-effects.js";
-import {
-  buildSubAgentGuardEvidence,
-  resolveSubAgentGuardBlocksExecution
-} from "../harness-strictness.js";
+import { resolveSubAgentGuardBlocksExecution } from "../harness-strictness.js";
 import {
   boundaryRefusal,
   evaluateReadBoundary,
@@ -146,17 +143,8 @@ export function resolveSubAgentGuardContext(input: {
   };
 }
 
-function guardEvidence(ctx: SubAgentGuardContext): ReturnType<typeof buildSubAgentGuardEvidence> {
-  return buildSubAgentGuardEvidence({
-    greenfieldMode: ctx.harness.greenfieldMode,
-    stackBootstrapped: ctx.harness.stackBootstrapped,
-    scaffoldEstablished: ctx.harness.scaffoldEstablished,
-    ...(ctx.harness.occupancy !== undefined ? { occupancy: ctx.harness.occupancy } : {})
-  });
-}
-
 function shouldBlockGuard(guardId: string, ctx: SubAgentGuardContext): boolean {
-  return resolveSubAgentGuardBlocksExecution(guardId, ctx.harness.servingClass, guardEvidence(ctx));
+  return resolveSubAgentGuardBlocksExecution(guardId, ctx.harness.servingClass);
 }
 
 /** A block names the guard that refused (absent only for the fail-closed missing-facts refusal). */

@@ -2,7 +2,6 @@ import { applyRendererOwnedWritePreGuard } from "../renderer-owned-write-policy.
 import { applyPolicyGuard, previewGuardPolicyAction } from "../policy/pre-guard-policy.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import type { GuardEvaluationContext } from "../policy/policy-engine.js";
-import { buildGuardEvidenceContext } from "../harness-strictness.js";
 import { verifyRepeatPreGuardStep } from "./verify-repeat-pre-guard.js";
 import { perCallPipelineStep } from "./tool-call-per-call-guards.js";
 import { tabularReadRedirectStep } from "./tool-call-pre-guards-tabular-read.js";
@@ -152,13 +151,7 @@ export async function filterRegularToolCalls(
   // demoted steer guards silently hard-block (governor collision class).
   const policyEngine = options.policyEngine ?? new HarnessPolicyEngine();
   const guardContext: GuardEvaluationContext = {
-    servingClass: options.loopCtx.taskHarness.servingClass,
-    evidence: buildGuardEvidenceContext({
-      greenfieldMode: options.loopCtx.scaffold.greenfieldMode,
-      stackBootstrapped: options.loopCtx.scaffold.stackBootstrapped,
-      scaffoldEstablished: options.loopCtx.scaffold.scaffoldEstablished,
-      occupancy: options.loopCtx.taskHarness.occupancy
-    })
+    servingClass: options.loopCtx.taskHarness.servingClass
   };
   const blockedIds = new Set<string>();
   const settlements: Array<(survivors: readonly ProviderToolCall[]) => void> = [];

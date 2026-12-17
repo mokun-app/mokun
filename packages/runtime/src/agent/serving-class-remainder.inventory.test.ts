@@ -212,8 +212,7 @@ describe("serving-class remainder", () => {
         // D4: exploration policing.
         "discovery_craft",
         "explore_exhausted",
-        // Workflow heuristics: bootstrap, reproduce-before-edit, verify and churn steering.
-        "greenfield_bootstrap",
+        // Workflow heuristics: reproduce-before-edit, verify and churn steering.
         "verify_thrash",
         // Pre-D4 fragile contracts (edit / write / text-only recovery).
         "precision_edit",

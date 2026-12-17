@@ -8,8 +8,6 @@
  *
  * - a successful workspace write — `shouldClearRecoveryOnSuccessfulWrite`;
  * - a well-formed turn — transient kinds (`isTransientRecoveryMode`);
- * - evidence liveness — `evidence_gated` kinds resolve in `LoopTurnContext`
- *   once their arming evidence is gone (`isRecoveryModeResolvedByEvidence`);
  * - the move itself — THIS module: modes whose required next action is a tool
  *   call that is neither a write nor an answer resolve when an executed batch
  *   made that move — `execute_required_tool`, `wait_on_background_task`
@@ -25,7 +23,6 @@
  */
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { RECOVERY_MODE_CLASSIFICATION } from "../harness-strictness.js";
 import { isExploreOnlyCall } from "./explore-budget-policy.js";
 import { toolCallSignature } from "../stream-accumulator.js";
 import { isBackgroundLifecycleCall } from "./tool-call-post-effects-background-wait.js";
@@ -50,11 +47,6 @@ export function isRecoveryMoveMade(
   const ran = executed.filter((entry) => !callNeverRan(entry));
   switch (mode.requiredNextAction) {
     case "execute_required_tool": {
-      // An evidence-gated mode (greenfield scaffold) exits on its evidence, not
-      // on touching one of its suggested tools — a spec read is not a scaffold.
-      if (RECOVERY_MODE_CLASSIFICATION[mode.kind].strictnessClass === "evidence_gated") {
-        return false;
-      }
       const suggested = new Set(mode.suggestedTools ?? []);
       return ran.some((entry) => suggested.size === 0 || suggested.has(entry.call.function.name));
     }

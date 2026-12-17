@@ -95,7 +95,7 @@ Agent zsh uses `NO_NOMATCH` (`tools/shell-sandbox/agent-shell-path.ts`) so Next.
 
 ## Greenfield stack bootstrap
 
-Greenfield detection (`greenfield-task-detection.ts`, read once into `TaskHarnessContext`) covers build-from-spec in **either word order** (a spec mentioned first, then “work through it until done / Plan.MD”). While the workspace is not scaffold-established, the submit-start layer block offers `workspace_bootstrap_stack` as an optional catalog fast path — hand-written manifests plus a toolchain install are equally legal, and no call-time guard steers them. The `greenfield_bootstrap` RecoveryMode is armed only at submit start after scaffold thrash from earlier submits and resolves as soon as the scaffold is established by either path (evidence liveness in `LoopTurnContext`). Empty `npm init -y` stubs are replaced when bootstrap runs (`executor-node.ts`).
+Greenfield detection (`greenfield-task-detection.ts`, read once into `TaskHarnessContext`) covers build-from-spec in **either word order** (a spec mentioned first, then “work through it until done / Plan.MD”). While the workspace is not scaffold-established, the submit-start layer block offers `workspace_bootstrap_stack` as an optional catalog fast path — hand-written manifests plus a toolchain install are equally legal, and no call-time guard steers them. Empty `npm init -y` stubs are replaced when bootstrap runs (`executor-node.ts`).
 
 `workspace_bootstrap_stack` is registered in **`TOOL_EFFECTS`** as a deliverable write so a successful scaffold counts as a workspace mutation. The model names the stack id; a call without one answers with the catalog (ids + one line each) and scaffolds nothing — the harness never reads a stack off the user's wording.
 

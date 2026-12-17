@@ -6,7 +6,6 @@ import { buildDiscoveryCraftRecoveryMode } from "./discovery-craft-policy.js";
 import {
   browseStallWriteMode,
   buildExploreRecoveryMode,
-  buildGreenfieldBootstrapRecoveryMode,
   buildNoMutateToolCycleRecoveryMode
 } from "./recovery-mode-builders.js";
 import type { RecoveryModeState } from "./recovery-mode.js";
@@ -46,10 +45,6 @@ describe("fail-open guards' RecoveryMode copy never claims a block", () => {
       buildVerifyThrashRecoveryMode(),
       buildVerifyThrashRecoveryMode({ htmlPath: "index.html" }),
       buildVerifyThrashRecoveryMode({ ladderSatisfied: true, htmlPath: "index.html" })
-    ],
-    greenfield_bootstrap: [
-      buildGreenfieldBootstrapRecoveryMode(),
-      buildGreenfieldBootstrapRecoveryMode({ bootstrapRecovery: "off" })
     ]
   };
 

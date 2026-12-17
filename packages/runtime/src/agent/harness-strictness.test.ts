@@ -6,10 +6,7 @@ import {
   designSkillsServeChat,
   resolveReasoningOnlyRetryLimits,
   RECOVERY_MODE_CLASSIFICATION,
-  buildGuardEvidenceContext,
-  isGuardEvidenceLive,
   isRecoveryModeEvidenceLive,
-  resolveEffectiveGreenfieldStrictness,
   resolveEffectiveGuardTier,
   resolveEffectiveStrictness,
   resolveHarnessBudgetLimit,
@@ -45,7 +42,7 @@ describe("resolveEffectiveStrictness", () => {
   it("evidence_gated is off until evidence is live", () => {
     expect(
       resolveEffectiveStrictness({
-        domain: "greenfield",
+        domain: "recovery",
         strictnessClass: "evidence_gated",
         servingClass: "local_fragile",
         evidenceLive: false
@@ -53,7 +50,7 @@ describe("resolveEffectiveStrictness", () => {
     ).toBe("off");
     expect(
       resolveEffectiveStrictness({
-        domain: "greenfield",
+        domain: "recovery",
         strictnessClass: "evidence_gated",
         servingClass: "local_fragile",
         evidenceLive: true
@@ -173,47 +170,6 @@ describe("resolveHarnessContextStrictness", () => {
   });
 });
 
-describe("resolveEffectiveGreenfieldStrictness", () => {
-  it("arms only on empty greenfield without bootstrap", () => {
-    expect(
-      resolveEffectiveGreenfieldStrictness({
-        servingClass: "local_fragile",
-        greenfieldMode: true,
-        stackBootstrapped: false,
-        occupancy: "empty"
-      })
-    ).toBe("enforce");
-    expect(
-      resolveEffectiveGreenfieldStrictness({
-        servingClass: "hosted",
-        greenfieldMode: true,
-        stackBootstrapped: false,
-        occupancy: "existing"
-      })
-    ).toBe("off");
-  });
-
-  it("stands down when scaffoldEstablished is true", () => {
-    expect(
-      resolveEffectiveGreenfieldStrictness({
-        servingClass: "local_fragile",
-        greenfieldMode: true,
-        stackBootstrapped: false,
-        scaffoldEstablished: true,
-        occupancy: "empty"
-      })
-    ).toBe("off");
-    expect(
-      isGuardEvidenceLive("greenfield_bootstrap", {
-        greenfieldMode: true,
-        stackBootstrapped: false,
-        scaffoldEstablished: true,
-        occupancy: "empty"
-      })
-    ).toBe(false);
-  });
-});
-
 describe("formatGreenfieldBootstrapLayerBlock", () => {
   it("uses strictness-aware guidance without duplicating recovery prose", () => {
     const block = formatGreenfieldBootstrapLayerBlock({ bootstrapRecovery: "steer" });
@@ -270,12 +226,6 @@ describe("resolveEffectiveGuardTier", () => {
   });
 
   it("never escalates a fail-open guard to a block in either serving regime", () => {
-    const evidence = {
-      greenfieldMode: true,
-      stackBootstrapped: false,
-      scaffoldEstablished: false,
-      occupancy: "empty" as const
-    };
     for (const guardId of ["explore_budget"]) {
       for (const servingClass of ["local_fragile"] as const) {
         const engine = new HarnessPolicyEngine();
@@ -287,7 +237,7 @@ describe("resolveEffectiveGuardTier", () => {
               subject: "same-subject",
               refusal: { code: "test_guard", body: "heuristic interception" },
               remedy: { description: "act", verifiable: () => true },
-              context: { servingClass, evidence }
+              context: { servingClass }
             }).verdict.kind
         );
         expect(new Set(verdicts), `${guardId}@${servingClass}`).toEqual(new Set(["steer"]));
@@ -376,28 +326,6 @@ describe("resolveHarnessBudgetLimit", () => {
   });
 });
 
-describe("guard evidence keys", () => {
-  it("greenfield bootstrap requires empty greenfield without stack", () => {
-    expect(
-      isGuardEvidenceLive("greenfield_bootstrap", {
-        greenfieldMode: true,
-        stackBootstrapped: false,
-        occupancy: "empty"
-      })
-    ).toBe(true);
-    expect(
-      isGuardEvidenceLive(
-        "greenfield_bootstrap",
-        buildGuardEvidenceContext({
-          greenfieldMode: true,
-          stackBootstrapped: false,
-          occupancy: "existing"
-        })
-      )
-    ).toBe(false);
-  });
-});
-
 describe("recovery mode classification inventory", () => {
   const kinds: RecoveryModeKind[] = [
     "explore_exhausted",
@@ -415,7 +343,6 @@ describe("recovery mode classification inventory", () => {
     "deliverable_fidelity",
     "verification_blocked",
     "verify_thrash",
-    "greenfield_bootstrap",
     "background_wait"
   ];
 
@@ -432,31 +359,18 @@ describe("recovery mode classification inventory", () => {
       evidenceScope: "catalogued evidence",
       subjectPaths: ["src/app.ts"]
     };
-    const context = {
-      greenfieldMode: true,
-      scaffoldEstablished: false,
-      occupancy: "empty" as const,
-      actClass: "bug_report" as const
-    };
     const gatedKinds = Object.values(RECOVERY_MODE_CLASSIFICATION)
       .filter((row) => row.strictnessClass === "evidence_gated")
       .map((row) => row.kind);
-    expect(gatedKinds).toHaveLength(6);
+    expect(gatedKinds).toHaveLength(5);
     for (const kind of gatedKinds) {
-      expect(isRecoveryModeEvidenceLive({ ...base, kind }, context), kind).toBe(true);
+      expect(isRecoveryModeEvidenceLive({ ...base, kind }), kind).toBe(true);
       expect(
-        isRecoveryModeEvidenceLive(
-          {
-            kind,
-            requiredNextAction: base.requiredNextAction,
-            summary: ""
-          },
-          {
-            greenfieldMode: false,
-            scaffoldEstablished: context.scaffoldEstablished,
-            occupancy: context.occupancy
-          }
-        ),
+        isRecoveryModeEvidenceLive({
+          kind,
+          requiredNextAction: base.requiredNextAction,
+          summary: ""
+        }),
         `${kind} without evidence`
       ).toBe(false);
     }

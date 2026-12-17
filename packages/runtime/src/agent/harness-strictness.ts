@@ -15,7 +15,7 @@ import type { EvidenceRequirementTier } from "./harness-check-plan.js";
 
 export type StrictnessClass = "universal" | "evidence_gated" | "fragile_baseline";
 
-export type StrictnessDomain = "guard" | "recovery" | "budget" | "greenfield";
+export type StrictnessDomain = "guard" | "recovery" | "budget";
 
 /** What a plane should do after strictness resolution. */
 export type EffectiveStrictness = "enforce" | "steer" | "off";
@@ -26,13 +26,6 @@ export type HarnessBudgetKind =
   | "failing_batches"
   | "failing_batches_total";
 
-export interface GuardEvidenceContext {
-  greenfieldMode?: boolean;
-  stackBootstrapped?: boolean;
-  scaffoldEstablished?: boolean;
-  occupancy?: WorkspaceOccupancy;
-}
-
 export interface ResolveEffectiveStrictnessInput {
   domain: StrictnessDomain;
   strictnessClass: StrictnessClass;
@@ -40,26 +33,8 @@ export interface ResolveEffectiveStrictnessInput {
   evidenceLive?: boolean;
 }
 
-/** Evidence keys for `evidence_gated` guards — one resolver, not per-guard forks. */
-export function isGuardEvidenceLive(
-  guardId: string,
-  evidence: GuardEvidenceContext | undefined
-): boolean {
-  switch (guardId) {
-    case "greenfield_bootstrap":
-      return (
-        evidence?.greenfieldMode === true &&
-        evidence?.scaffoldEstablished !== true &&
-        evidence?.occupancy !== "existing"
-      );
-    default:
-      return true;
-  }
-}
-
 /**
- * Recovery-mode evidence gate owned by the same strictness plane as guard
- * evidence.  Modes that represent completion/verification claims may only be
+ * Recovery-mode evidence gate owned by the strictness plane.  Modes that represent completion/verification claims may only be
  * armed when their builder supplied a concrete scope; fragile-only/advisory
  * modes intentionally remain fail-open.
  */
@@ -67,14 +42,9 @@ export function isRecoveryModeEvidenceLive(
   mode: Pick<
     import("./orchestrator/recovery-mode.js").RecoveryModeState,
     "kind" | "summary" | "evidenceScope" | "subjectPaths" | "requiredNextAction"
-  >,
-  context: Pick<GuardEvidenceContext, "greenfieldMode" | "scaffoldEstablished" | "occupancy"> & {
-    actClass?: UserActClass;
-  }
+  >
 ): boolean {
   switch (mode.kind) {
-    case "greenfield_bootstrap":
-      return isGuardEvidenceLive("greenfield_bootstrap", context);
     case "open_work":
       return Boolean(mode.evidenceScope?.trim()) && (mode.subjectPaths?.length ?? 0) > 0;
     case "deliverable_fidelity":
@@ -91,8 +61,7 @@ export function isRecoveryModeEvidenceLive(
 }
 
 /**
- * General strictness resolver ({@link resolveEffectiveGreenfieldStrictness} lives
- * here too, not in a twin module).
+ * General strictness resolver.
  */
 export function resolveEffectiveStrictness(
   input: ResolveEffectiveStrictnessInput
@@ -155,34 +124,9 @@ export function resolveSubAgentExploreBudgetForServingClass(servingClass: Servin
   return servingClass === "local_fragile" ? 3 : 4;
 }
 
-/** Greenfield bootstrap strictness — occupancy + bootstrap evidence, not model id. */
-export function resolveEffectiveGreenfieldStrictness(input: {
-  servingClass: ServingClass;
-  greenfieldMode: boolean;
-  stackBootstrapped: boolean;
-  scaffoldEstablished?: boolean;
-  occupancy: WorkspaceOccupancy;
-}): EffectiveStrictness {
-  return resolveEffectiveStrictness({
-    domain: "greenfield",
-    strictnessClass: "evidence_gated",
-    servingClass: input.servingClass,
-    evidenceLive: isGuardEvidenceLive("greenfield_bootstrap", {
-      greenfieldMode: input.greenfieldMode,
-      stackBootstrapped: input.stackBootstrapped,
-      ...(input.scaffoldEstablished !== undefined
-        ? { scaffoldEstablished: input.scaffoldEstablished }
-        : {}),
-      occupancy: input.occupancy
-    })
-  });
-}
-
 export interface ResolveEffectiveGuardTierInput {
   definition: GuardDefinition;
   servingClass: ServingClass;
-  evidence?: GuardEvidenceContext;
-  strictnessOverride?: import("./policy/types.js").StrictnessClass;
 }
 
 const BLOCKING_TIERS: ReadonlySet<GuardTier> = new Set([
@@ -209,14 +153,10 @@ export function resolveEffectiveGuardTier(input: ResolveEffectiveGuardTierInput)
 
 function resolveStrictnessGuardTier(input: ResolveEffectiveGuardTierInput): GuardTier | null {
   if (input.definition.unregistered) return null;
-  const strictness =
-    input.strictnessOverride ?? input.definition.strictnessClass ?? "fragile_baseline";
-  const evidenceLive = isGuardEvidenceLive(input.definition.id, input.evidence);
   const effective = resolveEffectiveStrictness({
     domain: "guard",
-    strictnessClass: strictness,
-    servingClass: input.servingClass,
-    evidenceLive
+    strictnessClass: input.definition.strictnessClass,
+    servingClass: input.servingClass
   });
 
   if (effective === "off") return null;
@@ -278,30 +218,10 @@ export function shouldArmRecoveryMode(kind: RecoveryModeKind, servingClass: Serv
   return row.armsOnCapable;
 }
 
-export function buildGuardEvidenceContext(input: {
-  greenfieldMode?: boolean;
-  stackBootstrapped?: boolean;
-  scaffoldEstablished?: boolean;
-  occupancy?: WorkspaceOccupancy;
-}): GuardEvidenceContext {
-  return {
-    ...(input.greenfieldMode !== undefined ? { greenfieldMode: input.greenfieldMode } : {}),
-    ...(input.stackBootstrapped !== undefined
-      ? { stackBootstrapped: input.stackBootstrapped }
-      : {}),
-    ...(input.scaffoldEstablished !== undefined
-      ? { scaffoldEstablished: input.scaffoldEstablished }
-      : {}),
-    ...(input.occupancy !== undefined ? { occupancy: input.occupancy } : {})
-  };
-}
-
 /**
- * Scaffold-plane tier — consumed by per-call guards. The plane is
- * fail-open (guard-registry `greenfield_bootstrap`: hand-written manifests and a
- * toolchain install are a legal scaffold), so a tier only switches it on or off.
- * There is no blocking tier: a `recoverable_block` value once existed and only
- * changed copy, since the registry demotes every block of this guard to steer.
+ * Scaffold-plane tier: whether submit-start scaffold guidance is offered.
+ * Hand-written manifests and a toolchain install are a legal scaffold, so
+ * there is no blocking tier.
  */
 export type HarnessEnforcementTier = "off" | "steer";
 
@@ -377,21 +297,6 @@ export function resolveHarnessContextStrictness(input: {
   return { bootstrapRecovery };
 }
 
-/** Guard evidence for sub-agent parity — inherits parent harness snapshot. */
-export function buildSubAgentGuardEvidence(input: {
-  greenfieldMode: boolean;
-  stackBootstrapped: boolean;
-  scaffoldEstablished: boolean;
-  occupancy?: WorkspaceOccupancy;
-}): GuardEvidenceContext {
-  return {
-    greenfieldMode: input.greenfieldMode,
-    stackBootstrapped: input.stackBootstrapped,
-    scaffoldEstablished: input.scaffoldEstablished,
-    ...(input.occupancy !== undefined ? { occupancy: input.occupancy } : {})
-  };
-}
-
 /** Steer guards do not hard-block tool execution. */
 export function guardTierBlocksToolExecution(tier: GuardTier | null): boolean {
   if (tier === null) return false;
@@ -401,14 +306,12 @@ export function guardTierBlocksToolExecution(tier: GuardTier | null): boolean {
 /** Whether a registry guard should hard-block a sub-agent tool call. */
 export function resolveSubAgentGuardBlocksExecution(
   guardId: string,
-  servingClass: ServingClass,
-  evidence: GuardEvidenceContext
+  servingClass: ServingClass
 ): boolean {
   const definition = getGuardDefinition(guardId);
   const tier = resolveEffectiveGuardTier({
     definition,
-    servingClass,
-    evidence
+    servingClass
   });
   return guardTierBlocksToolExecution(tier);
 }

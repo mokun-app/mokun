@@ -8,7 +8,7 @@ import type {
 } from "./types.js";
 import type { SteeringVerbosity } from "../../models/model-runtime-profile.js";
 import { recordIntervention } from "../intervention-telemetry.js";
-import { resolveEffectiveGuardTier, type GuardEvidenceContext } from "../harness-strictness.js";
+import { resolveEffectiveGuardTier } from "../harness-strictness.js";
 import type { ServingClass } from "../task-harness-types.js";
 import {
   formatSteeringGuidance,
@@ -18,7 +18,6 @@ import {
 
 export interface GuardEvaluationContext {
   servingClass?: ServingClass;
-  evidence?: GuardEvidenceContext;
 }
 
 export interface GuardEvaluationInput {
@@ -35,12 +34,6 @@ export interface GuardEvaluationInput {
    * ignore this and keep counting by subject only.
    */
   evidenceKey?: string;
-  /**
-   * Per-detection strictness when the same guard owns both an adaptive generic
-   * case and an evidence-authoritative case. This changes neither the registry
-   * default nor the concern owner; it only supplies the live evidence class.
-   */
-  strictnessOverride?: import("./types.js").StrictnessClass;
 }
 
 export class HarnessPolicyEngine {
@@ -66,12 +59,9 @@ export class HarnessPolicyEngine {
     const definition = getGuardDefinition(input.guardId);
     const key = JSON.stringify([input.guardId, input.subject]);
     const servingClass = input.context?.servingClass ?? "local_fragile";
-    const evidence = input.context?.evidence;
     const effectiveTier = resolveEffectiveGuardTier({
       definition,
-      servingClass,
-      ...(evidence ? { evidence } : {}),
-      ...(input.strictnessOverride ? { strictnessOverride: input.strictnessOverride } : {})
+      servingClass
     });
     if (effectiveTier === null) {
       const pass: GuardDecision = {

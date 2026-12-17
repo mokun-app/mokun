@@ -32,7 +32,6 @@ import type { RecoveryModeState } from "./recovery-mode.js";
 import {
   buildBackgroundWaitRecoveryMode,
   buildExploreRecoveryMode,
-  buildGreenfieldBootstrapRecoveryMode,
   buildOpenWorkRecoveryMode,
   buildRecoveryModeMessage,
   buildWriteRecoveryMode,
@@ -106,7 +105,6 @@ function allRecoveryModes(): Array<{ name: string; mode: RecoveryModeState }> {
     buildOpenWorkRecoveryMode: [["finish the HUD"]],
     buildDeliverableFidelityRecoveryMode: [["report.docx"]],
     buildVerificationBlockedRecoveryMode: ["checks still failing"],
-    buildGreenfieldBootstrapRecoveryMode: [],
     buildBackgroundWaitRecoveryMode: [
       [{ id: "shell_1", command: "npm view sharp", status: "running" }]
     ],
@@ -244,12 +242,6 @@ describe("Rule 6 — one voice: per-call traces are projections of the mode (D15
     {
       name: "explore change with no locate grant",
       mode: buildExploreRecoveryMode(6)
-    },
-    {
-      name: "greenfield pre-bootstrap",
-      mode: (
-        recoveryModes as { buildGreenfieldBootstrapRecoveryMode?: () => RecoveryModeState }
-      ).buildGreenfieldBootstrapRecoveryMode?.()
     }
   ].filter((c): c is { name: string; mode: RecoveryModeState } => Boolean(c.mode));
 
@@ -288,13 +280,6 @@ describe("Rule 6 — one voice: per-call traces are projections of the mode (D15
     }
   });
 
-  it("greenfield pre-bootstrap trace names the bootstrap exit", () => {
-    const greenfield = budgetCells.find((c) => c.name === "greenfield pre-bootstrap");
-    expect(greenfield).toBeDefined();
-    const trace = renderBlockedRefusal(refusalFromMode(greenfield!.mode));
-    expect(trace).toContain("workspace_bootstrap_stack");
-  });
-
   it("budget cells never suggest a tool loader (invariant 6)", () => {
     for (const { name, mode } of budgetCells) {
       expect(mode.suggestedTools?.join(" ") ?? "", name).not.toContain("enable_tool_group");
@@ -322,11 +307,6 @@ describe("Rule 6b — every pre-guard mode producer holds a locked contract and 
       step: "exploreBudgetStep (change)",
       buildMode: () => buildExploreRecoveryMode(6),
       expectedAction: "write_known_path"
-    },
-    {
-      step: "greenfieldBucket (pre-bootstrap)",
-      buildMode: () => buildGreenfieldBootstrapRecoveryMode(),
-      expectedAction: "execute_required_tool"
     },
     {
       step: "backgroundWaitEscalation",
@@ -377,11 +357,6 @@ describe("Rule 6c — one dominant general lane per turn; lanes are owned (D15)"
         step: "exploreBudgetStep (change)",
         lane: "write",
         buildMode: () => buildExploreRecoveryMode(6)
-      },
-      {
-        step: "greenfieldBucket",
-        lane: "bootstrap",
-        buildMode: () => buildGreenfieldBootstrapRecoveryMode()
       }
     ];
     for (const { step, lane, buildMode } of rows) {

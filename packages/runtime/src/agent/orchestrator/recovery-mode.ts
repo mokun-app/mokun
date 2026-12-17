@@ -25,7 +25,6 @@ export type RecoveryModeKind =
   | "deliverable_fidelity"
   | "verification_blocked"
   | "verify_thrash"
-  | "greenfield_bootstrap"
   | "background_wait";
 
 export type RecoveryNextAction =
@@ -109,9 +108,6 @@ export function shouldClearRecoveryOnSuccessfulWrite(
   }
   if (mode.requiredNextAction === "use_high_rung_discovery") return false;
   if (mode.requiredNextAction === "answer_from_reasoning") return false;
-  // A manifest write alone is not a scaffold: the mode resolves on scaffold
-  // evidence (`isRecoveryModeResolvedByEvidence`), whichever legal path made it.
-  if (mode.kind === "greenfield_bootstrap") return false;
   // These modes are completion/evidence contracts.  A write can be useful
   // progress, but it cannot by itself prove that the remaining work was
   // completed, that every deliverable unit exists, or that verification now
@@ -361,7 +357,6 @@ export {
   buildOpenWorkRecoveryMode,
   buildDeliverableFidelityRecoveryMode,
   buildVerificationBlockedRecoveryMode,
-  buildGreenfieldBootstrapRecoveryMode,
   buildBackgroundWaitRecoveryMode,
   buildPendingBackgroundWorkRecoveryMode
 } from "./recovery-mode-builders.js";

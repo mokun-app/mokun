@@ -4,10 +4,6 @@ import type { RunGoal } from "./run-goal-policy.js";
 import type { UserActClass } from "../task-harness-types.js";
 import type { RecoveryModeState } from "./recovery-mode.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "./recovery-evidence-scope.js";
-import {
-  formatScaffoldBootstrapGuidance,
-  type HarnessContextStrictness
-} from "../harness-strictness.js";
 
 /**
  * RecoveryMode state builders — kept separate from types/message rendering so
@@ -99,8 +95,7 @@ const OBLIGATION_KINDS = new Set<RecoveryModeState["kind"]>([
   "precision_edit",
   "open_work",
   "deliverable_fidelity",
-  "verify_thrash",
-  "greenfield_bootstrap"
+  "verify_thrash"
 ]);
 
 /** A browse or stall mode must not replace an open repair, write, or deliverable. */
@@ -536,36 +531,6 @@ export function buildVerificationBlockedRecoveryMode(
       ? { subjectPaths: options.subjectPaths }
       : {}),
     evidenceScope: options?.evidenceScope ?? RECOVERY_EVIDENCE_SCOPE.failingVerificationChecks
-  };
-}
-
-/**
- * Greenfield work before scaffold establishment. No stack subject: the harness
- * does not choose the product — the model picks the stack from the brief, and
- * the catalog tool is an optional fast path, never a stack veto. The exit is
- * scaffold evidence by ANY legal path; `LoopTurnContext` resolves the mode the
- * moment `scaffoldEstablished` flips (evidence-gated liveness).
- */
-export function buildGreenfieldBootstrapRecoveryMode(
-  strictness?: Pick<HarnessContextStrictness, "bootstrapRecovery">
-): RecoveryModeState {
-  const guidance = formatScaffoldBootstrapGuidance(strictness ?? { bootstrapRecovery: "steer" });
-  return {
-    kind: "greenfield_bootstrap",
-    summary: `This folder holds no project yet: no manifest, nothing installed. ${guidance}`,
-    requiredNextAction: "execute_required_tool",
-    exitCondition:
-      "a project manifest exists and a toolchain install succeeded (or `workspace_bootstrap_stack` succeeded)",
-    forbiddenPatterns: ["repeated hand-edits to the same manifest without installing"],
-    allowedToolFamilies: [
-      "stack bootstrap",
-      "workspace write",
-      "toolchain install",
-      "planning",
-      "spec read"
-    ],
-    suggestedTools: ["workspace_bootstrap_stack", "workspace_read", "workplan"],
-    evidenceScope: RECOVERY_EVIDENCE_SCOPE.unbootstrappedGreenfield
   };
 }
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { aggregateSubmitTelemetryFromLogLines } from "./submit-telemetry-queries.js";
-import { extractGreenfieldPolicyDecisionsFromLogLines } from "./submit-telemetry-queries.js";
 
 describe("submit-telemetry-queries", () => {
   it("extracts submit_telemetry rows from log lines", () => {
@@ -31,34 +30,5 @@ describe("submit-telemetry-queries", () => {
     expect(rows[0]?.guardInterventions).toBe(3);
     expect(rows[0]?.steeringTokensWritten).toBe(120);
     expect(rows[0]?.contextTokensWritten).toBe(40);
-  });
-
-  it("extracts greenfield scaffold guard rows from log lines, old thrashBump stamps included", () => {
-    const lines = [
-      JSON.stringify({
-        type: "policy_decision",
-        layer: "guard",
-        guardId: "greenfield_bootstrap",
-        decision: "steer",
-        servingClass: "local_capable",
-        thrashBump: true,
-        actClass: "greenfield_build",
-        submitId: "s2"
-      }),
-      JSON.stringify({
-        type: "policy_decision",
-        layer: "guard",
-        guardId: "explore_budget",
-        decision: "steer"
-      })
-    ];
-    const rows = extractGreenfieldPolicyDecisionsFromLogLines(lines);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
-      guardId: "greenfield_bootstrap",
-      decision: "steer",
-      servingClass: "local_capable",
-      thrashBump: true
-    });
   });
 });

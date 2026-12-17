@@ -37,7 +37,6 @@ const PINNED_RECOVERY_KINDS = [
   "discovery_craft",
   "explore_exhausted",
   "failure_recovery",
-  "greenfield_bootstrap",
   "open_work",
   "precision_edit",
   "provider_retry",
