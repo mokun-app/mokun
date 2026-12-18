@@ -6,7 +6,7 @@
  * itself (the shell stays untouched underneath).
  */
 
-import { useEffect, useRef, useState, type JSX } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 import type { ClientSurface } from "../../application/design-shell.js";
 import type { DesktopPlatform } from "../../domain/capabilities.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
@@ -63,6 +63,19 @@ export interface CodeStartScreenProps {
   onDismiss?: (() => void) | undefined;
 }
 
+/** The folder chip is the bar's one flexible item: a long name ellipsizes instead of pushing send out of the card. */
+const FOLDER_CHIP_FIT: CSSProperties = {
+  flex: "0 1 auto",
+  minWidth: 0,
+  maxWidth: "100%",
+  overflow: "hidden"
+};
+const FOLDER_LABEL_STYLE: CSSProperties = {
+  minWidth: 0,
+  overflow: "hidden",
+  textOverflow: "ellipsis"
+};
+
 function FolderChip(props: {
   mode: ThemeMode;
   folder: WelcomeRecentSpace | null;
@@ -76,15 +89,21 @@ function FolderChip(props: {
   const body = (
     <>
       <PhosphorGlyph id="folder" size={iconSizes.inline} />
-      <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
+      <span style={FOLDER_LABEL_STYLE}>{label}</span>
       <PhosphorGlyph id="caret-down" size={iconSizes.chevron} />
     </>
   );
   // Without recents there is nothing to pick from: the chip is the dialog.
   if (recents.length === 0) {
     return (
-      <Chip mode={mode} glyph="folder" onClick={props.onChoose} {...titleProps}>
-        {label}
+      <Chip
+        mode={mode}
+        glyph="folder"
+        onClick={props.onChoose}
+        style={FOLDER_CHIP_FIT}
+        {...titleProps}
+      >
+        <span style={FOLDER_LABEL_STYLE}>{label}</span>
       </Chip>
     );
   }
@@ -106,7 +125,7 @@ function FolderChip(props: {
         if (chosen) props.onSelect(chosen);
         else props.onChoose();
       }}
-      style={{ ...chipStyle(mode), maxWidth: "100%" }}
+      style={{ ...chipStyle(mode), ...FOLDER_CHIP_FIT }}
     />
   );
 }
