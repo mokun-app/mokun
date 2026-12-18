@@ -102,7 +102,7 @@ export type SettingsItem =
   | { type: "slot"; id: string; visibleWhen?: readonly SettingsCondition[] };
 
 /** A Settings category a link opens (from an app page or from a project pane). */
-export type SettingsDeepLinkTarget = "providers" | "advanced" | "skills" | "connectors";
+export type SettingsDeepLinkTarget = "providers" | "memory" | "skills" | "connectors";
 
 export interface SettingsCardSchema {
   id: string;
@@ -122,7 +122,7 @@ export interface SettingsBareGroup {
 /** A pane renders schema sections, bare groups and caller-owned slots in order. */
 export type SettingsCardEntry = SettingsCardSchema | SettingsBareGroup | { slot: string };
 
-export type SettingsSchemaId = SettingsCategoryId | CustomizePaneId;
+export type SettingsSchemaId = SettingsCategoryId | CustomizePaneId | "onDeviceModels";
 
 export interface SettingsCategorySchema {
   id: SettingsSchemaId;
@@ -181,33 +181,30 @@ const engine = {
 /** App-wide Settings panes (Swift `SettingsView+*.swift`). */
 const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
   {
-    id: "context",
+    id: "general",
     cards: [
       {
-        id: "context",
-        title: uiText("settings.schema.context.title"),
+        id: "general",
+        title: uiText("settings.categories.general.label"),
         items: [
+          { type: "slot", id: "language" },
           {
-            key: "autoDetectContextLength",
-            label: uiText("settings.schema.context.autoDetect"),
-            help: uiText("settings.schema.context.autoDetectHelp"),
-            control: { kind: "toggle" }
+            key: "notificationLevel",
+            label: uiText("settings.schema.chats.notifications"),
+            help: uiText("settings.schema.chats.notificationsHelp"),
+            control: {
+              kind: "segmented",
+              options: opts(
+                ["off", uiText("settings.common.off")],
+                ["important", uiText("settings.schema.chats.important")],
+                ["all", uiText("settings.schema.chats.all")]
+              )
+            }
           },
-          {
-            key: "maxContextTokens",
-            label: uiText("settings.schema.context.size"),
-            control: { kind: "stepper", min: 32_768, max: 262_144, step: 8_192, unit: "k" },
-            disabledWhen: [{ key: "autoDetectContextLength", truthy: true }]
-          },
-          {
-            key: "safetyBufferPercent",
-            label: uiText("settings.schema.context.buffer"),
-            help: uiText("settings.schema.context.noteSummarize"),
-            control: { kind: "stepper", min: 5, max: 30, step: 5, unit: "percent" }
-          },
-          { type: "note", text: uiText("settings.schema.context.noteComposer") }
+          { type: "slot", id: "autostart" }
         ]
-      }
+      },
+      { slot: "welcome" }
     ]
   },
   {
@@ -225,20 +222,6 @@ const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
             help: uiText("settings.schema.chats.noteScale"),
             control: { kind: "stepper", min: 1, max: 20, unit: "mb" }
           },
-          {
-            key: "notificationLevel",
-            label: uiText("settings.schema.chats.notifications"),
-            help: uiText("settings.schema.chats.notificationsHelp"),
-            control: {
-              kind: "segmented",
-              options: opts(
-                ["off", uiText("settings.common.off")],
-                ["important", uiText("settings.schema.chats.important")],
-                ["all", uiText("settings.schema.chats.all")]
-              )
-            }
-          },
-          { type: "slot", id: "autostart" },
           {
             key: "designEverywhere",
             label: uiText("settings.schema.chats.designEverywhere"),
@@ -312,7 +295,8 @@ const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
                 ["static", uiText("settings.schema.reading.never"), "file-text"]
               )
             }
-          }
+          },
+          { type: "slot", id: "bundledBrowser" }
         ]
       },
       {
@@ -370,6 +354,11 @@ const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
             visibleWhen: [{ key: "browserSearchEngine", equals: "custom" }]
           }
         ]
+      },
+      {
+        id: "maps",
+        title: uiText("settings.schema.maps.title"),
+        items: [{ type: "slot", id: "mapLookup" }]
       }
     ]
   },
@@ -380,6 +369,31 @@ const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
   {
     id: "advanced",
     cards: [
+      {
+        id: "context",
+        title: uiText("settings.schema.context.title"),
+        items: [
+          {
+            key: "autoDetectContextLength",
+            label: uiText("settings.schema.context.autoDetect"),
+            help: uiText("settings.schema.context.autoDetectHelp"),
+            control: { kind: "toggle" }
+          },
+          {
+            key: "maxContextTokens",
+            label: uiText("settings.schema.context.size"),
+            control: { kind: "stepper", min: 32_768, max: 262_144, step: 8_192, unit: "k" },
+            disabledWhen: [{ key: "autoDetectContextLength", truthy: true }]
+          },
+          {
+            key: "safetyBufferPercent",
+            label: uiText("settings.schema.context.buffer"),
+            help: uiText("settings.schema.context.noteSummarize"),
+            control: { kind: "stepper", min: 5, max: 30, step: 5, unit: "percent" }
+          },
+          { type: "note", text: uiText("settings.schema.context.noteComposer") }
+        ]
+      },
       {
         id: "connection",
         title: uiText("settings.schema.connection.title"),
@@ -397,57 +411,11 @@ const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
           }
         ]
       },
-      { slot: "welcome" },
-      {
-        id: "on-device-models",
-        title: uiText("settings.schema.onDevice.title"),
-        subtitle: uiText("settings.schema.onDevice.subtitle"),
-        items: [
-          {
-            key: "semanticMemoryEnabled",
-            label: uiText("settings.schema.onDevice.semantic"),
-            control: {
-              kind: "toggleCard",
-              detail: uiText("settings.schema.onDevice.semanticDetail")
-            }
-          }
-        ]
-      },
       {
         id: "save-tokens",
         title: uiText("settings.schema.saveTokens.title"),
         subtitle: uiText("settings.schema.saveTokens.subtitle"),
         items: [
-          {
-            key: "cavemanLevel",
-            label: uiText("settings.schema.saveTokens.terse"),
-            info: {
-              title: uiText("settings.schema.saveTokens.terseInfo"),
-              sections: [
-                {
-                  title: uiText("settings.schema.saveTokens.lite"),
-                  body: uiText("settings.schema.saveTokens.liteBody")
-                },
-                {
-                  title: uiText("settings.schema.saveTokens.full"),
-                  body: uiText("settings.schema.saveTokens.fullBody")
-                },
-                {
-                  title: uiText("settings.schema.saveTokens.ultra"),
-                  body: uiText("settings.schema.saveTokens.ultraBody")
-                }
-              ]
-            },
-            control: {
-              kind: "segmented",
-              options: opts(
-                ["off", uiText("settings.common.off")],
-                ["lite", uiText("settings.schema.saveTokens.lite")],
-                ["full", uiText("settings.schema.saveTokens.full")],
-                ["ultra", uiText("settings.schema.saveTokens.ultra")]
-              )
-            }
-          },
           {
             key: "toonOutput",
             label: uiText("settings.schema.saveTokens.compact"),
@@ -483,10 +451,11 @@ const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
           }
         ]
       },
-      // The collapsed developer counters, then the file and the danger zone last.
-      { slot: "settingsFile" },
+      { slot: "projectIndex" },
+      // The collapsed developer counters, then the danger zone last.
       { slot: "developers" },
-      { slot: "about" }
+      { slot: "about" },
+      { slot: "reset" }
     ]
   }
 ];

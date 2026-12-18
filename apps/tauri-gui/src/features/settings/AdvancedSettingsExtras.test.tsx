@@ -4,25 +4,10 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { AdvancedSettingsExtras } from "./AdvancedSettingsExtras.js";
 import { PROJECT_HOOKS_TEMPLATE, ProjectHooksSettings } from "./ProjectHooksSettings.js";
 
-vi.mock("../../infrastructure/export/download-file.js", () => ({
-  saveTextFile: vi.fn().mockResolvedValue("saved")
-}));
-
 describe("AdvancedSettingsExtras", () => {
-  it("exports redacted settings and resets after confirming in an alert", async () => {
-    const { saveTextFile } = await import("../../infrastructure/export/download-file.js");
-    const actions = {
-      load: vi.fn().mockResolvedValue({ providerApiKey: "secret", maxTurns: 9 }),
-      importSettings: vi.fn().mockResolvedValue(undefined),
-      reset: vi.fn().mockResolvedValue({ maxTurns: 1 })
-    };
+  it("resets after confirming in an alert", async () => {
+    const actions = { reset: vi.fn().mockResolvedValue({ maxTurns: 1 }) };
     render(<AdvancedSettingsExtras mode="light" actions={actions} />);
-
-    fireEvent.click(screen.getByRole("button", { name: /Export Settings/i }));
-    await waitFor(() => expect(saveTextFile).toHaveBeenCalled());
-    const exported = vi.mocked(saveTextFile).mock.calls[0]?.[0];
-    expect(exported?.content).toContain('"providerApiKey": ""');
-    expect(exported?.content).not.toContain("secret");
 
     fireEvent.click(screen.getByRole("button", { name: /Reset settings to defaults/i }));
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Reset" }));

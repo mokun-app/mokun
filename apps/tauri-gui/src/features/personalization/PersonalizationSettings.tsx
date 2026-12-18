@@ -10,7 +10,6 @@ import { SettingsNote } from "../settings/settings-controls.js";
 import { AboutYouCard } from "./AboutYouCard.js";
 import { AnswerPreview } from "./AnswerPreview.js";
 import { AnswerStyleCard } from "./AnswerStyleCard.js";
-import { customizePath } from "./paths.js";
 import { usePersonalization, type PersonalizationActions } from "./use-personalization.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
@@ -32,7 +31,7 @@ export function PersonalizationSettings({
       ) : null}
       <AnswerStyleCard mode={mode} model={model} />
       <AnswerPreview mode={mode} picks={value} language={value.language} />
-      <AboutYouCard mode={mode} model={model} memoryWhere={customizePath("memory")} />
+      <AboutYouCard mode={mode} model={model} />
     </div>
   );
 }

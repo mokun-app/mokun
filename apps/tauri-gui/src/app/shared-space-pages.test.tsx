@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { FakeTransport } from "../test/fake-runtime.js";
 import { AppRoot } from "./AppRoot.js";
 import { emptySessionSnapshot } from "../test/fixtures/agent-state.js";
@@ -37,7 +37,12 @@ const PANE_LABELS = {
   skills: "Skills",
   mcp: "Connectors",
   memory: "Memory & search",
-  dataImport: "Import data"
+  dataImport: "Import data",
+  general: "General",
+  chats: "Chats & attachments",
+  webSearch: "Web & browser",
+  backup: "Backup",
+  advanced: "Advanced"
 } as const;
 
 /** Opens Settings through the footer gear and the app group's page for `pane`. */
@@ -109,6 +114,23 @@ describe("the pages of the Settings window that are not about one project", () =
     expect(within(dialog).getByRole("switch", { name: "Remember automatically" })).toBeTruthy();
   });
 
+  it("open Memory & search with the app-wide on-device models, on the Code tab too", async () => {
+    const chat = await openSettingsOn("memory");
+    const semantic = await within(chat.dialog).findByRole("switch", { name: "Search by meaning" });
+    const memory = await within(chat.dialog).findByRole("switch", {
+      name: "Use memory in general chats"
+    });
+    expect(
+      semantic.compareDocumentPosition(memory) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    cleanup();
+    const code = await openSettingsOn("memory", "Code");
+    expect(
+      await within(code.dialog).findByRole("switch", { name: "Search by meaning" })
+    ).toBeTruthy();
+    expect(within(code.dialog).getByText("A code project keeps its own memory.")).toBeTruthy();
+  });
+
   it("start an import on Import data, and no longer on Memory & search", async () => {
     const { dialog } = await openSettingsOn("dataImport");
     expect(await within(dialog).findByRole("button", { name: "Import…" })).toBeTruthy();
@@ -143,5 +165,41 @@ describe("the pages of the Settings window that are not about one project", () =
     await waitFor(() =>
       expect(within(dialog).queryByText("A code project keeps its own memory.")).toBeNull()
     );
+  });
+});
+
+describe("the pages that took over settings from Appearance, Chats, Privacy and Advanced", () => {
+  it("hold language, notifications and the welcome replay on General", async () => {
+    const { dialog } = await openSettingsOn("general");
+    expect(await within(dialog).findByRole("heading", { name: "General" })).toBeTruthy();
+    expect(within(dialog).getByText("Language")).toBeTruthy();
+    expect(within(dialog).getByRole("radiogroup", { name: "Notifications" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Show welcome again" })).toBeTruthy();
+  });
+
+  it("leave Chats & attachments without notifications and login", async () => {
+    const { dialog } = await openSettingsOn("chats");
+    expect(await within(dialog).findByText("Largest image")).toBeTruthy();
+    expect(within(dialog).queryByRole("radiogroup", { name: "Notifications" })).toBeNull();
+    expect(within(dialog).queryByText("Open Mokun at login")).toBeNull();
+  });
+
+  it("hold the bundled browser and the place lookup on Web & browser", async () => {
+    const { dialog } = await openSettingsOn("webSearch");
+    expect(await within(dialog).findByText("Bundled browser")).toBeTruthy();
+    expect(within(dialog).getByRole("heading", { name: "Maps" })).toBeTruthy();
+    expect(within(dialog).getByRole("switch", { name: "Look up places online" })).toBeTruthy();
+  });
+
+  it("put the settings file on Backup and the project index and context on Advanced", async () => {
+    const backup = await openSettingsOn("backup");
+    expect(await within(backup.dialog).findByText("Settings file")).toBeTruthy();
+    expect(within(backup.dialog).queryByText("Project index")).toBeNull();
+    cleanup();
+    const advanced = await openSettingsOn("advanced");
+    expect(await within(advanced.dialog).findByText("Context size")).toBeTruthy();
+    expect(within(advanced.dialog).getByText("Project index")).toBeTruthy();
+    expect(within(advanced.dialog).queryByText("Settings file")).toBeNull();
+    expect(within(advanced.dialog).queryByText("Terse answers")).toBeNull();
   });
 });

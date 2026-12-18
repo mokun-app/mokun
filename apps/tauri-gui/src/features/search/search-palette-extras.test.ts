@@ -33,10 +33,10 @@ describe("palette automations", () => {
 
 describe("palette settings", () => {
   it("finds rows of the offered categories and names where they live", () => {
-    const hits = matchingSettings("api key", ["providers", "context"]);
+    const hits = matchingSettings("api key", ["providers", "memory"]);
     expect(hits.length).toBeGreaterThan(0);
     expect(hits[0]).toMatchObject({ category: "providers", place: "Providers" });
-    expect(matchingSettings("api key", ["context"])).toEqual([]);
+    expect(matchingSettings("api key", ["memory"])).toEqual([]);
     expect(matchingSettings("", ["providers"])).toEqual([]);
   });
 });

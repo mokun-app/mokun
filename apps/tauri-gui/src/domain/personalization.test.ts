@@ -17,7 +17,7 @@ describe("readPersonalization", () => {
       preferredName: "",
       aboutUser: "",
       responseInstructions: "",
-      memory: false
+      terse: null
     });
     expect(
       readPersonalization({
@@ -29,7 +29,7 @@ describe("readPersonalization", () => {
         preferredName: "  Mira ",
         aboutUser: "A",
         responseInstructions: "B",
-        chatSpaceMemoryEnabled: true
+        cavemanLevel: "lite"
       })
     ).toEqual({
       length: "brief",
@@ -40,7 +40,7 @@ describe("readPersonalization", () => {
       preferredName: "Mira",
       aboutUser: "A",
       responseInstructions: "B",
-      memory: true
+      terse: "lite"
     });
   });
 
@@ -56,13 +56,13 @@ describe("applyPersonalization", () => {
   it("folds a patch into the record and leaves other keys alone", () => {
     const next = applyPersonalization(
       { theme: "dark", answerTone: "warm" },
-      { length: "thorough", memory: true }
+      { length: "thorough", terse: "full" }
     );
     expect(next).toEqual({
       theme: "dark",
       answerTone: "warm",
       answerLength: "thorough",
-      chatSpaceMemoryEnabled: true
+      cavemanLevel: "full"
     });
   });
 

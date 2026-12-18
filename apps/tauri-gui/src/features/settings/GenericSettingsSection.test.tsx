@@ -327,6 +327,6 @@ describe("GenericSettingsSection", () => {
     ).toBe(false);
     expect(screen.getByText(/Search by meaning is off on this Mac/)).toBeDefined();
     fireEvent.click(screen.getByText("Open settings"));
-    expect(onNavigate).toHaveBeenCalledWith("advanced");
+    expect(onNavigate).toHaveBeenCalledWith("memory");
   });
 });

@@ -85,7 +85,9 @@ describe("settings-schema", () => {
         expect(secret ? item.control.kind === "secret" : item.control.kind !== "secret").toBe(true);
       }
     }
-    expect(findSettingsSchema("context")?.cards[0]).toMatchObject({ title: "Context" });
+    expect(findSettingsSchema("advanced")?.cards[0]).toMatchObject({ title: "Context" });
+    expect(findSettingsSchema("context")).toBeNull();
+    expect(findSettingsSchema("privacy")).toBeNull();
     expect(findSettingsSchema("missing")).toBeNull();
   });
 
@@ -137,26 +139,70 @@ describe("shell sandbox toggles per platform", () => {
   });
 });
 
+describe("where the moved settings live", () => {
+  const keys = (id: string): string[] =>
+    schemaFields(findSettingsSchema(id)!).map((field) => field.key);
+
+  it("keeps notifications, login and welcome on General", () => {
+    expect(keys("general")).toEqual(["notificationLevel"]);
+    expect(keys("chats")).not.toContain("notificationLevel");
+    const slots = findSettingsSchema("general")!.cards.flatMap((entry) =>
+      "slot" in entry
+        ? [entry.slot]
+        : "items" in entry
+          ? entry.items.flatMap((item) => (item.type === "slot" ? [item.id] : []))
+          : []
+    );
+    expect(slots).toEqual(["language", "autostart", "welcome"]);
+  });
+
+  it("opens Advanced with Context and keeps only compact tool data under Save tokens", () => {
+    const cards = findSettingsSchema("advanced")!.cards.map((entry) =>
+      "id" in entry ? entry.id : "slot" in entry ? `slot:${entry.slot}` : entry.bare
+    );
+    expect(cards).toEqual([
+      "context",
+      "connection",
+      "save-tokens",
+      "slot:projectIndex",
+      "slot:developers",
+      "slot:about",
+      "slot:reset"
+    ]);
+    expect(keys("advanced")).toEqual(
+      expect.arrayContaining(["maxContextTokens", "toonOutput", "toonDelimiter"])
+    );
+    expect(keys("advanced")).not.toContain("cavemanLevel");
+    expect(keys("advanced")).not.toContain("semanticMemoryEnabled");
+  });
+
+  it("puts the maps lookup and bundled browser on Web & browser", () => {
+    const ids = findSettingsSchema("webSearch")!.cards.map((entry) =>
+      "id" in entry ? entry.id : ""
+    );
+    expect(ids).toEqual(["web-search", "reading-pages", "browser-pane", "maps"]);
+  });
+});
+
 describe("settings-categories", () => {
   it("matches the Swift category order", () => {
     expect(SETTINGS_NAV.map((entry) => entry.label)).toEqual([
+      "General",
       "Providers",
       "Personalization",
-      "Skills",
-      "Connectors",
-      "Memory & search",
-      "Context",
       "Appearance",
       "Chats & attachments",
+      "Skills",
+      "Connectors",
       "Active tools",
-      "Web search",
+      "Memory & search",
+      "Web & browser",
       "Shell & security",
       "Voice",
       "Language servers",
       "Import data",
       "Backup",
       "iOS Companion",
-      "Privacy",
       "Keyboard",
       "Advanced"
     ]);
@@ -195,8 +241,13 @@ describe("settings-categories", () => {
     const advanced = SETTINGS_NAV.find((entry) => entry.id === "advanced")!;
     expect(settingsCategoryMatches(advanced, "toon")).toBe(true);
     expect(settingsCategoryMatches(advanced, "ADV")).toBe(true);
+    expect(settingsCategoryMatches(advanced, "context window")).toBe(true);
     expect(settingsCategoryMatches(advanced, "zip")).toBe(false);
+    expect(settingsCategoryMatches(advanced, "caveman")).toBe(false);
     const backup = SETTINGS_NAV.find((entry) => entry.id === "backup")!;
     expect(settingsCategoryMatches(backup, "restore")).toBe(true);
+    expect(settingsCategoryMatches(backup, "settings file")).toBe(true);
+    const general = SETTINGS_NAV.find((entry) => entry.id === "general")!;
+    expect(settingsCategoryMatches(general, "login")).toBe(true);
   });
 });

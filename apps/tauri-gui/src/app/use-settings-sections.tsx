@@ -1,6 +1,6 @@
 /**
  * IPC-backed settings sections shared by the app and project pages of Settings:
- * backup + project index, DocSync, language servers, allowlist, permission rules, project
+ * backup (with the settings file) + project index, DocSync, language servers, allowlist, permission rules, project
  * hooks and skill-hook approvals. Pane assembly lives in
  * `use-settings-surface.tsx` (app-wide) and `use-customize-surface.tsx`
  * (per project).
@@ -22,6 +22,7 @@ import { LanguageServersSettings } from "../features/settings/LanguageServersSet
 import { AllowedCommandsSettings } from "../features/settings/AllowedCommandsSettings.js";
 import { PermissionRulesSettings } from "../features/settings/PermissionRulesSettings.js";
 import { ProjectIndexSettings } from "../features/settings/ProjectIndexSettings.js";
+import { SettingsFileSettings } from "../features/settings/SettingsFileSettings.js";
 import { ShareSetupSettings } from "../features/settings/ShareSetupSettings.js";
 import { shareSetupActions } from "./share-setup-actions.js";
 import {
@@ -41,6 +42,7 @@ export interface SettingsSectionsInput {
 
 export interface SettingsSections {
   backupSection: JSX.Element;
+  projectIndexSection: JSX.Element;
   docSyncSection: JSX.Element;
   sandboxStatusSection: JSX.Element;
   languageServersSection: JSX.Element;
@@ -96,13 +98,14 @@ function backupActions(
   };
 }
 
-export function useSettingsSections({
+/** Backup › local backup, then Share setup and the settings file under it. */
+function useBackupSection({
   theme,
   commands,
   chatStore,
   platform
-}: SettingsSectionsInput): SettingsSections {
-  const backupSection = useMemo(
+}: SettingsSectionsInput): JSX.Element {
+  return useMemo(
     () => (
       <>
         <BackupSettings
@@ -114,7 +117,13 @@ export function useSettingsSections({
                 mode={theme}
                 actions={shareSetupActions(chatStore, commands.view.stream.connectionId)}
               />
-              <ProjectIndexSettings mode={theme} rebuild={() => rebuildProjectIndex(chatStore)} />
+              <SettingsFileSettings
+                mode={theme}
+                actions={{
+                  load: commands.loadSettings,
+                  importSettings: commands.importSettings
+                }}
+              />
             </>
           }
           actions={
@@ -123,7 +132,28 @@ export function useSettingsSections({
         />
       </>
     ),
-    [theme, chatStore, commands.view.stream.connectionId, platform]
+    [
+      theme,
+      chatStore,
+      commands.view.stream.connectionId,
+      commands.loadSettings,
+      commands.importSettings,
+      platform
+    ]
+  );
+}
+
+export function useSettingsSections({
+  theme,
+  commands,
+  chatStore,
+  platform
+}: SettingsSectionsInput): SettingsSections {
+  const backupSection = useBackupSection({ theme, commands, chatStore, platform });
+
+  const projectIndexSection = useMemo(
+    () => <ProjectIndexSettings mode={theme} rebuild={() => rebuildProjectIndex(chatStore)} />,
+    [theme, chatStore]
   );
 
   const docSyncSection = useMemo(
@@ -228,6 +258,7 @@ export function useSettingsSections({
 
   return {
     backupSection,
+    projectIndexSection,
     docSyncSection,
     sandboxStatusSection,
     languageServersSection,

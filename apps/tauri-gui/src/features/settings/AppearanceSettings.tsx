@@ -1,8 +1,8 @@
 /**
  * Appearance controls shared by the shell and runtime settings. The layout
  * mirrors Swift `SettingsView+VoiceAppearance.swift`: theme, chat typography,
- * UI language, token visibility, reveal mode, tool detail, the desk pet and
- * the online place lookup live in one card; desktop-only sections (`children`) follow it.
+ * token visibility, reveal mode, tool detail and the desk pet live in one card;
+ * desktop-only sections (`children`) follow it.
  */
 
 import type { JSX, ReactNode } from "react";
@@ -11,7 +11,7 @@ import type { ThemePreference } from "../../application/app-shell-store.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { ChoiceGroup, type ChoiceOption } from "../../ui/primitives/ChoiceGroup.js";
 import { SettingsPaneCard } from "../../ui/primitives/SettingsPaneCard.js";
-import { SettingsPickerRow, SettingsToggleRow, SettingsStepperRow } from "./settings-controls.js";
+import { SettingsToggleRow, SettingsStepperRow } from "./settings-controls.js";
 import type { GenericSettingsActions } from "./GenericSettingsSection.js";
 import {
   DEFAULT_CHAT_FONT_SIZE,
@@ -22,15 +22,7 @@ import {
   type ToolDensity
 } from "../chat/chat-appearance-prefs.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
-import { launchUiLanguageChoice, uiText } from "../../i18n/ui-text.js";
-import {
-  SHIPPED_UI_LOCALES,
-  readUiLanguageChoice,
-  uiLanguageEndonym,
-  writeUiLanguageChoice,
-  type UiLanguageChoice
-} from "../../i18n/ui-locales.js";
-import type { PopupMenuOption } from "../../ui/primitives/PopupMenuButton.js";
+import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 
 export interface AppearanceSettingsProps {
@@ -49,7 +41,6 @@ interface AppearanceValues {
   chatStreamRevealMode: StreamRevealMode;
   chatToolDensity: ToolDensity;
   companionPetEnabled: boolean;
-  mapLookupOnline: boolean;
 }
 
 const OPTIONS: ReadonlyArray<ChoiceOption<ThemePreference>> = [
@@ -69,19 +60,12 @@ const DENSITY_OPTIONS: ReadonlyArray<ChoiceOption<ToolDensity>> = [
   { id: "detailed", label: uiText("settings.appearance.detailed") }
 ];
 
-// Each language in its own name, so it is findable from any UI language.
-const LANGUAGE_OPTIONS: ReadonlyArray<PopupMenuOption<UiLanguageChoice>> = [
-  { value: "system", label: uiText("settings.appearance.languageSystem") },
-  ...SHIPPED_UI_LOCALES.map((locale) => ({ value: locale, label: uiLanguageEndonym(locale) }))
-];
-
 const DEFAULT_VALUES: AppearanceValues = {
   chatFontSize: DEFAULT_CHAT_FONT_SIZE,
   showTokenCounts: true,
   chatStreamRevealMode: "smooth",
   chatToolDensity: "standard",
-  companionPetEnabled: false,
-  mapLookupOnline: true
+  companionPetEnabled: false
 };
 
 function loadedValues(settings: Record<string, unknown>): Partial<AppearanceValues> {
@@ -102,8 +86,7 @@ function localPrefValues(): Omit<AppearanceValues, "showTokenCounts"> {
     chatFontSize: prefs.chatFontSize,
     chatStreamRevealMode: prefs.chatStreamRevealMode,
     chatToolDensity: prefs.chatToolDensity,
-    companionPetEnabled: prefs.companionPetEnabled,
-    mapLookupOnline: prefs.mapLookupOnline
+    companionPetEnabled: prefs.companionPetEnabled
   };
 }
 
@@ -118,7 +101,6 @@ export function AppearanceSettings({
     ...DEFAULT_VALUES,
     ...localPrefValues()
   }));
-  const [language, setLanguage] = useState<UiLanguageChoice>(() => readUiLanguageChoice());
   const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = settingsActions?.load;
@@ -156,20 +138,15 @@ export function AppearanceSettings({
     commit({ themeId: preference });
   };
 
-  const setLocalToggle = (key: "companionPetEnabled" | "mapLookupOnline", on: boolean): void => {
-    patchChatAppearancePrefs({ [key]: on });
-    setValues((current) => ({ ...current, [key]: on }));
-    commit({ [key]: on });
+  const setPet = (on: boolean): void => {
+    patchChatAppearancePrefs({ companionPetEnabled: on });
+    setValues((current) => ({ ...current, companionPetEnabled: on }));
+    commit({ companionPetEnabled: on });
   };
 
   const setFontSize = (fontSize: number): void => {
     const prefs = patchChatAppearancePrefs({ chatFontSize: fontSize });
     setValues((current) => ({ ...current, chatFontSize: prefs.chatFontSize }));
-  };
-
-  const selectLanguage = (choice: UiLanguageChoice): void => {
-    writeUiLanguageChoice(choice);
-    setLanguage(choice);
   };
 
   const setDensity = (density: ToolDensity): void => {
@@ -186,18 +163,6 @@ export function AppearanceSettings({
           options={OPTIONS}
           selected={themePreference}
           onSelect={selectTheme}
-        />
-        <SettingsPickerRow
-          mode={mode}
-          label={uiText("settings.appearance.language")}
-          detail={
-            language === launchUiLanguageChoice
-              ? undefined
-              : uiText("settings.appearance.languageRestart")
-          }
-          value={language}
-          options={LANGUAGE_OPTIONS}
-          onChange={selectLanguage}
         />
         <SettingsStepperRow
           mode={mode}
@@ -241,14 +206,7 @@ export function AppearanceSettings({
           label={uiText("settings.appearance.pet")}
           detail={uiText("settings.appearance.petDetail")}
           checked={values.companionPetEnabled}
-          onChange={(on) => setLocalToggle("companionPetEnabled", on)}
-        />
-        <SettingsToggleRow
-          mode={mode}
-          label={uiText("settings.appearance.mapLookup")}
-          detail={uiText("settings.appearance.mapLookupDetail")}
-          checked={values.mapLookupOnline}
-          onChange={(on) => setLocalToggle("mapLookupOnline", on)}
+          onChange={setPet}
         />
         {error ? (
           <InlineError mode={mode} size="body">

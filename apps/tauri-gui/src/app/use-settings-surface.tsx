@@ -12,7 +12,6 @@ import type { AppCommands } from "./use-app-commands.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { ClientCapabilities } from "../domain/capabilities.js";
 import type { ShellInspectorMode, ThemePreference } from "../application/app-shell-store.js";
-import type { CustomizePaneId } from "../application/shell-modal.js";
 import type { SettingsSections } from "./use-settings-sections.js";
 import { availableSettingsCategories } from "../features/settings/settings-categories.js";
 import {
@@ -30,10 +29,12 @@ import { PersonalizationSettings } from "../features/personalization/Personaliza
 import { AppearanceSettings } from "../features/settings/AppearanceSettings.js";
 import { ShellSettings } from "../features/settings/ShellSettings.js";
 import { WelcomeReplayCard } from "../features/settings/WelcomeReplayCard.js";
-import { PrivacySettings } from "../features/settings/PrivacySettings.js";
 import { KeyboardSettings } from "../features/settings/KeyboardSettings.js";
 import { VoiceSettings } from "../features/settings/VoiceSettings.js";
 import { AutostartRow } from "../features/settings/AutostartRow.js";
+import { BundledBrowserRow } from "../features/settings/BundledBrowserRow.js";
+import { LanguageRow } from "../features/settings/LanguageRow.js";
+import { MapLookupRow } from "../features/settings/MapLookupRow.js";
 import { CompanionSettings } from "../features/settings/CompanionSettings.js";
 import {
   companionBridgeAvailable,
@@ -69,8 +70,6 @@ export interface SettingsSurfaceInput {
   /** The connected providers, so settings search can name them. */
   providerNames: ReadonlyArray<ProviderName>;
   onSelectCategory: (id: string) => void;
-  /** Opens Settings on a pane of the project group. */
-  onOpenProjectPane: (pane: CustomizePaneId) => void;
   /** Closes the window and replays the first-launch tour. */
   onShowWelcome: () => void;
   /** Push settings after a keyring write so the native layer injects secrets. */
@@ -172,7 +171,11 @@ export function useSettingsSurface(input: SettingsSurfaceInput): SettingsSurface
 
   const paneSections: Record<string, ReactNode> = {
     providers: input.providersPane,
-    context: schemaPane(deps, "context"),
+    general: schemaPane(deps, "general", {
+      language: <LanguageRow mode={theme} />,
+      autostart: <AutostartRow mode={theme} bridge={trayBridge} />,
+      welcome: <WelcomeReplayCard mode={theme} onShow={input.onShowWelcome} />
+    }),
     appearance: (
       <AppearanceSettings
         mode={theme}
@@ -193,11 +196,15 @@ export function useSettingsSurface(input: SettingsSurfaceInput): SettingsSurface
       defaultDesignSystem: (context) => (
         <DefaultDesignSystemRow mode={theme} onLoad={commands.loadDesignSystems} {...context} />
       ),
-      autostart: <AutostartRow mode={theme} bridge={trayBridge} />,
       officePack: sections.officePackSection
     }),
     activeTools: <ActiveToolsPane mode={theme} actions={settingsActions} />,
-    webSearch: schemaPane(deps, "webSearch"),
+    webSearch: schemaPane(deps, "webSearch", {
+      bundledBrowser: <BundledBrowserRow mode={theme} />,
+      mapLookup: ({ settings, update }) => (
+        <MapLookupRow mode={theme} settings={settings} onSave={update} />
+      )
+    }),
     shell: schemaPane(deps, "shell", {
       allowedCommands: sections.allowedCommandsSection,
       permissionRules: sections.permissionRulesSection
@@ -208,26 +215,10 @@ export function useSettingsSurface(input: SettingsSurfaceInput): SettingsSurface
     companion: (
       <CompanionSettings mode={theme} bridge={companionBridge} platform={capabilities.platform} />
     ),
-    privacy: (
-      <PrivacySettings
-        mode={theme}
-        platform={capabilities.platform}
-        onOpenProjectPane={input.onOpenProjectPane}
-      />
-    ),
     keyboard: <KeyboardSettings mode={theme} platform={capabilities.platform} />,
     advanced: schemaPane(deps, "advanced", {
-      welcome: <WelcomeReplayCard mode={theme} onShow={input.onShowWelcome} />,
-      settingsFile: (
-        <AdvancedSettingsExtras
-          mode={theme}
-          actions={{
-            load: commands.loadSettings,
-            importSettings: commands.importSettings,
-            reset: commands.resetSettings
-          }}
-        />
-      ),
+      projectIndex: sections.projectIndexSection,
+      reset: <AdvancedSettingsExtras mode={theme} actions={{ reset: commands.resetSettings }} />,
       developers: <LiveDeveloperDiagnostics mode={theme} />,
       about: (
         <>

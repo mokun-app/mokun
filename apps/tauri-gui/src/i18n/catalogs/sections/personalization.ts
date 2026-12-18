@@ -76,10 +76,6 @@ const en = {
     codeFirst: { label: "+ Code first", line: "Show code before explaining it." },
     askFirst: { label: "+ Ask first", line: "Ask before big refactors." }
   },
-  memory: {
-    label: "Remember things from chats",
-    detail: "Mokun keeps short notes it can reuse. You can see and delete every one in {{where}}."
-  },
   privacy: "Stored on {{device}}. With a cloud model it is sent along with your messages.",
   unsupported: "This version of the Mokun runtime does not support personalization yet.",
   loadFailed: "Your settings could not be loaded.",
@@ -158,11 +154,6 @@ export const personalization: SectionCatalogs<typeof en> = {
       skipPreamble: { label: "+ Ohne Vorrede", line: "Komm ohne Vorrede zum Punkt." },
       codeFirst: { label: "+ Erst Code", line: "Zeig Code, bevor du ihn erklärst." },
       askFirst: { label: "+ Erst fragen", line: "Frag nach, bevor du groß umbaust." }
-    },
-    memory: {
-      label: "Erinnerungen aus Chats behalten",
-      detail:
-        "Mokun hält kurze Notizen fest, die es wiederverwenden kann. Du siehst und löschst jede einzelne unter {{where}}."
     },
     privacy:
       "Gespeichert auf {{device}}. Mit einem Cloud-Modell wird es zusammen mit deinen Nachrichten gesendet.",
@@ -244,11 +235,6 @@ export const personalization: SectionCatalogs<typeof en> = {
         line: "Pregunta antes de hacer refactorizaciones grandes."
       }
     },
-    memory: {
-      label: "Recordar cosas de los chats",
-      detail:
-        "Mokun guarda notas breves que puede reutilizar. Puedes ver y borrar cada una en {{where}}."
-    },
     privacy: "Se guarda en {{device}}. Con un modelo en la nube se envía junto con tus mensajes.",
     unsupported: "Esta versión del runtime de Mokun todavía no admite la personalización.",
     loadFailed: "No se pudieron cargar tus ajustes.",
@@ -326,11 +312,6 @@ export const personalization: SectionCatalogs<typeof en> = {
       codeFirst: { label: "+ Code d’abord", line: "Montrez le code avant de l’expliquer." },
       askFirst: { label: "+ Demander d’abord", line: "Demandez avant les gros remaniements." }
     },
-    memory: {
-      label: "Retenir des éléments des chats",
-      detail:
-        "Mokun garde de courtes notes qu’il peut réutiliser. Vous pouvez voir et supprimer chacune dans {{where}}."
-    },
     privacy:
       "Enregistré sur {{device}}. Avec un modèle dans le cloud, il est envoyé avec vos messages.",
     unsupported: "Cette version du runtime Mokun ne gère pas encore la personnalisation.",
@@ -405,10 +386,6 @@ export const personalization: SectionCatalogs<typeof en> = {
       skipPreamble: { label: "+ 不要铺垫", line: "不要铺垫，直接说重点。" },
       codeFirst: { label: "+ 先给代码", line: "先给代码再解释。" },
       askFirst: { label: "+ 先问我", line: "大幅重构前先问我。" }
-    },
-    memory: {
-      label: "记住聊天中的内容",
-      detail: "Mokun 会保存可以重复使用的简短笔记。你可以在 {{where}} 中查看并删除每一条。"
     },
     privacy: "保存在{{device}}上。使用云端模型时，会随你的消息一起发送。",
     unsupported: "这个版本的 Mokun 运行时还不支持个性化。",
@@ -485,10 +462,6 @@ export const personalization: SectionCatalogs<typeof en> = {
       skipPreamble: { label: "+ 前置きなし", line: "前置きは省いてください。" },
       codeFirst: { label: "+ コード優先", line: "説明の前にコードを見せてください。" },
       askFirst: { label: "+ 先に確認", line: "大きなリファクタリングの前に確認してください。" }
-    },
-    memory: {
-      label: "チャットの内容を覚える",
-      detail: "Mokun は再利用できる短いメモを保存します。{{where}}ですべて確認・削除できます。"
     },
     privacy:
       "{{device}}に保存されます。クラウドのモデルを使う場合は、メッセージと一緒に送信されます。",

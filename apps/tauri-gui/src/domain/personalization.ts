@@ -10,7 +10,9 @@ import { isRecord } from "./is-record.js";
 
 export const ANSWER_LENGTHS = ["brief", "balanced", "thorough"] as const;
 export const ANSWER_TONES = ["playful", "warm", "neutral"] as const;
+export const TERSE_LEVELS = ["off", "lite", "full", "ultra"] as const;
 export type AnswerLength = (typeof ANSWER_LENGTHS)[number];
+export type TerseLevel = (typeof TERSE_LEVELS)[number];
 export type AnswerTone = (typeof ANSWER_TONES)[number];
 
 /** @provenance contract — the runtime caps both free-text fields at this many UTF-16 units. */
@@ -32,8 +34,8 @@ export interface Personalization {
   preferredName: string;
   aboutUser: string;
   responseInstructions: string;
-  /** The existing Mokun Chat memory opt-in (`chatSpaceMemoryEnabled`). */
-  memory: boolean;
+  /** How tersely answers are worded (`cavemanLevel`); null while the runtime has not said. */
+  terse: TerseLevel | null;
 }
 
 export type PersonalizationPatch = Partial<Personalization>;
@@ -57,11 +59,11 @@ export function readPersonalization(settings: unknown): Personalization {
     aboutUser: typeof record.aboutUser === "string" ? record.aboutUser : "",
     responseInstructions:
       typeof record.responseInstructions === "string" ? record.responseInstructions : "",
-    memory: record.chatSpaceMemoryEnabled === true
+    terse: oneOf(TERSE_LEVELS, record.cavemanLevel)
   };
 }
 
-/** The runtime fields this feature added; `memory` is an older setting and not one of them. */
+/** The runtime fields this feature added; `terse` is an older setting and not one of them. */
 const ANSWER_KEYS = {
   length: "answerLength",
   tone: "answerTone",
@@ -72,7 +74,7 @@ const ANSWER_KEYS = {
   aboutUser: "aboutUser",
   responseInstructions: "responseInstructions"
 } as const;
-const WIRE_KEYS = { ...ANSWER_KEYS, memory: "chatSpaceMemoryEnabled" } as const;
+const WIRE_KEYS = { ...ANSWER_KEYS, terse: "cavemanLevel" } as const;
 
 /** The settings record with `patch` folded in; unrelated keys ride along untouched. */
 export function applyPersonalization(

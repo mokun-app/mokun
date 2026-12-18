@@ -50,6 +50,31 @@ const projectRow = (
 
 export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
   row(
+    "general.language",
+    "general",
+    uiText("settings.searchRows.appearance.language.title"),
+    uiText("settings.searchRows.appearance.language.subtitle")
+  ),
+  row(
+    "general.notifications",
+    "general",
+    uiText("settings.searchRows.chats.notifications.title"),
+    uiText("settings.searchRows.chats.notifications.subtitle")
+  ),
+  row(
+    "general.loginItem",
+    "general",
+    uiText("settings.schema.chats.loginItem"),
+    uiText("settings.schema.chats.loginItemDetail")
+  ),
+  row(
+    "general.welcome",
+    "general",
+    uiText("settings.welcome.replay"),
+    uiText("settings.welcome.onboarding")
+  ),
+
+  row(
     "providers.keys",
     "providers",
     uiText("settings.searchRows.providers.keys.title"),
@@ -120,22 +145,36 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
   ),
 
   row(
+    "personalization.terse",
+    "personalization",
+    uiText("settings.searchRows.adv.caveman.title"),
+    uiText("settings.searchRows.adv.caveman.subtitle")
+  ),
+
+  row(
     "context.tokens",
-    "context",
+    "advanced",
     uiText("settings.searchRows.context.tokens.title"),
     uiText("settings.searchRows.context.tokens.subtitle")
   ),
   row(
     "context.auto",
-    "context",
+    "advanced",
     uiText("settings.searchRows.context.auto.title"),
     uiText("settings.searchRows.context.auto.subtitle")
   ),
   row(
     "context.buffer",
-    "context",
+    "advanced",
     uiText("settings.searchRows.context.buffer.title"),
     uiText("settings.searchRows.context.buffer.subtitle")
+  ),
+
+  row(
+    "memory.onDevice",
+    "memory",
+    uiText("settings.searchRows.adv.onDeviceModels.title"),
+    uiText("settings.searchRows.adv.onDeviceModels.subtitle")
   ),
 
   row(
@@ -143,12 +182,6 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     "appearance",
     uiText("settings.searchRows.appearance.theme.title"),
     uiText("settings.searchRows.appearance.theme.subtitle")
-  ),
-  row(
-    "appearance.language",
-    "appearance",
-    uiText("settings.searchRows.appearance.language.title"),
-    uiText("settings.searchRows.appearance.language.subtitle")
   ),
   row("appearance.font", "appearance", uiText("settings.searchRows.appearance.font.title")),
   row(
@@ -175,12 +208,6 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     uiText("settings.searchRows.appearance.pet.subtitle")
   ),
   row(
-    "appearance.mapLookup",
-    "appearance",
-    uiText("settings.searchRows.appearance.mapLookup.title"),
-    uiText("settings.searchRows.appearance.mapLookup.subtitle")
-  ),
-  row(
     "appearance.inspector",
     "appearance",
     uiText("settings.searchRows.appearance.inspector.title"),
@@ -194,18 +221,6 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     uiText("settings.searchRows.chats.folder.subtitle")
   ),
   row("chats.imageSize", "chats", uiText("settings.searchRows.chats.imageSize.title")),
-  row(
-    "chats.notifications",
-    "chats",
-    uiText("settings.searchRows.chats.notifications.title"),
-    uiText("settings.searchRows.chats.notifications.subtitle")
-  ),
-  row(
-    "chats.loginItem",
-    "chats",
-    uiText("settings.schema.chats.loginItem"),
-    uiText("settings.schema.chats.loginItemDetail")
-  ),
   row(
     "chats.designEverywhere",
     "chats",
@@ -237,7 +252,20 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     "web.fetch",
     "webSearch",
     uiText("settings.searchRows.web.fetch.title"),
+
     uiText("settings.searchRows.web.fetch.subtitle")
+  ),
+  row(
+    "web.maps",
+    "webSearch",
+    uiText("settings.searchRows.appearance.mapLookup.title"),
+    uiText("settings.searchRows.appearance.mapLookup.subtitle")
+  ),
+  row(
+    "web.bundledBrowser",
+    "webSearch",
+    uiText("settings.searchRows.web.bundledBrowser.title"),
+    uiText("settings.searchRows.web.bundledBrowser.subtitle")
   ),
 
   row(
@@ -279,12 +307,17 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     uiText("settings.searchRows.backup.import.title"),
     uiText("settings.searchRows.backup.import.subtitle")
   ),
-
   row(
-    "backup.rebuildIndex",
+    "backup.settingsExport",
     "backup",
-    uiText("settings.projectIndex.rebuild"),
-    uiText("settings.searchRows.backup.rebuildIndex.subtitle")
+    uiText("settings.searchRows.adv.export.title"),
+    uiText("settings.searchRows.adv.settingsFile")
+  ),
+  row(
+    "backup.settingsImport",
+    "backup",
+    uiText("settings.searchRows.adv.import.title"),
+    uiText("settings.searchRows.adv.settingsFile")
   ),
 
   row(
@@ -294,25 +327,6 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     uiText("settings.searchRows.companion.enable.subtitle")
   ),
   row("companion.port", "companion", uiText("settings.searchRows.companion.port.title")),
-
-  row(
-    "privacy.local",
-    "privacy",
-    uiText("settings.searchRows.privacy.local.title"),
-    uiText("settings.searchRows.privacy.local.subtitle")
-  ),
-  row(
-    "privacy.telemetry",
-    "privacy",
-    uiText("settings.searchRows.privacy.telemetry.title"),
-    uiText("settings.searchRows.privacy.telemetry.subtitle")
-  ),
-  row(
-    "privacy.appManagement",
-    "privacy",
-    uiText("settings.searchRows.privacy.appManagement.title"),
-    uiText("settings.searchRows.privacy.appManagement.subtitle")
-  ),
 
   row(
     "keyboard.shortcuts",
@@ -342,41 +356,18 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     uiText("settings.searchRows.adv.retries.subtitle")
   ),
   row(
-    "adv.onDeviceModels",
-    "advanced",
-    uiText("settings.searchRows.adv.onDeviceModels.title"),
-    uiText("settings.searchRows.adv.onDeviceModels.subtitle")
-  ),
-  row(
-    "adv.caveman",
-    "advanced",
-    uiText("settings.searchRows.adv.caveman.title"),
-    uiText("settings.searchRows.adv.caveman.subtitle")
-  ),
-  row(
     "adv.toon",
     "advanced",
     uiText("settings.searchRows.adv.toon.title"),
     uiText("settings.searchRows.adv.toon.subtitle")
   ),
   row(
-    "adv.export",
+    "adv.rebuildIndex",
     "advanced",
-    uiText("settings.searchRows.adv.export.title"),
-    uiText("settings.searchRows.adv.settingsFile")
+    uiText("settings.projectIndex.rebuild"),
+    uiText("settings.searchRows.backup.rebuildIndex.subtitle")
   ),
-  row(
-    "adv.import",
-    "advanced",
-    uiText("settings.searchRows.adv.import.title"),
-    uiText("settings.searchRows.adv.settingsFile")
-  ),
-  row(
-    "adv.welcome",
-    "advanced",
-    uiText("settings.welcome.replay"),
-    uiText("settings.welcome.onboarding")
-  ),
+
   row("adv.reset", "advanced", uiText("settings.searchRows.adv.reset.title")),
   row("adv.licenses", "advanced", uiText("licenses.row"), uiText("licenses.detail")),
   row(

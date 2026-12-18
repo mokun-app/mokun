@@ -173,7 +173,6 @@ export function useAppDialogs(input: AppDialogsInput) {
     providersPane: providersPaneNode(utilityInput),
     providerNames: providerNamesOf(view.stream.connectedProviders),
     onSelectCategory: setSettingsCategory,
-    onOpenProjectPane: presentCustomize,
     onShowWelcome: () => {
       dismissModal();
       requestOnboarding();

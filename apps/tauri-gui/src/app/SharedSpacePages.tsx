@@ -14,6 +14,7 @@ import {
   ProjectPaneBody,
   type ProjectPaneContent
 } from "../features/settings/SettingsProjectGroup.js";
+import type { GenericSettingsActions } from "../features/settings/GenericSettingsSection.js";
 import { findSettingsNavEntry } from "../features/settings/settings-categories.js";
 import { SETTINGS_PAGE_MAX_WIDTH } from "../features/settings/settings-metrics.js";
 import { SHELL_MODAL_METRICS } from "../application/derived/shell-modal-metrics.js";
@@ -21,6 +22,7 @@ import { uiText } from "../i18n/ui-text.js";
 import { PageSkeleton } from "../ui/primitives/PageSkeleton.js";
 import { paletteFor, roleStyle, type ThemeMode } from "../ui/theme/tokens.js";
 import { DataImportPage } from "./DataImportPage.js";
+import { OnDeviceModelsSection } from "./OnDeviceModelsSection.js";
 import { PageNote } from "./PageNote.js";
 import { useProjectPanes, type PaneScope, type ProjectPaneEnv } from "./use-project-panes.js";
 
@@ -56,11 +58,26 @@ export interface SharedSpaceInput {
   onOpenProjectMemory: (() => void) | null;
   /** Switches the window to the Chat tab, with Settings still open. */
   onOpenChatTab: () => void;
+  /** Reads and writes the app-wide settings the Memory & search page opens with. */
+  settingsActions: GenericSettingsActions;
   /** The runtime connection is up: right after a tab switch it is not, and the panes would load into the gap. */
   connected: boolean;
 }
 
 function SharedSpacePage(props: SharedSpaceInput & { page: SharedSpacePageId }): JSX.Element {
+  // The on-device models are app-wide, so they open the page on every tab and in every state.
+  if (props.page === "memory") {
+    return (
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        <OnDeviceModelsSection mode={props.mode} actions={props.settingsActions} />
+        <SharedSpaceContent {...props} />
+      </div>
+    );
+  }
+  return <SharedSpaceContent {...props} />;
+}
+
+function SharedSpaceContent(props: SharedSpaceInput & { page: SharedSpacePageId }): JSX.Element {
   if (props.page === "memory" && props.surface === "code") {
     return (
       <PageNote

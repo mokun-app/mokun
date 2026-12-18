@@ -34,7 +34,6 @@
   "apps/tauri-gui/src/features/inspector/use-explorer-ops.ts#useExplorerOps": 238,
   "apps/tauri-gui/src/features/mcp/McpView.tsx#McpView": 351,
   "apps/tauri-gui/src/features/sessions/SessionList.tsx#SessionListView": 180,
-  "apps/tauri-gui/src/features/settings/AppearanceSettings.tsx#AppearanceSettings": 153,
   "apps/tauri-gui/src/features/settings/CompanionSettings.tsx#CompanionSettings": 194,
   "apps/tauri-gui/src/features/settings/GenericSettingsSection.tsx#GenericSettingsSection": 234,
   "apps/tauri-gui/src/features/settings/KnowledgeIndexView.tsx#SourceRow": 164,

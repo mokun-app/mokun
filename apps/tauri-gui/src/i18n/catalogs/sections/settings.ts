@@ -71,7 +71,10 @@ const en = {
       alwaysBuiltin: "Always in the built-in browser",
       builtinWhenNeeded: "Built-in browser when needed",
       crawl4ai: "Crawl4AI when needed",
-      never: "Never run JavaScript"
+      never: "Never run JavaScript",
+      bundledBrowser: "Bundled browser",
+      bundledBrowserDetail:
+        "To read web pages, Mokun uses its own bundled browser — not your Chrome."
     },
     browserPane: {
       title: "Browser pane",
@@ -102,7 +105,7 @@ const en = {
     saveTokens: {
       title: "Save tokens",
       subtitle:
-        "Experimental. Both make conversations cheaper and faster on small context windows, at some cost to readability.",
+        "Experimental. Sends table-like tool results in a compact format: cheaper and faster on small context windows.",
       terse: "Terse answers",
       terseInfo: "Terse answers (caveman mode)",
       lite: "Lite",
@@ -120,6 +123,9 @@ const en = {
       comma: "Comma",
       tab: "Tab",
       pipe: "Pipe"
+    },
+    maps: {
+      title: "Maps"
     }
   },
   project: {
@@ -164,7 +170,7 @@ const en = {
       subtitle: "What commands the agent runs in this project may do on their own.",
       autoApprove: "Run every command without asking",
       autoApproveDetail:
-        "Convenient for trusted projects, but the agent can then run anything — including deleting files. Leave off to approve commands, or allow safe ones under All projects.",
+        "Convenient for trusted projects, but the agent can then run anything — including deleting files. Leave off to approve commands, or allow safe ones in Settings › Shell & security.",
       sandbox: "Sandbox",
       whenAvailable: "When available",
       network: "Allow internet access",
@@ -236,17 +242,13 @@ const en = {
       label: "Providers",
       description: "Accounts, API keys and the models the composer offers."
     },
-    context: {
-      label: "Context",
-      description: "How much of a conversation the model can see at once."
-    },
     appearance: {
       label: "Appearance",
       description: "How chats look and how answers appear."
     },
     chats: {
       label: "Chats & attachments",
-      description: "Where chats are kept, what a message may carry, and when Mokun tells you."
+      description: "Where chats are kept and what a message may carry."
     },
     activeTools: {
       label: "Active tools",
@@ -254,8 +256,8 @@ const en = {
         "The tools every chat sends to the model. One you turn off stays reachable: Mokun loads it when a chat needs it."
     },
     webSearch: {
-      label: "Web search",
-      description: "How Mokun searches and reads the web when a question needs current information."
+      label: "Web & browser",
+      description: "How Mokun searches and reads the web, and the browser pane."
     },
     shell: {
       label: "Shell & security",
@@ -282,10 +284,6 @@ const en = {
       label: "iOS Companion",
       description: "Let the Mokun iPhone app connect to {{device}} over your local network."
     },
-    privacy: {
-      label: "Privacy",
-      description: "What stays on your machine."
-    },
     keyboard: {
       label: "Keyboard",
       description: "Default shortcuts. Remapping is not available in the desktop app yet."
@@ -297,7 +295,7 @@ const en = {
     },
     advanced: {
       label: "Advanced",
-      description: "Connection, on-device models, token savings and the settings file."
+      description: "Context window, connection, token savings and repairs."
     },
     skills: {
       label: "Skills",
@@ -313,6 +311,10 @@ const en = {
       label: "Memory & search",
       description:
         "What Mokun remembers across your general chats and which documents it can search. Each project keeps its own."
+    },
+    general: {
+      label: "General",
+      description: "Language, notifications and what happens when Mokun starts."
     }
   },
   searchRows: {
@@ -414,7 +416,11 @@ const en = {
         title: "Open pages",
         subtitle: "Reading pages with JavaScript"
       },
-      apiKey: { subtitle: "Exa, Brave" }
+      apiKey: { subtitle: "Exa, Brave" },
+      bundledBrowser: {
+        title: "Research browser",
+        subtitle: "Chrome / Playwright research browser"
+      }
     },
     shell: {
       allowlist: {
@@ -461,20 +467,6 @@ const en = {
       },
       port: {
         title: "Companion port"
-      }
-    },
-    privacy: {
-      local: {
-        title: "Local-first privacy",
-        subtitle: "Credential store, no cloud account"
-      },
-      telemetry: {
-        title: "Telemetry",
-        subtitle: "CodeGraph opted out"
-      },
-      appManagement: {
-        title: "Research browser",
-        subtitle: "Chrome / Playwright research browser"
       }
     },
     keyboard: {
@@ -651,7 +643,7 @@ const en = {
     addLabel: "Add allowed command",
     placeholder: "e.g. npm test, git status",
     alwaysNote:
-      "Choosing “Always allow” in an approval dialog adds the prefix here. A project can skip approvals entirely under This project."
+      "Choosing “Always allow” in an approval dialog adds the prefix here. A project can skip approvals entirely in its own Shell & security settings."
   },
   appearance: {
     title: "Appearance",
@@ -983,25 +975,6 @@ const en = {
       "Found in project or imported files. Only user or managed settings may grant, so these have no effect.",
     ignoredLabel: "Ignored allow rules"
   },
-  privacy: {
-    onDevice: "On this device",
-    localFirst: "Local-first",
-    localFirstDetail:
-      "Chats, memories and project files stay on {{device}}. Provider API keys are stored in {{store}}, not in project JSON.",
-    noAccount: "No Mokun cloud account required",
-    providersOnly: "Cloud LLM providers only receive what you send in that chat",
-    noReporting: "No usage reporting",
-    noReportingDetail:
-      "The code index (CodeGraph) runs with its usage reporting turned off. Token and progress numbers in the app are computed on this device and never sent anywhere.",
-    webPages: "Web pages",
-    browser: "Bundled browser",
-    browserDetail: "To read web pages, Mokun uses its own bundled browser — not your Chrome.",
-    perProject: "Per project",
-    perProjectSubtitle: "What Mokun remembers is decided per project.",
-    memory: "Memory",
-    memoryDetail: "Lasting facts and preferences across chats.",
-    memoryButton: "Memory for this project…"
-  },
   hooks: {
     noteUntrusted:
       "Not approved — these hooks do not run. Review the commands, then Save to approve them.",
@@ -1239,7 +1212,10 @@ export const settings: SectionCatalogs<typeof en> = {
         alwaysBuiltin: "Immer im integrierten Browser",
         builtinWhenNeeded: "Integrierter Browser bei Bedarf",
         crawl4ai: "Crawl4AI bei Bedarf",
-        never: "Nie JavaScript ausführen"
+        never: "Nie JavaScript ausführen",
+        bundledBrowser: "Mitgelieferter Browser",
+        bundledBrowserDetail:
+          "Zum Lesen von Webseiten nutzt Mokun einen eigenen mitgelieferten Browser – nicht dein Chrome."
       },
       browserPane: {
         title: "Browser-Bereich",
@@ -1271,7 +1247,7 @@ export const settings: SectionCatalogs<typeof en> = {
       saveTokens: {
         title: "Tokens sparen",
         subtitle:
-          "Experimentell. Beide machen Chats bei kleinen Kontextfenstern günstiger und schneller, auf Kosten der Lesbarkeit.",
+          "Experimentell. Sendet tabellenartige Tool-Ergebnisse in einem kompakten Format: günstiger und schneller bei kleinen Kontextfenstern.",
         terse: "Knappe Antworten",
         terseInfo: "Knappe Antworten (Höhlenmensch-Modus)",
         lite: "Leicht",
@@ -1289,6 +1265,9 @@ export const settings: SectionCatalogs<typeof en> = {
         comma: "Komma",
         tab: "Tab",
         pipe: "Senkrechter Strich"
+      },
+      maps: {
+        title: "Karten"
       }
     },
     project: {
@@ -1333,7 +1312,7 @@ export const settings: SectionCatalogs<typeof en> = {
         subtitle: "Was Befehle, die der Agent in diesem Projekt ausführt, von sich aus tun dürfen.",
         autoApprove: "Jeden Befehl ohne Nachfrage ausführen",
         autoApproveDetail:
-          "Praktisch für vertrauenswürdige Projekte, aber der Agent kann dann alles ausführen – auch Dateien löschen. Lass es aus, um Befehle freizugeben, oder erlaube sichere unter „Alle Projekte“.",
+          "Praktisch für vertrauenswürdige Projekte, aber der Agent kann dann alles ausführen – auch Dateien löschen. Lass es aus, um Befehle freizugeben, oder erlaube sichere in Einstellungen › Shell & Sicherheit.",
         sandbox: "Sandbox",
         whenAvailable: "Wenn verfügbar",
         network: "Internetzugriff erlauben",
@@ -1405,18 +1384,13 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "Anbieter",
         description: "Konten, API-Schlüssel und die Modelle, die das Eingabefeld anbietet."
       },
-      context: {
-        label: "Kontext",
-        description: "Wie viel von einem Chat das Modell auf einmal sehen kann."
-      },
       appearance: {
         label: "Erscheinungsbild",
         description: "Wie Chats aussehen und wie Antworten erscheinen."
       },
       chats: {
         label: "Chats & Anhänge",
-        description:
-          "Wo Chats liegen, was eine Nachricht mitbringen darf und wann Mokun dir Bescheid gibt."
+        description: "Wo Chats liegen und was eine Nachricht mitbringen darf."
       },
       activeTools: {
         label: "Aktive Tools",
@@ -1424,9 +1398,8 @@ export const settings: SectionCatalogs<typeof en> = {
           "Die Tools, die jeder Chat an das Modell schickt. Ein ausgeschaltetes Tool bleibt erreichbar: Mokun lädt es, wenn ein Chat es braucht."
       },
       webSearch: {
-        label: "Websuche",
-        description:
-          "Wie Mokun im Web sucht und liest, wenn eine Frage aktuelle Informationen braucht."
+        label: "Web & Browser",
+        description: "Wie Mokun im Web sucht und liest, und der Browser-Bereich."
       },
       shell: {
         label: "Shell & Sicherheit",
@@ -1454,10 +1427,6 @@ export const settings: SectionCatalogs<typeof en> = {
         description:
           "Lass die Mokun-App fürs iPhone über dein lokales Netzwerk mit {{device}} verbinden."
       },
-      privacy: {
-        label: "Datenschutz",
-        description: "Was auf deinem Gerät bleibt."
-      },
       keyboard: {
         label: "Tastatur",
         description: "Standard-Tastenkürzel. Neu belegen geht in der Desktop-App noch nicht."
@@ -1469,7 +1438,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       advanced: {
         label: "Erweitert",
-        description: "Verbindung, lokale Modelle, Token sparen und die Einstellungsdatei."
+        description: "Kontextfenster, Verbindung, Token sparen und Reparaturen."
       },
       skills: {
         label: "Skills",
@@ -1485,6 +1454,10 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "Erinnerungen & Suche",
         description:
           "Was sich Mokun über deine allgemeinen Chats hinweg merkt und welche Dokumente es durchsuchen kann. Jedes Projekt hat seine eigenen."
+      },
+      general: {
+        label: "Allgemein",
+        description: "Sprache, Mitteilungen und was beim Start von Mokun passiert."
       }
     },
     searchRows: {
@@ -1586,7 +1559,11 @@ export const settings: SectionCatalogs<typeof en> = {
           title: "Seiten öffnen",
           subtitle: "Seiten mit JavaScript lesen"
         },
-        apiKey: { subtitle: "Exa, Brave" }
+        apiKey: { subtitle: "Exa, Brave" },
+        bundledBrowser: {
+          title: "Recherche-Browser",
+          subtitle: "Recherche-Browser Chrome / Playwright"
+        }
       },
       shell: {
         allowlist: {
@@ -1633,20 +1610,6 @@ export const settings: SectionCatalogs<typeof en> = {
         },
         port: {
           title: "Port der Begleit-App"
-        }
-      },
-      privacy: {
-        local: {
-          title: "Datenschutz: lokal zuerst",
-          subtitle: "Anmeldedatenspeicher, kein Cloud-Konto"
-        },
-        telemetry: {
-          title: "Telemetrie",
-          subtitle: "CodeGraph: Telemetrie aus"
-        },
-        appManagement: {
-          title: "Recherche-Browser",
-          subtitle: "Recherche-Browser Chrome / Playwright"
         }
       },
       keyboard: {
@@ -1823,7 +1786,7 @@ export const settings: SectionCatalogs<typeof en> = {
       addLabel: "Erlaubten Befehl hinzufügen",
       placeholder: "z. B. npm test, git status",
       alwaysNote:
-        "Wählst du in einem Freigabedialog „Immer erlauben“, landet das Präfix hier. Ein Projekt kann Freigaben unter „Dieses Projekt“ ganz überspringen."
+        "Wählst du in einem Freigabedialog „Immer erlauben“, landet das Präfix hier. Ein Projekt kann Freigaben in seinen eigenen Einstellungen unter „Shell & Sicherheit“ ganz überspringen."
     },
     appearance: {
       title: "Erscheinungsbild",
@@ -2162,26 +2125,6 @@ export const settings: SectionCatalogs<typeof en> = {
         "In Projekt- oder importierten Dateien gefunden. Nur Benutzer- oder verwaltete Einstellungen dürfen Rechte gewähren, daher haben diese keine Wirkung.",
       ignoredLabel: "Ignorierte Erlauben-Regeln"
     },
-    privacy: {
-      onDevice: "Auf diesem Gerät",
-      localFirst: "Lokal zuerst",
-      localFirstDetail:
-        "Chats, Erinnerungen und Projektdateien bleiben auf {{device}}. API-Schlüssel der Anbieter liegen in „{{store}}“, nicht im Projekt-JSON.",
-      noAccount: "Kein Mokun-Cloud-Konto nötig",
-      providersOnly: "Cloud-LLM-Anbieter erhalten nur, was du in diesem Chat sendest",
-      noReporting: "Keine Nutzungsberichte",
-      noReportingDetail:
-        "Der Codeindex (CodeGraph) läuft mit abgeschalteten Nutzungsberichten. Token- und Fortschrittszahlen in der App werden auf diesem Gerät berechnet und nirgendwohin gesendet.",
-      webPages: "Webseiten",
-      browser: "Mitgelieferter Browser",
-      browserDetail:
-        "Zum Lesen von Webseiten nutzt Mokun einen eigenen mitgelieferten Browser – nicht dein Chrome.",
-      perProject: "Pro Projekt",
-      perProjectSubtitle: "Was Mokun sich merkt, wird pro Projekt festgelegt.",
-      memory: "Erinnerungen",
-      memoryDetail: "Dauerhafte Fakten und Vorlieben über Chats hinweg.",
-      memoryButton: "Erinnerungen für dieses Projekt…"
-    },
     hooks: {
       noteUntrusted:
         "Nicht freigegeben – diese Hooks laufen nicht. Prüfe die Befehle und gib sie dann mit „Speichern“ frei.",
@@ -2421,7 +2364,10 @@ export const settings: SectionCatalogs<typeof en> = {
         alwaysBuiltin: "Siempre en el navegador integrado",
         builtinWhenNeeded: "Navegador integrado cuando haga falta",
         crawl4ai: "Crawl4AI cuando haga falta",
-        never: "No ejecutar nunca JavaScript"
+        never: "No ejecutar nunca JavaScript",
+        bundledBrowser: "Navegador incluido",
+        bundledBrowserDetail:
+          "Para leer páginas web, Mokun usa su propio navegador incluido, no el Chrome que tienes instalado."
       },
       browserPane: {
         title: "Panel del navegador",
@@ -2453,7 +2399,7 @@ export const settings: SectionCatalogs<typeof en> = {
       saveTokens: {
         title: "Ahorrar tokens",
         subtitle:
-          "Experimental. Ambas abaratan y aceleran las conversaciones con ventanas de contexto pequeñas, a costa de algo de legibilidad.",
+          "Experimental. Envía los resultados de herramientas con forma de tabla en un formato compacto: más barato y rápido con ventanas de contexto pequeñas.",
         terse: "Respuestas escuetas",
         terseInfo: "Respuestas escuetas (modo cavernícola)",
         lite: "Ligero",
@@ -2471,6 +2417,9 @@ export const settings: SectionCatalogs<typeof en> = {
         comma: "Coma",
         tab: "Tabulador",
         pipe: "Barra vertical"
+      },
+      maps: {
+        title: "Mapas"
       }
     },
     project: {
@@ -2516,7 +2465,7 @@ export const settings: SectionCatalogs<typeof en> = {
           "Qué pueden hacer por su cuenta los comandos que el agente ejecuta en este proyecto.",
         autoApprove: "Ejecutar todos los comandos sin preguntar",
         autoApproveDetail:
-          "Práctico en proyectos de confianza, pero el agente podrá ejecutar cualquier cosa, incluso borrar archivos. Déjalo desactivado para aprobar comandos, o permite los seguros en «Todos los proyectos».",
+          "Práctico en proyectos de confianza, pero el agente podrá ejecutar cualquier cosa, incluso borrar archivos. Déjalo desactivado para aprobar comandos, o permite los seguros en Ajustes › Shell y seguridad.",
         sandbox: "Sandbox",
         whenAvailable: "Si está disponible",
         network: "Permitir acceso a internet",
@@ -2588,18 +2537,13 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "Proveedores",
         description: "Cuentas, claves de API y los modelos que ofrece el campo de mensaje."
       },
-      context: {
-        label: "Contexto",
-        description: "Cuánta conversación puede ver el modelo a la vez."
-      },
       appearance: {
         label: "Apariencia",
         description: "Cómo se ven los chats y cómo aparecen las respuestas."
       },
       chats: {
         label: "Chats y adjuntos",
-        description:
-          "Dónde se guardan los chats, qué puede llevar un mensaje y cuándo te avisa Mokun."
+        description: "Dónde se guardan los chats y qué puede llevar un mensaje."
       },
       activeTools: {
         label: "Herramientas activas",
@@ -2607,9 +2551,8 @@ export const settings: SectionCatalogs<typeof en> = {
           "Las herramientas que cada chat envía al modelo. Una que desactives sigue disponible: Mokun la carga cuando un chat la necesita."
       },
       webSearch: {
-        label: "Búsqueda web",
-        description:
-          "Cómo busca y lee Mokun en la web cuando una pregunta necesita información actual."
+        label: "Web y navegador",
+        description: "Cómo busca y lee Mokun en la web, y el panel del navegador."
       },
       shell: {
         label: "Shell y seguridad",
@@ -2639,10 +2582,6 @@ export const settings: SectionCatalogs<typeof en> = {
         description:
           "Permite que la app de Mokun para iPhone se conecte a {{device}} a través de tu red local."
       },
-      privacy: {
-        label: "Privacidad",
-        description: "Lo que se queda en tu equipo."
-      },
       keyboard: {
         label: "Teclado",
         description: "Atajos predeterminados. Aún no se pueden reasignar en la app de escritorio."
@@ -2654,7 +2593,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       advanced: {
         label: "Avanzado",
-        description: "Conexión, modelos en este equipo, ahorro de tokens y el archivo de ajustes."
+        description: "Ventana de contexto, conexión, ahorro de tokens y reparaciones."
       },
       skills: {
         label: "Skills",
@@ -2670,6 +2609,10 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "Memoria y búsqueda",
         description:
           "Lo que Mokun recuerda entre tus chats generales y qué documentos puede buscar. Cada proyecto tiene los suyos."
+      },
+      general: {
+        label: "General",
+        description: "Idioma, notificaciones y qué ocurre al iniciar Mokun."
       }
     },
     searchRows: {
@@ -2771,7 +2714,11 @@ export const settings: SectionCatalogs<typeof en> = {
           title: "Abrir páginas",
           subtitle: "Leer páginas con JavaScript"
         },
-        apiKey: { subtitle: "Exa, Brave" }
+        apiKey: { subtitle: "Exa, Brave" },
+        bundledBrowser: {
+          title: "Navegador de investigación",
+          subtitle: "Navegador de investigación Chrome / Playwright"
+        }
       },
       shell: {
         allowlist: {
@@ -2818,20 +2765,6 @@ export const settings: SectionCatalogs<typeof en> = {
         },
         port: {
           title: "Puerto de la app complementaria"
-        }
-      },
-      privacy: {
-        local: {
-          title: "Privacidad con prioridad local",
-          subtitle: "Almacén de credenciales, sin cuenta en la nube"
-        },
-        telemetry: {
-          title: "Telemetría",
-          subtitle: "CodeGraph desactivado"
-        },
-        appManagement: {
-          title: "Navegador de investigación",
-          subtitle: "Navegador de investigación Chrome / Playwright"
         }
       },
       keyboard: {
@@ -3009,7 +2942,7 @@ export const settings: SectionCatalogs<typeof en> = {
       addLabel: "Añadir comando permitido",
       placeholder: "p. ej., npm test, git status",
       alwaysNote:
-        "Elegir «Permitir siempre» en un diálogo de aprobación añade el prefijo aquí. Un proyecto puede omitir las aprobaciones por completo en «Este proyecto»."
+        "Elegir «Permitir siempre» en un diálogo de aprobación añade el prefijo aquí. Un proyecto puede omitir las aprobaciones por completo en sus propios ajustes de «Shell y seguridad»."
     },
     appearance: {
       title: "Apariencia",
@@ -3352,26 +3285,6 @@ export const settings: SectionCatalogs<typeof en> = {
         "Encontradas en archivos del proyecto o importados. Solo los ajustes de usuario o administrados pueden conceder permisos, así que estas no tienen efecto.",
       ignoredLabel: "Reglas de permiso ignoradas"
     },
-    privacy: {
-      onDevice: "En este dispositivo",
-      localFirst: "Prioridad local",
-      localFirstDetail:
-        "Mokun prioriza lo local. Los chats, la memoria y los archivos de proyecto se quedan en {{device}}. Las claves API de los proveedores se guardan en «{{store}}», no en el JSON del proyecto.",
-      noAccount: "No se necesita cuenta en la nube de Mokun",
-      providersOnly: "Los proveedores de LLM en la nube solo reciben lo que envías en ese chat",
-      noReporting: "Sin informes de uso",
-      noReportingDetail:
-        "El índice de código (CodeGraph) funciona con los informes de uso desactivados. Los números de tokens y de progreso de la app se calculan en este dispositivo y nunca se envían a ninguna parte.",
-      webPages: "Páginas web",
-      browser: "Navegador incluido",
-      browserDetail:
-        "Para leer páginas web, Mokun usa su propio navegador incluido, no el Chrome que tienes instalado.",
-      perProject: "Por proyecto",
-      perProjectSubtitle: "Lo que Mokun recuerda y aprende se decide por proyecto.",
-      memory: "Memoria",
-      memoryDetail: "Datos y preferencias duraderos entre chats.",
-      memoryButton: "Memoria de este proyecto…"
-    },
     hooks: {
       noteUntrusted:
         "Sin aprobar: estos hooks no se ejecutan. Revisa los comandos y pulsa Guardar para aprobarlos.",
@@ -3616,7 +3529,10 @@ export const settings: SectionCatalogs<typeof en> = {
         alwaysBuiltin: "Toujours dans le navigateur intégré",
         builtinWhenNeeded: "Navigateur intégré si nécessaire",
         crawl4ai: "Crawl4AI si nécessaire",
-        never: "Ne jamais exécuter JavaScript"
+        never: "Ne jamais exécuter JavaScript",
+        bundledBrowser: "Navigateur intégré",
+        bundledBrowserDetail:
+          "Pour lire des pages web, Mokun utilise son propre navigateur intégré — pas votre Chrome installé."
       },
       browserPane: {
         title: "Panneau du navigateur",
@@ -3648,7 +3564,7 @@ export const settings: SectionCatalogs<typeof en> = {
       saveTokens: {
         title: "Économiser des tokens",
         subtitle:
-          "Expérimental. Les deux rendent les conversations moins coûteuses et plus rapides sur de petites fenêtres de contexte, au prix d’une certaine lisibilité.",
+          "Expérimental. Envoie les résultats d’outils de type tableau dans un format compact : moins coûteux et plus rapide sur de petites fenêtres de contexte.",
         terse: "Réponses concises",
         terseInfo: "Réponses concises (mode homme des cavernes)",
         lite: "Léger",
@@ -3666,6 +3582,9 @@ export const settings: SectionCatalogs<typeof en> = {
         comma: "Virgule",
         tab: "Tabulation",
         pipe: "Barre verticale"
+      },
+      maps: {
+        title: "Cartes"
       }
     },
     project: {
@@ -3711,7 +3630,7 @@ export const settings: SectionCatalogs<typeof en> = {
           "Ce que les commandes lancées par l’agent dans ce projet peuvent faire d’elles-mêmes.",
         autoApprove: "Exécuter chaque commande sans demander",
         autoApproveDetail:
-          "Pratique pour les projets de confiance, mais l’agent peut alors tout exécuter — y compris supprimer des fichiers. Laissez désactivé pour approuver les commandes, ou autorisez les commandes sûres sous « Tous les projets ».",
+          "Pratique pour les projets de confiance, mais l’agent peut alors tout exécuter — y compris supprimer des fichiers. Laissez désactivé pour approuver les commandes, ou autorisez les commandes sûres dans Paramètres › Shell et sécurité.",
         sandbox: "Bac à sable",
         whenAvailable: "Si disponible",
         network: "Autoriser l’accès à Internet",
@@ -3783,18 +3702,13 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "Fournisseurs",
         description: "Comptes, clés d’API et modèles proposés dans le champ de saisie."
       },
-      context: {
-        label: "Contexte",
-        description: "La part d’une conversation que le modèle peut voir à la fois."
-      },
       appearance: {
         label: "Apparence",
         description: "L’apparence des chats et la façon dont les réponses s’affichent."
       },
       chats: {
         label: "Chats et pièces jointes",
-        description:
-          "Où sont conservés les chats, ce qu’un message peut contenir et quand Mokun vous prévient."
+        description: "Où sont conservés les chats et ce qu’un message peut contenir."
       },
       activeTools: {
         label: "Outils actifs",
@@ -3802,9 +3716,8 @@ export const settings: SectionCatalogs<typeof en> = {
           "Les outils que chaque chat envoie au modèle. Un outil que vous désactivez reste accessible : Mokun le charge quand un chat en a besoin."
       },
       webSearch: {
-        label: "Recherche web",
-        description:
-          "Comment Mokun cherche et lit sur le web quand une question demande des informations récentes."
+        label: "Web et navigateur",
+        description: "Comment Mokun cherche et lit sur le web, et le panneau du navigateur."
       },
       shell: {
         label: "Shell et sécurité",
@@ -3832,10 +3745,6 @@ export const settings: SectionCatalogs<typeof en> = {
         description:
           "Permettez à l’app Mokun pour iPhone de se connecter à {{device}} via votre réseau local."
       },
-      privacy: {
-        label: "Confidentialité",
-        description: "Ce qui reste sur votre machine."
-      },
       keyboard: {
         label: "Clavier",
         description:
@@ -3848,8 +3757,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       advanced: {
         label: "Avancé",
-        description:
-          "Connexion, modèles sur l’appareil, économie de tokens et fichier de paramètres."
+        description: "Fenêtre de contexte, connexion, économie de tokens et réparations."
       },
       skills: {
         label: "Skills",
@@ -3865,6 +3773,10 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "Mémoire et recherche",
         description:
           "Ce dont Mokun se souvient d’un chat général à l’autre et les documents qu’il peut rechercher. Chaque projet a les siens."
+      },
+      general: {
+        label: "Général",
+        description: "Langue, notifications et ce qui se passe au démarrage de Mokun."
       }
     },
     searchRows: {
@@ -3966,7 +3878,11 @@ export const settings: SectionCatalogs<typeof en> = {
           title: "Ouvrir les pages",
           subtitle: "Lire les pages avec JavaScript"
         },
-        apiKey: { subtitle: "Exa, Brave" }
+        apiKey: { subtitle: "Exa, Brave" },
+        bundledBrowser: {
+          title: "Navigateur de recherche",
+          subtitle: "Navigateur de recherche Chrome / Playwright"
+        }
       },
       shell: {
         allowlist: {
@@ -4013,20 +3929,6 @@ export const settings: SectionCatalogs<typeof en> = {
         },
         port: {
           title: "Port de l’app compagnon"
-        }
-      },
-      privacy: {
-        local: {
-          title: "Confidentialité, priorité au local",
-          subtitle: "Magasin d’identifiants, aucun compte cloud"
-        },
-        telemetry: {
-          title: "Télémétrie",
-          subtitle: "CodeGraph désactivé"
-        },
-        appManagement: {
-          title: "Navigateur de recherche",
-          subtitle: "Navigateur de recherche Chrome / Playwright"
         }
       },
       keyboard: {
@@ -4205,7 +4107,7 @@ export const settings: SectionCatalogs<typeof en> = {
       addLabel: "Ajouter une commande autorisée",
       placeholder: "p. ex. npm test, git status",
       alwaysNote:
-        "Choisir « Toujours autoriser » dans une demande d’approbation ajoute le préfixe ici. Un projet peut ignorer complètement les approbations sous « Ce projet »."
+        "Choisir « Toujours autoriser » dans une demande d’approbation ajoute le préfixe ici. Un projet peut ignorer complètement les approbations dans ses propres paramètres « Shell et sécurité »."
     },
     appearance: {
       title: "Apparence",
@@ -4551,27 +4453,6 @@ export const settings: SectionCatalogs<typeof en> = {
         "Trouvées dans des fichiers de projet ou importés. Seuls les paramètres utilisateur ou gérés peuvent accorder un accès, elles n’ont donc aucun effet.",
       ignoredLabel: "Règles d’autorisation ignorées"
     },
-    privacy: {
-      onDevice: "Sur cet appareil",
-      localFirst: "Priorité au local",
-      localFirstDetail:
-        "Mokun privilégie le local. Les chats, la mémoire et les fichiers de projet restent sur {{device}}. Les clés d’API des fournisseurs sont stockées dans « {{store}} », pas dans le JSON du projet.",
-      noAccount: "Aucun compte cloud Mokun requis",
-      providersOnly:
-        "Les fournisseurs de LLM cloud ne reçoivent que ce que vous envoyez dans ce chat",
-      noReporting: "Aucun rapport d’utilisation",
-      noReportingDetail:
-        "L’index du code (CodeGraph) fonctionne avec ses rapports d’utilisation désactivés. Les nombres de tokens et de progression de l’app sont calculés sur cet appareil et ne sont jamais envoyés.",
-      webPages: "Pages web",
-      browser: "Navigateur intégré",
-      browserDetail:
-        "Pour lire des pages web, Mokun utilise son propre navigateur intégré — pas votre Chrome installé.",
-      perProject: "Par projet",
-      perProjectSubtitle: "Ce que Mokun mémorise et apprend se décide par projet.",
-      memory: "Mémoire",
-      memoryDetail: "Faits et préférences durables d’un chat à l’autre.",
-      memoryButton: "Mémoire de ce projet…"
-    },
     hooks: {
       noteUntrusted:
         "Non approuvés — ces hooks ne s’exécutent pas. Vérifiez les commandes, puis cliquez sur Enregistrer pour les approuver.",
@@ -4810,7 +4691,9 @@ export const settings: SectionCatalogs<typeof en> = {
         alwaysBuiltin: "始终使用内置浏览器",
         builtinWhenNeeded: "需要时使用内置浏览器",
         crawl4ai: "需要时使用 Crawl4AI",
-        never: "从不运行 JavaScript"
+        never: "从不运行 JavaScript",
+        bundledBrowser: "内置浏览器",
+        bundledBrowserDetail: "Mokun 使用自带的浏览器读取网页，而不是你安装的 Chrome。"
       },
       browserPane: {
         title: "浏览器面板",
@@ -4838,7 +4721,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       saveTokens: {
         title: "节省 token",
-        subtitle: "实验性功能。两者都能让小上下文窗口下的对话更便宜、更快，但会牺牲一些可读性。",
+        subtitle: "实验性功能。以紧凑格式发送表格形式的工具结果：在小上下文窗口下更便宜、更快。",
         terse: "简短回答",
         terseInfo: "简短回答（穴居人模式）",
         lite: "轻度",
@@ -4855,6 +4738,9 @@ export const settings: SectionCatalogs<typeof en> = {
         comma: "逗号",
         tab: "制表符",
         pipe: "竖线"
+      },
+      maps: {
+        title: "地图"
       }
     },
     project: {
@@ -4896,7 +4782,7 @@ export const settings: SectionCatalogs<typeof en> = {
         subtitle: "智能体在此项目中运行的命令可以自行执行哪些操作。",
         autoApprove: "运行所有命令且不询问",
         autoApproveDetail:
-          "适合可信项目使用，但智能体随后可以运行任何命令——包括删除文件。保持关闭以逐一批准命令，或在“所有项目”下放行安全的命令。",
+          "适合可信项目使用，但智能体随后可以运行任何命令——包括删除文件。保持关闭以逐一批准命令，或在“设置 › Shell 与安全”中放行安全的命令。",
         sandbox: "沙盒",
         whenAvailable: "可用时",
         network: "允许访问互联网",
@@ -4968,17 +4854,13 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "提供商",
         description: "账户、API 密钥以及输入框中可选的模型。"
       },
-      context: {
-        label: "上下文",
-        description: "模型一次能看到的对话量。"
-      },
       appearance: {
         label: "外观",
         description: "聊天的外观和回答的呈现方式。"
       },
       chats: {
         label: "聊天与附件",
-        description: "聊天的保存位置、消息可附带的内容，以及 Mokun 何时通知你。"
+        description: "聊天的保存位置，以及消息可附带的内容。"
       },
       activeTools: {
         label: "已启用的工具",
@@ -4986,8 +4868,8 @@ export const settings: SectionCatalogs<typeof en> = {
           "每个聊天都会发送给模型的工具。关闭的工具仍可使用：聊天需要时，Mokun 会加载它。"
       },
       webSearch: {
-        label: "网页搜索",
-        description: "当问题需要最新信息时，Mokun 如何搜索和阅读网页。"
+        label: "网页与浏览器",
+        description: "Mokun 如何搜索和阅读网页，以及浏览器面板。"
       },
       shell: {
         label: "Shell 与安全",
@@ -5014,10 +4896,6 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "iOS 配套应用",
         description: "允许 Mokun iPhone 应用通过本地网络连接到{{device}}。"
       },
-      privacy: {
-        label: "隐私",
-        description: "哪些内容留在你的设备上。"
-      },
       keyboard: {
         label: "键盘",
         description: "默认快捷键。桌面应用暂不支持重新映射。"
@@ -5029,7 +4907,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       advanced: {
         label: "高级",
-        description: "连接、本机模型、节省 token 以及设置文件。"
+        description: "上下文窗口、连接、节省 token 与修复。"
       },
       skills: {
         label: "技能",
@@ -5045,6 +4923,10 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "记忆与搜索",
         description:
           "Mokun 在你的通用聊天之间记住的内容，以及它可以搜索的文档。每个项目各自保留自己的。"
+      },
+      general: {
+        label: "通用",
+        description: "语言、通知，以及 Mokun 启动时的行为。"
       }
     },
     searchRows: {
@@ -5146,7 +5028,11 @@ export const settings: SectionCatalogs<typeof en> = {
           title: "打开网页",
           subtitle: "用 JavaScript 读取网页"
         },
-        apiKey: { subtitle: "Exa, Brave" }
+        apiKey: { subtitle: "Exa, Brave" },
+        bundledBrowser: {
+          title: "研究浏览器",
+          subtitle: "Chrome / Playwright 研究浏览器"
+        }
       },
       shell: {
         allowlist: {
@@ -5193,20 +5079,6 @@ export const settings: SectionCatalogs<typeof en> = {
         },
         port: {
           title: "配套应用端口"
-        }
-      },
-      privacy: {
-        local: {
-          title: "本地优先的隐私",
-          subtitle: "凭据存储，无需云账户"
-        },
-        telemetry: {
-          title: "遥测",
-          subtitle: "已退出 CodeGraph"
-        },
-        appManagement: {
-          title: "研究浏览器",
-          subtitle: "Chrome / Playwright 研究浏览器"
         }
       },
       keyboard: {
@@ -5383,7 +5255,7 @@ export const settings: SectionCatalogs<typeof en> = {
       addLabel: "添加允许的命令",
       placeholder: "例如 npm test、git status",
       alwaysNote:
-        "在批准对话框中选择“始终允许”会将前缀添加到这里。项目可以在“此项目”下完全跳过批准。"
+        "在批准对话框中选择“始终允许”会将前缀添加到这里。项目可以在其自己的“Shell 与安全”设置中完全跳过批准。"
     },
     appearance: {
       title: "外观",
@@ -5701,25 +5573,6 @@ export const settings: SectionCatalogs<typeof en> = {
         "在项目文件或导入的文件中找到。只有用户设置或托管设置可以授予权限，因此这些规则不生效。",
       ignoredLabel: "已忽略的允许规则"
     },
-    privacy: {
-      onDevice: "在此设备上",
-      localFirst: "本地优先",
-      localFirstDetail:
-        "Mokun 以本地为先。聊天、记忆和项目文件都保留在{{device}}上。提供商 API 密钥存储在“{{store}}”中，而不是项目 JSON 中。",
-      noAccount: "无需 Mokun 云账户",
-      providersOnly: "云端 LLM 提供商只会收到你在该聊天中发送的内容",
-      noReporting: "不上报使用情况",
-      noReportingDetail:
-        "代码索引（CodeGraph）在关闭使用情况上报的状态下运行。应用中的 token 和进度数字都在此设备上计算，从不发送到任何地方。",
-      webPages: "网页",
-      browser: "内置浏览器",
-      browserDetail: "Mokun 使用自带的浏览器读取网页，而不是你安装的 Chrome。",
-      perProject: "按项目",
-      perProjectSubtitle: "Mokun 记住和学习什么，按项目分别决定。",
-      memory: "记忆",
-      memoryDetail: "跨聊天保留的事实和偏好。",
-      memoryButton: "此项目的记忆…"
-    },
     hooks: {
       noteUntrusted: "未批准——这些钩子不会运行。请检查命令，然后点击“保存”以批准。",
       noteChanged: "批准后已更改——钩子已关闭。请检查命令，然后点击“保存”以批准。",
@@ -5944,7 +5797,10 @@ export const settings: SectionCatalogs<typeof en> = {
         alwaysBuiltin: "常に内蔵ブラウザで開く",
         builtinWhenNeeded: "必要に応じて内蔵ブラウザ",
         crawl4ai: "必要に応じて Crawl4AI",
-        never: "JavaScript を実行しない"
+        never: "JavaScript を実行しない",
+        bundledBrowser: "同梱のブラウザ",
+        bundledBrowserDetail:
+          "Web ページの読み込みには、インストール済みの Chrome ではなく Mokun 同梱のブラウザを使います。"
       },
       browserPane: {
         title: "ブラウザペイン",
@@ -5975,7 +5831,7 @@ export const settings: SectionCatalogs<typeof en> = {
       saveTokens: {
         title: "トークンの節約",
         subtitle:
-          "実験的機能。どちらも小さなコンテキストウインドウでの会話を安く速くしますが、読みやすさは多少下がります。",
+          "実験的機能。表形式のツール結果をコンパクトな形式で送信します。小さなコンテキストウインドウでより安く、より速くなります。",
         terse: "簡潔な回答",
         terseInfo: "簡潔な回答（原始人モード）",
         lite: "ライト",
@@ -5993,6 +5849,9 @@ export const settings: SectionCatalogs<typeof en> = {
         comma: "カンマ",
         tab: "タブ",
         pipe: "パイプ"
+      },
+      maps: {
+        title: "マップ"
       }
     },
     project: {
@@ -6038,7 +5897,7 @@ export const settings: SectionCatalogs<typeof en> = {
           "このプロジェクトでエージェントが実行するコマンドのうち、確認なしで行える操作です。",
         autoApprove: "すべてのコマンドを確認なしで実行",
         autoApproveDetail:
-          "信頼できるプロジェクトでは便利ですが、エージェントはファイルの削除を含め、何でも実行できるようになります。オフのままにしてコマンドを承認するか、「すべてのプロジェクト」で安全なコマンドを許可してください。",
+          "信頼できるプロジェクトでは便利ですが、エージェントはファイルの削除を含め、何でも実行できるようになります。オフのままにしてコマンドを承認するか、「設定 › シェルとセキュリティ」で安全なコマンドを許可してください。",
         sandbox: "サンドボックス",
         whenAvailable: "利用可能な場合",
         network: "インターネットへのアクセスを許可",
@@ -6111,17 +5970,13 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "プロバイダ",
         description: "アカウント、API キー、入力欄で選べるモデル。"
       },
-      context: {
-        label: "コンテキスト",
-        description: "モデルが一度に参照できる会話の量。"
-      },
       appearance: {
         label: "外観",
         description: "チャットの見た目と回答の表示方法。"
       },
       chats: {
         label: "チャットと添付ファイル",
-        description: "チャットの保存場所、メッセージに添付できるもの、Mokun が通知するタイミング。"
+        description: "チャットの保存場所と、メッセージに添付できるもの。"
       },
       activeTools: {
         label: "有効なツール",
@@ -6129,8 +5984,8 @@ export const settings: SectionCatalogs<typeof en> = {
           "各チャットがモデルに送るツールです。オフにしたツールも使えます。チャットで必要になると Mokun が読み込みます。"
       },
       webSearch: {
-        label: "Web 検索",
-        description: "質問に最新情報が必要なとき、Mokun が Web を検索して読む方法。"
+        label: "Web とブラウザ",
+        description: "Mokun が Web を検索して読む方法と、ブラウザペイン。"
       },
       shell: {
         label: "シェルとセキュリティ",
@@ -6157,10 +6012,6 @@ export const settings: SectionCatalogs<typeof en> = {
         description:
           "Mokun の iPhone アプリがローカルネットワーク経由で{{device}}に接続できるようにします。"
       },
-      privacy: {
-        label: "プライバシー",
-        description: "お使いのマシンに残るもの。"
-      },
       keyboard: {
         label: "キーボード",
         description:
@@ -6173,7 +6024,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       advanced: {
         label: "詳細設定",
-        description: "接続、デバイス上のモデル、トークン節約、設定ファイル。"
+        description: "コンテキストウインドウ、接続、トークンの節約、修復。"
       },
       skills: {
         label: "スキル",
@@ -6189,6 +6040,10 @@ export const settings: SectionCatalogs<typeof en> = {
         label: "メモリと検索",
         description:
           "Mokun が一般のチャットをまたいで覚えていること、検索できるドキュメントです。プロジェクトごとに独自のものを持ちます。"
+      },
+      general: {
+        label: "一般",
+        description: "言語、通知、Mokun の起動時の動作。"
       }
     },
     searchRows: {
@@ -6290,7 +6145,11 @@ export const settings: SectionCatalogs<typeof en> = {
           title: "ページを開く",
           subtitle: "JavaScript でページを読む"
         },
-        apiKey: { subtitle: "Exa, Brave" }
+        apiKey: { subtitle: "Exa, Brave" },
+        bundledBrowser: {
+          title: "調査用ブラウザ",
+          subtitle: "Chrome / Playwright リサーチ用ブラウザ"
+        }
       },
       shell: {
         allowlist: {
@@ -6337,20 +6196,6 @@ export const settings: SectionCatalogs<typeof en> = {
         },
         port: {
           title: "コンパニオンのポート"
-        }
-      },
-      privacy: {
-        local: {
-          title: "ローカル優先のプライバシー",
-          subtitle: "資格情報ストア、クラウドアカウント不要"
-        },
-        telemetry: {
-          title: "テレメトリ",
-          subtitle: "CodeGraph はオプトアウト済み"
-        },
-        appManagement: {
-          title: "調査用ブラウザ",
-          subtitle: "Chrome / Playwright リサーチ用ブラウザ"
         }
       },
       keyboard: {
@@ -6527,7 +6372,7 @@ export const settings: SectionCatalogs<typeof en> = {
       addLabel: "許可するコマンドを追加",
       placeholder: "例：npm test、git status",
       alwaysNote:
-        "承認ダイアログで「常に許可」を選ぶと、ここにプレフィックスが追加されます。プロジェクトは「このプロジェクト」で承認を完全に省略できます。"
+        "承認ダイアログで「常に許可」を選ぶと、ここにプレフィックスが追加されます。プロジェクトは、自身の「シェルとセキュリティ」の設定で承認を完全に省略できます。"
     },
     appearance: {
       title: "外観",
@@ -6862,26 +6707,6 @@ export const settings: SectionCatalogs<typeof en> = {
       ignoredSubtitle:
         "プロジェクトファイルまたは読み込んだファイルで見つかりました。許可を与えられるのはユーザ設定か管理設定だけなので、これらは効果がありません。",
       ignoredLabel: "無視された許可ルール"
-    },
-    privacy: {
-      onDevice: "このデバイス上",
-      localFirst: "ローカル優先",
-      localFirstDetail:
-        "Mokun はローカル優先です。チャット、メモリ、プロジェクトファイルは{{device}}に保存されます。プロバイダの API キーはプロジェクトの JSON ではなく「{{store}}」に保存されます。",
-      noAccount: "Mokun のクラウドアカウントは不要",
-      providersOnly: "クラウドの LLM プロバイダが受け取るのは、そのチャットで送信した内容だけです",
-      noReporting: "利用状況の送信なし",
-      noReportingDetail:
-        "コードインデックス（CodeGraph）は利用状況の送信をオフにして動作します。アプリ内のトークン数や進捗の数値はこのデバイスで計算され、どこにも送信されません。",
-      webPages: "Web ページ",
-      browser: "同梱のブラウザ",
-      browserDetail:
-        "Web ページの読み込みには、インストール済みの Chrome ではなく Mokun 同梱のブラウザを使います。",
-      perProject: "プロジェクトごと",
-      perProjectSubtitle: "Mokun が何を覚えて学習するかは、プロジェクトごとに決まります。",
-      memory: "メモリ",
-      memoryDetail: "チャットをまたいで残る事実と好み。",
-      memoryButton: "このプロジェクトのメモリ…"
     },
     hooks: {
       noteUntrusted:

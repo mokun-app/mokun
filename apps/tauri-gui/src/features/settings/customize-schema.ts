@@ -152,7 +152,7 @@ export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
               { key: "projectKnowledgeEnabled", truthy: true },
               { key: "semanticMemoryEnabled", truthy: false }
             ],
-            link: { label: uiText("settings.project.index.openSettings"), target: "advanced" }
+            link: { label: uiText("settings.project.index.openSettings"), target: "memory" }
           }
         ]
       }

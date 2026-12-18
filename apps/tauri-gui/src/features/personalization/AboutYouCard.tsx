@@ -1,8 +1,6 @@
 /**
- * "About you": what Mokun should know, how it should respond (each capped,
- * with a live counter and chips that insert a starter line), and the Mokun
- * Chat memory opt-in. Shared by onboarding (step 5) and Settings ›
- * Personalization.
+ * "About you": what Mokun should know and how it should respond, each capped,
+ * with a live counter and chips that insert a starter line.
  */
 
 import type { JSX } from "react";
@@ -11,11 +9,7 @@ import { PERSONALIZATION_TEXT_LIMIT, PREFERRED_NAME_LIMIT } from "../../domain/p
 import { Button } from "../../ui/primitives/Button.js";
 import { SettingsPaneCard } from "../../ui/primitives/SettingsPaneCard.js";
 import { paletteFor, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
-import {
-  SettingsNote,
-  SettingsTextFieldRow,
-  SettingsToggleRow
-} from "../settings/settings-controls.js";
+import { SettingsNote, SettingsTextFieldRow } from "../settings/settings-controls.js";
 import { TextArea } from "../../ui/primitives/TextField.js";
 import type { PersonalizationModel } from "./use-personalization.js";
 import { activeUiLocale, uiText } from "../../i18n/ui-text.js";
@@ -119,13 +113,10 @@ function NameField({
 
 export function AboutYouCard({
   mode,
-  model,
-  memoryWhere
+  model
 }: {
   mode: ThemeMode;
   model: PersonalizationModel;
-  /** The path to the memory list ("This project › Memory"), named by the host. */
-  memoryWhere: string;
 }): JSX.Element {
   const { value, update } = model;
   return (
@@ -150,14 +141,6 @@ export function AboutYouCard({
         value={value.responseInstructions}
         chips={["skipPreamble", "codeFirst", "askFirst"]}
         onChange={(responseInstructions) => update({ responseInstructions }, { debounce: true })}
-      />
-      <SettingsToggleRow
-        mode={mode}
-        label={uiText("personalization.memory.label")}
-        detail={uiText("personalization.memory.detail", { where: memoryWhere })}
-        checked={value.memory}
-        disabled={model.loading}
-        onChange={(memory) => update({ memory })}
       />
       <SettingsNote mode={mode}>{uiText("personalization.privacy")}</SettingsNote>
     </SettingsPaneCard>

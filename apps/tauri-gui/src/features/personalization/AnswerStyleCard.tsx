@@ -1,6 +1,6 @@
 /**
- * Answer style: length, tone, structure, emoji and answer language — the
- * settings rows both onboarding (step 4) and Settings › Personalization draw.
+ * Answer style: length, tone, structure, emoji, answer language and how terse
+ * the wording is — everything that shapes an answer's size, on one card.
  */
 
 import type { JSX } from "react";
@@ -8,12 +8,19 @@ import {
   ANSWER_LENGTHS,
   ANSWER_TONES,
   type AnswerLength,
-  type AnswerTone
+  type AnswerTone,
+  type TerseLevel
 } from "../../domain/personalization.js";
 import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
 import { SettingsPaneCard, SettingsRow } from "../../ui/primitives/SettingsPaneCard.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
-import { SettingsPickerRow, SettingsToggleRow } from "../settings/settings-controls.js";
+import { ChoiceGroup } from "../../ui/primitives/ChoiceGroup.js";
+import {
+  SettingsInfoGlyph,
+  SettingsPickerRow,
+  SettingsToggleRow
+} from "../settings/settings-controls.js";
+import { TERSE_ANSWERS_FIELD } from "../settings/settings-shared-fields.js";
 import { answerLanguageOptions } from "./answer-languages.js";
 import type { PersonalizationModel } from "./use-personalization.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -50,6 +57,33 @@ function PickRow<T extends string>({
         }))}
       />
     </SettingsRow>
+  );
+}
+
+function TerseRow({
+  mode,
+  value,
+  onPick
+}: {
+  mode: ThemeMode;
+  value: TerseLevel | null;
+  onPick: (value: TerseLevel) => void;
+}): JSX.Element {
+  const { control, label, info } = TERSE_ANSWERS_FIELD;
+  if (control.kind !== "segmented") throw new Error("Terse answers is a segmented field");
+  return (
+    <ChoiceGroup
+      mode={mode}
+      label={label}
+      options={control.options.map((option) => ({ id: option.value, label: option.label }))}
+      selected={value ?? control.options[0]?.value ?? ""}
+      onSelect={(next) => onPick(next as TerseLevel)}
+      info={
+        info ? (
+          <SettingsInfoGlyph mode={mode} title={info.title} sections={info.sections} />
+        ) : undefined
+      }
+    />
   );
 }
 
@@ -104,6 +138,7 @@ export function AnswerStyleCard({
         disabled={disabled}
         onChange={(language) => update({ language })}
       />
+      <TerseRow mode={mode} value={value.terse} onPick={(terse) => update({ terse })} />
     </SettingsPaneCard>
   );
 }

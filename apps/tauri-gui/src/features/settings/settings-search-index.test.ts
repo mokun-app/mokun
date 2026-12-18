@@ -22,8 +22,11 @@ describe("settings search index (Swift SettingsSearchIndexTests)", () => {
   });
 
   // Search by meaning is a machine's RAM budget, set once for every project.
-  it("keeps the on-device search models in Advanced settings", () => {
-    expect(settingsSearchHits("semantic").map((hit) => hit.id)).toEqual(["adv.onDeviceModels"]);
+  it("keeps the on-device search models on Memory & search", () => {
+    expect(settingsSearchHits("semantic").map((hit) => hit.id)).toEqual(["memory.onDevice"]);
+    expect(SETTINGS_SEARCH_ROWS.find((row) => row.id === "memory.onDevice")?.category).toBe(
+      "memory"
+    );
     expect(customizeSearchHits("semantic", codePanes)).toEqual([]);
   });
 
@@ -67,26 +70,42 @@ describe("settings search index (Swift SettingsSearchIndexTests)", () => {
     }
   });
 
-  it("keeps privacy rows on the Privacy pane", () => {
-    for (const id of ["privacy.local", "privacy.appManagement"]) {
-      expect(SETTINGS_SEARCH_ROWS.find((row) => row.id === id)?.category).toBe("privacy");
+  it("keeps every moved row on the page that now holds its control", () => {
+    const category = (id: string): string | undefined =>
+      SETTINGS_SEARCH_ROWS.find((row) => row.id === id)?.category;
+    for (const id of [
+      "general.language",
+      "general.notifications",
+      "general.loginItem",
+      "general.welcome"
+    ]) {
+      expect(category(id)).toBe("general");
     }
+    for (const id of ["web.maps", "web.bundledBrowser"]) expect(category(id)).toBe("webSearch");
+    expect(category("personalization.terse")).toBe("personalization");
+    expect(category("backup.settingsExport")).toBe("backup");
+    expect(category("adv.rebuildIndex")).toBe("advanced");
+    expect(category("context.tokens")).toBe("advanced");
     expect(settingsSearchHits("chrome playwright").map((hit) => hit.id)).toContain(
-      "privacy.appManagement"
+      "web.bundledBrowser"
     );
+  });
+
+  it("has no row of the dissolved Privacy pane", () => {
+    expect(SETTINGS_SEARCH_ROWS.some((row) => row.id.startsWith("privacy."))).toBe(false);
   });
 
   it("lands provider and backup searches on their panes", () => {
     expect(settingsCategoriesMatching("api key", SETTINGS_NAV)[0]?.id).toBe("providers");
     expect(settingsSearchHits("zip backup").map((hit) => hit.id)).toContain("backup.export");
     expect(settingsCategoriesMatching("restore", SETTINGS_NAV)[0]?.id).toBe("backup");
-    expect(settingsSearchHits("onboarding").map((hit) => hit.id)).toEqual(["adv.welcome"]);
+    expect(settingsSearchHits("onboarding").map((hit) => hit.id)).toContain("general.welcome");
   });
 
   it("drops categories the build cannot serve", () => {
     const withoutVoice = SETTINGS_NAV.filter((entry) => entry.id !== "voice");
     expect(settingsCategoriesMatching("dictation", withoutVoice)).toEqual([]);
-    expect(settingsSearchHits("dictation", ["context"])).toEqual([]);
+    expect(settingsSearchHits("dictation", ["advanced"])).toEqual([]);
   });
 
   it("maps every row to a registered category", () => {
@@ -97,11 +116,9 @@ describe("settings search index (Swift SettingsSearchIndexTests)", () => {
   it("finds the rows Mac search finds, with Windows-neutral wording", () => {
     const ids = (query: string): string[] => settingsSearchHits(query).map((hit) => hit.id);
     expect(ids("call you")).toContain("personalization.name");
-    expect(ids("login")).toContain("chats.loginItem");
+    expect(ids("login")).toContain("general.loginItem");
     expect(ids("developer mode")).toContain("web.developerMode");
-    expect(ids("rebuild index")).toContain("backup.rebuildIndex");
-    const privacy = SETTINGS_SEARCH_ROWS.find((row) => row.id === "privacy.local");
-    expect(privacy?.subtitle).toBe("Credential store, no cloud account");
+    expect(ids("rebuild index")).toContain("adv.rebuildIndex");
   });
 
   it("lists one keyboard row per shortcut of the Keyboard pane", () => {

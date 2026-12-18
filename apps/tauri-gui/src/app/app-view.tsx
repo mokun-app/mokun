@@ -419,6 +419,10 @@ function shellModalNode(model: AppModel, props: AppWorkspaceProps): JSX.Element 
         chatStore: model.chatStore,
         env: dialogs.projectPaneEnv,
         projects: model.commands.projects,
+        settingsActions: {
+          load: model.commands.loadSettings,
+          save: model.commands.saveSettings
+        },
         connected: model.view.connection === "ready",
         onOpenChatTab: surfaces.destinations.toChatTab,
         onOpenProjectMemory: projectName !== null ? () => dialogs.presentCustomize("memory") : null

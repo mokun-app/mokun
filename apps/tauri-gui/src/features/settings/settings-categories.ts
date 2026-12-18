@@ -15,12 +15,12 @@ import type { ClientCapabilities } from "../../domain/capabilities.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 export type SettingsCategoryId =
+  | "general"
   | "providers"
   | "personalization"
   | "skills"
   | "connectors"
   | "memory"
-  | "context"
   | "appearance"
   | "chats"
   | "activeTools"
@@ -31,7 +31,6 @@ export type SettingsCategoryId =
   | "dataImport"
   | "backup"
   | "companion"
-  | "privacy"
   | "keyboard"
   | "advanced";
 
@@ -46,6 +45,22 @@ export interface SettingsCategoryEntry {
 }
 
 export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
+  {
+    id: "general",
+    label: uiText("settings.categories.general.label"),
+    description: uiText("settings.categories.general.description"),
+    glyph: "gear",
+    searchTerms: [
+      "general",
+      "language",
+      "notifications",
+      "login",
+      "startup",
+      "autostart",
+      "welcome",
+      "onboarding"
+    ]
+  },
   {
     id: "providers",
     label: uiText("settings.categories.providers.label"),
@@ -81,43 +96,8 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
       "emoji",
       "about me",
       "instructions",
-      "custom instructions"
-    ]
-  },
-  {
-    id: "skills",
-    label: uiText("settings.categories.skills.label"),
-    description: uiText("settings.categories.skills.description"),
-    glyph: "book-open",
-    searchTerms: ["skill", "skills", "instructions", "scripts"]
-  },
-  {
-    id: "connectors",
-    label: uiText("settings.categories.connectors.label"),
-    description: uiText("settings.categories.connectors.description"),
-    glyph: "plug",
-    searchTerms: ["mcp", "server", "connection", "connector", "tools", "integration"]
-  },
-  {
-    id: "memory",
-    label: uiText("settings.categories.memory.label"),
-    description: uiText("settings.categories.memory.description"),
-    glyph: "brain",
-    searchTerms: ["memory", "remember", "memories", "index", "search", "documents", "knowledge"]
-  },
-  {
-    id: "context",
-    label: uiText("settings.categories.context.label"),
-    description: uiText("settings.categories.context.description"),
-    glyph: "article",
-    searchTerms: [
-      "context",
-      "messages",
-      "tokens",
-      "safety buffer",
-      "context window",
-      "history",
-      "auto-detect"
+      "custom instructions",
+      "terse"
     ]
   },
   {
@@ -149,6 +129,20 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     searchTerms: ["session", "auto save", "image", "attachment", "media", "upload"]
   },
   {
+    id: "skills",
+    label: uiText("settings.categories.skills.label"),
+    description: uiText("settings.categories.skills.description"),
+    glyph: "book-open",
+    searchTerms: ["skill", "skills", "instructions", "scripts"]
+  },
+  {
+    id: "connectors",
+    label: uiText("settings.categories.connectors.label"),
+    description: uiText("settings.categories.connectors.description"),
+    glyph: "plug",
+    searchTerms: ["mcp", "server", "connection", "connector", "tools", "integration"]
+  },
+  {
     id: "activeTools",
     label: uiText("settings.categories.activeTools.label"),
     description: uiText("settings.categories.activeTools.description"),
@@ -164,11 +158,46 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     ]
   },
   {
+    id: "memory",
+    label: uiText("settings.categories.memory.label"),
+    description: uiText("settings.categories.memory.description"),
+    glyph: "brain",
+    searchTerms: [
+      "memory",
+      "remember",
+      "memories",
+      "index",
+      "search",
+      "documents",
+      "knowledge",
+      "on-device",
+      "semantic",
+      "meaning",
+      "reranker"
+    ]
+  },
+  {
     id: "webSearch",
     label: uiText("settings.categories.webSearch.label"),
     description: uiText("settings.categories.webSearch.description"),
     glyph: "magnifying-glass",
-    searchTerms: ["web", "search", "exa", "brave", "searxng", "duckduckgo", "backend", "fetch"]
+    searchTerms: [
+      "web",
+      "search",
+      "exa",
+      "brave",
+      "searxng",
+      "duckduckgo",
+      "backend",
+      "fetch",
+      "maps",
+      "places",
+      "bundled browser",
+      "app management",
+      "chrome",
+      "playwright",
+      "donsetch"
+    ]
   },
   {
     id: "shell",
@@ -246,7 +275,7 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     label: uiText("settings.categories.backup.label"),
     description: uiText("settings.categories.backup.description"),
     glyph: "archive",
-    searchTerms: ["backup", "export", "import", "zip", "restore", "rebuild index"]
+    searchTerms: ["backup", "export", "import", "zip", "restore", "settings file", "json"]
   },
   {
     id: "companion",
@@ -254,26 +283,6 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     description: uiText("settings.categories.companion.description"),
     glyph: "device-mobile",
     searchTerms: ["ios", "companion", "iphone", "qr", "pairing", "port", "token"]
-  },
-  {
-    id: "privacy",
-    label: uiText("settings.categories.privacy.label"),
-    description: uiText("settings.categories.privacy.description"),
-    glyph: "hand-palm",
-    searchTerms: [
-      "privacy",
-      "telemetry",
-      "local",
-      "keychain",
-      "secrets",
-      "data",
-      "offline",
-      "codegraph",
-      "app management",
-      "chrome",
-      "playwright",
-      "donsetch"
-    ]
   },
   {
     id: "keyboard",
@@ -302,16 +311,17 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
       "reset",
       "defaults",
       "advanced",
-      "caveman",
+      "context",
+      "tokens",
+      "context window",
       "toon",
       "experimental",
       "timeout",
       "retry",
       "harness",
       "diagnostics",
-      "export",
-      "import",
-      "reliability"
+      "reliability",
+      "rebuild index"
     ]
   }
 ];
