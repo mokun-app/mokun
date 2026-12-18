@@ -66,7 +66,8 @@ enum ArtifactFileDownloader {
         guard status == 200 else {
             let body = try? Data(contentsOf: tempURL, options: .mappedIfSafe)
             try? FileManager.default.removeItem(at: tempURL)
-            throw Failure.of(status: status, body: body.map { $0.prefix(4_096) }.map(Data.init))
+            let head: Data? = body.map { $0.prefix(4_096) }
+            throw Failure.of(status: status, body: head)
         }
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("artifact-preview", isDirectory: true)
