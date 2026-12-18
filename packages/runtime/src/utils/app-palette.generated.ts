@@ -30,7 +30,9 @@ export const APP_PALETTE = {
     inkMuted: "#54514e",
     railInk: "#5a5652",
     shadowInk: "#2f271d",
-    scrim: "rgba(0, 0, 0, 0.26)"
+    scrim: "rgba(0, 0, 0, 0.26)",
+    printPaper: "#ffffff",
+    printEdge: "#1f1410"
   },
   dark: {
     windowBackground: "#232221",
@@ -60,6 +62,8 @@ export const APP_PALETTE = {
     inkMuted: "#aca8a2",
     railInk: "#a19d97",
     shadowInk: "#000000",
-    scrim: "rgba(0, 0, 0, 0.26)"
+    scrim: "rgba(0, 0, 0, 0.26)",
+    printPaper: "#1f1410",
+    printEdge: "#3a2a20"
   }
 } as const;

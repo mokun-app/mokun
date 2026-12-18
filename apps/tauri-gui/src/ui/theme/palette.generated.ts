@@ -209,7 +209,9 @@ export const LIGHT_PALETTE: ThemePalette = {
   inkMuted: "#54514E",
   railInk: "#5A5652",
   shadowInk: "#2F271D",
-  scrim: "rgba(0, 0, 0, 0.26)"
+  scrim: "rgba(0, 0, 0, 0.26)",
+  printPaper: "#ffffff",
+  printEdge: "#1f1410"
 };
 
 export const DARK_PALETTE: ThemePalette = {
@@ -240,7 +242,9 @@ export const DARK_PALETTE: ThemePalette = {
   inkMuted: "#ACA8A2",
   railInk: "#A19D97",
   shadowInk: "#000000",
-  scrim: "rgba(0, 0, 0, 0.26)"
+  scrim: "rgba(0, 0, 0, 0.26)",
+  printPaper: "#1f1410",
+  printEdge: "#3a2a20"
 };
 
 /** Increase Contrast: each role takes the value of the named role of the same mode. */

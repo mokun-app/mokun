@@ -86,6 +86,10 @@ export interface ThemePalette {
   shadowInk: string;
   /** Modal / shell backdrop dim, one value in both modes. */
   scrim: string;
+  /** The riso print's paper (onboarding's cup panel): white in light, print brown in dark. */
+  printPaper: string;
+  /** The riso print's edge line, beside `printPaper`. */
+  printEdge: string;
 }
 
 /** Generated from `contracts/palette.json` (`npm run palette:generate`); docs/Theming.md. */

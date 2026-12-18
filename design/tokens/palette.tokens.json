@@ -375,6 +375,30 @@
         "alpha": 0.26,
         "hex": "#000000"
       }
+    },
+    "printPaper": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
+      }
+    },
+    "printEdge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.12157,
+          0.07843,
+          0.06275
+        ],
+        "hex": "#1f1410"
+      }
     }
   },
   "lightInteraction": {
@@ -1468,6 +1492,30 @@
         ],
         "alpha": 0.26,
         "hex": "#000000"
+      }
+    },
+    "printPaper": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.12157,
+          0.07843,
+          0.06275
+        ],
+        "hex": "#1f1410"
+      }
+    },
+    "printEdge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.22745,
+          0.16471,
+          0.12549
+        ],
+        "hex": "#3a2a20"
       }
     }
   },

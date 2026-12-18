@@ -430,6 +430,14 @@
         "group": "fixed",
         "hex": "#000000",
         "alpha": 0.26
+      },
+      "printPaper": {
+        "group": "fixed",
+        "hex": "#ffffff"
+      },
+      "printEdge": {
+        "group": "fixed",
+        "hex": "#1f1410"
       }
     },
     "dark": {
@@ -597,6 +605,14 @@
         "group": "fixed",
         "hex": "#000000",
         "alpha": 0.26
+      },
+      "printPaper": {
+        "group": "fixed",
+        "hex": "#1f1410"
+      },
+      "printEdge": {
+        "group": "fixed",
+        "hex": "#3a2a20"
       }
     }
   }

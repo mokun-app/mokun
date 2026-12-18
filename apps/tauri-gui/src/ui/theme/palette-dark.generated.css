@@ -28,6 +28,8 @@
   --mokun-rail-ink: #a19d97;
   --mokun-shadow-ink: #000000;
   --mokun-scrim: rgba(0, 0, 0, 0.26);
+  --mokun-print-paper: #1f1410;
+  --mokun-print-edge: #3a2a20;
   --mokun-hover-fill: rgba(235, 233, 229, 0.07);
   --mokun-scrollbar-thumb: rgba(235, 233, 229, 0.2);
   --mokun-scrollbar-thumb-hover: rgba(235, 233, 229, 0.34);

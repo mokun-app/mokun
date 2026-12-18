@@ -73,6 +73,8 @@ enum MokunPaletteRole: String, CaseIterable {
     case railInk
     case shadowInk
     case scrim
+    case printPaper
+    case printEdge
     case tintBlue
     case tintTeal
     case tintPurple
@@ -147,6 +149,9 @@ enum MokunTheme {
     static let shadowInk = MokunPaletteRole.shadowInk.color
     /// The dim layer behind a modal or palette; the same black in both modes.
     static let scrim = MokunPaletteRole.scrim.color
+    /// The riso-print panel of the welcome: white paper in light, the print's own brown in dark, framed by `printEdge`.
+    static let printPaper = MokunPaletteRole.printPaper.color
+    static let printEdge = MokunPaletteRole.printEdge.color
     static let accentSoft = MokunPaletteRole.accentSoft.color
     /// Light-palette values for what is drawn over the page (the agent cursor): the
     /// page keeps its own colors in a dark app, so the cursor keeps its too.
