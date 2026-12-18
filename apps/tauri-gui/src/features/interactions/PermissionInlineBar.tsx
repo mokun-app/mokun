@@ -11,7 +11,10 @@
 
 import type { JSX } from "react";
 import type { PendingPermissionView } from "../../application/interaction-store.js";
-import type { PermissionAlwaysOptionView } from "../../application/interaction-store.js";
+import type {
+  PermissionAlwaysOptionView,
+  PermissionFieldView
+} from "../../application/interaction-store.js";
 import {
   isMcpToolName,
   isRefusedPermission,
@@ -97,6 +100,74 @@ function SafetyNote({
         </span>
       </span>
     </div>
+  );
+}
+
+/**
+ * The call's arguments as a read-only form: a label above each value, a long or
+ * multi-line value in a monospaced block, nested fields indented under their group.
+ */
+function FieldList({
+  mode,
+  fields
+}: {
+  mode: ThemeMode;
+  fields: readonly PermissionFieldView[];
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  return (
+    <dl
+      data-selectable=""
+      style={{
+        ...inlinePromptWellStyle(mode),
+        margin: 0,
+        maxHeight: 240,
+        overflowY: "auto",
+        display: "flex",
+        flexDirection: "column",
+        gap: 8
+      }}
+    >
+      {fields.map((field, index) => (
+        <div
+          key={index}
+          title={field.hint}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
+            paddingLeft: field.depth * 12
+          }}
+        >
+          <dt
+            style={{
+              ...sizeStyle("caption", "semibold"),
+              color: field.value ? palette.inkMuted : palette.ink
+            }}
+          >
+            {field.label}
+          </dt>
+          {field.value ? (
+            <dd
+              style={{
+                margin: 0,
+                color: palette.ink,
+                overflowWrap: "anywhere",
+                ...(field.block
+                  ? {
+                      fontFamily: fontStacks.mono,
+                      ...sizeStyle("monoCaption"),
+                      whiteSpace: "pre-wrap"
+                    }
+                  : roleStyle("bodySmall", "inherit"))
+              }}
+            >
+              {field.value}
+            </dd>
+          ) : null}
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -240,6 +311,7 @@ export function PermissionInlineBar({
   const { presentation } = prompt;
   const always = refused || !onAllowAlways ? [] : presentation.alwaysOptions;
   const preview = presentation.preview;
+  const fields = presentation.fields;
   const dock = useDockSection();
   usePromptShortcuts(!busy && dock.active, {
     onEnter: refused ? undefined : onAllow,
@@ -272,7 +344,19 @@ export function PermissionInlineBar({
           {prompt.reason}
         </p>
       ) : null}
-      {preview === undefined ? null : (
+      {fields && presentation.sentence ? (
+        <p style={{ margin: 0, ...roleStyle("body", "inherit"), color: palette.ink }}>
+          {presentation.sentence}
+        </p>
+      ) : null}
+      {preview !== undefined && fields ? (
+        // Beside a form the preview is prose (why the call is asked), not a command to read.
+        <p style={{ margin: 0, ...roleStyle("bodySmall", "inherit"), color: palette.inkSecondary }}>
+          {preview}
+        </p>
+      ) : null}
+      {fields ? <FieldList mode={mode} fields={fields} /> : null}
+      {preview === undefined || fields ? null : (
         <pre
           data-selectable=""
           style={{

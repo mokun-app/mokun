@@ -81,6 +81,29 @@ describe("readPendingPermission", () => {
     ]);
   });
 
+  it("reads an MCP call's argument fields and drops malformed ones", () => {
+    const view = readPendingPermission({
+      toolCallId: "c1",
+      toolName: "mcp_garden_run_script",
+      reason: "",
+      presentation: {
+        title: "Approval needed",
+        subtitle: "Garden · Run Script",
+        alwaysLabel: "Always",
+        alwaysOptions: [],
+        fields: [
+          { label: "Script", value: "print(4)", block: true, depth: 0 },
+          { label: "Dry run", value: "No", hint: "Only check it", depth: 1 },
+          { label: 3, value: "broken" }
+        ]
+      }
+    });
+    expect(view?.presentation.fields).toEqual([
+      { label: "Script", value: "print(4)", block: true, depth: 0 },
+      { label: "Dry run", value: "No", hint: "Only check it", block: false, depth: 1 }
+    ]);
+  });
+
   it("shows only the tool name when a runtime sent no dialog text", () => {
     expect(
       readPendingPermission({ toolCallId: "c1", toolName: "shell_exec" })?.presentation

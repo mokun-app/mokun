@@ -22,13 +22,63 @@ export interface PermissionAlwaysOptionView {
   values: string[];
 }
 
+/** One argument of the call as the runtime words it (`mcp-argument-fields.ts`). */
+export interface PermissionFieldView {
+  label: string;
+  /** "" for a group: the label heads the fields one level deeper. */
+  value: string;
+  /** The connector's own description of the field, for a tooltip. */
+  hint?: string;
+  /** Multi-line or long: shown as a monospaced block. */
+  block: boolean;
+  depth: number;
+}
+
 /** The dialog text the runtime owns: no client builds a title, tool label or scope of its own. */
 export interface PermissionPresentationView {
   title: string;
   subtitle: string;
   preview?: string;
+  /** The call's arguments as a read-only form (an MCP tool); absent when the preview is a command. */
+  fields?: PermissionFieldView[];
+  /** What the call does in one sentence, in this app's language; absent when none was learned. */
+  sentence?: string;
   alwaysLabel: string;
   alwaysOptions: PermissionAlwaysOptionView[];
+}
+
+function readField(value: unknown): PermissionFieldView | null {
+  if (!isRecord(value)) return null;
+  const { label, value: text, hint, block, depth } = value;
+  if (typeof label !== "string" || typeof text !== "string") return null;
+  return {
+    label,
+    value: text,
+    ...(typeof hint === "string" && hint ? { hint } : {}),
+    block: block === true,
+    depth: typeof depth === "number" && depth > 0 ? Math.floor(depth) : 0
+  };
+}
+
+function sameFields(
+  a: readonly PermissionFieldView[] | undefined,
+  b: readonly PermissionFieldView[] | undefined
+): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  return (
+    a.length === b.length &&
+    a.every((field, index) => {
+      const other = b[index];
+      return (
+        other !== undefined &&
+        field.label === other.label &&
+        field.value === other.value &&
+        field.hint === other.hint &&
+        field.block === other.block &&
+        field.depth === other.depth
+      );
+    })
+  );
 }
 
 const ALWAYS_KINDS: ReadonlySet<string> = new Set(["path", "rule", "prefix", "mcpTool", "mode"]);
@@ -56,11 +106,18 @@ function readPermissionPresentation(value: unknown, toolName: string): Permissio
   const options = Array.isArray(record.alwaysOptions)
     ? record.alwaysOptions.flatMap((entry) => readAlwaysOption(entry) ?? [])
     : [];
+  const fields = Array.isArray(record.fields)
+    ? record.fields.flatMap((entry) => readField(entry) ?? [])
+    : [];
   return {
     title: typeof record.title === "string" ? record.title : toolName,
     subtitle: typeof record.subtitle === "string" ? record.subtitle : "",
     ...(typeof record.preview === "string" && record.preview.length > 0
       ? { preview: record.preview }
+      : {}),
+    ...(fields.length > 0 ? { fields } : {}),
+    ...(typeof record.sentence === "string" && record.sentence
+      ? { sentence: record.sentence }
       : {}),
     alwaysLabel: typeof record.alwaysLabel === "string" ? record.alwaysLabel : "",
     alwaysOptions: options
@@ -72,6 +129,8 @@ function samePresentation(a: PermissionPresentationView, b: PermissionPresentati
     a.title === b.title &&
     a.subtitle === b.subtitle &&
     a.preview === b.preview &&
+    sameFields(a.fields, b.fields) &&
+    a.sentence === b.sentence &&
     a.alwaysLabel === b.alwaysLabel &&
     a.alwaysOptions.length === b.alwaysOptions.length &&
     a.alwaysOptions.every((option, index) => {

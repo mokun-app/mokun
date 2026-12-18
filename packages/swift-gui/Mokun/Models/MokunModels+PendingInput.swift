@@ -50,10 +50,29 @@ struct PermissionPresentation: Codable, Equatable {
     let subtitle: String
     /// What will run; nil for a dry run's question.
     let preview: String?
+    /// The call's arguments as a read-only form (an MCP tool); nil when the preview is a command.
+    var fields: [PermissionField]? = nil
+    /// What the call does in one sentence, in this app's language; nil when none was learned.
+    var sentence: String? = nil
     /// The button text: the scope itself when one rule is offered, else "Always".
     let alwaysLabel: String
     /// Every scope in the runtime's order; empty when nothing may be remembered.
     let alwaysOptions: [PermissionAlwaysOption]
+}
+
+/// One argument of the call as the runtime words it (`mcp-argument-fields.ts`).
+struct PermissionField: Codable, Equatable {
+    let label: String
+    /// Empty for a group: the label heads the fields one level deeper.
+    let value: String
+    /// The connector's own description of the field.
+    var hint: String? = nil
+    /// Multi-line or long: shown as a monospaced block.
+    var block: Bool? = nil
+    let depth: Int
+
+    var isBlock: Bool { block == true }
+    var isGroup: Bool { value.isEmpty }
 }
 
 /// One scope an approval may be remembered for; the client calls the channel of its `kind`.

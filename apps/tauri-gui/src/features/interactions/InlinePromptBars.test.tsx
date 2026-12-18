@@ -347,6 +347,44 @@ describe("PermissionInlineBar", () => {
   });
 });
 
+describe("PermissionInlineBar with an MCP call's arguments", () => {
+  it("reads the reason as prose and the arguments as labelled fields, code as a block", () => {
+    const { container } = render(
+      <PermissionInlineBar
+        mode="light"
+        prompt={pendingPermissionFixture({
+          toolCallId: "c10",
+          toolName: "mcp_garden_run_script",
+          reason: "The connector does not say what this tool does.",
+          presentation: {
+            title: "Approval needed",
+            subtitle: "Garden · Run Script",
+            preview: "The connector does not say what this tool does.",
+            sentence: "Runs a script in your garden planner.",
+            fields: [
+              { label: "Script", value: "beds <- 4\nprint(beds)", block: true, depth: 0 },
+              { label: "Options", value: "", block: false, depth: 0 },
+              { label: "Dry run", value: "No", hint: "Only check it", block: false, depth: 1 }
+            ]
+          }
+        })}
+        busy={false}
+        error={null}
+        onAllow={vi.fn()}
+        onDeny={vi.fn()}
+      />
+    );
+    expect(screen.getByText("Runs a script in your garden planner.").tagName).toBe("P");
+    expect(screen.getByText("The connector does not say what this tool does.").tagName).toBe("P");
+    expect(container.querySelector("pre")).toBeNull();
+    const labels = [...container.querySelectorAll("dt")].map((node) => node.textContent);
+    expect(labels).toEqual(["Script", "Options", "Dry run"]);
+    const values = [...container.querySelectorAll("dd")].map((node) => node.textContent);
+    expect(values).toEqual(["beds <- 4\nprint(beds)", "No"]);
+    expect(screen.getByText("No").parentElement?.getAttribute("title")).toBe("Only check it");
+  });
+});
+
 describe("UserInputInlineBar", () => {
   it("walks a questionnaire: a pick answers the step and moves on, back is off on the first step", () => {
     const onSubmit = vi.fn();

@@ -20,6 +20,21 @@ struct ApprovalCard: View {
                 Text("Mokun is checking what this tool would do. Allow to run it for real, or skip it.")
                     .companionFont(CompanionTheme.chrome(CompanionType.label))
                     .foregroundStyle(CompanionTheme.ink)
+            } else if let fields = ask.presentation?.fields, !fields.isEmpty {
+                if let sentence = ask.presentation?.sentence {
+                    Text(sentence)
+                        .companionFont(CompanionTheme.chrome(CompanionType.callout))
+                        .foregroundStyle(CompanionTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                // Beside a form the preview is prose (why the call is asked), not a command to read.
+                ForEach(previewLines, id: \.self) { line in
+                    Text(line)
+                        .companionFont(CompanionTheme.chrome(CompanionType.label))
+                        .foregroundStyle(CompanionTheme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                FieldList(fields: fields)
             } else {
                 CommandBox(lines: previewLines)
             }
@@ -163,6 +178,44 @@ private struct CommandBox: View {
 
     /// A long command scrolls inside the card rather than pushing the buttons off a small screen.
     private static let maxHeight: CGFloat = 180
+}
+
+/// The call's arguments as a read-only form: a label above each value, a long or multi-line
+/// value monospaced, nested fields indented under their group.
+private struct FieldList: View {
+    let fields: [PermissionField]
+
+    var body: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: CompanionSpace.s8) {
+                ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
+                    VStack(alignment: .leading, spacing: CompanionSpace.s2) {
+                        Text(field.label)
+                            .companionFont(CompanionTheme.chrome(CompanionType.caption, weight: .semibold))
+                            .foregroundStyle(field.isGroup ? CompanionTheme.ink : CompanionTheme.inkMuted)
+                        if !field.isGroup {
+                            Text(field.value)
+                                .companionFont(field.isBlock ? CompanionTheme.mono(CompanionType.caption) : CompanionTheme.chrome(CompanionType.label))
+                                .foregroundStyle(CompanionTheme.ink)
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .padding(.leading, CGFloat(field.depth) * CompanionSpace.s12)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .frame(maxHeight: FieldList.maxHeight)
+        .padding(CompanionSpace.s10)
+        .background(
+            RoundedRectangle(cornerRadius: CompanionRadius.tile, style: .continuous)
+                .fill(CompanionTheme.panelMuted)
+        )
+    }
+
+    /// Many fields scroll inside the card rather than pushing the buttons off a small screen.
+    private static let maxHeight: CGFloat = 240
 }
 
 private struct SafetyBanner: View {

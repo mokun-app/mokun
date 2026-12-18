@@ -31,6 +31,12 @@ enum PermissionInlineCopy {
         permission.presentation?.preview ?? permission.reason
     }
 
+    /// The call's arguments as a form (an MCP tool), or nil when the preview is a command.
+    static func fields(for permission: PendingPermission) -> [PermissionField]? {
+        guard let fields = permission.presentation?.fields, !fields.isEmpty else { return nil }
+        return fields
+    }
+
     /// The agent's stated reason, when it gave one; nil hides the row.
     static func agentPurpose(for permission: PendingPermission) -> String? {
         let purpose = permission.purpose?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -61,7 +67,15 @@ struct PermissionInlineBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let dryRun = permission.dryRun { dryRunNote(dryRun) } else { commandBox }
+            if let dryRun = permission.dryRun {
+                dryRunNote(dryRun)
+            } else if let fields = PermissionInlineCopy.fields(for: permission) {
+                if let sentence = permission.presentation?.sentence { sentenceLine(sentence) }
+                effectLine
+                PermissionFieldList(fields: fields)
+            } else {
+                commandBox
+            }
             if let purpose = PermissionInlineCopy.agentPurpose(for: permission) { purposeRow(purpose) }
             if let warning = permission.safetyWarning, !warning.isEmpty { warningRow(warning) }
             actions
@@ -97,6 +111,26 @@ struct PermissionInlineBar: View {
                         .stroke(MokunTheme.borderSoft, lineWidth: 1)
                 )
         )
+    }
+
+    /// What the call does, in the connector's words as the runtime learned them.
+    private func sentenceLine(_ sentence: String) -> some View {
+        Text(sentence)
+            .font(MokunType.chrome(MokunType.body))
+            .foregroundStyle(MokunTheme.ink)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Beside a form the preview is prose (why the call is asked), not a command to read.
+    private var effectLine: some View {
+        Text(PermissionInlineCopy.commandPreview(for: permission))
+            .font(MokunType.chrome(MokunType.bodySmall))
+            .foregroundStyle(MokunTheme.inkSecondary)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func dryRunNote(_ ask: AgentDryRunAsk) -> some View {
@@ -254,5 +288,54 @@ struct PermissionInlineBar: View {
         case .mode: onAllowAlwaysMode(option.value)
         case .prefix, .mcpTool: onAllowAlways(option.names)
         }
+    }
+}
+
+/// The call's arguments as a read-only form: a label above each value, a long or
+/// multi-line value in a monospaced block, nested fields indented under their group.
+struct PermissionFieldList: View {
+    let fields: [PermissionField]
+
+    var body: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
+                    row(field)
+                        .padding(.leading, CGFloat(field.depth) * 12)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: 240)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
+                .fill(MokunTheme.panelBackground)
+                .overlay(
+                    RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
+                        .stroke(MokunTheme.borderSoft, lineWidth: 1)
+                )
+        )
+    }
+
+    @ViewBuilder
+    private func row(_ field: PermissionField) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(field.label)
+                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                .foregroundStyle(field.isGroup ? MokunTheme.ink : MokunTheme.inkMuted)
+            if !field.isGroup {
+                Text(field.value)
+                    .font(field.isBlock ? MokunType.mono(MokunType.monoCaption) : MokunType.chrome(MokunType.bodySmall))
+                    .foregroundStyle(MokunTheme.ink)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .help(field.hint ?? "")
+        .accessibilityElement(children: .combine)
     }
 }
