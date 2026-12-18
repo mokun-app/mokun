@@ -170,7 +170,7 @@ export function deriveArtifactPathFromContent(
     if (h1Match?.[1]) candidate = h1Match[1];
   }
   if (!candidate) {
-    const mdHeading = content.match(/^[ \t]*#{1,6}\s+(.+)$/m);
+    const mdHeading = content.match(/^[^\S\n\r\u2028\u2029]*#{1,6}\s+(.+)$/m);
     if (mdHeading?.[1]) candidate = mdHeading[1];
   }
 

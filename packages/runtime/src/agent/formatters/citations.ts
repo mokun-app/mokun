@@ -128,7 +128,7 @@ function extractAnalysisCitations(output: string): MessageCitation[] {
 
 function extractDeepResearchCitations(output: string): MessageCitation[] {
   const citations: MessageCitation[] = [];
-  for (const rawLine of output.split("\n")) {
+  for (const rawLine of output.split(/\r\n|[\r\n\u2028\u2029]/)) {
     const line = rawLine.trimEnd();
     const head = /^\[(S\d+)\]/.exec(line);
     if (!head) continue;
@@ -136,7 +136,7 @@ function extractDeepResearchCitations(output: string): MessageCitation[] {
     let urlStart = line.length;
     while (urlStart > head[0].length && !/\s/.test(line[urlStart - 1]!)) urlStart--;
     const url = line.slice(urlStart);
-    if (urlStart === head[0].length || !/^https?:\/\//.test(url)) continue;
+    if (urlStart === head[0].length || !/^https?:\/\/\S/.test(url)) continue;
     const beforeUrl = line.slice(head[0].length, urlStart).trimEnd();
     if (!beforeUrl.endsWith("—")) continue;
     const body = beforeUrl.slice(0, -1);

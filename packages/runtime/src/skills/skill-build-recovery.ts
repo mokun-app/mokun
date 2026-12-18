@@ -35,7 +35,7 @@ export const SKILL_RECOVERY_MARKER = "--- MOKUN LLM RECOVERY ---";
 
 const MARKER_RE = /^\s*---\s*MOKUN LLM RECOVERY\s*---\s*$/gim;
 const SECTION_RE = /^\s*(BLOCKING|ADVISORY|NEXT)\b[^:]*:\s*(.*)$/i;
-const ITEM_RE = /^\s*(?:[-*•]|\d+[.)])\s+(\S.*)$/;
+const ITEM_RE = /^\s*(?:[-*•]|\d+[.)])\s+(\S.*)?$/;
 const SCRIPT_TOKEN_RE = /[\w./-]+\.(?:py|mjs|cjs|js|ts|sh|rb|pl)\b/;
 
 const SCRIPT_FILE_RE = /\.(?:py|mjs|cjs|js|ts|sh|rb|pl)$/;
@@ -123,7 +123,7 @@ export function parseSkillRecoveryReport(output: string): SkillRecoveryReport | 
     if (!section) continue;
     const item = ITEM_RE.exec(raw);
     if (item) {
-      report[section].push(item[1]!.trim());
+      report[section].push((item[1] ?? "").trim());
     } else if (section !== "blocking") {
       report[section].push(line);
     }

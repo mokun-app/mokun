@@ -243,4 +243,13 @@ describe("deep_research source lines in adversarial text", () => {
     expect(citations[0]?.title).toBe("Title");
     expect(citations[1]?.title).toBeUndefined();
   });
+
+  it("splits source lines at any line terminator and needs a host after the scheme", () => {
+    const output =
+      "[S1] A \u2014 https://a.example\r[S2] B \u2014 https://b.example\u2028[S3] C \u2014 https://";
+    expect(extractWebCitations("deep_research", output).map((c) => c.url)).toEqual([
+      "https://a.example",
+      "https://b.example"
+    ]);
+  });
 });

@@ -193,4 +193,11 @@ describe("artifact path utils on hostile input", () => {
     const content = `${" \n".repeat(50_000)}# Weekly Summary\n`;
     expect(deriveArtifactPathFromContent(content)).toContain("weekly-summary");
   });
+
+  it("finds a heading indented by a form feed or a no-break space", () => {
+    expect(deriveArtifactPathFromContent("intro\n\f# Form Feed Title\n")).toContain(
+      "form-feed-title"
+    );
+    expect(deriveArtifactPathFromContent("\u00a0# Spaced Title\n")).toContain("spaced-title");
+  });
 });

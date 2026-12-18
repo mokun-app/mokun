@@ -299,4 +299,10 @@ describe("steering-echo-policy (control-audience backstop)", () => {
     expect(stripHarnessControlProse(packets)).toBe(packets.trim());
     expect(stripHarnessControlProse("[REPAIR PACKET ".repeat(7000)).length).toBeGreaterThan(0);
   });
+
+  it("strips a repair packet whose header runs to a few hundred characters", () => {
+    expect(stripHarnessControlProse(`keep\n[REPAIR PACKET ${"x".repeat(600)}]\n{"a":1}`)).toBe(
+      "keep"
+    );
+  });
 });

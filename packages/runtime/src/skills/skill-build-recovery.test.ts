@@ -199,4 +199,9 @@ describe("parseSkillRecoveryReport adversarial lines", () => {
     const report = parseSkillRecoveryReport(`${SKILL_RECOVERY_MARKER}\nNEXT:\n${hostile}\n- rerun`);
     expect(report?.next.at(-1)).toBe("rerun");
   });
+
+  it("keeps an empty bullet as an empty item", () => {
+    const report = parseSkillRecoveryReport(`${SKILL_RECOVERY_MARKER}\nBLOCKING:\n- \n- slide 2`);
+    expect(report?.blocking).toEqual(["", "slide 2"]);
+  });
 });

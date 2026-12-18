@@ -21,8 +21,8 @@ import { controlInjectionBodies, textContainsControlCanary } from "./control-inj
 const SYSTEM_REMINDER_OPEN_RE = /<system-reminder>/gi;
 const SYSTEM_REMINDER_CLOSE_RE = /<\/system-reminder>/gi;
 
-/** Structured repair-packet JSON dump — strip as a block, not by paraphrase. The header is short; the bound keeps an unclosed run linear. */
-const REPAIR_PACKET_OPEN_RE = /\[REPAIR PACKET[^\]]{0,512}\]\s*\{/gi;
+/** Structured repair-packet JSON dump — strip as a block, not by paraphrase. The bound on the header keeps a run of unclosed openers from rescanning the whole text. */
+const REPAIR_PACKET_OPEN_RE = /\[REPAIR PACKET[^\]]{0,4096}\]\s*\{/gi;
 const REPAIR_PACKET_CLOSE_RE = /\}(?=\s*(?:\n\s*\[|$))/gi;
 
 const CONTROL_CANARY_LINE_RE =
