@@ -45,5 +45,14 @@ describe("resolveSkillRootFromRepo", () => {
     expect(resolveSkillRootFromRepo(tempDir, "chart-helper")).toBe(byFolder);
     expect(resolveSkillRootFromRepo(tempDir, "table-tools")).toBe(byName);
     expect(() => resolveSkillRootFromRepo(tempDir, "other")).toThrow(/"other" not found/);
+    expect(() => resolveSkillRootFromRepo(tempDir, "日本語")).toThrow(/not found/);
+  });
+
+  it("refuses the only skill of a repository when it is not the one the registry named", () => {
+    tempDir = makeTempDirSync("mokun-skill-single-");
+    const skillDir = path.join(tempDir, "skills", "chart-helper");
+    mkdirSync(skillDir, { recursive: true });
+    writeFileSync(path.join(skillDir, "SKILL.md"), "---\nname: chart-helper\n---\n");
+    expect(() => resolveSkillRootFromRepo(tempDir, "renamed-skill")).toThrow(/not found/);
   });
 });

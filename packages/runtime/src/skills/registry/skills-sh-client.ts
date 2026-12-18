@@ -50,7 +50,7 @@ interface SkillsShLeaderboardResponse {
 /** Anthropic's own skills are not installable through the registry browse. */
 const HIDDEN_PUBLISHER = "anthropics";
 
-const GITHUB_SOURCE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]+$/;
+const GITHUB_SOURCE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/(?!\.\.?$)[A-Za-z0-9._-]+$/;
 
 /** The GitHub repository of a source, or null for a source that is not `owner/repo`. */
 export function registrySourceGitUrl(source: string): string | null {
@@ -61,9 +61,18 @@ function isHiddenRegistrySource(source: string): boolean {
   return source.split("/")[0]?.trim().toLowerCase() === HIDDEN_PUBLISHER;
 }
 
-function encodedPath(...segments: string[]): string {
-  return segments
-    .flatMap((segment) => segment.split("/"))
+function pathSegments(...parts: string[]): string[] {
+  return parts.flatMap((part) => part.split("/"));
+}
+
+/** A source and slug name skills.sh paths only when no segment is empty, `.` or `..`. */
+function isRegistryPath(...parts: string[]): boolean {
+  return pathSegments(...parts).every((segment) => segment !== "" && !/^\.\.?$/.test(segment));
+}
+
+function encodedPath(...parts: string[]): string {
+  if (!isRegistryPath(...parts)) throw new Error(`Not a registry skill: ${parts.join("/")}`);
+  return pathSegments(...parts)
     .map((segment) => encodeURIComponent(segment))
     .join("/");
 }
@@ -71,7 +80,7 @@ function encodedPath(...segments: string[]): string {
 function toSummary(record: SkillsShRecord): RegistrySkillSummary | null {
   const source = record.source?.trim() ?? "";
   const slug = record.skillId?.trim() ?? "";
-  if (!source || !slug || isHiddenRegistrySource(source)) return null;
+  if (!isRegistryPath(source, slug) || isHiddenRegistrySource(source)) return null;
   return {
     provider: "skills.sh",
     id: record.id?.trim() || `${source}/${slug}`,
@@ -181,7 +190,8 @@ interface SnapshotFile {
 async function snapshotDescription(source: string, slug: string): Promise<string | null> {
   if (!registrySourceGitUrl(source)) return null;
   const response = await skillsShFetch(`/api/download/${encodedPath(source, slug)}`);
-  if (!response.ok) return null;
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`skills.sh snapshot failed (${response.status})`);
   const payload = (await response.json()) as { files?: SnapshotFile[] };
   const skillMd = payload.files?.find((file) => file.path?.toLowerCase() === "skill.md");
   if (typeof skillMd?.contents !== "string") return null;
@@ -209,17 +219,23 @@ export async function fetchRegistryAudits(
   slug: string
 ): Promise<RegistrySkillAudit[]> {
   const response = await skillsShFetch(`/api/v1/skills/audit/${encodedPath(source, slug)}`);
-  if (!response.ok) return [];
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error(`skills.sh audits failed (${response.status})`);
   const payload = (await response.json()) as { audits?: unknown[] };
   return (payload.audits ?? []).map(toAudit).filter((entry) => entry !== null);
 }
 
-async function probe<T>(site: string, fallback: T, work: () => Promise<T>): Promise<T> {
+/** The work's value, or the fallback marked `failed` so a transient failure is never cached. */
+async function probe<T>(
+  site: string,
+  fallback: T,
+  work: () => Promise<T>
+): Promise<{ value: T; failed: boolean }> {
   try {
-    return await work();
+    return { value: await work(), failed: false };
   } catch (error) {
     noteSuppressedError(site, error, "probe");
-    return fallback;
+    return { value: fallback, failed: true };
   }
 }
 
@@ -231,6 +247,7 @@ export async function getRegistrySkillDetail(options: {
   const namespace = options.namespace.trim();
   const slug = options.slug.trim();
   if (!namespace || !slug) throw new Error("namespace and slug are required");
+  if (!isRegistryPath(namespace, slug)) throw new Error(`Skill not found: ${namespace}/${slug}`);
   if (isHiddenRegistrySource(namespace)) throw new Error(`Skill not found: ${namespace}/${slug}`);
 
   const cacheKey = `skills.sh:detail:${namespace}/${slug}`;
@@ -240,8 +257,15 @@ export async function getRegistrySkillDetail(options: {
     probe("skills-sh-client.snapshotDescription", null, () => snapshotDescription(namespace, slug)),
     probe("skills-sh-client.fetchRegistryAudits", [], () => fetchRegistryAudits(namespace, slug))
   ]);
-  const detail: RegistrySkillDetail = { namespace, slug, description, audits };
-  setRegistryCache(cacheKey, detail, DETAIL_CACHE_TTL_MS);
+  const detail: RegistrySkillDetail = {
+    namespace,
+    slug,
+    description: description.value,
+    audits: audits.value
+  };
+  if (!description.failed && !audits.failed) {
+    setRegistryCache(cacheKey, detail, DETAIL_CACHE_TTL_MS);
+  }
   return detail;
 }
 

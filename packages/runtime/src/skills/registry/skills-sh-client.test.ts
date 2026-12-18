@@ -196,6 +196,44 @@ describe("skills-sh-client detail", () => {
     });
   });
 
+  it("refuses a source or slug that would leave its skills.sh path", async () => {
+    const seen = stubRoutes({});
+    await expect(getRegistrySkillDetail({ namespace: "../../api", slug: "x" })).rejects.toThrow(
+      "Skill not found"
+    );
+    await expect(
+      getRegistrySkillDetail({ namespace: "x/../anthropics/skills", slug: "pdf" })
+    ).rejects.toThrow("Skill not found");
+    await expect(
+      getRegistrySkillDetail({ namespace: "maple-labs/agent-kit", slug: ".." })
+    ).rejects.toThrow("Skill not found");
+    expect(seen).toEqual([]);
+    expect(() => installableRegistryGitUrl("maple-labs/..", "a")).toThrow(
+      "no public source repository"
+    );
+  });
+
+  it("does not cache a detail whose lookup failed, so the next open asks again", async () => {
+    let auditCalls = 0;
+    stubRoutes({
+      "/api/download/": () => new Response("not found", { status: 404 }),
+      "/api/v1/skills/audit/": () => {
+        auditCalls += 1;
+        return auditCalls === 1
+          ? jsonResponse({ error: "busy" }, 503)
+          : jsonResponse({ audits: [{ provider: "Scanner One", status: "warn", summary: "" }] });
+      }
+    });
+    const options = { namespace: "maple-labs/agent-kit", slug: "chart-helper" };
+
+    expect((await getRegistrySkillDetail(options)).audits).toEqual([]);
+    expect((await getRegistrySkillDetail(options)).audits).toEqual([
+      { provider: "Scanner One", status: "warn", summary: "" }
+    ]);
+    await getRegistrySkillDetail(options);
+    expect(auditCalls).toBe(2);
+  });
+
   it("refuses the detail of a skill Anthropic publishes", async () => {
     stubRoutes({});
     await expect(

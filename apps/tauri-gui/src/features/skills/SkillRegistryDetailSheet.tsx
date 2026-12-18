@@ -237,8 +237,8 @@ export function SkillRegistryDetailSheet({
                 >
                   {uiText("skills.sheet.audits")}
                 </span>
-                {detail.audits.map((audit) => (
-                  <RegistryAuditRow key={audit.provider} mode={mode} audit={audit} />
+                {detail.audits.map((audit, index) => (
+                  <RegistryAuditRow key={`${index}-${audit.provider}`} mode={mode} audit={audit} />
                 ))}
               </div>
             ) : null}

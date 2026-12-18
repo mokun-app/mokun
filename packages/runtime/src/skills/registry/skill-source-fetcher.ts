@@ -45,6 +45,7 @@ function frontmatterName(skillRoot: string): string {
 
 function namesSkill(skillRoot: string, skillSlug: string): boolean {
   const wanted = registrySkillSlug(skillSlug);
+  if (!wanted) return false;
   return [path.basename(skillRoot), frontmatterName(skillRoot)].some(
     (name) => name && registrySkillSlug(name) === wanted
   );
@@ -67,7 +68,6 @@ export function resolveSkillRootFromRepo(cloneDir: string, skillSlug?: string): 
   if (skillSlug) {
     const named = roots.filter((root) => namesSkill(root, skillSlug));
     if (named.length > 0) return shallowest(named);
-    if (roots.length === 1) return roots[0]!;
     throw new Error(`Skill "${skillSlug}" not found in repository`);
   }
   if (roots.length === 1) return roots[0]!;

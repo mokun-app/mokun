@@ -67,7 +67,7 @@ struct RegistrySkillDetailSheet: View {
                     Text("Security audits")
                         .font(MokunType.chrome(MokunType.body, weight: .semibold))
                         .foregroundStyle(MokunTheme.inkSecondary)
-                    ForEach(audits, id: \.self) { audit in
+                    ForEach(Array(audits.enumerated()), id: \.offset) { _, audit in
                         RegistryAuditRow(audit: audit)
                     }
                 }
