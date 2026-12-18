@@ -31,8 +31,9 @@ final class OnboardingViewModel {
     let activeTools = ActiveToolsSettingsModel()
     /// The "bring what other assistants know" step; the Settings sheet runs the same model.
     let importFlow = ImportFlowModel()
-    /// `AppSettings.chatDisabledTools` as the tools step edits it.
+    /// `AppSettings.chatDisabledTools` as the connect step edits it.
     private(set) var disabledTools: [String] = []
+    private var loadedDisabledTools: [String] = []
 
     /// Why the last settings save did not go through; the step that saved shows it.
     private(set) var saveFailure: String?
@@ -94,11 +95,12 @@ final class OnboardingViewModel {
         didLoadPersonalization = true
         personalization = PersonalizationValues(settings: settings)
         disabledTools = settings.chatDisabledTools
+        loadedDisabledTools = disabledTools
     }
 
     // MARK: - Import
 
-    /// An import changed the stored profile and style: the Style and About steps read them again.
+    /// An import changed the stored profile and style: the You step reads them again.
     func importCommitted(_ outcome: ImportOutcome, apiService: MokunAPIService) {
         self.imported = outcome
         didLoadPersonalization = false
@@ -146,6 +148,22 @@ final class OnboardingViewModel {
         }
     }
 
+    // MARK: - Progress
+
+    func progress(apiService: MokunAPIService) -> OnboardingProgress {
+        OnboardingProgress(
+            hasModel: apiService.cachedSettings?.hasSelectedProvider == true,
+            imported: imported != nil,
+            connectedAnApp: !connectedTitles.isEmpty,
+            changedLargeTools: Set(disabledTools) != Set(loadedDisabledTools),
+            values: personalization
+        )
+    }
+
+    private var connectedTitles: [String] {
+        connectors.remoteConnectors.filter(connectors.isConnectorInstalled).map(\.title) + connectors.customServerNames
+    }
+
     // MARK: - Summary
 
     func summary(apiService: MokunAPIService) -> [OnboardingSummaryRow] {
@@ -153,12 +171,10 @@ final class OnboardingViewModel {
         let providerName = settings.map {
             ProviderLabels.label(for: $0.liveProviderId, slots: $0.customProviders, catalog: apiService.cachedProviderCatalog)
         }
-        let connected = connectors.remoteConnectors.filter(connectors.isConnectorInstalled).map(\.title)
-            + connectors.customServerNames
         return OnboardingSummary.rows(
             settings: settings,
             providerName: providerName,
-            connectorTitles: connected,
+            connectorTitles: connectedTitles,
             disabledTools: disabledTools,
             values: personalization,
             imported: imported

@@ -1,5 +1,5 @@
 // ViewModels/OnboardingLocalServers.swift
-// The "On this Mac" half of the model step: the runtime's list of local model
+// The local half of the model step: the runtime's list of local model
 // servers while the step is on screen, and turning one into the live provider
 // through the Providers view model.
 
@@ -7,7 +7,7 @@ import Foundation
 import Observation
 
 /// What the model step puts first: the two local servers a layperson most often has, and the two cloud
-/// sign-ins that need no technical setup. Everything else waits behind "Show all providers".
+/// sign-ins that need no technical setup. Everything else waits behind "All providers".
 enum OnboardingFeatured {
     static let localKinds = ["lmstudio", "ollama"]
 
@@ -17,6 +17,33 @@ enum OnboardingFeatured {
         return servers.enumerated()
             .sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
             .map(\.element)
+    }
+
+    /// The server the model step puts first: the first one that is running with models, in `local` order.
+    static func hero(_ servers: [DiscoveredLocalServer]) -> DiscoveredLocalServer? {
+        local(servers).first { LocalServerRowState($0).canBeUsed }
+    }
+
+    /// The server is the live provider: the one it is configured as, or its built-in id.
+    static func isInUse(_ server: DiscoveredLocalServer, settings: AppSettings?) -> Bool {
+        guard let settings, settings.hasSelectedProvider else { return false }
+        let providerId = server.configuredProviderId ?? server.builtInProviderId
+            ?? LocalServerUsePlan.customProviderId(forBaseURL: server.baseUrl, in: settings)
+        return providerId == settings.liveProviderId
+    }
+
+    /// "Running · model · 131k context" as a server row reads it.
+    static func runningText(count: Int, firstModel: String?, context: Int?) -> String {
+        var parts = [String(localized: "Running", comment: "Local model server status")]
+        if count == 1, let firstModel {
+            parts.append(firstModel)
+        } else if count > 1 {
+            parts.append(String(localized: "\(count) models", comment: "Local model server: number of models listed"))
+        }
+        if let context, context > 0 {
+            parts.append(String(localized: "\(context / 1_000)k context", comment: "Local model server: context window in thousands of tokens"))
+        }
+        return parts.joined(separator: " · ")
     }
 
     /// The ChatGPT plan sign-in, then OpenRouter; no other provider is featured.

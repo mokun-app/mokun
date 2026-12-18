@@ -9540,6 +9540,119 @@
         }
       }
     },
+    "%lld large tools off" : {
+      "comment" : "Onboarding summary: number of large tools switched off",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld large tool off"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld large tools off"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld großes Tool aus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld große Tools aus"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld herramienta grande desactivada"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de herramientas grandes desactivadas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld herramientas grandes desactivadas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld grand outil désactivé"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de grands outils désactivés"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld grands outils désactivés"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "大きなツール %lld 件がオフ"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个大型工具已关闭"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld loaded on the server" : {
       "localizations" : {
         "de" : {
@@ -10056,119 +10169,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld / %2$lld"
-          }
-        }
-      }
-    },
-    "%lld off — fetched when a chat needs them" : {
-      "comment" : "Onboarding summary: number of chat tools switched off",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld aus – wird geholt, wenn ein Chat es braucht"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld aus – werden geholt, wenn ein Chat sie braucht"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld off — fetched when a chat needs it"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld off — fetched when a chat needs them"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld de desactivadas: se traen cuando un chat las necesita"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld desactivada: se trae cuando un chat la necesita"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld desactivadas: se traen cuando un chat las necesita"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld de désactivés, chargés quand un chat en a besoin"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld désactivé, chargé quand un chat en a besoin"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld désactivés, chargés quand un chat en a besoin"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 件オフ（チャットで必要になると取り込み）"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 个已关闭，聊天需要时取回"
-                }
-              }
-            }
           }
         }
       }
@@ -14748,6 +14748,40 @@
         }
       }
     },
+    "+ Add a custom connector" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ Eigenen Connector hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ Añadir un conector personalizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ Ajouter un connecteur personnalisé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ カスタムコネクタを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ 添加自定义连接器"
+          }
+        }
+      }
+    },
     "•" : {
       "localizations" : {
         "de" : {
@@ -15644,36 +15678,36 @@
         }
       }
     },
-    "A coding, chat and design companion that runs on your Mac. Two minutes to set it up the way you like — every step can wait until later." : {
+    "A coding, chat and design companion that runs on your Mac. Two minutes to set up — every step can wait." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Begleiter für Code, Chat und Design, der auf deinem Mac läuft. In zwei Minuten ist alles so eingerichtet, wie du es magst – jeder Schritt kann auch warten."
+            "value" : "Ein Begleiter für Code, Chat und Design, der auf deinem Mac läuft. Zwei Minuten Einrichtung – jeder Schritt kann warten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un compañero de código, chat y diseño que funciona en tu Mac. En dos minutos lo dejas como te gusta: cada paso puede esperar."
+            "value" : "Un compañero para programar, chatear y diseñar que funciona en tu Mac. Dos minutos para configurarlo: cada paso puede esperar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un compagnon pour le code, le chat et le design, qui fonctionne sur votre Mac. Deux minutes pour le régler à votre goût — chaque étape peut attendre."
+            "value" : "Un compagnon de code, de chat et de design qui tourne sur votre Mac. Deux minutes de configuration : chaque étape peut attendre."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac で動く、コーディング・チャット・デザインのパートナーです。2 分でお好みに合わせて設定できます。どのステップも後回しにできます。"
+            "value" : "Mac で動く、コード・チャット・デザインのコンパニオン。設定は 2 分ほど。どのステップも後回しにできます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一个在你的 Mac 上运行的编程、聊天和设计助手。两分钟就能按你的习惯设置好，每一步都可以以后再做。"
+            "value" : "在你的 Mac 上运行的编程、聊天与设计伙伴。设置只需两分钟，每一步都可以稍后再做。"
           }
         }
       }
@@ -16435,40 +16469,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由模型按指令执行。"
-          }
-        }
-      }
-    },
-    "A model on this Mac keeps everything private. A cloud model is faster on hard tasks. You can switch any time in the composer." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Modell auf diesem Mac hält alles privat. Ein Cloud-Modell ist bei schweren Aufgaben schneller. Du kannst jederzeit im Eingabefeld wechseln."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un modelo en este Mac mantiene todo en privado. Un modelo en la nube es más rápido en tareas difíciles. Puedes cambiar cuando quieras desde el campo de mensaje."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un modèle sur ce Mac garde tout privé. Un modèle dans le cloud est plus rapide sur les tâches difficiles. Vous pouvez changer à tout moment depuis le champ de saisie."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この Mac 上のモデルなら、すべて非公開のままです。クラウドのモデルは難しいタスクで高速です。入力欄からいつでも切り替えられます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这台 Mac 上运行的模型能让一切保持私密。云端模型处理难题更快。你随时可以在输入框中切换。"
           }
         }
       }
@@ -17508,6 +17508,41 @@
         }
       }
     },
+    "About you added" : {
+      "comment" : "Onboarding summary: about-you text exists",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angaben zu dir hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información sobre ti añadida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informations sur vous ajoutées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分についての情報を追加済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加关于你的信息"
+          }
+        }
+      }
+    },
     "accent color" : {
       "localizations" : {
         "de" : {
@@ -18289,40 +18324,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加文件夹"
-          }
-        }
-      }
-    },
-    "Add a model" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modell hinzufügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir un modelo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un modèle"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "モデルを追加"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加模型"
           }
         }
       }
@@ -20357,6 +20358,41 @@
         }
       }
     },
+    "All %lld providers" : {
+      "comment" : "Onboarding: expands the full provider list; the argument is its size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld Anbieter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los %lld proveedores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les %lld fournisseurs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件のプロバイダをすべて表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部 %lld 个提供商"
+          }
+        }
+      }
+    },
     "All %lld providers with an API key…" : {
       "localizations" : {
         "de" : {
@@ -20630,41 +20666,6 @@
         }
       }
     },
-    "All on" : {
-      "comment" : "Onboarding summary: no chat tool is switched off",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle an"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas activadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous activés"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてオン"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "全部开启"
-          }
-        }
-      }
-    },
     "all optional" : {
       "localizations" : {
         "de" : {
@@ -20695,6 +20696,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "均为可选"
+          }
+        }
+      }
+    },
+    "All optional. This adds to Mokun's own instructions; it never replaces them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles optional. Das ergänzt Mokuns eigene Anweisungen und ersetzt sie nie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo es opcional. Esto se suma a las instrucciones propias de Mokun y nunca las sustituye."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est facultatif. Ces informations complètent les instructions propres à Mokun, sans jamais les remplacer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて任意です。Mokun 自身の指示に追加されるもので、置き換えることはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部可选。这些内容会补充 Mokun 自带的指令，绝不会取而代之。"
           }
         }
       }
@@ -22029,6 +22064,40 @@
         }
       }
     },
+    "Also on this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außerdem auf diesem Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi sur ce Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac 上のその他"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 上的其他项"
+          }
+        }
+      }
+    },
     "Also save as file in the library" : {
       "localizations" : {
         "de" : {
@@ -22881,6 +22950,40 @@
         }
       }
     },
+    "Answer length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwortlänge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitud de las respuestas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longueur des réponses"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答の長さ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答长度"
+          }
+        }
+      }
+    },
     "Answer style" : {
       "comment" : "Onboarding summary row",
       "localizations" : {
@@ -23048,40 +23151,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "还有其他说明吗？"
-          }
-        }
-      }
-    },
-    "Any server with an OpenAI-compatible API — on this Mac, your network or hosted" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder Server mit OpenAI-kompatibler API – auf diesem Mac, in deinem Netzwerk oder gehostet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cualquier servidor con una API compatible con OpenAI: en este Mac, en tu red o alojado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout serveur doté d’une API compatible OpenAI — sur ce Mac, sur votre réseau ou hébergé"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OpenAI 互換 API を備えたサーバならどれでも。この Mac 上、ネットワーク上、ホスト型のいずれも使えます"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任何提供兼容 OpenAI 的 API 的服务器——在这台 Mac 上、你的网络中或托管均可"
           }
         }
       }
@@ -23940,6 +24009,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在批准…"
+          }
+        }
+      }
+    },
+    "Apps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用"
+          }
+        }
+      }
+    },
+    "Apps & tools" : {
+      "comment" : "Onboarding summary row: connected apps and switched-off large tools",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps & Tools"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps y herramientas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps et outils"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリとツール"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用和工具"
           }
         }
       }
@@ -28726,6 +28864,40 @@
         }
       }
     },
+    "Bring along" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitbringen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprendre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引き継ぐ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "带来"
+          }
+        }
+      }
+    },
     "Bring me a messy idea" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -30683,6 +30855,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改 %@"
+          }
+        }
+      }
+    },
+    "Change both later in Settings." : {
+      "comment" : "Onboarding footer hint",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beides kannst du später in den Einstellungen ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiar ambas cosas más tarde en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez modifier les deux plus tard dans les Réglages."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どちらも、あとで「設定」から変更できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两者都可以稍后在“设置”中更改。"
           }
         }
       }
@@ -32936,6 +33143,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择要上传的文件"
+          }
+        }
+      }
+    },
+    "Choose a file…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei auswählen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un archivo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un fichier…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを選択…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择文件…"
           }
         }
       }
@@ -39669,40 +39910,6 @@
         }
       }
     },
-    "Connect the apps you work in" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbinde die Apps, in denen du arbeitest"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conecta las apps con las que trabajas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez les apps dans lesquelles vous travaillez"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "普段使うアプリを接続"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接你常用的应用"
-          }
-        }
-      }
-    },
     "Connect to a runtime to see harness counters." : {
       "localizations" : {
         "de" : {
@@ -39869,6 +40076,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "连接到 Mokun 运行时以查看记忆。"
+          }
+        }
+      }
+    },
+    "Connect your apps and tools" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde deine Apps und Tools"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta tus apps y herramientas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez vos apps et vos outils"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリとツールを接続"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接你的应用和工具"
           }
         }
       }
@@ -41649,6 +41890,40 @@
         }
       }
     },
+    "Copy a prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prompt kopieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar un prompt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier un prompt"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロンプトをコピー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制提示词"
+          }
+        }
+      }
+    },
     "Copy as Markdown" : {
       "localizations" : {
         "de" : {
@@ -41855,6 +42130,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷贝链接"
+          }
+        }
+      }
+    },
+    "Copy one prompt into your old assistant and paste its answer back. Mokun turns it into memories and a profile you can edit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiere einen Prompt in deinen alten Assistenten und füge seine Antwort hier ein. Mokun macht daraus Erinnerungen und ein Profil, das du bearbeiten kannst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia un prompt en tu antiguo asistente y pega aquí su respuesta. Mokun la convierte en recuerdos y en un perfil que puedes editar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiez un prompt dans votre ancien assistant et collez sa réponse ici. Mokun en fait des souvenirs et un profil que vous pouvez modifier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のアシスタントにプロンプトを 1 つコピーして、その答えを貼り付けます。Mokun がそれをメモリと、編集できるプロフィールにまとめます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把一条提示词复制到你原来的助手里，再把它的回答粘贴回来。Mokun 会把它整理成记忆和一份可编辑的个人资料。"
           }
         }
       }
@@ -55027,6 +55336,40 @@
         }
       }
     },
+    "Drop the .zip or folder here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege die .zip-Datei oder den Ordner hier ab"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suelta aquí el .zip o la carpeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déposez ici le .zip ou le dossier"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ".zip またはフォルダをここにドロップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 .zip 文件或文件夹拖放到这里"
+          }
+        }
+      }
+    },
     "Drop the question you keep circling" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -65367,6 +65710,40 @@
         }
       }
     },
+    "Gemini · Copilot · any other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini · Copilot · jeder andere"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini · Copilot · cualquier otro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini · Copilot · tout autre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini · Copilot · その他すべて"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini · Copilot · 其他任意助手"
+          }
+        }
+      }
+    },
     "General" : {
       "localizations" : {
         "de" : {
@@ -67370,36 +67747,36 @@
         }
       }
     },
-    "Here is what Mokun will use. Everything can be changed later." : {
+    "Here is what Mokun will use." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das wird Mokun verwenden. Alles lässt sich später ändern."
+            "value" : "Das wird Mokun verwenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto es lo que usará Mokun. Todo se puede cambiar más adelante."
+            "value" : "Esto es lo que usará Mokun."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voici ce que Mokun va utiliser. Tout peut être modifié plus tard."
+            "value" : "Voici ce que Mokun utilisera."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun はこの内容を使います。すべて後から変更できます。"
+            "value" : "Mokun が使う設定は次のとおりです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这是 Mokun 将要使用的设置。之后都可以更改。"
+            "value" : "Mokun 将使用以下设置。"
           }
         }
       }
@@ -68767,40 +69144,6 @@
         }
       }
     },
-    "How should Mokun answer?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie soll Mokun antworten?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Cómo debería responder Mokun?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comment Mokun doit-il répondre ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun の回答のしかたは？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun 应该怎样回答？"
-          }
-        }
-      }
-    },
     "How should Mokun respond?" : {
       "localizations" : {
         "de" : {
@@ -68869,36 +69212,36 @@
         }
       }
     },
-    "How to install" : {
+    "How to get an export:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "So installierst du es"
+            "value" : "So bekommst du einen Export:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo instalarlo"
+            "value" : "Cómo obtener una exportación:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment l’installer"
+            "value" : "Comment obtenir un export :"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "インストール方法"
+            "value" : "書き出しの入手方法："
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安装方法"
+            "value" : "如何获取导出文件："
           }
         }
       }
@@ -76962,40 +77305,6 @@
         }
       }
     },
-    "Keys are stored in the macOS Keychain, never in a file." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlüssel liegen im macOS-Schlüsselbund, nie in einer Datei."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las claves se guardan en el llavero de macOS, nunca en un archivo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les clés sont enregistrées dans le trousseau macOS, jamais dans un fichier."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キーは macOS のキーチェーンに保存され、ファイルには保存されません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "密钥保存在 macOS 钥匙串中，绝不会写入文件。"
-          }
-        }
-      }
-    },
     "Keys go to the web page. Press Shift-Escape or Control-F6 to move to the browser controls." : {
       "localizations" : {
         "de" : {
@@ -77026,6 +77335,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按键会发送到网页。按 Shift-Esc 或 Control-F6 可移到浏览器控件。"
+          }
+        }
+      }
+    },
+    "Keys stay in the macOS Keychain." : {
+      "comment" : "Onboarding footer hint",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel bleiben im macOS-Schlüsselbund."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las claves se quedan en el Llavero de macOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clés restent dans le Trousseau macOS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーは macOS のキーチェーンに保存されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥保存在 macOS 钥匙串中。"
           }
         }
       }
@@ -77264,6 +77608,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大文件"
+          }
+        }
+      }
+    },
+    "Large tools" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Große Tools"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herramientas grandes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grands outils"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きなツール"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大型工具"
           }
         }
       }
@@ -81225,6 +81603,40 @@
         }
       }
     },
+    "Local, on your network or hosted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokal, im Netzwerk oder gehostet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local, en tu red o alojado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En local, sur votre réseau ou hébergé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカル、ネットワーク上、またはホスティング"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地、局域网或托管"
+          }
+        }
+      }
+    },
     "Local-first" : {
       "localizations" : {
         "de" : {
@@ -82317,6 +82729,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用这个聊天创建自动化"
+          }
+        }
+      }
+    },
+    "Make Mokun yours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach Mokun zu deinem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz que Mokun sea tuyo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisez Mokun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun を自分好みに"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 Mokun 更懂你"
           }
         }
       }
@@ -84684,6 +85130,40 @@
     },
     "Mojeek" : {
       "shouldTranslate" : false
+    },
+    "Mokun only gets what you approve in each app's own sign-in, and asks before it changes anything." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun bekommt nur das, was du bei der Anmeldung der jeweiligen App freigibst, und fragt nach, bevor es etwas ändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun solo obtiene lo que apruebas en el inicio de sesión de cada app y pregunta antes de cambiar nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun n’obtient que ce que vous autorisez lors de la connexion à chaque app, et demande avant de modifier quoi que ce soit."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun が受け取るのは、各アプリのサインイン画面で許可した内容だけです。変更を加える前には必ず確認します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun 只会获得你在各个应用自己的登录页面中批准的权限，并且在做出任何更改前都会先询问你。"
+          }
+        }
+      }
     },
     "Monday doesn't stand a chance against us." : {
       "comment" : "Welcome greeting",
@@ -94514,6 +94994,40 @@
         }
       }
     },
+    "Off makes every answer start sooner. A chat still fetches one the first time it needs it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeschaltet startet jede Antwort schneller. Ein Chat holt sich ein Tool trotzdem, sobald er es zum ersten Mal braucht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo desactivas, cada respuesta empieza antes. Un chat sigue trayendo la herramienta la primera vez que la necesita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé, chaque réponse démarre plus vite. Un chat charge quand même l’outil la première fois qu’il en a besoin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにすると、どの回答も早く始まります。チャットが初めて必要としたときには、そのつど取り込まれます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后，每次回答都会更快开始。聊天第一次需要某个工具时，仍会自动获取它。"
+          }
+        }
+      }
+    },
     "Off the heat, toss the hot pasta with the egg mix and a splash of water until creamy." : {
       "comment" : "Answer-style preview: bullet",
       "localizations" : {
@@ -94989,40 +95503,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅一次"
-          }
-        }
-      }
-    },
-    "One click opens the app's own sign-in in your browser. Mokun only gets what you approve there, and asks before it changes anything." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Klick öffnet die Anmeldung der App in deinem Browser. Mokun bekommt nur, was du dort freigibst, und fragt nach, bevor es etwas ändert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un clic abre el inicio de sesión de la propia app en tu navegador. Mokun solo recibe lo que apruebes allí y pregunta antes de cambiar nada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un clic ouvre la connexion de l’app dans votre navigateur. Mokun ne reçoit que ce que vous y autorisez, et demande avant de modifier quoi que ce soit."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ワンクリックで、アプリ自身のサインイン画面がブラウザで開きます。Mokun が受け取るのはそこで承認した内容だけで、何かを変更する前には確認します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点一下就会在浏览器中打开该应用自己的登录页面。Mokun 只会获得你在那里批准的权限，并且在做出任何更改前都会先询问。"
           }
         }
       }
@@ -97494,6 +97974,40 @@
         }
       }
     },
+    "Open WebUI · LibreChat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open WebUI · LibreChat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open WebUI · LibreChat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open WebUI · LibreChat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open WebUI · LibreChat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open WebUI · LibreChat"
+          }
+        }
+      }
+    },
     "Open whole run as chat" : {
       "localizations" : {
         "de" : {
@@ -98204,40 +98718,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可选：使用 LibreOffice 预览 Word、Excel 和 PowerPoint 文件，以及旧版 .doc/.xls/.ppt 文件。"
-          }
-        }
-      }
-    },
-    "Optional. Mokun reads this in every chat, on top of its own instructions. Change it any time in Settings › Personalization." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional. Mokun liest das in jedem Chat, zusätzlich zu seinen eigenen Anweisungen. Ändern kannst du es jederzeit unter Einstellungen › Personalisierung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. Mokun lo lee en cada chat, además de sus propias instrucciones. Puedes cambiarlo cuando quieras en Ajustes › Personalización."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatif. Mokun le lit dans chaque chat, en plus de ses propres instructions. Vous pouvez le modifier à tout moment dans Réglages › Personnalisation."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意です。Mokun は自身の指示に加えて、これをすべてのチャットで読みます。「設定 › パーソナライズ」でいつでも変更できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可选。Mokun 会在每个聊天中读取这些内容，作为自带指令之外的补充。你随时可以在“设置 › 个性化”中修改。"
           }
         }
       }
@@ -99858,6 +100338,40 @@
         }
       }
     },
+    "Paste the answer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwort einfügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pegar la respuesta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coller la réponse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "答えを貼り付け"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴回答"
+          }
+        }
+      }
+    },
     "Pasted content could not be read." : {
       "localizations" : {
         "de" : {
@@ -100858,40 +101372,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在资源管理器中选择一个文件，或按 ⌘P 跳转到文件。"
-          }
-        }
-      }
-    },
-    "Pick a length and a tone — the preview shows the same answer. This adds to Mokun's own instructions; it never replaces them." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle eine Länge und einen Ton – die Vorschau zeigt dieselbe Antwort. Das ergänzt Mokuns eigene Anweisungen und ersetzt sie nie."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige una longitud y un tono: la vista previa muestra la misma respuesta. Esto se suma a las instrucciones propias de Mokun y nunca las sustituye."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez une longueur et un ton — l’aperçu montre la même réponse. Cela s’ajoute aux instructions propres à Mokun et ne les remplace jamais."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "長さとトーンを選ぶと、同じ回答がプレビューに表示されます。これは Mokun 自身の指示に加えるもので、置き換えることはありません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择长度和语气，预览会展示同一个回答。这些设置是对 Mokun 自带指令的补充，不会取代它们。"
           }
         }
       }
@@ -103350,6 +103830,40 @@
         }
       }
     },
+    "Private on this Mac, or faster in the cloud. You can switch any time in the composer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privat auf diesem Mac oder schneller in der Cloud. Du kannst jederzeit im Eingabefeld wechseln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privado en este Mac o más rápido en la nube. Puedes cambiar en cualquier momento en el campo de mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En privé sur ce Mac, ou plus rapide dans le cloud. Vous pouvez changer à tout moment dans le champ de saisie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac 上でプライベートに、またはクラウドでより高速に。入力欄からいつでも切り替えられます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 Mac 上保持私密，或使用云端获得更快速度。你可以随时在输入框中切换。"
+          }
+        }
+      }
+    },
     "Problems" : {
       "localizations" : {
         "de" : {
@@ -104274,6 +104788,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目"
+          }
+        }
+      }
+    },
+    "Projects become Mokun projects, and your chats become searchable history." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Projekten werden Mokun-Projekte, aus deinen Chats ein durchsuchbarer Verlauf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los proyectos pasan a ser proyectos de Mokun y tus chats se convierten en un historial en el que se puede buscar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les projets deviennent des projets Mokun, et vos chats un historique dans lequel on peut chercher."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトは Mokun のプロジェクトになり、チャットは検索できる履歴になります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目会变成 Mokun 项目，你的聊天会变成可搜索的历史记录。"
           }
         }
       }
@@ -106121,6 +106669,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此 Mac 上读取，绝不上传。在 Figma 中：文件 › 保存本地副本… 即可得到 .fig 文件。"
+          }
+        }
+      }
+    },
+    "Read on this Mac. Nothing is kept until you have reviewed it." : {
+      "comment" : "Onboarding footer hint",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf diesem Mac gelesen. Nichts wird gespeichert, bevor du es geprüft hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lee en este Mac. No se guarda nada hasta que lo hayas revisado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lu sur ce Mac. Rien n’est conservé tant que vous ne l’avez pas vérifié."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取りはこの Mac 上で行われます。確認するまで何も保存されません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 Mac 上读取。你确认之前，不会保存任何内容。"
           }
         }
       }
@@ -117573,6 +118156,41 @@
         }
       }
     },
+    "Search %lld connectors" : {
+      "comment" : "Onboarding: connector search; the argument is the catalog size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Connectors durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar entre %lld conectores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher parmi %lld connecteurs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のコネクタを検索"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索 %lld 个连接器"
+          }
+        }
+      }
+    },
     "Search archive" : {
       "comment" : "Archive page: opens the search palette on archived chats",
       "localizations" : {
@@ -122209,40 +122827,6 @@
         }
       }
     },
-    "Show all providers" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Anbieter anzeigen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar todos los proveedores"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher tous les fournisseurs"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのプロバイダを表示"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示所有提供商"
-          }
-        }
-      }
-    },
     "Show all queued messages" : {
       "localizations" : {
         "de" : {
@@ -126226,41 +126810,6 @@
         }
       }
     },
-    "Skipped — add it any time" : {
-      "comment" : "Onboarding summary: nothing written yet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übersprungen – du kannst es jederzeit hinzufügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omitido: puedes añadirlo cuando quieras"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ignoré — à ajouter à tout moment"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキップ済み。いつでも追加できます"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已跳过，随时可以补充"
-          }
-        }
-      }
-    },
     "Skipped %lld×" : {
       "localizations" : {
         "de" : {
@@ -126810,40 +127359,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有些网页需要运行 JavaScript 才会显示内容。Mokun 会先快速加载网页，仅在需要时才在浏览器中打开。"
-          }
-        }
-      }
-    },
-    "Something else?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch etwas anderes?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Algo distinto?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autre chose ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ほかにもありますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还有别的需求？"
           }
         }
       }
@@ -128383,6 +128898,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请先启动运行时，再删除项目。"
+          }
+        }
+      }
+    },
+    "Start where you left off with ChatGPT, Claude or Gemini." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach dort weiter, wo du bei ChatGPT, Claude oder Gemini aufgehört hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retoma lo que dejaste en ChatGPT, Claude o Gemini."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprenez là où vous vous étiez arrêté avec ChatGPT, Claude ou Gemini."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT、Claude、Gemini で続けていたところから再開しましょう。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从你在 ChatGPT、Claude 或 Gemini 中停下的地方继续。"
           }
         }
       }
@@ -130244,36 +130793,37 @@
         }
       }
     },
-    "Stored on this Mac. With a cloud model it is sent along with your messages." : {
+    "Stored on this Mac. A cloud model gets it with your messages." : {
+      "comment" : "Onboarding footer hint",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gespeichert auf diesem Mac. Mit einem Cloud-Modell wird es zusammen mit deinen Nachrichten gesendet."
+            "value" : "Wird auf diesem Mac gespeichert. Ein Cloud-Modell erhält es zusammen mit deinen Nachrichten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se guarda en este Mac. Con un modelo en la nube se envía junto con tus mensajes."
+            "value" : "Se guarda en este Mac. Un modelo en la nube lo recibe junto con tus mensajes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistré sur ce Mac. Avec un modèle dans le cloud, il est envoyé avec vos messages."
+            "value" : "Enregistré sur ce Mac. Un modèle dans le cloud le reçoit avec vos messages."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この Mac に保存されます。クラウドのモデルを使う場合は、メッセージと一緒に送信されます。"
+            "value" : "この Mac に保存されます。クラウドのモデルを使う場合は、メッセージと一緒に送られます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存在这台 Mac 上。使用云端模型时，会随你的消息一起发送。"
+            "value" : "保存在这台 Mac 上。使用云端模型时，它会随你的消息一并发送。"
           }
         }
       }
@@ -133168,40 +133718,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "电报风格——字越少越好。"
-          }
-        }
-      }
-    },
-    "Tell Mokun about you" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erzähle Mokun von dir"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuéntale a Mokun sobre ti"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parlez de vous à Mokun"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun に自分のことを伝える"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "向 Mokun 介绍一下你自己"
           }
         }
       }
@@ -146913,40 +147429,6 @@
         }
       }
     },
-    "Turn off tools you rarely need" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schalte Tools aus, die du selten brauchst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactiva las herramientas que casi no usas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désactivez les outils dont vous avez rarement besoin"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あまり使わないツールをオフにする"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭很少用到的工具"
-          }
-        }
-      }
-    },
     "Turn on DocSync above to fetch documentation for these libraries." : {
       "localizations" : {
         "de" : {
@@ -147080,40 +147562,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在上方开启“在通用聊天中使用记忆”，让 Mokun 在你的通用聊天之间保持记忆；或者创建一个项目——项目始终拥有记忆。"
-          }
-        }
-      }
-    },
-    "Turn single tools on or off any time in Settings › Active tools." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einzelne Tools schaltest du jederzeit in Einstellungen › Aktive Tools ein oder aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa o desactiva herramientas sueltas cuando quieras en Ajustes › Herramientas activas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activez ou désactivez des outils un par un à tout moment dans Réglages › Outils actifs."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "個々のツールは「設定 › 有効なツール」でいつでもオン／オフできます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "随时可在“设置 › 已启用的工具”中单独开关工具。"
           }
         }
       }
@@ -148855,6 +149303,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用"
+          }
+        }
+      }
+    },
+    "Use %@" : {
+      "comment" : "Local server: make it the model; the argument is its name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 %@"
           }
         }
       }
@@ -153581,40 +154064,6 @@
         }
       }
     },
-    "With every message, Mokun tells the model how each of its tools works. These are the largest. Turning off one you rarely need makes every message shorter, so answers start sooner, most of all with a model on this Mac. Nothing is lost: the first time a chat needs it, Mokun fetches it, which takes a moment longer once." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit jeder Nachricht erklärt Mokun dem Modell, wie jedes seiner Tools funktioniert. Diese hier sind die größten. Schaltest du eines aus, das du selten brauchst, wird jede Nachricht kürzer und Antworten beginnen früher – vor allem mit einem Modell auf diesem Mac. Dabei geht nichts verloren: Braucht ein Chat das Tool zum ersten Mal, holt Mokun es dazu. Das dauert dann einmalig etwas länger."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con cada mensaje, Mokun le explica al modelo cómo funciona cada una de sus herramientas. Estas son las más grandes. Si desactivas una que casi no usas, cada mensaje es más corto y las respuestas empiezan antes, sobre todo con un modelo en este Mac. No pierdes nada: la primera vez que un chat la necesita, Mokun la trae, y esa vez tarda un poco más."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À chaque message, Mokun explique au modèle comment fonctionne chacun de ses outils. Voici les plus volumineux. Désactiver un outil dont vous avez rarement besoin raccourcit chaque message, et les réponses commencent plus tôt, surtout avec un modèle sur ce Mac. Rien n’est perdu : la première fois qu’un chat en a besoin, Mokun va le chercher, ce qui prend un peu plus de temps cette fois-là."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun はメッセージのたびに、各ツールの使い方をモデルに伝えます。ここに並ぶのは特に大きなツールです。あまり使わないものをオフにするとメッセージが短くなり、回答が早く始まります。特にこの Mac 上のモデルで効果があります。オフにしても失われるものはありません。チャットで初めて必要になったときに Mokun が取り込みます。その 1 回だけ少し時間がかかります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每条消息都会告诉模型 Mokun 的每个工具如何使用。这里列出的是最大的几个。关闭很少用到的工具后，每条消息都会变短，回答也会更早开始，在这台 Mac 上运行模型时尤其明显。关闭不会丢失任何功能：聊天第一次需要时，Mokun 会把它取回来，只有那一次会稍慢一些。"
-          }
-        }
-      }
-    },
     "Word" : {
       "comment" : "Settings › Active tools group (product name)",
       "localizations" : {
@@ -156162,40 +156611,6 @@
         }
       }
     },
-    "Add any other MCP server from its config — later too, in Settings › Connectors." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füge jeden anderen MCP-Server über seine Konfiguration hinzu – auch später unter Einstellungen › Connectors."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade cualquier otro servidor MCP a partir de su configuración, también más adelante, en Ajustes › Conectores."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez tout autre serveur MCP à partir de sa configuration, plus tard aussi, dans Réglages › Connecteurs."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ほかの MCP サーバも設定から追加できます。あとから「設定 › コネクタ」でもできます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过配置添加任意其他 MCP 服务器，以后也可以在“设置 › 连接器”中进行。"
-          }
-        }
-      }
-    },
     "Bring what other assistants know" : {
       "localizations" : {
         "de" : {
@@ -156230,40 +156645,6 @@
         }
       }
     },
-    "Start where you left off: what ChatGPT, Claude or Gemini learned about you, and the projects you set up there. Everything is read on this Mac, and nothing is kept until you have looked at it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach dort weiter, wo du aufgehört hast: mit dem, was ChatGPT, Claude oder Gemini über dich gelernt haben, und mit den Projekten, die du dort angelegt hast. Alles wird auf diesem Mac gelesen, und nichts wird behalten, bevor du es dir angesehen hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sigue donde lo dejaste: lo que ChatGPT, Claude o Gemini aprendieron sobre ti y los proyectos que creaste allí. Todo se lee en este Mac y no se guarda nada hasta que lo hayas revisado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reprenez là où vous vous êtes arrêté : ce que ChatGPT, Claude ou Gemini ont appris sur vous, et les projets que vous y avez créés. Tout est lu sur ce Mac, et rien n’est conservé avant que vous l’ayez examiné."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT、Claude、Gemini が自分について学んだこと、そこで作ったプロジェクトを引き継いで、続きから始められます。すべてこの Mac 上で読み取り、確認するまで何も保存しません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从上次停下的地方继续：ChatGPT、Claude 或 Gemini 对你的了解，以及你在那里建立的项目。全部内容都在这台 Mac 上读取，在你查看之前不会保存任何内容。"
-          }
-        }
-      }
-    },
     "About 2 minutes" : {
       "localizations" : {
         "de" : {
@@ -156294,40 +156675,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "约 2 分钟"
-          }
-        }
-      }
-    },
-    "Copy one prompt into your old assistant and paste its answer back. Mokun turns it into memories and a short profile you can edit." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopiere einen Prompt in deinen alten Assistenten und füge seine Antwort hier ein. Mokun macht daraus Erinnerungen und ein kurzes Profil, das du bearbeiten kannst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia un prompt en tu antiguo asistente y pega aquí su respuesta. Mokun la convierte en recuerdos y un perfil breve que puedes editar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copiez un prompt dans votre ancien assistant et collez ici sa réponse. Mokun la transforme en souvenirs et en un court profil que vous pouvez modifier."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以前のアシスタントにプロンプトを 1 つコピーし、その返答をここに貼り付けます。Mokun が返答をメモリと短いプロフィールにまとめ、あとから編集できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把一条提示词复制到你原来的助手里，再把它的回答粘贴回来。Mokun 会把回答整理成记忆和一份可以编辑的简短资料。"
           }
         }
       }
@@ -156468,142 +156815,6 @@
         }
       }
     },
-    "Drop the export your old assistant emails you. Projects become Mokun projects, your chats become searchable history." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle den Export, den dein alter Assistent dir per E-Mail schickt. Projekte werden zu Mokun-Projekten, deine Chats zu durchsuchbarem Verlauf."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige la exportación que tu antiguo asistente te envía por correo. Los proyectos pasan a ser proyectos de Mokun y tus chats, un historial en el que se puede buscar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez l’export que votre ancien assistant vous envoie par e-mail. Les projets deviennent des projets Mokun, vos chats un historique où l’on peut chercher."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以前のアシスタントからメールで届く書き出しファイルを選びます。プロジェクトは Mokun のプロジェクトに、チャットは検索できる履歴になります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择你原来的助手通过邮件发给你的导出文件。项目会变成 Mokun 项目，聊天会变成可搜索的历史记录。"
-          }
-        }
-      }
-    },
-    "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio"
-          }
-        }
-      }
-    },
-    "Choose an export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export auswählen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir una exportación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir un export"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "書き出しファイルを選択"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择导出文件"
-          }
-        }
-      }
-    },
-    "What each assistant lets you take along" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was jeder Assistent dich mitnehmen lässt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que te deja llevar cada asistente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que chaque assistant vous laisse emporter"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "各アシスタントから引き継げるもの"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "各个助手可以带走的内容"
-          }
-        }
-      }
-    },
     "Memories by prompt · chats as export (by email, up to 7 days)" : {
       "localizations" : {
         "de" : {
@@ -156668,40 +156879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "记忆通过提示词 · 聊天通过 Google Takeout"
-          }
-        }
-      }
-    },
-    "Memories by prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erinnerungen per Prompt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recuerdos con un prompt"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Souvenirs par prompt"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリはプロンプトで"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记忆通过提示词"
           }
         }
       }
@@ -156804,40 +156981,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "聊天：直接从它的文件夹读取"
-          }
-        }
-      }
-    },
-    "Nothing to import: Mokun reads CLAUDE.md and Cursor rules" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts zu importieren: Mokun liest CLAUDE.md und Cursor-Regeln"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada que importar: Mokun lee CLAUDE.md y las reglas de Cursor"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à importer : Mokun lit CLAUDE.md et les règles de Cursor"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "読み込むものはありません：Mokun は CLAUDE.md と Cursor のルールを読み取ります"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无需导入：Mokun 会读取 CLAUDE.md 和 Cursor 规则"
           }
         }
       }
@@ -160762,40 +160905,6 @@
         }
       }
     },
-    "Read and sorted on this Mac. You decide what Mokun keeps, and you can import later or undo it at any time in Settings › Import data." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird auf diesem Mac gelesen und sortiert. Du entscheidest, was Mokun behält. Importieren oder rückgängig machen geht auch später jederzeit unter Einstellungen › Daten importieren."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se lee y se ordena en este Mac. Tú decides qué conserva Mokun, y puedes importar más tarde o deshacerlo cuando quieras en Ajustes › Importar datos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lu et trié sur ce Mac. Vous décidez de ce que Mokun conserve, et vous pouvez importer plus tard ou annuler à tout moment dans Réglages › Importer des données."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この Mac 上で読み取り、整理します。Mokun が何を保持するかは自分で決められます。読み込みと取り消しは、あとからいつでも「設定 › データを読み込む」でできます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这台 Mac 上读取和整理。保留什么由你决定，之后随时可以在“设置 › 导入数据”中导入或撤销。"
-          }
-        }
-      }
-    },
     "ChatGPT emails it, which can take up to 7 days; Claude's link works for 24 hours. Finish setup now and import it later from Settings › Import data." : {
       "localizations" : {
         "de" : {
@@ -160962,6 +161071,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法打开该聊天"
+          }
+        }
+      }
+    },
+    "Your name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nombre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre nom"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的名字"
           }
         }
       }

@@ -5,13 +5,58 @@
 import Foundation
 
 enum OnboardingStep: Int, CaseIterable, Identifiable {
-    case welcome, model, bring, connectors, tools, style, about, ready
+    case welcome, model, bring, connect, you, ready
 
     var id: Int { rawValue }
     var next: OnboardingStep? { OnboardingStep(rawValue: rawValue + 1) }
     var previous: OnboardingStep? { OnboardingStep(rawValue: rawValue - 1) }
     /// Every step but the first and last can be passed over; the welcome has its own "Skip setup".
     var canSkip: Bool { self != .welcome && self != .ready }
+
+    /// The name in the step strip.
+    var title: String {
+        switch self {
+        case .welcome: String(localized: "Welcome")
+        case .model: String(localized: "Model")
+        case .bring: String(localized: "Bring along")
+        case .connect: String(localized: "Connect")
+        case .you: String(localized: "You")
+        case .ready: String(localized: "Ready")
+        }
+    }
+
+    /// The one short line in the footer bar.
+    var hint: String? {
+        switch self {
+        case .welcome, .ready: nil
+        case .model: String(localized: "Keys stay in the macOS Keychain.", comment: "Onboarding footer hint")
+        case .bring: String(localized: "Read on this Mac. Nothing is kept until you have reviewed it.", comment: "Onboarding footer hint")
+        case .connect: String(localized: "Change both later in Settings.", comment: "Onboarding footer hint")
+        case .you: String(localized: "Stored on this Mac. A cloud model gets it with your messages.", comment: "Onboarding footer hint")
+        }
+    }
+
+    /// A lock glyph precedes the hints that speak about where data stays.
+    var hintHasLock: Bool { self == .model || self == .bring || self == .you }
+}
+
+/// What a step needs before its footer button turns from "Skip for now" into "Continue".
+struct OnboardingProgress: Equatable {
+    var hasModel = false
+    var imported = false
+    var connectedAnApp = false
+    var changedLargeTools = false
+    var values = PersonalizationValues()
+
+    func isSatisfied(_ step: OnboardingStep) -> Bool {
+        switch step {
+        case .welcome, .ready: true
+        case .model: hasModel
+        case .bring: imported
+        case .connect: connectedAnApp || changedLargeTools
+        case .you: values.length != nil || values.tone != nil || !values.hasNoFreeText
+        }
+    }
 }
 
 enum OnboardingPresentation {
@@ -79,10 +124,8 @@ enum OnboardingSummary {
         [
             modelRow(settings: settings, providerName: providerName),
             broughtRow(imported),
-            connectorsRow(titles: connectorTitles),
-            toolsRow(disabled: disabledTools),
-            styleRow(values),
-            aboutRow(values)
+            appsRow(titles: connectorTitles, disabled: disabledTools),
+            youRow(values)
         ]
     }
 
@@ -108,51 +151,35 @@ enum OnboardingSummary {
         return OnboardingSummaryRow(step: .bring, title: title, value: ImportCountText.brought(imported), isConfigured: true)
     }
 
-    private static func connectorsRow(titles: [String]) -> OnboardingSummaryRow {
-        let title = String(localized: "Connectors", comment: "Onboarding summary row")
-        guard !titles.isEmpty else {
-            return OnboardingSummaryRow(step: .connectors, title: title, value: notSetUp, isConfigured: false)
+    /// Connected app names, then how many large tools are off; all on is the default, not a gap.
+    private static func appsRow(titles: [String], disabled: [String]) -> OnboardingSummaryRow {
+        let title = String(localized: "Apps & tools", comment: "Onboarding summary row: connected apps and switched-off large tools")
+        var parts: [String] = []
+        if !titles.isEmpty {
+            let listed = titles.prefix(3).joined(separator: ", ")
+            parts.append(titles.count > 3
+                ? String(localized: "\(listed) and \(titles.count - 3) more", comment: "Onboarding summary: connected apps; the first argument is a comma-separated list")
+                : listed)
         }
-        let listed = titles.prefix(3).joined(separator: ", ")
-        let value = titles.count > 3
-            ? String(localized: "\(listed) and \(titles.count - 3) more", comment: "Onboarding summary: connected apps; the first argument is a comma-separated list")
-            : listed
-        return OnboardingSummaryRow(step: .connectors, title: title, value: value, isConfigured: true)
-    }
-
-    /// Always configured: all on is the default, not a gap.
-    private static func toolsRow(disabled: [String]) -> OnboardingSummaryRow {
-        let value = disabled.isEmpty
-            ? String(localized: "All on", comment: "Onboarding summary: no chat tool is switched off")
-            : String(localized: "\(disabled.count) off — fetched when a chat needs them", comment: "Onboarding summary: number of chat tools switched off")
-        return OnboardingSummaryRow(step: .tools, title: String(localized: "Tools"), value: value, isConfigured: true)
-    }
-
-    private static func styleRow(_ values: PersonalizationValues) -> OnboardingSummaryRow {
-        let title = String(localized: "Answer style", comment: "Onboarding summary row")
-        let parts = [values.length?.label, values.tone?.label].compactMap { $0 }
+        if !disabled.isEmpty {
+            parts.append(String(localized: "\(disabled.count) large tools off", comment: "Onboarding summary: number of large tools switched off"))
+        }
         guard !parts.isEmpty else {
-            return OnboardingSummaryRow(step: .style, title: title, value: notSetUp, isConfigured: false)
+            return OnboardingSummaryRow(step: .connect, title: title, value: notSetUp, isConfigured: false)
         }
-        return OnboardingSummaryRow(step: .style, title: title, value: parts.joined(separator: " · "), isConfigured: true)
+        return OnboardingSummaryRow(step: .connect, title: title, value: parts.joined(separator: " · "), isConfigured: true)
     }
 
-    private static func aboutRow(_ values: PersonalizationValues) -> OnboardingSummaryRow {
-        let title = String(localized: "About you", comment: "Onboarding summary row")
-        if values.hasNoFreeText {
-            return OnboardingSummaryRow(
-                step: .about,
-                title: title,
-                value: String(localized: "Skipped — add it any time", comment: "Onboarding summary: nothing written yet"),
-                isConfigured: false
-            )
+    private static func youRow(_ values: PersonalizationValues) -> OnboardingSummaryRow {
+        let title = String(localized: "You")
+        var parts = [values.length?.label, values.tone?.label].compactMap { $0 }
+        if !values.hasNoFreeText {
+            parts.append(String(localized: "About you added", comment: "Onboarding summary: about-you text exists"))
         }
-        return OnboardingSummaryRow(
-            step: .about,
-            title: title,
-            value: String(localized: "Added", comment: "Onboarding summary: about-you text exists"),
-            isConfigured: true
-        )
+        guard !parts.isEmpty else {
+            return OnboardingSummaryRow(step: .you, title: title, value: notSetUp, isConfigured: false)
+        }
+        return OnboardingSummaryRow(step: .you, title: title, value: parts.joined(separator: " · "), isConfigured: true)
     }
 
     private static var notSetUp: String {

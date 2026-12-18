@@ -1,5 +1,6 @@
 // Views/Onboarding/OnboardingWelcomeStep.swift
-// Step 1: who Mokun is, the three spaces, and where the data stays.
+// Step 1: who Mokun is, the three spaces, and where the data stays. The riso cup on its paper panel
+// stands left, behind the title bar; there is no step strip and no footer bar here.
 
 import SwiftUI
 
@@ -7,65 +8,75 @@ struct OnboardingWelcomeStep: View {
     let model: OnboardingViewModel
 
     var body: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: 40) {
+        HStack(spacing: 0) {
+            OnboardingPaperPanel()
+            VStack(alignment: .leading, spacing: 24) {
                 intro
                 spaces
-                VStack(spacing: 12) {
-                    Button("Get started") { model.advance() }
-                        .buttonStyle(MokunPrimaryButtonStyle(size: .hero))
-                        .keyboardShortcut(.defaultAction)
-                    OnboardingFootnote(
-                        systemImage: "lock",
-                        text: String(localized: "Your chats, files and memory stay on this Mac.")
-                    )
-                }
+                actions
+                OnboardingFootnote(
+                    systemImage: "lock",
+                    text: String(localized: "Your chats, files and memory stay on this Mac.")
+                )
             }
-            .padding(.horizontal, OnboardingMetrics.sideInset)
-            .padding(.top, 16)
-            .padding(.bottom, 48)
-            .frame(maxWidth: .infinity)
+            .padding(.leading, 64)
+            .padding(.trailing, 64)
+            .padding(.top, 20)
+            .padding(.bottom, 40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
     }
 
     private var intro: some View {
-        VStack(spacing: 20) {
-            Image("mokun-logo")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: 72, height: 72)
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 12) {
             Text("Welcome to Mokun")
                 .mokunText(.displayTitle)
                 .foregroundStyle(MokunTheme.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("A coding, chat and design companion that runs on your Mac. Two minutes to set it up the way you like — every step can wait until later.")
-                .font(MokunType.chrome(MokunType.heading))
+            Text("A coding, chat and design companion that runs on your Mac. Two minutes to set up — every step can wait.")
+                .font(MokunType.chrome(MokunType.sectionTitle))
                 .foregroundStyle(MokunTheme.inkSecondary)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: 640)
     }
 
     private var spaces: some View {
-        let cards = Group {
-            card(.code, String(localized: "Open a project and build it together."))
-            card(.chat, String(localized: "Ask anything, no project needed."))
-            card(.design, String(localized: "Sites, decks and prototypes with a live preview."))
+        VStack(alignment: .leading, spacing: 14) {
+            space(.code, String(localized: "Open a project and build it together."))
+            space(.chat, String(localized: "Ask anything, no project needed."))
+            space(.design, String(localized: "Sites, decks and prototypes with a live preview."))
         }
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 12) { cards.frame(minWidth: 200, idealWidth: 220, maxWidth: .infinity) }
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 12) { cards }
-        }
-        .frame(maxWidth: OnboardingMetrics.columnWidth)
     }
 
-    /// The start screen's own space card, shown as an introduction here.
-    private func card(_ surface: ClientSurface, _ subtitle: String) -> some View {
-        WelcomeSpaceCard(surface: surface, subtitle: subtitle, isLastUsed: false, isLaunching: false, action: {})
-            .allowsHitTesting(false)
+    private func space(_ surface: ClientSurface, _ line: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            OnboardingLogoTile(isHighlighted: true, size: MokunControlSize.regularIcon) {
+                MokunSymbolImage(name: surface.systemImage, pointSize: MokunIconSize.toolbar, weight: .medium)
+                    .foregroundStyle(MokunTheme.accent)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(surface.label)
+                    .font(MokunType.chrome(MokunType.body, weight: .semibold))
+                    .foregroundStyle(MokunTheme.ink)
+                Text(line)
+                    .font(MokunType.chrome(MokunType.bodySmall))
+                    .foregroundStyle(MokunTheme.inkSecondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var actions: some View {
+        HStack(spacing: 14) {
+            Button("Get started") { model.advance() }
+                .buttonStyle(MokunPrimaryButtonStyle(size: .large))
+                .keyboardShortcut(.defaultAction)
+            Button("Skip setup") { model.skipSetup() }
+                .buttonStyle(.plain)
+                .font(MokunType.chrome(MokunType.body, weight: .medium))
+                .foregroundStyle(MokunTheme.inkMuted)
+                .focusEffectDisabled()
+        }
+        .padding(.top, 6)
     }
 }

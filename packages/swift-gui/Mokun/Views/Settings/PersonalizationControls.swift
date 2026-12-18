@@ -1,6 +1,6 @@
 // Views/Settings/PersonalizationControls.swift
 // The controls of answer style and about-you, written once. The Settings
-// "Personalization" pane and the onboarding steps 4 and 5 both lay these out;
+// "Personalization" pane and the onboarding's You step both lay these out;
 // each host owns where the values are saved.
 
 import SwiftUI
@@ -62,25 +62,7 @@ func personalizationTextRows(_ values: Binding<PersonalizationValues>) -> some V
         ),
         placeholder: String(localized: "Your first name", comment: "Placeholder of the preferred-name field")
     )
-    PersonalizationTextArea(
-        title: SettingsRowLabel.aboutYou.title,
-        placeholder: String(localized: "e.g. I'm a product designer. I mostly build web prototypes in React and write in German and English."),
-        text: values.aboutUser,
-        starters: [
-            PersonalizationStarter(
-                chip: String(localized: "+ My role", comment: "Starter chip for the about-you text"),
-                line: String(localized: "I work as …", comment: "Starter line for the about-you text")
-            ),
-            PersonalizationStarter(
-                chip: String(localized: "+ Tools I use", comment: "Starter chip for the about-you text"),
-                line: String(localized: "Tools I use: …", comment: "Starter line for the about-you text")
-            ),
-            PersonalizationStarter(
-                chip: String(localized: "+ Languages", comment: "Starter chip for the about-you text"),
-                line: String(localized: "I write in …", comment: "Starter line for the about-you text")
-            )
-        ]
-    )
+    personalizationAboutArea(values, title: SettingsRowLabel.aboutYou.title)
     PersonalizationTextArea(
         title: SettingsRowLabel.responseInstructions.title,
         placeholder: String(localized: "e.g. Skip the preamble. Show code before explaining it. Ask before big refactors."),
@@ -97,6 +79,30 @@ func personalizationTextRows(_ values: Binding<PersonalizationValues>) -> some V
             PersonalizationStarter(
                 chip: String(localized: "+ Ask first", comment: "Starter chip for the response instructions"),
                 line: String(localized: "Ask before big refactors.", comment: "Starter line for the response instructions")
+            )
+        ]
+    )
+}
+
+/// The about-you text with its starter chips; Settings and the onboarding step title it their own way.
+@MainActor @ViewBuilder
+func personalizationAboutArea(_ values: Binding<PersonalizationValues>, title: String) -> some View {
+    PersonalizationTextArea(
+        title: title,
+        placeholder: String(localized: "e.g. I'm a product designer. I mostly build web prototypes in React and write in German and English."),
+        text: values.aboutUser,
+        starters: [
+            PersonalizationStarter(
+                chip: String(localized: "+ My role", comment: "Starter chip for the about-you text"),
+                line: String(localized: "I work as …", comment: "Starter line for the about-you text")
+            ),
+            PersonalizationStarter(
+                chip: String(localized: "+ Tools I use", comment: "Starter chip for the about-you text"),
+                line: String(localized: "Tools I use: …", comment: "Starter line for the about-you text")
+            ),
+            PersonalizationStarter(
+                chip: String(localized: "+ Languages", comment: "Starter chip for the about-you text"),
+                line: String(localized: "I write in …", comment: "Starter line for the about-you text")
             )
         ]
     )

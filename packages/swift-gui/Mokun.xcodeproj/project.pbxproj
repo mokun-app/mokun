@@ -683,14 +683,15 @@
 		ONBD00116 /* PersonalizationPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00115 /* PersonalizationPreview.swift */; };
 		ONBD00118 /* SettingsView+Personalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00117 /* SettingsView+Personalization.swift */; };
 		ONBD00120 /* OnboardingChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00119 /* OnboardingChrome.swift */; };
-		ONBD00122 /* OnboardingConnectorsStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00121 /* OnboardingConnectorsStep.swift */; };
-		ONBDTOOL02 /* OnboardingToolsStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBDTOOL01 /* OnboardingToolsStep.swift */; };
+		ONBDWIN02 /* OnboardingWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBDWIN01 /* OnboardingWindow.swift */; };
+		ONBD00122 /* OnboardingConnectStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00121 /* OnboardingConnectStep.swift */; };
+		ONBDTOOL02 /* OnboardingPaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBDTOOL01 /* OnboardingPaper.swift */; };
 		ONBD00124 /* OnboardingKeyDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00123 /* OnboardingKeyDialog.swift */; };
 		ONBD00126 /* OnboardingLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00125 /* OnboardingLauncher.swift */; };
 		ONBD00128 /* OnboardingLocalColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00127 /* OnboardingLocalColumn.swift */; };
 		ONBD00130 /* OnboardingModelStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00129 /* OnboardingModelStep.swift */; };
 		ONBD00132 /* OnboardingReadyStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00131 /* OnboardingReadyStep.swift */; };
-		ONBD00134 /* OnboardingStyleStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00133 /* OnboardingStyleStep.swift */; };
+		ONBD00134 /* OnboardingYouStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00133 /* OnboardingYouStep.swift */; };
 		ONBD00136 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00135 /* OnboardingView.swift */; };
 		ONBD00138 /* OnboardingWelcomeStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00137 /* OnboardingWelcomeStep.swift */; };
 		ONBD00140 /* OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00139 /* OnboardingTests.swift */; };
@@ -1853,14 +1854,15 @@
 		ONBD00115 /* PersonalizationPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationPreview.swift; sourceTree = "<group>"; };
 		ONBD00117 /* SettingsView+Personalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+Personalization.swift"; sourceTree = "<group>"; };
 		ONBD00119 /* OnboardingChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingChrome.swift; sourceTree = "<group>"; };
-		ONBD00121 /* OnboardingConnectorsStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingConnectorsStep.swift; sourceTree = "<group>"; };
-		ONBDTOOL01 /* OnboardingToolsStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingToolsStep.swift; sourceTree = "<group>"; };
+		ONBDWIN01 /* OnboardingWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWindow.swift; sourceTree = "<group>"; };
+		ONBD00121 /* OnboardingConnectStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingConnectStep.swift; sourceTree = "<group>"; };
+		ONBDTOOL01 /* OnboardingPaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPaper.swift; sourceTree = "<group>"; };
 		ONBD00123 /* OnboardingKeyDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingKeyDialog.swift; sourceTree = "<group>"; };
 		ONBD00125 /* OnboardingLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingLauncher.swift; sourceTree = "<group>"; };
 		ONBD00127 /* OnboardingLocalColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingLocalColumn.swift; sourceTree = "<group>"; };
 		ONBD00129 /* OnboardingModelStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingModelStep.swift; sourceTree = "<group>"; };
 		ONBD00131 /* OnboardingReadyStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingReadyStep.swift; sourceTree = "<group>"; };
-		ONBD00133 /* OnboardingStyleStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingStyleStep.swift; sourceTree = "<group>"; };
+		ONBD00133 /* OnboardingYouStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingYouStep.swift; sourceTree = "<group>"; };
 		ONBD00135 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		ONBD00137 /* OnboardingWelcomeStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWelcomeStep.swift; sourceTree = "<group>"; };
 		ONBD00139 /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
@@ -3139,14 +3141,15 @@
 			isa = PBXGroup;
 			children = (
 				ONBD00119 /* OnboardingChrome.swift */,
-				ONBD00121 /* OnboardingConnectorsStep.swift */,
-				ONBDTOOL01 /* OnboardingToolsStep.swift */,
+				ONBDWIN01 /* OnboardingWindow.swift */,
+				ONBD00121 /* OnboardingConnectStep.swift */,
+				ONBDTOOL01 /* OnboardingPaper.swift */,
 				ONBD00123 /* OnboardingKeyDialog.swift */,
 				ONBD00125 /* OnboardingLauncher.swift */,
 				ONBD00127 /* OnboardingLocalColumn.swift */,
 				ONBD00129 /* OnboardingModelStep.swift */,
 				ONBD00131 /* OnboardingReadyStep.swift */,
-				ONBD00133 /* OnboardingStyleStep.swift */,
+				ONBD00133 /* OnboardingYouStep.swift */,
 				ONBD00135 /* OnboardingView.swift */,
 				ONBD00137 /* OnboardingWelcomeStep.swift */,
 				IMPRT015F /* OnboardingBringStep.swift */,
@@ -3814,14 +3817,15 @@
 				ONBD00116 /* PersonalizationPreview.swift in Sources */,
 				ONBD00118 /* SettingsView+Personalization.swift in Sources */,
 				ONBD00120 /* OnboardingChrome.swift in Sources */,
-				ONBD00122 /* OnboardingConnectorsStep.swift in Sources */,
-				ONBDTOOL02 /* OnboardingToolsStep.swift in Sources */,
+				ONBDWIN02 /* OnboardingWindow.swift in Sources */,
+				ONBD00122 /* OnboardingConnectStep.swift in Sources */,
+				ONBDTOOL02 /* OnboardingPaper.swift in Sources */,
 				ONBD00124 /* OnboardingKeyDialog.swift in Sources */,
 				ONBD00126 /* OnboardingLauncher.swift in Sources */,
 				ONBD00128 /* OnboardingLocalColumn.swift in Sources */,
 				ONBD00130 /* OnboardingModelStep.swift in Sources */,
 				ONBD00132 /* OnboardingReadyStep.swift in Sources */,
-				ONBD00134 /* OnboardingStyleStep.swift in Sources */,
+				ONBD00134 /* OnboardingYouStep.swift in Sources */,
 				ONBD00136 /* OnboardingView.swift in Sources */,
 				ONBD00138 /* OnboardingWelcomeStep.swift in Sources */,
 				DSGNTAB01 /* DesignCatalog.swift in Sources */,

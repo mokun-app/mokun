@@ -5,10 +5,27 @@
 import SwiftUI
 
 enum OnboardingMetrics {
-    /// Width of a step's content column; the canvas sets it at ~920.
+    /// Width of a step's content column in sheets that host the same screens.
     static let columnWidth = MokunTheme.contentColumnWidth
+    /// Side inset of the import screens inside the Settings sheet.
     static let sideInset: CGFloat = 32
+    /// Side inset of a step in the fixed onboarding window.
+    static let stepInset: CGFloat = 64
     static let tileSize: CGFloat = 36
+    static let barHeight: CGFloat = 52
+    static let footerHeight: CGFloat = 68
+    /// Gap between a step's header and its blocks, and between the blocks.
+    static let blockGap: CGFloat = 20
+}
+
+extension View {
+    /// A step's content area between the title strip and the footer: top aligned, the design insets.
+    func onboardingContentArea() -> some View {
+        padding(.horizontal, OnboardingMetrics.stepInset)
+            .padding(.top, 32)
+            .padding(.bottom, 28)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
 }
 
 struct OnboardingStepHeader: View {
@@ -30,24 +47,91 @@ struct OnboardingStepHeader: View {
     }
 }
 
-/// One dot per step: the current one a longer pill, earlier ones in
-/// accent, later ones muted.
-struct OnboardingStepIndicator: View {
+/// The six step names in the title area: earlier ones with an accent check, the current one raised on a
+/// panel pill, later ones muted. The window controls own the left end.
+struct OnboardingStepStrip: View {
     let step: OnboardingStep
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 10) {
             ForEach(OnboardingStep.allCases) { item in
-                Capsule()
-                    .fill(item.rawValue <= step.rawValue ? MokunTheme.accent : MokunTheme.border)
-                    .frame(width: item == step ? 24 : 6, height: 6)
+                if item != .welcome { separator }
+                entry(item)
             }
         }
-        .animation(MokunMotion.standard, value: step)
-        .accessibilityElement(children: .ignore)
+        .frame(maxWidth: .infinity)
+        .frame(height: OnboardingMetrics.barHeight)
+        .background(MokunTheme.sidebarBackground)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(
             String(localized: "Step \(step.rawValue + 1) of \(OnboardingStep.allCases.count)", comment: "Onboarding progress for VoiceOver")
         )
+    }
+
+    private var separator: some View {
+        Rectangle().fill(MokunTheme.border).frame(width: 14, height: 1).accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func entry(_ item: OnboardingStep) -> some View {
+        if item.rawValue < step.rawValue {
+            HStack(spacing: 4) {
+                MokunSymbolImage(name: "checkmark", pointSize: MokunIconSize.tiny, weight: .bold)
+                    .foregroundStyle(MokunTheme.accent)
+                Text(item.title)
+                    .foregroundStyle(MokunTheme.inkSecondary)
+            }
+            .font(MokunType.chrome(MokunType.caption))
+        } else if item == step {
+            let pill = RoundedRectangle(cornerRadius: MokunRadius.segment, style: .continuous)
+            Text(item.title)
+                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                .foregroundStyle(MokunTheme.ink)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(pill.fill(MokunTheme.panelBackground))
+                .overlay(pill.strokeBorder(MokunTheme.borderSoft, lineWidth: 1))
+                .mokunElevation(.raised)
+                .accessibilityAddTraits(.isSelected)
+        } else {
+            Text(item.title)
+                .font(MokunType.chrome(MokunType.caption))
+                .foregroundStyle(MokunTheme.inkMuted)
+        }
+    }
+}
+
+/// Back on the left, one short hint in the middle, the step's one button on the right.
+struct OnboardingFooterBar<Trailing: View>: View {
+    let hint: String?
+    var hintHasLock = false
+    let back: () -> Void
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button("Back", action: back)
+                .buttonStyle(MokunSecondaryButtonStyle(size: .regular))
+            Spacer(minLength: 12)
+            trailing()
+        }
+        .overlay {
+            if let hint {
+                HStack(spacing: 6) {
+                    if hintHasLock {
+                        MokunSymbolImage(name: "lock", pointSize: MokunIconSize.inline, weight: .medium)
+                    }
+                    Text(hint).font(MokunType.chrome(MokunType.caption))
+                }
+                .foregroundStyle(MokunTheme.inkMuted)
+                .allowsHitTesting(false)
+            }
+        }
+        .padding(.horizontal, 28)
+        .frame(maxWidth: .infinity)
+        .frame(height: OnboardingMetrics.footerHeight)
+        .background(MokunTheme.sidebarBackground)
+        .overlay(alignment: .top) { MokunDivider(strength: .section) }
     }
 }
 
@@ -63,11 +147,12 @@ extension View {
 /// The square logo slot at the head of a provider, server or connector row.
 struct OnboardingLogoTile<Content: View>: View {
     var isHighlighted = false
+    var size = OnboardingMetrics.tileSize
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         content()
-            .frame(width: OnboardingMetrics.tileSize, height: OnboardingMetrics.tileSize)
+            .frame(width: size, height: size)
             .background(
                 RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous)
                     .fill(isHighlighted ? MokunTheme.accent.opacity(MokunOpacity.tint) : MokunTheme.panelMuted)
@@ -111,7 +196,7 @@ struct OnboardingRowButton: View {
     }
 }
 
-/// Footnote with a leading glyph ("Keys are stored in the macOS Keychain …").
+/// Footnote with a leading glyph ("Your chats, files and memory stay on this Mac.").
 struct OnboardingFootnote: View {
     let systemImage: String
     let text: String

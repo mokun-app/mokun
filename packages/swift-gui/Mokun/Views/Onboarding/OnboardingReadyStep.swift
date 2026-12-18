@@ -12,52 +12,37 @@ struct OnboardingReadyStep: View {
     @Environment(ChatProjectStore.self) private var chatProjects
     @Environment(RecentProjectsStore.self) private var recentProjects
 
-    var body: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 32) {
-                if hasModel {
-                    OnboardingStepHeader(
-                        title: String(localized: "You're all set"),
-                        subtitle: String(localized: "Here is what Mokun will use. Everything can be changed later.")
-                    )
-                } else {
-                    OnboardingStepHeader(
-                        title: String(localized: "Almost ready"),
-                        subtitle: String(localized: "Mokun needs a model to answer. Add one now, or open Mokun and add it later.")
-                    )
-                }
-                summary
-                starters
-                actions
-            }
-            .frame(maxWidth: 720)
-            .padding(.horizontal, OnboardingMetrics.sideInset)
-            .padding(.top, 8)
-            .padding(.bottom, 40)
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    // MARK: - Actions
-
     private var hasModel: Bool { apiService.cachedSettings?.hasSelectedProvider == true }
 
-    /// Without a model the first call to action is to add one; "Open Mokun" stays available.
-    @ViewBuilder
-    private var actions: some View {
-        let openMokun = { OnboardingLauncher.openMokun(appState: appState) }
-        HStack(spacing: 12) {
-            if hasModel {
-                Button("Open Mokun", action: openMokun)
-                    .buttonStyle(MokunPrimaryButtonStyle(size: .hero))
-                    .keyboardShortcut(.defaultAction)
-            } else {
-                Button("Add a model") { model.go(to: .model) }
-                    .buttonStyle(MokunPrimaryButtonStyle(size: .hero))
-                    .keyboardShortcut(.defaultAction)
-                Button("Open Mokun", action: openMokun)
-                    .buttonStyle(MokunSecondaryButtonStyle(size: .hero))
-            }
+    /// The closing screen is one centred column, narrower than the working steps.
+    static let columnWidth: CGFloat = 640
+
+    var body: some View {
+        VStack(spacing: OnboardingMetrics.blockGap) {
+            header
+            summary
+            starters
+        }
+        .frame(maxWidth: Self.columnWidth)
+        .padding(.horizontal, OnboardingMetrics.stepInset)
+        .padding(.vertical, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var header: some View {
+        VStack(spacing: 8) {
+            OnboardingCup(size: 64)
+            Text(hasModel ? String(localized: "You're all set") : String(localized: "Almost ready"))
+                .mokunText(.displayTitle)
+                .foregroundStyle(MokunTheme.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(hasModel
+                ? String(localized: "Here is what Mokun will use.")
+                : String(localized: "Mokun needs a model to answer. Add one now, or open Mokun and add it later."))
+                .font(MokunType.chrome(MokunType.sectionTitle))
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
     }
@@ -69,9 +54,7 @@ struct OnboardingReadyStep: View {
         return VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 summaryRow(row)
-                if index < rows.count - 1 {
-                    Divider().overlay(MokunTheme.borderSoft).padding(.horizontal, 16)
-                }
+                if index < rows.count - 1 { MokunDivider().padding(.horizontal, 16) }
             }
         }
         .onboardingPanel()
@@ -79,25 +62,16 @@ struct OnboardingReadyStep: View {
 
     private func summaryRow(_ row: OnboardingSummaryRow) -> some View {
         HStack(spacing: 12) {
-            ZStack {
-                Circle().fill(row.isConfigured ? MokunTheme.success : row.step == .model ? MokunTheme.warningSoft : MokunTheme.border)
-                if row.isConfigured {
-                    MokunSymbolImage(name: "checkmark", pointSize: MokunIconSize.tiny, weight: .bold)
-                        .foregroundStyle(MokunTheme.windowBackground)
-                } else if row.step == .model {
-                    MokunSymbolImage(name: "exclamationmark", pointSize: MokunIconSize.tiny, weight: .bold)
-                        .foregroundStyle(MokunTheme.warning)
-                }
-            }
-            .frame(width: MokunControlSize.miniIcon, height: MokunControlSize.miniIcon)
-            .accessibilityHidden(true)
+            statusMark(row)
+                .frame(width: MokunControlSize.miniIcon, height: MokunControlSize.miniIcon)
+                .accessibilityHidden(true)
             Text(row.title)
-                .font(MokunType.chrome(MokunType.body, weight: .semibold))
-                .foregroundStyle(MokunTheme.ink)
+                .font(MokunType.chrome(MokunType.body))
+                .foregroundStyle(MokunTheme.inkMuted)
                 .frame(width: 112, alignment: .leading)
             Text(row.value)
-                .font(MokunType.chrome(MokunType.body))
-                .foregroundStyle(row.isConfigured ? MokunTheme.inkSecondary : row.step == .model ? MokunTheme.warning : MokunTheme.inkMuted)
+                .font(MokunType.chrome(MokunType.body, weight: .medium))
+                .foregroundStyle(row.isConfigured ? MokunTheme.ink : row.step == .model ? MokunTheme.warning : MokunTheme.inkMuted)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button("Change") { model.go(to: row.step) }
@@ -111,32 +85,45 @@ struct OnboardingReadyStep: View {
         .padding(.vertical, 12)
     }
 
+    /// A quiet check for what is set, a warning for the missing model, nothing for a step left open.
+    @ViewBuilder
+    private func statusMark(_ row: OnboardingSummaryRow) -> some View {
+        if row.isConfigured {
+            MokunSymbolImage(name: "checkmark", pointSize: MokunIconSize.inline, weight: .semibold)
+                .foregroundStyle(MokunTheme.success)
+        } else if row.step == .model {
+            MokunSymbolImage(name: "exclamationmark.circle", pointSize: MokunIconSize.inline, weight: .semibold)
+                .foregroundStyle(MokunTheme.warning)
+        } else {
+            Circle().fill(MokunTheme.border).frame(width: 5, height: 5)
+        }
+    }
+
     // MARK: - Starters
 
     private var starters: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Try one to start")
-                .font(MokunType.chrome(MokunType.label, weight: .semibold))
+                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
                 .foregroundStyle(MokunTheme.inkSecondary)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 12) { starterCards }
-                VStack(spacing: 12) { starterCards }
-            }
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .top, spacing: 12) { starterCards }
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var starterCards: some View {
         ForEach(OnboardingStarter.all) { starter in
-            OnboardingStarterCard(starter: starter) {
-                OnboardingLauncher.start(
-                    starter.surface,
-                    prompt: starter.prompt,
-                    appState: appState,
-                    runtimeManager: runtimeManager,
-                    chatProjects: chatProjects,
-                    recentProjects: recentProjects
-                )
-            }
+                OnboardingStarterCard(starter: starter) {
+                    OnboardingLauncher.start(
+                        starter.surface,
+                        prompt: starter.prompt,
+                        appState: appState,
+                        runtimeManager: runtimeManager,
+                        chatProjects: chatProjects,
+                        recentProjects: recentProjects
+                    )
+                }
         }
     }
 }
@@ -148,28 +135,28 @@ private struct OnboardingStarterCard: View {
     @State private var isHovered = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous)
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    MokunSymbolImage(name: starter.surface.systemImage, pointSize: MokunIconSize.control, weight: .semibold)
+            VStack(alignment: .leading, spacing: 10) {
+                OnboardingLogoTile(isHighlighted: true, size: MokunControlSize.regularIcon) {
+                    MokunSymbolImage(name: starter.surface.systemImage, pointSize: MokunIconSize.toolbar, weight: .medium)
                         .foregroundStyle(MokunTheme.accent)
-                    Text(starter.surface.label)
-                        .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
-                        .foregroundStyle(MokunTheme.ink)
                 }
-                Text(starter.prompt)
-                    .font(MokunType.chrome(MokunType.bodySmall))
-                    .foregroundStyle(MokunTheme.inkSecondary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(starter.surface.label)
+                        .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                        .foregroundStyle(MokunTheme.accent)
+                    Text(starter.prompt)
+                        .font(MokunType.chrome(MokunType.bodySmall))
+                        .foregroundStyle(MokunTheme.ink)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2, reservesSpace: true)
+                }
             }
-            .padding(16)
+            .padding(14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .frame(minWidth: 160, idealWidth: 200, maxWidth: .infinity)
             .background(shape.fill(MokunTheme.panelBackground))
             .overlay(shape.strokeBorder(isHovered ? MokunTheme.border : MokunTheme.borderSoft, lineWidth: 1))
-            .shadow(color: MokunTheme.shadowInk.opacity(isHovered ? 0.10 : 0.04), radius: isHovered ? 12 : 4, y: isHovered ? 6 : 2)
             .contentShape(shape)
         }
         .buttonStyle(.plain)

@@ -6,6 +6,9 @@ import SwiftUI
 
 struct ImportFlowView: View {
     @Bindable var model: ImportFlowModel
+    /// The sheet keeps a narrow margin; onboarding's content area asks for its own.
+    var horizontalInset = OnboardingMetrics.sideInset
+    var topInset: CGFloat = 8
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
@@ -18,8 +21,8 @@ struct ImportFlowView: View {
                 }
             }
             .frame(maxWidth: OnboardingMetrics.columnWidth)
-            .padding(.horizontal, OnboardingMetrics.sideInset)
-            .padding(.top, 8)
+            .padding(.horizontal, horizontalInset)
+            .padding(.top, topInset)
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
         }

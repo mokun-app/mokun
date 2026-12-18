@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Mokun
 
@@ -41,9 +42,48 @@ final class OnboardingPresentationTests: XCTestCase {
         XCTAssertNil(OnboardingStep.welcome.previous)
         XCTAssertEqual(OnboardingStep.welcome.next, .model)
         XCTAssertEqual(OnboardingStep.model.next, .bring)
-        XCTAssertEqual(OnboardingStep.bring.next, .connectors)
+        XCTAssertEqual(OnboardingStep.bring.next, .connect)
+        XCTAssertEqual(OnboardingStep.connect.next, .you)
+        XCTAssertEqual(OnboardingStep.you.next, .ready)
         XCTAssertNil(OnboardingStep.ready.next)
-        XCTAssertEqual(OnboardingStep.allCases.filter(\.canSkip), [.model, .bring, .connectors, .tools, .style, .about])
+        XCTAssertEqual(OnboardingStep.allCases.filter(\.canSkip), [.model, .bring, .connect, .you])
+        XCTAssertEqual(OnboardingStep.allCases.map(\.rawValue), Array(0..<6))
+    }
+
+    func testTheButtonTurnsToContinueOnceAStepHasSomethingChosen() {
+        var progress = OnboardingProgress()
+        for step in [OnboardingStep.model, .bring, .connect, .you] { XCTAssertFalse(progress.isSatisfied(step), "\(step)") }
+        progress.hasModel = true
+        XCTAssertTrue(progress.isSatisfied(.model))
+        progress.imported = true
+        XCTAssertTrue(progress.isSatisfied(.bring))
+        progress.changedLargeTools = true
+        XCTAssertTrue(progress.isSatisfied(.connect))
+        progress.changedLargeTools = false
+        progress.connectedAnApp = true
+        XCTAssertTrue(progress.isSatisfied(.connect))
+        progress.values.tone = .warm
+        XCTAssertTrue(progress.isSatisfied(.you))
+        XCTAssertFalse(OnboardingProgress(values: PersonalizationValues()).isSatisfied(.you))
+        var written = OnboardingProgress()
+        written.values.aboutUser = "I run a small bakery."
+        XCTAssertTrue(written.isSatisfied(.you))
+    }
+
+    func testOnlyTheLaterStepsCarryAHint() {
+        XCTAssertNil(OnboardingStep.welcome.hint)
+        XCTAssertNil(OnboardingStep.ready.hint)
+        for step in [OnboardingStep.model, .bring, .connect, .you] { XCTAssertNotNil(step.hint, "\(step)") }
+    }
+
+    func testTheWindowKeepsItsDesignSizeAndStaysInsideTheScreen() {
+        let roomy = CGRect(x: 0, y: 25, width: 1728, height: 1050)
+        XCTAssertEqual(OnboardingWindowSpec.contentSize(in: roomy), OnboardingWindowSpec.size)
+        let tight = CGRect(x: 0, y: 0, width: 900, height: 620)
+        XCTAssertEqual(OnboardingWindowSpec.contentSize(in: tight), CGSize(width: 900, height: 620))
+        let frame = OnboardingWindowSpec.centered(CGSize(width: 1000, height: 700), in: roomy)
+        XCTAssertEqual(frame.midX, roomy.midX)
+        XCTAssertEqual(frame.midY, roomy.midY)
     }
 }
 
@@ -198,32 +238,49 @@ final class PersonalizationValuesTests: XCTestCase {
 }
 
 final class OnboardingSummaryTests: XCTestCase {
-    func testRowsSayWhatIsSetUpAndWhatWasLeftOpen() {
+    private func rows(
+        connectors: [String] = [], disabled: [String] = [], values: PersonalizationValues = PersonalizationValues(),
+        imported: ImportOutcome? = nil
+    ) -> [OnboardingSummaryRow] {
+        OnboardingSummary.rows(
+            settings: nil, providerName: nil, connectorTitles: connectors, disabledTools: disabled, values: values, imported: imported
+        )
+    }
+
+    func testFourRowsSayWhatIsSetUpAndWhatWasLeftOpen() {
         var values = PersonalizationValues()
         values.length = .balanced
         values.tone = .playful
-        let rows = OnboardingSummary.rows(settings: nil, providerName: nil, connectorTitles: ["GitHub", "Slack"], disabledTools: [], values: values)
-        XCTAssertEqual(rows.map(\.step), [.model, .bring, .connectors, .tools, .style, .about])
-        XCTAssertEqual(rows.map(\.isConfigured), [false, false, true, true, true, false])
-        XCTAssertEqual(rows[2].value, "GitHub, Slack")
-        XCTAssertEqual(rows[3].value, "All on")
-        XCTAssertTrue(rows[4].value.contains(AnswerLength.balanced.label))
-        XCTAssertTrue(rows[4].value.contains(AnswerTone.playful.label))
+        let summary = rows(connectors: ["GitHub", "Slack"], values: values)
+        XCTAssertEqual(summary.map(\.step), [.model, .bring, .connect, .you])
+        XCTAssertEqual(summary.map(\.isConfigured), [false, false, true, true])
+        XCTAssertEqual(summary[2].value, "GitHub, Slack")
+        XCTAssertTrue(summary[3].value.contains(AnswerLength.balanced.label))
+        XCTAssertTrue(summary[3].value.contains(AnswerTone.playful.label))
+        XCTAssertFalse(summary[3].value.contains("About you"))
+    }
+
+    func testAppsAndToolsReadAsOneRow() {
+        XCTAssertFalse(rows()[2].isConfigured)
+        let both = rows(connectors: ["GitHub"], disabled: ["create_presentation", "run_analysis"])[2]
+        XCTAssertTrue(both.value.hasPrefix("GitHub · 2"))
+        let toolsOnly = rows(disabled: ["run_analysis"])[2]
+        XCTAssertTrue(toolsOnly.isConfigured)
+        XCTAssertTrue(toolsOnly.value.hasPrefix("1"))
     }
 
     func testManyConnectorsAreCounted() {
-        let rows = OnboardingSummary.rows(
-            settings: nil, providerName: nil, connectorTitles: ["A", "B", "C", "D", "E"], disabledTools: [], values: PersonalizationValues()
-        )
-        XCTAssertTrue(rows[2].value.contains("A, B, C"))
-        XCTAssertTrue(rows[2].value.contains("2"))
+        let value = rows(connectors: ["A", "B", "C", "D", "E"])[2].value
+        XCTAssertTrue(value.contains("A, B, C"))
+        XCTAssertTrue(value.contains("2"))
     }
 
     func testWrittenTextCountsAsAboutYou() {
         var values = PersonalizationValues()
         values.responseInstructions = "Skip the preamble."
-        let rows = OnboardingSummary.rows(settings: nil, providerName: nil, connectorTitles: [], disabledTools: [], values: values)
-        XCTAssertTrue(rows[5].isConfigured)
+        let you = rows(values: values)[3]
+        XCTAssertTrue(you.isConfigured)
+        XCTAssertFalse(rows()[3].isConfigured)
     }
 
     func testBroughtAlongNamesWhatAnImportKept() {
@@ -231,23 +288,13 @@ final class OnboardingSummaryTests: XCTestCase {
             app: .chatgpt, profileKept: true,
             counts: ImportCounts(memories: 5, projects: 3, files: 0, chats: 0), learningChats: nil
         )
-        let rows = OnboardingSummary.rows(
-            settings: nil, providerName: nil, connectorTitles: [], disabledTools: [], values: PersonalizationValues(), imported: outcome
-        )
-        XCTAssertEqual(rows[1].step, .bring)
-        XCTAssertTrue(rows[1].isConfigured)
-        XCTAssertTrue(rows[1].value.contains("5"))
-        XCTAssertTrue(rows[1].value.contains("3"))
-        XCTAssertTrue(rows[1].value.contains("ChatGPT"))
-        XCTAssertFalse(rows[1].value.contains("0 chats"))
-    }
-
-    func testSwitchedOffToolsAreCounted() {
-        let rows = OnboardingSummary.rows(
-            settings: nil, providerName: nil, connectorTitles: [], disabledTools: ["create_presentation", "run_analysis"], values: PersonalizationValues()
-        )
-        XCTAssertEqual(rows[3].step, .tools)
-        XCTAssertTrue(rows[3].value.hasPrefix("2 off"))
+        let brought = rows(imported: outcome)[1]
+        XCTAssertEqual(brought.step, .bring)
+        XCTAssertTrue(brought.isConfigured)
+        XCTAssertTrue(brought.value.contains("5"))
+        XCTAssertTrue(brought.value.contains("3"))
+        XCTAssertTrue(brought.value.contains("ChatGPT"))
+        XCTAssertFalse(brought.value.contains("0 chats"))
     }
 }
 
@@ -311,6 +358,22 @@ final class LocalServerDiscoveryTests: XCTestCase {
         let catalog = [provider("anthropic"), provider("openai"), provider("openrouter"), provider("chatgpt", signIn: chatgptPlanSignInKind), provider("gemini")]
         XCTAssertEqual(OnboardingFeatured.cloud(catalog).map(\.id), ["chatgpt", "openrouter"])
         XCTAssertEqual(OnboardingFeatured.cloud([provider("anthropic")]).map(\.id), [], "nothing else fills the column")
+    }
+
+    func testTheHeroIsTheFirstRunningServerAndNothingElse() throws {
+        let servers = try decode()
+        XCTAssertEqual(OnboardingFeatured.hero(servers)?.kind, "lmstudio")
+        XCTAssertEqual(OnboardingFeatured.hero(Array(servers.dropFirst()))?.kind, "generic", "a server without models is no hero")
+        XCTAssertNil(OnboardingFeatured.hero(Array(servers[1...2])))
+        XCTAssertNil(OnboardingFeatured.hero([]))
+    }
+
+    func testRunningTextNamesModelAndContext() {
+        XCTAssertEqual(
+            OnboardingFeatured.runningText(count: 1, firstModel: "acme/model-a", context: 131_072),
+            "Running · acme/model-a · 131k context"
+        )
+        XCTAssertTrue(OnboardingFeatured.runningText(count: 3, firstModel: "x", context: nil).contains("3"))
     }
 
     func testAnUnknownStatusReadsAsNotRunning() throws {
@@ -385,5 +448,171 @@ final class LocalServerDiscoveryTests: XCTestCase {
         XCTAssertNil(CustomServerURL.validated("http://"))
         XCTAssertNil(CustomServerURL.validated("http://exa mple.test"))
         XCTAssertEqual(CustomServerURL.defaultName(for: "https://gateway.example.test/v1"), "gateway.example.test")
+    }
+}
+
+/// Opt-in renders of every onboarding step at its fixed 1000x680 size, light and dark, plus the Settings
+/// import sheet. Skipped unless the runner gets `TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR`. All content is invented.
+@MainActor
+final class OnboardingSnapshotTests: XCTestCase {
+    private static let settingsJSON = """
+    {"themeId":"system","maxContextTokens":32000,"autoRefreshModels":true,"showTokenCounts":true,
+     "requestTimeoutMs":60000,"maxRetries":2,"safetyBufferPercent":10,"maxTurns":40,
+     "maxImageSizeMb":8,"defaultModel":"%MODEL%","docSyncEnabled":false,"docSyncTech":"","mcpEnabled":true,
+     "cavemanLevel":"off","toonOutput":"off","toonDelimiter":",","sessionAutoSave":true,
+     "sessionPath":"","maxContextMessages":80,"skillsEnabled":true,"provider":"%PROVIDER%"%EXTRA%}
+    """
+
+    private static let providersJSON = """
+    [{"id":"chatgpt","name":"ChatGPT","description":"Your Plus or Pro plan, no API key","isLocal":false,"requiresApiKey":false,"defaultBaseUrl":"","docsUrl":null,"isActive":false,"signIn":"chatgpt-plan"},
+     {"id":"openrouter","name":"OpenRouter","description":"One key for hundreds of models","isLocal":false,"requiresApiKey":true,"defaultBaseUrl":"https://router.example.test/v1","docsUrl":null,"isActive":false},
+     {"id":"anthropic","name":"Anthropic","description":"Claude models by API key","isLocal":false,"requiresApiKey":true,"defaultBaseUrl":"https://claude.example.test","docsUrl":null,"isActive":false},
+     {"id":"openai","name":"OpenAI","description":"GPT models by API key","isLocal":false,"requiresApiKey":true,"defaultBaseUrl":"https://gpt.example.test/v1","docsUrl":null,"isActive":false},
+     {"id":"mistral","name":"Mistral","description":"European models by API key","isLocal":false,"requiresApiKey":true,"defaultBaseUrl":"https://mist.example.test/v1","docsUrl":null,"isActive":false},
+     {"id":"groq","name":"Groq","description":"Fast inference by API key","isLocal":false,"requiresApiKey":true,"defaultBaseUrl":"https://fast.example.test/v1","docsUrl":null,"isActive":false},
+     {"id":"lmstudio","name":"LM Studio","description":"Models on this Mac","isLocal":true,"requiresApiKey":false,"defaultBaseUrl":"http://localhost:1234/v1","docsUrl":"https://lmstudio.example.test","isActive":false},
+     {"id":"ollama","name":"Ollama","description":"Models on this Mac","isLocal":true,"requiresApiKey":false,"defaultBaseUrl":"http://localhost:11434/v1","docsUrl":"https://ollama.example.test","isActive":false}]
+    """
+
+    private static let discoveryJSON = """
+    {"servers":[
+      {"kind":"lmstudio","name":"LM Studio","baseUrl":"http://localhost:1234/v1","always":true,"status":"running",
+       "models":["harbor-35b-a3b"],"contextTokens":131072,"configuredProviderId":"lmstudio"},
+      {"kind":"ollama","name":"Ollama","baseUrl":"http://localhost:11434/v1","always":true,"status":"not-running","models":[]}
+    ]}
+    """
+
+    private static let connectors: [(id: String, title: String, subtitle: String, symbol: String)] = [
+        ("tideboard", "Tideboard", "Issues, pull requests, code", "square.stack.3d.up"),
+        ("lanternchat", "Lantern Chat", "Channels and messages", "bubble.left.and.bubble.right"),
+        ("pocketnotes", "Pocketnotes", "Pages and databases", "doc.text"),
+        ("driftfiles", "Driftfiles", "Docs, sheets, slides", "folder"),
+        ("cargoissues", "Cargo Issues", "Issues and projects", "checklist"),
+        ("sketchbook", "Sketchbook", "Frames and comments", "pencil.and.outline")
+    ]
+
+    private func outputDirectory() throws -> URL {
+        guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
+            throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR to render visual snapshots")
+        }
+        let dir = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    private func settings(provider: String, model: String = "", extra: String = "") throws -> AppSettings {
+        let json = Self.settingsJSON
+            .replacingOccurrences(of: "%PROVIDER%", with: provider)
+            .replacingOccurrences(of: "%MODEL%", with: model)
+            .replacingOccurrences(of: "%EXTRA%", with: extra)
+        return try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
+    }
+
+    private final class ToolReader: ActiveToolCatalogReading {
+        let catalog: ActiveToolCatalog
+        init(catalog: ActiveToolCatalog) { self.catalog = catalog }
+        func chatToolCatalog() async throws -> ActiveToolCatalog { catalog }
+    }
+
+    /// A model that has what the runtime would have loaded for this step.
+    private func seededModel(_ step: OnboardingStep, configured: Bool) async throws -> OnboardingViewModel {
+        let api = MokunAPIService.shared
+        let model = OnboardingViewModel()
+        model.link = .ready
+        api.cachedProviderCatalog = try JSONDecoder().decode([ProviderInfo].self, from: Data(Self.providersJSON.utf8))
+        api.cachedSettings = configured
+            ? try settings(
+                provider: "lmstudio", model: "harbor-35b-a3b",
+                extra: #","answerLength":"balanced","answerTone":"warm","aboutUser":"I run a small bakery.","chatDisabledTools":["office_edit_a","office_edit_b"]"#
+            )
+            : try settings(provider: "")
+        model.localServers.apply(try JSONDecoder().decode(LocalServerDiscovery.self, from: Data(Self.discoveryJSON.utf8)))
+        model.connectors.catalog = try Self.connectors.map { item in
+            let json = """
+            {"id":"\(item.id)","name":"\(item.id)","title":"\(item.title)","subtitle":"\(item.subtitle)","vendor":"Example","kind":"remote",
+             "auth":"oauth","systemImage":"\(item.symbol)","docsUrl":"https://\(item.id).example.test","defaultScope":"global",
+             "json":"{\\"mcpServers\\":{\\"\(item.id)\\":{\\"url\\":\\"https://mcp.\(item.id).example.test/mcp\\"}}}","iconSvg":""}
+            """
+            return try JSONDecoder().decode(McpConnectorCatalogEntry.self, from: Data(json.utf8))
+        }
+        if step == .connect || step == .ready {
+            let server = #"{"name":"tideboard","transport":"http","enabled":true,"url":"https://mcp.tideboard.example.test/mcp"}"#
+            model.connectors.servers = [try JSONDecoder().decode(McpServerInfo.self, from: Data(server.utf8))]
+        }
+        let group = { (id: String, label: String) in ActiveToolGroup(id: id, label: label, tools: [ActiveTool(name: "\(id)_tool", tokens: 4_000)]) }
+        let groups = [group("word", "Word"), group("spreadsheets", "Excel"), group("presentations", "PowerPoint"),
+                      group("office_edits", "Edit Office files"), group("whiteboards", "Whiteboards"), group("browser", "Browser control")]
+        model.activeTools.load(ToolReader(catalog: ActiveToolCatalog(groups: groups, onboarding: groups)))
+        if configured {
+            model.importCommitted(
+                ImportOutcome(app: .chatgpt, profileKept: true, counts: ImportCounts(memories: 214, projects: 3, files: 0, chats: 0), learningChats: nil),
+                apiService: api
+            )
+        }
+        try await Task.sleep(for: .milliseconds(150))
+        if step == .you, !configured {
+            var values = PersonalizationValues()
+            values.preferredName = "Mara"
+            values.length = .balanced
+            values.tone = .warm
+            values.aboutUser = "I run a small bakery and write in German and English."
+            model.update(values, apiService: api)
+        }
+        if step == .connect {
+            for group in groups.suffix(3) where group.id != "whiteboards" { model.switchToolGroup(group, on: false, apiService: api) }
+        }
+        model.go(to: step)
+        return model
+    }
+
+    private func render(_ name: String, to dir: URL, size: CGSize, appState: MokunAppState = MokunAppState(), @ViewBuilder content: () -> some View) async throws {
+        let view = content()
+        for scheme in [ColorScheme.light, .dark] {
+            let host = NSHostingView(rootView: view
+                .environment(MokunAPIService.shared)
+                .environment(appState)
+                .environment(RuntimeManager())
+                .environment(RecentProjectsStore())
+                .environment(ChatProjectStore())
+                .environment(\.colorScheme, scheme)
+                .frame(width: size.width, height: size.height)
+                .shellWindowBackground())
+            host.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
+            host.frame = NSRect(origin: .zero, size: size)
+            let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
+            window.appearance = host.appearance
+            window.contentView = host
+            window.orderFrontRegardless()
+            window.makeFirstResponder(nil)
+            try await Task.sleep(for: .milliseconds(1_500))
+            appState.dismissToast()
+            try await Task.sleep(for: .milliseconds(450))
+            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: rep)
+            let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+            try png.write(to: dir.appendingPathComponent("\(name)-\(scheme == .dark ? "dark" : "light").png"))
+            window.orderOut(nil)
+        }
+    }
+
+    func testRenderEveryStep() async throws {
+        let dir = try outputDirectory()
+        let api = MokunAPIService.shared
+        let (savedSettings, savedCatalog) = (api.cachedSettings, api.cachedProviderCatalog)
+        defer { (api.cachedSettings, api.cachedProviderCatalog) = (savedSettings, savedCatalog) }
+        let names: [OnboardingStep: String] = [.welcome: "welcome", .model: "model", .bring: "bring", .connect: "connect", .you: "you", .ready: "ready"]
+        for step in OnboardingStep.allCases {
+            let model = try await seededModel(step, configured: step == .ready)
+            try await render("onboarding-\(try XCTUnwrap(names[step]))", to: dir, size: OnboardingWindowSpec.size) {
+                OnboardingView(previewModel: model)
+            }
+        }
+    }
+
+    func testRenderTheSettingsImportSheet() async throws {
+        let dir = try outputDirectory()
+        try await render("import-sheet-chooser", to: dir, size: CGSize(width: 860, height: 680)) {
+            ImportFlowSheet(isPresented: .constant(true), onImported: { _ in })
+        }
     }
 }

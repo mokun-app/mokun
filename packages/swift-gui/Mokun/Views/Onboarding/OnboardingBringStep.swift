@@ -14,11 +14,10 @@ struct OnboardingBringStep: View {
         VStack(spacing: 0) {
             if model.link != .ready {
                 OnboardingRuntimeNotice(link: model.link, retry: retry)
-                    .frame(maxWidth: OnboardingMetrics.columnWidth)
-                    .padding(.horizontal, OnboardingMetrics.sideInset)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, OnboardingMetrics.stepInset)
+                    .padding(.top, 20)
             }
-            ImportFlowView(model: model.importFlow)
+            ImportFlowView(model: model.importFlow, horizontalInset: OnboardingMetrics.stepInset, topInset: model.link == .ready ? 32 : 16)
                 .disabled(model.link != .ready)
         }
         .onAppear { wire() }

@@ -106,4 +106,14 @@ enum ImportFilePicker {
         panel.prompt = String(localized: "Choose")
         return panel.runModal() == .OK ? panel.urls.map(\.path) : []
     }
+
+    /// What a drop may start a read with: the same zip and json files and folders the panel offers.
+    static func accepted(_ urls: [URL]) -> [String] {
+        urls.filter { url in
+            guard url.isFileURL else { return false }
+            if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true { return true }
+            return ["zip", "json"].contains(url.pathExtension.lowercased())
+        }
+        .map(\.path)
+    }
 }

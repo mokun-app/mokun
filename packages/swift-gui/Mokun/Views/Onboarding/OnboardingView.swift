@@ -1,7 +1,7 @@
 // Views/Onboarding/OnboardingView.swift
-// First-run onboarding, full window: eight steps with a step indicator, Back /
-// Continue / Skip. It replaces the start screen while it is open (`MokunApp`
-// `rootView`) and hands over to it when it ends.
+// First-run onboarding in a fixed window: six steps behind a named step strip, a footer bar with Back, a
+// hint and the step's one button. It replaces the start screen while it is open (`MokunApp` `rootView`)
+// and hands over to it when it ends.
 
 import SwiftUI
 
@@ -10,7 +10,6 @@ struct OnboardingView: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(RuntimeManager.self) private var runtimeManager
     @Environment(ChatProjectStore.self) private var chatProjects
-    @Environment(RecentProjectsStore.self) private var recentProjects
 
     @State private var model: OnboardingViewModel
 
@@ -23,7 +22,7 @@ struct OnboardingView: View {
         ZStack {
             ZStack {
                 VStack(spacing: 0) {
-                    header
+                    if model.step != .welcome { OnboardingStepStrip(step: model.step) }
                     stepContent
                     if showsFooter { footer }
                 }
@@ -31,6 +30,8 @@ struct OnboardingView: View {
                 .disabled(model.keyRequest != nil)
                 .accessibilityHidden(model.keyRequest != nil)
             }
+            // The strip and the welcome's paper reach up behind the title bar.
+            .ignoresSafeArea(.container, edges: .top)
             .shellBackdrop(isActive: model.keyRequest != nil)
             if let request = model.keyRequest {
                 OnboardingKeyDialog(model: model, provider: request)
@@ -45,7 +46,7 @@ struct OnboardingView: View {
         }
         .animation(MokunMotion.fade, value: appState.toast?.id)
         .animation(MokunMotion.standard, value: model.keyRequest?.id)
-        .frame(minWidth: 520, minHeight: 460)
+        .background(OnboardingWindowLock())
         .task { await connect() }
         .onChange(of: model.step) { _, step in
             if step == .ready { OnboardingPresentation.markCompleted() }
@@ -57,51 +58,34 @@ struct OnboardingView: View {
         await model.connectRuntime(runtimeManager: runtimeManager, apiService: apiService, chatProjects: chatProjects)
     }
 
-    // MARK: - Chrome
+    // MARK: - Footer
 
-    private var header: some View {
-        HStack {
-            OnboardingStepIndicator(step: model.step)
-            Spacer()
-            if model.step == .welcome {
-                skipButton(String(localized: "Skip setup")) { model.skipSetup() }
-            } else if model.step.canSkip {
-                skipButton(String(localized: "Skip for now")) { model.advance() }
-            }
-        }
-        .padding(.horizontal, OnboardingMetrics.sideInset)
-        .padding(.top, 20)
-        .padding(.bottom, 8)
-        .frame(minHeight: MokunControlSize.primaryButton)
-    }
-
-    /// The import's own screens carry their buttons; Back and Continue belong to its first screen.
+    /// The import's own screens carry their buttons; the footer belongs to its first screen.
     private var showsFooter: Bool {
-        model.step.canSkip && (model.step != .bring || model.importFlow.stage == .chooser)
-    }
-
-    private func skipButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .buttonStyle(.plain)
-            .font(MokunType.chrome(MokunType.body))
-            .foregroundStyle(MokunTheme.inkSecondary)
-            .focusEffectDisabled()
+        model.step != .welcome && (model.step != .bring || model.importFlow.stage == .chooser)
     }
 
     private var footer: some View {
-        HStack {
-            Button("Back") { model.goBack() }
-                .buttonStyle(MokunSecondaryButtonStyle(size: .large))
-            Spacer()
-            Button("Continue") { model.advance() }
+        OnboardingFooterBar(hint: model.step.hint, hintHasLock: model.step.hintHasLock, back: { model.goBack() }) {
+            footerButton
+        }
+    }
+
+    /// One button: "Skip for now" until the step has something chosen, then "Continue"; the last step opens the app.
+    @ViewBuilder
+    private var footerButton: some View {
+        if model.step == .ready {
+            Button("Open Mokun") { OnboardingLauncher.openMokun(appState: appState) }
                 .buttonStyle(MokunPrimaryButtonStyle(size: .large))
                 .keyboardShortcut(.defaultAction)
+        } else if model.progress(apiService: apiService).isSatisfied(model.step) {
+            Button("Continue") { model.advance() }
+                .buttonStyle(MokunPrimaryButtonStyle(size: .regular))
+                .keyboardShortcut(.defaultAction)
+        } else {
+            Button("Skip for now") { model.advance() }
+                .buttonStyle(MokunSecondaryButtonStyle(size: .regular))
         }
-        .frame(maxWidth: OnboardingMetrics.columnWidth)
-        .padding(.horizontal, OnboardingMetrics.sideInset)
-        .padding(.top, 12)
-        .padding(.bottom, 24)
-        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Steps
@@ -112,10 +96,8 @@ struct OnboardingView: View {
             case .welcome: OnboardingWelcomeStep(model: model)
             case .model: OnboardingModelStep(model: model, retry: { Task { await connect() } })
             case .bring: OnboardingBringStep(model: model, retry: { Task { await connect() } })
-            case .connectors: OnboardingConnectorsStep(model: model, retry: { Task { await connect() } })
-            case .tools: OnboardingToolsStep(model: model, retry: { Task { await connect() } })
-            case .style: OnboardingStyleStep(model: model, retry: { Task { await connect() } })
-            case .about: OnboardingAboutStep(model: model, retry: { Task { await connect() } })
+            case .connect: OnboardingConnectStep(model: model, retry: { Task { await connect() } })
+            case .you: OnboardingYouStep(model: model, retry: { Task { await connect() } })
             case .ready: OnboardingReadyStep(model: model)
             }
         }

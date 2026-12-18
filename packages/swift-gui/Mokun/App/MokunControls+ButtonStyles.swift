@@ -59,6 +59,8 @@ struct MokunPrimaryButtonStyle: ButtonStyle {
     @Environment(\.mokunActionRow) private var isActionRow
     /// Nil: the height of the secondary button beside it (`mokunButtonHeight`).
     var size: MokunButtonSize? = nil
+    /// Spans the width the parent offers (a card's one call to action) instead of hugging its label.
+    var fillsWidth = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -66,9 +68,9 @@ struct MokunPrimaryButtonStyle: ButtonStyle {
             .font(MokunType.chrome(MokunType.label, weight: .semibold))
             .foregroundStyle(MokunTheme.onAccent.opacity(isEnabled ? 1 : MokunButtonSpec.Primary.disabledLabel))
             .lineLimit(1)
-            .fixedSize()
+            .fixedSize(horizontal: !fillsWidth, vertical: true)
             .padding(.horizontal, size?.horizontalPadding ?? 16)
-            .frame(minHeight: size?.height ?? mokunButtonHeight(actionRow: isActionRow))
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: size?.height ?? mokunButtonHeight(actionRow: isActionRow))
             .background(
                 MokunAccentFill(
                     shape: RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous),

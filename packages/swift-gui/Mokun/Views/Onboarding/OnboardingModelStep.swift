@@ -1,7 +1,7 @@
 // Views/Onboarding/OnboardingModelStep.swift
-// Step 2: who does the thinking. Left, servers on this Mac; right, the cloud
-// providers — four of them, or the whole catalog scrolling inside its panel.
-// Keys and models go through the Providers view model, the same one Settings uses.
+// Step 2: who does the thinking. The server found on this Mac leads as a hero card; below, the other
+// servers beside the cloud providers — two of them, or the whole catalog scrolling inside the content
+// area. Keys and models go through the Providers view model, the same one Settings uses.
 
 import SwiftUI
 
@@ -13,25 +13,29 @@ struct OnboardingModelStep: View {
     @State private var showsAllProviders = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: OnboardingMetrics.blockGap) {
             OnboardingStepHeader(
                 title: String(localized: "Choose who does the thinking"),
-                subtitle: String(localized: "A model on this Mac keeps everything private. A cloud model is faster on hard tasks. You can switch any time in the composer.")
+                subtitle: String(localized: "Private on this Mac, or faster in the cloud. You can switch any time in the composer.")
             )
             OnboardingRuntimeNotice(link: model.link, retry: retry)
-            HStack(alignment: .top, spacing: 16) {
-                ScrollView(.vertical, showsIndicators: false) {
-                    OnboardingLocalColumn(model: model)
+            ScrollView(.vertical, showsIndicators: showsAllProviders) {
+                VStack(alignment: .leading, spacing: OnboardingMetrics.blockGap) {
+                    if let hero = OnboardingFeatured.hero(model.localServers.servers) {
+                        OnboardingLocalHero(model: model, server: hero)
+                    }
+                    HStack(alignment: .top, spacing: 16) {
+                        OnboardingLocalColumn(model: model, heroId: OnboardingFeatured.hero(model.localServers.servers)?.id)
+                            .frame(maxWidth: .infinity)
+                        cloudColumn.frame(maxWidth: .infinity)
+                    }
+                    allProvidersLink
                 }
-                .frame(maxWidth: .infinity)
-                cloudColumn.frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
             }
-            .frame(maxHeight: .infinity, alignment: .top)
+            .scrollClipDisabled()
         }
-        .frame(maxWidth: OnboardingMetrics.columnWidth)
-        .padding(.horizontal, OnboardingMetrics.sideInset)
-        .padding(.top, 8)
-        .frame(maxWidth: .infinity)
+        .onboardingContentArea()
         .task(id: model.link) {
             guard model.link == .ready else { return }
             model.providers.loadSettings(apiService: apiService)
@@ -48,52 +52,49 @@ struct OnboardingModelStep: View {
         apiService.cachedProviderCatalog.filter { !$0.isLocal && !$0.id.hasPrefix("custom") }
     }
 
-    private var featuredProviders: [ProviderInfo] { OnboardingFeatured.cloud(cloudProviders) }
+    private var shownProviders: [ProviderInfo] {
+        let featured = OnboardingFeatured.cloud(cloudProviders)
+        guard showsAllProviders else { return featured }
+        return featured + cloudProviders.filter { provider in !featured.contains { $0.id == provider.id } }
+    }
 
     private var cloudColumn: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(showsAllProviders ? String(localized: "All providers") : String(localized: "In the cloud"))
-                    .font(MokunType.chrome(MokunType.label, weight: .semibold))
-                    .foregroundStyle(MokunTheme.inkSecondary)
-                Spacer()
-                if showsAllProviders {
-                    Button("Show fewer") { toggleAll() }.buttonStyle(.plain).modifier(AccentLinkText())
+        VStack(alignment: .leading, spacing: 8) {
+            Text("In the cloud")
+                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                .foregroundStyle(MokunTheme.inkSecondary)
+            let rows = shownProviders
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, info in
+                    providerRow(info)
+                    if index < rows.count - 1 { MokunDivider().padding(.horizontal, 16) }
                 }
             }
-            let rows = showsAllProviders ? cloudProviders : featuredProviders
-            ScrollView(.vertical, showsIndicators: showsAllProviders) {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, info in
-                        providerRow(info)
-                        if index < rows.count - 1 {
-                            Divider().overlay(MokunTheme.borderSoft).padding(.horizontal, 16)
-                        }
-                    }
-                }
-            }
-            .frame(maxHeight: showsAllProviders ? .infinity : nil)
-            .fixedSize(horizontal: false, vertical: !showsAllProviders)
             .onboardingPanel()
-            if !showsAllProviders && cloudProviders.count > rows.count {
-                Button { toggleAll() } label: {
-                    HStack(spacing: 4) {
-                        Text("Show all providers")
-                        MokunSymbolImage(name: "chevron.down", pointSize: MokunIconSize.chevron, weight: .semibold)
-                    }
-                }
-                .buttonStyle(.plain)
-                .modifier(AccentLinkText())
-            }
-            OnboardingFootnote(
-                systemImage: "lock",
-                text: String(localized: "Keys are stored in the macOS Keychain, never in a file.")
-            )
         }
     }
 
-    private func toggleAll() {
-        withAnimation(MokunMotion.standard) { showsAllProviders.toggle() }
+    @ViewBuilder
+    private var allProvidersLink: some View {
+        if cloudProviders.count > OnboardingFeatured.cloud(cloudProviders).count {
+            HStack {
+                Spacer()
+                Button {
+                    withAnimation(MokunMotion.standard) { showsAllProviders.toggle() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(showsAllProviders
+                             ? String(localized: "Show fewer")
+                             : String(localized: "All \(cloudProviders.count) providers", comment: "Onboarding: expands the full provider list; the argument is its size"))
+                        MokunSymbolImage(name: showsAllProviders ? "chevron.up" : "chevron.down", pointSize: MokunIconSize.chevron, weight: .semibold)
+                    }
+                    .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
+                    .foregroundStyle(MokunTheme.accent)
+                }
+                .buttonStyle(.plain)
+                .focusEffectDisabled()
+            }
+        }
     }
 
     private func providerRow(_ info: ProviderInfo) -> some View {
@@ -113,14 +114,12 @@ struct OnboardingModelStep: View {
                 Text(info.description)
                     .font(MokunType.chrome(MokunType.bodySmall))
                     .foregroundStyle(MokunTheme.inkMuted)
-                    .lineLimit(2)
+                    .lineLimit(1)
             }
             Spacer(minLength: 8)
             if hasKey {
                 OnboardingStatusChip(
-                    text: signsIn
-                        ? String(localized: "Signed in")
-                        : String(localized: "Key saved", comment: "Provider has an API key")
+                    text: signsIn ? String(localized: "Signed in") : String(localized: "Key saved", comment: "Provider has an API key")
                 )
             }
             OnboardingRowButton(title: hasKey ? String(localized: "Edit") : signsIn ? String(localized: "Sign in") : String(localized: "Add key")) {
@@ -130,14 +129,5 @@ struct OnboardingModelStep: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-    }
-}
-
-private struct AccentLinkText: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-            .foregroundStyle(MokunTheme.accent)
-            .focusEffectDisabled()
     }
 }

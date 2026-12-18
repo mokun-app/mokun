@@ -140,6 +140,20 @@ final class ImportModelsTests: XCTestCase {
         XCTAssertNil(plain.importedFrom)
     }
 
+    func testADropStartsOnlyWithExportsAndFolders() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let zip = dir.appendingPathComponent("export.ZIP")
+        let json = dir.appendingPathComponent("conversations.json")
+        let text = dir.appendingPathComponent("notes.txt")
+        let folder = dir.appendingPathComponent("chats", isDirectory: true)
+        for file in [zip, json, text] { try Data("x".utf8).write(to: file) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let accepted = ImportFilePicker.accepted([zip, json, text, folder, try XCTUnwrap(URL(string: "https://example.test/a.zip"))])
+        XCTAssertEqual(accepted, [zip, json, folder].map(\.path))
+    }
+
     func testCountsReadAsANaturalListWithoutZeros() {
         let text = ImportCountText.list(ImportCounts(memories: 5, projects: 0, files: 0, chats: 12))
         XCTAssertTrue(text.contains("5"))
