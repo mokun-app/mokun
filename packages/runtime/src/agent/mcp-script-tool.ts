@@ -65,7 +65,7 @@ function answerScriptCall(
     const verdict = resolveMcpCapabilityCall(
       buildMcpCapabilityState(host),
       { name: call.name, arguments: call.arguments },
-      { anyRoute: true }
+      { inScript: true }
     );
     if (verdict.kind === "reject") return rejectionAnswer(verdict.result);
     if (verdict.kind === "connect") {

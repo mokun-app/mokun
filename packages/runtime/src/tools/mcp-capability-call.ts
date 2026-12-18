@@ -1,8 +1,8 @@
 /**
  * `call_mcp_tool` resolution — the execution half of the hybrid MCP route.
  *
- * A call is ADMITTED only for a ready tool of a `call`-route server whose
- * arguments validate against the server's own input schema. The orchestrator
+ * A call is ADMITTED for a ready tool of any route whose arguments validate
+ * against the server's own input schema. The orchestrator
  * then rewrites the call into the bridged `mcp_<server>_<tool>` call with the
  * same call id BEFORE the guard spine (`capability-call-admission.ts`), so
  * PreToolUse hooks, plan mode, the permission dialog and always-allow list,
@@ -65,11 +65,8 @@ function argumentsSource(value: unknown): string | null {
 }
 
 export interface McpCapabilityCallOptions {
-  /**
-   * A `run_mcp_script` call: a native-route tool is admitted too — the
-   * program cannot call the tool's own wire entry, and it is the same tool.
-   */
-  anyRoute?: boolean;
+  /** A `run_mcp_script` call: Mokun's own builtins stay outside the program. */
+  inScript?: boolean;
 }
 
 export function resolveMcpCapabilityCall(
@@ -108,7 +105,7 @@ export function resolveMcpCapabilityCall(
       hint: `${connector.title} is connected. Call search_mcp_tools to pick one of its tools, then pass "${connector.name}/<tool>".`
     });
   }
-  if (resolved.builtin && options.anyRoute === true) {
+  if (resolved.builtin && options.inScript === true) {
     return reject("not_in_script", {
       name: resolved.qualifiedName,
       hint: `${resolved.qualifiedName} is a Mokun tool, not an integration: call it with call_mcp_tool outside the script.`
@@ -118,15 +115,6 @@ export function resolveMcpCapabilityCall(
     return reject("unavailable", {
       name: resolved.qualifiedName,
       hint: `Server ${resolved.serverId} is unreachable right now. Tell the user; do not retry.`
-    });
-  }
-  if (resolved.route === "native" && options.anyRoute !== true) {
-    return reject("use_native_tool", {
-      name: resolved.qualifiedName,
-      tool: resolved.tool.name,
-      hint: state.wireToolNames.has(resolved.tool.name)
-        ? `This tool is already loaded: call \`${resolved.tool.name}\` directly.`
-        : `This server is small: call enable_mcp_server with server "${resolved.serverId}", then \`${resolved.tool.name}\`.`
     });
   }
   const schema = resolved.tool.parameters;

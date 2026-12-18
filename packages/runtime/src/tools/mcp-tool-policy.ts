@@ -13,6 +13,12 @@ export interface McpServerCatalogEntry {
    */
   loaded: boolean;
   /**
+   * How many of the server's tools are on the wire. Below `toolCount` on a
+   * `loaded` server (standing pins put a few browser ops on the wire) the
+   * model must be told the rest exists and how to reach it.
+   */
+  loadedToolCount: number;
+  /**
    * True when the session/task has enabled this server for lazy load, whether
    * or not any of its schemas survived the router surface cap this turn.
    */
@@ -33,10 +39,12 @@ export interface McpServerCatalogEntry {
  *   `search_mcp_tools` → `call_mcp_tool`. The tool block never changes; the
  *   schemas arrive as tool RESULTS (append-only history).
  *
- * A server routes `native` when it is small or the user/host pinned it. No
- * server has two routes: `enable_mcp_server` refuses a `call` server and
- * `call_mcp_tool` refuses a `native` one. Same rule for every serving class.
- * `run_mcp_script` reaches either: a program has no wire entry to call.
+ * A server routes `native` when it is small or the user/host pinned it. The
+ * route decides only what may enter the tool block: `enable_mcp_server`
+ * refuses a `call` server. `call_mcp_tool` and `run_mcp_script` reach a tool
+ * of either route — a native tool not (or not yet) on the wire is admitted
+ * under its own bridged identity, so a search hit is never a dead end and a
+ * partly pinned server needs no load. Same rule for every serving class.
  */
 export type McpServerRoute = "native" | "call";
 
@@ -240,11 +248,12 @@ export function buildMcpServerCatalog(
     .filter(([serverId]) => !excluded.has(serverId))
     .map(([serverId, tools]) => {
       const names = tools.map((tool) => tool.name).sort();
-      const onWire = names.some((name) => loadedMcpToolNames.has(name));
+      const loadedToolCount = names.filter((name) => loadedMcpToolNames.has(name)).length;
       return {
         serverId,
         toolCount: tools.length,
-        loaded: onWire,
+        loaded: loadedToolCount > 0,
+        loadedToolCount,
         taskEnabled: taskEnabledServers.has(serverId),
         sampleToolNames: names.slice(0, 4),
         route: resolveMcpServerRoute({ toolCount: tools.length, pinned: pinned.has(serverId) })

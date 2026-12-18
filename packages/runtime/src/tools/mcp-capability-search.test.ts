@@ -111,10 +111,11 @@ describe("mcp capability search", () => {
     expect(mcpSchemaDigest(undefined)).toMatch(/^[0-9a-f]{16}$/);
   });
 
-  it("points a native-route match at enable_mcp_server or the loaded tool", () => {
+  it("points a native-route match at call_mcp_tool or the loaded tool", () => {
     const [match] = searchMcpCapabilities(state(), "query docs");
     expect(match).toMatchObject({ name: "docs/query_docs", route: "native" });
-    expect(match!.hint).toContain("enable_mcp_server");
+    expect(match!.hint).toContain('call_mcp_tool with name "docs/query_docs"');
+    expect(match!.hint).not.toContain("enable_mcp_server");
     const [loaded] = searchMcpCapabilities(
       state({ wireToolNames: new Set(["mcp_docs_query_docs"]) }),
       "query docs"

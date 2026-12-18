@@ -150,6 +150,25 @@ describe("search_mcp_tools / call_mcp_tool host", () => {
     expect(result).toMatchObject({ success: false, code: "unavailable" });
   });
 
+  it("admits a small server's tool on a fresh chat without loading the server first", async () => {
+    const target = controller();
+    const wire = await offeredTools(target);
+    expect(wire).not.toContain("mcp_docs_query_docs");
+    const host = (
+      target as unknown as { sendComposerHost(): McpCapabilityAdmissionHost }
+    ).sendComposerHost();
+    const admission = admitMcpCapabilityCall(host, {
+      id: "call_docs",
+      type: "function",
+      function: { name: "call_mcp_tool", arguments: '{"name":"docs/query_docs","arguments":{}}' }
+    });
+    expect(admission?.call).toMatchObject({
+      id: "call_docs",
+      function: { name: "mcp_docs_query_docs", arguments: "{}" }
+    });
+    expect(host.getTaskEnabledMcpServers().has("docs")).toBe(false);
+  });
+
   describe("configured servers that failed to connect", () => {
     const notesTool: NonNullable<AgentControllerDeps["mcpTools"]> = [
       {

@@ -56,6 +56,10 @@ function buildChatMcpInventory(
   // Large servers route through the fixed search/call pair (`resolveMcpServerRoute`).
   const canSearch = tools.names.has("search_mcp_tools") && tools.names.has("call_mcp_tool");
   const viaSearch = (entry: McpServerCatalogEntry) => entry.route === "call" && !entry.loaded;
+  // Loaded, yet only some schemas are on the wire (standing pins): the rest
+  // stays reachable through the search pair, and the model must be told so.
+  const partlyLoaded = (entry: McpServerCatalogEntry) =>
+    canSearch && entry.loaded && entry.loadedToolCount < entry.toolCount;
   // A server is listed only when this surface can reach it: loaded, enabled for
   // the task, or behind an offered loader / search pair. Naming one with no
   // route is a dead end the model cannot act on.
@@ -68,19 +72,23 @@ function buildChatMcpInventory(
       const parts = catalog.map((entry) => {
         const status = unavailableSet.has(entry.serverId)
           ? "down"
-          : entry.loaded
-            ? "loaded"
-            : viaSearch(entry)
-              ? "search"
-              : entry.taskEnabled
-                ? "deferred"
-                : "idle";
+          : partlyLoaded(entry)
+            ? `${entry.loadedToolCount}/${entry.toolCount}`
+            : entry.loaded
+              ? "loaded"
+              : viaSearch(entry)
+                ? "search"
+                : entry.taskEnabled
+                  ? "deferred"
+                  : "idle";
         return `${entry.serverId}:${status}`;
       });
       const down = unavailable.length > 0 ? ` UNAVAILABLE: ${unavailable.join(", ")}.` : "";
       const load = canLoadDeferred ? " Call enable_mcp_server for idle/deferred." : "";
       const search =
-        canSearch && catalog.some(viaSearch) ? " search: search_mcp_tools → call_mcp_tool." : "";
+        canSearch && catalog.some((entry) => viaSearch(entry) || partlyLoaded(entry))
+          ? " search: search_mcp_tools → call_mcp_tool."
+          : "";
       return `MCP: ${parts.join(", ")}.${down}${load}${search} Do not invent servers.`;
     }
     if (mcpToolNames.length === 0) {
@@ -103,17 +111,20 @@ function buildChatMcpInventory(
     const loaded = catalog.filter((entry) => entry.loaded);
     const deferred = catalog.filter((entry) => !entry.loaded && !viaSearch(entry));
     const searchOnly = catalog.filter(viaSearch);
+    const partial = catalog.filter(partlyLoaded);
     return [
       "MCP integrations (lazy-loaded to save context):",
       ...catalog.map((entry) => {
         const down = unavailableSet.has(entry.serverId) ? " — UNAVAILABLE" : "";
-        const status = entry.loaded
-          ? " — loaded this task"
-          : viaSearch(entry)
-            ? " — large, via search"
-            : entry.taskEnabled
-              ? " — task-enabled, schemas not on this request"
-              : " — not loaded";
+        const status = partlyLoaded(entry)
+          ? ` — ${entry.loadedToolCount} loaded, the rest via search`
+          : entry.loaded
+            ? " — loaded this task"
+            : viaSearch(entry)
+              ? " — large, via search"
+              : entry.taskEnabled
+                ? " — task-enabled, schemas not on this request"
+                : " — not loaded";
         return `- **${entry.serverId}**: ${entry.toolCount} tool(s)${status}${down}`;
       }),
       loaded.length > 0
@@ -123,11 +134,11 @@ function buildChatMcpInventory(
         ? canLoadDeferred
           ? "Call `enable_mcp_server` with the server id to put a deferred server's tools on this request."
           : null
-        : searchOnly.length === 0
+        : searchOnly.length === 0 && partial.length === 0
           ? "All connected MCP servers needed for this task are already loaded."
           : null,
-      searchOnly.length > 0
-        ? "Reach a large server's tools via `search_mcp_tools` → `call_mcp_tool`."
+      searchOnly.length > 0 || partial.length > 0
+        ? "Reach MCP tools not in this request via `search_mcp_tools` → `call_mcp_tool`."
         : null,
       unavailableBlock,
       unavailable.length > 0

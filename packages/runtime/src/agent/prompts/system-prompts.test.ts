@@ -186,6 +186,7 @@ describe("buildToolContextReminder", () => {
           serverId: "playwright",
           toolCount: 1,
           loaded: true,
+          loadedToolCount: 1,
           taskEnabled: true,
           sampleToolNames: ["mcp_playwright_browser_navigate"]
         }
@@ -211,6 +212,7 @@ describe("buildToolContextReminder", () => {
           serverId: "playwright",
           toolCount: 1,
           loaded: true,
+          loadedToolCount: 1,
           taskEnabled: true,
           sampleToolNames: ["mcp_playwright_browser_navigate"]
         }
@@ -225,6 +227,7 @@ describe("buildToolContextReminder", () => {
     serverId: "analytics",
     toolCount: 8,
     loaded: false,
+    loadedToolCount: 0,
     taskEnabled: false,
     sampleToolNames: []
   };
@@ -232,6 +235,7 @@ describe("buildToolContextReminder", () => {
     serverId: "notes",
     toolCount: 2,
     loaded: true,
+    loadedToolCount: 2,
     taskEnabled: true,
     sampleToolNames: ["mcp_notes_read"]
   };
@@ -262,6 +266,7 @@ describe("buildToolContextReminder", () => {
           serverId: "playwright",
           toolCount: 12,
           loaded: true,
+          loadedToolCount: 12,
           taskEnabled: true,
           sampleToolNames: ["mcp_playwright_browser_navigate"]
         }
@@ -275,6 +280,7 @@ describe("buildToolContextReminder", () => {
           serverId: "playwright",
           toolCount: 12,
           loaded: true,
+          loadedToolCount: 12,
           taskEnabled: true,
           sampleToolNames: ["mcp_playwright_browser_navigate"]
         }
@@ -285,6 +291,39 @@ describe("buildToolContextReminder", () => {
     expect(minimal).not.toContain("Loaded MCP tools in this request");
     expect(minimal.length).toBeLessThan(verbose.length);
     expect(minimal.length).toBeLessThanOrEqual(1024);
+  });
+  it("tells the model how to reach the off-wire tools of a partly loaded server", () => {
+    const browser = {
+      serverId: "browser-lab",
+      toolCount: 25,
+      loaded: true,
+      loadedToolCount: 4,
+      taskEnabled: false,
+      sampleToolNames: ["mcp_browser-lab_navigate"],
+      route: "native" as const
+    };
+    const wire = ["mcp_browser-lab_navigate", "search_mcp_tools", "call_mcp_tool"];
+    const verbose = buildToolContextReminder({
+      availableToolNames: wire,
+      mcpServerCatalog: [browser]
+    });
+    expect(verbose).toContain("**browser-lab**: 25 tool(s) — 4 loaded, the rest via search");
+    expect(verbose).toContain("`search_mcp_tools` → `call_mcp_tool`");
+    expect(verbose).not.toContain("already loaded");
+    const minimal = buildToolContextReminder({
+      availableToolNames: wire,
+      mcpServerCatalog: [browser],
+      steering: "minimal"
+    });
+    expect(minimal).toContain("browser-lab:4/25");
+    expect(minimal).toContain("search_mcp_tools → call_mcp_tool");
+    // No search pair on this surface: the partial count would point nowhere.
+    const noSearch = buildToolContextReminder({
+      availableToolNames: ["mcp_browser-lab_navigate"],
+      mcpServerCatalog: [browser]
+    });
+    expect(noSearch).toContain("— loaded this task");
+    expect(noSearch).not.toContain("search_mcp_tools");
   });
 });
 

@@ -249,12 +249,9 @@ function toolHint(entry: ResolvedMcpTool, state: McpCapabilityState): string {
   if (state.unavailableServerIds.has(entry.serverId)) {
     return `Server ${entry.serverId} is unreachable right now; tell the user.`;
   }
-  if (entry.route === "call") {
-    return `Call call_mcp_tool with name "${entry.qualifiedName}" and arguments matching inputSchema.`;
-  }
   return state.wireToolNames.has(entry.tool.name)
     ? `Already loaded: call \`${entry.tool.name}\` directly.`
-    : `Small server: call enable_mcp_server with server "${entry.serverId}", then \`${entry.tool.name}\`.`;
+    : `Call call_mcp_tool with name "${entry.qualifiedName}" and arguments matching inputSchema.`;
 }
 
 function connectorHint(connector: McpConnectorCatalogEntry, status: McpCapabilityStatus): string {

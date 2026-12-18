@@ -56,16 +56,11 @@ function state(overrides: Partial<McpCapabilityState> = {}): McpCapabilityState 
 }
 
 describe("resolveMcpCapabilityCall", () => {
-  it("admits a native-route tool for a script call only", () => {
+  it("admits a small server's tool that is not on the wire, from a chat or a script", () => {
     const named = { name: "docs/query_docs", arguments: {} };
-    expect(resolveMcpCapabilityCall(state(), named)).toMatchObject({
-      kind: "reject",
-      result: { code: "use_native_tool" }
-    });
-    expect(resolveMcpCapabilityCall(state(), named, { anyRoute: true })).toMatchObject({
-      kind: "admit",
-      argumentsJson: "{}"
-    });
+    const admitted = { kind: "admit", resolved: { tool: { name: "mcp_docs_query_docs" } } };
+    expect(resolveMcpCapabilityCall(state(), named)).toMatchObject(admitted);
+    expect(resolveMcpCapabilityCall(state(), named, { inScript: true })).toMatchObject(admitted);
   });
 
   it("admits a call-route tool with schema-valid arguments, object or JSON string", () => {
@@ -145,16 +140,18 @@ describe("resolveMcpCapabilityCall", () => {
     ).toMatchObject({ kind: "reject", result: { code: "unknown_tool" } });
   });
 
-  it("refuses native-route tools with the native path", () => {
-    expect(resolveMcpCapabilityCall(state(), { name: "docs/query_docs" })).toMatchObject({
-      kind: "reject",
-      result: { code: "use_native_tool", tool: "mcp_docs_query_docs" }
+  it("admits the off-wire tools of a partly pinned server under their bridged name", () => {
+    const pinned = state({
+      pinnedServerIds: new Set(["tracker"]),
+      wireToolNames: new Set(["mcp_tracker_list_issues"])
     });
-    const pinned = resolveMcpCapabilityCall(state({ pinnedServerIds: new Set(["tracker"]) }), {
-      name: "tracker/create_issue",
-      arguments: { title: "x" }
+    expect(
+      resolveMcpCapabilityCall(pinned, { name: "tracker/create_issue", arguments: { title: "x" } })
+    ).toMatchObject({
+      kind: "admit",
+      resolved: { route: "native", tool: { name: "mcp_tracker_create_issue" } },
+      argumentsJson: '{"title":"x"}'
     });
-    expect(pinned).toMatchObject({ kind: "reject", result: { code: "use_native_tool" } });
   });
 
   it("asks to connect an unconnected catalog connector, reports needs_auth and unavailable", () => {
@@ -209,7 +206,7 @@ describe("resolveMcpCapabilityCall", () => {
         resolveMcpCapabilityCall(
           withBuiltin(),
           { name: "create_spreadsheet", arguments: { title: "Budget" } },
-          { anyRoute: true }
+          { inScript: true }
         )
       ).toMatchObject({ kind: "reject", result: { code: "not_in_script" } });
     });

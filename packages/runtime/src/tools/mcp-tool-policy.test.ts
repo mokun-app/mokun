@@ -86,6 +86,7 @@ describe("mcp-tool-policy", () => {
         serverId: "codegraph-workspace",
         toolCount: 1,
         loaded: true,
+        loadedToolCount: 1,
         taskEnabled: true,
         sampleToolNames: ["mcp_codegraph-workspace_codegraph_explore"],
         route: "native"
@@ -94,11 +95,25 @@ describe("mcp-tool-policy", () => {
         serverId: "playwright",
         toolCount: 2,
         loaded: false,
+        loadedToolCount: 0,
         taskEnabled: true,
         sampleToolNames: ["mcp_playwright_browser_click", "mcp_playwright_browser_navigate"],
         route: "native"
       }
     ]);
+  });
+
+  it("counts the wired tools of a server that standing pins put only partly on the wire", () => {
+    const tools = ["navigate", "snapshot", "click"].map((raw) => ({ name: `mcp_lab_${raw}` }));
+    const [entry] = buildMcpServerCatalog(tools, new Set(["mcp_lab_navigate"]), new Set(), {
+      pinnedToolNames: ["mcp_lab_navigate"]
+    });
+    expect(entry).toMatchObject({
+      toolCount: 3,
+      loaded: true,
+      loadedToolCount: 1,
+      route: "native"
+    });
   });
 
   it("omits settings-disabled servers from the model catalog while their tools linger", () => {

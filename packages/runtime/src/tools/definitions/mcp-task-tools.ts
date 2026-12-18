@@ -4,7 +4,7 @@ import { latinEquivalentCutIndex, segmentSentences } from "../../utils/text-segm
 import { toolIcons } from "./tool-icons.js";
 /**
  * MCP task tools. `enable_mcp_server` loads a SMALL server's schemas onto the
- * wire; `search_mcp_tools` + `call_mcp_tool` reach every other server (and
+ * wire; `search_mcp_tools` + `call_mcp_tool` reach any server's tools (and
  * connectors not yet connected) without ever changing the tool block, and
  * `run_mcp_script` chains several of those calls in one sandboxed program. Which
  * route a server takes is `resolveMcpServerRoute` (`mcp-tool-policy.ts`).
@@ -74,7 +74,7 @@ export const MCP_TASK_TOOLS: ProviderToolDefinition[] = [
         "Run an integration tool found with `search_mcp_tools`: pass its exact `name` and `arguments` matching its `inputSchema`. " +
         "Permissions and results are those of the tool itself. " +
         "A connector with status needs_connection: pass its name alone and Mokun asks the user to connect it (browser sign-in). " +
-        "Error results carry a `code` (unknown_tool, invalid_arguments, schema_changed, use_native_tool, needs_auth, unavailable) and a `hint` — follow it.",
+        "Error results carry a `code` (unknown_tool, invalid_arguments, schema_changed, needs_auth, unavailable) and a `hint` — follow it.",
       parameters: {
         type: "object",
         properties: {
