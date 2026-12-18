@@ -250,7 +250,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) — where to ask, report or propos
 
 - The Mac app needs macOS 26 on Apple silicon. The Windows / Linux app follows the Mac app, and a few features reach it later.
 - Small local models still lean on the harness — expect scaffolding, constrained tool modes and the occasional recovery.
-- Network is opt-in: web tools, MCP servers, cloud providers and the iPhone app widen the attack surface once enabled. On a Mac, first web use downloads the donsetch page-rendering tool (about 14 MB) from its author's GitHub release, checks it against a pinned SHA-256 and keeps it in its own folder; without it — and on Windows and Linux — pages are read with the built-in reader.
+- Network is opt-in: web tools, MCP servers, cloud providers and the iPhone app widen the attack surface once enabled. First web use downloads the donsetch page-rendering tool (6–18 MB) from its author's GitHub release, checks it against a pinned SHA-256 and keeps it in its own folder; without it, or where it cannot start (Windows on Arm before its late-2025 update), pages are read with the built-in reader.
 
 ## License
 

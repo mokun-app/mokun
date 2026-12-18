@@ -13,7 +13,15 @@
     "linux-x64": {
       "asset": "donsetch-linux-x64.tar.gz",
       "sha256": "d31e2e75a791332c4c7273f1acfa6bb9cb9585bb6f950c91ed621ae04d735d35"
+    },
+    "win32-arm64": {
+      "asset": "donsetch-win32-x64.tar.gz",
+      "sha256": "cd39af6bd05561fb4fe8dd315d1eff462cfdd1b2b426035a3f2fa993bdd55180"
+    },
+    "win32-x64": {
+      "asset": "donsetch-win32-x64.tar.gz",
+      "sha256": "cd39af6bd05561fb4fe8dd315d1eff462cfdd1b2b426035a3f2fa993bdd55180"
     }
   },
-  "note": "Not shipped: the runtime downloads https://github.com/<repo>/releases/download/<tag>/<asset> on first web use and verifies sha256 (of the release tarball) before it runs anything. Bump tag and every target's asset/sha256 together, only with a Mokun release after testing; a target missing here stays on the built-in reader. No darwin-x64: the Mac app is Apple silicon only."
+  "note": "Not shipped: the runtime downloads https://github.com/<repo>/releases/download/<tag>/<asset> on first web use and verifies sha256 (of the release tarball) before it runs anything. Bump tag and every target's asset/sha256 together, only with a Mokun release after testing; a target missing here stays on the built-in reader. Upstream has no Windows on Arm build: win32-arm64 runs the x64 build under emulation, like the Chromium and ffmpeg the app ships there. No darwin-x64: the Mac app is Apple silicon only."
 }

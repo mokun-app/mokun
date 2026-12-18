@@ -156,14 +156,23 @@ with → **Built-in multi-search** (`donsetchSearch`).
 ## State & privacy
 
 donsetch learns across runs (ghost cache, bypass profiles, page history) and
-derives all persistence from `$HOME`. Mokun redirects `HOME` for donsetch
-subprocesses into `~/Library/Application Support/mokun/donsetch-home/`, so:
+keeps all of it in its cache folder: `$HOME/Library/Caches/donsetch` on macOS,
+`$XDG_CACHE_HOME/donsetch` (else `$HOME/.cache/donsetch`) on Linux. Mokun
+points donsetch subprocesses at `donsetch-home/` in its own config folder
+(`~/Library/Application Support/mokun/` on macOS), setting `HOME` and, on
+Linux, `XDG_CACHE_HOME` inside it, so:
 
 - nothing leaks into the user's real cache directory,
 - wiping the learned state is one `rm -rf` of that directory,
 - by default the subprocess runs **stateless**
   (`DONSEEK_NO_DISK_STATE=1`): in-memory learning still works within one
   invocation, but nothing persists between fetches.
+
+Windows is the exception: donsetch asks the shell for the Local AppData known
+folder, which no environment variable moves, so its cache and ghost profile
+stay in `%LOCALAPPDATA%\donsetch` — donsetch's own folder, never a browser
+profile of the user's. Even stateless, donsetch writes its ghost profile and
+page history there (on Linux and macOS inside `donsetch-home/`).
 
 Persisting across sessions is an explicit opt-in — set
 `MOKUN_DONSETCH_PERSIST=1` in the runtime environment (cookies/bypass
@@ -177,7 +186,7 @@ a silent default). A custom location can be set with
 
 1. `$MOKUN_DONSETCH_BIN` (explicit override, useful for development)
 2. the pinned release installed in Mokun's tools folder
-   (`<config>/tools/donsetch/<tag>/donsetch`)
+   (`<config>/tools/donsetch/<tag>/donsetch`, `donsetch.exe` on Windows)
 3. `PATH` (covers `brew install` / `npm i -g` installs)
 
 When none is found the lookup returns null and starts the background download
@@ -195,6 +204,14 @@ as data next to the runtime). Rules, in `web-donsetch-install.ts`:
   release; a newer pin downloads its version once and removes the old one.
 - The tarball is hashed while it downloads; nothing is unpacked or run unless
   the SHA-256 equals the pin. A mismatch deletes it for good.
+- The archive is unpacked whole by the system tar (System32's `tar.exe` on
+  Windows): the Windows build loads `pdfium.dll` from beside `donsetch.exe`,
+  the Linux x64 build its ONNX runtime library.
+- Before it is placed, the binary is started once (`--version`). A release
+  this machine cannot run is not installed — upstream's Windows build needs
+  AVX, which Windows on Arm's x64 emulation exposes only since its late-2025
+  update; an x64 CPU without AVX or a too-old glibc fail the same way. A marker
+  in the tools folder then keeps the download from repeating for a week.
 - Install is atomic (private temp folder, one rename, mode 0755), so two
   runtimes starting at once cannot leave a half-written binary.
 - It runs in the runtime process, not the agent shell (the shell sandbox
@@ -208,16 +225,23 @@ as data next to the runtime). Rules, in `web-donsetch-install.ts`:
   reader for the rest of the session. Each failure writes one `[donsetch]`
   line to the runtime log and nothing to the chat.
 - Engine preferences `static` and `crawl4ai` never ask for donsetch, so they
-  never download it. The pin currently lists macOS on Apple Silicon only.
+  never download it.
+
+The pin lists macOS on Apple silicon, Linux on x64 and arm64, and Windows on
+x64 and arm64. Upstream builds no Windows on Arm binary, so `win32-arm64` runs
+the x64 build under the system's x64 emulation, like the Chromium and ffmpeg
+the app ships there. The Tauri sidecar and the macOS bundle both carry the pin
+beside the runtime (`stage-backend-bundle.mjs`, `bundle-runtime.sh`).
 
 A failing engine returns `null` and the slot falls through; a donsetch
 regression can never break `web_fetch` or `web_search`.
 
-Ghost-dom (tier 2) launches a browser. Donsetch's own lookup prefers
-`/Applications/Google Chrome.app` over Playwright's current
-`Google Chrome for Testing.app` layout. Mokun pins `DONGHOST_CHROME` to the
-bundled Playwright Chromium (`ensure-browsers.ts` /
-`Resources/ms-playwright`) so research fetches do not exec the user's Chrome.
+Ghost-dom (tier 2) launches a browser (`web-donsetch-ghost.ts`). Donsetch's own
+lookup prefers the user's installed Chrome (`/Applications/Google Chrome.app`,
+Program Files, the distribution's package) over Playwright's current layout.
+Mokun pins `DONGHOST_CHROME` to the Playwright Chromium the app ships
+(`ensure-browsers.ts`, `<resources>/ms-playwright`) or downloaded, so research
+fetches never exec the user's Chrome or open its profile.
 An explicit `DONGHOST_CHROME` in the environment still wins. The ghost
 user-data-dir is rotated when that pin changes, so a profile written by
 system Chrome is not reused by Chrome for Testing.
@@ -237,6 +261,17 @@ few hundred milliseconds, so the Dock tile still flashes once. donsetch adds a
 times at once. The launcher answers that probe itself, from the bundle's
 `Info.plist`, so only the real browser start remains. A binary outside an `.app`
 bundle answers the probe itself.
+
+On Linux the launcher adds only `--password-store=basic` (no keyring prompt
+under the redirected HOME). donsetch renders headful on its own Xvfb display
+(`:99`) when `Xvfb` is installed and headless otherwise, so nothing appears on
+the user's desktop either way. Chromium's sandbox needs unprivileged user
+namespaces; where the kernel denies them to unconfined programs (Ubuntu 23.10+
+through AppArmor, `kernel.unprivileged_userns_clone=0`, or a zero
+`user.max_user_namespaces`) Chromium aborts at start, so Mokun sets donsetch's
+`DONGHOST_NO_SANDBOX=1` there (`--no-sandbox --disable-setuid-sandbox`, as
+Playwright launches Chromium). Where the namespaces are allowed the sandbox
+stays on.
 
 ## Power users: donsetch as a full MCP server
 
