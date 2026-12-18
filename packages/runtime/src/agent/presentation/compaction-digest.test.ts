@@ -83,3 +83,17 @@ describe("buildCompactionDigest", () => {
     expect(buildCompactionDigest(summary).map((s) => s.code)).toEqual([true, true]);
   });
 });
+
+describe("compaction digest headings", () => {
+  it("strips a closing # run and survives a heading with 100 KB of trailing spaces", () => {
+    const summary = [
+      "## Plan ##",
+      "- a",
+      `### Wide${" ".repeat(100_000)}`,
+      "- b",
+      "## ",
+      "- c"
+    ].join("\n");
+    expect(buildCompactionDigest(summary).map((s) => s.heading)).toEqual(["Plan", "Wide", ""]);
+  });
+});

@@ -176,3 +176,12 @@ describe("buildPreflightContextPack keyword specificity", () => {
     expect(pack).not.toContain("### src/a.ts");
   });
 });
+
+describe("preflightKeywordCandidates edge runs", () => {
+  it("trims punctuation around a token and handles a 100 KB punctuation token", () => {
+    expect(preflightKeywordCandidates("see (src/invoice_total.ts), and ~/a.b!!")).toContain(
+      "src/invoice_total.ts"
+    );
+    expect(preflightKeywordCandidates(`token_name${"!".repeat(100_000)}`)).toEqual(["token_name"]);
+  });
+});

@@ -11,6 +11,7 @@
  */
 
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
+import { trimTrailing } from "../utils/text-utils.js";
 
 /** Presentation-step labels that must never be treated as a chat title. */
 const PRESENTATION_TITLE_STUBS = new Set([
@@ -65,7 +66,7 @@ export function deriveSessionTitle(text: string): string | undefined {
       .split(/\r?\n/)
       .map((line) => line.trim())
       .find((line) => line.length > 0) ?? "";
-  return capTitle(firstLine.replace(/^#{1,6}\s+/, "").replace(/^["'`]+|["'`]+$/g, ""));
+  return capTitle(trimTrailing(firstLine.replace(/^#{1,6}\s+/, "").replace(/^["'`]+/, ""), "\"'`"));
 }
 
 function firstUserText(messages: readonly TitleSourceMessage[]): string | undefined {

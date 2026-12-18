@@ -12,8 +12,9 @@ import {
   TOOL_RECEIPTS_SECTION
 } from "../orchestrator/context-bridge-render.js";
 import { foldForMatch } from "../../utils/text-segmentation.js";
+import { trimTrailing } from "../../utils/text-utils.js";
 
-const HEADING_RE = /^#{2,3}\s+(.*?)\s*#*\s*$/;
+const HEADING_RE = /^#{2,3}\s+([\s\S]*)$/;
 const BULLET_RE = /^(\s*)[-*]\s+(.*)$/;
 
 const EMPTY_MARKERS: ReadonlySet<string> = new Set([BRIDGE_EMPTY_MARKER, BRIDGE_UNKNOWN_MARKER]);
@@ -29,6 +30,11 @@ interface RawSection {
   items: string[];
 }
 
+/** A heading line's text without its closing `#` run and the white space around it. */
+function headingText(raw: string): string {
+  return trimTrailing(raw.trimEnd(), "#").trimEnd();
+}
+
 function splitSections(summary: string): RawSection[] {
   const sections: RawSection[] = [{ heading: "", items: [] }];
   let continuable = false;
@@ -36,7 +42,7 @@ function splitSections(summary: string): RawSection[] {
     const current = sections[sections.length - 1]!;
     const heading = HEADING_RE.exec(line);
     if (heading) {
-      sections.push({ heading: heading[1]!, items: [] });
+      sections.push({ heading: headingText(heading[1]!), items: [] });
       continuable = false;
       continue;
     }

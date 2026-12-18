@@ -128,12 +128,21 @@ function extractAnalysisCitations(output: string): MessageCitation[] {
 
 function extractDeepResearchCitations(output: string): MessageCitation[] {
   const citations: MessageCitation[] = [];
-  for (const match of output.matchAll(/^\[(S\d+)\]\s+(.+?)\s+—\s+(https?:\/\/\S+)\s*$/gm)) {
-    const label = match[1]!;
-    const title = match[2]?.trim();
-    const url = match[3]?.trim();
-    if (!url) continue;
-    citations.push({ url, label, ...(title ? { title } : {}) });
+  for (const rawLine of output.split("\n")) {
+    const line = rawLine.trimEnd();
+    const head = /^\[(S\d+)\]/.exec(line);
+    if (!head) continue;
+    // The URL is the last white-space-free token; before it come `—` and the title.
+    let urlStart = line.length;
+    while (urlStart > head[0].length && !/\s/.test(line[urlStart - 1]!)) urlStart--;
+    const url = line.slice(urlStart);
+    if (urlStart === head[0].length || !/^https?:\/\//.test(url)) continue;
+    const beforeUrl = line.slice(head[0].length, urlStart).trimEnd();
+    if (!beforeUrl.endsWith("—")) continue;
+    const body = beforeUrl.slice(0, -1);
+    if (body.length < 3 || !/^\s/.test(body) || !/\s$/.test(body)) continue;
+    const title = body.trim();
+    citations.push({ url, label: head[1]!, ...(title ? { title } : {}) });
   }
   return citations;
 }

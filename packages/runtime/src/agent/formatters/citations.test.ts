@@ -229,3 +229,18 @@ describe("extractWebCitations — MCP text results", () => {
     expect(extractWebCitations("custom_tool", search)).toEqual([]);
   });
 });
+
+describe("deep_research source lines in adversarial text", () => {
+  it("reads sources around a 100 KB white-space run and rejects it as a title", () => {
+    const hostile = `[S0]\ta${"\t".repeat(100_000)}— `;
+    const output = [
+      hostile,
+      "[S1] Title \u2014 https://example.com/a",
+      "[S2]   \u2014 https://example.com/b"
+    ].join("\n");
+    const citations = extractWebCitations("deep_research", output);
+    expect(citations.map((c) => c.url)).toEqual(["https://example.com/a", "https://example.com/b"]);
+    expect(citations[0]?.title).toBe("Title");
+    expect(citations[1]?.title).toBeUndefined();
+  });
+});

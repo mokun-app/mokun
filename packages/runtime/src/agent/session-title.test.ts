@@ -68,3 +68,10 @@ describe("model titles", () => {
     expect(sessionTitleIsDerived("Lisbon family trip", messages)).toBe(false);
   });
 });
+
+describe("deriveSessionTitle quotes", () => {
+  it("strips wrapping quotes and handles a 100 KB quote run", () => {
+    expect(deriveSessionTitle(`"Fix the build"`)).toBe("Fix the build");
+    expect(deriveSessionTitle(`a${'"'.repeat(100_000)}a`)).toBeDefined();
+  });
+});

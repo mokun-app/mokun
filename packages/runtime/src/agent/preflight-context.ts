@@ -12,6 +12,18 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 /** Words that say nothing about this workspace match many files (or none). */
 const MAX_SPECIFIC_KEYWORD_FILES = 3;
 
+/** `text` without its trailing run of characters that are neither letters, digits, `_`, `/` nor `-`. */
+function trimTrailingNonWord(text: string): string {
+  let end = text.length;
+  while (end > 0) {
+    const pair = end > 1 ? text.slice(end - 2, end) : "";
+    const unit = /^[\uD800-\uDBFF][\uDC00-\uDFFF]$/.test(pair) ? pair : text[end - 1]!;
+    if (!/^[^\p{L}\p{N}_/-]$/u.test(unit)) break;
+    end -= unit.length;
+  }
+  return text.slice(0, end);
+}
+
 /**
  * Search terms from the request, in any language and without a stopword
  * list: identifier-shaped tokens first (paths, snake_case, camelCase,
@@ -22,7 +34,7 @@ export function preflightKeywordCandidates(message: string, max = 10): string[] 
   const identifierShaped = (word: string) => /[_./-]|\d|\p{Ll}\p{Lu}/u.test(word);
   const tokens: string[] = [];
   for (const piece of message.split(/\s+/u)) {
-    const bare = piece.replace(/^[^\p{L}\p{N}._/~-]+|[^\p{L}\p{N}_/-]+$/gu, "");
+    const bare = trimTrailingNonWord(piece.replace(/^[^\p{L}\p{N}._/~-]+/u, ""));
     if (identifierShaped(bare)) tokens.push(bare);
     else tokens.push(...segmentWords(piece));
   }
