@@ -1183,7 +1183,7 @@ dependencies = [
 
 [[package]]
 name = "mokun-install"
-version = "1.0.5"
+version = "1.1.0"
 dependencies = [
  "base64",
  "dirs 7.0.0",
@@ -1199,7 +1199,7 @@ dependencies = [
 
 [[package]]
 name = "mokun-pack"
-version = "1.0.5"
+version = "1.1.0"
 dependencies = [
  "base64",
  "mokun-install",
@@ -1211,7 +1211,7 @@ dependencies = [
 
 [[package]]
 name = "mokun-setup"
-version = "1.0.5"
+version = "1.1.0"
 dependencies = [
  "base64",
  "dirs 7.0.0",

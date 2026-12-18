@@ -3,7 +3,7 @@ resolver = "2"
 members = ["engine", "pack", "setup"]
 
 [workspace.package]
-version = "1.0.5"
+version = "1.1.0"
 license = "Apache-2.0"
 publish = false
 edition = "2021"
