@@ -171,6 +171,11 @@ describe("showsSandboxDenial", () => {
     }
   });
 
+  it("reads a long output line without a bundle path in linear time", () => {
+    const output = `Abort trap: 6\n${"x".repeat(100_000)}.app/Contents`;
+    expect(showsSandboxDenial(seatbelt(true), output)).toBe(false);
+  });
+
   it("names a page-viewing tool next to a refused launch only when it is offered", () => {
     const hint = (offered?: string[]): string =>
       sandboxEscalateHint("sandbox-exec", {

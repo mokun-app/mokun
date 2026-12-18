@@ -75,7 +75,7 @@ export const WITHHELD_LAUNCH_REFUSAL =
 const LAUNCH_REFUSAL_SHAPE = /Not run: the macOS shell sandbox closes the window server\b/;
 
 /** The executable of an application bundle, as a launcher prints the path it started. */
-const APP_BUNDLE_EXECUTABLE = /[^\n/]+\.app\/Contents\/MacOS\//;
+const APP_BUNDLE_EXECUTABLE = /[^\n/]\.app\/Contents\/MacOS\//;
 /** An abort as launchers word it: Node / Playwright / Python name the signal, sh and bash the trap. */
 const ABORTED_PROCESS = /\bSIGABRT\b|\bAbort trap: 6\b/;
 

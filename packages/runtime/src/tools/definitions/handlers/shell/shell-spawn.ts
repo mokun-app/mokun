@@ -22,7 +22,7 @@ export function buildFileBackedShellScripts(input: {
   outputPath: string;
   exitCodePath: string;
 }): { commandScript: string; runnerScript: string } {
-  const commandScript = `${wrapAgentShellCommand(input.command.replace(/\s+$/, ""))}\n`;
+  const commandScript = `${wrapAgentShellCommand(input.command.trimEnd())}\n`;
   const agentShell = resolveAgentShellExecutable();
   const runnerScript = [
     "set +e",

@@ -48,6 +48,16 @@ describe("win32 spelling aliases", () => {
     expect(fold("/ws/.../keep")).toBe("/ws/keep");
   });
 
+  it("folds a very long run of dots and spaces", () => {
+    const run = ". ".repeat(50_000);
+    expect(
+      foldWin32Aliases(path.join(path.parse(process.cwd()).root, `a${run}x`)).endsWith(`a${run}x`)
+    ).toBe(true);
+    expect(foldWin32Aliases(path.join(path.parse(process.cwd()).root, `a${run}`))).toBe(
+      path.join(path.parse(process.cwd()).root, "a")
+    );
+  });
+
   it.each(SETTINGS_ALIASES)("consentBearingTarget catches %s", (spelling) => {
     const root = makeTempDirSync("mokun-win32-ws-");
     expect(consentBearingTarget(spelling, root)).toBe(".claude/settings.json");

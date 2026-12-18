@@ -4,12 +4,28 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import {
   bundledPythonLayout,
+  importedRootModules,
   resolveBundledPython,
   runPythonEngine
 } from "./run-analysis-python.js";
 
 afterEach(() => {
   vi.unstubAllEnvs();
+});
+
+describe("importedRootModules", () => {
+  it("reads plain, aliased, comma and from imports", () => {
+    const code = "import os\n  import numpy as np, pandas.io as pd\nfrom scipy.stats import norm\n";
+    expect(importedRootModules(code)).toEqual(["os", "numpy", "pandas", "scipy"]);
+  });
+
+  it("scans long whitespace runs in linear time", () => {
+    expect(importedRootModules(`${"\n".repeat(100_000)}x = 1`)).toEqual([]);
+    expect(importedRootModules(`import os${" ".repeat(100_000)}`)).toEqual(["os"]);
+    expect(importedRootModules(`import numpy${" ".repeat(100_000)}as${" ".repeat(10)}np`)).toEqual([
+      "numpy"
+    ]);
+  });
 });
 
 describe("bundledPythonLayout", () => {

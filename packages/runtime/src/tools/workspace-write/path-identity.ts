@@ -21,6 +21,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { mokunConfigDir } from "../document/config-dir.js";
+import { trimTrailing } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /** Harness-owned directory under every write root (user config, deliverables). */
@@ -214,7 +215,7 @@ export function foldWin32Aliases(abs: string): string {
     .map((segment) => {
       if (segment === "." || segment === "..") return segment;
       const colon = segment.indexOf(":");
-      return (colon >= 0 ? segment.slice(0, colon) : segment).replace(/[. ]+$/, "");
+      return trimTrailing(colon >= 0 ? segment.slice(0, colon) : segment, ". ");
     })
     .filter((segment) => segment.length > 0);
   return path.join(root, ...segments);

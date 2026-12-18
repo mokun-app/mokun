@@ -3,11 +3,26 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import {
+  buildFileBackedShellScripts,
   MODEL_SHELL_NONINTERACTIVE_ENV,
   resolveShellPlan,
   UNEDITED_REBASE_TODO_NOTE,
   spawnShellProcess
 } from "./shell-spawn.js";
+
+describe("buildFileBackedShellScripts", () => {
+  it("drops trailing white space of a command with a huge inner run", () => {
+    const command = `echo a${" ".repeat(100_000)}b \n\t `;
+    const { commandScript } = buildFileBackedShellScripts({
+      command,
+      commandPath: "/tmp/c.sh",
+      outputPath: "/tmp/o",
+      exitCodePath: "/tmp/e"
+    });
+    expect(commandScript.endsWith(`b\n`)).toBe(true);
+    expect(commandScript).toContain(`a${" ".repeat(100_000)}b`);
+  });
+});
 
 describe("model shell environment", () => {
   afterEach(() => {

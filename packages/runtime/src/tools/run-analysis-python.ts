@@ -167,13 +167,13 @@ const FORBIDDEN_PATTERNS: Array<{ re: RegExp; label: string }> = [
 /** Extracts the root module of every import statement in a Python program. */
 export function importedRootModules(code: string): string[] {
   const roots: string[] = [];
-  const importLine = /(?:^|\n)\s*import\s+([^#\n]+)/g;
-  const fromLine = /(?:^|\n)\s*from\s+([\w.]+)\s+import\b/g;
+  const importLine = /(?:^|\n)[^\S\n]*import\s+([^#\n]+)/g;
+  const fromLine = /(?:^|\n)[^\S\n]*from\s+([\w.]+)\s+import\b/g;
   for (const m of code.matchAll(importLine)) {
     for (const part of m[1]!.split(",")) {
       const name = part
         .trim()
-        .split(/\s+as\s+/)[0]
+        .split(/\sas\s/)[0]
         ?.trim();
       if (name) roots.push(name.split(".")[0]!);
     }
