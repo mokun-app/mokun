@@ -29,7 +29,7 @@ export interface PreviewHandle {
 export interface PreviewPayload {
   mimeType: string;
   kind: PreviewHandle["kind"];
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
 }
 
 export interface SelectedPath {

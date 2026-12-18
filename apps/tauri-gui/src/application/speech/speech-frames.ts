@@ -91,7 +91,7 @@ export interface SpeechFrameDecoder {
 }
 
 export function createSpeechFrameDecoder(): SpeechFrameDecoder {
-  let pending = new Uint8Array(0);
+  let pending: Uint8Array = new Uint8Array(0);
   const header = new TextDecoder();
   return {
     push(bytes) {

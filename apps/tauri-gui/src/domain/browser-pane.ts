@@ -135,7 +135,7 @@ export type BrowserFrameMime = "image/jpeg" | "image/png";
 export interface BrowserFrameBytes {
   seq: number;
   mime: BrowserFrameMime;
-  image: Uint8Array;
+  image: Uint8Array<ArrayBuffer>;
   width: number;
   height: number;
 }

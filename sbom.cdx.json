@@ -43852,11 +43852,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts@7.6.6",
+      "bom-ref": "pkg:npm/tldts@7.6.7",
       "name": "tldts",
-      "version": "7.6.6",
+      "version": "7.6.7",
       "scope": "required",
-      "purl": "pkg:npm/tldts@7.6.6",
+      "purl": "pkg:npm/tldts@7.6.7",
       "licenses": [
         {
           "license": {

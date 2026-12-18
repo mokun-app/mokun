@@ -6,8 +6,8 @@
   "description": "Mokun Tauri desktop client (Linux/Windows) — React SPA + thin native shell over the shared runtime IPC backend",
   "scripts": {
     "dev": "vite",
-    "build": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit -p tsconfig.json && vite build",
-    "typecheck": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "build": "node --max-old-space-size=4096 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json && vite build",
+    "typecheck": "node --max-old-space-size=4096 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "tauri": "tauri",
     "native:dev": "tauri dev",
@@ -21,7 +21,7 @@
     "sidecar:verify": "node scripts/verify-sidecar-manifest.mjs",
     "e2e": "wdio run e2e/wdio.conf.ts",
     "journeys": "vitest run -c journeys/vitest.config.ts",
-    "journeys:typecheck": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit -p journeys/tsconfig.json"
+    "journeys:typecheck": "node --max-old-space-size=4096 ../../node_modules/typescript/bin/tsc --noEmit -p journeys/tsconfig.json"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
@@ -62,7 +62,7 @@
     "pngjs": "7.0.0",
     "scheduler": "0.28.0",
     "ts-node": "10.9.2",
-    "typescript": "5.8.3",
+    "typescript": "5.9.3",
     "vite": "8.4.2",
     "vitest": "4.1.12",
     "webdriverio": "10.2.0"
