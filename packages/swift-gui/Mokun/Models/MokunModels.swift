@@ -69,6 +69,8 @@ struct StoreMessage: Codable, Identifiable {
     let inlineWidget: InlineWidget?
     /// Said or answered inside a talk session (runtime `speech/talk/talk-stamp.ts`).
     var talk: TalkStamp? = nil
+    /// Set when another chat sent this user-role message (runtime `agent/session-messages.ts`).
+    var fromSession: SessionMessageSender? = nil
     /// Canonical turn-step presentation from the runtime presentation plane.
     var presentation: MessagePresentation? = nil
     /// Finished-turn step timeline (same shape as liveTurnPresentation).
@@ -101,6 +103,13 @@ struct StoreMessage: Codable, Identifiable {
     var isAssistant: Bool { role == .assistant }
     var isSystem: Bool { role == .system }
     var isTool: Bool { role == .tool }
+}
+
+/// The chat that sent a message, and the message without its model-facing envelope.
+struct SessionMessageSender: Codable, Hashable {
+    let sessionId: String
+    let title: String?
+    let body: String?
 }
 
 /// Which talk session a message belongs to: the session's start (epoch, as `createdAt`).

@@ -176,6 +176,8 @@ export interface SessionMessageOrigin {
   title?: string;
   /** Messages in the chain so far, this one included — reset by every user message. */
   hop: number;
+  /** The message without its model-facing envelope and footer — what clients draw. */
+  body?: string;
 }
 
 /** A web source cited by a tool result (web_search hit or web_fetch page). */

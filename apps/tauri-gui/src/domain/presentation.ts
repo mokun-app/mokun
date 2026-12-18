@@ -35,6 +35,7 @@ import {
 import { readInlineWidget, type InlineWidgetView } from "./presentation-widget.js";
 import { readStepDetail, type StepDetailView } from "./presentation-detail.js";
 import { readTurnPresentation, type TurnPresentationView } from "./presentation-turn.js";
+import { readSessionSender, type SessionSender } from "./session-sender.js";
 import { readTalkStamp, type TalkStamp } from "./talk-session-divider.js";
 import {
   coerceIcon,
@@ -200,6 +201,8 @@ export interface ChatMessage {
   compaction?: CompactionCheckpointView;
   /** The talk session this row was spoken in (`domain/talk-session-divider.ts`). */
   talk?: TalkStamp;
+  /** The chat that sent this user-role message, with the message minus its model-facing envelope. */
+  fromSession?: SessionSender;
   /** Plan-mode answer awaiting the card's approve / request-changes decision. */
   planApproval?: true;
   /** Answer cards (e-mail draft, places, side task) drawn inside this assistant row (`timeline-outline.ts`). */
@@ -339,6 +342,7 @@ export function readChatMessage(value: unknown): ChatMessage | null {
     planApproval: _planApproval,
     actions: _actions,
     talk: _talk,
+    fromSession: _fromSession,
     ...rest
   } = value;
   void _presentation;
@@ -353,6 +357,7 @@ export function readChatMessage(value: unknown): ChatMessage | null {
   void _planApproval;
   void _actions;
   void _talk;
+  void _fromSession;
   const message: ChatMessage = {
     ...rest,
     id: value.id,
@@ -388,6 +393,8 @@ export function readChatMessage(value: unknown): ChatMessage | null {
   if (compaction) message.compaction = compaction;
   const talk = readTalkStamp(value.talk);
   if (talk) message.talk = talk;
+  const fromSession = readSessionSender(value.fromSession);
+  if (fromSession) message.fromSession = fromSession;
   if (value.planApproval === true) message.planApproval = true;
   if (Array.isArray(value.actions)) {
     const actions = value.actions.filter((action): action is MessageRuntimeAction =>

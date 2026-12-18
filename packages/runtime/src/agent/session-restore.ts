@@ -1,3 +1,4 @@
+import { withSessionOrigin } from "./session-message-origin.js";
 import { noteRestored } from "./session-prepared-messages.js";
 import { subAgentIconKey } from "./sub-agent/name-generator.js";
 import { finishSubAgentRun } from "./presentation/sub-agent-run.js";
@@ -93,7 +94,7 @@ export function restoreMessageAs(
   // The approval mode is per run, not persisted: a plan card from before the
   // restart has nothing left to approve.
   const { planApproval: _answeredByRestart, ...stored } = message;
-  const restored: StoreMessage = {
+  const restored: StoreMessage = withSessionOrigin({
     ...stored,
     id: restoredMessageId(message, restoredIndex, idPrefix),
     order: typeof message.order === "number" ? message.order : restoredIndex + 1,
@@ -104,7 +105,7 @@ export function restoreMessageAs(
       ? { subAgentRun: settleRestoredSubAgentRun(message.subAgentRun) }
       : {}),
     ...settleRestoredCompactionRow(message)
-  };
+  });
   noteRestored(message, restored);
   return restored;
 }

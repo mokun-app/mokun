@@ -86,6 +86,8 @@ export interface MessageActionHandlers {
   runTrigger?: import("./RunTriggerRow.js").RunTriggerPort;
   /** The "Started agent" notice's link: opens the run chat; resolves to an error message, null on success. */
   openAgentRun?: (sessionId: string, title: string) => Promise<string | null>;
+  /** A session message card's sender link: opens that chat. */
+  openSession?: (sessionId: string) => void;
   /** Created-file cards under a turn's final answer (chat surface only). */
   createdFiles?: import("./TurnCreatedFileCards.js").CreatedFilesPort;
   /** Answering inline widgets (follow-up replies, clickable items). */

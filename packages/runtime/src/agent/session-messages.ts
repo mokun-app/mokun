@@ -29,6 +29,7 @@
  * message resets the chain and two agents thanking each other stop at
  * `MAX_SESSION_MESSAGE_HOPS`.
  */
+import { SESSION_MESSAGE_ENVELOPE_HEAD } from "./session-message-origin.js";
 import type { AgentStore } from "./agent-store.js";
 import type { AgentState, SessionMessageOrigin, StoreMessage } from "./agent-store-types.js";
 import {
@@ -52,8 +53,6 @@ import { truncate } from "../utils/text-utils.js";
 export const MAX_SESSION_MESSAGE_HOPS = 6;
 // @provenance contract the refusal text names it
 export const MAX_SESSION_MESSAGE_CHARS = 16_000;
-/** Opens every rendered message — a history row is a bare provider message, so this is how it is told apart there. */
-const SESSION_MESSAGE_ENVELOPE_HEAD = "[Message from another Mokun session:";
 // @provenance contract default of the list_sessions limit schema
 const DEFAULT_LIST_LIMIT = 20;
 // @provenance contract maximum of the list_sessions limit schema
@@ -270,6 +269,10 @@ export function sendSessionMessage(
     hop
   };
   const text = renderSessionMessage(body, origin);
+  const delivered: SessionMessageOrigin = {
+    ...origin,
+    body: neutralizeControlMarkers(body.trim())
+  };
   const state = target.store.getState();
   const status = chatStatus(sessionActivityOf(state));
   const title = titleOf(
@@ -279,18 +282,20 @@ export function sendSessionMessage(
   try {
     if (resolveComposerSendDisposition(state.generating) === "enqueue") {
       // Plain text is always steerable; the run takes it at its next boundary.
-      const item = normalizeComposerQueueItem({ text, steer: true, fromSession: origin });
+      const item = normalizeComposerQueueItem({ text, steer: true, fromSession: delivered });
       if (item) target.controller.enqueueComposerFollowUp(item);
       return { ok: true, to, title, delivery: "steered", status, hop };
     }
-    void target.controller.sendComposer(text, { fromSession: origin }).catch((error: unknown) => {
-      console.error("[session-messages] delivery failed:", error);
-      target.store.setState((prev) => ({ ...prev, generating: false, isLoading: false }));
-      target.store.applyNotice("start_failed", {
-        source: "session_message",
-        detail: String(error)
+    void target.controller
+      .sendComposer(text, { fromSession: delivered })
+      .catch((error: unknown) => {
+        console.error("[session-messages] delivery failed:", error);
+        target.store.setState((prev) => ({ ...prev, generating: false, isLoading: false }));
+        target.store.applyNotice("start_failed", {
+          source: "session_message",
+          detail: String(error)
+        });
       });
-    });
     return { ok: true, to, title, delivery: "started", status, hop };
   } finally {
     target.release?.();

@@ -129,6 +129,7 @@ enum ChatRenderState {
         hasher.combine(message.subAgentRun)
         hasher.combine(message.compaction)
         hasher.combine(message.talk)
+        hasher.combine(message.fromSession)
         for call in message.toolCalls ?? [] {
             hasher.combine(call.id)
             hasher.combine(call.function.name)

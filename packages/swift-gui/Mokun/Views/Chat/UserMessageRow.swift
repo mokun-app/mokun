@@ -52,7 +52,15 @@ struct UserRow: View {
         } else {
             VStack(spacing: 14) {
                 if let title = presentation.talkDivider { TalkConversationDivider(title: title) }
-                messageBody
+                if let sender = message.fromSession {
+                    SessionMessageCard(
+                        sender: sender,
+                        fallbackBody: trimmedText,
+                        timestamp: presentation.footerTimestamp
+                    )
+                } else {
+                    messageBody
+                }
             }
             .mokunArrival(fresh: MokunMotionPattern.isFreshArrival(
                 createdAt: AgentTriggerBubble.date(epoch: message.createdAt)))

@@ -118,6 +118,7 @@
 		AGNTM3I0001 /* Views/Agents/AgentStartingDock.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3I0002 /* Views/Agents/AgentStartingDock.swift */; };
 		AGNTM3J0001 /* Views/Chat/ComposerAgentPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */; };
 		AGNTM3K0001 /* Views/Chat/AgentTriggerBubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */; };
+		SMSGC0001 /* Views/Chat/SessionMessageCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = SMSGC0002 /* Views/Chat/SessionMessageCard.swift */; };
 		AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */; };
 		AGNTM3T10001 /* AgentBackgroundTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3T10002 /* AgentBackgroundTests.swift */; };
 		AGNTM3T20001 /* AgentMentionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3T20002 /* AgentMentionTests.swift */; };
@@ -1287,6 +1288,7 @@
 		AGNTM3I0002 /* Views/Agents/AgentStartingDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Agents/AgentStartingDock.swift; sourceTree = "<group>"; };
 		AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/ComposerAgentPalette.swift; sourceTree = "<group>"; };
 		AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/AgentTriggerBubbleView.swift; sourceTree = "<group>"; };
+		SMSGC0002 /* Views/Chat/SessionMessageCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/SessionMessageCard.swift; sourceTree = "<group>"; };
 		AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Settings/LoginItemSettingsRow.swift; sourceTree = "<group>"; };
 		AGNTM3T10002 /* AgentBackgroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentBackgroundTests.swift; sourceTree = "<group>"; };
 		AGNTM3T20002 /* AgentMentionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentMentionTests.swift; sourceTree = "<group>"; };
@@ -2476,6 +2478,7 @@
 				AGNTM3I0002 /* Views/Agents/AgentStartingDock.swift */,
 				AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */,
 				AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */,
+				SMSGC0002 /* Views/Chat/SessionMessageCard.swift */,
 				AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */,
 				UPDRW0002 /* Views/Settings/UpdatesSettingsRow.swift */,
 				AGNTPRES0002 /* Models/AgentPresentation.swift */,
@@ -4648,6 +4651,7 @@
 				AGNTM3I0001 /* Views/Agents/AgentStartingDock.swift in Sources */,
 				AGNTM3J0001 /* Views/Chat/ComposerAgentPalette.swift in Sources */,
 				AGNTM3K0001 /* Views/Chat/AgentTriggerBubbleView.swift in Sources */,
+				SMSGC0001 /* Views/Chat/SessionMessageCard.swift in Sources */,
 				AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */,
 				UPDRW0001 /* Views/Settings/UpdatesSettingsRow.swift in Sources */,
 				AGNTPRES0001 /* Models/AgentPresentation.swift in Sources */,

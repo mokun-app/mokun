@@ -23,6 +23,7 @@ import { AssistantRow } from "./AssistantMessageRow.js";
 import { agentStartedTarget } from "../../domain/agent-run-chat.js";
 import { AgentStartedRow } from "./AgentStartedCard.js";
 import { RunTriggerRow } from "./RunTriggerRow.js";
+import { SessionMessageCard } from "./SessionMessageCard.js";
 import { UserRow } from "./UserMessageRow.js";
 import { DeferredNote, RowActions, type MessageActionHandlers } from "./message-row-chrome.js";
 import { groupSubAgentMessages, findSubAgent, type SubAgentView } from "../../domain/sub-agents.js";
@@ -134,6 +135,17 @@ function MessageRowView({
   if (parsed.role === "user") {
     if (actions?.runTrigger?.messageId === parsed.id) {
       return <RunTriggerRow mode={mode} trigger={actions.runTrigger} />;
+    }
+    if (parsed.fromSession) {
+      return (
+        <SessionMessageCard
+          mode={mode}
+          message={parsed}
+          sender={parsed.fromSession}
+          onOpenSession={actions?.openSession}
+          {...(chatFontSize !== undefined ? { chatFontSize } : {})}
+        />
+      );
     }
     return (
       <UserRow

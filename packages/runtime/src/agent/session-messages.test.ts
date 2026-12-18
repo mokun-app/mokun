@@ -96,7 +96,8 @@ describe("session messages", () => {
     expect(b.sent[0]?.options?.fromSession).toEqual({
       sessionId: "sess-a",
       title: "Refactor the auth module",
-      hop: 1
+      hop: 1,
+      body: expect.any(String)
     });
     const text = b.sent[0]!.text;
     expect(text).toContain(

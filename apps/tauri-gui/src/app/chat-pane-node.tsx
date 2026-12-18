@@ -522,6 +522,7 @@ function renderChatView(input: ChatPaneInput): ReactNode {
         ...chatCardPorts(input),
         ...openRunTrigger(input),
         openAgentRun: input.mentions.openStarted,
+        openSession: (sessionId) => void commands.selectSession(sessionId),
         ...(createdFiles ? { createdFiles } : {})
       }}
       sessionChatMcpServers={view.stream.sessionChatMcpServers}

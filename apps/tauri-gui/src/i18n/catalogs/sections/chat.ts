@@ -510,7 +510,9 @@ const en = {
     editFailed: "The edit could not be applied.",
     you: "You",
     showLess: "Show less ↑",
-    showMore: "Show more →"
+    showMore: "Show more →",
+    fromChat: "Message from chat “{{title}}”",
+    fromOtherChat: "Message from another chat"
   },
   actions: {
     copy: "Copy",
@@ -1106,7 +1108,9 @@ export const chat: SectionCatalogs<typeof en> = {
       editFailed: "Die Änderung konnte nicht übernommen werden.",
       you: "Du",
       showLess: "Weniger anzeigen ↑",
-      showMore: "Mehr anzeigen →"
+      showMore: "Mehr anzeigen →",
+      fromChat: "Nachricht aus Chat „{{title}}“",
+      fromOtherChat: "Nachricht aus einem anderen Chat"
     },
     actions: {
       copy: "Kopieren",
@@ -1709,7 +1713,9 @@ export const chat: SectionCatalogs<typeof en> = {
       editFailed: "No se pudo aplicar la edición.",
       you: "Tú",
       showLess: "Mostrar menos ↑",
-      showMore: "Mostrar más →"
+      showMore: "Mostrar más →",
+      fromChat: "Mensaje del chat «{{title}}»",
+      fromOtherChat: "Mensaje de otro chat"
     },
     actions: {
       copy: "Copiar",
@@ -2314,7 +2320,9 @@ export const chat: SectionCatalogs<typeof en> = {
       editFailed: "La modification n’a pas pu être appliquée.",
       you: "Vous",
       showLess: "Afficher moins ↑",
-      showMore: "Afficher plus →"
+      showMore: "Afficher plus →",
+      fromChat: "Message du chat « {{title}} »",
+      fromOtherChat: "Message d’un autre chat"
     },
     actions: {
       copy: "Copier",
@@ -2886,7 +2894,9 @@ export const chat: SectionCatalogs<typeof en> = {
       editFailed: "无法应用编辑。",
       you: "你",
       showLess: "收起 ↑",
-      showMore: "展开 →"
+      showMore: "展开 →",
+      fromChat: "来自聊天“{{title}}”的消息",
+      fromOtherChat: "来自另一个聊天的消息"
     },
     actions: {
       copy: "复制",
@@ -3463,7 +3473,9 @@ export const chat: SectionCatalogs<typeof en> = {
       editFailed: "編集を適用できませんでした。",
       you: "あなた",
       showLess: "折りたたむ ↑",
-      showMore: "さらに表示 →"
+      showMore: "さらに表示 →",
+      fromChat: "チャット「{{title}}」からのメッセージ",
+      fromOtherChat: "別のチャットからのメッセージ"
     },
     actions: {
       copy: "コピー",
