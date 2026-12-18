@@ -181,3 +181,16 @@ describe("document table cells (shared table normalizer)", () => {
     ]);
   });
 });
+
+describe("citation ref normalization", () => {
+  it("turns the first middle dot into an anchor and survives whitespace runs", () => {
+    const parsed = parseBlock({ type: "citation", ref: "  Sheet1 ·  B2 · x " }, undefined, 0);
+    expect(JSON.stringify(parsed.block)).toContain("Sheet1#B2");
+    const hostile = parseBlock(
+      { type: "citation", ref: `a${"\t".repeat(100_000)}b` },
+      undefined,
+      0
+    );
+    expect(hostile).toBeDefined();
+  });
+});

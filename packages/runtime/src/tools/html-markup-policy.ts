@@ -6,9 +6,11 @@
  * those as live roots and block writes or mis-route builds.
  */
 
+import { removeSpans } from "../utils/text-utils.js";
+
 /** Strip HTML/XML comments so structural scans see only live markup. */
 export function stripHtmlComments(content: string): string {
-  return content.replace(/<!--[\s\S]*?-->/g, "");
+  return removeSpans(content, /<!--/g, /-->/g);
 }
 
 /**

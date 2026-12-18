@@ -333,3 +333,10 @@ describe("unwrapTextWrapper", () => {
     expect(unwrapTextWrapper(null)).toBeUndefined();
   });
 });
+
+describe("normalizeTodoListInput hostile checkbox lines", () => {
+  it("reads a checkbox line with a long whitespace run and a line separator", () => {
+    const todos = normalizeTodoListInput([`[ ]${"\t".repeat(100_000)}x\ry`, "[x] done"]);
+    expect(todos.at(-1)?.content).toBe("done");
+  });
+});

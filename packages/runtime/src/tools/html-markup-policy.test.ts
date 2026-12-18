@@ -45,3 +45,14 @@ describe("html-markup-policy", () => {
     expect(findDocumentRootErrors("icon.svg", svg)).toEqual([]);
   });
 });
+
+describe("stripHtmlComments hostile input", () => {
+  it("leaves many unclosed comment openers in place", () => {
+    const raw = `${"<!--".repeat(30_000)}`;
+    expect(stripHtmlComments(raw)).toBe(raw);
+  });
+
+  it("removes closed comments around an unclosed one", () => {
+    expect(stripHtmlComments("a<!--x-->b<!--y")).toBe("ab<!--y");
+  });
+});

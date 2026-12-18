@@ -206,6 +206,13 @@ function buildCode(
   return KEEP;
 }
 
+/** The first `·` with its surrounding whitespace becomes `#` (`Sheet1 · B2` -> `Sheet1#B2`). */
+function citationRefWithAnchor(ref: string): string {
+  const dot = ref.indexOf("·");
+  if (dot < 0) return ref;
+  return `${ref.slice(0, dot).trimEnd()}#${ref.slice(dot + 1).trimStart()}`;
+}
+
 function buildCitation(
   out: DocumentBlock,
   block: Record<string, unknown>,
@@ -215,7 +222,7 @@ function buildCitation(
   // A ref alone is enough: it becomes the id ("cite this cell/page").
   const ref =
     typeof citation.ref === "string" && citation.ref.trim()
-      ? normalizeDocumentRef(citation.ref.replace(/\s*·\s*/, "#"))
+      ? normalizeDocumentRef(citationRefWithAnchor(citation.ref))
       : "";
   const id = typeof citation.id === "string" && citation.id.trim() ? citation.id.trim() : ref;
   if (!id) return reject(index, "citation needs id or ref");

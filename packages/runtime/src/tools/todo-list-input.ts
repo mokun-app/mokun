@@ -32,7 +32,7 @@ function draftFromTodoItem(item: unknown): TodoDraft | null {
     const trimmed = item.trim();
     if (!trimmed) return null;
     // Checkbox line embedded in a string array element.
-    const checkboxMatch = trimmed.match(/^(?:(?:[-*]|\d+[.)])\s*)?\[([ xX\-~])\]\s*(.+)$/);
+    const checkboxMatch = trimmed.match(/^(?:(?:[-*]|\d+[.)])\s*)?\[([ xX\-~])\]\s*(\S.*)$/);
     if (checkboxMatch?.[2]) {
       const statusChar = checkboxMatch[1]!.toLowerCase();
       const content = checkboxMatch[2].trim();
