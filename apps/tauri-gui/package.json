@@ -58,7 +58,7 @@
     "@wdio/mocha-framework": "10.2.0",
     "@wdio/spec-reporter": "10.2.0",
     "jsdom": "31.2.0",
-    "playwright": "1.63.0",
+    "playwright": "1.66.0",
     "pngjs": "7.0.0",
     "scheduler": "0.28.0",
     "ts-node": "10.9.2",
