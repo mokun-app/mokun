@@ -484,12 +484,22 @@ export function collectDeclaredMcpServerIds(deps?: {
   return [...out];
 }
 
+/** `Tool(args)` without its `(args)`: from the first `(` on the last line when the text ends in `)`. */
+function withoutTrailingCall(text: string): string {
+  if (!text.endsWith(")")) return text;
+  const lineStart = Math.max(
+    text.lastIndexOf("\n"),
+    text.lastIndexOf("\r"),
+    text.lastIndexOf("\u2028"),
+    text.lastIndexOf("\u2029")
+  );
+  const at = text.indexOf("(", lineStart + 1);
+  return at < 0 ? text : text.slice(0, at);
+}
+
 /** Server id from a declared MCP tool or `mcp_servers:` value; null if not MCP. */
 export function extractDeclaredMcpServerId(raw: string): string | null {
-  const base = raw
-    .trim()
-    .replace(/\(.*\)$/, "")
-    .trim();
+  const base = withoutTrailingCall(raw.trim()).trim();
   if (!base) return null;
   const rewritten = rewriteForeignMcpToolNames(base);
   if (rewritten.startsWith("mcp_") && !rewritten.startsWith("mcp__")) {

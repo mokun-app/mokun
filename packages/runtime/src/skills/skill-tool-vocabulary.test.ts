@@ -378,3 +378,12 @@ describe("declared-only Claude tool aliases", () => {
     expect(skillDeclaredToolMatches("", "workplan")).toBe(false);
   });
 });
+
+describe("extractDeclaredMcpServerId on adversarial values", () => {
+  it("drops a trailing call and handles ~100 KB of open parentheses", () => {
+    expect(extractDeclaredMcpServerId("mcp__penpot__execute_code(a, b)")).toBe("penpot");
+    expect(extractDeclaredMcpServerId("mcp__penpot__x\n(foo)")).toBe("penpot");
+    expect(extractDeclaredMcpServerId(`Read ${"(".repeat(100_000)}`)).toBeNull();
+    expect(extractDeclaredMcpServerId(`mcp__a__b ${"(".repeat(100_000)}`)).toBe("a");
+  });
+});

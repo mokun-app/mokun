@@ -7,6 +7,7 @@ import {
   evaluateSkillBuildRecoveryState,
   interpretSkillBuildShellResult,
   parseSkillRecoveryReport,
+  SKILL_RECOVERY_MARKER,
   skillScriptKey
 } from "./skill-build-recovery.js";
 
@@ -189,5 +190,13 @@ describe("recovery block attestation", () => {
     expect(buildSkillRecoverySummary(report)).toBe(
       "BLOCKING:\n  - slide 4: unknown class .foo\nSkill's next steps:\n  - rerun"
     );
+  });
+});
+
+describe("parseSkillRecoveryReport adversarial lines", () => {
+  it("parses a long whitespace run before a lone carriage return in linear time", () => {
+    const hostile = `- ${"\t".repeat(100_000)}\u2028x`;
+    const report = parseSkillRecoveryReport(`${SKILL_RECOVERY_MARKER}\nNEXT:\n${hostile}\n- rerun`);
+    expect(report?.next.at(-1)).toBe("rerun");
   });
 });
