@@ -12,6 +12,7 @@
 # filesystem is case-insensitive, and the Python runtime's terminfo tree
 # (a/ beside A/ …) collapses on a bind mount until cargo cannot list it.
 # The .deb is copied to apps/tauri-gui/scripts/docker/artifacts/.
+# Run it from a real checkout: the container cannot resolve a git worktree's .git file.
 #
 # Usage: apps/tauri-gui/scripts/docker/build-deb-docker.sh [--arch arm64|amd64] [--no-cache-image]
 
@@ -58,6 +59,7 @@ docker run --rm --platform "$PLATFORM" \
   -v "$(VOL cli-node-modules)":/work/packages/cli/node_modules \
   -v "$(VOL runtime-node-modules)":/work/packages/runtime/node_modules \
   -v "$(VOL core-node-modules)":/work/packages/core/node_modules \
+  -v "$(VOL codegraph-node-modules)":/work/packages/codegraph/node_modules \
   -v "$(VOL gui-node-modules)":/work/apps/tauri-gui/node_modules \
   -v "$(VOL tauri-target)":/work/apps/tauri-gui/src-tauri/target \
   -v "$(VOL tauri-resources)":/work/apps/tauri-gui/src-tauri/resources \
