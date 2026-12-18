@@ -95,6 +95,12 @@ export class CheckpointRunStore {
     );
   }
 
+  /** When the run last changed, ms since the epoch; -Infinity when it cannot be told. */
+  lastChangedAt(runId: string): number {
+    const now = Date.now();
+    return now - this.idleMs(runId, now);
+  }
+
   /** Milliseconds since the run last changed; Infinity when it cannot be told. */
   private idleMs(runId: string, now: number): number {
     const runDir = this.runDir(runId);

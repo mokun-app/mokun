@@ -359,6 +359,7 @@ export function disposeSessionScope(
   const live = scope.store.getState();
   const runWasLive = live.generating || live.isLoading;
   if (runWasLive) scope.controller.cancel({ silent: true });
+  if (options.save) scope.controller.settlePassiveQueue();
   if (state.saveTimer) clearTimeout(state.saveTimer);
   for (const dispose of state.disposers) dispose();
   if (options.save) saveSessionScope(ctx, scope);

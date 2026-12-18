@@ -1,7 +1,12 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadSession, type ChatCompletionRequest, type StoreMessage } from "@mokun/runtime";
+import {
+  loadSession,
+  normalizeComposerQueueItem,
+  type ChatCompletionRequest,
+  type StoreMessage
+} from "@mokun/runtime";
 
 import {
   createSessionHostFixture,
@@ -229,6 +234,27 @@ describe("session messaging over the SessionHost", { timeout: 60_000 }, () => {
     const warmSeen = gateway.requests.at(-1)?.messages.map(contentOf).join("\n") ?? "";
     expect(warmSeen).toContain("I own src/tracker.js now");
     expect(warmSeen).toContain("gamma task");
+  });
+
+  it("an FYI still waiting in a chat's queue is kept when the chat is released", async () => {
+    const fixture = boot(() => ({ content: "ok" }));
+    const { ctx } = fixture;
+    await ctx.agentController.sendComposer("alpha task");
+    const chatA = ctx.sessionId;
+    ctx.sessionHost.focused.controller.enqueueComposerFollowUp(
+      normalizeComposerQueueItem({
+        text: "[Message from another Mokun session: session sess-x]\n\nI own src/tracker.js",
+        steer: true,
+        fromSession: { sessionId: "sess-x", intent: "inform", hop: 1 }
+      })!
+    );
+    expect(ctx.sessionHost.get(chatA)?.store.getState().composerQueue).toHaveLength(1);
+
+    ctx.sessionHost.dispose(chatA, { save: true });
+
+    const stored = messagesOf(fixture, chatA).filter((m) => m.fromSession);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.text).toContain("I own src/tracker.js");
   });
 
   it("read_session shows a running peer, a saved peer and nothing an incognito chat said", async () => {

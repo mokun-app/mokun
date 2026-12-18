@@ -603,6 +603,20 @@ describe("session messages", () => {
       expect(d.store.getState().messages.at(-1)?.text).toContain("its run was stopped");
     });
 
+    it("tells the sender when the receiver's run stops on the user, once", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b", { generating: true });
+      sendSessionMessage(host(a, [b]), { to: "sess-b", message: "Run e2e", intent: "request" });
+      b.store.setState((prev) => ({
+        ...prev,
+        pendingPermission: { toolName: "shell_exec" } as unknown as typeof prev.pendingPermission
+      }));
+      b.store.setState((prev) => ({ ...prev, isLoading: true }));
+      const notes = a.store.getState().messages.filter((m) => m.fromSession);
+      expect(notes).toHaveLength(1);
+      expect(notes[0]?.text).toContain("waits on a permission ask the user has not answered");
+    });
+
     it("an FYI is never watched", () => {
       const a = chat("sess-a");
       const b = chat("sess-b", { generating: true });

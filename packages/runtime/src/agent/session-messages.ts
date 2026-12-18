@@ -43,7 +43,7 @@ import type {
 import type { ComposerQueueItem } from "./composer-queue.js";
 import {
   deliverSessionMessage,
-  watchRunSettled,
+  watchRequestRun,
   type SessionDelivery
 } from "./session-message-delivery.js";
 import { chatStatus, sessionActivityOf, type ChatStatus } from "./session-activity.js";
@@ -356,7 +356,18 @@ export function sendSessionMessage(
       });
     const { delivery, queuedId, sent } = deliverSessionMessage(target, text, delivered);
     if (intent === "request" && delivery !== "noted") {
-      watchRunSettled(target.store, queuedId, report, sent);
+      watchRequestRun(target.store, {
+        queuedId,
+        sent,
+        onSettled: report,
+        onWaiting: (waitingFor) =>
+          reportWaitingRequest(host, {
+            to,
+            title: ownTitleOf(targetMeta, state.messages),
+            hop,
+            waitingFor
+          })
+      });
     }
     return {
       ok: true,
@@ -394,10 +405,30 @@ const OUTCOME_PHRASE: Record<RunOutcome, string> = {
   cancelled: "its run was stopped"
 };
 
+/** An FYI of the receiving session's own, put to the sender (it never wakes it). */
+function noteSender(
+  host: SessionMessagingHost,
+  from: { to: string; title: string | undefined; hop: number },
+  body: string
+): void {
+  const endpoint = host.open(host.sessionId);
+  if (!endpoint) return;
+  const origin: SessionMessageOrigin = {
+    sessionId: from.to,
+    ...(from.title ? { title: from.title } : {}),
+    intent: "inform",
+    hop: from.hop
+  };
+  try {
+    deliverSessionMessage(endpoint, renderSessionMessage(body, origin), origin);
+  } finally {
+    endpoint.release?.();
+  }
+}
+
 /**
  * The request's run ended and the receiver sent nothing back: the sender is told
- * once, as an FYI of its own (it reads the note at its next step, or when its
- * next run begins) — an unanswered request is never silence.
+ * once — an unanswered request is never silence.
  */
 function reportUnansweredRequest(
   host: SessionMessagingHost,
@@ -411,23 +442,31 @@ function reportUnansweredRequest(
 ): void {
   const peek = host.peek(host.sessionId);
   if (peek && repliesFrom(peek.messages, input.to) > input.repliesBefore) return;
-  const endpoint = host.open(host.sessionId);
-  if (!endpoint) return;
-  const origin: SessionMessageOrigin = {
-    sessionId: input.to,
-    ...(input.title ? { title: input.title } : {}),
-    intent: "inform",
-    hop: input.hop
-  };
   const how = input.outcome ? OUTCOME_PHRASE[input.outcome] : "its run ended";
-  const body =
+  noteSender(
+    host,
+    input,
     `Session ${input.to} sent no reply to your request: ${how}. ` +
-    "Read the session to see what it did, or ask again.";
-  try {
-    deliverSessionMessage(endpoint, renderSessionMessage(body, origin), origin);
-  } finally {
-    endpoint.release?.();
-  }
+      "Read the session to see what it did, or ask again."
+  );
+}
+
+const WAITING_PHRASE = {
+  permission: "a permission ask the user has not answered",
+  answer: "a question the user has not answered"
+} as const;
+
+/** The receiver's run stopped on the user: it ends only when they answer, so the sender hears it now. */
+function reportWaitingRequest(
+  host: SessionMessagingHost,
+  input: { to: string; title: string | undefined; hop: number; waitingFor: "permission" | "answer" }
+): void {
+  noteSender(
+    host,
+    input,
+    `Session ${input.to} is working on your request but waits on ${WAITING_PHRASE[input.waitingFor]}. ` +
+      "Nothing moves until the user answers there."
+  );
 }
 
 export type SessionReadResult =

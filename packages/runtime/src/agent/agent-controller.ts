@@ -368,6 +368,11 @@ export class AgentController {
     recordSessionNote(this.store, this.session, text, origin);
   }
 
+  /** Puts FYIs from other sessions that no run took into the transcript (a chat about to be released keeps nothing in its queue). */
+  public settlePassiveQueue(): void {
+    settlePassiveQueueItems(this.store, (text, origin) => this.noteSessionMessage(text, origin));
+  }
+
   public async sendComposer(input: string, options: SendComposerOptions = {}): Promise<void> {
     return sendComposerImpl(this.sendComposerHost(), input, options);
   }

@@ -1,7 +1,12 @@
 import type { ContextBudgetTier } from "../context-budget-advisor.js";
 
 /** A one-time note or nudge the run delivers at most once. */
-export type RunNote = "shell_file_access" | "scratch_area" | "shell_edit" | "attachment_evidence";
+export type RunNote =
+  | "shell_file_access"
+  | "scratch_area"
+  | "shell_edit"
+  | "attachment_evidence"
+  | `sibling_write:${string}`;
 
 /** Which one-time notes the run already delivered, plus the context-budget level last nudged. */
 export class RunNoteLatches {

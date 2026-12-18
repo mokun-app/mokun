@@ -35,6 +35,7 @@ import {
   bookObservedToolWrites,
   collectAndAnnounceWrites
 } from "./tool-call-post-effects-writes.js";
+import { applySiblingWriteNote } from "./tool-call-post-effects-sibling-writes.js";
 import { applyRecoveryMoveExit } from "./recovery-mode-exit.js";
 import { applyPostWriteVerification } from "./tool-call-post-effects-write-verify.js";
 import { applyFailureLoopRecovery } from "./tool-call-post-effects-loop-failure.js";
@@ -159,6 +160,7 @@ export async function applyRegularToolPostEffects(
   // cannot leave the write ledger, evidence, and verification state stale.
   const writeSummary = collectAndAnnounceWrites(ctx);
   if (writeSummary) {
+    applySiblingWriteNote(ctx, writeSummary);
     await applyPostWriteVerification(ctx, writeSummary);
   }
 

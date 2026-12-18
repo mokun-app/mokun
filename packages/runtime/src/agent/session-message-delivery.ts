@@ -48,26 +48,42 @@ export function deliverSessionMessage(
 }
 
 /**
- * Calls `onSettled` once, when the run that took a request ends: the chat is
- * idle again (and, for a steered item, the item has left its queue — a run
- * that ended before the boundary hands it to the next one). `outcome` is how
- * that run ended. A stop settles at once; the stopped run's queue is kept.
- * `sent` (a started run's send) settling before any run was seen ends the watch
- * too: the send failed or never began a run, and a later run is not this one.
+ * Watches the run that took a request. `onSettled` fires once when it ends: the
+ * chat is idle again (and, for a steered item, the item has left its queue — a
+ * run that ended before the boundary hands it to the next one); `outcome` is
+ * how it ended, a stop settles at once. `onWaiting` fires once when the run
+ * stops on the user (a permission ask or a question): such a run never ends by
+ * itself, so without it the sender would wait in silence. `sent` (a started
+ * run's send) settling before any run was seen ends the watch too: the send
+ * failed or never began a run, and a later run is not this one.
  */
-export function watchRunSettled(
+export function watchRequestRun(
   store: AgentStore,
-  queuedId: string | undefined,
-  onSettled: (outcome: RunOutcome | undefined) => void,
-  sent?: Promise<"ok" | "failed">
+  watch: {
+    queuedId: string | undefined;
+    sent: Promise<"ok" | "failed"> | undefined;
+    onSettled: (outcome: RunOutcome | undefined) => void;
+    onWaiting: (waitingFor: "permission" | "answer") => void;
+  }
 ): void {
   let armed = store.getState().generating;
+  let told = false;
   const stop = store.subscribe((state) => {
     if (state.generating || state.isLoading) {
       armed = true;
+      const waitingFor = state.pendingPermission
+        ? "permission"
+        : state.pendingUserInput
+          ? "answer"
+          : null;
+      if (waitingFor && !told) {
+        told = true;
+        watch.onWaiting(waitingFor);
+      }
       return;
     }
     if (!armed) return;
+    const { queuedId } = watch;
     const stillQueued =
       queuedId !== undefined && state.composerQueue?.some((i) => i.id === queuedId);
     if (stillQueued && state.lastRunOutcome !== "cancelled") {
@@ -75,11 +91,11 @@ export function watchRunSettled(
       return;
     }
     stop();
-    onSettled(state.lastRunOutcome);
+    watch.onSettled(state.lastRunOutcome);
   });
-  void sent?.then((result) => {
+  void watch.sent?.then((result) => {
     if (armed) return;
     stop();
-    onSettled(result === "failed" ? "failed" : undefined);
+    watch.onSettled(result === "failed" ? "failed" : undefined);
   });
 }
