@@ -1,6 +1,6 @@
 /** Fakes for the speech plane's tests: a runtime port, a scriptable transport, a player and a microphone. */
 
-import { vi } from "vitest";
+import { vi, type Mock } from "vitest";
 import type { SpeechStatus } from "../../domain/speech.js";
 import { readTalkState, type TalkState } from "../../domain/talk-state.js";
 import type {
@@ -166,13 +166,28 @@ export function audioFrameBytes(
   );
 }
 
-export function fakePlayer(events: SpeechPlayerEvents) {
-  const frames: Array<Extract<SpeechFrame, { kind: "audio" }>> = [];
+type AudioFrame = Extract<SpeechFrame, { kind: "audio" }>;
+
+export interface FakePlayer {
+  frames: AudioFrame[];
+  events: SpeechPlayerEvents;
+  enqueue: Mock<(frame: AudioFrame) => void>;
+  stop: Mock<() => void>;
+  flush: Mock<() => void>;
+  level: Mock<() => number>;
+  isPlaying: () => boolean;
+  waitUntilSilent: Mock<() => Promise<void>>;
+  dispose: Mock<() => void>;
+  setPlaying(next: boolean): void;
+}
+
+export function fakePlayer(events: SpeechPlayerEvents): FakePlayer {
+  const frames: AudioFrame[] = [];
   let playing = false;
-  const player = {
+  const player: FakePlayer = {
     frames,
     events,
-    enqueue: vi.fn((frame: Extract<SpeechFrame, { kind: "audio" }>) => void frames.push(frame)),
+    enqueue: vi.fn((frame: AudioFrame) => void frames.push(frame)),
     stop: vi.fn(() => {
       frames.length = 0;
     }),

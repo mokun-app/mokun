@@ -562,7 +562,7 @@ describe("backend failover chain", () => {
 
 describe("donsetchSearch chain integration", () => {
   const resultHtml = `<div class="result"><a rel="nofollow" class="result__a" href="https://example.com/ddg">DDG Result</a><a class="result__snippet">S</a></div>`;
-  const runDonsetchSearchMock = vi.hoisted(() => vi.fn());
+  const runDonsetchSearchMock = vi.fn();
 
   afterEach(() => {
     runDonsetchSearchMock.mockReset();
