@@ -53,12 +53,17 @@ vi.mock("./complete-turn.js", async (importOriginal) => ({
 }));
 
 // Baseline control: `null` = no pre-run tree (fallback attribution), else the
-// pre-run check result the gate compares against.
+// pre-run check result the gate compares against. Every mirror gets its own
+// root; the pre-run tree is the one the checkpoint pre-images are written into,
+// the others are environment controls of the current tree.
 let baselineResult: { text: string; failed: boolean } | null = null;
+let mirrors = 0;
+const preRunRoots = new Set<string>();
+const isPreRunTree = (root: string): boolean => preRunRoots.has(root);
 vi.mock("../../sub-agent/sub-agent-worktree.js", () => ({
   createSubAgentWorktree: async () =>
     baselineResult
-      ? { repoRoot: "/r", root: "/baseline", branch: "b", baseCommit: "c" }
+      ? { repoRoot: "/r", root: `/mirror-${++mirrors}`, branch: "b", baseCommit: "c" }
       : { skipped: "test" },
   removeSubAgentWorktree: async () => undefined
 }));
@@ -91,7 +96,12 @@ function setup(
     traceRecorder: undefined,
     submitInput: submitInputOf("submit"),
     turnState: { current: "verifying", isTerminal: () => false },
-    preRunTree: { materializeCurrentRunPreImages: () => ({ restored: 0, skipped: [] }) },
+    preRunTree: {
+      materializeCurrentRunPreImages: (root: string) => {
+        preRunRoots.add(root);
+        return { restored: 0, skipped: [] };
+      }
+    },
     recordRecovery: vi.fn((input: Record<string, unknown>, limit: number) => {
       attempts++;
       return { ...input, attempt: attempts, limit, allowed: attempts <= limit, scopeId: "s" };
@@ -279,7 +289,7 @@ describe("only this run's own failures block Done", () => {
       ]
     });
     workspaceRunnablePreflight.mockImplementation(async (root: string) =>
-      root === "/baseline" ? preExisting : both
+      isPreRunTree(root) ? preExisting : both
     );
     const { run } = setup();
     await expect(run()).resolves.toMatchObject({ kind: "retry_turn" });
@@ -292,7 +302,7 @@ describe("only this run's own failures block Done", () => {
     manifest = null;
     baselineResult = { text: "", failed: false };
     runUserCommand.mockImplementation(async (_c: string, _a: string[], root: string) =>
-      root === "/baseline"
+      isPreRunTree(root)
         ? { code: 0, stdout: "ok", stderr: "" }
         : { code: 1, stdout: "", stderr: "boom" }
     );

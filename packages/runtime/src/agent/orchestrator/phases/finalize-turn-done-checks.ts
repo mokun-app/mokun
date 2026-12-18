@@ -39,7 +39,6 @@ import { decodeOpenWorkNote } from "../../done-arbitration.js";
 import { HARNESS_STOP_QA_GATE } from "../../harness-stop.js";
 import { QA_CODE_FILE_RE } from "../../qa-gate.js";
 import {
-  runUserCommand,
   runUserCommandDetailed,
   runWithUserCommandAbort
 } from "../../../platform/run-user-command.js";
@@ -47,7 +46,8 @@ import { showsSandboxDenial } from "../../../tools/shell-sandbox/denial-signatur
 import {
   isTestableSourceChange,
   resolveAffectedTestCommand,
-  testRunDeadline
+  testRunDeadline,
+  type ResolvedProjectTest
 } from "../../../tools/project-test-resolve.js";
 import { environmentBlockedReason } from "../../../tools/test-environment.js";
 import { isTestFilePath } from "../../../tools/workspace-scan-utils.js";
@@ -63,7 +63,7 @@ import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import type { CompletionGateHost } from "./finalize-turn-qa-gate.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { acceptOpenWork } from "./finalize-turn-open-work.js";
-import { attributeFailure, checkResultText } from "./done-check-baseline.js";
+import { attributeFailure, checkResultText, type CheckRerun } from "./done-check-baseline.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 
 export const AFFECTED_TESTS_CHECK_ID = "affected_tests";
@@ -250,6 +250,31 @@ async function runProjectCompileFloor(
   };
 }
 
+/**
+ * The affected tests in another root (baseline or control tree), judged by the
+ * same rules as the live run: a run that could not start, or failed only on its
+ * environment or the sandbox, says nothing about the code.
+ */
+async function rerunAffectedTests(
+  resolved: ResolvedProjectTest,
+  root: string
+): ReturnType<CheckRerun> {
+  const outcome = await runUserCommandDetailed(
+    resolved.command,
+    resolved.args,
+    root,
+    testRunDeadline(resolved.label)
+  );
+  const result = outcome.result;
+  if (!result) return null;
+  const text = `${result.stdout}\n${result.stderr}`;
+  if (result.code !== 0 && environmentBlockedReason(text)) return null;
+  if (result.code !== 0 && outcome.containment && showsSandboxDenial(outcome.containment, text)) {
+    return null;
+  }
+  return { text, failed: result.code !== 0 };
+}
+
 async function runAffectedTests(
   options: DoneCheckGateOptions,
   changed: string[]
@@ -313,20 +338,9 @@ async function runAffectedTests(
   const own =
     result.code === 0
       ? []
-      : await ownFailures(options, changed, AFFECTED_TESTS_CHECK_ID, output, async (root) => {
-          const baseline = await runUserCommand(
-            resolved.command,
-            resolved.args,
-            root,
-            testRunDeadline(resolved.label)
-          );
-          // A baseline that cannot run says nothing: treat it as green (fail closed toward "own").
-          if (!baseline) return { text: "", failed: false };
-          return {
-            text: `${baseline.stdout}\n${baseline.stderr}`,
-            failed: baseline.code !== 0
-          };
-        });
+      : await ownFailures(options, changed, AFFECTED_TESTS_CHECK_ID, output, (root) =>
+          rerunAffectedTests(resolved, root)
+        );
   const passed = own.length === 0;
   loopCtx.evidenceLedger.append({
     checkId: AFFECTED_TESTS_CHECK_ID,
@@ -397,7 +411,7 @@ async function ownFailures(
   changed: string[],
   checkId: string,
   postText: string,
-  rerun: (root: string) => Promise<{ text: string; failed: boolean }>
+  rerun: CheckRerun
 ): Promise<string[]> {
   const { host } = options;
   host.transitionTurn("verifying", `${checkId}_baseline`);

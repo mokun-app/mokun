@@ -6,11 +6,18 @@
  * rebuilt — a git worktree mirroring the current state (the sub-agent worktree
  * owner) with this submit's checkpoint pre-images written back — and the same
  * check runs there once. Failure lines present in the run's result but not in
- * the baseline's are the run's own. No start-of-run cost; nothing when green.
+ * the baseline's are candidates. No start-of-run cost; nothing when green.
  *
- * Without a baseline (no git, no checkpoint run, worktree refused) attribution
- * falls back to failure lines that name a changed file — and a failure that
- * names none fails open, per AGENTS.md "quality Done-deny fails open".
+ * The baseline runs in a worktree, the run's own check in the live tree: their
+ * paths, path-keyed caches, sandbox scope and installs differ, so a failure the
+ * live tree alone produces is not yet a fact about the change. A candidate holds
+ * only when the same check, run on a mirror of the CURRENT tree (same kind of
+ * environment as the baseline), fails there too and the baseline did not.
+ *
+ * Without a baseline (no git, no checkpoint run, worktree refused, a check that
+ * could not run there) attribution falls back to failure lines that name a
+ * changed file — and a failure that names none fails open, per AGENTS.md
+ * "quality Done-deny fails open".
  */
 
 import { normalizeWorkspaceRelPath } from "../../../tools/workspace-scan-utils.js";
@@ -131,15 +138,15 @@ export function failureLinesNamingChangedFiles(post: string, changed: readonly s
 }
 
 /**
- * Run `check` once on the pre-run tree. `null` when that tree cannot be built
- * (not a git workspace, no checkpoint run, refused) — the caller falls back.
+ * Run `check` once in a worktree mirroring the workspace as it is now, after
+ * `prepare` shaped it. `null` when the mirror cannot be built (not a git
+ * workspace, refused) — the caller falls back.
  */
-export async function runOnPreRunTree<T>(
+async function runOnMirror<T>(
   workspaceRoot: string,
-  source: PreRunTreeSource | undefined,
-  check: (baselineRoot: string) => Promise<T>
+  prepare: (treeRoot: string) => void,
+  check: (treeRoot: string) => Promise<T>
 ): Promise<{ value: T; root: string } | null> {
-  if (!source) return null;
   let tree: Awaited<ReturnType<typeof createSubAgentWorktree>>;
   try {
     tree = await createSubAgentWorktree(workspaceRoot, `baseline${Date.now().toString(36)}`);
@@ -149,10 +156,7 @@ export async function runOnPreRunTree<T>(
   }
   if ("skipped" in tree) return null;
   try {
-    const restored = source.materializeCurrentRunPreImages(tree.root);
-    if (restored.skipped.length > 0) {
-      console.warn("[done-check-baseline] pre-images not restored:", restored.skipped.slice(0, 5));
-    }
+    prepare(tree.root);
     const value = await withSandboxTempOf(workspaceRoot, () => check(tree.root));
     return { value, root: tree.root };
   } finally {
@@ -162,8 +166,45 @@ export async function runOnPreRunTree<T>(
   }
 }
 
+/**
+ * Run `check` once on the pre-run tree. `null` when that tree cannot be built
+ * (not a git workspace, no checkpoint run, refused) — the caller falls back.
+ */
+export async function runOnPreRunTree<T>(
+  workspaceRoot: string,
+  source: PreRunTreeSource | undefined,
+  check: (baselineRoot: string) => Promise<T>
+): Promise<{ value: T; root: string } | null> {
+  if (!source) return null;
+  return runOnMirror(
+    workspaceRoot,
+    (treeRoot) => {
+      const restored = source.materializeCurrentRunPreImages(treeRoot);
+      if (restored.skipped.length > 0) {
+        console.warn(
+          "[done-check-baseline] pre-images not restored:",
+          restored.skipped.slice(0, 5)
+        );
+      }
+    },
+    check
+  );
+}
+
+/** Run `check` once on a mirror of the current tree — the environment control for a baseline. */
+export function runOnCurrentTreeMirror<T>(
+  workspaceRoot: string,
+  check: (treeRoot: string) => Promise<T>
+): Promise<{ value: T; root: string } | null> {
+  return runOnMirror(workspaceRoot, () => undefined, check);
+}
+
+/** One run of a check: its output and whether it failed. `null`: the check could not run. */
+export type CheckRun = { text: string; failed: boolean };
+export type CheckRerun = (root: string) => Promise<CheckRun | null>;
+
 /** One check's pre-run outcome: its output there, and the worktree root its paths carry. */
-type BaselineOutcome = { value: { text: string; failed: boolean }; root: string } | null;
+type BaselineOutcome = { value: CheckRun; root: string } | null;
 
 /**
  * The pre-run tree does not change during a run, so a check's baseline is a run
@@ -195,18 +236,63 @@ function memoizedBaseline(
   return pending;
 }
 
-/** The pre-run outcome of one check, memoized per run when a memo is given; null: no baseline tree. */
+/**
+ * The pre-run outcome of one check, memoized per run when a memo is given;
+ * null: no baseline tree, or the check could not run there.
+ */
 async function preRunOutcome(input: {
   workspaceRoot: string;
   source: PreRunTreeSource | undefined;
-  rerun: (root: string) => Promise<{ text: string; failed: boolean }>;
+  rerun: CheckRerun;
   baseline?: { memo: BaselineMemo; key: string };
 }): Promise<BaselineOutcome> {
-  const build = (): Promise<BaselineOutcome> =>
-    runOnPreRunTree(input.workspaceRoot, input.source, input.rerun);
+  const build = async (): Promise<BaselineOutcome> => {
+    const outcome = await runOnPreRunTree(input.workspaceRoot, input.source, input.rerun);
+    return outcome?.value ? { value: outcome.value, root: outcome.root } : null;
+  };
   return input.baseline
     ? memoizedBaseline(input.baseline.memo, input.baseline.key, build)
     : build();
+}
+
+/** Every failure line of `text`, as original lines. */
+function allFailureLines(text: string, roots: readonly string[]): string[] {
+  return [...failureLinesByKey(text, roots).values()].flat();
+}
+
+const PASSED_BEFORE_FAILS_NOW = "the check passed before this run and fails now";
+
+/** The failure lines `run` adds to `baseline` (all of them when the baseline was green). */
+function linesBeyondBaseline(run: string, baseline: CheckRun, roots: readonly string[]): string[] {
+  return baseline.failed ? newFailureLines(run, baseline.text, roots) : allFailureLines(run, roots);
+}
+
+/**
+ * Keep the candidates the environment control reproduces: the same check on a
+ * mirror of the current tree, compared with the baseline taken the same way.
+ * A control that cannot be built or run leaves the candidates as they are.
+ */
+async function confirmInControl(
+  input: { workspaceRoot: string; rerun: CheckRerun },
+  baseline: { value: CheckRun; root: string },
+  candidates: string[]
+): Promise<string[]> {
+  const control = await runOnCurrentTreeMirror(input.workspaceRoot, input.rerun);
+  if (!control?.value) return candidates;
+  // The change passes where the baseline ran: the live tree's failure is its environment's.
+  if (!control.value.failed) return [];
+  const roots = [input.workspaceRoot, baseline.root, control.root];
+  const reproduced = linesBeyondBaseline(control.value.text, baseline.value, roots);
+  if (reproduced.length === 0) {
+    // Red before and after in the same environment, nothing added: pre-existing.
+    // Green before, red now without a failure line: the exit code is the evidence.
+    return baseline.value.failed ? [] : candidates;
+  }
+  const keys = new Set(reproduced.map((line) => normalizeFailureLine(line, roots)));
+  const confirmed = candidates.filter((line) => keys.has(normalizeFailureLine(line, roots)));
+  return confirmed.length > 0
+    ? confirmed
+    : reproduced.map((line) => line.split(control.root).join(input.workspaceRoot));
 }
 
 /** Decide which failure lines are this run's, with a baseline when one can be built. */
@@ -215,33 +301,24 @@ export async function attributeFailure(input: {
   source: PreRunTreeSource | undefined;
   changedFiles: readonly string[];
   postText: string;
-  /** Re-runs the same check in another root. */
-  rerun: (root: string) => Promise<{ text: string; failed: boolean }>;
+  /** Re-runs the same check in another root; `null` when it could not run there. */
+  rerun: CheckRerun;
   /** Reuse the baseline of an identical check (same `key`) already taken this run. */
   baseline?: { memo: BaselineMemo; key: string };
 }): Promise<FailureAttribution> {
   const baseline = await preRunOutcome(input);
-  if (baseline) {
-    // Green before this run: every failure now is the run's own, whatever its wording.
-    if (!baseline.value.failed) {
-      const lines = [...failureLinesByKey(input.postText, [input.workspaceRoot]).values()].flat();
-      return {
-        own: lines.length > 0 ? lines : ["the check passed before this run and fails now"],
-        baseline: true
-      };
-    }
+  if (!baseline) {
     return {
-      own: newFailureLines(input.postText, baseline.value.text, [
-        input.workspaceRoot,
-        baseline.root
-      ]),
-      baseline: true
+      own: failureLinesNamingChangedFiles(input.postText, input.changedFiles),
+      baseline: false
     };
   }
-  return {
-    own: failureLinesNamingChangedFiles(input.postText, input.changedFiles),
-    baseline: false
-  };
+  const roots = [input.workspaceRoot, baseline.root];
+  const beyond = linesBeyondBaseline(input.postText, baseline.value, roots);
+  const candidates =
+    beyond.length > 0 || baseline.value.failed ? beyond : [PASSED_BEFORE_FAILS_NOW];
+  if (candidates.length === 0) return { own: [], baseline: true };
+  return { own: await confirmInControl(input, baseline, candidates), baseline: true };
 }
 
 /** What the attribution callback needs from the orchestrator or a post-effect context. */

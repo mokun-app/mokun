@@ -9,14 +9,19 @@ const failing = JSON.stringify({
   summary: "Runnable preflight failed.",
   findings: [{ severity: "error", message: "old.ts(1,1): error TS2304" }]
 });
-const BASELINE_ROOT = "/pre-run-tree";
+// Every mirror gets its own root; the pre-run tree is the one the checkpoint
+// pre-images are written into, the others are environment controls.
+let mirrors = 0;
+const preRunRoots = new Set<string>();
+const isPreRunTree = (root: string): boolean => preRunRoots.has(root);
+const isMirror = (root: string): boolean => root.startsWith("/mirror-");
 const preflight = vi.hoisted(() => vi.fn());
 vi.mock("../tools/runnable-preflight.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../tools/runnable-preflight.js")>()),
   workspaceRunnablePreflight: preflight
 }));
 vi.mock("./sub-agent/sub-agent-worktree.js", () => ({
-  createSubAgentWorktree: async () => ({ root: "/pre-run-tree" }),
+  createSubAgentWorktree: async () => ({ root: `/mirror-${++mirrors}` }),
   removeSubAgentWorktree: async () => undefined
 }));
 
@@ -85,7 +90,12 @@ describe("final-tier attribution of whole-project checks", () => {
 
 describe("mid-run attribution of whole-project checks", () => {
   const green = JSON.stringify({ success: true, summary: "ok", findings: [] });
-  const preRunTree = { materializeCurrentRunPreImages: () => ({ restored: 0, skipped: [] }) };
+  const preRunTree = {
+    materializeCurrentRunPreImages: (root: string) => {
+      preRunRoots.add(root);
+      return { restored: 0, skipped: [] };
+    }
+  };
 
   beforeEach(() => {
     preflight.mockReset();
@@ -94,7 +104,7 @@ describe("mid-run attribution of whole-project checks", () => {
   // Without a ledger every batch re-runs the check, as when earlier evidence is stale.
   function setup(baselineResult: string, useLedger = true) {
     preflight.mockImplementation(async (root: string) =>
-      root === BASELINE_ROOT ? baselineResult : failing
+      isPreRunTree(root) ? baselineResult : failing
     );
     const memo = createBaselineMemo();
     const ledger = new EvidenceLedger();
@@ -137,8 +147,8 @@ describe("mid-run attribution of whole-project checks", () => {
     await postWrite();
     await postWrite();
     await postWrite();
-    expect(preflight.mock.calls.filter(([root]) => root !== BASELINE_ROOT)).toHaveLength(3);
-    const baselineRuns = preflight.mock.calls.filter(([root]) => root === BASELINE_ROOT);
+    expect(preflight.mock.calls.filter(([root]) => !isMirror(root as string))).toHaveLength(3);
+    const baselineRuns = preflight.mock.calls.filter(([root]) => isPreRunTree(root as string));
     expect(baselineRuns).toHaveLength(1);
   });
 

@@ -146,3 +146,86 @@ describe("pre-run tree (real git + checkpoints)", () => {
     expect(own).toEqual({ own: [], baseline: false });
   });
 });
+
+describe("environment control (real git + checkpoints)", () => {
+  const LIVE_FAILURE = "FAILED tests/test_cache.py::test_build - ImportError: cached module";
+  const REGRESSION = "FAILED tests/test_total.py::test_sum - AssertionError: assert 3 == 4";
+
+  /** A repo where this run changed `total.py` from 1 to 2 through a checkpoint. */
+  async function changedRepo(): Promise<string> {
+    const root = await makeTempDir("mokun-control-");
+    git(root, "init", "-q");
+    await writeFile(path.join(root, "total.py"), "TOTAL = 1\n");
+    git(root, "add", "-A");
+    git(root, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init");
+    const manager = new CheckpointManager(root);
+    manager.beginRun("submit");
+    manager.recordBeforeWrite("total.py");
+    await writeFile(path.join(root, "total.py"), "TOTAL = 2\n");
+    sources.set(root, manager);
+    return root;
+  }
+  const sources = new Map<string, CheckpointManager>();
+
+  async function attribute(
+    root: string,
+    rerun: (tree: string, changed: boolean) => { text: string; failed: boolean } | null
+  ) {
+    try {
+      return await attributeFailure({
+        workspaceRoot: root,
+        source: sources.get(root),
+        changedFiles: ["total.py"],
+        postText: LIVE_FAILURE,
+        rerun: async (tree) =>
+          rerun(tree, (await readFile(path.join(tree, "total.py"), "utf8")).includes("2"))
+      });
+    } finally {
+      await rm(sandboxSocketDirFor(root), { recursive: true, force: true });
+    }
+  }
+
+  it("does not hold a failure the changed tree does not reproduce where the baseline ran", async () => {
+    const root = await changedRepo();
+    const result = await attribute(root, () => ({ text: "13 passed", failed: false }));
+    expect(result).toEqual({ own: [], baseline: true });
+  }, 30_000);
+
+  it("holds a failure the changed tree reproduces and the pre-run tree does not", async () => {
+    const root = await changedRepo();
+    const result = await attribute(root, (_tree, changed) =>
+      changed ? { text: LIVE_FAILURE, failed: true } : { text: "13 passed", failed: false }
+    );
+    expect(result).toEqual({ own: [LIVE_FAILURE], baseline: true });
+  }, 30_000);
+
+  it("names what the control reproduces when the live tree failed differently", async () => {
+    const root = await changedRepo();
+    const result = await attribute(root, (tree, changed) =>
+      changed
+        ? { text: `${REGRESSION.replace("tests/", `${tree}/tests/`)}`, failed: true }
+        : { text: "13 passed", failed: false }
+    );
+    expect(result).toEqual({
+      own: [REGRESSION.replace("tests/", `${root}/tests/`)],
+      baseline: true
+    });
+  }, 30_000);
+
+  it("treats a baseline that could not run as no baseline, not as green", async () => {
+    const root = await changedRepo();
+    const result = await attribute(root, (_tree, changed) =>
+      changed ? { text: "13 passed", failed: false } : null
+    );
+    // The fallback keeps only failures that name a changed file; this one names none.
+    expect(result).toEqual({ own: [], baseline: false });
+  }, 30_000);
+
+  it("keeps the verdict when the control cannot run", async () => {
+    const root = await changedRepo();
+    const result = await attribute(root, (_tree, changed) =>
+      changed ? null : { text: "13 passed", failed: false }
+    );
+    expect(result).toEqual({ own: [LIVE_FAILURE], baseline: true });
+  }, 30_000);
+});
