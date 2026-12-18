@@ -20,7 +20,7 @@ import {
 } from "../../verification-router.js";
 import { checkBlocksDone, shouldRunFinalAutoVerifyForTier } from "../../harness-check-plan.js";
 import { formatQaGateFailureStop, MAX_QA_GATE_NUDGES } from "../../qa-gate.js";
-import { decodeOpenWorkNote } from "../../done-arbitration.js";
+import { decodeOpenWorkNote, unverifiedOpenWorkItem } from "../../done-arbitration.js";
 import { retireRecoveryRunControl, setStructuredRunControl } from "../run-controls.js";
 import {
   buildStructuredVerificationControl,
@@ -246,10 +246,7 @@ function acceptUncheckedVerification(
   const { host, tctx } = options;
   const { loopCtx } = tctx;
   const unverified = blockingFailures.flatMap((result) =>
-    (result.notChecked ?? []).map((part) => ({
-      status: "unverified",
-      content: `${part.check}: ${part.reason || "no reason recorded"}`
-    }))
+    (result.notChecked ?? []).map((part) => unverifiedOpenWorkItem(part.check, part.reason))
   );
   const earlier = decodeOpenWorkNote(loopCtx.steering.openWorkAcceptedNote)?.items ?? [];
   retireRecoveryRunControl(host, "auto-verify");

@@ -132,6 +132,8 @@ struct ChatMessage: Codable, Identifiable, Hashable {
     /// Wire-only: a user / assistant body over the wire cap arrives as a bounded
     /// preview; `fetchMessageDetails` returns the whole text.
     var textDeferred: Bool? = nil
+    /// Wire-only: the still-open note of a delivered answer, already taken out of `text`.
+    var openWorkCard: OpenWorkCardPresentation? = nil
     /// Durable paths of images sent with this user message.
     var attachmentPaths: [String]? = nil
     /// Documents sent with this user message (chips only; text stays on the Mac).
@@ -172,6 +174,7 @@ struct ChatMessage: Codable, Identifiable, Hashable {
     var isHollowAssistantRow: Bool {
         role == "assistant" && (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && turnPresentation == nil && (citations ?? []).isEmpty && planApproval != true
+            && openWorkCard == nil
             && attachmentChips.isEmpty
     }
 

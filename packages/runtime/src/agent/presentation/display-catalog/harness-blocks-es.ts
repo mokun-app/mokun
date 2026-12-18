@@ -2,7 +2,6 @@
 
 import type { StreamStopCause } from "../../harness-stop.js";
 import {
-  openWorkLines,
   stopLines,
   stopText,
   withCount,
@@ -117,14 +116,15 @@ export const HARNESS_BLOCKS_ES: HarnessBlockCatalog = {
     n.code === "answer_cut_off"
       ? "La respuesta se cortó en el límite de salida. Pide a Mokun que continúe si necesitas el resto."
       : `Ejecución cancelada; se ${n.count === 1 ? "detuvo" : "detuvieron"} ${n.count} ${n.count === 1 ? "comando" : "comandos"} de shell en curso.`,
-  openWork: openWorkLines({
-    heading: "**Aún pendiente tras esta respuesta:**",
+  openWork: {
+    heading: "Aún pendiente tras esta respuesta",
     more: (n) => `…y ${n} más`,
     status: {
       pending: "pendiente",
       in_progress: "en curso",
       completed: "hecho",
-      cancelled: "cancelado"
+      cancelled: "cancelado",
+      unverified: "sin comprobar"
     }
-  })
+  }
 };

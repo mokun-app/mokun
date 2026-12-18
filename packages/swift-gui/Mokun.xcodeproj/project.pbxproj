@@ -119,6 +119,8 @@
 		AGNTM3J0001 /* Views/Chat/ComposerAgentPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */; };
 		AGNTM3K0001 /* Views/Chat/AgentTriggerBubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */; };
 		SMSGC0001 /* Views/Chat/SessionMessageCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = SMSGC0002 /* Views/Chat/SessionMessageCard.swift */; };
+		OWCARD0003 /* Models/OpenWorkCardPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = OWCARD0004 /* Models/OpenWorkCardPresentation.swift */; };
+		OWCARD0001 /* Views/Chat/OpenWorkCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */; };
 		AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */; };
 		AGNTM3T10001 /* AgentBackgroundTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3T10002 /* AgentBackgroundTests.swift */; };
 		AGNTM3T20001 /* AgentMentionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3T20002 /* AgentMentionTests.swift */; };
@@ -964,6 +966,7 @@
 		FA05C1E95F46F30EED7721D2 /* ChatSessionMoveModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD29CE87C00685D79307A1C9 /* ChatSessionMoveModelTests.swift */; };
 		1196DCC181A4E6C2A06467AB /* ChatProjectTreeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5133E012F9685E6AB6E5765A /* ChatProjectTreeTests.swift */; };
 		74BFF90170DF560B5AD05F1D /* Wave3SnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */; };
+		TRCARD0000000000000000001 /* TranscriptCardSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */; };
 		FDE0FCA27D5BF7D0C7F5AAC5 /* AgentHomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */; };
 		E9BFF02935111FBE92BB40FB /* ProjectReorderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */; };
 		SSBTARCH1 /* ArchiveCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBTARCH2 /* ArchiveCatalogTests.swift */; };
@@ -1289,6 +1292,8 @@
 		AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/ComposerAgentPalette.swift; sourceTree = "<group>"; };
 		AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/AgentTriggerBubbleView.swift; sourceTree = "<group>"; };
 		SMSGC0002 /* Views/Chat/SessionMessageCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/SessionMessageCard.swift; sourceTree = "<group>"; };
+		OWCARD0004 /* Models/OpenWorkCardPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/OpenWorkCardPresentation.swift; sourceTree = "<group>"; };
+		OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/OpenWorkCardView.swift; sourceTree = "<group>"; };
 		AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Settings/LoginItemSettingsRow.swift; sourceTree = "<group>"; };
 		AGNTM3T10002 /* AgentBackgroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentBackgroundTests.swift; sourceTree = "<group>"; };
 		AGNTM3T20002 /* AgentMentionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentMentionTests.swift; sourceTree = "<group>"; };
@@ -2132,6 +2137,7 @@
 		BD29CE87C00685D79307A1C9 /* ChatSessionMoveModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSessionMoveModelTests.swift; sourceTree = "<group>"; };
 		5133E012F9685E6AB6E5765A /* ChatProjectTreeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectTreeTests.swift; sourceTree = "<group>"; };
 		E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Wave3SnapshotTests.swift"; sourceTree = "<group>"; };
+		TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TranscriptCardSnapshotTests.swift"; sourceTree = "<group>"; };
 		774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgentHomeTests.swift"; sourceTree = "<group>"; };
 		9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProjectReorderTests.swift"; sourceTree = "<group>"; };
 		SSBTARCH2 /* ArchiveCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveCatalogTests.swift; sourceTree = "<group>"; };
@@ -2479,6 +2485,8 @@
 				AGNTM3J0002 /* Views/Chat/ComposerAgentPalette.swift */,
 				AGNTM3K0002 /* Views/Chat/AgentTriggerBubbleView.swift */,
 				SMSGC0002 /* Views/Chat/SessionMessageCard.swift */,
+				OWCARD0004 /* Models/OpenWorkCardPresentation.swift */,
+				OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */,
 				AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */,
 				UPDRW0002 /* Views/Settings/UpdatesSettingsRow.swift */,
 				AGNTPRES0002 /* Models/AgentPresentation.swift */,
@@ -3360,6 +3368,7 @@
 				BD29CE87C00685D79307A1C9 /* ChatSessionMoveModelTests.swift */,
 				5133E012F9685E6AB6E5765A /* ChatProjectTreeTests.swift */,
 				E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */,
+				TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */,
 				774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */,
 				9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */,
 				TESTCHATPROJ2 /* ChatProjectStoreTests.swift */,
@@ -4652,6 +4661,8 @@
 				AGNTM3J0001 /* Views/Chat/ComposerAgentPalette.swift in Sources */,
 				AGNTM3K0001 /* Views/Chat/AgentTriggerBubbleView.swift in Sources */,
 				SMSGC0001 /* Views/Chat/SessionMessageCard.swift in Sources */,
+				OWCARD0003 /* Models/OpenWorkCardPresentation.swift in Sources */,
+				OWCARD0001 /* Views/Chat/OpenWorkCardView.swift in Sources */,
 				AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */,
 				UPDRW0001 /* Views/Settings/UpdatesSettingsRow.swift in Sources */,
 				AGNTPRES0001 /* Models/AgentPresentation.swift in Sources */,
@@ -4802,6 +4813,7 @@
 				FA05C1E95F46F30EED7721D2 /* ChatSessionMoveModelTests.swift in Sources */,
 				1196DCC181A4E6C2A06467AB /* ChatProjectTreeTests.swift in Sources */,
 				74BFF90170DF560B5AD05F1D /* Wave3SnapshotTests.swift in Sources */,
+				TRCARD0000000000000000001 /* TranscriptCardSnapshotTests.swift in Sources */,
 				FDE0FCA27D5BF7D0C7F5AAC5 /* AgentHomeTests.swift in Sources */,
 				E9BFF02935111FBE92BB40FB /* ProjectReorderTests.swift in Sources */,
 				TESTCHATPROJ1 /* ChatProjectStoreTests.swift in Sources */,

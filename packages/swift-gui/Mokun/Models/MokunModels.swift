@@ -79,6 +79,8 @@ struct StoreMessage: Codable, Identifiable {
     var reasoningDeferred: Bool? = nil
     /// Wire-only: tool/system `text` truncated for open. Expand hydrates full body.
     var textDeferred: Bool? = nil
+    /// Wire-only: the still-open note of a delivered answer, already taken out of `text`.
+    var openWorkCard: OpenWorkCardPresentation? = nil
     /// Sub-agent run record on a run's start notice — status, steps, activity,
     /// usage — updated in place by the runtime (`presentation/sub-agent-run.ts`).
     var subAgentRun: SubAgentRunPresentation? = nil

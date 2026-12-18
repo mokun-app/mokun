@@ -81,7 +81,26 @@ export function formatOpenWorkAcceptedNote(
 /** Todos the note lists; the rest is counted. @provenance cap */
 const OPEN_WORK_NOTE_ITEMS = 12;
 
-const OPEN_WORK_NOTE_HEADING = "**Still open after this answer:**";
+export const OPEN_WORK_NOTE_HEADING = "**Still open after this answer:**";
+
+/** Status of a check that did not run: nothing failed, nothing was shown to pass. */
+export const UNVERIFIED_STATUS = "unverified";
+
+/** A part of the final verification that did not run, as a note item (`check` is an id, `reason` verifier text). */
+export function unverifiedOpenWorkItem(
+  check: string,
+  reason: string
+): { status: string; content: string } {
+  return { status: UNVERIFIED_STATUS, content: `${check}: ${reason || "no reason recorded"}` };
+}
+
+/** The check id an unverified item names — its content up to the first `: ` — or undefined for any other item. */
+export function unverifiedCheckOf(item: { status: string; content: string }): string | undefined {
+  if (item.status !== UNVERIFIED_STATUS) return undefined;
+  const at = item.content.indexOf(": ");
+  const check = (at < 0 ? item.content : item.content.slice(0, at)).trim();
+  return check || undefined;
+}
 
 /** What a still-open note says — what it is shown in another UI language from. */
 export interface OpenWorkNote {

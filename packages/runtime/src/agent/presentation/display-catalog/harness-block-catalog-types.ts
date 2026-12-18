@@ -2,10 +2,10 @@
  * Shape of one language's harness-block table in the display catalog:
  * the stop line of a stopped run and the still-open note of a delivered
  * answer. Each renderer reads the block's stored args and returns its text, or
- * undefined when the args lack what the text needs.
+ * undefined when the args lack what the text needs. The still-open note is
+ * words, not text: clients draw it as a card (`open-work-card.ts`).
  */
 
-import type { OpenWorkNote } from "../../done-arbitration.js";
 import {
   streamStopCauseOf,
   type HarnessNote,
@@ -17,9 +17,24 @@ import {
 
 export interface HarnessBlockCatalog {
   stop: (code: HarnessStopCode, args: HarnessStopArgs) => string | undefined;
-  openWork: (note: OpenWorkNote) => string;
+  openWork: OpenWorkWords;
   note: (note: HarnessNote) => string;
 }
+
+/** What the still-open card says in one language: its title, the rest counted, one label per item status. */
+export interface OpenWorkWords {
+  heading: string;
+  more: (count: number) => string;
+  status: Readonly<Record<OpenWorkStatusWord, string>>;
+}
+
+/** Todo statuses plus `unverified` (a check that did not run). */
+export type OpenWorkStatusWord =
+  | "pending"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "unverified";
 
 export type StopLineRenderers = {
   readonly [C in LiveHarnessStopCode]: (args: HarnessStopArgs) => string | undefined;
@@ -69,23 +84,4 @@ export function withStreamCause(
 ): string | undefined {
   const cause = streamStopCauseOf(args);
   return cause ? template(cause) : undefined;
-}
-
-/** A still-open note renderer: heading, one line per todo with its status label, the rest counted. */
-export function openWorkLines(words: {
-  heading: string;
-  more: (count: number) => string;
-  status: Readonly<Record<string, string>>;
-}): HarnessBlockCatalog["openWork"] {
-  return (note) =>
-    [
-      words.heading,
-      ...note.items.map(
-        (todo) =>
-          `- [${Object.hasOwn(words.status, todo.status) ? words.status[todo.status] : todo.status}] ${todo.content}`
-      ),
-      note.more > 0 ? `- ${words.more(note.more)}` : ""
-    ]
-      .filter(Boolean)
-      .join("\n");
 }

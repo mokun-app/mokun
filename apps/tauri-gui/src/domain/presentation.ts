@@ -35,6 +35,7 @@ import {
 import { readInlineWidget, type InlineWidgetView } from "./presentation-widget.js";
 import { readStepDetail, type StepDetailView } from "./presentation-detail.js";
 import { readTurnPresentation, type TurnPresentationView } from "./presentation-turn.js";
+import { readOpenWorkCard, type OpenWorkCardView } from "./open-work-card.js";
 import { readSessionSender, type SessionSender } from "./session-sender.js";
 import { readTalkStamp, type TalkStamp } from "./talk-session-divider.js";
 import {
@@ -203,6 +204,8 @@ export interface ChatMessage {
   talk?: TalkStamp;
   /** The chat that sent this user-role message, with the message minus its model-facing envelope. */
   fromSession?: SessionSender;
+  /** What the answer still leaves open, already taken out of `text` (`domain/open-work-card.ts`). */
+  openWorkCard?: OpenWorkCardView;
   /** Plan-mode answer awaiting the card's approve / request-changes decision. */
   planApproval?: true;
   /** Answer cards (e-mail draft, places, side task) drawn inside this assistant row (`timeline-outline.ts`). */
@@ -343,6 +346,7 @@ export function readChatMessage(value: unknown): ChatMessage | null {
     actions: _actions,
     talk: _talk,
     fromSession: _fromSession,
+    openWorkCard: _openWorkCard,
     ...rest
   } = value;
   void _presentation;
@@ -358,6 +362,7 @@ export function readChatMessage(value: unknown): ChatMessage | null {
   void _actions;
   void _talk;
   void _fromSession;
+  void _openWorkCard;
   const message: ChatMessage = {
     ...rest,
     id: value.id,
@@ -395,6 +400,8 @@ export function readChatMessage(value: unknown): ChatMessage | null {
   if (talk) message.talk = talk;
   const fromSession = readSessionSender(value.fromSession);
   if (fromSession) message.fromSession = fromSession;
+  const openWorkCard = readOpenWorkCard(value.openWorkCard);
+  if (openWorkCard) message.openWorkCard = openWorkCard;
   if (value.planApproval === true) message.planApproval = true;
   if (Array.isArray(value.actions)) {
     const actions = value.actions.filter((action): action is MessageRuntimeAction =>

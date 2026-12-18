@@ -2,7 +2,6 @@
 
 import type { StreamStopCause } from "../../harness-stop.js";
 import {
-  openWorkLines,
   stopLines,
   stopText,
   withCount,
@@ -114,9 +113,15 @@ export const HARNESS_BLOCKS_JA: HarnessBlockCatalog = {
     n.code === "answer_cut_off"
       ? "回答は出力上限で途切れました。残りが必要な場合は、Mokun に続けるよう依頼してください。"
       : `実行をキャンセルしました。実行中のシェルコマンド ${n.count} 件を停止しました。`,
-  openWork: openWorkLines({
-    heading: "**この回答の後も未完了：**",
+  openWork: {
+    heading: "この回答の後も未完了",
     more: (n) => `…ほか ${n} 件`,
-    status: { pending: "未着手", in_progress: "進行中", completed: "完了", cancelled: "キャンセル" }
-  })
+    status: {
+      pending: "未着手",
+      in_progress: "進行中",
+      completed: "完了",
+      cancelled: "キャンセル",
+      unverified: "未確認"
+    }
+  }
 };

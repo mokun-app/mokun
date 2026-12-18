@@ -6,15 +6,14 @@
  *
  * Identity matters: the state-patch differ compares messages by reference, so
  * a localized message is cached per language and source object — an unchanged
- * message stays the same object and never re-ships. The base language is the
- * identity.
+ * message stays the same object and never re-ships. A localizer returns its
+ * message untouched where nothing applies (mostly in the base language).
  */
 
 import { isRecord } from "../../utils/unknown-record.js";
 import { localizeHarnessBlocksMessage } from "./display-catalog/harness-blocks.js";
 import { localizeNoticeMessage } from "./display-catalog/notices.js";
 import { localizeLiveTurnSteps, localizeStepMessage } from "./display-catalog/step-phrases.js";
-import { BASE_DISPLAY_LOCALE } from "./display-locale.js";
 
 type WireRecord = Record<string, unknown>;
 
@@ -57,7 +56,7 @@ function localizeRecord(
   steps: readonly ((record: WireRecord, locale: string) => WireRecord)[],
   localizers: WireLocalizers
 ): unknown {
-  if (locale === BASE_DISPLAY_LOCALE || steps.length === 0 || !isRecord(value)) return value;
+  if (steps.length === 0 || !isRecord(value)) return value;
   const cache = cacheFor(localizers, locale);
   const cached = cache.get(value);
   if (cached) return cached;
@@ -73,12 +72,13 @@ export function localizeWireMessages(
   locale: string,
   localizers: WireLocalizers = WIRE_LOCALIZERS
 ): unknown[] {
-  if (locale === BASE_DISPLAY_LOCALE || localizers.messages.length === 0) {
-    return messages as unknown[];
-  }
-  return messages.map((message) =>
+  if (localizers.messages.length === 0) return messages as unknown[];
+  const localized = messages.map((message) =>
     localizeRecord(message, locale, localizers.messages, localizers)
   );
+  return localized.every((message, at) => message === messages[at])
+    ? (messages as unknown[])
+    : localized;
 }
 
 /** The live turn presentation for `locale`. */

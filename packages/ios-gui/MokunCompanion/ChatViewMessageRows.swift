@@ -103,6 +103,9 @@ struct MessageRow: View {
             if fullText.isPreview(message) {
                 DeferredTextFooter(messageId: message.id, store: fullText)
             }
+            if let openWork = message.openWorkCard {
+                OpenWorkCardView(card: openWork, proseSize: proseSize)
+            }
             if let citations = message.citations, !citations.isEmpty {
                 AnswerSourceChips(citations: citations)
             }

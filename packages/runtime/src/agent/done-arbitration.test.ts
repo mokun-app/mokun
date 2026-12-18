@@ -6,7 +6,9 @@ import {
   renderOpenWorkNote,
   decideOpenWorkYield,
   shouldAcceptOpenWorkBySteer,
-  steersAuthorizeTerminalDone
+  steersAuthorizeTerminalDone,
+  unverifiedCheckOf,
+  unverifiedOpenWorkItem
 } from "./done-arbitration.js";
 import { isHarnessStopText } from "./harness-stop.js";
 import { formatQaGateFailureStop } from "./qa-gate.js";
@@ -94,5 +96,15 @@ describe("done-arbitration open-work exhaustion", () => {
     expect(decoded?.more).toBe(1);
     expect(decoded && renderOpenWorkNote(decoded)).toBe(note);
     expect(decodeOpenWorkNote("Answer without a note.")).toBeUndefined();
+  });
+
+  it("names the check of an unverified item and keeps the note's base text stable", () => {
+    const item = unverifiedOpenWorkItem("lint", "eslint is not installed: run the install");
+    expect(unverifiedCheckOf(item)).toBe("lint");
+    expect(unverifiedCheckOf({ status: "pending", content: "lint: x" })).toBeUndefined();
+    expect(unverifiedOpenWorkItem("lint", "").content).toBe("lint: no reason recorded");
+    expect(formatOpenWorkAcceptedNote([item])).toBe(
+      "**Still open after this answer:**\n- [unverified] lint: eslint is not installed: run the install"
+    );
   });
 });

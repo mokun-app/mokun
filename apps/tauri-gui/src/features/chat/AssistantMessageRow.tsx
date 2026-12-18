@@ -43,6 +43,7 @@ import {
   DeferredTextControl,
   type MessageActionHandlers
 } from "./message-row-chrome.js";
+import { OpenWorkCard } from "./OpenWorkCard.js";
 import { useMessageContextMenu } from "./message-context-menu.js";
 import { readAloudSource, useFullMessageText, type FullMessageText } from "./full-message-text.js";
 import { HarnessInlineNotice } from "./HarnessInlineNotice.js";
@@ -399,6 +400,7 @@ export function AssistantRow({
           <Citations mode={mode} citations={citations} fontSize={fontSize} />
         ) : null}
         {hasText ? <DeferredTextControl mode={mode} body={body} chatFontSize={fontSize} /> : null}
+        {message.openWorkCard ? <OpenWorkCard mode={mode} card={message.openWorkCard} /> : null}
         {message.attachedCards?.map((card) => (
           <CardRow key={card.id} mode={mode} message={card} scope={scope} actions={actions} />
         ))}

@@ -2,7 +2,6 @@
 
 import type { StreamStopCause } from "../../harness-stop.js";
 import {
-  openWorkLines,
   stopLines,
   stopText,
   withCount,
@@ -96,9 +95,15 @@ export const HARNESS_BLOCKS_ZH_HANS: HarnessBlockCatalog = {
     n.code === "answer_cut_off"
       ? "回答在输出上限处被截断。如需其余内容，请让 Mokun 继续。"
       : `运行已取消；已停止 ${n.count} 个正在运行的 shell 命令。`,
-  openWork: openWorkLines({
-    heading: "**本次回答后仍未完成：**",
+  openWork: {
+    heading: "本次回答后仍未完成",
     more: (n) => `…另有 ${n} 项`,
-    status: { pending: "待办", in_progress: "进行中", completed: "已完成", cancelled: "已取消" }
-  })
+    status: {
+      pending: "待办",
+      in_progress: "进行中",
+      completed: "已完成",
+      cancelled: "已取消",
+      unverified: "未检查"
+    }
+  }
 };

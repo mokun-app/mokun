@@ -136,6 +136,10 @@ struct AssistantRow: View {
                 }
             }
 
+            if let openWork = message.openWorkCard, !progressMuted {
+                OpenWorkCardView(card: openWork)
+            }
+
             if !responseMarkdown.isEmpty && !citations.isEmpty && !progressMuted {
                 CitationChipsView(citations: citations, showLabel: true)
                     .padding(.top, 2)
