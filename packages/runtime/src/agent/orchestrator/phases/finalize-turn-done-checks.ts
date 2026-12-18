@@ -251,9 +251,10 @@ async function runProjectCompileFloor(
 }
 
 /**
- * The affected tests in another root (baseline or control tree), judged by the
- * same rules as the live run: a run that could not start, or failed only on its
- * environment or the sandbox, says nothing about the code.
+ * The affected tests in another root (baseline or control tree). Only a run
+ * that could not start is no measurement: one that failed on its environment
+ * or the sandbox is what that environment does to these tests, and it is the
+ * comparison that tells the live run's same failure apart from the change's.
  */
 async function rerunAffectedTests(
   resolved: ResolvedProjectTest,
@@ -267,12 +268,7 @@ async function rerunAffectedTests(
   );
   const result = outcome.result;
   if (!result) return null;
-  const text = `${result.stdout}\n${result.stderr}`;
-  if (result.code !== 0 && environmentBlockedReason(text)) return null;
-  if (result.code !== 0 && outcome.containment && showsSandboxDenial(outcome.containment, text)) {
-    return null;
-  }
-  return { text, failed: result.code !== 0 };
+  return { text: `${result.stdout}\n${result.stderr}`, failed: result.code !== 0 };
 }
 
 async function runAffectedTests(

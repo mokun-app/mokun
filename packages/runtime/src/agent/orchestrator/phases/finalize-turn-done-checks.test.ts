@@ -310,6 +310,31 @@ describe("only this run's own failures block Done", () => {
     await expect(run()).resolves.toMatchObject({ kind: "retry_turn" });
   });
 
+  it("compares with a mirror run the sandbox denied instead of dropping the baseline", async () => {
+    manifest = null;
+    baselineResult = { text: "", failed: true };
+    runContainment = { helper: "sandbox-exec", offline: true };
+    const failingTest = "FAIL src/a.test.ts > builds the native module";
+    runUserCommand.mockImplementation(async (_c: string, _a: string[], root: string) =>
+      root === "/nonexistent-root"
+        ? {
+            code: 1,
+            stdout: "",
+            stderr: `${failingTest}\n  ImportError: dlopen(/cache/build/mod.so) failed`
+          }
+        : {
+            code: 1,
+            stdout: "",
+            stderr: `${failingTest}\n  PermissionError: [Errno 1] Operation not permitted: '/cache/build/mod.c'`
+          }
+    );
+    const { run, discard } = setup({ files: ["src/a.ts", "src/a.test.ts"] });
+    await expect(run()).resolves.toBeNull();
+    expect(discard).not.toHaveBeenCalled();
+    expect(runUserCommand).toHaveBeenCalledTimes(3); // live, pre-run tree, control
+    runContainment = undefined;
+  });
+
   it("without a baseline, fails open on failures that name no changed file", async () => {
     manifest = null;
     runUserCommand.mockResolvedValue({
