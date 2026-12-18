@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { buildClientCapabilities, resolveMcpVersionNegotiation } from "./mcp-capabilities.js";
+import { pathToFileURL } from "node:url";
+
+import {
+  buildClientCapabilities,
+  resolveMcpVersionNegotiation,
+  withConfiguredRoots
+} from "./mcp-capabilities.js";
 
 describe("buildClientCapabilities", () => {
   it("declares nothing when no handlers are supplied", () => {
@@ -56,5 +62,27 @@ describe("resolveMcpVersionNegotiation", () => {
   it("probes 2026 only on streamable-http; stdio stays legacy", () => {
     expect(resolveMcpVersionNegotiation("streamable-http")).toEqual({ mode: "auto" });
     expect(resolveMcpVersionNegotiation("stdio")).toEqual({ mode: "legacy" });
+  });
+});
+
+describe("withConfiguredRoots", () => {
+  const workspace = pathToFileURL("/work/demo-chat").href;
+
+  it("appends configured folders after the host's roots, once each", async () => {
+    const handlers = withConfiguredRoots(
+      { roots: () => [{ uri: workspace, name: "workspace" }] },
+      () => ["/work/demo-chat", "/data/demo-notes"]
+    );
+    await expect(handlers?.roots?.()).resolves.toEqual([
+      { uri: workspace, name: "workspace" },
+      { uri: pathToFileURL("/data/demo-notes").href, name: "configured folder" }
+    ]);
+  });
+
+  it("offers no roots when the host offers none", () => {
+    expect(withConfiguredRoots(undefined, () => ["/data/demo-notes"])).toBeUndefined();
+    expect(withConfiguredRoots({ skills: true }, () => ["/data/demo-notes"])).toEqual({
+      skills: true
+    });
   });
 });

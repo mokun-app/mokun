@@ -1,8 +1,9 @@
+import os from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { expandMcpLaunchPath, resolveMcpLaunchCwd } from "./launch-path.js";
+import { expandMcpLaunchPath, launchNamedFolders, resolveMcpLaunchCwd } from "./launch-path.js";
 
 const root = path.resolve("/work/demo-project");
 
@@ -53,5 +54,27 @@ describe("resolveMcpLaunchCwd", () => {
     expect(resolveMcpLaunchCwd({ startInProject: true, cwd: "sub" }, root)).toBe(
       path.join(root, "sub")
     );
+  });
+});
+
+describe("launchNamedFolders", () => {
+  const notes = path.resolve("/data/demo-notes");
+  const config = path.resolve("/data/demo-notes/settings.json");
+  const isDir = (candidate: string): boolean => candidate === notes;
+
+  it("keeps absolute arguments and --flag= values that are directories", () => {
+    expect(launchNamedFolders(["-y", "@scope/server-files", notes], isDir)).toEqual([notes]);
+    expect(launchNamedFolders([`--root=${notes}`], isDir)).toEqual([notes]);
+  });
+
+  it("drops files, missing paths, relative words and duplicates", () => {
+    expect(
+      launchNamedFolders([config, path.resolve("/data/missing"), "src", notes, notes], isDir)
+    ).toEqual([notes]);
+  });
+
+  it("expands a ~ argument against the home folder", () => {
+    const home = path.join(os.homedir(), "demo-notes");
+    expect(launchNamedFolders(["~/demo-notes"], (candidate) => candidate === home)).toEqual([home]);
   });
 });

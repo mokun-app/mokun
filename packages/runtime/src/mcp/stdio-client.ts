@@ -13,10 +13,12 @@ import {
   resolveMcpVersionNegotiation,
   stdioEraKey,
   stdioEraPrior,
+  withConfiguredRoots,
   type McpClientHandlers
 } from "./mcp-capabilities.js";
 import { callMcpTool, callMcpToolResult } from "./mcp-client-call.js";
 import { requestOptions } from "./mcp-client-request.js";
+import { launchNamedFolders } from "./launch-path.js";
 import { resolveStdioMcpChildSpawn } from "./mcp-child-env.js";
 import { mcpOuterDeadlineMs, withMcpDeadline, type McpOperation } from "./mcp-deadline.js";
 import type { McpCallOptions } from "./mcp-transport-failure.js";
@@ -155,7 +157,10 @@ export class StdioMcpClient {
       cwd: spawn.cwd,
       stderr: "pipe" // capture stderr so connection errors are visible in logs
     });
-    const client = createMcpClient(this.config.id, this.config.handlers, { versionNegotiation });
+    const handlers = withConfiguredRoots(this.config.handlers, () =>
+      launchNamedFolders(this.config.args ?? [])
+    );
+    const client = createMcpClient(this.config.id, handlers, { versionNegotiation });
     this.transport = transport;
     this.client = client;
 

@@ -1,5 +1,8 @@
+import { statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 const WORKSPACE_FOLDER_TOKEN = "${workspaceFolder}";
 
@@ -43,4 +46,33 @@ export function resolveMcpLaunchCwd(
     return path.resolve(workspaceRoot, expanded);
   }
   return server.startInProject === true ? workspaceRoot : undefined;
+}
+
+function isDirectory(candidate: string): boolean {
+  try {
+    return statSync(candidate).isDirectory();
+  } catch (error) {
+    noteSuppressedError("launch-path.isDirectory", error, "probe");
+    return false;
+  }
+}
+
+/**
+ * The folders a stdio launch names outright: every argument (or `--flag=`
+ * value) that is an absolute or `~` path to an existing directory. The user
+ * wrote them into the server's own config, so the server was already given
+ * them; `roots/list` must not take them away again.
+ */
+export function launchNamedFolders(
+  args: readonly string[],
+  isDir: (candidate: string) => boolean = isDirectory
+): string[] {
+  const folders = new Set<string>();
+  for (const arg of args) {
+    const word = FLAG_WITH_VALUE.exec(arg)?.[2] ?? arg;
+    const expanded =
+      word === "~" || word.startsWith("~/") ? path.join(os.homedir(), word.slice(1)) : word;
+    if (path.isAbsolute(expanded) && isDir(expanded)) folders.add(path.normalize(expanded));
+  }
+  return [...folders];
 }

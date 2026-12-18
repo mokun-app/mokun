@@ -1,3 +1,5 @@
+import { pathToFileURL } from "node:url";
+
 import {
   Client,
   UnsupportedProtocolVersionError,
@@ -130,6 +132,34 @@ export interface McpClientHandlers {
    * `mcp-skill-mirror.ts`). Set by GUI hosts, which own the catalog.
    */
   skills?: boolean;
+}
+
+/**
+ * The host's roots plus `folders` the server's own config names. A server may
+ * let `roots/list` replace its command-line folders (the spec allows it), so
+ * leaving a configured folder out would revoke what the user granted. Only a
+ * host that offers roots at all gets them extended.
+ */
+export function withConfiguredRoots(
+  handlers: McpClientHandlers | undefined,
+  folders: () => readonly string[]
+): McpClientHandlers | undefined {
+  const hostRoots = handlers?.roots;
+  if (!hostRoots) return handlers;
+  return {
+    ...handlers,
+    roots: async () => {
+      const roots = await hostRoots();
+      const seen = new Set(roots.map((root) => root.uri));
+      for (const folder of folders()) {
+        const uri = pathToFileURL(folder).href;
+        if (seen.has(uri)) continue;
+        seen.add(uri);
+        roots.push({ uri, name: "configured folder" });
+      }
+      return roots;
+    }
+  };
 }
 
 /**
