@@ -93,7 +93,7 @@ export function OnboardingOverlay({
         {...{ [WINDOW_BACKDROP_ATTRIBUTE]: "" }}
         style={{ position: "absolute", inset: 0, ...MODAL_BACKDROP }}
       />
-      <StandaloneWindowChrome mode={mode} platform={platform} />
+      <StandaloneWindowChrome mode={mode} platform={platform} fixedSize />
       {/* Positioned above the backdrop: an in-flow body would paint beneath its own scrim. */}
       <div style={{ position: "relative", zIndex: layers.content }}>
         <OnboardingBody chatStore={chatStore} owned={false} mode={mode} onFinish={onFinish} />

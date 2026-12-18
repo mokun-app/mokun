@@ -19,39 +19,39 @@ const en = {
   },
   chooser: {
     title: "Bring what other assistants know",
-    subtitle:
-      "Start where you left off: what ChatGPT, Claude or Gemini learned about you, and the projects you set up there. Everything is read on {{device}}, and nothing is kept until you have looked at it.",
+    subtitle: "Start where you left off with ChatGPT, Claude or Gemini.",
     memories: {
       title: "Memories",
       badge: "About 2 minutes",
-      text: "Copy one prompt into your old assistant and paste its answer back. Mokun turns it into memories and a short profile you can edit.",
+      text: "Copy one prompt into your old assistant and paste its answer back. Mokun turns it into memories and a profile you can edit.",
       sources: "ChatGPT · Claude · Gemini · Copilot · any other",
-      action: "Start with memories"
+      action: "Start with memories",
+      more: "Gemini · Copilot · any other",
+      stepCopy: "Copy a prompt",
+      stepPaste: "Paste the answer"
     },
     chats: {
       title: "Chats & projects",
       badge: "From an export file",
-      text: "Drop the export your old assistant emails you. Projects become Mokun projects, your chats become searchable history.",
-      sources: "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio",
-      action: "Choose an export",
-      folder: "Choose a folder"
+      text: "Projects become Mokun projects, and your chats become searchable history.",
+      action: "Choose a file…",
+      folder: "Choose a folder",
+      more: "Open WebUI · LibreChat",
+      drop: "Drop the .zip or folder here"
     },
-    gridTitle: "What each assistant lets you take along",
+    gridTitle: "How to get an export:",
     exportGuide: "How to export",
     grid: {
       chatgpt: "Memories by prompt · chats as export (by email, up to 7 days)",
       claude:
         "Chats, projects and memories as export (valid 24 h). If Claude gives you a file with links, open each one and choose the ZIP files here.",
       gemini: "Memories by prompt · chats via Google Takeout",
-      copilot: "Memories by prompt",
       openWebui: "Chats: Settings › Data Controls › Export",
       libreChat: "Chats: conversations JSON export",
-      lmStudio: "Chats: read straight from its folder",
-      codingTools: "Nothing to import: Mokun reads CLAUDE.md and Cursor rules"
+      lmStudio: "Chats: read straight from its folder"
     },
-    footnote:
-      "Read and sorted on {{device}}. You decide what Mokun keeps, and you can import later or undo it at any time in {{where}}.",
-    noPicker: "Choosing a file needs the desktop app."
+    noPicker: "Choosing a file needs the desktop app.",
+    dropRejected: "Drop a .zip or .json export, or a folder."
   },
   paste: {
     title: "Ask your old assistant what it knows",
@@ -183,10 +183,7 @@ const en = {
     learning: "Learning from your chats: {{done}} of {{total}}",
     loadFailed: "Imports could not be loaded."
   },
-  imported: {
-    banner: "Imported from {{app}} · read-only",
-    continue: "Continue as new chat"
-  }
+  imported: { banner: "Imported from {{app}} · read-only", continue: "Continue as new chat" }
 } as const;
 
 export const importAssistants: SectionCatalogs<typeof en> = {
@@ -205,39 +202,39 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     },
     chooser: {
       title: "Bring mit, was andere Assistenten wissen",
-      subtitle:
-        "Mach dort weiter, wo du aufgehört hast: was ChatGPT, Claude oder Gemini über dich gelernt haben und die Projekte, die du dort eingerichtet hast. Alles wird auf {{device}} gelesen, und nichts bleibt gespeichert, bevor du es dir angesehen hast.",
+      subtitle: "Starte dort, wo du aufgehört hast, mit ChatGPT, Claude oder Gemini.",
       memories: {
         title: "Erinnerungen",
         badge: "Etwa 2 Minuten",
-        text: "Kopiere einen Prompt in deinen alten Assistenten und füge seine Antwort hier wieder ein. Mokun macht daraus Erinnerungen und ein kurzes Profil, das du bearbeiten kannst.",
+        text: "Kopiere einen Prompt in deinen alten Assistenten und füge seine Antwort hier ein. Mokun macht daraus Erinnerungen und ein Profil, das du bearbeiten kannst.",
         sources: "ChatGPT · Claude · Gemini · Copilot · jeder andere",
-        action: "Mit Erinnerungen starten"
+        action: "Mit Erinnerungen starten",
+        more: "Gemini · Copilot · jeder andere",
+        stepCopy: "Prompt kopieren",
+        stepPaste: "Antwort einfügen"
       },
       chats: {
         title: "Chats und Projekte",
         badge: "Aus einer Export-Datei",
-        text: "Ziehe den Export hinein, den dir dein alter Assistent per E-Mail schickt. Projekte werden zu Mokun-Projekten, deine Chats zu durchsuchbarem Verlauf.",
-        sources: "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio",
-        action: "Export wählen",
-        folder: "Ordner wählen"
+        text: "Projekte werden zu Mokun-Projekten, deine Chats zu durchsuchbarem Verlauf.",
+        action: "Datei wählen…",
+        folder: "Ordner wählen",
+        more: "Open WebUI · LibreChat",
+        drop: "ZIP-Datei oder Ordner hier ablegen"
       },
-      gridTitle: "Was dir jeder Assistent mitgibt",
+      gridTitle: "So bekommst du einen Export:",
       exportGuide: "So exportierst du",
       grid: {
         chatgpt: "Erinnerungen per Prompt · Chats als Export (per E-Mail, bis zu 7 Tage)",
         claude:
           "Chats, Projekte und Erinnerungen als Export (24 Std. gültig). Bekommst du eine Datei mit Links, öffne jeden davon und wähle hier die ZIP-Dateien aus.",
         gemini: "Erinnerungen per Prompt · Chats über Google Takeout",
-        copilot: "Erinnerungen per Prompt",
         openWebui: "Chats: Einstellungen › Datenkontrolle › Exportieren",
         libreChat: "Chats: Export der Unterhaltungen als JSON",
-        lmStudio: "Chats: direkt aus dem Ordner gelesen",
-        codingTools: "Nichts zu importieren: Mokun liest CLAUDE.md und Cursor-Regeln"
+        lmStudio: "Chats: direkt aus dem Ordner gelesen"
       },
-      footnote:
-        "Wird auf {{device}} gelesen und sortiert. Du entscheidest, was Mokun behält. Importieren oder rückgängig machen geht auch später jederzeit unter {{where}}.",
-      noPicker: "Eine Datei auszuwählen geht nur in der Desktop-App."
+      noPicker: "Eine Datei auszuwählen geht nur in der Desktop-App.",
+      dropRejected: "Lege einen ZIP- oder JSON-Export oder einen Ordner ab."
     },
     paste: {
       title: "Frag deinen alten Assistenten, was er weiß",
@@ -395,39 +392,39 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     },
     chooser: {
       title: "Trae lo que saben otros asistentes",
-      subtitle:
-        "Empieza donde lo dejaste: lo que ChatGPT, Claude o Gemini aprendieron sobre ti y los proyectos que configuraste allí. Todo se lee en {{device}} y nada se guarda hasta que lo hayas revisado.",
+      subtitle: "Empieza donde lo dejaste con ChatGPT, Claude o Gemini.",
       memories: {
         title: "Recuerdos",
         badge: "Unos 2 minutos",
-        text: "Copia un prompt en tu antiguo asistente y pega aquí su respuesta. Mokun la convierte en recuerdos y un perfil breve que puedes editar.",
+        text: "Copia un prompt en tu antiguo asistente y pega aquí su respuesta. Mokun la convierte en recuerdos y en un perfil que puedes editar.",
         sources: "ChatGPT · Claude · Gemini · Copilot · cualquier otro",
-        action: "Empezar con los recuerdos"
+        action: "Empezar con los recuerdos",
+        more: "Gemini · Copilot · cualquier otro",
+        stepCopy: "Copiar un prompt",
+        stepPaste: "Pegar la respuesta"
       },
       chats: {
         title: "Chats y proyectos",
         badge: "Desde un archivo de exportación",
-        text: "Suelta la exportación que tu antiguo asistente te envía por correo. Los proyectos pasan a ser proyectos de Mokun y tus chats, un historial con búsqueda.",
-        sources: "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio",
-        action: "Elegir una exportación",
-        folder: "Elegir una carpeta"
+        text: "Los proyectos se convierten en proyectos de Mokun y tus chats en un historial en el que se puede buscar.",
+        action: "Elegir un archivo…",
+        folder: "Elegir una carpeta",
+        more: "Open WebUI · LibreChat",
+        drop: "Suelta aquí el .zip o la carpeta"
       },
-      gridTitle: "Lo que te deja llevar cada asistente",
+      gridTitle: "Cómo obtener una exportación:",
       exportGuide: "Cómo exportar",
       grid: {
         chatgpt: "Recuerdos con un prompt · chats como exportación (por correo, hasta 7 días)",
         claude:
           "Chats, proyectos y recuerdos como exportación (válida 24 h). Si recibes un archivo con enlaces, abre cada uno y elige aquí los archivos ZIP.",
         gemini: "Recuerdos con un prompt · chats con Google Takeout",
-        copilot: "Recuerdos con un prompt",
         openWebui: "Chats: Ajustes › Controles de datos › Exportar",
         libreChat: "Chats: exportación de conversaciones en JSON",
-        lmStudio: "Chats: se leen directamente de su carpeta",
-        codingTools: "Nada que importar: Mokun lee CLAUDE.md y las reglas de Cursor"
+        lmStudio: "Chats: se leen directamente de su carpeta"
       },
-      footnote:
-        "Se lee y se ordena en {{device}}. Tú decides qué conserva Mokun, y puedes importar más tarde o deshacerlo cuando quieras en {{where}}.",
-      noPicker: "Elegir un archivo requiere la app de escritorio."
+      noPicker: "Elegir un archivo requiere la app de escritorio.",
+      dropRejected: "Suelta una exportación .zip o .json, o una carpeta."
     },
     paste: {
       title: "Pregunta a tu antiguo asistente qué sabe",
@@ -597,39 +594,39 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     },
     chooser: {
       title: "Apportez ce que savent les autres assistants",
-      subtitle:
-        "Reprenez là où vous vous étiez arrêté : ce que ChatGPT, Claude ou Gemini ont appris sur vous, et les projets que vous y avez créés. Tout est lu sur {{device}}, et rien n’est conservé tant que vous ne l’avez pas examiné.",
+      subtitle: "Reprenez là où vous en étiez avec ChatGPT, Claude ou Gemini.",
       memories: {
         title: "Souvenirs",
         badge: "Environ 2 minutes",
-        text: "Copiez une invite dans votre ancien assistant et collez sa réponse ici. Mokun la transforme en souvenirs et en un court profil que vous pouvez modifier.",
+        text: "Copiez un prompt dans votre ancien assistant et collez sa réponse ici. Mokun en fait des souvenirs et un profil que vous pouvez modifier.",
         sources: "ChatGPT · Claude · Gemini · Copilot · tout autre",
-        action: "Commencer par les souvenirs"
+        action: "Commencer par les souvenirs",
+        more: "Gemini · Copilot · tout autre",
+        stepCopy: "Copier un prompt",
+        stepPaste: "Coller la réponse"
       },
       chats: {
         title: "Chats et projets",
         badge: "À partir d’un fichier d’export",
-        text: "Déposez l’export que votre ancien assistant vous envoie par e-mail. Les projets deviennent des projets Mokun, vos chats un historique disponible dans la recherche.",
-        sources: "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio",
-        action: "Choisir un export",
-        folder: "Choisir un dossier"
+        text: "Les projets deviennent des projets Mokun, et vos chats un historique dans lequel chercher.",
+        action: "Choisir un fichier…",
+        folder: "Choisir un dossier",
+        more: "Open WebUI · LibreChat",
+        drop: "Déposez ici le .zip ou le dossier"
       },
-      gridTitle: "Ce que chaque assistant vous laisse emporter",
+      gridTitle: "Comment obtenir un export :",
       exportGuide: "Comment exporter",
       grid: {
         chatgpt: "Souvenirs par invite · chats en export (par e-mail, jusqu’à 7 jours)",
         claude:
           "Chats, projets et souvenirs en export (valable 24 h). Si vous recevez un fichier de liens, ouvrez chacun d’eux et choisissez ici les fichiers ZIP.",
         gemini: "Souvenirs par invite · chats via Google Takeout",
-        copilot: "Souvenirs par invite",
         openWebui: "Chats : Paramètres › Contrôles des données › Exporter",
         libreChat: "Chats : export JSON des conversations",
-        lmStudio: "Chats : lus directement dans son dossier",
-        codingTools: "Rien à importer : Mokun lit CLAUDE.md et les règles Cursor"
+        lmStudio: "Chats : lus directement dans son dossier"
       },
-      footnote:
-        "Lu et trié sur {{device}}. Vous décidez de ce que Mokun conserve, et vous pouvez importer plus tard ou annuler à tout moment dans {{where}}.",
-      noPicker: "Le choix d’un fichier nécessite l’app de bureau."
+      noPicker: "Le choix d’un fichier nécessite l’app de bureau.",
+      dropRejected: "Déposez un export .zip ou .json, ou un dossier."
     },
     paste: {
       title: "Demandez à votre ancien assistant ce qu’il sait",
@@ -794,39 +791,39 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     },
     chooser: {
       title: "ほかのアシスタントが知っていることを引き継ぐ",
-      subtitle:
-        "続きから始めましょう。ChatGPT、Claude、Gemini が学んだ自分のことや、そこで作ったプロジェクトを引き継げます。すべて {{device}} 上で読み込まれ、確認するまで何も保存されません。",
+      subtitle: "ChatGPT・Claude・Gemini で使っていた続きから始めましょう。",
       memories: {
         title: "メモリ",
         badge: "約 2 分",
-        text: "以前のアシスタントにプロンプトを 1 つコピーして、返ってきた答えをここに貼り付けます。Mokun がメモリと短いプロフィールにまとめます。どちらも編集できます。",
+        text: "以前のアシスタントに 1 つのプロンプトを貼り付け、その回答をここに貼り付けます。Mokun がメモリと、編集できるプロフィールにまとめます。",
         sources: "ChatGPT · Claude · Gemini · Copilot · そのほか",
-        action: "メモリから始める"
+        action: "メモリから始める",
+        more: "Gemini・Copilot・その他",
+        stepCopy: "プロンプトをコピー",
+        stepPaste: "回答を貼り付け"
       },
       chats: {
         title: "チャットとプロジェクト",
         badge: "書き出しファイルから",
-        text: "以前のアシスタントからメールで届く書き出しファイルを使います。プロジェクトは Mokun のプロジェクトに、チャットは検索できる履歴になります。",
-        sources: "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio",
-        action: "書き出しファイルを選択",
-        folder: "フォルダを選択"
+        text: "プロジェクトは Mokun のプロジェクトに、チャットは検索できる履歴になります。",
+        action: "ファイルを選択…",
+        folder: "フォルダを選択",
+        more: "Open WebUI・LibreChat",
+        drop: ".zip またはフォルダをここにドロップ"
       },
-      gridTitle: "各アシスタントから引き継げるもの",
+      gridTitle: "書き出しファイルの入手方法:",
       exportGuide: "書き出し方法",
       grid: {
         chatgpt: "メモリはプロンプトで · チャットは書き出し（メールで届く、最大 7 日）",
         claude:
           "チャット、プロジェクト、メモリを書き出し（24 時間有効）。リンクの入ったファイルが届いた場合は、各リンクを開き、ZIP ファイルをここで選択してください。",
         gemini: "メモリはプロンプトで · チャットは Google Takeout から",
-        copilot: "メモリはプロンプトで",
         openWebui: "チャット：設定 › データコントロール › 書き出し",
         libreChat: "チャット：会話の JSON 書き出し",
-        lmStudio: "チャット：フォルダから直接読み込み",
-        codingTools: "読み込むものはありません：Mokun は CLAUDE.md と Cursor のルールを読み取ります"
+        lmStudio: "チャット：フォルダから直接読み込み"
       },
-      footnote:
-        "{{device}} 上で読み取り、整理します。Mokun が何を保持するかは自分で決められます。読み込みと取り消しは、あとからいつでも {{where}} でできます。",
-      noPicker: "ファイルの選択にはデスクトップアプリが必要です。"
+      noPicker: "ファイルの選択にはデスクトップアプリが必要です。",
+      dropRejected: ".zip または .json の書き出しファイル、もしくはフォルダをドロップしてください。"
     },
     paste: {
       title: "以前のアシスタントが知っていることを聞く",
@@ -965,39 +962,39 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     },
     chooser: {
       title: "带上其他助手了解的内容",
-      subtitle:
-        "从上次停下的地方继续：ChatGPT、Claude 或 Gemini 对你的了解，以及你在那里建立的项目。所有内容都在{{device}}上读取，你确认之前不会保存任何东西。",
+      subtitle: "从你在 ChatGPT、Claude 或 Gemini 停下的地方继续。",
       memories: {
         title: "记忆",
         badge: "约 2 分钟",
-        text: "把一条提示词复制到你原来的助手，再把它的回答粘贴回来。Mokun 会整理成记忆和一份简短的资料，你都可以修改。",
+        text: "把一条提示词复制到旧助手里，再把它的回答粘贴回来。Mokun 会把它整理成记忆和一份可编辑的个人资料。",
         sources: "ChatGPT · Claude · Gemini · Copilot · 其他助手",
-        action: "从记忆开始"
+        action: "从记忆开始",
+        more: "Gemini · Copilot · 其他任何助手",
+        stepCopy: "复制提示词",
+        stepPaste: "粘贴回答"
       },
       chats: {
         title: "聊天和项目",
         badge: "来自导出文件",
-        text: "使用原来的助手通过邮件发给你的导出文件。项目会变成 Mokun 项目，聊天会变成可搜索的历史记录。",
-        sources: "ChatGPT · Claude · Open WebUI · LibreChat · LM Studio",
-        action: "选择导出文件",
-        folder: "选择文件夹"
+        text: "项目会变成 Mokun 项目，聊天会变成可搜索的历史记录。",
+        action: "选择文件…",
+        folder: "选择文件夹",
+        more: "Open WebUI · LibreChat",
+        drop: "把 .zip 或文件夹拖到这里"
       },
-      gridTitle: "各个助手能让你带走什么",
+      gridTitle: "如何获取导出文件：",
       exportGuide: "导出方法",
       grid: {
         chatgpt: "记忆用提示词获取 · 聊天以导出文件提供（通过邮件，最多 7 天）",
         claude:
           "聊天、项目和记忆以导出文件提供（24 小时内有效）。如果收到的是包含链接的文件，请逐个打开链接，然后在这里选择 ZIP 文件。",
         gemini: "记忆用提示词获取 · 聊天通过 Google Takeout",
-        copilot: "记忆用提示词获取",
         openWebui: "聊天：设置 › 数据控制 › 导出",
         libreChat: "聊天：导出对话的 JSON 文件",
-        lmStudio: "聊天：直接从它的文件夹读取",
-        codingTools: "无需导入：Mokun 会读取 CLAUDE.md 和 Cursor 规则"
+        lmStudio: "聊天：直接从它的文件夹读取"
       },
-      footnote:
-        "在{{device}}上读取和整理。保留什么由你决定，之后随时可以在 {{where}} 中导入或撤销。",
-      noPicker: "选择文件需要桌面应用。"
+      noPicker: "选择文件需要桌面应用。",
+      dropRejected: "请拖入 .zip 或 .json 导出文件，或一个文件夹。"
     },
     paste: {
       title: "问问你原来的助手它知道什么",
@@ -1113,9 +1110,6 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       learning: "正在从你的聊天中学习：{{done}} / {{total}}",
       loadFailed: "无法加载导入记录。"
     },
-    imported: {
-      banner: "已从 {{app}} 导入 · 只读",
-      continue: "作为新聊天继续"
-    }
+    imported: { banner: "已从 {{app}} 导入 · 只读", continue: "作为新聊天继续" }
   }
 };

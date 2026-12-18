@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OnboardingView } from "./OnboardingView.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
@@ -7,7 +7,8 @@ import type { OnboardingDeps } from "./onboarding-deps.js";
 afterEach(cleanup);
 
 const deps = {
-  settings: { load: async () => ({}), save: async () => undefined }
+  settings: { load: async () => ({}), save: async () => undefined },
+  loadToolCatalog: async () => ({ groups: [], onboarding: [] })
 } as unknown as OnboardingDeps;
 
 describe("OnboardingView while the runtime starts", () => {
@@ -23,7 +24,7 @@ describe("OnboardingView while the runtime starts", () => {
       <OnboardingView
         mode="light"
         deps={deps}
-        initialStep="style"
+        initialStep="you"
         link="connecting"
         onFinish={vi.fn()}
       />
@@ -33,7 +34,7 @@ describe("OnboardingView while the runtime starts", () => {
       <OnboardingView
         mode="light"
         deps={deps}
-        initialStep="style"
+        initialStep="you"
         link="failed"
         onRetry={onRetry}
         onFinish={vi.fn()}
@@ -45,13 +46,7 @@ describe("OnboardingView while the runtime starts", () => {
 
   it("shows no notice once the runtime answers", () => {
     render(
-      <OnboardingView
-        mode="light"
-        deps={deps}
-        initialStep="style"
-        link="ready"
-        onFinish={vi.fn()}
-      />
+      <OnboardingView mode="light" deps={deps} initialStep="you" link="ready" onFinish={vi.fn()} />
     );
     expect(screen.queryByText("Mokun is starting up — this takes a moment.")).toBeNull();
   });
@@ -79,6 +74,7 @@ describe("OnboardingView bring step", () => {
         }
       })),
       pick: null,
+      drop: null,
       commit: vi.fn(async () => ({
         kind: "ok" as const,
         committed: {
@@ -96,6 +92,7 @@ describe("OnboardingView bring step", () => {
       settings: { load, save: async () => undefined },
       import: importDeps,
       openUrl: vi.fn(),
+      loadToolCatalog: async () => ({ groups: [], onboarding: [] }),
       mcp: { list: async () => [], connectors: async () => [] }
     } as unknown as OnboardingDeps;
     render(<OnboardingView mode="light" deps={bringDeps} initialStep="bring" onFinish={vi.fn()} />);
@@ -107,10 +104,50 @@ describe("OnboardingView bring step", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Keep profile and 1 memory" }));
 
     expect(
-      await screen.findByRole("heading", { name: "Connect the apps you work in" })
+      await screen.findByRole("heading", { name: "Connect your apps and tools" })
     ).toBeTruthy();
     expect(importDeps.commit).toHaveBeenCalledTimes(1);
     const loadsAfterKeep = load.mock.calls.length;
     expect(loadsAfterKeep).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("OnboardingView chrome", () => {
+  it("names the six steps in the strip and marks the current one", () => {
+    render(<OnboardingView mode="light" deps={deps} initialStep="you" onFinish={vi.fn()} />);
+    const strip = screen.getByRole("list", { name: "Setup steps" });
+    expect(
+      within(strip)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent?.replace(/\p{Co}/gu, ""))
+    ).toEqual(["Welcome", "Model", "Bring along", "Connect", "You", "Ready"]);
+    expect(within(strip).getByText("You").closest("li")?.getAttribute("aria-current")).toBe("step");
+  });
+
+  it("has no strip and no footer on the welcome step, and skips straight to ready", () => {
+    render(<OnboardingView mode="light" deps={deps} onFinish={vi.fn()} />);
+    expect(screen.queryByRole("list", { name: "Setup steps" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Skip setup" }));
+    expect(screen.getByRole("heading", { name: "Almost ready" })).toBeTruthy();
+  });
+
+  it("offers Skip for now until something is chosen, then Continue as the one primary button", async () => {
+    render(<OnboardingView mode="light" deps={deps} initialStep="you" onFinish={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Skip for now" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    fireEvent.click(await screen.findByRole("radio", { name: "Brief" }));
+    expect(await screen.findByRole("button", { name: "Continue" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Skip for now" })).toBeNull();
+  });
+
+  it("moves on with Return when focus rests on the window, and back with Back", async () => {
+    render(<OnboardingView mode="light" deps={deps} initialStep="you" onFinish={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Brief" }));
+    await screen.findByRole("button", { name: "Continue" });
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    expect(screen.getByRole("heading", { name: "Almost ready" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("heading", { name: "Make Mokun yours" })).toBeTruthy();
   });
 });

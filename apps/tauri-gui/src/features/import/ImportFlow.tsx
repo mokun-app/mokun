@@ -71,8 +71,10 @@ export function ImportFlow({
       busy={flow.busy}
       error={flow.error}
       canPick={deps.pick !== null}
+      drop={deps.drop}
       onPaste={flow.showPaste}
       onPick={(kind) => void flow.pick(kind, false)}
+      onDrop={() => void flow.drop()}
       onOpenUrl={deps.openUrl}
     />
   );

@@ -20,7 +20,7 @@ import { TextArea } from "../../ui/primitives/TextField.js";
 import type { PersonalizationModel } from "./use-personalization.js";
 import { activeUiLocale, uiText } from "../../i18n/ui-text.js";
 
-type ChipId = "role" | "tools" | "languages" | "skipPreamble" | "codeFirst" | "askFirst";
+export type ChipId = "role" | "tools" | "languages" | "skipPreamble" | "codeFirst" | "askFirst";
 
 /** Joins a starter line onto what is written, on its own line. */
 export function withStarterLine(current: string, line: string): string {
@@ -28,7 +28,7 @@ export function withStarterLine(current: string, line: string): string {
   return base ? `${base}\n${line}` : line;
 }
 
-function TextBlock({
+export function TextBlock({
   mode,
   label,
   placeholder,

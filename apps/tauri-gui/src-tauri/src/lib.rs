@@ -193,6 +193,8 @@ pub struct AppState {
     /// Export paths the user picked for the running import flow (`import_assistants.rs`);
     /// the renderer never names or reads them.
     import_paths: StdMutex<Vec<PathBuf>>,
+    /// What the user last dropped on the main window, until an import drop zone reads it.
+    import_drop: StdMutex<Vec<PathBuf>>,
 }
 
 impl Default for AppState {
@@ -208,6 +210,7 @@ impl Default for AppState {
             granted_folders: StdMutex::new(Vec::new()),
             recent_workspaces: StdMutex::new(()),
             import_paths: StdMutex::new(Vec::new()),
+            import_drop: StdMutex::new(Vec::new()),
         }
     }
 }
@@ -2136,6 +2139,7 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             chat_attachments::handle_window_event(window, event);
+            import_assistants::handle_window_event(window, event);
             tray::handle_window_event(window, event);
         })
         .invoke_handler(tauri::generate_handler![
@@ -2189,6 +2193,7 @@ pub fn run() {
             setup_share::preview_setup_bundle_from_grant,
             setup_share::import_setup_bundle_from_grant,
             import_assistants::preview_import_from_picker,
+            import_assistants::preview_import_from_drop,
             import_assistants::forget_import_paths,
             prepare_chat_workspace,
             list_recent_workspaces,

@@ -18,10 +18,12 @@ import { uiText } from "../../i18n/ui-text.js";
 
 export function StandaloneWindowChrome({
   mode,
-  platform
+  platform,
+  fixedSize = false
 }: {
   mode: ThemeMode;
   platform: DesktopPlatform;
+  fixedSize?: boolean;
 }): JSX.Element {
   useDocumentTheme(mode);
   const windows = platform === "windows";
@@ -42,7 +44,7 @@ export function StandaloneWindowChrome({
         padding: platform === "macos" ? "0 0 2px 16px" : windows ? 0 : "0 12px"
       }}
     >
-      <WindowControls mode={mode} platform={platform} />
+      <WindowControls mode={mode} platform={platform} fixedSize={fixedSize} />
     </header>
   );
 }

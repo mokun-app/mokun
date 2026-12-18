@@ -123,6 +123,7 @@ permissions = [
   "allow-preview-setup-bundle-from-grant",
   "allow-import-setup-bundle-from-grant",
   "allow-preview-import-from-picker",
+  "allow-preview-import-from-drop",
   "allow-forget-import-paths",
   "allow-attach-project-document-from-grant",
   "allow-attach-project-read-only-path-from-grant",

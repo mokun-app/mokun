@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { readPersonalization } from "../../domain/personalization.js";
 import { uiText } from "../../i18n/ui-text.js";
 import type { ProviderEntry } from "../providers/provider-catalog.js";
 import { CloudColumn, featuredProviders } from "./CloudColumn.js";
@@ -9,16 +10,10 @@ import { ReadyStep, summaryRows } from "./ReadyStep.js";
 
 afterEach(cleanup);
 
-const value = {
-  length: null,
-  tone: null,
-  aboutUser: "",
-  responseInstructions: "",
-  memory: false
-} as unknown as Parameters<typeof ReadyStep>[0]["value"];
+const value = readPersonalization(null);
 
 describe("ReadyStep without a model", () => {
-  it("says so plainly and offers to add one instead of claiming all is set", () => {
+  it("says so plainly and lets the model row take the user back instead of claiming all is set", () => {
     const onChange = vi.fn();
     render(
       <ReadyStep
@@ -31,7 +26,11 @@ describe("ReadyStep without a model", () => {
     );
     expect(screen.queryByText(uiText("onboarding.ready.title"))).toBeNull();
     expect(screen.getByText(uiText("onboarding.ready.modelNone"))).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: uiText("onboarding.ready.addModel") }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `${uiText("onboarding.ready.change")}: ${uiText("onboarding.ready.model")}`
+      })
+    );
     expect(onChange).toHaveBeenCalledWith("model");
   });
 
@@ -39,33 +38,102 @@ describe("ReadyStep without a model", () => {
     render(
       <ReadyStep
         mode="light"
-        summary={{
-          model: { provider: "openai", model: "gpt-x" },
-          connectors: [],
-          disabledTools: [],
-          brought: null
-        }}
+        summary={{ ...EMPTY_SUMMARY, model: { provider: "openai", model: "gpt-x" } }}
         value={value}
         onChange={vi.fn()}
         onExit={vi.fn()}
       />
     );
     expect(screen.getByText(uiText("onboarding.ready.title"))).toBeTruthy();
-    expect(screen.queryByRole("button", { name: uiText("onboarding.ready.addModel") })).toBeNull();
+  });
+
+  it("names the provider before the model, without the model's folders", () => {
+    const rows = summaryRows(
+      {
+        ...EMPTY_SUMMARY,
+        model: { provider: "lmstudio", model: "/models/harbor-35b.gguf", providerName: "LM Studio" }
+      },
+      value
+    );
+    expect(rows[0]?.text).toBe("LM Studio · harbor-35b.gguf");
+  });
+
+  it("starts a space with the prompt of the card", () => {
+    const onExit = vi.fn();
+    render(
+      <ReadyStep
+        mode="light"
+        summary={EMPTY_SUMMARY}
+        value={value}
+        onChange={vi.fn()}
+        onExit={onExit}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Lisbon/ }));
+    expect(onExit).toHaveBeenCalledWith({
+      kind: "space",
+      surface: "chat",
+      prompt: uiText("onboarding.ready.tryChat")
+    });
   });
 });
 
-describe("summaryRows tools row", () => {
-  const toolsRow = (disabledTools: string[]) =>
-    summaryRows({ ...EMPTY_SUMMARY, disabledTools }, value).find((row) => row.step === "tools")!;
+describe("summaryRows", () => {
+  const brought = {
+    apps: ["chatgpt" as const],
+    profile: true,
+    memories: 5,
+    projects: 3,
+    chats: 0,
+    learningChats: 0
+  };
+  const row = (step: string, summary = EMPTY_SUMMARY, personal = value) =>
+    summaryRows(summary, personal).find((r) => r.step === step)!;
 
-  it("is always done and says All on when nothing is off", () => {
-    expect(toolsRow([])).toMatchObject({ text: "All on", done: true });
+  it("has the four rows Model, Brought along, Apps & tools and You, in that order", () => {
+    expect(summaryRows(EMPTY_SUMMARY, value).map((r) => r.step)).toEqual([
+      "model",
+      "bring",
+      "connect",
+      "you"
+    ]);
   });
 
-  it("counts the switched-off tools with plural wording", () => {
-    expect(toolsRow(["make_deck"]).text).toBe("1 off — fetched when a chat needs it");
-    expect(toolsRow(["make_deck", "run_py"]).text).toBe("2 off — fetched when a chat needs them");
+  it("names what came along and the chats still being read, or None yet", () => {
+    expect(row("bring").text).toBe("None yet");
+    expect(row("bring", { ...EMPTY_SUMMARY, brought }).text).toBe(
+      "Profile, 5 memories and 3 projects from ChatGPT"
+    );
+    expect(
+      row("bring", { ...EMPTY_SUMMARY, brought: { ...brought, learningChats: 12 } }).text
+    ).toBe("Profile, 5 memories and 3 projects from ChatGPT · still learning from 12 chats");
+  });
+
+  it("lists the connected apps and counts the large tools that are off", () => {
+    expect(row("connect").text).toBe("None yet");
+    expect(
+      row("connect", { ...EMPTY_SUMMARY, connectors: ["GitHub"], largeToolsOff: 1 }).text
+    ).toBe("GitHub · 1 large tool off");
+    expect(row("connect", { ...EMPTY_SUMMARY, largeToolsOff: 2 }).text).toBe(
+      "None yet · 2 large tools off"
+    );
+    expect(row("connect", { ...EMPTY_SUMMARY, connectors: ["A", "B", "C", "D", "E"] }).text).toBe(
+      "A, B, C +2"
+    );
+  });
+
+  it("puts length, tone and the added about-you text in the You row", () => {
+    expect(row("you").text).toBe("Default");
+    const filled = {
+      ...value,
+      length: "balanced" as const,
+      tone: "warm" as const,
+      aboutUser: "I bake."
+    };
+    expect(row("you", EMPTY_SUMMARY, filled)).toMatchObject({
+      text: "Balanced · Warm · About you added",
+      done: true
+    });
   });
 });
 
@@ -95,7 +163,6 @@ describe("CloudColumn ChatGPT sign-in row", () => {
         keyPresent={{}}
         chatgptSignedIn={false}
         showAll={false}
-        onToggleAll={vi.fn()}
         onAddKey={onAddKey}
       />
     );
@@ -104,31 +171,18 @@ describe("CloudColumn ChatGPT sign-in row", () => {
     );
     expect(onAddKey).toHaveBeenCalledWith(cloud[3]);
   });
-});
 
-describe("summaryRows brought row", () => {
-  const brought = {
-    apps: ["chatgpt" as const],
-    profile: true,
-    memories: 5,
-    projects: 3,
-    chats: 0,
-    learningChats: 0
-  };
-
-  it("has no row until an import kept something", () => {
-    expect(summaryRows(EMPTY_SUMMARY, value).some((row) => row.step === "bring")).toBe(false);
-  });
-
-  it("names what came along and the chats still being read", () => {
-    const row = summaryRows({ ...EMPTY_SUMMARY, brought }, value).find((r) => r.step === "bring")!;
-    expect(row.text).toBe("Profile, 5 memories and 3 projects from ChatGPT");
-    const learning = summaryRows(
-      { ...EMPTY_SUMMARY, brought: { ...brought, learningChats: 12 } },
-      value
-    ).find((r) => r.step === "bring")!;
-    expect(learning.text).toBe(
-      "Profile, 5 memories and 3 projects from ChatGPT · still learning from 12 chats"
+  it("lists every provider after All N providers", () => {
+    render(
+      <CloudColumn
+        mode="light"
+        cloud={cloud}
+        keyPresent={{}}
+        chatgptSignedIn={false}
+        showAll
+        onAddKey={vi.fn()}
+      />
     );
+    expect(screen.getAllByRole("listitem")).toHaveLength(cloud.length);
   });
 });

@@ -1,9 +1,9 @@
 //! The paths of an import flow: a new pick replaces them, "add another file"
 //! extends them without duplicates, and the bound holds.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use super::import_assistants::{merge_import_paths, MAX_IMPORT_PATHS};
+use super::import_assistants::{is_importable_drop, merge_import_paths, MAX_IMPORT_PATHS};
 
 fn paths(names: &[&str]) -> Vec<PathBuf> {
     names.iter().map(PathBuf::from).collect()
@@ -31,4 +31,16 @@ fn the_number_of_paths_is_bounded() {
         .map(|index| PathBuf::from(format!("/x/{index}.zip")))
         .collect();
     assert_eq!(merge_import_paths(&[], many, false).len(), MAX_IMPORT_PATHS);
+}
+
+#[test]
+fn a_drop_takes_folders_and_zip_or_json_files_only() {
+    assert!(is_importable_drop(Path::new("/x/export.zip"), false));
+    assert!(is_importable_drop(
+        Path::new("/x/conversations.JSON"),
+        false
+    ));
+    assert!(is_importable_drop(Path::new("/x/LM Studio"), true));
+    assert!(!is_importable_drop(Path::new("/x/photo.png"), false));
+    assert!(!is_importable_drop(Path::new("/x/notes"), false));
 }

@@ -1,7 +1,8 @@
 /**
- * Step 3: every connector of the runtime's catalog in a grid that scrolls
- * inside its own container, a search field above it, and "Something else?"
- * below (any server not listed, added from its config).
+ * "Apps" on the connect step: every connector of the runtime's catalog in a
+ * two-column grid that scrolls inside its own container, a search field above
+ * it, and "Add a custom connector" below (any server not listed, added from
+ * its config).
  */
 
 import type { JSX } from "react";
@@ -21,8 +22,7 @@ import { isConnectorInstalled } from "../mcp/mcp-connector-install.js";
 import type { McpConnectorEntry } from "../mcp/mcp-model.js";
 import { SearchField } from "../../ui/primitives/TextField.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
-import { SomethingElseRow } from "./SomethingElseRow.js";
-import { StepHeading } from "./StepHeading.js";
+import { CustomConnectorLink } from "./CustomConnectorLink.js";
 import { useOnboardingConnectors } from "./use-onboarding-connectors.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
@@ -50,8 +50,8 @@ function ConnectorTile({
         alignItems: "center",
         gap: 12,
         minWidth: 0,
-        padding: "12px 14px",
-        borderRadius: radii.card,
+        padding: "10px 12px",
+        borderRadius: radii.panel,
         listStyle: "none",
         background: palette.panelBackground,
         boxShadow: `inset 0 0 0 1px ${withAlpha(palette.borderSoft, 0.9)}`
@@ -113,7 +113,7 @@ function ConnectorTile({
   );
 }
 
-export function ConnectorsStep({
+export function AppsSection({
   mode,
   deps,
   onConnected
@@ -138,33 +138,28 @@ export function ConnectorsStep({
     [state.connectors, needle]
   );
   return (
-    <>
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 24, flexShrink: 0 }}>
-        <div style={{ flex: 1 }}>
-          <StepHeading
-            mode={mode}
-            title={uiText("onboarding.connectors.title")}
-            subtitle={uiText("onboarding.connectors.subtitle")}
-          />
-        </div>
-        <SearchField
-          mode={mode}
-          size="large"
-          onClear={() => setQuery("")}
-          aria-label={uiText("onboarding.connectors.search")}
-          placeholder={uiText("onboarding.connectors.search")}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          style={{ width: 240, flexShrink: 0 }}
-        />
-      </div>
+    <section
+      style={{ minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", gap: 10 }}
+    >
+      <h2 style={{ margin: 0, ...sizeStyle("bodySmall", "semibold"), color: palette.inkSecondary }}>
+        {uiText("onboarding.connect.apps")}
+      </h2>
+      <SearchField
+        mode={mode}
+        fluid
+        onClear={() => setQuery("")}
+        aria-label={uiText("onboarding.connect.search")}
+        placeholder={uiText("onboarding.connect.search")}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
       {state.connectError ? (
         <div role="alert" style={{ color: palette.danger, ...sizeStyle("body"), flexShrink: 0 }}>
           {state.connectError}
         </div>
       ) : null}
       <div
-        style={{ flex: 1, minHeight: 0, overflowY: "auto", margin: "0 -8px", padding: "2px 8px" }}
+        style={{ flex: 1, minHeight: 0, overflowY: "auto", margin: "0 -6px", padding: "2px 6px" }}
       >
         {state.error ? (
           <InlineError mode={mode} size="body">
@@ -172,18 +167,18 @@ export function ConnectorsStep({
           </InlineError>
         ) : state.loading ? (
           <div style={{ color: palette.inkSecondary, ...sizeStyle("body") }}>
-            {uiText("onboarding.connectors.loading")}
+            {uiText("onboarding.connect.loading")}
           </div>
         ) : shown.length === 0 ? (
           <div style={{ color: palette.inkSecondary, ...sizeStyle("body") }}>
-            {uiText("onboarding.connectors.none")}
+            {uiText("onboarding.connect.none")}
           </div>
         ) : (
           <ul
-            aria-label={uiText("onboarding.connectors.search")}
+            aria-label={uiText("onboarding.connect.search")}
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))",
+              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
               gap: 10,
               margin: 0,
               padding: 0
@@ -203,7 +198,7 @@ export function ConnectorsStep({
           </ul>
         )}
       </div>
-      <SomethingElseRow mode={mode} actions={deps.mcp} addCustom={state.addCustom} />
-    </>
+      <CustomConnectorLink mode={mode} actions={deps.mcp} addCustom={state.addCustom} />
+    </section>
   );
 }

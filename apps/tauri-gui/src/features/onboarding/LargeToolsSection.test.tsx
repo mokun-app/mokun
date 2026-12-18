@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useState, type JSX } from "react";
+import type { JSX } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ActiveToolCatalogView } from "../../domain/active-tools.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { LargeToolsSection } from "./LargeToolsSection.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
-import { ToolsStep } from "./ToolsStep.js";
+import { useLargeTools } from "./use-large-tools.js";
 
 afterEach(cleanup);
 
@@ -30,8 +31,14 @@ const catalog: ActiveToolCatalogView = {
 };
 
 function Harness({ deps }: { deps: OnboardingDeps }): JSX.Element {
-  const [disabled, setDisabled] = useState<string[]>([]);
-  return <ToolsStep mode="light" deps={deps} disabled={disabled} onDisabledChange={setDisabled} />;
+  const tools = useLargeTools(deps, true);
+  return (
+    <>
+      <LargeToolsSection mode="light" tools={tools} />
+      <output aria-label="off">{tools.off}</output>
+      <output aria-label="changed">{String(tools.changed)}</output>
+    </>
+  );
 }
 
 function depsWith(save: (settings: Record<string, unknown>) => Promise<void>): OnboardingDeps {
@@ -41,15 +48,15 @@ function depsWith(save: (settings: Record<string, unknown>) => Promise<void>): O
   } as unknown as OnboardingDeps;
 }
 
-describe("ToolsStep", () => {
+describe("LargeToolsSection", () => {
   it("shows the runtime's onboarding choices, not the catalog groups", async () => {
     render(<Harness deps={depsWith(async () => undefined)} />);
     expect(await screen.findByRole("switch", { name: "PowerPoint" })).toBeTruthy();
     expect(screen.queryByRole("switch", { name: "Web" })).toBeNull();
-    expect(screen.getByText(uiText("onboarding.tools.title"))).toBeTruthy();
+    expect(screen.getByText(uiText("onboarding.connect.tools"))).toBeTruthy();
   });
 
-  it("switches every tool of a choice off together, sorted, and saves", async () => {
+  it("switches every tool of a choice off together, sorted, saves, and counts the choice once", async () => {
     const save = vi.fn(async () => undefined);
     render(<Harness deps={depsWith(save)} />);
     fireEvent.click(await screen.findByRole("switch", { name: "PowerPoint" }));
@@ -60,6 +67,20 @@ describe("ToolsStep", () => {
     });
     expect(screen.getByRole("switch", { name: "PowerPoint" }).getAttribute("aria-checked")).toBe(
       "false"
+    );
+    expect(screen.getByLabelText("off").textContent).toBe("1");
+    expect(screen.getByLabelText("changed").textContent).toBe("true");
+  });
+
+  it("puts the switch back and says why when the save fails", async () => {
+    const save = vi.fn(async () => {
+      throw new Error("disk full");
+    });
+    render(<Harness deps={depsWith(save)} />);
+    fireEvent.click(await screen.findByRole("switch", { name: "PowerPoint" }));
+    expect(await screen.findByText("disk full")).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "PowerPoint" }).getAttribute("aria-checked")).toBe(
+      "true"
     );
   });
 });

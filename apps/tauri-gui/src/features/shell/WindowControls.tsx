@@ -93,15 +93,18 @@ function AdwaitaGlyph({ kind, maximized }: { kind: Kind; maximized: boolean }): 
 
 export function WindowControls({
   mode,
-  platform
+  platform,
+  fixedSize = false
 }: {
   mode: ThemeMode;
   platform: DesktopPlatform;
+  /** A window that cannot change size (first-run onboarding) offers no maximize button. */
+  fixedSize?: boolean;
 }): JSX.Element {
   const { controls, maximized } = useControls();
   if (platform === "macos") return <TrafficLights controls={controls} />;
   const palette = paletteFor(mode);
-  const kinds: Kind[] = ["minimize", "maximize", "close"];
+  const kinds: Kind[] = fixedSize ? ["minimize", "close"] : ["minimize", "maximize", "close"];
   if (platform === "windows") {
     return (
       <div

@@ -18,14 +18,11 @@ import {
 export function OnboardingList({
   mode,
   children,
-  label,
-  bare = false
+  label
 }: {
   mode: ThemeMode;
   children: ReactNode;
   label?: string;
-  /** No frame of its own: a scroll container around it draws it. */
-  bare?: boolean;
 }): JSX.Element {
   const palette = paletteFor(mode);
   const rows = Children.toArray(children);
@@ -38,12 +35,8 @@ export function OnboardingList({
         flexDirection: "column",
         minWidth: 0,
         background: palette.panelBackground,
-        ...(bare
-          ? {}
-          : {
-              borderRadius: radii.card,
-              boxShadow: `inset 0 0 0 1px ${withAlpha(palette.borderSoft, 0.9)}`
-            })
+        borderRadius: radii.card,
+        boxShadow: `inset 0 0 0 1px ${withAlpha(palette.borderSoft, 0.9)}`
       }}
     >
       {rows.map((row, index) => (
@@ -64,8 +57,7 @@ export function OnboardingRow({
   title,
   detail,
   trailing,
-  below,
-  trailingBelow = false
+  below
 }: {
   mode: ThemeMode;
   leading: ReactNode;
@@ -74,8 +66,6 @@ export function OnboardingRow({
   trailing?: ReactNode;
   /** A line under the row (a failed action). */
   below?: ReactNode;
-  /** Put the actions under the text, in its column, when two of them would squeeze the name. */
-  trailingBelow?: boolean;
 }): JSX.Element {
   const palette = paletteFor(mode);
   return (
@@ -119,21 +109,15 @@ export function OnboardingRow({
                 ...sizeStyle("bodySmall"),
                 color: palette.inkSecondary,
                 overflow: "hidden",
-                display: "-webkit-box",
-                WebkitBoxOrient: "vertical",
-                WebkitLineClamp: 2
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap"
               }}
             >
               {detail}
             </span>
           ) : null}
-          {trailing && trailingBelow ? (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
-              {trailing}
-            </div>
-          ) : null}
         </div>
-        {trailing && !trailingBelow ? (
+        {trailing ? (
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
             {trailing}
           </div>

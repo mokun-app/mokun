@@ -31,7 +31,7 @@ export function StepHeading({
         <p
           style={{
             margin: 0,
-            maxWidth: 640,
+            maxWidth: 820,
             ...sizeStyle("sectionTitle"),
             lineHeight: 1.5,
             color: palette.inkSecondary

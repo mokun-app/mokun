@@ -21,6 +21,7 @@ import {
   type OnboardingMode
 } from "../application/onboarding-store.js";
 import type { OnboardingExit } from "../features/onboarding/onboarding-steps.js";
+import { enterOnboardingWindow } from "../infrastructure/tauri/onboarding-window.js";
 
 export interface OnboardingLaunchers {
   /** Shows the Code start view with the prompt waiting in its field. */
@@ -49,6 +50,15 @@ export function useOnboardingRoot(
   useEffect(() => {
     setOnboardingOpen(open);
     return () => setOnboardingOpen(false);
+  }, [open]);
+
+  // The window is fixed while onboarding shows and goes back to how it was when it ends.
+  useEffect(() => {
+    if (!open) return;
+    const entered = enterOnboardingWindow().catch(() => async () => undefined);
+    return () => {
+      void entered.then((restore) => restore());
+    };
   }, [open]);
 
   const { openCodeStart, openChat, hasWorkspace, codeReady } = launchers;

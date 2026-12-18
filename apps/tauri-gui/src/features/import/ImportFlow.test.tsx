@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ImportCommitParams, ImportPreview } from "../../domain/import-preview.js";
 import type { ImportDeps } from "./import-deps.js";
@@ -49,6 +49,7 @@ function makeDeps(over: Partial<ImportDeps> = {}): ImportDeps {
   return {
     previewPaste: vi.fn(async () => ({ kind: "ok" as const, preview: pastePreview })),
     pick: vi.fn(async () => ({ kind: "ok" as const, preview: archivePreview })),
+    drop: null,
     commit: vi.fn(async (_params: ImportCommitParams) => ({
       kind: "ok" as const,
       committed: {
@@ -90,9 +91,54 @@ describe("the way to an export", () => {
     ]);
   });
 
-  it("says that importing is possible later, and where", () => {
+  it("names the other assistants and keeps the detail of each as a tooltip", () => {
     render(<ImportFlow mode="light" deps={makeDeps()} onKept={vi.fn()} />);
-    expect(screen.getByText(/import later .* in Settings › Import data/)).toBeTruthy();
+    expect(screen.getByText("Open WebUI").closest("[title]")?.getAttribute("title")).toBe(
+      "Chats: Settings › Data Controls › Export"
+    );
+  });
+});
+
+describe("the drop zone", () => {
+  it("reads what is dropped on it like a picked file, and shows the hover", async () => {
+    let events: { over: (on: boolean) => void; dropped: () => void } | null = null;
+    const stop = vi.fn();
+    const read = vi.fn(async () => ({ kind: "ok" as const, preview: archivePreview }));
+    const deps = makeDeps({
+      drop: {
+        watch: (_zone, handlers) => {
+          events = handlers;
+          return stop;
+        },
+        read
+      }
+    });
+    const { unmount } = render(<ImportFlow mode="light" deps={deps} onKept={vi.fn()} />);
+    expect(screen.getByText("Drop the .zip or folder here")).toBeTruthy();
+    act(() => events?.dropped());
+    expect(read).toHaveBeenCalledWith(false);
+    await screen.findByText("Balcony garden");
+    unmount();
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("says why when what was dropped cannot be read", async () => {
+    let events: { over: (on: boolean) => void; dropped: () => void } | null = null;
+    const deps = makeDeps({
+      drop: {
+        watch: (_zone, handlers) => {
+          events = handlers;
+          return () => undefined;
+        },
+        read: vi.fn(async () => ({
+          kind: "refused" as const,
+          error: "Drop a .zip or .json export, or a folder."
+        }))
+      }
+    });
+    render(<ImportFlow mode="light" deps={deps} onKept={vi.fn()} />);
+    act(() => events?.dropped());
+    expect(await screen.findByText("Drop a .zip or .json export, or a folder.")).toBeTruthy();
   });
 });
 
@@ -101,7 +147,7 @@ describe("projects an export leaves unnamed", () => {
   const openArchive = async (preview: ImportPreview): Promise<void> => {
     const deps = makeDeps({ pick: vi.fn(async () => ({ kind: "ok" as const, preview })) });
     render(<ImportFlow mode="light" deps={deps} onKept={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Choose an export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose a file…" }));
     await screen.findByText("Balcony garden");
   };
 
@@ -185,7 +231,7 @@ describe("paste → review → keep", () => {
 describe("export archive", () => {
   async function openArchive(deps: ImportDeps): Promise<void> {
     render(<ImportFlow mode="light" deps={deps} onKept={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Choose an export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose a file…" }));
     await screen.findByRole("heading", { name: /Your Claude export/ });
   }
 
@@ -255,7 +301,7 @@ describe("export archive", () => {
   it("offers no file picker without the desktop app", () => {
     render(<ImportFlow mode="light" deps={makeDeps({ pick: null })} onKept={vi.fn()} />);
     expect(
-      (screen.getByRole("button", { name: "Choose an export" }) as HTMLButtonElement).disabled
+      (screen.getByRole("button", { name: "Choose a file…" }) as HTMLButtonElement).disabled
     ).toBe(true);
   });
 });

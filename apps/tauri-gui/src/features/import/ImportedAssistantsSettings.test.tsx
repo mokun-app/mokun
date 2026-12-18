@@ -51,6 +51,7 @@ describe("ImportedAssistantsSettings", () => {
     const deps = {
       previewPaste: vi.fn(),
       pick: null,
+      drop: null,
       commit: vi.fn(),
       context: vi.fn(async () => ({ model: null, chatSpaceMemory: false })),
       openUrl: vi.fn(),

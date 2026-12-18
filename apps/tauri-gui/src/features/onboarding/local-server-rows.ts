@@ -60,3 +60,8 @@ export function orderLocalServers(servers: readonly LocalServer[]): LocalServer[
     .sort((a, b) => rank(a.server) - rank(b.server) || a.index - b.index)
     .map((entry) => entry.server);
 }
+
+/** The server worth a hero card: the first, in `orderLocalServers` order, that runs with models. */
+export function foundServer(servers: readonly LocalServer[]): LocalServer | null {
+  return orderLocalServers(servers).find((server) => server.status === "running") ?? null;
+}

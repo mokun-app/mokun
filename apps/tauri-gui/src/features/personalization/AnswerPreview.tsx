@@ -28,10 +28,16 @@ function languageNote(language: string): string {
 export function AnswerPreview({
   mode,
   picks,
-  language
+  language,
+  textSize = typeScale.chatBase,
+  framed = true
 }: {
   mode: ThemeMode;
   picks: PreviewPicks;
+  /** Prose size of the sample; a narrow card (onboarding) sets a smaller one so the answer fits. */
+  textSize?: number;
+  /** False when the caller draws the card around it (a scrolling card keeps its edge in view). */
+  framed?: boolean;
   /** The stored answer language (a tag, or `ANSWER_LANGUAGE_AUTO`); absent: no note under the sample. */
   language?: string | undefined;
 }): JSX.Element {
@@ -45,9 +51,13 @@ export function AnswerPreview({
         gap: 12,
         minWidth: 0,
         padding: 16,
-        borderRadius: radii.card,
-        background: palette.panelBackground,
-        boxShadow: `inset 0 0 0 1px ${palette.borderSoft}`
+        ...(framed
+          ? {
+              borderRadius: radii.card,
+              background: palette.panelBackground,
+              boxShadow: `inset 0 0 0 1px ${palette.borderSoft}`
+            }
+          : {})
       }}
     >
       <span style={{ ...sizeStyle("caption", "semibold"), color: palette.inkSecondary }}>
@@ -60,7 +70,7 @@ export function AnswerPreview({
           padding: "12px 16px",
           borderRadius: radii.bubble,
           fontFamily: fontStacks.proseText,
-          fontSize: typeScale.chatBase,
+          fontSize: textSize,
           background: palette.windowBackground,
           boxShadow: `inset 0 0 0 1px ${withAlpha(palette.borderSoft, 0.9)}`,
           color: palette.ink
@@ -69,7 +79,7 @@ export function AnswerPreview({
         {uiText("personalization.preview.question")}
       </div>
       <div aria-live="polite">
-        <MarkdownRenderer mode={mode} text={sampleAnswer(picks)} fontSize={typeScale.chatBase} />
+        <MarkdownRenderer mode={mode} text={sampleAnswer(picks)} fontSize={textSize} />
       </div>
       {language === undefined ? null : (
         <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { McpActions, McpServerEntry } from "../mcp/mcp-model.js";
-import { ConnectorsStep } from "./ConnectorsStep.js";
+import { AppsSection } from "./AppsSection.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
 
 afterEach(cleanup);
@@ -24,18 +24,18 @@ function fakeMcp(): { mcp: McpActions; servers: McpServerEntry[] } {
   return { mcp, servers };
 }
 
-describe("ConnectorsStep's Something else?", () => {
+describe("AppsSection's custom connector", () => {
   it("adds a server from its config for all chats without leaving the step", async () => {
     const { mcp } = fakeMcp();
     const onConnected = vi.fn();
     render(
-      <ConnectorsStep
+      <AppsSection
         mode="light"
         deps={{ mcp } as unknown as OnboardingDeps}
         onConnected={onConnected}
       />
     );
-    fireEvent.click(screen.getByRole("button", { name: "Add custom connector" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add a custom connector" }));
     fireEvent.change(screen.getByLabelText("Add connector JSON"), {
       target: { value: serverJson }
     });
@@ -50,13 +50,9 @@ describe("ConnectorsStep's Something else?", () => {
   it("keeps the panel open with the reason when the config is not valid", async () => {
     const { mcp } = fakeMcp();
     render(
-      <ConnectorsStep
-        mode="light"
-        deps={{ mcp } as unknown as OnboardingDeps}
-        onConnected={vi.fn()}
-      />
+      <AppsSection mode="light" deps={{ mcp } as unknown as OnboardingDeps} onConnected={vi.fn()} />
     );
-    fireEvent.click(screen.getByRole("button", { name: "Add custom connector" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add a custom connector" }));
     fireEvent.change(screen.getByLabelText("Add connector JSON"), { target: { value: "{" } });
     fireEvent.click(screen.getByRole("button", { name: "Add connector" }));
 

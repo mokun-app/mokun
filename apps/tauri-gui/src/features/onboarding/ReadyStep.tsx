@@ -1,89 +1,93 @@
-/** Step 7: what Mokun will use (with Change links) and three prompts to start with. */
+/** Step 6: what Mokun will use (with Change links) and three prompts to start with. */
 
 import type { JSX } from "react";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
+import { Divider } from "../../ui/primitives/Divider.js";
 import {
   iconSizes,
   paletteFor,
   radii,
+  sizeStyle,
+  tileSizes,
   withAlpha,
-  type ThemeMode,
-  sizeStyle
+  type ThemeMode
 } from "../../ui/theme/tokens.js";
 import type { Personalization } from "../../domain/personalization.js";
 import { countsLabel, importAppName, listOf } from "../import/import-labels.js";
 import type { BroughtSummary } from "../import/import-brought.js";
 import { modelLabel } from "./model-label.js";
 import type { OnboardingExit, OnboardingStep, OnboardingSummary } from "./onboarding-steps.js";
+import { RisoCup } from "./RisoPanel.js";
 import { StepHeading } from "./StepHeading.js";
 import { uiText } from "../../i18n/ui-text.js";
+
+/** @provenance design — the width of the one centred column of the last step. */
+const READY_COLUMN = 640;
 
 /** @provenance design — how many connector names the summary spells out before "+N". */
 const MAX_NAMES = 3;
 
-export function summaryRows(
-  summary: OnboardingSummary,
-  value: Personalization
-): Array<{ step: OnboardingStep; label: string; text: string; done: boolean }> {
+export interface SummaryRow {
+  step: OnboardingStep;
+  label: string;
+  text: string;
+  done: boolean;
+}
+
+/** "Apps & tools": the connected apps' names, then how many large tools are off. */
+function appsText(summary: OnboardingSummary): string {
   const names = summary.connectors.slice(0, MAX_NAMES).join(", ");
   const extra = summary.connectors.length - MAX_NAMES;
-  const style: string[] = [];
-  if (value.length) style.push(uiText(`personalization.length.${value.length}`));
-  if (value.tone) style.push(uiText(`personalization.tone.${value.tone}`));
-  const written = value.aboutUser.trim() !== "" || value.responseInstructions.trim() !== "";
-  const about: string[] = [
-    uiText(written ? "onboarding.ready.aboutSome" : "onboarding.ready.aboutNone")
-  ];
-  if (value.memory) about.push(uiText("onboarding.ready.memoryOn"));
+  const apps =
+    summary.connectors.length === 0
+      ? uiText("onboarding.ready.connectorsNone")
+      : extra > 0
+        ? uiText("onboarding.ready.connectorsMore", { names, extra })
+        : names;
+  return summary.largeToolsOff > 0
+    ? `${apps} · ${uiText("onboarding.ready.toolsOff", { count: summary.largeToolsOff })}`
+    : apps;
+}
+
+/** "Balanced · Warm · About you added"; "Default" when nothing is set. */
+function youText(value: Personalization): string {
+  const parts: string[] = [];
+  if (value.length) parts.push(uiText(`personalization.length.${value.length}`));
+  if (value.tone) parts.push(uiText(`personalization.tone.${value.tone}`));
+  if (value.aboutUser.trim() !== "") parts.push(uiText("onboarding.ready.aboutAdded"));
+  return parts.length > 0 ? parts.join(" · ") : uiText("onboarding.ready.default");
+}
+
+export function summaryRows(summary: OnboardingSummary, value: Personalization): SummaryRow[] {
   return [
     {
       step: "model",
       label: uiText("onboarding.ready.model"),
-      text: summary.model ? modelLabel(summary.model.model) : uiText("onboarding.ready.modelNone"),
+      text: summary.model
+        ? [summary.model.providerName, modelLabel(summary.model.model)].filter(Boolean).join(" · ")
+        : uiText("onboarding.ready.modelNone"),
       done: summary.model !== null
     },
-    ...(summary.brought
-      ? [
-          {
-            step: "bring" as const,
-            label: uiText("onboarding.ready.brought"),
-            text: broughtText(summary.brought),
-            done: true
-          }
-        ]
-      : []),
     {
-      step: "connectors",
-      label: uiText("onboarding.ready.connectors"),
-      text:
-        summary.connectors.length === 0
-          ? uiText("onboarding.ready.connectorsNone")
-          : extra > 0
-            ? uiText("onboarding.ready.connectorsMore", { names, extra })
-            : names,
+      step: "bring",
+      label: uiText("onboarding.ready.brought"),
+      text: summary.brought
+        ? broughtText(summary.brought)
+        : uiText("onboarding.ready.connectorsNone"),
+      done: summary.brought !== null
+    },
+    {
+      step: "connect",
+      label: uiText("onboarding.ready.apps"),
+      text: appsText(summary),
       done: summary.connectors.length > 0
     },
     {
-      step: "tools",
-      label: uiText("onboarding.ready.tools"),
-      text:
-        summary.disabledTools.length === 0
-          ? uiText("onboarding.ready.toolsAllOn")
-          : uiText("onboarding.ready.toolsOff", { count: summary.disabledTools.length }),
-      done: true
-    },
-    {
-      step: "style",
-      label: uiText("onboarding.ready.style"),
-      text: style.length > 0 ? style.join(" · ") : uiText("onboarding.ready.styleDefault"),
-      done: style.length > 0
-    },
-    {
-      step: "about",
-      label: uiText("onboarding.ready.about"),
-      text: about.join(" · "),
-      done: written || value.memory
+      step: "you",
+      label: uiText("onboarding.ready.you"),
+      text: youText(value),
+      done: value.length !== null || value.tone !== null || value.aboutUser.trim() !== ""
     }
   ];
 }
@@ -107,20 +111,17 @@ const TRIES = [
 
 function SummaryList({
   mode,
-  summary,
-  value,
+  rows,
   onChange
 }: {
   mode: ThemeMode;
-  summary: OnboardingSummary;
-  value: Personalization;
+  rows: readonly SummaryRow[];
   onChange: (step: OnboardingStep) => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
   return (
     <ul
       style={{
-        width: "100%",
         margin: 0,
         padding: 0,
         display: "flex",
@@ -130,73 +131,65 @@ function SummaryList({
         boxShadow: `inset 0 0 0 1px ${withAlpha(palette.borderSoft, 0.9)}`
       }}
     >
-      {summaryRows(summary, value).map((row, index) => (
-        <li
-          key={row.step}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: "12px 16px",
-            listStyle: "none",
-            borderTop: index > 0 ? `1px solid ${withAlpha(palette.borderSoft, 0.75)}` : "none"
-          }}
-        >
-          <span
-            aria-hidden="true"
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: "50%",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: row.done
-                ? palette.success
-                : row.step === "model"
-                  ? palette.warningSoft
-                  : palette.borderSoft,
-              color: row.done ? palette.panelBackground : palette.warning
-            }}
-          >
-            {row.done ? (
-              <PhosphorGlyph id="check" size={iconSizes.caption} />
-            ) : row.step === "model" ? (
-              <PhosphorGlyph id="warning" size={iconSizes.caption} />
-            ) : null}
-          </span>
-          <span
-            style={{
-              width: 120,
-              ...sizeStyle("bodySmall", "semibold"),
-              color: palette.inkSecondary
-            }}
-          >
-            {row.label}
-          </span>
-          <span
-            style={{
-              flex: 1,
-              minWidth: 0,
-              ...sizeStyle("body"),
-              color: row.done
-                ? palette.ink
-                : row.step === "model"
-                  ? palette.warning
-                  : palette.inkMuted
-            }}
-          >
-            {row.text}
-          </span>
-          <Button
-            mode={mode}
-            variant="ghost"
-            size="compact"
-            aria-label={`${uiText("onboarding.ready.change")}: ${row.label}`}
-            onClick={() => onChange(row.step)}
-          >
-            {uiText("onboarding.ready.change")}
-          </Button>
+      {rows.map((row, index) => (
+        <li key={row.step} style={{ listStyle: "none" }}>
+          {index > 0 ? (
+            <Divider mode={mode} strength="section" style={{ margin: "0 16px" }} />
+          ) : null}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 16px" }}>
+            <span
+              aria-hidden="true"
+              style={{
+                display: "inline-flex",
+                width: 14,
+                color: row.done
+                  ? palette.success
+                  : row.step === "model"
+                    ? palette.warning
+                    : palette.inkMuted
+              }}
+            >
+              {row.done ? (
+                <PhosphorGlyph id="check" size={iconSizes.control} />
+              ) : row.step === "model" ? (
+                <PhosphorGlyph id="warning" size={iconSizes.control} />
+              ) : null}
+            </span>
+            <span
+              style={{
+                width: 112,
+                flexShrink: 0,
+                ...sizeStyle("bodySmall"),
+                color: palette.inkMuted
+              }}
+            >
+              {row.label}
+            </span>
+            <span
+              style={{
+                flex: 1,
+                minWidth: 0,
+                ...sizeStyle("body", "medium"),
+                color: row.step === "model" && !row.done ? palette.warning : palette.ink,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap"
+              }}
+              title={row.text}
+            >
+              {row.text}
+            </span>
+            <Button
+              mode={mode}
+              variant="ghost"
+              size="compact"
+              style={{ color: palette.accent }}
+              aria-label={`${uiText("onboarding.ready.change")}: ${row.label}`}
+              onClick={() => onChange(row.step)}
+            >
+              {uiText("onboarding.ready.change")}
+            </Button>
+          </div>
         </li>
       ))}
     </ul>
@@ -212,11 +205,11 @@ function TryCards({
 }): JSX.Element {
   const palette = paletteFor(mode);
   return (
-    <section style={{ width: "100%", display: "flex", flexDirection: "column", gap: 12 }}>
-      <span style={{ ...sizeStyle("bodySmall", "semibold"), color: palette.inkSecondary }}>
+    <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <h2 style={{ margin: 0, ...sizeStyle("bodySmall", "semibold"), color: palette.inkSecondary }}>
         {uiText("onboarding.ready.tryTitle")}
-      </span>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
+      </h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 16 }}>
         {TRIES.map((item) => {
           const prompt = uiText(item.prompt);
           return (
@@ -229,10 +222,10 @@ function TryCards({
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "flex-start",
-                gap: 6,
+                gap: 8,
                 padding: 16,
                 textAlign: "start",
-                borderRadius: radii.card,
+                borderRadius: radii.panel,
                 border: "none",
                 background: palette.panelBackground,
                 color: palette.ink,
@@ -240,22 +233,37 @@ function TryCards({
               }}
             >
               <span
+                aria-hidden="true"
                 style={{
+                  width: tileSizes.lg,
+                  height: tileSizes.lg,
+                  flexShrink: 0,
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 8,
+                  justifyContent: "center",
+                  borderRadius: radii.tile,
+                  background: withAlpha(palette.accent, 0.12),
                   color: palette.accent
                 }}
               >
                 <PhosphorGlyph id={item.glyph} size={iconSizes.toolbar} />
-                <span style={{ ...sizeStyle("sectionTitle", "semibold") }}>
+              </span>
+              <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                <span style={{ ...sizeStyle("caption", "semibold"), color: palette.accent }}>
                   {uiText(`welcome.spaces.${item.surface}.label`)}
                 </span>
-              </span>
-              <span
-                style={{ ...sizeStyle("bodySmall"), lineHeight: 1.45, color: palette.inkSecondary }}
-              >
-                {prompt}
+                <span
+                  style={{
+                    ...sizeStyle("bodySmall"),
+                    color: palette.ink,
+                    display: "-webkit-box",
+                    WebkitBoxOrient: "vertical",
+                    WebkitLineClamp: 2,
+                    overflow: "hidden"
+                  }}
+                >
+                  {prompt}
+                </span>
               </span>
             </button>
           );
@@ -283,48 +291,29 @@ export function ReadyStep({
     <div
       style={{
         flex: 1,
+        minHeight: 0,
+        width: "100%",
+        maxWidth: READY_COLUMN,
+        alignSelf: "center",
         display: "flex",
         flexDirection: "column",
-        gap: 28,
-        width: "100%",
-        maxWidth: 720,
-        alignSelf: "center",
-        minHeight: 0,
-        overflowY: "auto"
+        justifyContent: "center",
+        gap: 20
       }}
     >
-      <StepHeading
-        mode={mode}
-        title={uiText(noModel ? "onboarding.ready.titleNoModel" : "onboarding.ready.title")}
-        subtitle={uiText(
-          noModel ? "onboarding.ready.subtitleNoModel" : "onboarding.ready.subtitle"
-        )}
-      />
-      <SummaryList mode={mode} summary={summary} value={value} onChange={onChange} />
-      <TryCards mode={mode} onExit={onExit} />
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 12,
-          flexShrink: 0
-        }}
-      >
-        {noModel ? (
-          <Button mode={mode} variant="primary" size="hero" onClick={() => onChange("model")}>
-            {uiText("onboarding.ready.addModel")}
-          </Button>
-        ) : null}
-        <Button
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+        <RisoCup mode={mode} size={64} />
+        <StepHeading
           mode={mode}
-          variant={noModel ? "secondary" : "primary"}
-          size="hero"
-          onClick={() => onExit({ kind: "welcome" })}
-        >
-          {uiText("onboarding.ready.open")}
-        </Button>
+          centered
+          title={uiText(noModel ? "onboarding.ready.titleNoModel" : "onboarding.ready.title")}
+          subtitle={uiText(
+            noModel ? "onboarding.ready.subtitleNoModel" : "onboarding.ready.subtitle"
+          )}
+        />
       </div>
+      <SummaryList mode={mode} rows={summaryRows(summary, value)} onChange={onChange} />
+      <TryCards mode={mode} onExit={onExit} />
     </div>
   );
 }

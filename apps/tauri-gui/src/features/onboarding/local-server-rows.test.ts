@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LocalServer } from "../providers/local-servers.js";
-import { localRowView, orderLocalServers } from "./local-server-rows.js";
+import { foundServer, localRowView, orderLocalServers } from "./local-server-rows.js";
 
 const row = (overrides: Partial<LocalServer>): LocalServer => ({
   kind: "lmstudio",
@@ -58,5 +58,22 @@ describe("orderLocalServers", () => {
       "llamacpp",
       "vllm"
     ]);
+  });
+});
+
+describe("foundServer", () => {
+  it("is the first running server with models, LM Studio before the others", () => {
+    const ollama = row({ kind: "ollama", name: "Ollama" });
+    const lmstudio = row({});
+    expect(foundServer([ollama, lmstudio])).toBe(lmstudio);
+  });
+
+  it("skips a server that runs without a model or does not answer", () => {
+    expect(
+      foundServer([
+        row({ status: "running-no-models", models: [] }),
+        row({ kind: "ollama", name: "Ollama", status: "not-running", models: [] })
+      ])
+    ).toBeNull();
   });
 });

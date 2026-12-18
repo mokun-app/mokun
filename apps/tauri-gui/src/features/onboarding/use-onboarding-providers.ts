@@ -30,13 +30,15 @@ export interface OnboardingProviders {
   docsUrlFor: (providerId: string) => string | undefined;
   /** Re-reads settings and key presence after a dialog saved. */
   refresh: () => void;
+  /** Records a picked model with its provider's display name. */
+  choose: (provider: string, model: string) => void;
   /** "Use" on a found server: configure it and make its first model live. */
   adoptServer: (server: LocalServer) => Promise<void>;
 }
 
 export function useOnboardingProviders(
   deps: OnboardingDeps,
-  onChosen: (provider: string, model: string) => void
+  onChosen: (provider: string, model: string, providerName?: string) => void
 ): OnboardingProviders {
   const [entries, setEntries] = useState<ProviderEntry[]>([]);
   const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
@@ -103,13 +105,19 @@ export function useOnboardingProviders(
     };
   }, [deps.providers.chatgptPlan, revision]);
 
+  const choose = useCallback(
+    (provider: string, model: string) =>
+      onChosen(provider, model, entries.find((entry) => entry.id === provider)?.name),
+    [entries, onChosen]
+  );
+
   const adoptServer = useCallback(
     async (server: LocalServer): Promise<void> => {
       const picked = await adoptLocalServer(deps.setup, server);
-      if (picked) onChosen(picked.providerId, picked.model);
+      if (picked) choose(picked.providerId, picked.model);
       setRevision((value) => value + 1);
     },
-    [deps.setup, onChosen]
+    [deps.setup, choose]
   );
 
   return {
@@ -121,6 +129,7 @@ export function useOnboardingProviders(
     liveProvider: liveProviderIdFrom(settings),
     docsUrlFor: (providerId) => entries.find((entry) => entry.id === providerId)?.docsUrl,
     refresh: () => setRevision((value) => value + 1),
+    choose,
     adoptServer
   };
 }

@@ -30,8 +30,7 @@ export function WelcomeSpaceCard({
   lastUsed,
   busy,
   disabled,
-  onClick,
-  decorative = false
+  onClick
 }: {
   mode: ThemeMode;
   surface: ClientSurface;
@@ -41,17 +40,16 @@ export function WelcomeSpaceCard({
   busy: boolean;
   disabled: boolean;
   onClick: () => void;
-  /** Shown, not pressed (the onboarding welcome): a plain group, not a button. */
-  decorative?: boolean;
 }): JSX.Element {
   const palette = paletteFor(mode);
   const [hovered, setHovered] = useState(false);
   const rim = lastUsed ? palette.accentFill : hovered ? palette.border : palette.borderSoft;
   const ease = motion.standard;
-  const Root = decorative ? "div" : "button";
   return (
-    <Root
-      {...(decorative ? { role: "group" } : { type: "button" as const, disabled, onClick })}
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
       aria-label={uiText(lastUsed ? "welcome.card.labelLastUsed" : "welcome.card.label", {
         label,
         subtitle
@@ -130,7 +128,7 @@ export function WelcomeSpaceCard({
           {subtitle}
         </span>
       </span>
-    </Root>
+    </button>
   );
 }
 

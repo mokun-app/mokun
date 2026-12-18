@@ -1,5 +1,5 @@
 /**
- * Step 3's data: the runtime's connector catalog and the servers already
+ * The apps section's data: the runtime's connector catalog and the servers already
  * added. Connect is Customize's own one-click add (`addMcpServerGlobal`,
  * `waitForAttach: false` so the provider sign-in opens in the browser); the
  * list is read again after it and whenever the window regains focus, which is
@@ -59,7 +59,7 @@ export function useOnboardingConnectors(
           .concat(customServerNames(nextServers, nextConnectors))
       );
     } catch {
-      setError(uiText("onboarding.connectors.loadFailed"));
+      setError(uiText("onboarding.connect.loadFailed"));
     } finally {
       setLoading(false);
     }

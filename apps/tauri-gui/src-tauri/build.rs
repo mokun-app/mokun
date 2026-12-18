@@ -47,6 +47,7 @@ fn main() {
             "preview_setup_bundle_from_grant",
             "import_setup_bundle_from_grant",
             "preview_import_from_picker",
+            "preview_import_from_drop",
             "forget_import_paths",
             "attach_project_document_from_grant",
             "attach_project_read_only_path_from_grant",

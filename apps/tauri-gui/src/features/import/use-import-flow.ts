@@ -48,6 +48,8 @@ export interface ImportFlow {
   back: () => void;
   submitPaste: (text: string, app: ImportApp | undefined) => Promise<void>;
   pick: (kind: "files" | "folder", add: boolean) => Promise<void>;
+  /** The files just dropped on the chooser's zone: the same read the picker starts. */
+  drop: () => Promise<void>;
   /** The archive's choices: on to the review when it has memories, else keep now. */
   continueArchive: (choice: ArchiveChoice, learningChats: number) => Promise<void>;
   keep: (params: ImportCommitParams, options: { profile: boolean; more: boolean }) => Promise<void>;
@@ -151,6 +153,10 @@ export function useImportFlow(deps: ImportDeps, onKept: (kept: ImportKept) => vo
     pick: (kind, add) =>
       run(async () => {
         if (deps.pick) adopt(await deps.pick(kind, add), "archive");
+      }),
+    drop: () =>
+      run(async () => {
+        if (deps.drop) adopt(await deps.drop.read(false), "archive");
       }),
     continueArchive: async (choice, chatCount) => {
       learningChats.current = choice.learn ? chatCount : 0;

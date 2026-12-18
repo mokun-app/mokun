@@ -28,11 +28,24 @@ export interface ImportContext {
   chatSpaceMemory: boolean;
 }
 
+/** Files dropped on the window, for the chooser's drop zone; the paths stay with the host. */
+export interface ImportDropPort {
+  /** Calls `over` while files hover above the zone and `dropped` when they land on it. Returns the stop function. */
+  watch: (
+    zone: () => Pick<DOMRect, "left" | "right" | "top" | "bottom"> | null,
+    events: { over: (on: boolean) => void; dropped: () => void }
+  ) => () => void;
+  /** Reads the files that landed on the zone, as `pick` reads the picker's choice; `add` keeps the files granted so far. */
+  read: (add: boolean) => Promise<ImportPreviewOutcome>;
+}
+
 export interface ImportDeps {
   /** Pasted text → `previewImport {paste, sort: true}` through the generic transport. */
   previewPaste: (text: string, app: ImportApp | undefined) => Promise<ImportPreviewOutcome>;
   /** The native picker; `add` keeps the files granted so far. Null without a desktop bridge. */
   pick: ((kind: "files" | "folder", add: boolean) => Promise<ImportPreviewOutcome>) | null;
+  /** The drop zone; null without a desktop bridge. */
+  drop: ImportDropPort | null;
   commit: (params: ImportCommitParams) => Promise<ImportCommitOutcome>;
   /** The model and memory facts the screens word their questions with; `chosen` is a model picked a moment ago. */
   context: (chosen?: { provider: string; model: string }) => Promise<ImportContext>;

@@ -22,8 +22,10 @@ import type {
 import type { ProviderActions } from "../features/providers/provider-actions.js";
 import { uiText } from "../i18n/ui-text.js";
 import { desktopBridgeAvailable } from "../infrastructure/tauri/desktop-bridge.js";
+import { watchImportDrop } from "../infrastructure/tauri/import-drop-bridge.js";
 import {
   forgetImportPaths,
+  previewImportFromDrop,
   previewImportFromPicker
 } from "../infrastructure/tauri/import-bridge.js";
 
@@ -90,6 +92,21 @@ export function createImportDeps(input: {
             return { kind: "refused", error: uiText("app.errors.notConnectedRuntime") };
           }
           return readPreviewOutcome(await previewImportFromPicker(connection, kind, add), fallback);
+        }
+      : null,
+    drop: desktopBridgeAvailable()
+      ? {
+          watch: watchImportDrop,
+          read: async (add): Promise<ImportPreviewOutcome> => {
+            const connection = connectionId();
+            if (!connection) {
+              return { kind: "refused", error: uiText("app.errors.notConnectedRuntime") };
+            }
+            const result = await previewImportFromDrop(connection, add);
+            return isRecord(result) && result.unsupported === true
+              ? { kind: "refused", error: uiText("importAssistants.chooser.dropRejected") }
+              : readPreviewOutcome(result, fallback);
+          }
         }
       : null,
     commit: async (params) => {

@@ -708,7 +708,7 @@ describe("design-token hygiene", () => {
       "features/docsync/DocSyncView.tsx": 1,
       "features/inspector/ExplorerInlineInput.tsx": 1,
       "features/library/LibraryPage.tsx": 1,
-      "features/onboarding/ConnectorsStep.tsx": 1,
+      "features/onboarding/AppsSection.tsx": 1,
       "features/projects/NewProjectDialog.tsx": 1,
       "features/welcome/WelcomeView.tsx": 1
     };

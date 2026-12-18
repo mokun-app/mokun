@@ -1,5 +1,5 @@
 /**
- * Step 3's "Something else?": a server outside the catalog is added here from
+ * "Add a custom connector": a server outside the catalog is added here from
  * its pasted config (Customize's add panel, saved for all chats), so the
  * onboarding never has to end for it.
  */
@@ -7,14 +7,14 @@
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
 import { Button } from "../../ui/primitives/Button.js";
-import { paletteFor, radii, withAlpha, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
+import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
+import { iconSizes, paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
 import { McpAddPanel } from "../mcp/McpAddPanel.js";
 import type { McpActions } from "../mcp/mcp-model.js";
 import { useMcpProbe } from "../mcp/use-mcp-probe.js";
-import { connectorsPath } from "../personalization/paths.js";
 import { uiText } from "../../i18n/ui-text.js";
 
-export function SomethingElseRow({
+export function CustomConnectorLink({
   mode,
   actions,
   addCustom
@@ -70,28 +70,15 @@ export function SomethingElseRow({
     );
   }
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 16,
-        flexShrink: 0,
-        padding: "12px 16px",
-        borderRadius: radii.card,
-        background: withAlpha(palette.panelMuted, 0.7)
-      }}
+    <Button
+      mode={mode}
+      variant="ghost"
+      size="compact"
+      style={{ alignSelf: "flex-start", color: palette.accent }}
+      onClick={() => setOpen(true)}
     >
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
-        <strong style={{ ...sizeStyle("body"), color: palette.ink }}>
-          {uiText("onboarding.connectors.elseTitle")}
-        </strong>
-        <span style={{ ...sizeStyle("bodySmall"), color: palette.inkSecondary }}>
-          {uiText("onboarding.connectors.elseText", { where: connectorsPath() })}
-        </span>
-      </div>
-      <Button mode={mode} variant="secondary" onClick={() => setOpen(true)}>
-        {uiText("mcp.add.title")}
-      </Button>
-    </div>
+      <PhosphorGlyph id="plus" size={iconSizes.chevron} />
+      {uiText("onboarding.connect.addCustom")}
+    </Button>
   );
 }

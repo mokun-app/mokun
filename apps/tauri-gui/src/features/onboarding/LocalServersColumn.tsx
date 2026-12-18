@@ -1,38 +1,38 @@
 /**
- * "On this computer": the model servers the runtime found (LM Studio and
- * Ollama are always listed, the others only while they answer) with their live
- * status, and — always last — the OpenAI-compatible server that opens the
- * same dialog as a cloud key.
+ * "Also on this computer": the model servers the runtime found besides the
+ * hero (LM Studio and Ollama are always listed, the others only while they
+ * answer) with their live status, and — always last — the OpenAI-compatible
+ * server that opens the same dialog as a cloud key.
  */
 
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import type { JSX } from "react";
-import { useState } from "react";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { ProviderIcon, hasProviderIcon } from "../../ui/icons/ProviderIcon.js";
 import { Button } from "../../ui/primitives/Button.js";
-import { iconSizes, type ThemeMode } from "../../ui/theme/tokens.js";
+import { iconSizes, paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
 import { configuredProviderOf } from "../providers/custom-server.js";
 import type { LocalServer } from "../providers/local-servers.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
-import { localRowView, orderLocalServers } from "./local-server-rows.js";
+import { localRowView } from "./local-server-rows.js";
 import { OnboardingList, OnboardingRow, StatusChip, StatusDot } from "./OnboardingRow.js";
-import { useLocalServers } from "./use-local-servers.js";
+import type { LocalServers } from "./use-local-servers.js";
+import { useAdoptServer } from "./use-adopt-server.js";
 import type { OnboardingProviders } from "./use-onboarding-providers.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 
-function ServerMark({ kind }: { kind: string }): JSX.Element {
+export function ServerMark({
+  kind,
+  size = iconSizes.large
+}: {
+  kind: string;
+  size?: number;
+}): JSX.Element {
   return hasProviderIcon(kind) ? (
-    <ProviderIcon
-      id={kind}
-      size={iconSizes.large}
-      isActive
-      accent="currentColor"
-      muted="currentColor"
-    />
+    <ProviderIcon id={kind} size={size} isActive accent="currentColor" muted="currentColor" />
   ) : (
-    <PhosphorGlyph id="hard-drives" size={iconSizes.toolbar} />
+    <PhosphorGlyph id="hard-drives" size={Math.round(size * 0.8)} />
   );
 }
 
@@ -55,22 +55,14 @@ function LocalRow({
   onRecheck: () => void;
   onOpenDocs: (url: string) => void;
 }): JSX.Element {
+  const palette = paletteFor(mode);
   const view = localRowView(server);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const use = (): void => {
-    setBusy(true);
-    setFailed(false);
-    void onUse()
-      .catch(() => setFailed(true))
-      .finally(() => setBusy(false));
-  };
+  const { busy, failed, use } = useAdoptServer(onUse);
   return (
     <OnboardingRow
       mode={mode}
       leading={<ServerMark kind={server.kind} />}
       title={server.name}
-      trailingBelow={view.state === "down"}
       detail={
         view.dot ? (
           <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -87,7 +79,7 @@ function LocalRow({
             <StatusChip mode={mode} label={uiText("onboarding.model.inUse")} />
           ) : (
             <Button mode={mode} variant="primary" size="compact" disabled={busy} onClick={use}>
-              {uiText("onboarding.model.use")}
+              {uiText("onboarding.model.useServer", { name: server.name })}
             </Button>
           )
         ) : view.state === "down" ? (
@@ -97,9 +89,11 @@ function LocalRow({
                 mode={mode}
                 variant="ghost"
                 size="compact"
+                style={{ color: palette.accent }}
                 onClick={() => onOpenDocs(docsUrl)}
               >
                 {uiText("onboarding.model.howToInstall")}
+                <PhosphorGlyph id="arrow-square-out" size={iconSizes.chevron} />
               </Button>
             ) : null}
             {rechecking ? (
@@ -125,16 +119,20 @@ function LocalRow({
 
 export function LocalServersColumn({
   mode,
+  local,
+  servers,
   providers,
   deps,
   onAddServer
 }: {
   mode: ThemeMode;
+  local: LocalServers;
+  /** The servers to list: what discovery found, less the hero's. */
+  servers: readonly LocalServer[];
   providers: OnboardingProviders;
   deps: OnboardingDeps;
   onAddServer: () => void;
 }): JSX.Element {
-  const local = useLocalServers(deps.providers.discoverLocalServers);
   return (
     <OnboardingList mode={mode} label={uiText("onboarding.model.local")}>
       {local.servers === null ? (
@@ -144,7 +142,7 @@ export function LocalServersColumn({
           title={uiText("onboarding.model.status.checking")}
         />
       ) : (
-        orderLocalServers(local.servers).map((server) => {
+        servers.map((server) => {
           const providerId = configuredProviderOf(server);
           return (
             <LocalRow
