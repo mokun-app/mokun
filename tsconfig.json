@@ -8,6 +8,9 @@
       "path": "./packages/runtime"
     },
     {
+      "path": "./packages/codegraph"
+    },
+    {
       "path": "./packages/cli"
     }
   ]

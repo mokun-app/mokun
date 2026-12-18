@@ -39,5 +39,20 @@ export default tseslint.config(
         }
       ]
     }
+  },
+  {
+    // Vendored CodeGraph keeps its upstream style so its diff against the imported tag stays
+    // readable; `tsc` (noUnusedLocals, strict) still gates it.
+    files: ["packages/codegraph/**/*.ts"],
+    linterOptions: { reportUnusedDisableDirectives: "off" },
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+      "no-empty": "off",
+      "no-regex-spaces": "off",
+      "no-case-declarations": "off",
+      "prefer-const": "off",
+      "no-useless-escape": "off"
+    }
   }
 );

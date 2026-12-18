@@ -19,6 +19,7 @@
   "workspaces": [
     "packages/core",
     "packages/runtime",
+    "packages/codegraph",
     "packages/cli",
     "apps/tauri-gui",
     "apps/browser-extension"
@@ -62,6 +63,7 @@
     "lsp:update-pins": "node scripts/update-lsp-pins.mjs",
     "design-pack:stage": "node scripts/stage-design-pack.mjs",
     "test": "vitest run",
+    "test:codegraph": "npm run build -w @mokun/codegraph && npm run test -w @mokun/codegraph",
     "test:coverage": "vitest run --coverage",
     "test:coverage:critical": "node scripts/release/coverage-ratchet.mjs --write-baseline",
     "test:coverage:ratchet": "node scripts/release/coverage-ratchet.mjs",

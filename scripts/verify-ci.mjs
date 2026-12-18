@@ -62,6 +62,7 @@ function steps(base) {
     ["browser extension typecheck", npm, ["run", "ext:typecheck"]],
     ["browser extension tests", npm, ["run", "ext:test"]],
     ["ratchet tests", npx, ["vitest", "run", "inventory", "ratchet"]],
+    ["codegraph tests", npm, ["run", "test:codegraph"]],
     // One retry: a manifest change runs the whole suite here at full parallelism,
     // where a few file-watcher timing tests lose races they win on CI. A real
     // failure fails twice; CI itself never retries.

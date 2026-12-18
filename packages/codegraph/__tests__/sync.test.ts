@@ -165,7 +165,7 @@ describe('Sync Module', () => {
 
       // Initialize a git repo with an initial commit
       git('init');
-      git('config', 'user.email', 'test@test.com');
+      git('config', 'user.email', 'test@example.com');
       git('config', 'user.name', 'Test');
 
       const srcDir = path.join(testDir, 'src');

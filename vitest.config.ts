@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { CRITICAL_FILES } from "./scripts/release/coverage-ratchet.mjs";
 
 /**
@@ -32,6 +32,8 @@ export default defineConfig({
       // so DOM globals never contaminate Node tests.
       "apps/tauri-gui/src/**/*.test.ts"
     ],
+    // The vendored CodeGraph keeps its own config (globals, Node env); `npm run test -w @mokun/codegraph`.
+    exclude: [...configDefaults.exclude, "packages/codegraph/**"],
     // The orchestrator suite is integration-style: each test drives the full
     // agent loop over many turns with real temp-dir file I/O, so wall-clock can
     // reach 15-25s under parallel CPU contention. The 5s Vitest default made

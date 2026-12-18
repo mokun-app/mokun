@@ -17,10 +17,14 @@ const FLAKE_REGISTER = path.join(REPO_ROOT, "scripts/release/flake-quarantine.js
 /** Measured Phase 4 baseline for private `(x as any)` test coupling. CQ-W-002. */
 export const TEST_PRIVATE_ANY_BASELINE = 164;
 
+/** Vendored upstream source keeps its own tests and style; these ratchets judge Mokun's. */
+const VENDORED_PACKAGE = path.join(REPO_ROOT, "packages/codegraph");
+
 function walkTests(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name === "dist") continue;
     const abs = path.join(dir, name);
+    if (abs === VENDORED_PACKAGE) continue;
     const st = statSync(abs);
     if (st.isDirectory()) {
       walkTests(abs, out);

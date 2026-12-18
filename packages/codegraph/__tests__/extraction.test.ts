@@ -3415,7 +3415,7 @@ describe('Git Submodules', () => {
     const libDir = path.join(tempDir, '_lib');
     fs.mkdirSync(libDir, { recursive: true });
     git(libDir, 'init', '-q');
-    git(libDir, 'config', 'user.email', 'test@test.com');
+    git(libDir, 'config', 'user.email', 'test@example.com');
     git(libDir, 'config', 'user.name', 'Test');
     fs.writeFileSync(path.join(libDir, 'lib.ts'), 'export const fromSubmodule = 1;');
     git(libDir, 'add', '-A');
@@ -3425,7 +3425,7 @@ describe('Git Submodules', () => {
     const mainDir = path.join(tempDir, 'main');
     fs.mkdirSync(mainDir, { recursive: true });
     git(mainDir, 'init', '-q');
-    git(mainDir, 'config', 'user.email', 'test@test.com');
+    git(mainDir, 'config', 'user.email', 'test@example.com');
     git(mainDir, 'config', 'user.name', 'Test');
     fs.writeFileSync(path.join(mainDir, 'app.ts'), 'export const app = 1;');
     git(mainDir, 'add', '-A');
@@ -3467,7 +3467,7 @@ describe('Nested non-submodule git repos', () => {
     const root = path.join(tempDir, 'root');
     fs.mkdirSync(path.join(root, 'coding'), { recursive: true });
     git(root, 'init', '-q');
-    git(root, 'config', 'user.email', 'test@test.com');
+    git(root, 'config', 'user.email', 'test@example.com');
     git(root, 'config', 'user.name', 'Test');
     fs.writeFileSync(path.join(root, 'CMakeLists.txt'), 'cmake_minimum_required(VERSION 3.10)\n');
 
@@ -3476,7 +3476,7 @@ describe('Nested non-submodule git repos', () => {
     const sub1 = path.join(root, 'sub_repo1', 'src');
     fs.mkdirSync(sub1, { recursive: true });
     git(path.join(root, 'sub_repo1'), 'init', '-q');
-    git(path.join(root, 'sub_repo1'), 'config', 'user.email', 'test@test.com');
+    git(path.join(root, 'sub_repo1'), 'config', 'user.email', 'test@example.com');
     git(path.join(root, 'sub_repo1'), 'config', 'user.name', 'Test');
     fs.writeFileSync(path.join(sub1, 'one.ts'), 'export const one = 1;');
     git(path.join(root, 'sub_repo1'), 'add', '-A');
