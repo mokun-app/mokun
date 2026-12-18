@@ -194,16 +194,16 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "advisory.envelope_title":
     "Le contexte du modèle est trop petit pour les réglages de Mokun\u00a0: {over} tokens de plus que les {window} servis ({prompt} + {completion})",
   "advisory.envelope_detail":
-    "Démarrez un nouveau chat, choisissez un modèle à plus grand contexte ou réduisez Tokens de contexte max. dans Réglages › Contexte. D’ici là, chaque tour d’outils demande au serveur plus de place qu’il n’en a\u202f; il décale ou refuse la requête et le cache KV est perdu.",
+    "Démarrez un nouveau chat, choisissez un modèle à plus grand contexte ou réduisez la taille du contexte dans Réglages › Avancé › Contexte. D’ici là, chaque tour d’outils demande au serveur plus de place qu’il n’en a\u202f; il décale ou refuse la requête et le cache KV est perdu.",
   "advisory.overshoot_title":
     "Le contexte du modèle est trop petit pour les réglages de Mokun\u00a0: {prompt} tokens prévus, {window} servis",
   "advisory.overshoot_detail_lmstudio":
-    "Augmentez la longueur de contexte dans les réglages de chargement de LM Studio, ou réduisez Tokens de contexte max. dans Réglages › Contexte en conséquence. Un modèle à plus grand contexte convient aussi.",
+    "Augmentez la longueur de contexte dans les réglages de chargement de LM Studio, ou réduisez la taille du contexte dans Réglages › Avancé › Contexte en conséquence. Un modèle à plus grand contexte convient aussi.",
   "advisory.overshoot_detail_server":
-    "Choisissez un modèle à plus grand contexte, réduisez Tokens de contexte max. dans Réglages › Contexte à ce qui est servi, ou augmentez la taille de contexte du serveur (llama-server `--ctx-size`).",
+    "Choisissez un modèle à plus grand contexte, réduisez la taille du contexte dans Réglages › Avancé › Contexte à ce qui est servi, ou augmentez la taille de contexte du serveur (llama-server `--ctx-size`).",
   "advisory.underuse_title": "Seuls {prompt} des {window} tokens de contexte servis sont utilisés",
   "advisory.underuse_detail":
-    "Augmenter Réglages → Tokens de contexte max. permet aux conversations de durer plus longtemps avant compactage. Le compactage perd de l’information\u00a0: une fenêtre inutilisée est une marge gaspillée.",
+    "Augmenter la taille du contexte dans Réglages › Avancé › Contexte permet aux conversations de durer plus longtemps avant compactage. Le compactage perd de l’information\u00a0: une fenêtre inutilisée est une marge gaspillée.",
   "advisory.spec_title": "{model} prend en charge le décodage spéculatif — actuellement désactivé",
   "advisory.identity_title": "Le modèle demandé {model} n’est pas signalé par le serveur",
   "advisory.identity_detail":

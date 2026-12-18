@@ -195,17 +195,17 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "advisory.envelope_title":
     "Der Kontext des Modells ist für Mokuns Einstellungen zu klein: {over} Tokens über den bereitgestellten {window} ({prompt} + {completion})",
   "advisory.envelope_detail":
-    "Starte einen neuen Chat, wähle ein Modell mit größerem Kontext oder senke Max. Kontext-Tokens unter Einstellungen › Kontext. Bis dahin verlangt jeder Tool-Durchgang mehr Platz, als der Server hat; er verschiebt oder verweigert die Anfrage, und der KV-Cache geht verloren.",
+    "Starte einen neuen Chat, wähle ein Modell mit größerem Kontext oder senke die Kontextgröße unter Einstellungen › Erweitert › Kontext. Bis dahin verlangt jeder Tool-Durchgang mehr Platz, als der Server hat; er verschiebt oder verweigert die Anfrage, und der KV-Cache geht verloren.",
   "advisory.overshoot_title":
     "Der Kontext des Modells ist für Mokuns Einstellungen zu klein: {prompt} Tokens eingeplant, {window} bereitgestellt",
   "advisory.overshoot_detail_lmstudio":
-    "Erhöhe die Kontextlänge in den Ladeeinstellungen von LM Studio oder senke Max. Kontext-Tokens unter Einstellungen › Kontext passend. Auch ein Modell mit größerem Kontext hilft.",
+    "Erhöhe die Kontextlänge in den Ladeeinstellungen von LM Studio oder senke die Kontextgröße unter Einstellungen › Erweitert › Kontext passend. Auch ein Modell mit größerem Kontext hilft.",
   "advisory.overshoot_detail_server":
-    "Wähle ein Modell mit größerem Kontext, senke Max. Kontext-Tokens unter Einstellungen › Kontext auf das, was bereitgestellt wird, oder erhöhe die Kontextgröße des Servers (llama-server `--ctx-size`).",
+    "Wähle ein Modell mit größerem Kontext, senke die Kontextgröße unter Einstellungen › Erweitert › Kontext auf das, was bereitgestellt wird, oder erhöhe die Kontextgröße des Servers (llama-server `--ctx-size`).",
   "advisory.underuse_title":
     "Nur {prompt} von {window} bereitgestellten Kontext-Tokens werden genutzt",
   "advisory.underuse_detail":
-    "Mit höheren Einstellungen → Max. Kontext-Tokens laufen Chats länger bis zur Komprimierung. Komprimierung verliert Informationen, ungenutztes Fenster ist also verschenkter Spielraum.",
+    "Mit einer höheren Kontextgröße unter Einstellungen › Erweitert › Kontext laufen Chats länger bis zur Komprimierung. Komprimierung verliert Informationen, ungenutztes Fenster ist also verschenkter Spielraum.",
   "advisory.spec_title": "{model} unterstützt spekulatives Dekodieren – derzeit aus",
   "advisory.identity_title": "Das angeforderte Modell {model} wird vom Server nicht gemeldet",
   "advisory.identity_detail":

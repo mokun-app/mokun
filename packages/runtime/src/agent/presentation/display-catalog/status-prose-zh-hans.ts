@@ -162,16 +162,16 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "advisory.envelope_title":
     "模型的上下文对 Mokun 的设置来说太小：比服务端的 {window} 多出 {over} 个 token（{prompt} + {completion}）",
   "advisory.envelope_detail":
-    "请开始新的聊天、选择上下文更大的模型，或在“设置 › 上下文”中降低“最大上下文 token”。在此之前，每一轮工具调用向服务器请求的空间都超过其容量，因此它会平移或拒绝请求，KV 缓存随之丢弃。",
+    "请开始新的聊天、选择上下文更大的模型，或在“设置 › 高级 › 上下文”中降低“上下文大小”。在此之前，每一轮工具调用向服务器请求的空间都超过其容量，因此它会平移或拒绝请求，KV 缓存随之丢弃。",
   "advisory.overshoot_title":
     "模型的上下文对 Mokun 的设置来说太小：预计 {prompt} 个 token，服务端只有 {window}",
   "advisory.overshoot_detail_lmstudio":
-    "请在 LM Studio 的模型加载设置中提高上下文长度，或在“设置 › 上下文”中相应降低“最大上下文 token”。换用上下文更大的模型也可以。",
+    "请在 LM Studio 的模型加载设置中提高上下文长度，或在“设置 › 高级 › 上下文”中相应降低“上下文大小”。换用上下文更大的模型也可以。",
   "advisory.overshoot_detail_server":
-    "请选择上下文更大的模型，在“设置 › 上下文”中将“最大上下文 token”降低到实际提供的大小，或提高服务器的上下文大小（llama-server `--ctx-size`）。",
+    "请选择上下文更大的模型，在“设置 › 高级 › 上下文”中将“上下文大小”降低到实际提供的大小，或提高服务器的上下文大小（llama-server `--ctx-size`）。",
   "advisory.underuse_title": "仅使用了服务端 {window} 个上下文 token 中的 {prompt} 个",
   "advisory.underuse_detail":
-    "提高“设置 → 最大上下文 token”可让对话在压缩前持续更久。压缩会丢失信息，因此未使用的窗口就是浪费的余量。",
+    "提高“设置 › 高级 › 上下文”中的“上下文大小”可让对话在压缩前持续更久。压缩会丢失信息，因此未使用的窗口就是浪费的余量。",
   "advisory.spec_title": "{model} 支持推测解码——当前已关闭",
   "advisory.identity_title": "服务器未报告所请求的模型 {model}",
   "advisory.identity_detail":

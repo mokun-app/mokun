@@ -249,7 +249,7 @@ const en = {
   },
   context: {
     assumedNote:
-      "The server did not report its context window, so this size is assumed. Set it under Settings › Context if it is wrong.",
+      "The server did not report its context window, so this size is assumed. Set it under Settings › Advanced › Context if it is wrong.",
     meter: "Context {{used}} / {{max}} tokens ({{pct}}%)",
     meterAssumed: "{{label}} — {{note}}"
   },
@@ -846,7 +846,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     context: {
       assumedNote:
-        "Der Server hat sein Kontextfenster nicht gemeldet, deshalb wird diese Größe angenommen. Stelle sie unter Einstellungen › Kontext ein, falls sie nicht stimmt.",
+        "Der Server hat sein Kontextfenster nicht gemeldet, deshalb wird diese Größe angenommen. Stelle sie unter Einstellungen › Erweitert › Kontext ein, falls sie nicht stimmt.",
       meter: "Kontext {{used}} / {{max}} Tokens ({{pct}} %)",
       meterAssumed: "{{label}} – {{note}}"
     },
@@ -1440,7 +1440,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     context: {
       assumedNote:
-        "El servidor no indicó su ventana de contexto, así que se supone este tamaño. Ajústalo en Ajustes › Contexto si no es correcto.",
+        "El servidor no indicó su ventana de contexto, así que se supone este tamaño. Ajústalo en Ajustes › Avanzado › Contexto si no es correcto.",
       meter: "Contexto {{used}} / {{max}} tokens ({{pct}} %)",
       meterAssumed: "{{label}}. {{note}}"
     },
@@ -2047,7 +2047,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     context: {
       assumedNote:
-        "Le serveur n’a pas indiqué sa fenêtre de contexte, cette taille est donc supposée. Réglez-la dans Paramètres › Contexte si elle est incorrecte.",
+        "Le serveur n’a pas indiqué sa fenêtre de contexte, cette taille est donc supposée. Réglez-la dans Paramètres › Avancé › Contexte si elle est incorrecte.",
       meter: "Contexte {{used}} / {{max}} tokens ({{pct}} %)",
       meterAssumed: "{{label}} — {{note}}"
     },
@@ -2646,7 +2646,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     context: {
       assumedNote:
-        "服务器未报告其上下文窗口，因此此大小为假定值。如有误，请在“设置 › 上下文”中设置。",
+        "服务器未报告其上下文窗口，因此此大小为假定值。如有误，请在“设置 › 高级 › 上下文”中设置。",
       meter: "上下文 {{used}} / {{max}} 个 token（{{pct}}%）",
       meterAssumed: "{{label}}——{{note}}"
     },
@@ -3224,7 +3224,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     context: {
       assumedNote:
-        "サーバがコンテキストウインドウを報告しなかったため、このサイズを想定しています。正しくない場合は「設定 › コンテキスト」で設定してください。",
+        "サーバがコンテキストウインドウを報告しなかったため、このサイズを想定しています。正しくない場合は「設定 › 詳細設定 › コンテキスト」で設定してください。",
       meter: "コンテキスト {{used}} / {{max}} トークン（{{pct}}%）",
       meterAssumed: "{{label}}：{{note}}"
     },

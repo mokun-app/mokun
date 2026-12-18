@@ -7,7 +7,7 @@ public struct ContextUsagePresentation: Equatable, Sendable {
     /// `ASSUMED_CONTEXT_WINDOW_NOTE` carries the same sentence.
     public static var assumedWindowNote: String {
         String(
-            localized: "The server did not report its context window, so this size is assumed. Set it under Settings › Context if it is wrong.",
+            localized: "The server did not report its context window, so this size is assumed. Set it under Settings › Advanced › Context if it is wrong.",
             bundle: .module
         )
     }

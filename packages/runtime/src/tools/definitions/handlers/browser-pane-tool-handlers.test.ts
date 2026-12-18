@@ -455,7 +455,7 @@ describe("developer mode actions", () => {
       const json = await run({ action }, host);
       expect(json.success, action).toBe(false);
       expect(String(json.error)).toMatch(/developer mode is off/i);
-      expect(String(json.error)).toContain("Web Search > Browser Pane > Developer mode");
+      expect(String(json.error)).toContain("Web & browser › Browser pane › Developer mode");
     }
     expect(host.consoleLog).not.toHaveBeenCalled();
   });

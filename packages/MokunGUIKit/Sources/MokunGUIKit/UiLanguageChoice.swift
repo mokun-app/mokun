@@ -1,6 +1,6 @@
 import Foundation
 
-/// The UI language picked in Settings › Appearance. It is the app's own
+/// The UI language picked in Settings › General. It is the app's own
 /// `AppleLanguages` — the same per-app setting macOS writes from System
 /// Settings › Language & Region › Applications — so the bundle resolves it at
 /// the next launch and `UiLocaleHeader` follows without a second owner.

@@ -220,7 +220,7 @@ export interface AppSettings {
   memoryLinks?: string[];
   /**
    * App-wide master switch for the on-device search models (Settings ›
-   * Advanced): EmbeddingGemma for memory recall and the document index, and
+   * Memory & search): EmbeddingGemma for memory recall and the document index, and
    * the Qwen3-Reranker (folder searches by default, every search with
    * `projectRerankerEnabled`). When false, retrieval stays lexical and neither
    * model is ever loaded — useful on 16GB Macs or remote-LLM-only setups.

@@ -19,7 +19,7 @@ export function knowledgeDocumentCacheDir(configDir: string): string {
   return path.join(configDir, "document-cache");
 }
 
-/** The on-device search models run (the master switch in Settings › Advanced, and the knowledge switch). */
+/** The on-device search models run (the master switch in Settings › Memory & search, and the knowledge switch). */
 function onDeviceModelsOn(settings: AppSettings, knowledgeWanted: boolean): boolean {
   return knowledgeWanted && settings.semanticMemoryEnabled !== false;
 }
@@ -44,7 +44,7 @@ export function buildProjectKnowledgeConfig(
   settings: AppSettings,
   options: ProjectKnowledgeConfigOptions = {}
 ): ProjectKnowledgeRetrievalConfig {
-  // One master switch for the on-device search models (Settings › Advanced):
+  // One master switch for the on-device search models (Settings › Memory & search):
   // off means neither EmbeddingGemma nor the reranker is ever loaded, so the
   // project reranker switch has no effect without it.
   const onDeviceModels = onDeviceModelsOn(

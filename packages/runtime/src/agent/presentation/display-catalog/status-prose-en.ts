@@ -189,16 +189,16 @@ export const STATUS_PROSE_EN = {
   "advisory.envelope_title":
     "The model's context is too small for Mokun's settings: {over} tokens over the {window} served ({prompt} + {completion})",
   "advisory.envelope_detail":
-    "Start a new chat, pick a model with a larger context, or lower Max context tokens in Settings › Context. Until then every tool turn asks the server for more room than it has, so it shifts or rejects the request and the KV cache is thrown away.",
+    "Start a new chat, pick a model with a larger context, or lower the context size in Settings › Advanced › Context. Until then every tool turn asks the server for more room than it has, so it shifts or rejects the request and the KV cache is thrown away.",
   "advisory.overshoot_title":
     "The model's context is too small for Mokun's settings: {prompt} tokens planned, {window} served",
   "advisory.overshoot_detail_lmstudio":
-    "Raise the context length in LM Studio's model load settings, or lower Max context tokens in Settings › Context to match. A model with a larger context works too.",
+    "Raise the context length in LM Studio's model load settings, or lower the context size in Settings › Advanced › Context to match. A model with a larger context works too.",
   "advisory.overshoot_detail_server":
-    "Pick a model with a larger context, lower Max context tokens in Settings › Context to what is served, or raise the server's context size (llama-server `--ctx-size`).",
+    "Pick a model with a larger context, lower the context size in Settings › Advanced › Context to what is served, or raise the server's context size (llama-server `--ctx-size`).",
   "advisory.underuse_title": "Only {prompt} of {window} served context tokens are in use",
   "advisory.underuse_detail":
-    "Raising Settings → Max context tokens lets conversations run longer before compaction. Compaction is lossy, so unused window is wasted headroom.",
+    "Raising Settings › Advanced › Context › Context size lets conversations run longer before compaction. Compaction is lossy, so unused window is wasted headroom.",
   "advisory.spec_title": "{model} supports speculative decoding — currently off",
   "advisory.identity_title": "Requested model {model} is not reported by the server",
   "advisory.identity_detail":

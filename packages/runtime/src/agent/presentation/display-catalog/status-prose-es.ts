@@ -192,16 +192,16 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "advisory.envelope_title":
     "El contexto del modelo es demasiado pequeño para los ajustes de Mokun: {over} tokens por encima de los {window} servidos ({prompt} + {completion})",
   "advisory.envelope_detail":
-    "Empieza un chat nuevo, elige un modelo con más contexto o reduce Tokens de contexto máximos en Ajustes › Contexto. Mientras tanto, cada paso de herramienta pide al servidor más espacio del que tiene, así que desplaza o rechaza la solicitud y se descarta la caché KV.",
+    "Empieza un chat nuevo, elige un modelo con más contexto o reduce el tamaño del contexto en Ajustes › Avanzado › Contexto. Mientras tanto, cada paso de herramienta pide al servidor más espacio del que tiene, así que desplaza o rechaza la solicitud y se descarta la caché KV.",
   "advisory.overshoot_title":
     "El contexto del modelo es demasiado pequeño para los ajustes de Mokun: {prompt} tokens previstos, {window} servidos",
   "advisory.overshoot_detail_lmstudio":
-    "Aumenta la longitud de contexto en los ajustes de carga de LM Studio o reduce Tokens de contexto máximos en Ajustes › Contexto para que coincidan. Un modelo con más contexto también sirve.",
+    "Aumenta la longitud de contexto en los ajustes de carga de LM Studio o reduce el tamaño del contexto en Ajustes › Avanzado › Contexto para que coincidan. Un modelo con más contexto también sirve.",
   "advisory.overshoot_detail_server":
-    "Elige un modelo con más contexto, reduce Tokens de contexto máximos en Ajustes › Contexto a lo que se sirve, o aumenta el tamaño de contexto del servidor (llama-server `--ctx-size`).",
+    "Elige un modelo con más contexto, reduce el tamaño del contexto en Ajustes › Avanzado › Contexto a lo que se sirve, o aumenta el tamaño de contexto del servidor (llama-server `--ctx-size`).",
   "advisory.underuse_title": "Solo se usan {prompt} de {window} tokens de contexto servidos",
   "advisory.underuse_detail":
-    "Aumentar Ajustes → Tokens de contexto máximos permite que las conversaciones duren más antes de compactarse. La compactación pierde información, así que la ventana sin usar es margen desperdiciado.",
+    "Aumentar el tamaño del contexto en Ajustes › Avanzado › Contexto permite que las conversaciones duren más antes de compactarse. La compactación pierde información, así que la ventana sin usar es margen desperdiciado.",
   "advisory.spec_title": "{model} admite decodificación especulativa; ahora está desactivada",
   "advisory.identity_title": "El servidor no informa del modelo solicitado {model}",
   "advisory.identity_detail":

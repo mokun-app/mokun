@@ -50,7 +50,7 @@ import { toolCallAborted } from "../../tool-call-context.js";
 import { captureWorkflowStep, runWorkflowAction } from "./browser-pane-workflow-handlers.js";
 
 const DEVELOPER_MODE_OFF =
-  "Browser developer mode is off. The console, network and evaluate actions work only after the user turns on Settings > Web Search > Browser Pane > Developer mode; do not retry until they have.";
+  "Browser developer mode is off. The console, network and evaluate actions work only after the user turns on Settings › Web & browser › Browser pane › Developer mode; do not retry until they have.";
 
 const EVALUATE_RESULT_MAX_CHARS = 8_000;
 
