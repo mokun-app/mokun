@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T12:09:05.055Z",
+  "generatedAt": "2026-12-18T13:29:26.250Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.15.0",
@@ -41,11 +41,6 @@
       "version": "2.11.1",
       "integrity": "sha512-lYuRJFfXgoP8WVE8HYSeoLfDcnSXmjMLmdZS7YvmYHngbcZfiqDOruHrZBqjYizkrNa4ad1yW4WCrPYyb26T3Q==",
       "tier": "A"
-    },
-    "@colbymchenry/codegraph": {
-      "version": "0.9.9",
-      "integrity": "sha512-23Dl9q0RHKVhJRp+Y823GfmQJjcPiRycoKN7TkaI8eJitluRvieoVlclPILqua8znvkAw9KevYziFfK3k74CBQ==",
-      "tier": "B"
     },
     "@excel.js/exceljs": {
       "version": "0.15.0",

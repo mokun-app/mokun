@@ -50,6 +50,16 @@
       "note": "Node's LICENSE also lists the licences of the libraries built into it (V8, OpenSSL, ICU, ...); the official tarball's LICENSE file is the text to ship."
     },
     {
+      "name": "CodeGraph (vendored, packages/codegraph)",
+      "version": "0.9.9",
+      "license": "MIT",
+      "type": "library",
+      "ships": ["mac", "tauri"],
+      "source": "https://github.com/colbymchenry/codegraph",
+      "textFiles": ["repo:packages/codegraph/LICENSE"],
+      "note": "Source of the code index and its MCP server, imported from tag v0.9.9 and changed in this repository (packages/codegraph/UPSTREAM.md)."
+    },
+    {
       "name": "CPython (python-build-standalone)",
       "versionFrom": "python-runtime-pin.json#pythonVersion",
       "pin": "python-runtime-pin.json",

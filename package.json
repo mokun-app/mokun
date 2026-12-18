@@ -25,7 +25,7 @@
     "apps/browser-extension"
   ],
   "scripts": {
-    "build": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc -b",
+    "build": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc -b && npm run copy-assets -w @mokun/codegraph",
     "lint": "eslint packages apps/tauri-gui apps/browser-extension --ext .ts,.tsx",
     "tauri:dev": "npm --prefix apps/tauri-gui run dev",
     "tauri:build": "npm --prefix apps/tauri-gui run build",
@@ -101,7 +101,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@colbymchenry/codegraph": "^0.9.9",
     "clipboardy": "^5.3.1"
   },
   "overrides": {

@@ -66,7 +66,7 @@ function runCodegraph(workspaceRoot: string, args: string[]): Promise<void> {
 /**
  * Called once when a code-mode workspace opens.
  *
- * - No `.codegraph/codegraph.db` yet → `codegraph init` (idempotent) + `codegraph index -q`
+ * - No `.codegraph/codegraph.db` yet → `codegraph init -q`, which also builds the first index
  * - Fully indexed → do nothing at startup; file watcher syncs later changes.
  *
  * Readiness is keyed on the DB file, not the `.codegraph` dir: the write lock
@@ -84,8 +84,7 @@ export async function ensureCodegraphReady(workspaceRoot: string): Promise<void>
       // the lock meanwhile has already built the index.
       await withCodegraphWriteLock(workspaceRoot, async () => {
         if (fs.existsSync(dbFile)) return;
-        await spawnCodegraph(["init", workspaceRoot]);
-        await spawnCodegraph(["index", workspaceRoot, "-q"]);
+        await spawnCodegraph(["init", workspaceRoot, "-q"]);
       });
     }
   } catch (error) {

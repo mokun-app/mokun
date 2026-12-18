@@ -50,11 +50,12 @@ export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096"
 # so removing dist removes both and tsc cannot call itself up to date without outputs.
 # The one non-tsc file in dist (the runtime's hash-anchors.dict) is restored by the
 # runtime build script; the whiteboard / design-preview bundles are generated .ts in src.
-for PKG in core runtime cli; do
+for PKG in core runtime codegraph cli; do
   rm -rf "$ROOT/packages/$PKG/dist"
 done
 npm run build --workspace packages/core    2>/dev/null || npx tsc -p packages/core/tsconfig.json
 npm run build --workspace packages/runtime 2>/dev/null || npx tsc -p packages/runtime/tsconfig.json
+npm run build --workspace packages/codegraph
 npm run build --workspace packages/cli     2>/dev/null || npx tsc -p packages/cli/tsconfig.json
 echo "  Build complete."
 
@@ -165,6 +166,7 @@ node "$ROOT/scripts/resolve-bundle-deps.mjs" \
 mkdir -p "$STAGE/packages"
 cp -r "$ROOT/packages/core"    "$STAGE/packages/core"
 cp -r "$ROOT/packages/runtime" "$STAGE/packages/runtime"
+cp -r "$ROOT/packages/codegraph" "$STAGE/packages/codegraph"
 
 # Prefer a committed staging lockfile when present; otherwise install with exact
 # versions from the monorepo lock (no floating carets) and keep the generated lock.
@@ -286,36 +288,7 @@ else
   echo "  ⚠ playwright package not staged — browser verify will soft-skip until available."
 fi
 
-# ── 8. Write codegraph wrapper script ────────────────────────────────────────
-# Creates a self-contained `codegraph` shim in Resources/. codegraph >=0.9 ships
-# as a thin npm launcher (`npm-shim.js`) plus a per-platform optionalDependency
-# (@colbymchenry/codegraph-<os>-<arch>) that vendors its own Node runtime. The
-# shim runs on ANY node — including our bundled one — and self-locates the
-# platform binary, so the wrapper just needs to point at npm-shim.js.
-CODEGRAPH_WRAPPER="$(dirname "$DEST")/codegraph"
-CODEGRAPH_PKG="$DEST/node_modules/@colbymchenry/codegraph/npm-shim.js"
-if [ -f "$CODEGRAPH_PKG" ]; then
-  if ! ls "$DEST/node_modules/@colbymchenry/"codegraph-*-* >/dev/null 2>&1; then
-    echo "  ✗ No @colbymchenry/codegraph-<platform> package bundled — codegraph will not run on the target Mac."
-    exit 1
-  fi
-  echo "▸ Writing codegraph wrapper..."
-  cat > "$CODEGRAPH_WRAPPER" <<'WRAPPER'
-#!/bin/sh
-# Mokun-bundled codegraph shim — bundled node launches the npm shim, which
-# re-execs the vendored platform runtime.
-RESOURCES_DIR="$(cd "$(dirname "$0")" && pwd)"
-exec "$RESOURCES_DIR/node" \
-  "$RESOURCES_DIR/runtime/node_modules/@colbymchenry/codegraph/npm-shim.js" "$@"
-WRAPPER
-  chmod +x "$CODEGRAPH_WRAPPER"
-  echo "  codegraph wrapper written."
-else
-  echo "  ✗ @colbymchenry/codegraph npm-shim not found in node_modules — bundled MCP entry required."
-  exit 1
-fi
-
-# ── 8b. Write wikipedia-mcp wrapper script ───────────────────────────────────
+# ── 8. Write wikipedia-mcp wrapper script ───────────────────────────────────
 # Bundled MCP server (timjuenemann/wikipedia-mcp). StdioMcpClient puts
 # MOKUN_RESOURCES on PATH, so seeding mcp.json with command "wikipedia-mcp"
 # finds this shim inside the .app.
@@ -337,7 +310,7 @@ else
   exit 1
 fi
 
-# ── 8c. Write context7-mcp wrapper script ────────────────────────────────────
+# ── 8b. Write context7-mcp wrapper script ────────────────────────────────────
 # Bundled Context7 MCP (@upstash/context7-mcp) — code-mode library docs.
 CONTEXT7_WRAPPER="$(dirname "$DEST")/context7-mcp"
 CONTEXT7_ENTRY="$DEST/node_modules/@upstash/context7-mcp/dist/index.js"

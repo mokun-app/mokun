@@ -369,6 +369,9 @@ export function stageBackendBundle({
       cpSync(path.join(root, "packages/runtime"), path.join(stagePackages, "runtime"), {
         recursive: true
       });
+      cpSync(path.join(root, "packages/codegraph"), path.join(stagePackages, "codegraph"), {
+        recursive: true
+      });
       const bundleLock = path.join(root, "scripts/bundle-package-lock.json");
       if (!existsSync(bundleLock)) {
         throw new Error("scripts/bundle-package-lock.json is required for reproducible staging");

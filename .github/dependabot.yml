@@ -79,13 +79,6 @@ updates:
           - "version-update:semver-major"
           - "version-update:semver-minor"
           - "version-update:semver-patch"
-      # CodeGraph 1.x starts a shared background daemon outside the app's process
-      # lifecycle, migrates the project index one way (schema 4 to 17) and changes
-      # the MCP tool surface; moving needs its own integration work.
-      - dependency-name: "@colbymchenry/codegraph"
-        update-types:
-          - "version-update:semver-major"
-          - "version-update:semver-minor"
       # Newer versions cannot load the grammars of tree-sitter-wasms.
       - dependency-name: "web-tree-sitter"
         update-types:

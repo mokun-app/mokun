@@ -3,7 +3,6 @@
   "packages": [
     { "name": "@anthropic-ai/sandbox-runtime", "tier": "A", "notes": "Windows OS shell sandbox (srt-win broker + session ACLs); lazy-imported on win32 only" },
     { "name": "@cantoo/pdf-lib", "tier": "A", "notes": "untrusted PDF parsing/writing for edit_document PDF ops outside macOS" },
-    { "name": "@colbymchenry/codegraph", "tier": "B", "notes": "vendored Node MCP runtime" },
     { "name": "@excel.js/exceljs", "tier": "A", "notes": "xlsx parsing/rendering (maintained exceljs fork, replaces exceljs@4)" },
     { "name": "@ghostery/adblocker-playwright", "tier": "A", "notes": "browser pane ad blocking: parses downloaded EasyList/uBO filter lists, filters every pane request" },
     { "name": "@huggingface/jinja", "tier": "A", "notes": "chat-template thinking probe" },

@@ -44,7 +44,6 @@ const runtimePkg = JSON.parse(readFileSync(runtimePkgPath, "utf8"));
 const stagePkg = JSON.parse(readFileSync(stagePkgPath, "utf8"));
 
 const hoistNames = [
-  "@colbymchenry/codegraph",
   "web-tree-sitter",
   "tree-sitter-wasms",
   "@excel.js/exceljs",
@@ -78,6 +77,7 @@ stagePkg.dependencies = {
   ...pinnedDeps,
   "@mokun/core": "file:packages/core",
   "@mokun/runtime": "file:packages/runtime",
+  "@mokun/codegraph": "file:packages/codegraph",
   ...hoist
 };
 
@@ -85,7 +85,6 @@ const { overrides, allowScripts } = readBundleInstallPolicy(root);
 if (Object.keys(overrides).length > 0) stagePkg.overrides = overrides;
 if (Object.keys(allowScripts).length > 0) stagePkg.allowScripts = allowScripts;
 
-delete (stagePkg.optionalDependencies ?? {})["@colbymchenry/codegraph"];
 delete (stagePkg.optionalDependencies ?? {}).exceljs;
 delete (stagePkg.optionalDependencies ?? {})["@excel.js/exceljs"];
 delete (stagePkg.optionalDependencies ?? {}).officeparser;

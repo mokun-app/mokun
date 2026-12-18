@@ -175,6 +175,11 @@ function regenerateBundleLock(refresh = []) {
     mkdirSync(path.join(stage, "packages"), { recursive: true });
     run("cp", ["-r", path.join(root, "packages/core"), path.join(stage, "packages/core")]);
     run("cp", ["-r", path.join(root, "packages/runtime"), path.join(stage, "packages/runtime")]);
+    run("cp", [
+      "-r",
+      path.join(root, "packages/codegraph"),
+      path.join(stage, "packages/codegraph")
+    ]);
     // Seed with the committed lock so npm keeps every existing resolution and
     // only resolves what the manifests added — a fresh resolve would silently
     // float `^` ranges past the versions the monorepo tested. The workspace

@@ -138,6 +138,44 @@
       ]
     },
     {
+      "type": "library",
+      "bom-ref": "mokun:asset/CodeGraph (vendored, packages/codegraph)@0.9.9",
+      "name": "CodeGraph (vendored, packages/codegraph)",
+      "version": "0.9.9",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/colbymchenry/codegraph"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "asset"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        },
+        {
+          "name": "mokun:note",
+          "value": "Source of the code index and its MCP server, imported from tag v0.9.9 and changed in this repository (packages/codegraph/UPSTREAM.md)."
+        }
+      ]
+    },
+    {
       "type": "application",
       "bom-ref": "mokun:asset/CPython (python-build-standalone)@3.13.15",
       "name": "CPython (python-build-standalone)",
@@ -24999,209 +25037,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40colbymchenry/codegraph@0.9.9",
-      "name": "@colbymchenry/codegraph",
-      "version": "0.9.9",
-      "scope": "required",
-      "purl": "pkg:npm/%40colbymchenry/codegraph@0.9.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40colbymchenry/codegraph-darwin-arm64@0.9.9",
-      "name": "@colbymchenry/codegraph-darwin-arm64",
-      "version": "0.9.9",
-      "scope": "optional",
-      "purl": "pkg:npm/%40colbymchenry/codegraph-darwin-arm64@0.9.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40colbymchenry/codegraph-darwin-x64@0.9.9",
-      "name": "@colbymchenry/codegraph-darwin-x64",
-      "version": "0.9.9",
-      "scope": "optional",
-      "purl": "pkg:npm/%40colbymchenry/codegraph-darwin-x64@0.9.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40colbymchenry/codegraph-linux-arm64@0.9.9",
-      "name": "@colbymchenry/codegraph-linux-arm64",
-      "version": "0.9.9",
-      "scope": "optional",
-      "purl": "pkg:npm/%40colbymchenry/codegraph-linux-arm64@0.9.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40colbymchenry/codegraph-linux-x64@0.9.9",
-      "name": "@colbymchenry/codegraph-linux-x64",
-      "version": "0.9.9",
-      "scope": "optional",
-      "purl": "pkg:npm/%40colbymchenry/codegraph-linux-x64@0.9.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40colbymchenry/codegraph-win32-arm64@0.9.9",
-      "name": "@colbymchenry/codegraph-win32-arm64",
-      "version": "0.9.9",
-      "scope": "optional",
-      "purl": "pkg:npm/%40colbymchenry/codegraph-win32-arm64@0.9.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40colbymchenry/codegraph-win32-x64@0.9.9",
-      "name": "@colbymchenry/codegraph-win32-x64",
-      "version": "0.9.9",
-      "scope": "optional",
-      "purl": "pkg:npm/%40colbymchenry/codegraph-win32-x64@0.9.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40emnapi/runtime@1.11.3",
       "name": "@emnapi/runtime",
       "version": "1.11.3",
@@ -32699,6 +32534,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/chokidar@4.0.3",
+      "name": "chokidar",
+      "version": "4.0.3",
+      "scope": "required",
+      "purl": "pkg:npm/chokidar@4.0.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/clipboard-image@0.1.0",
       "name": "clipboard-image",
       "version": "0.1.0",
@@ -38406,6 +38270,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/jsonc-parser@3.3.1",
+      "name": "jsonc-parser",
+      "version": "3.3.1",
+      "scope": "required",
+      "purl": "pkg:npm/jsonc-parser@3.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/jsonrepair@3.15.0",
       "name": "jsonrepair",
       "version": "3.15.0",
@@ -42494,6 +42387,35 @@
       "version": "2.3.8",
       "scope": "required",
       "purl": "pkg:npm/readable-stream@2.3.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/readdirp@4.1.2",
+      "name": "readdirp",
+      "version": "4.1.2",
+      "scope": "required",
+      "purl": "pkg:npm/readdirp@4.1.2",
       "licenses": [
         {
           "license": {

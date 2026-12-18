@@ -54,15 +54,14 @@
     "svelte": "5.60.2",
     "tailwindcss": "4.3.5",
     "tldts": "7.6.7",
-    "tree-sitter-wasms": "^0.1.13",
+    "tree-sitter-wasms": "0.1.13",
     "turndown": "7.2.5",
     "undici": "8.14.1",
     "vue": "3.5.47",
-    "web-tree-sitter": "^0.25.10",
+    "web-tree-sitter": "0.25.10",
     "ws": "8.23.2"
   },
   "optionalDependencies": {
-    "@colbymchenry/codegraph": "^0.9.9",
     "@excel.js/exceljs": "0.15.0",
     "@sourcegraph/scip-typescript": "^0.6.2",
     "@upstash/context7-mcp": "4.9.9",

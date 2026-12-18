@@ -248,7 +248,7 @@ describe("ensureCodegraphReady", () => {
 
   it("initializes and indexes a project without a DB behind one lock", async () => {
     await ensureCodegraphReady(workspace);
-    expect(spawned.calls.map((args) => args[0])).toEqual(["init", "index"]);
+    expect(spawned.calls.map((args) => args[0])).toEqual(["init"]);
   });
 
   it("skips the build when another runtime finished it while we waited", async () => {

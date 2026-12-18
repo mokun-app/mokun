@@ -9,6 +9,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "dependencies": {
+    "@mokun/codegraph": "1.1.1",
     "@mokun/core": "1.1.1",
     "@mokun/runtime": "1.1.1"
   },
