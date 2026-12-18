@@ -32,17 +32,14 @@ export {
 export type { SkillInstallResult, SkillDeleteResult } from "./skill-installer.js";
 export { exportSkillPackage } from "./skill-exporter.js";
 export type { SkillExportResult } from "./skill-exporter.js";
-export {
-  searchSmitherySkills,
-  getSmitherySkill,
-  RegistryAuthRequiredError
-} from "./registry/smithery-client.js";
+export { searchRegistrySkills, getRegistrySkillDetail } from "./registry/skills-sh-client.js";
 export { installSkillFromRegistry } from "./registry/registry-installer.js";
 export { reviewSkillPackage } from "./registry/skill-install-review.js";
 export { parseGitHubRepoSource } from "./registry/github-repo-fetch.js";
 export type {
   RegistrySkillSummary,
   RegistrySkillDetail,
+  RegistrySkillAudit,
   RegistrySearchResult,
   RegistryInstallResult,
   SkillInstallReview,

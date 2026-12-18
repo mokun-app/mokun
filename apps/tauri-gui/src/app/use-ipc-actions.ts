@@ -22,7 +22,9 @@ import { readMcpConnector, readMcpServer, type McpActions } from "../features/mc
 import { readMcpProbeSummary } from "../features/mcp/mcp-model.js";
 import {
   readRegistrySearchResult,
+  readRegistrySkillDetail,
   type RegistryInstallResult,
+  type RegistrySkillDetail,
   type RegistrySkillSummary,
   type SkillInstallReviewFinding
 } from "../features/skills/SkillRegistryBrowse.js";
@@ -39,12 +41,7 @@ export interface UtilityActions {
     /** Claude plugins from a GitHub URL (`previewClaudePlugin` … `uninstallMokunPlugin`). */
     pluginCall: (method: string, params?: unknown) => Promise<unknown>;
     registry: {
-      search: (params: {
-        query?: string;
-        category?: string;
-        page?: number;
-        pageSize?: number;
-      }) => Promise<{
+      search: (params: { query?: string; page?: number }) => Promise<{
         skills: RegistrySkillSummary[];
         pagination: {
           currentPage: number;
@@ -53,9 +50,10 @@ export interface UtilityActions {
           totalCount: number;
         };
       }>;
-      getDetail: (params: { namespace: string; slug: string }) => Promise<{
-        servers: string[];
-      } | null>;
+      getDetail: (params: {
+        namespace: string;
+        slug: string;
+      }) => Promise<RegistrySkillDetail | null>;
       install: (params: {
         namespace: string;
         slug: string;
@@ -114,12 +112,7 @@ export function useIpcActions(chatStore: RuntimePort): UtilityActions {
         return outcome.result;
       },
       registry: {
-        search: async (params: {
-          query?: string;
-          category?: string;
-          page?: number;
-          pageSize?: number;
-        }) => {
+        search: async (params: { query?: string; page?: number }) => {
           const outcome = await chatStore.executeRaw("searchSkillRegistry", params);
           if (outcome.kind !== "ok" || !isRecord(outcome.result)) {
             throw new Error(outcomeFailureMessage(outcome, uiText("app.errors.search")));
@@ -129,13 +122,7 @@ export function useIpcActions(chatStore: RuntimePort): UtilityActions {
         getDetail: async ({ namespace, slug }: { namespace: string; slug: string }) => {
           const outcome = await chatStore.executeRaw("getRegistrySkill", { namespace, slug });
           if (outcome.kind !== "ok" || !isRecord(outcome.result)) return null;
-          const skill = outcome.result.skill;
-          if (!isRecord(skill)) return null;
-          return {
-            servers: Array.isArray(skill.servers)
-              ? skill.servers.filter((entry): entry is string => typeof entry === "string")
-              : []
-          };
+          return readRegistrySkillDetail(outcome.result.skill);
         },
         install: async ({
           namespace,

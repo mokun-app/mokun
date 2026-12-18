@@ -230,16 +230,10 @@ extension MokunAPIService {
         return try IpcJSON.decode(raw, decoder: decoder) as SkillExportResult
     }
 
-    func searchSkillRegistry(
-        query: String = "",
-        category: String? = nil,
-        page: Int = 1,
-        pageSize: Int = 20
-    ) async throws -> RegistrySearchResult {
-        var params: [String: Any] = ["page": page, "pageSize": pageSize]
+    func searchSkillRegistry(query: String = "", page: Int = 1) async throws -> RegistrySearchResult {
+        var params: [String: Any] = ["page": page]
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { params["query"] = trimmed }
-        if let category, !category.isEmpty { params["category"] = category }
         guard let result = try await performActionRaw(method: "searchSkillRegistry", params: params) as? [String: Any] else {
             throw APIError.decodingError
         }

@@ -29,12 +29,7 @@ export interface IpcExtensionDeps {
     params: WithProjectRoot<{ id: string; destinationPath?: string }>
   ) => Promise<SkillExportResult>;
   deleteSkill?: ProjectWorkspaceOp<[id: string], { success: boolean; error?: string }>;
-  searchSkillRegistry?: (params: {
-    query?: string;
-    category?: string;
-    page?: number;
-    pageSize?: number;
-  }) => Promise<unknown>;
+  searchSkillRegistry?: (params: { query?: string; page?: number }) => Promise<unknown>;
   getRegistrySkill?: (params: { namespace: string; slug: string }) => Promise<unknown>;
   installFromRegistry?: (
     params: WithProjectRoot<{

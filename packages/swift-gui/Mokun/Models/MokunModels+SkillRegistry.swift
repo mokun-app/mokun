@@ -108,43 +108,30 @@ struct SkillExportResult: Codable {
     let error: String?
 }
 
+/// One skill of the skills.sh directory: `namespace` is its source, `slug` its id there.
 struct RegistrySkillSummary: Codable, Identifiable {
     let provider: String
     let id: String
     let namespace: String
     let slug: String
-    let qualifiedName: String
     let displayName: String
-    let description: String
-    let categories: [String]
-    let servers: [String]
+    let installs: Int?
     let gitUrl: String?
-    let verified: Bool
-    let externalStars: Int?
-    let totalActivations: Int?
-    let qualityScore: Double?
     let webUrl: String
 }
 
-struct RegistrySkillDetail: Codable {
+/// One outside scanner's verdict on a registry skill (`pass`, `warn` or `fail`).
+struct RegistrySkillAudit: Codable, Hashable {
     let provider: String
-    let id: String
+    let status: String
+    let summary: String
+}
+
+struct RegistrySkillDetail: Codable {
     let namespace: String
     let slug: String
-    let qualifiedName: String
-    let displayName: String
-    let description: String
-    let categories: [String]
-    let servers: [String]
-    let gitUrl: String?
-    let verified: Bool
-    let externalStars: Int?
-    let totalActivations: Int?
-    let qualityScore: Double?
-    let webUrl: String
-    let prompt: String?
-    let uniqueUsers: Int?
-    let createdAt: String
+    let description: String?
+    let audits: [RegistrySkillAudit]
 }
 
 struct RegistrySearchResult: Codable {

@@ -1,5 +1,5 @@
 // SkillRegistryBrowseView.swift
-// Browse and install skills from the Smithery registry.
+// Browse and install skills from the skills.sh directory.
 
 import SwiftUI
 
@@ -17,22 +17,12 @@ struct SkillRegistryBrowseView: View {
     @State private var loadGeneration = 0
     @State private var loadError: String?
     @State private var selectedSkill: RegistrySkillSummary?
-
-    /// Registry query values with their display names.
-    private let categories: [(id: String, title: String)] = [
-        ("Coding", String(localized: "Coding", comment: "Skill registry category")),
-        ("Design", String(localized: "Design", comment: "Skill registry category")),
-        ("Data", String(localized: "Data", comment: "Skill registry category")),
-        ("Web", String(localized: "Web", comment: "Skill registry category"))
-    ]
-    @State private var selectedCategory: String?
     @State private var searchDebounce: Task<Void, Never>?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             registryHeader
             searchBar
-            categoryChips
             content
         }
         .mokunSheet(item: $selectedSkill) { skill in
@@ -74,10 +64,10 @@ struct SkillRegistryBrowseView: View {
         HStack(alignment: .center, spacing: 12) {
             MokunIconTile(systemImage: "storefront")
             VStack(alignment: .leading, spacing: 2) {
-                Text("Smithery skill registry")
+                Text("skills.sh skill registry")
                     .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
                     .foregroundStyle(MokunTheme.ink)
-                Text("Discover community skills from smithery.ai. An installed skill is available at once, so review it first.")
+                Text("Discover community skills from skills.sh. An installed skill is available at once, so review it first.")
                     .font(MokunType.chrome(MokunType.body))
                     .foregroundStyle(MokunTheme.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -108,19 +98,6 @@ struct SkillRegistryBrowseView: View {
         }
     }
 
-    /// Category filter: the pill cluster, "All" = no category.
-    private var categoryChips: some View {
-        MokunSegmentedControl(
-            segments: [MokunSegmentedControl<String>.Segment(value: "", title: LocalizedStringResource("All", comment: "Filter: all categories"), help: "All categories")]
-                + categories.map { .init(value: $0.id, title: .verbatim($0.title), help: "\($0.title) skills") },
-            selection: selectedCategory ?? "",
-            onSelect: { value in
-                selectedCategory = value.isEmpty ? nil : value
-                Task { await load(page: 1) }
-            }
-        )
-    }
-
     @ViewBuilder
     private var content: some View {
         if isLoading && skills.isEmpty {
@@ -136,7 +113,7 @@ struct SkillRegistryBrowseView: View {
             MokunEmptyState(
                 systemImage: "magnifyingglass",
                 title: "No skills found",
-                text: "Try a different search term or category."
+                text: "Try a different search term."
             )
             .padding(.top, 24)
         } else {
@@ -182,11 +159,7 @@ struct SkillRegistryBrowseView: View {
         isLoading = true
         loadError = nil
         do {
-            let result = try await apiService.searchSkillRegistry(
-                query: searchText,
-                category: selectedCategory,
-                page: page
-            )
+            let result = try await apiService.searchSkillRegistry(query: searchText, page: page)
             guard mine == loadGeneration else { return }
             skills = result.skills
             pagination = result.pagination
@@ -210,26 +183,12 @@ private struct RegistrySkillCard: View {
                 MokunIconTile(systemImage: MokunSymbol.skill)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Text(skill.displayName)
-                            .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
-                            .foregroundStyle(MokunTheme.ink)
-                        if skill.verified {
-                            MokunSymbolImage(name: "checkmark.seal.fill", pointSize: MokunIconSize.inline, weight: .semibold)
-                                .foregroundStyle(MokunTheme.accent)
-                                .accessibilityLabel("Verified")
-                        }
-                    }
-                    Text(skill.description)
-                        .font(MokunType.chrome(MokunType.body))
-                        .foregroundStyle(MokunTheme.inkSecondary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
+                    Text(skill.displayName)
+                        .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
+                        .foregroundStyle(MokunTheme.ink)
                     HStack(spacing: 10) {
-                        Text(skill.qualifiedName)
-                        if let stars = skill.externalStars, stars > 0 {
-                            Label("\(stars)", systemImage: "star.fill")
-                        }
+                        Text(skill.namespace)
+                        RegistryInstallCount(installs: skill.installs)
                     }
                     .font(MokunType.chrome(MokunType.body))
                     .foregroundStyle(MokunTheme.inkMuted)
@@ -255,5 +214,22 @@ private struct RegistrySkillCard: View {
         .buttonStyle(.mokunFocusablePlain)
         .onHover { isHovered = $0 }
         .animation(MokunMotion.quick, value: isHovered)
+    }
+}
+
+/// How often the skills.sh CLI installed a skill; nothing when skills.sh counts none.
+struct RegistryInstallCount: View {
+    let installs: Int?
+
+    var body: some View {
+        if let installs, installs > 0 {
+            Label {
+                Text(installs, format: .number)
+            } icon: {
+                MokunSymbolImage(name: "arrow.down.circle", pointSize: MokunIconSize.inline)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("\(installs) installs"))
+        }
     }
 }

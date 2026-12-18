@@ -169,27 +169,20 @@ async function composerCommands(deps: IpcServerDeps): Promise<ComposerCommandHin
   return commands;
 }
 
-/** The Smithery registry: search, lookup and install of community skills. */
+/** The skills.sh registry: search, lookup and install of community skills. */
 async function handleRegistry(
   deps: IpcServerDeps,
   method: string,
   params: unknown
 ): Promise<unknown> {
   if (method === "searchSkillRegistry") {
-    const { query, category, page, pageSize } = (params ?? {}) as {
-      query?: string;
-      category?: string;
-      page?: number;
-      pageSize?: number;
-    };
+    const { query, page } = (params ?? {}) as { query?: string; page?: number };
     if (!deps.searchSkillRegistry) {
       throw new Error("Skill registry search is not available in this runtime");
     }
     return deps.searchSkillRegistry({
       ...(query !== undefined ? { query } : {}),
-      ...(category !== undefined ? { category } : {}),
-      ...(page !== undefined ? { page } : {}),
-      ...(pageSize !== undefined ? { pageSize } : {})
+      ...(page !== undefined ? { page } : {})
     });
   }
   const { namespace, slug, scope, acknowledgedRisks, workspaceRoot } = (params ?? {}) as {

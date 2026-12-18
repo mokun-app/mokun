@@ -29,7 +29,7 @@ function registryActions(overrides: Partial<RegistryActions> = {}): RegistryActi
       skills: [],
       pagination: { currentPage: 1, pageSize: 20, totalPages: 1, totalCount: 0 }
     }),
-    getDetail: async () => ({ servers: [] }),
+    getDetail: async () => ({ description: null, audits: [] }),
     install: async () => ({ success: true, skillId: "installed-skill" }),
     ...overrides
   };
@@ -96,19 +96,13 @@ describe("SkillsView", () => {
     const search = vi.fn(async () => ({
       skills: [
         {
-          id: "reg-1",
-          namespace: "acme",
+          id: "acme/agent-kit/helper",
+          namespace: "acme/agent-kit",
           slug: "helper",
-          qualifiedName: "acme/helper",
           displayName: "Helper",
-          description: "Does things",
-          categories: ["Coding"],
-          servers: [],
-          gitUrl: "https://github.com/acme/helper",
-          verified: true,
-          externalStars: 5,
-          totalActivations: null,
-          webUrl: "https://smithery.ai/skills/acme/helper"
+          installs: 1200,
+          gitUrl: "https://github.com/acme/agent-kit",
+          webUrl: "https://skills.sh/acme/agent-kit/helper"
         }
       ],
       pagination: { currentPage: 1, pageSize: 20, totalPages: 1, totalCount: 1 }
@@ -120,26 +114,29 @@ describe("SkillsView", () => {
     fireEvent.click(screen.getByRole("button", { name: "Browse" }));
     expect(await screen.findByText("Helper")).toBeDefined();
     expect(screen.getByText("1 skill")).toBeDefined();
+    expect(screen.getByText("acme/agent-kit")).toBeDefined();
+    expect(screen.getByLabelText("1200 installs")).toBeDefined();
   });
 
   it("installs a registry skill after the security acknowledgement", async () => {
     const install = vi.fn(async () => ({ success: true, skillId: "reg-1" }));
+    const getDetail = vi.fn(async () => ({
+      description: "Draws tidy charts.",
+      audits: [
+        { provider: "Scanner One", status: "pass" as const, summary: "" },
+        { provider: "Scanner Two", status: "fail" as const, summary: "Flagged a download" }
+      ]
+    }));
     const search = vi.fn(async () => ({
       skills: [
         {
-          id: "reg-1",
-          namespace: "acme",
+          id: "acme/agent-kit/helper",
+          namespace: "acme/agent-kit",
           slug: "helper",
-          qualifiedName: "acme/helper",
           displayName: "Helper",
-          description: "Does things",
-          categories: [],
-          servers: [],
-          gitUrl: "https://github.com/acme/helper",
-          verified: false,
-          externalStars: null,
-          totalActivations: null,
-          webUrl: "https://smithery.ai/skills/acme/helper"
+          installs: 1200,
+          gitUrl: "https://github.com/acme/agent-kit",
+          webUrl: "https://skills.sh/acme/agent-kit/helper"
         }
       ],
       pagination: { currentPage: 1, pageSize: 20, totalPages: 1, totalCount: 1 }
@@ -148,19 +145,23 @@ describe("SkillsView", () => {
       <SkillsView
         mode="light"
         actions={actions()}
-        registryActions={registryActions({ search, install })}
+        registryActions={registryActions({ search, install, getDetail })}
       />
     );
     await screen.findByText("Review");
     fireEvent.click(screen.getByRole("button", { name: "Browse" }));
     fireEvent.click(await screen.findByText("Helper"));
+    expect(await screen.findByText("Draws tidy charts.")).toBeDefined();
+    expect(screen.getByText("Scanner Two")).toBeDefined();
+    expect(screen.getByText("Failed")).toBeDefined();
+    expect(screen.getByText("Flagged a download")).toBeDefined();
     fireEvent.click(await screen.findByLabelText("Install skill"));
     const ack = await screen.findByLabelText("I understand and will review the skill contents");
     fireEvent.click(ack);
     fireEvent.click(screen.getByLabelText("Confirm install skill"));
     await waitFor(() =>
       expect(install).toHaveBeenCalledWith({
-        namespace: "acme",
+        namespace: "acme/agent-kit",
         slug: "helper",
         scope: "global",
         acknowledgedRisks: true

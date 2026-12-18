@@ -10,12 +10,7 @@ export const EXTENSIONS_PARAM_SHAPES: ParamShapes<IpcExtensionMethods> = {
   readSkillFile: { id: "id", relativePath: "id", "workspaceRoot?": "string" },
   exportSkill: { id: "id", "destinationPath?": "id", "workspaceRoot?": "string" },
   deleteSkill: { id: "id", "workspaceRoot?": "string" },
-  searchSkillRegistry: {
-    "query?": "string",
-    "category?": "string",
-    "page?": "number",
-    "pageSize?": "number"
-  },
+  searchSkillRegistry: { "query?": "string", "page?": "number" },
   getRegistrySkill: { namespace: "string", slug: "string" },
   installFromRegistry: {
     namespace: "id",

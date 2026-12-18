@@ -35,6 +35,152 @@
         }
       }
     },
+    "%lld installs" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld install"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld installs"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Installation"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Installationen"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instalación"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de instalaciones"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instalaciones"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld installation"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld d’installations"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld installations"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 回のインストール"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 次安装"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Browse the skills.sh skill registry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skills.sh-Skill-Verzeichnis durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorar el registro de skills de skills.sh"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcourir le registre de skills skills.sh"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skills.sh スキルレジストリをブラウズ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浏览 skills.sh 技能库"
+          }
+        }
+      }
+    },
     "Check for updates automatically" : {
       "localizations" : {
         "de" : {
@@ -133,6 +279,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出诊断信息失败：%@"
+          }
+        }
+      }
+    },
+    "Discover community skills from skills.sh. An installed skill is available at once, so review it first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entdecke Community-Skills von skills.sh. Ein installierter Skill steht sofort bereit, prüfe ihn also vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descubre skills de la comunidad en skills.sh. Un skill instalado está disponible de inmediato, así que revísalo antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvrez des skills de la communauté sur skills.sh. Un skill installé est disponible immédiatement, pensez donc à l’examiner avant."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skills.sh でコミュニティのスキルを探せます。インストールしたスキルはすぐに使えるので、先に確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 skills.sh 发现社区技能。已安装的技能会立即可用，请先审核。"
           }
         }
       }
@@ -239,6 +419,40 @@
         }
       }
     },
+    "Open on skills.sh" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf skills.sh öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en skills.sh"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir sur skills.sh"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skills.sh で開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 skills.sh 上打开"
+          }
+        }
+      }
+    },
     "Report a Problem…" : {
       "localizations" : {
         "de" : {
@@ -307,6 +521,108 @@
         }
       }
     },
+    "Security audits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherheitsprüfungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auditorías de seguridad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audits de sécurité"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セキュリティ監査"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安全审计"
+          }
+        }
+      }
+    },
+    "skills.sh skill registry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skills.sh-Skill-Verzeichnis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro de skills de skills.sh"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registre de skills skills.sh"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skills.sh スキルレジストリ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skills.sh 技能库"
+          }
+        }
+      }
+    },
+    "Try a different search term." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche einen anderen Suchbegriff."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba con otro término de búsqueda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez un autre terme de recherche."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の検索語をお試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请尝试其他搜索词。"
+          }
+        }
+      }
+    },
     "Updates" : {
       "localizations" : {
         "de" : {
@@ -371,6 +687,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用此 Mac 上已安装的 LibreOffice。"
+          }
+        }
+      }
+    },
+    "Warning" : {
+      "comment" : "Verdict of a security audit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warnung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advertencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avertissement"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警告"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警告"
           }
         }
       }
@@ -19938,7 +20289,7 @@
       }
     },
     "All" : {
-      "comment" : "Filter: all categories\nFilter: all memory categories",
+      "comment" : "Filter: all memory categories",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28548,40 +28899,6 @@
         }
       }
     },
-    "Browse the Smithery skill registry" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smithery-Skill-Verzeichnis durchsuchen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explorar el registro de skills de Smithery"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parcourir le registre de skills Smithery"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smithery スキルレジストリをブラウズ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "浏览 Smithery 技能库"
-          }
-        }
-      }
-    },
     "Browser" : {
       "comment" : "Companion pane beside the chat",
       "localizations" : {
@@ -35188,41 +35505,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已退出 CodeGraph"
-          }
-        }
-      }
-    },
-    "Coding" : {
-      "comment" : "Skill registry category",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programmierung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programmation"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コーディング"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "编程"
           }
         }
       }
@@ -48649,7 +48931,6 @@
       }
     },
     "Data" : {
-      "comment" : "Skill registry category",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -51297,7 +51578,7 @@
       }
     },
     "Design" : {
-      "comment" : "Skill registry category\nWorkspace mode name",
+      "comment" : "Workspace mode name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -53435,40 +53716,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已断开：%@"
-          }
-        }
-      }
-    },
-    "Discover community skills from smithery.ai. Installed skills stay disabled until you review and enable them." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entdecke Community-Skills von smithery.ai. Installierte Skills bleiben deaktiviert, bis du sie prüfst und aktivierst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descubre skills de la comunidad en smithery.ai. Los skills instalados siguen desactivados hasta que los revises y los actives."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Découvrez des skills de la communauté sur smithery.ai. Les skills installés restent désactivés jusqu’à ce que vous les examiniez et les activiez."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "smithery.ai でコミュニティのスキルを探せます。インストールしたスキルは、確認して有効にするまで無効のままです。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从 smithery.ai 发现社区技能。已安装的技能在你审核并启用之前保持停用。"
           }
         }
       }
@@ -59545,7 +59792,7 @@
       }
     },
     "Failed" : {
-      "comment" : "Background task status",
+      "comment" : "Background task status\nVerdict of a security audit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -96628,40 +96875,6 @@
         }
       }
     },
-    "Open on Smithery" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf Smithery öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir en Smithery"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir sur Smithery"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smithery で開く"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Smithery 上打开"
-          }
-        }
-      }
-    },
     "Open one good project and this area will become your cozy little launch shelf." : {
       "localizations" : {
         "de" : {
@@ -99407,7 +99620,7 @@
       }
     },
     "Passed" : {
-      "comment" : "Accessibility label of a passed check in a tool result",
+      "comment" : "Accessibility label of a passed check in a tool result\nVerdict of a security audit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -126425,40 +126638,6 @@
         }
       }
     },
-    "Smithery skill registry" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smithery-Skill-Verzeichnis"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registro de skills de Smithery"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registre de skills Smithery"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smithery スキルレジストリ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smithery 技能库"
-          }
-        }
-      }
-    },
     "Smooth" : {
       "localizations" : {
         "de" : {
@@ -130779,40 +130958,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "主题"
-          }
-        }
-      }
-    },
-    "Suggested connectors" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfohlene Connector"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conectores sugeridos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connecteurs MCP suggérés"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推奨 コネクタ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推荐的 连接器"
           }
         }
       }
@@ -146326,40 +146471,6 @@
         }
       }
     },
-    "Try a different search term or category." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versuche einen anderen Suchbegriff oder eine andere Kategorie."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prueba con otro término de búsqueda u otra categoría."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essayez un autre terme de recherche ou une autre catégorie."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別の検索語またはカテゴリをお試しください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请尝试其他搜索词或类别。"
-          }
-        }
-      }
-    },
     "Try again" : {
       "localizations" : {
         "de" : {
@@ -149781,40 +149892,6 @@
         }
       }
     },
-    "Verified" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verifiziert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verificado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifié"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "検証済み"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已验证"
-          }
-        }
-      }
-    },
     "Verify" : {
       "localizations" : {
         "de" : {
@@ -150974,7 +151051,6 @@
       }
     },
     "Web" : {
-      "comment" : "Skill registry category",
       "localizations" : {
         "de" : {
           "stringUnit" : {

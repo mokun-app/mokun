@@ -1,27 +1,32 @@
-export type SkillRegistryProvider = "smithery";
+export type SkillRegistryProvider = "skills.sh";
 
+/** One skill of the skills.sh directory: `namespace` is its source, `slug` its skill id there. */
 export interface RegistrySkillSummary {
   provider: SkillRegistryProvider;
   id: string;
+  /** The source the skill lives in: a GitHub `owner/repo`, or a domain for a well-known source. */
   namespace: string;
   slug: string;
-  qualifiedName: string;
   displayName: string;
-  description: string;
-  categories: string[];
-  servers: string[];
+  installs: number | null;
+  /** The public GitHub repository an install clones; null when the source is not on GitHub. */
   gitUrl: string | null;
-  verified: boolean;
-  externalStars: number | null;
-  totalActivations: number | null;
-  qualityScore: number | null;
   webUrl: string;
 }
 
-export interface RegistrySkillDetail extends RegistrySkillSummary {
-  prompt: string | null;
-  uniqueUsers: number | null;
-  createdAt: string;
+/** One outside scanner's verdict on a skill, as skills.sh reports it. */
+export interface RegistrySkillAudit {
+  provider: string;
+  status: "pass" | "warn" | "fail";
+  summary: string;
+}
+
+export interface RegistrySkillDetail {
+  namespace: string;
+  slug: string;
+  /** The `description` of the skill's SKILL.md; null when skills.sh holds no copy of it. */
+  description: string | null;
+  audits: RegistrySkillAudit[];
 }
 
 export interface RegistrySearchResult {

@@ -1082,7 +1082,7 @@ describe("design-token hygiene", () => {
         chat/FollowUpChips chat/PlanApprovalCard design/DesignChoiceChip
         mcp/McpServerRows memory/MemoryFilterBar memory/MemoryViewRows 
         shell/InstructionChip shell/ShellModal shell/SurfaceModeSwitcher
-        skills/SkillDetailView skills/SkillRegistryBrowse skills/SkillsView
+        skills/SkillDetailView skills/SkillsView
         welcome/WelcomeRecentSpaceRow welcome/WelcomeSpaceCard`
         .split(/\s+/)
         .map((row) => `features/${row}.tsx`)

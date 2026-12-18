@@ -4,11 +4,11 @@ import {
   exportSkillPackage,
   getMokunGlobalSkillsInstallDir,
   getProjectSkillsInstallDir,
-  getSmitherySkill,
+  getRegistrySkillDetail,
   installSkillFromRegistry,
   installSkillPackage,
   readSkillFileContent,
-  searchSmitherySkills,
+  searchRegistrySkills,
   type IpcServerDeps
 } from "@mokun/runtime";
 import { switchesOf, type SwitchScope } from "./app-switches.js";
@@ -102,7 +102,7 @@ function getSkillDetail(ctx: GuiRuntimeContext, id: string, requested: string | 
   };
 }
 
-/** Skill listing, install / delete / export, and the Smithery registry. */
+/** Skill listing, install / delete / export, and the skills.sh registry. */
 export function skillIpcDeps(
   ctx: GuiRuntimeContext
 ): Required<
@@ -162,14 +162,12 @@ export function skillIpcDeps(
         })
       );
     },
-    searchSkillRegistry: async ({ query, category, page, pageSize }) =>
-      searchSmitherySkills({
+    searchSkillRegistry: async ({ query, page }) =>
+      searchRegistrySkills({
         ...(query !== undefined ? { query } : {}),
-        ...(category !== undefined ? { category } : {}),
-        ...(page !== undefined ? { page } : {}),
-        ...(pageSize !== undefined ? { pageSize } : {})
+        ...(page !== undefined ? { page } : {})
       }),
-    getRegistrySkill: async ({ namespace, slug }) => getSmitherySkill({ namespace, slug }),
+    getRegistrySkill: async ({ namespace, slug }) => getRegistrySkillDetail({ namespace, slug }),
     installFromRegistry: async ({
       namespace,
       slug,

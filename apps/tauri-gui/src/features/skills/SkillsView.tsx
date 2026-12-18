@@ -142,7 +142,7 @@ function SkillsControlsRow(props: {
 export interface SkillsViewProps {
   mode: ThemeMode;
   actions: SkillActions;
-  /** Smithery registry plane (`searchSkillRegistry` / `installFromRegistry`). */
+  /** skills.sh registry plane (`searchSkillRegistry` / `installFromRegistry`). */
   registryActions: RegistryActions;
   /** Native grant import (Rust consumes the picker grant; renderer never
    *  learns the path). Absent = no desktop bridge (honest import notice). */

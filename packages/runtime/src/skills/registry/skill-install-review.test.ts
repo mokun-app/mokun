@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { reviewSkillPackage } from "./skill-install-review.js";
+import { reviewSkillPackage, withRegistryAudits } from "./skill-install-review.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 describe("reviewSkillPackage", () => {
@@ -93,5 +93,33 @@ describe("reviewSkillPackage", () => {
   it("does not flag a skill without hooks", () => {
     const root = makeSkillRoot({ "SKILL.md": "---\nname: t\ndescription: t\n---\nhooks: in body" });
     expect(reviewSkillPackage(root).findings.some((f) => f.code === "skill_hooks")).toBe(false);
+  });
+});
+
+describe("withRegistryAudits", () => {
+  const clean = { findings: [], hasScripts: false, hasDangerousPatterns: false, fileCount: 1 };
+
+  it("turns a failed audit into a danger finding and a warning into a warning", () => {
+    const review = withRegistryAudits(clean, [
+      { provider: "Scanner One", status: "pass", summary: "No issues" },
+      { provider: "Scanner Two", status: "warn", summary: "" },
+      { provider: "Scanner Three", status: "fail", summary: "Flagged a download" }
+    ]);
+    expect(review.findings).toEqual([
+      { severity: "warning", code: "registry_audit_warn", message: "Scanner Two audit: warn" },
+      {
+        severity: "danger",
+        code: "registry_audit_fail",
+        message: "Scanner Three audit: Flagged a download"
+      }
+    ]);
+    expect(review.hasDangerousPatterns).toBe(true);
+  });
+
+  it("leaves the review alone when every audit passed", () => {
+    const passed = withRegistryAudits(clean, [
+      { provider: "Scanner One", status: "pass", summary: "" }
+    ]);
+    expect(passed).toBe(clean);
   });
 });

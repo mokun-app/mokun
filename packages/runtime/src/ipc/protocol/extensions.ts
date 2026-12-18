@@ -25,7 +25,7 @@ export interface IpcExtensionMethods {
   };
   deleteSkill: { params: { id?: string; workspaceRoot?: string }; result: unknown };
   searchSkillRegistry: {
-    params: { query?: string; category?: string; page?: number; pageSize?: number };
+    params: { query?: string; page?: number };
     result: unknown;
   };
   getRegistrySkill: {

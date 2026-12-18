@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseFrontmatterDocument } from "../frontmatter-parser.js";
 import { scanSkillPackageSymlinks } from "../skill-package-links.js";
-import type { SkillInstallReview, SkillInstallReviewFinding } from "./types.js";
+import type { RegistrySkillAudit, SkillInstallReview, SkillInstallReviewFinding } from "./types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 const DANGEROUS_PATTERNS: Array<{ code: string; pattern: RegExp; message: string }> = [
@@ -169,5 +169,31 @@ export function reviewSkillPackage(skillRoot: string): SkillInstallReview {
     hasScripts,
     hasDangerousPatterns,
     fileCount: files.length
+  };
+}
+
+/**
+ * Adds the outside scanners' verdicts a registry holds for the skill: a failed
+ * audit is a danger finding, a warning stays a warning, a pass adds nothing.
+ */
+export function withRegistryAudits(
+  review: SkillInstallReview,
+  audits: readonly RegistrySkillAudit[]
+): SkillInstallReview {
+  const findings: SkillInstallReviewFinding[] = audits
+    .filter((audit) => audit.status !== "pass")
+    .map((audit) => ({
+      severity: audit.status === "fail" ? "danger" : "warning",
+      code: audit.status === "fail" ? "registry_audit_fail" : "registry_audit_warn",
+      message: audit.summary
+        ? `${audit.provider} audit: ${audit.summary}`
+        : `${audit.provider} audit: ${audit.status}`
+    }));
+  if (findings.length === 0) return review;
+  return {
+    ...review,
+    findings: [...review.findings, ...findings],
+    hasDangerousPatterns:
+      review.hasDangerousPatterns || findings.some((finding) => finding.severity === "danger")
   };
 }

@@ -117,7 +117,7 @@ TPAR-4.
    Remaining: record native/package evidence for the provider refresh/failure state now implemented.
 5. **Connect existing IPC capabilities before adding new backend APIs (P1).**
    ✅ MCP edit/scope/disabled-tools wired (see §5); ✅ skill lifecycle fully
-   wired (Installed/Delete/Export + Smithery Registry Browse/Install with the
+   wired (Installed/Delete/Export + skills.sh Registry Browse/Install with the
    Swift security flow + package import through the native grant plane + zip
    export through the native save dialog). ✅ Settings reset (`resetSettings`),
    Advanced preferences JSON export/import, Project Hooks
@@ -532,7 +532,7 @@ Verified by the full frontend suite and deterministic capture pass on 2026-09-14
 - [ ] Memory browse/search/filter/detail/delete and workspace/global scope match.
 - [x] Skill enable/disable, **detail**, **delete** (canonical `deleteSkill`,
       two-step confirm; built-ins refuse in the runtime owner),
-      **Smithery registry Browse tab** (search + category chips + pagination +
+      **skills.sh registry Browse tab** (search + leaderboard pagination +
       cards, Swift `SkillRegistryBrowseView`), **registry install with the
       Swift 2-step security acknowledgement + install-scope picker and the
       honest dangerous-patterns warning** (canonical `installFromRegistry`),

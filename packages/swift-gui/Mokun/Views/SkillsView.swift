@@ -36,7 +36,7 @@ struct SkillsView: View {
         var help: String {
             switch self {
             case .installed: return String(localized: "Skills installed on this Mac or project")
-            case .browse: return String(localized: "Browse the Smithery skill registry")
+            case .browse: return String(localized: "Browse the skills.sh skill registry")
             case .plugins: return String(localized: "Install Claude Code plugins from GitHub")
             }
         }

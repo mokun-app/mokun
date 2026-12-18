@@ -22,10 +22,13 @@ import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { Dialog } from "../../ui/primitives/Dialog.js";
 import { Switch } from "../../ui/primitives/Switch.js";
-import type {
-  RegistryActions,
-  RegistrySkillSummary,
-  SkillInstallScope
+import {
+  RegistryInstallCount,
+  type RegistryActions,
+  type RegistrySkillAudit,
+  type RegistrySkillDetail,
+  type RegistrySkillSummary,
+  type SkillInstallScope
 } from "./SkillRegistryBrowse.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -53,17 +56,17 @@ export function SkillRegistryDetailSheet({
   const [acknowledged, setAcknowledged] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
   const [installError, setInstallError] = useState<string | null>(null);
-  const [suggestedServers, setSuggestedServers] = useState<string[] | null>(null);
+  const [detail, setDetail] = useState<RegistrySkillDetail | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     void actions
       .getDetail({ namespace: skill.namespace, slug: skill.slug })
-      .then((detail) => {
-        if (!cancelled) setSuggestedServers(detail?.servers ?? null);
+      .then((loaded) => {
+        if (!cancelled) setDetail(loaded);
       })
       .catch(() => {
-        if (!cancelled) setSuggestedServers([]);
+        if (!cancelled) setDetail(null);
       });
     return () => {
       cancelled = true;
@@ -160,7 +163,7 @@ export function SkillRegistryDetailSheet({
             }}
           >
             <PhosphorGlyph id="arrow-square-out" size={iconSizes.inline} />
-            {uiText("skills.sheet.openSmithery")}
+            {uiText("skills.sheet.openSkillsSh")}
           </a>
         ) : null}
         <Button
@@ -211,12 +214,8 @@ export function SkillRegistryDetailSheet({
     <Dialog
       mode={mode}
       title={skill.displayName}
-      subtitle={
-        skill.verified
-          ? uiText("skills.sheet.verifiedSubtitle", { name: skill.qualifiedName })
-          : skill.qualifiedName
-      }
-      glyph={skill.verified ? "seal-check" : "puzzle-piece"}
+      subtitle={skill.namespace}
+      glyph="puzzle-piece"
       onClose={onClose}
       dismissible={!isInstalling}
       footer={footer}
@@ -227,18 +226,20 @@ export function SkillRegistryDetailSheet({
       >
         {step === "detail" ? (
           <>
-            <span style={prose}>{skill.description}</span>
-            {skill.categories.length > 0 ? (
-              <span style={caption}>{skill.categories.slice(0, 4).join(" · ")}</span>
-            ) : null}
-            {suggestedServers !== null && suggestedServers.length > 0 ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            {detail?.description ? <span style={prose}>{detail.description}</span> : null}
+            <span style={caption}>
+              <RegistryInstallCount installs={skill.installs} color={palette.inkMuted} />
+            </span>
+            {detail && detail.audits.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <span
                   style={{ ...sizeStyle("bodySmall", "semibold"), color: palette.inkSecondary }}
                 >
-                  {uiText("skills.sheet.suggestedServers")}
+                  {uiText("skills.sheet.audits")}
                 </span>
-                <span style={caption}>{suggestedServers.join(", ")}</span>
+                {detail.audits.map((audit) => (
+                  <RegistryAuditRow key={audit.provider} mode={mode} audit={audit} />
+                ))}
               </div>
             ) : null}
             {skill.gitUrl === null ? alert(uiText("skills.sheet.noSource")) : null}
@@ -295,5 +296,61 @@ export function SkillRegistryDetailSheet({
         )}
       </div>
     </Dialog>
+  );
+}
+
+const AUDIT_TONES = {
+  pass: { glyph: "check-circle", label: "skills.sheet.auditPass" },
+  warn: { glyph: "warning", label: "skills.sheet.auditWarn" },
+  fail: { glyph: "x-circle", label: "skills.sheet.auditFail" }
+} as const;
+
+/** One scanner's verdict: its name, the verdict in its tone, and the scanner's own summary. */
+function RegistryAuditRow({
+  mode,
+  audit
+}: {
+  mode: ThemeMode;
+  audit: RegistrySkillAudit;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  const tone = AUDIT_TONES[audit.status];
+  const tint =
+    audit.status === "fail"
+      ? palette.danger
+      : audit.status === "warn"
+        ? palette.warning
+        : palette.success;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <span
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+          ...sizeStyle("bodySmall", "medium")
+        }}
+      >
+        <span style={{ color: tint, display: "inline-flex" }}>
+          <PhosphorGlyph id={tone.glyph} size={iconSizes.inline} />
+        </span>
+        <span style={{ color: palette.ink }}>{audit.provider}</span>
+        <span style={{ color: tint }}>{uiText(tone.label)}</span>
+      </span>
+      {audit.summary ? (
+        <span
+          style={{
+            ...sizeStyle("bodySmall"),
+            color: palette.inkMuted,
+            display: "-webkit-box",
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden"
+          }}
+        >
+          {audit.summary}
+        </span>
+      ) : null}
+    </div>
   );
 }

@@ -30,17 +30,10 @@ struct RegistrySkillDetailSheet: View {
             systemImage: step == .detail ? MokunSymbol.skill : "exclamationmark.shield",
             tint: step == .detail ? MokunTheme.accent : MokunTheme.warning,
             title: skill.displayName,
-            subtitle: skill.qualifiedName
+            subtitle: skill.namespace
         ) {
-            HStack(spacing: 8) {
-                if skill.verified {
-                    Label("Verified", systemImage: "checkmark.seal.fill")
-                        .font(MokunType.chrome(MokunType.body, weight: .semibold))
-                        .foregroundStyle(MokunTheme.accent)
-                }
-                MokunToolbarButton(systemImage: "xmark", help: "Close", action: onClose)
-                    .keyboardShortcut(.cancelAction)
-            }
+            MokunToolbarButton(systemImage: "xmark", help: "Close", action: onClose)
+                .keyboardShortcut(.cancelAction)
         } content: {
             switch step {
             case .detail:
@@ -58,21 +51,25 @@ struct RegistrySkillDetailSheet: View {
 
     private var detailContent: some View {
         Group {
-            Text(skill.description)
-                .font(MokunType.chrome(MokunType.sectionTitle))
-                .foregroundStyle(MokunTheme.inkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let description = skillDetail?.description {
+                Text(description)
+                    .font(MokunType.chrome(MokunType.sectionTitle))
+                    .foregroundStyle(MokunTheme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
-            registryMetaRow
+            RegistryInstallCount(installs: skill.installs)
+                .font(MokunType.chrome(MokunType.body, weight: .medium))
+                .foregroundStyle(MokunTheme.inkMuted)
 
-            if let detail = skillDetail, !detail.servers.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Suggested connectors")
+            if let audits = skillDetail?.audits, !audits.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Security audits")
                         .font(MokunType.chrome(MokunType.body, weight: .semibold))
                         .foregroundStyle(MokunTheme.inkSecondary)
-                    Text(detail.servers.joined(separator: ", "))
-                        .font(MokunType.chrome(MokunType.body))
-                        .foregroundStyle(MokunTheme.inkMuted)
+                    ForEach(audits, id: \.self) { audit in
+                        RegistryAuditRow(audit: audit)
+                    }
                 }
             }
 
@@ -157,7 +154,7 @@ struct RegistrySkillDetailSheet: View {
 
                 if let webUrl = URL(string: skill.webUrl) {
                     Link(destination: webUrl) {
-                        Label("Open on Smithery", systemImage: "arrow.up.right.square")
+                        Label("Open on skills.sh", systemImage: "arrow.up.right.square")
                     }
                     .buttonStyle(MokunSecondaryButtonStyle())
                 }
@@ -190,22 +187,6 @@ struct RegistrySkillDetailSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-    }
-
-    private var registryMetaRow: some View {
-        HStack(spacing: 12) {
-            if let stars = skill.externalStars, stars > 0 {
-                Label("\(stars)", systemImage: "star.fill")
-            }
-            if let activations = skill.totalActivations, activations > 0 {
-                Label("\(activations)", systemImage: "bolt.fill")
-            }
-            if !skill.categories.isEmpty {
-                Text(skill.categories.prefix(2).joined(separator: ", "))
-            }
-        }
-        .font(MokunType.chrome(MokunType.body, weight: .medium))
-        .foregroundStyle(MokunTheme.inkMuted)
     }
 
     private func loadDetail() async {
@@ -249,6 +230,43 @@ struct RegistrySkillDetailSheet: View {
             await MainActor.run {
                 isInstalling = false
                 installError = error.localizedDescription
+            }
+        }
+    }
+}
+
+/// One scanner's verdict: its name, the verdict in its tone, and the scanner's own summary.
+private struct RegistryAuditRow: View {
+    let audit: RegistrySkillAudit
+
+    private var tone: (symbol: String, tint: Color, label: String) {
+        switch audit.status {
+        case "fail":
+            ("xmark.octagon.fill", MokunTheme.danger, String(localized: "Failed", comment: "Verdict of a security audit"))
+        case "warn":
+            ("exclamationmark.triangle.fill", MokunTheme.warning, String(localized: "Warning", comment: "Verdict of a security audit"))
+        default:
+            ("checkmark.circle.fill", MokunTheme.success, String(localized: "Passed", comment: "Verdict of a security audit"))
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                MokunSymbolImage(name: tone.symbol, pointSize: MokunIconSize.inline, weight: .semibold)
+                    .foregroundStyle(tone.tint)
+                Text(audit.provider)
+                    .foregroundStyle(MokunTheme.ink)
+                Text(tone.label)
+                    .foregroundStyle(tone.tint)
+            }
+            .font(MokunType.chrome(MokunType.body, weight: .medium))
+            if !audit.summary.isEmpty {
+                Text(audit.summary)
+                    .font(MokunType.chrome(MokunType.body))
+                    .foregroundStyle(MokunTheme.inkMuted)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

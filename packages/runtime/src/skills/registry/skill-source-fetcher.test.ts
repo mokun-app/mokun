@@ -30,4 +30,20 @@ describe("resolveSkillRootFromRepo", () => {
     }
     expect(() => resolveSkillRootFromRepo(tempDir)).toThrow(/Multiple skills/);
   });
+
+  it("picks the skill a registry names by its folder or its frontmatter name", () => {
+    tempDir = makeTempDirSync("mokun-skill-named-");
+    const write = (relative: string, name: string): string => {
+      const skillDir = path.join(tempDir, relative);
+      mkdirSync(skillDir, { recursive: true });
+      writeFileSync(path.join(skillDir, "SKILL.md"), `---\nname: ${name}\n---\n`);
+      return skillDir;
+    };
+    const byFolder = write("skills/chart-helper", "Chart helper");
+    const byName = write("extras/pkg", "Table Tools");
+
+    expect(resolveSkillRootFromRepo(tempDir, "chart-helper")).toBe(byFolder);
+    expect(resolveSkillRootFromRepo(tempDir, "table-tools")).toBe(byName);
+    expect(() => resolveSkillRootFromRepo(tempDir, "other")).toThrow(/"other" not found/);
+  });
 });

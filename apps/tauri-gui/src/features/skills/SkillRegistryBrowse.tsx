@@ -1,8 +1,8 @@
 /**
- * Smithery skill registry browse (Swift `SkillRegistryBrowseView`): search
- * with debounce, category chips, paginated skill cards, and the two-step
- * detail/security install sheet. Extracted from `SkillsView` to keep each
- * module under the structural-debt trigger.
+ * skills.sh registry browse (Swift `SkillRegistryBrowseView`): search with
+ * debounce, paginated skill cards (the most installed skills while the query
+ * is empty), and the two-step detail/security install sheet. Extracted from
+ * `SkillsView` to keep each module under the structural-debt trigger.
  */
 
 import { Spinner } from "../../ui/primitives/Spinner.js";
@@ -17,30 +17,36 @@ import {
   radii,
   iconSizes,
   sizeStyle,
-  inkStyle,
-  weights
+  inkStyle
 } from "../../ui/theme/tokens.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
 import { SkillRegistryDetailSheet } from "./SkillRegistryDetailSheet.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
-import { HorizontalStrip } from "../../ui/primitives/HorizontalStrip.js";
+import { formatLocale } from "../../domain/ui-locale.js";
 
+/** One skill of the skills.sh directory: `namespace` is its source, `slug` its id there. */
 export interface RegistrySkillSummary {
   id: string;
   namespace: string;
   slug: string;
-  qualifiedName: string;
   displayName: string;
-  description: string;
-  categories: string[];
-  servers: string[];
+  installs: number | null;
   gitUrl: string | null;
-  verified: boolean;
-  externalStars: number | null;
-  totalActivations: number | null;
   webUrl: string;
+}
+
+/** One outside scanner's verdict on a registry skill. */
+export interface RegistrySkillAudit {
+  provider: string;
+  status: "pass" | "warn" | "fail";
+  summary: string;
+}
+
+export interface RegistrySkillDetail {
+  description: string | null;
+  audits: RegistrySkillAudit[];
 }
 
 export interface RegistryPagination {
@@ -74,26 +80,12 @@ export interface RegistryInstallResult {
 
 export type SkillInstallScope = "global" | "project";
 
-export const SKILL_REGISTRY_CATEGORIES = ["Coding", "Design", "Data", "Web"] as const;
-
-/** Display label of a registry category; the English value stays the query. */
-const CATEGORY_LABEL_KEYS = {
-  Coding: "skills.registry.categoryCoding",
-  Design: "skills.registry.categoryDesign",
-  Data: "skills.registry.categoryData",
-  Web: "skills.registry.categoryWeb"
-} as const;
-
 export interface RegistryActions {
   search: (params: {
     query?: string;
-    category?: string;
     page?: number;
-    pageSize?: number;
   }) => Promise<{ skills: RegistrySkillSummary[]; pagination: RegistryPagination }>;
-  getDetail: (params: { namespace: string; slug: string }) => Promise<{
-    servers: string[];
-  } | null>;
+  getDetail: (params: { namespace: string; slug: string }) => Promise<RegistrySkillDetail | null>;
   install: (params: {
     namespace: string;
     slug: string;
@@ -111,24 +103,61 @@ function readRegistrySkill(value: unknown): RegistrySkillSummary | null {
     id: record.id,
     namespace: record.namespace,
     slug: record.slug,
-    qualifiedName:
-      typeof record.qualifiedName === "string"
-        ? record.qualifiedName
-        : `${record.namespace}/${record.slug}`,
-    displayName: typeof record.displayName === "string" ? record.displayName : record.slug,
-    description: typeof record.description === "string" ? record.description : "",
-    categories: Array.isArray(record.categories)
-      ? record.categories.filter((entry): entry is string => typeof entry === "string")
-      : [],
-    servers: Array.isArray(record.servers)
-      ? record.servers.filter((entry): entry is string => typeof entry === "string")
-      : [],
+    displayName: record.displayName,
+    installs: typeof record.installs === "number" ? record.installs : null,
     gitUrl: typeof record.gitUrl === "string" ? record.gitUrl : null,
-    verified: record.verified === true,
-    externalStars: typeof record.externalStars === "number" ? record.externalStars : null,
-    totalActivations: typeof record.totalActivations === "number" ? record.totalActivations : null,
     webUrl: typeof record.webUrl === "string" ? record.webUrl : ""
   };
+}
+
+function readRegistryAudit(value: unknown): RegistrySkillAudit | null {
+  if (typeof value !== "object" || value === null) return null;
+  const record = value as Record<string, unknown>;
+  const status = record.status;
+  if (typeof record.provider !== "string") return null;
+  if (status !== "pass" && status !== "warn" && status !== "fail") return null;
+  return {
+    provider: record.provider,
+    status,
+    summary: typeof record.summary === "string" ? record.summary : ""
+  };
+}
+
+/** The `skill` of a `getRegistrySkill` answer; null when the runtime sent none. */
+export function readRegistrySkillDetail(value: unknown): RegistrySkillDetail | null {
+  if (typeof value !== "object" || value === null) return null;
+  const record = value as Record<string, unknown>;
+  return {
+    description:
+      typeof record.description === "string" && record.description.trim()
+        ? record.description
+        : null,
+    audits: Array.isArray(record.audits)
+      ? record.audits
+          .map((entry) => readRegistryAudit(entry))
+          .filter((entry): entry is RegistrySkillAudit => entry !== null)
+      : []
+  };
+}
+
+/** How often the skills.sh CLI installed a skill; nothing when skills.sh counts none. */
+export function RegistryInstallCount({
+  installs,
+  color
+}: {
+  installs: number | null;
+  color: string;
+}): JSX.Element | null {
+  if (installs === null || installs <= 0) return null;
+  return (
+    <span
+      aria-label={uiText("skills.registry.installs", { count: installs })}
+      style={{ display: "inline-flex", alignItems: "center", gap: 4, color }}
+    >
+      <PhosphorGlyph id="download-simple" size={iconSizes.caption} />
+      <span aria-hidden="true">{new Intl.NumberFormat(formatLocale).format(installs)}</span>
+    </span>
+  );
 }
 
 export function readRegistrySearchResult(value: unknown): {
@@ -211,7 +240,6 @@ export function SkillRegistryBrowse({
 }): JSX.Element {
   const palette = paletteFor(mode);
   const [searchText, setSearchText] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [skills, setSkills] = useState<RegistrySkillSummary[]>([]);
   const [pagination, setPagination] = useState<RegistryPagination>({
     currentPage: 1,
@@ -232,17 +260,13 @@ export function SkillRegistryBrowse({
     setSearchDebounce(timer);
     return () => clearTimeout(timer);
     // The load callback identity is stable per view.
-  }, [searchText, selectedCategory]);
+  }, [searchText]);
 
   const load = async (page: number): Promise<void> => {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const result = await actions.search({
-        query: searchText,
-        ...(selectedCategory ? { category: selectedCategory } : {}),
-        page
-      });
+      const result = await actions.search({ query: searchText, page });
       setSkills(result.skills);
       setPagination(result.pagination);
     } catch (error) {
@@ -250,31 +274,6 @@ export function SkillRegistryBrowse({
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const chip = (title: string, value: string | null): JSX.Element => {
-    const selected = selectedCategory === value;
-    return (
-      <button
-        key={title}
-        type="button"
-        aria-pressed={selected}
-        onClick={() => setSelectedCategory(value)}
-        style={{
-          ...sizeStyle("body"),
-          fontWeight: selected ? weights.semibold : weights.medium,
-          color: selected ? palette.ink : palette.inkSecondary,
-          padding: "6px 10px",
-          borderRadius: radii.pill,
-          background: selected
-            ? withAlpha(palette.accent, 0.14)
-            : withAlpha(palette.panelMuted, 0.7),
-          border: `1px solid ${selected ? withAlpha(palette.accentFill, 0.45) : withAlpha(palette.borderSoft, 0.7)}`
-        }}
-      >
-        {title}
-      </button>
-    );
   };
 
   return (
@@ -296,14 +295,6 @@ export function SkillRegistryBrowse({
           isLoading ? <Spinner size="mini" label={uiText("skills.registry.loading")} /> : null
         }
       />
-
-      {/* Category chips (Swift `categoryChips`). */}
-      <HorizontalStrip gap={8} style={{ padding: "2px 0" }}>
-        {chip(uiText("skills.registry.all"), null)}
-        {SKILL_REGISTRY_CATEGORIES.map((category) =>
-          chip(uiText(CATEGORY_LABEL_KEYS[category]), category)
-        )}
-      </HorizontalStrip>
 
       {isLoading && skills.length === 0 ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "16px 0" }}>
@@ -419,58 +410,29 @@ function SkillRegistryCard({
         cursor: "default"
       }}
     >
-      <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-        <span
-          style={{
-            ...sizeStyle("sectionTitle", "semibold"),
-            color: palette.ink,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap"
-          }}
-        >
-          {skill.displayName}
-        </span>
-        {skill.verified ? (
-          <span
-            style={{
-              ...sizeStyle("badge", "semibold"),
-              color: palette.accent,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 4
-            }}
-          >
-            <PhosphorGlyph id="seal-check" size={iconSizes.caption} />{" "}
-            {uiText("skills.registry.verified")}
-          </span>
-        ) : null}
-      </span>
-      <code style={inkStyle(palette.inkMuted, "caption")}>{skill.qualifiedName}</code>
       <span
         style={{
-          ...sizeStyle("body"),
-          color: palette.inkSecondary,
-          display: "-webkit-box",
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden"
+          ...sizeStyle("sectionTitle", "semibold"),
+          color: palette.ink,
+          maxWidth: "100%",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap"
         }}
       >
-        {skill.description}
+        {skill.displayName}
       </span>
-      <span style={{ display: "flex", gap: 10, ...sizeStyle("body"), color: palette.inkMuted }}>
-        {skill.externalStars !== null && skill.externalStars > 0 ? (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            <PhosphorGlyph id="star" size={iconSizes.caption} /> {skill.externalStars}
-          </span>
-        ) : null}
-        {skill.totalActivations !== null && skill.totalActivations > 0 ? (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            <PhosphorGlyph id="lightning" size={iconSizes.caption} /> {skill.totalActivations}
-          </span>
-        ) : null}
-        {skill.categories.slice(0, 2).join(", ")}
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          ...sizeStyle("body"),
+          color: palette.inkMuted
+        }}
+      >
+        <code style={inkStyle(palette.inkMuted, "caption")}>{skill.namespace}</code>
+        <RegistryInstallCount installs={skill.installs} color={palette.inkMuted} />
       </span>
     </button>
   );

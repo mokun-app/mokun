@@ -47,7 +47,7 @@ const registry: RegistryActions = {
     skills: [],
     pagination: { currentPage: 1, pageSize: 20, totalPages: 1, totalCount: 0 }
   }),
-  getDetail: async () => ({ servers: [] }),
+  getDetail: async () => ({ description: null, audits: [] }),
   install: async () => ({ success: true, skillId: "x" })
 };
 

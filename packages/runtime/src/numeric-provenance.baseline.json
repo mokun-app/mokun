@@ -241,8 +241,6 @@
   "packages/runtime/src/provider/kv-slot-flush.ts#IDLE_WAIT_MS",
   "packages/runtime/src/replay/kv-cache-truth.ts#LATE_WINDOW_REQUESTS",
   "packages/runtime/src/scip/scip-indexer.ts#DEFAULT_SCIP_INDEX_TIMEOUT_MS",
-  "packages/runtime/src/skills/registry/smithery-client.ts#DETAIL_CACHE_TTL_MS",
-  "packages/runtime/src/skills/registry/smithery-client.ts#SEARCH_CACHE_TTL_MS",
   "packages/runtime/src/skills/skill-package-source.ts#EXTRACT_TIMEOUT_MS",
   "packages/runtime/src/skills/skill-progressive-disclosure.ts#AGENT_REFERENCE_READ_BYTES",
   "packages/runtime/src/tools/artifact-video-capture.ts#MIN_VIDEO_DURATION_S",

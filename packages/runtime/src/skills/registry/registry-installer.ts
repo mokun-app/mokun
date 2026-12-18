@@ -1,21 +1,15 @@
 import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { installSkillPackage, type ExistingSkillIdentity } from "../skill-installer.js";
-import { getSmitherySkill } from "./smithery-client.js";
+import { fetchRegistryAudits, installableRegistryGitUrl } from "./skills-sh-client.js";
 import { fetchSkillFromGitUrl } from "./skill-source-fetcher.js";
-import { reviewSkillPackage } from "./skill-install-review.js";
-import type { RegistryInstallResult, RegistrySkillDetail } from "./types.js";
+import { reviewSkillPackage, withRegistryAudits } from "./skill-install-review.js";
+import type { RegistryInstallProvenance, RegistryInstallResult } from "./types.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 const PROVENANCE_FILE = ".mokun-skill-provenance.json";
 
-function writeProvenance(installPath: string, detail: RegistrySkillDetail): void {
-  const provenance = {
-    provider: detail.provider,
-    qualifiedName: detail.qualifiedName,
-    gitUrl: detail.gitUrl,
-    installedAt: new Date().toISOString()
-  };
+function writeProvenance(installPath: string, provenance: RegistryInstallProvenance): void {
   writeFileSync(
     path.join(installPath, PROVENANCE_FILE),
     `${JSON.stringify(provenance, null, 2)}\n`,
@@ -29,7 +23,6 @@ export async function installSkillFromRegistry(options: {
   targetRoot: string;
   scope?: "global" | "project";
   acknowledgedRisks: boolean;
-  apiKey?: string;
   /** Discovered skills, so an id already owned elsewhere is reported as a collision. */
   existingSkills?: readonly ExistingSkillIdentity[];
 }): Promise<RegistryInstallResult> {
@@ -40,32 +33,24 @@ export async function installSkillFromRegistry(options: {
     };
   }
 
-  let detail: RegistrySkillDetail;
+  let gitUrl: string;
   try {
-    detail = await getSmitherySkill({
-      namespace: options.namespace,
-      slug: options.slug,
-      ...(options.apiKey ? { apiKey: options.apiKey } : {})
-    });
+    gitUrl = installableRegistryGitUrl(options.namespace, options.slug);
   } catch (error) {
-    return {
-      success: false,
-      error: unknownErrorMessage(error)
-    };
-  }
-
-  if (!detail.gitUrl) {
-    return {
-      success: false,
-      error: "This skill has no public source repository and cannot be installed automatically."
-    };
+    return { success: false, error: unknownErrorMessage(error) };
   }
 
   let cleanupDir: string | undefined;
   try {
-    const fetched = await fetchSkillFromGitUrl(detail.gitUrl);
+    const fetched = await fetchSkillFromGitUrl(gitUrl, { skillSlug: options.slug });
     cleanupDir = fetched.cleanupDir;
-    const review = reviewSkillPackage(fetched.skillRoot);
+    const audits = await fetchRegistryAudits(options.namespace, options.slug).catch(
+      (error: unknown) => {
+        noteSuppressedError("registry-installer.fetchRegistryAudits", error, "probe");
+        return [];
+      }
+    );
+    const review = withRegistryAudits(reviewSkillPackage(fetched.skillRoot), audits);
 
     const installResult = await installSkillPackage({
       sourcePath: fetched.skillRoot,
@@ -82,7 +67,13 @@ export async function installSkillFromRegistry(options: {
       };
     }
 
-    writeProvenance(installResult.installPath, detail);
+    const provenance: RegistryInstallProvenance = {
+      provider: "skills.sh",
+      qualifiedName: `${options.namespace}/${options.slug}`,
+      gitUrl,
+      installedAt: new Date().toISOString()
+    };
+    writeProvenance(installResult.installPath, provenance);
 
     return {
       success: true,
@@ -93,12 +84,7 @@ export async function installSkillFromRegistry(options: {
       ...(installResult.idCollisions?.length ? { idCollisions: installResult.idCollisions } : {}),
       ...(installResult.scope ? { scope: installResult.scope } : {}),
       review,
-      provenance: {
-        provider: detail.provider,
-        qualifiedName: detail.qualifiedName,
-        gitUrl: detail.gitUrl,
-        installedAt: new Date().toISOString()
-      }
+      provenance
     };
   } catch (error) {
     return {
