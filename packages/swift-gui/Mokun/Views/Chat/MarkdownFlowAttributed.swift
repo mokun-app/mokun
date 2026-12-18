@@ -11,6 +11,7 @@
 // returns "• item" / "[3]" / blank lines instead of tabs and U+FFFC.
 
 import AppKit
+import MokunGUIKit
 import SwiftUI
 
 extension NSAttributedString.Key {
@@ -41,13 +42,19 @@ struct MarkdownFlowStyle {
     }
 
     var fontSize: CGFloat
+    /// Thinking / tool chrome: sans, one step under the answer.
     var preferUiFont = false
+    /// The answer's face on this surface.
+    var face = ProseFace.serif
     var italic = false
     var lineSpacingScale: CGFloat = 0.35
     var citations: [MessageCitation] = []
     var palette: Palette
     /// Everything above that changes the output, including the resolved colors.
     var cacheKey: String
+
+    /// The answer text inline code sits in; thinking and tool chrome keep the chat size.
+    var inlineCodeReferencePoints: CGFloat { preferUiFont ? fontSize : face.bodyPoints(chatPoints: fontSize) }
 
     var blockSpacing: CGFloat { MokunType.blockGap(chatPoints: Double(fontSize)) }
     var itemSpacing: CGFloat { MokunType.listItemGap(chatPoints: Double(fontSize)) }
@@ -212,7 +219,7 @@ private struct MarkdownFlowWriter {
         // answer: optically one point smaller than the matching sans size.
         let plain = style.preferUiFont
             ? NSFont.systemFont(ofSize: MokunType.proseMatchedSansSize(Double(style.fontSize) - 1))
-            : MokunTheme.serifNSFont(size: style.fontSize)
+            : MokunTheme.bodyNSFont(size: style.fontSize, face: style.face)
         return style.italic ? MarkdownFlowInline.converted(plain, trait: .italicFontMask) : plain
     }
 
@@ -303,7 +310,9 @@ private struct MarkdownFlowWriter {
             if let number {
                 head = base + 26
                 tabs = [NSTextTab(textAlignment: .right, location: base + 20), NSTextTab(textAlignment: .left, location: head)]
-                let markerFont = MokunTheme.serifNSFont(size: style.fontSize, weight: .semibold)
+                let markerFont = style.preferUiFont
+                    ? NSFont.systemFont(ofSize: baseFont.pointSize, weight: .semibold)
+                    : MokunTheme.bodyNSFont(size: style.fontSize, face: style.face, weight: .semibold)
                 line.append(NSAttributedString(string: "\t\(number).\t", attributes: [
                     .font: markerFont,
                     .foregroundColor: style.palette.accent.withAlphaComponent(0.95),

@@ -1,4 +1,5 @@
 import Foundation
+import MokunGUIKit
 
 /// One starter pill under the empty composer.
 enum EmptyStarter: Hashable, Identifiable {
@@ -65,6 +66,9 @@ extension SurfaceModeCapabilities {
 }
 
 extension MokunSurfaceMode {
+    /// The face of chat body text on this surface.
+    var proseFace: ProseFace { .body(isCodeSurface: self == .code) }
+
     var capabilities: SurfaceModeCapabilities {
         switch self {
         case .code:

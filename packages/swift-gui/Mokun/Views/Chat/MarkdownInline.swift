@@ -1,4 +1,5 @@
 import AppKit
+import MokunGUIKit
 import SwiftUI
 
 // MARK: - Prose Router (native markdown + optional KaTeX)
@@ -15,6 +16,7 @@ struct MarkdownProseView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.markdownProseForeground) private var inheritedForeground
     @Environment(\.markdownPreferUiFont) private var preferUiFont
+    @Environment(\.markdownBodyFace) private var bodyFace
 
     init(
         _ text: String,
@@ -34,7 +36,7 @@ struct MarkdownProseView: View {
                 text: text,
                 theme: .current(colorScheme),
                 fontSize: resolvedPointSize,
-                preferUiFont: preferUiFont
+                face: font == nil ? bodyFace : .serif
             )
             .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
         } else {
@@ -49,11 +51,11 @@ struct MarkdownProseView: View {
     }
 
     private var resolvedFont: Font {
-        font ?? (preferUiFont ? MokunType.chatUi(fontSize) : MokunTheme.proseFont(fontSize))
+        font ?? MokunTheme.bodyFont(fontSize, face: bodyFace)
     }
 
     private var resolvedPointSize: CGFloat {
-        if font == nil { return fontSize }
+        if font == nil { return bodyFace.bodyPoints(chatPoints: fontSize) }
         return Swift.max(11, fontSize)
     }
 }
@@ -62,14 +64,14 @@ private struct KaTeXProseWebView: View {
     let text: String
     let theme: PreviewTheme
     let fontSize: CGFloat
-    var preferUiFont: Bool = false
+    var face: ProseFace = .serif
 
     var body: some View {
         MarkdownWebView(html: WebPreviewHTML.proseWithMath(
             text,
             theme: theme,
             fontSize: fontSize,
-            preferUiFont: preferUiFont
+            face: face
         ))
         .frame(minHeight: estimateHeight)
     }
@@ -104,16 +106,18 @@ struct InlineMarkdown: View {
     }
     @Environment(\.chatFontSize) private var fontSize
     @Environment(\.markdownProseItalic) private var proseItalic
+    @Environment(\.markdownBodyFace) private var bodyFace
     @Environment(\.markdownPreferUiFont) private var preferUiFont
+    @Environment(\.proseFace) private var proseFace
     @Environment(\.markdownCitationSources) private var citationSources
     @Environment(\.markdownLiveContent) private var isLiveContent
 
     var body: some View {
         let spacing = fontSize * lineSpacingScale
-        let resolvedFont = textFont ?? (preferUiFont ? MokunType.chatUi(fontSize) : MokunTheme.proseFont(fontSize))
+        let resolvedFont = textFont ?? MokunTheme.bodyFont(fontSize, face: bodyFace)
         let baselineFontSize = fontSize
         let baselineItalic = proseItalic
-        let baselinePreferUiFont = preferUiFont
+        let baselineFace = bodyFace
         if containsCitationChip {
             // SwiftUI `Text` cannot paint `NSTextAttachment` round chips.
             MarkdownFlowRun(
@@ -125,7 +129,7 @@ struct InlineMarkdown: View {
                 Self.appKitFirstLineBaselineOffset(
                     fontSize: baselineFontSize,
                     italic: baselineItalic,
-                    preferUiFont: baselinePreferUiFont
+                    face: baselineFace
                 )
             }
         } else if let attributed = tintedAttributed {
@@ -162,11 +166,16 @@ struct InlineMarkdown: View {
             return nil
         }
         // Every parent body re-runs this; the result depends only on the text,
-        // the size and the citation set, so finished prose parses once.
+        // the inline-code size and the citation set, so finished prose parses once.
         guard !isLiveContent else { return buildTintedAttributed() }
-        return InlineMarkdownTintCache.value(text: text, fontSize: fontSize, citationSources: citationSources) {
+        return InlineMarkdownTintCache.value(text: text, fontSize: codeReference, citationSources: citationSources) {
             buildTintedAttributed()
         }
+    }
+
+    /// The answer text inline code sits in; thinking and tool chrome keep the chat size.
+    private var codeReference: CGFloat {
+        preferUiFont ? fontSize : proseFace.bodyPoints(chatPoints: fontSize)
     }
 
     private func buildTintedAttributed() -> AttributedString? {
@@ -181,7 +190,7 @@ struct InlineMarkdown: View {
             if run.inlinePresentationIntent?.contains(.code) == true {
                 attributed[run.range].foregroundColor = MokunTheme.nsInk
                 attributed[run.range].backgroundColor = MokunTheme.nsInlineCodeFill
-                attributed[run.range].font = MokunType.glyph(MokunType.inlineCodeSize(fontSize), design: .monospaced)
+                attributed[run.range].font = MokunType.glyph(MokunType.inlineCodeSize(codeReference), design: .monospaced)
             }
             if run.inlinePresentationIntent?.contains(.strikethrough) == true {
                 attributed[run.range].strikethroughStyle = .single
@@ -234,15 +243,13 @@ struct InlineMarkdown: View {
     nonisolated static func appKitFirstLineBaselineOffset(
         fontSize: CGFloat,
         italic: Bool = false,
-        preferUiFont: Bool = false
+        face: ProseFace = .serif
     ) -> CGFloat {
-        let base = preferUiFont
-            ? NSFont.systemFont(ofSize: fontSize)
-            : MokunTheme.serifNSFont(size: fontSize)
+        let base = MokunTheme.bodyNSFont(size: fontSize, face: face)
         let font: NSFont
         if italic {
             let descriptor = base.fontDescriptor.withSymbolicTraits(.italic)
-            font = NSFont(descriptor: descriptor, size: fontSize) ?? base
+            font = NSFont(descriptor: descriptor, size: base.pointSize) ?? base
         } else {
             font = base
         }

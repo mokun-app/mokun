@@ -2,6 +2,7 @@
 // Math, details, HTML snippet, and footnotes block views
 // extracted from MarkdownRenderer.swift.
 
+import MokunGUIKit
 import SwiftUI
 
 struct MathBlock: View {
@@ -24,6 +25,7 @@ struct DetailsBlock: View {
     let summary: String
     let blocks: [MarkdownText.Block]
     @State private var isExpanded = true
+    @Environment(\.markdownBodyFace) private var bodyFace
 
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
@@ -34,7 +36,7 @@ struct DetailsBlock: View {
             MarkdownProseView(
                 summary,
                 lineSpacingScale: 0.1,
-                font: MokunTheme.proseFont(MokunType.body, weight: .semibold)
+                font: MokunTheme.bodyFont(MokunType.body, face: bodyFace, weight: .semibold)
             )
         }
         .tint(MokunTheme.accent)
@@ -208,6 +210,7 @@ struct HTMLSnippetBlock: View {
 
 struct FootnotesBlock: View {
     let footnotes: [MarkdownText.Footnote]
+    @Environment(\.markdownBodyFace) private var bodyFace
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -222,7 +225,7 @@ struct FootnotesBlock: View {
                         .foregroundStyle(MokunTheme.onAccent)
                         .frame(width: 18, height: 18)
                         .background(MokunTheme.accentFill, in: Circle())
-                    InlineMarkdown(note.text, lineSpacingScale: 0.12, font: MokunTheme.proseFont(MokunType.bodySmall))
+                    InlineMarkdown(note.text, lineSpacingScale: 0.12, font: MokunTheme.bodyFont(MokunType.bodySmall, face: bodyFace))
                 }
             }
         }

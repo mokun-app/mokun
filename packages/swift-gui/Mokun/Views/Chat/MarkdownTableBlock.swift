@@ -31,6 +31,7 @@ struct TableBlock: View {
     let alignments: [MarkdownText.TableAlignment]
     let rows: [[String]]
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.markdownBodyFace) private var bodyFace
     @State private var isHovering = false
     @State private var containerWidth: CGFloat = 0
     @State private var layoutMemo = TableLayoutMemo()
@@ -182,7 +183,7 @@ struct TableBlock: View {
                 lineSpacingScale: 0.12,
                 font: isHeader
                     ? MokunType.chatChrome(fontSize, offset: -1, min: MokunType.caption, max: 15, weight: .semibold)
-                    : MokunTheme.proseFont(MokunType.chatSize(fontSize, offset: -1, min: 12, max: 18)),
+                    : MokunTheme.bodyFont(MokunType.chatSize(fontSize, offset: -1, min: 12, max: 18), face: bodyFace),
                 foreground: isHeader ? MokunTheme.inkSecondary : nil
             )
             .fixedSize(horizontal: false, vertical: true)

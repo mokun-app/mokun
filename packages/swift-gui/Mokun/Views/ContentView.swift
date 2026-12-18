@@ -48,6 +48,7 @@ struct ContentView: View {
                 .shellBackdrop(isActive: appState.dimsShell)
             ShellModalHost(designStore: designStore)
         }
+        .environment(\.proseFace, appState.surfaceMode.proseFace)
         .mokunSheet(isPresented: $appManagementPermission.isPresented) {
             AppManagementPermissionSheet(model: appManagementPermission)
         }

@@ -2,6 +2,7 @@
 // The first message of an agent run chat: "TRIGGER" over a bubble that says what
 // started the run, with a link to the agent's instruction.
 
+import MokunGUIKit
 import SwiftUI
 
 struct AgentTriggerBubbleView: View {
@@ -10,6 +11,7 @@ struct AgentTriggerBubbleView: View {
     let startedAt: Date
 
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.proseFace) private var proseFace
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
     @State private var model: AgentTriggerBubbleModel
@@ -39,7 +41,7 @@ struct AgentTriggerBubbleView: View {
                         .foregroundStyle(MokunTheme.accent)
                         .accessibilityHidden(true)
                     Text(bubble.text)
-                        .font(MokunTheme.proseFont(fontSize))
+                        .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                         .foregroundStyle(MokunTheme.ink)
                         .lineSpacing(fontSize * 0.38)
                         .textSelection(.enabled)

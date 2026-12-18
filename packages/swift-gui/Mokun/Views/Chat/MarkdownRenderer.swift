@@ -3,6 +3,7 @@
 // Handles headings, horizontal rules, bullet/numbered lists, fenced code blocks,
 // blockquotes, tables, and inline markdown (bold, italic, `code`, links).
 
+import MokunGUIKit
 import SwiftUI
 
 private struct MarkdownProseForegroundKey: EnvironmentKey {
@@ -15,6 +16,10 @@ private struct MarkdownProseItalicKey: EnvironmentKey {
 
 private struct MarkdownPreferUiFontKey: EnvironmentKey {
     static let defaultValue = false
+}
+
+private struct ProseFaceKey: EnvironmentKey {
+    static let defaultValue = ProseFace.serif
 }
 
 private struct MarkdownLiveContentKey: EnvironmentKey {
@@ -36,10 +41,22 @@ extension EnvironmentValues {
         set { self[MarkdownProseItalicKey.self] = newValue }
     }
 
-    /// Thinking / tool chrome: sans. Final answers leave this false (serif).
+    /// Thinking / tool chrome: sans at the quieter rhythm. Answers leave this false.
     var markdownPreferUiFont: Bool {
         get { self[MarkdownPreferUiFontKey.self] }
         set { self[MarkdownPreferUiFontKey.self] = newValue }
+    }
+
+    /// The face of chat body text on this surface, set once at the window root.
+    var proseFace: ProseFace {
+        get { self[ProseFaceKey.self] }
+        set { self[ProseFaceKey.self] = newValue }
+    }
+
+    /// The face markdown body text is set in: thinking and tool chrome are
+    /// always sans, answers follow the surface.
+    var markdownBodyFace: ProseFace {
+        markdownPreferUiFont ? .sans : proseFace
     }
 
     /// Set under live tails so nested prose skips the memo caches too.

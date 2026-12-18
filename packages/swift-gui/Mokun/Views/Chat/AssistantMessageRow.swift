@@ -1,4 +1,5 @@
 import AppKit
+import MokunGUIKit
 import SwiftUI
 
 struct AssistantRow: View {
@@ -17,6 +18,7 @@ struct AssistantRow: View {
     @Environment(MokunAppState.self) private var appState
     @Environment(MokunAPIService.self) private var apiService
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.proseFace) private var proseFace
     @State private var reasoningExpandedChoice: Bool?
     @State private var showFullText = false
     @State private var copied = false
@@ -112,9 +114,7 @@ struct AssistantRow: View {
                 // `markdownText` was stripped when the timeline item was built.
                 MarkdownText(displayText, stripXml: false)
                     .markdownCitationSources(citations)
-                    .font(progressMuted
-                        ? MokunType.chatUi(fontSize)
-                        : MokunTheme.proseFont(fontSize))
+                    .font(MokunTheme.bodyFont(fontSize, face: progressMuted ? .sans : proseFace))
                     .foregroundStyle(progressMuted ? MokunTheme.railInk : MokunTheme.ink)
                     .environment(\.markdownProseForeground, progressMuted ? MokunTheme.railInk : MokunTheme.ink)
                     .markdownPreferUiFont(progressMuted)

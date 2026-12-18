@@ -1,4 +1,5 @@
 import AppKit
+import MokunGUIKit
 import SwiftUI
 
 struct UserRow: View {
@@ -9,6 +10,7 @@ struct UserRow: View {
     /// The first row of the chat; in an agent run chat it shows the trigger instead of a user bubble.
     var isFirstInChat: Bool = false
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.proseFace) private var proseFace
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
     @State private var showFullText = false
@@ -91,7 +93,7 @@ struct UserRow: View {
                     Spacer(minLength: 80)
                     VStack(alignment: .trailing, spacing: 6) {
                         Text(displayText)
-                            .font(MokunTheme.proseFont(fontSize))
+                            .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                             .foregroundStyle(MokunTheme.ink)
                             .lineSpacing(fontSize * 0.38)
                             .padding(.horizontal, 16)

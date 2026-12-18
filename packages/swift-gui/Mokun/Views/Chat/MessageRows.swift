@@ -1,6 +1,7 @@
 // Chat/MessageRows.swift
 // Streaming and typing rows. Static message rows live in focused row files.
 
+import MokunGUIKit
 import SwiftUI
 
 struct StreamingRow: View {
@@ -14,6 +15,7 @@ struct StreamingRow: View {
     var onVisibleAnswerTextChanged: () -> Void = {}
     var onRevealCompleted: () -> Void = {}
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.proseFace) private var proseFace
     @State private var presenter = BufferedStreamingPresenter()
     @State private var liveReasoningExpanded = false
 
@@ -52,12 +54,12 @@ struct StreamingRow: View {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(presenter.frozenSegments) { segment in
                         MarkdownText(segment.text, stripXml: false)
-                            .font(MokunTheme.proseFont(fontSize))
+                            .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !presenter.tailText.isEmpty {
                         MarkdownText(presenter.tailText, stripXml: false, cachesParse: false)
-                            .font(MokunTheme.proseFont(fontSize))
+                            .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if presenter.isBufferingTable {

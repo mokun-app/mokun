@@ -361,12 +361,12 @@ enum WebPreviewHTML {
         _ markdown: String,
         theme: PreviewTheme,
         fontSize: CGFloat,
-        preferUiFont: Bool = false
+        face: ProseFace = .serif
     ) -> String {
         let body = basicInlineMarkdownHTML(markdown)
-        let fontStack = preferUiFont
+        let fontStack = face == .sans
             ? "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", sans-serif"
-            : "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", serif"
+            : "Palatino, \"Palatino Linotype\", serif"
         if WebPreviewAssets.isBundled {
             return """
             <!doctype html>

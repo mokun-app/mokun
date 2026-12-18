@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import MokunGUIKit
 import UniformTypeIdentifiers
 
 // MARK: - Autocomplete Event
@@ -14,10 +15,18 @@ enum CommandPaletteEvent {
     case slashTyped, arrowUp, arrowDown, tabOrEnter, escape
 }
 
+/// The composer's text font: the chat text size in the surface's body face.
+struct ComposerFont: Equatable {
+    let size: Double
+    let face: ProseFace
+
+    var nsFont: NSFont { MokunTheme.bodyNSFont(size: CGFloat(size), face: face) }
+}
+
 /// `updateNSView` runs on every keystroke; the font is re-applied to the whole
-/// draft (a full re-layout) only when the requested size actually changed.
+/// draft (a full re-layout) only when the requested size or face actually changed.
 enum ComposerFontState {
-    static func needsReapply(applied: Double?, requested: Double) -> Bool {
+    static func needsReapply(applied: ComposerFont?, requested: ComposerFont) -> Bool {
         applied != requested
     }
 }
@@ -60,7 +69,8 @@ struct ChatTextEditor: NSViewRepresentable {
         tv.delegate              = context.coordinator
         tv.isRichText            = false
         tv.allowsUndo            = true
-        tv.font                  = MokunTheme.serifNSFont(size: fontSize)
+        let font = ComposerFont(size: fontSize, face: context.environment.proseFace)
+        tv.font                  = font.nsFont
         tv.textColor             = MokunTheme.editorText
         tv.backgroundColor       = .clear
         tv.isVerticallyResizable   = true
@@ -85,7 +95,7 @@ struct ChatTextEditor: NSViewRepresentable {
         scroll.minHeight    = minHeight
         scroll.onContentHeightChange = onContentHeightChange
         context.coordinator.textView  = tv
-        context.coordinator.appliedFontSize = fontSize
+        context.coordinator.appliedFont = font
         context.coordinator.scrollView = scroll
         updateCallbacks(tv)
         return scroll
@@ -94,17 +104,18 @@ struct ChatTextEditor: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         guard let tv = scroll.documentView as? SendableTextView else { return }
         let coordinator = context.coordinator
-        if ComposerFontState.needsReapply(applied: coordinator.appliedFontSize, requested: fontSize) {
-            let editorFont = MokunTheme.serifNSFont(size: fontSize)
+        let requestedFont = ComposerFont(size: fontSize, face: context.environment.proseFace)
+        if ComposerFontState.needsReapply(applied: coordinator.appliedFont, requested: requestedFont) {
+            let editorFont = requestedFont.nsFont
             tv.font = editorFont
             tv.typingAttributes[.font] = editorFont
-            coordinator.appliedFontSize = fontSize
+            coordinator.appliedFont = requestedFont
             (scroll as? AutoSizingScrollView)?.recalcHeight()
         }
         if tv.string != text {
             tv.string = text
             // Setting .string resets typingAttributes and the stored attributes.
-            let editorFont = tv.font ?? MokunTheme.serifNSFont(size: fontSize)
+            let editorFont = tv.font ?? requestedFont.nsFont
             tv.textColor = MokunTheme.editorText
             tv.typingAttributes[.foregroundColor] = MokunTheme.editorText
             tv.typingAttributes[.font] = editorFont
@@ -143,8 +154,8 @@ struct ChatTextEditor: NSViewRepresentable {
         var parent: ChatTextEditor
         weak var textView: NSTextView?
         weak var scrollView: AutoSizingScrollView?
-        /// The size last written to the text view; `nil` until `makeNSView` ran.
-        var appliedFontSize: Double?
+        /// The font last written to the text view; `nil` until `makeNSView` ran.
+        var appliedFont: ComposerFont?
         private var focusObserver: NSObjectProtocol?
 
         init(parent: ChatTextEditor) {

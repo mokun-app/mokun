@@ -4,6 +4,7 @@
 // `.textSelection` stops at every `Text`). Islands keep their block views.
 
 import AppKit
+import MokunGUIKit
 import SwiftUI
 
 /// Every markdown block list renders through this stack (message body, quote
@@ -56,6 +57,7 @@ struct MarkdownFlowRun: View {
     @Environment(\.markdownProseForeground) private var inheritedForeground
     @Environment(\.markdownProseItalic) private var proseItalic
     @Environment(\.markdownPreferUiFont) private var preferUiFont
+    @Environment(\.proseFace) private var proseFace
     @Environment(\.markdownCitationSources) private var citationSources
     @Environment(\.markdownLiveContent) private var isLiveContent
 
@@ -75,12 +77,13 @@ struct MarkdownFlowRun: View {
         let lineSpacing = lineSpacingScale
             ?? (preferUiFont ? MokunType.secondaryLineSpacing : MokunType.answerLineSpacing)
         let key = [
-            "\(fontSize)", "\(preferUiFont)", "\(proseItalic)", "\(lineSpacing)",
+            "\(fontSize)", "\(preferUiFont)", "\(proseFace)", "\(proseItalic)", "\(lineSpacing)",
             entry.colorsKey, citationSources.map(\.url).joined(separator: "\u{1}"),
         ].joined(separator: "|")
         return MarkdownFlowStyle(
             fontSize: CGFloat(fontSize),
             preferUiFont: preferUiFont,
+            face: proseFace,
             italic: proseItalic,
             lineSpacingScale: lineSpacing,
             citations: citationSources,

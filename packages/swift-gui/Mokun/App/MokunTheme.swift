@@ -3,6 +3,7 @@
 
 import SwiftUI
 import AppKit
+import MokunGUIKit
 import os
 
 
@@ -243,6 +244,22 @@ enum MokunTheme {
                 guard let descriptor = base.fontDescriptor.withDesign(.serif) else { return base }
                 return NSFont(descriptor: descriptor, size: size) ?? base
             }()
+    }
+
+    /// Chat body text (answers, user messages, the composer) at the chat text
+    /// size in the surface's `ProseFace`. Headings and titles stay `proseFont`.
+    static func bodyFont(_ chatPoints: CGFloat, face: ProseFace, weight: Font.Weight = .regular) -> Font {
+        switch face {
+        case .serif: proseFont(chatPoints, weight: weight)
+        case .sans: MokunType.glyph(face.bodyPoints(chatPoints: chatPoints), weight: weight)
+        }
+    }
+
+    static func bodyNSFont(size chatPoints: CGFloat, face: ProseFace, weight: NSFont.Weight = .regular) -> NSFont {
+        switch face {
+        case .serif: serifNSFont(size: chatPoints, weight: weight)
+        case .sans: NSFont.systemFont(ofSize: face.bodyPoints(chatPoints: chatPoints), weight: weight)
+        }
     }
 
     private static let palatinoBold = "Palatino-Bold"

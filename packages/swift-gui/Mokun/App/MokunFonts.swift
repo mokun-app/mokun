@@ -3,6 +3,7 @@
 
 import SwiftUI
 import AppKit
+import MokunGUIKit
 import os
 
 extension NSAppearance {
@@ -132,7 +133,7 @@ enum MokunType {
 
     /// Point size for sans chrome sitting next to `MokunTheme.proseFont(baseSize)`.
     static func proseMatchedSansSize(_ baseSize: Double) -> CGFloat {
-        max(11, CGFloat(baseSize) - 2)
+        ProseFace.sans.bodyPoints(chatPoints: CGFloat(baseSize))
     }
 
     /// Point size for monospaced text sitting next to `MokunTheme.proseFont(baseSize)`.

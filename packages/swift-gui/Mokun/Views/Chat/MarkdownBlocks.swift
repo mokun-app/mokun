@@ -1,6 +1,7 @@
 // Chat/MarkdownBlocks.swift
 // Bullet / numbered list and blockquote block views extracted from MarkdownRenderer.swift.
 
+import MokunGUIKit
 import SwiftUI
 
 // MARK: - Bullet List Block
@@ -22,6 +23,7 @@ struct BulletListBlock: View {
 private struct BulletListItemRow: View {
     let item: MarkdownText.ListItem
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.markdownBodyFace) private var bodyFace
 
     var body: some View {
         VStack(alignment: .leading, spacing: MokunType.listItemGap(chatPoints: fontSize)) {
@@ -30,7 +32,7 @@ private struct BulletListItemRow: View {
                 case .plain:
                     if let number = item.number {
                         Text("\(number).")
-                            .font(MokunTheme.proseFont(fontSize, weight: .semibold))
+                            .font(MokunTheme.bodyFont(fontSize, face: bodyFace, weight: .semibold))
                             .foregroundStyle(MokunTheme.accent.opacity(MokunOpacity.nearSolid))
                             .frame(minWidth: 20, alignment: .trailing)
                     } else {
@@ -69,6 +71,7 @@ private struct BulletListItemRow: View {
 struct NumberedListBlock: View {
     let items: [(Int, MarkdownText.ListItem)]
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.markdownBodyFace) private var bodyFace
 
     var body: some View {
         VStack(alignment: .leading, spacing: MokunType.listItemGap(chatPoints: fontSize)) {
@@ -76,7 +79,7 @@ struct NumberedListBlock: View {
                 VStack(alignment: .leading, spacing: MokunType.listItemGap(chatPoints: fontSize)) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(item.0).")
-                            .font(MokunTheme.proseFont(fontSize, weight: .semibold))
+                            .font(MokunTheme.bodyFont(fontSize, face: bodyFace, weight: .semibold))
                             .foregroundStyle(MokunTheme.accent.opacity(MokunOpacity.nearSolid))
                             .frame(minWidth: 20, alignment: .trailing)
                         MarkdownProseView(item.1.text)

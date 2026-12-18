@@ -77,7 +77,7 @@ enum MarkdownFlowInline {
         var attributes: [NSAttributedString.Key: Any] = [.font: runFont, .foregroundColor: color]
         if intent.contains(.code) {
             attributes[.font] = NSFont.monospacedSystemFont(
-                ofSize: MokunType.inlineCodeSize(Double(style.fontSize)),
+                ofSize: MokunType.inlineCodeSize(Double(style.inlineCodeReferencePoints)),
                 weight: .regular
             )
             attributes[.markdownFlowInlineCode] = style.palette.codeFill

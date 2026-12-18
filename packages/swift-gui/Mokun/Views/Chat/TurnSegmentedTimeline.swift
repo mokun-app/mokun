@@ -385,6 +385,7 @@ private struct TurnLoneLiveThinkingLine: View {
 private struct TurnPlainAnswerText: View {
     let step: TurnStepSnapshot
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.proseFace) private var proseFace
 
     private var text: String {
         let summary = step.summary.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -399,7 +400,7 @@ private struct TurnPlainAnswerText: View {
             // No rail glyph and no icon-column inset — mid-turn prose starts
             // at the same X as the final answer, not under the tool labels.
             MarkdownText(text)
-                .font(MokunTheme.proseFont(fontSize))
+                .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                 .foregroundStyle(MokunTheme.ink)
                 .environment(\.markdownProseForeground, MokunTheme.ink)
                 .markdownPreferUiFont(false)

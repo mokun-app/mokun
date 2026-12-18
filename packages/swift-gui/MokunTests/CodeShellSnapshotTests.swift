@@ -134,6 +134,63 @@ final class CodeShellSnapshotTests: XCTestCase {
         try await render("code-5-settings-window") { $0.presentSettings(.appearance) }
     }
 
+    /// The same answer in both tabs: Code sets body text in the sans, Chat in the serif; headings stay serif.
+    static let proseFaceMessages: [(role: String, text: String)] = [
+        (role: "user", text: "Why do short watering intervals never get a new slot?"),
+        (role: "assistant", text: """
+        The bug is in `next_watering_slot()`: it computes the rest time in minutes but compares it with a timestamp \
+        in seconds, so beds with a short interval never got a new slot.
+
+        ## What I changed
+
+        - `planner/schedule.py`: the rest time becomes one `timedelta` instead of `* 60` in three places.
+        - Frost days are skipped before a slot is handed out.
+        - New test `test_short_interval_gets_slot` covers a 20-minute interval.
+
+        ```python
+        def next_watering_slot(bed: Bed, now: datetime) -> datetime:
+            slot = bed.last_watered + timedelta(minutes=bed.rest_minutes)
+            while is_frost_day(slot.date()):
+                slot += timedelta(days=1)
+            return max(slot, now)
+        ```
+
+        | Bed | Interval | Next slot |
+        | --- | --- | --- |
+        | Herbs | 20 min | 06:20 |
+        | Tomatoes | 2 h | 08:00 |
+
+        All 14 tests in `tests/test_schedule.py` pass. One question is open: should frost days also apply to \
+        greenhouse beds? `Bed.outdoor` decides that today, and older rows still hold `None`.
+        """)
+    ]
+
+    func testRenderCodeTranscriptProseFace() async throws {
+        var scenario = SidebarScenario.fourWorkspaces
+        scenario.openMessages = Self.proseFaceMessages
+        try await renderTranscript("code-7-transcript-prose", scenario: scenario)
+    }
+
+    func testRenderChatTranscriptProseFace() async throws {
+        var scenario = SidebarScenario.threeProjects
+        scenario.openMessages = Self.proseFaceMessages
+        try await renderTranscript("code-7-chat-transcript-prose", scenario: scenario)
+    }
+
+    /// Tall enough that the whole exchange, question to composer, is on screen.
+    private func renderTranscript(_ name: String, scenario: SidebarScenario) async throws {
+        let dir = try outputDirectory()
+        for scheme in [ColorScheme.light, .dark] {
+            let (manager, processes) = try pooledRuntimes(["seedling"])
+            defer { processes.forEach { $0.terminate() } }
+            let world = try SidebarWorld(
+                scheme: scheme, scenario: scenario, size: CGSize(width: 1280, height: 1180), runtimeManager: manager
+            )
+            try await world.writeWindow(to: dir, name: name, scheme: scheme)
+            world.close()
+        }
+    }
+
     /// The Chat tab for comparison: unchanged.
     func testRenderChatSidebarAndHome() async throws {
         let dir = try outputDirectory()

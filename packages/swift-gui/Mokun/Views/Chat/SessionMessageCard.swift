@@ -1,6 +1,7 @@
 // Chat/SessionMessageCard.swift
 // A message another chat sent: a quiet card naming the sender, not a user bubble.
 
+import MokunGUIKit
 import SwiftUI
 
 struct SessionMessageCard: View {
@@ -10,6 +11,7 @@ struct SessionMessageCard: View {
     let timestamp: String
 
     @Environment(\.chatFontSize) private var fontSize
+    @Environment(\.proseFace) private var proseFace
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
 
@@ -42,7 +44,7 @@ struct SessionMessageCard: View {
             .buttonStyle(.plain)
 
             MarkdownText(bodyText, stripXml: false)
-                .font(MokunTheme.proseFont(fontSize))
+                .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                 .foregroundStyle(MokunTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)

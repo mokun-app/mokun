@@ -1,4 +1,5 @@
 import XCTest
+import MokunGUIKit
 @testable import Mokun
 
 @MainActor
@@ -163,10 +164,12 @@ final class ChatTextEditorSizingTests: XCTestCase {
 }
 
 final class ComposerUpdateGateTests: XCTestCase {
-    func testFontReappliesOnlyWhenSizeChanges() {
-        XCTAssertFalse(ComposerFontState.needsReapply(applied: 14, requested: 14))
-        XCTAssertTrue(ComposerFontState.needsReapply(applied: 14, requested: 15))
-        XCTAssertTrue(ComposerFontState.needsReapply(applied: nil, requested: 14))
+    func testFontReappliesOnlyWhenSizeOrFaceChanges() {
+        let serif14 = ComposerFont(size: 14, face: .serif)
+        XCTAssertFalse(ComposerFontState.needsReapply(applied: serif14, requested: serif14))
+        XCTAssertTrue(ComposerFontState.needsReapply(applied: serif14, requested: ComposerFont(size: 15, face: .serif)))
+        XCTAssertTrue(ComposerFontState.needsReapply(applied: serif14, requested: ComposerFont(size: 14, face: .sans)))
+        XCTAssertTrue(ComposerFontState.needsReapply(applied: nil, requested: serif14))
     }
 
     func testPlainTypingIsNotAnimated() {
