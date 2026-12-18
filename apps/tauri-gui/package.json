@@ -1,6 +1,6 @@
 {
   "name": "@mokun/tauri-gui",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Mokun Tauri desktop client (Linux/Windows) — React SPA + thin native shell over the shared runtime IPC backend",
