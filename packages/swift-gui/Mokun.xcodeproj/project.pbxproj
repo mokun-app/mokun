@@ -318,6 +318,7 @@
 		CMPTOKHL0001 /* ComposerTokenHighlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPTOKHL0002 /* ComposerTokenHighlight.swift */; };
 		CMPTOKHL0003 /* ComposerTokenHighlightTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPTOKHL0004 /* ComposerTokenHighlightTests.swift */; };
 		CMPXBLD00001 /* ComposerWidthTier.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00001 /* ComposerWidthTier.swift */; };
+		CMPXBLD00090 /* ComposerTierMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00090 /* ComposerTierMeter.swift */; };
 		CMPXBLD00002 /* ComposerSendState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00002 /* ComposerSendState.swift */; };
 		CMPXBLD00003 /* ComposerLayoutBudget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00003 /* ComposerLayoutBudget.swift */; };
 		CMPXBLD00004 /* ComposerDockModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00004 /* ComposerDockModel.swift */; };
@@ -535,6 +536,7 @@
 		EDITOR000002 /* WorkspaceEditorStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDITOR000012 /* WorkspaceEditorStore.swift */; };
 		EDITOR000003 /* WorkspaceCodeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDITOR000013 /* WorkspaceCodeEditor.swift */; };
 		EDITOR000004 /* WorkspaceEditorPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDITOR000014 /* WorkspaceEditorPanel.swift */; };
+		EDITOR000090 /* EditorCompanionColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDITOR000091 /* EditorCompanionColumn.swift */; };
 		EMLDRAFT05 /* EmailDraftCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EMLDRAFT06 /* EmailDraftCardView.swift */; };
 		EMLDRAFT07 /* EmailDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EMLDRAFT08 /* EmailDraftTests.swift */; };
 		EMPTYCONV001 /* EmptyConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EMPTYCONV011 /* EmptyConversationView.swift */; };
@@ -1483,6 +1485,7 @@
 		CMPTOKHL0002 /* ComposerTokenHighlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerTokenHighlight.swift; sourceTree = "<group>"; };
 		CMPTOKHL0004 /* ComposerTokenHighlightTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerTokenHighlightTests.swift; sourceTree = "<group>"; };
 		CMPXREF00001 /* ComposerWidthTier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerWidthTier.swift; sourceTree = "<group>"; };
+		CMPXREF00090 /* ComposerTierMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerTierMeter.swift; sourceTree = "<group>"; };
 		CMPXREF00002 /* ComposerSendState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerSendState.swift; sourceTree = "<group>"; };
 		CMPXREF00003 /* ComposerLayoutBudget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerLayoutBudget.swift; sourceTree = "<group>"; };
 		CMPXREF00004 /* ComposerDockModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerDockModel.swift; sourceTree = "<group>"; };
@@ -1700,6 +1703,7 @@
 		EDITOR000012 /* WorkspaceEditorStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceEditorStore.swift; sourceTree = "<group>"; };
 		EDITOR000013 /* WorkspaceCodeEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceCodeEditor.swift; sourceTree = "<group>"; };
 		EDITOR000014 /* WorkspaceEditorPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceEditorPanel.swift; sourceTree = "<group>"; };
+		EDITOR000091 /* EditorCompanionColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorCompanionColumn.swift; sourceTree = "<group>"; };
 		EMLDRAFT06 /* EmailDraftCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailDraftCardView.swift; sourceTree = "<group>"; };
 		EMLDRAFT08 /* EmailDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailDraftTests.swift; sourceTree = "<group>"; };
 		EMPTYCONV011 /* EmptyConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyConversationView.swift; sourceTree = "<group>"; };
@@ -2814,6 +2818,7 @@
 				CMPXREF00003 /* ComposerLayoutBudget.swift */,
 				CMPXREF00002 /* ComposerSendState.swift */,
 				CMPXREF00001 /* ComposerWidthTier.swift */,
+				CMPXREF00090 /* ComposerTierMeter.swift */,
 				CMPTOKHL0002 /* ComposerTokenHighlight.swift */,
 				CHATGUTTER11 /* ChatGutter.swift */,
 				TURNPRES011 /* TurnPresentation.swift */,
@@ -3055,6 +3060,7 @@
 				EDITOR000012 /* WorkspaceEditorStore.swift */,
 				EDITOR000013 /* WorkspaceCodeEditor.swift */,
 				EDITOR000014 /* WorkspaceEditorPanel.swift */,
+				EDITOR000091 /* EditorCompanionColumn.swift */,
 				EXPLED000206 /* QuickOpenPanel.swift */,
 				EXPLED000205 /* EditorPreviewViews.swift */,
 				EXPLED000204 /* EditorChromeViews.swift */,
@@ -4335,6 +4341,7 @@
 				CMPXBLD00003 /* ComposerLayoutBudget.swift in Sources */,
 				CMPXBLD00002 /* ComposerSendState.swift in Sources */,
 				CMPXBLD00001 /* ComposerWidthTier.swift in Sources */,
+				CMPXBLD00090 /* ComposerTierMeter.swift in Sources */,
 				CMPTOKHL0001 /* ComposerTokenHighlight.swift in Sources */,
 				CHATGUTTER01 /* ChatGutter.swift in Sources */,
 				TURNPRES001 /* TurnPresentation.swift in Sources */,
@@ -4542,6 +4549,7 @@
 				EDITOR000002 /* WorkspaceEditorStore.swift in Sources */,
 				EDITOR000003 /* WorkspaceCodeEditor.swift in Sources */,
 				EDITOR000004 /* WorkspaceEditorPanel.swift in Sources */,
+				EDITOR000090 /* EditorCompanionColumn.swift in Sources */,
 				EXPLED000114 /* ExplorerActions.swift in Sources */,
 				WFOLD00009B /* InspectorFilesPanel+WorkingFolder.swift in Sources */,
 				WFOLD00007B /* ExplorerActions+WorkingFolder.swift in Sources */,

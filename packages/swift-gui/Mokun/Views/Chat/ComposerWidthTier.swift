@@ -5,7 +5,7 @@
 
 import CoreGraphics
 
-enum ComposerWidthTier: Equatable, CaseIterable {
+enum ComposerWidthTier: Hashable, CaseIterable {
     /// Everything: context ring with its percentage, full labels.
     case wide
     /// The ring loses its percentage.
@@ -15,33 +15,29 @@ enum ComposerWidthTier: Equatable, CaseIterable {
     /// Context chips are icon-only, the thinking label goes, the model name shortens again.
     case compact
 
-    /// Lower bounds of the card width in points, widest tier first.
-    static let wideFloor: CGFloat = 720
-    static let mediumFloor: CGFloat = 560
-    static let narrowFloor: CGFloat = 420
+    /// Side inset of the bar inside the card; the tier meter's copies carry it, so a need compares to the card's width.
+    /// @provenance design
+    static var barInset: CGFloat { 8 }
 
-    init(cardWidth: CGFloat) {
-        if cardWidth >= Self.wideFloor {
-            self = .wide
-        } else if cardWidth >= Self.mediumFloor {
-            self = .medium
-        } else if cardWidth >= Self.narrowFloor {
-            self = .narrow
-        } else {
-            self = .compact
-        }
+    /// The widest tier whose bar needs no more than `width`, given each tier's measured ideal bar width
+    /// (`ComposerTierMeter`). A tier not measured yet does not fit; `.compact` is the floor, and with
+    /// nothing measured at all the bar keeps its full form until the first measurement arrives.
+    static func widest(fitting width: CGFloat, needs: [ComposerWidthTier: CGFloat]) -> ComposerWidthTier {
+        guard !needs.isEmpty else { return .wide }
+        return allCases.first { needs[$0].map { $0 <= width } ?? false } ?? .compact
     }
 
     var showsModeLabel: Bool { self == .wide || self == .medium }
     var showsChipLabels: Bool { self != .compact }
     var showsThinkingLabel: Bool { self != .compact }
 
-    /// Widest the model name may grow before it truncates.
+    /// Widest the model name may grow before it truncates. The compact cap is what lets that tier's bar fit
+    /// the narrowest chat column (`ComposerResizeTests` measures it). @provenance derived
     var modelNameMaxWidth: CGFloat {
         switch self {
         case .wide, .medium: return 220
         case .narrow: return 120
-        case .compact: return 76
+        case .compact: return 56
         }
     }
 

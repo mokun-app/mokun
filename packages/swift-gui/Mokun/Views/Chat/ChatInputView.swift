@@ -47,8 +47,10 @@ struct ChatInputView: View {
     @State var composerSaveQueue = SerialTaskQueue()
     @State var mcpRefreshSlot = LatestTaskSlot()
     @State var composerSavesInFlight = 0
-    /// Width the column offers the card; the bar drops labels in tiers as it narrows.
-    @State var cardWidth: CGFloat = ComposerWidthTier.wideFloor
+    /// Width the column offers the card, and what the bar needs at each tier (`ComposerTierMeter`);
+    /// the bar drops labels in tiers until it fits.
+    @State var cardWidth: CGFloat = 0
+    @State var barNeeds: [ComposerWidthTier: CGFloat] = [:]
     /// Room between the top of the chat column and the card; the floating panels stay inside it.
     @State var roomAbove: CGFloat = .infinity
     @Environment(\.composerRoomSpace) var roomSpace
@@ -148,16 +150,17 @@ struct ChatInputView: View {
 
     var composerShell: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // The width the column offers, read from a view that takes whatever it is offered: the card itself
-            // reports what its content needs, and a tier chosen from that never lets a narrow column shrink it.
-            Color.clear
-                .frame(height: 0)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { cardWidth = $0 }
             // A design chat's jobs for Mokun wait above the empty field.
             if composerProfile == .design, let designStore, viewModel.inputText.isEmpty {
                 DesignJobSuggestions(store: designStore)
             }
             composerCard
+        }
+        // The width the column offers, read from a layout that reports its proposal: the card itself
+        // reports what its content needs, and a tier chosen from that never lets a narrow column shrink it.
+        .modifier(OfferedWidth(width: $cardWidth))
+        .background(alignment: .topLeading) {
+            ComposerTierMeter(needs: $barNeeds) { composerBar(tier: $0) }
         }
         // The composer draws its own focus: the field's ring, never a button's.
         .focusEffectDisabled()
@@ -170,7 +173,7 @@ struct ChatInputView: View {
         .onChange(of: viewModel.inputText) { old, v in handleTextChange(v, previous: old) }
     }
 
-    var tier: ComposerWidthTier { ComposerWidthTier(cardWidth: cardWidth) }
+    var tier: ComposerWidthTier { ComposerWidthTier.widest(fitting: cardWidth, needs: barNeeds) }
 
     /// Everything of the message in one card — what waits on the user (the dock), what travels with
     /// the message, the field, the bar.
@@ -180,8 +183,8 @@ struct ChatInputView: View {
             composerDock
             composerContextStrip
             composerField
-            composerBar
-                .padding(.horizontal, 8)
+            composerBar(tier: tier)
+                .padding(.horizontal, ComposerWidthTier.barInset)
                 .padding(.top, 6)
                 .padding(.bottom, 8)
         }
@@ -318,7 +321,7 @@ struct ChatInputView: View {
         )
     }
 
-    var composerBar: some View {
+    func composerBar(tier: ComposerWidthTier) -> some View {
         ChatInputToolbar(
             mode: appState.surfaceMode,
             status: composerStart != nil ? draftStatus : apiService.chromeState.map(ComposerStatus.init),

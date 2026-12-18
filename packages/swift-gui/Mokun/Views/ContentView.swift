@@ -297,8 +297,7 @@ struct ContentView: View {
             let previewLayout = showsCanvas && isDesignPreviewOpen
                 ? resolveLayout(windowWidth: proxy.size.width, companion: .browser)
                 : shellLayout
-            // Canvas and browser sit beside the chat column; the editor lives inside it.
-            let sharesDetail = showsCanvas || companion == .browser
+            let sharesDetail = companion != .none
             let detailHidden = sharesDetail && !split.showsChat
 
             HStack(spacing: 0) {
@@ -393,15 +392,15 @@ struct ContentView: View {
                             height: proxy.size.height,
                             width: $browserSplitWidthStored
                         )
+                    } else if companion == .editor {
+                        EditorCompanionColumn(
+                            shellLayout: shellLayout,
+                            height: proxy.size.height,
+                            width: $editorSplitWidthStored
+                        )
                     }
                 }
                 .frame(width: shellLayout.middleWidth, height: proxy.size.height)
-                .environment(
-                    \.shellCompanionLayout,
-                    companion == .editor
-                        ? split.narrowed(by: 2 * ShellCardMetrics.inset)
-                        : .none(chatWidth: shellLayout.middleWidth - 2 * ShellCardMetrics.inset)
-                )
                 .environment(\.shellWindowAxisOffset, shellLayout.windowAxisOffset)
                 .environment(\.shellChatColumnWidth, sharesDetail ? split.chatLayoutWidth - ShellCardMetrics.inset : nil)
 

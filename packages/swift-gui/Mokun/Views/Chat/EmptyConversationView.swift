@@ -41,6 +41,7 @@ private struct EmptyStageSlot: ViewModifier {
     let composer: CGRect
 
     @State private var metrics = EmptyStageMetrics()
+    @State private var headlineHeight: CGFloat = 0
     /// The lift the composer had while the stage was empty: the greeting and starters stay there as they leave,
     /// while the composer glides down to its slot.
     @State private var pinnedLift: CGFloat = 0
@@ -53,7 +54,7 @@ private struct EmptyStageSlot: ViewModifier {
         let lift = isEmpty
             ? EmptyStagePlacement.offset(
                 groupTop: metrics.top, groupHeight: metrics.height,
-                composerTop: composer.minY, composerHeight: composer.height
+                composerTop: composer.minY, composerHeight: composer.height, headlineHeight: headlineHeight
             )
             : pinnedLift
         content
@@ -69,7 +70,8 @@ private struct EmptyStageSlot: ViewModifier {
             .background(alignment: .top) {
                 EmptyStageHeadline(mode: mode, incognito: incognito)
                     .id(epoch)
-                    .padding(.bottom, 24)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headlineHeight = $0 }
+                    .padding(.bottom, EmptyStagePlacement.headlineGap)
                     .modifier(EmptyStageLeave(isEmpty: isEmpty, plays: plays, rise: true))
                     .offset(y: lift)
                     .alignmentGuide(.top) { $0[.bottom] }

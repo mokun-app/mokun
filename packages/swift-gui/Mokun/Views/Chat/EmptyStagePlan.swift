@@ -40,6 +40,10 @@ enum EmptyStagePlacement {
     static let centerRatio: CGFloat = 0.36
     /// Room the greeting needs above the composer group when the window is short. @provenance design
     static let headroom: CGFloat = 96
+    /// Space between the greeting and the composer group. @provenance design
+    static let headlineGap: CGFloat = 24
+    /// What a greeting that wraps to more lines than the floor allows leaves above it. @provenance design
+    static let headlineTopMargin: CGFloat = 16
     /// The space under the composer group inside the column; the column's bottom edge is the group's slot
     /// bottom plus this. @provenance design
     static let columnBottomInset: CGFloat = 12
@@ -47,9 +51,13 @@ enum EmptyStagePlacement {
     /// How far up the composer group moves from its bottom slot so the composer's centre stands at `centerRatio`
     /// of the column. `groupTop` is the unshifted slot's top edge in the column's space, `composerTop` and
     /// `composerHeight` place the composer inside the group, and the column ends `columnBottomInset` below the slot.
-    static func offset(groupTop: CGFloat, groupHeight: CGFloat, composerTop: CGFloat, composerHeight: CGFloat) -> CGFloat {
+    /// A greeting taller than the floor (a narrow column wraps it) keeps its own full height above the group.
+    static func offset(
+        groupTop: CGFloat, groupHeight: CGFloat, composerTop: CGFloat, composerHeight: CGFloat, headlineHeight: CGFloat = 0
+    ) -> CGFloat {
         let columnHeight = groupTop + groupHeight + columnBottomInset
-        let wanted = max(headroom, columnHeight * centerRatio - composerTop - composerHeight / 2)
+        let room = max(headroom, headlineHeight + headlineGap + headlineTopMargin)
+        let wanted = max(room, columnHeight * centerRatio - composerTop - composerHeight / 2)
         return min(0, wanted - groupTop)
     }
 }

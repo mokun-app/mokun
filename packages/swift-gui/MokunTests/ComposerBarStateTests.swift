@@ -2,15 +2,23 @@ import XCTest
 @testable import Mokun
 
 final class ComposerWidthTierTests: XCTestCase {
-    func testTiersFollowTheCardWidth() {
-        XCTAssertEqual(ComposerWidthTier(cardWidth: 1_040), .wide)
-        XCTAssertEqual(ComposerWidthTier(cardWidth: 720), .wide)
-        XCTAssertEqual(ComposerWidthTier(cardWidth: 719.5), .medium)
-        XCTAssertEqual(ComposerWidthTier(cardWidth: 560), .medium)
-        XCTAssertEqual(ComposerWidthTier(cardWidth: 559), .narrow)
-        XCTAssertEqual(ComposerWidthTier(cardWidth: 420), .narrow)
-        XCTAssertEqual(ComposerWidthTier(cardWidth: 419), .compact)
-        XCTAssertEqual(ComposerWidthTier(cardWidth: 0), .compact)
+    func testTheWidestTierThatFitsWins() {
+        let needs: [ComposerWidthTier: CGFloat] = [.wide: 640, .medium: 600, .narrow: 480]
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 1_040, needs: needs), .wide)
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 640, needs: needs), .wide)
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 639.5, needs: needs), .medium)
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 480, needs: needs), .narrow)
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 479, needs: needs), .compact)
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 0, needs: needs), .compact)
+    }
+
+    func testBeforeTheFirstMeasurementTheBarKeepsItsFullForm() {
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 0, needs: [:]), .wide)
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 300, needs: [:]), .wide)
+    }
+
+    func testAnUnmeasuredTierNeverFits() {
+        XCTAssertEqual(ComposerWidthTier.widest(fitting: 900, needs: [.narrow: 400]), .narrow)
     }
 
     func testLabelsFallAwayInOneFixedOrder() {
@@ -31,7 +39,7 @@ final class ComposerWidthTierTests: XCTestCase {
     func testModelNameShrinksWithTheCard() {
         XCTAssertGreaterThan(ComposerWidthTier.medium.modelNameMaxWidth, ComposerWidthTier.narrow.modelNameMaxWidth)
         XCTAssertEqual(ComposerWidthTier.narrow.modelNameMaxWidth, 120)
-        XCTAssertEqual(ComposerWidthTier.compact.modelNameMaxWidth, 76)
+        XCTAssertEqual(ComposerWidthTier.compact.modelNameMaxWidth, 56)
     }
 }
 

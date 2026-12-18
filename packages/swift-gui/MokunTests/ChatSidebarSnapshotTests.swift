@@ -416,6 +416,7 @@ final class SidebarWorld {
         runtimeManager: RuntimeManager = RuntimeManager(),
         recentProjects: RecentProjectsStore = RecentProjectsStore(),
         chatFiles: ChatFilesStore = ChatFilesStore(),
+        editorStore: WorkspaceEditorStore = WorkspaceEditorStore(),
         pinnedDefaults: [String: Any] = [:],
         prepare: (MokunAppState) -> Void = { _ in }
     ) throws {
@@ -458,7 +459,7 @@ final class SidebarWorld {
             .environment(LoginItemModel())
             .environment(OverviewDisclosureStore())
             .environment(store)
-            .environment(WorkspaceEditorStore())
+            .environment(editorStore)
             .environment(WorkspaceExplorerStore())
             .environment(ChatCanvasStore())
             .environment(DesignViewerFocus())

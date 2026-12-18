@@ -26,7 +26,7 @@ struct WorkspaceEditorPanel: View {
             divider
             editorBody
         }
-        // Fill comes from the paper shell card the chat detail wraps it in.
+        // Fill comes from the paper card `EditorCompanionColumn` wraps it in.
         .background(shortcuts)
         // The store owns which workspace its tabs belong to; keep it pointed at
         // whatever the runtime is actually serving.

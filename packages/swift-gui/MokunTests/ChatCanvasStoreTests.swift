@@ -142,8 +142,8 @@ final class ComposerResizeTests: XCTestCase {
     func testComposerBarStaysOneRowAtEveryWidth() throws {
         let state = try PreviewFixtures.decodeAgentState()
         for mode in [MokunSurfaceMode.code, .chat] {
-            let toolbar = ChatInputToolbar(
-                mode: mode, status: ComposerStatus(state), isConnected: true, isGenerating: true,
+            func makeToolbar(generating: Bool) -> ChatInputToolbar { ChatInputToolbar(
+                mode: mode, status: ComposerStatus(state), isConnected: true, isGenerating: generating,
                 isStoppingLocally: false,
                 canSend: true, isRecording: false, chatThinkingMode: "auto",
                 isSavingThinkingMode: false,
@@ -157,17 +157,30 @@ final class ComposerResizeTests: XCTestCase {
                 onStop: {}, onSend: {}, onSetThinkingMode: { _ in },
                 onToggleMcpServer: { _ in },
                 onInvokeSkill: { _ in }, onOpenMcpSettings: {}, onOpenSkillsSettings: {}
-            )
-            // Only labels drop with the width; no control moves to a second row.
-            let heights = [1_600.0, 820, 560, 340].map { width -> CGFloat in
+            ) }
+            let toolbar = makeToolbar(generating: true)
+            // Only labels drop with the tier; no control moves to a second row.
+            let measured = ComposerWidthTier.allCases.map { tier -> CGSize in
                 var bar = toolbar
-                bar.tier = ComposerWidthTier(cardWidth: width)
-                let root = bar.frame(width: width).fixedSize()
+                bar.tier = tier
+                let root = bar.fixedSize()
                     .environment(MokunAppState())
                     .environment(MokunAPIService.shared)
-                return NSHostingView(rootView: root).fittingSize.height
+                return NSHostingView(rootView: root).fittingSize
             }
-            XCTAssertEqual(Set(heights).count, 1, "bar height per width: \(heights)")
+            let heights = measured.map(\.height)
+            XCTAssertEqual(Set(heights).count, 1, "bar height per tier: \(heights)")
+            // Each tier needs no more than the one before; the narrowest also fits the narrowest chat
+            // column once its model name truncates (the composer sits 24 pt in from each side of the column).
+            let widths = measured.map(\.width)
+            XCTAssertEqual(widths, widths.sorted(by: >), "bar width per tier: \(widths)")
+            var compact = makeToolbar(generating: false)
+            compact.tier = .compact
+            let squeezed = NSHostingController(
+                rootView: compact.environment(MokunAppState()).environment(MokunAPIService.shared)
+            ).sizeThatFits(in: CGSize(width: 1, height: 400)).width
+            let narrowestCard = MainShellLayout.companionChatMinWidth - ShellCardMetrics.inset - 2 * 24
+            XCTAssertLessThanOrEqual(squeezed, narrowestCard - 2 * ComposerWidthTier.barInset, "compact bar squeezed: \(squeezed)")
             XCTAssertLessThanOrEqual(heights[0], 40)
         }
     }

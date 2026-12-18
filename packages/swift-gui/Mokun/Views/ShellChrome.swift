@@ -289,7 +289,7 @@ enum ShellMotion {
 /// The shell's surfaces rank by tone: the window ground (`sidebarBackground`) carries the side
 /// panels (sidebar, inspector) flat — no fill, hairline or shadow — and the centre column is one
 /// `.sheet` card (`windowBackground`, `float`). Companion content the user reads beside it (canvas,
-/// browser, previews) is `.paper`, the brightest tone; what sits inside the sheet (editor, terminal)
+/// browser, editor, previews) is `.paper`, the brightest tone; what sits inside the sheet (terminal)
 /// is `.inset`, the same tone and hairline without a shadow.
 /// Tauri mirrors these values in `MainShell.tsx` (`SHELL_CARD`, `shellCardStyle`).
 enum ShellCardMetrics {

@@ -202,8 +202,8 @@ struct ColumnWidthRange: Equatable {
     }
 }
 
-/// Side surface that shares the chat detail. Only the chat view hosts one.
-/// The browser is sized like the Canvas, with its own metrics.
+/// Side surface that shares the chat detail, one column beside the chat card.
+/// The browser is sized like the Canvas, the editor with its own metrics.
 enum ShellCompanion: String, Equatable {
     case none
     case canvas
@@ -283,19 +283,6 @@ struct ShellCompanionLayout: Equatable {
         presentation == .exclusive && !showsCompanion ? chatWidth + companionWidth : companionWidth
     }
 
-    /// The same split inside a surface `amount` narrower: the companion (or the one visible pane) gives it up.
-    func narrowed(by amount: CGFloat) -> ShellCompanionLayout {
-        let takesFromChat = presentation == .none || (presentation == .exclusive && showsChat)
-        return ShellCompanionLayout(
-            presentation: presentation,
-            showsChat: showsChat,
-            showsCompanion: showsCompanion,
-            chatWidth: takesFromChat ? max(0, chatWidth - amount) : chatWidth,
-            companionWidth: takesFromChat ? companionWidth : max(0, companionWidth - amount),
-            allowsSplit: allowsSplit
-        )
-    }
-
     static func none(chatWidth: CGFloat) -> ShellCompanionLayout {
         ShellCompanionLayout(
             presentation: .none,
@@ -308,10 +295,6 @@ struct ShellCompanionLayout: Equatable {
     }
 }
 
-struct ShellCompanionLayoutKey: EnvironmentKey {
-    static let defaultValue: ShellCompanionLayout = .none(chatWidth: 0)
-}
-
 struct ShellWindowAxisOffsetKey: EnvironmentKey {
     static let defaultValue: CGFloat = 0
 }
@@ -321,19 +304,13 @@ struct ShellChatColumnWidthKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// Chat ↔ companion widths resolved by the shell for the current window.
-    var shellCompanionLayout: ShellCompanionLayout {
-        get { self[ShellCompanionLayoutKey.self] }
-        set { self[ShellCompanionLayoutKey.self] = newValue }
-    }
-
     /// `MainShellLayout.windowAxisOffset` for the column this view sits in.
     var shellWindowAxisOffset: CGFloat {
         get { self[ShellWindowAxisOffsetKey.self] }
         set { self[ShellWindowAxisOffsetKey.self] = newValue }
     }
 
-    /// Final width of the chat column while a Canvas or browser (the Design
+    /// Final width of the chat column while a Canvas, browser or editor (or the Design
     /// preview) shares the detail. The detail's frame animates to it; the chat
     /// lays out once at it instead of re-wrapping at every width in between.
     var shellChatColumnWidth: CGFloat? {

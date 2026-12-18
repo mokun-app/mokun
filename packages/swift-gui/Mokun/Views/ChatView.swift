@@ -37,8 +37,6 @@ struct ChatView: View {
     /// Bumped when the shells ended, so the open panel mounts anew with a fresh tab.
     @State var terminalGeneration = 0
     @AppStorage(MokunDefaultsKey.bottomTerminalVisible) var isTerminalVisible = MokunDefaultsKey.Default.bottomTerminalVisible
-    @AppStorage(MokunDefaultsKey.workspaceEditorSplitWidth) var editorSplitWidth = MokunDefaultsKey.Default.workspaceEditorSplitWidth
-    @Environment(\.shellCompanionLayout) var shellCompanionLayout
     @Environment(\.shellChatColumnWidth) var shellChatColumnWidth
     /// A design project's chat shows the design context start instead of the empty stage.
     @Environment(\.designProjectChat) var designProjectChat
@@ -357,59 +355,20 @@ struct ChatView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // Widths come from the shell's `MainShellLayout` so an open editor
-            // collapses columns before it squeezes the transcript.
-            let split = shellCompanionLayout
-            let showsEditor = appState.surfaceMode == .code && editorStore.isPanelVisible
-                && split.presentation != .none
-            let chatVisible = !showsEditor || split.showsChat
-            let editorVisible = showsEditor && split.showsCompanion
-            let isSplit = showsEditor && split.presentation == .split
-            let chatColumnWidth = showsEditor ? split.chatLayoutWidth : (shellChatColumnWidth ?? proxy.size.width)
-            // Overlaid, not stacked: a hidden exclusive pane keeps its layout width.
-            ZStack(alignment: .topLeading) {
-                chatColumn(availableHeight: proxy.size.height)
-                    .frame(width: chatColumnWidth)
-                    // A column change (sidebar, inspector, Canvas, browser, editor)
-                    // arrives in the shell's animated transaction. The column lays
-                    // out once at its final width instead: animated, the composer's
-                    // `ViewThatFits` swapped layouts mid-flight and its buttons sat
-                    // scattered until the (main-thread bound) animation caught up,
-                    // and the transcript re-wrapped at every width in between,
-                    // wider than its column for the whole catch-up. `proxy` is
-                    // already the animated width, so the final one comes from the
-                    // shell (editor split, or `shellChatColumnWidth` beside a
-                    // Canvas / the Design preview).
-                    .animation(nil, value: chatColumnWidth)
-                    .frame(maxHeight: .infinity)
-                    .opacity(chatVisible ? 1 : 0)
-                    .allowsHitTesting(chatVisible)
-                    .accessibilityHidden(!chatVisible)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                if showsEditor {
-                    // The editor is an inset card beside the chat, inside the sheet.
-                    WorkspaceEditorPanel()
-                        .shellFloatingCard(.inset)
-                        .padding(.horizontal, ShellCardMetrics.inset)
-                        .padding(.bottom, ShellCardMetrics.inset + ShellCardMetrics.backDepthInset)
-                        .shellCompanionColumn(
-                            width: split.companionLayoutWidth,
-                            height: proxy.size.height,
-                            isShown: editorVisible,
-                            handle: isSplit
-                                ? ShellColumnResizeHandle(
-                                    width: $editorSplitWidth,
-                                    minimum: ShellCompanion.editor.minimumWidth,
-                                    maximum: split.chatWidth + split.companionWidth - MainShellLayout.companionChatMinWidth,
-                                    standard: ShellCompanion.editor.standardWidth,
-                                    growth: .leading,
-                                    accessibilityLabel: String(localized: "Resize editor")
-                                ) : nil
-                        )
-                }
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+            // A column change (sidebar, inspector, Canvas, browser, editor)
+            // arrives in the shell's animated transaction. The column lays out
+            // once at its final width instead: animated, the composer's bar
+            // re-chose its tier mid-flight and its buttons sat scattered until
+            // the (main-thread bound) animation caught up, and the transcript
+            // re-wrapped at every width in between, wider than its column for
+            // the whole catch-up. `proxy` is already the animated width, so
+            // the final one comes from the shell (`shellChatColumnWidth`).
+            let chatColumnWidth = shellChatColumnWidth ?? proxy.size.width
+            chatColumn(availableHeight: proxy.size.height)
+                .frame(width: chatColumnWidth)
+                .animation(nil, value: chatColumnWidth)
+                .frame(maxHeight: .infinity)
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
         .environment(\.composerCommands, composerCommands)
         .environment(talk)

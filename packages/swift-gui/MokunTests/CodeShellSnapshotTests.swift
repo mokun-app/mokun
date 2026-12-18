@@ -187,7 +187,8 @@ final class CodeStartSnapshotTests: XCTestCase {
     }
 
     private func render(
-        _ name: String, recentNames: [String], folder: String?, lastUsed: String? = nil, draft: String?, size: CGSize = CGSize(width: 1280, height: 800)
+        _ name: String, recentNames: [String], folder: String?, lastUsed: String? = nil, draft: String?, size: CGSize = CGSize(width: 1280, height: 800),
+        showsInspector: Bool = false
     ) async throws {
         let dir = try outputDirectory()
         var scenario = SidebarScenario(projects: [], chats: [])
@@ -195,7 +196,7 @@ final class CodeStartSnapshotTests: XCTestCase {
         scenario.openChat = ""
         for scheme in [ColorScheme.light, .dark] {
             let store = recents(recentNames)
-            let world = try SidebarWorld(scheme: scheme, scenario: scenario, size: size, recentProjects: store, pinnedDefaults: [MokunDefaultsKey.lastCodeWorkspacePath: lastUsed ?? ""]) {
+            let world = try SidebarWorld(scheme: scheme, scenario: scenario, size: size, showsInspector: showsInspector, recentProjects: store, pinnedDefaults: [MokunDefaultsKey.lastCodeWorkspacePath: lastUsed ?? ""]) {
                 $0.surfaceMode = .code
                 $0.showCodeStart(folder: folder.map { self.root.appendingPathComponent($0).path }, draft: draft)
             }
@@ -229,6 +230,39 @@ final class CodeStartSnapshotTests: XCTestCase {
             "start-5-narrow", recentNames: ["seedling", "kiln", "harbor"], folder: nil,
             lastUsed: root.appendingPathComponent("seedling").path, draft: "Add a dark mode to the settings page", size: CGSize(width: 760, height: 700)
         )
+    }
+
+    /// Nothing is cut off while the window shrinks to its minimum, with and without the file explorer beside the page.
+    func testRenderNarrowestWindows() async throws {
+        for width in [CGFloat(640), 800] {
+            try await render(
+                "start-6-narrow-\(Int(width))", recentNames: ["seedling", "kiln"], folder: "seedling",
+                lastUsed: root.appendingPathComponent("seedling").path, draft: "Add a dark mode to the settings page",
+                size: CGSize(width: width, height: 700)
+            )
+            try await render(
+                "start-7-narrow-inspector-\(Int(width))", recentNames: ["seedling", "kiln"], folder: "seedling",
+                lastUsed: root.appendingPathComponent("seedling").path, draft: nil,
+                size: CGSize(width: width, height: 700), showsInspector: true
+            )
+        }
+    }
+
+    /// The file editor in its own column beside the chat, then exclusive at the narrowest width.
+    func testRenderEditorColumn() async throws {
+        let dir = try outputDirectory()
+        let scenario = SidebarScenario.fourWorkspaces
+        for width in [CGFloat(1_100), 900, 640] {
+            let editor = WorkspaceEditorStore()
+            let world = try SidebarWorld(
+                scheme: .light, scenario: scenario, size: CGSize(width: width, height: 700), editorStore: editor
+            ) {
+                $0.surfaceMode = .code
+            }
+            editor.openFile(workspaceRoot: scenario.codeRootPath, relativePath: "index.html")
+            try await world.writeWindow(to: dir, name: "editor-column-\(Int(width))", scheme: .light)
+            world.close()
+        }
     }
 
     func testRenderTitleScreen() async throws {

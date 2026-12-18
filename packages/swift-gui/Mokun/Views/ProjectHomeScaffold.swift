@@ -43,13 +43,23 @@ struct ProjectHomeScaffold<Header: View, Content: View>: View {
         .windowAxisCentered()
     }
 
+    /// Hugs its labels while they fit; a narrow column makes the control span it, the segments sharing the
+    /// width in proportion to their labels, so none is cut off.
     private var tabs: some View {
+        ViewThatFits(in: .horizontal) {
+            tabControl(fillsWidth: false)
+            tabControl(fillsWidth: true)
+        }
+    }
+
+    private func tabControl(fillsWidth: Bool) -> some View {
         MokunSegmentedControl(
             segments: ProjectHomeTab.tabs(for: kind).map { tab in
                 .init(value: tab, title: .verbatim(label(tab)), help: .verbatim(label(tab)))
             },
             selection: appState.projectHomeTab,
             scale: .settings,
+            fillsWidth: fillsWidth,
             accessibilityLabel: "Project"
         ) { appState.projectHomeTab = $0 }
     }

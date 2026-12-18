@@ -89,6 +89,9 @@ final class EmptyStageTests: XCTestCase {
         let lift = EmptyStagePlacement.offset(groupTop: top, groupHeight: 140, composerTop: 30, composerHeight: 110)
         XCTAssertEqual(top + lift, EmptyStagePlacement.headroom)
         XCTAssertEqual(EmptyStagePlacement.offset(groupTop: 80, groupHeight: 140, composerTop: 30, composerHeight: 110), 0)
+        // A greeting wrapped to three lines needs its whole height above the group, not the one-line floor.
+        let tall = EmptyStagePlacement.offset(groupTop: top, groupHeight: 140, composerTop: 30, composerHeight: 110, headlineHeight: 130)
+        XCTAssertEqual(top + tall, 130 + EmptyStagePlacement.headlineGap + EmptyStagePlacement.headlineTopMargin)
         XCTAssertEqual(EmptyStagePlacement.offset(groupTop: 0, groupHeight: 0, composerTop: 0, composerHeight: 0), 0)
     }
 
