@@ -7,6 +7,7 @@
 import { Node } from '../../types';
 import { FrameworkResolver, UnresolvedRef, ResolvedRef, ResolutionContext } from '../types';
 import { stripCommentsForRegex } from '../strip-comments';
+import { CONFIG_KEY_NODE_PREFIX } from '../../utils';
 
 export const springResolver: FrameworkResolver = {
   name: 'spring',
@@ -321,10 +322,10 @@ function extractSpringConfig(
   const lang = isProperties ? 'properties' : 'yaml';
   const now = Date.now();
 
-  const emitLeaf = (dottedKey: string, line: number, valueText: string) => {
+  const emitLeaf = (dottedKey: string, line: number) => {
     if (!dottedKey) return;
     nodes.push({
-      id: `spring-config:${filePath}:${line}:${dottedKey}`,
+      id: `${CONFIG_KEY_NODE_PREFIX}${filePath}:${line}:${dottedKey}`,
       kind: 'constant',
       name: dottedKey.split('.').pop() ?? dottedKey,
       qualifiedName: dottedKey,
@@ -332,10 +333,9 @@ function extractSpringConfig(
       startLine: line,
       endLine: line,
       startColumn: 0,
-      endColumn: valueText.length,
+      endColumn: 0,
       language: lang,
       signature: dottedKey,
-      docstring: valueText.slice(0, 200),
       updatedAt: now,
     });
   };
@@ -360,8 +360,7 @@ function extractSpringConfig(
       })();
       if (sep < 0) continue;
       const key = raw.slice(0, sep).trim();
-      const val = raw.slice(sep + 1).trim();
-      emitLeaf(key, i + 1, val);
+      emitLeaf(key, i + 1);
     }
     return { nodes, references: [] };
   }
@@ -398,8 +397,7 @@ function extractSpringConfig(
     } else {
       // A leaf with an inline value (or a flow-mapping like `{ a: 1 }` — we
       // emit it as a leaf, not as a subtree; precision is fine for `@Value`).
-      const valStripped = after.replace(/^["']|["']$/g, '');
-      emitLeaf(dotted, i + 1, valStripped);
+      emitLeaf(dotted, i + 1);
     }
   }
   return { nodes, references: [] };

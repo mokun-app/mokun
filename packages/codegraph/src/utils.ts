@@ -46,6 +46,17 @@ const SENSITIVE_PATHS = new Set([
   'c:\\', 'c:\\windows', 'c:\\windows\\system32',
 ]);
 
+/** Id prefix of the nodes that index the keys of a Spring configuration file. */
+export const CONFIG_KEY_NODE_PREFIX = 'spring-config:';
+
+/**
+ * Whether a node stands for a key in a configuration file. Its line holds the key's value
+ * (passwords, tokens), so the index keeps the key and no tool returns the line.
+ */
+export function isConfigKeyNode(node: { id: string }): boolean {
+  return node.id.startsWith(CONFIG_KEY_NODE_PREFIX);
+}
+
 /**
  * Validate that a resolved file path stays within the project root.
  * Prevents path traversal attacks (e.g. node.filePath = "../../etc/passwd") and
