@@ -115,6 +115,14 @@ describe("MCP arguments as a read-only form", () => {
     ]);
   });
 
+  it("skips blank text and empty containers so no value-less field reads as a heading", () => {
+    const fields = mcpArgumentFields(
+      { subject: "  ", labels: [], filter: { sender: "" }, keyword: "seeds" },
+      undefined
+    );
+    expect(read(fields)).toEqual([{ depth: 0, label: "Keyword", value: "seeds" }]);
+  });
+
   it("drops invisible and bidi characters so a value cannot read as something else", () => {
     const [field] = read(mcpArgumentFields({ path: "notes‮txt.exe​" }, undefined));
     expect(field?.value).toBe("notestxt.exe");

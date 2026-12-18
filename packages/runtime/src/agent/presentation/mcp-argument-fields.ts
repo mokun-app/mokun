@@ -200,6 +200,14 @@ function valueField(
   push(walk, textField(label, scalarText(value), depth, hint));
 }
 
+/** Nothing to show: absent, blank text, or a container with nothing in it (it would read as a heading). */
+function isEmptyValue(value: unknown): boolean {
+  if (value === undefined || value === null) return true;
+  if (typeof value === "string") return cleanText(value, false) === "";
+  if (Array.isArray(value)) return value.every(isEmptyValue);
+  return isRecord(value) && Object.values(value).every(isEmptyValue);
+}
+
 function walkObject(
   walk: Walk,
   value: Record<string, unknown>,
@@ -209,7 +217,7 @@ function walkObject(
   const properties = propertiesOf(schema);
   for (const key of fieldOrder(value, schema)) {
     const field = value[key];
-    if (field === undefined || field === null) continue;
+    if (isEmptyValue(field)) continue;
     const fieldSchema = isRecord(properties[key]) ? properties[key] : undefined;
     // A value equal to the schema's default says nothing the tool would not do anyway.
     if (fieldSchema && "default" in fieldSchema && isDeepStrictEqual(fieldSchema.default, field)) {

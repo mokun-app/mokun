@@ -45,7 +45,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.permission.publish_mcp_open_world":
     "コネクタによると、このツールはこのコンピュータの外で動作し、そこで送信、投稿、変更を行うことがあります。承認が必要です。",
   "ask.permission.publish_mcp_destructive":
-    "コネクタによると、このツールはデータを削除または上書きできます。毎回承認が必要です。",
+    "コネクタによると、このツールはデータを削除または上書きできます。承認が必要です。",
   "ask.permission.consent_config_write":
     "`{tool}` が `{path}` を変更しようとしています。このファイルは、Mokun が環境全体を使って実行するコマンドを設定します。承認するとファイルが書き込まれます。フックは Mokun のプロジェクトフック設定で承認するまで無効のままです。",
   "ask.permission.browser_control_grant":

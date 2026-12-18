@@ -50,7 +50,7 @@ export const ASK_PROSE_EN = {
   "ask.permission.publish_mcp_open_world":
     "Its connector says this tool reaches beyond this computer: it can send, post or change something there. This needs your approval.",
   "ask.permission.publish_mcp_destructive":
-    "Its connector says this tool can delete or overwrite data. This needs your approval every time.",
+    "Its connector says this tool can delete or overwrite data. This needs your approval.",
   "ask.permission.consent_config_write":
     "`{tool}` wants to change `{path}`, which configures commands Mokun runs with your full environment. Approving lets the file be written; its hooks stay off until you approve them in Mokun's Project Hooks settings.",
   "ask.permission.browser_control_grant":

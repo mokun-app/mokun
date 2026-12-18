@@ -46,7 +46,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.permission.publish_mcp_open_world":
     "Laut Connector wirkt dieses Tool über deinen Rechner hinaus: Es kann dort etwas senden, posten oder ändern. Dafür ist deine Freigabe nötig.",
   "ask.permission.publish_mcp_destructive":
-    "Laut Connector kann dieses Tool Daten löschen oder überschreiben. Dafür ist jedes Mal deine Freigabe nötig.",
+    "Laut Connector kann dieses Tool Daten löschen oder überschreiben. Dafür ist deine Freigabe nötig.",
   "ask.permission.consent_config_write":
     "`{tool}` möchte `{path}` ändern – diese Datei legt Befehle fest, die Mokun mit deiner vollen Umgebung ausführt. Mit der Freigabe wird die Datei geschrieben; ihre Hooks bleiben aus, bis du sie in den Projekt-Hooks-Einstellungen von Mokun freigibst.",
   "ask.permission.browser_control_grant":

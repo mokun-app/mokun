@@ -42,7 +42,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.permission.publish_mcp_open_world":
     "据其连接器说明，此工具会在这台电脑之外操作：它可能在那里发送、发布或更改内容。这需要你的批准。",
   "ask.permission.publish_mcp_destructive":
-    "据其连接器说明，此工具可以删除或覆盖数据。每次都需要你的批准。",
+    "据其连接器说明，此工具可以删除或覆盖数据。这需要你的批准。",
   "ask.permission.consent_config_write":
     "`{tool}` 想修改 `{path}`，该文件配置了 Mokun 会以你的完整环境运行的命令。批准后文件会被写入；在你于 Mokun 的项目钩子设置中批准之前，其中的钩子保持关闭。",
   "ask.permission.browser_control_grant":

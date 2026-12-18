@@ -184,14 +184,15 @@ describe("an MCP call's question follows what its server declared", () => {
     expect(ask.mock.calls[0]![3]!.prompt.rememberRule!.label).toBe("Pantry · Post Note");
   });
 
-  it("asks a destructive tool every time and offers nothing to remember", async () => {
+  it("asks a destructive tool in every mode, even one that stays local, and offers the chat only", async () => {
     const ask = askOnce();
     const facts = { [WRITE_TOOL]: { destructive: true, openWorld: false } };
     await middlewareFor("full-auto", ask, [], { facts })(async () => "ran")(call(WRITE_TOOL, {}));
 
     expect(ask.mock.calls[0]![1]).toContain("delete or overwrite");
     expect(ask.mock.calls[0]![3]?.forceDialog).toBe(true);
-    expect(ask.mock.calls[0]![3]!.prompt.rememberRule).toBeUndefined();
+    expect(parseSessionMcpRule(ask.mock.calls[0]![3]!.prompt.rememberRule!.rule)).toBe(WRITE_TOOL);
+    expect(ask.mock.calls[0]![3]!.prompt.suggestedPrefixes).toEqual([]);
   });
 
   it("leaves a tool that stays inside its own system to the approval mode", async () => {

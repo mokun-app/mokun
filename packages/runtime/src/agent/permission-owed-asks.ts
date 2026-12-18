@@ -64,12 +64,15 @@ const PUBLISH_DECLINED =
  * "low" for a declared read-only tool and for one on the user's persistent
  * always-allow list. The question follows what the server declared:
  *
- * - `destructiveHint`: it deletes or overwrites; asked every call.
- * - `openWorldHint: false`: it acts only inside its own system (a local
- *   session, a file the server owns), so nothing leaves this machine through
- *   it and the approval mode decides, with its persistent "always".
- * - otherwise (acts beyond, or the server says nothing): asked, and the user
- *   may answer it for the rest of the chat.
+ * - `openWorldHint: false` without `destructiveHint`: it acts only inside its
+ *   own system (a local session, a file the server owns), so nothing leaves
+ *   this machine through it and the approval mode decides, with its
+ *   persistent "always".
+ * - otherwise: asked, worded by what it declared (deletes or overwrites, acts
+ *   beyond this computer, or says nothing), and the user may answer it for the
+ *   rest of the chat. Servers mark clicks and view changes destructive too,
+ *   so a per-call answer for those would bring back a dialog on every call;
+ *   a call that carries text the agent read still asks on its own.
  *
  * Only a declared hint counts: MCP's defaults for an unannotated tool are a
  * worst case, and the unknown case already asks.
@@ -79,21 +82,16 @@ function mcpPublishOwedAsk(
   risk: RiskTier,
   mcp: McpOwedAskContext | undefined
 ): OwedAsk | undefined {
-  if (risk === "low") return undefined;
+  if (risk === "low" || mcp?.chatGranted) return undefined;
   const facts = mcp?.facts;
-  if (facts?.destructive) {
-    return {
-      phrase: phrase("ask.permission.publish_mcp_destructive"),
-      declinedMessage: PUBLISH_DECLINED,
-      run: (fn) => fn()
-    };
-  }
-  if (facts?.openWorld === false || mcp?.chatGranted) return undefined;
+  if (facts?.openWorld === false && !facts.destructive) return undefined;
   return {
     phrase: phrase(
-      facts?.openWorld === true
-        ? "ask.permission.publish_mcp_open_world"
-        : "ask.permission.publish_mcp_write"
+      facts?.destructive
+        ? "ask.permission.publish_mcp_destructive"
+        : facts?.openWorld === true
+          ? "ask.permission.publish_mcp_open_world"
+          : "ask.permission.publish_mcp_write"
     ),
     declinedMessage: PUBLISH_DECLINED,
     // Named like the dialog's own tool line, so the button and the card say the same.
