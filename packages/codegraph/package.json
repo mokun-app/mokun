@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "chokidar": "4.0.3",
-    "ignore": "7.0.17",
+    "ignore": "7.0.18",
     "jsonc-parser": "3.3.1",
     "picomatch": "4.0.7",
     "tree-sitter-wasms": "0.1.13",
