@@ -1,10 +1,11 @@
 import path from "node:path";
 
 import { unicodeSlug } from "../../../utils/text-segmentation.js";
+import { trimTrailing } from "../../../utils/text-utils.js";
 const HTML_SAMPLE = "<!doctype html><html></html>";
 
 function posixBasename(filePath: string): string {
-  return path.posix.basename(filePath.replace(/\\/g, "/").replace(/\/+$/g, ""));
+  return path.posix.basename(trimTrailing(filePath.replace(/\\/g, "/"), "/"));
 }
 
 function hasFileExtension(filePath: string): boolean {
@@ -12,7 +13,7 @@ function hasFileExtension(filePath: string): boolean {
 }
 
 function replaceFileExtension(filePath: string, ext: string): string {
-  const normalized = filePath.replace(/\/+$/g, "");
+  const normalized = trimTrailing(filePath, "/");
   const currentExt = path.posix.extname(posixBasename(normalized));
   if (!currentExt) return normalized;
   return `${normalized.slice(0, -currentExt.length)}${ext}`;
@@ -112,7 +113,7 @@ export function normalizeArtifactRequestedPath(
   const raw = requestedPath.trim().replace(/\\/g, "/");
   if (!raw) return raw;
   if (hasFileExtension(raw)) {
-    const normalized = raw.replace(/\/+$/g, "");
+    const normalized = trimTrailing(raw, "/");
     const ext = path.posix.extname(posixBasename(normalized)).toLowerCase();
     const inferredExt = inferArtifactExtensionFromContent(content ?? "");
     const named =
@@ -122,7 +123,7 @@ export function normalizeArtifactRequestedPath(
     return existingTwin(named, options) ?? named;
   }
 
-  const folder = raw.replace(/\/+$/g, "");
+  const folder = trimTrailing(raw, "/");
   const generic = `${folder}/index${inferArtifactExtensionFromContent(content ?? "")}`;
   if (options.keepGenericEntry || options.exists?.(generic)) return generic;
   return folderNamedTwin(generic) ?? generic;
@@ -169,7 +170,7 @@ export function deriveArtifactPathFromContent(
     if (h1Match?.[1]) candidate = h1Match[1];
   }
   if (!candidate) {
-    const mdHeading = content.match(/^\s*#{1,6}\s+(.+)$/m);
+    const mdHeading = content.match(/^[ \t]*#{1,6}\s+(.+)$/m);
     if (mdHeading?.[1]) candidate = mdHeading[1];
   }
 
@@ -193,11 +194,11 @@ export function artifactReadPathCandidates(requestedPath: string): string[] {
   const raw = requestedPath.trim().replace(/\\/g, "/");
   if (!raw) return [raw];
   if (hasFileExtension(raw)) {
-    const twin = folderNamedTwin(raw.replace(/\/+$/g, ""));
+    const twin = folderNamedTwin(trimTrailing(raw, "/"));
     return twin ? [raw, twin] : [raw];
   }
 
-  const stem = raw.replace(/\/+$/g, "");
+  const stem = trimTrailing(raw, "/");
   return [
     raw,
     ...artifactFolderEntryCandidates(posixBasename(stem)).map((entry) => `${stem}/${entry}`),

@@ -175,3 +175,22 @@ describe("artifactReadPathCandidates", () => {
     ]);
   });
 });
+
+describe("artifact path utils on hostile input", () => {
+  it("normalizes a path with long slash runs inside it", () => {
+    const hostile = `a${"/".repeat(100_000)}x`;
+    expect(normalizeArtifactRequestedPath(hostile)).toContain("x");
+    expect(artifactReadPathCandidates(hostile).length).toBeGreaterThan(0);
+  });
+
+  it("strips trailing slashes of a folder path", () => {
+    expect(normalizeArtifactRequestedPath("artifacts/demo///")).toBe(
+      normalizeArtifactRequestedPath("artifacts/demo/")
+    );
+  });
+
+  it("derives a name from markdown with many blank lines before the heading", () => {
+    const content = `${" \n".repeat(50_000)}# Weekly Summary\n`;
+    expect(deriveArtifactPathFromContent(content)).toContain("weekly-summary");
+  });
+});
