@@ -127,10 +127,10 @@ async function runUntilCallerGivesUp(
 /** An action that outlived its caller: its outcome only reaches the log. */
 function reportLateSettle(method: string, action: Promise<unknown>): void {
   void action.then(
-    () => console.warn(`[ipc] ${method} completed after its caller gave up`),
+    () => console.warn("[ipc] %s completed after its caller gave up", method),
     (error: unknown) => {
       if (error instanceof IpcActionAbortedError) return;
-      console.warn(`[ipc] ${method} failed after its caller gave up:`, error);
+      console.warn("[ipc] %s failed after its caller gave up:", method, error);
     }
   );
 }
