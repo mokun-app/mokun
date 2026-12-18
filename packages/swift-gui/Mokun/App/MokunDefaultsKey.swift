@@ -80,6 +80,8 @@ enum MokunDefaultsKey {
 
     // Prompts and consent
     static let onboardingCompletedVersion = "onboardingCompletedVersion"
+    /// The main window's frame before onboarding fixed it, until onboarding gives the window back.
+    static let onboardingReturnFrame = "onboardingReturnFrame"
     static let appManagementPromptDismissed = "appManagementPromptDismissed"
     static let agentLinkConsent = "agentLinkConsent"
 

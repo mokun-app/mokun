@@ -28,6 +28,29 @@ final class OnboardingPresentationTests: XCTestCase {
         XCTAssertTrue(shouldPresent(version: 0, arguments: ["--onboarding"], inert: true))
     }
 
+    func testTheFrameFromBeforeOnboardingOutlivesAQuit() throws {
+        let suite = "onboarding-tests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let before = CGRect(x: 0, y: 48, width: 1440, height: 900)
+        let fixed = CGRect(x: 220, y: 185, width: 1000, height: 680)
+        XCTAssertEqual(OnboardingReturnFrame.remember(before, defaults: defaults), before)
+        // Next launch: macOS restored the fixed frame and onboarding fixes the window once more.
+        XCTAssertEqual(OnboardingReturnFrame.remember(fixed, defaults: defaults), before)
+        XCTAssertEqual(OnboardingReturnFrame.read(defaults: defaults), before)
+        OnboardingReturnFrame.forget(defaults: defaults)
+        XCTAssertNil(OnboardingReturnFrame.read(defaults: defaults))
+        XCTAssertEqual(OnboardingReturnFrame.remember(fixed, defaults: defaults), fixed)
+    }
+
+    func testAnEmptyReturnFrameIsNoFrame() throws {
+        let suite = "onboarding-tests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("{{0, 0}, {0, 0}}", forKey: MokunDefaultsKey.onboardingReturnFrame)
+        XCTAssertNil(OnboardingReturnFrame.read(defaults: defaults))
+    }
+
     func testCompletingStoresTheVersion() throws {
         let suite = "onboarding-tests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

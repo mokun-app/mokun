@@ -25,6 +25,59 @@ enum OnboardingWindowSpec {
     }
 }
 
+/// The frame the main window returns to when onboarding gives it up. macOS saves the window's frame as
+/// it changes, so an app quit mid-onboarding comes back at the fixed size: the frame from before
+/// onboarding is kept here until it is given back, and wins over the fixed one.
+enum OnboardingReturnFrame {
+    static func read(defaults: UserDefaults = .standard) -> CGRect? {
+        guard let text = defaults.string(forKey: MokunDefaultsKey.onboardingReturnFrame) else { return nil }
+        let frame = NSRectFromString(text)
+        return frame.width > 0 && frame.height > 0 ? frame : nil
+    }
+
+    /// Records `current` unless an earlier frame is still owed, and returns the one to go back to.
+    static func remember(_ current: CGRect, defaults: UserDefaults = .standard) -> CGRect {
+        if let owed = read(defaults: defaults) { return owed }
+        defaults.set(NSStringFromRect(current), forKey: MokunDefaultsKey.onboardingReturnFrame)
+        return current
+    }
+
+    static func forget(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: MokunDefaultsKey.onboardingReturnFrame)
+    }
+}
+
+/// At launch without onboarding: gives the main window the frame an earlier onboarding still owes
+/// (the app quit while it was open, after its last step had marked it done). Once per process.
+struct OnboardingReturnFrameRestorer: NSViewRepresentable {
+    @MainActor private static var didRun = false
+
+    func makeNSView(context: Context) -> NSView {
+        let view = WindowObservingView()
+        view.onWindow = { window in
+            guard !Self.didRun else { return }
+            Self.didRun = true
+            guard let frame = OnboardingReturnFrame.read() else { return }
+            OnboardingReturnFrame.forget()
+            // After the scene's own frame restore, which runs once the window is on screen.
+            DispatchQueue.main.async { window.setFrame(window.constrainFrameRect(frame, to: window.screen), display: true) }
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
+/// Reports the window it lands in.
+private final class WindowObservingView: NSView {
+    var onWindow: ((NSWindow) -> Void)?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let window { onWindow?(window) }
+    }
+}
+
 /// Fixes the hosting window for as long as it is in the view tree.
 struct OnboardingWindowLock: NSViewRepresentable {
     func makeCoordinator() -> OnboardingWindowGuard { OnboardingWindowGuard() }
@@ -40,15 +93,6 @@ struct OnboardingWindowLock: NSViewRepresentable {
 
     static func dismantleNSView(_ nsView: NSView, coordinator: OnboardingWindowGuard) {
         coordinator.release()
-    }
-
-    private final class WindowObservingView: NSView {
-        var onWindow: ((NSWindow) -> Void)?
-
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            if let window { onWindow?(window) }
-        }
     }
 }
 
@@ -102,6 +146,7 @@ final class OnboardingWindowGuard {
         window.contentMaxSize = saved.maxSize
         window.standardWindowButton(.zoomButton)?.isEnabled = saved.zoomEnabled
         window.setFrame(saved.frame, display: true, animate: false)
+        OnboardingReturnFrame.forget()
         self.window = nil
         self.saved = nil
     }
@@ -128,7 +173,7 @@ final class OnboardingWindowGuard {
 
     private func lock(_ window: NSWindow) {
         saved = Saved(
-            frame: window.frame,
+            frame: OnboardingReturnFrame.remember(window.frame),
             styleMask: window.styleMask,
             behavior: window.collectionBehavior,
             minSize: window.contentMinSize,

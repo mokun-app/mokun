@@ -283,6 +283,7 @@ struct MokunApp: App {
         // macOS draws a heavy rectangular focus ring when tabbing — hide it app-wide.
         // Keyboard navigation still works; selection uses our own chrome.
         .focusEffectDisabled()
+        .background { if !appState.isOnboardingPresented { OnboardingReturnFrameRestorer() } }
         // One flat ground behind every root page — shell, launch, welcome and onboarding.
         .shellWindowBackground(translucent: true)
     }
