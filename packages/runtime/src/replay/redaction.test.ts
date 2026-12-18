@@ -225,3 +225,26 @@ describe("credential file names", () => {
     expect(isCredentialTemplateName("readme.example")).toBe(false);
   });
 });
+
+describe("private key blocks on adversarial text", () => {
+  const BEGIN = "-----BEGIN PRIVATE KEY-----";
+  const END = "-----END PRIVATE KEY-----";
+
+  it("redacts a closed block and keeps surrounding text and unclosed headers", () => {
+    const text = `a ${BEGIN} x\ny ${END} b ${BEGIN} tail`;
+    expect(redactSecretText(text)).toBe(`a ${REDACTED_SECRET} b ${BEGIN} tail`);
+    expect(textHasSecret(text)).toBe(true);
+    expect(textHasSecret(`${BEGIN} tail`)).toBe(false);
+  });
+
+  it("handles ~100 KB of unclosed headers, also with a fake END and a real block after", () => {
+    const flood = `${BEGIN}\n`.repeat(3500);
+    expect(textHasSecret(flood)).toBe(false);
+    expect(redactSecretText(flood)).toBe(flood);
+    const fake = `${flood}-----END CERTIFICATE-----\n`.repeat(2);
+    expect(redactSecretText(fake)).toBe(fake);
+    const withKey = `${flood}${BEGIN}\nabc\n${END}\nafter`;
+    expect(textHasSecret(withKey)).toBe(true);
+    expect(redactSecretText(withKey)).toBe(`${REDACTED_SECRET}\nafter`);
+  });
+});

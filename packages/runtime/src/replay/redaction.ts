@@ -2,6 +2,8 @@ import path from "node:path";
 
 const SECRET_KEY_RE =
   /(?:api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|authorization|cookie|private[_-]?key)/i;
+const PRIVATE_KEY_BLOCK_RE =
+  /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g;
 const SECRET_TEXT_PATTERNS = [
   /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi,
   /\b(?:sk|xox[baprs])-[-A-Za-z0-9_]{12,}\b/g,
@@ -13,9 +15,37 @@ const SECRET_TEXT_PATTERNS = [
   /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,
   /\bA(?:KIA|SIA)[0-9A-Z]{16}\b/g,
   /\b[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\s*=\s*[^\s]+/g,
-  /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,
+  PRIVATE_KEY_BLOCK_RE,
   /\bhttps?:\/\/[^\s/@:]+:[^\s/@]+@/gi
 ];
+
+const PRIVATE_KEY_END_RE = /^-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/;
+/** Longest `-----END … PRIVATE KEY-----` line. @provenance derived */
+const PRIVATE_KEY_END_MAX = 33;
+
+/**
+ * Where a private-key block can still end: a BEGIN header without an END after
+ * it rescans to the end of the text, so text from the last END on is set aside.
+ */
+function privateKeyScanLimit(text: string): number {
+  for (
+    let at = text.lastIndexOf("-----END ");
+    at >= 0;
+    at = text.lastIndexOf("-----END ", at - 1)
+  ) {
+    const end = PRIVATE_KEY_END_RE.exec(text.slice(at, at + PRIVATE_KEY_END_MAX));
+    if (end) return at + end[0].length;
+    if (at === 0) break;
+  }
+  return 0;
+}
+
+/** The part of `text` a pattern of `SECRET_TEXT_PATTERNS` can match in, and the rest. */
+function scanSplit(pattern: RegExp, text: string): [scanned: string, rest: string] {
+  if (pattern !== PRIVATE_KEY_BLOCK_RE) return [text, ""];
+  const limit = privateKeyScanLimit(text);
+  return [text.slice(0, limit), text.slice(limit)];
+}
 
 /**
  * `password=…`, `"api_key": "…"`, `Token: …` inside free text (tool output,
@@ -29,7 +59,8 @@ const KEY_VALUE_TEXT_RE =
 function replaceSecrets(input: string, replace: (secret: string) => string): string {
   let output = input;
   for (const pattern of SECRET_TEXT_PATTERNS) {
-    output = output.replace(pattern, (match) => replace(match));
+    const [scanned, rest] = scanSplit(pattern, output);
+    output = scanned.replace(pattern, (match) => replace(match)) + rest;
   }
   output = output.replace(KEY_VALUE_TEXT_RE, (_match, prefix: string, value: string) => {
     return `${prefix}${replace(value)}`;
@@ -227,7 +258,7 @@ export function findSecretPaths(value: unknown): string[] {
 export function textHasSecret(text: string): boolean {
   for (const pattern of SECRET_TEXT_PATTERNS) {
     pattern.lastIndex = 0;
-    if (pattern.test(text)) {
+    if (pattern.test(scanSplit(pattern, text)[0])) {
       pattern.lastIndex = 0;
       return true;
     }
