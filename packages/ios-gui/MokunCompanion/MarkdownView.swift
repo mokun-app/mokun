@@ -6,19 +6,23 @@ import UIKit
 /// of the Mac app's `MarkdownRenderer` (headings, prose, bullet/numbered
 /// lists, fenced code, blockquotes, horizontal rules, tables, images) with inline
 /// bold/italic/`code`/links. Mermaid draws as a diagram; math/HTML degrade to code/plain. An answer
-/// uses Palatino; a thought sets `sans` and reads in the system face, as on the Mac. Code uses a
+/// uses the surface's body face (`MarkdownVoice`: Palatino in Chat, the system sans in Code) and Palatino
+/// headings; a thought sets `thought` and reads in the quiet system face, as on the Mac. Code uses a
 /// monospaced face.
 struct MarkdownView: View {
     let text: String
     var proseSize: CGFloat = 17
-    var sans = false
+    var thought = false
+    @Environment(\.proseFace) private var proseFace
     @State private var memo = MarkdownParseMemo()
 
     var body: some View {
         let blocks = memo.blocks(for: text)
         VStack(alignment: .leading, spacing: MokunType.proseBlockGap(proseSize: proseSize)) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                MarkdownBlockView(block: block, proseSize: proseSize, sans: sans).equatable()
+                MarkdownBlockView(
+                    block: block, proseSize: proseSize, voice: MarkdownVoice(face: proseFace, isThought: thought)
+                ).equatable()
             }
         }
     }
@@ -28,35 +32,42 @@ struct MarkdownView: View {
 private struct MarkdownBlockView: View, @MainActor Equatable {
     let block: MarkdownBlock
     let proseSize: CGFloat
-    let sans: Bool
+    let voice: MarkdownVoice
     @Environment(\.dynamicTypeSize) private var typeSize
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.block == rhs.block && lhs.proseSize == rhs.proseSize && lhs.sans == rhs.sans
+        lhs.block == rhs.block && lhs.proseSize == rhs.proseSize && lhs.voice == rhs.voice
     }
 
     /// A thought is quieter than an answer.
-    private var textInk: Color { sans ? CompanionTheme.railInk : CompanionTheme.ink }
+    private var textInk: Color { voice.isThought ? CompanionTheme.railInk : CompanionTheme.ink }
 
-    /// The text face of this block's words: Palatino for an answer, the system face for a thought.
+    private var bodySize: CGFloat { voice.bodySize(proseSize: proseSize) }
+
+    /// The face of this block's words: the surface's body face for an answer, the system face for a thought.
     private func face(_ size: CGFloat, weight: Font.Weight = .regular, italic: Bool = false) -> CompanionFont {
-        if sans { return CompanionTheme.chrome(size, weight: weight) }
+        if voice.usesSans { return CompanionTheme.chrome(size, weight: weight) }
         return italic ? CompanionTheme.proseItalic(size) : CompanionTheme.prose(size, weight: weight)
+    }
+
+    /// A heading keeps the serif on every surface; only a thought sets it in the system face.
+    private func headingFace(_ size: CGFloat) -> CompanionFont {
+        voice.isThought ? CompanionTheme.chrome(size, weight: .semibold) : CompanionTheme.prose(size, weight: .semibold)
     }
 
     var body: some View {
         switch block {
         case .heading(let level, let text):
             Text(MarkdownInline.render(text, base: proseSize, typeSize: typeSize))
-                .companionFont(face(headingSize(level), weight: .semibold))
+                .companionFont(headingFace(headingSize(level)))
                 .foregroundStyle(textInk)
                 .padding(.top, level <= 2 ? 4 : 0)
 
         case .prose(let text):
-            Text(MarkdownInline.render(text, base: proseSize, typeSize: typeSize))
-                .companionFont(face(proseSize))
+            Text(MarkdownInline.render(text, base: bodySize, typeSize: typeSize))
+                .companionFont(face(bodySize))
                 .foregroundStyle(textInk)
-                .lineSpacing(MokunType.proseLineSpacing(proseSize: proseSize))
+                .lineSpacing(MokunType.proseLineSpacing(proseSize: bodySize))
                 .textSelection(.enabled)
 
         case .list(let items):
@@ -80,10 +91,10 @@ private struct MarkdownBlockView: View, @MainActor Equatable {
                 Rectangle()
                     .fill(CompanionTheme.border)
                     .frame(width: 3)
-                Text(MarkdownInline.render(text, base: proseSize, typeSize: typeSize))
-                    .companionFont(face(proseSize, italic: true))
+                Text(MarkdownInline.render(text, base: bodySize, typeSize: typeSize))
+                    .companionFont(face(bodySize, italic: true))
                     .foregroundStyle(CompanionTheme.inkSecondary)
-                    .lineSpacing(MokunType.proseLineSpacing(proseSize: proseSize))
+                    .lineSpacing(MokunType.proseLineSpacing(proseSize: bodySize))
             }
             .fixedSize(horizontal: false, vertical: true)
 
@@ -104,13 +115,13 @@ private struct MarkdownBlockView: View, @MainActor Equatable {
         let marker = item.number.map { "\($0)." } ?? (item.depth == 0 ? "•" : "◦")
         return HStack(alignment: .top, spacing: CompanionSpace.s8) {
             Text(marker)
-                .companionFont(face(proseSize))
+                .companionFont(face(bodySize))
                 .foregroundStyle(CompanionTheme.inkSecondary)
                 .frame(minWidth: 16, alignment: .trailing)
-            Text(MarkdownInline.render(item.text, base: proseSize, typeSize: typeSize))
-                .companionFont(face(proseSize))
+            Text(MarkdownInline.render(item.text, base: bodySize, typeSize: typeSize))
+                .companionFont(face(bodySize))
                 .foregroundStyle(textInk)
-                .lineSpacing(MokunType.proseLineSpacing(proseSize: proseSize))
+                .lineSpacing(MokunType.proseLineSpacing(proseSize: bodySize))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .textSelection(.enabled)
         }

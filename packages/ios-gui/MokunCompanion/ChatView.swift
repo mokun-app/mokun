@@ -367,6 +367,7 @@ struct ChatView: View {
         .environment(\.requestRailBodies, fullText.bodiesRequest(for: finished?.turnPresentation ?? live))
         .environment(\.companionRunMessages, runMessages)
         .environment(\.chatTextScale, proseSize / CompanionType.body)
+        .environment(\.proseFace, ProseFace.body(isCodeSurface: api.surface.isCode))
         .environmentObject(api)
     }
 
@@ -424,6 +425,7 @@ struct ChatView: View {
                 .environment(\.companionRunMessages, runMessages)
                 .environment(\.toolMessageIndex, ToolMessageIndex(allMessages))
                 .environment(\.chatTextScale, proseSize / CompanionType.body)
+                .environment(\.proseFace, ProseFace.body(isCodeSurface: api.surface.isCode))
                 .padding(.horizontal, CompanionSpace.s20)
                 .padding(.vertical, CompanionSpace.s16)
             }

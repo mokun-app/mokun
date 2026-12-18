@@ -120,7 +120,7 @@ struct TurnThinkingExpandedDetail: View {
 
     var body: some View {
         // A thought reads as a note in the rail's own face and size, not as answer prose.
-        MarkdownView(text: reasoning, proseSize: MokunType.railTitleSize * chatTextScale, sans: true)
+        MarkdownView(text: reasoning, proseSize: MokunType.railTitleSize * chatTextScale, thought: true)
             .foregroundStyle(MokunTheme.railInk)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)

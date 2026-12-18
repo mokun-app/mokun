@@ -17,6 +17,7 @@ struct MessageRow: View {
     /// Opens the turn's activity sheet; with it the turn shows as one activity line, without it as the rail.
     var onOpenActivity: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.proseFace) private var proseFace
 
     private var isUser: Bool { message.role == "user" }
 
@@ -44,9 +45,10 @@ struct MessageRow: View {
                 }
                 let body = fullText.displayText(for: message)
                 if !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    // The chat's text size, as the answer below it, so a question never reads a step smaller.
-                    Text(MarkdownInline.render(body, base: proseSize, typeSize: typeSize))
-                        .companionFont(CompanionTheme.chrome(proseSize))
+                    // The answer's body size below it, so a question never reads a step smaller or larger.
+                    let size = proseFace.bodyPoints(chatPoints: proseSize)
+                    Text(MarkdownInline.render(body, base: size, typeSize: typeSize))
+                        .companionFont(CompanionTheme.chrome(size))
                         .foregroundStyle(CompanionTheme.ink)
                         .multilineTextAlignment(.leading)
                         .padding(.horizontal, CompanionSpace.s14)

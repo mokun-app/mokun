@@ -159,7 +159,7 @@ struct TurnPlainAnswerText: View {
             EmptyView()
         } else if placement == .sheet {
             // On the sheet the model's words between steps are context, not the answer: the rail's face.
-            MarkdownView(text: text, proseSize: MokunType.railTitleSize * chatTextScale, sans: true)
+            MarkdownView(text: text, proseSize: MokunType.railTitleSize * chatTextScale, thought: true)
                 .foregroundStyle(MokunTheme.inkSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, CompanionSpace.s2)
