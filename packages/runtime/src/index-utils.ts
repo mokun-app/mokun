@@ -151,6 +151,7 @@ export {
   type CheckpointRunInfo,
   type RewindResult
 } from "./checkpoints/checkpoint-manager.js";
+export { recentCheckpointWrites } from "./checkpoints/checkpoint-recent-writes.js";
 export { loadProjectInstructions, type ProjectInstructions } from "./agent/project-instructions.js";
 export {
   runPostEditDiagnostics,

@@ -3,13 +3,15 @@
  * / `read_session`).
  *
  * Several conversations run in one runtime at once (`SessionHost`). One may
- * tell or ask another something — like a teammate's chat. There is no second
- * inbox: a conversation's inbox is its composer queue. A running target reads
- * the message at its next turn boundary (a steered item, through the same
- * `UserPromptSubmit` hook as a user's steer); an idle or saved one starts a
- * run with it, opened in the background when it is not live. Fire-and-forget:
- * the sender never waits (one local KV slot serves one run at a time), the
- * answer comes back as a message of its own. `read_session` is the other
+ * tell or ask another something — like a teammate's chat. The sender declares
+ * what the message is (`intent`: inform / request / reply) and delivery follows
+ * that (`session-message-delivery.ts`): a running target reads it at its next
+ * turn boundary (a steered composer-queue item, through the same
+ * `UserPromptSubmit` hook as a user's steer); an idle or saved one starts a run
+ * for a request or reply, opened in the background when it is not live, and
+ * only keeps a note for an FYI. Fire-and-forget: the sender never waits (one
+ * local KV slot serves one run at a time); the answer comes back as a message
+ * of its own, or — when the receiver's run ends without one — as a note. `read_session` is the other
  * direction of the same reach: a peer's visible transcript, read-only, from the
  * host's `peek` (the scope `open` enforces) through the one transcript
  * renderer, so what a peer printed — its errors included — can be seen.
@@ -31,20 +33,32 @@
  */
 import { SESSION_MESSAGE_ENVELOPE_HEAD } from "./session-message-origin.js";
 import type { AgentStore } from "./agent-store.js";
-import type { AgentState, SessionMessageOrigin, StoreMessage } from "./agent-store-types.js";
+import type {
+  AgentState,
+  RunOutcome,
+  SessionMessageIntent,
+  SessionMessageOrigin,
+  StoreMessage
+} from "./agent-store-types.js";
+import type { ComposerQueueItem } from "./composer-queue.js";
 import {
-  normalizeComposerQueueItem,
-  resolveComposerSendDisposition,
-  type ComposerQueueItem
-} from "./composer-queue.js";
+  deliverSessionMessage,
+  watchRunSettled,
+  type SessionDelivery
+} from "./session-message-delivery.js";
 import { chatStatus, sessionActivityOf, type ChatStatus } from "./session-activity.js";
 import { neutralizeControlMarkers } from "./provenance/control-marker-neutralizer.js";
 import type { SessionExportMessage } from "./session-export.js";
 import { renderTranscriptText } from "./session-transcript-text.js";
-import { deriveSessionTitle, resolvePersistedSessionTitle } from "./session-title.js";
+import {
+  deriveSessionTitle,
+  resolvePersistedSessionTitle,
+  sessionTitleIsDerived
+} from "./session-title.js";
 import type { SessionMeta } from "./session-list-store.js";
 import type { SendComposerOptions } from "./send-composer.js";
 import { truncate } from "../utils/text-utils.js";
+import { asRecord } from "../utils/unknown-record.js";
 
 /**
  * Messages one chain may carry before the next send is refused; the refusal text names it.
@@ -64,6 +78,8 @@ const MAX_READ_TURNS = 100;
 
 export interface SessionMessageController {
   enqueueComposerFollowUp(item: ComposerQueueItem): void;
+  /** Keeps an FYI in an idle chat's transcript and history without a run. */
+  noteSessionMessage(text: string, origin: SessionMessageOrigin): void;
   sendComposer(input: string, options?: SendComposerOptions): Promise<void>;
 }
 
@@ -87,6 +103,17 @@ export interface SessionMessagingHost {
   open(sessionId: string): SessionMessageEndpoint | null;
   /** What `open` reaches, read without opening it: its visible rows (live state, or the stored session). */
   peek(sessionId: string): SessionPeek | null;
+  /**
+   * The files a live conversation wrote lately (its running and its latest
+   * finished run), when it shares this chat's checkout; null otherwise.
+   */
+  recentWrites?(sessionId: string): SessionWrites | null;
+}
+
+export interface SessionWrites {
+  files: string[];
+  /** When the older of the two runs began, ms. */
+  since: number;
 }
 
 export interface SessionPeek {
@@ -106,6 +133,10 @@ export interface SessionPeer {
   updatedAt?: string;
   /** The latest request there — what it is working on. */
   lastRequest?: string;
+  /** Files it wrote lately in this checkout: look here before writing the same ones. */
+  recentFiles?: string[];
+  /** When those writes began. */
+  recentFilesSince?: string;
 }
 
 /** A message of either shape: a store row (`text`, `fromSession`) or a provider history message (`content`). */
@@ -138,20 +169,41 @@ export function sessionMessageHop(messages: readonly StoreMessage[]): number {
   return 0;
 }
 
-/** Model-facing text of a message: sender envelope, body, how to answer. */
+/** What the receiver is told to do with a message, by what the sender declared. */
+function envelopeFooter(origin: SessionMessageOrigin): string {
+  const sender = "Sent by that session's agent, not by the user.";
+  if (origin.hop >= MAX_SESSION_MESSAGE_HOPS && origin.intent !== "inform") {
+    return `[${sender} This exchange reached its message limit — answer here in this chat, not to the session.]`;
+  }
+  switch (origin.intent) {
+    case "inform":
+      return `[${sender} For your information only: nothing is asked of you. Do not reply; use it where it touches your own work.]`;
+    case "reply":
+      return `[${sender} It answers a request you sent. No answer is expected.]`;
+    case "request":
+      return `[${sender} It asks you for work; this chat's own permissions apply as to any task. Answer by sending a reply to session "${origin.sessionId}".]`;
+    default:
+      return `[${sender} If it needs an answer, reply by sending a message to session "${origin.sessionId}".]`;
+  }
+}
+
+/** Model-facing text of a message: sender envelope, body, what the sender expects. */
 export function renderSessionMessage(body: string, origin: SessionMessageOrigin): string {
   const from = origin.title
     ? `"${origin.title}" (session ${origin.sessionId})`
     : `session ${origin.sessionId}`;
-  const footer =
-    origin.hop >= MAX_SESSION_MESSAGE_HOPS
-      ? "[Sent by that session's agent, not by the user. This exchange reached its message limit — answer here in this chat, not to the session.]"
-      : `[Sent by that session's agent, not by the user. If it needs an answer, reply by sending a message to session "${origin.sessionId}".]`;
   return [
     `${SESSION_MESSAGE_ENVELOPE_HEAD} ${from}]`,
     neutralizeControlMarkers(body.trim()),
-    footer
+    envelopeFooter(origin)
   ].join("\n\n");
+}
+
+const SESSION_MESSAGE_INTENTS: readonly SessionMessageIntent[] = ["inform", "request", "reply"];
+
+export function parseSessionMessageIntent(value: unknown): SessionMessageIntent | undefined {
+  const token = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return SESSION_MESSAGE_INTENTS.find((intent) => intent === token);
 }
 
 export function listSessionPeers(
@@ -169,6 +221,7 @@ export function listSessionPeers(
   const peers: SessionPeer[] = live.map(({ state, focused }) => {
     const meta = savedById.get(state.sessionId);
     const lastRequest = latestRequest(state.messages);
+    const writes = host.recentWrites?.(state.sessionId);
     return {
       sessionId: state.sessionId,
       title: titleOf(meta, state.messages),
@@ -176,7 +229,10 @@ export function listSessionPeers(
       live: true,
       ...(focused ? { focused: true as const } : {}),
       ...(meta ? { updatedAt: new Date(meta.updatedAt).toISOString() } : {}),
-      ...(lastRequest ? { lastRequest } : {})
+      ...(lastRequest ? { lastRequest } : {}),
+      ...(writes
+        ? { recentFiles: writes.files, recentFilesSince: new Date(writes.since).toISOString() }
+        : {})
     };
   });
   // Busy ones first: a running teammate is what a coordinator looks for.
@@ -212,21 +268,27 @@ export type SessionMessageSendResult =
       ok: true;
       to: string;
       title: string;
-      /** `steered`: a running chat reads it at its next step; `started`: an idle one runs with it. */
-      delivery: "steered" | "started";
+      intent: SessionMessageIntent;
+      delivery: SessionDelivery;
       /** The target's status when the message arrived. */
       status: ChatStatus;
       hop: number;
+      /** Files both this chat and the target wrote lately: the overlap to settle before either writes again. */
+      overlappingFiles?: string[];
     }
   | {
       ok: false;
-      code: "empty" | "too_long" | "self" | "not_found" | "hop_limit";
+      code: "empty" | "too_long" | "self" | "not_found" | "hop_limit" | "intent_required";
       error: string;
     };
 
+export const SESSION_MESSAGE_INTENT_ERROR =
+  'Say what the message is with intent: "inform" (nothing is asked of the other session; it starts no run), ' +
+  '"request" (asks it to do work; it starts one) or "reply" (answers a request it sent you).';
+
 export function sendSessionMessage(
   host: SessionMessagingHost,
-  input: { to: string; message: string }
+  input: { to: string; message: string; intent?: unknown }
 ): SessionMessageSendResult {
   const to = input.to.trim();
   const body = input.message.trim();
@@ -238,6 +300,9 @@ export function sendSessionMessage(
       error: `The message has ${body.length} characters (max ${MAX_SESSION_MESSAGE_CHARS}). Put long material in a file and send its path.`
     };
   }
+  // Never guessed: a wrong default either starts a run nobody asked for or drops a request.
+  const intent = parseSessionMessageIntent(input.intent);
+  if (!intent) return { ok: false, code: "intent_required", error: SESSION_MESSAGE_INTENT_ERROR };
   if (to === host.sessionId) {
     return { ok: false, code: "self", error: "That is this conversation's own id." };
   }
@@ -259,13 +324,14 @@ export function sendSessionMessage(
     };
   }
   const saved = host.savedSessions();
-  const selfTitle = titleOf(
+  const selfTitle = ownTitleOf(
     saved.find((meta) => meta.id === host.sessionId),
     self.messages
   );
   const origin: SessionMessageOrigin = {
     sessionId: host.sessionId,
-    ...(selfTitle !== UNTITLED_SESSION ? { title: selfTitle } : {}),
+    ...(selfTitle ? { title: selfTitle } : {}),
+    intent,
     hop
   };
   const text = renderSessionMessage(body, origin);
@@ -275,30 +341,92 @@ export function sendSessionMessage(
   };
   const state = target.store.getState();
   const status = chatStatus(sessionActivityOf(state));
-  const title = titleOf(
-    saved.find((meta) => meta.id === to),
-    state.messages
-  );
+  const targetMeta = saved.find((meta) => meta.id === to);
+  const title = titleOf(targetMeta, state.messages);
+  const overlappingFiles = overlapOf(host.recentWrites?.(host.sessionId), host.recentWrites?.(to));
   try {
-    if (resolveComposerSendDisposition(state.generating) === "enqueue") {
-      // Plain text is always steerable; the run takes it at its next boundary.
-      const item = normalizeComposerQueueItem({ text, steer: true, fromSession: delivered });
-      if (item) target.controller.enqueueComposerFollowUp(item);
-      return { ok: true, to, title, delivery: "steered", status, hop };
-    }
-    void target.controller
-      .sendComposer(text, { fromSession: delivered })
-      .catch((error: unknown) => {
-        console.error("[session-messages] delivery failed:", error);
-        target.store.setState((prev) => ({ ...prev, generating: false, isLoading: false }));
-        target.store.applyNotice("start_failed", {
-          source: "session_message",
-          detail: String(error)
-        });
+    const repliesBefore = repliesFrom(self.messages, to);
+    const report = (outcome: RunOutcome | undefined): void =>
+      reportUnansweredRequest(host, {
+        to,
+        title: ownTitleOf(targetMeta, state.messages),
+        hop,
+        outcome,
+        repliesBefore
       });
-    return { ok: true, to, title, delivery: "started", status, hop };
+    const { delivery, queuedId, sent } = deliverSessionMessage(target, text, delivered);
+    if (intent === "request" && delivery !== "noted") {
+      watchRunSettled(target.store, queuedId, report, sent);
+    }
+    return {
+      ok: true,
+      to,
+      title,
+      intent,
+      delivery,
+      status,
+      hop,
+      ...(overlappingFiles.length > 0 ? { overlappingFiles } : {})
+    };
   } finally {
     target.release?.();
+  }
+}
+
+function overlapOf(
+  mine: SessionWrites | null | undefined,
+  theirs: SessionWrites | null | undefined
+): string[] {
+  if (!mine || !theirs) return [];
+  const other = new Set(theirs.files);
+  return mine.files.filter((file) => other.has(file));
+}
+
+/** Rows in `messages` that session `from` sent. */
+function repliesFrom(messages: ReadonlyArray<{ fromSession?: unknown }>, from: string): number {
+  return messages.filter((message) => asRecord(message.fromSession)?.sessionId === from).length;
+}
+
+const OUTCOME_PHRASE: Record<RunOutcome, string> = {
+  completed: "its run finished",
+  blocked: "its run was blocked",
+  failed: "its run failed",
+  cancelled: "its run was stopped"
+};
+
+/**
+ * The request's run ended and the receiver sent nothing back: the sender is told
+ * once, as an FYI of its own (it reads the note at its next step, or when its
+ * next run begins) — an unanswered request is never silence.
+ */
+function reportUnansweredRequest(
+  host: SessionMessagingHost,
+  input: {
+    to: string;
+    title: string | undefined;
+    hop: number;
+    outcome: RunOutcome | undefined;
+    repliesBefore: number;
+  }
+): void {
+  const peek = host.peek(host.sessionId);
+  if (peek && repliesFrom(peek.messages, input.to) > input.repliesBefore) return;
+  const endpoint = host.open(host.sessionId);
+  if (!endpoint) return;
+  const origin: SessionMessageOrigin = {
+    sessionId: input.to,
+    ...(input.title ? { title: input.title } : {}),
+    intent: "inform",
+    hop: input.hop
+  };
+  const how = input.outcome ? OUTCOME_PHRASE[input.outcome] : "its run ended";
+  const body =
+    `Session ${input.to} sent no reply to your request: ${how}. ` +
+    "Read the session to see what it did, or ask again.";
+  try {
+    deliverSessionMessage(endpoint, renderSessionMessage(body, origin), origin);
+  } finally {
+    endpoint.release?.();
   }
 }
 
@@ -379,6 +507,22 @@ function titleOf(
       messages: messages.map(({ role, text }) => ({ role: role ?? "", text: text ?? "" }))
     });
   return truncate(title?.replace(/\s+/g, " ") ?? "", 80, "") || UNTITLED_SESSION;
+}
+
+/**
+ * The title the user or the model gave a conversation — what a receiver may
+ * read as its name. A title that is only the first prompt cut short is user
+ * text (often an imperative), so it is no name: the envelope carries the id.
+ */
+function ownTitleOf(
+  meta: SessionMeta | undefined,
+  messages: ReadonlyArray<{ role?: string; text?: string }>
+): string | undefined {
+  const title = meta?.title?.trim();
+  if (!title) return undefined;
+  const turns = messages.map(({ role, text }) => ({ role: role ?? "", text: text ?? "" }));
+  if (sessionTitleIsDerived(title, turns)) return undefined;
+  return truncate(title.replace(/\s+/g, " "), 80, "") || undefined;
 }
 
 function latestRequest(messages: readonly StoreMessage[]): string | undefined {

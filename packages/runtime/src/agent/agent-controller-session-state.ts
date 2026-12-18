@@ -61,6 +61,11 @@ export class ControllerSessionState {
     return { ledger, isNew: true };
   }
 
+  /** The ledger when this conversation has one already; a later replay covers it otherwise. */
+  existingLedger(sessionId: string): UntrustedContentLedger | null {
+    return this.untrustedLedger?.sessionId === sessionId ? this.untrustedLedger.ledger : null;
+  }
+
   /** The orchestrator that owns the conversation right now (live run first). */
   activeOrchestrator(): AgentOrchestrator | null {
     return this.currentOrchestrator ?? this.sessionOrchestrator;

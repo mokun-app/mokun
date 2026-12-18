@@ -8,7 +8,9 @@ import type { AgentStore } from "./agent-store.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import type { ComposerItemTracker } from "./composer-item-tracker.js";
 import type { SendComposerOptions } from "./send-composer.js";
+import type { SessionMessageOrigin } from "./agent-store-types.js";
 import {
+  isPassiveQueueItem,
   nextComposerQueueFlushItem,
   queuedItemSendOptions,
   removeComposerQueueItem,
@@ -26,6 +28,26 @@ export interface ComposerFlushHost {
   /** How many times the user pressed Stop. */
   stopCount: () => number;
   send: (input: string, options: SendComposerOptions) => Promise<void>;
+  /** Puts an FYI into the transcript of the idle chat (`session-message-note.ts`). */
+  note: (text: string, origin: SessionMessageOrigin) => void;
+}
+
+/**
+ * An FYI another session sent that no run took (it ended first, or was
+ * stopped) joins the transcript now, in queue order: an idle chat keeps no
+ * queue for it, and a chat released while idle would lose it.
+ */
+export function settlePassiveQueueItems(store: AgentStore, note: ComposerFlushHost["note"]): void {
+  const state = store.getState();
+  if (state.generating || state.isLoading) return;
+  const passive = (state.composerQueue ?? []).filter(isPassiveQueueItem);
+  if (passive.length === 0) return;
+  const ids = new Set(passive.map((item) => item.id));
+  store.setState((prev) => ({
+    ...prev,
+    composerQueue: (prev.composerQueue ?? []).filter((item) => !ids.has(item.id))
+  }));
+  for (const item of passive) if (item.fromSession) note(item.text, item.fromSession);
 }
 
 /**
@@ -34,6 +56,7 @@ export interface ComposerFlushHost {
  * no-ops while still generating or mid-flush.
  */
 export async function flushComposerQueue(host: ComposerFlushHost, id?: string): Promise<void> {
+  if (id === undefined) settlePassiveQueueItems(host.store, host.note);
   const state = host.store.getState();
   if (
     !shouldFlushComposerQueue({

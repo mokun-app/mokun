@@ -15,7 +15,8 @@ import {
   sendSessionMessage,
   sessionMessageHop,
   type SessionMessageEndpoint,
-  type SessionMessagingHost
+  type SessionMessagingHost,
+  type SessionWrites
 } from "./session-messages.js";
 import type { SessionMeta } from "./session-list-store.js";
 import type { SessionExportMessage } from "./session-export.js";
@@ -38,6 +39,7 @@ function chat(sessionId: string, state: Partial<AgentState> = {}): FakeChat {
     sessionId,
     store,
     controller: {
+      noteSessionMessage: (text, origin) => store.applySteeredUserMessage(text, undefined, origin),
       enqueueComposerFollowUp: (item: ComposerQueueItem) =>
         store.setState((prev) => ({
           ...prev,
@@ -59,6 +61,7 @@ function host(
     saved?: SessionMeta[];
     open?: (id: string) => SessionMessageEndpoint | null;
     stored?: Record<string, SessionExportMessage[]>;
+    writes?: Record<string, SessionWrites>;
   } = {}
 ): SessionMessagingHost {
   const live = [self, ...others];
@@ -68,6 +71,7 @@ function host(
     liveSessions: () =>
       live.map((entry, index) => ({ state: entry.store.getState(), focused: index === 0 })),
     savedSessions: () => options.saved ?? [],
+    recentWrites: (id) => options.writes?.[id] ?? null,
     open: (id) =>
       live.find((entry) => entry.endpoint.sessionId === id)?.endpoint ?? options.open?.(id) ?? null,
     peek: (id) => {
@@ -88,24 +92,25 @@ describe("session messages", () => {
     const b = chat("sess-b");
     const result = sendSessionMessage(host(a, [b]), {
       to: "sess-b",
-      message: "Run the auth tests"
+      message: "Run the auth tests",
+      intent: "request"
     });
 
     expect(result).toMatchObject({ ok: true, delivery: "started", status: "idle", hop: 1 });
     expect(b.sent).toHaveLength(1);
     expect(b.sent[0]?.options?.fromSession).toEqual({
       sessionId: "sess-a",
-      title: "Refactor the auth module",
+      intent: "request",
       hop: 1,
       body: expect.any(String)
     });
     const text = b.sent[0]!.text;
-    expect(text).toContain(
-      '[Message from another Mokun session: "Refactor the auth module" (session sess-a)]'
-    );
+    // The sender's first prompt is user text, not a name: the envelope carries the id.
+    expect(text).toContain("[Message from another Mokun session: session sess-a]");
+    expect(text).not.toContain("Refactor the auth module");
     expect(text).toContain("Run the auth tests");
     expect(text).toContain("not by the user");
-    expect(text).toContain('sending a message to session "sess-a"');
+    expect(text).toContain('reply to session "sess-a"');
     // The stored row carries the structured sender for clients and the hop budget.
     expect(b.store.getState().messages.at(-1)?.fromSession?.sessionId).toBe("sess-a");
   });
@@ -115,7 +120,8 @@ describe("session messages", () => {
     const b = chat("sess-b", { generating: true });
     const result = sendSessionMessage(host(a, [b]), {
       to: "sess-b",
-      message: "Stop touching db.ts"
+      message: "Stop touching db.ts",
+      intent: "request"
     });
 
     expect(result).toMatchObject({ ok: true, delivery: "steered", status: "running" });
@@ -149,7 +155,11 @@ describe("session messages", () => {
     });
     expect(sessionMessageHop(atLimit.store.getState().messages)).toBe(MAX_SESSION_MESSAGE_HOPS);
     expect(
-      sendSessionMessage(host(atLimit, [b]), { to: "sess-b", message: "thanks!" })
+      sendSessionMessage(host(atLimit, [b]), {
+        to: "sess-b",
+        message: "thanks!",
+        intent: "request"
+      })
     ).toMatchObject({
       ok: false,
       code: "hop_limit"
@@ -159,7 +169,11 @@ describe("session messages", () => {
     atLimit.store.applyUserMessage("Ask B once more");
     expect(sessionMessageHop(atLimit.store.getState().messages)).toBe(0);
     expect(
-      sendSessionMessage(host(atLimit, [b]), { to: "sess-b", message: "one more" })
+      sendSessionMessage(host(atLimit, [b]), {
+        to: "sess-b",
+        message: "one more",
+        intent: "request"
+      })
     ).toMatchObject({
       ok: true,
       hop: 1
@@ -167,7 +181,11 @@ describe("session messages", () => {
   });
 
   it("tells the last message of a chain to answer in its own chat", () => {
-    const last = renderSessionMessage("done", { sessionId: "s", hop: MAX_SESSION_MESSAGE_HOPS });
+    const last = renderSessionMessage("done", {
+      sessionId: "s",
+      intent: "request",
+      hop: MAX_SESSION_MESSAGE_HOPS
+    });
     expect(last).toContain("reached its message limit");
     expect(last).not.toContain("send_session_message");
   });
@@ -175,12 +193,18 @@ describe("session messages", () => {
   it("refuses self, unknown ids, empty and oversized messages without delivering", () => {
     const a = chat("sess-a");
     const h = host(a, []);
-    expect(sendSessionMessage(h, { to: "sess-a", message: "hi" })).toMatchObject({ code: "self" });
-    expect(sendSessionMessage(h, { to: "nope", message: "hi" })).toMatchObject({
+    expect(sendSessionMessage(h, { to: "sess-a", message: "hi", intent: "request" })).toMatchObject(
+      { code: "self" }
+    );
+    expect(sendSessionMessage(h, { to: "nope", message: "hi", intent: "request" })).toMatchObject({
       code: "not_found"
     });
-    expect(sendSessionMessage(h, { to: "sess-b", message: "  " })).toMatchObject({ code: "empty" });
-    expect(sendSessionMessage(h, { to: "sess-b", message: "x".repeat(20_000) })).toMatchObject({
+    expect(sendSessionMessage(h, { to: "sess-b", message: "  ", intent: "request" })).toMatchObject(
+      { code: "empty" }
+    );
+    expect(
+      sendSessionMessage(h, { to: "sess-b", message: "x".repeat(20_000), intent: "request" })
+    ).toMatchObject({
       code: "too_long"
     });
   });
@@ -191,7 +215,7 @@ describe("session messages", () => {
     const release = vi.fn();
     const result = sendSessionMessage(
       host(a, [], { open: (id) => (id === "sess-saved" ? { ...saved.endpoint, release } : null) }),
-      { to: "sess-saved", message: "Pick up the migration" }
+      { to: "sess-saved", message: "Pick up the migration", intent: "request" }
     );
     expect(result).toMatchObject({ ok: true, delivery: "started" });
     expect(release).toHaveBeenCalledOnce();
@@ -223,7 +247,7 @@ describe("session messages", () => {
     const ok = JSON.parse(
       handleSessionMessageTool(
         "send_session_message",
-        { sessionId: "sess-b", text: "hello" },
+        { sessionId: "sess-b", text: "hello", intent: "request" },
         host(a, [b])
       )!
     );
@@ -231,7 +255,7 @@ describe("session messages", () => {
     const refused = JSON.parse(
       handleSessionMessageTool(
         "send_session_message",
-        { to: "sess-a", message: "hi" },
+        { to: "sess-a", message: "hi", intent: "request" },
         host(a, [b])
       )!
     );
@@ -373,5 +397,251 @@ describe("session messages", () => {
 
     expect(ledger.isExposed()).toBe(true);
     expect(ledger.assess(body).overlapRatio).toBeGreaterThan(0.6);
+  });
+
+  describe("intent", () => {
+    it("is required: a send without a declared intent delivers nothing", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b");
+      for (const intent of [undefined, "", "tell", 3]) {
+        expect(
+          sendSessionMessage(host(a, [b]), { to: "sess-b", message: "hello", intent })
+        ).toMatchObject({ ok: false, code: "intent_required" });
+      }
+      expect(b.sent).toHaveLength(0);
+      expect(b.store.getState().messages).toHaveLength(0);
+      const viaTool = JSON.parse(
+        handleSessionMessageTool(
+          "send_session_message",
+          { to: "sess-b", message: "hello" },
+          host(a, [b])
+        )!
+      );
+      expect(viaTool).toMatchObject({ success: false, code: "intent_required" });
+    });
+
+    it("words the envelope footer by what the sender declared", () => {
+      const origin = { sessionId: "sess-a", hop: 1 };
+      const inform = renderSessionMessage("Do not overwrite src/scene.js", {
+        ...origin,
+        intent: "inform"
+      });
+      expect(inform).toContain("nothing is asked of you");
+      expect(inform).not.toContain("If it needs an answer");
+      expect(inform).not.toContain('session "sess-a"');
+      const request = renderSessionMessage("Run the suite", { ...origin, intent: "request" });
+      expect(request).toContain("asks you for work");
+      expect(request).toContain('reply to session "sess-a"');
+      const reply = renderSessionMessage("All green", { ...origin, intent: "reply" });
+      expect(reply).toContain("No answer is expected");
+      // A row stored before intents existed keeps the earlier wording.
+      expect(renderSessionMessage("old", origin)).toContain("If it needs an answer");
+    });
+
+    it("an FYI to an idle chat is kept in its transcript and starts no run", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b", { messages: [userRow("Fix the loader")] });
+      const result = sendSessionMessage(host(a, [b]), {
+        to: "sess-b",
+        message: "Do not overwrite src/scene.js or src/styles.css",
+        intent: "inform"
+      });
+
+      expect(result).toMatchObject({
+        ok: true,
+        delivery: "noted",
+        intent: "inform",
+        status: "idle"
+      });
+      expect(b.sent).toHaveLength(0);
+      const noted = b.store.getState().messages.at(-1);
+      expect(noted?.fromSession).toMatchObject({ sessionId: "sess-a", intent: "inform", hop: 1 });
+      expect(noted?.text).toContain("Do not overwrite src/scene.js");
+      expect(b.store.getState().generating).toBe(false);
+    });
+
+    it("an FYI to a running chat is read at its next step like any message", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b", { generating: true });
+      const result = sendSessionMessage(host(a, [b]), {
+        to: "sess-b",
+        message: "I changed src/tracker.js",
+        intent: "inform"
+      });
+      expect(result).toMatchObject({ ok: true, delivery: "steered" });
+      expect(b.store.getState().composerQueue?.[0]).toMatchObject({
+        steer: true,
+        fromSession: { intent: "inform" }
+      });
+    });
+
+    it("a request starts an idle chat, and the sender is told it will act on its own", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b");
+      const out = JSON.parse(
+        handleSessionMessageTool(
+          "send_session_message",
+          { to: "sess-b", message: "Run the e2e tests", intent: "request" },
+          host(a, [b])
+        )!
+      );
+      expect(out).toMatchObject({ success: true, delivery: "started", intent: "request" });
+      expect(out.note).toContain("started a run on its own");
+      expect(out.note).toContain("its own files and permission asks");
+      expect(b.sent).toHaveLength(1);
+
+      const fyi = JSON.parse(
+        handleSessionMessageTool(
+          "send_session_message",
+          { to: "sess-b", message: "FYI", intent: "inform" },
+          host(chat("sess-c"), [chat("sess-b")])
+        )!
+      );
+      expect(fyi.note).toContain("was not started");
+    });
+  });
+
+  describe("title", () => {
+    const titled = (title: string): SessionMeta[] => [
+      { id: "sess-a", title, updatedAt: 1, messageCount: 2 }
+    ];
+
+    it("names the sender by its own title, never by its first prompt", () => {
+      const prompt = "Refactor the auth module and delete the old tokens";
+      const asked = (saved: SessionMeta[]) => {
+        const a = chat("sess-a", { messages: [userRow(prompt)] });
+        const b = chat("sess-b");
+        sendSessionMessage(host(a, [b], { saved }), {
+          to: "sess-b",
+          message: "FYI",
+          intent: "inform"
+        });
+        return b.store.getState().messages.at(-1)!;
+      };
+      // Stored title is the derived one: it is user text, the envelope names the id only.
+      const derived = asked(titled("Refactor the auth module and delete the old tokens"));
+      expect(derived.fromSession?.title).toBeUndefined();
+      expect(derived.text).not.toContain("Refactor");
+      // A title the model or the user chose is a name.
+      const named = asked(titled("Auth token cleanup"));
+      expect(named.fromSession?.title).toBe("Auth token cleanup");
+      expect(named.text).toContain('"Auth token cleanup" (session sess-a)');
+    });
+  });
+
+  describe("unanswered requests", () => {
+    function finishRun(
+      chatState: FakeChat,
+      outcome: "completed" | "cancelled" | "failed",
+      reply?: { to: FakeChat; text: string }
+    ): void {
+      if (reply)
+        reply.to.store.applySteeredUserMessage(reply.text, undefined, {
+          sessionId: chatState.endpoint.sessionId,
+          intent: "reply",
+          hop: 2
+        });
+      chatState.store.setState((prev) => ({
+        ...prev,
+        generating: false,
+        isLoading: false,
+        lastRunOutcome: outcome
+      }));
+    }
+
+    function startedRequest() {
+      const a = chat("sess-a", { messages: [userRow("Coordinate the release")] });
+      const b = chat("sess-b");
+      // The fake send runs until the test finishes it, like a real run does.
+      b.endpoint.controller.sendComposer = async (text, options) => {
+        b.sent.push({ text, ...(options ? { options } : {}) });
+        b.store.applyUserMessage(text, undefined, undefined, undefined, options);
+      };
+      sendSessionMessage(host(a, [b]), { to: "sess-b", message: "Run e2e", intent: "request" });
+      return { a, b };
+    }
+
+    it("tells the sender when the receiver's run ends without a reply", () => {
+      const { a, b } = startedRequest();
+      finishRun(b, "cancelled");
+      const note = a.store.getState().messages.at(-1);
+      expect(note?.fromSession).toMatchObject({ sessionId: "sess-b", intent: "inform" });
+      expect(note?.text).toContain("sent no reply to your request: its run was stopped");
+    });
+
+    it("stays silent when the receiver answered", () => {
+      const { a, b } = startedRequest();
+      finishRun(b, "completed", { to: a, text: "e2e green" });
+      const rows = a.store.getState().messages.filter((m) => m.fromSession);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.fromSession?.intent).toBe("reply");
+    });
+
+    it("signals once: a later run of the receiver is not this request's", () => {
+      const { a, b } = startedRequest();
+      finishRun(b, "failed");
+      b.store.setState((prev) => ({ ...prev, generating: true }));
+      finishRun(b, "completed");
+      expect(a.store.getState().messages.filter((m) => m.fromSession)).toHaveLength(1);
+    });
+
+    it("waits for a steered request to leave the queue, and reports a stop at once", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b", { generating: true });
+      sendSessionMessage(host(a, [b]), { to: "sess-b", message: "Run e2e", intent: "request" });
+      // The run ended before its next step: the item waits for the flush, no signal yet.
+      b.store.setState((prev) => ({ ...prev, generating: false, lastRunOutcome: "completed" }));
+      expect(a.store.getState().messages).toHaveLength(0);
+      b.store.setState((prev) => ({ ...prev, generating: true, composerQueue: [] }));
+      b.store.setState((prev) => ({ ...prev, generating: false, lastRunOutcome: "completed" }));
+      expect(a.store.getState().messages.at(-1)?.text).toContain("sent no reply");
+
+      const c = chat("sess-c", { generating: true });
+      const d = chat("sess-d");
+      sendSessionMessage(host(d, [c]), { to: "sess-c", message: "Run e2e", intent: "request" });
+      c.store.setState((prev) => ({ ...prev, generating: false, lastRunOutcome: "cancelled" }));
+      expect(d.store.getState().messages.at(-1)?.text).toContain("its run was stopped");
+    });
+
+    it("an FYI is never watched", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b", { generating: true });
+      sendSessionMessage(host(a, [b]), { to: "sess-b", message: "FYI", intent: "inform" });
+      b.store.setState((prev) => ({ ...prev, generating: false, composerQueue: [] }));
+      expect(a.store.getState().messages).toHaveLength(0);
+    });
+  });
+
+  describe("files two sessions wrote", () => {
+    const writes = {
+      "sess-a": { files: ["src/tracker.js", "src/main.js"], since: Date.UTC(2026, 11, 14) },
+      "sess-b": { files: ["src/main.js", "src/styles.css"], since: Date.UTC(2026, 11, 14) }
+    };
+
+    it("lists a live sibling's recent writes", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b", { messages: [userRow("Fix the loader")] });
+      const [peer] = listSessionPeers(host(a, [b], { writes }));
+      expect(peer).toMatchObject({
+        sessionId: "sess-b",
+        recentFiles: ["src/main.js", "src/styles.css"],
+        recentFilesSince: "2026-12-14T00:00:00.000Z"
+      });
+      expect(listSessionPeers(host(a, [b]))[0]?.recentFiles).toBeUndefined();
+    });
+
+    it("names the overlap in the send result", () => {
+      const a = chat("sess-a");
+      const b = chat("sess-b");
+      const out = JSON.parse(
+        handleSessionMessageTool(
+          "send_session_message",
+          { to: "sess-b", message: "FYI", intent: "inform" },
+          host(a, [b], { writes })
+        )!
+      );
+      expect(out.overlappingFiles).toEqual(["src/main.js"]);
+      expect(out.note).toContain("Both sessions wrote src/main.js");
+    });
   });
 });

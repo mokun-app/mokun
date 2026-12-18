@@ -60,7 +60,7 @@ export function handleSessionMessageTool(
   // Local models drift on argument names; the ids and text are unambiguous.
   const to = firstString(args.to, args.sessionId, args.session_id, args.id);
   const message = firstString(args.message, args.text, args.content);
-  const result = sendSessionMessage(host, { to, message });
+  const result = sendSessionMessage(host, { to, message, intent: args.intent });
   if (!result.ok) {
     return JSON.stringify({ success: false, code: result.code, error: result.error });
   }
@@ -68,14 +68,35 @@ export function handleSessionMessageTool(
     success: true,
     to: result.to,
     title: result.title,
+    intent: result.intent,
     delivery: result.delivery,
     status: result.status,
     hop: result.hop,
-    note:
-      result.delivery === "steered"
-        ? "Delivered; that session reads it at its next step. Its reply, if any, arrives as a message here."
-        : "Delivered; that session started working on it. Its reply, if any, arrives as a message here."
+    ...(result.overlappingFiles ? { overlappingFiles: result.overlappingFiles } : {}),
+    note: sendNote(result.delivery, result.intent, result.overlappingFiles)
   });
+}
+
+/** What the sender is told happens next — in plain words, by what was delivered and what was declared. */
+function sendNote(
+  delivery: "steered" | "noted" | "started",
+  intent: "inform" | "request" | "reply",
+  overlap: string[] | undefined
+): string {
+  const reach =
+    delivery === "started"
+      ? "That session was idle and has now started a run on its own: it works in its own chat, with its own files and permission asks, while you carry on."
+      : delivery === "steered"
+        ? "That session is running; it reads the message at its next step."
+        : "That session is idle and was not started: the message is kept in its transcript and it reads it when its next run begins.";
+  const answer =
+    intent === "request"
+      ? "Its reply arrives as a message here; if its run ends without one, a note says so."
+      : "No reply is expected.";
+  const shared = overlap?.length
+    ? ` Both sessions wrote ${overlap.join(", ")} lately: settle who edits them before either writes again.`
+    : "";
+  return `${reach} ${answer}${shared}`;
 }
 
 function readSession(host: SessionMessagingHost, args: Record<string, unknown>): string {

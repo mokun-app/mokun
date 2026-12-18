@@ -68,7 +68,7 @@ describe("session messaging over the SessionHost", { timeout: 60_000 }, () => {
         return {
           toolCall: {
             name: "session",
-            args: { action: "send", to: chatB, message: "please run gamma" }
+            args: { action: "send", to: chatB, message: "please run gamma", intent: "request" }
           }
         };
       }
@@ -76,7 +76,7 @@ describe("session messaging over the SessionHost", { timeout: 60_000 }, () => {
         return {
           toolCall: {
             name: "session",
-            args: { action: "send", to: chatA, message: "gamma done" }
+            args: { action: "send", to: chatA, message: "gamma done", intent: "reply" }
           }
         };
       }
@@ -137,7 +137,7 @@ describe("session messaging over the SessionHost", { timeout: 60_000 }, () => {
         type: "function",
         function: {
           name: "send_session_message",
-          arguments: JSON.stringify({ to: chatA, message: "note from b" })
+          arguments: JSON.stringify({ to: chatA, message: "note from b", intent: "inform" })
         }
       })
     ) as { success: boolean; delivery: string };
@@ -161,6 +161,74 @@ describe("session messaging over the SessionHost", { timeout: 60_000 }, () => {
     const notes = seen?.messages.map(contentOf).join("\n") ?? "";
     expect(notes).toContain("another Mokun session sent 1 message");
     expect(notes).not.toContain("The user added the latest");
+  });
+
+  it("an FYI starts no run: a saved chat keeps it on disk and an idle live chat reads it with its next run", async () => {
+    const fixture = boot(() => ({ content: "ok" }));
+    const { ctx, gateway } = fixture;
+    const chatA = ctx.sessionId;
+    await ctx.agentController.sendComposer("alpha task");
+    const chatB = ctx.doCreateSession().sessionId;
+    await ctx.agentController.sendComposer("beta task");
+    ctx.doSwitchSession(chatA);
+    await until(() => ctx.sessionHost.get(chatB) === undefined);
+
+    const sendFyi = async (to: string, message: string): Promise<Record<string, unknown>> =>
+      JSON.parse(
+        await ctx.sessionHost.focused.executeBuiltinTool({
+          id: `call-fyi-${to}`,
+          type: "function",
+          function: {
+            name: "send_session_message",
+            arguments: JSON.stringify({ to, message, intent: "inform" })
+          }
+        })
+      ) as Record<string, unknown>;
+
+    // Saved, released chat: noted on disk, no model request made for it.
+    const requestsBefore = gateway.requests.length;
+    expect(await sendFyi(chatB, "Do not overwrite src/scene.js")).toMatchObject({
+      success: true,
+      delivery: "noted"
+    });
+    await until(() => ctx.sessionHost.get(chatB) === undefined);
+    expect(gateway.requests.length).toBe(requestsBefore);
+    const stored = messagesOf(fixture, chatB).filter((m) => m.fromSession);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.fromSession).toMatchObject({ sessionId: chatA, intent: "inform" });
+    expect(stored[0]?.text).toContain("Do not overwrite src/scene.js");
+
+    // The chat's next run starts cold from the store and reads it.
+    ctx.doSwitchSession(chatB);
+    await ctx.agentController.sendComposer("what changed?");
+    const coldSeen = gateway.requests.at(-1)?.messages.map(contentOf).join("\n") ?? "";
+    expect(coldSeen).toContain("Do not overwrite src/scene.js");
+
+    // A warm idle chat (live history already built) gets the note appended to it.
+    ctx.doSwitchSession(chatA);
+    ctx.doCreateSession();
+    const scopeC = ctx.sessionHost.focused;
+    const chatC = scopeC.sessionId;
+    await ctx.agentController.sendComposer("gamma task");
+    ctx.doSwitchSession(chatA);
+    const sendFromA = await ctx.sessionHost.focused.executeBuiltinTool({
+      id: "call-fyi-c",
+      type: "function",
+      function: {
+        name: "send_session_message",
+        arguments: JSON.stringify({
+          to: chatC,
+          message: "I own src/tracker.js now",
+          intent: "inform"
+        })
+      }
+    });
+    expect(JSON.parse(sendFromA)).toMatchObject({ success: true, delivery: "noted" });
+    ctx.doSwitchSession(chatC);
+    await ctx.agentController.sendComposer("continue");
+    const warmSeen = gateway.requests.at(-1)?.messages.map(contentOf).join("\n") ?? "";
+    expect(warmSeen).toContain("I own src/tracker.js now");
+    expect(warmSeen).toContain("gamma task");
   });
 
   it("read_session shows a running peer, a saved peer and nothing an incognito chat said", async () => {

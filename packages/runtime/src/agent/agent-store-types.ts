@@ -170,10 +170,19 @@ export type StoreMessage = {
   planApproval?: true;
 };
 
+/**
+ * What the sender declares a session message is: `inform` asks nothing of the
+ * receiver, `request` asks for work, `reply` answers a request the receiver sent.
+ */
+export type SessionMessageIntent = "inform" | "request" | "reply";
+
 /** Sender of a message one conversation sent another (`send_session_message`). */
 export interface SessionMessageOrigin {
   sessionId: string;
+  /** The sender's own title (a rename or a model title), never the prompt it was derived from. */
   title?: string;
+  /** Absent on rows stored before the sender declared one. */
+  intent?: SessionMessageIntent;
   /** Messages in the chain so far, this one included — reset by every user message. */
   hop: number;
   /** The message without its model-facing envelope and footer — what clients draw. */

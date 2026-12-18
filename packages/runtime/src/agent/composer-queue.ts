@@ -286,7 +286,17 @@ export function nextComposerQueueFlushItem(
     const preferred = items.find((item) => item.id === preferredId);
     if (preferred) return preferred;
   }
-  return items.find((item) => item.steer) ?? items[0];
+  const runnable = items.filter((item) => !isPassiveQueueItem(item));
+  return runnable.find((item) => item.steer) ?? runnable[0];
+}
+
+/**
+ * An FYI from another session (`intent: "inform"`) never starts a run: it
+ * waits steered for the next boundary of a run that is going on, and a run that
+ * ends first settles it into the transcript (`flushComposerQueue`).
+ */
+export function isPassiveQueueItem(item: Pick<ComposerQueueItem, "fromSession">): boolean {
+  return item.fromSession?.intent === "inform";
 }
 
 /** Whether the running agent has a steered item waiting at its next boundary. */
@@ -315,9 +325,9 @@ export function takeSteeredComposerItems(queue: readonly ComposerQueueItem[] | n
 export function unsteerComposerQueue<Q extends readonly ComposerQueueItem[] | null | undefined>(
   queue: Q
 ): Q | ComposerQueueItem[] {
-  if (!queue?.some((item) => item.steer)) return queue;
+  if (!queue?.some((item) => item.steer && !isPassiveQueueItem(item))) return queue;
   return queue.map((item) => {
-    if (!item.steer) return item;
+    if (!item.steer || isPassiveQueueItem(item)) return item;
     const { steer: _steer, ...rest } = item;
     return rest;
   });
@@ -330,7 +340,7 @@ export function shouldFlushComposerQueue(args: {
 }): boolean {
   if (args.flushInFlight) return false;
   if (args.generating) return false;
-  return (args.queue?.length ?? 0) > 0;
+  return (args.queue ?? []).some((item) => !isPassiveQueueItem(item));
 }
 
 function compactIds(ids: string[] | undefined): string[] {

@@ -50,12 +50,13 @@ export const DISPLAY_EXAMPLES: ToolDisplayExamples = {
       success: true,
       to: "chat-0002",
       title: "Fix the example parser",
+      intent: "request",
       delivery: "steered",
       status: "running",
       hop: 1,
-      note: "Delivered; that session reads it at its next step."
+      note: "That session is running; it reads the message at its next step."
     }),
-    args: { to: "chat-0002", message: "Please also cover tabs." },
+    args: { to: "chat-0002", message: "Please also cover tabs.", intent: "request" },
     shows: ["facts"],
     failure: NOT_FOUND
   },

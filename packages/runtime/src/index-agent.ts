@@ -406,7 +406,8 @@ export {
   sessionMessageHop,
   type SessionMessageEndpoint,
   type SessionMessagingHost,
-  type SessionPeer
+  type SessionPeer,
+  type SessionWrites
 } from "./agent/session-messages.js";
 export { userAuthoredText, wrapOutsideContent } from "./agent/user-authored-text.js";
 export {

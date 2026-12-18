@@ -221,6 +221,11 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     return this.history.getHistory();
   }
 
+  /** Append one message at the end of history (never a rewrite: the served prefix stays byte-stable). */
+  appendHistoryMessage(message: ProviderMessage): void {
+    this.history.addMessage(message);
+  }
+
   /** Chat-stable fork prefix: system + memory + history (no tools/run-controls). */
   getForkPrefix(): Promise<ProviderMessage[]> {
     return Promise.resolve(this.history.getLastBuiltRequestMessages());

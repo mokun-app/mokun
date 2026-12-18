@@ -3,10 +3,12 @@ import type { ToolDescriptor } from "./sub-agent.js";
 import type { WarmTurnSurface } from "./warm-side-call.js";
 import type { AgentStore, StoreMessage } from "./agent-store.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
+import type { SessionMessageOrigin } from "./agent-store-types.js";
 import { cancelAllPermissionAsks } from "./permission-ask-queue.js";
 import { kvSlotLeaseFor } from "./kv-slot-session-guard.js";
 import { cancelAllUserInputAsks } from "./user-input-ask-queue.js";
-import { flushComposerQueue } from "./agent-controller-composer-flush.js";
+import { flushComposerQueue, settlePassiveQueueItems } from "./agent-controller-composer-flush.js";
+import { recordSessionNote } from "./session-message-note.js";
 import {
   cutAssistantTextInHistory,
   restoreConversationHistory,
@@ -354,10 +356,16 @@ export class AgentController {
         flushItems: this.flushItems,
         epoch: () => this.session.epoch,
         stopCount: () => this.stopCount,
-        send: (input, options) => this.sendComposer(input, options)
+        send: (input, options) => this.sendComposer(input, options),
+        note: (text, origin) => this.noteSessionMessage(text, origin)
       },
       id
     );
+  }
+
+  /** An FYI from another session, kept in this idle chat without a run (`session-message-note.ts`). */
+  public noteSessionMessage(text: string, origin: SessionMessageOrigin): void {
+    recordSessionNote(this.store, this.session, text, origin);
   }
 
   public async sendComposer(input: string, options: SendComposerOptions = {}): Promise<void> {
@@ -421,6 +429,7 @@ export class AgentController {
       const composerQueue = unsteerComposerQueue(prev.composerQueue);
       return { ...prev, isPaused: false, ...(composerQueue ? { composerQueue } : {}) };
     });
+    settlePassiveQueueItems(this.store, (text, origin) => this.noteSessionMessage(text, origin));
   }
 
   /**

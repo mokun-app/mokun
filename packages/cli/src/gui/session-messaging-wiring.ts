@@ -5,7 +5,12 @@
 // only resolves scopes: a live chat as it is, a saved one read from the store
 // or opened in the background like an IPC send.
 import path from "node:path";
-import { listSessions, readSession, type SessionMessagingHost } from "@mokun/runtime";
+import {
+  listSessions,
+  readSession,
+  recentCheckpointWrites,
+  type SessionMessagingHost
+} from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { openBackgroundSession } from "./ipc-session-deps.js";
@@ -49,6 +54,14 @@ export function sessionMessagingHost(
       );
     },
     savedSessions,
+    // A sibling's writes matter only where this chat writes too: the same checkout.
+    recentWrites: (sessionId) => {
+      const live = ctx.sessionHost.get(sessionId);
+      if (!live || (live !== scope && (live.incognito || !sameProject(live)))) return null;
+      const root = path.resolve(scope.checkpointManager.workspaceRoot);
+      if (path.resolve(live.checkpointManager.workspaceRoot) !== root) return null;
+      return recentCheckpointWrites(live.checkpointManager);
+    },
     peek: (sessionId) => {
       const reached = reach(sessionId);
       if (!reached) return null;

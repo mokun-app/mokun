@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   appendComposerQueue,
+  isPassiveQueueItem,
   composerSteerBlocker,
   nextComposerQueueFlushItem,
   normalizeComposerQueueItem,
@@ -210,5 +211,37 @@ describe("composer-queue", () => {
     expect(
       shouldFlushComposerQueue({ generating: false, queue: [item], flushInFlight: false })
     ).toBe(true);
+  });
+
+  describe("an FYI from another session", () => {
+    const fyi = normalizeComposerQueueItem({
+      text: "Do not touch src/scene.js",
+      steer: true,
+      fromSession: { sessionId: "sess-a", intent: "inform", hop: 1 }
+    })!;
+    const ask = normalizeComposerQueueItem({
+      text: "Run the tests",
+      steer: true,
+      fromSession: { sessionId: "sess-a", intent: "request", hop: 1 }
+    })!;
+
+    it("is passive: it alone never makes a flush start a run", () => {
+      expect(isPassiveQueueItem(fyi)).toBe(true);
+      expect(isPassiveQueueItem(ask)).toBe(false);
+      expect(
+        shouldFlushComposerQueue({ generating: false, queue: [fyi], flushInFlight: false })
+      ).toBe(false);
+      expect(
+        shouldFlushComposerQueue({ generating: false, queue: [fyi, ask], flushInFlight: false })
+      ).toBe(true);
+      expect(nextComposerQueueFlushItem([fyi, ask])).toBe(ask);
+      expect(nextComposerQueueFlushItem([fyi])).toBeUndefined();
+    });
+
+    it("stays steered when the run is stopped", () => {
+      const [kept, unsteered] = unsteerComposerQueue([fyi, ask]);
+      expect(kept?.steer).toBe(true);
+      expect(unsteered?.steer).toBeUndefined();
+    });
   });
 });

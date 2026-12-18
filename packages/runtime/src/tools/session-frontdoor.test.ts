@@ -15,6 +15,7 @@ function endpoint(sessionId: string): SessionMessageEndpoint {
     store,
     controller: {
       enqueueComposerFollowUp: () => undefined,
+      noteSessionMessage: () => undefined,
       sendComposer: async () => undefined
     }
   };
@@ -66,7 +67,8 @@ describe("session frontdoor", () => {
     const frontSent = await run(deps, "session", {
       action: "send",
       to: "sess-b",
-      message: "Please also cover tabs."
+      message: "Please also cover tabs.",
+      intent: "request"
     });
     expect(frontSent).toMatchObject({ success: true, to: "sess-b" });
 
