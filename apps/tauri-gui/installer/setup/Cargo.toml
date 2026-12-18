@@ -15,12 +15,12 @@ mokun-install = { path = "../engine" }
 serde.workspace = true
 serde_json.workspace = true
 dirs.workspace = true
-tao = "=0.35.3"
-wry = "=0.55.1"
+tao = "=0.37.3"
+wry = "=0.57.4"
 
 [target.'cfg(windows)'.dependencies]
-windows-registry = "=0.5.3"
-windows = { version = "0.61.3", features = [
+windows-registry = "=0.101.0"
+windows = { version = "0.62.2", features = [
   "Win32_Foundation",
   "Win32_Graphics_Dwm",
   "Win32_Storage_EnhancedStorage",
