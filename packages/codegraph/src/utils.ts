@@ -96,19 +96,36 @@ export function validatePathWithinRoot(projectRoot: string, filePath: string): s
  * @returns An error message if invalid, or null if valid
  */
 export function validateProjectPath(dirPath: string): string | null {
-  const resolved = path.resolve(dirPath);
+  const given = path.resolve(dirPath);
+  // Judge where the path leads (a link, a junction or another spelling of a sensitive folder
+  // is that folder); a path that does not exist is judged as spelled.
+  let resolved = given;
+  try {
+    resolved = fs.realpathSync(given);
+  } catch {
+    // Reported below as missing.
+  }
+  const caseFold = process.platform === 'win32' || process.platform === 'darwin';
+  const same = (a: string, b: string) => (caseFold ? a.toLowerCase() === b.toLowerCase() : a === b);
+  const within = (child: string, parent: string) =>
+    same(child, parent) || (caseFold ? child.toLowerCase() : child).startsWith((caseFold ? parent.toLowerCase() : parent) + path.sep);
 
-  // Block sensitive system directories
-  if (SENSITIVE_PATHS.has(resolved) || SENSITIVE_PATHS.has(resolved.toLowerCase())) {
+  // Block sensitive system directories (on macOS /etc, /var and /tmp live under /private)
+  const systemPath = resolved.replace(/^\/private(?=\/)/, '');
+  if (SENSITIVE_PATHS.has(systemPath) || SENSITIVE_PATHS.has(systemPath.toLowerCase())) {
     return `Refusing to operate on sensitive system directory: ${resolved}`;
   }
 
   // Also block common sensitive home subdirectories
-  const homeDir = require('os').homedir();
+  let homeDir = require('os').homedir() as string;
+  try {
+    homeDir = fs.realpathSync(homeDir);
+  } catch {
+    // Use the home directory as reported.
+  }
   const sensitiveHomeDirs = ['.ssh', '.gnupg', '.aws', '.config'];
   for (const dir of sensitiveHomeDirs) {
-    const sensitivePath = path.join(homeDir, dir);
-    if (resolved === sensitivePath || resolved.startsWith(sensitivePath + path.sep)) {
+    if (within(resolved, path.join(homeDir, dir))) {
       return `Refusing to operate on sensitive directory: ${resolved}`;
     }
   }

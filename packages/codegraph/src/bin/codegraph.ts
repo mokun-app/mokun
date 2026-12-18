@@ -22,6 +22,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { parseArgs } from 'util';
 import { isInitialized } from '../directory';
+import { validateProjectPath } from '../utils';
 import { detectWorktreeIndexMismatch, worktreeMismatchWarning } from '../sync/worktree';
 import type CodeGraphType from '../index';
 import type { NodeKind } from '../types';
@@ -69,8 +70,15 @@ function resolveProjectPath(pathArg?: string): string {
   }
 }
 
+/** Refuses system and credential folders as a project, however the path is spelled. */
+function assertProjectPath(projectPath: string): void {
+  const problem = validateProjectPath(projectPath);
+  if (problem) fail(problem);
+}
+
 async function openProject(pathArg: string | undefined): Promise<CodeGraphType> {
   const projectPath = resolveProjectPath(pathArg);
+  assertProjectPath(projectPath);
   if (!isInitialized(projectPath)) fail(`CodeGraph not initialized in ${projectPath}`);
   const { default: CodeGraph } = await import('../index');
   return CodeGraph.open(projectPath);
@@ -130,6 +138,7 @@ async function runIndexing(cg: CodeGraphType, projectPath: string, opts: Opts): 
 
 async function cmdInit(pathArg: string | undefined, opts: Opts): Promise<void> {
   const projectPath = path.resolve(pathArg || process.cwd());
+  assertProjectPath(projectPath);
   if (isInitialized(projectPath)) {
     console.log(`Already initialized in ${projectPath}; use "codegraph index" or "codegraph sync"`);
     return;
@@ -300,8 +309,10 @@ async function cmdTool(tool: string, args: Record<string, unknown>, opts: Opts):
 async function cmdServe(opts: Opts): Promise<void> {
   if (!opts.mcp) fail('serve needs --mcp');
   if (opts['no-watch']) process.env.CODEGRAPH_NO_WATCH = '1';
+  const projectPath = opts.path ? resolveProjectPath(opts.path) : undefined;
+  if (projectPath) assertProjectPath(projectPath);
   const { MCPServer } = await import('../mcp/index');
-  await new MCPServer(opts.path ? resolveProjectPath(opts.path) : undefined).start();
+  await new MCPServer(projectPath).start();
 }
 
 process.on('uncaughtException', (error) => {
