@@ -209,6 +209,12 @@ canvas, settings) supports the conversation.
   The live thinking window grows by lines and scrolls its text; it never
   jumps. Reduce Motion turns movement, scale, the breath and the shimmer off;
   a plain fade stays.
+- **T7** Body text (answers, lists, quotes, table cells, user messages, the
+  composer) takes the surface's `ProseFace` (MokunGUIKit; Tauri
+  `prose-face.ts`): Chat is read and keeps the serif, Code is scanned and sets
+  it in the system sans two points under the chat size. Headings and titles
+  stay serif on both surfaces; thinking and tool rows stay sans. No view picks
+  serif or sans for body text on its own.
 
 ## Visual system
 
