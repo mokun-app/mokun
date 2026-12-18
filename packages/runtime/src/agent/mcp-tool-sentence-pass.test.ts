@@ -101,6 +101,15 @@ describe("MCP tool sentence templates", () => {
       de: "Führt ein Skript aus."
     });
     expect(fillMcpToolSentences(sentences, {})).toEqual({ de: "Führt ein Skript aus." });
+    const long = { en: "Writes {bed}.", de: "Schreibt {bed}." };
+    const filled = fillMcpToolSentences(long, {
+      bed: "/Users/alice/garden/plans/two-thousand-twenty-seven/north-bed/herbs.txt"
+    });
+    expect(filled?.en).toMatch(/^Writes …[^ ]*\/herbs\.txt\.$/);
+    expect(
+      fillMcpToolSentences(long, { bed: "the long north bed by the fence where the basil grows" })
+        ?.en
+    ).toMatch(/^Writes the long north bed .*…\.$/);
   });
 });
 

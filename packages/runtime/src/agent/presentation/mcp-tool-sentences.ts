@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 
 import { parseJsonLenient } from "../../tools/json-repair.js";
 import { isRecord } from "../../utils/unknown-record.js";
+import { truncateStart } from "../../utils/text-utils.js";
 import { ellipsizeToWidth, glyphWidthUnits } from "../../utils/text-segmentation.js";
 import { stripHiddenText } from "../provenance/hidden-text-sanitizer.js";
 import { DISPLAY_LOCALES, type DisplayLocale } from "./display-locale.js";
@@ -27,13 +28,21 @@ const FILLED_VALUE_MAX_WIDTH = 48;
 /** Characters of a tool description quoted in the brief. @provenance cap */
 const BRIEF_DESCRIPTION_MAX_CHARS = 600;
 
+/** Part of every store key: a changed brief words every tool anew. @provenance contract */
+const BRIEF_VERSION = 2;
+
 const PLACEHOLDER_RE = /\{([^{}]*)\}/gu;
 const LINK_RE = /\b[a-z][a-z0-9+.-]*:\/\//iu;
 const PLACEHOLDER_TYPES: ReadonlySet<unknown> = new Set(["string", "number", "integer"]);
 
 /** The store key of a tool's sentences: its bridged name and a digest of what it declares. */
 export function mcpToolSentenceKey(toolName: string, facts: McpToolFacts): string {
-  const declared = JSON.stringify([facts.title ?? "", facts.description, facts.inputSchema ?? {}]);
+  const declared = JSON.stringify([
+    BRIEF_VERSION,
+    facts.title ?? "",
+    facts.description,
+    facts.inputSchema ?? {}
+  ]);
   const digest = createHash("sha256").update(declared).digest("hex").slice(0, 16);
   return `${toolName}#${digest}`;
 }
@@ -113,8 +122,10 @@ export function mcpToolSentenceBrief(tools: ReadonlyArray<{ name: string; facts:
       'German and Spanish address the reader informally ("du", "tú"); French formally.',
       "You may name a field of the tool as {name} where the sentence needs its value; only",
       "the fields listed for that tool, only where a short value (a name, a title, an",
-      "address) reads well inside a sentence, never for long text such as code or a message",
-      "body. No links, no markdown.",
+      "address, a path) reads well inside a sentence, never for long text such as code or a",
+      "message body, nor for an internal id or element reference a person cannot read.",
+      "The assistant makes the call, not the reader: never say the reader provides a value.",
+      "No links, no markdown.",
       'Reply with JSON only: {"<tool>": {"en": "…", "de": "…", …}, …}.'
     ].join(" "),
     user: JSON.stringify(tools.map(({ name, facts }) => briefEntry(name, facts)))
@@ -148,9 +159,11 @@ function filledValue(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const line = singleLine(value);
   if (!line) return undefined;
-  return glyphWidthUnits(line) > FILLED_VALUE_MAX_WIDTH
+  if (glyphWidthUnits(line) <= FILLED_VALUE_MAX_WIDTH) return line;
+  // One unbroken token (a path, an address, an id) says the most at its end: keep the end.
+  return /\s/u.test(line)
     ? ellipsizeToWidth(line, FILLED_VALUE_MAX_WIDTH, glyphWidthUnits)
-    : line;
+    : truncateStart(line, FILLED_VALUE_MAX_WIDTH);
 }
 
 /** Each language's sentence with the call's values in place; a language whose field is empty drops out. */
