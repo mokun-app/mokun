@@ -6,6 +6,8 @@
  *   codegraph index [path]         Re-index the project (-f clears first, -q suppresses output)
  *   codegraph sync [path]          Sync changes since the last index (-q suppresses output)
  *   codegraph status [path]        Show index status (-j for JSON)
+ *   codegraph explore <question>   The MCP codegraph_explore answer: source of the relevant symbols
+ *   codegraph node <symbol>        The MCP codegraph_node answer: one symbol with its code
  *   codegraph query <search>       Search for symbols (-k kind, -l limit, -j JSON)
  *   codegraph callers <symbol>     Find what calls a function/method (-l limit, -j JSON)
  *   codegraph callees <symbol>     Find what a function/method calls (-l limit, -j JSON)
@@ -31,6 +33,8 @@ Commands:
   index [path]           Re-index the project (-f force, -q quiet, -v verbose)
   sync [path]            Sync changes since the last index (-q quiet)
   status [path]          Show index status (-j JSON)
+  explore <question>     The MCP codegraph_explore answer (-p path)
+  node <symbol>          The MCP codegraph_node answer (-p path)
   query <search>         Search for symbols (-p path, -k kind, -l limit, -j JSON)
   callers <symbol>       Find what calls a symbol (-p path, -l limit, -j JSON)
   callees <symbol>       Find what a symbol calls (-p path, -l limit, -j JSON)
@@ -283,6 +287,16 @@ async function cmdQuery(search: string, opts: Opts): Promise<void> {
   cg.destroy();
 }
 
+/** Runs one MCP tool in-process, so the CLI and the MCP server answer the same. */
+async function cmdTool(tool: string, args: Record<string, unknown>, opts: Opts): Promise<void> {
+  const cg = await openProject(opts.path);
+  const { ToolHandler } = await import('../mcp/tools');
+  const result = await new ToolHandler(cg).execute(tool, args);
+  console.log(result.content.map((part) => part.text).join('\n'));
+  cg.destroy();
+  if (result.isError) process.exit(1);
+}
+
 async function cmdServe(opts: Opts): Promise<void> {
   if (!opts.mcp) fail('serve needs --mcp');
   if (opts['no-watch']) process.env.CODEGRAPH_NO_WATCH = '1';
@@ -317,6 +331,8 @@ async function main(): Promise<void> {
     case 'index': return cmdIndex(arg, opts);
     case 'sync': return cmdSync(arg, opts);
     case 'status': return cmdStatus(arg, opts);
+    case 'explore': return cmdTool('codegraph_explore', { query: needArg('a question') }, opts);
+    case 'node': return cmdTool('codegraph_node', { symbol: needArg('a symbol') }, opts);
     case 'query': return cmdQuery(needArg('a search term'), opts);
     case 'callers': return cmdRelated('callers', needArg('a symbol'), opts);
     case 'callees': return cmdRelated('callees', needArg('a symbol'), opts);

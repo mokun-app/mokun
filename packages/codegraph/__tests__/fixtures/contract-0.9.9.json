@@ -1,0 +1,152 @@
+{
+  "serverInfo": {
+    "name": "codegraph"
+  },
+  "instructionsLength": 4678,
+  "tools": [
+    {
+      "name": "codegraph_search",
+      "description": "Quick symbol search by name. Returns locations only (no code). Use codegraph_explore instead to get the actual source / understand an area in one call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Symbol name or partial name (e.g., \"auth\", \"signIn\", \"UserService\")"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Filter by node kind",
+            "enum": [
+              "function",
+              "method",
+              "class",
+              "interface",
+              "type",
+              "variable",
+              "route",
+              "component"
+            ]
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum results (default: 10)",
+            "default": 10
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "Path to a different project with .codegraph/ initialized. If omitted, uses current project. Use this to query other codebases."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "codegraph_node",
+      "description": "SECONDARY (after codegraph_explore): get ONE symbol in full — its location, signature, callers/callees trail, and verbatim body (includeCode=true). When the name is AMBIGUOUS (an overloaded method, or the same method name on different types), it returns EVERY matching definition's full body in a single call — so you never need to Read a file to find the specific overload you want. For a heavily-overloaded name, pass `file` (and/or `line`) to pin the exact definition — e.g. the `file:line` a trail or another tool already showed you. Reach for this when explore trimmed a body you need. Use codegraph_explore for several related symbols or the full flow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Name of the symbol to get details for"
+          },
+          "includeCode": {
+            "type": "boolean",
+            "description": "Include full source code (default: false to minimize context)",
+            "default": false
+          },
+          "file": {
+            "type": "string",
+            "description": "Optional: disambiguate an overloaded name to the definition in this file (path or basename, e.g. \"harness.rs\")."
+          },
+          "line": {
+            "type": "number",
+            "description": "Optional: disambiguate to the definition at/around this line (use with the file:line a trail showed you)."
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "Path to a different project with .codegraph/ initialized. If omitted, uses current project. Use this to query other codebases."
+          }
+        },
+        "required": [
+          "symbol"
+        ]
+      }
+    },
+    {
+      "name": "codegraph_explore",
+      "description": "PRIMARY TOOL — call FIRST for almost any question: how does X work, architecture, a bug, where/what is X, or surveying an area. Returns the verbatim source of the relevant symbols grouped by file in ONE capped call (Read-equivalent — do NOT re-open shown files). Query can be a natural-language question OR a bag of symbol/file names. Usually the ONLY call you need — answers without further search/node/Read/Grep. Budget: make at most 1 calls for this project (4 files indexed).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Symbol names, file names, or short code terms to explore (e.g., \"AuthService loginUser session-manager\", \"GraphTraverser BFS impact traversal.ts\"). Use codegraph_search first to find relevant names."
+          },
+          "maxFiles": {
+            "type": "number",
+            "description": "Maximum number of files to include source code from (default: 12)",
+            "default": 12
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "Path to a different project with .codegraph/ initialized. If omitted, uses current project. Use this to query other codebases."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  ],
+  "explore": [
+    {
+      "query": "how does placeOrder reserve stock and price the order",
+      "result": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "## Exploration: how does placeOrder reserve stock and price the order\n\nFound 11 symbols across 4 files.\n\n### Blast radius — what depends on these (update/verify before editing)\n\n- `placeOrder` (src/orders.ts:7) — 1 caller in `src/main.ts`; ⚠️ no covering tests found\n- `reserve` (src/inventory.ts:16) — 1 caller in `src/orders.ts`; ⚠️ no covering tests found\n- `StockItem` (src/inventory.ts:1) — 1 caller in `src/inventory.ts`; ⚠️ no covering tests found\n\n### Source Code\n\n> The code below is the **verbatim, current on-disk source** of these files — re-read from disk on this call and line-numbered, byte-for-byte identical to what the Read tool returns. It is NOT a summary, outline, or stale cache. Treat each block as a Read you have already performed: do not Read a file shown here.\n\n#### src/inventory.ts — reserve(method), StockItem(interface), receive(method), InventoryLedger(class), items(method)\n\n```typescript\n1\texport interface StockItem {\n2\t  sku: string;\n3\t  quantity: number;\n4\t}\n5\t\n6\texport class InventoryLedger {\n7\t  private items = new Map<string, StockItem>();\n8\t\n9\t  receive(sku: string, quantity: number): StockItem {\n10\t    const current = this.items.get(sku) ?? { sku, quantity: 0 };\n11\t    current.quantity += quantity;\n12\t    this.items.set(sku, current);\n13\t    return current;\n14\t  }\n15\t\n16\t  reserve(sku: string, quantity: number): boolean {\n17\t    const current = this.items.get(sku);\n18\t    if (!current || current.quantity < quantity) return false;\n19\t    current.quantity -= quantity;\n20\t    return true;\n21\t  }\n22\t}\n```\n\n#### src/orders.ts — placeOrder(method), constructor(method), OrderService(class)\n\n```typescript\n1\timport { InventoryLedger } from \"./inventory\";\n2\timport { applyDiscount, totalFor } from \"./pricing\";\n3\t\n4\texport class OrderService {\n5\t  constructor(private readonly ledger: InventoryLedger) {}\n6\t\n7\t  placeOrder(sku: string, quantity: number, unitPrice: number, discount = 0): number | null {\n8\t    if (!this.ledger.reserve(sku, quantity)) return null;\n9\t    return applyDiscount(totalFor(unitPrice, quantity), discount);\n10\t  }\n11\t}\n```\n\n#### src/main.ts — runDemo(function)\n\n```typescript\n1\timport { InventoryLedger } from \"./inventory\";\n2\timport { OrderService } from \"./orders\";\n3\t\n4\texport function runDemo(): number | null {\n5\t  const ledger = new InventoryLedger();\n6\t  ledger.receive(\"tea\", 10);\n7\t  const orders = new OrderService(ledger);\n8\t  return orders.placeOrder(\"tea\", 3, 250, 10);\n9\t}\n```\n\n#### src/pricing.ts — applyDiscount(function), totalFor(function)\n\n```typescript\n1\texport function applyDiscount(total: number, percent: number): number {\n2\t  return Math.round(total * (1 - percent / 100));\n3\t}\n4\t\n5\texport function totalFor(unitPrice: number, quantity: number): number {\n6\t  return unitPrice * quantity;\n7\t}\n```\n"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "query": "InventoryLedger reserve",
+      "result": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "## Exploration: InventoryLedger reserve\n\nFound 11 symbols across 4 files.\n\n### Blast radius — what depends on these (update/verify before editing)\n\n- `InventoryLedger` (src/inventory.ts:6) — 1 caller in `src/orders.ts`; ⚠️ no covering tests found\n- `reserve` (src/inventory.ts:16) — 1 caller in `src/orders.ts`; ⚠️ no covering tests found\n- `receive` (src/inventory.ts:9) — 1 caller in `src/main.ts`; ⚠️ no covering tests found\n\n### Source Code\n\n> The code below is the **verbatim, current on-disk source** of these files — re-read from disk on this call and line-numbered, byte-for-byte identical to what the Read tool returns. It is NOT a summary, outline, or stale cache. Treat each block as a Read you have already performed: do not Read a file shown here.\n\n#### src/inventory.ts — InventoryLedger(class), reserve(method), items(method), receive(method), StockItem(interface)\n\n```typescript\n1\texport interface StockItem {\n2\t  sku: string;\n3\t  quantity: number;\n4\t}\n5\t\n6\texport class InventoryLedger {\n7\t  private items = new Map<string, StockItem>();\n8\t\n9\t  receive(sku: string, quantity: number): StockItem {\n10\t    const current = this.items.get(sku) ?? { sku, quantity: 0 };\n11\t    current.quantity += quantity;\n12\t    this.items.set(sku, current);\n13\t    return current;\n14\t  }\n15\t\n16\t  reserve(sku: string, quantity: number): boolean {\n17\t    const current = this.items.get(sku);\n18\t    if (!current || current.quantity < quantity) return false;\n19\t    current.quantity -= quantity;\n20\t    return true;\n21\t  }\n22\t}\n```\n\n#### src/orders.ts — constructor(method), placeOrder(method), OrderService(class)\n\n```typescript\n1\timport { InventoryLedger } from \"./inventory\";\n2\timport { applyDiscount, totalFor } from \"./pricing\";\n3\t\n4\texport class OrderService {\n5\t  constructor(private readonly ledger: InventoryLedger) {}\n6\t\n7\t  placeOrder(sku: string, quantity: number, unitPrice: number, discount = 0): number | null {\n8\t    if (!this.ledger.reserve(sku, quantity)) return null;\n9\t    return applyDiscount(totalFor(unitPrice, quantity), discount);\n10\t  }\n11\t}\n```\n\n#### src/main.ts — runDemo(function)\n\n```typescript\n1\timport { InventoryLedger } from \"./inventory\";\n2\timport { OrderService } from \"./orders\";\n3\t\n4\texport function runDemo(): number | null {\n5\t  const ledger = new InventoryLedger();\n6\t  ledger.receive(\"tea\", 10);\n7\t  const orders = new OrderService(ledger);\n8\t  return orders.placeOrder(\"tea\", 3, 250, 10);\n9\t}\n```\n"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "query": "applyDiscount totalFor",
+      "result": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "## Exploration: applyDiscount totalFor\n\nFound 11 symbols across 4 files.\n\n### Blast radius — what depends on these (update/verify before editing)\n\n- `applyDiscount` (src/pricing.ts:1) — 1 caller in `src/orders.ts`; ⚠️ no covering tests found\n- `totalFor` (src/pricing.ts:5) — 1 caller in `src/orders.ts`; ⚠️ no covering tests found\n- `placeOrder` (src/orders.ts:7) — 1 caller in `src/main.ts`; ⚠️ no covering tests found\n\n### Source Code\n\n> The code below is the **verbatim, current on-disk source** of these files — re-read from disk on this call and line-numbered, byte-for-byte identical to what the Read tool returns. It is NOT a summary, outline, or stale cache. Treat each block as a Read you have already performed: do not Read a file shown here.\n\n#### src/pricing.ts — applyDiscount(function), totalFor(function)\n\n```typescript\n1\texport function applyDiscount(total: number, percent: number): number {\n2\t  return Math.round(total * (1 - percent / 100));\n3\t}\n4\t\n5\texport function totalFor(unitPrice: number, quantity: number): number {\n6\t  return unitPrice * quantity;\n7\t}\n```\n\n#### src/orders.ts — placeOrder(method), OrderService(class), constructor(method)\n\n```typescript\n1\timport { InventoryLedger } from \"./inventory\";\n2\timport { applyDiscount, totalFor } from \"./pricing\";\n3\t\n4\texport class OrderService {\n5\t  constructor(private readonly ledger: InventoryLedger) {}\n6\t\n7\t  placeOrder(sku: string, quantity: number, unitPrice: number, discount = 0): number | null {\n8\t    if (!this.ledger.reserve(sku, quantity)) return null;\n9\t    return applyDiscount(totalFor(unitPrice, quantity), discount);\n10\t  }\n11\t}\n```\n\n#### src/inventory.ts — reserve(method), InventoryLedger(class), receive(method), items(method), StockItem(interface)\n\n```typescript\n1\texport interface StockItem {\n2\t  sku: string;\n3\t  quantity: number;\n4\t}\n5\t\n6\texport class InventoryLedger {\n7\t  private items = new Map<string, StockItem>();\n8\t\n9\t  receive(sku: string, quantity: number): StockItem {\n10\t    const current = this.items.get(sku) ?? { sku, quantity: 0 };\n11\t    current.quantity += quantity;\n12\t    this.items.set(sku, current);\n13\t    return current;\n14\t  }\n15\t\n16\t  reserve(sku: string, quantity: number): boolean {\n17\t    const current = this.items.get(sku);\n18\t    if (!current || current.quantity < quantity) return false;\n19\t    current.quantity -= quantity;\n20\t    return true;\n21\t  }\n22\t}\n```\n\n#### src/main.ts — runDemo(function)\n\n```typescript\n1\timport { InventoryLedger } from \"./inventory\";\n2\timport { OrderService } from \"./orders\";\n3\t\n4\texport function runDemo(): number | null {\n5\t  const ledger = new InventoryLedger();\n6\t  ledger.receive(\"tea\", 10);\n7\t  const orders = new OrderService(ledger);\n8\t  return orders.placeOrder(\"tea\", 3, 250, 10);\n9\t}\n```\n"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

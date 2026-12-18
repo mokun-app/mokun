@@ -16,7 +16,7 @@ export type GrammarLanguage = Exclude<Language, 'svelte' | 'vue' | 'liquid' | 'y
  * WASM filename map — maps each language to its .wasm grammar file
  * in the tree-sitter-wasms package.
  */
-const WASM_GRAMMAR_FILES: Record<GrammarLanguage, string> = {
+export const WASM_GRAMMAR_FILES: Record<GrammarLanguage, string> = {
   typescript: 'tree-sitter-typescript.wasm',
   tsx: 'tree-sitter-tsx.wasm',
   javascript: 'tree-sitter-javascript.wasm',
