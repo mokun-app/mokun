@@ -23,6 +23,7 @@ import {
 } from "../../ui/theme/tokens.js";
 import { useStripFade } from "../../ui/primitives/HorizontalStrip.js";
 import { readAnnotation } from "./markdown-block-annotations.js";
+import { bodyText, faceSize, headingFaceStyle, type BodyText } from "./prose-face.js";
 import {
   PROSE_LINE_BOX_RATIO,
   TABLE_LINE_SPACING_SCALE,
@@ -37,13 +38,16 @@ import {
 export interface ProseContextValue {
   mode: ThemeMode;
   chatFontSize: number;
+  /** Body text style (face, size, line height); chrome renderers keep the serif metrics and set their own face. */
+  body: BodyText;
   /** Consent / question surfaces: fenced code wraps instead of scrolling sideways. */
   wrapCodeBlocks?: boolean;
 }
 
 export const ProseContext = createContext<ProseContextValue>({
   mode: "light",
-  chatFontSize: typeScale.chatDefault
+  chatFontSize: typeScale.chatDefault,
+  body: bodyText("serif", typeScale.chatDefault)
 });
 /** List content trims its own leading; nested paragraphs must not trim again. */
 const InListContext = createContext(false);
@@ -67,25 +71,25 @@ export function ruleColor(mode: ThemeMode): string {
   return withAlpha(paletteFor(mode).ink, 0.18);
 }
 
-function trimMargins(chatFontSize: number): CSSProperties {
-  const trim = flowBlockTrim(chatFontSize);
+function trimMargins(trim: number): CSSProperties {
   return { marginTop: -trim, marginBottom: -trim };
 }
 
 export function Paragraph({ children }: BlockProps): JSX.Element {
-  const { chatFontSize } = useContext(ProseContext);
+  const { body } = useContext(ProseContext);
   const inList = useContext(InListContext);
   return (
-    <p dir="auto" style={inList ? { margin: 0 } : { margin: 0, ...trimMargins(chatFontSize) }}>
+    <p dir="auto" style={inList ? { margin: 0 } : { margin: 0, ...trimMargins(body.flowTrim) }}>
       {children}
     </p>
   );
 }
 
 export function Heading({ node, children, level }: BlockProps & { level: number }): JSX.Element {
-  const { mode, chatFontSize } = useContext(ProseContext);
+  const { mode, chatFontSize, body } = useContext(ProseContext);
   const palette = paletteFor(mode);
   const size = headingFontSize(level, chatFontSize);
+  const serifHeading = headingFaceStyle(body.face);
   const trim = flowBlockTrim(size);
   const Tag = `h${Math.min(6, Math.max(1, level))}` as "h1";
   const divider = readAnnotation(node, "dataSectionDivider") === "true";
@@ -109,8 +113,10 @@ export function Heading({ node, children, level }: BlockProps & { level: number 
       ) : null}
       <Tag
         dir="auto"
+        className={serifHeading?.className}
         style={{
           margin: 0,
+          ...(serifHeading ? { fontFamily: serifHeading.fontFamily } : {}),
           marginTop: headingTopPadding(level) - trim,
           marginBottom: -trim,
           fontSize: size,
@@ -169,14 +175,14 @@ function isNestedList(child: ReactNode): boolean {
 }
 
 export function ListItem({ node, children }: BlockProps): JSX.Element {
-  const { mode, chatFontSize } = useContext(ProseContext);
+  const { mode, chatFontSize, body } = useContext(ProseContext);
   const palette = paletteFor(mode);
   const marker = readAnnotation(node, "dataMarker");
   const ordered = readAnnotation(node, "dataListKind") === "ordered";
   const all = Children.toArray(children);
   const nested = all.filter(isNestedList);
   const inline = all.filter((child) => !isNestedList(child));
-  const trim = trimMargins(chatFontSize);
+  const trim = trimMargins(body.flowTrim);
   return (
     <li
       style={{
@@ -208,11 +214,11 @@ export function ListItem({ node, children }: BlockProps): JSX.Element {
                 : {
                     width: markdownLayout.bulletWidth,
                     textAlign: "center",
-                    // Pagella's bullet paints ~1px larger/lower than Palatino's.
-                    fontSize: "0.88em",
-                    lineHeight: `${proseLineHeight(chatFontSize)}px`,
-                    position: "relative",
-                    top: -1,
+                    lineHeight: `${body.lineHeight}px`,
+                    // Pagella's bullet paints ~1px larger/lower than Palatino's; the sans one does not.
+                    ...(body.face === "serif"
+                      ? { fontSize: "0.88em", position: "relative" as const, top: -1 }
+                      : {}),
                     color: withAlpha(palette.accent, 0.85)
                   })
             }}
@@ -412,14 +418,15 @@ export function TableCell({
   header,
   style
 }: BlockProps & { header: boolean; style?: CSSProperties | undefined }): JSX.Element {
-  const { mode, chatFontSize } = useContext(ProseContext);
+  const { mode, chatFontSize, body } = useContext(ProseContext);
   const palette = paletteFor(mode);
   const pathCol =
     readAnnotation(node, "dataPathCol") === "true" ||
     readAnnotation(node, "dataCodeOnly") === "true";
   const lastCol = readAnnotation(node, "dataLastCol") === "true";
   const align = typeof style?.textAlign === "string" ? style.textAlign : "start";
-  const bodySize = chatSize(chatFontSize, -1, 12, 18);
+  const cellSize = chatSize(chatFontSize, -1, 12, 18);
+  const bodySize = faceSize(body.face, cellSize);
   const font: CSSProperties = pathCol
     ? {
         fontFamily: fontStacks.mono,
@@ -430,13 +437,13 @@ export function TableCell({
     : header
       ? {
           fontFamily: fontStacks.chrome,
-          fontSize: chatSize(chatFontSize, -1, 11, 15),
+          fontSize: faceSize(body.face, chatSize(chatFontSize, -1, 11, 15)),
           fontWeight: weights.semibold,
           lineHeight: 1.25
         }
       : {
           fontSize: bodySize,
-          lineHeight: `${proseLineHeight(chatFontSize, bodySize, TABLE_LINE_SPACING_SCALE, PROSE_LINE_BOX_RATIO)}px`
+          lineHeight: `${proseLineHeight(body.fontSize, bodySize, TABLE_LINE_SPACING_SCALE, PROSE_LINE_BOX_RATIO, body.face)}px`
         };
   return (
     <div

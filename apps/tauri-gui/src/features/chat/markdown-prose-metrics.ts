@@ -11,6 +11,7 @@
  */
 
 import { chatSize, typeScale } from "../../ui/theme/tokens.js";
+import type { ProseFace } from "./prose-face.js";
 
 /**
  * Palatino (and the bundled TeX Gyre Pagella) single-line box per point,
@@ -30,10 +31,22 @@ export const PROSE_LINE_BOX_RATIO = 1.11;
 export const FLOW_LINE_BOX_RATIO = 1.295;
 
 /**
+ * Single-line box of the bundled Geist Sans per point (`line-height: normal`),
+ * the body face of the Code surface.
+ * @provenance measured
+ */
+export const SANS_LINE_BOX_RATIO = 1.3;
+
+/**
  * Font leading AppKit adds between wrapped lines on top of `lineSpacing`
  * (wrapped pitch 26.8 px at 18 pt = 20 + 0.5 + 0.35 × 18).
  */
 export const PROSE_LEADING_RATIO = 0.03;
+
+/** The sans adds no AppKit font leading. */
+function leadingRatio(face: ProseFace): number {
+  return face === "sans" ? 0 : PROSE_LEADING_RATIO;
+}
 
 /** Answer prose `lineSpacingScale` (Swift `MokunType.answerLineSpacing`). */
 export const PROSE_LINE_SPACING_SCALE = typeScale.answerLineSpacing;
@@ -71,9 +84,11 @@ export function proseLineHeight(
   chatFontSize: number,
   size: number = chatFontSize,
   spacingScale: number = PROSE_LINE_SPACING_SCALE,
-  boxRatio: number = FLOW_LINE_BOX_RATIO
+  boxRatio: number = FLOW_LINE_BOX_RATIO,
+  face: ProseFace = "serif"
 ): number {
-  return round2(size * (boxRatio + PROSE_LEADING_RATIO) + chatFontSize * spacingScale);
+  const box = face === "sans" ? SANS_LINE_BOX_RATIO : boxRatio;
+  return round2(size * (box + leadingRatio(face)) + chatFontSize * spacingScale);
 }
 
 /**
@@ -83,9 +98,10 @@ export function proseLineHeight(
 export function textBlockTrim(
   chatFontSize: number,
   spacingScale: number = PROSE_LINE_SPACING_SCALE,
-  size: number = chatFontSize
+  size: number = chatFontSize,
+  face: ProseFace = "serif"
 ): number {
-  return round2((size * PROSE_LEADING_RATIO + chatFontSize * spacingScale) / 2);
+  return round2((size * leadingRatio(face) + chatFontSize * spacingScale) / 2);
 }
 
 /**
@@ -93,8 +109,8 @@ export function textBlockTrim(
  * last one of a block included, so only the font leading is trimmed and the
  * block pitch carries the spacing like the Mac.
  */
-export function flowBlockTrim(size: number): number {
-  return round2((size * PROSE_LEADING_RATIO) / 2);
+export function flowBlockTrim(size: number, face: ProseFace = "serif"): number {
+  return round2((size * leadingRatio(face)) / 2);
 }
 
 /**

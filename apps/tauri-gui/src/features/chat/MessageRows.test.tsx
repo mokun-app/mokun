@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
 import { MessageRows } from "./MessageRows.js";
 import { ChatSurfaceContext, type ChatSurface } from "./chat-surface.js";
+import { ProseFaceContext, proseFaceFor } from "./prose-face.js";
 
 const base = { order: 1, createdAt: 0 };
 
@@ -220,6 +221,57 @@ describe("MessageRows", () => {
     );
     expect(screen.getByText("Started agent “Morning overview”")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Open" })).toBeNull();
+  });
+
+  describe("body face", () => {
+    const renderOn = (surface: ChatSurface): HTMLElement => {
+      const { container } = render(
+        <ProseFaceContext.Provider value={proseFaceFor(surface)}>
+          <MessageRows
+            mode="light"
+            chatFontSize={14}
+            messages={[
+              { ...base, id: "u1", role: "user", text: "Bitte prüfe den Build" },
+              {
+                ...base,
+                id: "a1",
+                order: 2,
+                role: "assistant",
+                text: "Der Build ist grün.\n\n## Ergebnis\n\nAlles gut."
+              }
+            ]}
+          />
+        </ProseFaceContext.Provider>
+      );
+      return container;
+    };
+
+    it("sets the Code bubble and answer in the sans, headings stay serif", () => {
+      const container = renderOn("code");
+      const bubble = screen.getByText("Bitte prüfe den Build");
+      expect(bubble.style.fontFamily).toContain("Geist Sans");
+      expect(bubble.style.fontSize).toBe("12px");
+      expect(bubble.className).not.toContain("mokun-prose-body");
+      const answer = container.querySelector('[data-role="markdown"]') as HTMLElement;
+      expect(answer.style.fontFamily).toContain("Geist Sans");
+      expect(answer.style.fontSize).toBe("12px");
+      expect(answer.className).not.toContain("mokun-prose-body");
+      const heading = screen.getByText("Ergebnis");
+      expect(heading.style.fontFamily).toContain("Mokun Prose");
+      expect(heading.className).toContain("mokun-prose-body");
+    });
+
+    it("keeps the Chat bubble and answer in the serif", () => {
+      const container = renderOn("chat");
+      const bubble = screen.getByText("Bitte prüfe den Build");
+      expect(bubble.style.fontFamily).toContain("Mokun Prose");
+      expect(bubble.style.fontSize).toBe("14px");
+      expect(bubble.className).toContain("mokun-prose-body");
+      const answer = container.querySelector('[data-role="markdown"]') as HTMLElement;
+      expect(answer.style.fontFamily).toContain("Mokun Prose");
+      expect(answer.style.fontSize).toBe("14px");
+      expect(screen.getByText("Ergebnis").className).toBe("");
+    });
   });
 
   describe("files-changed card", () => {

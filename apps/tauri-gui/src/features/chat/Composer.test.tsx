@@ -312,11 +312,24 @@ describe("Composer", () => {
   });
 
   it("keeps the compact Swift composer geometry in an empty chat", () => {
-    render(<Composer {...props()} />);
+    render(<Composer {...props({ surface: "chat" })} />);
     const message = screen.getByLabelText("Message");
     // One Palatino line (14pt → 19px) + the 14px insets above and below.
     expect(message.style.minHeight).toBe("47px");
     expect(message.style.textAlign).toBe("start");
+    expect(message.style.fontFamily).toContain("Mokun Prose");
+    expect(message.className).toContain("mokun-prose-body");
+  });
+
+  it("sets the Code composer in the sans two points under the chat size", () => {
+    render(<Composer {...props({ surface: "code" })} />);
+    const message = screen.getByLabelText("Message");
+    // One Geist line (14pt → 12pt → 16px) + the 14px insets above and below.
+    expect(message.style.minHeight).toBe("44px");
+    expect(message.style.fontSize).toBe("12px");
+    expect(message.style.fontFamily).toContain("Geist Sans");
+    expect(message.className).not.toContain("mokun-prose-body");
+    expect(message.className).toContain("cx-composer-field");
   });
 
   it("shows the slash palette, selects on Enter, then sends with the hint", async () => {

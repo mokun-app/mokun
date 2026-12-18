@@ -8,16 +8,26 @@
 import { Divider } from "../../ui/primitives/Divider.js";
 import type { JSX, ReactNode } from "react";
 import type { MarkdownFootnote } from "../../ui/markdown/markdown-parser.js";
-import { fontStacks, paletteFor, type ThemeMode, radii, sizeStyle } from "../../ui/theme/tokens.js";
+import {
+  fontStacks,
+  paletteFor,
+  type ThemeMode,
+  radii,
+  sizeStyle,
+  textRoles
+} from "../../ui/theme/tokens.js";
 import { Eyebrow } from "../../ui/primitives/Eyebrow.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { faceSize, type ProseFace } from "./prose-face.js";
 
 export function MarkdownFootnotesBlock({
   mode,
+  face,
   footnotes,
   renderText
 }: {
   mode: ThemeMode;
+  face: ProseFace;
   footnotes: readonly MarkdownFootnote[];
   /** Inline Markdown for one note (the renderer's own component map). */
   renderText: (text: string) => ReactNode;
@@ -55,7 +65,14 @@ export function MarkdownFootnotesBlock({
           >
             {note.number}
           </span>
-          <div style={{ flex: 1, minWidth: 0, ...sizeStyle("body"), lineHeight: 1.4 }}>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              fontSize: faceSize(face, textRoles.body.size),
+              lineHeight: 1.4
+            }}
+          >
             {renderText(note.text)}
           </div>
         </div>

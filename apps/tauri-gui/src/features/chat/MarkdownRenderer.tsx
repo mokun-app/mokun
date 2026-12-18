@@ -21,7 +21,6 @@ import {
 } from "../../ui/markdown/markdown-parser.js";
 import { MarkdownFootnotesBlock } from "./MarkdownFootnotesBlock.js";
 import {
-  PROSE_BODY_CLASS,
   fontStacks,
   paletteFor,
   radii,
@@ -52,6 +51,7 @@ import {
 } from "./MarkdownBlocks.js";
 import { rehypeTranscriptBlocks } from "./markdown-block-annotations.js";
 import { markdownSpacing, proseLineHeight } from "./markdown-prose-metrics.js";
+import { bodyText, useProseFace } from "./prose-face.js";
 import type { ChatCitation } from "../../domain/presentation.js";
 import { CitationInlineChip } from "./Citations.js";
 import { citationChipNumber, citationUrlsMatch } from "./inline-citations.js";
@@ -390,6 +390,10 @@ function MarkdownRendererView({
   chrome
 }: MarkdownRendererProps): JSX.Element {
   const chatFontSize = fontSize ?? typeScale.chatBase;
+  const face = useProseFace();
+  // Thoughts, rails and side notes (`chrome`) keep their own face whatever the surface.
+  const bodyFace = chrome === undefined ? face : "serif";
+  const bodyStyle = useMemo(() => bodyText(bodyFace, chatFontSize), [bodyFace, chatFontSize]);
   // File links call the latest opener; only its presence shapes the
   // components, so a new opener identity never remounts the markdown.
   const opener = useFileLinkOpener();
@@ -417,24 +421,24 @@ function MarkdownRendererView({
   const tailText = blocks ? blocks.tail : text;
   const { body, footnotes } = useMemo(() => extractFootnotes(tailText), [tailText]);
   const context = useMemo(
-    () => ({ mode, chatFontSize, wrapCodeBlocks }),
-    [mode, chatFontSize, wrapCodeBlocks]
+    () => ({ mode, chatFontSize, body: bodyStyle, wrapCodeBlocks }),
+    [mode, chatFontSize, bodyStyle, wrapCodeBlocks]
   );
   return (
     <ProseContext.Provider value={context}>
       <div
         data-role="markdown"
-        className={chrome === undefined ? PROSE_BODY_CLASS : undefined}
+        className={chrome === undefined ? bodyStyle.className : undefined}
         style={{
           display: "flex",
           flexDirection: "column",
           gap: markdownSpacing(chatFontSize).block,
           hyphens: "none",
-          fontFamily: chrome === undefined ? fontStacks.proseText : fontStacks.chrome,
-          fontSize: chatFontSize,
+          fontFamily: chrome === undefined ? bodyStyle.fontFamily : fontStacks.chrome,
+          fontSize: chrome === undefined ? bodyStyle.fontSize : chatFontSize,
           lineHeight:
             chrome === undefined
-              ? `${proseLineHeight(chatFontSize)}px`
+              ? `${bodyStyle.lineHeight}px`
               : `${proseLineHeight(chatFontSize, chatFontSize, typeScale.secondaryLineSpacing)}px`,
           color:
             chrome === undefined || chrome === "ink"
@@ -468,6 +472,7 @@ function MarkdownRendererView({
         {footnotes.length > 0 ? (
           <MarkdownFootnotesBlock
             mode={mode}
+            face={bodyStyle.face}
             footnotes={footnotes}
             renderText={(note) => (
               <ReactMarkdown

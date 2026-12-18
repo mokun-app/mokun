@@ -12,22 +12,17 @@ import {
   type ComposerHighlightToken
 } from "../../domain/composer-highlight.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import {
-  PROSE_BODY_CLASS,
-  fontStacks,
-  paletteFor,
-  withAlpha,
-  type ThemeMode,
-  radii,
-  iconSizes
-} from "../../ui/theme/tokens.js";
+import { paletteFor, withAlpha, type ThemeMode, radii, iconSizes } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { bodyText, type BodyText, type ProseFace } from "./prose-face.js";
 
 export interface ComposerTextAreaProps {
   mode: ThemeMode;
   value: string;
   placeholder: string;
   fontSize: number;
+  /** Body face of the surface the composer belongs to. */
+  face?: ProseFace;
   disabled: boolean;
   onChange: (value: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -92,20 +87,54 @@ export function showsExpandToggle(contentHeight: number, expanded: boolean): boo
   return expanded || contentHeight >= EXPAND_TOGGLE_CONTENT;
 }
 
-/** Palatino/Pagella single-line height ≈ 1.3 × point size (NSLayoutManager). */
+/** Single-line height ≈ 1.3 × point size: Palatino/Pagella (NSLayoutManager) and Geist Sans alike. */
 export function composerLineHeight(fontSize: number): number {
   return Math.ceil(fontSize * 1.3);
 }
 
+/** Box and type shared by the textarea and its highlight backdrop, so their lines wrap alike. */
+function fieldMetrics(text: BodyText, lineHeight: number, showToggle: boolean): CSSProperties {
+  return {
+    boxSizing: "border-box",
+    padding: `${INSET_Y + BASELINE_SHIFT}px ${INSET_X}px ${INSET_Y - BASELINE_SHIFT}px`,
+    paddingInlineEnd: showToggle ? TOGGLE_INSET : INSET_X,
+    margin: 0,
+    border: "none",
+    fontFamily: text.fontFamily,
+    fontSize: text.fontSize,
+    lineHeight: `${lineHeight}px`,
+    textAlign: "start",
+    whiteSpace: "pre-wrap",
+    overflowWrap: "break-word",
+    wordBreak: "normal"
+  };
+}
+
+function composerFieldClass(base: string, text: BodyText): string {
+  return text.className ? `${base} ${text.className}` : base;
+}
+
 export const ComposerTextArea = forwardRef<HTMLTextAreaElement, ComposerTextAreaProps>(
   function ComposerTextArea(
-    { mode, value, placeholder, fontSize, disabled, onChange, onKeyDown, onPaste, highlights = [] },
+    {
+      mode,
+      value,
+      placeholder,
+      fontSize,
+      face = "serif",
+      disabled,
+      onChange,
+      onKeyDown,
+      onPaste,
+      highlights = []
+    },
     forwarded
   ): JSX.Element {
     const palette = paletteFor(mode);
     const localRef = useRef<HTMLTextAreaElement | null>(null);
     const backdropRef = useRef<HTMLDivElement | null>(null);
-    const lineHeight = composerLineHeight(fontSize);
+    const text = bodyText(face, fontSize);
+    const lineHeight = composerLineHeight(text.fontSize);
     const minHeight = lineHeight + INSET_Y * 2;
     const [expanded, setExpanded] = useState(false);
     const [contentHeight, setContentHeight] = useState(0);
@@ -136,20 +165,7 @@ export const ComposerTextArea = forwardRef<HTMLTextAreaElement, ComposerTextArea
       syncBackdrop();
     }, [value, minHeight, expanded]);
 
-    const metrics: CSSProperties = {
-      boxSizing: "border-box",
-      padding: `${INSET_Y + BASELINE_SHIFT}px ${INSET_X}px ${INSET_Y - BASELINE_SHIFT}px`,
-      paddingInlineEnd: showToggle ? TOGGLE_INSET : INSET_X,
-      margin: 0,
-      border: "none",
-      fontFamily: fontStacks.proseText,
-      fontSize,
-      lineHeight: `${lineHeight}px`,
-      textAlign: "start",
-      whiteSpace: "pre-wrap",
-      overflowWrap: "break-word",
-      wordBreak: "normal"
-    };
+    const metrics = fieldMetrics(text, lineHeight, showToggle);
 
     return (
       <div style={{ position: "relative" }}>
@@ -158,7 +174,7 @@ export const ComposerTextArea = forwardRef<HTMLTextAreaElement, ComposerTextArea
           aria-hidden="true"
           data-testid="composer-highlight-backdrop"
           dir="auto"
-          className={`cx-composer-field ${PROSE_BODY_CLASS}`}
+          className={composerFieldClass("cx-composer-field", text)}
           style={{
             ...metrics,
             position: "absolute",
@@ -202,7 +218,7 @@ export const ComposerTextArea = forwardRef<HTMLTextAreaElement, ComposerTextArea
           onKeyDown={onKeyDown}
           onPaste={onPaste}
           onScroll={syncBackdrop}
-          className={`cx-composer-input cx-composer-field ${PROSE_BODY_CLASS}`}
+          className={composerFieldClass("cx-composer-input cx-composer-field", text)}
           style={{
             ...metrics,
             position: "relative",

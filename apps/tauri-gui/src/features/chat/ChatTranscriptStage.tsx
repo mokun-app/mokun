@@ -8,6 +8,7 @@ import type { ChatStoreView } from "../../application/chat-store.js";
 import type { SubAgentView } from "../../domain/sub-agents.js";
 import { layers, type ThemeMode } from "../../ui/theme/tokens.js";
 import { ChatSurfaceContext } from "./chat-surface.js";
+import { ProseFaceContext, proseFaceFor } from "./prose-face.js";
 import { ChatTimeline } from "./ChatTimeline.js";
 import { FileLinkOpenerContext } from "./markdown-file-link.js";
 import { McpAppHostContext } from "./mcp-app-host.js";
@@ -70,26 +71,28 @@ export function ChatTranscriptStage({
         </div>
       ) : null}
       <ChatSurfaceContext.Provider value={surface}>
-        <McpAppHostContext.Provider value={actions?.mcpApp ?? null}>
-          <FileLinkOpenerContext.Provider value={actions?.openFileLink ?? null}>
-            <ChatTimeline
-              mode={mode}
-              messages={view.stream.messages}
-              liveTurn={view.stream.liveTurn}
-              streamingText={view.stream.streamingText}
-              streamingReasoning={view.stream.streamingReasoning}
-              focusMessageId={find.focusMessageId}
-              sessionId={view.focusedSessionId}
-              streamRevealMode={revealMode}
-              readAloudAvailable={readAloudAvailable}
-              activeSubAgents={activeSubAgents}
-              outline={view.stream.scalars.conversationOutline}
-              olderAvailable={view.stream.transcriptOlderAvailable}
-              onLoadOlder={onLoadOlder}
-              {...(actions ? { actions: actions } : {})}
-            />
-          </FileLinkOpenerContext.Provider>
-        </McpAppHostContext.Provider>
+        <ProseFaceContext.Provider value={proseFaceFor(surface)}>
+          <McpAppHostContext.Provider value={actions?.mcpApp ?? null}>
+            <FileLinkOpenerContext.Provider value={actions?.openFileLink ?? null}>
+              <ChatTimeline
+                mode={mode}
+                messages={view.stream.messages}
+                liveTurn={view.stream.liveTurn}
+                streamingText={view.stream.streamingText}
+                streamingReasoning={view.stream.streamingReasoning}
+                focusMessageId={find.focusMessageId}
+                sessionId={view.focusedSessionId}
+                streamRevealMode={revealMode}
+                readAloudAvailable={readAloudAvailable}
+                activeSubAgents={activeSubAgents}
+                outline={view.stream.scalars.conversationOutline}
+                olderAvailable={view.stream.transcriptOlderAvailable}
+                onLoadOlder={onLoadOlder}
+                {...(actions ? { actions: actions } : {})}
+              />
+            </FileLinkOpenerContext.Provider>
+          </McpAppHostContext.Provider>
+        </ProseFaceContext.Provider>
       </ChatSurfaceContext.Provider>
     </div>
   );

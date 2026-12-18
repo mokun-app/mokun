@@ -38,6 +38,7 @@ import {
 import { planDockSection } from "./ComposerDockPlan.js";
 import { ComposerQueueDock } from "./ComposerQueueList.js";
 import { ComposerTextArea } from "./ComposerTextArea.js";
+import { proseFaceFor } from "./prose-face.js";
 import {
   composerProfileControls,
   profiledSurfaceControls,
@@ -339,6 +340,7 @@ export function Composer(props: ComposerProps): JSX.Element {
                 : uiText("chat.composer.connecting")
             }
             fontSize={chatFontSize}
+            face={proseFaceFor(surface)}
             disabled={!ready}
             onChange={field.update}
             onKeyDown={field.onKeyDown}

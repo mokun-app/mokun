@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  FLOW_LINE_BOX_RATIO,
   PROSE_LINE_BOX_RATIO,
+  SANS_LINE_BOX_RATIO,
   flowBlockTrim,
   footerGlyphEm,
   footerIconSize,
@@ -22,6 +24,16 @@ describe("markdown prose metrics (Swift MarkdownText)", () => {
     expect(textBlockTrim(18)).toBe(2.79);
     expect(proseLineHeight(18, 22)).toBe(34.19);
     expect(textBlockTrim(18, undefined, 22)).toBe(2.85);
+  });
+
+  it("sets the sans on its own natural box and no font leading", () => {
+    // Geist 1.3 box + 0.28 × size; the serif's 1.295 box + 0.03 leading does not apply.
+    expect(SANS_LINE_BOX_RATIO).toBe(1.3);
+    expect(proseLineHeight(12, 12, 0.28, FLOW_LINE_BOX_RATIO, "sans")).toBe(18.96);
+    expect(proseLineHeight(17, 17, 0.28, FLOW_LINE_BOX_RATIO, "sans")).toBe(26.86);
+    expect(proseLineHeight(14)).toBe(22.47);
+    expect(flowBlockTrim(17, "sans")).toBe(0);
+    expect(textBlockTrim(12, 0.38, 12, "sans")).toBe(2.28);
   });
 
   it("mirrors HeadingBlock sizes and padding", () => {

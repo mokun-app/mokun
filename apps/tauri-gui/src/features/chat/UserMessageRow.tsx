@@ -12,7 +12,6 @@ import type { CSSProperties, JSX } from "react";
 import { useState } from "react";
 import type { ChatMessage } from "../../domain/presentation.js";
 import {
-  PROSE_BODY_CLASS,
   fontStacks,
   paletteFor,
   radii,
@@ -21,12 +20,8 @@ import {
   weights
 } from "../../ui/theme/tokens.js";
 import { chatGutter } from "./chat-gutter.js";
-import {
-  PROSE_LINE_BOX_RATIO,
-  footerLabelSize,
-  proseLineHeight,
-  textBlockTrim
-} from "./markdown-prose-metrics.js";
+import { PROSE_LINE_BOX_RATIO, footerLabelSize } from "./markdown-prose-metrics.js";
+import { bodyText, useProseFace, type BodyText } from "./prose-face.js";
 import {
   DeferredTextControl,
   FooterTimestamp,
@@ -53,34 +48,29 @@ const BUBBLE_COLUMN_PADDING: CSSProperties = {
   paddingInline: `${chatGutter.rowHorizontal + USER_LEADING_SPACER}px ${chatGutter.rowHorizontal}px`
 };
 
-function userBubbleStyle(mode: ThemeMode, fontSize: number, trim: number): CSSProperties {
+function userBubbleStyle(mode: ThemeMode, text: BodyText): CSSProperties {
   const palette = paletteFor(mode);
   return {
     maxWidth: "100%",
     background: palette.panelMuted,
     borderRadius: radii.bubble,
-    padding: `${14 - trim}px 16px`,
-    fontFamily: fontStacks.proseText,
-    fontSize,
-    lineHeight: `${proseLineHeight(fontSize, fontSize, USER_LINE_SPACING_SCALE, PROSE_LINE_BOX_RATIO)}px`,
+    padding: `${14 - text.textTrim}px 16px`,
+    fontFamily: text.fontFamily,
+    fontSize: text.fontSize,
+    lineHeight: `${text.lineHeight}px`,
     color: palette.ink,
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere"
   };
 }
 
-function UserBubble(props: {
-  mode: ThemeMode;
-  fontSize: number;
-  trim: number;
-  text: string;
-}): JSX.Element {
+function UserBubble(props: { mode: ThemeMode; body: BodyText; text: string }): JSX.Element {
   return (
     <div
-      className={PROSE_BODY_CLASS}
+      className={props.body.className}
       dir="auto"
       data-selectable=""
-      style={userBubbleStyle(props.mode, props.fontSize, props.trim)}
+      style={userBubbleStyle(props.mode, props.body)}
     >
       {props.text}
     </div>
@@ -110,7 +100,10 @@ export function UserRow({
   const displayText =
     needsTruncation && !showFullText ? `${trimmed.slice(0, MAX_USER_RENDERED_LENGTH)}…` : trimmed;
   const fontSize = chatFontSize ?? typeScale.chatBase;
-  const trim = textBlockTrim(fontSize, USER_LINE_SPACING_SCALE);
+  const bubbleText = bodyText(useProseFace(), fontSize, {
+    spacingScale: USER_LINE_SPACING_SCALE,
+    serifBoxRatio: PROSE_LINE_BOX_RATIO
+  });
 
   const documents = message.documentAttachments ?? [];
   const images = message.attachmentPaths ?? [];
@@ -163,7 +156,7 @@ export function UserRow({
               maxWidth: "100%"
             }}
           >
-            <UserBubble mode={mode} fontSize={fontSize} trim={trim} text={displayText} />
+            <UserBubble mode={mode} body={bubbleText} text={displayText} />
             {body.deferred ? (
               <DeferredTextControl
                 mode={mode}
