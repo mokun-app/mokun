@@ -188,11 +188,19 @@ body {
 }
 
 /* The shell over the window's backdrop (window-ground.ts): the page paints nothing beneath
-   its translucent ground, unless the system asks for less transparency. */
+   its translucent ground, unless the system asks for less transparency or a dialog's backdrop
+   covers the window. WebView2 blurs only what lies on an opaque page — text on the
+   transparent ground stays sharp under the blur — so the ground is opaque while one is up. */
 @media not (prefers-reduced-transparency: reduce) {
+  html[data-ground="glass"]:not(:has([data-window-backdrop])),
+  html[data-ground="glass"]:not(:has([data-window-backdrop])) body {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
   html[data-ground="glass"],
   html[data-ground="glass"] body {
-    background: transparent;
+    transition: background-color var(--mokun-swap-duration) var(--mokun-swap-ease);
   }
 }
 

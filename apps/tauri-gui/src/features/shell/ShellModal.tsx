@@ -19,7 +19,7 @@ import { SHELL_METRICS } from "../../application/derived/shell-layout.js";
 import { useDismissable } from "../../ui/accessibility/use-dismissable.js";
 import { DRAG_REGION_ATTRIBUTE } from "../../infrastructure/tauri/window-chrome.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import { MODAL_BACKDROP } from "../../ui/primitives/Dialog.js";
+import { MODAL_BACKDROP, WINDOW_BACKDROP_ATTRIBUTE } from "../../ui/primitives/Dialog.js";
 import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import { SurfaceTransition } from "./SurfaceTransition.js";
 import {
@@ -93,13 +93,14 @@ export function ShellModalHost({
   // On <body>, as ModalSurface: no ancestor mask or transform clips the fixed scrim.
   return createPortal(
     <div
-      className="cx-fade-in"
       // Above the window chrome, below dialogs: a HITL verdict asked mid-run
       // is never hidden behind Settings.
       style={{ position: "fixed", inset: 0, zIndex: layers.overlay, fontFamily: fontStacks.chrome }}
     >
       <div
         aria-hidden="true"
+        className="cx-fade-in"
+        {...{ [WINDOW_BACKDROP_ATTRIBUTE]: "" }}
         onMouseDown={onDismiss}
         style={{ position: "absolute", inset: 0, ...MODAL_BACKDROP }}
       />

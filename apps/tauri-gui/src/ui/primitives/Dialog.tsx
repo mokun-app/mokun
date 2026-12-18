@@ -47,6 +47,13 @@ export const MODAL_BACKDROP: CSSProperties = {
   WebkitBackdropFilter: "blur(var(--mokun-backdrop-blur))"
 };
 
+/**
+ * Marks a `MODAL_BACKDROP` that covers the whole window: while one is up, a translucent
+ * window ground turns opaque (`globals.css`). The backdrop element fades itself in, never
+ * an ancestor: an animated ancestor becomes the blur's backdrop root and the blur sees nothing.
+ */
+export const WINDOW_BACKDROP_ATTRIBUTE = "data-window-backdrop";
+
 /** Card style of every modal panel; callers add size and layout. */
 export function modalPanelStyle(mode: ThemeMode): CSSProperties {
   const palette = paletteFor(mode);
@@ -114,6 +121,7 @@ export function ModalSurface({
   // On <body>: a fixed scrim inside the transcript is clipped by its fade mask.
   return createPortal(
     <div
+      {...{ [WINDOW_BACKDROP_ATTRIBUTE]: "" }}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && dismissible) onDismiss();
       }}

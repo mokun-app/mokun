@@ -29,7 +29,7 @@ import type { TransportAdapter } from "../infrastructure/runtime/runtime-client.
 import { layers, type ThemeMode } from "../ui/theme/tokens.js";
 import { useDismissable } from "../ui/accessibility/use-dismissable.js";
 import { uiText } from "../i18n/ui-text.js";
-import { MODAL_BACKDROP } from "../ui/primitives/Dialog.js";
+import { MODAL_BACKDROP, WINDOW_BACKDROP_ATTRIBUTE } from "../ui/primitives/Dialog.js";
 import type { DesktopPlatform } from "../domain/capabilities.js";
 import { StandaloneWindowChrome } from "../features/shell/StandaloneWindowChrome.js";
 import { useChatStore } from "./AppProviders.js";
@@ -88,7 +88,11 @@ export function OnboardingOverlay({
       tabIndex={-1}
       style={{ position: "fixed", inset: 0, zIndex: layers.overlay }}
     >
-      <div aria-hidden="true" style={{ position: "absolute", inset: 0, ...MODAL_BACKDROP }} />
+      <div
+        aria-hidden="true"
+        {...{ [WINDOW_BACKDROP_ATTRIBUTE]: "" }}
+        style={{ position: "absolute", inset: 0, ...MODAL_BACKDROP }}
+      />
       <StandaloneWindowChrome mode={mode} platform={platform} />
       {/* Positioned above the backdrop: an in-flow body would paint beneath its own scrim. */}
       <div style={{ position: "relative", zIndex: layers.content }}>

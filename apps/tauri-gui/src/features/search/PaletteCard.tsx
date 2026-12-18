@@ -15,7 +15,12 @@ import type {
 } from "react";
 import { useLayoutEffect } from "react";
 import { useDismissable } from "../../ui/accessibility/use-dismissable.js";
-import { ModalDivider, MODAL_BACKDROP, modalPanelStyle } from "../../ui/primitives/Dialog.js";
+import {
+  ModalDivider,
+  MODAL_BACKDROP,
+  modalPanelStyle,
+  WINDOW_BACKDROP_ATTRIBUTE
+} from "../../ui/primitives/Dialog.js";
 import {
   controlSizes,
   layers,
@@ -64,6 +69,7 @@ export function PaletteCard(props: PaletteCardProps): JSX.Element {
   useAutofocusTrap(panelRef, inputRef, onClose);
   return (
     <div
+      {...{ [WINDOW_BACKDROP_ATTRIBUTE]: "" }}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

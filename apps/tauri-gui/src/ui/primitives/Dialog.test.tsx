@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AlertDialog } from "./AlertDialog.js";
-import { Dialog } from "./Dialog.js";
+import { Dialog, WINDOW_BACKDROP_ATTRIBUTE } from "./Dialog.js";
 import { Button } from "./Button.js";
 import { setUiPlatform } from "../ui-platform.js";
 import { paletteFor } from "../theme/tokens.js";
@@ -47,6 +47,17 @@ describe("Dialog", () => {
     const scrim = screen.getByRole("dialog", { name: "Changes" }).parentElement;
     expect(scrim?.parentElement).toBe(document.body);
     expect(container.contains(scrim ?? null)).toBe(false);
+  });
+
+  it("marks its scrim as a window backdrop, so a translucent ground turns opaque under the blur", () => {
+    render(
+      <Dialog mode="light" title="Rename" onClose={() => {}}>
+        <p>name</p>
+      </Dialog>
+    );
+    const scrim = screen.getByRole("dialog", { name: "Rename" }).parentElement;
+    expect(scrim?.hasAttribute(WINDOW_BACKDROP_ATTRIBUTE)).toBe(true);
+    expect(scrim?.style.backdropFilter).toContain("blur(");
   });
 
   it("contains Tab inside the panel and restores focus on close", () => {
