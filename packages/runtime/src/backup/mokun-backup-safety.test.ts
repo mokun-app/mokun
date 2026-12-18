@@ -47,7 +47,11 @@ interface DataDir {
   projectRoot: string;
 }
 
-const EMPTY_PLAN = { schemaVersion: 2, activeEpochId: null, epochs: [] };
+/** A plan as the store writes it: envelope 3 around inner schema 2. */
+const EMPTY_PLAN = {
+  schemaVersion: 3,
+  data: { schemaVersion: 2, activeEpochId: null, epochs: [] }
+};
 
 /** A data folder (the store's own, via HOME) with chats, memory, files and a project workplan. */
 async function makeData(

@@ -28,7 +28,7 @@ describe("renderer-owned write policy", () => {
         [
           write("workspace_replace", { path: spec, old_string: "a", new_string: "b" }),
           write("workspace_create", {
-            path: "artifacts/documents/bericht.docx.spec.json",
+            path: "artifacts/documents/bericht.docx",
             content: "{}"
           }),
           write("workspace_create", {

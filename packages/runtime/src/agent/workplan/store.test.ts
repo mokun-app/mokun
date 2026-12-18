@@ -7,7 +7,6 @@ import {
   emptyWorkplan,
   loadWorkplan,
   loadWorkplanOutcome,
-  migrateWorkplanPayload,
   saveWorkplan,
   workplanPath
 } from "./store.js";
@@ -41,6 +40,12 @@ async function writePayload(payload: unknown): Promise<string> {
   return root;
 }
 
+/** A plan as the store writes it: envelope 3 around inner schema 2. */
+const stored = (workplan: Record<string, unknown>) => ({
+  schemaVersion: 3,
+  data: { schemaVersion: 2, ...workplan }
+});
+
 const validEpoch = {
   id: "epoch-1",
   goal: "goal",
@@ -59,21 +64,15 @@ describe("workplan loader validation", () => {
     { epochs: [{ ...validEpoch, steps: null }] },
     { epochs: [{ ...validEpoch, status: "unknown" }] },
     { epochs: [{ ...validEpoch, steps: [{ id: "s", title: "s", requirements: [{ id: "r" }] }] }] }
-  ])("rejects malformed nested payload %# without throwing a TypeError", (shape) => {
-    expect(() =>
-      migrateWorkplanPayload({ schemaVersion: 1, activeEpochId: null, ...shape }, 1)
-    ).not.toThrow();
-    expect(
-      migrateWorkplanPayload({ schemaVersion: 1, activeEpochId: null, ...shape }, 1)
-    ).toBeNull();
+  ])("reports malformed nested payload %# as corrupt without throwing", async (shape) => {
+    const workspace = await writePayload(stored({ activeEpochId: null, ...shape }));
+    await expect(loadWorkplanOutcome(scopeOf(workspace))).resolves.toEqual({ state: "corrupt" });
   });
 
-  it("loads a valid legacy payload through the real loader", async () => {
-    const workspace = await writePayload({
-      schemaVersion: 1,
-      activeEpochId: "epoch-1",
-      epochs: [validEpoch]
-    });
+  it("loads a valid payload through the real loader", async () => {
+    const workspace = await writePayload(
+      stored({ activeEpochId: "epoch-1", epochs: [validEpoch] })
+    );
     await expect(loadWorkplan(scopeOf(workspace))).resolves.toMatchObject({
       schemaVersion: 2,
       activeEpochId: "epoch-1"
@@ -82,11 +81,9 @@ describe("workplan loader validation", () => {
 
   it("accepts a stored step that still carries a retired scopeEnforcement value", async () => {
     const step = { id: "s", title: "s", requirements: [], scopeEnforcement: "anything" };
-    const workspace = await writePayload({
-      schemaVersion: 1,
-      activeEpochId: "epoch-1",
-      epochs: [{ ...validEpoch, steps: [step] }]
-    });
+    const workspace = await writePayload(
+      stored({ activeEpochId: "epoch-1", epochs: [{ ...validEpoch, steps: [step] }] })
+    );
     await expect(loadWorkplan(scopeOf(workspace))).resolves.toMatchObject({
       activeEpochId: "epoch-1"
     });
@@ -113,11 +110,15 @@ describe("workplan store distinguishing outcome (CQR-01)", () => {
     expect(raw).toContain('"schemaVersion":99');
   });
 
-  it("reports incompatible unsupported-legacy when migration declines", async () => {
-    // envelope v1 inlined the workplan; a malformed inner payload cannot migrate
-    const workspace = await writePayload({ schemaVersion: 1, activeEpochId: null, epochs: [{}] });
+  it("reports an older envelope as unsupported-legacy without touching the file", async () => {
+    const workspace = await writePayload({
+      schemaVersion: 2,
+      data: { schemaVersion: 2, activeEpochId: null, epochs: [validEpoch] }
+    });
     const outcome = await loadWorkplanOutcome(scopeOf(workspace));
     expect(outcome).toEqual({ state: "incompatible", reason: "unsupported-legacy" });
+    const raw = await readFile(path.join(workspace, ".mokun", "workplan.json"), "utf8");
+    expect(raw).toContain('"schemaVersion":2');
   });
 
   it("reports io when the store path is a directory", async () => {
@@ -217,7 +218,7 @@ describe("workplans staged by a backup restore", () => {
     const dir = restoredWorkplansDir(mokunConfigDir(), path.resolve(project));
     const file = path.join(dir, ".mokun", "sessions", sessionId, "workplan.json");
     await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, JSON.stringify(emptyWorkplan()), "utf8");
+    await writeFile(file, JSON.stringify(stored({ ...emptyWorkplan() })), "utf8");
     await writeFile(path.join(dir, "root.json"), JSON.stringify({ root: recordedRoot }), "utf8");
     return { home, dir, file };
   }

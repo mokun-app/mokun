@@ -13,7 +13,7 @@ import { OFFICE_CONTAINER_RE } from "../tools/workspace-write/structure-file-kin
 /**
  * Files a renderer owns — written only by the tool that renders them. An
  * Office file is binary OOXML regenerated from its `.mokun/specs/*.office.json`
- * sidecar (older files: a `<file>.spec.json` neighbour); a
+ * sidecar; a
  * whiteboard's `.mokun/specs/*.whiteboard.json` is the board the canvas and
  * the tool edit. A generic file write corrupts the one or desyncs the other
  * (the live eval caught `workspace_replace` on a board spec: "done", nothing
@@ -27,17 +27,17 @@ const RENDERER_OWNERS: Array<{ pattern: RegExp; tool: string; how: string }> = [
     how: "ops on the ids read_artifact lists"
   },
   {
-    pattern: /\.docx(?:\.office\.json|\.spec\.json)?$/i,
+    pattern: /\.docx(?:\.office\.json)?$/i,
     tool: "create_document",
     how: 'mode "patch" on the inventory read_artifact lists'
   },
   {
-    pattern: /\.xlsx(?:\.office\.json|\.spec\.json)?$/i,
+    pattern: /\.xlsx(?:\.office\.json)?$/i,
     tool: "create_spreadsheet",
     how: 'mode "patch" on the inventory read_artifact lists'
   },
   {
-    pattern: /\.pptx(?:\.office\.json|\.spec\.json)?$/i,
+    pattern: /\.pptx(?:\.office\.json)?$/i,
     tool: "create_presentation",
     how: 'mode "patch" on the inventory read_artifact lists'
   }

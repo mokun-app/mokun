@@ -110,8 +110,6 @@ export function backupFileOnce(
 
 export interface StartupMigrationOptions {
   configDir: string;
-  /** Workspace roots of the stored sessions; given, the sweep over known folders runs too. */
-  sessionRoots?: readonly string[];
   /** Test seam: runs after the plan is journaled and before anything changes (simulate a crash). */
   beforeApply?: (migrationId: string) => void;
 }

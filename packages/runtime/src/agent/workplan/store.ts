@@ -14,7 +14,6 @@ import {
   readVersionedStoreOutcome,
   readVersionedStoreOutcomeSync,
   writeVersionedStore,
-  writeVersionedStoreSync,
   type VersionedReadOutcome
 } from "../../utils/storage-kit.js";
 import type { Requirement } from "../evidence/types.js";
@@ -125,63 +124,14 @@ function isWorkplanEpoch(value: unknown): value is WorkplanEpoch {
   );
 }
 
-function isWorkplanShape(
-  value: unknown
-): value is { schemaVersion: number; activeEpochId: string | null; epochs: WorkplanEpoch[] } {
+function isWorkplan(value: unknown): value is Workplan {
   return (
     isRecord(value) &&
-    (value.schemaVersion === 1 || value.schemaVersion === 2) &&
+    value.schemaVersion === 2 &&
     (value.activeEpochId === null || isString(value.activeEpochId)) &&
     Array.isArray(value.epochs) &&
     value.epochs.every(isWorkplanEpoch)
   );
-}
-
-function isWorkplan(value: unknown): value is Workplan {
-  return isWorkplanShape(value) && value.schemaVersion === 2;
-}
-
-/** Lift inner schemaVersion 1 → 2 (optional slice/plan fields default absent). */
-export function migrateWorkplanInner(
-  workplan:
-    | Workplan
-    | { schemaVersion?: number; epochs: WorkplanEpoch[]; activeEpochId: string | null }
-): Workplan {
-  if (!isWorkplanShape(workplan)) throw new Error("Invalid workplan payload");
-  if (workplan.schemaVersion === 2 && isWorkplan(workplan)) return workplan;
-  return {
-    schemaVersion: 2,
-    activeEpochId: workplan.activeEpochId,
-    epochs: workplan.epochs.map((epoch) => ({
-      ...epoch,
-      steps: epoch.steps.map((step) => ({ ...step }))
-    }))
-  };
-}
-
-/**
- * Storage-kit migrate: envelope v1 inlined the Workplan; v2 wrapped it under `data`.
- * Both are lifted to inner schemaVersion 2.
- */
-export function migrateWorkplanPayload(
-  payload: Record<string, unknown>,
-  fromVersion: number
-): Workplan | null {
-  let candidate: unknown = null;
-  if (fromVersion <= 1 && isWorkplanShape(payload)) {
-    candidate = payload;
-  } else if (payload.data !== undefined) {
-    candidate = payload.data;
-  } else if (isWorkplanShape(payload)) {
-    candidate = payload;
-  }
-  if (!isWorkplanShape(candidate)) return null;
-  try {
-    return migrateWorkplanInner(candidate);
-  } catch (error) {
-    noteSuppressedError("store.migrateWorkplanPayload", error, "probe");
-    return null;
-  }
 }
 
 /** A conversation's task-state folder in a workspace (`.mokun/sessions/<sid>/`). */
@@ -269,9 +219,8 @@ function adoptRestoredWorkplans(scope: WorkplanScope): void {
     const dest = path.join(root, ...rel.split("/"));
     if (!existsSync(staged) || existsSync(dest)) continue;
     try {
+      if (!workplanFileIsReadable(staged)) continue;
       const text = readFileSync(staged, "utf8");
-      const parsed: unknown = JSON.parse(text);
-      if (!isRecord(parsed) || migrateWorkplanPayload(parsed, 2) === null) continue;
       openHarnessOwnedDirSync(root, path.posix.dirname(rel));
       writeFileSync(dest, text, { encoding: "utf8", flag: "wx" });
       rmSync(staged);
@@ -298,54 +247,19 @@ function adoptLegacyWorkplan(scope: WorkplanScope): string {
   return target;
 }
 
-export async function loadWorkplan(scope: WorkplanScope): Promise<Workplan | null> {
-  return readVersionedStore<Workplan>(adoptLegacyWorkplan(scope), {
-    schemaVersion: STORE_VERSION,
-    dataSchemaVersion: 2,
-    validate: isWorkplan,
-    migrate: migrateWorkplanPayload
-  });
-}
-
 const storedWorkplanOptions = {
+  schemaVersion: STORE_VERSION,
   dataSchemaVersion: 2,
-  validate: isWorkplan,
-  migrate: migrateWorkplanPayload
+  validate: isWorkplan
 } as const;
 
-/** True when the file is a JSON record written under an older storage envelope than the current one. */
-export function workplanEnvelopeIsOlder(file: string): boolean {
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
-    return (
-      isRecord(parsed) &&
-      typeof parsed.schemaVersion === "number" &&
-      parsed.schemaVersion < STORE_VERSION
-    );
-  } catch (error) {
-    noteSuppressedError("store.workplanEnvelopeIsOlder", error, "probe");
-    return false;
-  }
+export async function loadWorkplan(scope: WorkplanScope): Promise<Workplan | null> {
+  return readVersionedStore<Workplan>(adoptLegacyWorkplan(scope), storedWorkplanOptions);
 }
 
-/**
- * Rewrite a stored plan under the current envelope. A file that is missing,
- * newer, unreadable or not a plan is left as it is (`unreadable`).
- */
-export function upgradeWorkplanFile(file: string): "current" | "upgraded" | "unreadable" {
-  const outcome = readVersionedStoreOutcomeSync<Workplan>(file, {
-    schemaVersion: STORE_VERSION,
-    ...storedWorkplanOptions
-  });
-  if (outcome.state !== "ok") return "unreadable";
-  if (!workplanEnvelopeIsOlder(file)) return "current";
-  writeVersionedStoreSync(
-    file,
-    STORE_VERSION,
-    migrateWorkplanInner(outcome.data),
-    storedWorkplanOptions
-  );
-  return "upgraded";
+/** True when the file is a plan this build reads (current envelope, valid content). */
+export function workplanFileIsReadable(file: string): boolean {
+  return readVersionedStoreOutcomeSync<Workplan>(file, storedWorkplanOptions).state === "ok";
 }
 
 export type LoadWorkplanOutcome = VersionedReadOutcome<Workplan>;
@@ -357,23 +271,14 @@ export type LoadWorkplanOutcome = VersionedReadOutcome<Workplan>;
  * or foreign data with an empty store.
  */
 export async function loadWorkplanOutcome(scope: WorkplanScope): Promise<LoadWorkplanOutcome> {
-  return readVersionedStoreOutcome<Workplan>(adoptLegacyWorkplan(scope), {
-    schemaVersion: STORE_VERSION,
-    dataSchemaVersion: 2,
-    validate: isWorkplan,
-    migrate: migrateWorkplanPayload
-  });
+  return readVersionedStoreOutcome<Workplan>(adoptLegacyWorkplan(scope), storedWorkplanOptions);
 }
 
 /** Guarded save: refuses to replace a newer on-disk schema version. */
 export async function saveWorkplan(scope: WorkplanScope, workplan: Workplan): Promise<void> {
-  const normalized = migrateWorkplanInner(workplan);
+  if (!isWorkplan(workplan)) throw new Error("Invalid workplan payload");
   ensureWorkplanDir(scope);
-  await writeVersionedStore(workplanPath(scope), STORE_VERSION, normalized, {
-    dataSchemaVersion: 2,
-    validate: isWorkplan,
-    migrate: migrateWorkplanPayload
-  });
+  await writeVersionedStore(workplanPath(scope), STORE_VERSION, workplan, storedWorkplanOptions);
 }
 
 export function activeWorkplanEpoch(workplan: Workplan): WorkplanEpoch | null {

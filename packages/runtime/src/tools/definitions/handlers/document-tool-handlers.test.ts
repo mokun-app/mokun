@@ -124,36 +124,6 @@ describe("create_document handler", () => {
     expect((await create({})).path_redirected).toBeUndefined();
   });
 
-  it("reads a legacy <file>.spec.json neighbour and retires it on the next save", async () => {
-    const root = await tmpRoot();
-    const call = async (args: Record<string, unknown>, written: string[] = []) =>
-      JSON.parse(
-        (await handleDocumentTool("create_document", root, args, {
-          checkpointManager: { recordBeforeWrite: (p) => written.push(p) }
-        }))!
-      ) as { success: boolean; path: string; inventory: Array<{ preview: string }> };
-    const created = await call({
-      title: "Alt",
-      path: "documents/alt.docx",
-      blocks: [{ paragraph: "Eins" }]
-    });
-    const abs = path.join(root, created.path);
-    const { rename } = await import("node:fs/promises");
-    const { existsSync } = await import("node:fs");
-    await rename(officeSidecarPath(abs), `${abs}.spec.json`);
-
-    const written: string[] = [];
-    const appended = await call(
-      { mode: "append", path: created.path, blocks: [{ paragraph: "Zwei" }] },
-      written
-    );
-
-    expect(appended.inventory.map((entry) => entry.preview)).toEqual(["Eins", "Zwei"]);
-    expect(existsSync(`${abs}.spec.json`)).toBe(false);
-    expect(existsSync(officeSidecarPath(abs))).toBe(true);
-    expect(written).toContain(`${abs}.spec.json`);
-  });
-
   it("refuses append/patch on a file edited since, and a create over it says what it replaced", async () => {
     // Session e9ca221d: a re-render from the spec discarded chapters added by a later edit.
     const root = await tmpRoot();

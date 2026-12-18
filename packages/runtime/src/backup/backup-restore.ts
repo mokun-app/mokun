@@ -61,7 +61,7 @@ import {
   sweepStaleRestoredWorkplans
 } from "../agent/workplan/restored-workplans.js";
 import { rootIdentity } from "../project-state/project-state-dir.js";
-import { migrateWorkplanPayload } from "../agent/workplan/store.js";
+import { workplanFileIsReadable } from "../agent/workplan/store.js";
 import { openHarnessOwnedDirSync } from "../tools/workspace-write/harness-fs.js";
 
 export interface RestoreOutcome {
@@ -400,16 +400,6 @@ async function restoreSessions(
   };
 }
 
-async function isValidWorkplanFile(file: string): Promise<boolean> {
-  try {
-    const parsed = JSON.parse(await readFile(file, "utf8")) as unknown;
-    return isRecord(parsed) && migrateWorkplanPayload(parsed, 2) !== null;
-  } catch (error) {
-    noteSuppressedError("backup-restore.isValidWorkplanFile", error, "probe");
-    return false;
-  }
-}
-
 /**
  * Workplans return only to project folders this machine knew before the
  * restore; the archive's own root list decides nothing. The plans of any other
@@ -445,7 +435,7 @@ async function restoreProjectState(
     for (const name of staged) {
       const rel = name.slice(prefix.length);
       if (!isProjectStatePath(rel)) continue;
-      if (!(await isValidWorkplanFile(path.join(applier.stageDir, ...name.split("/"))))) continue;
+      if (!workplanFileIsReadable(path.join(applier.stageDir, ...name.split("/")))) continue;
       const dest = path.join(project.root, ...rel.split("/"));
       if (applier.mode === "merge" && (await exists(dest))) continue;
       try {
@@ -474,7 +464,7 @@ async function stageUnknownProject(
   for (const name of staged) {
     const rel = name.slice(prefix.length);
     if (!isProjectStatePath(rel)) continue;
-    if (!(await isValidWorkplanFile(path.join(applier.stageDir, ...name.split("/"))))) continue;
+    if (!workplanFileIsReadable(path.join(applier.stageDir, ...name.split("/")))) continue;
     const dest = path.join(dir, ...rel.split("/"));
     if (applier.mode === "merge" && (await exists(dest))) continue;
     await applier.place(name, dest, applier.configDir);

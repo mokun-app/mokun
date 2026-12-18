@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { WorkplanEpoch } from "./types.js";
 import { epochWithSliceState, sliceStateFromEpoch } from "./slice-view.js";
 import type { SlicePlanState } from "../slice-orchestrator.js";
-import { migrateWorkplanInner, migrateWorkplanPayload } from "./store.js";
 
 function baseEpoch(overrides: Partial<WorkplanEpoch> = {}): WorkplanEpoch {
   return {
@@ -131,43 +130,5 @@ describe("slice-view adapters", () => {
     const state = sliceStateFromEpoch(epoch)!;
     expect(state.slices[0]!.id).toBe("runnable-core");
     expect(state.activeIndex).toBe(0);
-  });
-});
-
-describe("workplan schema v1 → v2 migrate", () => {
-  it("lifts envelope v2 payload with inner schemaVersion 1", () => {
-    const migrated = migrateWorkplanPayload(
-      {
-        schemaVersion: 2,
-        data: {
-          schemaVersion: 1,
-          activeEpochId: "e1",
-          epochs: [
-            {
-              id: "e1",
-              goal: "g",
-              openedAt: "t",
-              updatedAt: "t",
-              status: "active",
-              steps: [{ id: "s", title: "S", requirements: [] }],
-              layout: [],
-              conventions: []
-            }
-          ]
-        }
-      },
-      2
-    );
-    expect(migrated?.schemaVersion).toBe(2);
-    expect(migrated?.epochs).toHaveLength(1);
-  });
-
-  it("lifts inline v1 workplan payload", () => {
-    const migrated = migrateWorkplanInner({
-      schemaVersion: 1,
-      activeEpochId: null,
-      epochs: []
-    });
-    expect(migrated).toEqual({ schemaVersion: 2, activeEpochId: null, epochs: [] });
   });
 });
