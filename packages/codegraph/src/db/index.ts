@@ -9,6 +9,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { SchemaVersion } from '../types';
 import { runMigrations, getCurrentVersion, CURRENT_SCHEMA_VERSION } from './migrations';
+import { checkpointWal, healWal, limitWalSize } from './wal';
 
 export { SqliteDatabase, SqliteBackend } from './sqlite-adapter';
 
@@ -34,6 +35,7 @@ function configureConnection(db: SqliteDatabase): void {
   db.pragma('cache_size = -64000');      // 64 MB page cache
   db.pragma('temp_store = MEMORY');      // temp tables in memory
   db.pragma('mmap_size = 268435456');    // 256 MB memory-mapped I/O
+  limitWalSize(db);
 }
 
 /**
@@ -92,6 +94,7 @@ export class DatabaseConnection {
     const { db, backend } = createDatabase(dbPath);
 
     configureConnection(db);
+    healWal(db, dbPath);
 
     // Check and run migrations if needed
     const conn = new DatabaseConnection(db, dbPath, backend);
@@ -195,10 +198,11 @@ export class DatabaseConnection {
    *     ANALYZE. Without it, the query planner has no statistics on the
    *     freshly-bulk-loaded tables and can pick suboptimal indexes.
    *
-   *   - `PRAGMA wal_checkpoint(PASSIVE)` — fold pending WAL pages back
-   *     into the main database file so the WAL file doesn't grow
-   *     unboundedly between automatic checkpoints (auto-fires at 1000
-   *     pages by default; large indexAll runs blow past that).
+   *   - a WAL checkpoint (`checkpointWal`) — fold pending WAL pages back
+   *     into the main database file and truncate the log, so the WAL file
+   *     doesn't grow unboundedly between automatic checkpoints (auto-fires
+   *     at 1000 pages by default; large indexAll runs blow past that, and a
+   *     long-lived reader keeps a PASSIVE one from ever restarting the log).
    *
    * Both operations are silently swallowed on failure — they're a
    * best-effort optimization, never load-bearing for correctness.
@@ -209,11 +213,7 @@ export class DatabaseConnection {
     } catch {
       // ignore
     }
-    try {
-      this.db.exec('PRAGMA wal_checkpoint(PASSIVE)');
-    } catch {
-      // ignore (e.g., not in WAL mode)
-    }
+    checkpointWal(this.db);
   }
 
   /**
