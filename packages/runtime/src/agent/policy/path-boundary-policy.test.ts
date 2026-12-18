@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  consentBearingTarget,
   evaluatePathBoundary,
   evaluateWriteCallBoundary,
   findConsentBearingWrite,
@@ -680,5 +681,15 @@ describe("harness-owned delete message", () => {
       workspaceRoot: "/work/proj"
     });
     expect(write.message).toContain("SCANNING");
+  });
+});
+
+describe("consent-bearing target spellings", () => {
+  it("normalizes trailing slashes, also 100 KB of them", () => {
+    const plain = consentBearingTarget(".claude/settings.json", "/work/proj");
+    expect(plain).toBeDefined();
+    expect(consentBearingTarget(`.claude/settings.json${"/".repeat(100_000)}`, "/work/proj")).toBe(
+      plain
+    );
   });
 });

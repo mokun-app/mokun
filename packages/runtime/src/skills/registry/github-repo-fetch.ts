@@ -21,6 +21,7 @@ import {
 } from "../../platform/learned-exec.js";
 import { buildUserToolEnv } from "../../platform/user-tool-env.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { trimTrailing } from "../../utils/text-utils.js";
 import { HOST_GIT_FETCH_ENV, hostGitFetchArgs } from "../../tools/host-git.js";
 import { isPathInsideRoot } from "../skill-package-links.js";
 import { makeHostStagingDirSync } from "../../platform/host-staging.js";
@@ -86,7 +87,7 @@ function decodeSegment(segment: string): string | null {
  * ignored. Anything else (another host, `/pulls`) is not a source.
  */
 export function parseGitHubRepoSource(input: string): GitHubRepoSource | null {
-  const trimmed = (input.split(/[?#]/)[0] ?? "").trim().replace(/\/+$/, "");
+  const trimmed = trimTrailing((input.split(/[?#]/)[0] ?? "").trim(), "/");
   if (!trimmed) return null;
   const withoutScheme = trimmed.replace(/^https?:\/\//i, "");
   const hasHost = /^[A-Za-z0-9.-]+\.[A-Za-z]{2,}\//.test(withoutScheme);

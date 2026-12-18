@@ -6,6 +6,7 @@
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
 import { extractEgressUrls } from "./egress-destination-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { trimTrailing } from "../../utils/text-utils.js";
 
 /** Where a stored untrusted result came from: the tool that returned it and the one page it fetched, when the call named exactly one. */
 export interface ResultOrigin {
@@ -30,8 +31,8 @@ export function singlePageOf(
 
 /** `path` relative to the workspace root, without a trailing slash. */
 export function rootRelativePath(path: string, workspaceRoot: string | undefined): string {
-  const normalized = normalizeWorkspaceRelPath(path).replace(/\/+$/, "");
-  const root = workspaceRoot ? normalizeWorkspaceRelPath(workspaceRoot).replace(/\/+$/, "") : "";
+  const normalized = trimTrailing(normalizeWorkspaceRelPath(path), "/");
+  const root = workspaceRoot ? trimTrailing(normalizeWorkspaceRelPath(workspaceRoot), "/") : "";
   if (!root) return normalized;
   if (normalized === root) return "";
   return normalized.startsWith(`${root}/`) ? normalized.slice(root.length + 1) : normalized;

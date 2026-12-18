@@ -1,5 +1,6 @@
 import { normalizeWorkspaceRelPath } from "../../tools/workspace-scan-utils.js";
 import { foreignSourcePathsFromCall } from "./foreign-source-paths.js";
+import { trimTrailing } from "../../utils/text-utils.js";
 import { listedFileBlocks } from "./listed-file-blocks.js";
 import { callListsMatchedFiles, capturesExternalPixels, readPathsOfCall } from "./result-origin.js";
 import {
@@ -436,7 +437,7 @@ export class UntrustedContentLedger {
     content: string,
     workspaceRoot?: string
   ): { path: string; text: string; foreign: boolean } | null {
-    const root = workspaceRoot ? normalizeWorkspaceRelPath(workspaceRoot).replace(/\/+$/, "") : "";
+    const root = workspaceRoot ? trimTrailing(normalizeWorkspaceRelPath(workspaceRoot), "/") : "";
     let first: string | undefined;
     let foreign = false;
     const texts: string[] = [];

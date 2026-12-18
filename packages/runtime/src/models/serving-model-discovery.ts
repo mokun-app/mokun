@@ -8,6 +8,7 @@ import { dialectFromChatTemplate } from "../agent/dialect/dialect-registry.js";
 import type { Dialect } from "../agent/dialect/dialect-types.js";
 import { credibleTokens } from "./serving-metadata-probe.js";
 import { asNonEmptyString, asRecord } from "../utils/unknown-record.js";
+import { trimTrailing } from "../utils/text-utils.js";
 
 export const SERVING_DISCOVERY_SOURCES = [
   "lmstudio",
@@ -166,7 +167,7 @@ function identityFor(
 function pathBasename(value: unknown): string | undefined {
   const path = asNonEmptyString(value);
   if (!path) return undefined;
-  const normalized = path.replace(/\\/g, "/").replace(/\/+$/, "");
+  const normalized = trimTrailing(path.replace(/\\/g, "/"), "/");
   const basename = normalized.slice(normalized.lastIndexOf("/") + 1);
   return basename || undefined;
 }

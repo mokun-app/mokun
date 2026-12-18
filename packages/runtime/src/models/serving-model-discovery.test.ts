@@ -202,3 +202,12 @@ describe("serving model descriptor normalization", () => {
     expect(vision({ id: "some-vl-vision-model" })?.status).toBe("not-reported");
   });
 });
+
+describe("parseLlamaCppServingProps model path", () => {
+  it("takes the basename of a path with trailing slashes, also 100 KB of them", () => {
+    const observed = (p: string) =>
+      parseLlamaCppServingProps({ model_path: p }, "x")?.observedModelId;
+    expect(observed("/m/llama.gguf")).toBe("llama.gguf");
+    expect(observed(`/m/llama.gguf${"/".repeat(100_000)}`)).toBe("llama.gguf");
+  });
+});

@@ -48,6 +48,7 @@ import {
 } from "../../tools/workspace-write/path-identity.js";
 import { isCodeMockupSegments } from "../../design/code-mockups.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { trimTrailing } from "../../utils/text-utils.js";
 import {
   buildHarnessOwnedPathRefusal,
   buildHarnessScratchGuidance
@@ -281,7 +282,7 @@ function consentSpellings(
   const spellings = new Set<string>();
   let identity: ReturnType<typeof canonicalizeFsPath> | undefined;
   const add = (value: string) => {
-    const spelled = nodePath.posix.normalize(normalize(value)).replace(/\/+$/, "").toLowerCase();
+    const spelled = trimTrailing(nodePath.posix.normalize(normalize(value)), "/").toLowerCase();
     if (spelled && spelled !== "." && !spelled.startsWith("../")) spellings.add(spelled);
   };
   add(rawPath);

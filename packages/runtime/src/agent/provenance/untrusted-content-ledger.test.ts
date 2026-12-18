@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildToolResultProvenance } from "./tool-result-provenance.js";
+import { rootRelativePath } from "./ledger-support.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 
 const HOSTILE_TEXT =
@@ -251,5 +252,14 @@ describe("where a stored result came from", () => {
     );
     expect(offered.origins).toEqual([{ tool: "web_fetch", url: "https://a.example.org/x" }]);
     expect(offered.unattributed).toBe(1);
+  });
+});
+
+describe("rootRelativePath trailing slashes", () => {
+  it("drops trailing slashes on path and root, also 100 KB of them", () => {
+    expect(rootRelativePath("/w/p/src/a.ts/", "/w/p/")).toBe("src/a.ts");
+    expect(rootRelativePath(`/w/p/src${"/".repeat(100_000)}`, `/w/p${"/".repeat(100_000)}`)).toBe(
+      "src"
+    );
   });
 });

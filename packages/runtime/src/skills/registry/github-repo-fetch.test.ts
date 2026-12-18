@@ -169,3 +169,14 @@ describe("gitRunner deadline", () => {
     expect(sharedLatencyModel().worstCaseMs(key)).toBeGreaterThan(0);
   });
 });
+
+describe("parseGitHubRepoSource trailing slashes", () => {
+  it("drops trailing slashes, also 100 KB of them", () => {
+    expect(parseGitHubRepoSource("https://github.com/o/r///")).toEqual(
+      parseGitHubRepoSource("https://github.com/o/r")
+    );
+    expect(parseGitHubRepoSource(`o/r${"/".repeat(100_000)}`)).toEqual(
+      parseGitHubRepoSource("o/r")
+    );
+  });
+});
