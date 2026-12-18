@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T06:32:31.343Z",
+  "generatedAt": "2026-12-18T11:34:57.299Z",
   "note": "Phase 7 no-new-open-range baseline. Bundle Freshness owns conversion to exact pins.",
   "openDirectRanges": [
     {
@@ -61,7 +61,7 @@
       "file": "package.json",
       "group": "devDependencies",
       "name": "typescript",
-      "version": "^5.8.3"
+      "version": "^5.9.3"
     },
     {
       "file": "package.json",
@@ -86,12 +86,6 @@
       "group": "optionalDependencies",
       "name": "@upstash/context7-mcp",
       "version": "^3.2.4"
-    },
-    {
-      "file": "packages/runtime/package.json",
-      "group": "dependencies",
-      "name": "chokidar",
-      "version": "^5.0.0"
     },
     {
       "file": "packages/runtime/package.json",
@@ -136,7 +130,6 @@
     "package.json::devDependencies::tsx",
     "package.json::devDependencies::typescript",
     "package.json::devDependencies::typescript-eslint",
-    "packages/runtime/package.json::dependencies::chokidar",
     "packages/runtime/package.json::dependencies::jsonrepair",
     "packages/runtime/package.json::dependencies::tree-sitter-wasms",
     "packages/runtime/package.json::dependencies::web-tree-sitter",
