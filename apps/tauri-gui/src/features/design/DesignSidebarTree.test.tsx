@@ -103,7 +103,7 @@ describe("DesignSidebarTree", () => {
     const row = screen.getByRole("button", { name: "Landing, Website" });
     const column = row.querySelector<HTMLElement>("span[style*='grid']");
     expect(column?.style.minWidth).toBe("0px");
-    expect(column?.style.gridTemplateColumns).toBe("minmax(0, 1fr)");
+    expect(column?.style.gridTemplateColumns).toBe("minmax(0px, 1fr)");
     for (const text of Array.from(column?.children ?? []) as HTMLElement[]) {
       expect(text.style.overflow).toBe("hidden");
       expect(text.style.textOverflow).toBe("ellipsis");

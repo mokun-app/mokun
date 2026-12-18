@@ -221,7 +221,7 @@ describe("MainShell", () => {
     const { container } = render(shell(1400));
     const sheet = container.querySelector<HTMLElement>("[data-sheet-card]")!;
     expect(sheet.parentElement?.style.padding).toBe("56px 8px 8px");
-    expect(sheet.style.overflow).toBe("hidden");
+    expect(sheet.style.overflow).toBe("hidden auto");
   });
 
   it("lays the plain ground tone and leaves the side panels flat", () => {

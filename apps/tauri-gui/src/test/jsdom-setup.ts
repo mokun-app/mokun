@@ -17,6 +17,11 @@ if (dom) {
   }
 }
 
+// Synthetic pointer events carry no active pointer, so jsdom's capture calls throw NotFoundError.
+for (const method of ["setPointerCapture", "releasePointerCapture"] as const) {
+  Element.prototype[method] = () => {};
+}
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

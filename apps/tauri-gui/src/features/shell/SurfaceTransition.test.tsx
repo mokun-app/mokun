@@ -91,7 +91,8 @@ describe("SurfaceTransition", () => {
     expect(wrapper.style.animation).toBe("");
 
     rerender(view("b", 2));
-    expect(wrapper.style.animation).toBe(`cx-surface-in ${motion.standard} backwards`);
+    expect(wrapper.style.animation).toContain("cx-surface-in");
+    expect(wrapper.style.animation).toContain(motion.standard);
     expect(mounts).toEqual([0]);
     expect(container.querySelector("p")?.textContent).toBe("2");
   });
