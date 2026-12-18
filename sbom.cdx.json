@@ -9017,11 +9017,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/ksni@0.3.8",
+      "bom-ref": "pkg:cargo/ksni@0.3.9",
       "name": "ksni",
-      "version": "0.3.8",
+      "version": "0.3.9",
       "scope": "required",
-      "purl": "pkg:cargo/ksni@0.3.8",
+      "purl": "pkg:cargo/ksni@0.3.9",
       "licenses": [
         {
           "license": {
@@ -16626,11 +16626,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/tokio@1.54.1",
+      "bom-ref": "pkg:cargo/tokio@1.54.2",
       "name": "tokio",
-      "version": "1.54.1",
+      "version": "1.54.2",
       "scope": "required",
-      "purl": "pkg:cargo/tokio@1.54.1",
+      "purl": "pkg:cargo/tokio@1.54.2",
       "licenses": [
         {
           "license": {
