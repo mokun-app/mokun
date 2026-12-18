@@ -1,8 +1,7 @@
 /**
  * The Settings window's project level — replica of
  * `SettingsView+ProjectGroup.swift`: the sidebar's second group (the open
- * project's panes), the "All projects | This project" switch of a paired
- * category, and a project pane's page body. A pane is its settings, optionally
+ * design's panes) and a project pane's page body. A pane is its settings, optionally
  * above the pane's own resource list (memories, MCP servers, skills, docs)
  * which then fills and scrolls the rest.
  */
@@ -13,13 +12,10 @@ import type { CustomizePaneEntry, CustomizePaneId } from "../../application/shel
 import {
   projectGroupLabel,
   projectLanding,
-  projectScopeLine,
   type SettingsDestination,
-  type SettingsLanding,
-  type SettingsScope
+  type SettingsLanding
 } from "../../application/settings-destination.js";
 import { uiText } from "../../i18n/ui-text.js";
-import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
 import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { ShellModalSidebarGroupLabel, ShellModalSidebarRow } from "../shell/ShellModal.js";
 import { SETTINGS_PAGE_MAX_WIDTH, SETTINGS_SECTION_GAP } from "./settings-metrics.js";
@@ -34,11 +30,11 @@ export interface ProjectPaneContent {
 export interface SettingsProjectModel {
   /** The name the sidebar header shows; null while no project is open. */
   name: string | null;
-  /** Every pane the surface offers, the paired one included (search lands on it). */
+  /** The panes the window lists in its project group (the Design tab only). */
   panes: readonly CustomizePaneEntry[];
   content: Partial<Record<CustomizePaneId, ProjectPaneContent>>;
   /**
-   * Panes that live on the project's home instead of in this window (the Chat tab): search lists
+   * Panes that live on the project's home instead of in this window (the Chat and Code tabs): search lists
    * their rows and "open" carries the pane there.
    */
   home?: { panes: readonly CustomizePaneId[]; onOpen: (pane: CustomizePaneId) => void } | undefined;
@@ -94,43 +90,6 @@ export function ProjectGroupRows({
         ))
       )}
     </>
-  );
-}
-
-/** "All projects" | "This project" at the top of a paired page. */
-export function ScopeSwitch({
-  mode,
-  name,
-  scope,
-  onChange
-}: {
-  mode: ThemeMode;
-  name: string | null;
-  scope: SettingsScope;
-  onChange: (scope: SettingsScope) => void;
-}): JSX.Element {
-  return (
-    <div style={{ display: "flex", justifyContent: "flex-start" }}>
-      <SegmentedControl
-        mode={mode}
-        scale="settings"
-        label={uiText("settings.projectGroup.appliesTo")}
-        value={scope}
-        onChange={onChange}
-        segments={[
-          {
-            value: "allProjects",
-            title: uiText("settings.projectGroup.scopeAll"),
-            label: uiText("settings.projectGroup.scopeAllHelp")
-          },
-          {
-            value: "thisProject",
-            title: uiText("settings.projectGroup.scopeThis"),
-            label: projectScopeLine(name)
-          }
-        ]}
-      />
-    </div>
   );
 }
 

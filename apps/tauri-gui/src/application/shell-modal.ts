@@ -88,7 +88,7 @@ export const CHAT_PANES: readonly CustomizePaneId[] = ["memory", "index", "mcp",
 
 /**
  * What the Settings window's project group is drawn for. The Chat tab has none: a chat project's
- * settings are its home's Settings tab (`project-home.ts`); Code and the Design tab keep the group.
+ * settings are its home's Settings tab (`project-home.ts`), as are a code workspace's; only the Design tab keeps the group.
  */
 export type ProjectGroupSurface = "chat" | "code" | "design";
 

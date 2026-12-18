@@ -1,63 +1,33 @@
 /**
  * Where the one Settings window is: an app-wide category, or a pane of the
- * open project (the sidebar's second group) — replica of Swift
- * `SettingsDestination.swift`. A concept decided at both levels is one
- * category whose page switches between "All projects" and "This project"
- * (`SETTINGS_PAIRS`); the project-level pane then has no row of its own.
+ * open design (the sidebar's second group, the Design tab only) — replica of
+ * Swift `SettingsDestination.swift`. A chat project's or code workspace's
+ * settings are its home's Settings tab, not this window.
  */
 
 import { uiText } from "../i18n/ui-text.js";
-import { customizePanes, type CustomizePaneId, type ProjectGroupSurface } from "./shell-modal.js";
+import { CHAT_PANES, type CustomizePaneId, type ProjectGroupSurface } from "./shell-modal.js";
 
 export type SettingsDestination =
   | { kind: "app"; category: string }
   | { kind: "project"; pane: CustomizePaneId };
 
-/** Which level of a paired concept a page shows. */
-export type SettingsScope = "allProjects" | "thisProject";
-
-/** Where the window opens: a page and, on a paired page, its segment. */
+/** Where the window opens. */
 export interface SettingsLanding {
   destination: SettingsDestination;
-  scope: SettingsScope;
 }
 
 export const DEFAULT_SETTINGS_LANDING: SettingsLanding = {
-  destination: { kind: "app", category: "providers" },
-  scope: "allProjects"
+  destination: { kind: "app", category: "providers" }
 };
 
-export const SETTINGS_PAIRS: ReadonlyArray<{ category: string; pane: CustomizePaneId }> = [
-  { category: "shell", pane: "security" }
-];
-
-export function pairedPane(category: string): CustomizePaneId | null {
-  return SETTINGS_PAIRS.find((pair) => pair.category === category)?.pane ?? null;
-}
-
-/** The pane a paired category's "This project" segment shows; null where the surface does not offer it. */
-export function segmentPane(
-  category: string,
-  surface: ProjectGroupSurface
-): CustomizePaneId | null {
-  const pane = pairedPane(category);
-  return pane && customizePanes(surface).some((entry) => entry.id === pane) ? pane : null;
-}
-
-export function pairedCategory(pane: CustomizePaneId): string | null {
-  return SETTINGS_PAIRS.find((pair) => pair.pane === pane)?.category ?? null;
-}
-
 export function appLanding(category: string): SettingsLanding {
-  return { destination: { kind: "app", category }, scope: "allProjects" };
+  return { destination: { kind: "app", category } };
 }
 
-/** A project pane lands on its own page, or on the "This project" segment of the category it is paired with. */
+/** A project pane lands on its own page; Security has none and lands on the app's Shell page. */
 export function projectLanding(pane: CustomizePaneId): SettingsLanding {
-  const category = pairedCategory(pane);
-  return category
-    ? { destination: { kind: "app", category }, scope: "thisProject" }
-    : { destination: { kind: "project", pane }, scope: "thisProject" };
+  return pane === "security" ? appLanding("shell") : { destination: { kind: "project", pane } };
 }
 
 /**
@@ -78,14 +48,12 @@ export function sharedSpaceLanding(pane: CustomizePaneId): SettingsLanding | nul
   }
 }
 
-/** The panes the project group lists: the surface's panes without those folded into an app category. */
-export function projectGroupPanes(surface: ProjectGroupSurface): CustomizePaneId[] {
-  return customizePanes(surface)
-    .map((entry) => entry.id)
-    .filter((pane) => pairedCategory(pane) === null);
+/** The panes the project group lists: the open design's, on the Design tab only. */
+export function projectGroupPanes(surface: ProjectGroupSurface): readonly CustomizePaneId[] {
+  return surface === "design" ? CHAT_PANES : [];
 }
 
-/** The "Customize" entry points: the group's first pane. */
+/** The "Customize" entry point's landing: the group's first pane; null where the window has no group. */
 export function firstProjectLanding(surface: ProjectGroupSurface): SettingsLanding | null {
   const first = projectGroupPanes(surface)[0];
   return first ? projectLanding(first) : null;
@@ -100,12 +68,9 @@ export function landingForSurface(
   surface: ProjectGroupSurface
 ): SettingsLanding {
   const { destination } = landing;
-  if (destination.kind === "app") {
-    return segmentPane(destination.category, surface)
-      ? landing
-      : { ...landing, scope: "allProjects" };
-  }
-  return projectGroupPanes(surface).includes(destination.pane) ? landing : DEFAULT_SETTINGS_LANDING;
+  return destination.kind === "app" || projectGroupPanes(surface).includes(destination.pane)
+    ? landing
+    : DEFAULT_SETTINGS_LANDING;
 }
 
 /** The sidebar group heading of the open project. */

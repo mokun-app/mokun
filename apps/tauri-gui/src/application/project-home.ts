@@ -96,7 +96,10 @@ export function sectionSelected(
  * Where a project pane of the retired "This project" settings group lives now; no pane (the
  * "Project Settings…" entry) lands on General.
  */
-export function sectionForPane(pane: CustomizePaneId | null): ProjectHomeSection {
+export function sectionForPane(
+  pane: CustomizePaneId | null,
+  kind: "chat" | "code" = "chat"
+): ProjectHomeSection {
   switch (pane) {
     case "memory":
     case "index":
@@ -105,6 +108,12 @@ export function sectionForPane(pane: CustomizePaneId | null): ProjectHomeSection
       return "mcp";
     case "skills":
       return "skills";
+    case "subAgents":
+      return kind === "code" ? "subAgents" : "general";
+    case "security":
+      return kind === "code" ? "shell" : "general";
+    case "docsync":
+      return kind === "code" ? "docsync" : "general";
     default:
       return "general";
   }

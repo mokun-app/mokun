@@ -162,9 +162,8 @@ describe("the pages of the Settings window that are not about one project", () =
       within(dialog).queryByRole("switch", { name: "Use memory in general chats" })
     ).toBeNull();
     fireEvent.click(within(dialog).getByRole("button", { name: "Open project memory" }));
-    await waitFor(() =>
-      expect(within(dialog).queryByText("A code project keeps its own memory.")).toBeNull()
-    );
+    // The code workspace's home takes over from the dialog.
+    await waitFor(() => expect(dialog.isConnected).toBe(false));
   });
 });
 

@@ -4,11 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { AppearanceSettings } from "./AppearanceSettings.js";
 import { SettingsView } from "./SettingsView.js";
 import { customizePanes } from "../../application/shell-modal.js";
-import {
-  appLanding,
-  projectLanding,
-  type SettingsLanding
-} from "../../application/settings-destination.js";
+import { appLanding, projectLanding } from "../../application/settings-destination.js";
 
 const categories = [
   { id: "providers", label: "Providers", glyph: "globe", searchTerms: ["api key"] },
@@ -29,13 +25,12 @@ const sections = {
   backup: <div>backup-section</div>
 };
 
-const project = (name: string | null, surface: "code" | "chat" = "code") => ({
+const project = (name: string | null) => ({
   name,
-  panes: customizePanes(surface),
+  panes: customizePanes("design"),
   content: {
     memory: { settings: <div>memory-settings</div>, resource: <div>memory-list</div> },
-    index: { settings: <div>index-settings</div> },
-    security: { settings: <div>project-sandbox-section</div> }
+    index: { settings: <div>index-settings</div> }
   }
 });
 
@@ -68,15 +63,13 @@ describe("SettingsView", () => {
     expect(onLand).toHaveBeenCalledWith(appLanding("backup"));
   });
 
-  it("lists the open project's panes under a group named for it, without the paired pane", () => {
+  it("lists the open design's panes under a group named for it", () => {
     const onLand = vi.fn();
     render(view({ onLand }));
     expect(screen.getByText("This project · Atlas")).toBeDefined();
-    for (const title of ["Memory", "Index", "Sub-Agents", "Connectors", "Skills", "DocSync"]) {
+    for (const title of ["Memory", "Index", "Connectors", "Skills"]) {
       expect(screen.getByRole("button", { name: title })).toBeDefined();
     }
-    // Shell & security is the app category's second segment, so it has one row only.
-    expect(screen.getAllByRole("button", { name: "Shell & security" })).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Memory" }));
     expect(onLand).toHaveBeenCalledWith(projectLanding("memory"));
   });
@@ -97,29 +90,20 @@ describe("SettingsView", () => {
     expect(screen.queryByText("memory-settings")).toBeNull();
   });
 
-  it("switches a paired category between All projects and This project", () => {
-    const onLand = vi.fn();
-    const shell: SettingsLanding = appLanding("shell");
-    const { rerender } = render(view({ landing: shell, onLand }));
-    expect(screen.getByText("allowed-commands-section")).toBeDefined();
-    expect(screen.queryByText("project-sandbox-section")).toBeNull();
-    fireEvent.click(screen.getByRole("radio", { name: "Only for Atlas." }));
-    expect(onLand).toHaveBeenCalledWith({ ...shell, scope: "thisProject" });
-    rerender(view({ landing: projectLanding("security"), onLand }));
-    expect(screen.getByText("project-sandbox-section")).toBeDefined();
-    expect(screen.queryByText("allowed-commands-section")).toBeNull();
-    expect(
-      screen.getByRole("radio", { name: "Only for Atlas." }).getAttribute("aria-checked")
-    ).toBe("true");
-    // Other categories carry no switch.
-    rerender(view({ onLand }));
-    expect(screen.queryByRole("radiogroup", { name: "Applies to" })).toBeNull();
-  });
-
-  it("offers the segment only where the surface has the project pane", () => {
-    render(view({ landing: appLanding("shell"), project: project("Atlas", "chat") }));
-    expect(screen.getByText("allowed-commands-section")).toBeDefined();
-    expect(screen.queryByRole("radiogroup", { name: "Applies to" })).toBeNull();
+  it("has no project group in Code, and a project hit opens the workspace's home", () => {
+    const onOpen = vi.fn();
+    const code = {
+      name: "Atlas",
+      panes: [],
+      content: {},
+      home: { panes: customizePanes("code").map((pane) => pane.id), onOpen }
+    };
+    const { rerender } = render(view({ project: code }));
+    expect(screen.queryByText("This project · Atlas")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Memory" })).toBeNull();
+    rerender(view({ project: code, query: "hooks" }));
+    fireEvent.click(screen.getByText("Project hooks"));
+    expect(onOpen).toHaveBeenCalledWith("security");
   });
 
   it("lists matching rows, stacks matching panes and project hits under the group", () => {
@@ -144,12 +128,10 @@ describe("SettingsView", () => {
     expect(onLand).toHaveBeenCalledWith(projectLanding("index"));
   });
 
-  it("lists only the panes with a hit while searching, and a paired hit marks its category", () => {
-    const onLand = vi.fn();
-    render(view({ query: "hooks", onLand }));
+  it("lists only the panes with a hit while searching", () => {
+    render(view({ query: "reranker" }));
     expect(screen.queryByRole("button", { name: "Memory" })).toBeNull();
-    fireEvent.click(screen.getByText("Project hooks"));
-    expect(onLand).toHaveBeenCalledWith(projectLanding("security"));
+    expect(screen.getByRole("button", { name: /^Index/ })).toBeDefined();
   });
 
   it("renders a full-bleed pane without the stacked scroll, and a link in search", () => {

@@ -105,8 +105,8 @@ export function useAppDialogs(input: AppDialogsInput) {
   const presentSettings = useCallback((category?: string) => {
     setShell((prev) => shellSettingsPresented(prev, category ? appLanding(category) : undefined));
   }, []);
-  // The project group's pane, or its first one: the same window as the gear's.
-  // In the Chat tab "a project's settings" is its home (or the shared space's options).
+  // A project's settings: its home's Settings tab (a chat project's, a code workspace's) or the shared
+  // space's options; on the Design tab the window's project group.
   const activeProject =
     commands.projects.find((project) => project.workspaceRoot === workspaceRoot) ?? null;
   const activeChat = useMemo(
@@ -118,9 +118,9 @@ export function useAppDialogs(input: AppDialogsInput) {
   );
   const presentCustomize = useCallback(
     (pane: CustomizePaneId | null = null) => {
-      setShell((prev) => shellProjectPresented(prev, pane, activeChat));
+      setShell((prev) => shellProjectPresented(prev, pane, activeChat, workspaceRoot || null));
     },
-    [activeChat]
+    [activeChat, workspaceRoot]
   );
   const landSettings = useCallback(
     (landing: SettingsLanding) => setShell((prev) => shellSettingsLanded(prev, landing)),

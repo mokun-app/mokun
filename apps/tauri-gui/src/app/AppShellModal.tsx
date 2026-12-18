@@ -41,7 +41,7 @@ export interface AppShellModalProps {
     surface: CustomizeSurface;
     /** The name the sidebar header shows; null while no project is open. */
     name: string | null;
-    /** Opens a pane on the project's home (the Chat tab keeps no project group here). */
+    /** Opens a pane on the project's home (only the Design tab keeps a project group here). */
     onOpenHomePane: (pane: CustomizePaneId) => void;
   };
   /** What the shared-space pages (Skills, Connectors, Memory & search) read through. */
@@ -81,10 +81,16 @@ export function AppShellModal({
         extraHits={providerSearchHits(settings.query, settings.surface.providerNames)}
         project={{
           name: project.name,
-          panes: project.surface.panes,
+          panes: surface === "design" ? project.surface.panes : [],
           content: project.surface.content,
           home:
-            surface === "chat" ? { panes: CHAT_PANES, onOpen: project.onOpenHomePane } : undefined
+            surface === "design"
+              ? undefined
+              : {
+                  panes:
+                    surface === "chat" ? CHAT_PANES : project.surface.panes.map((pane) => pane.id),
+                  onOpen: project.onOpenHomePane
+                }
         }}
         onClose={onDismiss}
       />

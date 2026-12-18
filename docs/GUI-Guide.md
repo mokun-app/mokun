@@ -230,7 +230,7 @@ Named agents are the same files you can start yourself from the [Agents](#agents
 
 Settings is a dialog over the chat (dimmed, blurred backdrop; close with ✕, Esc or a click outside); a project's home is a page in the main area:
 
-- **Settings** (**Settings** row at the bottom of the sidebar, **⌘,**) — one dialog with two levels. **All projects** is app-wide, stored once in `~/Library/Application Support/mokun/provider-settings.json` and shared by every chat project and code repo. **This project** holds what the open project decides for itself, stored in the project's `.mokun/settings.json`; each pane says which project it applies to. Security-relevant choices (shell sandbox and approval, allowed commands, write review, MCP, skills, sub-agents, memory links) take effect only when you set them in Mokun; the same values shipped in a cloned repo's file are ignored.
+- **Settings** (**Settings** row at the bottom of the sidebar, **⌘,**) — one dialog for everything app-wide, stored once in `~/Library/Application Support/mokun/provider-settings.json` and shared by every chat project and code repo. What a project decides for itself is stored in the project's `.mokun/settings.json` and set on the **Settings** tab of its home; only an open design lists its panes in the dialog, as a **This project** group. Security-relevant choices (shell sandbox and approval, allowed commands, write review, MCP, skills, sub-agents, memory links) take effect only when you set them in Mokun; the same values shipped in a cloned repo's file are ignored.
 - **Project home** — click a project row in the sidebar. Its tabs are **Chats**, **Files** (Chat projects) or **Changes** (Code), **Knowledge** (instructions, sources, memories) and **Settings** (the project's own panes). A chat project's home also holds its documents, context paths, memory links and storage; its menu is **Project Settings…** in the row's Project actions.
 
 Settings search also finds per-project options and opens the matching project pane.
@@ -275,7 +275,7 @@ A project's home (Settings tab) shows the same sections for that project only: i
 
 ### Project panes (this project)
 
-These are the **This project** group of Settings and the **Settings** tab of a project's home.
+These are the **Settings** tab of a project's home (for an open design, the **This project** group of the Settings dialog).
 
 | Pane             | Modes | What it holds                                                                                                                                                                                                                            |
 | ---------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

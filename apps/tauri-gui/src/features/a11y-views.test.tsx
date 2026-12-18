@@ -167,11 +167,11 @@ describe("accessibility audit of the main views", () => {
           { id: "appearance", label: "Appearance", glyph: "paint-brush-broad", searchTerms: [] },
           { id: "backup", label: "Backup", glyph: "archive", searchTerms: [] }
         ]}
-        landing={{ destination: { kind: "app", category: "appearance" }, scope: "allProjects" }}
+        landing={{ destination: { kind: "app", category: "appearance" } }}
         onLand={noop}
         query=""
         onQueryChange={noop}
-        project={{ name: "Atlas", panes: customizePanes("code"), content: {} }}
+        project={{ name: "Atlas", panes: customizePanes("design"), content: {} }}
         sections={{
           appearance: (
             <AppearanceSettings

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INITIAL_APP_SHELL, type AppShellState } from "./app-shell-store.js";
 import { sectionOf } from "./project-home.js";
-import { appLanding } from "./settings-destination.js";
+import { appLanding, projectLanding } from "./settings-destination.js";
 import { shellProjectPresented } from "./settings-shell.js";
 describe("a project's settings in the Chat tab", () => {
   const chatTab = { ...INITIAL_APP_SHELL, surface: "chat" as const, designTab: false };
@@ -35,17 +35,36 @@ describe("a project's settings in the Chat tab", () => {
     ]);
   });
 
-  it("keep Settings and its project group in Code and the Design tab", () => {
-    const code = shellProjectPresented({ ...INITIAL_APP_SHELL, surface: "code" }, "memory", {
-      id: "p1",
-      shared: false
+  it("open the code workspace's home on the section of the pane, over no dialog", () => {
+    const code = {
+      ...INITIAL_APP_SHELL,
+      surface: "code" as const,
+      modal: { kind: "settings" as const }
+    };
+    const sub = shellProjectPresented(code, "subAgents", null, "/work/garden");
+    expect(sub.modal).toBeNull();
+    expect(sub.chatDestination).toEqual({
+      page: "codeHome",
+      root: "/work/garden",
+      tab: "settings"
     });
+    expect(sectionOf(sub.projectHomeSections, "/work/garden", "settings")).toBe("subAgents");
+    const security = shellProjectPresented(code, "security", null, "/work/garden");
+    expect(sectionOf(security.projectHomeSections, "/work/garden", "settings")).toBe("shell");
+    const plain = shellProjectPresented(code, null, null, "/work/garden");
+    expect(sectionOf(plain.projectHomeSections, "/work/garden", "settings")).toBe("general");
+  });
+
+  it("fall back to Settings without a workspace, and keep the window's group on the Design tab", () => {
+    const code = shellProjectPresented({ ...INITIAL_APP_SHELL, surface: "code" }, "memory");
     expect(code.modal).toEqual({ kind: "settings" });
     expect(code.chatDestination).toBeNull();
+    expect(code.settingsLanding).toEqual(projectLanding("memory"));
     const design = shellProjectPresented({ ...chatTab, designTab: true }, "mcp", {
       id: "p1",
       shared: false
     });
     expect(design.modal).toEqual({ kind: "settings" });
+    expect(design.settingsLanding).toEqual(projectLanding("mcp"));
   });
 });

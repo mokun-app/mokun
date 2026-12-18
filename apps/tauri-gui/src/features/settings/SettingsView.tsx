@@ -2,11 +2,10 @@
  * The one Settings window — replica of `SettingsView.swift` +
  * `SettingsView+Layout.swift` + `SettingsView+ProjectGroup.swift`. Search
  * field over two sidebar groups: the app-wide categories ("Applies to all
- * projects and chats."), then "This project · <name>" with the open project's
- * panes (`SettingsProjectGroup.tsx`). While a search is active the lists show
+ * projects and chats."), then, on the Design tab only, "This project · <name>"
+ * with the open design's panes (`SettingsProjectGroup.tsx`). While a search is active the lists show
  * only matching entries with hit badges, and the detail lists matching rows
- * above the stacked matching panes. A paired category carries an "All
- * projects | This project" switch. Below a 720 px dialog the lists collapse
+ * above the stacked matching panes. Below a 720 px dialog the lists collapse
  * into a menu. App panes arrive as caller slots keyed by category id.
  */
 
@@ -22,12 +21,9 @@ import {
   appLanding,
   destinationFromKey,
   destinationKey,
-  pairedCategory,
-  pairedPane,
   projectLanding,
   projectScopeLine,
-  type SettingsLanding,
-  type SettingsScope
+  type SettingsLanding
 } from "../../application/settings-destination.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import {
@@ -54,10 +50,8 @@ import {
 } from "./settings-search-index.js";
 import { requestProviderPane } from "../providers/provider-pane-intent.js";
 import {
-  ProjectEmptyNote,
   ProjectGroupRows,
   ProjectPaneBody,
-  ScopeSwitch,
   openProjectPane,
   projectSearchPanes,
   type SettingsProjectModel
@@ -136,9 +130,8 @@ export function SettingsView({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const showsSidebar = frameWidth === null || shellModalShowsSidebar(frameWidth);
   const searching = query.trim().length > 0;
-  const { destination, scope } = landing;
-  const offeredPanes = project.panes.map((pane) => pane.id);
-  const groupPanes = project.panes.filter((pane) => pairedCategory(pane.id) === null);
+  const { destination } = landing;
+  const groupPanes = project.panes;
   const hits = searching
     ? settingsSearchHits(
         query,
@@ -147,15 +140,7 @@ export function SettingsView({
       )
     : [];
   const projectHits = searching ? customizeSearchHits(query, projectSearchPanes(project)) : [];
-  const matched = searching ? settingsCategoriesMatching(query, categories) : categories;
-  // A hit on a project pane folded into a category brings that category along.
-  const pairedByHit = new Set(projectHits.map((hit) => pairedCategory(hit.pane)));
-  const matches = searching
-    ? [
-        ...matched,
-        ...categories.filter((entry) => pairedByHit.has(entry.id) && !matched.includes(entry))
-      ]
-    : matched;
+  const matches = searching ? settingsCategoriesMatching(query, categories) : categories;
   const active =
     destination.kind === "app"
       ? (categories.find((entry) => entry.id === destination.category) ?? categories[0])
@@ -164,16 +149,7 @@ export function SettingsView({
     !searching && destination.kind === "project"
       ? project.panes.find((entry) => entry.id === destination.pane)
       : undefined;
-  const pairPaneId = active ? pairedPane(active.id) : null;
-  const pairPane =
-    pairPaneId && offeredPanes.includes(pairPaneId)
-      ? project.panes.find((entry) => entry.id === pairPaneId)
-      : undefined;
-  const pairContent = pairPane ? project.content[pairPane.id] : undefined;
-  const showsSwitch = !searching && pairPane !== undefined;
-  const thisProjectSegment = showsSwitch && scope === "thisProject";
   const shown = searching ? matches : active ? [active] : [];
-  const projectPane = standalone ?? (thisProjectSegment ? pairPane : undefined);
   const land = (next: SettingsLanding): void => {
     onQueryChange("");
     onLand(next);
@@ -185,9 +161,7 @@ export function SettingsView({
       (target as HTMLElement).scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
-  const hitCount = (id: string): number =>
-    hits.filter((hit) => hit.category === id).length +
-    projectHits.filter((hit) => pairedCategory(hit.pane) === id).length;
+  const hitCount = (id: string): number => hits.filter((hit) => hit.category === id).length;
   const paneHitCounts = new Map<CustomizePaneId, number>(
     groupPanes.map((pane) => [pane.id, projectHits.filter((hit) => hit.pane === pane.id).length])
   );
@@ -212,23 +186,14 @@ export function SettingsView({
     : (standalone?.title ?? active?.label ?? uiText("settings.view.settings"));
   const pageSubtitle = searching
     ? undefined
-    : projectPane
+    : standalone
       ? uiText("settings.projectGroup.subtitle", {
-          subtitle: projectPane.subtitle,
+          subtitle: standalone.subtitle,
           scope: scopeLine
         })
       : categorySubtitle(active?.id, noSubtitle);
 
   const fillsDetail = !searching && active !== undefined && fullBleed.includes(active.id);
-
-  const switchNode = showsSwitch ? (
-    <ScopeSwitch
-      mode={mode}
-      name={project.name}
-      scope={scope}
-      onChange={(next: SettingsScope) => onLand({ ...landing, scope: next })}
-    />
-  ) : null;
 
   const categoryBody = (category: SettingsCategory): ReactNode => {
     if (fullBleed.includes(category.id)) {
@@ -244,12 +209,7 @@ export function SettingsView({
         </SettingsPaneCard>
       );
     }
-    if (!thisProjectSegment || category.id !== active?.id) return sections[category.id] ?? null;
-    return project.name === null ? (
-      <ProjectEmptyNote mode={mode} />
-    ) : (
-      (pairContent?.settings ?? null)
-    );
+    return sections[category.id] ?? null;
   };
 
   const detail = standalone ? (
@@ -305,7 +265,6 @@ export function SettingsView({
                 maxWidth: SETTINGS_PAGE_MAX_WIDTH
               }}
             >
-              {category.id === active?.id ? switchNode : null}
               {categoryBody(category)}
             </div>
           ))}

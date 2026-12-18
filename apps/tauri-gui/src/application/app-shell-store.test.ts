@@ -134,22 +134,12 @@ describe("app-shell-store", () => {
     expect(library.chatDestination).toEqual({ page: "library" });
   });
 
-  it("opens Settings on a project pane, on its paired segment, and keeps the page across a surface switch", () => {
+  it("opens Settings on a project pane (Security on the app's Shell page), and keeps the page across a surface switch", () => {
     const memory = shellProjectPresented(INITIAL_APP_SHELL, "memory");
     expect(memory.modal).toEqual({ kind: "settings" });
-    expect(memory.settingsLanding).toEqual({
-      destination: { kind: "project", pane: "memory" },
-      scope: "thisProject"
-    });
+    expect(memory.settingsLanding).toEqual({ destination: { kind: "project", pane: "memory" } });
     const security = shellProjectPresented(INITIAL_APP_SHELL, "security");
-    expect(security.settingsLanding).toEqual({
-      destination: { kind: "app", category: "shell" },
-      scope: "thisProject"
-    });
-    expect(shellProjectPresented(INITIAL_APP_SHELL).settingsLanding.destination).toEqual({
-      kind: "project",
-      pane: "memory"
-    });
+    expect(security.settingsLanding).toEqual(appLanding("shell"));
     const switched = shellSurfaceSelected(memory, "chat");
     expect(switched.modal).toEqual({ kind: "settings" });
     expect(switched.settingsLanding).toBe(memory.settingsLanding);

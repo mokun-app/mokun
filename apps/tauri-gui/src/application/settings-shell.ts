@@ -11,7 +11,7 @@ import {
   type SettingsLanding
 } from "./settings-destination.js";
 import { sectionForPane } from "./project-home.js";
-import { shellProjectHomeOpened } from "./chat-destination.js";
+import { shellCodeHomeOpened, shellProjectHomeOpened } from "./chat-destination.js";
 import { settingsSurfaceOf, type CustomizePaneId } from "./shell-modal.js";
 
 /**
@@ -41,12 +41,14 @@ export interface ActiveChatProject {
 /**
  * Swift `presentCustomize(_:)`: a project's settings. In the Chat tab they are the project's home on the
  * section its pane moved to (`sectionForPane`), or Settings on the shared space's app page (`sharedSpaceLanding`);
- * elsewhere Settings on a pane of the open project, or the project group's first pane.
+ * in the Code tab the open workspace's home on its section; otherwise Settings on a pane of the open design,
+ * or the project group's first pane.
  */
 export function shellProjectPresented(
   state: AppShellState,
   pane: CustomizePaneId | null = null,
-  active: ActiveChatProject | null = null
+  active: ActiveChatProject | null = null,
+  codeRoot: string | null = null
 ): AppShellState {
   const surface = settingsSurfaceOf(state);
   if (surface === "chat" && active) {
@@ -55,6 +57,11 @@ export function shellProjectPresented(
     }
     return shellProjectHomeOpened({ ...state, modal: null }, active.id, {
       section: sectionForPane(pane)
+    });
+  }
+  if (surface === "code" && codeRoot) {
+    return shellCodeHomeOpened({ ...state, modal: null }, codeRoot, {
+      section: sectionForPane(pane, "code")
     });
   }
   const landing = pane ? projectLanding(pane) : firstProjectLanding(surface);

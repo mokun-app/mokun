@@ -38,10 +38,14 @@ async function openCodeProjectSkills(
   act(() => transport.emit("state", emptySessionSnapshot("s1")));
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
   const dialog = await screen.findByRole("dialog", { name: "Settings" });
-  await within(dialog).findByText("This project · Atlas");
-  // The project group's Skills entry follows the app group's.
-  fireEvent.click(within(dialog).getAllByRole("button", { name: "Skills" })[1]!);
-  return { dialog, transport };
+  // The code tab has no project group: a project hit carries the pane to the workspace's home.
+  fireEvent.change(within(dialog).getByLabelText("Search settings"), {
+    target: { value: "skills" }
+  });
+  fireEvent.click(await within(dialog).findByText(/This project › Skills/));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());
+  const home = document.body;
+  return { dialog: home, transport };
 }
 
 const scopesOf = (transport: FakeTransport, method: string): unknown[] =>
@@ -88,7 +92,7 @@ describe("the Skills pane of the open code project", () => {
 
   it("dims the list and takes no input while the master switch is off", async () => {
     const { dialog } = await openCodeProjectSkills("global");
-    await within(dialog).findByText("Review");
+    await within(dialog).findAllByText("Review");
     const gated = dialog.querySelector<HTMLElement>('[aria-disabled="true"]');
     expect(gated?.textContent).toContain("Review");
     expect(gated?.hasAttribute("inert")).toBe(true);
