@@ -16,15 +16,6 @@
 export { FileWatcher, WatchOptions, PendingFile, LockUnavailableError } from './watcher';
 export { watchDisabledReason, detectWsl } from './watch-policy';
 export {
-  installGitSyncHook,
-  removeGitSyncHook,
-  isSyncHookInstalled,
-  isGitRepo,
-  DEFAULT_SYNC_HOOKS,
-  type GitHookName,
-  type GitHookResult,
-} from './git-hooks';
-export {
   gitWorktreeRoot,
   detectWorktreeIndexMismatch,
   worktreeMismatchWarning,

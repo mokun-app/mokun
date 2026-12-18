@@ -1,21 +1,14 @@
 /**
  * MCP JSON-RPC Transports
  *
- * Two flavors share the same wire format (newline-delimited JSON-RPC 2.0):
+ * `StdioTransport` reads and writes the process's stdin/stdout as
+ * newline-delimited JSON-RPC 2.0.
  *
- * - `StdioTransport` — original transport; reads/writes the process's
- *   stdin/stdout. Used by direct-mode MCP servers.
- * - `SocketTransport` — wraps a single `net.Socket`. Used by the shared-daemon
- *   architecture (see {@link ./daemon}) to multiplex multiple MCP clients onto
- *   one CodeGraph instance via per-connection sessions.
- *
- * Both implement {@link JsonRpcTransport} so the session-level protocol logic
- * (initialize / tools/list / tools/call, plus server-initiated `roots/list`)
- * is identical regardless of where the bytes come from.
+ * It implements {@link JsonRpcTransport}, which the session-level protocol logic
+ * (initialize / tools/list / tools/call, plus server-initiated `roots/list`) uses.
  */
 
 import * as readline from 'readline';
-import type { Socket } from 'net';
 
 /**
  * JSON-RPC 2.0 Request
@@ -310,98 +303,5 @@ export class StdioTransport extends LineBasedJsonRpcTransport {
 
   protected idPrefix(): string {
     return 'cg-srv';
-  }
-}
-
-/**
- * Socket Transport for MCP daemon sessions.
- *
- * Wraps a single `net.Socket` (Unix domain socket on POSIX, named pipe on
- * Windows). One instance per connected MCP client. Unlike {@link StdioTransport},
- * `stop()` and stream-close *don't* call `process.exit` — a daemon-side session
- * ending must not bring down the whole daemon.
- */
-export class SocketTransport extends LineBasedJsonRpcTransport {
-  private buffer = '';
-  private closeHandlers: Array<() => void> = [];
-
-  constructor(private socket: Socket, private prefix: string = 'cg-sock') {
-    super();
-  }
-
-  /**
-   * Register a callback fired exactly once when the socket closes (from either
-   * side). Used by the daemon to decrement its connected-clients refcount.
-   */
-  onClose(handler: () => void): void {
-    this.closeHandlers.push(handler);
-  }
-
-  start(handler: MessageHandler): void {
-    this.messageHandler = handler;
-
-    this.socket.setEncoding('utf8');
-    this.socket.on('data', (chunk: string) => {
-      this.buffer += chunk;
-      let idx;
-      // Drain every complete line; tail-fragment stays in the buffer for the
-      // next chunk. The handler is async but we don't await it here — JSON-RPC
-      // permits out-of-order responses, and serializing here would deadlock if
-      // a handler issued a server-initiated request that needed a *later* line
-      // to arrive (e.g. roots/list mid-tools-call).
-      while ((idx = this.buffer.indexOf('\n')) !== -1) {
-        const line = this.buffer.slice(0, idx);
-        this.buffer = this.buffer.slice(idx + 1);
-        void this.handleLine(line);
-      }
-    });
-
-    this.socket.on('close', () => this.handleSocketClose());
-    this.socket.on('error', (err) => {
-      // Don't crash the daemon over a broken pipe; just shut this connection.
-      process.stderr.write(`[CodeGraph daemon] socket error: ${err.message}\n`);
-      this.handleSocketClose();
-    });
-  }
-
-  stop(): void {
-    if (this.stopped) return;
-    this.stopped = true;
-    this.rejectPending('Transport stopped');
-    if (!this.socket.destroyed) {
-      this.socket.end();
-      this.socket.destroy();
-    }
-  }
-
-  /**
-   * Write a one-shot line directly to the socket (no JSON-RPC framing applied
-   * by this class — caller produces the line). The daemon uses this for the
-   * hello/handshake line that precedes the JSON-RPC stream.
-   */
-  writeRaw(line: string): void {
-    if (!this.socket.destroyed) {
-      this.socket.write(line.endsWith('\n') ? line : line + '\n');
-    }
-  }
-
-  protected write(line: string): void {
-    if (!this.socket.destroyed) {
-      this.socket.write(line + '\n');
-    }
-  }
-
-  protected idPrefix(): string {
-    return this.prefix;
-  }
-
-  private handleSocketClose(): void {
-    if (this.stopped) return;
-    this.stopped = true;
-    this.rejectPending('Socket closed');
-    for (const h of this.closeHandlers) {
-      try { h(); } catch { /* never let a close-handler take the daemon down */ }
-    }
-    this.closeHandlers = [];
   }
 }
