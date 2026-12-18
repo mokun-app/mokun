@@ -1,7 +1,7 @@
 import Foundation
 
 /// A per-project row found from Settings search; lands on its pane in the
-/// project group, or on the "This project" segment of its paired category.
+/// project group, or on Shell & security for the project's shell rules.
 struct CustomizeSearchHit: Identifiable, Hashable {
     let id: String
     let pane: CustomizePane
@@ -51,6 +51,13 @@ enum SettingsSearchIndex {
     /// Full row catalog for in-pane search (macOS Settings–style). A row's title
     /// is its `SettingsRowLabel`, the same value the pane draws.
     static let rows: [SettingsSearchHit] = [
+        // General
+        .init(id: "general.language", category: .general, label: .language, subtitle: String(localized: "The language of Mokun’s menus, settings and messages")),
+        .init(id: "general.notifications", category: .general, label: .notifications, subtitle: String(localized: "Off, important or all")),
+        .init(id: "general.loginItem", category: .general, label: .openAtLogin, subtitle: String(localized: "Keeps scheduled automations running in the menu bar")),
+        .init(id: "general.updates", category: .general, label: .automaticUpdates, subtitle: String(localized: "Updates")),
+        .init(id: "general.welcome", category: .general, label: .showWelcome, subtitle: String(localized: "Onboarding")),
+
         // Providers
         .init(id: "providers.keys", category: .providers, title: String(localized: "API keys"), subtitle: String(localized: "Provider credentials")),
         .init(id: "providers.default", category: .providers, title: String(localized: "Default model"), subtitle: String(localized: "Used by every chat")),
@@ -62,6 +69,7 @@ enum SettingsSearchIndex {
         .init(id: "memory.chats", category: .memory, title: String(localized: "Use memory in general chats"), subtitle: nil),
         .init(id: "memory.auto", category: .memory, title: String(localized: "Remember automatically"), subtitle: nil),
         .init(id: "memory.search", category: .memory, title: String(localized: "Search documents"), subtitle: nil),
+        .init(id: "memory.onDeviceModels", category: .memory, label: .searchByMeaning, subtitle: String(localized: "On-device search models, semantic recall, reranker")),
 
         // Personalization
         .init(id: "personalization.length", category: .personalization, label: .length, subtitle: String(localized: "Brief, balanced or thorough answers")),
@@ -72,27 +80,19 @@ enum SettingsSearchIndex {
         .init(id: "personalization.name", category: .personalization, label: .preferredName, subtitle: nil),
         .init(id: "personalization.about", category: .personalization, label: .aboutYou, subtitle: nil),
         .init(id: "personalization.instructions", category: .personalization, label: .responseInstructions, subtitle: nil),
-
-        // Context
-        .init(id: "context.auto", category: .context, label: .matchModelContext, subtitle: nil),
-        .init(id: "context.tokens", category: .context, label: .contextSize, subtitle: String(localized: "Prompt window size")),
-        .init(id: "context.buffer", category: .context, label: .answerRoom, subtitle: String(localized: "Reserved context percent")),
+        .init(id: "personalization.terse", category: .personalization, label: .terseAnswers, subtitle: String(localized: "Experimental")),
 
         // Appearance
         .init(id: "appearance.theme", category: .appearance, label: .theme, subtitle: String(localized: "System, Light, Dark")),
-        .init(id: "appearance.language", category: .appearance, label: .language, subtitle: String(localized: "The language of Mokun’s menus, settings and messages")),
         .init(id: "appearance.font", category: .appearance, label: .textSize, subtitle: nil),
         .init(id: "appearance.tokenCounts", category: .appearance, label: .tokenUsage, subtitle: nil),
         .init(id: "appearance.reveal", category: .appearance, label: .answersAppear, subtitle: nil),
         .init(id: "appearance.toolSteps", category: .appearance, label: .toolSteps, subtitle: nil),
         .init(id: "appearance.pet", category: .appearance, label: .deskPet, subtitle: String(localized: "Animated coffee cup companion")),
-        .init(id: "appearance.places", category: .appearance, label: .placesOnline, subtitle: nil),
 
         // Chats & attachments
         .init(id: "chats.folder", category: .chats, label: .chatFolder, subtitle: nil),
         .init(id: "chats.imageSize", category: .chats, label: .largestImage, subtitle: nil),
-        .init(id: "chats.notifications", category: .chats, label: .notifications, subtitle: String(localized: "Off, important or all")),
-        .init(id: "chats.loginItem", category: .chats, label: .openAtLogin, subtitle: String(localized: "Keeps scheduled automations running in the menu bar")),
         .init(id: "chats.designEverywhere", category: .chats, label: .designEverywhere, subtitle: nil),
         .init(id: "chats.defaultDesignSystem", category: .chats, label: .defaultDesignSystem, subtitle: String(localized: "Colors, type and components new designs start from")),
 
@@ -102,7 +102,9 @@ enum SettingsSearchIndex {
         .init(id: "web.searxng", category: .webSearch, label: .serverURL, subtitle: "SearXNG"),
         .init(id: "web.openPages", category: .webSearch, label: .openPages, subtitle: nil),
         .init(id: "web.developerMode", category: .webSearch, label: .developerMode, subtitle: nil),
+        .init(id: "web.bundledBrowser", category: .webSearch, label: .bundledBrowser, subtitle: String(localized: "Chrome / Playwright research browser")),
         .init(id: "web.browserEngine", category: .webSearch, label: .browserSearchEngine, subtitle: nil),
+        .init(id: "web.places", category: .webSearch, label: .placesOnline, subtitle: nil),
 
         // Shell
         .init(id: "shell.allowlist", category: .shell, label: .addPrefix, subtitle: String(localized: "Allowlist")),
@@ -120,29 +122,23 @@ enum SettingsSearchIndex {
         .init(id: "backup.password", category: .backup, label: .protectBackup, subtitle: nil),
         .init(id: "backup.export", category: .backup, label: .backUpAndRestore, subtitle: String(localized: "Zip backup")),
         .init(id: "backup.import", category: .backup, label: .importAndReplace, subtitle: nil),
-        .init(id: "backup.rebuildIndex", category: .backup, label: .rebuildIndex, subtitle: String(localized: "From manifests on disk")),
+        .init(id: "backup.settingsFile", category: .backup, label: .moveSettings, subtitle: String(localized: "Backup JSON")),
 
         // Companion
         .init(id: "companion.enable", category: .companion, label: .allowCompanion, subtitle: String(localized: "QR pairing")),
-        .init(id: "companion.port", category: .companion, label: .port, subtitle: nil),
-
-        // Privacy
-        .init(id: "privacy.local", category: .privacy, label: .localFirst, subtitle: String(localized: "Keychain, no cloud account")),
-        .init(id: "privacy.telemetry", category: .privacy, label: .noUsageReporting, subtitle: String(localized: "CodeGraph opted out")),
-        .init(id: "privacy.appManagement", category: .privacy, label: .bundledBrowser, subtitle: String(localized: "Chrome / Playwright research browser"))
+        .init(id: "companion.port", category: .companion, label: .port, subtitle: nil)
     ] + keyboardRows + [
         // Advanced
+        .init(id: "adv.context.auto", category: .advanced, label: .matchModelContext, subtitle: nil),
+        .init(id: "adv.context.tokens", category: .advanced, label: .contextSize, subtitle: String(localized: "Prompt window size")),
+        .init(id: "adv.context.buffer", category: .advanced, label: .answerRoom, subtitle: String(localized: "Reserved context percent")),
         .init(id: "adv.timeout", category: .advanced, label: .requestTimeout, subtitle: String(localized: "Reliability")),
         .init(id: "adv.retries", category: .advanced, label: .retries, subtitle: nil),
-        .init(id: "adv.updates", category: .advanced, label: .automaticUpdates, subtitle: String(localized: "Updates")),
-        .init(id: "adv.welcome", category: .advanced, label: .showWelcome, subtitle: String(localized: "Onboarding")),
         .init(id: "adv.poolSlots", category: .advanced, label: .projectsKeptReady, subtitle: String(localized: "Background projects")),
-        .init(id: "adv.onDeviceModels", category: .advanced, label: .searchByMeaning, subtitle: String(localized: "On-device search models, semantic recall, reranker")),
         .init(id: "adv.budget", category: .advanced, title: String(localized: "Task budget"), subtitle: String(localized: "Token usage, time and cost (list-price estimate) of the last request")),
         .init(id: "adv.harness", category: .advanced, label: .forDevelopers, subtitle: String(localized: "Counters")),
-        .init(id: "adv.caveman", category: .advanced, label: .terseAnswers, subtitle: String(localized: "Experimental")),
         .init(id: "adv.toon", category: .advanced, label: .compactToolData, subtitle: String(localized: "Experimental")),
-        .init(id: "adv.settingsFile", category: .advanced, label: .moveSettings, subtitle: String(localized: "Backup JSON")),
+        .init(id: "adv.rebuildIndex", category: .advanced, label: .rebuildIndex, subtitle: String(localized: "From manifests on disk")),
         .init(id: "adv.reset", category: .advanced, label: .resetSettings, subtitle: nil)
     ]
 
@@ -227,7 +223,7 @@ enum SettingsRowLabel: CaseIterable {
     case importFromAssistant
     case protectBackup, backUpAndRestore, importAndReplace, rebuildIndex
     case allowCompanion, port
-    case localFirst, noUsageReporting, bundledBrowser
+    case bundledBrowser
     case requestTimeout, automaticUpdates, showWelcome, retries, projectsKeptReady, searchByMeaning, forDevelopers, terseAnswers, compactToolData, moveSettings, resetSettings
 
     var title: String {
@@ -274,8 +270,6 @@ enum SettingsRowLabel: CaseIterable {
         case .rebuildIndex: return String(localized: "Rebuild index")
         case .allowCompanion: return String(localized: "Allow iOS companion")
         case .port: return String(localized: "Port")
-        case .localFirst: return String(localized: "Local-first")
-        case .noUsageReporting: return String(localized: "No usage reporting")
         case .bundledBrowser: return String(localized: "Bundled browser")
         case .requestTimeout: return String(localized: "Wait for an answer up to")
         case .retries: return String(localized: "Retries after an error")

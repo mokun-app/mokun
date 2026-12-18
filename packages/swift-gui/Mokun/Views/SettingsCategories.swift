@@ -1,18 +1,17 @@
 import Foundation
 
 /// App-wide Settings panes (display order). What a project decides for itself
-/// is the window's second group (`CustomizePane`); a concept decided at both
-/// levels is one category here (`SettingsPairs`).
+/// is the window's second group (`CustomizePane`).
 enum SettingsCategory: String, CaseIterable, Identifiable {
+    case general
     case providers
     case personalization
-    case skills
-    case connectors
-    case memory
-    case context
     case appearance
     case chats
+    case skills
+    case connectors
     case activeTools
+    case memory
     case webSearch
     case shell
     case voice
@@ -20,7 +19,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case dataImport
     case backup
     case companion
-    case privacy
     case keyboard
     case advanced
 
@@ -28,23 +26,22 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .general: return String(localized: "General")
         case .providers: return String(localized: "Providers")
         case .personalization: return String(localized: "Personalization")
         case .skills: return String(localized: "Skills", comment: "Settings page")
         case .connectors: return String(localized: "Connectors", comment: "Settings page")
         case .memory: return String(localized: "Memory & search", comment: "Settings page")
-        case .context: return String(localized: "Context")
         case .appearance: return String(localized: "Appearance")
         case .chats: return String(localized: "Chats & attachments")
         case .activeTools: return String(localized: "Active tools", comment: "Settings page")
-        case .webSearch: return String(localized: "Web search")
+        case .webSearch: return String(localized: "Web & browser")
         case .shell: return String(localized: "Shell & security", comment: "Customize pane")
         case .voice: return String(localized: "Voice")
         case .languageServers: return String(localized: "Language servers")
         case .dataImport: return String(localized: "Import data", comment: "Settings page")
         case .backup: return String(localized: "Backup")
         case .companion: return String(localized: "iOS Companion")
-        case .privacy: return String(localized: "Privacy")
         case .keyboard: return String(localized: "Keyboard")
         case .advanced: return String(localized: "Advanced")
         }
@@ -53,42 +50,35 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     /// One line under the pane title (Tauri `settings-categories.ts` `description`).
     var subtitle: String {
         switch self {
+        case .general: return String(localized: "Language, notifications and what happens when Mokun starts.")
         case .providers: return String(localized: "Accounts, API keys and the models the composer offers.")
         case .personalization: return String(localized: "How Mokun answers, and what it should know about you. This adds to Mokun's own instructions; it never replaces them.")
         case .skills: return String(localized: "Ready-made know-how Mokun picks up for a task. Available in every chat; a project can add its own or turn them off.")
         case .connectors: return String(localized: "Apps and services Mokun can use, like your calendar, a database or your issue tracker. Available in every chat; a project can add its own or turn them off.")
         case .memory: return String(localized: "What Mokun remembers across your general chats and which documents it can search. Each project keeps its own.")
-        case .context: return String(localized: "How much of a conversation the model can see at once.")
         case .appearance: return String(localized: "How chats look and how answers appear.")
-        case .chats: return String(localized: "Where chats are kept, what a message may carry, and when Mokun tells you.")
+        case .chats: return String(localized: "Where chats are kept and what a message may carry.")
         case .activeTools: return String(localized: "The tools every chat sends to the model. One you turn off stays reachable: Mokun loads it when a chat needs it.")
-        case .webSearch: return String(localized: "How Mokun searches and reads the web when a question needs current information.")
+        case .webSearch: return String(localized: "How Mokun searches and reads the web, and the browser pane.")
         case .shell: return String(localized: "Shell commands that may run without asking, in every project.")
         case .voice: return String(localized: "Dictation and read-aloud audio.")
         case .languageServers: return String(localized: "Give Mokun the same code understanding your editor has.")
         case .dataImport: return String(localized: "Bring memories, chats and projects over from ChatGPT, Claude and other assistants.")
         case .backup: return String(localized: "Back up this Mac's Mokun data and share your setup.")
         case .companion: return String(localized: "Let the Mokun iPhone app connect to this Mac over your local network.")
-        case .privacy: return String(localized: "What stays on your machine.")
         case .keyboard: return String(localized: "Click a shortcut, then press the new keys. Esc cancels; conflicts are blocked.")
-        case .advanced: return String(localized: "Connection, on-device models, token savings and the settings file.")
+        case .advanced: return String(localized: "Context window, connection, token savings and repairs.")
         }
-    }
-
-    /// The line under the page title; a paired page speaks for the segment it shows.
-    func subtitle(scope: SettingsScope) -> String {
-        if scope == .thisProject, let pane = SettingsPairs.pane(for: self) { return pane.subtitle }
-        return subtitle
     }
 
     var systemImage: String {
         switch self {
+        case .general: return "gearshape"
         case .providers: return "network"
         case .personalization: return "person.crop.circle"
         case .skills: return MokunSymbol.skill
         case .connectors: return MokunSymbol.mcp
         case .memory: return "brain"
-        case .context: return "text.line.first.and.arrowtriangle.forward"
         case .appearance: return "paintbrush"
         case .chats: return "bubble.left.and.bubble.right"
         case .activeTools: return "wrench.and.screwdriver"
@@ -99,7 +89,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .dataImport: return "square.and.arrow.down"
         case .backup: return "archivebox"
         case .companion: return "iphone"
-        case .privacy: return "hand.raised"
         case .keyboard: return "keyboard"
         case .advanced: return "slider.horizontal.3"
         }
@@ -109,6 +98,11 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     /// titles match in the UI language, these keep English queries matching too.
     var searchTerms: [String] {
         switch self {
+        case .general:
+            return [
+                "general", "language", "notifications", "login", "startup", "autostart",
+                "updates", "welcome", "onboarding"
+            ]
         case .providers:
             return [
                 "provider", "api key", "credentials", "endpoint", "lm studio", "ollama",
@@ -117,18 +111,16 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .personalization:
             return [
                 "personalization", "answer style", "length", "tone", "emoji", "language",
-                "about me", "instructions", "custom instructions", "memory"
+                "about me", "instructions", "custom instructions", "terse", "caveman"
             ]
         case .skills:
             return ["skill", "skills", "instructions", "scripts"]
         case .connectors:
             return ["mcp", "server", "connection", "connector", "tools", "integration"]
         case .memory:
-            return ["memory", "remember", "memories", "index", "search", "documents", "knowledge"]
-        case .context:
             return [
-                "context", "messages", "tokens", "safety buffer", "context window",
-                "history", "auto-detect"
+                "memory", "remember", "memories", "index", "search", "documents", "knowledge",
+                "on-device", "semantic", "meaning", "reranker"
             ]
         case .appearance:
             return [
@@ -146,7 +138,8 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             ]
         case .webSearch:
             return [
-                "web", "search", "exa", "brave", "searxng", "duckduckgo", "backend", "fetch"
+                "web", "search", "exa", "brave", "searxng", "duckduckgo", "backend", "fetch",
+                "maps", "places", "bundled browser", "app management", "chrome", "playwright"
             ]
         case .shell:
             return [
@@ -170,14 +163,9 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
                 "lm studio", "migrate", "move", "memories", "chats", "projects"
             ]
         case .backup:
-            return ["backup", "export", "import", "zip", "restore", "rebuild index", "share setup", "mokun-setup"]
+            return ["backup", "export", "import", "zip", "restore", "share setup", "mokun-setup", "settings file", "json"]
         case .companion:
             return ["ios", "companion", "iphone", "qr", "pairing", "port", "token"]
-        case .privacy:
-            return [
-                "privacy", "telemetry", "local", "keychain", "secrets", "data",
-                "offline", "codegraph", "app management", "chrome", "playwright"
-            ]
         case .keyboard:
             return [
                 "keyboard", "shortcut", "hotkey", "keybinding", "command",
@@ -185,9 +173,10 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             ]
         case .advanced:
             return [
-                "reset", "defaults", "advanced", "caveman", "toon", "experimental",
-                "timeout", "retry", "harness", "diagnostics", "export", "import",
-                "reliability"
+                "reset", "defaults", "advanced", "toon", "experimental",
+                "timeout", "retry", "harness", "diagnostics", "reliability",
+                "context", "messages", "tokens", "safety buffer", "context window",
+                "history", "auto-detect", "rebuild index"
             ]
         }
     }

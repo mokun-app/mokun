@@ -249,6 +249,108 @@
         }
       }
     },
+    "Choosing “Always allow” in an approval dialog adds the prefix here. A project can skip approvals entirely in its own Shell & security settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählst du in einem Freigabedialog „Immer erlauben“, landet das Präfix hier. Ein Projekt kann Freigaben in seinen eigenen Einstellungen unter „Shell & Sicherheit“ ganz überspringen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir «Permitir siempre» en un diálogo de aprobación añade el prefijo aquí. Un proyecto puede omitir las aprobaciones por completo en sus propios ajustes de «Shell y seguridad»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir « Toujours autoriser » dans une demande d’approbation ajoute le préfixe ici. Un projet peut ignorer complètement les approbations dans ses propres réglages « Shell et sécurité »."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認ダイアログで「常に許可」を選ぶと、ここにプレフィックスが追加されます。プロジェクトは、自身の「シェルとセキュリティ」の設定で承認を完全に省略できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在批准对话框中选择“始终允许”会将前缀添加到这里。项目可以在其自己的“Shell 与安全”设置中完全跳过批准。"
+          }
+        }
+      }
+    },
+    "Context window, connection, token savings and repairs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontextfenster, Verbindung, Token sparen und Reparaturen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana de contexto, conexión, ahorro de tokens y reparaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtre de contexte, connexion, économie de tokens et réparations."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンテキストウインドウ、接続、トークンの節約、修復。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上下文窗口、连接、节省 token 与修复。"
+          }
+        }
+      }
+    },
+    "Convenient for trusted projects, but the agent can then run anything — including deleting files. Leave off to approve commands, or allow safe ones in Settings › Shell & security." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praktisch für vertrauenswürdige Projekte, aber der Agent kann dann alles ausführen – auch Dateien löschen. Lass es aus, um Befehle freizugeben, oder erlaube sichere in Einstellungen › Shell & Sicherheit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Práctico en proyectos de confianza, pero el agente podrá ejecutar cualquier cosa, incluso borrar archivos. Déjalo desactivado para aprobar comandos, o permite los seguros en Ajustes › Shell y seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratique pour les projets de confiance, mais l’agent peut alors tout exécuter — y compris supprimer des fichiers. Laissez désactivé pour approuver les commandes, ou autorisez les commandes sûres dans Réglages › Shell et sécurité."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信頼できるプロジェクトでは便利ですが、エージェントはファイルの削除を含め、何でも実行できるようになります。オフのままにしてコマンドを承認するか、「設定 › シェルとセキュリティ」で安全なコマンドを許可してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合可信项目使用，但智能体随后可以运行任何命令——包括删除文件。保持关闭以逐一批准命令，或在“设置 › Shell 与安全”中放行安全的命令。"
+          }
+        }
+      }
+    },
     "Diagnostics export failed: %@" : {
       "localizations" : {
         "de" : {
@@ -317,6 +419,40 @@
         }
       }
     },
+    "Experimental. Sends table-like tool results in a compact format: cheaper and faster on small context windows." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell. Sendet tabellenartige Tool-Ergebnisse in einem kompakten Format: günstiger und schneller bei kleinen Kontextfenstern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental. Envía los resultados de herramientas con forma de tabla en un formato compacto: más barato y rápido con ventanas de contexto pequeñas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expérimental. Envoie les résultats d’outils de type tableau dans un format compact : moins coûteux et plus rapide sur de petites fenêtres de contexte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実験的機能。表形式のツール結果をコンパクトな形式で送信します。小さなコンテキストウインドウでより安く、より速くなります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验性功能。以紧凑格式发送表格形式的工具结果：在小上下文窗口下更便宜、更快。"
+          }
+        }
+      }
+    },
     "Export Diagnostics…" : {
       "localizations" : {
         "de" : {
@@ -347,6 +483,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出诊断信息…"
+          }
+        }
+      }
+    },
+    "How Mokun searches and reads the web, and the browser pane." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie Mokun im Web sucht und liest, und der Browser-Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo busca y lee Mokun en la web, y el panel del navegador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment Mokun cherche et lit sur le web, et le panneau du navigateur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun が Web を検索して読む方法と、ブラウザペイン。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun 如何搜索和阅读网页，以及浏览器面板。"
+          }
+        }
+      }
+    },
+    "Language, notifications and what happens when Mokun starts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache, Mitteilungen und was beim Start von Mokun passiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma, notificaciones y qué ocurre al iniciar Mokun."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue, notifications et ce qui se passe au démarrage de Mokun."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語、通知、Mokun の起動時の動作。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言、通知，以及 Mokun 启动时的行为。"
+          }
+        }
+      }
+    },
+    "Maps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地图"
           }
         }
       }
@@ -722,6 +960,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "警告"
+          }
+        }
+      }
+    },
+    "Web & browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web & Browser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web y navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web et navigateur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web とブラウザ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网页与浏览器"
+          }
+        }
+      }
+    },
+    "Where chats are kept and what a message may carry." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo Chats liegen und was eine Nachricht mitbringen darf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde se guardan los chats y qué puede llevar un mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où sont conservés les chats et ce qu’un message peut contenir."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットの保存場所と、メッセージに添付できるもの。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天的保存位置，以及消息可附带的内容。"
           }
         }
       }
@@ -20735,7 +21041,6 @@
       }
     },
     "All projects" : {
-      "comment" : "Settings scope switch: the app-wide level",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23492,40 +23797,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple 地图"
-          }
-        }
-      }
-    },
-    "Applies to" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gilt für"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se aplica a"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S’applique à"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "適用範囲"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "适用范围"
           }
         }
       }
@@ -32257,40 +32528,6 @@
         }
       }
     },
-    "Chats, memories and project files stay on this Mac. Provider API keys are stored in the macOS Keychain, not in project JSON." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chats, Erinnerungen und Projektdateien bleiben auf diesem Mac. API-Schlüssel der Anbieter liegen im macOS-Schlüsselbund, nicht im Projekt-JSON."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los chats, la memoria y los archivos de proyecto se quedan en este Mac. Las claves API de los proveedores se guardan en el llavero de macOS, no en el JSON del proyecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les chats, la mémoire et les fichiers de projet restent sur ce Mac. Les clés d’API des fournisseurs sont stockées dans le trousseau macOS, pas dans le JSON du projet."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャット、メモリ、プロジェクトファイルはこの Mac に保存されます。プロバイダの API キーはプロジェクトの JSON ではなく、macOS のキーチェーンに保存されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聊天、记忆和项目文件都保留在这台 Mac 上。提供商 API 密钥存储在 macOS 钥匙串中，而不是项目 JSON 中。"
-          }
-        }
-      }
-    },
     "Check again" : {
       "localizations" : {
         "de" : {
@@ -34077,40 +34314,6 @@
         }
       }
     },
-    "Choosing “Always allow” in an approval dialog adds the prefix here. A project can skip approvals entirely under This project." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wählst du in einem Freigabedialog „Immer erlauben“, landet das Präfix hier. Ein Projekt kann Freigaben unter „Dieses Projekt“ ganz überspringen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir «Permitir siempre» en un diálogo de aprobación añade el prefijo aquí. Un proyecto puede omitir las aprobaciones por completo en «Este proyecto»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir « Toujours autoriser » dans une demande d’approbation ajoute le préfixe ici. Un projet peut ignorer complètement les approbations sous « Ce projet »."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "承認ダイアログで「常に許可」を選ぶと、ここにプレフィックスが追加されます。プロジェクトは「このプロジェクト」で承認を完全に省略できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在批准对话框中选择“始终允许”会将前缀添加到这里。项目可以在“此项目”下完全跳过批准。"
-          }
-        }
-      }
-    },
     "Choosing the helpful path…" : {
       "localizations" : {
         "de" : {
@@ -35442,40 +35645,6 @@
         }
       }
     },
-    "Cloud LLM providers only receive what you send in that chat" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cloud-LLM-Anbieter erhalten nur, was du in diesem Chat sendest"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proveedores de LLM en la nube solo reciben lo que envías en ese chat"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les fournisseurs de LLM cloud ne reçoivent que ce que vous envoyez dans ce chat"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クラウドの LLM プロバイダが受け取るのは、そのチャットで送信した内容だけです"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "云端 LLM 提供商只会收到你在该聊天中发送的内容"
-          }
-        }
-      }
-    },
     "Code" : {
       "comment" : "Command palette section\nProject icon name\nSurface mode: coding workspace\nWorkspace mode name",
       "localizations" : {
@@ -35712,40 +35881,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "代码库"
-          }
-        }
-      }
-    },
-    "CodeGraph opted out" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CodeGraph: Telemetrie aus"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CodeGraph desactivado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CodeGraph désactivé"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CodeGraph はオプトアウト済み"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已退出 CodeGraph"
           }
         }
       }
@@ -37042,40 +37177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mokun 正在写入此文件"
-          }
-        }
-      }
-    },
-    "Mokun keeps short notes it can reuse — you can see and delete every one under This project › Memory." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun hält kurze Notizen fest, die es wiederverwenden kann. Du siehst und löschst jede einzelne unter Dieses Projekt › Erinnerungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun guarda notas breves que puede reutilizar. Puedes ver y borrar cada una en Este proyecto › Memoria."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun garde de courtes notes qu’il peut réutiliser. Vous pouvez voir et supprimer chacune sous Ce projet › Mémoire."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun は再利用できる短いメモを保存します。「このプロジェクト › メモリ」ですべて確認・削除できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun 会保存可以重复使用的简短笔记。你可以在“此项目 › 记忆”中查看并删除每一条。"
           }
         }
       }
@@ -40353,40 +40454,6 @@
         }
       }
     },
-    "Connection, on-device models, token savings and the settings file." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbindung, lokale Modelle, Token sparen und die Einstellungsdatei."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conexión, modelos en el dispositivo, ahorro de tokens y el archivo de ajustes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connexion, modèles sur l’appareil, économie de tokens et fichier de réglages."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接続、デバイス上のモデル、トークン節約、設定ファイル。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接、本机模型、节省 token 以及设置文件。"
-          }
-        }
-      }
-    },
     "Connections" : {
       "localizations" : {
         "de" : {
@@ -41270,40 +41337,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "控件"
-          }
-        }
-      }
-    },
-    "Convenient for trusted projects, but the agent can then run anything — including deleting files. Leave off to approve commands, or allow safe ones under All projects." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Praktisch für vertrauenswürdige Projekte, aber der Agent kann dann alles ausführen – auch Dateien löschen. Lass es aus, um Befehle freizugeben, oder erlaube sichere unter „Alle Projekte“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Práctico en proyectos de confianza, pero el agente podrá ejecutar cualquier cosa, incluso borrar archivos. Déjalo desactivado para aprobar comandos, o permite los seguros en «Todos los proyectos»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pratique pour les projets de confiance, mais l’agent peut alors tout exécuter — y compris supprimer des fichiers. Laissez désactivé pour approuver les commandes, ou autorisez les commandes sûres sous « Tous les projets »."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "信頼できるプロジェクトでは便利ですが、エージェントはファイルの削除を含め、何でも実行できるようになります。オフのままにしてコマンドを承認するか、「すべてのプロジェクト」で安全なコマンドを許可してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "适合可信项目使用，但智能体随后可以运行任何命令——包括删除文件。保持关闭以逐一批准命令，或在“所有项目”下放行安全的命令。"
           }
         }
       }
@@ -59079,40 +59112,6 @@
         }
       }
     },
-    "Experimental. Both make conversations cheaper and faster on small context windows, at some cost to readability." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experimentell. Beide machen Chats bei kleinen Kontextfenstern günstiger und schneller, auf Kosten der Lesbarkeit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experimental. Ambas abaratan y aceleran las conversaciones con ventanas de contexto pequeñas, a costa de algo de legibilidad."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expérimental. Les deux rendent les conversations moins coûteuses et plus rapides sur de petites fenêtres de contexte, au prix d’une certaine lisibilité."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "実験的機能。どちらも小さなコンテキストウインドウでの会話を安く速くしますが、読みやすさは多少下がります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "实验性功能。两者都能让小上下文窗口下的对话更便宜、更快，但会牺牲一些可读性。"
-          }
-        }
-      }
-    },
     "Explain" : {
       "localizations" : {
         "de" : {
@@ -68872,40 +68871,6 @@
         }
       }
     },
-    "How Mokun searches and reads the web when a question needs current information." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie Mokun im Web sucht und liest, wenn eine Frage aktuelle Informationen braucht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cómo busca y lee Mokun en la web cuando una pregunta necesita información actual."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comment Mokun cherche et lit sur le web quand une question demande des informations récentes."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "質問に最新情報が必要なとき、Mokun が Web を検索して読む方法。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当问题需要最新信息时，Mokun 如何搜索和阅读网页。"
-          }
-        }
-      }
-    },
     "How long Mokun waits for the model provider, and how often it tries again after an error." : {
       "localizations" : {
         "de" : {
@@ -69038,40 +69003,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "记忆的工作原理"
-          }
-        }
-      }
-    },
-    "How much of a conversation the model can see at once." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie viel von einem Chat das Modell auf einmal sehen kann."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuánta conversación puede ver el modelo a la vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La part d’une conversation que le modèle peut voir à la fois."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "モデルが一度に参照できる会話の量。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型一次能看到的对话量。"
           }
         }
       }
@@ -72302,40 +72233,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在所有聊天和项目中"
-          }
-        }
-      }
-    },
-    "In every project." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In jedem Projekt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En todos los proyectos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans tous les projets."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのプロジェクトに適用されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "适用于所有项目。"
           }
         }
       }
@@ -77237,40 +77134,6 @@
         }
       }
     },
-    "Keychain, no cloud account" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlüsselbund, kein Cloud-Konto"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Llavero, sin cuenta en la nube"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trousseau, aucun compte cloud"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キーチェーン、クラウドアカウント不要"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "钥匙串，无需云账户"
-          }
-        }
-      }
-    },
     "Keyless. If it fails, Mokun falls back to another engine automatically." : {
       "localizations" : {
         "de" : {
@@ -78016,40 +77879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近查看"
-          }
-        }
-      }
-    },
-    "Lasting facts and preferences across chats." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dauerhafte Fakten und Vorlieben über Chats hinweg."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datos y preferencias duraderos entre chats."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faits et préférences durables d’un chat à l’autre."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャットをまたいで残る事実と好み。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跨聊天保留的事实和偏好。"
           }
         }
       }
@@ -81637,40 +81466,6 @@
         }
       }
     },
-    "Local-first" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal zuerst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prioridad local"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorité au local"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカル優先"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本地优先"
-          }
-        }
-      }
-    },
     "locked out" : {
       "comment" : "Companion audit: too many failed attempts",
       "localizations" : {
@@ -83892,74 +83687,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "记忆与搜索"
-          }
-        }
-      }
-    },
-    "Memory & search…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erinnerungen & Suche…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memoria y búsqueda…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoire et recherche…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリと検索…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记忆与搜索…"
-          }
-        }
-      }
-    },
-    "Memory for this project…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erinnerungen für dieses Projekt…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memoria de este proyecto…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoire de ce projet…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプロジェクトのメモリ…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此项目的记忆…"
           }
         }
       }
@@ -89455,40 +89182,6 @@
         }
       }
     },
-    "No Mokun cloud account required" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Mokun-Cloud-Konto nötig"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se necesita cuenta en la nube de Mokun"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun compte cloud Mokun requis"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun のクラウドアカウントは不要"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无需 Mokun 云账户"
-          }
-        }
-      }
-    },
     "No commands allowed" : {
       "localizations" : {
         "de" : {
@@ -92590,40 +92283,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有转写稿。"
-          }
-        }
-      }
-    },
-    "No usage reporting" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Nutzungsberichte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin informes de uso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun rapport d’utilisation"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "利用状況の送信なし"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不上报使用情况"
           }
         }
       }
@@ -100997,40 +100656,6 @@
         }
       }
     },
-    "Per project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pro Projekt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por proyecto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Par projet"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロジェクトごと"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按项目"
-          }
-        }
-      }
-    },
     "Perfect time for a deep-focus session." : {
       "comment" : "Welcome greeting",
       "extractionState" : "stale",
@@ -103792,40 +103417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上一张幻灯片"
-          }
-        }
-      }
-    },
-    "Privacy" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datenschutz"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacidad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confidentialité"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プライバシー"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隐私"
           }
         }
       }
@@ -109470,40 +109061,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此项目已关闭“自动记忆”。"
-          }
-        }
-      }
-    },
-    "Remember things from chats" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erinnerungen aus Chats behalten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recordar cosas de los chats"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retenir des éléments des chats"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャットの内容を覚える"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记住聊天中的内容"
           }
         }
       }
@@ -136404,40 +135961,6 @@
         }
       }
     },
-    "The code index (CodeGraph) runs with its usage reporting turned off. Token and progress numbers in the app are computed on this Mac and never sent anywhere." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Code-Index (CodeGraph) läuft mit ausgeschalteter Nutzungsmeldung. Token- und Fortschrittszahlen in der App werden auf diesem Mac berechnet und nirgendwohin gesendet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El índice de código (CodeGraph) se ejecuta con los informes de uso desactivados. Las cifras de tokens y progreso de la app se calculan en este Mac y nunca se envían a ningún sitio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’index de code (CodeGraph) fonctionne avec ses rapports d’utilisation désactivés. Les chiffres de tokens et de progression de l’app sont calculés sur ce Mac et ne sont jamais envoyés."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コードインデックス（CodeGraph）は利用状況の送信をオフにして動作します。アプリ内のトークン数や進捗の数値はこの Mac 上で計算され、どこにも送信されません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "代码索引（CodeGraph）在关闭使用情况上报的状态下运行。应用中的 token 和进度数字都在这台 Mac 上计算，绝不会发送到任何地方。"
-          }
-        }
-      }
-    },
     "The code works once and expires in %lld:%@." : {
       "localizations" : {
         "de" : {
@@ -144110,7 +143633,7 @@
       }
     },
     "This project" : {
-      "comment" : "MCP server scope: the open project\nSettings scope switch and sidebar group: the open project's level\nSkill install scope\nSkill source",
+      "comment" : "MCP server scope: the open project\nSettings sidebar group: the open project's level\nSkill install scope\nSkill source",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -151635,40 +151158,6 @@
         }
       }
     },
-    "Web pages" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Webseiten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Páginas web"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pages web"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Web ページ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "网页"
-          }
-        }
-      }
-    },
     "Web search" : {
       "localizations" : {
         "de" : {
@@ -152185,40 +151674,6 @@
         }
       }
     },
-    "What Mokun remembers is decided per project." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was Mokun sich merkt, wird pro Projekt festgelegt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que Mokun recuerda se decide por proyecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce dont Mokun se souvient se décide par projet."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun が何を覚えるかは、プロジェクトごとに決まります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun 记住什么，按项目分别决定。"
-          }
-        }
-      }
-    },
     "What commands the agent runs in this project may do on their own." : {
       "localizations" : {
         "de" : {
@@ -152693,40 +152148,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我们要创建什么？"
-          }
-        }
-      }
-    },
-    "What stays on your machine." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was auf deinem Gerät bleibt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que se queda en tu equipo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qui reste sur votre machine."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お使いのマシンに残るもの。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "哪些内容留在你的设备上。"
           }
         }
       }
@@ -153341,40 +152762,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "世界入睡时，创造者醒着做梦。"
-          }
-        }
-      }
-    },
-    "Where chats are kept, what a message may carry, and when Mokun tells you." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wo Chats liegen, was eine Nachricht mitbringen darf und wann Mokun dir Bescheid gibt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dónde se guardan los chats, qué puede llevar un mensaje y cuándo te avisa Mokun."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Où sont conservés les chats, ce qu’un message peut contenir et quand Mokun vous prévient."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャットの保存場所、メッセージに添付できるもの、Mokun が通知するタイミング。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聊天的保存位置、消息可附带的内容，以及 Mokun 何时通知你。"
           }
         }
       }

@@ -13,11 +13,25 @@ extension SettingsView {
         )
         settingsSection(String(localized: "Answer style")) {
             personalizationStyleRows(values)
+            terseAnswersRow
         }
         PersonalizationPreviewCard(values: values.wrappedValue)
         settingsSection(String(localized: "About you")) {
             personalizationTextRows(values)
-            PersonalizationMemoryRow(values: values)
         }
+    }
+
+    private var terseAnswersRow: some View {
+        settingsSegmentedRow(
+            SettingsRowLabel.terseAnswers.title,
+            selection: binding(\.cavemanLevel),
+            options: SettingsOptionCatalog.cavemanOptions,
+            infoTitle: String(localized: "Terse answers (caveman mode)"),
+            infoSections: [
+                (title: String(localized: "Lite"), body: String(localized: "Drops filler words and pleasantries.")),
+                (title: String(localized: "Full"), body: String(localized: "Short sentences, only what matters.")),
+                (title: String(localized: "Ultra"), body: String(localized: "Telegraph style — as few words as possible."))
+            ]
+        )
     }
 }

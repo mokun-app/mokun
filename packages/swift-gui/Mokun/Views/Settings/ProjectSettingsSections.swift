@@ -96,7 +96,7 @@ struct ProjectIndexSettings: View {
                         .font(MokunType.chrome(MokunType.bodySmall))
                         .foregroundStyle(MokunTheme.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button("Open Settings") { appState.presentSettings(.advanced) }
+                    Button("Open Settings") { appState.presentSettings(.memory) }
                         .buttonStyle(.plain)
                         .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
                         .foregroundStyle(MokunTheme.accent)

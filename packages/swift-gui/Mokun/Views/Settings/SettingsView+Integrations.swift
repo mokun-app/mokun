@@ -29,13 +29,6 @@ extension SettingsView {
                 range: 1...20,
                 format: { String(localized: "\($0) MB", comment: "Image size limit in megabytes") }
             )
-            settingsSegmentedRow(
-                SettingsRowLabel.notifications.title,
-                detail: String(localized: "Important: a chat needs you, or a run failed or stopped before finishing. All: also when a response is ready."),
-                selection: binding(\.notificationLevel),
-                options: SettingsOptionCatalog.notificationLevelOptions
-            )
-            LoginItemSettingsRow()
             SettingsToggleRow(
                 title: SettingsRowLabel.designEverywhere.title,
                 detail: String(localized: "Decks, documents and pages made in a chat with a cloud model follow the Design tab's guidance. Local models keep the lighter guidance, measured just as good and faster."),
@@ -43,6 +36,50 @@ extension SettingsView {
             )
             DefaultDesignSystemRow(current: s.defaultDesignSystem.flatMap { $0.isEmpty ? nil : $0 }) { id in
                 updateSettings { $0.defaultDesignSystem = id }
+            }
+        }
+    }
+
+    // MARK: - General
+
+    @ViewBuilder
+    func generalSection(_ s: AppSettings) -> some View {
+        settingsSection(String(localized: "General")) {
+            settingsPickerRow(
+                SettingsRowLabel.language.title,
+                detail: uiLanguageChoice == Self.launchUiLanguageChoice
+                    ? nil
+                    : String(localized: "Mokun switches to the new language when it restarts."),
+                selection: Binding(
+                    get: { uiLanguageChoice },
+                    set: { choice in
+                        UiLanguageChoice.store(choice)
+                        uiLanguageChoice = choice
+                    }
+                ),
+                options: SettingsOptionCatalog.uiLanguageOptions
+            )
+            settingsSegmentedRow(
+                SettingsRowLabel.notifications.title,
+                detail: String(localized: "Important: a chat needs you, or a run failed or stopped before finishing. All: also when a response is ready."),
+                selection: binding(\.notificationLevel),
+                options: SettingsOptionCatalog.notificationLevelOptions
+            )
+            LoginItemSettingsRow()
+        }
+        settingsSection(String(localized: "Updates")) {
+            UpdatesSettingsRow()
+        }
+        settingsSection(String(localized: "Welcome")) {
+            SettingsRow(
+                title: SettingsRowLabel.showWelcome.title,
+                detail: String(localized: "Replays the first-launch tour. Changes no settings.")
+            ) {
+                Button("Show") {
+                    appState.dismissModal()
+                    appState.isOnboardingPresented = true
+                }
+                .buttonStyle(MokunSecondaryButtonStyle())
             }
         }
     }

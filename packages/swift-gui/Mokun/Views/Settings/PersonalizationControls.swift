@@ -176,16 +176,3 @@ struct PersonalizationTextArea: View {
         .settingsFieldBackground(shape)
     }
 }
-
-/// "Remember things from chats" — the existing memory opt-in.
-struct PersonalizationMemoryRow: View {
-    @Binding var values: PersonalizationValues
-
-    var body: some View {
-        SettingsToggleRow(
-            title: String(localized: "Remember things from chats"),
-            detail: String(localized: "Mokun keeps short notes it can reuse — you can see and delete every one under This project › Memory."),
-            isOn: $values.remembersChats
-        )
-    }
-}

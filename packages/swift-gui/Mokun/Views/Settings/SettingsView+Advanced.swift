@@ -7,6 +7,8 @@ extension SettingsView {
 
     @ViewBuilder
     func advancedSection(_ s: AppSettings) -> some View {
+        contextSection(s)
+
         settingsSection(
             String(localized: "Connection"),
             subtitle: String(localized: "How long Mokun waits for the model provider, and how often it tries again after an error.")
@@ -21,23 +23,6 @@ extension SettingsView {
             settingsStepperRow(SettingsRowLabel.retries.title, value: binding(\.maxRetries), range: 0...5)
         }
 
-        settingsSection(String(localized: "Updates")) {
-            UpdatesSettingsRow()
-        }
-
-        settingsSection(String(localized: "Welcome")) {
-            SettingsRow(
-                title: SettingsRowLabel.showWelcome.title,
-                detail: String(localized: "Replays the first-launch tour. Changes no settings.")
-            ) {
-                Button("Show") {
-                    appState.dismissModal()
-                    appState.isOnboardingPresented = true
-                }
-                .buttonStyle(MokunSecondaryButtonStyle())
-            }
-        }
-
         settingsSection(String(localized: "Background projects")) {
             settingsPickerRow(
                 SettingsRowLabel.projectsKeptReady.title,
@@ -50,31 +35,9 @@ extension SettingsView {
         }
 
         settingsSection(
-            String(localized: "On-device search models"),
-            subtitle: String(localized: "Small models on this Mac that search by meaning. Applies to every project.")
-        ) {
-            SettingsToggleRow(
-                title: SettingsRowLabel.searchByMeaning.title,
-                detail: String(localized: "Finds memories and document passages that mean the same thing, not just matching words, and double-checks searches in working folders. Turn off to save up to about 3 GB of memory; search then matches words only."),
-                isOn: binding(\.semanticMemoryEnabled)
-            )
-        }
-
-        settingsSection(
             String(localized: "Save tokens"),
-            subtitle: String(localized: "Experimental. Both make conversations cheaper and faster on small context windows, at some cost to readability.")
+            subtitle: String(localized: "Experimental. Sends table-like tool results in a compact format: cheaper and faster on small context windows.")
         ) {
-            settingsSegmentedRow(
-                SettingsRowLabel.terseAnswers.title,
-                selection: binding(\.cavemanLevel),
-                options: SettingsOptionCatalog.cavemanOptions,
-                infoTitle: String(localized: "Terse answers (caveman mode)"),
-                infoSections: [
-                    (title: String(localized: "Lite"), body: String(localized: "Drops filler words and pleasantries.")),
-                    (title: String(localized: "Full"), body: String(localized: "Short sentences, only what matters.")),
-                    (title: String(localized: "Ultra"), body: String(localized: "Telegraph style — as few words as possible."))
-                ]
-            )
             settingsSegmentedRow(
                 SettingsRowLabel.compactToolData.title,
                 selection: binding(\.toonOutput),
@@ -89,20 +52,33 @@ extension SettingsView {
             }
         }
 
-        settingsSection(String(localized: "Settings file")) {
+        projectIndexSection
+
+        forDevelopersDisclosure
+
+        settingsDangerZone {
             SettingsRow(
-                title: SettingsRowLabel.moveSettings.title,
-                detail: String(localized: "API keys are never written to the file. Importing merges the file into your current settings and keeps your saved API keys.")
+                title: SettingsRowLabel.resetSettings.title,
+                detail: String(localized: "Keeps your providers and API keys. Everything else — including allowed commands — goes back to how Mokun ships.")
             ) {
-                HStack(spacing: 8) {
-                    Button("Export settings…") { exportSettingsJSON() }
-                        .buttonStyle(MokunSecondaryButtonStyle())
-                    Button("Import settings…") { importSettingsJSON() }
-                        .buttonStyle(MokunSecondaryButtonStyle())
+                Button {
+                    showResetConfirm = true
+                } label: {
+                    HStack(spacing: 6) {
+                        if isResetting {
+                            MokunSpinner()
+                        }
+                        Text(isResetting ? String(localized: "Resetting…") : String(localized: "Reset settings to defaults"))
+                    }
                 }
+                .buttonStyle(MokunDangerButtonStyle())
+                .disabled(isResetting)
             }
         }
+    }
 
+    @ViewBuilder
+    private var forDevelopersDisclosure: some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
                 settingsSection(
@@ -176,66 +152,27 @@ extension SettingsView {
                 .font(MokunType.chrome(MokunType.body, weight: .semibold))
                 .foregroundStyle(MokunTheme.inkSecondary)
         }
+    }
 
-        settingsDangerZone {
+    var projectIndexSection: some View {
+        settingsSection(String(localized: "Project index")) {
             SettingsRow(
-                title: SettingsRowLabel.resetSettings.title,
-                detail: String(localized: "Keeps your providers and API keys. Everything else — including allowed commands — goes back to how Mokun ships.")
+                title: SettingsRowLabel.rebuildIndex.title,
+                detail: String(localized: "Only needed if projects are missing from the list — rebuilds it from the project folders on disk.")
             ) {
                 Button {
-                    showResetConfirm = true
+                    runRebuildIndex()
                 } label: {
-                    HStack(spacing: 6) {
-                        if isResetting {
-                            MokunSpinner()
-                        }
-                        Text(isResetting ? String(localized: "Resetting…") : String(localized: "Reset settings to defaults"))
+                    if viewModel.indexRebuilding {
+                        MokunSpinner()
+                    } else {
+                        Text("Rebuild index")
                     }
                 }
-                .buttonStyle(MokunDangerButtonStyle())
-                .disabled(isResetting)
+                .buttonStyle(MokunSecondaryButtonStyle())
+                .disabled(viewModel.indexRebuilding)
+                .help("Scan the Projects folder and rebuild index.json from manifests on disk")
             }
-        }
-    }
-
-    func exportSettingsJSON() {
-        guard let settings else { return }
-        do {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            let encoded = try JSONSerialization.jsonObject(with: encoder.encode(settings)) as? [String: Any] ?? [:]
-            let payload = KeychainService.sanitizedForExport(encoded)
-            let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
-            let panel = NSSavePanel()
-            panel.allowedContentTypes = [.json]
-            panel.nameFieldStringValue = "mokun-settings.json"
-            panel.begin { response in
-                guard response == .OK, let url = panel.url else { return }
-                do {
-                    try data.write(to: url, options: .atomic)
-                    appState.showToast(String(localized: "Settings exported"), isError: false)
-                } catch {
-                    appState.showToast(String(localized: "Export failed — \(error.localizedDescription)"), isError: true)
-                }
-            }
-        } catch {
-            appState.showToast(String(localized: "Export failed — \(error.localizedDescription)"), isError: true)
-        }
-    }
-
-    func importSettingsJSON() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.json]
-        panel.allowsMultipleSelection = false
-        panel.begin { response in
-            guard response == .OK, let url = panel.url else { return }
-            pendingSettingsImport = url
-        }
-    }
-
-    func runSettingsImport(from url: URL) async {
-        await viewModel.importSettings(from: url, apiService: apiService, appState: appState) { merged in
-            applyLoadedSettings(merged)
         }
     }
 

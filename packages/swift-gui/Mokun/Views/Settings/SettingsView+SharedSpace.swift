@@ -12,6 +12,8 @@ extension SettingsView {
         return VStack(spacing: 0) {
             // On the Code tab the note below already says what the page is about.
             MokunPageHeader(title: category.title, subtitle: access == .belongsToChat ? nil : category.subtitle)
+            // App-wide, so it shows whatever the rest of the page says; a live page carries it in its own scroll.
+            if category == .memory, access != .live { onDeviceSearchSection }
             Group {
                 switch access {
                 case .live: ownBody(category)
@@ -31,6 +33,21 @@ extension SettingsView {
         .frame(maxWidth: SettingsMetrics.pageMaxWidth + 2 * ShellModalMetrics.contentInset, maxHeight: .infinity)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .overlay(alignment: .topTrailing) { statusOverlay }
+    }
+
+    private var onDeviceSearchSection: some View {
+        SettingsPage(scrolls: false) {
+            settingsSection(
+                String(localized: "On-device search models"),
+                subtitle: String(localized: "Small models on this Mac that search by meaning. Applies to every project.")
+            ) {
+                SettingsToggleRow(
+                    title: SettingsRowLabel.searchByMeaning.title,
+                    detail: String(localized: "Finds memories and document passages that mean the same thing, not just matching words, and double-checks searches in working folders. Turn off to save up to about 3 GB of memory; search then matches words only."),
+                    isOn: binding(\.semanticMemoryEnabled)
+                )
+            }
+        }
     }
 
     private var codeProjectMemoryNote: some View {
@@ -64,6 +81,7 @@ extension SettingsView {
         case .memory:
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    onDeviceSearchSection
                     SettingsPage(scrolls: false) { ProjectMemorySettings(model: viewModel, sharedSpace: true) }
                     // The switch above says it is off; the list would only say so a second time.
                     if !MemoryViewModel.isOffInSharedSpace(apiService) {

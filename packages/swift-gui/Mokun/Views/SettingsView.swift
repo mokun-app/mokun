@@ -103,8 +103,6 @@ struct SettingsView: View {
 
     /// The page shown: an app category, or a pane of the project group.
     @State var destination: SettingsDestination = .app(.providers)
-    /// The segment of a paired page (`SettingsPairs`).
-    @State var scope: SettingsScope = .allProjects
     @State var settingsSearch = ""
     @State var showResetConfirm = false
     @State var showBackupReplaceConfirm = false
@@ -165,7 +163,6 @@ struct SettingsView: View {
             if old == .app(.providers) { Task { await reloadSettings() } }
             rememberLanding()
         }
-        .onChange(of: scope) { _, _ in rememberLanding() }
         // Another project's panes: its own values, and an edit in flight stays with the project it was made for.
         .onChange(of: apiService.projectScopeRoot) { _, _ in
             viewModel.flushPendingSave(apiService: apiService)
@@ -251,7 +248,7 @@ struct SettingsView: View {
     }
 
     private func rememberLanding() {
-        appState.lastSettingsLanding = SettingsLanding(destination: destination, scope: scope)
+        appState.lastSettingsLanding = SettingsLanding(destination: destination)
         if embeddedPane == nil { appState.settingsPage = destination }
     }
 
@@ -260,10 +257,8 @@ struct SettingsView: View {
         settingsSearch = ""
         if case .project(let pane) = landing.destination, !projectGroupPanes.contains(pane) {
             destination = .app(.providers)
-            scope = .allProjects
         } else {
             destination = landing.destination
-            scope = landing.scope
         }
         appState.settingsLanding = nil
         rememberLanding()
@@ -313,7 +308,6 @@ struct SettingsView: View {
                 searchResultRow(systemImage: "network", title: hit.title, place: hit.place, subtitle: hit.subtitle) {
                     appState.providersTarget = hit.target
                     destination = .app(.providers)
-                    scope = .allProjects
                     settingsSearch = ""
                 }
             }
@@ -326,7 +320,6 @@ struct SettingsView: View {
                     subtitle: hit.subtitle
                 ) {
                     destination = .app(hit.category)
-                    scope = .allProjects
                     withAnimation(MokunMotion.standard) {
                         proxy.scrollTo(hit.category.id, anchor: .top)
                     }
@@ -414,6 +407,8 @@ struct SettingsView: View {
     @ViewBuilder
     func categoryContent(_ category: SettingsCategory, settings: AppSettings) -> some View {
         switch category {
+        case .general:
+            generalSection(settings)
         case .providers:
             // Outside search the pane is ProvidersView itself (settingsLayout).
             settingsSection(SettingsCategory.providers.title, subtitle: SettingsCategory.providers.subtitle) {
@@ -427,8 +422,6 @@ struct SettingsView: View {
         case .skills, .connectors, .memory, .dataImport:
             // Their lists need a page of their own; search lands on it from its hit row.
             EmptyView()
-        case .context:
-            contextSection(settings)
         case .appearance:
             appearanceSection(settings)
         case .chats:
@@ -439,7 +432,8 @@ struct SettingsView: View {
         case .webSearch:
             webSearchSection(settings)
         case .shell:
-            shellPairContent(settings)
+            allowedCommandsSection(settings)
+            PermissionRulesSection()
         case .voice:
             voiceSection
         case .languageServers:
@@ -447,17 +441,10 @@ struct SettingsView: View {
         case .backup:
             backupSection
             ShareSetupSettingsSection()
-            projectIndexSection
+            settingsFileSection
             backupDangerZone
         case .companion:
             companionSection
-        case .privacy:
-            SettingsPrivacyPane(
-                hasProject: appState.surfaceMode == .code
-                    || chatProjects.activeProject.map { !$0.isSharedChatSpace } == true,
-                onOpenProjectPane: { appState.presentCustomize($0) },
-                onOpenAppManagement: { AppManagementPermissionModel.shared.openSettings() }
-            )
         case .keyboard:
             SettingsKeyboardPane()
         case .advanced:

@@ -112,7 +112,7 @@ final class PersonalizationValuesTests: XCTestCase {
     func testTheWireFieldsDecode() throws {
         let extra = """
         ,"answerLength":"thorough","answerTone":"warm","answerStructure":true,"answerEmoji":false,
-        "answerLanguage":"de","aboutUser":"Designer","responseInstructions":"Code first","chatSpaceMemoryEnabled":true
+        "answerLanguage":"de","aboutUser":"Designer","responseInstructions":"Code first"
         """
         let values = PersonalizationValues(settings: try settings(extra: extra))
         XCTAssertEqual(values.length, .thorough)
@@ -123,7 +123,6 @@ final class PersonalizationValuesTests: XCTestCase {
         XCTAssertFalse(values.followsUserLanguage)
         XCTAssertEqual(values.aboutUser, "Designer")
         XCTAssertEqual(values.responseInstructions, "Code first")
-        XCTAssertTrue(values.remembersChats)
     }
 
     func testAnUnknownEnumValueFromANewerRuntimeReadsAsUnset() throws {

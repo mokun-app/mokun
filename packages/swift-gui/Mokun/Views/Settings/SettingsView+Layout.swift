@@ -55,9 +55,6 @@ extension SettingsView {
             } else {
                 ScrollViewReader { proxy in
                     SettingsPage {
-                        if !isSearching, case .app(let category) = destination, SettingsPairs.offeredPane(for: category, mode: appState.surfaceMode) != nil {
-                            scopeSwitch
-                        }
                         if isSearching {
                             settingsSearchResults(proxy: proxy)
                         }
@@ -85,9 +82,7 @@ extension SettingsView {
 
     private var appPageSubtitle: String? {
         guard case .app(let category) = destination else { return nil }
-        let line = category.subtitle(scope: scope)
-        guard SettingsPairs.offeredPane(for: category, mode: appState.surfaceMode) != nil, scope == .thisProject else { return line }
-        return String(localized: "\(line). \(scopeLine)", comment: "Project pane header: pane description, then which project it applies to")
+        return category.subtitle
     }
 
     var settingsCategorySidebar: some View {

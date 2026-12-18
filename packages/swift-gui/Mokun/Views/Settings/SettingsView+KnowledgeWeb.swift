@@ -68,6 +68,13 @@ extension SettingsView {
                     }
                 }
             )
+            SettingsRow(
+                title: SettingsRowLabel.bundledBrowser.title,
+                detail: String(localized: "To read web pages, Mokun uses its own bundled browser — not your Chrome. If macOS shows a notice about it, allow Mokun under Privacy & Security › App Management.")
+            ) {
+                Button("Open App Management settings") { AppManagementPermissionModel.shared.openSettings() }
+                    .buttonStyle(MokunSecondaryButtonStyle())
+            }
         }
 
         settingsSection(String(localized: "Browser pane")) {
@@ -105,6 +112,14 @@ extension SettingsView {
                     placeholder: "https://example.com/search?q=%s"
                 )
             }
+        }
+
+        settingsSection(String(localized: "Maps")) {
+            SettingsToggleRow(
+                title: SettingsRowLabel.placesOnline.title,
+                detail: String(localized: "Shows a map for places in answers. Place names are sent to OpenStreetMap (Windows, Linux) or Apple Maps (Mac)."),
+                isOn: binding(\.mapLookupOnline)
+            )
         }
     }
 

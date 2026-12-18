@@ -32,7 +32,7 @@ extension SettingsView {
                         .disabled(newCommandText.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            settingsNote(String(localized: "Choosing “Always allow” in an approval dialog adds the prefix here. A project can skip approvals entirely under This project."))
+            settingsNote(String(localized: "Choosing “Always allow” in an approval dialog adds the prefix here. A project can skip approvals entirely in its own Shell & security settings."))
         }
     }
 
@@ -46,7 +46,7 @@ extension SettingsView {
         ) {
             SettingsToggleRow(
                 title: String(localized: "Run every command without asking"),
-                detail: String(localized: "Convenient for trusted projects, but the agent can then run anything — including deleting files. Leave off to approve commands, or allow safe ones under All projects."),
+                detail: String(localized: "Convenient for trusted projects, but the agent can then run anything — including deleting files. Leave off to approve commands, or allow safe ones in Settings › Shell & security."),
                 isOn: binding(\.shellAutoApprove)
             )
 

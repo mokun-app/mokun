@@ -2,20 +2,7 @@ import XCTest
 @testable import Mokun
 
 final class SettingsDestinationTests: XCTestCase {
-    func testSecurityPaneIsTheProjectSegmentOfShell() {
-        XCTAssertEqual(SettingsPairs.category(for: .security), .shell)
-        XCTAssertEqual(SettingsPairs.pane(for: .shell), .security)
-        XCTAssertNil(SettingsPairs.pane(for: .providers))
-        XCTAssertNil(SettingsPairs.category(for: .memory))
-    }
-
-    func testNoSurfaceOffersAProjectShellSegmentInTheWindow() {
-        XCTAssertNil(SettingsPairs.offeredPane(for: .shell, mode: .code), "Code's project shell pane sits on the workspace home")
-        XCTAssertNil(SettingsPairs.offeredPane(for: .shell, mode: .chat), "Chat offers no project shell pane")
-        XCTAssertNil(SettingsPairs.offeredPane(for: .providers, mode: .code))
-    }
-
-    func testPairedPaneHasNoEntryInTheProjectGroup() {
+    func testSecurityPaneHasNoEntryInTheProjectGroup() {
         for mode in MokunSurfaceMode.allCases {
             XCTAssertFalse(SettingsProjectGroup.panes(for: mode).contains(.security))
         }
@@ -33,17 +20,11 @@ final class SettingsDestinationTests: XCTestCase {
     func testProjectPaneLandsOnItsOwnPage() {
         let landing = SettingsLanding.project(.mcp)
         XCTAssertEqual(landing.destination, .project(.mcp))
-        XCTAssertEqual(landing.scope, .thisProject)
     }
 
-    func testPairedPaneLandsOnTheProjectSegmentOfItsCategory() {
-        let landing = SettingsLanding.project(.security)
-        XCTAssertEqual(landing.destination, .app(.shell))
-        XCTAssertEqual(landing.scope, .thisProject)
-    }
-
-    func testAppCategoryLandsOnAllProjects() {
-        XCTAssertEqual(SettingsLanding.app(.shell), SettingsLanding(destination: .app(.shell), scope: .allProjects))
+    func testSecurityPaneLandsOnShellAndSecurity() {
+        XCTAssertEqual(SettingsLanding.project(.security).destination, .app(.shell))
+        XCTAssertEqual(SettingsLanding.app(.shell), SettingsLanding(destination: .app(.shell)))
     }
 
     func testCustomizeEntryOpensTheFirstProjectPane() {
@@ -51,19 +32,13 @@ final class SettingsDestinationTests: XCTestCase {
         XCTAssertEqual(SettingsProjectGroup.firstLanding(for: .chat, onDesignTab: true), .project(.memory))
     }
 
-    func testSearchHitsLandOnTheirGroupAndSegment() {
+    func testSearchHitsLandOnTheirPage() {
         let sandbox = SettingsSearchIndex.customizeHits(matching: "sandbox", panes: CustomizePane.codePanes)
-        XCTAssertEqual(sandbox.first?.landing, SettingsLanding(destination: .app(.shell), scope: .thisProject))
+        XCTAssertEqual(sandbox.first?.landing, SettingsLanding(destination: .app(.shell)))
         let rerank = SettingsSearchIndex.customizeHits(matching: "reranker", panes: CustomizePane.codePanes)
-        XCTAssertEqual(rerank.first?.landing, SettingsLanding(destination: .project(.index), scope: .thisProject))
+        XCTAssertEqual(rerank.first?.landing, SettingsLanding(destination: .project(.index)))
         let prefix = SettingsSearchIndex.hits(matching: "allowlist")
-        XCTAssertEqual(prefix.first?.landing, SettingsLanding(destination: .app(.shell), scope: .allProjects))
-    }
-
-    func testPairedPageSubtitleFollowsTheSegment() {
-        XCTAssertEqual(SettingsCategory.shell.subtitle(scope: .allProjects), SettingsCategory.shell.subtitle)
-        XCTAssertEqual(SettingsCategory.shell.subtitle(scope: .thisProject), CustomizePane.security.subtitle)
-        XCTAssertEqual(SettingsCategory.voice.subtitle(scope: .thisProject), SettingsCategory.voice.subtitle)
+        XCTAssertEqual(prefix.first?.landing, SettingsLanding(destination: .app(.shell)))
     }
 
     func testProjectNameFollowsTheSidebarHeader() {
@@ -85,7 +60,7 @@ final class SettingsDestinationTests: XCTestCase {
 
     func testGroupLabelNamesTheProjectOrFallsBack() {
         XCTAssertTrue(SettingsProjectGroup.label(projectName: "atlas-app").contains("atlas-app"))
-        XCTAssertEqual(SettingsProjectGroup.label(projectName: nil), SettingsScope.thisProject.title)
+        XCTAssertEqual(SettingsProjectGroup.label(projectName: nil), SettingsProjectGroup.thisProjectTitle)
     }
 
     @MainActor
@@ -134,9 +109,14 @@ final class SettingsDestinationTests: XCTestCase {
 
     // MARK: Skills, Connectors, Memory & search
 
-    func testTheThreePagesSitBetweenPersonalizationAndContext() {
+    func testThePagesComeInTheDocumentedOrder() {
         let all = SettingsCategory.allCases
-        XCTAssertEqual(Array(all.prefix(6)), [.providers, .personalization, .skills, .connectors, .memory, .context])
+        XCTAssertEqual(all, [
+            .general, .providers, .personalization, .appearance, .chats, .skills, .connectors, .activeTools, .memory,
+            .webSearch, .shell, .voice, .languageServers, .dataImport, .backup, .companion, .keyboard, .advanced
+        ])
+        XCTAssertEqual(SettingsCategory.webSearch.title, "Web & browser")
+        XCTAssertEqual(all.firstIndex(of: .dataImport)! + 1, all.firstIndex(of: .backup))
         XCTAssertEqual(all.filter(\.speaksForApp), [.skills, .connectors])
         XCTAssertEqual(all.filter(\.speaksForSharedSpace), [.memory, .dataImport])
         XCTAssertEqual(all.filter(\.hasOwnColumn), [.skills, .connectors, .memory, .dataImport])
@@ -237,10 +217,5 @@ final class SettingsDestinationTests: XCTestCase {
                 XCTAssertEqual(SettingsLanding.resumed(.app(page), mode: mode), .app(page))
             }
         }
-    }
-
-    func testThePrivacyMemoryButtonNamesThePageWhenNoProjectIsOpen() {
-        XCTAssertEqual(SettingsPrivacyPane.memoryButtonTitle(hasProject: true), "Memory for this project…")
-        XCTAssertEqual(SettingsPrivacyPane.memoryButtonTitle(hasProject: false), "Memory & search…")
     }
 }

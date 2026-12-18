@@ -69,24 +69,18 @@ extension SettingsView {
         }
     }
 
-    var projectIndexSection: some View {
-        settingsSection(String(localized: "Project index")) {
+    var settingsFileSection: some View {
+        settingsSection(String(localized: "Settings file")) {
             SettingsRow(
-                title: SettingsRowLabel.rebuildIndex.title,
-                detail: String(localized: "Only needed if projects are missing from the list — rebuilds it from the project folders on disk.")
+                title: SettingsRowLabel.moveSettings.title,
+                detail: String(localized: "API keys are never written to the file. Importing merges the file into your current settings and keeps your saved API keys.")
             ) {
-                Button {
-                    runRebuildIndex()
-                } label: {
-                    if viewModel.indexRebuilding {
-                        MokunSpinner()
-                    } else {
-                        Text("Rebuild index")
-                    }
+                HStack(spacing: 8) {
+                    Button("Export settings…") { exportSettingsJSON() }
+                        .buttonStyle(MokunSecondaryButtonStyle())
+                    Button("Import settings…") { importSettingsJSON() }
+                        .buttonStyle(MokunSecondaryButtonStyle())
                 }
-                .buttonStyle(MokunSecondaryButtonStyle())
-                .disabled(viewModel.indexRebuilding)
-                .help("Scan the Projects folder and rebuild index.json from manifests on disk")
             }
         }
     }
@@ -142,6 +136,47 @@ extension SettingsView {
     func runRebuildIndex() {
         viewModel.runRebuildIndex(appState: appState) {
             try await chatProjects.rebuildIndex()
+        }
+    }
+
+    func exportSettingsJSON() {
+        guard let settings else { return }
+        do {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            let encoded = try JSONSerialization.jsonObject(with: encoder.encode(settings)) as? [String: Any] ?? [:]
+            let payload = KeychainService.sanitizedForExport(encoded)
+            let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
+            let panel = NSSavePanel()
+            panel.allowedContentTypes = [.json]
+            panel.nameFieldStringValue = "mokun-settings.json"
+            panel.begin { response in
+                guard response == .OK, let url = panel.url else { return }
+                do {
+                    try data.write(to: url, options: .atomic)
+                    appState.showToast(String(localized: "Settings exported"), isError: false)
+                } catch {
+                    appState.showToast(String(localized: "Export failed — \(error.localizedDescription)"), isError: true)
+                }
+            }
+        } catch {
+            appState.showToast(String(localized: "Export failed — \(error.localizedDescription)"), isError: true)
+        }
+    }
+
+    func importSettingsJSON() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            pendingSettingsImport = url
+        }
+    }
+
+    func runSettingsImport(from url: URL) async {
+        await viewModel.importSettings(from: url, apiService: apiService, appState: appState) { merged in
+            applyLoadedSettings(merged)
         }
     }
 }

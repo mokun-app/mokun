@@ -47,8 +47,6 @@ struct PersonalizationValues: Equatable {
     var preferredName = ""
     var aboutUser = ""
     var responseInstructions = ""
-    /// The existing memory opt-in (`chatSpaceMemoryEnabled`).
-    var remembersChats = false
 
     init() {}
 
@@ -61,7 +59,6 @@ struct PersonalizationValues: Equatable {
         preferredName = settings.preferredName ?? ""
         aboutUser = settings.aboutUser ?? ""
         responseInstructions = settings.responseInstructions ?? ""
-        remembersChats = settings.chatSpaceMemoryEnabled
     }
 
     /// Writes the fields back; a nil field leaves the runtime's value alone.
@@ -76,7 +73,6 @@ struct PersonalizationValues: Equatable {
         if settings.responseInstructions != nil || !responseInstructions.isEmpty {
             settings.responseInstructions = Self.clamped(responseInstructions)
         }
-        settings.chatSpaceMemoryEnabled = remembersChats
     }
 
     var followsUserLanguage: Bool { language == nil || language == Self.followUserLanguage }

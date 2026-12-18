@@ -11,15 +11,16 @@ final class SettingsSearchIndexTests: XCTestCase {
         )
     }
 
-    /// Search by meaning is a machine's RAM budget, set once for every project.
-    func testOnboardingLeadsToTheWelcomeRowAlone() {
-        XCTAssertEqual(SettingsSearchIndex.hits(matching: "onboarding").map(\.id), ["adv.welcome"])
-        XCTAssertEqual(SettingsSearchIndex.categories(matching: "onboarding"), [.advanced])
+    func testOnboardingLeadsToTheWelcomeRowOnGeneral() {
+        XCTAssertTrue(SettingsSearchIndex.hits(matching: "onboarding").contains { $0.id == "general.welcome" })
+        XCTAssertEqual(SettingsSearchIndex.categories(matching: "onboarding"), [.general])
     }
 
-    func testOnDeviceModelsLiveInAdvancedSettings() {
+    /// Search by meaning is a machine's RAM budget, set once for every project: it sits on Memory & search.
+    func testOnDeviceModelsLiveOnMemoryAndSearch() {
         let hits = SettingsSearchIndex.hits(matching: "semantic")
-        XCTAssertEqual(hits.map(\.id), ["adv.onDeviceModels"])
+        XCTAssertEqual(hits.first { $0.id == "memory.onDeviceModels" }?.category, .memory)
+        XCTAssertEqual(Set(hits.map(\.category)), [.memory])
         XCTAssertTrue(SettingsSearchIndex.customizeHits(matching: "semantic", panes: CustomizePane.codePanes).isEmpty)
     }
 
@@ -28,17 +29,26 @@ final class SettingsSearchIndexTests: XCTestCase {
         XCTAssertTrue(SettingsSearchIndex.customizeHits(matching: "sub-agents", panes: CustomizePane.chatPanes).isEmpty)
     }
 
-    func testPrivacyRowsStayOnThePrivacyPane() {
-        for id in ["privacy.local", "privacy.appManagement"] {
-            let row = SettingsSearchIndex.rows.first { $0.id == id }
-            XCTAssertEqual(row?.category, .privacy, id)
+    func testRowsFollowTheirControlsToTheirNewPages() {
+        let expected: [(String, SettingsCategory)] = [
+            ("general.language", .general), ("general.notifications", .general), ("general.loginItem", .general),
+            ("general.updates", .general), ("general.welcome", .general),
+            ("personalization.terse", .personalization),
+            ("web.bundledBrowser", .webSearch), ("web.places", .webSearch),
+            ("backup.settingsFile", .backup),
+            ("adv.context.auto", .advanced), ("adv.context.tokens", .advanced), ("adv.context.buffer", .advanced),
+            ("adv.rebuildIndex", .advanced)
+        ]
+        for (id, category) in expected {
+            XCTAssertEqual(SettingsSearchIndex.rows.first { $0.id == id }?.category, category, id)
         }
+        let retired = ["adv.caveman", "adv.welcome", "adv.updates", "adv.settingsFile", "adv.onDeviceModels", "appearance.language", "appearance.places", "chats.notifications", "chats.loginItem", "backup.rebuildIndex"]
+        XCTAssertTrue(SettingsSearchIndex.rows.allSatisfy { !retired.contains($0.id) && !$0.id.hasPrefix("privacy.") && !$0.id.hasPrefix("context.") })
     }
 
-    func testAppManagementSearchLandsOnPrivacy() {
+    func testAppManagementSearchLandsOnWebAndBrowser() {
         let hits = SettingsSearchIndex.hits(matching: "chrome playwright")
-        XCTAssertTrue(hits.contains { $0.id == "privacy.appManagement" })
-        XCTAssertEqual(hits.first { $0.id == "privacy.appManagement" }?.category, .privacy)
+        XCTAssertEqual(hits.first { $0.id == "web.bundledBrowser" }?.category, .webSearch)
     }
 
     /// A row's search entry reads the label the pane draws, so every label has an entry
@@ -52,7 +62,7 @@ final class SettingsSearchIndexTests: XCTestCase {
     }
 
     func testSearchFindsRowsByTheirCurrentLabels() {
-        XCTAssertTrue(SettingsSearchIndex.hits(matching: "context size").contains { $0.id == "context.tokens" })
+        XCTAssertTrue(SettingsSearchIndex.hits(matching: "context size").contains { $0.id == "adv.context.tokens" })
         XCTAssertEqual(SettingsSearchIndex.hits(matching: "desk pet").first?.title, SettingsRowLabel.deskPet.title)
         XCTAssertFalse(SettingsSearchIndex.rows.contains { $0.title == "Context Messages" })
     }

@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The Settings window's second sidebar group: the open project's panes, and
-/// the segment switch of a concept decided at both levels (`SettingsPairs`).
+/// The Settings window's second sidebar group: the open project's panes.
 extension SettingsView {
     /// The name the sidebar header shows for the open project; nil when none is open.
     var projectName: String? {
@@ -62,43 +61,6 @@ extension SettingsView {
                         land(on: .project(pane))
                     }
                 }
-            }
-        }
-    }
-
-    /// "All projects" | "This project" at the top of a paired page.
-    var scopeSwitch: some View {
-        MokunSegmentedControl(
-            segments: SettingsScope.allCases.map { option in
-                .init(value: option, title: .verbatim(option.title), help: .verbatim(scopeHelp(option)))
-            },
-            selection: scope,
-            scale: .settings,
-            accessibilityLabel: .verbatim(String(localized: "Applies to"))
-        ) { scope = $0 }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
-    }
-
-    private func scopeHelp(_ option: SettingsScope) -> String {
-        switch option {
-        case .allProjects: return String(localized: "In every project.")
-        case .thisProject: return scopeLine
-        }
-    }
-
-    /// A paired category: the app level or the project level, as the switch says.
-    @ViewBuilder
-    func shellPairContent(_ settings: AppSettings) -> some View {
-        switch SettingsPairs.offeredPane(for: .shell, mode: appState.surfaceMode) == nil ? .allProjects : scope {
-        case .allProjects:
-            allowedCommandsSection(settings)
-            PermissionRulesSection()
-        case .thisProject:
-            if projectName == nil {
-                projectEmptyNote
-            } else {
-                projectContent(.security, settings: settings)
             }
         }
     }

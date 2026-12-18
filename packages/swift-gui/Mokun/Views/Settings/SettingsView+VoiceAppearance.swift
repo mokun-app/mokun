@@ -57,20 +57,6 @@ extension SettingsView {
     func appearanceSection(_: AppSettings) -> some View {
         settingsSection(String(localized: "Appearance")) {
             settingsSegmentedRow(SettingsRowLabel.theme.title, selection: appearanceBinding, options: SettingsOptionCatalog.appearanceOptions)
-            settingsPickerRow(
-                SettingsRowLabel.language.title,
-                detail: uiLanguageChoice == Self.launchUiLanguageChoice
-                    ? nil
-                    : String(localized: "Mokun switches to the new language when it restarts."),
-                selection: Binding(
-                    get: { uiLanguageChoice },
-                    set: { choice in
-                        UiLanguageChoice.store(choice)
-                        uiLanguageChoice = choice
-                    }
-                ),
-                options: SettingsOptionCatalog.uiLanguageOptions
-            )
             settingsStepperRow(
                 SettingsRowLabel.textSize.title,
                 value: Binding(
@@ -102,11 +88,6 @@ extension SettingsView {
                 title: SettingsRowLabel.deskPet.title,
                 detail: String(localized: "A little coffee cup beside the composer that reacts to what the agent is doing."),
                 isOn: binding(\.companionPetEnabled)
-            )
-            SettingsToggleRow(
-                title: SettingsRowLabel.placesOnline.title,
-                detail: String(localized: "Shows a map for places in answers. Place names are sent to OpenStreetMap (Windows, Linux) or Apple Maps (Mac)."),
-                isOn: binding(\.mapLookupOnline)
             )
         }
     }
