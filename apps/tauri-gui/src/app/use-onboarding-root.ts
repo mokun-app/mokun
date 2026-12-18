@@ -13,15 +13,28 @@ import {
   type LaunchIntent
 } from "../application/launch-intent.js";
 import {
+  forgetReturnWindow,
   onboardingDue,
   onboardingRequestCount,
   persistOnboardingCompleted,
+  readReturnWindow,
+  rememberReturnWindow,
   setOnboardingOpen,
   subscribeOnboardingRequests,
   type OnboardingMode
 } from "../application/onboarding-store.js";
 import type { OnboardingExit } from "../features/onboarding/onboarding-steps.js";
-import { enterOnboardingWindow } from "../infrastructure/tauri/onboarding-window.js";
+import {
+  enterOnboardingWindow,
+  restorePendingOnboardingWindow,
+  type ReturnPlacementStore
+} from "../infrastructure/tauri/onboarding-window.js";
+
+const RETURN_PLACEMENT: ReturnPlacementStore = {
+  remember: (current) => rememberReturnWindow(current),
+  read: () => readReturnWindow(),
+  forget: () => forgetReturnWindow()
+};
 
 export interface OnboardingLaunchers {
   /** Shows the Code start view with the prompt waiting in its field. */
@@ -52,10 +65,17 @@ export function useOnboardingRoot(
     return () => setOnboardingOpen(false);
   }, [open]);
 
+  // At launch without onboarding, a placement an earlier onboarding still owes (the app quit
+  // while it was open) is given back.
+  const openAtLaunch = useRef(open);
+  useEffect(() => {
+    if (!openAtLaunch.current) void restorePendingOnboardingWindow(RETURN_PLACEMENT);
+  }, []);
+
   // The window is fixed while onboarding shows and goes back to how it was when it ends.
   useEffect(() => {
     if (!open) return;
-    const entered = enterOnboardingWindow().catch(() => async () => undefined);
+    const entered = enterOnboardingWindow(RETURN_PLACEMENT).catch(() => async () => undefined);
     return () => {
       void entered.then((restore) => restore());
     };

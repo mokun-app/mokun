@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  forgetReturnWindow,
   ONBOARDING_VERSION,
   onboardingDue,
   onboardingModeFor,
   onboardingRequestCount,
   persistOnboardingCompleted,
   readOnboardingCompletedVersion,
+  readReturnWindow,
+  rememberReturnWindow,
   requestOnboarding,
   subscribeOnboardingRequests
 } from "./onboarding-store.js";
@@ -56,5 +59,33 @@ describe("onboarding requests", () => {
     stop();
     requestOnboarding();
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("onboarding return window", () => {
+  const before = { width: 1440, height: 900, x: 40, y: 30, maximized: false, fullscreen: false };
+  const fixed = { width: 1000, height: 680, x: 220, y: 110, maximized: false, fullscreen: false };
+
+  it("keeps the first placement when onboarding fixes the window again after a quit", () => {
+    const storage = memoryStorage();
+    expect(rememberReturnWindow(before, storage)).toEqual(before);
+    // Next launch: the window-state plugin restored the fixed size, onboarding opens once more.
+    expect(rememberReturnWindow(fixed, storage)).toEqual(before);
+    expect(readReturnWindow(storage)).toEqual(before);
+  });
+
+  it("owes nothing once onboarding gave the window back", () => {
+    const storage = memoryStorage();
+    rememberReturnWindow(before, storage);
+    forgetReturnWindow(storage);
+    expect(readReturnWindow(storage)).toBeNull();
+    expect(rememberReturnWindow(fixed, storage)).toEqual(fixed);
+  });
+
+  it("ignores a record that is not a placement", () => {
+    const storage = memoryStorage();
+    storage.setItem("mokun.onboardingReturnWindow", JSON.stringify({ width: 0, height: 900 }));
+    expect(readReturnWindow(storage)).toBeNull();
+    expect(rememberReturnWindow(fixed, storage)).toEqual(fixed);
   });
 });
