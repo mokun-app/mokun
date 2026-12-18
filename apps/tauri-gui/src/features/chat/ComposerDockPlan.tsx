@@ -49,7 +49,7 @@ function statusColor(status: TodoStatus, mode: ThemeMode): string {
     case "completed":
       return palette.success;
     case "in_progress":
-      return palette.accent;
+      return palette.accentFill;
     case "pending":
       return withAlpha(palette.inkMuted, opacity.dimmed);
     default:
@@ -166,7 +166,8 @@ function ComposerDockPlan({
   const plan = summarizeTodoPlan(todos, generating);
   const counter = `${plan.completed}/${plan.total}`;
   const step = planLineStep(plan, railPlanItemId);
-  const lead = plan.finished ? palette.success : palette.accent;
+  const lead = plan.finished ? palette.success : palette.accentFill;
+  const counterColor = plan.finished ? palette.success : palette.inkSecondary;
   const glyph = chatSize(chatFontSize, -1, 13, 16);
   const nextLine = expanded ? null : step.text;
   return (
@@ -202,7 +203,7 @@ function ComposerDockPlan({
           <span
             style={{
               flexShrink: 0,
-              color: lead,
+              color: counterColor,
               fontWeight: weights.semibold,
               fontVariantNumeric: "tabular-nums"
             }}

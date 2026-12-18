@@ -59,11 +59,6 @@ struct ExplorerTreeRowView: View {
         .padding(.trailing, 8)
         .frame(height: ExplorerMetrics.rowHeight)
         .background(background)
-        .overlay(alignment: .leading) {
-            if isActiveFile {
-                Rectangle().fill(MokunTheme.accent).frame(width: 2)
-            }
-        }
         .contentShape(Rectangle())
         .onHover { isHovering = $0 }
         .animation(MokunMotion.quick, value: row.isExpanded)
@@ -76,8 +71,8 @@ struct ExplorerTreeRowView: View {
         if isDropTarget {
             shape.fill(MokunTheme.accent.opacity(MokunOpacity.tintStrong))
                 .overlay(shape.stroke(MokunTheme.accentFill.opacity(MokunOpacity.dimmed), lineWidth: 1))
-        } else if isSelected {
-            shape.fill(MokunTheme.accent.opacity(MokunOpacity.tint))
+        } else if isSelected || isActiveFile {
+            shape.fill(MokunTheme.sidebarSelectedFill)
         } else if isHighlighted {
             shape.fill(MokunTheme.accent.opacity(MokunOpacity.tint))
         } else if isHovering {
@@ -278,7 +273,7 @@ struct ExplorerSearchResultRow: View {
         .frame(height: ExplorerMetrics.rowHeight)
         .background(
             RoundedRectangle(cornerRadius: MokunRadius.segment, style: .continuous)
-                .fill(isSelected ? MokunTheme.accent.opacity(MokunOpacity.tint) : .clear)
+                .fill(isSelected ? MokunTheme.sidebarSelectedFill : .clear)
         )
         .contentShape(Rectangle())
     }

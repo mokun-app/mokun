@@ -17,7 +17,7 @@ extension View {
     }
 }
 
-/// A plan step on the `row` rung: the running step in ink and the plan's accent, the others quieter by state.
+/// A plan step on the `row` rung: the running step in ink and the todo apricot, the others quieter by state.
 struct OverviewTodoRow: View {
     let text: String
     let status: String
@@ -52,7 +52,7 @@ struct OverviewTodoRow: View {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(MokunTheme.success)
                 .mokunStatus(.done)
         case "in_progress":
-            Image(systemName: "circle.dotted.circle").foregroundStyle(MokunTheme.accent)
+            Image(systemName: "circle.dotted.circle").foregroundStyle(MokunTheme.todoProgress)
                 .mokunSymbolPulse()
                 .mokunStatus(.running)
         case "cancelled":

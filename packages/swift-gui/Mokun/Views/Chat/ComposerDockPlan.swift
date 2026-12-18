@@ -19,7 +19,8 @@ struct ComposerPlanLine: View {
         let summary = ComposerPlanSummary(
             todos: todos, isGenerating: state?.generating == true, railTodoId: railGroup?.todo?.id
         )
-        let tint = summary.allDone ? MokunTheme.success : MokunTheme.accent
+        let tint = summary.allDone ? MokunTheme.success : MokunTheme.todoProgress
+        let labelTint = summary.allDone ? MokunTheme.success : MokunTheme.inkSecondary
         Button {
             withAnimation(MokunMotion.standard) { expanded.toggle() }
         } label: {
@@ -38,7 +39,7 @@ struct ComposerPlanLine: View {
                     Text(summary.progressLabel)
                         .font(MokunType.chrome(MokunType.label, weight: .semibold))
                         .monospacedDigit()
-                        .foregroundStyle(tint)
+                        .foregroundStyle(labelTint)
                         .contentTransition(.numericText())
                         .animation(MokunMotion.standard, value: summary.progressLabel)
                     if !expanded {
@@ -105,7 +106,7 @@ private struct ComposerPlanProgressBar: View {
     private func color(_ status: String) -> Color {
         switch status {
         case "completed": return MokunTheme.success
-        case "in_progress": return MokunTheme.accent
+        case "in_progress": return MokunTheme.todoProgress
         default: return MokunTheme.borderSoft
         }
     }
@@ -186,7 +187,7 @@ struct TodoItemRow: View {
         HStack(alignment: .top, spacing: 10) {
             ZStack {
                 if isInProgress {
-                    MokunPulseDot(tint: MokunTheme.accent, size: MokunIconSize.chat(fontSize, offset: -1) * 0.6, style: .breathing)
+                    MokunPulseDot(tint: MokunTheme.todoProgress, size: MokunIconSize.chat(fontSize, offset: -1) * 0.6, style: .breathing)
                         .mokunStatus(.running)
                 } else if isCompleted {
                     Image(systemName: "checkmark.circle.fill")

@@ -202,11 +202,9 @@ export function ExplorerRow({
     ? withAlpha(palette.accent, 0.22)
     : highlighted
       ? withAlpha(palette.accent, 0.3)
-      : selected
-        ? withAlpha(palette.accent, mode === "dark" ? 0.24 : 0.18)
-        : active
-          ? withAlpha(palette.accent, 0.08)
-          : undefined;
+      : selected || active
+        ? palette.rowSelectedFill
+        : undefined;
   const dir =
     showPath && entry.path.includes("/") ? entry.path.slice(0, entry.path.lastIndexOf("/")) : "";
   return (

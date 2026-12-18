@@ -159,6 +159,9 @@ enum MokunTheme {
     /// selected row is a raised card instead (`SidebarRowBackground`).
     static let sidebarSelectedFill = MokunPaletteRole.rowSelectedFill.color
     static let success = MokunPaletteRole.success.color
+    /// The plan's running step: the brand apricot in both modes (the light `accent` is a text
+    /// tone and reads rust-red on a todo mark). Marks and bars only; text beside it stays ink.
+    static let todoProgress = MokunPaletteRole.accentFill.color
     static let danger = MokunPaletteRole.danger.color
     /// Caution / degraded state (stale index, pending disk change, retries) —
     /// amber, kept apart from the orange accent.

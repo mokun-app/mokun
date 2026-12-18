@@ -88,7 +88,7 @@ export function OverviewTodoRow({
       </span>
     ) : status === "in_progress" ? (
       <PulsingGlyph>
-        <span style={{ display: "inline-flex", color: palette.accent }}>
+        <span style={{ display: "inline-flex", color: palette.accentFill }}>
           <PhosphorGlyph id="circle-dashed" size={iconSizes.control} />
         </span>
       </PulsingGlyph>

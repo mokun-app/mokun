@@ -318,7 +318,7 @@ struct TurnCollapsedExploreGroup: View {
     private func headerGlyph(_ headerSourceSteps: [TurnStepSnapshot]) -> some View {
         Group {
             if group?.todo != nil, isLiveTrailingGroup {
-                MokunPulseDot(tint: MokunTheme.accent, size: TurnActivityMetrics.iconSize * 0.6, style: .breathing)
+                MokunPulseDot(tint: MokunTheme.todoProgress, size: TurnActivityMetrics.iconSize * 0.6, style: .breathing)
             } else {
                 MokunSymbolImage(
                     name: summaryIconName(for: headerSourceSteps),

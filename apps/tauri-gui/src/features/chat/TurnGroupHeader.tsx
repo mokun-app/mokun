@@ -125,7 +125,7 @@ export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
             flexShrink: 0,
             display: "inline-flex",
             justifyContent: "center",
-            color: plan && live ? palette.accent : palette.railInk
+            color: plan && live ? palette.accentFill : palette.railInk
           }}
           aria-hidden="true"
         >
