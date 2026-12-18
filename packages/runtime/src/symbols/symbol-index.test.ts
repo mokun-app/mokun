@@ -83,13 +83,15 @@ describe("symbol index name lookup", () => {
     const { root, files } = await seedWorkspace();
     const store = getSymbolIndexStore(root);
     await store.initialize(root);
-    await reindexSymbolFile(root, files.a);
-    expect(getIndexedSymbols(root, "shared", "definition")).toHaveLength(1);
+    await store.whenScanned();
+    const definingFiles = () =>
+      getIndexedSymbols(root, "shared", "definition").map((hit) => path.basename(hit.path));
+    expect(definingFiles()).toEqual(["a.ts", "b.ts"]);
 
     // Past the index size cap indexFile yields no entry.
     await writeFile(files.a, `export function shared() {}\n// ${"x".repeat(1024 * 1024)}\n`);
     await reindexSymbolFile(root, files.a);
-    expect(getIndexedSymbols(root, "shared", "definition")).toEqual([]);
+    expect(definingFiles()).toEqual(["b.ts"]);
   });
 
   it("keeps a re-indexed file at its original position among the hits", async () => {
