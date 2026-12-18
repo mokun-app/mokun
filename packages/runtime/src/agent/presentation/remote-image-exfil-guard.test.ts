@@ -109,4 +109,66 @@ describe("neutralizeRemoteMarkdownImages — every form a client renders as an i
       "![a](./a.png) ![b][c] and [link](https://ok.example) and ![d](data:image/png;base64,AA)\n\n[c]: charts/c.png";
     expect(neutralizeRemoteMarkdownImages(text)).toBe(text);
   });
+
+  it("neutralizes Mac-shaped images and survives ~100 KB of unclosed runs", () => {
+    expect(neutralizeRemoteMarkdownImages('x ![a[b](https://e.example/p.png "t") y')).toBe(
+      "x [🖼 ab (e.example)](https://e.example/p.png) y"
+    );
+    expect(neutralizeRemoteMarkdownImages("![a](./l.png)")).toBe("![a](./l.png)");
+    const runs = "![".repeat(50_000);
+    expect(neutralizeRemoteMarkdownImages(runs)).toBe(runs);
+    const dests = "![](!".repeat(20_000);
+    expect(neutralizeRemoteMarkdownImages(dests)).toBe(dests);
+    const spaced = '![](a "'.repeat(15_000);
+    expect(neutralizeRemoteMarkdownImages(spaced)).toBe(spaced);
+    const tail = `${"![".repeat(20_000)}](https://e.example/p.png)`;
+    expect(neutralizeRemoteMarkdownImages(tail)).toContain("(e.example)");
+  });
+
+  it("stays linear on label and whitespace floods around one real image", () => {
+    const labels = "![".repeat(50_000);
+    expect(neutralizeRemoteMarkdownImages(labels)).toBe(labels);
+    const spaces = `${"![".repeat(10_000)}](http://e.example/x${" ".repeat(10_000)}z`;
+    expect(neutralizeRemoteMarkdownImages(spaces)).toBe(spaces);
+    const angles = "![](<".repeat(20_000);
+    expect(neutralizeRemoteMarkdownImages(angles)).toBe(angles);
+    const closed = `${"![](<".repeat(10_000)}>)`;
+    expect(neutralizeRemoteMarkdownImages(`${closed}![x](https://e.example/p.png)`)).toContain(
+      "(e.example)"
+    );
+  });
+
+  it("keeps nested labels, escaped brackets, angle destinations and titles", () => {
+    expect(neutralizeRemoteMarkdownImages("![a [b] c](https://e.example/p.png)")).toBe(
+      "[🖼 a b c (e.example)](https://e.example/p.png)"
+    );
+    expect(neutralizeRemoteMarkdownImages("![a \\] b](https://e.example/p.png)")).toContain(
+      "(e.example)"
+    );
+    expect(neutralizeRemoteMarkdownImages("![x](<https://e.example/a b.png> 'T')")).toContain(
+      "(e.example)"
+    );
+    expect(neutralizeRemoteMarkdownImages('![x](./a.png "t")')).toBe('![x](./a.png "t")');
+  });
+
+  it("leaves no remote image the Mac client's regex would still load", () => {
+    const macRe = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+    const cases = [
+      "![a](https://e.example/p.png)",
+      '![a](https://e.example/p.png  "t")',
+      '![a](https://e.example/p.png "t" x)',
+      "![a[b](https://e.example/p.png)",
+      "![a\n b](https://e.example/p.png)",
+      "![](https://e.example/p.png)",
+      "![a]( https://e.example/p.png)",
+      "![![a](https://e.example/1.png)](https://e.example/2.png)",
+      '![a](https://e.example/p.png "t)',
+      "![a](https://e.example/p.png)![b](https://e.example/q.png)"
+    ];
+    for (const text of cases) {
+      const out = neutralizeRemoteMarkdownImages(text);
+      const remoteLeft = [...out.matchAll(macRe)].some((m) => /^https?:/.test(m[2]!));
+      expect(remoteLeft, text).toBe(false);
+    }
+  });
 });

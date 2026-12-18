@@ -21,17 +21,55 @@
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**
- * The Mac client's own image pattern (`MarkdownParser.proseImageRegex`): it
- * accepts shapes CommonMark does not (a bare `[` in the alt, a newline in it),
- * so it runs as a second pass after the CommonMark-shaped scan.
+ * The Mac client's own image shape (`MarkdownParser.proseImageRegex`:
+ * `!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)`): it accepts shapes CommonMark does
+ * not (a bare `[` in the alt, a newline in it), so it runs as a second pass after
+ * the CommonMark-shaped scan. Hand-scanned with monotone "next delimiter" caches so
+ * a run of unclosed `![` stays linear.
  */
-const MAC_IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+function macImages(
+  segment: string,
+  replace: (match: string, alt: string, url: string) => string
+): string {
+  const nextBracket = forwardFinder(segment, (i) => segment[i] === "]");
+  const nextUrlStop = forwardFinder(segment, (i) => segment[i] === ")" || /\s/.test(segment[i]!));
+  const nextQuote = forwardFinder(segment, (i) => segment[i] === '"');
+  const skipSpace = whitespaceSkipper(segment);
+  let out = "";
+  let cursor = 0;
+  for (let at = segment.indexOf("!["); at >= 0; at = segment.indexOf("![", at + 1)) {
+    if (at < cursor) continue;
+    const close = nextBracket(at + 2);
+    if (close < 0) break;
+    if (segment[close + 1] !== "(") continue;
+    const urlStart = close + 2;
+    const urlEnd = nextUrlStop(urlStart);
+    if (urlEnd <= urlStart) continue;
+    let end = -1;
+    if (segment[urlEnd] === ")") end = urlEnd + 1;
+    else {
+      const i = skipSpace(urlEnd);
+      if (segment[i] === '"') {
+        const quote = nextQuote(i + 1);
+        if (quote >= 0 && segment[quote + 1] === ")") end = quote + 2;
+      }
+    }
+    if (end < 0) continue;
+    out +=
+      segment.slice(cursor, at) +
+      replace(
+        segment.slice(at, end),
+        segment.slice(at + 2, close),
+        segment.slice(urlStart, urlEnd)
+      );
+    cursor = end;
+    at = end - 1;
+  }
+  return out + segment.slice(cursor);
+}
 /** A reference definition, also inside blockquotes and list items. */
 const REFERENCE_DEFINITION_RE =
   /^(?:[ \t]{0,3}(?:>[ \t]?|[-*+][ \t]+|\d{1,9}[.)][ \t]+))*[ \t]{0,3}\[([^\]\n]+)\]:\s*<?([^\s>]+)>?/gm;
-/** Longest alt scanned for its closing bracket, so `![![![…` stays linear. @provenance cap */
-const MAX_LABEL_SCAN = 10_000;
-
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   colon: ":",
   sol: "/",
@@ -89,17 +127,56 @@ function linkLabel(alt: string, url: string): string {
 
 const normalizeLabel = (label: string): string => label.trim().replace(/\s+/g, " ").toLowerCase();
 
-/** Index of the `]` closing the `[` at `open`, honouring escapes and nesting; -1 when none. */
-function closingBracket(text: string, open: number): number {
-  let depth = 0;
-  const limit = Math.min(text.length, open + MAX_LABEL_SCAN);
-  for (let i = open; i < limit; i++) {
+/**
+ * For every `[` of `text` the index of its closing `]` (honouring escapes and
+ * nesting), -1 when none: one pass, so a run of unclosed `![` stays linear.
+ */
+function bracketPairs(text: string): Int32Array {
+  const pairs = new Int32Array(text.length).fill(-1);
+  const stack: number[] = [];
+  for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (ch === "\\") i++;
-    else if (ch === "[") depth++;
-    else if (ch === "]" && --depth === 0) return i;
+    else if (ch === "[") stack.push(i);
+    else if (ch === "]") {
+      const open = stack.pop();
+      if (open !== undefined) pairs[open] = i;
+    }
   }
-  return -1;
+  return pairs;
+}
+
+/**
+ * The first index at or after `from` where `test` holds, -1 when none. Queries
+ * that move forward share one scan: the last answer is reused while it lies ahead.
+ */
+function forwardFinder(text: string, test: (index: number) => boolean): (from: number) => number {
+  let asked = Infinity;
+  let found = -2;
+  return (from) => {
+    if (found !== -2 && from >= asked && (found === -1 || from <= found)) return found;
+    let i = from;
+    while (i < text.length && !test(i)) i++;
+    asked = from;
+    found = i < text.length ? i : -1;
+    return found;
+  };
+}
+
+/** The end of the white-space run that holds `from` (`from` itself when it is not white space). */
+function whitespaceSkipper(text: string): (from: number) => number {
+  let runFrom = -1;
+  let runTo = -1;
+  return (from) => {
+    if (from >= runFrom && from < runTo) return runTo;
+    let i = from;
+    while (/\s/.test(text[i] ?? "")) i++;
+    if (i > from) {
+      runFrom = from;
+      runTo = i;
+    }
+    return i;
+  };
 }
 
 interface InlineTail {
@@ -108,56 +185,64 @@ interface InlineTail {
   end: number;
 }
 
-/** `(dest "title")` starting at the `(` at `open`; null when it is not an inline destination. */
-function inlineTail(text: string, open: number): InlineTail | null {
-  let i = open + 1;
-  while (/\s/.test(text[i] ?? "")) i++;
-  const angle = text[i] === "<";
-  let raw = "";
-  if (angle) {
-    const close = text.slice(i + 1).search(/(?<!\\)>/);
-    if (close < 0) return null;
-    raw = text.slice(i + 1, i + 1 + close);
-    i += close + 2;
-  } else {
-    let depth = 0;
-    const from = i;
-    for (; i < text.length && !/\s/.test(text[i]!); i++) {
-      if (text[i] === "\\") i++;
-      else if (text[i] === "(") depth++;
-      else if (text[i] === ")" && depth-- === 0) break;
+const TITLE_RE = /(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\))/sy;
+
+/** Reads `(dest "title")` of one segment; its caches make repeated candidates cost one scan. */
+function inlineTailReader(text: string): (open: number) => InlineTail | null {
+  const skipSpace = whitespaceSkipper(text);
+  const nextAngleClose = forwardFinder(text, (i) => text[i] === ">" && text[i - 1] !== "\\");
+  const nextStop = forwardFinder(text, (i) => text[i] === ")" || /\s/.test(text[i]!));
+  return (open) => {
+    let i = skipSpace(open + 1);
+    const angle = text[i] === "<";
+    let raw = "";
+    if (angle) {
+      const close = nextAngleClose(i + 1);
+      if (close < 0) return null;
+      raw = text.slice(i + 1, close);
+      i = close + 1;
+    } else {
+      if (nextStop(i) < 0) return null;
+      let depth = 0;
+      const from = i;
+      for (; i < text.length && !/\s/.test(text[i]!); i++) {
+        if (text[i] === "\\") i++;
+        else if (text[i] === "(") depth++;
+        else if (text[i] === ")" && depth-- === 0) break;
+      }
+      raw = text.slice(from, i);
     }
-    raw = text.slice(from, i);
-  }
-  while (/\s/.test(text[i] ?? "")) i++;
-  const title = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\))/s.exec(
-    text.slice(i)
-  );
-  if (title) i += title[0].length;
-  while (/\s/.test(text[i] ?? "")) i++;
-  return text[i] === ")" ? { raw, angle, end: i + 1 } : null;
+    i = skipSpace(i);
+    TITLE_RE.lastIndex = i;
+    const title = TITLE_RE.exec(text);
+    if (title) i += title[0].length;
+    i = skipSpace(i);
+    return text[i] === ")" ? { raw, angle, end: i + 1 } : null;
+  };
 }
 
 /** Every CommonMark image form (inline, full / collapsed / shortcut reference) with a remote target becomes a link. */
 function rewriteMarkdownImages(segment: string, remoteLabels: ReadonlySet<string>): string {
+  const pairs = bracketPairs(segment);
+  const inlineTail = inlineTailReader(segment);
   let out = "";
   let cursor = 0;
   for (let at = segment.indexOf("![", 0); at >= 0; at = segment.indexOf("![", at + 1)) {
     if (at < cursor) continue;
-    const labelEnd = closingBracket(segment, at + 1);
+    const labelEnd = pairs[at + 1]!;
     if (labelEnd < 0) continue;
     const alt = segment.slice(at + 2, labelEnd);
     let replacement: string | null = null;
     let end = labelEnd + 1;
     if (segment[end] === "(") {
-      const tail = inlineTail(segment, end);
+      const tail = inlineTail(end);
       if (tail && isRemoteDestination(tail.raw)) {
         const target = tail.angle ? `<${tail.raw}>` : tail.raw;
         replacement = `[${linkLabel(alt, tail.raw)}](${target})`;
         end = tail.end;
       }
     } else {
-      const ref = segment[end] === "[" ? closingBracket(segment, end) : -1;
+      const ref = segment[end] === "[" ? pairs[end]! : -1;
       const label = ref > end ? segment.slice(end + 1, ref) : "";
       const key = normalizeLabel(label || alt);
       if (remoteLabels.has(key)) {
@@ -174,10 +259,8 @@ function rewriteMarkdownImages(segment: string, remoteLabels: ReadonlySet<string
 }
 
 function neutralizeSegment(segment: string, remoteLabels: ReadonlySet<string>): string {
-  return rewriteMarkdownImages(segment, remoteLabels).replace(
-    MAC_IMAGE_RE,
-    (match, alt: string, url: string) =>
-      isRemoteDestination(url) ? `[${linkLabel(alt, url)}](${url})` : match
+  return macImages(rewriteMarkdownImages(segment, remoteLabels), (match, alt, url) =>
+    isRemoteDestination(url) ? `[${linkLabel(alt, url)}](${url})` : match
   );
 }
 
