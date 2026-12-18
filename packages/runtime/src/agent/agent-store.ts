@@ -325,17 +325,26 @@ export class AgentStore {
   public applyNotice<K extends NoticeKind>(
     kind: K,
     args: NoticeArgsByKind[K],
-    audience?: StoreMessageAudience
+    audience?: StoreMessageAudience,
+    modelText?: string
   ): void {
     const { scalars, phrases } = splitNoticeArgs(args);
     const text = renderNoticeText(BASE_DISPLAY_LOCALE, kind, { ...scalars, ...phrases }) ?? "";
     const meta = this.nextMessageMeta();
     this.setState((prev) =>
-      applySystemMessageState(prev, meta, text, audience, undefined, {
-        kind,
-        args: scalars,
-        ...(Object.keys(phrases).length > 0 ? { phrases } : {})
-      })
+      applySystemMessageState(
+        prev,
+        meta,
+        text,
+        audience,
+        undefined,
+        {
+          kind,
+          args: scalars,
+          ...(Object.keys(phrases).length > 0 ? { phrases } : {})
+        },
+        modelText
+      )
     );
   }
 

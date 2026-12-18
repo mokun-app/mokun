@@ -45,6 +45,12 @@ export async function takeSteeredComposerInputs(
   const epoch = host.getEpoch();
   const joined: SteeredUserInput[] = [];
   for (const item of steered) {
+    if (item.notice) {
+      // The harness's own note: no prompt hook, no user bubble.
+      host.store.applyNotice(item.notice.kind, item.notice.args as never, undefined, item.text);
+      joined.push({ text: item.text });
+      continue;
+    }
     const verdict = await runPromptHook(host, item.text);
     if (host.getEpoch() !== epoch) {
       requeue(host, item);

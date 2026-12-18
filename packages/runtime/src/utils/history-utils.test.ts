@@ -405,3 +405,29 @@ describe("resolveHistoryAfterConversationTruncate (H3)", () => {
     expect(resolved).toEqual([{ role: "user", content: "hello" }]);
   });
 });
+
+describe("a harness note on a cold start", () => {
+  it("reaches the model as a user message; a plain notice stays the user's", () => {
+    const state = {
+      messages: [
+        { id: "m1", order: 1, createdAt: 1, role: "user", text: "ask sess-b to run e2e" },
+        { id: "m2", order: 2, createdAt: 2, role: "assistant", text: "asked" },
+        {
+          id: "m3",
+          order: 3,
+          createdAt: 3,
+          role: "system",
+          text: "“Release notes” sent no reply to your request: its run failed.",
+          modelText: "Session sess-b sent no reply to your request: its run failed.",
+          noticeKind: "session_request_unanswered"
+        },
+        { id: "m4", order: 4, createdAt: 4, role: "system", text: "↻ Resuming task…" }
+      ]
+    } as unknown as AgentState;
+    expect(toProviderHistoryMessages(state, 10)).toEqual([
+      { role: "user", content: "ask sess-b to run e2e" },
+      { role: "assistant", content: "asked" },
+      { role: "user", content: "Session sess-b sent no reply to your request: its run failed." }
+    ]);
+  });
+});

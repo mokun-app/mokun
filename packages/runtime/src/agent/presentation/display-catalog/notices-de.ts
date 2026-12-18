@@ -18,7 +18,8 @@ import {
   type NoticeCatalog,
   type StartFailedTitles,
   scriptBlock,
-  scriptResultParts
+  scriptResultParts,
+  sessionRequestParts
 } from "./notice-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";
 
@@ -110,6 +111,37 @@ export const NOTICES_DE: NoticeCatalog = {
   },
   agent_started: (a) =>
     withTexts(a, ["title"], ({ title }) => `Automation „${displayInline(title, 120)}“ gestartet`),
+  session_request_unanswered: (a) => {
+    const p = sessionRequestParts(a);
+    const how =
+      p &&
+      (
+        {
+          completed: "der Lauf ist beendet",
+          blocked: "der Lauf wurde blockiert",
+          failed: "der Lauf ist fehlgeschlagen",
+          cancelled: "der Lauf wurde gestoppt",
+          ended: "der Lauf ist zu Ende"
+        } as Record<string, string | undefined>
+      )[p.reason];
+    if (!p || how === undefined) return undefined;
+    const chat = `„${displayInline(p.chat, 120)}“`;
+    return `${chat} hat auf deine Anfrage nicht geantwortet: ${how}.`;
+  },
+  session_request_waiting: (a) => {
+    const p = sessionRequestParts(a);
+    const what =
+      p &&
+      (
+        { permission: "eine Freigabe-Frage", answer: "eine Rückfrage" } as Record<
+          string,
+          string | undefined
+        >
+      )[p.reason];
+    if (!p || what === undefined) return undefined;
+    const chat = `„${displayInline(p.chat, 120)}“`;
+    return `${chat} hängt an deiner Anfrage: Dort wartet ${what} auf deine Antwort.`;
+  },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
     return p && `Skript beendet (Exit-Code ${p.exitCode})\n\n${scriptBlock(p.command, p.output)}`;

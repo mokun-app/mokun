@@ -21,7 +21,8 @@ import {
   withTexts,
   type NoticeCatalog,
   scriptBlock,
-  scriptResultParts
+  scriptResultParts,
+  sessionRequestParts
 } from "./notice-catalog-types.js";
 
 const START_FAILED: { readonly [S in StartFailedSource]: (detail: string) => string } = {
@@ -103,6 +104,37 @@ export const NOTICES_EN: NoticeCatalog = {
   },
   agent_started: (a) =>
     withTexts(a, ["title"], ({ title }) => `Started automation “${displayInline(title, 120)}”`),
+  session_request_unanswered: (a) => {
+    const p = sessionRequestParts(a);
+    const how =
+      p &&
+      (
+        {
+          completed: "its run finished",
+          blocked: "its run was blocked",
+          failed: "its run failed",
+          cancelled: "its run was stopped",
+          ended: "its run ended"
+        } as Record<string, string | undefined>
+      )[p.reason];
+    if (!p || how === undefined) return undefined;
+    const chat = `“${displayInline(p.chat, 120)}”`;
+    return `${chat} sent no reply to your request: ${how}.`;
+  },
+  session_request_waiting: (a) => {
+    const p = sessionRequestParts(a);
+    const what =
+      p &&
+      (
+        { permission: "a permission ask", answer: "a question" } as Record<
+          string,
+          string | undefined
+        >
+      )[p.reason];
+    if (!p || what === undefined) return undefined;
+    const chat = `“${displayInline(p.chat, 120)}”`;
+    return `${chat} is stuck on your request: it waits for you to answer ${what}.`;
+  },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
     return p && `Script finished (exit code ${p.exitCode})\n\n${scriptBlock(p.command, p.output)}`;

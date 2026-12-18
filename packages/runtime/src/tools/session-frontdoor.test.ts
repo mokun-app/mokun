@@ -16,6 +16,7 @@ function endpoint(sessionId: string): SessionMessageEndpoint {
     controller: {
       enqueueComposerFollowUp: () => undefined,
       noteSessionMessage: () => undefined,
+      noteHarnessNotice: () => undefined,
       sendComposer: async () => undefined
     }
   };

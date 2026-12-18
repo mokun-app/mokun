@@ -8,7 +8,7 @@ import { cancelAllPermissionAsks } from "./permission-ask-queue.js";
 import { kvSlotLeaseFor } from "./kv-slot-session-guard.js";
 import { cancelAllUserInputAsks } from "./user-input-ask-queue.js";
 import { flushComposerQueue, settlePassiveQueueItems } from "./agent-controller-composer-flush.js";
-import { recordSessionNote } from "./session-message-note.js";
+import { recordHarnessNote, recordSessionNote } from "./session-message-note.js";
 import {
   cutAssistantTextInHistory,
   restoreConversationHistory,
@@ -357,7 +357,7 @@ export class AgentController {
         epoch: () => this.session.epoch,
         stopCount: () => this.stopCount,
         send: (input, options) => this.sendComposer(input, options),
-        note: (text, origin) => this.noteSessionMessage(text, origin)
+        note: (item) => this.noteQueuedItem(item)
       },
       id
     );
@@ -370,7 +370,17 @@ export class AgentController {
 
   /** Puts FYIs from other sessions that no run took into the transcript (a chat about to be released keeps nothing in its queue). */
   public settlePassiveQueue(): void {
-    settlePassiveQueueItems(this.store, (text, origin) => this.noteSessionMessage(text, origin));
+    settlePassiveQueueItems(this.store, (item) => this.noteQueuedItem(item));
+  }
+
+  private noteQueuedItem(item: ComposerQueueItem): void {
+    if (item.notice) this.noteHarnessNotice(item.notice, item.text);
+    else if (item.fromSession) this.noteSessionMessage(item.text, item.fromSession);
+  }
+
+  /** A note from the harness to an idle chat: the user reads it in their language, the model reads `text` (`session-message-note.ts`). */
+  public noteHarnessNotice(notice: NonNullable<ComposerQueueItem["notice"]>, text: string): void {
+    recordHarnessNote(this.store, this.session, notice, text);
   }
 
   public async sendComposer(input: string, options: SendComposerOptions = {}): Promise<void> {
@@ -434,7 +444,7 @@ export class AgentController {
       const composerQueue = unsteerComposerQueue(prev.composerQueue);
       return { ...prev, isPaused: false, ...(composerQueue ? { composerQueue } : {}) };
     });
-    settlePassiveQueueItems(this.store, (text, origin) => this.noteSessionMessage(text, origin));
+    settlePassiveQueueItems(this.store, (item) => this.noteQueuedItem(item));
   }
 
   /**

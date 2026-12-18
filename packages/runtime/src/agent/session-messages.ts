@@ -42,6 +42,7 @@ import type {
 } from "./agent-store-types.js";
 import type { ComposerQueueItem } from "./composer-queue.js";
 import {
+  deliverHarnessNotice,
   deliverSessionMessage,
   watchRequestRun,
   type SessionDelivery
@@ -80,6 +81,8 @@ export interface SessionMessageController {
   enqueueComposerFollowUp(item: ComposerQueueItem): void;
   /** Keeps an FYI in an idle chat's transcript and history without a run. */
   noteSessionMessage(text: string, origin: SessionMessageOrigin): void;
+  /** Keeps the harness's own note in an idle chat (a notice row, plus `text` for the model) without a run. */
+  noteHarnessNotice(notice: NonNullable<ComposerQueueItem["notice"]>, text: string): void;
   sendComposer(input: string, options?: SendComposerOptions): Promise<void>;
 }
 
@@ -350,7 +353,6 @@ export function sendSessionMessage(
       reportUnansweredRequest(host, {
         to,
         title: ownTitleOf(targetMeta, state.messages),
-        hop,
         outcome,
         repliesBefore
       });
@@ -364,7 +366,6 @@ export function sendSessionMessage(
           reportWaitingRequest(host, {
             to,
             title: ownTitleOf(targetMeta, state.messages),
-            hop,
             waitingFor
           })
       });
@@ -405,25 +406,34 @@ const OUTCOME_PHRASE: Record<RunOutcome, string> = {
   cancelled: "its run was stopped"
 };
 
-/** An FYI of the receiving session's own, put to the sender (it never wakes it). */
+const WAITING_PHRASE = {
+  permission: "a permission ask the user has not answered",
+  answer: "a question the user has not answered"
+} as const;
+
+/**
+ * The harness tells the sender how its request went: a notice the user reads in
+ * their language plus a sentence for the model — never a message that looks
+ * like it came from the receiving chat. It starts no run.
+ */
 function noteSender(
   host: SessionMessagingHost,
-  from: { to: string; title: string | undefined; hop: number },
-  body: string
+  notice: NonNullable<ComposerQueueItem["notice"]>,
+  text: string
 ): void {
   const endpoint = host.open(host.sessionId);
   if (!endpoint) return;
-  const origin: SessionMessageOrigin = {
-    sessionId: from.to,
-    ...(from.title ? { title: from.title } : {}),
-    intent: "inform",
-    hop: from.hop
-  };
   try {
-    deliverSessionMessage(endpoint, renderSessionMessage(body, origin), origin);
+    deliverHarnessNotice(endpoint, notice, text);
   } finally {
     endpoint.release?.();
   }
+}
+
+/** What the sender's notices call the receiving chat: its real title, else its id. */
+interface RequestParty {
+  to: string;
+  title: string | undefined;
 }
 
 /**
@@ -432,38 +442,33 @@ function noteSender(
  */
 function reportUnansweredRequest(
   host: SessionMessagingHost,
-  input: {
-    to: string;
-    title: string | undefined;
-    hop: number;
-    outcome: RunOutcome | undefined;
-    repliesBefore: number;
-  }
+  input: RequestParty & { outcome: RunOutcome | undefined; repliesBefore: number }
 ): void {
   const peek = host.peek(host.sessionId);
   if (peek && repliesFrom(peek.messages, input.to) > input.repliesBefore) return;
   const how = input.outcome ? OUTCOME_PHRASE[input.outcome] : "its run ended";
   noteSender(
     host,
-    input,
+    {
+      kind: "session_request_unanswered",
+      args: { chat: input.title ?? input.to, reason: input.outcome ?? "ended" }
+    },
     `Session ${input.to} sent no reply to your request: ${how}. ` +
       "Read the session to see what it did, or ask again."
   );
 }
 
-const WAITING_PHRASE = {
-  permission: "a permission ask the user has not answered",
-  answer: "a question the user has not answered"
-} as const;
-
 /** The receiver's run stopped on the user: it ends only when they answer, so the sender hears it now. */
 function reportWaitingRequest(
   host: SessionMessagingHost,
-  input: { to: string; title: string | undefined; hop: number; waitingFor: "permission" | "answer" }
+  input: RequestParty & { waitingFor: "permission" | "answer" }
 ): void {
   noteSender(
     host,
-    input,
+    {
+      kind: "session_request_waiting",
+      args: { chat: input.title ?? input.to, reason: input.waitingFor }
+    },
     `Session ${input.to} is working on your request but waits on ${WAITING_PHRASE[input.waitingFor]}. ` +
       "Nothing moves until the user answers there."
   );

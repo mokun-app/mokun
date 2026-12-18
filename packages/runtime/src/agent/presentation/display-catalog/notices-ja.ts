@@ -18,7 +18,8 @@ import {
   type NoticeCatalog,
   type StartFailedTitles,
   scriptBlock,
-  scriptResultParts
+  scriptResultParts,
+  sessionRequestParts
 } from "./notice-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";
 
@@ -113,6 +114,34 @@ export const NOTICES_JA: NoticeCatalog = {
       ["title"],
       ({ title }) => `オートメーション「${displayInline(title, 120)}」を開始しました`
     ),
+  session_request_unanswered: (a) => {
+    const p = sessionRequestParts(a);
+    const how =
+      p &&
+      (
+        {
+          completed: "実行は完了しました",
+          blocked: "実行はブロックされました",
+          failed: "実行は失敗しました",
+          cancelled: "実行は停止されました",
+          ended: "実行は終了しました"
+        } as Record<string, string | undefined>
+      )[p.reason];
+    if (!p || how === undefined) return undefined;
+    const chat = `「${displayInline(p.chat, 120)}」`;
+    return `${chat}はリクエストに返信しませんでした：${how}。`;
+  },
+  session_request_waiting: (a) => {
+    const p = sessionRequestParts(a);
+    const what =
+      p &&
+      ({ permission: "許可の確認", answer: "質問" } as Record<string, string | undefined>)[
+        p.reason
+      ];
+    if (!p || what === undefined) return undefined;
+    const chat = `「${displayInline(p.chat, 120)}」`;
+    return `${chat}はリクエストで止まっています：${what}への回答を待っています。`;
+  },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
     return (

@@ -7,6 +7,7 @@
  */
 import type { AgentStore } from "./agent-store.js";
 import type { SessionMessageOrigin } from "./agent-store-types.js";
+import type { ComposerQueueItem } from "./composer-queue.js";
 import type { ControllerSessionState } from "./agent-controller-session-state.js";
 import { noteUntrustedProse } from "./provenance/semantic-provenance.js";
 
@@ -23,4 +24,22 @@ export function recordSessionNote(
   }
   const ledger = session.existingLedger(store.getState().sessionId);
   if (ledger) noteUntrustedProse(ledger, text);
+}
+
+/**
+ * The harness's own note to an idle chat (a request it sent ended without a
+ * reply): a notice row the user reads in their language, and `text` appended to
+ * the model's history as a user-role message — never a message from a peer.
+ */
+export function recordHarnessNote(
+  store: AgentStore,
+  session: ControllerSessionState,
+  notice: NonNullable<ComposerQueueItem["notice"]>,
+  text: string
+): void {
+  store.applyNotice(notice.kind, notice.args as never, undefined, text);
+  const orchestrators = new Set([session.sessionOrchestrator, session.currentOrchestrator]);
+  for (const orchestrator of orchestrators) {
+    orchestrator?.appendHistoryMessage({ role: "user", content: text });
+  }
 }

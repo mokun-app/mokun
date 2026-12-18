@@ -374,7 +374,8 @@ export function applySystemMessageState(
   text: string,
   audience?: StoreMessageAudience,
   subAgentRun?: SubAgentRunPresentation,
-  notice?: { kind: NoticeKind; args: NoticeArgs; phrases?: NoticePhraseArgs }
+  notice?: { kind: NoticeKind; args: NoticeArgs; phrases?: NoticePhraseArgs },
+  modelText?: string
 ): AgentState {
   return {
     ...prev,
@@ -388,7 +389,8 @@ export function applySystemMessageState(
         ...(subAgentRun ? { subAgentRun } : {}),
         ...(notice ? { noticeKind: notice.kind } : {}),
         ...(notice && Object.keys(notice.args).length > 0 ? { noticeArgs: notice.args } : {}),
-        ...(notice?.phrases ? { noticePhrases: notice.phrases } : {})
+        ...(notice?.phrases ? { noticePhrases: notice.phrases } : {}),
+        ...(modelText !== undefined && modelText !== text ? { modelText } : {})
       }
     ])
   };

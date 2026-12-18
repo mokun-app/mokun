@@ -18,7 +18,8 @@ import {
   type NoticeCatalog,
   type StartFailedTitles,
   scriptBlock,
-  scriptResultParts
+  scriptResultParts,
+  sessionRequestParts
 } from "./notice-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";
 
@@ -95,6 +96,34 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
   },
   agent_started: (a) =>
     withTexts(a, ["title"], ({ title }) => `已启动自动化“${displayInline(title, 120)}”`),
+  session_request_unanswered: (a) => {
+    const p = sessionRequestParts(a);
+    const how =
+      p &&
+      (
+        {
+          completed: "它的运行已结束",
+          blocked: "它的运行被阻止",
+          failed: "它的运行失败了",
+          cancelled: "它的运行已被停止",
+          ended: "它的运行已结束"
+        } as Record<string, string | undefined>
+      )[p.reason];
+    if (!p || how === undefined) return undefined;
+    const chat = `“${displayInline(p.chat, 120)}”`;
+    return `${chat}没有回复你的请求：${how}。`;
+  },
+  session_request_waiting: (a) => {
+    const p = sessionRequestParts(a);
+    const what =
+      p &&
+      ({ permission: "一个权限请求", answer: "一个问题" } as Record<string, string | undefined>)[
+        p.reason
+      ];
+    if (!p || what === undefined) return undefined;
+    const chat = `“${displayInline(p.chat, 120)}”`;
+    return `${chat}卡在你的请求上：它在等你回答${what}。`;
+  },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
     return p && `脚本已结束（退出码 ${p.exitCode}）\n\n${scriptBlock(p.command, p.output)}`;

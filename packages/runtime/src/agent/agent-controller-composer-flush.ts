@@ -8,8 +8,8 @@ import type { AgentStore } from "./agent-store.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import type { ComposerItemTracker } from "./composer-item-tracker.js";
 import type { SendComposerOptions } from "./send-composer.js";
-import type { SessionMessageOrigin } from "./agent-store-types.js";
 import {
+  type ComposerQueueItem,
   isPassiveQueueItem,
   nextComposerQueueFlushItem,
   queuedItemSendOptions,
@@ -28,8 +28,8 @@ export interface ComposerFlushHost {
   /** How many times the user pressed Stop. */
   stopCount: () => number;
   send: (input: string, options: SendComposerOptions) => Promise<void>;
-  /** Puts an FYI into the transcript of the idle chat (`session-message-note.ts`). */
-  note: (text: string, origin: SessionMessageOrigin) => void;
+  /** Puts a passive item (an FYI, a harness note) into the transcript of the idle chat (`session-message-note.ts`). */
+  note: (item: ComposerQueueItem) => void;
 }
 
 /**
@@ -47,7 +47,7 @@ export function settlePassiveQueueItems(store: AgentStore, note: ComposerFlushHo
     ...prev,
     composerQueue: (prev.composerQueue ?? []).filter((item) => !ids.has(item.id))
   }));
-  for (const item of passive) if (item.fromSession) note(item.text, item.fromSession);
+  for (const item of passive) note(item);
 }
 
 /**

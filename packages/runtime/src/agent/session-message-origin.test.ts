@@ -27,6 +27,24 @@ describe("decodeSessionMessageEnvelope", () => {
     expect(decodeSessionMessageEnvelope(text)?.origin.title).toBeUndefined();
   });
 
+  it.each(["inform", "request", "reply"] as const)(
+    "decodes the %s footer (and the hop-limit variant) to the bare body",
+    (intent) => {
+      for (const hop of [1, 6]) {
+        const text = renderSessionMessage("Keep your hands off src/scene.js", {
+          sessionId: "sess-d4",
+          title: "Scene work",
+          intent,
+          hop
+        });
+        expect(decodeSessionMessageEnvelope(text)).toMatchObject({
+          origin: { sessionId: "sess-d4", title: "Scene work" },
+          body: "Keep your hands off src/scene.js"
+        });
+      }
+    }
+  );
+
   it("ignores text that is not an envelope", () => {
     expect(decodeSessionMessageEnvelope("Hello there")).toBeUndefined();
   });

@@ -123,7 +123,8 @@ export function storedAttachmentToolPath(storedPath: string): string | undefined
 
 /** A stored row the model sees on a cold start (same rule as `toProviderHistoryMessages`). */
 export function isModelVisibleStoreMessage(m: StoreMessage): boolean {
-  if (m.role === "system") return false;
+  // A system row is the user's notice; only one that carries a model-facing sentence reaches the model.
+  if (m.role === "system") return (m.modelText ?? "").trim().length > 0;
   if (m.role === "user") return m.text.trim().length > 0;
   if (m.role === "assistant") {
     return m.text.trim().length > 0 || (m.toolCalls && m.toolCalls.length > 0) === true;
@@ -306,6 +307,7 @@ function projectToProviderMessages(trimmed: StoreMessage[]): ProviderMessage[] {
           tool_call_id: m.toolCallId
         };
       }
+      if (m.role === "system" && m.modelText) return { role: "user", content: m.modelText };
       return null;
     })
     .filter((m: ProviderMessage | null): m is ProviderMessage => m !== null);

@@ -15,6 +15,7 @@
 import type { ComposerCommandHint } from "./commands.js";
 import type { SendComposerOptions } from "./send-composer.js";
 import type { SessionMessageOrigin } from "./agent-store-types.js";
+import type { NoticeArgs, NoticeKind } from "./notice-types.js";
 import type { SubmitUntrustedInput } from "./provenance/untrusted-content-ledger.js";
 
 export interface ComposerQueueItem {
@@ -39,6 +40,8 @@ export interface ComposerQueueItem {
   steerBlockedReason?: string;
   /** Sent by another conversation (`send_session_message`), not typed by the user. */
   fromSession?: SessionMessageOrigin;
+  /** A harness note for the user (`text` is its model-facing sentence): never starts a run, shown by its kind in the user's language. */
+  notice?: { kind: NoticeKind; args: NoticeArgs };
   /** Outside content the starter declared (an agent run); such an item is never steered into a running turn. */
   untrustedInput?: SubmitUntrustedInput;
 }
@@ -137,6 +140,7 @@ export function normalizeComposerQueueItem(raw: {
   id?: string;
   steer?: boolean;
   fromSession?: SessionMessageOrigin;
+  notice?: ComposerQueueItem["notice"];
   untrustedInput?: SubmitUntrustedInput;
 }): ComposerQueueItem | null {
   // Another conversation's message is plain text: it pins no goal, invokes no
@@ -149,7 +153,7 @@ export function normalizeComposerQueueItem(raw: {
     goal: _goal,
     ...plain
   } = raw;
-  const input: typeof raw = raw.fromSession ? plain : raw;
+  const input: typeof raw = raw.fromSession || raw.notice ? plain : raw;
   const text = input.text.trim();
   const imageAttachmentIds = compactIds(input.imageAttachmentIds);
   const documentAttachmentIds = compactIds(input.documentAttachmentIds);
@@ -167,6 +171,7 @@ export function normalizeComposerQueueItem(raw: {
     ...(input.goal ? { goal: true } : {}),
     ...(input.steer ? { steer: true } : {}),
     ...(input.fromSession ? { fromSession: input.fromSession } : {}),
+    ...(input.notice ? { notice: input.notice } : {}),
     ...(input.untrustedInput ? { untrustedInput: input.untrustedInput } : {}),
     queuedAt: now,
     steerable:
@@ -295,8 +300,10 @@ export function nextComposerQueueFlushItem(
  * waits steered for the next boundary of a run that is going on, and a run that
  * ends first settles it into the transcript (`flushComposerQueue`).
  */
-export function isPassiveQueueItem(item: Pick<ComposerQueueItem, "fromSession">): boolean {
-  return item.fromSession?.intent === "inform";
+export function isPassiveQueueItem(
+  item: Pick<ComposerQueueItem, "fromSession" | "notice">
+): boolean {
+  return item.notice !== undefined || item.fromSession?.intent === "inform";
 }
 
 /** Whether the running agent has a steered item waiting at its next boundary. */

@@ -21,7 +21,8 @@ import {
   type NoticeCatalog,
   type StartFailedTitles,
   scriptBlock,
-  scriptResultParts
+  scriptResultParts,
+  sessionRequestParts
 } from "./notice-catalog-types.js";
 import { renderStepPhrase } from "./step-phrases.js";
 
@@ -122,6 +123,37 @@ export const NOTICES_FR: NoticeCatalog = {
       ["title"],
       ({ title }) => `Automatisation «\u202f${displayInline(title, 120)}\u202f» démarrée`
     ),
+  session_request_unanswered: (a) => {
+    const p = sessionRequestParts(a);
+    const how =
+      p &&
+      (
+        {
+          completed: "son exécution est terminée",
+          blocked: "son exécution a été bloquée",
+          failed: "son exécution a échoué",
+          cancelled: "son exécution a été arrêtée",
+          ended: "son exécution s’est terminée"
+        } as Record<string, string | undefined>
+      )[p.reason];
+    if (!p || how === undefined) return undefined;
+    const chat = `«\u202f${displayInline(p.chat, 120)}\u202f»`;
+    return `${chat} n’a pas répondu à votre demande\u202f: ${how}.`;
+  },
+  session_request_waiting: (a) => {
+    const p = sessionRequestParts(a);
+    const what =
+      p &&
+      (
+        { permission: "une demande d’autorisation", answer: "une question" } as Record<
+          string,
+          string | undefined
+        >
+      )[p.reason];
+    if (!p || what === undefined) return undefined;
+    const chat = `«\u202f${displayInline(p.chat, 120)}\u202f»`;
+    return `${chat} est bloquée sur votre demande\u202f: elle attend que vous répondiez à ${what}.`;
+  },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
     return (

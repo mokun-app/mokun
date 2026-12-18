@@ -69,6 +69,14 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
     { title: "Morning overview", sessionId: "s-1" },
     "Started automation “Morning overview”"
   ],
+  session_request_unanswered: [
+    { chat: "Release notes", reason: "cancelled" },
+    "“Release notes” sent no reply to your request: its run was stopped."
+  ],
+  session_request_waiting: [
+    { chat: "Release notes", reason: "permission" },
+    "“Release notes” is stuck on your request: it waits for you to answer a permission ask."
+  ],
   agent_script_result: [
     { command: "echo hi", exitCode: 0, output: "hi" },
     "Script finished (exit code 0)\n\n```\n$ echo hi\nhi\n```"
@@ -285,5 +293,26 @@ describe("notice localizer on the wire", () => {
   it("is registered for every connection's state", () => {
     const [localized] = localizeWireMessages([live], "zh-Hans");
     expect(localized).toMatchObject({ text: "命令 /deploy 已不可用。" });
+  });
+});
+
+describe("session request notices", () => {
+  it("render in every catalog language, naming the chat", () => {
+    for (const locale of DISPLAY_LOCALES) {
+      for (const reason of ["completed", "blocked", "failed", "cancelled", "ended"]) {
+        const text = renderNoticeText(locale, "session_request_unanswered", {
+          chat: "Release notes",
+          reason
+        });
+        expect(text, `${locale} ${reason}`).toContain("Release notes");
+      }
+      for (const reason of ["permission", "answer"]) {
+        const text = renderNoticeText(locale, "session_request_waiting", {
+          chat: "Release notes",
+          reason
+        });
+        expect(text, `${locale} ${reason}`).toContain("Release notes");
+      }
+    }
   });
 });

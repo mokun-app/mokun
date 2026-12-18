@@ -40,6 +40,8 @@ function chat(sessionId: string, state: Partial<AgentState> = {}): FakeChat {
     store,
     controller: {
       noteSessionMessage: (text, origin) => store.applySteeredUserMessage(text, undefined, origin),
+      noteHarnessNotice: (notice, text) =>
+        store.applyNotice(notice.kind, notice.args as never, undefined, text),
       enqueueComposerFollowUp: (item: ComposerQueueItem) =>
         store.setState((prev) => ({
           ...prev,
@@ -565,8 +567,31 @@ describe("session messages", () => {
       const { a, b } = startedRequest();
       finishRun(b, "cancelled");
       const note = a.store.getState().messages.at(-1);
-      expect(note?.fromSession).toMatchObject({ sessionId: "sess-b", intent: "inform" });
-      expect(note?.text).toContain("sent no reply to your request: its run was stopped");
+      // The harness's note, not a message from the receiving chat.
+      expect(note).toMatchObject({
+        role: "system",
+        noticeKind: "session_request_unanswered",
+        noticeArgs: { chat: "sess-b", reason: "cancelled" }
+      });
+      expect(note?.fromSession).toBeUndefined();
+      expect(note?.modelText).toContain("sent no reply to your request: its run was stopped");
+    });
+
+    it("still tells the sender after the waiting note (the note is no reply)", () => {
+      const { a, b } = startedRequest();
+      b.store.setState((prev) => ({
+        ...prev,
+        pendingPermission: { toolName: "shell_exec" } as unknown as typeof prev.pendingPermission
+      }));
+      b.store.setState((prev) => ({ ...prev, isLoading: true }));
+      b.store.setState((prev) => ({ ...prev, pendingPermission: undefined }));
+      finishRun(b, "cancelled");
+      expect(
+        a.store
+          .getState()
+          .messages.filter((m) => m.noticeKind)
+          .map((m) => m.noticeKind)
+      ).toEqual(["session_request_waiting", "session_request_unanswered"]);
     });
 
     it("stays silent when the receiver answered", () => {
@@ -582,7 +607,7 @@ describe("session messages", () => {
       finishRun(b, "failed");
       b.store.setState((prev) => ({ ...prev, generating: true }));
       finishRun(b, "completed");
-      expect(a.store.getState().messages.filter((m) => m.fromSession)).toHaveLength(1);
+      expect(a.store.getState().messages.filter((m) => m.noticeKind)).toHaveLength(1);
     });
 
     it("waits for a steered request to leave the queue, and reports a stop at once", () => {
@@ -594,13 +619,13 @@ describe("session messages", () => {
       expect(a.store.getState().messages).toHaveLength(0);
       b.store.setState((prev) => ({ ...prev, generating: true, composerQueue: [] }));
       b.store.setState((prev) => ({ ...prev, generating: false, lastRunOutcome: "completed" }));
-      expect(a.store.getState().messages.at(-1)?.text).toContain("sent no reply");
+      expect(a.store.getState().messages.at(-1)?.modelText).toContain("sent no reply");
 
       const c = chat("sess-c", { generating: true });
       const d = chat("sess-d");
       sendSessionMessage(host(d, [c]), { to: "sess-c", message: "Run e2e", intent: "request" });
       c.store.setState((prev) => ({ ...prev, generating: false, lastRunOutcome: "cancelled" }));
-      expect(d.store.getState().messages.at(-1)?.text).toContain("its run was stopped");
+      expect(d.store.getState().messages.at(-1)?.modelText).toContain("its run was stopped");
     });
 
     it("tells the sender when the receiver's run stops on the user, once", () => {
@@ -612,9 +637,10 @@ describe("session messages", () => {
         pendingPermission: { toolName: "shell_exec" } as unknown as typeof prev.pendingPermission
       }));
       b.store.setState((prev) => ({ ...prev, isLoading: true }));
-      const notes = a.store.getState().messages.filter((m) => m.fromSession);
+      const notes = a.store.getState().messages.filter((m) => m.noticeKind);
       expect(notes).toHaveLength(1);
-      expect(notes[0]?.text).toContain("waits on a permission ask the user has not answered");
+      expect(notes[0]?.noticeKind).toBe("session_request_waiting");
+      expect(notes[0]?.modelText).toContain("waits on a permission ask the user has not answered");
     });
 
     it("an FYI is never watched", () => {

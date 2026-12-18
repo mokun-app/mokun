@@ -84,6 +84,10 @@ export type NoticeArgsByKind = {
   session_restored: { session: string; messages: number };
   /** `@name` / "Run now" started an agent run in its own chat; shown in the chat it was started from. */
   agent_started: { title: string; sessionId: string };
+  /** A request this chat sent to another chat ended without a reply; `reason` is a `RunOutcome` or `ended`. */
+  session_request_unanswered: { chat: string; reason: string };
+  /** The chat that took this chat's request waits on the user; `reason` is `permission` or `answer`. */
+  session_request_waiting: { chat: string; reason: string };
   /** The result of a script run (`mode: script`): the command, its exit code and the output tail. */
   agent_script_result: { command: string; exitCode: number; output: string };
   checkpoint_restored: {

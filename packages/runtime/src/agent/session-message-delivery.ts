@@ -11,7 +11,11 @@
  */
 import type { AgentStore } from "./agent-store.js";
 import type { RunOutcome, SessionMessageOrigin } from "./agent-store-types.js";
-import { normalizeComposerQueueItem, resolveComposerSendDisposition } from "./composer-queue.js";
+import {
+  normalizeComposerQueueItem,
+  resolveComposerSendDisposition,
+  type ComposerQueueItem
+} from "./composer-queue.js";
 import type { SessionMessageEndpoint } from "./session-messages.js";
 
 /** `steered`: a running chat reads it at its next step; `noted`: kept in an idle chat; `started`: an idle chat runs with it. */
@@ -45,6 +49,23 @@ export function deliverSessionMessage(
     }
   );
   return { delivery: "started", sent };
+}
+
+/**
+ * The harness's note to a chat (`recordHarnessNote`): a running chat takes it at
+ * its next boundary, an idle one keeps it at once. It starts no run.
+ */
+export function deliverHarnessNotice(
+  target: SessionMessageEndpoint,
+  notice: NonNullable<ComposerQueueItem["notice"]>,
+  text: string
+): void {
+  if (resolveComposerSendDisposition(target.store.getState().generating) === "enqueue") {
+    const item = normalizeComposerQueueItem({ text, steer: true, notice });
+    if (item) target.controller.enqueueComposerFollowUp(item);
+    return;
+  }
+  target.controller.noteHarnessNotice(notice, text);
 }
 
 /**

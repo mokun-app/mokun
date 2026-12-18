@@ -28,6 +28,15 @@ export type NoticeRenderer = (args: NoticeRenderArgs) => string | undefined;
 
 export type NoticeCatalog = { readonly [K in NoticeKind]: NoticeRenderer };
 
+/** The chat and reason of a `session_request_*` notice, or undefined. */
+export function sessionRequestParts(
+  args: NoticeRenderArgs
+): { chat: string; reason: string } | undefined {
+  const chat = textArg(args, "chat");
+  const reason = textArg(args, "reason");
+  return chat === undefined || reason === undefined ? undefined : { chat, reason };
+}
+
 /** The parts of an `agent_script_result` notice, or undefined. */
 export function scriptResultParts(
   args: NoticeRenderArgs
