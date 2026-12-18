@@ -48,7 +48,8 @@ const SENSITIVE_PATHS = new Set([
 
 /**
  * Validate that a resolved file path stays within the project root.
- * Prevents path traversal attacks (e.g. node.filePath = "../../etc/passwd").
+ * Prevents path traversal attacks (e.g. node.filePath = "../../etc/passwd") and
+ * symlinks that lead out of the project.
  *
  * @param projectRoot - The project root directory
  * @param filePath - The relative file path to validate
@@ -60,6 +61,15 @@ export function validatePathWithinRoot(projectRoot: string, filePath: string): s
 
   if (!resolved.startsWith(normalizedRoot + path.sep) && resolved !== normalizedRoot) {
     return null;
+  }
+  // A link inside the project that points outside it is outside too: its target is what a
+  // read would return. A path that does not exist yet has no link to follow.
+  try {
+    const real = fs.realpathSync(resolved);
+    const realRoot = fs.realpathSync(normalizedRoot);
+    if (real !== realRoot && !real.startsWith(realRoot + path.sep)) return null;
+  } catch {
+    // Missing or unreadable: the logical check above is all there is to judge.
   }
   return resolved;
 }
