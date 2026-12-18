@@ -14,13 +14,16 @@ import {
   segmentSentences,
   segmentWords
 } from "../../utils/text-segmentation.js";
+import { removeSpans } from "../../utils/text-utils.js";
 import { NOTICE_HEAD_TRAITS } from "./control-notice-heads.js";
 import { controlInjectionBodies, textContainsControlCanary } from "./control-injection.js";
 
-const SYSTEM_REMINDER_BLOCK_RE = /<system-reminder>\s*[\s\S]*?<\/system-reminder>/gi;
+const SYSTEM_REMINDER_OPEN_RE = /<system-reminder>/gi;
+const SYSTEM_REMINDER_CLOSE_RE = /<\/system-reminder>/gi;
 
-/** Structured repair-packet JSON dump — strip as a block, not by paraphrase. */
-const REPAIR_PACKET_BLOCK_RE = /\[REPAIR PACKET[^\]]*\]\s*\{[\s\S]*?\}(?=\s*(?:\n\s*\[|$))/gi;
+/** Structured repair-packet JSON dump — strip as a block, not by paraphrase. The header is short; the bound keeps an unclosed run linear. */
+const REPAIR_PACKET_OPEN_RE = /\[REPAIR PACKET[^\]]{0,512}\]\s*\{/gi;
+const REPAIR_PACKET_CLOSE_RE = /\}(?=\s*(?:\n\s*\[|$))/gi;
 
 const CONTROL_CANARY_LINE_RE =
   /(?:<!--\s*mokun-cx:[a-z0-9-]+\s*-->|mokun-cx:[a-z0-9-]+|\bcx-[a-f0-9]{16}\b)/gi;
@@ -69,11 +72,17 @@ function stripStructural(text: string): { text: string; chars: number } {
     chars += match.length;
     return "";
   };
+  const dropSpans = (prose: string, open: RegExp, close: RegExp): string => {
+    const kept = removeSpans(prose, open, close);
+    chars += prose.length - kept.length;
+    return kept;
+  };
   const stripped = mapOutsideCode(text, CODE_RE, (prose) =>
-    prose
-      .replace(SYSTEM_REMINDER_BLOCK_RE, drop)
-      .replace(REPAIR_PACKET_BLOCK_RE, drop)
-      .replace(CONTROL_CANARY_LINE_RE, drop)
+    dropSpans(
+      dropSpans(prose, SYSTEM_REMINDER_OPEN_RE, SYSTEM_REMINDER_CLOSE_RE),
+      REPAIR_PACKET_OPEN_RE,
+      REPAIR_PACKET_CLOSE_RE
+    ).replace(CONTROL_CANARY_LINE_RE, drop)
   );
   return { text: normalizeUncontrolledProse(stripped), chars };
 }

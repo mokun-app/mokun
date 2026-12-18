@@ -288,4 +288,15 @@ describe("steering-echo-policy (control-audience backstop)", () => {
       expect(echo.tokenOverlap).toBe(1);
     });
   });
+
+  it("strips closed blocks and survives ~100 KB of unclosed openers", () => {
+    expect(stripHarnessControlProse("a <system-reminder> x </system-reminder> b")).toBe("a  b");
+    const packet = '[REPAIR PACKET id] {"a":1}';
+    expect(stripHarnessControlProse(`keep\n${packet}`)).toBe("keep");
+    const reminders = "<system-reminder>\t".repeat(6000);
+    expect(stripHarnessControlProse(reminders)).toBe(reminders.trim());
+    const packets = "[REPAIR PACKET x] { ".repeat(5000);
+    expect(stripHarnessControlProse(packets)).toBe(packets.trim());
+    expect(stripHarnessControlProse("[REPAIR PACKET ".repeat(7000)).length).toBeGreaterThan(0);
+  });
 });
