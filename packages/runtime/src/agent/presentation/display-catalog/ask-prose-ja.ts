@@ -41,7 +41,11 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.permission.publish_git_pr":
     "`{tool}` がホスティングサービスでプルリクエスト「{title}」を作成しようとしています。このコンピュータの外に公開されるため、確認が必要です。",
   "ask.permission.publish_mcp_write":
-    "`{tool}` が読み取り専用ではない連携を使おうとしています。この連携を通じて、送信、投稿、変更が行われる可能性があります。確認が必要です。",
+    "コネクタはこのツールの動作を示していません。送信、投稿、変更が行われる可能性があります。承認が必要です。",
+  "ask.permission.publish_mcp_open_world":
+    "コネクタによると、このツールはこのコンピュータの外で動作し、そこで送信、投稿、変更を行うことがあります。承認が必要です。",
+  "ask.permission.publish_mcp_destructive":
+    "コネクタによると、このツールはデータを削除または上書きできます。毎回承認が必要です。",
   "ask.permission.consent_config_write":
     "`{tool}` が `{path}` を変更しようとしています。このファイルは、Mokun が環境全体を使って実行するコマンドを設定します。承認するとファイルが書き込まれます。フックは Mokun のプロジェクトフック設定で承認するまで無効のままです。",
   "ask.permission.browser_control_grant":
@@ -331,5 +335,10 @@ export const ASK_PROSE_JA: AskProseTable = {
     "{label} でのクリック、文字入力、スクリプトを常に許可します。「設定 › 許可するコマンド › 権限ルール」で削除できます。",
   "ask.card.help_prefix": "常に許可：{commands}",
   "ask.card.help_mcp_tool": "この MCP ツールを常に許可",
-  "ask.card.help_mode": "このチャットを「編集を許可」に切り替えます"
+  "ask.card.help_mode": "このチャットを「編集を許可」に切り替えます",
+  "ask.field.yes": "はい",
+  "ask.field.no": "いいえ",
+  "ask.field.hidden": "非表示",
+  "ask.field.item": "{label} {n}",
+  "ask.field.more": (a) => `ほか ${a.count} 項目`
 };

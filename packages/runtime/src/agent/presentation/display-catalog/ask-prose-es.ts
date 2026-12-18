@@ -41,7 +41,11 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.permission.publish_git_pr":
     "`{tool}` quiere abrir una pull request «{title}» en el servicio de alojamiento. Esto publica fuera de este equipo y necesita tu confirmación.",
   "ask.permission.publish_mcp_write":
-    "`{tool}` quiere usar una integración que no es de solo lectura: con ella se puede enviar, publicar o cambiar cosas. Necesita tu confirmación.",
+    "El conector no dice qué hace esta herramienta: puede enviar, publicar o cambiar algo. Necesita tu aprobación.",
+  "ask.permission.publish_mcp_open_world":
+    "Según su conector, esta herramienta actúa más allá de este equipo: puede enviar, publicar o cambiar algo allí. Necesita tu aprobación.",
+  "ask.permission.publish_mcp_destructive":
+    "Según su conector, esta herramienta puede eliminar o sobrescribir datos. Necesita tu aprobación cada vez.",
   "ask.permission.consent_config_write":
     "`{tool}` quiere cambiar `{path}`, que configura comandos que Mokun ejecuta con todo tu entorno. Si lo apruebas, el archivo se escribe; sus hooks siguen desactivados hasta que los apruebes en los ajustes de hooks del proyecto de Mokun.",
   "ask.permission.browser_control_grant":
@@ -338,5 +342,10 @@ export const ASK_PROSE_ES: AskProseTable = {
     "Permitir siempre clics, escritura y scripts en {label}. Puedes quitarlo en Ajustes › Shell › Reglas de permisos.",
   "ask.card.help_prefix": "Permitir siempre: {commands}",
   "ask.card.help_mcp_tool": "Permitir siempre esta herramienta MCP",
-  "ask.card.help_mode": "Cambia este chat a Aceptar ediciones"
+  "ask.card.help_mode": "Cambia este chat a Aceptar ediciones",
+  "ask.field.yes": "Sí",
+  "ask.field.no": "No",
+  "ask.field.hidden": "Oculto",
+  "ask.field.item": "{label} {n}",
+  "ask.field.more": (a) => (a.count === 1 ? "1 campo más" : `${a.count} campos más`)
 };

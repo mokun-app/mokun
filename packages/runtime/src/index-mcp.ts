@@ -44,9 +44,13 @@ export { isModelVisibleMcpTool, isAppCallableMcpTool } from "./mcp/mcp-app-meta.
 export {
   createMcpToolOwnership,
   type McpOwnedTool,
-  type McpToolOwnership
+  type McpToolOwnership,
+  type McpToolFacts
 } from "./mcp/mcp-tool-ownership.js";
 export { McpServerHealth, isMcpInfrastructureError } from "./mcp/mcp-server-health.js";
+export { mcpToolSentenceStore } from "./agent/presentation/mcp-tool-sentence-store.js";
+export { mcpToolSentenceKey } from "./agent/presentation/mcp-tool-sentences.js";
+export { runMcpToolSentencePass, toolsWantingSentences } from "./agent/mcp-tool-sentence-pass.js";
 export {
   formatMcpToolResult,
   formatMcpSdkCallResult,

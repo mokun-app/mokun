@@ -5,14 +5,37 @@ import { lookupMcpToolRisk } from "../tools/mcp-tool-policy.js";
 import { DEFAULT_TOOL_RISK_MAP } from "./orchestrator/tool-risk-map.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
+import type { McpToolFacts } from "../mcp/mcp-tool-ownership.js";
+import {
+  createSessionShellGrants,
+  type SessionShellGrants
+} from "../permissions/session-shell-grants.js";
+import { parseSessionMcpRule } from "../permissions/session-shell-rules.js";
+import type { UntrustedFlowCheck } from "./provenance/data-flow-ask.js";
+import { textPhrase } from "./presentation/display-catalog/render-phrase.js";
 
 const READ_ONLY_TOOL = "mcp_pantry_list_jars";
 const WRITE_TOOL = "mcp_pantry_post_note";
 
+const UNDECLARED: McpToolFacts = {
+  serverId: "pantry",
+  readOnly: false,
+  destructive: false,
+  openWorld: undefined,
+  title: undefined,
+  description: "",
+  inputSchema: undefined
+};
+
 function middlewareFor(
   mode: ApprovalMode,
   ask: PermissionController["ask"],
-  allowedMcpTools: string[] = []
+  allowedMcpTools: string[] = [],
+  extra: {
+    facts?: Record<string, Partial<McpToolFacts>>;
+    untrustedFlow?: UntrustedFlowCheck;
+    grants?: SessionShellGrants;
+  } = {}
 ) {
   const middleware = createPermissionMiddleware(
     new PermissionPolicyEngine([]),
@@ -29,8 +52,18 @@ function middlewareFor(
       shellAutoApprove: true,
       allowedCommands: [],
       approvalMode: mode,
-      isMcpToolReadOnly: (name: string) => name === READ_ONLY_TOOL
-    })
+      isMcpToolReadOnly: (name: string) => name === READ_ONLY_TOOL,
+      mcpToolFacts: (name: string) => {
+        const declared = extra.facts?.[name];
+        return declared && { ...UNDECLARED, ...declared };
+      }
+    }),
+    undefined,
+    undefined,
+    extra.untrustedFlow,
+    undefined,
+    undefined,
+    extra.grants
   )!;
   return (run: (call: ProviderToolCall) => Promise<string>) => middleware(run)!;
 }
@@ -78,7 +111,7 @@ describe("a call that publishes beyond this machine asks in every approval mode"
       await middlewareFor(mode, ask)(async () => "ran")(call(WRITE_TOOL, { text: "hi" }));
 
       expect(ask).toHaveBeenCalledTimes(1);
-      expect(ask.mock.calls[0]![1]).toContain("not read-only");
+      expect(ask.mock.calls[0]![1]).toContain("does not say what this tool does");
       expect(ask.mock.calls[0]![3]?.forceDialog).toBe(true);
     });
   }
@@ -126,5 +159,103 @@ describe("a call that publishes beyond this machine asks in every approval mode"
 
     expect(ask).not.toHaveBeenCalled();
     expect(run).not.toHaveBeenCalled();
+  });
+});
+
+describe("an MCP call's question follows what its server declared", () => {
+  const askOnce = () => vi.fn<PermissionController["ask"]>(async () => true);
+
+  it("offers a tool the server says nothing about for the rest of the chat", async () => {
+    const ask = askOnce();
+    await middlewareFor("full-auto", ask)(async () => "ran")(call(WRITE_TOOL, { text: "hi" }));
+
+    const prompt = ask.mock.calls[0]![3]!.prompt;
+    expect(ask.mock.calls[0]![3]?.forceDialog).toBe(true);
+    expect(parseSessionMcpRule(prompt.rememberRule!.rule)).toBe(WRITE_TOOL);
+    expect(prompt.rememberRule!.label).toBe("Pantry · Post Note");
+  });
+
+  it("says a tool declared open-world reaches beyond this computer", async () => {
+    const ask = askOnce();
+    const facts = { [WRITE_TOOL]: { openWorld: true, title: "Post a note" } };
+    await middlewareFor("full-auto", ask, [], { facts })(async () => "ran")(call(WRITE_TOOL, {}));
+
+    expect(ask.mock.calls[0]![1]).toContain("reaches beyond this computer");
+    expect(ask.mock.calls[0]![3]!.prompt.rememberRule!.label).toBe("Pantry · Post Note");
+  });
+
+  it("asks a destructive tool every time and offers nothing to remember", async () => {
+    const ask = askOnce();
+    const facts = { [WRITE_TOOL]: { destructive: true, openWorld: false } };
+    await middlewareFor("full-auto", ask, [], { facts })(async () => "ran")(call(WRITE_TOOL, {}));
+
+    expect(ask.mock.calls[0]![1]).toContain("delete or overwrite");
+    expect(ask.mock.calls[0]![3]?.forceDialog).toBe(true);
+    expect(ask.mock.calls[0]![3]!.prompt.rememberRule).toBeUndefined();
+  });
+
+  it("leaves a tool that stays inside its own system to the approval mode", async () => {
+    const facts = { [WRITE_TOOL]: { openWorld: false } };
+    const unasked = askOnce();
+    await middlewareFor("full-auto", unasked, [], { facts })(async () => "ran")(
+      call(WRITE_TOOL, {})
+    );
+    expect(unasked).not.toHaveBeenCalled();
+
+    const asked = askOnce();
+    await middlewareFor("ask", asked, [], { facts })(async () => "ran")(call(WRITE_TOOL, {}));
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(asked.mock.calls[0]![3]?.forceDialog).toBeUndefined();
+  });
+
+  for (const mode of ["ask", "full-auto"] as const) {
+    it(`${mode}: a chat answer covers the tool's later calls in that chat only`, async () => {
+      const grants = createSessionShellGrants();
+      const ask = vi.fn<PermissionController["ask"]>(async (_call, _reason, _life, context) => ({
+        allowed: true,
+        rememberRule: context!.prompt.rememberRule!.rule
+      }));
+      const run = vi.fn(async () => "ran");
+      const chat = middlewareFor(mode, ask, [], { grants })(run);
+
+      await chat(call(WRITE_TOOL, { text: "one" }));
+      await chat(call(WRITE_TOOL, { text: "two" }));
+      expect(ask).toHaveBeenCalledTimes(1);
+      expect(run).toHaveBeenCalledTimes(2);
+
+      await middlewareFor(mode, ask)(run)(call(WRITE_TOOL, { text: "other chat" }));
+      expect(ask).toHaveBeenCalledTimes(2);
+    });
+  }
+
+  it("keeps the answer per call while text the agent read flows into it", async () => {
+    const ask = askOnce();
+    const untrustedFlow: UntrustedFlowCheck = async () => textPhrase("reuses page text");
+    await middlewareFor("full-auto", ask, [], { untrustedFlow })(async () => "ran")(
+      call(WRITE_TOOL, {})
+    );
+
+    expect(ask.mock.calls[0]![3]?.forceDialog).toBe(true);
+    expect(ask.mock.calls[0]![3]!.prompt.rememberRule).toBeUndefined();
+  });
+
+  it("shows the arguments as fields named by the tool's schema", async () => {
+    const ask = askOnce();
+    const facts = {
+      [WRITE_TOOL]: {
+        inputSchema: {
+          type: "object",
+          properties: { text: { type: "string", title: "Note text" } },
+          required: ["text"]
+        }
+      }
+    };
+    await middlewareFor("full-auto", ask, [], { facts })(async () => "ran")(
+      call(WRITE_TOOL, { text: "Buy basil" })
+    );
+
+    expect(ask.mock.calls[0]![3]!.prompt.fields).toEqual([
+      { label: textPhrase("Note text"), value: textPhrase("Buy basil"), depth: 0 }
+    ]);
   });
 });

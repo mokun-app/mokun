@@ -397,6 +397,7 @@ export function attachMcpToolInventory<T extends { name?: unknown; disabledTools
 
 /** MCP `Tool.annotations` the bridge reads (`readOnlyHint` marks read-only tools). */
 export interface McpToolAnnotations {
+  title?: string;
   readOnlyHint?: boolean;
   destructiveHint?: boolean;
   openWorldHint?: boolean;

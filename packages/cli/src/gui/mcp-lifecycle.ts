@@ -14,7 +14,8 @@ import {
   noteSuppressedError,
   unknownErrorMessage,
   type McpClientHandlers,
-  type McpToolBridge
+  type McpToolBridge,
+  type McpToolFacts
 } from "@mokun/runtime";
 
 import { attachToolImage } from "./attachment-wiring.js";
@@ -227,6 +228,11 @@ export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {
   /** Plan mode runs an MCP tool only when its server declared it read-only. */
   isReadOnly(root: string, toolName: string): boolean {
     return this.stacks.get(root)?.ownership.isReadOnly(toolName) ?? false;
+  }
+
+  /** What the owning server declared about a tool, for the approval dialog. */
+  factsOf(root: string, toolName: string): McpToolFacts | undefined {
+    return this.stacks.get(root)?.ownership.factsOf(toolName);
   }
 
   /** A chat picked or dropped a working folder: every server re-reads `roots/list`. */

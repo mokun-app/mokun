@@ -11,13 +11,45 @@
 
 import type { BridgedTool } from "./mcp-tool-bridge.js";
 
-export type McpOwnedTool = Pick<BridgedTool, "name" | "serverId" | "readOnly">;
+export type McpOwnedTool = Pick<BridgedTool, "name" | "serverId" | "readOnly"> &
+  Partial<
+    Pick<BridgedTool, "destructiveHint" | "openWorldHint" | "title" | "description" | "parameters">
+  >;
+
+/**
+ * What the owning server declared about a bridged tool, for the approval
+ * dialog: its annotations (absent = not declared) and its input schema.
+ */
+export interface McpToolFacts {
+  serverId: string;
+  readOnly: boolean;
+  destructive: boolean;
+  /** `openWorldHint` as declared; undefined when the server says nothing. */
+  openWorld: boolean | undefined;
+  title: string | undefined;
+  description: string;
+  inputSchema: Record<string, unknown> | undefined;
+}
 
 export interface McpToolOwnership {
   /** Server that owns a bridged tool, for server-wide permission rules (`mcp__github`). */
   serverIdOf: (toolName: string) => string | undefined;
   /** Whether the owning server declared the tool read-only (plan mode allows it). */
   isReadOnly: (toolName: string) => boolean;
+  /** The server's declarations of a tool it lists; undefined for a tool no server lists. */
+  factsOf: (toolName: string) => McpToolFacts | undefined;
+}
+
+function factsOfTool(tool: McpOwnedTool): McpToolFacts {
+  return {
+    serverId: tool.serverId,
+    readOnly: tool.readOnly === true,
+    destructive: tool.destructiveHint === true,
+    openWorld: tool.openWorldHint,
+    title: tool.title,
+    description: tool.description ?? "",
+    inputSchema: tool.parameters
+  };
 }
 
 /**
@@ -38,6 +70,10 @@ export function createMcpToolOwnership(getTools: () => readonly McpOwnedTool[]):
   };
   return {
     serverIdOf: (toolName) => lookup(toolName)?.serverId,
-    isReadOnly: (toolName) => lookup(toolName)?.readOnly === true
+    isReadOnly: (toolName) => lookup(toolName)?.readOnly === true,
+    factsOf: (toolName) => {
+      const tool = lookup(toolName);
+      return tool ? factsOfTool(tool) : undefined;
+    }
   };
 }

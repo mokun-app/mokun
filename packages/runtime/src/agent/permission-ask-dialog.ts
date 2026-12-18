@@ -22,7 +22,9 @@ import {
   renderBasePhrase,
   textPhrase
 } from "./presentation/display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { DisplayPhrase, PermissionFieldPhrases } from "./presentation/types.js";
+import { mcpArgumentFields } from "./presentation/mcp-argument-fields.js";
+import { fillMcpToolSentences, type ToolSentences } from "./presentation/mcp-tool-sentences.js";
 import { chatProjectInstructionsLength } from "./project-instructions.js";
 import { escalationAskPhrase, nonCommandPermissionReasonPhrase } from "./permission-ask-subject.js";
 import { isPermanentlyAllowable } from "../tools/shell-safety-policy.js";
@@ -172,7 +174,9 @@ function offeredRememberRule(
         )
       : undefined;
   if (forced) {
-    return escalationRule && parseWideningRule(escalationRule.rule) ? escalationRule : undefined;
+    return escalationRule && parseWideningRule(escalationRule.rule)
+      ? escalationRule
+      : input.owedChatRule;
   }
   return (
     askRememberRule(toolName, parsedArgs, input.browserPage, input.workspaceRoot) ?? escalationRule
@@ -227,7 +231,23 @@ export function buildAskVerdict(
       rememberPathPrefix,
       flagged,
       purpose: readToolCallPurpose(toolName, parsedArgs),
+      ...mcpFieldsOf(input, toolName, parsedArgs),
       rememberRule
     }
   };
+}
+
+/**
+ * An MCP call's arguments as the form the dialog shows, read through the
+ * tool's input schema, and the tool's sentence with the call's values.
+ */
+function mcpFieldsOf(
+  input: PermissionAskPreflightInput,
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): { fields?: PermissionFieldPhrases[]; sentences?: ToolSentences } {
+  if (!toolName.startsWith("mcp_")) return {};
+  const fields = mcpArgumentFields(parsedArgs, input.mcpToolFacts?.(toolName)?.inputSchema);
+  const sentences = fillMcpToolSentences(input.mcpToolSentences?.(toolName), parsedArgs);
+  return { ...(fields.length > 0 ? { fields } : {}), ...(sentences ? { sentences } : {}) };
 }

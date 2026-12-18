@@ -46,7 +46,11 @@ export const ASK_PROSE_EN = {
   "ask.permission.publish_git_pr":
     "`{tool}` wants to open a pull request “{title}” on the hosting service. This publishes outside this computer and needs your confirmation.",
   "ask.permission.publish_mcp_write":
-    "`{tool}` wants to use an integration that is not read-only: it can send, post or change things through it. This needs your confirmation.",
+    "The connector does not say what this tool does: it may send, post or change something. This needs your approval.",
+  "ask.permission.publish_mcp_open_world":
+    "Its connector says this tool reaches beyond this computer: it can send, post or change something there. This needs your approval.",
+  "ask.permission.publish_mcp_destructive":
+    "Its connector says this tool can delete or overwrite data. This needs your approval every time.",
   "ask.permission.consent_config_write":
     "`{tool}` wants to change `{path}`, which configures commands Mokun runs with your full environment. Approving lets the file be written; its hooks stay off until you approve them in Mokun's Project Hooks settings.",
   "ask.permission.browser_control_grant":
@@ -326,7 +330,12 @@ export const ASK_PROSE_EN = {
     "Always allow clicks, typing and scripts on {label}. Remove it in Settings › Shell › Permission rules.",
   "ask.card.help_prefix": "Always allow: {commands}",
   "ask.card.help_mcp_tool": "Always allow this MCP tool",
-  "ask.card.help_mode": "Switches this chat to Accept edits"
+  "ask.card.help_mode": "Switches this chat to Accept edits",
+  "ask.field.yes": "Yes",
+  "ask.field.no": "No",
+  "ask.field.hidden": "Hidden",
+  "ask.field.item": "{label} {n}",
+  "ask.field.more": (a) => (a.count === 1 ? "1 more field" : `${a.count} more fields`)
 } satisfies Record<string, PhraseTemplate>;
 
 export type AskProseKey = keyof typeof ASK_PROSE_EN;

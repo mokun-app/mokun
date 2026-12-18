@@ -33,6 +33,7 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   isEmptyWidening,
   parseSessionGitRule,
+  parseSessionMcpRule,
   parseSessionShellRule,
   parseWideningRule,
   sessionShellRule,
@@ -237,6 +238,8 @@ export interface SessionShellGrants extends SandboxWideningStore {
   prefixes(): string[];
   /** The git grants of this chat (`gitGrantKey` values). */
   gitGrants(): string[];
+  /** The bridged MCP tools this chat allowed (`sessionMcpRule`). */
+  mcpGrants(): string[];
   /** Allow rules for the sites the browser may use for the rest of this chat. */
   readonly browserSites: Set<string>;
   /**
@@ -281,6 +284,7 @@ export interface SessionShellGrants extends SandboxWideningStore {
 export interface SessionShellGrantsState {
   granted: string[];
   gitGranted: string[];
+  mcpGranted?: string[];
   browserSites?: string[];
   denied: Array<[string, SandboxWidening]>;
   deniedEpoch: Array<[string, number]>;
@@ -327,6 +331,7 @@ function deniedBeyondWidening(
 class SessionShellGrantsStore implements SessionShellGrants {
   private readonly grantedPrefixes: Set<string>;
   private readonly gitGranted: Set<string>;
+  private readonly mcpGranted: Set<string>;
   readonly browserSites: Set<string>;
   private readonly wideningFiles: Set<string>;
   private readonly wideningHosts: Set<string>;
@@ -345,6 +350,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
     const saved = options.restore;
     this.grantedPrefixes = new Set<string>(saved?.granted);
     this.gitGranted = new Set<string>(saved?.gitGranted);
+    this.mcpGranted = new Set<string>(saved?.mcpGranted);
     this.browserSites = new Set<string>(saved?.browserSites);
     this.wideningFiles = new Set<string>(
       (options.projectWidening?.credentialFiles ?? []).slice(0, WIDENING_MAX_ENTRIES)
@@ -395,6 +401,11 @@ class SessionShellGrantsStore implements SessionShellGrants {
       this.gitGranted.add(gitKey);
       return true;
     }
+    const mcpTool = parseSessionMcpRule(rule);
+    if (mcpTool) {
+      this.mcpGranted.add(mcpTool);
+      return true;
+    }
     const prefixes = parseSessionShellRule(rule);
     if (prefixes === undefined) return false;
     for (const prefix of prefixes) {
@@ -406,6 +417,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
   };
 
   gitGrants = (): string[] => [...this.gitGranted];
+  mcpGrants = (): string[] => [...this.mcpGranted];
   prefixes = (): string[] => (this.grantedPrefixes.size > 0 ? ["cd", ...this.grantedPrefixes] : []);
   granted = (): SandboxWidening => ({
     credentialFiles: [...this.wideningFiles],
@@ -479,6 +491,7 @@ class SessionShellGrantsStore implements SessionShellGrants {
   snapshot = (): SessionShellGrantsState => ({
     granted: [...this.grantedPrefixes],
     gitGranted: [...this.gitGranted],
+    mcpGranted: [...this.mcpGranted],
     browserSites: [...this.browserSites],
     denied: [...this.denied].map(([line, facts]) => [line, structuredClone(facts)]),
     deniedEpoch: [...this.deniedEpoch],

@@ -172,7 +172,7 @@ function classifyCallSafety(
 
 /**
  * Whether standing consent answers the call: the sandbox, auto-approve, the
- * allowlist, a session git or escalation grant. escalate=true is a one-shot
+ * allowlist, a session git, MCP or escalation grant. escalate=true is a one-shot
  * leave-sandbox, stdin to a task outside an active sandbox continues it, and a
  * forced ask is the user's own decision: no standing-consent path answers them,
  * nor a path-guarded shell read. A navigation to a device on the user's network
@@ -210,6 +210,7 @@ function standingAllows(
     return true;
   }
   if (!forced && gitGrantCovers(input.sessionGitGrants, input.toolName, parsedArgs)) return true;
+  if (!forced && input.sessionMcpGrants?.includes(input.toolName)) return true;
   if (answerable && isAllowedSiteCall(input, parsedArgs)) return true;
   // A grant covers a prefix, not what a later command does with it: a flagged
   // command under the same prefix (`curl -d @.env`) still asks.

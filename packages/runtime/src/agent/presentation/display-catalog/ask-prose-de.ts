@@ -42,7 +42,11 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.permission.publish_git_pr":
     "`{tool}` möchte beim Hosting-Dienst einen Pull Request „{title}“ öffnen. Das veröffentlicht außerhalb dieses Computers und braucht deine Freigabe.",
   "ask.permission.publish_mcp_write":
-    "`{tool}` möchte eine Integration nutzen, die nicht nur liest: Darüber lässt sich etwas senden, posten oder ändern. Dafür ist deine Freigabe nötig.",
+    "Der Connector sagt nicht, was dieses Tool bewirkt: Es kann etwas senden, posten oder ändern. Dafür ist deine Freigabe nötig.",
+  "ask.permission.publish_mcp_open_world":
+    "Laut Connector wirkt dieses Tool über deinen Rechner hinaus: Es kann dort etwas senden, posten oder ändern. Dafür ist deine Freigabe nötig.",
+  "ask.permission.publish_mcp_destructive":
+    "Laut Connector kann dieses Tool Daten löschen oder überschreiben. Dafür ist jedes Mal deine Freigabe nötig.",
   "ask.permission.consent_config_write":
     "`{tool}` möchte `{path}` ändern – diese Datei legt Befehle fest, die Mokun mit deiner vollen Umgebung ausführt. Mit der Freigabe wird die Datei geschrieben; ihre Hooks bleiben aus, bis du sie in den Projekt-Hooks-Einstellungen von Mokun freigibst.",
   "ask.permission.browser_control_grant":
@@ -341,5 +345,10 @@ export const ASK_PROSE_DE: AskProseTable = {
     "Klicks, Eingaben und Skripte auf {label} immer erlauben. Entfernen unter Einstellungen › Shell › Berechtigungsregeln.",
   "ask.card.help_prefix": "Immer erlauben: {commands}",
   "ask.card.help_mcp_tool": "Dieses MCP-Tool immer erlauben",
-  "ask.card.help_mode": "Schaltet diesen Chat auf „Änderungen annehmen“ um"
+  "ask.card.help_mode": "Schaltet diesen Chat auf „Änderungen annehmen“ um",
+  "ask.field.yes": "Ja",
+  "ask.field.no": "Nein",
+  "ask.field.hidden": "Verborgen",
+  "ask.field.item": "{label} {n}",
+  "ask.field.more": (a) => (a.count === 1 ? "1 weiteres Feld" : `${a.count} weitere Felder`)
 };

@@ -3,21 +3,26 @@ import {
   MemoryConsolidator,
   endpointBusyInOtherProcess,
   forwardingGateway,
+  mcpToolSentenceStore,
   pendingRequestTitles,
+  runMcpToolSentencePass,
   runRequestTitleFork,
   runSessionTitleFork,
   sessionTitlePending,
-  timeSessionOpAsync
+  timeSessionOpAsync,
+  toolsWantingSentences
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { mcpProjectRoot } from "./mcp-stack.js";
 import { focusedProject, memoryEnabledFor } from "./project-context.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";
 import { mainGatewayOf, pinIdleForkServing } from "./wire-agent-controller-serving.js";
 
 // One exclusive fork per idle window: the chat title, then its outline request
-// titles, sharing ONE captured chat-stable prefix and ONE abort signal.
+// titles, sharing ONE captured chat-stable prefix and ONE abort signal; last,
+// the approval sentences of its MCP tools, sent without that prefix.
 // The gate is sequential-with-abort, so the steps must live in the SAME
 // runExclusive — two separate calls would abort each other. Any user submit
 // aborts the whole pass (abortIdlePromptFork). Consolidation stays off this
@@ -32,6 +37,27 @@ interface IdleForkJob {
   requestTitles: ReturnType<typeof pendingRequestTitles>;
   /** The chat's store: the outline titles land on its messages. */
   store: SessionScope["store"];
+  /** MCP tools the chat called that have no approval sentence yet (`toolsWantingSentences`). */
+  sentenceTools: ReturnType<typeof toolsWantingSentences>;
+}
+
+/** The chat's MCP tools that still want an approval sentence, read from its transcript. */
+function sentenceToolsOf(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope
+): ReturnType<typeof toolsWantingSentences> {
+  const called = scope.store
+    .getState()
+    .messages.flatMap((message) =>
+      message.toolName?.startsWith("mcp_") ? [message.toolName] : []
+    );
+  if (called.length === 0) return [];
+  const root = mcpProjectRoot(ctx, scope);
+  return toolsWantingSentences(
+    called,
+    (toolName) => ctx.mcpStacks.factsOf(root, toolName),
+    mcpToolSentenceStore(ctx.configDir)
+  );
 }
 
 /** The pass `scope` is due, or null. */
@@ -41,7 +67,8 @@ function idleForkJobFor(ctx: GuiRuntimeContext, scope: SessionScope): IdleForkJo
   const transcript = scope.store.getState().messages;
   const title = sessionTitlePending(scope.sessionId, transcript);
   const requestTitles = pendingRequestTitles(scope.sessionId, transcript);
-  if (!title && requestTitles.length === 0) return null;
+  const sentenceTools = sentenceToolsOf(ctx, scope);
+  if (!title && requestTitles.length === 0 && sentenceTools.length === 0) return null;
 
   // Build the prefix NOW and pin where it is served — the scope may be
   // disposed right after (idle release) and the pass runs later.
@@ -51,7 +78,8 @@ function idleForkJobFor(ctx: GuiRuntimeContext, scope: SessionScope): IdleForkJo
     serving: pinIdleForkServing(ctx, scope.store, scope.controller.getForkSurface()),
     title,
     requestTitles,
-    store: scope.store
+    store: scope.store,
+    sentenceTools
   };
 }
 
@@ -178,6 +206,15 @@ export function wireIdleForkAndConsolidation(ctx: GuiRuntimeContext): void {
 
         // Model titles: the chat's, then its outline requests.
         await runTitleSteps(job, prefix, signal, () => ctx.ipcServer.broadcastSessionListUpdated());
+        // Approval sentences of the chat's MCP tools: isolated, never on the chat's prefix.
+        if (job.sentenceTools.length > 0 && !signal.aborted) {
+          await runMcpToolSentencePass({
+            tools: job.sentenceTools,
+            serving: job.serving,
+            store: mcpToolSentenceStore(ctx.configDir),
+            signal
+          });
+        }
       })
       .catch((e) => console.error("[gui-server] idle fork pass failed:", e));
   };

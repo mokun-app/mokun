@@ -3,6 +3,8 @@
  * Runtime emits these fields once; Swift renders without re-parsing glyph strings.
  */
 
+import type { DisplayLocale } from "./display-locale.js";
+
 export type PresentationPhase = "pending" | "running" | "completed" | "failed" | "cancelled";
 
 export type PresentationKind = "thinking" | "tool" | "answer";
@@ -79,6 +81,10 @@ export interface UserInputStepPhrases {
 export interface PermissionPromptPhrases {
   reason?: DisplayPhrase;
   safetyWarning?: DisplayPhrase;
+  /** The call's arguments as read-only form fields (`mcp-argument-fields.ts`). */
+  fields?: PermissionFieldPhrases[];
+  /** What the call does in one sentence per language (`mcp-tool-sentences.ts`). */
+  sentences?: Partial<Record<DisplayLocale, string>>;
   /** The card's own text (`permission-card.ts`), re-rendered in each connection's language. */
   card?: PermissionCardPhrases;
 }
@@ -111,10 +117,39 @@ export interface PermissionPresentation {
   subtitle: string;
   /** What will run (command, input, path); absent for a dry run's question. */
   preview?: string;
+  /**
+   * The call's arguments as a read-only form, for a tool whose preview is not
+   * a command (an MCP tool): what the user is asked to let it send.
+   */
+  fields?: PermissionField[];
+  /** What the call does in one sentence, in this language; absent when none was learned. */
+  sentence?: string;
   /** The button text: the scope itself when one rule is offered, else "Always". */
   alwaysLabel: string;
   /** All scopes in one order (path, rule, prefix or MCP tool); empty when nothing may be remembered. */
   alwaysOptions: PermissionAlwaysOption[];
+}
+
+/** One argument of a call as the approval dialog shows it: a form field, read-only. */
+export interface PermissionField {
+  label: string;
+  /** "" for a group: the label heads the fields one level deeper. */
+  value: string;
+  /** The connector's own description of the field, for a tooltip. */
+  hint?: string;
+  /** Multi-line or long: shown as a block in a monospaced box. */
+  block?: true;
+  /** Nesting level; 0 for a top-level argument. */
+  depth: number;
+}
+
+/** `PermissionField` as catalog phrases (runtime-only). */
+export interface PermissionFieldPhrases {
+  label: DisplayPhrase;
+  value: DisplayPhrase;
+  hint?: DisplayPhrase;
+  block?: true;
+  depth: number;
 }
 
 export interface PermissionAlwaysOptionPhrases {
@@ -131,6 +166,8 @@ export interface PermissionCardPhrases {
   /** Absent when the tool has no phrase for its pending action. */
   subtitle?: DisplayPhrase;
   preview?: DisplayPhrase;
+  fields?: PermissionFieldPhrases[];
+  sentences?: Partial<Record<DisplayLocale, string>>;
   alwaysLabel: DisplayPhrase;
   alwaysOptions: PermissionAlwaysOptionPhrases[];
 }

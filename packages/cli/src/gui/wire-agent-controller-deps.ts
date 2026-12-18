@@ -9,6 +9,8 @@ import {
   prepareShellSandboxForWorkspace,
   isOsShellSandboxActive,
   loadAllowedPathEntries,
+  mcpToolSentenceKey,
+  mcpToolSentenceStore,
   pathAllowRuleId,
   rememberedProjectFor,
   resolveGrantedReadRoots,
@@ -234,6 +236,13 @@ export function permissionDeps(
         allowedCommands: ctx.settings.allowedCommands ?? [],
         // Plan mode runs an MCP tool only when its server declared it read-only.
         isMcpToolReadOnly: (toolName: string) => ctx.mcpStacks.isReadOnly(mcpRoot, toolName),
+        mcpToolFacts: (toolName: string) => ctx.mcpStacks.factsOf(mcpRoot, toolName),
+        mcpToolSentences: (toolName: string) => {
+          const facts = ctx.mcpStacks.factsOf(mcpRoot, toolName);
+          return facts
+            ? mcpToolSentenceStore(ctx.configDir).get(mcpToolSentenceKey(toolName, facts))
+            : undefined;
+        },
         ...(approvalMode ? { approvalMode } : {}),
         ...browserPagesOf(scope),
         devServerOrigins: devServerOriginsOfSession(root, scope.sessionId),

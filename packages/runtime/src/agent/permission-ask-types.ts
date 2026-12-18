@@ -8,7 +8,9 @@ import type { ApprovalMode } from "../permissions/approval-mode.js";
 import type { OwnedResource } from "../permissions/owned-resource-commands.js";
 import type { SandboxWidening } from "../tools/shell-sandbox/types.js";
 import type { BrowserApprovalPage } from "./formatters/tool-labels-browser-approval.js";
-import type { DisplayPhrase } from "./presentation/types.js";
+import type { McpToolFacts } from "../mcp/mcp-tool-ownership.js";
+import type { ToolSentences } from "./presentation/mcp-tool-sentences.js";
+import type { DisplayPhrase, PermissionFieldPhrases } from "./presentation/types.js";
 import type {
   ShellReach,
   ShellSafetyLevel,
@@ -37,6 +39,10 @@ export type PermissionAskPrompt = {
    * attributed to the agent below `displayReason` — never instead of it.
    */
   purpose: string | undefined;
+  /** The call's arguments as read-only form fields, for a tool whose preview is no command (an MCP tool). */
+  fields?: PermissionFieldPhrases[];
+  /** What the call does in one sentence per language, the call's values filled in. */
+  sentences?: ToolSentences;
   /**
    * A settings allow rule the dialog may offer as "always" (`label` names its
    * scope for the button). The client can send back only this exact rule.
@@ -71,6 +77,14 @@ export type PermissionAskHostContext = {
    * declaration). Plan mode lets only those MCP calls through; absent → none.
    */
   isMcpToolReadOnly?: (toolName: string) => boolean;
+  /**
+   * What the owning server declared about a bridged MCP tool (annotations,
+   * input schema): which question an MCP call owes and how the dialog shows
+   * its arguments. Absent → nothing declared.
+   */
+  mcpToolFacts?: (toolName: string) => McpToolFacts | undefined;
+  /** The sentence templates learned for a bridged MCP tool (`mcp-tool-sentences.ts`), by language. */
+  mcpToolSentences?: (toolName: string) => ToolSentences | undefined;
   /**
    * The session's open browser page: a `browser` ask names the page it acts on,
    * and host rules (`browser(domain:…)`) match it (`extractPermissionFacts`).
@@ -107,9 +121,15 @@ export type PermissionAskPreflightInput = PermissionAskHostContext & {
    * The ask is the user's decision for THIS call (a data-flow hit, an egress
    * question, a settings `ask` rule): no auto-approval of any kind answers it —
    * not a control tool, a dev-server page, the sandbox, the allowlist, an
-   * approval mode — and no "always" is offered for it. Deny verdicts still apply.
+   * approval mode — and no "always" is offered for it, beyond `owedChatRule`.
+   * Deny verdicts still apply.
    */
   forced?: boolean;
+  /**
+   * The chat-scoped answer a forced ask may still offer: its owed ask's own
+   * (`OwedAsk.chatRule`), when that ask alone forced the dialog.
+   */
+  owedChatRule?: PermissionRememberRule;
   /** A deny/ask path rule applies here (`guardsPaths`): an uncontained shell read is asked. */
   pathRulesGuardReads?: boolean;
   /**
@@ -120,6 +140,8 @@ export type PermissionAskPreflightInput = PermissionAskHostContext & {
   sessionEscalationPrefixes?: readonly string[];
   /** The `git` tool's commit the user allowed for this chat (`gitGrantKey` values). */
   sessionGitGrants?: readonly string[];
+  /** The bridged MCP tools the user allowed for this chat (`sessionMcpRule`). */
+  sessionMcpGrants?: readonly string[];
   /** Allow rules for the sites the user already opened to the browser in this chat. */
   sessionBrowserSites?: readonly string[];
   /** What denials of this exact command named and the chat has not allowed: offered instead of leaving the sandbox. */

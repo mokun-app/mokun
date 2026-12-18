@@ -41,7 +41,11 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.permission.publish_git_pr":
     "`{tool}` veut ouvrir une pull request « {title} » sur le service d’hébergement. Cela publie en dehors de cet ordinateur et nécessite votre confirmation.",
   "ask.permission.publish_mcp_write":
-    "`{tool}` veut utiliser une intégration qui n’est pas en lecture seule : elle permet d’envoyer, de publier ou de modifier des éléments. Cela nécessite votre confirmation.",
+    "Le connecteur n’indique pas ce que fait cet outil : il peut envoyer, publier ou modifier quelque chose. Cela nécessite votre approbation.",
+  "ask.permission.publish_mcp_open_world":
+    "Selon son connecteur, cet outil agit au-delà de cet ordinateur : il peut y envoyer, publier ou modifier quelque chose. Cela nécessite votre approbation.",
+  "ask.permission.publish_mcp_destructive":
+    "Selon son connecteur, cet outil peut supprimer ou écraser des données. Cela nécessite votre approbation à chaque fois.",
   "ask.permission.consent_config_write":
     "`{tool}` veut modifier `{path}`, qui configure des commandes que Mokun exécute avec tout votre environnement. L’approbation permet d’écrire le fichier\u202f; ses hooks restent désactivés jusqu’à ce que vous les approuviez dans les réglages des hooks du projet de Mokun.",
   "ask.permission.browser_control_grant":
@@ -345,5 +349,10 @@ export const ASK_PROSE_FR: AskProseTable = {
     "Toujours autoriser les clics, la saisie et les scripts sur {label}. Pour le retirer\u00a0: Paramètres › Shell › Règles d’autorisation.",
   "ask.card.help_prefix": "Toujours autoriser\u00a0: {commands}",
   "ask.card.help_mcp_tool": "Toujours autoriser cet outil MCP",
-  "ask.card.help_mode": "Passe ce chat sur Accepter les modifications"
+  "ask.card.help_mode": "Passe ce chat sur Accepter les modifications",
+  "ask.field.yes": "Oui",
+  "ask.field.no": "Non",
+  "ask.field.hidden": "Masqué",
+  "ask.field.item": "{label} {n}",
+  "ask.field.more": (a) => (a.count === 1 ? "1 autre champ" : `${a.count} autres champs`)
 };

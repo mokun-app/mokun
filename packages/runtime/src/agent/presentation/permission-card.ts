@@ -9,7 +9,7 @@ import type { AgentState } from "../agent-store-types.js";
 import { ACCEPT_EDITS_MODE } from "../../permissions/approval-mode.js";
 import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
 import { renderStepPhrase } from "./display-catalog/step-phrases.js";
-import type { DisplayLocale } from "./display-locale.js";
+import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "./display-locale.js";
 import { resolveMcpRailTitle } from "./mcp-step-phrases.js";
 import { TOOL_RAIL_TITLES } from "./tool-rail-titles.js";
 import type {
@@ -17,6 +17,7 @@ import type {
   PermissionAlwaysOption,
   PermissionAlwaysOptionPhrases,
   PermissionCardPhrases,
+  PermissionField,
   PermissionPresentation
 } from "./types.js";
 
@@ -186,11 +187,15 @@ export function permissionCardPhrases(ask: PendingAsk): PermissionCardPhrases {
   const alwaysOptions = alwaysOptionPhrases(ask);
   const preview = previewPhrase(ask);
   const subtitle = subtitlePhrase(ask);
+  const fields = ask.dryRun ? undefined : ask.phrases?.fields;
+  const sentences = ask.dryRun ? undefined : ask.phrases?.sentences;
   const [only] = alwaysOptions;
   return {
     title: titlePhrase(ask),
     ...(subtitle ? { subtitle } : {}),
     ...(preview ? { preview } : {}),
+    ...(fields?.length ? { fields } : {}),
+    ...(sentences ? { sentences } : {}),
     alwaysLabel:
       (only?.kind === "rule" || only?.kind === "mode") && alwaysOptions.length === 1
         ? only.label
@@ -206,10 +211,26 @@ export function renderPermissionCard(
 ): PermissionPresentation {
   const text = (value: DisplayPhrase): string =>
     (locale ? renderStepPhrase(locale, value) : undefined) ?? renderBasePhrase(value);
+  // Only the dialog's own language: a sentence in another one would mix languages on the card.
+  const sentence = card.sentences?.[locale ?? BASE_DISPLAY_LOCALE];
   return {
     title: text(card.title),
     subtitle: card.subtitle ? text(card.subtitle) : "",
     ...(card.preview ? { preview: text(card.preview) } : {}),
+    ...(sentence ? { sentence } : {}),
+    ...(card.fields
+      ? {
+          fields: card.fields.map(
+            (field): PermissionField => ({
+              label: text(field.label),
+              value: text(field.value),
+              ...(field.hint ? { hint: text(field.hint) } : {}),
+              ...(field.block ? { block: true as const } : {}),
+              depth: field.depth
+            })
+          )
+        }
+      : {}),
     alwaysLabel: text(card.alwaysLabel),
     alwaysOptions: card.alwaysOptions.map(
       (option): PermissionAlwaysOption => ({

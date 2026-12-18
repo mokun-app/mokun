@@ -64,6 +64,10 @@ export interface BridgedTool {
   readOnly?: boolean;
   /** The server declared `destructiveHint: true`. */
   destructiveHint?: boolean;
+  /** The server's `openWorldHint`, only when it declared one: whether the tool acts beyond its own system. */
+  openWorldHint?: boolean;
+  /** The tool's display name its server declared (`title`, else `annotations.title`). */
+  title?: string;
   outputSchema?: Record<string, unknown>;
 }
 
@@ -298,6 +302,7 @@ export class McpToolBridge {
         const replaySafe = readOnly || annotations?.idempotentHint === true;
         const outputSchema = listedToolOutputSchema(tool);
         const uiResourceUri = mcpToolUiResourceUri(tool) ?? undefined;
+        const title = sanitizeServerDeclaredText(tool.title ?? annotations?.title ?? "").trim();
         out.push({
           name: bridgedName,
           serverId: client.id,
@@ -317,6 +322,10 @@ export class McpToolBridge {
             ),
           ...(readOnly ? { readOnly: true } : {}),
           ...(annotations?.destructiveHint === true ? { destructiveHint: true } : {}),
+          ...(typeof annotations?.openWorldHint === "boolean"
+            ? { openWorldHint: annotations.openWorldHint }
+            : {}),
+          ...(title ? { title } : {}),
           ...(outputSchema ? { outputSchema } : {})
         });
       }

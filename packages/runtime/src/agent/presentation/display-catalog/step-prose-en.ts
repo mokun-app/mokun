@@ -383,5 +383,6 @@ export const STEP_PROSE_REQUIRED_ARGS: Partial<Record<StepProseKey, readonly str
   ...STATUS_PROSE_REQUIRED_ARGS,
   ...EXPLORE_PROSE_REQUIRED_ARGS,
   ...OUTCOME_PROSE_REQUIRED_ARGS,
-  ...RESULT_PROSE_REQUIRED_ARGS
+  ...RESULT_PROSE_REQUIRED_ARGS,
+  "ask.field.more": ["count"]
 };

@@ -33,6 +33,7 @@ import {
   type PermissionAskHostContext,
   type PermissionAskPreflight
 } from "./permission-ask-policy.js";
+import type { PermissionRememberRule } from "./permission-ask-types.js";
 import type { UntrustedFlowCheck } from "./provenance/data-flow-ask.js";
 import type { DisplayPhrase } from "./presentation/types.js";
 import { renderBasePhrase } from "./presentation/display-catalog/render-phrase.js";
@@ -68,6 +69,8 @@ export interface AssessedCall {
   subjectAccess: "read" | "write";
   owedAsk: OwedAsk | undefined;
   untrustedFlowPhrase: DisplayPhrase | undefined;
+  /** The chat-scoped answer the owed ask offers, when nothing else forces the dialog's reason. */
+  owedChatRule?: PermissionRememberRule;
   evaluation: PolicyEvaluation;
   boundary: PathBoundaryVerdict | undefined;
 }
@@ -136,11 +139,18 @@ export async function assessCall(
   if (planRefusal) return { refusal: { toolCall, reason: "plan_mode", answer: planRefusal } };
 
   // Data-flow provenance and owed asks (`permission-owed-asks.ts`): the user's answer.
-  const owedAsk = owedAskOf(toolName, toolCall.function.arguments, workspaceRoot, risk);
-  const untrustedFlowPhrase = askPhrases(
-    await deps.getUntrustedFlow?.(toolCall, chatShellSandboxFacts(deps.sessionGrants, hostContext)),
-    owedAsk?.phrase
+  const mcp = toolName.startsWith("mcp_")
+    ? {
+        facts: hostContext?.mcpToolFacts?.(toolName),
+        chatGranted: deps.sessionGrants.mcpGrants().includes(toolName)
+      }
+    : undefined;
+  const owedAsk = owedAskOf(toolName, toolCall.function.arguments, workspaceRoot, risk, mcp);
+  const flowPhrase = await deps.getUntrustedFlow?.(
+    toolCall,
+    chatShellSandboxFacts(deps.sessionGrants, hostContext)
   );
+  const untrustedFlowPhrase = askPhrases(flowPhrase, owedAsk?.phrase);
   const evaluation = evaluateToolCall({
     engine: deps.engine,
     toolCall,
@@ -179,6 +189,8 @@ export async function assessCall(
       subjectAccess,
       owedAsk,
       untrustedFlowPhrase,
+      // Data the agent read is behind this call too: the answer stays per call.
+      ...(owedAsk?.chatRule && !flowPhrase ? { owedChatRule: owedAsk.chatRule } : {}),
       evaluation,
       boundary
     }
@@ -252,10 +264,11 @@ export interface PreparedAsk {
 export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
   const { toolCall, evaluation, boundary, hostContext, workspaceRoot, approvalMode } = a;
   const { reasonPhrase, reason, rememberablePathPrefix } = askPresentation(a);
-  const forcedDialog =
-    a.untrustedFlowPhrase !== undefined ||
-    (evaluation.fromSettingsRule === true && evaluation.decision === "ask") ||
-    boundaryAskIsForced(boundary, a.subjectAccess);
+  const ruleForced = evaluation.fromSettingsRule === true && evaluation.decision === "ask";
+  const boundaryForced = boundaryAskIsForced(boundary, a.subjectAccess);
+  const forcedDialog = a.untrustedFlowPhrase !== undefined || ruleForced || boundaryForced;
+  // A settings `ask` rule or a forced boundary ask is the user's per-call decision.
+  const owedChatRule = ruleForced || boundaryForced ? undefined : a.owedChatRule;
   const { sessionGrants } = deps;
   const preflight = resolvePermissionAskPreflight({
     toolName: toolCall.function.name,
@@ -268,15 +281,19 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     ...(hostContext?.devServerOrigins ? { devServerOrigins: hostContext.devServerOrigins } : {}),
     ...(hostContext?.ownedResources ? { ownedResources: hostContext.ownedResources } : {}),
     ...(hostContext?.ownScratchFolder ? { ownScratchFolder: hostContext.ownScratchFolder } : {}),
+    ...(hostContext?.mcpToolFacts ? { mcpToolFacts: hostContext.mcpToolFacts } : {}),
+    ...(hostContext?.mcpToolSentences ? { mcpToolSentences: hostContext.mcpToolSentences } : {}),
     osSandboxActive: hostContext?.osSandboxActive === true,
     ...(hostContext?.shellReach ? { shellReach: hostContext.shellReach } : {}),
     shellAutoApprove: hostContext?.shellAutoApprove === true,
     allowedCommands: hostContext?.allowedCommands ?? [],
     approvalMode,
     forced: forcedDialog,
+    ...(owedChatRule ? { owedChatRule } : {}),
     pathRulesGuardReads: workspaceRoot !== undefined && deps.engine.guardsPaths(workspaceRoot),
     sessionEscalationPrefixes: sessionGrants.prefixes(),
     sessionGitGrants: sessionGrants.gitGrants(),
+    sessionMcpGrants: sessionGrants.mcpGrants(),
     sessionBrowserSites: [...sessionGrants.browserSites],
     pendingSandboxWidening: (command) => sessionGrants.pending(command),
     credentialWidened: sessionGrants.granted().credentialFiles.length > 0

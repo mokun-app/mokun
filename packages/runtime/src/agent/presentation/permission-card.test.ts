@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { AgentState } from "../agent-store-types.js";
 import { TOOL_RAIL_TITLES } from "./tool-rail-titles.js";
 import { permissionCardPhrases, renderPermissionCard } from "./permission-card.js";
+import { phrase, textPhrase } from "./display-catalog/render-phrase.js";
+import { sessionMcpRule } from "../../permissions/session-shell-rules.js";
 
 type Ask = NonNullable<AgentState["pendingPermission"]>;
 
@@ -234,5 +236,58 @@ describe("permission card tool line over every rail tool", () => {
       expect(subtitle, toolName).not.toMatch(/_/);
       expect(subtitle, toolName).not.toBe(toolName.replace(/_/g, " "));
     }
+  });
+});
+
+describe("permission card for an MCP tool", () => {
+  const forcedAsk = {
+    toolName: "mcp_pantry_post_note",
+    reason: "The connector does not say what this tool does.",
+    forced: true,
+    rememberRule: sessionMcpRule("mcp_pantry_post_note", "Pantry · Post Note"),
+    phrases: {
+      fields: [
+        { label: textPhrase("Note"), value: textPhrase("Buy basil"), depth: 0 },
+        { label: textPhrase("Pinned"), value: phrase("ask.field.yes"), depth: 0 },
+        {
+          label: textPhrase("Body"),
+          value: textPhrase("line one\nline two"),
+          block: true as const,
+          depth: 0
+        }
+      ]
+    }
+  };
+
+  it("offers a forced ask for this chat only, never the saved tool", () => {
+    const view = card(forcedAsk);
+    expect(view.alwaysOptions).toMatchObject([{ kind: "rule" }]);
+    expect(view.alwaysLabel).toBe("Pantry · Post Note: for this chat only");
+  });
+
+  it("renders the arguments as fields in the dialog's language", () => {
+    expect(card(forcedAsk, "de").fields).toEqual([
+      { label: "Note", value: "Buy basil", depth: 0 },
+      { label: "Pinned", value: "Ja", depth: 0 },
+      { label: "Body", value: "line one\nline two", block: true, depth: 0 }
+    ]);
+  });
+
+  it("shows the tool's sentence only in the dialog's own language", () => {
+    const withSentences = {
+      ...forcedAsk,
+      phrases: {
+        ...forcedAsk.phrases,
+        sentences: { en: "Posts the note Buy basil.", de: "Postet die Notiz Buy basil." }
+      }
+    };
+    expect(card(withSentences).sentence).toBe("Posts the note Buy basil.");
+    expect(card(withSentences, "de").sentence).toBe("Postet die Notiz Buy basil.");
+    expect(card(withSentences, "ja").sentence).toBeUndefined();
+  });
+
+  it("shows no fields on a dry run's question", () => {
+    const view = card({ ...forcedAsk, dryRun: { argsSummary: "" } });
+    expect(view.fields).toBeUndefined();
   });
 });

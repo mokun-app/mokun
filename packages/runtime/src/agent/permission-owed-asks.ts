@@ -19,6 +19,10 @@ import { leavesSandbox, resolveGitCall } from "../tools/tool-selectors.js";
 import { currentToolWorkspace } from "../tools/tool-workspace-scope.js";
 import type { DisplayPhrase } from "./presentation/types.js";
 import { joinedPhrase, phrase } from "./presentation/display-catalog/render-phrase.js";
+import { resolveMcpRailTitle } from "./presentation/mcp-step-phrases.js";
+import type { McpToolFacts } from "../mcp/mcp-tool-ownership.js";
+import { sessionMcpRule } from "../permissions/session-shell-rules.js";
+import type { PermissionRememberRule } from "./permission-ask-types.js";
 
 /**
  * A question a call owes the user whatever the rules and the approval mode say,
@@ -35,7 +39,67 @@ export interface OwedAsk {
   phrase?: DisplayPhrase;
   /** What the model reads when the user says no, in place of the generic refusal. */
   declinedMessage?: string;
+  /**
+   * The chat-scoped answer the dialog may offer for this ask alone: a yes the
+   * user gives for the rest of the chat. Absent → the ask is answered per call.
+   */
+  chatRule?: PermissionRememberRule;
   run: <T>(fn: () => Promise<T>) => Promise<T>;
+}
+
+/** What an MCP call's owed ask reads: the owning server's declarations and the chat's own answers. */
+export interface McpOwedAskContext {
+  facts?: McpToolFacts | undefined;
+  /** The user already allowed this tool for the rest of the chat. */
+  chatGranted: boolean;
+}
+
+const PUBLISH_DECLINED =
+  "[permission denied by user] The user declined: nothing was published. " +
+  "Do not ask again or retry unless the user asks for it.";
+
+/**
+ * An MCP tool its server does not declare read-only reaches past what the
+ * sandbox holds, so the user answers it in every approval mode. `risk` is
+ * "low" for a declared read-only tool and for one on the user's persistent
+ * always-allow list. The question follows what the server declared:
+ *
+ * - `destructiveHint`: it deletes or overwrites; asked every call.
+ * - `openWorldHint: false`: it acts only inside its own system (a local
+ *   session, a file the server owns), so nothing leaves this machine through
+ *   it and the approval mode decides, with its persistent "always".
+ * - otherwise (acts beyond, or the server says nothing): asked, and the user
+ *   may answer it for the rest of the chat.
+ *
+ * Only a declared hint counts: MCP's defaults for an unannotated tool are a
+ * worst case, and the unknown case already asks.
+ */
+function mcpPublishOwedAsk(
+  toolName: string,
+  risk: RiskTier,
+  mcp: McpOwedAskContext | undefined
+): OwedAsk | undefined {
+  if (risk === "low") return undefined;
+  const facts = mcp?.facts;
+  if (facts?.destructive) {
+    return {
+      phrase: phrase("ask.permission.publish_mcp_destructive"),
+      declinedMessage: PUBLISH_DECLINED,
+      run: (fn) => fn()
+    };
+  }
+  if (facts?.openWorld === false || mcp?.chatGranted) return undefined;
+  return {
+    phrase: phrase(
+      facts?.openWorld === true
+        ? "ask.permission.publish_mcp_open_world"
+        : "ask.permission.publish_mcp_write"
+    ),
+    declinedMessage: PUBLISH_DECLINED,
+    // Named like the dialog's own tool line, so the button and the card say the same.
+    chatRule: sessionMcpRule(toolName, resolveMcpRailTitle(toolName)),
+    run: (fn) => fn()
+  };
 }
 
 function egressOwedAsk(toolName: string, argumentsJson: string): OwedAsk | undefined {
@@ -171,28 +235,17 @@ function currentBranchLabel(root: string | undefined): string {
 
 /**
  * A call that publishes beyond this machine on the user's behalf: a git push
- * or PR create, or an MCP tool its server does not declare read-only (`risk`
- * is "low" for a declared read-only tool and for one on the user's persistent
- * always-allow list, which is the answer ask mode already honours). Every
- * approval mode asks it; none remembers it.
+ * or PR create, or an MCP tool (`mcpPublishOwedAsk`). Every approval mode asks
+ * it; none remembers it.
  */
 function publishOwedAsk(
   toolName: string,
   argumentsJson: string,
   workspaceRoot: string | undefined,
-  risk: RiskTier
+  risk: RiskTier,
+  mcp: McpOwedAskContext | undefined
 ): OwedAsk | undefined {
-  const declined =
-    "[permission denied by user] The user declined: nothing was published. " +
-    "Do not ask again or retry unless the user asks for it.";
-  if (toolName.startsWith("mcp_")) {
-    if (risk === "low") return undefined;
-    return {
-      phrase: phrase("ask.permission.publish_mcp_write", { tool: toolName }),
-      declinedMessage: declined,
-      run: (fn) => fn()
-    };
-  }
+  if (toolName.startsWith("mcp_")) return mcpPublishOwedAsk(toolName, risk, mcp);
   const args = parseNormalizedToolArguments(argumentsJson, { toolName });
   const call = resolveGitCall(toolName, args);
   const text = (key: string) => (typeof args[key] === "string" ? args[key].trim() : "");
@@ -203,14 +256,14 @@ function publishOwedAsk(
         branch: text("branch") || currentBranchLabel(currentToolWorkspace()?.root ?? workspaceRoot),
         remote: text("remote") || "origin"
       }),
-      declinedMessage: declined,
+      declinedMessage: PUBLISH_DECLINED,
       run: (fn) => fn()
     };
   }
   if (call?.domain === "pr_review" && call.operation === "create") {
     return {
       phrase: phrase("ask.permission.publish_git_pr", { tool: toolName, title: text("title") }),
-      declinedMessage: declined,
+      declinedMessage: PUBLISH_DECLINED,
       run: (fn) => fn()
     };
   }
@@ -227,7 +280,8 @@ export function owedAskOf(
   toolName: string,
   argumentsJson: string,
   workspaceRoot: string | undefined,
-  risk: RiskTier = "medium"
+  risk: RiskTier = "medium",
+  mcp?: McpOwedAskContext
 ): OwedAsk | undefined {
   const asks = [
     egressOwedAsk(toolName, argumentsJson),
@@ -235,7 +289,7 @@ export function owedAskOf(
     externalReadOwedAsk(toolName, argumentsJson, workspaceRoot),
     unsandboxedCodeOwedAsk(toolName, argumentsJson),
     projectDocumentOwedAsk(toolName, argumentsJson),
-    publishOwedAsk(toolName, argumentsJson, workspaceRoot, risk)
+    publishOwedAsk(toolName, argumentsJson, workspaceRoot, risk, mcp)
   ].filter((ask): ask is OwedAsk => ask !== undefined);
   const [first, ...rest] = asks;
   if (!first || rest.length === 0) return first;

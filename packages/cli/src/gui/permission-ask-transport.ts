@@ -71,7 +71,9 @@ export function parkPermissionAskDialog(
         reason: prompt.displayReason,
         phrases: {
           ...(prompt.displayReasonPhrase ? { reason: prompt.displayReasonPhrase } : {}),
-          ...(prompt.safetyWarningPhrase ? { safetyWarning: prompt.safetyWarningPhrase } : {})
+          ...(prompt.safetyWarningPhrase ? { safetyWarning: prompt.safetyWarningPhrase } : {}),
+          ...(prompt.fields?.length ? { fields: prompt.fields } : {}),
+          ...(prompt.sentences ? { sentences: prompt.sentences } : {})
         },
         ...(prompt.command ? { command: prompt.command } : {}),
         ...(prompt.commandSegments?.length ? { commandSegments: prompt.commandSegments } : {}),

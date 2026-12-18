@@ -14,8 +14,10 @@ import {
 import {
   gitGrantKey,
   parseSessionGitRule,
+  parseSessionMcpRule,
   parseSessionShellRule,
   sessionGitRule,
+  sessionMcpRule,
   parseWideningRule,
   wideningRule,
   sessionShellLabel,
@@ -185,6 +187,19 @@ describe("git grants", () => {
       expect(gitGrantKey("git", args), JSON.stringify(args)).toBeUndefined();
     }
     expect(gitGrantKey("shell_exec", { action: "commit" })).toBeUndefined();
+  });
+
+  it("holds an MCP tool grant for the chat and carries it to the chat's next scope", () => {
+    const grants = createSessionShellGrants();
+    const rule = sessionMcpRule("mcp_pantry_post_note", "Pantry · Post Note");
+    expect(grants.remember(rule.rule)).toBe(true);
+    expect(grants.mcpGrants()).toEqual(["mcp_pantry_post_note"]);
+    expect(grants.prefixes()).toEqual([]);
+    expect(grants.gitGrants()).toEqual([]);
+    expect(parseSessionMcpRule(sessionGitRule("commit").rule)).toBeUndefined();
+    expect(parseSessionMcpRule('session-shell:{"mcp":"shell_exec"}')).toBeUndefined();
+    const next = createSessionShellGrants({ restore: grants.snapshot() });
+    expect(next.mcpGrants()).toEqual(["mcp_pantry_post_note"]);
   });
 
   it("holds a git grant beside prefix grants and parses only its own rule", () => {

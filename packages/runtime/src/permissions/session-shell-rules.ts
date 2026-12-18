@@ -1,7 +1,7 @@
 /**
  * The rule strings a chat-scoped answer travels as (`rememberRule` of the
- * dialog), and the labels shown for them: a command, a `git` commit, a
- * widening of the sandbox. What each one allows is decided in
+ * dialog), and the labels shown for them: a command, a `git` commit, an MCP
+ * tool, a widening of the sandbox. What each one allows is decided in
  * `session-shell-grants.ts`.
  */
 import path from "node:path";
@@ -120,6 +120,24 @@ export function parseSessionGitRule(rule: string): string | undefined {
     return typeof key === "string" && key.length > 0 ? key : undefined;
   } catch (error) {
     noteSuppressedError("session-shell-rules.parseGit", error, "probe");
+    return undefined;
+  }
+}
+
+/** The chat-scoped answer for one bridged MCP tool; `label` is its display name. */
+export function sessionMcpRule(toolName: string, label: string): SessionShellRule {
+  return { rule: `${SCHEME}${JSON.stringify({ mcp: toolName })}`, label };
+}
+
+/** The MCP tool a session rule carries; undefined for any other rule. */
+export function parseSessionMcpRule(rule: string): string | undefined {
+  if (!rule.startsWith(SCHEME)) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(rule.slice(SCHEME.length));
+    const tool = isRecord(parsed) ? parsed.mcp : undefined;
+    return typeof tool === "string" && tool.startsWith("mcp_") ? tool : undefined;
+  } catch (error) {
+    noteSuppressedError("session-shell-rules.parseMcp", error, "probe");
     return undefined;
   }
 }
