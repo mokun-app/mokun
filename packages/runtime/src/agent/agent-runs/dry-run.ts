@@ -46,7 +46,6 @@ import { isRegistrableHost } from "../../utils/public-suffix.js";
 import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { formatToolLabel } from "../formatters/tool-labels.js";
-import { MCP_BASELINE_TOOL } from "./mcp-baseline.js";
 import { dryRunMcpCall, type DryRunMcpAsk } from "./dry-run-mcp.js";
 import type { AgentToolAccess } from "./permission-catalog.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
@@ -149,9 +148,14 @@ function insideRoot(target: string, root: string): boolean {
 
 const SHELL_TOOLS: readonly string[] = claudeToolFamily("Bash") ?? [];
 
-/** A bare rule for a shell tool would allow every command, one for `enable_mcp_server` every connection. */
+/**
+ * A bare rule for a shell tool would allow every command; `enable_mcp_server`
+ * needs no rule (it asks nothing, the tools it loads are judged on their own).
+ */
 const neverBareRule = (toolName: string): boolean =>
-  toolName === MCP_BASELINE_TOOL || toolName.startsWith("shell_") || SHELL_TOOLS.includes(toolName);
+  toolName === "enable_mcp_server" ||
+  toolName.startsWith("shell_") ||
+  SHELL_TOOLS.includes(toolName);
 
 /**
  * The rule that covers a call, in the existing grammar. A read of something the

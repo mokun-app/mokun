@@ -80,7 +80,9 @@ export const DEFAULT_TOOL_RISK_MAP: Record<string, RiskTier> = {
   deep_research: "low",
   workspace_web_smoke: "low",
   workspace_browser_verify: "low",
-  enable_mcp_server: "medium",
+  // Loads a set-up connector's schemas into the chat; connecting one asks by itself,
+  // and every tool call it brings asks on its own.
+  enable_mcp_server: "low",
   search_mcp_tools: "low",
   // Admitted calls run as their inner `mcp_*` tool (its own ask); the wrapper
   // only answers reasons and the connector consent, which asks by itself.

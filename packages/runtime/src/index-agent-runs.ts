@@ -45,7 +45,6 @@ export {
   ruleFolderProblem,
   type FolderPathProblem
 } from "./agent/agent-runs/folder-scope.js";
-export { mcpBaselineRules } from "./agent/agent-runs/mcp-baseline.js";
 export { agentsTray, withAgentsTray } from "./agent/agent-runs/tray-summary.js";
 export {
   describeAgentGrants,

@@ -278,3 +278,18 @@ describe("an MCP call's question follows what its server declared", () => {
     ]);
   });
 });
+
+describe("loading a connector the user set up", () => {
+  for (const mode of APPROVAL_MODES.filter((entry) => entry !== "plan")) {
+    it(`${mode}: runs without a dialog; its tools still ask on their own`, async () => {
+      const ask = vi.fn<PermissionController["ask"]>(async () => true);
+      const run = vi.fn(async () => "ran");
+      const chat = middlewareFor(mode, ask)(run);
+
+      expect(await chat(call("enable_mcp_server", { server: "pantry" }))).toBe("ran");
+      expect(ask).not.toHaveBeenCalled();
+      await chat(call(WRITE_TOOL, { text: "hi" }));
+      expect(ask).toHaveBeenCalledTimes(1);
+    });
+  }
+});

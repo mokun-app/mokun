@@ -17,7 +17,6 @@ import {
   permissionSettingsFiles,
   type IpcServerDeps,
   type LoadedPermissionSettings,
-  mcpBaselineRules,
   type ParsedPermissionRule,
   unknownErrorMessage
 } from "@mokun/runtime";
@@ -53,7 +52,7 @@ export function setSessionPermissionGrants(
     if (rule) parsed.push(rule);
     else rejected.push(raw);
   }
-  ctx.permissionPolicy.setSessionRules(sessionId, [...parsed, ...mcpBaselineRules(rawRules)]);
+  ctx.permissionPolicy.setSessionRules(sessionId, parsed);
   return rejected;
 }
 

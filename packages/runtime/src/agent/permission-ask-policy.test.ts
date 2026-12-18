@@ -353,7 +353,6 @@ describe("resolvePermissionAskPreflight", () => {
       ["workspace_revert", { scope: "current_submit", cause: "x" }],
       ["git", { action: "branch", operation: "checkout", name: "main" }],
       ["git", { action: "stash", operation: "push" }],
-      ["enable_mcp_server", { server: "github" }],
       // Flagged stdin still asks under auto-approve.
       ["shell_task", { action: "stdin", task_id: "t1", input: "rm -rf ~" }]
     ];

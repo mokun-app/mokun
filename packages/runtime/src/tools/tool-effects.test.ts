@@ -76,7 +76,7 @@ describe("tool-effects registry", () => {
       expect(DEFAULT_TOOL_RISK_MAP[tool], `${tool} must have an explicit RiskTier`).toBeDefined();
     }
     expect(DEFAULT_TOOL_RISK_MAP.download_file).toBe("low");
-    expect(DEFAULT_TOOL_RISK_MAP.enable_mcp_server).toBe("medium");
+    expect(DEFAULT_TOOL_RISK_MAP.enable_mcp_server).toBe("low");
   });
 
   it("rates delete, move and revert low only because the checkpoint plane owns them", () => {
