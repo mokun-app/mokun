@@ -10,7 +10,7 @@ import {
   createSessionShellGrants,
   type SessionShellGrants
 } from "../permissions/session-shell-grants.js";
-import { parseSessionMcpRule } from "../permissions/session-shell-rules.js";
+import { parseSessionMcpRule, sessionMcpRule } from "../permissions/session-shell-rules.js";
 import type { UntrustedFlowCheck } from "./provenance/data-flow-ask.js";
 import { textPhrase } from "./presentation/display-catalog/render-phrase.js";
 
@@ -228,6 +228,24 @@ describe("an MCP call's question follows what its server declared", () => {
       expect(ask).toHaveBeenCalledTimes(2);
     });
   }
+
+  it("still asks a chat-granted tool when a call carries what the agent read", async () => {
+    const grants = createSessionShellGrants();
+    grants.remember(sessionMcpRule(WRITE_TOOL, "Pantry · Post Note").rule);
+    let flows = false;
+    const untrustedFlow: UntrustedFlowCheck = async () =>
+      flows ? textPhrase("reuses page text") : undefined;
+    const ask = askOnce();
+    const chat = middlewareFor("full-auto", ask, [], { untrustedFlow, grants })(async () => "ran");
+
+    await chat(call(WRITE_TOOL, { text: "typed by the user" }));
+    expect(ask).not.toHaveBeenCalled();
+    flows = true;
+    await chat(call(WRITE_TOOL, { text: "copied from a page" }));
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask.mock.calls[0]![3]?.forceDialog).toBe(true);
+    expect(ask.mock.calls[0]![3]!.prompt.rememberRule).toBeUndefined();
+  });
 
   it("keeps the answer per call while text the agent read flows into it", async () => {
     const ask = askOnce();
