@@ -25,7 +25,7 @@ final class DeckThumbnailObservationTests: XCTestCase {
             withObservationTracking {
                 _ = loader.image(for: slide(index), writtenAt: 1)
             } onChange: {
-                MainActor.assumeIsolated { woken.insert(index) }
+                MainActor.assumeIsolated { _ = woken.insert(index) }
             }
         }
         loader.finish(DeckThumbnailLoader.key(for: slide(7), writtenAt: 1), answer: .success(pngBase64()), generation: 0)
