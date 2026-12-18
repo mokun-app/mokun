@@ -5,9 +5,6 @@
  * Command-line interface for CodeGraph code intelligence.
  *
  * Usage:
- *   codegraph                    Run interactive installer (when no args)
- *   codegraph install            Run interactive installer
- *   codegraph uninstall          Remove CodeGraph from your agents
  *   codegraph init [path]        Initialize CodeGraph in a project
  *   codegraph uninit [path]      Remove CodeGraph from a project
  *   codegraph index [path]       Index all files in the project
@@ -42,7 +39,6 @@ async function loadCodeGraph(): Promise<typeof import('../index')> {
     console.error(`\x1b[31m${getGlyphs().err}\x1b[0m Failed to load CodeGraph modules.`);
     console.error(`\n  Node: ${process.version}  Platform: ${process.platform} ${process.arch}`);
     console.error(`\n  Error: ${msg}`);
-    console.error('\n  Try reinstalling with: npm install -g @colbymchenry/codegraph\n');
     process.exit(1);
   }
 }
@@ -87,18 +83,7 @@ if (nodeMajor < MIN_NODE_MAJOR) {
 // inherits this process's flags) is compiled. See ../extraction/wasm-runtime-flags.
 relaunchWithWasmRuntimeFlagsIfNeeded(__filename);
 
-// Check if running with no arguments - run installer
-if (process.argv.length === 2) {
-  import('../installer').then(({ runInstaller }) =>
-    runInstaller()
-  ).catch((err) => {
-    console.error('Installation failed:', err instanceof Error ? err.message : String(err));
-    process.exit(1);
-  });
-} else {
-  // Normal CLI flow
-  main();
-}
+main();
 
 process.on('uncaughtException', (error) => {
   console.error('[CodeGraph] Uncaught exception:', error);
@@ -429,10 +414,6 @@ program
       if (isInitialized(projectPath)) {
         clack.log.warn(`Already initialized in ${projectPath}`);
         clack.log.info('Use "codegraph index" to re-index or "codegraph sync" to update');
-        try {
-          const { offerWatchFallback } = await import('../installer');
-          await offerWatchFallback(clack, projectPath);
-        } catch { /* non-fatal */ }
         clack.outro('');
         return;
       }
@@ -459,11 +440,6 @@ program
         await progress.stop();
       }
       printIndexResult(clack, result, projectPath);
-
-      try {
-        const { offerWatchFallback } = await import('../installer');
-        await offerWatchFallback(clack, projectPath);
-      } catch { /* non-fatal */ }
 
       clack.outro('Done');
       cg.destroy();
@@ -1552,104 +1528,6 @@ program
       cg.destroy();
     } catch (err) {
       error(`Affected analysis failed: ${err instanceof Error ? err.message : String(err)}`);
-      process.exit(1);
-    }
-  });
-
-/**
- * codegraph install
- */
-program
-  .command('install')
-  .description('Install codegraph MCP server into one or more agents (Claude Code, Cursor, Codex CLI, opencode, Hermes Agent)')
-  .option('-t, --target <ids>', 'Target agent(s): comma-separated ids, or "auto"|"all"|"none". Default: prompt')
-  .option('-l, --location <where>', 'Install location: "global" or "local". Default: prompt')
-  .option('-y, --yes', 'Non-interactive: defaults to --location=global --target=auto, auto-allow on')
-  .option('--no-permissions', 'Skip writing the auto-allow permissions list (Claude Code only)')
-  .option('--print-config <id>', 'Print MCP config snippet for the named agent and exit (no file writes)')
-  .action(async (opts: {
-    target?: string;
-    location?: string;
-    yes?: boolean;
-    permissions?: boolean;
-    printConfig?: string;
-  }) => {
-    if (opts.printConfig) {
-      const { getTarget, listTargetIds } = await import('../installer/targets/registry');
-      const target = getTarget(opts.printConfig);
-      if (!target) {
-        const known = listTargetIds().join(', ');
-        error(`Unknown target "${opts.printConfig}". Known: ${known}.`);
-        process.exit(1);
-      }
-      const loc = (opts.location === 'local' ? 'local' : 'global') as 'global' | 'local';
-      process.stdout.write(target.printConfig(loc));
-      return;
-    }
-
-    const { runInstallerWithOptions } = await import('../installer');
-    if (opts.location && opts.location !== 'global' && opts.location !== 'local') {
-      error(`--location must be "global" or "local" (got "${opts.location}").`);
-      process.exit(1);
-    }
-    try {
-      // Commander's `--no-permissions` makes `opts.permissions === false`;
-      // omitting the flag leaves it `true` (the positive-form default).
-      // We MUST treat the default-true as "user did not override — let
-      // the orchestrator prompt" and only forward an explicit `false`
-      // (or `true` when --yes implies it). Otherwise the auto-allow
-      // prompt is silently skipped on every interactive run.
-      const explicitNoPermissions = opts.permissions === false;
-      const autoAllow: boolean | undefined = explicitNoPermissions
-        ? false
-        : opts.yes
-          ? true
-          : undefined;
-
-      await runInstallerWithOptions({
-        target: opts.target,
-        location: opts.location as 'global' | 'local' | undefined,
-        autoAllow,
-        yes: opts.yes,
-      });
-    } catch (err) {
-      error(err instanceof Error ? err.message : String(err));
-      process.exit(1);
-    }
-  });
-
-/**
- * codegraph uninstall
- *
- * Inverse of `install`. Removes the codegraph MCP server entry,
- * instructions block, and permissions from every agent (or a
- * `--target` subset). Prompts global-vs-local when not given. Does NOT
- * delete the `.codegraph/` index — that's `codegraph uninit`.
- */
-program
-  .command('uninstall')
-  .description('Remove codegraph from your agents (Claude Code, Cursor, Codex CLI, opencode, Hermes Agent)')
-  .option('-t, --target <ids>', 'Target agent(s): comma-separated ids, or "all". Default: all')
-  .option('-l, --location <where>', 'Uninstall location: "global" or "local". Default: prompt')
-  .option('-y, --yes', 'Non-interactive: defaults to --location=global --target=all')
-  .action(async (opts: {
-    target?: string;
-    location?: string;
-    yes?: boolean;
-  }) => {
-    const { runUninstaller } = await import('../installer');
-    if (opts.location && opts.location !== 'global' && opts.location !== 'local') {
-      error(`--location must be "global" or "local" (got "${opts.location}").`);
-      process.exit(1);
-    }
-    try {
-      await runUninstaller({
-        target: opts.target,
-        location: opts.location as 'global' | 'local' | undefined,
-        yes: opts.yes,
-      });
-    } catch (err) {
-      error(err instanceof Error ? err.message : String(err));
       process.exit(1);
     }
   });
