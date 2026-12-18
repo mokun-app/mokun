@@ -152,6 +152,7 @@ async function cmdInit(pathArg: string | undefined, opts: Opts): Promise<void> {
 async function cmdIndex(pathArg: string | undefined, opts: Opts): Promise<void> {
   const projectPath = resolveProjectPath(pathArg);
   const cg = await openProject(pathArg);
+  if (cg.isReadOnly()) return cg.destroy();
   if (opts.force) cg.clear();
   await runIndexing(cg, projectPath, opts);
   cg.destroy();
@@ -159,6 +160,7 @@ async function cmdIndex(pathArg: string | undefined, opts: Opts): Promise<void> 
 
 async function cmdSync(pathArg: string | undefined, opts: Opts): Promise<void> {
   const cg = await openProject(pathArg);
+  if (cg.isReadOnly()) return cg.destroy();
   const result = await cg.sync();
   if (!opts.quiet) {
     const changes = result.filesAdded + result.filesModified + result.filesRemoved;

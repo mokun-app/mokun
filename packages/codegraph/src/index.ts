@@ -289,6 +289,11 @@ export class CodeGraph {
     return new CodeGraph(db, queries, resolvedRoot);
   }
 
+  /** True when this project's database came from a newer CodeGraph: queries work, nothing writes. */
+  isReadOnly(): boolean {
+    return this.db.isReadOnly();
+  }
+
   /**
    * Check if a directory has been initialized as a CodeGraph project
    */
@@ -323,6 +328,7 @@ export class CodeGraph {
    * Uses a mutex to prevent concurrent indexing operations.
    */
   async indexAll(options: IndexOptions = {}): Promise<IndexResult> {
+    if (this.db.isReadOnly()) return { success: true, filesIndexed: 0, filesSkipped: 0, filesErrored: 0, nodesCreated: 0, edgesCreated: 0, errors: [], durationMs: 0 };
     return this.indexMutex.withLock(async () => {
       try {
         this.fileLock.acquire();
@@ -395,6 +401,7 @@ export class CodeGraph {
    * Uses a mutex to prevent concurrent indexing operations.
    */
   async indexFiles(filePaths: string[]): Promise<IndexResult> {
+    if (this.db.isReadOnly()) return { success: true, filesIndexed: 0, filesSkipped: 0, filesErrored: 0, nodesCreated: 0, edgesCreated: 0, errors: [], durationMs: 0 };
     return this.indexMutex.withLock(async () => {
       try {
         this.fileLock.acquire();
@@ -415,6 +422,7 @@ export class CodeGraph {
    * Uses a mutex to prevent concurrent indexing operations.
    */
   async sync(options: IndexOptions = {}): Promise<SyncResult> {
+    if (this.db.isReadOnly()) return { filesChecked: 0, filesAdded: 0, filesModified: 0, filesRemoved: 0, nodesUpdated: 0, durationMs: 0 };
     return this.indexMutex.withLock(async () => {
       try {
         this.fileLock.acquire();
@@ -504,6 +512,7 @@ export class CodeGraph {
    * @returns true if watching started successfully
    */
   watch(options: WatchOptions = {}): boolean {
+    if (this.db.isReadOnly()) return false;
     if (this.watcher?.isActive()) return true;
 
     this.watcher = new FileWatcher(
@@ -1027,6 +1036,7 @@ export class CodeGraph {
    * Clear all data from the graph
    */
   clear(): void {
+    if (this.db.isReadOnly()) return;
     this.queries.clear();
   }
 
@@ -1045,6 +1055,10 @@ export class CodeGraph {
    * WARNING: This permanently deletes all CodeGraph data for the project.
    */
   uninitialize(): void {
+    if (this.db.isReadOnly()) {
+      this.close();
+      return;
+    }
     this.close();
     removeDirectory(this.projectRoot);
   }

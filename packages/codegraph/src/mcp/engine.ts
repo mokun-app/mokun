@@ -221,7 +221,7 @@ export class MCPEngine {
     this.watcherStarted = true;
     if (started) {
       process.stderr.write('[CodeGraph MCP] File watcher active — graph will auto-sync on changes\n');
-    } else {
+    } else if (!this.cg.isReadOnly()) {
       process.stderr.write(
         '[CodeGraph MCP] File watcher unavailable on this platform — run `codegraph sync` to refresh the graph after changes.\n'
       );

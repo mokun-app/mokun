@@ -8,7 +8,7 @@ import { SqliteDatabase, SqliteBackend, createDatabase } from './sqlite-adapter'
 import * as fs from 'fs';
 import * as path from 'path';
 import { SchemaVersion } from '../types';
-import { runMigrations, getCurrentVersion, CURRENT_SCHEMA_VERSION } from './migrations';
+import { runMigrations, getCurrentVersion, isNewerSchema, CURRENT_SCHEMA_VERSION } from './migrations';
 import { checkpointWal, healWal, limitWalSize } from './wal';
 
 export { SqliteDatabase, SqliteBackend } from './sqlite-adapter';
@@ -45,11 +45,21 @@ export class DatabaseConnection {
   private db: SqliteDatabase;
   private dbPath: string;
   private backend: SqliteBackend;
+  private readOnly: boolean;
 
-  private constructor(db: SqliteDatabase, dbPath: string, backend: SqliteBackend) {
+  private constructor(db: SqliteDatabase, dbPath: string, backend: SqliteBackend, readOnly = false) {
     this.db = db;
     this.dbPath = dbPath;
     this.backend = backend;
+    this.readOnly = readOnly;
+  }
+
+  /**
+   * True when the database was written by a newer CodeGraph and is open for reading only.
+   * Every writer (index, sync, watcher, clear) checks this before it touches the file.
+   */
+  isReadOnly(): boolean {
+    return this.readOnly;
   }
 
   /**
@@ -90,6 +100,19 @@ export class DatabaseConnection {
     if (!fs.existsSync(dbPath)) {
       throw new Error(`Database not found: ${dbPath}`);
     }
+
+    // Look before touching: even the journal-mode pragma writes to the file.
+    const probe = createDatabase(dbPath, { readOnly: true });
+    if (isNewerSchema(probe.db)) {
+      process.stderr.write(
+        `[CodeGraph] ${dbPath} was written by a newer CodeGraph (schema ${getCurrentVersion(probe.db)}, ` +
+        `this build supports ${CURRENT_SCHEMA_VERSION}): opened read-only, indexing and sync are skipped.\n`
+      );
+      probe.db.pragma('busy_timeout = 5000');
+      probe.db.pragma('cache_size = -64000');
+      return new DatabaseConnection(probe.db, dbPath, probe.backend, true);
+    }
+    probe.db.close();
 
     const { db, backend } = createDatabase(dbPath);
 
@@ -208,6 +231,7 @@ export class DatabaseConnection {
    * best-effort optimization, never load-bearing for correctness.
    */
   runMaintenance(): void {
+    if (this.readOnly) return;
     try {
       this.db.exec('PRAGMA optimize');
     } catch {

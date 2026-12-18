@@ -83,6 +83,14 @@ export function getCurrentVersion(db: SqliteDatabase): number {
 }
 
 /**
+ * Whether the database was written by a newer CodeGraph than this build. Its tables may have
+ * changed shape, so this build reads it and never writes to it: no migration, no downgrade.
+ */
+export function isNewerSchema(db: SqliteDatabase): boolean {
+  return getCurrentVersion(db) > CURRENT_SCHEMA_VERSION;
+}
+
+/**
  * Record a migration as applied
  */
 function recordMigration(db: SqliteDatabase, version: number, description: string): void {
