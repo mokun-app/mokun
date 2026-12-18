@@ -65,7 +65,7 @@
     "@colbymchenry/codegraph": "^0.9.9",
     "@excel.js/exceljs": "0.15.0",
     "@sourcegraph/scip-typescript": "^0.6.2",
-    "@upstash/context7-mcp": "^3.2.4",
+    "@upstash/context7-mcp": "4.9.9",
     "epub2": "^3.0.2",
     "node-pty": "1.2.0-beta.19",
     "officeparser": "8.9.0",

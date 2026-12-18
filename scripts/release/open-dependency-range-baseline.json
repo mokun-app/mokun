@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T11:34:57.299Z",
+  "generatedAt": "2026-12-18T11:57:29.681Z",
   "note": "Phase 7 no-new-open-range baseline. Bundle Freshness owns conversion to exact pins.",
   "openDirectRanges": [
     {
@@ -84,12 +84,6 @@
     {
       "file": "packages/runtime/package.json",
       "group": "optionalDependencies",
-      "name": "@upstash/context7-mcp",
-      "version": "^3.2.4"
-    },
-    {
-      "file": "packages/runtime/package.json",
-      "group": "optionalDependencies",
       "name": "epub2",
       "version": "^3.0.2"
     },
@@ -135,7 +129,6 @@
     "packages/runtime/package.json::dependencies::web-tree-sitter",
     "packages/runtime/package.json::optionalDependencies::@colbymchenry/codegraph",
     "packages/runtime/package.json::optionalDependencies::@sourcegraph/scip-typescript",
-    "packages/runtime/package.json::optionalDependencies::@upstash/context7-mcp",
     "packages/runtime/package.json::optionalDependencies::epub2",
     "packages/runtime/package.json::optionalDependencies::wikipedia-mcp"
   ]

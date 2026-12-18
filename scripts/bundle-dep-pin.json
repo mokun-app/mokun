@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T11:35:15.201Z",
+  "generatedAt": "2026-12-18T11:57:29.342Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.15.0",
@@ -93,8 +93,8 @@
       "tier": "B"
     },
     "@upstash/context7-mcp": {
-      "version": "3.2.5",
-      "integrity": "sha512-m+GIwQKBx2yCnLN7Et3wqkuTk1iPkMySQH2i6KiUf4B9wVI0tgtjeXRcDfFZPf5rnRA3gjYhr1FqQqMb9aSRnw==",
+      "version": "4.9.9",
+      "integrity": "sha512-K7UuQbXzoZpYj1DXjmFjJEaQGuuRSIIKeKqc60XjCibMzlPCgTVV5yZNGKQrlpEWWwaaBHxmAXVt3eMIO9byhQ==",
       "tier": "B"
     },
     "ajv": {
