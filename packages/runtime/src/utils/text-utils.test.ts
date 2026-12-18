@@ -147,4 +147,10 @@ describe("removeSpans", () => {
     expect(strip("a<style>x</style>b<style>rest")).toBe("ab<style>rest");
     expect(strip("plain </style>")).toBe("plain </style>");
   });
+
+  it("puts the replacement where a span was", () => {
+    const swap = (text: string) =>
+      removeSpans(text, /<style\b/gi, /<\/style\b[^<>]*>/gi, (span) => `[${span.length}]`);
+    expect(swap("a<style>x</style>b<style>rest")).toBe("a[16]b<style>rest");
+  });
 });

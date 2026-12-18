@@ -1,5 +1,5 @@
 import { graphemeCutIndex } from "../../../utils/text-segmentation.js";
-import { truncate } from "../../../utils/text-utils.js";
+import { removeSpans, truncate } from "../../../utils/text-utils.js";
 import { EMOJI_ICON_RE, hasEmojiIconUsage } from "./artifact-html-prepare.js";
 import type {
   ArtifactManifest,
@@ -9,8 +9,7 @@ import type {
 } from "./artifact-manifest.js";
 
 function textFromHtmlFragment(fragment: string): string {
-  return fragment
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+  return removeSpans(fragment, /<script/gi, /<\/script>/gi, () => " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")

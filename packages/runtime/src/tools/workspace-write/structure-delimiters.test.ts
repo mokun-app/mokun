@@ -67,4 +67,14 @@ describe("findBalanceErrors on HTML", () => {
   it("keeps XML strict: an omitted end tag is an error there", () => {
     expect(findBalanceErrors("feed.xml", "<list><li>one<li>two</list>")).not.toEqual([]);
   });
+
+  it("reads many unclosed openers in linear time and still reports the real error", () => {
+    for (const opener of ["<!--", "<script>", "<![CDATA[", "<style>", "<textarea>"]) {
+      const page = `${opener} `.repeat(20_000) + "</div>";
+      expect(Array.isArray(findBalanceErrors("page.html", page))).toBe(true);
+    }
+    expect(findBalanceErrors("page.html", "<!-- a\nb -->\n</div>")).toEqual([
+      "Line 3: unexpected closing </div> tag."
+    ]);
+  });
 });

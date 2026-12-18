@@ -195,3 +195,17 @@ describe.each(SPLIT_CASES)("grapheme-safe cuts (%s)", (_script, cluster, broken)
     expect(compact).toContain("## Excerpt: Head");
   });
 });
+
+describe("htmlQualityReport hostile fragments", () => {
+  it("handles many unclosed script openers in the title", () => {
+    const html = SHELL(`<title>Garden${"<script ".repeat(20_000)}</title>`, "<h1>Garden</h1>");
+    const compact = compactHtmlArtifactContent(html, "artifacts/a/index.html", null, 4_000);
+    expect(compact).toContain("H1: Garden");
+  });
+
+  it("keeps a word break where a script span was removed", () => {
+    const html = SHELL("", "<h1>a<script>x</script>b</h1>");
+    const compact = compactHtmlArtifactContent(html, "artifacts/a/index.html", null, 4_000);
+    expect(compact).toContain("H1: a b");
+  });
+});

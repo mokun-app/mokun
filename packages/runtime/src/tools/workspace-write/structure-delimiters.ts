@@ -1,5 +1,6 @@
 /** Delimiter and tag balance for markup, stylesheets and bracket-delimited source. */
 
+import { removeSpans } from "../../utils/text-utils.js";
 import {
   CODE_BALANCE_RE,
   JSON_RE,
@@ -168,12 +169,15 @@ function findMarkupBalanceErrors(content: string, html: boolean): string[] {
   const errors: string[] = [];
   // Removed spans keep their line breaks so every reported line is a line of the file.
   const keepLines = (span: string) => span.replace(/[^\n]/g, "");
-  const sanitized = content
-    .replace(/<!--[\s\S]*?-->/g, keepLines)
-    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, keepLines)
-    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, keepLines)
-    .replace(/<style\b[\s\S]*?<\/style\s*>/gi, keepLines)
-    .replace(/<textarea\b[\s\S]*?<\/textarea\s*>/gi, keepLines);
+  const sanitized = (
+    [
+      [/<!--/g, /-->/g],
+      [/<!\[CDATA\[/g, /\]\]>/g],
+      [/<script\b/gi, /<\/script\s*>/gi],
+      [/<style\b/gi, /<\/style\s*>/gi],
+      [/<textarea\b/gi, /<\/textarea\s*>/gi]
+    ] as const
+  ).reduce((text, [open, close]) => removeSpans(text, open, close, keepLines), content);
   const voidTags = new Set([
     "area",
     "base",

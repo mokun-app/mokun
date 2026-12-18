@@ -75,8 +75,14 @@ export function trimTrailing(text: string, chars: string): string {
  * `text` without its spans from a match of `open` to the next match of `close`
  * (both global); a span that never closes stays. `/open[\s\S]*?close/g` scans to
  * the end once per unclosed opening; here the first missing `close` ends the search.
+ * `replacement` stands in for each removed span (default: nothing).
  */
-export function removeSpans(text: string, open: RegExp, close: RegExp): string {
+export function removeSpans(
+  text: string,
+  open: RegExp,
+  close: RegExp,
+  replacement: (span: string) => string = () => ""
+): string {
   let out = "";
   let from = 0;
   for (;;) {
@@ -85,7 +91,7 @@ export function removeSpans(text: string, open: RegExp, close: RegExp): string {
     if (!start) break;
     close.lastIndex = open.lastIndex;
     if (!close.test(text)) break;
-    out += text.slice(from, start.index);
+    out += text.slice(from, start.index) + replacement(text.slice(start.index, close.lastIndex));
     from = close.lastIndex;
   }
   return out + text.slice(from);
