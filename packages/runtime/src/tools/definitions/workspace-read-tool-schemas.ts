@@ -161,12 +161,6 @@ export const WORKSPACE_READ_TOOL_SCHEMAS: ProviderToolDefinition[] = [
             description:
               "For a ZIP path only: read one exact safe text entry returned by the archive inventory. Omit to list the bounded inventory. Nested archives, active content, unsafe paths, oversized entries, and binary entries are never extracted."
           },
-          intent: {
-            type: "string",
-            enum: ["explore", "verify"],
-            description:
-              'Use "verify" after you wrote a file and only need to confirm saved contents — does not count toward read-loop limits.'
-          },
           view: {
             type: "string",
             enum: ["full", "excerpt", "skeleton", "reduce"],
