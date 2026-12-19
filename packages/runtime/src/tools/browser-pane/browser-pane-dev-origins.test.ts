@@ -74,7 +74,10 @@ describe("dev-server origins vs Mokun's own ports", () => {
 
 describe("devServerOriginsOfSession listener check", () => {
   const children: ChildProcess[] = [];
+  // Killing the shell alone would orphan the server it started, so a shell runs in its own group.
+  const groups: number[] = [];
   afterEach(() => {
+    for (const pid of groups.splice(0)) process.kill(-pid, "SIGKILL");
     for (const child of children.splice(0)) child.kill("SIGKILL");
     fakeTasks.list = [];
   });
@@ -83,9 +86,13 @@ describe("devServerOriginsOfSession listener check", () => {
 
   async function listeningServer(wrapInShell: boolean): Promise<{ pid: number; port: number }> {
     const child = wrapInShell
-      ? spawn("sh", ["-c", `node -e '${SERVER}'; wait`], { stdio: ["ignore", "pipe", "ignore"] })
+      ? spawn("sh", ["-c", `node -e '${SERVER}'; wait`], {
+          stdio: ["ignore", "pipe", "ignore"],
+          detached: true
+        })
       : spawn(process.execPath, ["-e", SERVER], { stdio: ["ignore", "pipe", "ignore"] });
-    children.push(child);
+    if (wrapInShell) groups.push(child.pid!);
+    else children.push(child);
     const port = await new Promise<number>((resolve) =>
       child.stdout!.once("data", (chunk: Buffer) => resolve(Number(String(chunk).trim())))
     );
