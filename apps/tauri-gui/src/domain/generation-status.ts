@@ -166,6 +166,8 @@ export function resolveGenerationStatus(input: {
   activeTool?: string | null;
   streamingText?: string | null;
   surface?: GenerationSurface;
+  /** A live group header on the rail names what happens now: the line keeps only what needs the reader. */
+  railLine?: boolean;
 }): GenerationStatusKind {
   const phase = input.generationPhase ?? null;
   if (phase === "failed") {
@@ -193,6 +195,9 @@ export function resolveGenerationStatus(input: {
     return { kind: "prefill", percent: Math.min(99, Math.floor(progress * 100)) };
   }
   if (phase === "waitingProvider") return { kind: "waitingProvider" };
+
+  // The live rail header names the running call and the thought; idle and active-tool lines stay out.
+  if (input.railLine) return { kind: "hidden" };
 
   const tool = (input.activeTool ?? "").trim();
   if (tool.length > 0) {

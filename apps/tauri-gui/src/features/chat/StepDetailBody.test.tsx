@@ -9,6 +9,10 @@ import type { ArtifactPreviewLoader } from "../inspector/ArtifactPreview.js";
 import { StepDetailProvider, type FetchStepFullText } from "./step-detail-host.js";
 import { StepImageHostProvider } from "./step-image-host.js";
 import { TurnSteps } from "./TurnSteps.js";
+import { turnGroupExpansion } from "./turn-group-expansion.js";
+
+// Remembered group choices outlive a mount, so each test starts from none.
+afterEach(() => turnGroupExpansion.clear());
 
 function step(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -69,13 +73,13 @@ function renderRail(
       </StepDetailProvider>
     </StepImageHostProvider>
   );
-  // A lone tool is a plain row; two or more fold under a header.
-  if (steps.length >= 2) {
-    fireEvent.click(screen.getAllByRole("button", { expanded: false })[0] as HTMLElement);
-  }
+  // Every group folds under its header.
+  fireEvent.click(screen.getAllByRole("button", { expanded: false })[0] as HTMLElement);
 }
 
-const rowButton = (name: RegExp): HTMLElement => screen.getByRole("button", { name });
+// The group's header may carry the call's own title; the call's chip is the last button of that name.
+const rowButton = (name: RegExp): HTMLElement =>
+  screen.getAllByRole("button", { name }).at(-1) as HTMLElement;
 
 describe("expanded rail step body", () => {
   it("lists facts with selectable values and links web addresses", () => {
@@ -252,8 +256,9 @@ describe("expanded rail step body", () => {
         })}
       />
     );
-    expect(screen.getByText("Ran a")).toBeTruthy();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    // Only the group's header is a button; the call's row has no body to open.
+    expect(screen.getAllByRole("button")).toHaveLength(1);
     const chip = document.querySelector("[data-role='rail-chip']") as HTMLElement;
     // Title only: the empty summary neither shows nor falls back to the title a second time.
     expect(chip.textContent?.split("Ran a")).toHaveLength(2);

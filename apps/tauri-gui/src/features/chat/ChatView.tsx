@@ -37,7 +37,7 @@ import { type ApprovalMode, type ApprovalModeResult } from "../../domain/approva
 import type { ComposerCommandView } from "../../domain/composer-commands.js";
 import { useTranscriptFind } from "./use-transcript-find.js";
 import { GenerationTelemetryBar } from "./GenerationTelemetryBar.js";
-import { liveRailPlanItemId } from "./turn-timeline-segments.js";
+import { useLiveRail } from "./use-live-rail.js";
 import { DropFilesOverlay } from "./DropFilesOverlay.js";
 import type { EditorRunBannerPort } from "./EditorRunBanner.js";
 import { ChatBanners } from "./ChatBanners.js";
@@ -285,10 +285,7 @@ export function ChatView({
   const subAgentsRaw = view.stream.scalars.activeSubAgents;
   const activeSubAgents = useMemo(() => readActiveSubAgents(subAgentsRaw), [subAgentsRaw]);
   const liveTurn = view.stream.liveTurn;
-  const railPlanItemId = useMemo(
-    () => (generating ? liveRailPlanItemId(liveTurn) : null),
-    [generating, liveTurn]
-  );
+  const liveRail = useLiveRail(generating, liveTurn, view.stream.streamingReasoning);
   const hasMessages = view.stream.messages.length > 0;
   const submitTopic = readSubmitTopic(view.stream.scalars.submitTopic);
   const liveActive = liveTurn !== null || view.stream.streamingText !== null || generating;
@@ -398,6 +395,7 @@ export function ChatView({
         scalars={view.stream.scalars}
         streamingText={view.stream.streamingText}
         surface={surface ?? "code"}
+        railLine={liveRail.hasHeader}
       />
       {talking ? (
         <TalkFooter
@@ -444,7 +442,7 @@ export function ChatView({
           attachmentActions={attachmentActions}
           generating={generating}
           todos={view.stream.todos}
-          railPlanItemId={railPlanItemId}
+          railPlanItemId={liveRail.planItemId}
           queue={view.composerQueue}
           seedDraft={composerSeed}
           sessionId={view.focusedSessionId}

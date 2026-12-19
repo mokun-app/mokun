@@ -3,8 +3,10 @@ import type { ChatStepView, TurnGroupView } from "../../domain/presentation.js";
 import {
   aggregateDiffStats,
   exploreCollapseIcon,
+  groupFallbackTitle,
   groupHeader,
-  groupHeaderLabel
+  groupHeaderLabel,
+  liveGroupLine
 } from "./turn-group-header.js";
 
 function step(id: string, overrides: Partial<ChatStepView> = {}): ChatStepView {
@@ -84,5 +86,50 @@ describe("header rendering helpers", () => {
       step("c", { icon: "write", additions: 9 })
     ]);
     expect(stats).toEqual({ additions: 5, deletions: 1 });
+  });
+});
+
+describe("liveGroupLine", () => {
+  it("names the running call with its target, even before any other call finished", () => {
+    const running = step("a", {
+      phase: "running",
+      title: "Reading",
+      activity: "src/main.ts"
+    });
+    expect(liveGroupLine([running], 0)).toBe("Reading… src/main.ts");
+    expect(liveGroupLine([step("b"), running], 0)).toBe("Reading… src/main.ts");
+  });
+
+  it("ticks the thinking clock while a thought runs and no call does", () => {
+    const thought = step("th", { kind: "thinking", phase: "running", startedAt: 1_000 });
+    expect(liveGroupLine([thought], 1_100)).toBe("Thinking…");
+    expect(liveGroupLine([thought], 8_000)).toBe("Thinking for 7s");
+    expect(liveGroupLine([thought, step("later", { phase: "running" })], 8_000)).toContain("later");
+  });
+
+  it("says nothing when nothing runs", () => {
+    expect(liveGroupLine([step("a")], 0)).toBeNull();
+  });
+});
+
+describe("groupFallbackTitle", () => {
+  it("is the lone call's own title and target", () => {
+    expect(groupFallbackTitle([step("a", { title: "Read file", subtitle: "a.ts" })], 0)).toBe(
+      "Read file a.ts"
+    );
+    expect(groupFallbackTitle([step("a", { title: "Ran build" })], 0)).toBe("Ran build");
+  });
+
+  it("is the duration of a thought-only group", () => {
+    const thought = step("th", { kind: "thinking", thinkingDurationMs: 7_000 });
+    expect(groupFallbackTitle([thought], 0)).toBe("Thought for 7s");
+    expect(
+      groupFallbackTitle([step("t2", { kind: "thinking", thinkingDurationMs: 90_000 })], 0)
+    ).toBe("Thought for 1m 30s");
+    expect(groupFallbackTitle([step("t3", { kind: "thinking" })], 0)).toBe("Thought");
+  });
+
+  it("counts the steps of a group of several calls", () => {
+    expect(groupFallbackTitle([step("a"), step("b")], 0)).toBe("2 steps");
   });
 });

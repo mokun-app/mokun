@@ -41,6 +41,8 @@ export interface GenerationTelemetryBarProps {
   scalars: Partial<Record<PatchableScalarKey, unknown>>;
   streamingText?: string | null;
   surface?: GenerationSurface;
+  /** The live rail ends in a group whose header says what happens now. */
+  railLine?: boolean;
 }
 
 function GenerationTelemetryBarView({
@@ -48,7 +50,8 @@ function GenerationTelemetryBarView({
   generating,
   scalars,
   streamingText = null,
-  surface = "code"
+  surface = "code",
+  railLine = false
 }: GenerationTelemetryBarProps): JSX.Element | null {
   const palette = paletteFor(mode);
   const { chatFontSize } = useChatAppearancePrefs();
@@ -60,7 +63,8 @@ function GenerationTelemetryBarView({
     promptProgress: readNumber(scalars.promptProgress),
     activeTool: readString(scalars.activeTool),
     streamingText,
-    surface
+    surface,
+    railLine
   });
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -143,6 +147,7 @@ function sameTelemetry(a: GenerationTelemetryBarProps, b: GenerationTelemetryBar
     a.mode === b.mode &&
     a.generating === b.generating &&
     a.surface === b.surface &&
+    a.railLine === b.railLine &&
     streamingStarted(a) === streamingStarted(b) &&
     TELEMETRY_SCALARS.every((key) => Object.is(a.scalars[key], b.scalars[key]))
   );

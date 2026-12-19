@@ -180,7 +180,12 @@ describe("TurnSteps", () => {
         })}
       />
     );
-    expect(screen.getByText("Round 2 · reading 6 pages (pitchfork.com, …)")).toBeDefined();
+    // The live group's one line names the running call and its live activity.
+    expect(
+      screen.getByRole("button", {
+        name: "Researching… Round 2 · reading 6 pages (pitchfork.com, …)"
+      })
+    ).toBeDefined();
   });
 
   it("does not attach the retained stream to a completed thinking episode", () => {
@@ -296,8 +301,11 @@ describe("TurnSteps", () => {
       />
     );
 
+    // The synthetic thought is a live group of its own: one line says "Thinking", its text opens under it.
+    const thinking = screen.getAllByRole("button", { expanded: false }).at(-1) as HTMLElement;
+    expect(thinking.textContent).toContain("Thinking…");
+    fireEvent.click(thinking);
     expect(screen.getByText("reasoning arrived before the first rail patch")).toBeDefined();
-    expect(document.querySelector('[data-kind="thinking"][data-phase="running"]')).toBeDefined();
   });
 
   it("does not synthesize thinking while a live tool step owns activity", () => {
@@ -503,7 +511,8 @@ describe("TurnSteps", () => {
       />
     );
     expect(screen.queryByText("Tool 0")).toBeNull();
-    expect(screen.getByText("Later")).toBeDefined();
+    // The group after the prose is shut like any other.
+    expect(screen.queryByText("Later")).toBeNull();
   });
 
   it("folds a live group to the density default once text follows or the turn ends", () => {
@@ -694,7 +703,44 @@ describe("TurnSteps", () => {
       ]
     });
     render(<TurnSteps mode="light" live={true} turn={turn} />);
-    expect(screen.getByText("Running a command…")).toBeDefined();
-    expect(screen.getByText("pytest")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Running a command… pytest" })).toBeDefined();
+  });
+});
+
+describe("TurnSteps one form for every group", () => {
+  const lone = (live: boolean, steps: Record<string, unknown>[]) =>
+    render(
+      <TurnSteps
+        mode="light"
+        live={live}
+        turn={withGroups({ turnId: "one", startedAt: 1, steps })}
+      />
+    );
+
+  it("folds a finished single call under its own title and target", () => {
+    lone(false, [step("s1", { title: "Read file", subtitle: "a.ts" })]);
+    const header = screen.getByRole("button", { name: "Read file a.ts" });
+    expect(header.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector('[data-role="rail-beat"]')).toBeNull();
+    fireEvent.click(header);
+    expect(document.querySelector('[data-role="rail-beat"]')).not.toBeNull();
+  });
+
+  it("folds a finished thought-only group under its duration", () => {
+    lone(false, [
+      step("th", { kind: "thinking", title: "Thought", icon: "memory", thinkingDurationMs: 7_000 })
+    ]);
+    const header = screen.getByRole("button", { name: "Thought for 7s" });
+    expect(header.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector('[data-role="beat-thought"]')).toBeNull();
+  });
+
+  it("says thinking in one line from the first step, before any call started", () => {
+    lone(true, [
+      step("th", { kind: "thinking", phase: "running", title: "Thinking", icon: "memory" })
+    ]);
+    const header = screen.getByRole("button", { expanded: false });
+    expect(header.textContent).toContain("Thinking");
+    expect(document.querySelector('[data-role="beat-thought"]')).toBeNull();
   });
 });

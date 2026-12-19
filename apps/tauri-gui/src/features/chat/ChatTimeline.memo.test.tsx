@@ -159,6 +159,8 @@ describe("ChatTimeline token frames", () => {
     const { rerender } = render(
       <ChatTimeline {...props} streamingText={null} streamingReasoning="considering" />
     );
+    // A live group is shut: the thought's beat draws once the header is opened.
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
     const before = counts.stepRows;
     rerender(
       <ChatTimeline {...props} streamingText={null} streamingReasoning="considering options" />

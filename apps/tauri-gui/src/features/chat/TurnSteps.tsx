@@ -13,29 +13,35 @@
  */
 
 import type { JSX } from "react";
-import { memo, useMemo } from "react";
+import { memo, useMemo, useRef } from "react";
 import {
   readTurnPresentation,
   type ChatStepView,
   type TurnPresentationView
 } from "../../domain/presentation.js";
 import { useTurnHydration } from "./use-turn-hydration.js";
-import { paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
+import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { useChatAppearancePrefs } from "./use-chat-appearance-prefs.js";
 import { HydrationNotes, TurnRailBeats } from "./TurnRailBeats.js";
-import { RailBeat, type BeatContext } from "./RailBeat.js";
+import type { BeatContext } from "./RailBeat.js";
 import { BrowserStepCard } from "./BrowserStepCard.js";
-import { GroupRowsFrame, TurnStepGroup } from "./TurnStepGroup.js";
+import { TurnStepGroup } from "./TurnStepGroup.js";
 import { chatGutter, turnActivityMetrics } from "./chat-gutter.js";
 import { opensByItself } from "./turn-group-expansion.js";
-import { aggregateDiffStats, exploreCollapseIcon, groupHeader } from "./turn-group-header.js";
+import {
+  aggregateDiffStats,
+  exploreCollapseIcon,
+  groupFallbackTitle,
+  groupHeader,
+  liveGroupLine
+} from "./turn-group-header.js";
 import { MarkdownRenderer } from "./MarkdownRenderer.js";
-import { runningLabel, type BeatView } from "./rail-beat-view.js";
-import { isRunning } from "./rail-beats.js";
+import type { BeatView } from "./rail-beat-view.js";
 import {
   answerStepText,
   deriveTurnRail,
-  segmentHasHeader,
+  needsSyntheticThought,
+  syntheticThought,
   stepsBesideRow
 } from "./turn-timeline-segments.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -92,32 +98,24 @@ function stepReasoning(step: ChatStepView, ctx: ReasoningContext): string | unde
     : step.reasoning;
 }
 
-function hasRunningThought(steps: readonly ChatStepView[] | undefined): boolean {
-  return (
-    steps?.some(
-      (step) => step.kind === "thinking" && (step.phase === "running" || step.phase === "pending")
-    ) ?? false
-  );
-}
-
 /** The rail drawn for the shown turn; the row's own prose stays on the row. */
 function useDerivedRail(
   displayedTurn: TurnPresentationView | null,
   presentation: TurnPresentationView | null,
   live: boolean,
-  rowMessageId: string | undefined
+  rowMessageId: string | undefined,
+  streamsReasoning: boolean
 ): ReturnType<typeof deriveTurnRail> | null {
-  return useMemo(
-    () =>
-      displayedTurn
-        ? deriveTurnRail(
-            stepsBesideRow(displayedTurn.steps, rowMessageId),
-            displayedTurn.groups ?? presentation?.groups ?? [],
-            live
-          )
-        : null,
-    [displayedTurn, presentation, live, rowMessageId]
-  );
+  const startedAt = useRef(Date.now());
+  return useMemo(() => {
+    if (!displayedTurn) return null;
+    const beside = stepsBesideRow(displayedTurn.steps, rowMessageId);
+    const steps =
+      beside.length > 0 && needsSyntheticThought(beside, live, streamsReasoning)
+        ? [...beside, syntheticThought(displayedTurn.turnId, startedAt.current)]
+        : beside;
+    return deriveTurnRail(steps, displayedTurn.groups ?? presentation?.groups ?? [], live);
+  }, [displayedTurn, presentation, live, rowMessageId, streamsReasoning]);
 }
 
 function TurnStepsView({
@@ -139,19 +137,21 @@ function TurnStepsView({
   const { chatFontSize, chatToolDensity } = useChatAppearancePrefs();
   const isHydrated = hydrated !== null;
   const displayedTurn = hydrated ?? presentation;
-  const derived = useDerivedRail(displayedTurn, presentation, live, rowMessageId);
-  // The header's thought clock ticks by itself: a second re-render while a thought runs.
-  useNow(live && hasRunningThought(displayedTurn?.steps));
-  if (!presentation || !displayedTurn || !derived || presentation.steps.length === 0) return null;
-  const { stepIndex, latestThinkingIndex, activeThinkingIndex, hasActiveToolStep } = derived;
-  const { segments } = derived;
   const { text: boundedLiveReasoning, notice: liveReasoningNotice } =
     boundLiveReasoning(streamingReasoning);
-  const showSyntheticThinking =
-    live && Boolean(boundedLiveReasoning) && latestThinkingIndex < 0 && !hasActiveToolStep;
-
+  const derived = useDerivedRail(
+    displayedTurn,
+    presentation,
+    live,
+    rowMessageId,
+    Boolean(boundedLiveReasoning)
+  );
+  // The header's thought clock ticks by itself: a second re-render while a thought runs.
+  useNow(live && (derived?.activeThinkingIndex ?? -1) >= 0);
+  if (!presentation || !displayedTurn || !derived || presentation.steps.length === 0) return null;
+  const { stepIndex, latestThinkingIndex, activeThinkingIndex, segments } = derived;
   const lastSegment = segments[segments.length - 1];
-  if (segments.length === 0 && !showSyntheticThinking) return null;
+  if (segments.length === 0) return null;
 
   const reasoningFor = (step: ChatStepView): string | undefined =>
     stepReasoning(step, {
@@ -212,10 +212,10 @@ function TurnStepsView({
             openByDefault={
               chatToolDensity === "detailed" || opensByItself(header.chips, liveTrailing)
             }
-            liveLine={liveTrailing ? liveLineOf(segment.steps, header.runningThoughtLabel) : null}
+            liveLine={liveTrailing ? liveGroupLine(segment.steps, Date.now()) : null}
+            fallbackTitle={groupFallbackTitle(segment.steps, Date.now())}
             {...(segment.group.todo ? { plan: liveTrailing ? "active" : "done" } : {})}
             live={liveTrailing}
-            hasHeader={segmentHasHeader(segment)}
             projection={group.projection}
             diff={aggregateDiffStats(segment.steps)}
             foldedCard={foldedBrowserCard(group.views, mode, chatFontSize)}
@@ -232,13 +232,6 @@ function TurnStepsView({
           </TurnStepGroup>
         );
       })}
-      {showSyntheticThinking ? (
-        <SyntheticThinkingBeat
-          context={beatContext(presentation.turnId)}
-          turnId={presentation.turnId}
-          text={boundedLiveReasoning ?? ""}
-        />
-      ) : null}
       <HydrationNotes mode={mode} loading={hydrating} failed={hydrationFailed} />
     </div>
   );
@@ -263,17 +256,6 @@ function TurnStepsView({
   );
 }
 
-/** What a live group is doing now, in one line: the running call and its target, else the thought's clock. */
-function liveLineOf(steps: readonly ChatStepView[], thoughtClock: string | null): string | null {
-  const call = steps.findLast((step) => step.kind === "tool" && isRunning(step.phase));
-  if (call) {
-    const target = (call.activity ?? call.subtitle)?.trim();
-    return target ? `${runningLabel(call)} ${target}` : runningLabel(call);
-  }
-  const thinking = steps.some((step) => step.kind === "thinking" && isRunning(step.phase));
-  return thinking ? (thoughtClock ?? uiText("chat.thinking.thinking")) : null;
-}
-
 /** The group's last browser card, which a folded settled group keeps under its header. */
 function foldedBrowserCard(
   views: readonly BeatView[],
@@ -284,34 +266,6 @@ function foldedBrowserCard(
   return last?.card ? (
     <BrowserStepCard key={last.key} mode={mode} card={last.card} chatFontSize={chatFontSize} />
   ) : null;
-}
-
-/** The placeholder beat of a live turn whose reasoning streams before any thinking step exists. */
-function SyntheticThinkingBeat({
-  context,
-  turnId,
-  text
-}: {
-  context: BeatContext;
-  turnId: string;
-  text: string;
-}): JSX.Element {
-  const step: ChatStepView = {
-    id: `${turnId}-live-thinking`,
-    kind: "thinking",
-    phase: "running",
-    title: uiText("chat.thinking.thinkingTitle"),
-    summary: "…",
-    icon: "memory"
-  };
-  const view: BeatView = { key: step.id, thoughtSteps: [step], chips: [] };
-  return (
-    <GroupRowsFrame headed={false} palette={paletteFor(context.mode)}>
-      <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-        <RailBeat context={context} view={view} text={text} windowed enter={false} />
-      </ul>
-    </GroupRowsFrame>
-  );
 }
 
 /**

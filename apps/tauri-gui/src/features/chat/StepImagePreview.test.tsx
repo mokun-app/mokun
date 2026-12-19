@@ -8,6 +8,7 @@ import { readChatMessage } from "../../domain/presentation.js";
 import { StepDetailProvider } from "./step-detail-host.js";
 import { StepImageHostProvider } from "./step-image-host.js";
 import { TurnSteps } from "./TurnSteps.js";
+import { turnGroupExpansion } from "./turn-group-expansion.js";
 
 const ABSOLUTE = "/work/demo/layouts/hero.png";
 
@@ -73,6 +74,10 @@ const toolMessage = readChatMessage({
   }
 });
 
+/** The call's row: the group's header may carry its title too, so the row is the last of that name. */
+const lineButton = (): HTMLElement =>
+  screen.getAllByRole("button", { name: /Attached …\/layouts\/hero\.png/ }).at(-1) as HTMLElement;
+
 function renderRail(loader: ArtifactPreviewLoader | null): void {
   render(
     <StepImageHostProvider loader={loader} sessionId="s-1" workspaceRoot="/work/demo">
@@ -81,6 +86,8 @@ function renderRail(loader: ArtifactPreviewLoader | null): void {
       </StepDetailProvider>
     </StepImageHostProvider>
   );
+  // Every group folds under its header.
+  fireEvent.click(screen.getByRole("button", { expanded: false }));
 }
 
 describe("rail step image preview", () => {
@@ -93,6 +100,7 @@ describe("rail step image preview", () => {
   afterEach(() => {
     URL.createObjectURL = originalCreate;
     URL.revokeObjectURL = originalRevoke;
+    turnGroupExpansion.clear();
   });
 
   it("shows the picture when the step is expanded and releases the bytes", async () => {
@@ -100,7 +108,7 @@ describe("rail step image preview", () => {
     renderRail(loader);
     expect(screen.queryByRole("img")).toBeNull();
 
-    const line = screen.getByRole("button", { name: /Attached …\/layouts\/hero\.png/ });
+    const line = lineButton();
     expect(line.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(line);
     expect(line.getAttribute("aria-expanded")).toBe("true");
@@ -119,7 +127,7 @@ describe("rail step image preview", () => {
   it("opens the bare picture and closes it on Escape, ✕ and a click beside it", async () => {
     const { loader } = loaderFor();
     renderRail(loader);
-    fireEvent.click(screen.getByRole("button", { name: /Attached …\/layouts\/hero\.png/ }));
+    fireEvent.click(lineButton());
     const open = await screen.findByRole("button", { name: "Open hero.png larger" });
 
     fireEvent.click(open);
@@ -161,7 +169,7 @@ describe("rail step image preview", () => {
   it("says the picture is gone when the bytes are not an image, never the tool text", async () => {
     const { loader } = loaderFor("unsupported");
     renderRail(loader);
-    fireEvent.click(screen.getByRole("button", { name: /Attached …\/layouts\/hero\.png/ }));
+    fireEvent.click(lineButton());
     await waitFor(() => expect(screen.getByText("Image no longer available")).toBeTruthy());
     expect(document.querySelector("[data-role='step-detail-body']")?.textContent).toBe(
       "Image no longer available"
@@ -171,7 +179,7 @@ describe("rail step image preview", () => {
 
   it("says the picture is unavailable without the desktop bridge", () => {
     renderRail(null);
-    fireEvent.click(screen.getByRole("button", { name: /Attached …\/layouts\/hero\.png/ }));
+    fireEvent.click(lineButton());
     expect(screen.getByText("Image no longer available")).toBeTruthy();
     expect(screen.queryByRole("img")).toBeNull();
   });

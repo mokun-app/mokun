@@ -13,6 +13,7 @@ import {
   type ChatStepView,
   type TurnGroupView
 } from "../../domain/presentation.js";
+import { uiText } from "../../i18n/ui-text.js";
 import { beatViews, type BeatView } from "./rail-beat-view.js";
 import { projectBeats, type BeatProjection } from "./rail-beats.js";
 
@@ -81,11 +82,47 @@ function segmentTurn(
   return segments;
 }
 
-/** Whether the rail paints a header for the segment (a lone tool, or steps no group folds, has none). */
-export function segmentHasHeader(segment: TurnTimelineSegment & { kind: "group" }): boolean {
+/**
+ * Reasoning streams before any thinking step exists: the rail draws one running thought for it,
+ * so the live group's header says "Thinking" from the first token on.
+ */
+export function needsSyntheticThought(
+  steps: readonly ChatStepView[],
+  live: boolean,
+  streamsReasoning: boolean
+): boolean {
   return (
-    !segment.ungrouped &&
-    (segment.group.collapses || !segment.steps.some((step) => step.kind === "tool"))
+    live &&
+    streamsReasoning &&
+    !steps.some((step) => step.kind === "thinking" || (step.kind === "tool" && isRunning(step)))
+  );
+}
+
+export function syntheticThought(turnId: string, startedAt: number): ChatStepView {
+  return {
+    id: `${turnId}-live-thinking`,
+    kind: "thinking",
+    phase: "running",
+    title: uiText("chat.thinking.thinkingTitle"),
+    summary: "…",
+    icon: "memory",
+    startedAt
+  };
+}
+
+/**
+ * Whether the live rail ends in a group, whose header names what happens now (so the status line
+ * under the transcript stays silent): the trailing segment is a group, or reasoning streams on a turn
+ * that shows none yet.
+ */
+export function liveRailHasHeader(turn: unknown, streamsReasoning: boolean): boolean {
+  const presentation = readTurnPresentation(turn);
+  if (!presentation) return false;
+  const last = segmentTurn(presentation.steps, presentation.groups ?? []).at(-1);
+  return (
+    last?.kind === "group" ||
+    (presentation.steps.length > 0 &&
+      needsSyntheticThought(presentation.steps, true, streamsReasoning))
   );
 }
 
@@ -94,7 +131,7 @@ export function liveRailPlanItemId(turn: unknown): string | null {
   const presentation = readTurnPresentation(turn);
   if (!presentation) return null;
   const last = segmentTurn(presentation.steps, presentation.groups ?? []).at(-1);
-  return last?.kind === "group" && segmentHasHeader(last) ? (last.group.todo?.id ?? null) : null;
+  return last?.kind === "group" ? (last.group.todo?.id ?? null) : null;
 }
 
 /**
@@ -140,7 +177,6 @@ export interface TurnRail {
   latestThinkingIndex: number;
   /** The running thinking step of a live rail; -1 otherwise. */
   activeThinkingIndex: number;
-  hasActiveToolStep: boolean;
   segments: TurnTimelineSegment[];
   /** Beats of each group segment id; only a live trailing group folds. */
   groupBeats: ReadonlyMap<string, GroupBeats>;
@@ -154,13 +190,10 @@ export function deriveTurnRail(
   const stepIndex = new Map(steps.map((step, index) => [step.id, index]));
   let latestThinkingIndex = -1;
   let activeThinkingIndex = -1;
-  let hasActiveToolStep = false;
   steps.forEach((step, index) => {
     if (step.kind === "thinking") {
       latestThinkingIndex = index;
       if (live && isRunning(step)) activeThinkingIndex = index;
-    } else if (live && step.kind === "tool" && isRunning(step)) {
-      hasActiveToolStep = true;
     }
   });
   const segments = segmentTurn(steps, groups);
@@ -178,7 +211,6 @@ export function deriveTurnRail(
     stepIndex,
     latestThinkingIndex,
     activeThinkingIndex,
-    hasActiveToolStep,
     segments,
     groupBeats
   };

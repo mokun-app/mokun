@@ -58,7 +58,7 @@ export function TurnStepGroup({
   openByDefault,
   live,
   liveLine,
-  hasHeader,
+  fallbackTitle,
   projection,
   diff,
   plan,
@@ -77,7 +77,8 @@ export function TurnStepGroup({
   live: boolean;
   /** What the live group is doing right now; its folded header says it instead of its chips. */
   liveLine?: string | null;
-  hasHeader: boolean;
+  /** The title when the runtime named neither a headline nor chips: the lone call, or the thought's duration. */
+  fallbackTitle: string;
   projection: BeatProjection;
   /** The +/- of the writing steps, shown before the chevron. */
   diff: { additions: number; deletions: number };
@@ -104,7 +105,9 @@ export function TurnStepGroup({
   });
   const shown = lined
     ? { ...parts, title: [{ text: liveLine ?? "", failed: false }], clock: null, trailing: null }
-    : parts;
+    : parts.title.length > 0
+      ? parts
+      : { ...parts, title: [{ text: fallbackTitle, failed: false }] };
   // ⌥-click: everything opens (the group, its folded rows, every body); once more it closes again.
   const toggleAll = (): void => {
     const open = !allOpen;
@@ -134,44 +137,40 @@ export function TurnStepGroup({
       {children(from)}
     </RailOpenAllProvider>
   );
-  // One tree whether or not a header shows, so the rows keep their identity when one arrives.
-  const headed = hasHeader || choice !== null;
   return (
     <div data-role="turn-group">
-      {headed ? (
-        <GroupHeaderButton
-          mode={mode}
-          header={shown}
-          label={lined ? (liveLine ?? "") : groupHeaderLabel(header, expanded, from > 0)}
-          shimmer={lined}
-          icon={icon}
-          chatFontSize={chatFontSize}
-          expanded={expanded}
-          live={live}
-          plan={plan}
-          diff={diff}
-          allOpen={allOpen}
-          onToggleAll={toggleAll}
-          onToggle={() => {
-            if (!expanded) onExpand();
-            else {
-              turnGroupExpansion.rememberBodies(groupId, false, live);
-              setAllOpen(false);
-            }
-            turnGroupExpansion.rememberChoice(groupId, !expanded, live);
-            setChoice(!expanded);
-          }}
-        />
-      ) : null}
-      <Reveal open={!headed || expanded}>
-        <GroupRowsFrame headed={headed} palette={palette}>
-          {headed ? (
-            <ChipsLine header={shown} palette={palette} chatFontSize={chatFontSize} />
-          ) : null}
+      <GroupHeaderButton
+        mode={mode}
+        header={shown}
+        label={
+          lined ? (liveLine ?? "") : groupHeaderLabel(header, expanded, from > 0, fallbackTitle)
+        }
+        shimmer={lined}
+        icon={icon}
+        chatFontSize={chatFontSize}
+        expanded={expanded}
+        live={live}
+        plan={plan}
+        diff={diff}
+        allOpen={allOpen}
+        onToggleAll={toggleAll}
+        onToggle={() => {
+          if (!expanded) onExpand();
+          else {
+            turnGroupExpansion.rememberBodies(groupId, false, live);
+            setAllOpen(false);
+          }
+          turnGroupExpansion.rememberChoice(groupId, !expanded, live);
+          setChoice(!expanded);
+        }}
+      />
+      <Reveal open={expanded}>
+        <GroupRowsFrame palette={palette}>
+          <ChipsLine header={shown} palette={palette} chatFontSize={chatFontSize} />
           {rows}
         </GroupRowsFrame>
       </Reveal>
-      {headed && !expanded && !live && foldedCard ? (
+      {!expanded && !live && foldedCard ? (
         <ul
           data-role="turn-folded-card"
           style={{
@@ -188,24 +187,21 @@ export function TurnStepGroup({
   );
 }
 
-/** The beats' column: one step in on a hairline (from the header glyph's centre under a header), and the gutters stay clear of it. */
+/** The beats' column: one step in on a hairline from the header glyph's centre, and the gutters stay clear of it. */
 export function GroupRowsFrame({
-  headed,
   palette,
   children
 }: {
-  headed: boolean;
   palette: ReturnType<typeof paletteFor>;
   children: ReactNode;
 }): JSX.Element {
   return (
-    <div style={{ paddingTop: headed ? turnActivityMetrics.rowSpacing : 0 }}>
+    <div style={{ paddingTop: turnActivityMetrics.rowSpacing }}>
       <div
         data-role="turn-group-rows"
         style={{
-          marginInlineStart: headed
-            ? turnActivityMetrics.disclosureWidth + turnActivityMetrics.columnWidth / 2
-            : 4,
+          marginInlineStart:
+            turnActivityMetrics.disclosureWidth + turnActivityMetrics.columnWidth / 2,
           paddingInlineStart: RAIL_PAD,
           borderInlineStart: `1px solid ${palette.borderSoft}`
         }}

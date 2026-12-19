@@ -1,10 +1,22 @@
 // @vitest-environment jsdom
 import { withGroups } from "../../test/fixtures/turn-groups.js";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ChatTimeline } from "./ChatTimeline.js";
+import { turnGroupExpansion } from "./turn-group-expansion.js";
+
+// Remembered group choices outlive a mount, so each test starts from none.
+afterEach(() => turnGroupExpansion.clear());
 
 const base = { order: 1, createdAt: 0 };
+
+/** Every group folds under its header: the call's own row shows once the header is opened. */
+const openRail = (): void => {
+  fireEvent.click(screen.getByRole("button", { expanded: false }));
+};
+/** The header may carry the call's own title; its row is the last button of that name. */
+const callRow = (name: RegExp): HTMLElement =>
+  screen.getAllByRole("button", { name }).at(-1) as HTMLElement;
 
 const railStep = {
   id: "s1",
@@ -64,9 +76,8 @@ describe("ChatTimeline step bodies", () => {
         : row
     );
     render(<ChatTimeline mode="light" messages={messages} liveTurn={null} streamingText={null} />);
-    expect(screen.getByRole("button", { name: /Ran build/ }).getAttribute("title")).toContain(
-      "42s"
-    );
+    openRail();
+    expect(callRow(/Ran build/).getAttribute("title")).toContain("42s");
   });
 
   it("opens what a running command printed so far", () => {
@@ -87,7 +98,8 @@ describe("ChatTimeline step bodies", () => {
         streamingText={null}
       />
     );
-    const row = screen.getByRole("button", { name: /Running build/ });
+    openRail();
+    const row = callRow(/Running build/);
     expect(row.textContent).toContain("1m 05s");
     fireEvent.click(row);
     const output = document.querySelector('[data-role="step-output"]');
@@ -105,7 +117,8 @@ describe("ChatTimeline step bodies", () => {
         : row
     );
     render(<ChatTimeline mode="light" messages={messages} liveTurn={null} streamingText={null} />);
-    const row = screen.getByRole("button", { name: /Ran build/ });
+    openRail();
+    const row = callRow(/Ran build/);
     expect(row.textContent).toContain("The button was covered by a dialog.");
     expect(row.textContent).not.toContain("Waited 10 s.");
   });
@@ -126,7 +139,8 @@ describe("ChatTimeline step bodies", () => {
         actions={{ fetchMessageDetails } as never}
       />
     );
-    fireEvent.click(screen.getByRole("button", { name: /Ran build/ }));
+    openRail();
+    fireEvent.click(callRow(/Ran build/));
     expect(screen.getByText("4 s")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show all" }));
     await waitFor(() =>
@@ -204,7 +218,8 @@ describe("diff body", () => {
         actions={{ fetchMessageDetails } as never}
       />
     );
-    fireEvent.click(screen.getByRole("button", { name: /Edited a\.ts/ }));
+    openRail();
+    fireEvent.click(callRow(/Edited a\.ts/));
     fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
     const view = await screen.findByLabelText("Diff");
     expect(view.textContent).toContain("old line");
@@ -223,6 +238,7 @@ describe("diff body", () => {
         streamingText={null}
       />
     );
-    expect(screen.getByText("Edited a.ts").closest("button")).toBeNull();
+    openRail();
+    expect(screen.getAllByText("Edited a.ts").at(-1)?.closest("button")).toBeNull();
   });
 });

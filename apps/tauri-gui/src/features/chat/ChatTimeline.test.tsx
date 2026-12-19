@@ -187,9 +187,10 @@ describe("ChatTimeline", () => {
       />
     );
     // The message-level accordion is suppressed; the owning turn rail shows the thought
-    // in the beat of the tool it led to.
+    // in the beat of the tool it led to, once its header is opened.
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
     expect(screen.getAllByText(/asking about tomorrow/i)).toHaveLength(1);
-    expect(screen.getByText("Searched web").closest('[data-role="rail-beat"]')).toBe(
+    expect(screen.getAllByText("Searched web").at(-1)?.closest('[data-role="rail-beat"]')).toBe(
       screen.getByText(/asking about tomorrow/i).closest('[data-role="rail-beat"]')
     );
     expect(screen.getByText("Morgen wird es sonnig.")).toBeDefined();
@@ -337,8 +338,8 @@ describe("ChatTimeline", () => {
         streamRevealMode="instant"
       />
     );
-    // The group with the finished and the running tool is shut; open it.
-    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    // The live trailing group (the finished and the running tool) is shut; open it.
+    fireEvent.click(screen.getAllByRole("button", { expanded: false }).at(-1) as HTMLElement);
     expect(screen.getAllByText("Now checking the tests.")).toHaveLength(1);
     expect(document.getElementById("message-a-mid")).toBeNull();
     const follows = (a: Node, b: Node): boolean =>

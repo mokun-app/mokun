@@ -586,7 +586,9 @@ const en = {
   },
   collapse: {
     thinkingSeconds: "Thinking for {{seconds}}s",
-    thinkingMinutes: "Thinking for {{minutes}}m {{seconds}}s"
+    thinkingMinutes: "Thinking for {{minutes}}m {{seconds}}s",
+    thoughtSeconds: "Thought for {{seconds}}s",
+    thoughtMinutes: "Thought for {{minutes}}m {{seconds}}s"
   },
   remedyOpenProviders: "Open providers",
   remedyPickModel: "Choose another model",
@@ -1186,7 +1188,9 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     collapse: {
       thinkingSeconds: "Denkt seit {{seconds}} s nach",
-      thinkingMinutes: "Denkt seit {{minutes}} min {{seconds}} s nach"
+      thinkingMinutes: "Denkt seit {{minutes}} min {{seconds}} s nach",
+      thoughtSeconds: "{{seconds}} s nachgedacht",
+      thoughtMinutes: "{{minutes}} min {{seconds}} s nachgedacht"
     },
     remedyOpenProviders: "Anbieter öffnen",
     remedyPickModel: "Anderes Modell wählen",
@@ -1793,7 +1797,9 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     collapse: {
       thinkingSeconds: "Pensando durante {{seconds}} s",
-      thinkingMinutes: "Pensando durante {{minutes}} min {{seconds}} s"
+      thinkingMinutes: "Pensando durante {{minutes}} min {{seconds}} s",
+      thoughtSeconds: "Pensó durante {{seconds}} s",
+      thoughtMinutes: "Pensó durante {{minutes}} min {{seconds}} s"
     },
     remedyOpenProviders: "Abrir proveedores",
     remedyPickModel: "Elegir otro modelo",
@@ -2402,7 +2408,9 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     collapse: {
       thinkingSeconds: "Réflexion depuis {{seconds}} s",
-      thinkingMinutes: "Réflexion depuis {{minutes}} min {{seconds}} s"
+      thinkingMinutes: "Réflexion depuis {{minutes}} min {{seconds}} s",
+      thoughtSeconds: "Réflexion de {{seconds}} s",
+      thoughtMinutes: "Réflexion de {{minutes}} min {{seconds}} s"
     },
     remedyOpenProviders: "Ouvrir les fournisseurs",
     remedyPickModel: "Choisir un autre modèle",
@@ -2978,7 +2986,9 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     collapse: {
       thinkingSeconds: "思考中 {{seconds}} 秒",
-      thinkingMinutes: "思考中 {{minutes}} 分 {{seconds}} 秒"
+      thinkingMinutes: "思考中 {{minutes}} 分 {{seconds}} 秒",
+      thoughtSeconds: "已思考 {{seconds}} 秒",
+      thoughtMinutes: "已思考 {{minutes}} 分 {{seconds}} 秒"
     },
     remedyOpenProviders: "打开提供商",
     remedyPickModel: "选择其他模型",
@@ -3559,7 +3569,9 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     collapse: {
       thinkingSeconds: "{{seconds}} 秒思考中",
-      thinkingMinutes: "{{minutes}} 分 {{seconds}} 秒思考中"
+      thinkingMinutes: "{{minutes}} 分 {{seconds}} 秒思考中",
+      thoughtSeconds: "{{seconds}} 秒思考しました",
+      thoughtMinutes: "{{minutes}} 分 {{seconds}} 秒思考しました"
     },
     remedyOpenProviders: "プロバイダを開く",
     remedyPickModel: "別のモデルを選ぶ",

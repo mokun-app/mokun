@@ -25,7 +25,7 @@ function group(live: boolean, groupId = "seg-1") {
       onExpand={() => {}}
       openByDefault={false}
       live={live}
-      hasHeader
+      fallbackTitle="Step"
       projection={projection}
       diff={{ additions: 0, deletions: 0 }}
     >
@@ -82,7 +82,7 @@ describe("TurnStepGroup thought clock", () => {
       onExpand={() => {}}
       openByDefault={openByDefault}
       live
-      hasHeader
+      fallbackTitle="Step"
       projection={projection}
       diff={{ additions: 0, deletions: 0 }}
     >
@@ -131,7 +131,7 @@ describe("TurnStepGroup ⌥-click", () => {
       onExpand={() => {}}
       openByDefault={false}
       live={false}
-      hasHeader
+      fallbackTitle="Step"
       projection={projection}
       diff={{ additions: 0, deletions: 0 }}
     >

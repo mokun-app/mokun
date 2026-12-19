@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ChatStepView, TurnGroupView } from "../../domain/presentation.js";
-import { paintedMessageIds, deriveTurnRail, stepsBesideRow } from "./turn-timeline-segments.js";
+import { withGroups } from "../../test/fixtures/turn-groups.js";
+import {
+  paintedMessageIds,
+  deriveTurnRail,
+  liveRailHasHeader,
+  needsSyntheticThought,
+  stepsBesideRow
+} from "./turn-timeline-segments.js";
 
 function step(id: string, overrides: Partial<ChatStepView> = {}): ChatStepView {
   return {
@@ -107,5 +114,62 @@ describe("turn-timeline-segments", () => {
     expect(stepsBesideRow(steps, "m2").map((s) => s.id)).toEqual(["a1", "t1"]);
     expect(stepsBesideRow(steps, "m7")).toBe(steps);
     expect(stepsBesideRow(steps, undefined)).toBe(steps);
+  });
+});
+
+describe("live rail header", () => {
+  const th = (phase: string) => ({
+    id: "th",
+    kind: "thinking",
+    phase,
+    title: "Thinking",
+    summary: "…",
+    icon: "memory"
+  });
+  const tool = (phase: string) => ({
+    id: "t",
+    kind: "tool",
+    phase,
+    title: "Read",
+    summary: "",
+    icon: "read",
+    toolName: "workspace_read"
+  });
+  const answer = {
+    id: "an",
+    kind: "answer",
+    phase: "completed",
+    title: "A",
+    summary: "Hi",
+    icon: "tool"
+  };
+
+  it("has one whenever the rail ends in a group, however few calls it holds", () => {
+    expect(
+      liveRailHasHeader(withGroups({ turnId: "x", startedAt: 1, steps: [th("running")] }), false)
+    ).toBe(true);
+    expect(
+      liveRailHasHeader(withGroups({ turnId: "x", startedAt: 1, steps: [tool("running")] }), false)
+    ).toBe(true);
+  });
+
+  it("has none before a step exists or while prose ends the rail", () => {
+    expect(liveRailHasHeader(withGroups({ turnId: "x", startedAt: 1, steps: [] }), false)).toBe(
+      false
+    );
+    expect(
+      liveRailHasHeader(
+        withGroups({ turnId: "x", startedAt: 1, steps: [tool("completed"), answer] }),
+        false
+      )
+    ).toBe(false);
+  });
+
+  it("draws a running thought for reasoning that streams before any thinking step", () => {
+    const steps = [{ ...tool("completed") }] as never[];
+    expect(needsSyntheticThought(steps, true, true)).toBe(true);
+    expect(needsSyntheticThought(steps, true, false)).toBe(false);
+    expect(needsSyntheticThought([tool("running")] as never[], true, true)).toBe(false);
+    expect(needsSyntheticThought([th("completed")] as never[], true, true)).toBe(false);
   });
 });

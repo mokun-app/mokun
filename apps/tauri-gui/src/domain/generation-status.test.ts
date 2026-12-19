@@ -58,3 +58,38 @@ describe("generation-status", () => {
     expect(resolveGenerationStatus({ generating: false }).kind).toBe("hidden");
   });
 });
+
+describe("generation-status with a live rail header", () => {
+  const base = { generating: true, surface: "chat" as const, railLine: true };
+  it("leaves thinking, idle and the running call to the header", () => {
+    expect(resolveGenerationStatus(base)).toEqual({ kind: "hidden" });
+    expect(resolveGenerationStatus({ ...base, activeTool: "web_search" })).toEqual({
+      kind: "hidden"
+    });
+  });
+
+  it("keeps provider wait, compaction and prefill beside the header", () => {
+    expect(resolveGenerationStatus({ ...base, generationPhase: "waitingProvider" }).kind).toBe(
+      "waitingProvider"
+    );
+    expect(resolveGenerationStatus({ ...base, generationPhase: "compacting" }).kind).toBe(
+      "compacting"
+    );
+    expect(resolveGenerationStatus({ ...base, promptProgress: 0.3 }).kind).toBe("prefill");
+  });
+
+  it("keeps what a person must act on", () => {
+    expect(resolveGenerationStatus({ ...base, generationPhase: "awaitingPermission" }).kind).toBe(
+      "awaitingPermission"
+    );
+    expect(resolveGenerationStatus({ ...base, generationPhase: "awaitingInput" }).kind).toBe(
+      "awaitingInput"
+    );
+  });
+
+  it("shows its one idle line before any step exists", () => {
+    expect(resolveGenerationStatus({ generating: true, surface: "chat" }).kind).toBe(
+      "whimsicalIdle"
+    );
+  });
+});

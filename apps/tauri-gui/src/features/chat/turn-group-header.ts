@@ -8,6 +8,8 @@
 import type { ChatStepView, TurnGroupView } from "../../domain/presentation.js";
 import { railHeader, type RailHeaderChip } from "../../domain/rail-header.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { runningLabel } from "./rail-beat-view.js";
+import { isRunning } from "./rail-beats.js";
 
 const THINKING_CHIP_KEY = "collapse.thinking";
 
@@ -30,7 +32,8 @@ export interface GroupHeader {
 export function groupHeaderLabel(
   header: GroupHeader,
   expanded: boolean,
-  hasFoldedRows: boolean
+  hasFoldedRows: boolean,
+  fallback?: string
 ): string {
   const parts = railHeader({ ...header, headlineText: header.headline, expanded, hasFoldedRows });
   const words = [
@@ -40,7 +43,7 @@ export function groupHeaderLabel(
   ].filter(Boolean);
   return words.length > 0
     ? words.join(", ")
-    : uiText("chat.turn.steps", { count: header.stepCount });
+    : (fallback ?? uiText("chat.turn.steps", { count: header.stepCount }));
 }
 
 function thinkingMs(steps: readonly ChatStepView[], now: number): number {
@@ -68,6 +71,49 @@ function liveThinkingText(steps: readonly ChatStepView[], now: number): string |
         minutes: Math.floor(seconds / 60),
         seconds: seconds % 60
       });
+}
+
+/** The call's target as its step names it: the live activity, else the subtitle. */
+function callTarget(step: ChatStepView): string {
+  return (step.activity ?? step.subtitle)?.trim() ?? "";
+}
+
+/**
+ * What a live group's header says right now: the running call's label and target, else the
+ * thought's clock; null when nothing runs (the header then keeps its summary).
+ */
+export function liveGroupLine(steps: readonly ChatStepView[], now: number): string | null {
+  const call = steps.findLast((step) => step.kind === "tool" && isRunning(step.phase));
+  if (call) {
+    const target = callTarget(call);
+    return target ? `${runningLabel(call)} ${target}` : runningLabel(call);
+  }
+  const thinking = steps.some((step) => step.kind === "thinking" && isRunning(step.phase));
+  return thinking ? (liveThinkingText(steps, now) ?? uiText("chat.thinking.thinking")) : null;
+}
+
+/**
+ * The header title of a group the runtime gave neither headline nor chips: the lone call's own
+ * title and target, the duration of a thought-only group, else the step count.
+ */
+export function groupFallbackTitle(steps: readonly ChatStepView[], now: number): string {
+  const tools = steps.filter((step) => step.kind === "tool");
+  const only = tools.length === 1 ? tools[0] : undefined;
+  if (only && only.title.trim()) {
+    const target = callTarget(only);
+    return target ? `${only.title.trim()} ${target}` : only.title.trim();
+  }
+  if (tools.length === 0) {
+    const seconds = Math.round(thinkingMs(steps, now) / 1000);
+    if (seconds < 1) return uiText("chat.thinking.thought");
+    return seconds < 60
+      ? uiText("chat.collapse.thoughtSeconds", { seconds })
+      : uiText("chat.collapse.thoughtMinutes", {
+          minutes: Math.floor(seconds / 60),
+          seconds: seconds % 60
+        });
+  }
+  return uiText("chat.turn.steps", { count: steps.length });
 }
 
 /** The group's header parts; `steps` are its steps in rail order, `now` drives the running thought's clock. */

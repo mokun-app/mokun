@@ -1,8 +1,10 @@
 /**
  * Dev-only page for the tool rail: a folded group, open groups of beats (a thought and the calls it
  * led to; beats folded behind "N earlier steps"), the live group's one-line header (`live`), the same
- * group opened with a streaming thought (`live-open`) and a lone streaming thought. vite dev serves `/dev-harness/rail.html`;
- * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|live|live-open|commands|thinking|own-browser`,
+ * group opened with a streaming thought (`live-open`), a lone streaming thought, and the one-form groups: `live-start`
+ * (thinking, no call yet), `live-one` (one call running), `done-one` (a finished single call), `done-thought`
+ * (a finished thought only). vite dev serves `/dev-harness/rail.html`;
+ * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|live|live-open|commands|thinking|live-start|live-one|done-one|done-thought|own-browser`,
  * `theme=light|dark`. Invented data.
  */
 
@@ -272,6 +274,45 @@ const browserCards: BrowserStepCardView[] = [
   browserCard({ host: "localhost:5173", show: { url: "http://localhost:5173/fair" } })
 ];
 
+/** Groups of fewer than two calls: the same header line and shut beats as any other group. */
+function oneFormScene(): JSX.Element | null {
+  const thought = (phase: string, extra: Record<string, unknown> = {}) => ({
+    id: "th1",
+    kind: "thinking",
+    phase,
+    title: phase === "running" ? "Thinking" : "Thought",
+    summary: "…",
+    icon: "memory",
+    reasoning: "The frost rule belongs next to the slot search, so I read the scheduler first.",
+    startedAt: T0 - 7_000,
+    ...extra
+  });
+  const read = (phase: string) => ({
+    id: "r1",
+    kind: "tool",
+    phase,
+    title: phase === "running" ? "Reading" : "Read",
+    summary: "planner/beds.py",
+    subtitle: "planner/beds.py",
+    icon: "read",
+    toolName: "workspace_read",
+    toolCallId: "call-r1",
+    startedAt: T0 - 3_000,
+    ...(phase === "running" ? { activity: "planner/beds.py" } : { completedAt: T0 })
+  });
+  const steps: Record<string, Record<string, unknown>[]> = {
+    "live-start": [thought("running", { startedAt: Date.now() - 4_000 })],
+    "live-one": [read("running")],
+    "done-one": [read("completed")],
+    "done-thought": [thought("completed", { thinkingDurationMs: 7_000, completedAt: T0 })]
+  };
+  const picked = steps[scene];
+  if (!picked) return null;
+  const live = scene.startsWith("live");
+  const turn = withGroups({ turnId: scene, startedAt: T0, steps: picked });
+  return <TurnSteps mode={mode} live={live} turn={turn} />;
+}
+
 function Scene(): JSX.Element {
   if (scene === "own-browser") {
     return (
@@ -336,6 +377,8 @@ function Scene(): JSX.Element {
       </StepDetailProvider>
     );
   }
+  const oneForm = oneFormScene();
+  if (oneForm) return oneForm;
   if (scene === "thinking") {
     const turn = withGroups({
       turnId: "thinking",
