@@ -29,7 +29,7 @@ export function RetryLine({
   const palette = paletteFor(mode);
   const detailHost = useStepDetailHost();
   const [open, setOpen] = useState(false);
-  const body = resolveRowBody(steps, (id) => detailHost?.messageFor(id) ?? null, undefined);
+  const body = resolveRowBody(steps, (id) => detailHost?.messageFor(id) ?? null);
   if (steps.length === 0) return null;
   const headline = failureHeadline(body?.bodies[0] ?? null);
   const label = uiText("chat.turn.retries", { count: steps.length });

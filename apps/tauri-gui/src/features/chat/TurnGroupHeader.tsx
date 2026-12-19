@@ -5,7 +5,7 @@
  * the group with everything in it.
  */
 
-import type { JSX, KeyboardEvent, MouseEvent } from "react";
+import type { CSSProperties, JSX, KeyboardEvent, MouseEvent } from "react";
 import { useState } from "react";
 import { Icon } from "../../ui/icons/Icon.js";
 import { ContextMenu } from "../../ui/primitives/Menu.js";
@@ -34,6 +34,8 @@ export interface GroupHeaderProps {
   chatFontSize: number;
   expanded: boolean;
   live: boolean;
+  /** The title says what is happening right now: it shimmers. */
+  shimmer?: boolean;
   plan: "active" | "done" | undefined;
   diff: { additions: number; deletions: number };
   /** Every row's body is open (the group's ⌥-click state). */
@@ -142,6 +144,8 @@ export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
           header={header}
           danger={palette.danger}
           ink={palette.inkSecondary}
+          peak={palette.ink}
+          shimmer={props.shimmer === true}
           label={label}
         />
         {header.clock ? (
@@ -206,11 +210,15 @@ function GroupHeaderTitle({
   header,
   danger,
   ink,
+  peak,
+  shimmer,
   label
 }: {
   header: RailHeader;
   danger: string;
   ink: string;
+  peak: string;
+  shimmer: boolean;
   label: string;
 }): JSX.Element {
   const text = header.title.map((part) => part.text).join(", ") || label;
@@ -218,7 +226,11 @@ function GroupHeaderTitle({
   const swapId = text.replace(/\d+/g, "#");
   return (
     <span
+      {...(shimmer ? { className: "cx-shimmer-text" } : {})}
       style={{
+        ...(shimmer
+          ? ({ "--cx-shimmer-base": ink, "--cx-shimmer-peak": peak } as CSSProperties)
+          : {}),
         position: "relative",
         flex: "0 1 auto",
         minWidth: 0,

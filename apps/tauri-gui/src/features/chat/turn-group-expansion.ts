@@ -16,6 +16,7 @@ const CAPACITY = 400;
 const choices = new Map<string, Choice>();
 const REVEAL = "#all";
 const BODIES = "#bodies";
+const THOUGHT = "#thought";
 
 function recall(key: string, groupIsLive: boolean): boolean | null {
   const choice = choices.get(key);
@@ -52,6 +53,9 @@ export const turnGroupExpansion = {
     recall(id + BODIES, groupIsLive) ?? false,
   rememberBodies: (id: string, open: boolean, groupIsLive: boolean): void =>
     remember(id + BODIES, open, groupIsLive),
+  /** A beat's thought the reader opened (true) or shut (false); it outlives the live group. */
+  thoughtOpen: (beatId: string): boolean | null => recall(beatId + THOUGHT, false),
+  rememberThought: (beatId: string, open: boolean): void => remember(beatId + THOUGHT, open, false),
   /** The group stopped being the live trailing one: forget what was chosen while it was. */
   settle: (id: string): void => {
     for (const key of [id, id + REVEAL, id + BODIES]) {

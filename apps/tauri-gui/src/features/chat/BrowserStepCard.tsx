@@ -44,13 +44,16 @@ export function BrowserStepCard({
   mode,
   card,
   chatFontSize,
-  enter = false
+  enter = false,
+  indent = turnActivityMetrics.columnWidth + turnActivityMetrics.iconTextGap
 }: {
   mode: ThemeMode;
   card: BrowserStepCardView;
   chatFontSize: number;
   /** The card was appended to a live group: it fades in once. */
   enter?: boolean;
+  /** Where the card starts, from the rail's content edge. */
+  indent?: number;
 }): JSX.Element {
   const palette = paletteFor(mode);
   // The pane's host: none for steps in the user's own browser, which the pane cannot open, show or replay.
@@ -77,7 +80,7 @@ export function BrowserStepCard({
       data-phase={card.phase}
       style={{
         minWidth: 0,
-        marginInlineStart: turnActivityMetrics.columnWidth + turnActivityMetrics.iconTextGap
+        marginInlineStart: indent
       }}
     >
       <article

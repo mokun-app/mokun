@@ -1,7 +1,8 @@
 /**
- * Dev-only page for the tool rail: a folded group, open groups (all rows visible, rows folded
- * behind "N earlier steps") and the live thinking line. vite dev serves `/dev-harness/rail.html`;
- * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|commands|thinking|own-browser`,
+ * Dev-only page for the tool rail: a folded group, open groups of beats (a thought and the calls it
+ * led to; beats folded behind "N earlier steps"), the live group's one-line header (`live`), the same
+ * group opened with a streaming thought (`live-open`) and a lone streaming thought. vite dev serves `/dev-harness/rail.html`;
+ * the production build only takes `index.html`. Query: `scene=folded|open|open-folded|live|live-open|commands|thinking|own-browser`,
  * `theme=light|dark`. Invented data.
  */
 
@@ -37,8 +38,27 @@ interface Spec {
   additions?: number;
   deletions?: number;
   running?: boolean;
+  /** A finished thought that leads the call. */
+  thought?: string;
   facts?: { label: string; value: string }[];
   output?: { preview: string; truncated: boolean; command: string; exitCode?: number };
+}
+
+function toThought(spec: Spec): Record<string, unknown>[] {
+  if (!spec.thought) return [];
+  return [
+    {
+      id: `th-${spec.id}`,
+      kind: "thinking",
+      phase: "completed",
+      title: "Thought",
+      summary: "…",
+      icon: "memory",
+      reasoning: spec.thought,
+      startedAt: clock,
+      completedAt: clock
+    }
+  ];
 }
 
 function toStep(spec: Spec): Record<string, unknown> {
@@ -53,6 +73,7 @@ function toStep(spec: Spec): Record<string, unknown> {
     icon: spec.icon,
     toolName: spec.toolName ?? "workspace_read",
     toolCallId: `call-${spec.id}`,
+    ...(spec.summary ? { subtitle: spec.summary } : {}),
     startedAt,
     ...(spec.running ? { activity: spec.summary } : { completedAt: clock }),
     ...(spec.additions ? { additions: spec.additions } : {}),
@@ -123,6 +144,8 @@ const folded: Spec[] = [
 const open: Spec[] = [
   {
     id: "b1",
+    thought:
+      "Start by reading the planner so the frost rule lands in the right place. The schedule builder already skips wet beds, so the new rule can reuse its slot search instead of adding a second pass.",
     title: "Updated the to-do list",
     summary: "",
     icon: "todo",
@@ -142,6 +165,8 @@ const open: Spec[] = [
   },
   {
     id: "b3",
+    thought:
+      "Both files read cleanly. The frost module does not exist yet, so I create it with the threshold check and hand the slot search back to the scheduler.",
     title: "Created",
     summary: "planner/frost.py",
     icon: "write",
@@ -156,6 +181,7 @@ const many: Spec[] = [
     { length: 7 },
     (_, index): Spec => ({
       id: `c${index}`,
+      thought: `Module ${index} needs a look before the schedule can change: its slot search decides how the frost rule applies to the beds that follow.`,
       title: index % 3 === 0 ? "Edited" : "Read",
       summary: `planner/module_${index}.py`,
       icon: index % 3 === 0 ? "write" : "read",
@@ -263,12 +289,53 @@ function Scene(): JSX.Element {
     openGroup: boolean
   ) => {
     clock = T0;
-    const steps = specs.map(toStep);
+    const steps = specs.flatMap((spec) => [...toThought(spec), toStep(spec)]);
     const turn = withGroups({ turnId: scene, startedAt: T0, steps }, header);
     const group = (turn.groups[0] as { id: string }).id;
     if (openGroup) turnGroupExpansion.rememberChoice(`${scene}:${group}`, true, live);
     return { turn, messages: specs.flatMap(toolMessage) };
   };
+  if (scene === "live" || scene === "live-open") {
+    const picked = hydrate(
+      many,
+      { chips: [chip("explore.read", "Explored 4 files"), chip("edit.files", "Edited 3 files")] },
+      true,
+      scene === "live-open"
+    );
+    const group = (picked.turn.groups[0] as { id: string }).id;
+    if (scene === "live") turnGroupExpansion.rememberChoice(`${scene}:${group}`, false, true);
+    let turn = picked.turn;
+    if (scene === "live-open") {
+      const steps = [
+        ...(picked.turn.steps as Record<string, unknown>[]).slice(0, -1),
+        {
+          id: "th-live",
+          kind: "thinking",
+          phase: "running",
+          title: "Thinking",
+          summary: "…",
+          icon: "memory",
+          startedAt: T0
+        }
+      ];
+      turn = withGroups({ turnId: scene, startedAt: T0, steps });
+      turnGroupExpansion.rememberChoice(
+        `${scene}:${(turn.groups[0] as { id: string }).id}`,
+        true,
+        true
+      );
+    }
+    return (
+      <StepDetailProvider messages={picked.messages}>
+        <TurnSteps
+          mode={mode}
+          live
+          turn={turn}
+          {...(scene === "live-open" ? { streamingReasoning: REASONING } : {})}
+        />
+      </StepDetailProvider>
+    );
+  }
   if (scene === "thinking") {
     const turn = withGroups({
       turnId: "thinking",

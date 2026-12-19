@@ -45,6 +45,22 @@ export function SubAgentRailProvider({
   return <SubAgentRailContext.Provider value={value}>{children}</SubAgentRailContext.Provider>;
 }
 
+/** What an agent chip is called: the run's name, else the roster's, else the spawn step's own words. */
+export function useAgentChipTitle(
+  agentId: string | undefined,
+  steps: readonly ChatStepView[]
+): string {
+  const { starts, roster } = useContext(SubAgentRailContext);
+  const callIds = steps.flatMap((step) => (step.toolCallId ? [step.toolCallId] : []));
+  const record = resolveRailRun(starts, callIds, agentId)?.subAgentRun;
+  const first = steps[0];
+  return (
+    record?.name ??
+    roster.find((entry) => entry.id === agentId)?.name ??
+    (first?.subtitle?.trim() || first?.title || uiText("subAgents.starting"))
+  );
+}
+
 export function SubAgentRailRow({
   mode,
   chatFontSize,

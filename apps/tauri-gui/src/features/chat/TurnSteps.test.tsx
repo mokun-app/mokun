@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { paletteFor } from "../../ui/theme/tokens.js";
-import { TurnLivePulse, TurnSteps } from "./TurnSteps.js";
+import { TurnSteps } from "./TurnSteps.js";
 import { turnGroupExpansion } from "./turn-group-expansion.js";
 
 // Remembered group choices outlive a mount, so each test starts from none.
@@ -50,7 +50,7 @@ const finishedTurn = withGroups(
 );
 
 describe("TurnSteps", () => {
-  it("announces the live rail with muted tool verbs; running tools move to the pulse", () => {
+  it("announces the live rail; a running tool is a running chip in its beat", () => {
     const turn = withGroups(
       {
         turnId: "live",
@@ -59,22 +59,20 @@ describe("TurnSteps", () => {
       },
       { chips: [chip("explore.commands", "1 command")] }
     );
-    render(
-      <>
-        <TurnSteps mode="light" live={true} turn={turn} />
-        <TurnLivePulse mode="light" turn={turn} />
-      </>
-    );
+    render(<TurnSteps mode="light" live={true} turn={turn} />);
+    // A live group shows one line, naming the call in flight, until it is opened.
+    expect(screen.getByRole("status", { name: "Working" }).textContent).toContain("Reading…");
+    expect(document.querySelector('[data-role="rail-chip"]')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
     const rail = screen.getByRole("status", { name: "Working" });
-    const pulse = screen.getByRole("status", { name: "Current activity" });
-    expect(rail.textContent).toContain("1 command");
-    expect(rail.textContent).not.toContain("Reading…");
-    expect(pulse.textContent).toContain("Reading…");
+    const running = rail.querySelector('[data-role="rail-chip"][data-phase="running"]');
+    expect(running?.textContent).toContain("Reading…");
+    expect(screen.queryByRole("status", { name: "Current activity" })).toBeNull();
     expect(screen.queryByText("Running")).toBeNull();
     expect(screen.queryByText("Done")).toBeNull();
   });
 
-  it("paints a finished thought before a running tool on that tool's pulse, not as a rail row", () => {
+  it("keeps a finished thought in the beat of the tool it led to, in a window while the turn is live", () => {
     const turn = withGroups({
       turnId: "live",
       startedAt: 1,
@@ -89,21 +87,16 @@ describe("TurnSteps", () => {
         step("b", { phase: "running", title: "Running tests" })
       ]
     });
-    render(
-      <>
-        <TurnSteps mode="light" live={true} turn={turn} />
-        <TurnLivePulse mode="light" turn={turn} />
-      </>
-    );
+    render(<TurnSteps mode="light" live={true} turn={turn} />);
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
     const rail = screen.getByRole("status", { name: "Working" });
-    const pulse = screen.getByRole("status", { name: "Current activity" });
-    expect(rail.querySelector('[data-kind="thinking"]')).toBeNull();
-    expect(rail.textContent).not.toContain("Thought");
-    expect(rail.textContent).not.toContain("Running tests");
-    expect(pulse.textContent).toContain("Running tests…");
-    expect(pulse.textContent).not.toContain("The harbour tests need a fixture first.");
-    fireEvent.click(pulse.querySelector("button") as HTMLElement);
-    expect(pulse.textContent).toContain("The harbour tests need a fixture first.");
+    const beats = rail.querySelectorAll('[data-role="rail-beat"]');
+    expect(beats).toHaveLength(2);
+    expect(beats[1]?.querySelector('[data-role="beat-thought"]')?.getAttribute("data-mode")).toBe(
+      "window"
+    );
+    expect(beats[1]?.textContent).toContain("The harbour tests need a fixture first.");
+    expect(beats[1]?.textContent).toContain("Running tests…");
   });
 
   it("renders mid-turn prose as plain text between tool groups, in rail order", () => {
@@ -167,29 +160,11 @@ describe("TurnSteps", () => {
     expect(screen.getByText("Build")).toBeDefined();
   });
 
-  it("keeps a running thought as the live line while the tool in flight is still a pulse", () => {
-    render(
-      <TurnLivePulse
-        mode="light"
-        turn={withGroups({
-          turnId: "live",
-          startedAt: 0,
-          steps: [
-            step("th", { kind: "thinking", phase: "running", title: "Thinking", icon: "memory" }),
-            step("s1", { phase: "running", title: "Reading" })
-          ]
-        })}
-      />
-    );
-    const pulse = screen.getByRole("status", { name: "Current activity" });
-    expect(pulse.textContent).toContain("Reading…");
-    expect(pulse.querySelector('[role="img"]')).toBeNull();
-  });
-
   it("shows what a running tool does right now from its live activity line", () => {
     render(
-      <TurnLivePulse
+      <TurnSteps
         mode="light"
+        live={true}
         turn={withGroups({
           turnId: "live",
           startedAt: 1,
@@ -263,16 +238,14 @@ describe("TurnSteps", () => {
       />
     );
 
-    // A shut live group counts the thought in its header; opening it shows the stream.
-    expect(document.querySelector('[data-role="thinking-body"]')).toBeNull();
     fireEvent.click(screen.getByRole("button", { expanded: false }));
     const bodies = document.querySelectorAll('[data-role="thinking-body"]');
     expect(bodies).toHaveLength(1);
     expect(bodies[0]?.textContent).toBe("reasoning for the new episode");
-    expect(bodies[0]?.closest("li")?.getAttribute("data-phase")).toBe("running");
+    expect(bodies[0]?.closest("li")?.getAttribute("data-live")).toBe("true");
   });
 
-  it("keeps the thought's row element when it settles: the window closes, nothing remounts or fades in", () => {
+  it("keeps the thought's beat and its text when the thought settles", () => {
     const thought = (phase: string): Record<string, unknown> =>
       step("thought", {
         kind: "thinking",
@@ -280,30 +253,37 @@ describe("TurnSteps", () => {
         title: phase === "running" ? "Thinking" : "Thought",
         summary: "…",
         icon: "memory",
+        reasoning: "first line of the thought",
         ...(phase === "running" ? {} : { completedAt: 3 })
       });
-    const view = (phase: string, streaming: string | null): JSX.Element => (
+    const view = (phase: string, streaming: string | null, live = true): JSX.Element => (
       <TurnSteps
         mode="light"
-        live={true}
+        live={live}
         streamingReasoning={streaming}
         turn={withGroups({ turnId: "live", startedAt: 1, steps: [thought(phase)] })}
       />
     );
     const { rerender } = render(view("running", "first line of the thought"));
     fireEvent.click(screen.getByRole("button", { expanded: false }));
-    const row = document.querySelector('li[data-kind="thinking"]');
-    expect(row).not.toBeNull();
-    expect(document.querySelector('[data-role="thinking-body"]')).not.toBeNull();
+    const beat = document.querySelector('[data-role="rail-beat"]');
+    expect(beat?.getAttribute("data-live")).toBe("true");
+    expect(beat?.textContent).toContain("first line of the thought");
 
     rerender(view("completed", null));
-    const settled = document.querySelector('li[data-kind="thinking"]');
-    expect(settled).toBe(row);
-    expect(settled?.getAttribute("data-phase")).toBe("completed");
+    const settled = document.querySelector('[data-role="rail-beat"]');
+    expect(settled).toBe(beat);
+    expect(settled?.getAttribute("data-live")).toBe("false");
     expect(settled?.classList.contains("cx-row-in")).toBe(false);
-    // The window folds away instead of vanishing: inert while it closes.
-    const closing = document.querySelector('[data-role="thinking-body"]');
-    expect(closing?.closest(".cx-reveal")?.hasAttribute("inert")).toBe(true);
+    // Shown text stays: the newest thought of a live turn keeps its window.
+    expect(settled?.textContent).toContain("first line of the thought");
+
+    // Once the turn ends it rests as a two-line tail: the same text, a shorter frame.
+    rerender(view("completed", null, false));
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    const tail = document.querySelector('[data-role="beat-thought"]');
+    expect(tail?.getAttribute("data-mode")).toBe("tail");
+    expect(tail?.textContent).toContain("first line of the thought");
   });
 
   it("uses the synthetic live thought only before any thinking episode exists", () => {
@@ -494,16 +474,13 @@ describe("TurnSteps", () => {
         })}
       />
     );
-    fireEvent.click(screen.getByRole("button", { expanded: false }));
     const text = document.body.textContent ?? "";
     expect(text).not.toContain("Check the layout. Then pick the colours.");
   });
 
   it("keeps a group the user shut closed while the live rail grows", async () => {
     const tools = (count: number): Record<string, unknown>[] =>
-      Array.from({ length: count }, (_, index) =>
-        step(`s${index}`, { title: `Tool ${index}`, toolName: "workspace_read", icon: "read" })
-      );
+      Array.from({ length: count }, (_, index) => step(`s${index}`, { title: `Tool ${index}` }));
     const turn = (steps: Record<string, unknown>[]) =>
       withGroups({ turnId: "live", startedAt: 0, steps }, filesHeader);
     const { rerender } = render(<TurnSteps mode="light" live={true} turn={turn(tools(2))} />);
@@ -529,11 +506,9 @@ describe("TurnSteps", () => {
     expect(screen.getByText("Later")).toBeDefined();
   });
 
-  it("folds a group the user opened while live once text follows or the turn ends", () => {
+  it("folds a live group to the density default once text follows or the turn ends", () => {
     const tools = (count: number): Record<string, unknown>[] =>
-      Array.from({ length: count }, (_, index) =>
-        step(`s${index}`, { title: `Tool ${index}`, toolName: "workspace_read", icon: "read" })
-      );
+      Array.from({ length: count }, (_, index) => step(`s${index}`, { title: `Tool ${index}` }));
     const turn = (steps: Record<string, unknown>[]) =>
       withGroups({ turnId: "live", startedAt: 0, steps }, filesHeader);
     const answer = step("a1", { kind: "answer", summary: "Done reading.", icon: "tool" });
@@ -549,7 +524,7 @@ describe("TurnSteps", () => {
     expect(header().getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("folds a live-opened group when the turn ends", () => {
+  it("folds a live group when the turn ends", () => {
     const steps = [step("s0", { title: "Tool 0" }), step("s1", { title: "Tool 1" })];
     const turn = withGroups(
       { turnId: "live", startedAt: 0, steps },
@@ -651,9 +626,11 @@ describe("TurnSteps", () => {
     expect(empty.textContent).toBe("");
   });
 
-  it("merges same-title tools into one row with their targets and keeps the thought in its body", () => {
+  it("merges same-title calls of one beat into one chip; a later beat starts a new one", () => {
     const search = (id: string, subtitle: string): Record<string, unknown> =>
       step(id, { title: "Searched", summary: subtitle, subtitle });
+    const thought = (id: string, reasoning: string): Record<string, unknown> =>
+      step(id, { kind: "thinking", title: "Thought", summary: "…", icon: "memory", reasoning });
     render(
       <TurnSteps
         mode="light"
@@ -663,15 +640,11 @@ describe("TurnSteps", () => {
             turnId: "t",
             startedAt: 0,
             steps: [
+              thought("th1", "weigh mulch against compost"),
               search("s1", "compost"),
-              step("th1", {
-                kind: "thinking",
-                title: "Thought",
-                summary: "…",
-                icon: "memory",
-                reasoning: "weigh mulch against compost"
-              }),
-              search("s2", "mulch")
+              search("s2", "mulch"),
+              thought("th2", "now the tools"),
+              search("s3", "trowel")
             ]
           },
           thoughtHeader
@@ -679,20 +652,26 @@ describe("TurnSteps", () => {
       />
     );
     fireEvent.click(screen.getByRole("button", { name: /Thought briefly/ }));
-    expect(screen.getByText("Searched, 2 times")).toBeDefined();
-    expect(screen.getByText("compost, mulch")).toBeDefined();
-    expect(screen.queryByRole("img", { name: "Thought" })).toBeNull();
-    expect(screen.queryByText("weigh mulch against compost")).toBeNull();
-    fireEvent.click(screen.getByText("Searched, 2 times"));
+    const chips = document.querySelectorAll('[data-role="rail-chip"]');
+    expect(chips).toHaveLength(2);
+    expect(chips[0]?.textContent).toContain("compost, mulch");
+    expect(chips[1]?.textContent).toContain("trowel");
     expect(screen.getByText("weigh mulch against compost")).toBeDefined();
   });
 
-  it("folds a long live group to its last rows once the user opens it", () => {
-    const steps = Array.from({ length: 6 }, (_, i) => step(`s${i}`, { title: `Tool ${i}` }));
+  it("folds a long live group to its last beats", () => {
+    const steps = Array.from({ length: 6 }, (_, i) => [
+      step(`th${i}`, {
+        kind: "thinking",
+        title: "Thought",
+        icon: "memory",
+        reasoning: `Thought ${i}`
+      }),
+      step(`s${i}`, { title: `Tool ${i}` })
+    ]).flat();
     render(
       <TurnSteps mode="light" live={true} turn={withGroups({ turnId: "t", startedAt: 0, steps })} />
     );
-    expect(screen.queryByText("Tool 2")).toBeNull();
     fireEvent.click(screen.getByRole("button", { expanded: false }));
     expect(screen.queryByText("Tool 1")).toBeNull();
     expect(screen.getByText("Tool 2")).toBeDefined();
@@ -701,7 +680,7 @@ describe("TurnSteps", () => {
     expect(screen.queryByText("2 earlier steps")).toBeNull();
   });
 
-  it("shows the running tool's target beside its title in the pulse", () => {
+  it("shows the running tool's target beside its title", () => {
     const turn = withGroups({
       turnId: "live-target",
       startedAt: 1,
@@ -714,7 +693,7 @@ describe("TurnSteps", () => {
         })
       ]
     });
-    render(<TurnLivePulse mode="light" turn={turn} />);
+    render(<TurnSteps mode="light" live={true} turn={turn} />);
     expect(screen.getByText("Running a command…")).toBeDefined();
     expect(screen.getByText("pytest")).toBeDefined();
   });

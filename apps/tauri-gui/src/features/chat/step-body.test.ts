@@ -5,8 +5,7 @@ import {
   failureHeadline,
   finishedRowDetail,
   resolveRowBody,
-  resolveStepBody,
-  runningRowBody
+  resolveStepBody
 } from "./step-body.js";
 
 const step = { id: "s1", kind: "tool", phase: "completed", title: "Read file" } as ChatStepView;
@@ -53,57 +52,43 @@ describe("failureHeadline", () => {
 describe("resolveRowBody", () => {
   const empty = () => null;
 
-  it("is expandable by its thoughts alone", () => {
-    expect(resolveRowBody([step], empty, "weigh the two options")?.thoughts).toBe(
-      "weigh the two options"
-    );
-  });
-
-  it("has no body without thoughts or output", () => {
-    expect(resolveRowBody([step], empty, "  ")).toBeNull();
+  it("has no body without output", () => {
+    expect(resolveRowBody([step], empty)).toBeNull();
   });
 
   it("keeps one body per member that has output", () => {
     const withOutput = { ...step, id: "s2", toolCallId: "c2" } as ChatStepView;
     const message = messageWith({ output: { preview: "alpha", truncated: false } });
-    const body = resolveRowBody(
-      [step, withOutput],
-      (id) => (id === "c2" ? message : null),
-      undefined
-    );
+    const body = resolveRowBody([step, withOutput], (id) => (id === "c2" ? message : null));
     expect(body?.bodies).toHaveLength(1);
   });
-});
 
-describe("runningRowBody", () => {
-  const running = { ...step, phase: "running", toolName: "shell_exec" } as ChatStepView;
+  describe("a running member", () => {
+    const running = { ...step, phase: "running", toolName: "shell_exec" } as ChatStepView;
 
-  it("opens the command and what it printed so far", () => {
-    const body = runningRowBody(
-      { ...running, command: "$ npm test", liveOutput: "suite a passed\nsuite b passed" },
-      undefined
-    );
-    expect(body?.bodies[0]?.detail?.output).toEqual({
-      preview: "suite a passed\nsuite b passed",
-      truncated: false,
-      command: "npm test"
+    it("opens the command and what it printed so far", () => {
+      const body = resolveRowBody(
+        [{ ...running, command: "$ npm test", liveOutput: "suite a passed\nsuite b passed" }],
+        empty
+      );
+      expect(body?.bodies[0]?.detail?.output).toEqual({
+        preview: "suite a passed\nsuite b passed",
+        truncated: false,
+        command: "npm test"
+      });
     });
-  });
 
-  it("opens the output of any running tool, without a command line", () => {
-    const body = runningRowBody(
-      { ...running, toolName: "transcribe_audio", command: "ignored", liveOutput: "segment 3" },
-      undefined
-    );
-    expect(body?.bodies[0]?.detail?.output).toEqual({ preview: "segment 3", truncated: false });
-  });
+    it("opens the output of any running tool, without a command line", () => {
+      const body = resolveRowBody(
+        [{ ...running, toolName: "transcribe_audio", command: "ignored", liveOutput: "segment 3" }],
+        empty
+      );
+      expect(body?.bodies[0]?.detail?.output).toEqual({ preview: "segment 3", truncated: false });
+    });
 
-  it("has nothing to open before the tool printed, except the thoughts it carries", () => {
-    const silent = { ...running, toolName: "workspace_read" } as ChatStepView;
-    expect(runningRowBody(silent, undefined)).toBeNull();
-    expect(runningRowBody(silent, "Check the config first.")).toEqual({
-      thoughts: "Check the config first.",
-      bodies: []
+    it("has nothing to open before the tool printed", () => {
+      const silent = { ...running, toolName: "workspace_read" } as ChatStepView;
+      expect(resolveRowBody([silent], empty)).toBeNull();
     });
   });
 });

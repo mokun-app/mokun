@@ -8,9 +8,10 @@ import type { BrowserStepCardView } from "../../domain/presentation-browser-step
 import { BrowserStepCard } from "./BrowserStepCard.js";
 import { hiddenSteps } from "./BrowserStepList.js";
 import { BrowserStepHostProvider, createBrowserStepHost } from "./browser-step-host.js";
-import { projectRail } from "./rail-rows.js";
-import { railRowViews } from "./rail-row-view.js";
-import { TurnRailRows } from "./TurnRailRows.js";
+import { projectBeats } from "./rail-beats.js";
+import { beatViews } from "./rail-beat-view.js";
+import { TurnRailBeats } from "./TurnRailBeats.js";
+import type { BeatContext } from "./RailBeat.js";
 import { fakePort } from "../browser/browser-test-support.js";
 
 afterEach(cleanup);
@@ -40,6 +41,14 @@ const card: BrowserStepCardView = {
   show: { url: "http://localhost:5173/login", tabId: "t1" }
 };
 
+const context: BeatContext = {
+  mode: "light",
+  chatFontSize: 14,
+  density: "standard",
+  scope: "turn:group",
+  streamNotice: undefined
+};
+
 const steps = [
   step("b1", { browser: { card } }),
   step("b2", { browser: { foldedInto: "b1" } }),
@@ -47,25 +56,21 @@ const steps = [
 ];
 
 describe("browser step card in the rail", () => {
-  it("projects the stretch as one row: folded steps are no rows", () => {
-    const projection = projectRail(steps, false);
-    expect(projection.rows).toHaveLength(1);
-    expect(projection.rows[0]?.stepIds).toEqual(["b1"]);
+  it("projects the stretch as one chip: folded steps are no chips", () => {
+    const projection = projectBeats(steps, false);
+    expect(projection.beats).toHaveLength(1);
+    expect(projection.beats[0]?.chips.map((chip) => chip.stepIds)).toEqual([["b1"]]);
   });
 
   it("draws the card as a header with the state, a window with the address, and the newest steps", () => {
-    const views = railRowViews(projectRail(steps, false), steps);
+    const views = beatViews(projectBeats(steps, false), steps);
     const { container } = render(
-      <TurnRailRows
-        mode="light"
-        chatFontSize={14}
+      <TurnRailBeats
+        context={context}
         views={views}
         from={0}
-        liveThought={undefined}
-        collapsible={false}
-        thoughtsOf={() => ""}
-        liveReasoning={undefined}
-        liveReasoningNotice={undefined}
+        live={false}
+        textOf={() => undefined}
       />
     );
     expect(container.querySelectorAll('[data-kind="browser-card"]')).toHaveLength(1);
@@ -109,7 +114,7 @@ describe("browser step card in the rail", () => {
     expect(hiddenSteps(5, true)).toBe(0);
   });
 
-  it("says only the step in progress while running, and a one-call stretch stays a normal row", () => {
+  it("says only the step in progress while running, and a one-call stretch stays a normal chip", () => {
     const running: BrowserStepCardView = {
       ...card,
       phase: "running",
@@ -130,18 +135,14 @@ describe("browser step card in the rail", () => {
     const single = [
       step("c1", { browser: { card: { ...card, count: 1, steps: [card.steps[0]!] } } })
     ];
-    expect(projectRail(single, false).rows).toHaveLength(1);
+    expect(projectBeats(single, false).beats).toHaveLength(1);
     const { container: c2 } = render(
-      <TurnRailRows
-        mode="light"
-        chatFontSize={14}
-        views={railRowViews(projectRail(single, false), single)}
+      <TurnRailBeats
+        context={context}
+        views={beatViews(projectBeats(single, false), single)}
         from={0}
-        liveThought={undefined}
-        collapsible={false}
-        thoughtsOf={() => ""}
-        liveReasoning={undefined}
-        liveReasoningNotice={undefined}
+        live={false}
+        textOf={() => undefined}
       />
     );
     expect(c2.querySelector('[data-kind="browser-card"]')).toBeNull();

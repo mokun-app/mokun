@@ -53,9 +53,8 @@ describe("ChatTimeline", () => {
       />
     );
     expect(screen.getByText("Hi")).toBeDefined();
-    // A live group is shut: the thought shows once the user opens it.
+    // A live group is shut: its thought shows once the user opens it.
     fireEvent.click(screen.getByRole("button", { expanded: false }));
-    expect(screen.getAllByText("Thinking…").length).toBeGreaterThan(0);
     const stream = document.querySelector('[data-role="streaming-answer"]');
     expect(stream?.getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByText("partial…")).toBeDefined();
@@ -187,13 +186,12 @@ describe("ChatTimeline", () => {
         streamingText={null}
       />
     );
-    // The message-level accordion is suppressed, while the owning turn rail
-    // reveals its reasoning body on explicit expand.
-    expect(screen.queryByText(/asking about tomorrow/i)).toBeNull();
-    // One tool is a plain row; the thought rides on the tool it led to; the row opens to it.
-    expect(screen.queryByText(/asking about tomorrow/i)).toBeNull();
-    fireEvent.click(screen.getByText("Searched web"));
-    expect(screen.getByText(/asking about tomorrow/i)).toBeDefined();
+    // The message-level accordion is suppressed; the owning turn rail shows the thought
+    // in the beat of the tool it led to.
+    expect(screen.getAllByText(/asking about tomorrow/i)).toHaveLength(1);
+    expect(screen.getByText("Searched web").closest('[data-role="rail-beat"]')).toBe(
+      screen.getByText(/asking about tomorrow/i).closest('[data-role="rail-beat"]')
+    );
     expect(screen.getByText("Morgen wird es sonnig.")).toBeDefined();
   });
 
@@ -286,7 +284,7 @@ describe("ChatTimeline", () => {
     expect(follows(groups[1]!, final)).toBe(true);
   });
 
-  it("paints live mid-turn prose in rail order, then the stream, then the pulse", () => {
+  it("paints live mid-turn prose in rail order, then the stream", () => {
     render(
       <ChatTimeline
         mode="light"
@@ -339,25 +337,22 @@ describe("ChatTimeline", () => {
         streamRevealMode="instant"
       />
     );
+    // The group with the finished and the running tool is shut; open it.
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
     expect(screen.getAllByText("Now checking the tests.")).toHaveLength(1);
     expect(document.getElementById("message-a-mid")).toBeNull();
     const follows = (a: Node, b: Node): boolean =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     const earlierGroup = document.querySelector('[data-role="turn-group"]');
     const prose = document.querySelector('[data-role="turn-answer"]');
-    // The group with the finished and the running tool is shut; open it.
-    fireEvent.click(screen.getByRole("button", { expanded: false }));
     const trailing = screen.getByText("Read tests");
     const stream = document.querySelector('[data-role="streaming-answer"]');
-    const pulse = screen.getByRole("status", { name: "Current activity" });
     expect(follows(earlierGroup!, prose!)).toBe(true);
     expect(follows(prose!, trailing)).toBe(true);
     expect(follows(trailing, stream!)).toBe(true);
-    expect(follows(stream!, pulse)).toBe(true);
-    expect(pulse.textContent).toContain("Running tests…");
-    expect(screen.getByRole("status", { name: "Working" }).textContent).not.toContain(
-      "Running tests"
-    );
+    // The tool in flight is a running chip in the rail, above the stream.
+    expect(screen.getByRole("status", { name: "Working" }).textContent).toContain("Running tests…");
+    expect(screen.queryByRole("status", { name: "Current activity" })).toBeNull();
   });
 
   it("renders system rows unfiltered and offers jump-to-latest off-pin", () => {

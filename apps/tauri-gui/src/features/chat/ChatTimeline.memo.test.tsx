@@ -6,7 +6,7 @@ import { ChatTimeline } from "./ChatTimeline.js";
 
 const counts = vi.hoisted(() => ({ stepRows: 0, tail: 0, userRows: 0, frame: 0 }));
 
-// `TurnStepRow` reads the MCP host once per real render: the cheapest render counter.
+// A rail beat reads the MCP host once per real render: the cheapest render counter.
 vi.mock("./mcp-app-host.js", async (importOriginal) => {
   const original = await importOriginal<typeof import("./mcp-app-host.js")>();
   return {

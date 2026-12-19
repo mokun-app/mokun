@@ -86,20 +86,29 @@ describe("TurnStepGroup thought clock", () => {
       projection={projection}
       diff={{ additions: 0, deletions: 0 }}
     >
-      {(_from, clock) => <span data-testid="line">{clock ?? "no clock"}</span>}
+      {() => <span data-testid="line">beats</span>}
     </TurnStepGroup>
   );
 
-  it("trails the clock in the header while folded and hands the rows none", () => {
+  it("trails the clock in the header while folded and draws no beats", () => {
     render(clockGroup(false, "clock-folded"));
     expect(screen.getByRole("button", { name: "Thinking for 2m 12s" })).toBeDefined();
     expect(screen.queryByTestId("line")).toBeNull();
   });
 
-  it("leaves the header without the clock while open and hands it to the live line", () => {
+  it("keeps the clock in the header while open: the beats carry no clock", () => {
     render(clockGroup(true, "clock-open"));
-    expect(screen.getByTestId("line").textContent).toBe("Thinking for 2m 12s");
-    expect(screen.queryByRole("button", { name: "Thinking for 2m 12s" })).toBeNull();
+    expect(screen.getByTestId("line")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Thinking for 2m 12s" })).toBeDefined();
+  });
+});
+
+describe("remembered thoughts", () => {
+  it("keeps a thought the reader opened past the group's settling", () => {
+    turnGroupExpansion.rememberThought("turn:g:th1", true);
+    turnGroupExpansion.settle("turn:g");
+    expect(turnGroupExpansion.thoughtOpen("turn:g:th1")).toBe(true);
+    expect(turnGroupExpansion.thoughtOpen("turn:g:th2")).toBeNull();
   });
 });
 

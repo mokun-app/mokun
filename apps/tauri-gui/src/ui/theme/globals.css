@@ -505,30 +505,6 @@ a[href] {
 .cx-rail-line[aria-expanded="true"] .cx-rail-chev {
   opacity: 1;
 }
-.cx-rail-cluster {
-  display: inline-grid;
-  align-items: center;
-  justify-items: end;
-  flex-shrink: 0;
-}
-.cx-rail-cluster > * {
-  grid-area: 1 / 1;
-}
-.cx-rail-facts {
-  transition: opacity var(--mokun-duration-quick) ease-out;
-}
-.cx-rail-duration {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--mokun-duration-quick) ease-out;
-}
-.cx-rail-line:hover .cx-rail-cluster[data-timed="true"] .cx-rail-facts {
-  opacity: 0;
-}
-.cx-rail-line:hover .cx-rail-cluster[data-timed="true"] .cx-rail-duration {
-  opacity: 1;
-}
-
 /* Editor tabs (features/editor/EditorTabBar): the close button is visible on
    hover and for the active tab; a dirty tab shows its dot until hovered. */
 .cx-editor-tab .cx-tab-close {

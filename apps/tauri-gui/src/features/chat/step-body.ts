@@ -38,41 +38,37 @@ export function resolveStepBody(step: ChatStepView, message: ChatMessage | null)
   };
 }
 
-/** What one rail row opens to: the thoughts it carries, then each member step's own body. */
+/** What one chip opens to: each member step's own body, a running one's live state. */
 export interface RowBody {
-  thoughts: string | null;
   bodies: StepBody[];
 }
 
-export function resolveRowBody(
-  members: readonly ChatStepView[],
-  messageFor: (toolCallId: string) => ChatMessage | null,
-  thoughts: string | undefined
-): RowBody | null {
-  const bodies = members.flatMap((step) => {
-    const body = resolveStepBody(step, step.toolCallId ? messageFor(step.toolCallId) : null);
-    return body ? [body] : [];
-  });
-  const text = thoughts?.trim() || null;
-  return bodies.length > 0 || text ? { thoughts: text, bodies } : null;
-}
-
 /**
- * What a running row opens to: its shell command and what the tool printed so
- * far (`liveOutput`), in the block a finished row shows its output in.
+ * A running step opens to its shell command and what the tool printed so far
+ * (`liveOutput`), in the block a finished step shows its output in.
  */
-export function runningRowBody(step: ChatStepView, thoughts: string | undefined): RowBody | null {
+function runningStepBody(step: ChatStepView): StepBody | null {
   const printed = step.liveOutput ?? "";
   const command = step.toolName?.startsWith("shell_")
     ? step.command?.replace(/^\$\s+/, "").trim()
     : undefined;
-  const text = thoughts?.trim() || null;
-  if (!command && !printed) return text ? { thoughts: text, bodies: [] } : null;
+  if (!command && !printed) return null;
   const output = { preview: printed, truncated: false, ...(command ? { command } : {}) };
-  return {
-    thoughts: text,
-    bodies: [{ messageId: null, detail: { output }, diffMessage: null, images: [] }]
-  };
+  return { messageId: null, detail: { output }, diffMessage: null, images: [] };
+}
+
+export function resolveRowBody(
+  members: readonly ChatStepView[],
+  messageFor: (toolCallId: string) => ChatMessage | null
+): RowBody | null {
+  const bodies = members.flatMap((step) => {
+    const running = step.phase === "running" || step.phase === "pending";
+    const body = running
+      ? runningStepBody(step)
+      : resolveStepBody(step, step.toolCallId ? messageFor(step.toolCallId) : null);
+    return body ? [body] : [];
+  });
+  return bodies.length > 0 ? { bodies } : null;
 }
 
 /**

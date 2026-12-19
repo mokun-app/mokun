@@ -1,13 +1,11 @@
 /**
- * An edit → check loop on one file as one rail row (`TurnGroupRun`): the pencil,
- * what the run did, the file and how many edits it took. Opened, it lists one
- * line per round — its edits and searches, the thoughts that led in, and the
+ * The rounds of an edit → check loop on one file (`TurnGroupRun`), listed when its chip
+ * opens: one line per round — its edits and searches, the thoughts that led in, and the
  * check that closed it; a round nobody checked yet says nothing about a check.
  * A failure a later step retried sits under its round as a quiet retry line, and
  * a round opens to its steps' own detail bodies.
  */
 
-import { railRowFacts } from "../../domain/rail-row-facts.js";
 import type { JSX } from "react";
 import type { ChatStepView, TurnRunRoundView } from "../../domain/presentation.js";
 import { subAgentElapsedLabel } from "../../domain/sub-agents.js";
@@ -24,12 +22,10 @@ import {
 } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { turnActivityMetrics } from "./chat-gutter.js";
-import { ActivityEllipsis } from "./StepGlyph.js";
 import { RetryLine } from "./RetryLine.js";
 import { RowBodies } from "./RowBodies.js";
-import { RailCluster } from "./RailCluster.js";
 import { RailGutter, useRailOpen } from "./RailDisclosure.js";
-import type { RailRowView } from "./rail-row-view.js";
+import type { ChipView } from "./rail-beat-view.js";
 import { resolveRowBody } from "./step-body.js";
 import { useStepDetailHost } from "./step-detail-host.js";
 
@@ -60,7 +56,7 @@ function RoundLine({
   const { open, toggle } = useRailOpen();
   const failed = steps.filter((step) => step.phase === "failed");
   const own = steps.filter((step) => step.phase !== "failed");
-  const body = resolveRowBody(own, (id) => detailHost?.messageFor(id) ?? null, undefined);
+  const body = resolveRowBody(own, (id) => detailHost?.messageFor(id) ?? null);
   const parts = [
     round.edits > 0 ? uiText("chat.turn.runEdits", { count: round.edits }) : "",
     round.lookups > 0 ? uiText("chat.turn.runSearches", { count: round.lookups }) : ""
@@ -160,131 +156,47 @@ function RoundLine({
   );
 }
 
-export function RunRailRow({
+/** The rounds an opened run chip lists: one line each, with the retries that sit under them. */
+export function RunRounds({
   mode,
   chatFontSize,
-  view,
-  enter = false
+  view
 }: {
   mode: ThemeMode;
   chatFontSize: number;
-  view: RailRowView;
-  /** The row was appended to a live group: it fades in once. */
-  enter?: boolean;
+  view: ChipView;
 }): JSX.Element | null {
-  const palette = paletteFor(mode);
-  const { open, toggle } = useRailOpen();
   const run = view.run;
   if (!run) return null;
   const uiSize = proseMatchedSize(chatFontSize);
-  const contentLeading = turnActivityMetrics.contentLeading;
   const byId = new Map(view.members.map((step) => [step.id, step]));
-  const edits = run.rounds.reduce((sum, round) => sum + round.edits, 0);
-  const running = view.row.phase === "running" || view.row.phase === "pending";
-  const target = railRowFacts({
-    title: run.title,
-    detail: run.targetLabel,
-    programs: [],
-    running,
-    failed: false,
-    merged: true
-  }).detail;
   return (
-    <li
-      {...(enter ? { className: "cx-row-in" } : {})}
-      data-kind="run"
-      data-phase={view.row.phase}
-      style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}
-    >
-      <button
-        type="button"
-        className="cx-hover-row cx-rail-line"
-        aria-expanded={open}
-        onClick={toggle}
-        {...(run.targetPath && run.targetPath !== target ? { title: run.targetPath } : {})}
+    <>
+      <ul
+        data-role="run-rounds"
         style={{
-          minWidth: 0,
-          minHeight: turnActivityMetrics.rowMinHeight,
+          listStyle: "none",
+          margin: 0,
+          padding: 0,
           display: "flex",
-          alignItems: "center",
-          paddingInline: 4,
-          marginInline: -4,
-          border: 0,
-          borderRadius: radii.row,
-          background: "transparent",
-          textAlign: "start",
-          cursor: "default",
-          fontFamily: fontStacks.chrome,
-          fontSize: uiSize,
-          lineHeight: 1.2,
-          color: palette.railInk
+          flexDirection: "column",
+          gap: 6
         }}
       >
-        <RailGutter mode={mode} expandable open={open} />
-        <span
-          aria-hidden="true"
-          style={{
-            width: turnActivityMetrics.columnWidth,
-            height: turnActivityMetrics.rowMinHeight,
-            marginInlineEnd: turnActivityMetrics.iconTextGap,
-            flexShrink: 0,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center"
-          }}
-        >
-          {running ? (
-            <ActivityEllipsis size={turnActivityMetrics.iconSize} />
-          ) : (
-            <Icon id="write" size={turnActivityMetrics.iconSize - 1} />
-          )}
-        </span>
-        <span style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>{run.title}</span>
-          <span
-            style={{
-              flex: 1,
-              minWidth: 0,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
-            }}
-          >
-            {target}
-          </span>
-          <RailCluster steps={view.members} uiSize={uiSize}>
-            <span>{uiText("chat.turn.runEdits", { count: edits })}</span>
-          </RailCluster>
-        </span>
-      </button>
-      {open ? (
-        <ul
-          data-role="run-rounds"
-          style={{
-            listStyle: "none",
-            margin: 0,
-            marginInlineStart: contentLeading - turnActivityMetrics.disclosureWidth,
-            padding: 0,
-            display: "flex",
-            flexDirection: "column",
-            gap: 6
-          }}
-        >
-          {run.rounds.map((round, index) => (
-            <RoundLine
-              key={round.stepIds[0] ?? index}
-              mode={mode}
-              uiSize={uiSize}
-              round={round}
-              index={index}
-              steps={round.stepIds.flatMap((id) => byId.get(id) ?? [])}
-            />
-          ))}
-        </ul>
-      ) : null}
+        {run.rounds.map((round, index) => (
+          <RoundLine
+            key={round.stepIds[0] ?? index}
+            mode={mode}
+            uiSize={uiSize}
+            round={round}
+            index={index}
+            steps={round.stepIds.flatMap((id) => byId.get(id) ?? [])}
+          />
+        ))}
+      </ul>
       {view.retrySteps.length > 0 ? (
-        <RetryLine mode={mode} uiSize={uiSize} steps={view.retrySteps} indent={contentLeading} />
+        <RetryLine mode={mode} uiSize={uiSize} steps={view.retrySteps} indent={0} />
       ) : null}
-    </li>
+    </>
   );
 }

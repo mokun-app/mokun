@@ -7,7 +7,7 @@ import {
   typeScale,
   type ThemeMode
 } from "../../ui/theme/tokens.js";
-import { turnActivityMetrics } from "./chat-gutter.js";
+import { RAIL_PAD, turnActivityMetrics } from "./chat-gutter.js";
 import { railHeader, type RailHeader } from "../../domain/rail-header.js";
 import { GroupHeaderButton } from "./TurnGroupHeader.js";
 import { RailOpenAllProvider } from "./RailDisclosure.js";
@@ -16,7 +16,7 @@ import {
   type exploreCollapseIcon,
   type GroupHeader
 } from "./turn-group-header.js";
-import type { RailProjection } from "./rail-rows.js";
+import type { BeatProjection } from "./rail-beats.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { turnGroupExpansion } from "./turn-group-expansion.js";
 import { Reveal } from "./Reveal.js";
@@ -57,6 +57,7 @@ export function TurnStepGroup({
   onExpand,
   openByDefault,
   live,
+  liveLine,
   hasHeader,
   projection,
   diff,
@@ -74,16 +75,18 @@ export function TurnStepGroup({
   openByDefault: boolean;
   /** The group is the in-flight trailing one of a live turn. */
   live: boolean;
+  /** What the live group is doing right now; its folded header says it instead of its chips. */
+  liveLine?: string | null;
   hasHeader: boolean;
-  projection: RailProjection;
+  projection: BeatProjection;
   /** The +/- of the writing steps, shown before the chevron. */
   diff: { additions: number; deletions: number };
   /** The group runs one plan item: its glyph replaces the activity icon, done once the group settled. */
   plan?: "active" | "done";
   /** The settled group's last browser card: stays under the header while the group is folded. */
   foldedCard?: JSX.Element | null;
-  /** Renders the rows from the given index on; the ones before it sit behind the earlier-steps fold. */
-  children: (from: number, thoughtClock: string | undefined) => JSX.Element;
+  /** Renders the beats from the given index on; the ones before it sit behind the earlier-steps fold. */
+  children: (from: number) => JSX.Element;
 }): JSX.Element {
   const palette = paletteFor(mode);
   const { choice, setChoice, showAll, setShowAll, allOpen, setAllOpen } = useGroupChoice(
@@ -92,15 +95,16 @@ export function TurnStepGroup({
   );
   const expanded = choice ?? openByDefault;
   const from = showAll ? 0 : projection.visibleFrom;
-  // The thought clock is said once: on the live line while open, in the header while folded.
-  const clockOnLine = expanded && live && header.runningThoughtLabel !== null;
-  const shown = railHeader({
+  const lined = live && !expanded && Boolean(liveLine);
+  const parts = railHeader({
     ...header,
     headlineText: header.headline,
-    runningThoughtLabel: clockOnLine ? null : header.runningThoughtLabel,
     expanded,
     hasFoldedRows: from > 0
   });
+  const shown = lined
+    ? { ...parts, title: [{ text: liveLine ?? "", failed: false }], clock: null, trailing: null }
+    : parts;
   // ⌥-click: everything opens (the group, its folded rows, every body); once more it closes again.
   const toggleAll = (): void => {
     const open = !allOpen;
@@ -127,7 +131,7 @@ export function TurnStepGroup({
           }}
         />
       ) : null}
-      {children(from, clockOnLine ? (header.runningThoughtLabel ?? undefined) : undefined)}
+      {children(from)}
     </RailOpenAllProvider>
   );
   // One tree whether or not a header shows, so the rows keep their identity when one arrives.
@@ -138,11 +142,8 @@ export function TurnStepGroup({
         <GroupHeaderButton
           mode={mode}
           header={shown}
-          label={groupHeaderLabel(
-            clockOnLine ? { ...header, runningThoughtLabel: null } : header,
-            expanded,
-            from > 0
-          )}
+          label={lined ? (liveLine ?? "") : groupHeaderLabel(header, expanded, from > 0)}
+          shimmer={lined}
           icon={icon}
           chatFontSize={chatFontSize}
           expanded={expanded}
@@ -187,8 +188,8 @@ export function TurnStepGroup({
   );
 }
 
-/** The rows' column; under a folding header it sits one step in, on a hairline from the header glyph's centre, and the gutters stay clear of it. */
-function GroupRowsFrame({
+/** The beats' column: one step in on a hairline (from the header glyph's centre under a header), and the gutters stay clear of it. */
+export function GroupRowsFrame({
   headed,
   palette,
   children
@@ -201,16 +202,13 @@ function GroupRowsFrame({
     <div style={{ paddingTop: headed ? turnActivityMetrics.rowSpacing : 0 }}>
       <div
         data-role="turn-group-rows"
-        style={
-          headed
-            ? {
-                marginInlineStart:
-                  turnActivityMetrics.disclosureWidth + turnActivityMetrics.columnWidth / 2,
-                paddingInlineStart: 8,
-                borderInlineStart: `1px solid ${palette.borderSoft}`
-              }
-            : undefined
-        }
+        style={{
+          marginInlineStart: headed
+            ? turnActivityMetrics.disclosureWidth + turnActivityMetrics.columnWidth / 2
+            : 4,
+          paddingInlineStart: RAIL_PAD,
+          borderInlineStart: `1px solid ${palette.borderSoft}`
+        }}
       >
         {children}
       </div>
@@ -241,7 +239,7 @@ function EarlierStepsButton({
         minHeight: turnActivityMetrics.rowMinHeight,
         marginBottom: turnActivityMetrics.rowSpacing,
         padding: 0,
-        paddingInlineStart: turnActivityMetrics.contentLeading,
+        paddingInlineStart: 0,
         fontFamily: fontStacks.chrome,
         fontSize: proseMatchedSize(chatFontSize),
         lineHeight: 1.2,

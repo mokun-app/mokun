@@ -11,6 +11,12 @@ export const chatGutter = {
   expandedContentLeading: 20
 } as const;
 
+/**
+ * Space between a group's hairline and its beats; a beat's dot sits on the hairline.
+ * @provenance design
+ */
+export const RAIL_PAD = 8;
+
 /** The disclosure gutter left of every rail glyph: the chevron's cell, empty on rows that do not open. */
 const disclosureWidth = 12;
 

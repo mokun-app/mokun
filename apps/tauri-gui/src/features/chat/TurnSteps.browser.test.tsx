@@ -80,37 +80,39 @@ describe("live thinking row", () => {
     ]
   });
 
-  it("collapses and expands the live reasoning from its label row", () => {
+  it("streams the live reasoning in a window and opens it in full on a click", () => {
     const { container } = render(
       <TurnSteps mode="light" turn={thinking} live streamingReasoning="weighing the options" />
     );
-    const body = (): Element | null => container.querySelector('[data-role="thinking-body"]');
-    // A live group is shut until the user opens it.
     fireEvent.click(screen.getByRole("button", { expanded: false }));
+    const beat = (): Element | null => container.querySelector('[data-role="beat-thought"]');
+    expect(beat()?.getAttribute("data-mode")).toBe("window");
+    expect(beat()?.textContent).toBe("weighing the options");
     const toggle = (): HTMLElement =>
-      container.querySelector('li[data-kind="thinking"] button') as HTMLElement;
-    expect(body()).not.toBeNull();
-    expect(toggle().getAttribute("aria-expanded")).toBe("true");
+      container.querySelector('[data-role="beat-thought"] [role="button"]') as HTMLElement;
     fireEvent.click(toggle());
-    expect(body()).toBeNull();
-    expect(toggle().getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(toggle());
-    expect(body()).not.toBeNull();
+    expect(beat()?.getAttribute("data-mode")).toBe("full");
+    fireEvent.click(screen.getByRole("button", { name: "Show less" }));
+    expect(beat()?.getAttribute("data-mode")).toBe("window");
   });
 
-  it("folds the ended thought's window away instead of dropping it", () => {
+  it("keeps the ended thought's text and eases it from the window to the tail", () => {
     const { container, rerender } = render(
       <TurnSteps mode="light" turn={thinking} live streamingReasoning="weighing the options" />
     );
     fireEvent.click(screen.getByRole("button", { expanded: false }));
-    expect(container.querySelector('[data-role="thinking-body"]')).not.toBeNull();
     const done = withGroups({
       turnId: "tt",
       startedAt: 1,
-      steps: [{ ...thinking.steps[0]!, phase: "completed" }]
+      steps: [{ ...thinking.steps[0]!, phase: "completed", reasoning: "weighing the options" }]
     });
-    rerender(<TurnSteps mode="light" turn={done} live streamingReasoning={null} />);
-    const fold = container.querySelector('li[data-kind="thinking"] .cx-reveal');
-    expect(fold?.hasAttribute("inert")).toBe(true);
+    const frame = container.querySelector('[data-role="thinking-body"]');
+    rerender(<TurnSteps mode="light" turn={done} live={false} streamingReasoning={null} />);
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    const tail = container.querySelector('[data-role="thinking-body"]');
+    // The same element: only its line budget changes, and the height eases.
+    expect(tail).toBe(frame);
+    expect(tail?.getAttribute("data-lines")).toBe("2");
+    expect(tail?.textContent).toBe("weighing the options");
   });
 });

@@ -26,6 +26,24 @@ export function useRailOpen(): { open: boolean; toggle: () => void } {
   return { open, toggle: () => setOwn({ all, open: !open }) };
 }
 
+/** The open state of several chips of one beat: each its own toggle, until the group's open-all switch flips. */
+export function useRailOpenSet(): {
+  isOpen: (key: string) => boolean;
+  toggle: (key: string) => void;
+} {
+  const all = useContext(RailOpenAllContext);
+  const [own, setOwn] = useState<{ all: boolean; open: ReadonlyMap<string, boolean> }>({
+    all,
+    open: new Map()
+  });
+  const current = own.all === all ? own.open : new Map<string, boolean>();
+  const isOpen = (key: string): boolean => current.get(key) ?? all;
+  return {
+    isOpen,
+    toggle: (key) => setOwn({ all, open: new Map(current).set(key, !isOpen(key)) })
+  };
+}
+
 export function RailGutter({
   mode,
   expandable,

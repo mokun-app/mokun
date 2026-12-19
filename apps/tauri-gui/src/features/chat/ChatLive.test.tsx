@@ -52,9 +52,9 @@ describe("ChatLive", () => {
       liveTurnPresentation: liveTurnSnapshot(),
       streamingText: "Checking…"
     });
-    // The finished thought rides on the running tool, which is the pulse: no rail row of its own.
-    expect(screen.queryByLabelText("Working")).toBeNull();
-    expect(screen.getByLabelText("Current activity").textContent).toContain("Searching auth");
+    // The finished thought and the running tool share one beat of the live rail.
+    expect(screen.queryByLabelText("Current activity")).toBeNull();
+    expect(screen.getByLabelText("Working").textContent).toContain("Searching auth");
 
     // Finish: collapsed rail behind the server summary, transcript intact.
     emit(harness, "state", {

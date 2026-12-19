@@ -11,7 +11,7 @@
  * `conversationTurnView` `coveredAnswers`); only a finished turn's final
  * answer stays a row, below its rail. Web citations of suppressed tool rows
  * move onto the answer row (`turn-citations.ts`). The live order is rail →
- * streaming answer → one row per running tool (`TurnLivePulse`). System
+ * streaming answer. System
  * notice filtering (restored-session/legacy noise) stays deferred to the
  * notice plane — rows render as-is rather than matching harness strings.
  *
@@ -42,7 +42,6 @@ import { useOlderPaging } from "./use-older-paging.js";
 import { SubAgentRailProvider } from "./SubAgentRailRow.js";
 import { MessageRows, type MessageActionHandlers } from "./MessageRows.js";
 import type { StreamRevealMode } from "./StreamingAnswer.js";
-import { TurnLivePulse } from "./TurnSteps.js";
 import { readCachedChatMessage } from "../../domain/presentation.js";
 import { StepDetailProvider } from "./step-detail-host.js";
 import { LiveRail, LiveStreamProvider, LiveTail } from "./LiveStream.js";
@@ -256,7 +255,6 @@ function LiveTurn({
         onStreaming={onStreaming}
         settleAllowed={settleAllowed}
       />
-      {live ? <TurnLivePulse mode={mode} turn={live} /> : null}
     </>
   );
 }

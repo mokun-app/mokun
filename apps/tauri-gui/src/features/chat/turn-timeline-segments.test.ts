@@ -62,7 +62,7 @@ describe("turn-timeline-segments", () => {
     expect(deriveTurnRail([step("t1")], [], false).segments).toHaveLength(1);
   });
 
-  it("settles every tool in flight into a pulse with the thoughts right before it", () => {
+  it("keeps a running tool in its beat as a running chip", () => {
     const thought = step("th", { kind: "thinking" });
     const running = step("r", { phase: "running" });
     const second = step("r2", { phase: "pending", title: "r2" });
@@ -71,29 +71,22 @@ describe("turn-timeline-segments", () => {
       [runtimeGroup("t1", "th", "r", "r2")],
       true
     );
-    expect(rail.pulses.map((p) => p.row.stepIds)).toEqual([["r"], ["r2"]]);
-    expect(rail.pulses[0]?.row.thoughtIds).toEqual(["th"]);
-    const group = [...rail.groupRows.values()][0];
-    expect(group?.views.map((view) => view.row.stepIds)).toEqual([["t1"]]);
-    expect(
-      deriveTurnRail([step("t1"), thought, running], [runtimeGroup("t1", "th", "r")], false).pulses
-    ).toEqual([]);
-    const thinking = step("th2", { kind: "thinking", phase: "running" });
-    expect(
-      deriveTurnRail([thinking, running], [runtimeGroup("th2", "r")], true).pulses.map(
-        (p) => p.row.stepIds
-      )
-    ).toEqual([["r"]]);
-    expect(deriveTurnRail([running], [runtimeGroup("r")], true).segments).toEqual([]);
+    const group = [...rail.groupBeats.values()][0];
+    expect(group?.views.map((view) => view.thoughtSteps.map((s) => s.id))).toEqual([[], ["th"]]);
+    expect(group?.views[1]?.chips.map((chip) => [chip.chip.stepIds, chip.chip.phase])).toEqual([
+      [["r"], "running"],
+      [["r2"], "pending"]
+    ]);
+    const lone = deriveTurnRail([running], [runtimeGroup("r")], true);
+    expect(lone.segments).toHaveLength(1);
   });
 
-  it("keeps a running agent step in the group instead of pulsing it", () => {
+  it("keeps a running agent step in the group as an agent chip", () => {
     const spawn = step("s1", { phase: "running", subAgentId: "ag1" });
     const rail = deriveTurnRail([step("t1"), spawn], [runtimeGroup("t1", "s1")], true);
-    expect(rail.pulses).toEqual([]);
     const group = rail.segments[0];
-    const rows = group && rail.groupRows.get(group.id)?.projection.rows;
-    expect(rows?.map((row) => row.kind)).toEqual(["tool", "agent"]);
+    const chips = group && rail.groupBeats.get(group.id)?.projection.beats[0]?.chips;
+    expect(chips?.map((chip) => chip.kind)).toEqual(["tool", "agent"]);
   });
 
   it("reads the painted rows from the answer steps' message ids", () => {

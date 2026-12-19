@@ -254,28 +254,21 @@ describe("expanded rail step body", () => {
     );
     expect(screen.getByText("Ran a")).toBeTruthy();
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    const item = document.querySelector("li[data-kind='tool']") as HTMLElement;
-    // Verb only: the empty summary neither shows nor falls back to the title a second time.
-    expect(item.textContent?.split("Ran a")).toHaveLength(2);
-    expect(item.querySelectorAll("span[style*='ellipsis']")).toHaveLength(0);
+    const chip = document.querySelector("[data-role='rail-chip']") as HTMLElement;
+    // Title only: the empty summary neither shows nor falls back to the title a second time.
+    expect(chip.textContent?.split("Ran a")).toHaveLength(2);
+    expect(chip.querySelectorAll("span[style*='ellipsis']")).toHaveLength(0);
   });
 
-  it("holds the chevron in the gutter left of the glyph, on rows that open only", () => {
+  it("makes a chip a button only when it has a body to open", () => {
     renderRail(
-      [step("a", { summary: "" }), step("b", { summary: "", icon: "terminal" })],
+      [step("a", { summary: "" }), step("b", { summary: "", title: "Ran b" })],
       [toolMessage("call-a", { facts: [{ label: "Status", value: "ok" }] })]
     );
-    const gutterOf = (line: HTMLElement): HTMLElement =>
-      line.querySelector("[data-role='rail-gutter']") as HTMLElement;
-    const opens = rowButton(/Ran a/);
-    expect(gutterOf(opens).querySelector("[data-role='rail-chevron']")).not.toBeNull();
-    expect(opens.firstElementChild).toBe(gutterOf(opens));
-    const calm = document.querySelector(
-      "li[data-kind='tool']:nth-child(2) .cx-rail-line"
-    ) as HTMLElement;
-    expect(gutterOf(calm).querySelector("[data-role='rail-chevron']")).toBeNull();
-    expect(calm.tagName).toBe("DIV");
-    expect(calm.style.cursor).toBe("default");
+    const chips = [...document.querySelectorAll<HTMLElement>("[data-role='rail-chip']")];
+    expect(chips.map((chip) => chip.tagName)).toEqual(["BUTTON", "SPAN"]);
+    expect(chips[0]?.getAttribute("aria-expanded")).toBe("false");
+    expect(chips[1]?.hasAttribute("aria-expanded")).toBe(false);
   });
 });
 

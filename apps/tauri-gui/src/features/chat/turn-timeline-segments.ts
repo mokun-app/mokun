@@ -5,9 +5,7 @@
  * The rail (`liveTurnPresentation.steps` / the owner's `turnPresentation.steps`)
  * is the one ordering owner of a user turn: the runtime's `groups` say which
  * thinking/tool steps form a collapsible group, each `answer` step is mid-turn
- * prose between them.
- * Running tools never sit in a group — they are the live pulse painted below
- * the streaming answer.
+ * prose between them. A running tool stays in its group, as a running chip.
  */
 
 import {
@@ -15,8 +13,8 @@ import {
   type ChatStepView,
   type TurnGroupView
 } from "../../domain/presentation.js";
-import { railRowViews, type RailRowView } from "./rail-row-view.js";
-import { projectRail, settleRail, type RailProjection, type RailPulse } from "./rail-rows.js";
+import { beatViews, type BeatView } from "./rail-beat-view.js";
+import { projectBeats, type BeatProjection } from "./rail-beats.js";
 
 export type TurnTimelineSegment =
   | { kind: "group"; id: string; group: TurnGroupView; steps: ChatStepView[]; ungrouped?: true }
@@ -134,7 +132,7 @@ export function paintedMessageIds(steps: readonly ChatStepView[] | undefined): S
   return ids;
 }
 
-type GroupRows = { projection: RailProjection; views: RailRowView[] };
+type GroupBeats = { projection: BeatProjection; views: BeatView[] };
 
 /** Everything the rail derives from a turn's steps: one pure function of (steps, live), memoized on the parsed turn. */
 export interface TurnRail {
@@ -144,17 +142,8 @@ export interface TurnRail {
   activeThinkingIndex: number;
   hasActiveToolStep: boolean;
   segments: TurnTimelineSegment[];
-  /** Rows of each group segment id; only a live trailing group folds. */
-  groupRows: ReadonlyMap<string, GroupRows>;
-  /** Tools in flight, painted as pulses instead of rail rows. */
-  pulses: RailRowView[];
-}
-
-/** One pulse as a row view: the in-flight tool with the thoughts that ride on it. */
-function pulseView(pulse: RailPulse, steps: readonly ChatStepView[]): RailRowView[] {
-  const byId = new Map(steps.map((step) => [step.id, step]));
-  const own = [...pulse.thoughtIds, pulse.stepId].flatMap((id) => byId.get(id) ?? []);
-  return railRowViews(projectRail(own, false), own);
+  /** Beats of each group segment id; only a live trailing group folds. */
+  groupBeats: ReadonlyMap<string, GroupBeats>;
 }
 
 export function deriveTurnRail(
@@ -175,20 +164,15 @@ export function deriveTurnRail(
     }
   });
   const segments = segmentTurn(steps, groups);
-  const groupRows = new Map<string, GroupRows>();
-  const pulses: RailRowView[] = [];
+  const groupBeats = new Map<string, GroupBeats>();
   for (const [index, segment] of segments.entries()) {
     if (segment.kind !== "group") continue;
     const trailing = live && index === segments.length - 1;
-    const settled = settleRail(segment.steps, trailing);
-    const projection = projectRail(settled.keptSteps, trailing, segment.group);
-    const views = railRowViews(projection, settled.keptSteps, segment.group.runs);
-    for (const pulse of settled.pulses) pulses.push(...pulseView(pulse, segment.steps));
-    if (settled.pulses.length > 0 && views.length === 0 && projection.liveThoughtId === null) {
-      segments.splice(index, 1);
-      break;
-    }
-    groupRows.set(segment.id, { projection, views });
+    const projection = projectBeats(segment.steps, trailing, segment.group);
+    groupBeats.set(segment.id, {
+      projection,
+      views: beatViews(projection, segment.steps, segment.group.runs)
+    });
   }
   return {
     stepIndex,
@@ -196,7 +180,6 @@ export function deriveTurnRail(
     activeThinkingIndex,
     hasActiveToolStep,
     segments,
-    groupRows,
-    pulses
+    groupBeats
   };
 }

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import type { ChatStepView, TurnGroupRunView } from "../../domain/presentation.js";
-import { RunRailRow } from "./RunRailRow.js";
-import { projectRail } from "./rail-rows.js";
-import { railRowViews } from "./rail-row-view.js";
+import { RunRounds } from "./RunRailRow.js";
+import { projectBeats } from "./rail-beats.js";
+import { beatViews } from "./rail-beat-view.js";
 import { opensByItself } from "./turn-group-expansion.js";
 
 function tool(id: string, overrides: Partial<ChatStepView> = {}): ChatStepView {
@@ -51,21 +51,20 @@ const run: TurnGroupRunView = {
 };
 
 function view() {
-  const projection = projectRail(steps, false, { recoveredStepIds: ["e1"], runs: [run] });
-  return railRowViews(projection, steps, [run])[0]!;
+  const projection = projectBeats(steps, false, { recoveredStepIds: ["e1"], runs: [run] });
+  return beatViews(projection, steps, [run])[0]!.chips[0]!;
 }
 
-describe("RunRailRow", () => {
-  it("is one row with the file and the edit count", () => {
-    render(<RunRailRow mode="light" chatFontSize={14} view={view()} />);
-    expect(screen.getByText("plan.html")).toBeDefined();
-    expect(screen.getByText("3 edits")).toBeDefined();
-    expect(screen.queryByText("Round 1")).toBeNull();
+describe("RunRounds", () => {
+  it("is one chip for the whole run, with the file and the edit count", () => {
+    const chip = view();
+    expect(chip.chip.kind).toBe("run");
+    expect(chip.run?.targetLabel).toBe("plan.html");
+    expect(chip.chip.count).toBe(5);
   });
 
-  it("opens to one line per round, a check only where one ran, and a quiet retry", () => {
-    const { container } = render(<RunRailRow mode="light" chatFontSize={14} view={view()} />);
-    fireEvent.click(screen.getByRole("button", { expanded: false }));
+  it("lists one line per round, a check only where one ran", () => {
+    const { container } = render(<RunRounds mode="light" chatFontSize={14} view={view()} />);
     const rounds = container.querySelectorAll('[data-role="run-round"]');
     expect(rounds).toHaveLength(2);
     expect(rounds[0]?.textContent).toContain("2 edits · 1 search");
@@ -77,25 +76,19 @@ describe("RunRailRow", () => {
   });
 });
 
-describe("rows with a retried failure", () => {
+describe("chips with a retried failure", () => {
   it("opens a settled group with an unretried failure by itself, never a live one", () => {
     expect(opensByItself([{ failed: true }], false)).toBe(true);
     expect(opensByItself([{ failed: true }], true)).toBe(false);
     expect(opensByItself([{ failed: false }], false)).toBe(false);
   });
 
-  it("hands the failed step to the next row as a retry", () => {
-    const rows = railRowViews(
-      projectRail(
-        [tool("f1", { phase: "failed", title: "Read" }), tool("r1", { title: "Read" })],
-        false,
-        {
-          recoveredStepIds: ["f1"]
-        }
-      ),
-      [tool("f1", { phase: "failed", title: "Read" }), tool("r1", { title: "Read" })]
+  it("hands the failed step to the next chip as a retry", () => {
+    const pair = [tool("f1", { phase: "failed", title: "Read" }), tool("r1", { title: "Read" })];
+    const chips = beatViews(projectBeats(pair, false, { recoveredStepIds: ["f1"] }), pair).flatMap(
+      (beat) => beat.chips
     );
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.retrySteps.map((step) => step.id)).toEqual(["f1"]);
+    expect(chips).toHaveLength(1);
+    expect(chips[0]?.retrySteps.map((step) => step.id)).toEqual(["f1"]);
   });
 });

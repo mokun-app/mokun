@@ -64,7 +64,9 @@ describe("ChatTimeline step bodies", () => {
         : row
     );
     render(<ChatTimeline mode="light" messages={messages} liveTurn={null} streamingText={null} />);
-    expect(screen.getByRole("button", { name: /Ran build/ }).textContent).toContain("42s");
+    expect(screen.getByRole("button", { name: /Ran build/ }).getAttribute("title")).toContain(
+      "42s"
+    );
   });
 
   it("opens what a running command printed so far", () => {
@@ -135,7 +137,7 @@ describe("ChatTimeline step bodies", () => {
     expect(fetchMessageDetails).toHaveBeenCalledWith("t1");
   });
 
-  it("paints the live order: rail, stream, then one pulse per running tool", () => {
+  it("paints the live order: rail, then the stream; a running tool is a chip in the rail", () => {
     const running = (id: string, title: string) => ({
       id,
       kind: "tool",
@@ -158,14 +160,16 @@ describe("ChatTimeline step bodies", () => {
         streamRevealMode="instant"
       />
     );
+    // A live group shows one shimmering line until it is opened.
+    expect(screen.getByRole("status", { name: "Working" }).textContent).toContain("Test…");
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
     const rail = screen.getByRole("status", { name: "Working" });
     const stream = document.querySelector('[data-role="streaming-answer"]') as Node;
-    const rows = screen.getByRole("status", { name: "Current activity" });
-    expect(rail.textContent).not.toContain("Lint");
-    expect(rows.querySelectorAll("li")).toHaveLength(2);
-    expect(rows.textContent).toContain("Lint…");
-    expect(rows.textContent).toContain("Test…");
-    expect(stream.compareDocumentPosition(rows) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(rail.querySelectorAll('[data-role="rail-chip"][data-phase="running"]')).toHaveLength(2);
+    expect(rail.textContent).toContain("Lint…");
+    expect(rail.textContent).toContain("Test…");
+    expect(screen.queryByRole("status", { name: "Current activity" })).toBeNull();
+    expect(rail.compareDocumentPosition(stream) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

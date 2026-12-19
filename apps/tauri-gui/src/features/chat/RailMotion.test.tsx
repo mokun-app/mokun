@@ -49,17 +49,27 @@ describe("CrossFade", () => {
   });
 });
 
-describe("rail row entrance", () => {
+describe("rail beat entrance", () => {
+  const thought = (id: string): Record<string, unknown> => ({
+    id,
+    kind: "thinking",
+    phase: "completed",
+    title: "Thought",
+    summary: "…",
+    icon: "memory",
+    reasoning: `reasoning ${id}`
+  });
   const turn = (count: number): unknown =>
     withGroups({
       turnId: "live",
       startedAt: 1,
-      steps: Array.from({ length: count }, (_, index) =>
+      steps: Array.from({ length: count }, (_, index) => [
+        thought(`th${index}`),
         tool(`s${index}`, ["Read", "Grep", "List"][index % 3] ?? "Read")
-      )
+      ]).flat()
     });
 
-  it("fades in a row appended to the open live group, and no row of the first draw", () => {
+  it("fades in a beat appended to the open live group, and no beat of the first draw", () => {
     const { container, rerender } = render(<TurnSteps mode="light" live={true} turn={turn(2)} />);
     fireEvent.click(screen.getByRole("button", { expanded: false }));
     expect(container.querySelectorAll("li.cx-row-in")).toHaveLength(0);
