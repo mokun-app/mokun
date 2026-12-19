@@ -198,21 +198,46 @@ func presentationSymbolName(_ icon: PresentationIcon) -> String {
 // `formatThoughtDuration` lives in TurnThinkingDuration.swift — the single
 // owner of thinking-duration math and formatting.
 
+/// The last full body each live thought streamed, by step id; the oldest are forgotten first.
+@MainActor
+final class LiveThoughtMemory {
+    static let shared = LiveThoughtMemory()
+    private var bodies: [String: String] = [:]
+    private var order: [String] = []
+    private let capacity = 32
+
+    func body(for id: String) -> String? { bodies[id] }
+
+    func remember(_ body: String, for id: String) {
+        if bodies.updateValue(body, forKey: id) == nil {
+            order.append(id)
+            if order.count > capacity { bodies.removeValue(forKey: order.removeFirst()) }
+        }
+    }
+}
+
 /// Overlay the cumulative live `streamingReasoning` body onto the latest
 /// thinking step. The wire keeps rail steps short (`liveReasoningRailPreview`);
 /// full prose arrives via `streamingReasoning` / `streamingReasoningAppend`.
 ///
 /// LiveTurnTracker leaves a thought `completed` once it has been (no
 /// Thought↔Thinking flicker), so live expand must not require `phase == running`.
+///
+/// Once the answer starts the stream is gone, while the wire still carries the finished thought's short
+/// preview until the turn's bodies are fetched: `memory` keeps the last full body each thought streamed.
+@MainActor
 func overlayLiveStreamingReasoning(
     _ steps: [TurnStepSnapshot],
-    streamingReasoning: String?
+    streamingReasoning: String?,
+    memory: LiveThoughtMemory = .shared
 ) -> [TurnStepSnapshot] {
-    let body = displayableReasoningText(streamingReasoning)
-    guard !body.isEmpty else { return steps }
     guard let index = steps.lastIndex(where: { $0.kind == .thinking }) else { return steps }
     let current = steps[index]
     let currentBody = displayableReasoningText(current.reasoning)
+    let streamed = displayableReasoningText(streamingReasoning)
+    let body = streamed.isEmpty ? (memory.body(for: current.id) ?? "") : streamed
+    guard !body.isEmpty else { return steps }
+    if !streamed.isEmpty { memory.remember(streamed, for: current.id) }
     if currentBody == body { return steps }
     let inFlight = current.phase == .running || current.phase == .pending
     // Don't replace an already stamped full episode with a shorter new stream

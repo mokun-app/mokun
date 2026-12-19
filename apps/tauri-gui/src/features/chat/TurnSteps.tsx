@@ -13,7 +13,7 @@
  */
 
 import type { JSX } from "react";
-import { memo, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import {
   readTurnPresentation,
   type ChatStepView,
@@ -85,12 +85,33 @@ interface ReasoningContext {
   boundedLiveReasoning: string | undefined;
   messageReasoning: string | null | undefined;
   thoughtCount: number;
+  /** The last text each live thought streamed, by step id (`useStreamedThoughts`). */
+  streamed: ReadonlyMap<string, string>;
+}
+
+/**
+ * Remembers what the running thought streamed, by step id, after each render: once the answer starts
+ * the stream is gone while the turn's bodies are not fetched yet. Written in an effect, so a streamed
+ * chunk costs no extra render.
+ */
+function useStreamedThoughts(
+  activeStepId: string | undefined,
+  text: string | undefined
+): ReadonlyMap<string, string> {
+  const streamed = useRef(new Map<string, string>());
+  useEffect(() => {
+    if (activeStepId && text) streamed.current.set(activeStepId, text);
+  }, [activeStepId, text]);
+  return streamed.current;
 }
 
 function stepReasoning(step: ChatStepView, ctx: ReasoningContext): string | undefined {
   const index = ctx.stepIndex.get(step.id) ?? -1;
   if (ctx.live && index === ctx.activeThinkingIndex) return ctx.boundedLiveReasoning;
   if (ctx.isHydrated) return step.reasoning;
+  // A thought that finished while the turn runs keeps what it streamed: the wire holds a short preview.
+  const kept = ctx.streamed.get(step.id);
+  if (kept && kept.length > (step.reasoning?.length ?? 0)) return kept;
   // The message's reasoning is the whole call's: it stands in for a lone thought's body only.
   // With several thoughts it repeats the earlier ones under the latest.
   return index === ctx.latestThinkingIndex && ctx.messageReasoning && ctx.thoughtCount === 1
@@ -148,6 +169,10 @@ function TurnStepsView({
   );
   // The header's thought clock ticks by itself: a second re-render while a thought runs.
   useNow(live && (derived?.activeThinkingIndex ?? -1) >= 0);
+  const activeThought = [...(derived?.stepIndex ?? [])].find(
+    ([, index]) => index === derived?.activeThinkingIndex
+  )?.[0];
+  const streamed = useStreamedThoughts(live ? activeThought : undefined, boundedLiveReasoning);
   if (!presentation || !displayedTurn || !derived || presentation.steps.length === 0) return null;
   const { stepIndex, latestThinkingIndex, activeThinkingIndex, segments } = derived;
   const lastSegment = segments[segments.length - 1];
@@ -162,7 +187,8 @@ function TurnStepsView({
       latestThinkingIndex,
       boundedLiveReasoning,
       messageReasoning,
-      thoughtCount: displayedTurn.steps.filter((s) => s.kind === "thinking").length
+      thoughtCount: displayedTurn.steps.filter((s) => s.kind === "thinking").length,
+      streamed
     });
 
   const beatContext = (scope: string): BeatContext => ({

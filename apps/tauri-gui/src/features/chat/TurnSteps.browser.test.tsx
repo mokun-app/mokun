@@ -96,6 +96,52 @@ describe("live thinking row", () => {
     expect(beat()?.getAttribute("data-mode")).toBe("window");
   });
 
+  it("keeps what a thought streamed once the answer starts and the wire holds only its preview", () => {
+    const two = (phase: "running" | "completed", reasoning?: string) =>
+      withGroups({
+        turnId: "tt2",
+        startedAt: 1,
+        steps: [
+          {
+            id: "th0",
+            kind: "thinking",
+            phase: "completed",
+            title: "Thought",
+            summary: "",
+            icon: "memory",
+            reasoning: "An earlier thought."
+          },
+          {
+            id: "th1",
+            kind: "thinking",
+            phase,
+            title: "Thinking",
+            summary: "",
+            icon: "memory",
+            ...(reasoning ? { reasoning } : {})
+          }
+        ]
+      });
+    const full = "Weighing the options: compare the counts with the packets on hand first.";
+    const { container, rerender } = render(
+      <TurnSteps mode="light" turn={two("running")} live streamingReasoning={full} />
+    );
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    // The answer streams: no reasoning stream any more, the step carries a cut preview.
+    rerender(
+      <TurnSteps
+        mode="light"
+        turn={two("completed", "Weighing the options: compa")}
+        live
+        streamingReasoning={null}
+      />
+    );
+    const shown = [...container.querySelectorAll('[data-role="beat-thought"]')].map(
+      (n) => n.textContent
+    );
+    expect(shown.some((text) => text?.includes("packets on hand first."))).toBe(true);
+  });
+
   it("keeps the ended thought's text and rests it as a two-line tail", () => {
     const { container, rerender } = render(
       <TurnSteps mode="light" turn={thinking} live streamingReasoning="weighing the options" />

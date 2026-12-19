@@ -699,6 +699,30 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertTrue(whileWriting.contains { $0.kind == .thinking })
     }
 
+    @MainActor
+    func testFinishedLiveThoughtKeepsItsStreamedBodyOnceTheAnswerStarts() {
+        let memory = LiveThoughtMemory()
+        let preview = TurnStepSnapshot(
+            id: "think-live-memory", kind: .thinking, phase: .completed, title: "Thought", summary: "",
+            subtitle: nil, icon: .tool, reasoning: "Compare the counts with the pack", toolCallId: nil, toolName: nil,
+            argsPreview: nil, startedAt: 1_000, completedAt: 2_000
+        )
+        let full = "Compare the counts with the packets on hand, then flag the gaps for tomorrow."
+        _ = overlayLiveStreamingReasoning([preview], streamingReasoning: full, memory: memory)
+        // The answer streams: the reasoning stream is gone, the wire still holds the preview.
+        let kept = overlayLiveStreamingReasoning([preview], streamingReasoning: nil, memory: memory)
+        XCTAssertEqual(kept.first?.reasoning, full)
+        // Another thought's step is not given that body.
+        let other = preview.withReasoning("Read one page.")
+        let untouched = overlayLiveStreamingReasoning([TurnStepSnapshot(
+            id: "think-other", kind: .thinking, phase: .completed, title: "Thought", summary: "", subtitle: nil,
+            icon: .tool, reasoning: other.reasoning, toolCallId: nil, toolName: nil, argsPreview: nil, startedAt: 1_000,
+            completedAt: 2_000
+        )], streamingReasoning: nil, memory: memory)
+        XCTAssertEqual(untouched.first?.reasoning, "Read one page.")
+    }
+
+    @MainActor
     func testOverlayLiveStreamingReasoningReplacesRunningThoughtBody() {
         let steps: [TurnStepSnapshot] = [
             TurnStepSnapshot(
@@ -726,6 +750,7 @@ final class ChatMessageGroupingTests: XCTestCase {
         )
     }
 
+    @MainActor
     func testOverlayLiveStreamingReasoningHydratesCompletedLiveThought() {
         // LiveTurnTracker keeps thoughts completed after the first tool/content
         // flush. Expand still has to read streamingReasoning, not the rail tail.
