@@ -12,24 +12,23 @@ name = "mokun_tauri_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.6.3", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
 # `tray-icon`: the tray module (src/tray).
-tauri = { version = "2.11.5", features = ["tray-icon"] }
-tauri-plugin-dialog = "2.7.3"
-tauri-plugin-opener = "2.5.5"
-tauri-plugin-window-state = "2.4.1"
-tauri-plugin-single-instance = "2.4.4"
+tauri = { version = "2.13.1", features = ["tray-icon"] }
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-window-state = "2.5.0"
+tauri-plugin-single-instance = "2.5.5"
 # `mokun://agent/run?…` links from outside the app (deep_link.rs): the shell
-# only forwards the URL to the webview. 2.4.10 is the newest release that
-# builds against the locked tauri 2.11.
-tauri-plugin-deep-link = "=2.4.10"
+# only forwards the URL to the webview.
+tauri-plugin-deep-link = "=2.6.3"
 # "Start at login" (default off); Rust-only, driven by the `tray` commands.
-tauri-plugin-autostart = "=2.5.1"
+tauri-plugin-autostart = "=2.7.0"
 # OS notifications for prompts waiting while the window is unfocused
-# (renderer: @tauri-apps/plugin-notification 2.4.0, same minor).
-tauri-plugin-notification = "=2.4.0"
+# (renderer: @tauri-apps/plugin-notification 2.8.1, same minor).
+tauri-plugin-notification = "=2.8.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Decodes the embedded tray PNG frames (the version tray-icon already resolves).
@@ -49,8 +48,8 @@ mokun-install = { path = "../installer/engine" }
 qrcodegen = "=1.8.0"
 if-addrs = "=0.16.0"
 # Admin-route pinning (companion_admin.rs): SHA-256 of the DER certificate.
-sha2 = "=0.10.9"
-base64 = "=0.22.1"
+sha2 = "=0.11.3"
+base64 = "=0.23.1"
 futures-util = "0.3"
 tokio = { version = "1", features = [
   "rt-multi-thread",
@@ -78,20 +77,20 @@ tokio-tungstenite = { version = "0.30", default-features = false, features = [
 win32job = "2.0.3"
 # WebView2 settings Tauri does not expose (browser accelerator keys, `desktop.rs`);
 # the versions tauri / wry already resolve.
-webview2-com = "=0.38.2"
-windows-core = "=0.61.2"
+webview2-com = "=0.39.1"
+windows-core = "=0.62.2"
 # Mica behind the main window with a result (`desktop.rs`): tauri's `set_effects` drops the
 # error Windows 10 returns. The version tauri already resolves.
-window-vibrancy = "=0.6.0"
+window-vibrancy = "=0.8.1"
 # The window's system menu (`window_menu.rs`); the version tauri / wry already resolve,
 # so `Window::hwnd()` hands out this crate's HWND.
-windows = { version = "=0.61.3", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "=0.62.2", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # The WebKitGTK handle `with_webview` hands out (design_preview.rs registers
 # the `mokun-design` scheme as CORS-enabled; `media_permission.rs` switches media capture
 # on); the version tauri/wry already use. `v2_8`: the audio / video split of a user-media request.
-webkit2gtk = { version = "=2.0.2", features = ["v2_8"] }
+webkit2gtk = { version = "=3.0.0", features = ["v2_8"] }
 # Tray module: StatusNotifierWatcher / Host detection and the XDG Background
 # portal over the session bus. Same version keyring's secret-service store
 # already resolves; blocking API only, no extra executor.
