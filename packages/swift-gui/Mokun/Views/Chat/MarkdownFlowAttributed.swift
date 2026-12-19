@@ -218,7 +218,7 @@ private struct MarkdownFlowWriter {
         // Secondary prose (thinking, tool chrome) sits one step under the
         // answer: optically one point smaller than the matching sans size.
         let plain = style.preferUiFont
-            ? NSFont.systemFont(ofSize: MokunType.proseMatchedSansSize(Double(style.fontSize) - 1))
+            ? NSFont.systemFont(ofSize: MokunType.markdownUiPoints(Double(style.fontSize)))
             : MokunTheme.bodyNSFont(size: style.fontSize, face: style.face)
         return style.italic ? MarkdownFlowInline.converted(plain, trait: .italicFontMask) : plain
     }

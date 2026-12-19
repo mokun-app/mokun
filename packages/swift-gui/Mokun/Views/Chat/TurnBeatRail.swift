@@ -92,20 +92,20 @@ struct TurnBeatView: View {
         }
     }
 
-    /// From the beat's top to the middle of its first line (the middle of its line box, where an icon beside
-    /// the text is centred too), whatever leads the beat. A whole finished thought is drawn by TextKit, which
-    /// sets its glyphs higher than SwiftUI text by `RailMarkMetrics.textKitRise`.
+    /// From the beat's top to the middle of its first line's capitals, set in the font that draws that line:
+    /// the folded word in the caption face, a whole finished thought in the markdown face (one size under the
+    /// thought), every other thought in the UI face. A call row's dot takes the row's middle.
     private var dotCenter: CGFloat {
         if !showsThought { return TurnBeatCall.firstLineMiddle(fontSize: fontSize) }
         let caption = NSFont.systemFont(ofSize: MokunType.chatCaptionPoints(fontSize))
         let ui = NSFont.systemFont(ofSize: points)
         let top = TurnBeatThought.textTop
         switch mode {
-        case .hidden: return RailMarkMetrics.lineHeight(caption) / 2
-        case _ where beat.thought.isEmpty: return RailMarkMetrics.lineHeight(ui) / 2
-        case .full where beat.streaming: return top + RailMarkMetrics.lineHeight(caption) / 2
-        case .full: return top + RailMarkMetrics.lineHeight(ui) / 2 - RailMarkMetrics.textKitRise(ui, scale: displayScale)
-        case .window, .tail: return top + RailMarkMetrics.lineHeight(ui) / 2
+        case .hidden: return RailMarkMetrics.capMiddle(caption)
+        case _ where beat.thought.isEmpty: return RailMarkMetrics.capMiddle(ui)
+        case .full where beat.streaming: return top + RailMarkMetrics.capMiddle(caption)
+        case .full: return top + RailMarkMetrics.capMiddle(NSFont.systemFont(ofSize: MokunType.markdownUiPoints(fontSize)))
+        case .window, .tail: return top + RailMarkMetrics.capMiddle(ui)
         }
     }
 
@@ -247,18 +247,14 @@ struct RailHairlineShape: Shape {
     }
 }
 
-/// The measures a mark on the hairline is placed by: the middle of a line is half its height, the same
-/// centre an icon beside the text is set on.
+/// The measures a mark on the hairline is placed by.
 enum RailMarkMetrics {
     static func lineHeight(_ font: NSFont) -> CGFloat { font.ascender - font.descender + font.leading }
 
-    /// How much higher TextKit draws a line than SwiftUI text from the same top: both report the rounded
-    /// baseline, but SwiftUI draws its glyphs on the next pixel below the font's ascender and TextKit on its
-    /// own rounded baseline offset.
-    static func textKitRise(_ font: NSFont, scale: CGFloat) -> CGFloat {
-        guard scale > 0 else { return 0 }
-        let swiftUI = (font.ascender * scale).rounded(.up) / scale
-        return max(0, swiftUI - NSLayoutManager().defaultBaselineOffset(for: font))
+    /// From a line's top to the middle of its capitals. SwiftUI text and TextKit both put the first baseline
+    /// at TextKit's rounded baseline offset for the font, not at its exact ascender.
+    static func capMiddle(_ font: NSFont) -> CGFloat {
+        NSLayoutManager().defaultBaselineOffset(for: font) - font.capHeight / 2
     }
 
     /// On the pixel grid, rounded toward the line's top: an optical centre sits a hair above the geometric one.

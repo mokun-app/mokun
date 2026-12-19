@@ -234,20 +234,13 @@ final class LiveThoughtViewportTests: XCTestCase {
     }
 
     func testDotSitsOnTheMiddleOfTheFirstLine() {
-        // The middle of the line box is the middle of the capitals, within a point: what the eye reads as level.
-        let font = NSFont.systemFont(ofSize: MokunType.proseMatchedSansSize(14))
-        XCTAssertEqual(RailMarkMetrics.lineHeight(font) / 2, font.ascender - font.capHeight / 2, accuracy: 1)
-        // TextKit draws a whole thought at most a pixel higher than SwiftUI text, never lower.
-        for points: CGFloat in [12, 13, 13.5, 14, 15, 16, 17] {
-            let face = NSFont.systemFont(ofSize: points)
-            for scale: CGFloat in [1, 2] {
-                let rise = RailMarkMetrics.textKitRise(face, scale: scale)
-                XCTAssertGreaterThanOrEqual(rise, 0)
-                XCTAssertLessThanOrEqual(rise, 1)
-            }
+        // Half the capitals above the baseline SwiftUI and TextKit draw on: the rounded ascender.
+        for size in 11...22 {
+            let font = NSFont.systemFont(ofSize: MokunType.proseMatchedSansSize(Double(size)))
+            XCTAssertEqual(RailMarkMetrics.capMiddle(font), font.ascender.rounded() - font.capHeight / 2, accuracy: 0.001)
         }
-        // At 16 pt on a 1x screen: SwiftUI draws on 16 (the ascender 15.47 rounded up), TextKit on 15.
-        XCTAssertEqual(RailMarkMetrics.textKitRise(NSFont.systemFont(ofSize: 16), scale: 1), 1)
+        // A whole thought is markdown, set one size under the thought text.
+        XCTAssertEqual(MokunType.markdownUiPoints(19), MokunType.proseMatchedSansSize(18))
         // A call: the middle of its row, where its glyph is centred.
         XCTAssertEqual(TurnBeatCall.firstLineMiddle(fontSize: 14), TurnActivityMetrics.rowMinHeight / 2, accuracy: 0.001)
     }
@@ -609,4 +602,5 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
         }
     }
 }
+
 

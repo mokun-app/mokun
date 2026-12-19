@@ -10,4 +10,9 @@ extension MokunType {
     static func chatCaptionPoints(_ fontSize: Double) -> CGFloat {
         proseMatchedSansSize(max(Double(sectionLabel), fontSize - 1))
     }
+
+    /// The point size of markdown set in the UI face (a whole thought): one size under `chatUi`.
+    static func markdownUiPoints(_ fontSize: Double) -> CGFloat {
+        proseMatchedSansSize(fontSize - 1)
+    }
 }
