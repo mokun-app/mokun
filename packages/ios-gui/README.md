@@ -9,12 +9,26 @@ Phone client for a Mac (or a Windows / Linux PC running the Tauri client) with t
 - Simulator: select any iPhone simulator and Run — no signing needed.
 - CLI check: `xcodebuild -project MokunCompanion.xcodeproj -scheme MokunCompanion -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO` (the scheme resolves the local `MokunGUIKit` package; a bare `-target` build cannot find that module)
 
-## Personal install (free Apple ID)
+## Install on an iPhone
+
+### Mokun team (Apple Developer Program)
+
+The project signs automatically with the Mokun team (`DEVELOPMENT_TEAM` in the project), bundle ids `app.mokun.companion` and `app.mokun.companion.share`.
+
+1. Xcode → Settings → Accounts → add an Apple ID that is a member of the team.
+2. Plug in the iPhone, select it as run destination, Run. A development profile lasts a year, not seven days.
+3. TestFlight: Product → Archive, then Distribute App → App Store Connect → Upload. Testers are added in App Store Connect; every field the app record needs is in [store/APP-STORE.md](store/APP-STORE.md).
+
+### Free Apple ID (contributors outside the team)
 
 1. Xcode → Settings → Accounts → add your Apple ID.
 2. Target `MokunCompanion` → Signing & Capabilities → check "Automatically manage signing", pick your Personal Team, and change the bundle id to something unique (e.g. `dev.<yourname>.mokun-companion`).
 3. Plug in the iPhone, select it as run destination, Run. On the phone: Settings → General → VPN & Device Management → trust your developer certificate.
-4. Free-profile caveat: the app expires after ~7 days — re-run from Xcode to re-sign. TestFlight needs the paid Developer Program.
+4. The app expires after ~7 days — re-run from Xcode to re-sign. TestFlight needs the paid Developer Program.
+
+## Notifications
+
+Notifications are local (`CompanionNotifier.swift`); no push service backs them. They appear while the app is in front or in the short window iOS gives a backgrounded app; a run that ends while the app is suspended is announced when it reconnects.
 
 ## Before an App Store release
 
