@@ -36,9 +36,10 @@ updates:
       default-days: 3
     labels: [dependencies]
     groups:
-      # The coverage provider requires the exact vitest version.
+      # The coverage provider requires the exact vitest version, and vitest's jsdom
+      # environment reads jsdom internals (Blob bytes), so jsdom moves with it.
       vitest:
-        patterns: ["vitest", "@vitest/*"]
+        patterns: ["vitest", "@vitest/*", "jsdom"]
       # JS halves of the Tauri crates (group "tauri" below): take both together.
       tauri-js:
         patterns: ["@tauri-apps/*"]
@@ -54,6 +55,7 @@ updates:
         exclude-patterns:
           - "vitest"
           - "@vitest/*"
+          - "jsdom"
           - "@tauri-apps/*"
           - "playwright"
           - "eslint"

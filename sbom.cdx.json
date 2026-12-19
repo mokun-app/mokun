@@ -15492,11 +15492,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/tar@0.4.46",
+      "bom-ref": "pkg:cargo/tar@0.4.47",
       "name": "tar",
-      "version": "0.4.46",
+      "version": "0.4.47",
       "scope": "required",
-      "purl": "pkg:cargo/tar@0.4.46",
+      "purl": "pkg:cargo/tar@0.4.47",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -16869,8 +16869,37 @@
       "bom-ref": "pkg:cargo/toml@0.9.12+spec-1.1.0",
       "name": "toml",
       "version": "0.9.12+spec-1.1.0",
-      "scope": "required",
+      "scope": "excluded",
       "purl": "pkg:cargo/toml@0.9.12+spec-1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/toml-rs/toml"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/toml@1.1.5+spec-1.1.0",
+      "name": "toml",
+      "version": "1.1.5+spec-1.1.0",
+      "scope": "required",
+      "purl": "pkg:cargo/toml@1.1.5+spec-1.1.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -16890,35 +16919,6 @@
         {
           "name": "mokun:ships",
           "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/toml@1.1.5+spec-1.1.0",
-      "name": "toml",
-      "version": "1.1.5+spec-1.1.0",
-      "scope": "excluded",
-      "purl": "pkg:cargo/toml@1.1.5+spec-1.1.0",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "cargo"
         },
         {
           "name": "mokun:license-text",
@@ -16993,7 +16993,7 @@
       "bom-ref": "pkg:cargo/toml_datetime@0.7.5+spec-1.1.0",
       "name": "toml_datetime",
       "version": "0.7.5+spec-1.1.0",
-      "scope": "required",
+      "scope": "excluded",
       "purl": "pkg:cargo/toml_datetime@0.7.5+spec-1.1.0",
       "licenses": [
         {
@@ -17010,10 +17010,6 @@
         {
           "name": "mokun:ecosystem",
           "value": "cargo"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -21084,7 +21080,7 @@
       "bom-ref": "pkg:cargo/winnow@0.7.15",
       "name": "winnow",
       "version": "0.7.15",
-      "scope": "required",
+      "scope": "excluded",
       "purl": "pkg:cargo/winnow@0.7.15",
       "licenses": [
         {
@@ -21103,10 +21099,6 @@
         {
           "name": "mokun:ecosystem",
           "value": "cargo"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -31142,11 +31134,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40types/react@19.3.3",
+      "bom-ref": "pkg:npm/%40types/react@19.3.4",
       "name": "@types/react",
-      "version": "19.3.3",
+      "version": "19.3.4",
       "scope": "required",
-      "purl": "pkg:npm/%40types/react@19.3.3",
+      "purl": "pkg:npm/%40types/react@19.3.4",
       "licenses": [
         {
           "license": {
@@ -31374,11 +31366,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40upstash/context7-mcp@4.9.9",
+      "bom-ref": "pkg:npm/%40upstash/context7-mcp@4.9.10",
       "name": "@upstash/context7-mcp",
-      "version": "4.9.9",
+      "version": "4.9.10",
       "scope": "required",
-      "purl": "pkg:npm/%40upstash/context7-mcp@4.9.9",
+      "purl": "pkg:npm/%40upstash/context7-mcp@4.9.10",
       "licenses": [
         {
           "license": {
@@ -32476,6 +32468,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/chokidar@4.0.3",
+      "name": "chokidar",
+      "version": "4.0.3",
+      "scope": "required",
+      "purl": "pkg:npm/chokidar@4.0.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/chokidar@6.0.1",
       "name": "chokidar",
       "version": "6.0.1",
@@ -32510,35 +32531,6 @@
       "version": "2.3.0",
       "scope": "required",
       "purl": "pkg:npm/cjs-module-lexer@2.3.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/chokidar@4.0.3",
-      "name": "chokidar",
-      "version": "4.0.3",
-      "scope": "required",
-      "purl": "pkg:npm/chokidar@4.0.3",
       "licenses": [
         {
           "license": {
@@ -37168,11 +37160,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/i18next@27.2.12",
+      "bom-ref": "pkg:npm/i18next@27.2.13",
       "name": "i18next",
-      "version": "27.2.12",
+      "version": "27.2.13",
       "scope": "required",
-      "purl": "pkg:npm/i18next@27.2.12",
+      "purl": "pkg:npm/i18next@27.2.13",
       "licenses": [
         {
           "license": {
@@ -37313,11 +37305,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/ignore@7.0.17",
+      "bom-ref": "pkg:npm/ignore@7.0.18",
       "name": "ignore",
-      "version": "7.0.17",
+      "version": "7.0.18",
       "scope": "required",
-      "purl": "pkg:npm/ignore@7.0.17",
+      "purl": "pkg:npm/ignore@7.0.18",
       "licenses": [
         {
           "license": {
@@ -44064,11 +44056,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/svelte@5.60.2",
+      "bom-ref": "pkg:npm/svelte@5.61.1",
       "name": "svelte",
-      "version": "5.60.2",
+      "version": "5.61.1",
       "scope": "required",
-      "purl": "pkg:npm/svelte@5.60.2",
+      "purl": "pkg:npm/svelte@5.61.1",
       "licenses": [
         {
           "license": {
@@ -44296,11 +44288,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts@7.6.7",
+      "bom-ref": "pkg:npm/tldts@7.6.8",
       "name": "tldts",
-      "version": "7.6.7",
+      "version": "7.6.8",
       "scope": "required",
-      "purl": "pkg:npm/tldts@7.6.7",
+      "purl": "pkg:npm/tldts@7.6.8",
       "licenses": [
         {
           "license": {

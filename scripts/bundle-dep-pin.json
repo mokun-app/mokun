@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T13:29:26.250Z",
+  "generatedAt": "2026-12-19T12:57:28.739Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.15.0",
@@ -88,8 +88,8 @@
       "tier": "B"
     },
     "@upstash/context7-mcp": {
-      "version": "4.9.9",
-      "integrity": "sha512-K7UuQbXzoZpYj1DXjmFjJEaQGuuRSIIKeKqc60XjCibMzlPCgTVV5yZNGKQrlpEWWwaaBHxmAXVt3eMIO9byhQ==",
+      "version": "4.9.10",
+      "integrity": "sha512-x9Rmkm+KpEorLz1nOa6/c7lOolcFwJXuxclrt/cVU8O0b4mx+sd0VFcLLFz0wccNKSwuN3TPKL7pLo3zxs72DQ==",
       "tier": "B"
     },
     "ajv": {
@@ -148,8 +148,8 @@
       "tier": "C"
     },
     "ignore": {
-      "version": "7.0.17",
-      "integrity": "sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q==",
+      "version": "7.0.18",
+      "integrity": "sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==",
       "tier": "C"
     },
     "image-size": {
@@ -238,8 +238,8 @@
       "tier": "A"
     },
     "svelte": {
-      "version": "5.60.2",
-      "integrity": "sha512-AlsscDbX17QNh1MV4ZO/7a8XpjDrWTDX8Wv3QjHzFATvC7NL+z/PRvu0poBAkVZe8dvpvieGBqcJio7aopkh0A==",
+      "version": "5.61.1",
+      "integrity": "sha512-2YU/U7NOZETqZwyug2CM/tGF361yMEq6XwRvs1pArKGUixpLTbPKUN8oFuDi26Vtzj0QDuullT3NEAuRW4j0FQ==",
       "tier": "A"
     },
     "tailwindcss": {
@@ -248,8 +248,8 @@
       "tier": "A"
     },
     "tldts": {
-      "version": "7.6.7",
-      "integrity": "sha512-NXpO45vQGNakb48p6aosE8msUBe6DxBZQd3bRObCe5EXCYwRRrQLWQ26/cwaQbvMHvh6dsZn/c2QEzeBjPDRhw==",
+      "version": "7.6.8",
+      "integrity": "sha512-ThrKz/7EJkhuYCHG89H9uWdrC22NGdmCVe741AiKpOTqVak56tpcx5U6GZGVS91tpOeuyNkrmlbuV5PumPgNdg==",
       "tier": "A"
     },
     "tree-sitter-wasms": {
