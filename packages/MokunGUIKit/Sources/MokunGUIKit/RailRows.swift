@@ -61,6 +61,7 @@ public struct RailPulse: Sendable, Equatable {
     public var thoughtIds: [String]
 }
 
+/// The row projection of the iOS Companion, until it moves to `RailBeats` (then this dies with `RailDisplay`).
 public enum RailRows {
     /// Rows a live group keeps open.
     /// @provenance contract
@@ -167,7 +168,7 @@ public enum RailRows {
 
     /// Whether `later` is the call that made the failed step good: the runtime's own test, the same tool
     /// on the same file. A step without a tool name, or either without a target path, matches.
-    private static func retries(_ failed: RailStep, with later: RailStep) -> Bool {
+    static func retries(_ failed: RailStep, with later: RailStep) -> Bool {
         guard let name = failed.toolName, let laterName = later.toolName else { return true }
         guard name == laterName else { return false }
         guard let path = failed.targetPath, let laterPath = later.targetPath, !path.isEmpty, !laterPath.isEmpty
@@ -176,12 +177,18 @@ public enum RailRows {
     }
 
     /// Step id → run id for runs with at least one step present; the first run claiming a step wins.
-    private static func runIndex(_ runs: [TurnGroup.Run], present: Set<String>) -> [String: String] {
+    static func runIndex(_ runs: [TurnGroup.Run], present: Set<String>) -> [String: String] {
         var index: [String: String] = [:]
         for run in runs where run.stepIds.contains(where: present.contains) {
             for id in run.stepIds where present.contains(id) && index[id] == nil { index[id] = run.id }
         }
         return index
+    }
+
+    /// A stop never merges; a failure merges only with a failure, so repeated failed attempts of
+    /// one call are one failed chip or row and a success is never hidden among them.
+    static func merges(_ open: RailStep.Phase, _ next: RailStep.Phase) -> Bool {
+        open != .cancelled && next != .cancelled && (open == .failed) == (next == .failed)
     }
 
     private static func isFinishedThought(_ step: RailStep) -> Bool {
@@ -197,7 +204,7 @@ public enum RailRows {
         )
     }
 
-    private static func runningTailThoughtId(_ steps: [RailStep]) -> String? {
+    static func runningTailThoughtId(_ steps: [RailStep]) -> String? {
         guard let last = steps.last, last.kind == .thinking,
               last.phase == .running || last.phase == .pending, last.completedAt == nil
         else { return nil }
@@ -209,8 +216,7 @@ public enum RailRows {
         var stepIds: [String]
         var thoughtIds: [String]
         var base: String
-        var distinct: [String] = []
-        var missing = 0
+        var targets = RailTargetCount()
         var anyRunning = false
         var phase: RailStep.Phase
         var agentId: String?
@@ -237,21 +243,14 @@ public enum RailRows {
         }
 
         func accepts(_ step: RailStep, base: String) -> Bool {
-            kind == .tool && self.base == base && Self.merges(phase, step.phase)
+            kind == .tool && self.base == base && RailRows.merges(phase, step.phase)
         }
 
         mutating func absorb(_ step: RailStep) {
             stepIds.append(step.id)
             anyRunning = anyRunning || step.phase == .running
             phase = anyRunning ? .running : (kind == .run ? .completed : step.phase)
-            let target = step.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if kind == .agent || kind == .run {
-                return
-            } else if target.isEmpty {
-                missing += 1
-            } else if !distinct.contains(target) {
-                distinct.append(target)
-            }
+            if kind != .agent, kind != .run { targets.add(step) }
         }
 
         var row: RailRow {
@@ -260,20 +259,36 @@ public enum RailRows {
                 stepIds: stepIds,
                 thoughtIds: thoughtIds,
                 title: base,
-                targets: Array(distinct.prefix(RailRows.maxTargets)),
-                moreTargets: max(0, distinct.count - RailRows.maxTargets),
-                missingTargets: missing,
+                targets: targets.shown,
+                moreTargets: targets.more,
+                missingTargets: targets.missing,
                 phase: phase,
                 agentId: agentId,
                 runId: runId,
                 retryIds: retryIds
             )
         }
+    }
+}
 
-        /// A stop never merges; a failure merges only with a failure, so repeated failed attempts of
-        /// one call are one failed row and a success is never hidden among them.
-        private static func merges(_ open: RailStep.Phase, _ next: RailStep.Phase) -> Bool {
-            open != .cancelled && next != .cancelled && (open == .failed) == (next == .failed)
+/// The targets a chip or row names: distinct non-empty subtitles in order, the rest counted.
+struct RailTargetCount {
+    private var distinct: [String] = []
+    private(set) var missing = 0
+
+    init(steps: [RailStep] = []) {
+        steps.forEach { add($0) }
+    }
+
+    mutating func add(_ step: RailStep) {
+        let target = step.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if target.isEmpty {
+            missing += 1
+        } else if !distinct.contains(target) {
+            distinct.append(target)
         }
     }
+
+    var shown: [String] { Array(distinct.prefix(RailRows.maxTargets)) }
+    var more: Int { max(0, distinct.count - RailRows.maxTargets) }
 }

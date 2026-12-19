@@ -2021,6 +2021,41 @@
         }
       }
     },
+    "Explored" : {
+      "comment" : "Rail chip: several reads and searches of one thought folded into one",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkundet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exploré"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調査済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已浏览"
+          }
+        }
+      }
+    },
     "File pickers are not available in this build — type a project-relative path." : {
       "localizations" : {
         "de" : {

@@ -89,4 +89,30 @@ final class RailDisplayTests: EnglishUITestCase {
         XCTAssertEqual(projection.visibleRows(revealingAll: true).count, 6)
         XCTAssertEqual(projection.visibleRows(revealingAll: false).count, 4)
     }
+
+    func testBeatsBindThoughtTextAndChipsToSnapshots() throws {
+        let projection = RailBeatsDisplay.project([
+            thought("th1", text: "look first"), thought("th2", text: "then read"),
+            tool("t1", target: "a.py", additions: 2), tool("t2", target: "b.py", additions: 3),
+            thought("th3", .running, text: "now"),
+        ], live: true)
+        XCTAssertEqual(projection.beats.map(\.id), ["th1", "th3"])
+        let first = try XCTUnwrap(projection.beats.first)
+        XCTAssertTrue(first.thought.contains("look first") && first.thought.contains("then read"))
+        XCTAssertFalse(first.streaming)
+        XCTAssertEqual(first.chips.map(\.id), ["t1"])
+        XCTAssertEqual(first.chips[0].chip.kind, .tool)
+        XCTAssertEqual(first.chips[0].members.map(\.id), ["t1", "t2"])
+        XCTAssertEqual(first.chips[0].step.rail.additions, 5)
+        XCTAssertEqual(first.chips[0].step.rail.title, "Read")
+        XCTAssertTrue(projection.beats[1].streaming)
+        XCTAssertEqual(projection.newestThoughtBeatId, "th3")
+    }
+
+    func testRunningToolStaysAChipOfItsBeat() throws {
+        let projection = RailBeatsDisplay.project([thought("th1"), tool("t1", .running, title: "Ran a command")], live: true)
+        let chip = try XCTUnwrap(projection.beats.first?.chips.first)
+        XCTAssertEqual(chip.chip.phase, .running)
+        XCTAssertEqual(chip.step.id, "t1")
+    }
 }

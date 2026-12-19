@@ -96,7 +96,7 @@ public enum RailDisplay {
     }
 
     /// By id without trapping on duplicates: the latest wins.
-    private static func index<Step: RailSnapshot>(_ steps: [Step]) -> [String: Step] {
+    static func index<Step: RailSnapshot>(_ steps: [Step]) -> [String: Step] {
         Dictionary(steps.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
     }
 
@@ -110,7 +110,7 @@ public enum RailDisplay {
         }
     }
 
-    private static func thoughtTexts<Step: RailSnapshot>(_ ids: [String], byId: [String: Step]) -> [String] {
+    static func thoughtTexts<Step: RailSnapshot>(_ ids: [String], byId: [String: Step]) -> [String] {
         ids.compactMap { byId[$0]?.railThoughtText }.filter { !$0.isEmpty }
     }
 
@@ -133,27 +133,43 @@ public enum RailDisplay {
         case .agent:
             return make(first, members, thoughts)
         case .run:
-            guard let run = runs.first(where: { $0.id == row.runId }) else { return make(latest, members, thoughts) }
-            let rounds = run.rounds.enumerated().map { offset, round -> RailDisplayRun<Step>.Round in
-                let steps = round.stepIds.compactMap { byId[$0] }
-                return .init(number: offset + 1, round: round, steps: steps, retried: steps.filter { recovered.contains($0.id) })
-            }
-            let painted = members.last { !recovered.contains($0.id) } ?? latest
-            return make(painted, members, thoughts, run: RailDisplayRun(run: run, rounds: rounds))
-        case .tool:
-            guard members.count > 1 else {
+            guard let run = bindRun(row.runId, runs: runs, byId: byId, recovered: recovered) else {
                 return make(latest, members, thoughts)
             }
-            // The latest step carries the diff, actions and command the merged row opens with.
-            let steps = members.map(\.asRailStep)
-            var rail = latest.asRailStep
-            rail.id = row.id
-            rail.phase = row.phase
-            rail.title = row.displayTitle
-            rail.additions = summed(steps.map(\.additions))
-            rail.deletions = summed(steps.map(\.deletions))
-            return make(latest.applyingRailStep(rail), members, thoughts)
+            let painted = members.last { !recovered.contains($0.id) } ?? latest
+            return make(painted, members, thoughts, run: run)
+        case .tool:
+            return make(mergedStep(members, id: row.id, phase: row.phase, title: row.displayTitle), members, thoughts)
         }
+    }
+
+    /// The run bound to its snapshots, rounds numbered from 1; nil when the group has no such run.
+    static func bindRun<Step: RailSnapshot & Equatable>(
+        _ runId: String?, runs: [TurnGroup.Run], byId: [String: Step], recovered: Set<String>
+    ) -> RailDisplayRun<Step>? {
+        guard let run = runs.first(where: { $0.id == runId }) else { return nil }
+        let rounds = run.rounds.enumerated().map { offset, round -> RailDisplayRun<Step>.Round in
+            let steps = round.stepIds.compactMap { byId[$0] }
+            return .init(number: offset + 1, round: round, steps: steps, retried: steps.filter { recovered.contains($0.id) })
+        }
+        return RailDisplayRun(run: run, rounds: rounds)
+    }
+
+    /// What a merged row or chip paints: its latest member, which carries the actions and command,
+    /// with the summed diff and the merged title. A single member paints as it is.
+    static func mergedStep<Step: RailSnapshot>(
+        _ members: [Step], id: String, phase: RailStep.Phase, title: String
+    ) -> Step {
+        let latest = members[members.count - 1]
+        guard members.count > 1 else { return latest }
+        let steps = members.map(\.asRailStep)
+        var rail = latest.asRailStep
+        rail.id = id
+        rail.phase = phase
+        rail.title = title
+        rail.additions = summed(steps.map(\.additions))
+        rail.deletions = summed(steps.map(\.deletions))
+        return latest.applyingRailStep(rail)
     }
 
     private static func summed(_ values: [Int?]) -> Int? {

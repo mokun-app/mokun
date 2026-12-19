@@ -1,0 +1,940 @@
+{
+  "description": "How one tool-rail group (the steps between two answer steps) becomes beats, shared by the Mac (MokunGUIKit) and Tauri clients. A beat is a thought and the calls it led to. (1) Each thinking step starts a beat, unless it directly follows another thinking step with no tool step between them: then it joins that thought's beat (`thoughtIds` in order). Tool steps join the latest beat; tool steps before the group's first thinking step form a beat with empty `thoughtIds`. A finished thought with no tool after it is a beat with empty `chips`. (2) A beat's tools become chips in order. Consecutive tool steps of one beat with the same title merge into one `tool` chip unless either is cancelled or only one of them failed (failed steps merge only with failed steps); the same title in a later beat is a new chip. A chip keeps every step id; `count` = steps, `targets` = the non-empty subtitles in order, de-duplicated, at most `maxTargets`, `moreTargets` = distinct subtitles beyond that, `missingTargets` = steps without a subtitle, `title` = the shared title. (3) Two or more consecutive `tool` chips of one beat whose steps all carry an explore icon (`exploreIcons`) and none of which failed or was cancelled merge into one `explore` chip: `stepIds` concatenated, `count` = steps, `title` null, targets counted as in (2) over all its steps. (4) A tool step with `subAgentId` is an agent step: the first step of an agent becomes a chip of kind `agent` carrying `agentId`, in the beat of that step; every later step with the same `subAgentId` folds into that chip (its id appended to `stepIds`), also from a later beat. Agent chips never merge with other chips; `title` null, `targets` empty, `moreTargets` and `missingTargets` 0. (5) A case may carry the runtime group's `recoveredStepIds` and `runs`. A failed tool step listed in `recoveredStepIds` is no chip: it attaches as `retryIds` to the chip of the first later step that retried it (the same `toolName` and, when both carry one, the same `targetPath`; a step without a `toolName` on either side matches the next tool, agent or run step), also in a later beat. With no later step it stays a failed chip of its own. (6) The steps of each `runs` entry become one chip of kind `run` carrying `runId`, in the beat of the run's first present step; later steps of the run fold into it, also from a later beat. `count` = steps in `stepIds`, `title` null, `targets` empty; retried failures inside the run belong to it (in `stepIds`, not `retryIds`). (7) A chip's phase is running if any of its steps is running or pending, else its last step's; a run chip is completed unless one of its steps runs. Running steps stay in their beat (there is no separate live pulse). (8) When `live`, a running thinking step is `liveThoughtId` and is in the last beat; only the last `liveWindow` beats are open: `visibleFrom` = index of the first open beat, `foldedSteps` = tool steps in the chips of the beats before it. Not live: `liveThoughtId` null, `visibleFrom` 0, `foldedSteps` 0. Chips list `retryIds` only when non-empty, `agentId` only on agent chips and `runId` only on run chips.",
+  "liveWindow": 4,
+  "maxTargets": 3,
+  "exploreIcons": ["read", "search"],
+  "cases": [
+    {
+      "name": "a thought starts a beat and the tools after it join",
+      "live": false,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "build_schedule",
+          "icon": "search"
+        },
+        { "id": "th2", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "watering.py",
+          "icon": "read"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py",
+          "icon": "read"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Searched the project",
+              "targets": ["build_schedule"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th2"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t2", "t3"],
+              "count": 2,
+              "title": "Read",
+              "targets": ["watering.py", "beds.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "tools before the first thought form a beat without a thought",
+      "live": false,
+      "steps": [
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py",
+          "icon": "read"
+        },
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "subtitle": "pytest",
+          "icon": "terminal"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": [],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["beds.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t2"],
+              "count": 1,
+              "title": "Ran a command",
+              "targets": ["pytest"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "thoughts without a tool between them share a beat, a closing thought is a beat of its own",
+      "live": false,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        { "id": "th2", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "a.py",
+          "icon": "read"
+        },
+        { "id": "th3", "kind": "thinking", "phase": "completed", "title": "Thought" }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1", "th2"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["a.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        { "thoughtIds": ["th3"], "chips": [] }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "the same title in a later beat is a new chip",
+      "live": false,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "a.py",
+          "icon": "read"
+        },
+        { "id": "th2", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "b.py",
+          "icon": "read"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["a.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th2"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t2"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["b.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "searches and reads in one beat become one explore chip",
+      "live": false,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "build_schedule",
+          "icon": "search"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "watering.py",
+          "icon": "read"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py",
+          "icon": "read"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "frost_dates",
+          "icon": "search"
+        },
+        {
+          "id": "t5",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "watering.py",
+          "icon": "write"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "explore",
+              "stepIds": ["t1", "t2", "t3", "t4"],
+              "count": 4,
+              "title": null,
+              "targets": ["build_schedule", "watering.py", "beds.py"],
+              "moreTargets": 1,
+              "missingTargets": 0,
+              "phase": "completed"
+            },
+            {
+              "kind": "tool",
+              "stepIds": ["t5"],
+              "count": 1,
+              "title": "Edited",
+              "targets": ["watering.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a failed read is never explored and splits the run",
+      "live": false,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "watering",
+          "icon": "search"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Read",
+          "subtitle": "missing.py",
+          "icon": "read"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "beds.py",
+          "icon": "read"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Searched the project",
+              "targets": ["watering"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            },
+            {
+              "kind": "tool",
+              "stepIds": ["t2"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["missing.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "failed"
+            },
+            {
+              "kind": "tool",
+              "stepIds": ["t3"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["beds.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a running tool stays in its beat",
+      "live": true,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "a.py",
+          "icon": "read"
+        },
+        { "id": "th2", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "subtitle": "pytest",
+          "icon": "terminal"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["a.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th2"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t2"],
+              "count": 1,
+              "title": "Ran a command",
+              "targets": ["pytest"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "running"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a running explore step keeps the explore chip running",
+      "live": true,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Searched the project",
+          "subtitle": "watering",
+          "icon": "search"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Read",
+          "subtitle": "watering.py",
+          "icon": "read"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "explore",
+              "stepIds": ["t1", "t2"],
+              "count": 2,
+              "title": null,
+              "targets": ["watering", "watering.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "running"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a running thought is the live thought of the last beat",
+      "live": true,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "a.py",
+          "icon": "read"
+        },
+        { "id": "th2", "kind": "thinking", "phase": "running", "title": "Thinking" }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["a.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        { "thoughtIds": ["th2"], "chips": [] }
+      ],
+      "liveThoughtId": "th2",
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "live, only the last four beats are open",
+      "live": true,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "a.py",
+          "icon": "read"
+        },
+        { "id": "th2", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "b.py",
+          "icon": "read"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "c.py",
+          "icon": "read"
+        },
+        { "id": "th3", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "a.py",
+          "icon": "write"
+        },
+        { "id": "th4", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t5",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "subtitle": "pytest",
+          "icon": "terminal"
+        },
+        { "id": "th5", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t6",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "d.py",
+          "icon": "read"
+        },
+        {
+          "id": "t7",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "d.py",
+          "icon": "write"
+        },
+        { "id": "th6", "kind": "thinking", "phase": "running", "title": "Thinking" }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["a.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th2"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t2", "t3"],
+              "count": 2,
+              "title": "Read",
+              "targets": ["b.py", "c.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th3"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t4"],
+              "count": 1,
+              "title": "Edited",
+              "targets": ["a.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th4"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t5"],
+              "count": 1,
+              "title": "Ran a command",
+              "targets": ["pytest"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th5"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t6"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["d.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            },
+            {
+              "kind": "tool",
+              "stepIds": ["t7"],
+              "count": 1,
+              "title": "Edited",
+              "targets": ["d.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        },
+        { "thoughtIds": ["th6"], "chips": [] }
+      ],
+      "liveThoughtId": "th6",
+      "visibleFrom": 2,
+      "foldedSteps": 3
+    },
+    {
+      "name": "a retried failure rides on the chip that retried it, also from an earlier beat",
+      "live": false,
+      "recoveredStepIds": ["t1"],
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Ran a command",
+          "subtitle": "pytest",
+          "icon": "terminal",
+          "toolName": "shell_exec"
+        },
+        { "id": "th2", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "a.py",
+          "icon": "write",
+          "toolName": "workspace_replace",
+          "targetPath": "a.py"
+        },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "subtitle": "pytest",
+          "icon": "terminal",
+          "toolName": "shell_exec"
+        }
+      ],
+      "beats": [
+        { "thoughtIds": ["th1"], "chips": [] },
+        {
+          "thoughtIds": ["th2"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t2"],
+              "count": 1,
+              "title": "Edited",
+              "targets": ["a.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            },
+            {
+              "kind": "tool",
+              "stepIds": ["t3"],
+              "count": 1,
+              "title": "Ran a command",
+              "targets": ["pytest"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed",
+              "retryIds": ["t1"]
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a retried failure with no later retry stays a failed chip",
+      "live": false,
+      "recoveredStepIds": ["t1"],
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Ran a command",
+          "subtitle": "pytest",
+          "icon": "terminal",
+          "toolName": "shell_exec"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t1"],
+              "count": 1,
+              "title": "Ran a command",
+              "targets": ["pytest"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "failed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a run is one chip in the beat of its first step",
+      "live": false,
+      "runs": [{ "id": "run1", "stepIds": ["t1", "t2", "t3"] }],
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "a.py",
+          "icon": "write"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "subtitle": "pytest",
+          "icon": "terminal"
+        },
+        { "id": "th2", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Edited",
+          "subtitle": "a.py",
+          "icon": "write"
+        },
+        { "id": "th3", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "b.py",
+          "icon": "read"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "run",
+              "stepIds": ["t1", "t2", "t3"],
+              "count": 3,
+              "title": null,
+              "targets": [],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed",
+              "runId": "run1"
+            }
+          ]
+        },
+        { "thoughtIds": ["th2"], "chips": [] },
+        {
+          "thoughtIds": ["th3"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t4"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["b.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "an agent's steps fold into one agent chip",
+      "live": false,
+      "steps": [
+        { "id": "th1", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Agent",
+          "subtitle": "Find the tests",
+          "icon": "tool",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "x.py",
+          "icon": "read",
+          "subAgentId": "ag1"
+        },
+        { "id": "th2", "kind": "thinking", "phase": "completed", "title": "Thought" },
+        {
+          "id": "t3",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "y.py",
+          "icon": "read",
+          "subAgentId": "ag1"
+        },
+        {
+          "id": "t4",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "subtitle": "z.py",
+          "icon": "read"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "agent",
+              "stepIds": ["t1", "t2", "t3"],
+              "count": 3,
+              "title": null,
+              "targets": [],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed",
+              "agentId": "ag1"
+            }
+          ]
+        },
+        {
+          "thoughtIds": ["th2"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t4"],
+              "count": 1,
+              "title": "Read",
+              "targets": ["z.py"],
+              "moreTargets": 0,
+              "missingTargets": 0,
+              "phase": "completed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    }
+  ]
+}
