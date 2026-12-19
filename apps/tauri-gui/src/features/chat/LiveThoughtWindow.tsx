@@ -1,5 +1,5 @@
 /**
- * The window a thought is read through: its last `lines` lines in the UI face and the secondary
+ * The window a thought is read through: its last `lines` lines in the UI face and the rail
  * ink, as tall as the text up to that budget. Once the text overflows it is bottom-anchored (the
  * newest lines stay in view) and its top line fades out, so text scrolls in softly. A running
  * thought uses the long budget, a finished one the short tail; a change of budget eases the
@@ -97,7 +97,7 @@ export function LiveThoughtWindow({
         fontFamily: fontStacks.chrome,
         fontSize: uiSize,
         lineHeight: LIVE_THOUGHT_LINE_HEIGHT,
-        color: palette.inkSecondary,
+        color: palette.railInk,
         whiteSpace: "pre-wrap",
         overflowWrap: "anywhere"
       }}

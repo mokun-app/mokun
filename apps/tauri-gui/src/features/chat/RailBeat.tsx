@@ -10,6 +10,7 @@ import { memo, useRef, useState } from "react";
 import type { ChatMessage } from "../../domain/presentation.js";
 import {
   fontStacks,
+  opacity,
   paletteFor,
   proseMatchedSize,
   radii,
@@ -131,7 +132,9 @@ function BeatDot({
         width: DOT_SIZE,
         height: DOT_SIZE,
         borderRadius: radii.pill,
-        background: live ? palette.accent : palette.railInk
+        background: live ? palette.accent : palette.railInk,
+        // A resting dot is a quiet waymark beside the beat, not a bullet that leads the eye.
+        opacity: live ? 1 : opacity.dimmed
       }}
     />
   );

@@ -1,5 +1,5 @@
 /**
- * The thought of one beat, in the UI face and the secondary ink. While it streams (and as the
+ * The thought of one beat, in the UI face and the rail ink. While it streams (and as the
  * newest thought of a live turn) it reads through a window of eight lines; every other finished
  * thought shows its last two whole lines (`ThoughtTail`); a click opens the whole markdown thought
  * and a second one returns to the automatic view.
@@ -187,7 +187,7 @@ function ThoughtTail({
         data-lines={THOUGHT_TAIL_LINES}
         style={{
           ...face,
-          color: palette.inkSecondary,
+          color: palette.railInk,
           display: "-webkit-box",
           WebkitBoxOrient: "vertical",
           WebkitLineClamp: THOUGHT_TAIL_LINES,
