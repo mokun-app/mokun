@@ -123,7 +123,7 @@ extension ChatInputView {
         let savedState = apiService.currentState
         if let snapshot = apiService.stateSnapshot,
            let finished = ComposerPlanVisibility.dismissalOnSend(
-               sessionId: snapshot.sessionId, todos: snapshot.todos, isGenerating: snapshot.generating
+               sessionId: snapshot.sessionId, todos: snapshot.todos
            ) {
             dismissedPlan = finished
         }

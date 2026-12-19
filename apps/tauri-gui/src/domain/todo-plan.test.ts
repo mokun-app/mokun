@@ -20,7 +20,7 @@ const done: TodoItemView[] = [
 
 describe("summarizeTodoPlan", () => {
   it("counts, names the current step and is not finished while work is open", () => {
-    expect(summarizeTodoPlan(open, false)).toMatchObject({
+    expect(summarizeTodoPlan(open)).toMatchObject({
       statuses: ["completed", "in_progress", "pending"],
       completed: 1,
       total: 3,
@@ -31,27 +31,43 @@ describe("summarizeTodoPlan", () => {
     });
   });
 
-  it("keeps the last step in progress while the run still generates", () => {
-    const summary = summarizeTodoPlan(done.slice(0, 1), true);
-    expect(summary.finished).toBe(false);
-    expect(summary.completed).toBe(0);
-    expect(summary.currentText).toBe("One");
+  it("keeps a finished plan finished and never revives its last step", () => {
+    const three: TodoItemView[] = [
+      { id: "a", content: "One", status: "completed" },
+      { id: "b", content: "Two", status: "completed" },
+      { id: "c", content: "Three", status: "completed" }
+    ];
+    expect(summarizeTodoPlan(three)).toMatchObject({
+      statuses: ["completed", "completed", "completed"],
+      completed: 3,
+      finished: true,
+      currentText: null
+    });
   });
 
-  it("is finished once every step settled and the run is over", () => {
-    expect(summarizeTodoPlan(done, false)).toMatchObject({ finished: true, currentText: null });
+  it("shows an earlier submit's unfinished plan as unfinished, not as running", () => {
+    const earlier = open.map((todo) => ({ ...todo, current: false }));
+    expect(summarizeTodoPlan(earlier)).toMatchObject({
+      statuses: ["completed", "pending", "pending"],
+      finished: false,
+      currentText: null,
+      currentId: null
+    });
+  });
+
+  it("is finished once every step settled", () => {
+    expect(summarizeTodoPlan(done)).toMatchObject({ finished: true, currentText: null });
   });
 
   it("never calls an empty plan finished", () => {
-    expect(summarizeTodoPlan([], false).finished).toBe(false);
+    expect(summarizeTodoPlan([]).finished).toBe(false);
   });
 });
 
 describe("retiring a finished plan", () => {
   it("remembers only a finished plan at send time", () => {
-    expect(signatureToRetire(open, false)).toBeNull();
-    expect(signatureToRetire(done, true)).toBeNull();
-    expect(signatureToRetire(done, false)).toBe(todoPlanSignature(done));
+    expect(signatureToRetire(open)).toBeNull();
+    expect(signatureToRetire(done)).toBe(todoPlanSignature(done));
   });
 
   it("hides the plan that was retired and shows a changed one", () => {
@@ -72,21 +88,14 @@ describe("planLineStep", () => {
   ];
 
   it("names the last step itself when the rail shows it and nothing follows", () => {
-    const plan = summarizeTodoPlan(three, true);
+    const plan = summarizeTodoPlan(three);
     expect(planLineStep(plan, "c")).toEqual({ text: "Three", isNext: false });
   });
 
   it("names what follows the step the rail shows", () => {
-    expect(planLineStep(summarizeTodoPlan(open, true), "b")).toEqual({
+    expect(planLineStep(summarizeTodoPlan(open), "b")).toEqual({
       text: "Publish",
       isNext: true
     });
-  });
-
-  it("names the last step while the run goes on after every step settled", () => {
-    const settled = three.map((todo) => ({ ...todo, status: "completed" as const }));
-    const plan = summarizeTodoPlan(settled, true);
-    expect(planLineStep(plan, null)).toEqual({ text: "Three", isNext: false });
-    expect(planLineStep(plan, "c")).toEqual({ text: "Three", isNext: false });
   });
 });

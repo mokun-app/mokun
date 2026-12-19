@@ -284,10 +284,9 @@ struct TurnLivePlanItem: Equatable {
     let content: String
 
     /// Nil when no item is in progress (no plan, or a plan the run has settled).
-    init?(todos: [CompanionTodo]?, generating: Bool) {
+    init?(todos: [CompanionTodo]?) {
         guard let todos, !todos.isEmpty else { return nil }
-        let progress = TodoProgressPresentation(statuses: todos.map(\.status), isGenerating: generating)
-        guard let index = progress.activeIndex else { return nil }
+        guard let index = todos.progress.activeIndex else { return nil }
         let content = todos[index].content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !content.isEmpty else { return nil }
         position = "\((index + 1).formatted())/\(todos.count.formatted())"

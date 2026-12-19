@@ -36,8 +36,6 @@ export interface ChatOverviewPanelProps extends ArtifactDetailActions {
   mode: ThemeMode;
   artifacts: ArtifactEntry[];
   todos: TodoItemView[];
-  /** The run is live (effective todo status). */
-  generating: boolean;
   sources: OverviewSource[];
   /** Drilled-in file (inspector store selection); null shows the overview. */
   selectedPath: string | null;
@@ -87,7 +85,6 @@ export function ChatOverviewPanel({
   mode,
   artifacts,
   todos,
-  generating,
   sources,
   selectedPath,
   onSelect,
@@ -166,7 +163,6 @@ export function ChatOverviewPanel({
   const bodyContext = {
     mode,
     todos,
-    generating,
     chatFiles,
     artifacts,
     sources,

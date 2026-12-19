@@ -96,7 +96,6 @@ function overviewPanel(p: {
   actions: InspectorActions;
   inspector: InspectorState;
   todos: ChatOverviewPanelProps["todos"];
-  generating: boolean;
   sources: ChatOverviewPanelProps["sources"];
 }): JSX.Element {
   const { input, actions, inspector } = p;
@@ -120,7 +119,6 @@ function overviewPanel(p: {
       onRemoveFromLibrary={actions.removeLibraryEntry}
       openInDesign={input.openInDesign}
       todos={p.todos}
-      generating={p.generating}
       sources={p.sources}
       onViewed={actions.markArtifactsSeen}
     />
@@ -194,7 +192,6 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
   const folderAvailable = isChat
     ? workingFolder !== null
     : (workspaceRoot ?? input.workspaceRoot).trim().length > 0;
-  const generating = view.stream.scalars.generating === true;
   const { fileEvents, activeEditorPath, revealRequest } = workspaceFiles;
 
   const actions = useInspectorActions(input);
@@ -244,7 +241,6 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
             actions,
             inspector,
             todos,
-            generating,
             sources
           }),
           folder: isChat ? (
@@ -302,7 +298,6 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
       canvasPath,
       revealInFileManagerLabel,
       homeDir,
-      generating,
       workspaceRoot,
       editorFileIO,
       folderPanel,

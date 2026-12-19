@@ -74,11 +74,19 @@ final class CompanionTurnActivityTests: XCTestCase {
             CompanionTodo(id: "2", content: "Adjust the tests", status: "in_progress"),
             CompanionTodo(id: "3", content: "Update README", status: "pending"),
         ]
-        let item = TurnLivePlanItem(todos: todos, generating: true)
+        let item = TurnLivePlanItem(todos: todos)
         XCTAssertEqual(item?.position, "2/3")
         XCTAssertEqual(item?.content, "Adjust the tests")
-        XCTAssertNil(TurnLivePlanItem(todos: [], generating: true))
-        XCTAssertNil(TurnLivePlanItem(todos: [CompanionTodo(id: "1", content: "Done", status: "completed")], generating: false))
+        XCTAssertNil(TurnLivePlanItem(todos: []))
+        XCTAssertNil(TurnLivePlanItem(todos: [CompanionTodo(id: "1", content: "Done", status: "completed")]))
+    }
+
+    func testAnEarlierTurnsPlanIsNeverNamedAsTheStepInPlay() {
+        let todos = [
+            CompanionTodo(id: "1", content: "Read the flow", status: "completed", current: false),
+            CompanionTodo(id: "2", content: "Adjust the tests", status: "in_progress", current: false),
+        ]
+        XCTAssertNil(TurnLivePlanItem(todos: todos))
     }
 
     /// Reads and searches of one thought are one Explored row; the write after them stays its own.

@@ -280,7 +280,7 @@ extension ChatView {
         }
         Haptics.send()
         dismissedPlan = PlanVisibility.dismissalOnSend(
-            sessionId: session.id, todos: planTodos, isGenerating: isGenerating) ?? dismissedPlan
+            sessionId: session.id, todos: planTodos) ?? dismissedPlan
         let clientId = UUID().uuidString
         let typed = composerText
         let editId = editingMessageId

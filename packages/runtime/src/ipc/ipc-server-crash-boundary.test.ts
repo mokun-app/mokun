@@ -23,7 +23,7 @@ afterEach(() => {
 function makeServer(overrides: Record<string, unknown> = {}, port = 0): IpcServer {
   const deps = {
     store: {
-      getState: () => ({ activeModel: "test-model", messages: [], attachments: [] }),
+      getState: () => ({ activeModel: "test-model", messages: [], attachments: [], todos: [] }),
       setState: vi.fn(),
       subscribe: () => () => {}
     },

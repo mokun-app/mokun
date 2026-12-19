@@ -11,7 +11,7 @@ extension ChatView {
                 ComposerQueueList(items: runState.composerQueue)
             }
             if PlanVisibility.isShown(sessionId: session.id, todos: planTodos, dismissed: dismissedPlan) {
-                PlanStrip(todos: planTodos, isGenerating: isGenerating) { showPlan = true }
+                PlanStrip(todos: planTodos) { showPlan = true }
                     .padding(.horizontal, CompanionSpace.s12)
                     .padding(.top, CompanionSpace.s8)
             }

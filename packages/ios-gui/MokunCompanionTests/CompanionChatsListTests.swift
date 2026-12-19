@@ -101,9 +101,9 @@ final class CompanionChatsListTests: XCTestCase {
 final class CompanionPlanProgressTests: XCTestCase {
     func testFractionIsTheSettledShare() {
         let progress = TodoProgressPresentation(
-            statuses: ["completed", "completed", "in_progress", "pending", "pending"], isGenerating: true)
+            statuses: ["completed", "completed", "in_progress", "pending", "pending"])
         XCTAssertEqual(ChatInfoFacts.progressFraction(progress), 0.4, accuracy: 0.001)
-        XCTAssertEqual(ChatInfoFacts.progressFraction(TodoProgressPresentation(statuses: [], isGenerating: false)), 0)
+        XCTAssertEqual(ChatInfoFacts.progressFraction(TodoProgressPresentation(statuses: [])), 0)
     }
 }
 

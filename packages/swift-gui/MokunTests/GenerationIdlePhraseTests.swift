@@ -65,13 +65,4 @@ final class GenerationIdlePhraseTests: XCTestCase {
             "Driving browser…"
         )
     }
-
-    func testEffectiveTodoStatusKeepsLastItemInProgressWhileGenerating() {
-        let todos = [
-            TodoItem(id: "1", content: "Build canvas", status: "completed")
-        ]
-        XCTAssertEqual(effectiveTodoStatus(todos[0], in: todos, isGenerating: true), "in_progress")
-        XCTAssertEqual(effectiveTodoStatus(todos[0], in: todos, isGenerating: false), "completed")
-        XCTAssertEqual(effectiveTodoCompletedCount(todos, isGenerating: true), 0)
-    }
 }

@@ -40,7 +40,6 @@ function Harness(
       mode="light"
       artifacts={[]}
       todos={[]}
-      generating={false}
       sources={[]}
       sessionId="s1"
       loader={null}

@@ -2,42 +2,48 @@ import XCTest
 @testable import MokunGUIKit
 
 final class TodoProgressPresentationTests: XCTestCase {
-    func testIdleListCountsCompletedAndFindsActiveItem() {
-        let p = TodoProgressPresentation(
-            statuses: ["completed", "in_progress", "pending", "cancelled"],
-            isGenerating: false
-        )
+    func testListCountsCompletedAndFindsActiveItem() {
+        let p = TodoProgressPresentation(statuses: ["completed", "in_progress", "pending", "cancelled"])
         XCTAssertEqual(p.statuses, ["completed", "in_progress", "pending", "cancelled"])
         XCTAssertEqual(p.progressLabel, "1/4")
         XCTAssertEqual(p.activeIndex, 1)
         XCTAssertFalse(p.allDone)
     }
 
-    func testSettledListWhileGeneratingKeepsLastItemInProgress() {
-        let p = TodoProgressPresentation(statuses: ["completed", "completed"], isGenerating: true)
-        XCTAssertEqual(p.statuses, ["completed", "in_progress"])
-        XCTAssertEqual(p.completedCount, 1)
-        XCTAssertEqual(p.activeIndex, 1)
-        XCTAssertFalse(p.allDone)
-    }
-
-    func testCancelledLastItemIsNotRevivedWhileGenerating() {
-        let p = TodoProgressPresentation(statuses: ["completed", "cancelled"], isGenerating: true)
-        XCTAssertEqual(p.statuses, ["completed", "cancelled"])
-        XCTAssertEqual(p.completedCount, 1)
+    func testFinishedPlanStaysFinished() {
+        let p = TodoProgressPresentation(statuses: ["completed", "completed", "completed"])
+        XCTAssertEqual(p.statuses, ["completed", "completed", "completed"])
+        XCTAssertEqual(p.progressLabel, "3/3")
         XCTAssertNil(p.activeIndex)
+        XCTAssertTrue(p.allDone)
     }
 
-    func testSettledIdleListIsAllDone() {
-        let p = TodoProgressPresentation(statuses: ["completed", "cancelled"], isGenerating: false)
+    func testSettledListIsAllDone() {
+        let p = TodoProgressPresentation(statuses: ["completed", "cancelled"])
         XCTAssertTrue(p.allDone)
         XCTAssertEqual(p.progressLabel, "1/2")
     }
 
     func testEmptyListIsNeverDone() {
-        let p = TodoProgressPresentation(statuses: [], isGenerating: false)
+        let p = TodoProgressPresentation(statuses: [])
         XCTAssertFalse(p.allDone)
         XCTAssertEqual(p.progressLabel, "0/0")
+    }
+
+    func testPriorSubmitPlanIsNeverTheStepInPlay() {
+        let p = TodoProgressPresentation(
+            statuses: ["completed", "in_progress", "pending"], current: [false, false, false])
+        XCTAssertEqual(p.statuses, ["completed", "pending", "pending"])
+        XCTAssertNil(p.activeIndex)
+        XCTAssertFalse(p.allDone, "an unfinished earlier plan stays unfinished")
+        XCTAssertEqual(p.progressLabel, "1/3")
+    }
+
+    func testCurrentItemsKeepTheirStatusBesideAPriorOne() {
+        let p = TodoProgressPresentation(
+            statuses: ["in_progress", "in_progress"], current: [false, true])
+        XCTAssertEqual(p.statuses, ["pending", "in_progress"])
+        XCTAssertEqual(p.activeIndex, 1)
     }
 }
 

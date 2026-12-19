@@ -16,9 +16,7 @@ struct ComposerPlanLine: View {
         let state = apiService.currentState
         let todos = state?.todos ?? []
         let railGroup = state?.liveTurnPresentation?.groups?.last { $0.collapses && $0.todo != nil }
-        let summary = ComposerPlanSummary(
-            todos: todos, isGenerating: state?.generating == true, railTodoId: railGroup?.todo?.id
-        )
+        let summary = ComposerPlanSummary(todos: todos, railTodoId: railGroup?.todo?.id)
         let tint = summary.allDone ? MokunTheme.success : MokunTheme.todoProgress
         let labelTint = summary.allDone ? MokunTheme.success : MokunTheme.inkSecondary
         Button {
@@ -121,7 +119,7 @@ struct ComposerPlanRows: View {
         let todos = state?.todos ?? []
         VStack(alignment: .leading, spacing: 0) {
             ForEach(todos) { todo in
-                TodoItemRow(todo: todo, allTodos: todos, isGenerating: state?.generating == true)
+                TodoItemRow(todo: todo)
             }
         }
     }
@@ -134,7 +132,7 @@ struct ComposerPlanTab: View {
 
     var body: some View {
         let state = apiService.currentState
-        let summary = ComposerPlanSummary(todos: state?.todos ?? [], isGenerating: state?.generating == true)
+        let summary = ComposerPlanSummary(todos: state?.todos ?? [])
         let label = summary.total == 0 ? String(localized: "Tasks") : "\(String(localized: "Tasks")) \(summary.progressLabel)"
         Button(action: onOpen) {
             ComposerDockTabLabel(icon: "checklist", text: summary.total == 0 ? label : summary.progressLabel, isAlert: false)
@@ -171,13 +169,9 @@ struct ComposerDockTabLabel: View {
 
 struct TodoItemRow: View {
     let todo: TodoItem
-    var allTodos: [TodoItem] = []
-    var isGenerating: Bool = false
     @Environment(\.chatFontSize) private var fontSize
 
-    private var displayStatus: String {
-        effectiveTodoStatus(todo, in: allTodos.isEmpty ? [todo] : allTodos, isGenerating: isGenerating)
-    }
+    private var displayStatus: String { effectiveTodoStatus(todo) }
 
     private var isCompleted: Bool { displayStatus == "completed" }
     private var isInProgress: Bool { displayStatus == "in_progress" }

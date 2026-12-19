@@ -89,7 +89,7 @@ describe("IpcServer", () => {
   it("acknowledges sendMessage without waiting for generation to finish", async () => {
     const generation = deferred<void>();
     const sendComposer = vi.fn(() => generation.promise);
-    const state = { sessionId: "session-1", attachments: [] };
+    const state = { sessionId: "session-1", attachments: [], todos: [] };
     const server = new IpcServer({
       store: {
         getState: () => state,
@@ -125,7 +125,7 @@ describe("IpcServer", () => {
   it("admits a retried send (same clientMessageId) once and answers the retry as a duplicate", async () => {
     const generation = deferred<void>();
     const sendComposer = vi.fn(() => generation.promise);
-    const state = { sessionId: "session-1", attachments: [], generating: false };
+    const state = { sessionId: "session-1", attachments: [], todos: [], generating: false };
     const server = new IpcServer({
       store: { getState: () => state, setState: vi.fn() } as any,
       agentController: { sendComposer, composerAdmissions: new ComposerAdmissionLedger() } as any,
@@ -182,7 +182,7 @@ describe("IpcServer", () => {
       createdAt: Date.now()
     };
     const sendComposer = vi.fn(() => generation.promise);
-    const state = { sessionId: "session-1", attachments: [] };
+    const state = { sessionId: "session-1", attachments: [], todos: [] };
     const attachments = {
       resolve: vi.fn(async (ids: string[]) => ({
         images: ids.includes("img-1") ? [imageAttachment] : [],
@@ -691,7 +691,7 @@ describe("IpcServer companion networking/auth", () => {
       store: {
         // An accepted WS connection snapshots the whole state, which resolves
         // the model profile — an empty `{}` state throws there.
-        getState: () => ({ activeModel: "test-model", messages: [], attachments: [] }),
+        getState: () => ({ activeModel: "test-model", messages: [], attachments: [], todos: [] }),
         setState: vi.fn(),
         subscribe: () => () => {}
       },

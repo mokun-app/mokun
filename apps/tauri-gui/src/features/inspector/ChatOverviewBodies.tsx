@@ -29,7 +29,6 @@ export function overviewSectionTitle(id: OverviewSectionId): string {
 export interface OverviewBodyContext {
   mode: ThemeMode;
   todos: TodoItemView[];
-  generating: boolean;
   chatFiles: ArtifactEntry[];
   artifacts: ArtifactEntry[];
   sources: OverviewSource[];
@@ -44,7 +43,7 @@ export interface OverviewBodyContext {
 export function overviewSectionBody(id: OverviewSectionId, c: OverviewBodyContext): ReactNode {
   switch (id) {
     case "plan":
-      return <PlanBody mode={c.mode} todos={c.todos} generating={c.generating} />;
+      return <PlanBody mode={c.mode} todos={c.todos} />;
     case "files":
       return (
         <>

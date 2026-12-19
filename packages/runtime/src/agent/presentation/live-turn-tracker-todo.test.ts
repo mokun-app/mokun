@@ -6,20 +6,39 @@ import type { TurnStepTodo } from "./types.js";
 
 describe("activeStepTodo", () => {
   it("picks the first item in progress and nothing else", () => {
-    expect(activeStepTodo([])).toBeUndefined();
+    expect(activeStepTodo([], null)).toBeUndefined();
     expect(
-      activeStepTodo([
-        { id: "a", content: "Sketch the layout", status: "completed" },
-        { id: "b", content: "Wire the form", status: "pending" }
-      ])
+      activeStepTodo(
+        [
+          { id: "a", content: "Sketch the layout", status: "completed" },
+          { id: "b", content: "Wire the form", status: "pending" }
+        ],
+        null
+      )
     ).toBeUndefined();
     expect(
-      activeStepTodo([
-        { id: "a", content: "Sketch the layout", status: "completed" },
-        { id: "b", content: "Wire the form", status: "in_progress" },
-        { id: "c", content: "Polish", status: "in_progress" }
-      ])
+      activeStepTodo(
+        [
+          { id: "a", content: "Sketch the layout", status: "completed" },
+          { id: "b", content: "Wire the form", status: "in_progress" },
+          { id: "c", content: "Polish", status: "in_progress" }
+        ],
+        null
+      )
     ).toEqual({ id: "b", content: "Wire the form" });
+  });
+
+  it("never stamps a step with an item of an earlier submit's plan", () => {
+    const earlier = [
+      {
+        id: "a",
+        content: "Sketch the layout",
+        status: "in_progress" as const,
+        obligationEpochId: "e1"
+      }
+    ];
+    expect(activeStepTodo(earlier, "e2")).toBeUndefined();
+    expect(activeStepTodo(earlier, "e1")).toEqual({ id: "a", content: "Sketch the layout" });
   });
 });
 

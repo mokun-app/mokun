@@ -15,7 +15,7 @@ final class CompanionRunStatusDecodeTests: XCTestCase {
         {"sessionId":"s1","generating":false,"generationPhase":"failed",
          "generationNotice":"Rate limited: The provider is limiting requests.",
          "todos":[
-           {"id":"t1","content":"Research","status":"completed","kind":"work","obligationEpochId":"e1"},
+           {"id":"t1","content":"Research","status":"completed","kind":"work","obligationEpochId":"e1","current":false},
            {"id":"t2","content":"Write summary","status":"in_progress"}
          ],
          "activeSkills":[{"id":"pdf","name":"PDF"}],
@@ -29,6 +29,7 @@ final class CompanionRunStatusDecodeTests: XCTestCase {
         XCTAssertEqual(state.generationNotice, "Rate limited: The provider is limiting requests.")
         XCTAssertEqual(state.todos?.map(\.id), ["t1", "t2"])
         XCTAssertEqual(state.todos?.first?.kind, "work")
+        XCTAssertEqual(state.todos?.map(\.isCurrent), [false, true], "no `current` from an older runtime reads as current")
         XCTAssertEqual(state.todos?.last?.status, "in_progress")
         XCTAssertEqual(state.activeSkills, [CompanionActiveSkill(id: "pdf", name: "PDF")])
         XCTAssertEqual(state.composerQueue.map(\.id), ["q1", "q2", "q3"], "FIFO order kept")

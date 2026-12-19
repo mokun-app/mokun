@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  cleanTodoContent,
-  effectiveTodoCompletedCount,
-  effectiveTodoStatus,
-  readTodos,
-  type TodoItemView
-} from "./todo.js";
+import { cleanTodoContent, effectiveTodoStatus, readTodos, type TodoItemView } from "./todo.js";
 
 describe("readTodos", () => {
   it("reads structured todos and drops malformed rows", () => {
@@ -30,23 +24,38 @@ describe("readTodos", () => {
 });
 
 describe("effective todo status", () => {
-  const settled: TodoItemView[] = [
-    { id: "a", content: "One", status: "completed" },
-    { id: "b", content: "Two", status: "completed" }
-  ];
-
-  it("keeps the last step in progress while a settled plan is still generating", () => {
-    expect(effectiveTodoStatus(settled[1]!, settled, true)).toBe("in_progress");
-    expect(effectiveTodoStatus(settled[0]!, settled, true)).toBe("completed");
-    expect(effectiveTodoStatus(settled[1]!, settled, false)).toBe("completed");
-    expect(effectiveTodoCompletedCount(settled, true)).toBe(1);
-    expect(effectiveTodoCompletedCount(settled, false)).toBe(2);
+  it("shows the runtime status as sent, however the run goes", () => {
+    const settled: TodoItemView[] = [
+      { id: "a", content: "One", status: "completed" },
+      { id: "b", content: "Two", status: "completed" }
+    ];
+    expect(settled.map(effectiveTodoStatus)).toEqual(["completed", "completed"]);
   });
 
-  it("reports raw status while work is still open", () => {
-    const open: TodoItemView[] = [...settled, { id: "c", content: "Three", status: "pending" }];
-    expect(effectiveTodoStatus(open[1]!, open, true)).toBe("completed");
-    expect(effectiveTodoCompletedCount(open, true)).toBe(2);
+  it("never shows an earlier submit's in-progress step as the step in play", () => {
+    const earlier: TodoItemView = {
+      id: "c",
+      content: "Three",
+      status: "in_progress",
+      current: false
+    };
+    expect(effectiveTodoStatus(earlier)).toBe("pending");
+    expect(effectiveTodoStatus({ ...earlier, current: true })).toBe("in_progress");
+    expect(effectiveTodoStatus({ id: "d", content: "Four", status: "in_progress" })).toBe(
+      "in_progress"
+    );
+  });
+
+  it("reads the runtime's current flag and drops a malformed one", () => {
+    expect(
+      readTodos([
+        { id: "a", content: "x", status: "completed", current: false },
+        { id: "b", content: "y", status: "pending", current: "no" }
+      ])
+    ).toEqual([
+      { id: "a", content: "x", status: "completed", current: false },
+      { id: "b", content: "y", status: "pending" }
+    ]);
   });
 
   it("strips markdown-era prefixes from todo content", () => {

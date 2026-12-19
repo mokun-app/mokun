@@ -5,7 +5,6 @@
  */
 import {
   cleanTodoContent,
-  effectiveTodoCompletedCount,
   effectiveTodoStatus,
   type TodoItemView,
   type TodoStatus
@@ -15,7 +14,7 @@ export interface TodoPlanSummary {
   statuses: TodoStatus[];
   completed: number;
   total: number;
-  /** Every step settled and the run is over. */
+  /** Every step settled. */
   finished: boolean;
   /** The step in progress, cleaned for one line; null when none is. */
   currentText: string | null;
@@ -25,11 +24,8 @@ export interface TodoPlanSummary {
   nextText: string | null;
 }
 
-export function summarizeTodoPlan(
-  todos: ReadonlyArray<TodoItemView>,
-  generating: boolean
-): TodoPlanSummary {
-  const statuses = todos.map((todo) => effectiveTodoStatus(todo, todos, generating));
+export function summarizeTodoPlan(todos: ReadonlyArray<TodoItemView>): TodoPlanSummary {
+  const statuses = todos.map(effectiveTodoStatus);
   const currentIndex = statuses.indexOf("in_progress");
   const current = todos[currentIndex];
   const next =
@@ -38,10 +34,9 @@ export function summarizeTodoPlan(
       : todos.find((_, i) => i > currentIndex && statuses[i] === "pending");
   return {
     statuses,
-    completed: effectiveTodoCompletedCount(todos, generating),
+    completed: todos.filter((todo) => todo.status === "completed").length,
     total: todos.length,
     finished:
-      !generating &&
       todos.length > 0 &&
       todos.every((todo) => todo.status !== "pending" && todo.status !== "in_progress"),
     currentText: current ? cleanTodoContent(current.content) : null,
@@ -73,11 +68,8 @@ export function todoPlanSignature(todos: ReadonlyArray<TodoItemView>): string {
  * The signature to remember when the user sends a message: only a finished
  * plan is retired by it; a plan still at work stays.
  */
-export function signatureToRetire(
-  todos: ReadonlyArray<TodoItemView>,
-  generating: boolean
-): string | null {
-  return summarizeTodoPlan(todos, generating).finished ? todoPlanSignature(todos) : null;
+export function signatureToRetire(todos: ReadonlyArray<TodoItemView>): string | null {
+  return summarizeTodoPlan(todos).finished ? todoPlanSignature(todos) : null;
 }
 
 /** The plan to show: none once the user moved on from this exact finished plan. */

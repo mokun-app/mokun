@@ -52,8 +52,7 @@ struct ChatInfoOverview: View {
     }
 
     private func planCard(_ todos: [CompanionTodo]) -> some View {
-        let progress = TodoProgressPresentation(
-            statuses: todos.map(\.status), isGenerating: api.state.generating == true)
+        let progress = todos.progress
         let current = progress.activeIndex.map { todos[$0] } ?? todos.first { TodoProgressPresentation.isOpenWork($0.status) } ?? todos.last
         return card {
             VStack(alignment: .leading, spacing: CompanionSpace.s10) {

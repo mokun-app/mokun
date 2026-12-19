@@ -1,5 +1,7 @@
 /** Pure edits of a live rail step's fields, shared by the tracker's transitions. */
 
+import { filterTodosForActiveEpoch } from "../todo-obligation-scope.js";
+import type { TodoItem } from "../todo.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 import { sanitizeTerminalOutput } from "../../utils/text-utils.js";
 import type { DisplayPhrase, StepPhrases, TurnStepSnapshot, TurnStepTodo } from "./types.js";
@@ -95,10 +97,16 @@ export function restampFrom(
   });
 }
 
-/** The plan item a step that starts now runs under: the first one in progress, none otherwise. */
+/**
+ * The plan item a step that starts now runs under: the first one of the active
+ * submit in progress, none otherwise — an earlier submit's plan is history.
+ */
 export function activeStepTodo(
-  todos: readonly { id: string; content: string; status: string }[]
+  todos: readonly TodoItem[],
+  activeEpochId: string | null
 ): TurnStepTodo | undefined {
-  const active = todos.find((todo) => todo.status === "in_progress");
+  const active = filterTodosForActiveEpoch(todos, activeEpochId).find(
+    (todo) => todo.status === "in_progress"
+  );
   return active ? { id: active.id, content: active.content } : undefined;
 }

@@ -4,13 +4,12 @@ import SwiftUI
 /// finished steps fold into one "Done · 3" row and the running step leads.
 struct OverviewPlanSection: View {
     let todos: [TodoItem]
-    let isGenerating: Bool
     let isOpen: Bool
     let onToggle: () -> Void
     @State private var showsDone = false
 
     private var steps: [(text: String, status: String)] {
-        todos.map { (cleanTodoContent($0.content), effectiveTodoStatus($0, in: todos, isGenerating: isGenerating)) }
+        todos.map { (cleanTodoContent($0.content), effectiveTodoStatus($0)) }
     }
 
     var body: some View {

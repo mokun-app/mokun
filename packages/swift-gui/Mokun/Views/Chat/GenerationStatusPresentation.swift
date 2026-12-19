@@ -531,12 +531,7 @@ func cleanTodoContent(_ raw: String) -> String {
     return String(raw[marker.upperBound...]).trimmingCharacters(in: .whitespaces)
 }
 
-/// Shared todo rules (MokunGUIKit `TodoProgressPresentation` — same on the Companion).
-func effectiveTodoStatus(_ todo: TodoItem, in todos: [TodoItem], isGenerating: Bool) -> String {
-    guard let index = todos.firstIndex(where: { $0.id == todo.id }) else { return todo.status }
-    return TodoProgressPresentation(statuses: todos.map(\.status), isGenerating: isGenerating).statuses[index]
-}
-
-func effectiveTodoCompletedCount(_ todos: [TodoItem], isGenerating: Bool) -> Int {
-    TodoProgressPresentation(statuses: todos.map(\.status), isGenerating: isGenerating).completedCount
+/// A todo's status as shown: an item of an earlier submit that was left in progress reads as pending.
+func effectiveTodoStatus(_ todo: TodoItem) -> String {
+    TodoProgressPresentation(statuses: [todo.status], current: [todo.isCurrent]).statuses[0]
 }

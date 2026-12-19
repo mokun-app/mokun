@@ -100,3 +100,22 @@ export function filterTodosForActiveEpoch(
     (todo) => !todo.obligationEpochId || todo.obligationEpochId === activeEpochId
   );
 }
+
+/** A todo as the wire ships it: the item plus whether it belongs to the current submit. */
+export type WireTodo = TodoItem & { current: boolean };
+
+/**
+ * The wire list for every client: each item says whether it belongs to the
+ * active obligation epoch (untagged items count, as in `filterTodosForActiveEpoch`).
+ * A plan of an earlier submit stays in the list as history; a client never
+ * presents its items as the step in play.
+ */
+export function projectTodosForWire(
+  todos: readonly TodoItem[],
+  activeEpochId: string | null
+): WireTodo[] {
+  return todos.map((todo) => ({
+    ...todo,
+    current: !activeEpochId || !todo.obligationEpochId || todo.obligationEpochId === activeEpochId
+  }));
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ensureTodoObligationEpoch,
   filterTodosForActiveEpoch,
+  projectTodosForWire,
   tagTodosForActiveEpoch
 } from "./todo-obligation-scope.js";
 import { listOpenTodos } from "./todo-completion-gate.js";
@@ -93,5 +94,33 @@ describe("todo-obligation-scope", () => {
       "todo-epoch-bbbb"
     );
     expect(tagged[0]!.obligationEpochId).toBe("todo-epoch-bbbb");
+  });
+
+  it("marks a finished plan of an earlier submit as not current once a new epoch opens", () => {
+    const finished: TodoItem[] = [
+      { id: "a", content: "Draft outline", status: "completed" },
+      { id: "b", content: "Check sources", status: "completed" }
+    ];
+    const first = ensureTodoObligationEpoch({ activeEpochId: null, todos: finished });
+    const stamped = projectTodosForWire(first.todos, first.activeEpochId);
+    expect(stamped.every((t) => t.current)).toBe(true);
+
+    const next = ensureTodoObligationEpoch({
+      activeEpochId: first.activeEpochId,
+      todos: first.todos
+    });
+    expect(next.activeEpochId).not.toBe(first.activeEpochId);
+    const wire = projectTodosForWire(next.todos, next.activeEpochId);
+    expect(wire.map((t) => t.current)).toEqual([false, false]);
+    expect(wire.map((t) => t.status)).toEqual(["completed", "completed"]);
+  });
+
+  it("treats untagged todos and a missing epoch as current", () => {
+    const todos: TodoItem[] = [
+      { id: "a", content: "Untagged", status: "pending" },
+      { id: "b", content: "Tagged", status: "pending", obligationEpochId: "todo-epoch-x" }
+    ];
+    expect(projectTodosForWire(todos, null).map((t) => t.current)).toEqual([true, true]);
+    expect(projectTodosForWire(todos, "todo-epoch-y").map((t) => t.current)).toEqual([true, false]);
   });
 });

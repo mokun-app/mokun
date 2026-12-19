@@ -243,7 +243,7 @@ describe("IpcServer behind the companion door", () => {
     const server = new IpcServer(
       {
         store: {
-          getState: () => ({ activeModel: "m", messages: [], attachments: [] }),
+          getState: () => ({ activeModel: "m", messages: [], attachments: [], todos: [] }),
           setState: vi.fn(),
           subscribe: () => () => {}
         },

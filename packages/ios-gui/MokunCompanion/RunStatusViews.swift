@@ -31,7 +31,7 @@ extension CompanionState {
 
     var todoProgress: TodoProgressPresentation? {
         guard let todos, !todos.isEmpty else { return nil }
-        return TodoProgressPresentation(statuses: todos.map(\.status), isGenerating: generating == true)
+        return todos.progress
     }
 }
 

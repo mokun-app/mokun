@@ -162,8 +162,7 @@ function dockSections(
       body: <ComposerErrorNotices mode={mode} errors={errors} />
     };
   }
-  if (plan.length > 0)
-    sections.plan = planDockSection(mode, plan, props.generating, props.railPlanItemId ?? null);
+  if (plan.length > 0) sections.plan = planDockSection(mode, plan, props.railPlanItemId ?? null);
   return sections;
 }
 
@@ -175,10 +174,10 @@ function usePlanDock(props: ComposerProps): {
   plan: ReadonlyArray<TodoItemView>;
   send: ComposerProps["onSend"];
 } {
-  const { todos = NO_TODOS, generating, onSend } = props;
+  const { todos = NO_TODOS, onSend } = props;
   const [retired, setRetired] = useState<string | null>(null);
   const send: ComposerProps["onSend"] = (...args) => {
-    const signature = signatureToRetire(todos, generating);
+    const signature = signatureToRetire(todos);
     if (signature !== null) setRetired(signature);
     return onSend(...args);
   };

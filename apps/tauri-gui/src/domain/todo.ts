@@ -14,6 +14,12 @@ export interface TodoItemView {
   content: string;
   status: TodoStatus;
   kind?: string;
+  /**
+   * Runtime fact (`projectTodosForWire`): the item belongs to the current
+   * submit. `false` marks a plan of an earlier turn — history, never the step in
+   * play. Absent (older runtime) reads as current.
+   */
+  current?: boolean;
 }
 
 function readTodo(value: unknown): TodoItemView | null {
@@ -30,7 +36,8 @@ function readTodo(value: unknown): TodoItemView | null {
     id: value.id,
     content: value.content,
     status: value.status as TodoStatus,
-    ...(typeof value.kind === "string" ? { kind: value.kind } : {})
+    ...(typeof value.kind === "string" ? { kind: value.kind } : {}),
+    ...(typeof value.current === "boolean" ? { current: value.current } : {})
   };
 }
 
@@ -45,33 +52,13 @@ export function readTodos(value: unknown): TodoItemView[] {
   return todos;
 }
 
-function isOpenWork(todo: TodoItemView): boolean {
-  return todo.status === "pending" || todo.status === "in_progress";
-}
-
 /**
- * Swift `effectiveTodoStatus`: while a run is still generating and the model
- * already settled every step, the last non-cancelled step reads as in
- * progress — the plan is not done until the run is.
+ * A todo's status as shown (Swift `effectiveTodoStatus`): the runtime's status,
+ * except that an item of an earlier submit left in progress reads as pending —
+ * it is not the step in play.
  */
-export function effectiveTodoStatus(
-  todo: TodoItemView,
-  todos: ReadonlyArray<TodoItemView>,
-  isGenerating: boolean
-): TodoStatus {
-  if (!isGenerating || todos.length === 0 || todos.some(isOpenWork)) return todo.status;
-  if (todo.id === todos.at(-1)?.id && todo.status !== "cancelled") return "in_progress";
-  return todo.status;
-}
-
-/** Swift `effectiveTodoCompletedCount` (same rule as `effectiveTodoStatus`). */
-export function effectiveTodoCompletedCount(
-  todos: ReadonlyArray<TodoItemView>,
-  isGenerating: boolean
-): number {
-  const completed = todos.filter((todo) => todo.status === "completed").length;
-  if (!isGenerating || todos.length === 0 || todos.some(isOpenWork)) return completed;
-  return Math.max(0, completed - (todos.at(-1)?.status === "cancelled" ? 0 : 1));
+export function effectiveTodoStatus(todo: TodoItemView): TodoStatus {
+  return todo.status === "in_progress" && todo.current === false ? "pending" : todo.status;
 }
 
 /**

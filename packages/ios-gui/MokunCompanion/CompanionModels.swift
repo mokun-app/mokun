@@ -615,6 +615,19 @@ struct CompanionTodo: Codable, Equatable, Identifiable, Hashable {
     let content: String
     let status: String
     var kind: String? = nil
+    /// Runtime fact (`projectTodosForWire`): the item belongs to the current submit. `false` marks a
+    /// plan of an earlier turn — history, never the step in play. Absent on an older runtime: current.
+    var current: Bool? = nil
+
+    var isCurrent: Bool { current ?? true }
+}
+
+extension Sequence where Element == CompanionTodo {
+    /// The plan's presentation: statuses as sent, an earlier submit's in-progress item shown as pending.
+    var progress: TodoProgressPresentation {
+        let list = Array(self)
+        return TodoProgressPresentation(statuses: list.map(\.status), current: list.map(\.isCurrent))
+    }
 }
 
 /// Runtime `ActiveSkillSnapshot` — a skill injected or loaded for this turn.

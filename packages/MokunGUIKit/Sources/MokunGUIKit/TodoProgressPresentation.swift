@@ -3,10 +3,11 @@ import Foundation
 /// Shared display rules for the session todo list (Mac + Companion).
 ///
 /// Mirrors the runtime `TodoStatus` (`runtime/src/agent/todo.ts`:
-/// `pending | in_progress | completed | cancelled`). The one non-obvious rule:
-/// while the run is still generating, a list the model already marked fully
-/// settled keeps its last item "in progress" (unless that one is cancelled) — otherwise the
-/// panel claims "all done" while the turn is visibly still working.
+/// `pending | in_progress | completed | cancelled`). A status is shown as the
+/// runtime sent it. The one fact the list carries besides status is whether an
+/// item belongs to the current submit (`TodoItem.current`, runtime
+/// `projectTodosForWire`): a plan the model finished — or left — in an earlier
+/// turn is history, so its items are never shown as the step in play.
 public struct TodoProgressPresentation: Equatable, Sendable {
     /// Effective status per item, index-aligned with the input.
     public let statuses: [String]
@@ -14,22 +15,21 @@ public struct TodoProgressPresentation: Equatable, Sendable {
     public let totalCount: Int
     /// Index of the first item shown as in progress.
     public let activeIndex: Int?
-    /// Every item settled and the run is idle.
+    /// Every item settled.
     public let allDone: Bool
 
-    public init(statuses raw: [String], isGenerating: Bool) {
+    /// `current`: per item, whether it belongs to the current submit (index-aligned
+    /// with `raw`); nil or a short list reads every missing entry as current.
+    public init(statuses raw: [String], current: [Bool]? = nil) {
         let settled = !raw.isEmpty && raw.allSatisfy { !Self.isOpenWork($0) }
-        var effective = raw
-        var completed = raw.filter { $0 == "completed" }.count
-        if isGenerating, settled, let last = raw.indices.last, raw[last] != "cancelled" {
-            effective[last] = "in_progress"
-            completed = max(0, completed - 1)
+        let effective = raw.enumerated().map { index, status in
+            status == "in_progress" && !(current?[safe: index] ?? true) ? "pending" : status
         }
         statuses = effective
-        completedCount = completed
+        completedCount = raw.filter { $0 == "completed" }.count
         totalCount = raw.count
         activeIndex = effective.firstIndex(of: "in_progress")
-        allDone = settled && !isGenerating
+        allDone = settled
     }
 
     public static func isOpenWork(_ status: String) -> Bool {
@@ -38,4 +38,8 @@ public struct TodoProgressPresentation: Equatable, Sendable {
 
     /// Compact counter, e.g. `2/5`.
     public var progressLabel: String { "\(completedCount)/\(totalCount)" }
+}
+
+private extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }

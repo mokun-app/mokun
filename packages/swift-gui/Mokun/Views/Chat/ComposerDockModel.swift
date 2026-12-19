@@ -100,7 +100,7 @@ struct ComposerPlanSummary: Equatable {
     let statuses: [String]
     let completed: Int
     let total: Int
-    /// Every item settled and the run idle.
+    /// Every item settled.
     let allDone: Bool
     /// The step the collapsed line names: the one in progress, else the next open one, else the last.
     let current: String?
@@ -111,8 +111,8 @@ struct ComposerPlanSummary: Equatable {
     let next: String?
 
     /// `railTodoId`: the plan item the live turn's last folding group runs under, when there is one.
-    init(todos: [TodoItem], isGenerating: Bool, railTodoId: String? = nil) {
-        let progress = TodoProgressPresentation(statuses: todos.map(\.status), isGenerating: isGenerating)
+    init(todos: [TodoItem], railTodoId: String? = nil) {
+        let progress = TodoProgressPresentation(statuses: todos.map(\.status), current: todos.map(\.isCurrent))
         statuses = progress.statuses
         completed = progress.completedCount
         total = progress.totalCount
@@ -148,8 +148,8 @@ enum ComposerPlanVisibility {
     }
 
     /// The signature to hide at send time, or nil while the plan is still in play.
-    static func dismissalOnSend(sessionId: String, todos: [TodoItem], isGenerating: Bool) -> String? {
-        ComposerPlanSummary(todos: todos, isGenerating: isGenerating).allDone
+    static func dismissalOnSend(sessionId: String, todos: [TodoItem]) -> String? {
+        ComposerPlanSummary(todos: todos).allDone
             ? signature(sessionId: sessionId, todos: todos)
             : nil
     }

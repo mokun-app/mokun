@@ -290,19 +290,19 @@ final class ComposerPlanNextTests: XCTestCase {
 
     func testRailThatShowsTheItemInPlayMakesTheLineNameWhatFollows() {
         let plan = todos(["completed", "in_progress", "pending", "pending"])
-        let railed = ComposerPlanSummary(todos: plan, isGenerating: true, railTodoId: "t1")
+        let railed = ComposerPlanSummary(todos: plan, railTodoId: "t1")
         XCTAssertTrue(railed.railShowsCurrent)
         XCTAssertEqual(railed.next, "Step 2")
-        let unrailed = ComposerPlanSummary(todos: plan, isGenerating: true, railTodoId: nil)
+        let unrailed = ComposerPlanSummary(todos: plan, railTodoId: nil)
         XCTAssertFalse(unrailed.railShowsCurrent)
         XCTAssertEqual(unrailed.current, "Step 1")
-        let other = ComposerPlanSummary(todos: plan, isGenerating: true, railTodoId: "t0")
+        let other = ComposerPlanSummary(todos: plan, railTodoId: "t0")
         XCTAssertFalse(other.railShowsCurrent)
     }
 
     func testNothingFollowsTheLastItem() {
         let last = ComposerPlanSummary(
-            todos: todos(["completed", "in_progress"]), isGenerating: true, railTodoId: "t1"
+            todos: todos(["completed", "in_progress"]), railTodoId: "t1"
         )
         XCTAssertTrue(last.railShowsCurrent)
         XCTAssertNil(last.next)

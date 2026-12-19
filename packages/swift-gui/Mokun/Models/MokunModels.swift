@@ -430,7 +430,12 @@ struct TodoItem: Codable, Identifiable {
     let kind: String?
     /// Ask/submit obligation epoch — prior-epoch items stay visible but do not gate Done.
     let obligationEpochId: String?
+    /// Runtime fact (`projectTodosForWire`): the item belongs to the current submit.
+    /// `false` marks a plan of an earlier turn — history, never the step in play.
+    /// Absent on an older runtime: read as current.
+    let current: Bool?
 
+    var isCurrent: Bool    { current ?? true }
     var isCompleted: Bool  { status == "completed" }
     var isInProgress: Bool { status == "in_progress" }
     var isCancelled: Bool  { status == "cancelled" }
@@ -441,13 +446,15 @@ struct TodoItem: Codable, Identifiable {
         content: String,
         status: String,
         kind: String? = nil,
-        obligationEpochId: String? = nil
+        obligationEpochId: String? = nil,
+        current: Bool? = nil
     ) {
         self.id = id
         self.content = content
         self.status = status
         self.kind = kind
         self.obligationEpochId = obligationEpochId
+        self.current = current
     }
 
     init(from decoder: Decoder) throws {
@@ -457,10 +464,11 @@ struct TodoItem: Codable, Identifiable {
         status = try c.decode(String.self, forKey: .status)
         kind = try c.decodeIfPresent(String.self, forKey: .kind)
         obligationEpochId = try c.decodeIfPresent(String.self, forKey: .obligationEpochId)
+        current = try c.decodeIfPresent(Bool.self, forKey: .current)
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, content, status, kind, obligationEpochId
+        case id, content, status, kind, obligationEpochId, current
     }
 }
 

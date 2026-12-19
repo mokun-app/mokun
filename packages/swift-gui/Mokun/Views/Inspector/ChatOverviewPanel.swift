@@ -93,7 +93,7 @@ struct ChatOverviewPanel: View {
     private func sectionBody(_ section: OverviewSection, sources: [MessageCitation]) -> some View {
         switch section {
         case .plan:
-            OverviewPlanSection(todos: todos, isGenerating: state?.generating == true, isOpen: isOpen(.plan)) {
+            OverviewPlanSection(todos: todos, isOpen: isOpen(.plan)) {
                 toggle(.plan)
             }
         case .files:

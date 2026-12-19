@@ -45,21 +45,13 @@ export function OverviewSection({
 const listStyle = { listStyle: "none", margin: 0, padding: 0 } as const;
 
 /** Finished steps fold into one "Done · N" row; the running and waiting steps follow. */
-export function PlanBody({
-  mode,
-  todos,
-  generating
-}: {
-  mode: ThemeMode;
-  todos: TodoItemView[];
-  generating: boolean;
-}): JSX.Element {
+export function PlanBody({ mode, todos }: { mode: ThemeMode; todos: TodoItemView[] }): JSX.Element {
   const [showsDone, setShowsDone] = useState(false);
   const palette = paletteFor(mode);
   const steps = todos.map((todo) => ({
     id: todo.id,
     text: cleanTodoContent(todo.content),
-    status: effectiveTodoStatus(todo, todos, generating)
+    status: effectiveTodoStatus(todo)
   }));
   const settled = (status: TodoStatus): boolean => status === "completed" || status === "cancelled";
   const done = steps.filter((step) => settled(step.status));

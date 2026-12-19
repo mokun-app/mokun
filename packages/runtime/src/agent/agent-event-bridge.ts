@@ -68,7 +68,10 @@ export class AgentEventBridge {
   openTurnAssistantId: string | null = null;
   readonly liveTurnTracker = new LiveTurnTracker(
     () => openTurnTranscriptSeed(this.store),
-    () => activeStepTodo(this.store.getState().todos)
+    () => {
+      const { todos, activeTodoObligationEpochId } = this.store.getState();
+      return activeStepTodo(todos, activeTodoObligationEpochId);
+    }
   );
   /** Draft of the design page a streaming write is producing; null until a send binds one. */
   designDraft: DesignPageDraft | null = null;

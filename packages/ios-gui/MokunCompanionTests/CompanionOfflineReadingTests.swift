@@ -58,7 +58,7 @@ final class CompanionOfflineReadingTests: XCTestCase {
             CompanionTodo(id: "2", content: " Draft the outline ", status: "in_progress"),
             CompanionTodo(id: "3", content: "Review", status: "pending")
         ]
-        let summary = PlanSummary(todos: todos, isGenerating: true)
+        let summary = PlanSummary(todos: todos)
         XCTAssertEqual(summary.current, "Draft the outline")
         XCTAssertEqual(summary.completed, 1)
         XCTAssertEqual(summary.total, 3)
@@ -68,13 +68,26 @@ final class CompanionOfflineReadingTests: XCTestCase {
     func testAFinishedPlanLeavesAfterTheNextSendAndComesBackWhenItChanges() {
         let done = [CompanionTodo(id: "1", content: "Ship", status: "completed")]
         XCTAssertNil(PlanVisibility.dismissalOnSend(sessionId: "s", todos: done + [
-            CompanionTodo(id: "2", content: "More", status: "pending")], isGenerating: false))
-        let signature = PlanVisibility.dismissalOnSend(sessionId: "s", todos: done, isGenerating: false)
+            CompanionTodo(id: "2", content: "More", status: "pending")]))
+        let signature = PlanVisibility.dismissalOnSend(sessionId: "s", todos: done)
         XCTAssertNotNil(signature)
         XCTAssertFalse(PlanVisibility.isShown(sessionId: "s", todos: done, dismissed: signature))
         let next = [CompanionTodo(id: "1", content: "Ship", status: "completed"),
                     CompanionTodo(id: "2", content: "Again", status: "pending")]
         XCTAssertTrue(PlanVisibility.isShown(sessionId: "s", todos: next, dismissed: signature))
         XCTAssertFalse(PlanVisibility.isShown(sessionId: "s", todos: [], dismissed: nil))
+    }
+
+    func testAFinishedPlanFromAnEarlierTurnStaysFinishedWhileANewTurnRuns() {
+        let earlier = [
+            CompanionTodo(id: "1", content: "Read the flow", status: "completed", current: false),
+            CompanionTodo(id: "2", content: "Adjust the tests", status: "completed", current: false),
+            CompanionTodo(id: "3", content: "Update README", status: "completed", current: false),
+        ]
+        let summary = PlanSummary(todos: earlier)
+        XCTAssertEqual(summary.progressLabel, "3/3")
+        XCTAssertTrue(summary.allDone)
+        XCTAssertEqual(summary.statuses, ["completed", "completed", "completed"])
+        XCTAssertNil(TurnLivePlanItem(todos: earlier))
     }
 }

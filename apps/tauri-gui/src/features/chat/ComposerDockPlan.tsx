@@ -151,19 +151,17 @@ function PlanRows({
 function ComposerDockPlan({
   mode,
   todos,
-  generating,
   railPlanItemId
 }: {
   mode: ThemeMode;
   todos: readonly TodoItemView[];
-  generating: boolean;
   railPlanItemId: string | null;
 }): JSX.Element {
   const palette = paletteFor(mode);
   const { tabs } = useDockSection();
   const { chatFontSize } = useChatAppearancePrefs();
   const [expanded, setExpanded] = useState(false);
-  const plan = summarizeTodoPlan(todos, generating);
+  const plan = summarizeTodoPlan(todos);
   const counter = `${plan.completed}/${plan.total}`;
   const step = planLineStep(plan, railPlanItemId);
   const lead = plan.finished ? palette.success : palette.accentFill;
@@ -261,10 +259,9 @@ function ComposerDockPlan({
 export function planDockSection(
   mode: ThemeMode,
   todos: readonly TodoItemView[],
-  generating: boolean,
   railPlanItemId: string | null = null
 ): DockSection {
-  const { completed, total } = summarizeTodoPlan(todos, generating);
+  const { completed, total } = summarizeTodoPlan(todos);
   return {
     tab: {
       glyph: "list-checks",
@@ -273,13 +270,6 @@ export function planDockSection(
       compact: true
     },
     dense: true,
-    body: (
-      <ComposerDockPlan
-        mode={mode}
-        todos={todos}
-        generating={generating}
-        railPlanItemId={railPlanItemId}
-      />
-    )
+    body: <ComposerDockPlan mode={mode} todos={todos} railPlanItemId={railPlanItemId} />
   };
 }

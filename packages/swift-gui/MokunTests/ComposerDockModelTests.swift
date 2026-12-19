@@ -134,37 +134,49 @@ final class ComposerPlanTests: XCTestCase {
     }
 
     func testSummaryNamesTheStepInPlay() {
-        let running = ComposerPlanSummary(todos: todos(["completed", "in_progress", "pending"]), isGenerating: true)
+        let running = ComposerPlanSummary(todos: todos(["completed", "in_progress", "pending"]))
         XCTAssertEqual(running.progressLabel, "1/3")
         XCTAssertEqual(running.current, "Step 1")
         XCTAssertFalse(running.allDone)
-        let next = ComposerPlanSummary(todos: todos(["completed", "pending"]), isGenerating: false)
+        let next = ComposerPlanSummary(todos: todos(["completed", "pending"]))
         XCTAssertEqual(next.current, "Step 1")
     }
 
     func testTheLineNamesTheLastStepEvenWhenTheRailShowsIt() {
         let last = todos(["completed", "completed", "in_progress"])
-        let inRail = ComposerPlanSummary(todos: last, isGenerating: true, railTodoId: "t2")
+        let inRail = ComposerPlanSummary(todos: last, railTodoId: "t2")
         XCTAssertEqual(inRail.lineStep, "Step 2")
         XCTAssertFalse(inRail.lineStepIsNext)
-        let settled = ComposerPlanSummary(todos: todos(["completed", "completed", "completed"]), isGenerating: true, railTodoId: "t2")
-        XCTAssertEqual(settled.lineStep, "Step 2")
-        let middle = ComposerPlanSummary(todos: todos(["completed", "in_progress", "pending"]), isGenerating: true, railTodoId: "t1")
+        let settled = ComposerPlanSummary(todos: todos(["completed", "completed", "completed"]), railTodoId: "t2")
+        XCTAssertNil(settled.lineStep)
+        let middle = ComposerPlanSummary(todos: todos(["completed", "in_progress", "pending"]), railTodoId: "t1")
         XCTAssertEqual(middle.lineStep, "Step 2")
         XCTAssertTrue(middle.lineStepIsNext)
-        XCTAssertNil(ComposerPlanSummary(todos: todos(["completed"]), isGenerating: false).lineStep)
+        XCTAssertNil(ComposerPlanSummary(todos: todos(["completed"])).lineStep)
     }
 
-    func testAFinishedPlanIsDoneOnlyWhileIdle() {
-        let done = todos(["completed", "completed"])
-        XCTAssertTrue(ComposerPlanSummary(todos: done, isGenerating: false).allDone)
-        XCTAssertFalse(ComposerPlanSummary(todos: done, isGenerating: true).allDone)
-        XCTAssertEqual(ComposerPlanSummary(todos: done, isGenerating: false).current, "Step 1")
+    func testAFinishedPlanIsDoneAndNeverBackInProgress() {
+        let done = todos(["completed", "completed", "completed"])
+        let summary = ComposerPlanSummary(todos: done)
+        XCTAssertTrue(summary.allDone)
+        XCTAssertEqual(summary.progressLabel, "3/3")
+        XCTAssertEqual(summary.statuses, ["completed", "completed", "completed"])
+        XCTAssertEqual(summary.current, "Step 2")
+    }
+
+    func testAnEarlierSubmitsPlanIsHistoryNotTheStepInPlay() {
+        let earlier = (0..<3).map { TodoItem(id: "t\($0)", content: "Step \($0)", status: $0 == 2 ? "in_progress" : "completed", current: false) }
+        let summary = ComposerPlanSummary(todos: earlier, railTodoId: "t2")
+        XCTAssertEqual(summary.statuses, ["completed", "completed", "pending"])
+        XCTAssertFalse(summary.railShowsCurrent)
+        XCTAssertNil(summary.next)
+        XCTAssertFalse(summary.allDone)
+        XCTAssertEqual(effectiveTodoStatus(earlier[2]), "pending")
     }
 
     func testSendingPastAFinishedPlanHidesItUntilItChanges() {
         let done = todos(["completed", "cancelled"])
-        let dismissed = ComposerPlanVisibility.dismissalOnSend(sessionId: "s1", todos: done, isGenerating: false)
+        let dismissed = ComposerPlanVisibility.dismissalOnSend(sessionId: "s1", todos: done)
         XCTAssertNotNil(dismissed)
         func shown(_ list: [TodoItem], session: String = "s1") -> Bool {
             ComposerPlanVisibility.isShown(
@@ -180,9 +192,8 @@ final class ComposerPlanTests: XCTestCase {
     }
 
     func testAPlanInPlayIsNeverDismissedBySending() {
-        XCTAssertNil(ComposerPlanVisibility.dismissalOnSend(sessionId: "s1", todos: todos(["completed", "pending"]), isGenerating: false))
-        XCTAssertNil(ComposerPlanVisibility.dismissalOnSend(sessionId: "s1", todos: todos(["completed"]), isGenerating: true))
-        XCTAssertNil(ComposerPlanVisibility.dismissalOnSend(sessionId: "s1", todos: [], isGenerating: false))
+        XCTAssertNil(ComposerPlanVisibility.dismissalOnSend(sessionId: "s1", todos: todos(["completed", "pending"])))
+        XCTAssertNil(ComposerPlanVisibility.dismissalOnSend(sessionId: "s1", todos: []))
     }
 
     func testNoTodosAndNoUnsyncedPlanShowNothing() {

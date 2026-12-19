@@ -8,13 +8,13 @@ struct PlanSummary: Equatable {
     let statuses: [String]
     let completed: Int
     let total: Int
-    /// Every item settled and the run idle.
+    /// Every item settled.
     let allDone: Bool
     /// The step the collapsed line names: the one in progress, else the next open one, else the last.
     let current: String?
 
-    init(todos: [CompanionTodo], isGenerating: Bool) {
-        let progress = TodoProgressPresentation(statuses: todos.map(\.status), isGenerating: isGenerating)
+    init(todos: [CompanionTodo]) {
+        let progress = todos.progress
         statuses = progress.statuses
         completed = progress.completedCount
         total = progress.totalCount
@@ -36,8 +36,8 @@ enum PlanVisibility {
     }
 
     /// The signature to hide at send time, or nil while the plan is still in play.
-    static func dismissalOnSend(sessionId: String, todos: [CompanionTodo], isGenerating: Bool) -> String? {
-        PlanSummary(todos: todos, isGenerating: isGenerating).allDone
+    static func dismissalOnSend(sessionId: String, todos: [CompanionTodo]) -> String? {
+        PlanSummary(todos: todos).allDone
             ? signature(sessionId: sessionId, todos: todos) : nil
     }
 
@@ -50,11 +50,10 @@ enum PlanVisibility {
 /// A tap opens the whole plan.
 struct PlanStrip: View {
     let todos: [CompanionTodo]
-    let isGenerating: Bool
     let onOpen: () -> Void
 
     var body: some View {
-        let summary = PlanSummary(todos: todos, isGenerating: isGenerating)
+        let summary = PlanSummary(todos: todos)
         Button {
             Haptics.selection()
             onOpen()
@@ -130,11 +129,10 @@ struct PlanSegments: View {
 /// The whole plan on a sheet: progress, then every step with its state.
 struct PlanSheet: View {
     let todos: [CompanionTodo]
-    let isGenerating: Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let summary = PlanSummary(todos: todos, isGenerating: isGenerating)
+        let summary = PlanSummary(todos: todos)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: CompanionSpace.s12) {

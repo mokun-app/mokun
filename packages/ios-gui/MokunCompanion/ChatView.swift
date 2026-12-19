@@ -200,7 +200,7 @@ struct ChatView: View {
             fileBase: ChatFileLink.chatBase(isCode: api.surface.isCode, workspaceRoot: session.workspaceRoot),
             isPresented: $showBrowser))
         .sheet(isPresented: $showInfo) { infoSheet }
-        .sheet(isPresented: $showPlan) { PlanSheet(todos: planTodos, isGenerating: isGenerating) }
+        .sheet(isPresented: $showPlan) { PlanSheet(todos: planTodos) }
         .sheet(isPresented: $showPlus, onDismiss: runPendingPlusAction) { plusSheet }
         .modifier(ChatAttachmentPickers(
             showPhotos: $showPhotoPicker, photoItems: $photoItems, showFiles: $showFileImporter,
@@ -345,7 +345,7 @@ struct ChatView: View {
         return VStack(alignment: .leading, spacing: CompanionSpace.s10) {
             if runState?.generating == true {
                 TurnLiveActivityLine(
-                    steps: steps, liveStatus: liveStatus, plan: TurnLivePlanItem(todos: runState?.todos, generating: true),
+                    steps: steps, liveStatus: liveStatus, plan: TurnLivePlanItem(todos: runState?.todos),
                     open: { activityTarget = TranscriptActivityTarget(id: rowId) })
                 // Earlier prose of the turn stays on the sheet; only the newest line of it reads here.
                 if streaming.isEmpty, let narration = steps.last(where: { $0.kind == .answer }) {
@@ -375,7 +375,7 @@ struct ChatView: View {
             isLive: finished == nil && runState?.generating == true,
             liveStatus: finished == nil ? liveStatus : nil,
             proseSize: proseSize,
-            pendingPlan: finished == nil ? (runState?.todos ?? []).filter { $0.status == "pending" } : []
+            pendingPlan: finished == nil ? (runState?.todos ?? []).filter { $0.status == "pending" && $0.isCurrent } : []
         )
         .environment(\.requestRailBodies, fullText.bodiesRequest(for: finished?.turnPresentation ?? live))
         .environment(\.companionRunMessages, runMessages)

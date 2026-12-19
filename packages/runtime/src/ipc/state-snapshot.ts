@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { answeredUserInputStep } from "../agent/user-input-ask-queue.js";
 import { DEFAULT_APPROVAL_MODE } from "../permissions/approval-mode.js";
 import type { ComposerQueueState, AgentState } from "../agent/agent-store-types.js";
+import { projectTodosForWire } from "../agent/todo-obligation-scope.js";
 import { resolveGenerationResumePolicy } from "../agent/generation-resume-policy.js";
 import {
   appThinkingModeForModel,
@@ -120,7 +121,10 @@ export function createStateSnapshot(deps: IpcServerDeps, wire: SnapshotWireCache
     resumeUnavailableReason: resumePolicy.unavailableReason,
     activeSkills: snapshotIdentity.stable("activeSkills", state.activeSkills),
     activeSubAgents: state.activeSubAgents,
-    todos: state.todos,
+    todos: snapshotIdentity.stable(
+      "todos",
+      projectTodosForWire(state.todos, state.activeTodoObligationEpochId)
+    ),
     activeTodoObligationEpochId: state.activeTodoObligationEpochId,
     isPaused: state.isPaused,
     sessionId: state.sessionId,
