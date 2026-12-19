@@ -867,6 +867,8 @@
 		RTKEYSEED001 /* RuntimeKeySeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTKEYSEED002 /* RuntimeKeySeed.swift */; };
 		RTSTARTWARM001 /* RuntimeStartupWarm.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSTARTWARM002 /* RuntimeStartupWarm.swift */; };
 		SPLRMREAP001 /* RuntimeManagerReaping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLRMREAP002 /* RuntimeManagerReaping.swift */; };
+		SPLTPG0001 /* TurnPowerGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLTPG0002 /* TurnPowerGuard.swift */; };
+		TESTTPG001 /* TurnPowerGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTPG002 /* TurnPowerGuardTests.swift */; };
 		SPLRPSIZ001 /* RuntimePoolSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLRPSIZ002 /* RuntimePoolSizing.swift */; };
 		SPLSTHOOK001 /* Models/MokunModels+ProjectHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */; };
 		SPLSTPROV001 /* Models/MokunModels+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTPROV002 /* Models/MokunModels+Providers.swift */; };
@@ -2046,6 +2048,8 @@
 		RTKEYSEED002 /* RuntimeKeySeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeKeySeed.swift; sourceTree = "<group>"; };
 		RTSTARTWARM002 /* RuntimeStartupWarm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeStartupWarm.swift; sourceTree = "<group>"; };
 		SPLRMREAP002 /* RuntimeManagerReaping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeManagerReaping.swift; sourceTree = "<group>"; };
+		SPLTPG0002 /* TurnPowerGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnPowerGuard.swift; sourceTree = "<group>"; };
+		TESTTPG002 /* TurnPowerGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnPowerGuardTests.swift; sourceTree = "<group>"; };
 		SPLRPSIZ002 /* RuntimePoolSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimePoolSizing.swift; sourceTree = "<group>"; };
 		SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+ProjectHooks.swift"; sourceTree = "<group>"; };
 		SPLSTPROV002 /* Models/MokunModels+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+Providers.swift"; sourceTree = "<group>"; };
@@ -2612,6 +2616,7 @@
 				RMPROCSPAWN02 /* RuntimeManagerProcessSpawn.swift */,
 				SPLRMREAP002 /* RuntimeManagerReaping.swift */,
 				SPLRPSIZ002 /* RuntimePoolSizing.swift */,
+				SPLTPG0002 /* TurnPowerGuard.swift */,
 				SPLRMCOMP002 /* RuntimeManagerCompanion.swift */,
 				RTKEYSEED002 /* RuntimeKeySeed.swift */,
 				RTSTARTWARM002 /* RuntimeStartupWarm.swift */,
@@ -3385,6 +3390,7 @@
 				9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */,
 				TESTCHATPROJ2 /* ChatProjectStoreTests.swift */,
 				TESTRTTERM2 /* RuntimeTerminationTests.swift */,
+				TESTTPG002 /* TurnPowerGuardTests.swift */,
 				TESTRTWARM2 /* RuntimeStartupWarmTests.swift */,
 				TESTEDSTORE2 /* WorkspaceEditorStoreTests.swift */,
 				EXPLED000213 /* WorkspaceExplorerStoreTests.swift */,
@@ -4042,6 +4048,7 @@
 				RMPROCSPAWN01 /* RuntimeManagerProcessSpawn.swift in Sources */,
 				SPLRMREAP001 /* RuntimeManagerReaping.swift in Sources */,
 				SPLRPSIZ001 /* RuntimePoolSizing.swift in Sources */,
+				SPLTPG0001 /* TurnPowerGuard.swift in Sources */,
 				SPLRMCOMP001 /* RuntimeManagerCompanion.swift in Sources */,
 				RTKEYSEED001 /* RuntimeKeySeed.swift in Sources */,
 				RTSTARTWARM001 /* RuntimeStartupWarm.swift in Sources */,
@@ -4834,6 +4841,7 @@
 				E9BFF02935111FBE92BB40FB /* ProjectReorderTests.swift in Sources */,
 				TESTCHATPROJ1 /* ChatProjectStoreTests.swift in Sources */,
 				TESTRTTERM1 /* RuntimeTerminationTests.swift in Sources */,
+				TESTTPG001 /* TurnPowerGuardTests.swift in Sources */,
 				TESTRTWARM1 /* RuntimeStartupWarmTests.swift in Sources */,
 				TESTEDSTORE1 /* WorkspaceEditorStoreTests.swift in Sources */,
 				EXPLED000113 /* WorkspaceExplorerStoreTests.swift in Sources */,

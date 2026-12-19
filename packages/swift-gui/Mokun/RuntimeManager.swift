@@ -28,6 +28,9 @@ final class RuntimeManager {
     }
 
     var state: RuntimeState = .stopped
+
+    /// Holds the Mac awake while any pooled runtime has a turn running.
+    @ObservationIgnored let turnPower = TurnPowerMonitor()
     var port: Int? = nil
     var errorMessage: String? = nil
     /// Soft build-hash drift or hard protocol mismatch (Harness 2.0 §7.3).
@@ -393,6 +396,23 @@ final class RuntimeManager {
         keptWorkspaceKeys.remove(key)
     }
 
+    /// Starts the sleep guard: every live pooled runtime is asked whether a turn runs; a dead one counts as idle.
+    func startTurnPower() {
+        turnPower.start { [weak self] in
+            guard let self else { return false }
+            let endpoints = self.pool.values.filter { $0.process.isRunning }.map { (port: $0.port, token: $0.token) }
+            return await withTaskGroup(of: Bool.self) { group in
+                for endpoint in endpoints {
+                    group.addTask {
+                        await RuntimeBusyProbe.fetch(port: endpoint.port, token: endpoint.token) == true
+                    }
+                }
+                for await busy in group where busy { return true }
+                return false
+            }
+        }
+    }
+
     /// Terminate the ACTIVE runtime (explicit user stop) and drop it from the pool.
     func stop() {
         launchGeneration += 1
@@ -416,6 +436,7 @@ final class RuntimeManager {
     /// whole quit costs one grace period regardless of pool size.
     func stopAll() {
         launchGeneration += 1
+        turnPower.shutDown()
         let processes = pool.values.map(\.process) + bootingProcesses + [companionProcess].compactMap { $0 }
         for process in processes where process.processIdentifier > 0 {
             Foundation.kill(-process.processIdentifier, SIGTERM)

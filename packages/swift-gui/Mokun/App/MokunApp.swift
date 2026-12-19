@@ -188,6 +188,7 @@ struct MokunApp: App {
                         }
                     }
                     appDelegate.runtimeManager = runtimeManager
+                    if !MokunRuntimeEnvironment.isInert { runtimeManager.startTurnPower() }
                     appDelegate.appState = appState
                     appDelegate.apiService = apiService
                     appDelegate.agents = agentsBackground

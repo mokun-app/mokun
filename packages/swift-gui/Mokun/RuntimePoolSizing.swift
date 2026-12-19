@@ -74,7 +74,7 @@ enum RuntimePoolSizing {
 }
 
 /// Whether one runtime has a chat in the middle of a run, asked of the runtime itself
-/// (`GET /api/state`, the same snapshot a client renders: its `sessionActivity` covers every live chat).
+/// (`GET /api/activity`; the full `GET /api/state` snapshot only where the per-chat rows are needed).
 enum RuntimeBusyProbe {
     /// @provenance design: a switch waits for this at most; a runtime that has not answered by then counts as busy.
     static let timeout: TimeInterval = 2
@@ -100,17 +100,24 @@ enum RuntimeBusyProbe {
     }
 
     static func fetchState(port: Int, token: String) async -> Data? {
-        guard let url = URL(string: "http://127.0.0.1:\(port)/api/state") else { return nil }
+        await get("api/state", port: port, token: token)
+    }
+
+    /// The light read (`GET /api/activity`, one boolean): no snapshot is built, so it is cheap enough to poll.
+    static func fetch(port: Int, token: String) async -> Bool? {
+        guard let data = await get("api/activity", port: port, token: token),
+              let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        return body["busy"] as? Bool
+    }
+
+    private static func get(_ path: String, port: Int, token: String) async -> Data? {
+        guard let url = URL(string: "http://127.0.0.1:\(port)/\(path)") else { return nil }
         var request = URLRequest(url: url, timeoutInterval: timeout)
         request.setValue(token, forHTTPHeaderField: "X-Mokun-Token")
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200
         else { return nil }
         return data
-    }
-
-    static func fetch(port: Int, token: String) async -> Bool? {
-        guard let data = await fetchState(port: port, token: token) else { return nil }
-        return isBusy(stateJSON: data)
     }
 }
