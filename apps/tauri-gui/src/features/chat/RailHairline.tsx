@@ -1,7 +1,8 @@
 /**
  * The column of an open group's beats and its hairline. Every beat's dot is a mark: it stands on the
- * middle of the beat's first line, measured in the DOM, so it sits level with plain text, markdown,
- * the folded thought and a row of calls alike; the column draws the line only between the marks.
+ * middle of the capitals of the beat's first line, measured in the DOM, so it sits level with plain
+ * text, markdown, the folded thought and a row of calls alike; the column draws the line only between
+ * the marks.
  */
 
 import type { JSX, ReactNode, RefObject } from "react";
@@ -21,27 +22,60 @@ import { hairlineSegments, pixelAligned, type RailSegment } from "./rail-hairlin
 /** Asks the enclosing column to measure its marks again: a beat moved its dot. */
 const RailMarksChanged = createContext<(() => void) | null>(null);
 
+interface FaceMetrics {
+  /** From the top of a line's text box to its baseline, px. */
+  ascent: number;
+  /** The height of its capitals, px. */
+  cap: number;
+}
+
+const faceMetrics = new Map<string, FaceMetrics>();
+let measuringContext: CanvasRenderingContext2D | null | undefined;
+
+/** The ascent and capital height of the font `style` sets, as the browser measures them. */
+function metricsOf(style: CSSStyleDeclaration): FaceMetrics | null {
+  const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const known = faceMetrics.get(font);
+  if (known) return known;
+  measuringContext ??= document.createElement("canvas").getContext("2d");
+  if (!measuringContext) return null;
+  measuringContext.font = font;
+  const capital = measuringContext.measureText("H");
+  if (!capital.fontBoundingBoxAscent || !capital.actualBoundingBoxAscent) return null;
+  const metrics = { ascent: capital.fontBoundingBoxAscent, cap: capital.actualBoundingBoxAscent };
+  // A face still loading measures as its fallback: only a settled one is remembered.
+  if (typeof document.fonts === "undefined" || document.fonts.status === "loaded")
+    faceMetrics.set(font, metrics);
+  return metrics;
+}
+
 /**
- * The vertical middle of the first line of `root`'s text that is laid out inside it, in viewport px;
- * null when none is. A streaming window scrolls its first lines out above its top: those are skipped.
+ * The middle of the capitals of `root`'s first line that is laid out inside it, in viewport px; null
+ * when none is. A streaming window scrolls its first lines out above its top: those are skipped. The
+ * glyphs stand on the baseline snapped to the device pixel grid, so the middle is taken from there.
  */
 function firstLineMiddle(root: HTMLElement, skip: HTMLElement): number | null {
   const top = root.getBoundingClientRect().top - 0.5;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (skip.contains(node) || !node.textContent?.trim()) continue;
+    if (skip.contains(node) || !node.textContent?.trim() || !node.parentElement) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const lines = typeof range.getClientRects === "function" ? [...range.getClientRects()] : [];
     const line = lines.find((rect) => rect.width > 0 && rect.height > 0 && rect.top >= top);
-    if (line) return line.top + line.height / 2;
+    if (!line) continue;
+    const face = metricsOf(getComputedStyle(node.parentElement));
+    if (!face) return line.top + line.height / 2;
+    const scale = window.devicePixelRatio || 1;
+    return Math.round((line.top + face.ascent) * scale) / scale - face.cap / 2;
   }
   return null;
 }
 
 /**
- * Puts `dot` level with the middle of `beat`'s first line (the middle of its line box, where an icon
- * beside the text is centred too), its top on the pixel grid, and tells the column the mark moved.
+ * Puts `dot` level with the middle of `beat`'s first line, its top on the pixel grid, and tells the
+ * column the mark moved. A thought's line is text: the middle of its capitals. A row of calls leads
+ * with a glyph taller than its words: the middle of the row, where both are centred.
  */
 export function useBeatDot(
   beat: RefObject<HTMLElement | null>,
@@ -52,7 +86,12 @@ export function useBeatDot(
     const box = beat.current;
     const mark = dot.current;
     if (!box || !mark) return;
-    const middle = firstLineMiddle(box, mark);
+    const row = box
+      .querySelector(
+        ':scope > [data-role="beat-dot"] + [data-role="rail-chips"] [data-role="rail-chip"]'
+      )
+      ?.getBoundingClientRect();
+    const middle = row && row.height > 0 ? row.top + row.height / 2 : firstLineMiddle(box, mark);
     if (middle !== null) {
       const top = box.getBoundingClientRect().top;
       const scale = window.devicePixelRatio || 1;
@@ -61,13 +100,21 @@ export function useBeatDot(
     changed?.();
   });
   useLayoutEffect(() => place());
-  // Text that settles after the beat rendered (a whole markdown thought) moves its first line.
+  // Text that settles after the beat rendered moves its first line: a whole markdown thought grows the
+  // beat, a face that finishes loading changes the baseline without resizing anything.
   useLayoutEffect(() => {
     const box = beat.current;
-    if (!box || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => place());
-    observer.observe(box);
-    return () => observer.disconnect();
+    if (!box) return;
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => place());
+    observer?.observe(box);
+    const fonts = typeof document.fonts === "undefined" ? null : document.fonts;
+    const loaded = (): void => place();
+    fonts?.addEventListener("loadingdone", loaded);
+    return () => {
+      observer?.disconnect();
+      fonts?.removeEventListener("loadingdone", loaded);
+    };
   }, [beat]);
 }
 

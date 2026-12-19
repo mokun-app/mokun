@@ -38,7 +38,7 @@ export function hairlineSegments(marks: readonly RailMarkSpan[], height: number)
   return pieces;
 }
 
-/** On the device's pixel grid, rounded toward the line's top: an optical centre sits a hair above. */
+/** On the device's pixel grid, so a dot's edge stays sharp. */
 export function pixelAligned(value: number, scale: number): number {
-  return scale > 0 ? Math.floor(value * scale) / scale : value;
+  return scale > 0 ? Math.round(value * scale) / scale : value;
 }

@@ -25,8 +25,8 @@ describe("the hairline of an open group", () => {
     ]);
   });
 
-  it("puts a dot on the pixel grid, rounded toward the line's top", () => {
-    expect(pixelAligned(6.7, 1)).toBe(6);
+  it("puts a dot on the nearest device pixel", () => {
+    expect(pixelAligned(6.7, 1)).toBe(7);
     expect(pixelAligned(6.7, 2)).toBe(6.5);
     expect(pixelAligned(6.7, 0)).toBe(6.7);
   });
