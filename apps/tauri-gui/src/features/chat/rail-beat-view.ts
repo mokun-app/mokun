@@ -33,7 +33,10 @@ export interface BeatView {
 
 export function targetsDetail(chip: RailChip): string {
   const listed = chip.targets.join(", ");
-  return chip.moreTargets > 0 ? `${listed} +${chip.moreTargets}` : listed;
+  // The other targets are words in the reader's language, never a bare "+2" beside a diff count.
+  return chip.moreTargets > 0
+    ? uiText("chat.turn.moreTargets", { targets: listed, count: chip.moreTargets })
+    : listed;
 }
 
 export function beatViews(

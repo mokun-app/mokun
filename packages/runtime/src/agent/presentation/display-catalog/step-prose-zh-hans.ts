@@ -253,6 +253,7 @@ const STEP_LABEL_PROSE_ZH_HANS: StepLabelProseTable = {
   "label.in_your_browser": "在你自己的浏览器中{action}",
   "label.using_the_browser": "正在使用浏览器",
   "summary.failed_on": "在 {path} 上失败",
+  "summary.target_more": "{target} 等另外 {count} 项",
   "summary.failed": "失败",
   "summary.starting": "正在启动",
   "summary.background": "后台运行",

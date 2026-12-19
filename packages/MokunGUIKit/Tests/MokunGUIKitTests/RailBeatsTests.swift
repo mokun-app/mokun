@@ -132,4 +132,16 @@ final class RailBeatsTests: EnglishUITestCase {
             XCTAssertEqual(projection.foldedSteps, testCase.foldedSteps, testCase.name)
         }
     }
+
+    func testOtherTargetsAreWordsNotABareCount() {
+        let chip = RailChip(
+            kind: .tool, stepIds: ["a"], title: "Edited", targets: ["a.ts", "b.ts", "c.ts"], moreTargets: 2,
+            missingTargets: 0, phase: .completed, agentId: nil, runId: nil
+        )
+        XCTAssertEqual(chip.targetsDetail, "a.ts, b.ts, c.ts and 2 more")
+        var one = chip
+        one.moreTargets = 0
+        XCTAssertEqual(one.targetsDetail, "a.ts, b.ts, c.ts")
+    }
+
 }

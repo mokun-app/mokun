@@ -135,8 +135,8 @@ function stepSubject(
 function buildToolSummary(input: {
   toolName: string;
   label: DisplayPhrase;
-  /** The row's target, shown (`resolveRailTarget`). */
-  target?: string;
+  /** The row's target, shown (`resolveRailTarget`, `targetPhrase`). */
+  target?: DisplayPhrase;
   command?: string;
   query?: string;
   widgetDetail?: DisplayPhrase;
@@ -148,7 +148,7 @@ function buildToolSummary(input: {
   const failed = input.phase === "failed" || input.isError === true;
   const running = input.phase === "running" || input.phase === "pending";
   const path = input.target;
-  if (path) return failed ? phrase("summary.failed_on", { path }) : textPhrase(path);
+  if (path) return failed ? phrase("summary.failed_on", { path }) : path;
   // Shell: the full command stays expand-only (`command`); the collapsed summary is a status verb,
   // the program (pytest / npm / …) is its own field.
   if (input.toolName.toLowerCase().startsWith("shell_")) return shellStepSummary(input);
@@ -226,6 +226,13 @@ function cardToolPresentationFields(
   };
 }
 
+/** A row's target, with how many others the call has in the row's language. */
+function targetPhrase(target: RailTarget): DisplayPhrase {
+  return target.more
+    ? phrase("summary.target_more", { target: target.text, count: target.more })
+    : textPhrase(target.text);
+}
+
 /** The collapsed rail's detail line: the target, search words, or the short annotation the tool's kind shows. */
 function resolveSubtitle(ctx: {
   toolName: string;
@@ -240,7 +247,7 @@ function resolveSubtitle(ctx: {
   if (target?.path != null && lineRange) {
     return `${baseName(target.path)} L${lineRange.start}-${lineRange.end}`;
   }
-  if (target) return target.text;
+  if (target) return targetPhrase(target);
   // A task control (read, wait, stop) names no target: the task id is the runtime's handle, not words
   // for the person, and the action's title already says what was done.
   if (toolName === "shell_task") return undefined;
@@ -453,7 +460,7 @@ function resolveStepSummaryPhrase(
       toolName: facts.displayToolName,
       label: facts.label,
       phase: input.phase,
-      ...(target ? { target: target.text } : {}),
+      ...(target?.text ? { target: targetPhrase(target) } : {}),
       ...(briefCommand ? { command: compactShellCommand(briefCommand, 120) } : {}),
       ...(query ? { query } : {}),
       ...(widgetDetail ? { widgetDetail } : {}),

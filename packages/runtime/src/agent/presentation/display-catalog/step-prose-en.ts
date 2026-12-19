@@ -272,6 +272,7 @@ const STEP_LABEL_PROSE_EN = {
   "label.in_your_browser": "{action} in your own browser",
   "label.using_the_browser": "using the browser",
   "summary.failed_on": "Failed on {path}",
+  "summary.target_more": "{target} and {count} more",
   "summary.failed": "Failed",
   "summary.starting": "Starting",
   "summary.background": "Background",
@@ -357,6 +358,7 @@ export type StepLabelProseTable = { readonly [K in StepLabelProseKey]: PhraseTem
 
 /** Args a function template cannot render without (string templates name theirs in braces). */
 export const STEP_PROSE_REQUIRED_ARGS: Partial<Record<StepProseKey, readonly string[]>> = {
+  "summary.target_more": ["target", "count"],
   "label.reverting_count": ["count"],
   "label.creating_presentation_slides": ["title", "slides"],
   "label.editing_file_changes": ["file", "ops"],

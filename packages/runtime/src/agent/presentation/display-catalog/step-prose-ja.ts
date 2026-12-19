@@ -254,6 +254,7 @@ const STEP_LABEL_PROSE_JA: StepLabelProseTable = {
   "label.in_your_browser": "ご自身のブラウザで{action}",
   "label.using_the_browser": "ブラウザを使用中",
   "summary.failed_on": "{path} で失敗",
+  "summary.target_more": "{target} ほか {count} 件",
   "summary.failed": "失敗",
   "summary.starting": "起動中",
   "summary.background": "バックグラウンド",

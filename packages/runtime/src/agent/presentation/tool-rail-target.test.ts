@@ -56,7 +56,7 @@ describe("rail target of search and read calls", () => {
 
   it("names the first file of a multi-file read and how many follow", () => {
     expect(built("workspace_read", { paths: ["src/a.ts", "src/b.ts", "c.ts"] })).toMatchObject({
-      subtitle: "src/a.ts +2",
+      subtitle: "src/a.ts and 2 more",
       targetPath: "src/a.ts"
     });
     expect(built("workspace_read", { paths: ["only.ts"] }).subtitle).toBe("only.ts");

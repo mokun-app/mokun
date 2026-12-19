@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
+import { renderStepPhrase } from "./display-catalog/step-phrases.js";
 import { TOOL_DISPLAY_TARGETS } from "./tool-display-target.js";
 
 /** Builtins that act on nothing nameable: no row target by design. */
@@ -122,9 +123,22 @@ describe("declared target shapes", () => {
       args,
       JSON.stringify({ results: [{ path: "src/a.ts" }] })
     );
-    expect(running.subtitle).toBe("src/a.ts +2");
-    expect(completed.subtitle).toBe("src/a.ts +2");
+    expect(running.subtitle).toBe("src/a.ts and 2 more");
+    expect(completed.subtitle).toBe("src/a.ts and 2 more");
     expect(completed.targetPath).toBe("src/a.ts");
+  });
+
+  it("words the other targets in the reader's language, never as a bare count", () => {
+    const { completed } = rows("workspace_edit_anchored", {
+      files: [
+        { path: "src/a.ts", edits: [] },
+        { path: "src/b.ts", edits: [] }
+      ]
+    });
+    const subtitle = completed.phrases?.subtitle;
+    expect(renderStepPhrase("de", subtitle)).toBe("src/a.ts und 1 weitere");
+    expect(renderStepPhrase("fr", subtitle)).toBe("src/a.ts et 1 de plus");
+    expect(renderStepPhrase("ja", subtitle)).toBe("src/a.ts ほか 1 件");
   });
 
   it("reads a replacement list the same way", () => {
@@ -134,7 +148,7 @@ describe("declared target shapes", () => {
         { path: "lib/y.ts", symbol: "g" }
       ]
     });
-    expect(running.subtitle).toBe("lib/x.ts +1");
+    expect(running.subtitle).toBe("lib/x.ts and 1 more");
   });
 
   it("shows a move as source and destination", () => {
@@ -153,7 +167,7 @@ describe("declared target shapes", () => {
     const { running } = rows("web_fetch", {
       urls: ["https://example.test/a", "https://example.test/b"]
     });
-    expect(running.subtitle).toBe("example.test/a +1");
+    expect(running.subtitle).toBe("example.test/a and 1 more");
   });
 
   it("falls back to the generic names for a tool without a declaration", () => {

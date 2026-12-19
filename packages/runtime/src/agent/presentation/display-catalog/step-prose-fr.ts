@@ -262,6 +262,7 @@ const STEP_LABEL_PROSE_FR: StepLabelProseTable = {
   "label.in_your_browser": "{action} dans votre propre navigateur",
   "label.using_the_browser": "utilisation du navigateur",
   "summary.failed_on": "Échec sur {path}",
+  "summary.target_more": "{target} et {count} de plus",
   "summary.failed": "Échec",
   "summary.starting": "Démarrage",
   "summary.background": "En arrière-plan",

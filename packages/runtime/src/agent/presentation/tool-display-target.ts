@@ -11,7 +11,9 @@
  *  3. the generic argument names (`extractToolPath`) — what a bridged MCP tool
  *     without a declaration gets.
  *
- * Several targets read as the first plus a count ("a.ts +2"). The result never
+ * Several targets keep the first and how many others there are (`more`), which the
+ * row words per language ("a.ts and 2 more"), never as a bare "+2" beside the
+ * call's diff counts. The result never
  * depends on the call's output beyond the file the output resolved, so a
  * finished row carries what the running row of the same call did.
  */
@@ -116,8 +118,10 @@ function readSources(
 export interface RailTarget {
   /** The file or page a client may open; absent for a label target. */
   path?: string;
-  /** The collapsed row's detail line. */
+  /** The collapsed row's detail line: the target, or the first of several. */
   text: string;
+  /** How many other targets the call has besides `text`. */
+  more?: number;
 }
 
 export function resolveRailTarget(input: {
@@ -132,8 +136,8 @@ export function resolveRailTarget(input: {
   // A search has no single target: its `path` is a scope and a hit's file is one of many.
   if (toolName === "workspace_search") return undefined;
   const declaration = TOOL_DISPLAY_TARGETS[toolName];
-  const withCount = (shown: string[]): string =>
-    shown.length > 1 ? `${shown[0]} +${shown.length - 1}` : shown[0]!;
+  const withCount = (shown: string[]): Pick<RailTarget, "text" | "more"> =>
+    shown.length > 1 ? { text: shown[0]!, more: shown.length - 1 } : { text: shown[0]! };
 
   if (declaration) {
     const format = declaration.file
@@ -143,7 +147,7 @@ export function resolveRailTarget(input: {
     if (read) {
       const single = read.shown.length === 1;
       return {
-        text: withCount(read.shown),
+        ...withCount(read.shown),
         ...(declaration.file ? { path: single ? (evidencePath ?? read.first) : read.first } : {})
       };
     }
@@ -152,7 +156,7 @@ export function resolveRailTarget(input: {
 
   const named = extractCallTargetPaths(toolName, args);
   const read = named.length > 0 ? named : extractContentReadPaths(toolName, args);
-  if (read.length > 1) return { path: read[0]!, text: withCount(read.map(formatPath)) };
+  if (read.length > 1) return { path: read[0]!, ...withCount(read.map(formatPath)) };
   const path = evidencePath ?? read[0] ?? extractToolPath(args);
   return path ? { path, text: formatPath(path) } : undefined;
 }

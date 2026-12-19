@@ -29,11 +29,16 @@ public struct RailChip: Sendable, Equatable, Identifiable {
     /// Stable while later steps merge in.
     public var id: String { stepIds[0] }
 
-    /// "a, b, c +1" — nil when no step carried a target.
+    /// "a, b, c and 1 more" in the reader's language, never a bare "+1" beside a diff count; nil when no
+    /// step carried a target.
     public var targetsDetail: String? {
         guard !targets.isEmpty else { return nil }
         let list = targets.joined(separator: ", ")
-        return moreTargets > 0 ? "\(list) +\(moreTargets.formatted())" : list
+        guard moreTargets > 0 else { return list }
+        return String(
+            localized: "\(list) and \(moreTargets) more", bundle: .module,
+            comment: "Rail chip: the targets it names and how many other distinct ones it stands for"
+        )
     }
 }
 
