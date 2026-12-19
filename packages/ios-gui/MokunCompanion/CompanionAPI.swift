@@ -37,7 +37,12 @@ final class CompanionAPI: ObservableObject {
     /// The network path as the monitor last saw it; prefetch checks it for Low Data Mode and metered links.
     var currentPath: NWPath?
     var prefetchTask: Task<Void, Never>?
-    @Published var state = CompanionState()
+    @Published var state = CompanionState() {
+        didSet { heldTranscript = HeldTranscript.after(state, shown: displayedSessionId, current: heldTranscript) }
+    }
+    /// The newest transcript the stream delivered for the chat on screen; drawn while the stream carries
+    /// another chat (`TranscriptSource`).
+    private(set) var heldTranscript: HeldTranscript?
     /// Which runtime patch baseline `state` holds (`StateStreamRevision`).
     var stateRevision = StateStreamRevision()
     @Published var sessions: [SessionSummary] = []
@@ -211,6 +216,12 @@ final class CompanionAPI: ObservableObject {
                 scheduleReconnect(reason: "\(HostKind.current.name) answered with status \(http.statusCode).")
                 return
             }
+            // The runtime's phone view may show another chat by now (it restarted, another device opened one):
+            // the chat on screen is focused before the socket opens, so its first frame is that transcript.
+            if let shown = displayedSessionId {
+                _ = await postAction("switchSession", params: ["id": shown], sessionId: nil)
+                guard generation == connectGeneration else { return }
+            }
             openWebSocket()
             status = .connected
             isRetrying = false
@@ -294,6 +305,7 @@ final class CompanionAPI: ObservableObject {
         status = .idle
         isRetrying = false
         state = CompanionState()
+        heldTranscript = nil
         sessions = []
         projectCatalog = nil
         displayedSessionId = nil
@@ -385,9 +397,8 @@ final class CompanionAPI: ObservableObject {
     /// The whole `text` of a user / assistant message the open snapshot cut to a
     /// preview (`textDeferred`); nil when the Mac did not deliver it.
     func fetchFullMessageText(sessionId: String, messageId: String) async -> String? {
-        if let reply = await rawAction(
-            "fetchMessageDetails", params: ["id": sessionId, "messageId": messageId],
-            sessionId: sessionId), reply.status == 200, let text = Self.fullText(fromMessageDetailsReply: reply.data) {
+        if let reply = await readDetails("fetchMessageDetails", of: sessionId, ["messageId": messageId]),
+           reply.status == 200, let text = Self.fullText(fromMessageDetailsReply: reply.data) {
             ChatCache.saveFullText(text, sessionId: sessionId, messageId: messageId)
             return text
         }
@@ -396,10 +407,8 @@ final class CompanionAPI: ObservableObject {
 
     /// The whole output and failure of a tool row whose `detail` carries only previews.
     func fetchFullStepBodies(sessionId: String, messageId: String) async -> (output: String?, failure: String?)? {
-        if let reply = await rawAction(
-            "fetchMessageDetails", params: ["id": sessionId, "messageId": messageId],
-            sessionId: sessionId), reply.status == 200,
-           let bodies = Self.fullStepBodies(fromMessageDetailsReply: reply.data) {
+        if let reply = await readDetails("fetchMessageDetails", of: sessionId, ["messageId": messageId]),
+           reply.status == 200, let bodies = Self.fullStepBodies(fromMessageDetailsReply: reply.data) {
             ChatCache.saveStepBodies(
                 ChatCache.StepBodies(output: bodies.output, failure: bodies.failure),
                 sessionId: sessionId, messageId: messageId)
@@ -802,14 +811,16 @@ final class CompanionAPI: ObservableObject {
 
     /// POST one IPC action; nil only when the request never got an answer.
     /// The runtime rejects an envelope without a non-empty `id` (400). Scoped
-    /// methods name `sessionId` (default: the displayed chat); a chat the
-    /// runtime released meanwhile is focused again and the action retried once.
+    /// methods name `sessionId` (default: the displayed chat); the displayed
+    /// chat, if the runtime released it meanwhile, is focused again and the
+    /// action retried once (`refocusesOnNotOpen`).
     func rawAction(
         _ method: String, params: [String: Any], sessionId: String? = nil
     ) async -> (data: Data, status: Int)? {
         let target = sessionId ?? displayedSessionId
         let reply = await postAction(method, params: params, sessionId: target)
         guard let reply, let target, Self.sessionScopedMethods.contains(method),
+              Self.refocusesOnNotOpen(target: target, shown: displayedSessionId),
               Self.isSessionNotOpenReply(reply.data, status: reply.status) else { return reply }
         _ = await postAction("switchSession", params: ["id": target], sessionId: nil)
         return await postAction(method, params: params, sessionId: target)

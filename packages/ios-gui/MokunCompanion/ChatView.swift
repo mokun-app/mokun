@@ -72,8 +72,8 @@ struct ChatView: View {
     /// Palatino; the phone reads a touch larger).
     var proseSize: CGFloat { CGFloat(chatProseSize) }
 
-    /// Last-known messages for this chat, shown read-only when the Mac is
-    /// unreachable so the transcript isn't blank offline.
+    /// The messages the phone stored for this chat, read when it opens: what shows until the stream
+    /// carries it (offline, or the Mac still switching).
     @State private var cachedMessages: [ChatMessage] = []
     /// The plan the phone last saw for this chat, read while the Mac is out of reach.
     @State private var cachedTodos: [CompanionTodo] = []
@@ -84,9 +84,7 @@ struct ChatView: View {
     @State private var activityTarget: TranscriptActivityTarget?
 
     var messages: [ChatMessage] {
-        let live = (api.state.messages ?? []).filter(\.isTranscriptRow)
-        if !live.isEmpty, api.state.sessionId == session.id { return EmailDraftPlacement.placed(live) }
-        return EmailDraftPlacement.placed(cachedMessages.filter(\.isTranscriptRow))
+        EmailDraftPlacement.placed(allMessages.filter(\.isTranscriptRow))
     }
 
     /// One read of `messages` per render, with what each row needs of its neighbours. The rows leave out
@@ -102,7 +100,7 @@ struct ChatView: View {
 
     /// Every message of this chat, tool results included, as the runtime sent them.
     private var allMessages: [ChatMessage] {
-        api.state.sessionId == session.id ? (api.state.messages ?? cachedMessages) : cachedMessages
+        TranscriptSource.messages(of: session.id, live: api.state, held: api.heldTranscript, stored: cachedMessages)
     }
 
     /// Run records of the sub-agents, which the transcript rows leave out; agent rows of the rail paint them.
@@ -329,7 +327,9 @@ struct ChatView: View {
     }
 
     /// The plan to show: the live one while this chat is focused, else the copy the phone holds.
-    var planTodos: [CompanionTodo] { runState.map { $0.todos ?? [] } ?? cachedTodos }
+    var planTodos: [CompanionTodo] {
+        TranscriptSource.todos(of: session.id, live: api.state, held: api.heldTranscript, stored: cachedTodos)
+    }
 
     /// Live run state, only while it belongs to this chat (the socket follows
     /// whichever session the Mac has open).

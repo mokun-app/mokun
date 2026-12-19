@@ -109,11 +109,17 @@ extension TurnStepSnapshot {
 }
 
 extension CompanionAPI {
+    /// A whole-body read (`fetchTurnDetails`, `fetchMessageDetails`) of chat `sessionId`. The read names its
+    /// chat in `params.id`, and the runtime answers a chat it released from the saved copy; the envelope keeps
+    /// the chat on screen, so reading another chat (the offline prefetch) never moves the focus the stream follows.
+    func readDetails(_ method: String, of sessionId: String, _ params: [String: Any]) async -> (data: Data, status: Int)? {
+        await rawAction(method, params: params.merging(["id": sessionId]) { _, id in id })
+    }
+
     /// The un-projected steps of one turn (`fetchTurnDetails`); nil when the Mac did not deliver them.
     func fetchTurnSteps(sessionId: String, turnId: String) async -> [TurnStepSnapshot]? {
-        if let reply = await rawAction(
-            "fetchTurnDetails", params: ["id": sessionId, "turnId": turnId],
-            sessionId: sessionId), reply.status == 200, let steps = Self.turnSteps(fromTurnDetailsReply: reply.data) {
+        if let reply = await readDetails("fetchTurnDetails", of: sessionId, ["turnId": turnId]),
+           reply.status == 200, let steps = Self.turnSteps(fromTurnDetailsReply: reply.data) {
             // Only a turn whose steps all settled is final; a running one would freeze half-done offline.
             if steps.allSatisfy(\.isSettled) { ChatCache.saveTurn(steps, sessionId: sessionId, turnId: turnId) }
             return steps

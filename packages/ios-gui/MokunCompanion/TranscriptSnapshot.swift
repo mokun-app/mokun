@@ -32,6 +32,41 @@ struct TranscriptSnapshot {
     }
 }
 
+/// The last transcript and plan the state stream delivered for the chat on screen.
+struct HeldTranscript {
+    let sessionId: String
+    let messages: [ChatMessage]
+    let todos: [CompanionTodo]?
+
+    /// What is held after `state` arrived: its copy when it carries the chat on screen, else `current`.
+    static func after(_ state: CompanionState, shown: String?, current: HeldTranscript?) -> HeldTranscript? {
+        guard let id = state.sessionId, id == shown, let messages = state.messages else { return current }
+        return HeldTranscript(sessionId: id, messages: messages, todos: state.todos)
+    }
+}
+
+/// The copy of a chat's transcript the screen draws. The state stream follows the runtime's phone focus,
+/// not the screen, so it can carry another chat for a while (another device opened one, the runtime
+/// restarted); the chat on screen then keeps the newest copy the stream gave it, and reads the older one
+/// from disk only when the stream never carried it.
+enum TranscriptSource {
+    static func messages(
+        of sessionId: String, live: CompanionState, held: HeldTranscript?, stored: [ChatMessage]
+    ) -> [ChatMessage] {
+        if live.sessionId == sessionId, let messages = live.messages { return messages }
+        if let held, held.sessionId == sessionId { return held.messages }
+        return stored
+    }
+
+    static func todos(
+        of sessionId: String, live: CompanionState, held: HeldTranscript?, stored: [CompanionTodo]
+    ) -> [CompanionTodo] {
+        if live.sessionId == sessionId { return live.todos ?? [] }
+        if let held, held.sessionId == sessionId { return held.todos ?? [] }
+        return stored
+    }
+}
+
 /// One row of the transcript's lazy stack: a stored message, or the answer the running turn is
 /// writing (its rail and its stream).
 enum TranscriptRow: Identifiable {

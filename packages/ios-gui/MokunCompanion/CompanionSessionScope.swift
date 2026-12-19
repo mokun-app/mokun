@@ -158,6 +158,14 @@ extension CompanionAPI {
         let message = (try? JSONDecoder().decode(Reply.self, from: data))?.error?.message ?? ""
         return message.contains("is not open in this runtime")
     }
+
+    /// Whether a not-open refusal for `target` is answered by focusing it and retrying. Only for the chat
+    /// on screen: the state stream follows the focus, so focusing a chat read in the background (the
+    /// offline prefetch) would take the live transcript away from the one being read.
+    nonisolated static func refocusesOnNotOpen(target: String?, shown: String?) -> Bool {
+        guard let target, !target.isEmpty else { return false }
+        return target == shown
+    }
 }
 
 /// Spinner / badge for a chat or project row. Renders the runtime's status
