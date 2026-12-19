@@ -243,7 +243,7 @@ export class KnowledgeVectorCache {
       `SELECT chunk_id FROM project_knowledge_embeddings
        WHERE chunk_id > ? AND +model = ? ORDER BY chunk_id LIMIT ?`
     );
-    for (let after = 0; ; ) {
+    for (let after = 0; ;) {
       const rows = rowsOf<{ chunk_id: number }>(walk, after, model, ID_PAGE);
       for (const row of rows) present.add(row.chunk_id);
       if (rows.length < ID_PAGE) break;

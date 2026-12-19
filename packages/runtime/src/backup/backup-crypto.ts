@@ -58,10 +58,7 @@ const scryptMaxmem = (log2N: number, r: number): number => 256 * 2 ** log2N * r;
 export const MIN_BACKUP_PASSWORD_BYTES = 8;
 
 export type BackupCryptoErrorCode =
-  | "password_required"
-  | "password_too_short"
-  | "wrong_password"
-  | "corrupt";
+  "password_required" | "password_too_short" | "wrong_password" | "corrupt";
 
 export class BackupCryptoError extends Error {
   constructor(

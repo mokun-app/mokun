@@ -12,9 +12,7 @@ import { imageObjectUrl } from "../inspector/ArtifactPreview.js";
 import type { StepImageHost } from "./step-image-host.js";
 
 export type StepImageState =
-  | { status: "loading" }
-  | { status: "ready"; url: string }
-  | { status: "failed" };
+  { status: "loading" } | { status: "ready"; url: string } | { status: "failed" };
 
 export function useStepImage(
   host: StepImageHost,

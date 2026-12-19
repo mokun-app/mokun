@@ -209,7 +209,7 @@ export class IpcServer {
       : createServer(listener);
     server.headersTimeout = COMPANION_HEADERS_TIMEOUT_MS;
     server.requestTimeout = COMPANION_REQUEST_TIMEOUT_MS;
-    this.server = server as ReturnType<typeof createServer>;
+    this.server = server;
     const wss = new WebSocketServer({ server, maxPayload: WS_MAX_PAYLOAD_BYTES });
     this.wss = wss;
 

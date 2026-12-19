@@ -411,8 +411,7 @@ export class WorkshopUI {
 function beep(): void {
   try {
     const legacyAudioContext = Reflect.get(window, "webkitAudioContext") as
-      | typeof AudioContext
-      | undefined;
+      typeof AudioContext | undefined;
     const AudioContextClass = window.AudioContext ?? legacyAudioContext;
     if (!AudioContextClass) return;
     const audio = new AudioContextClass();

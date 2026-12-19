@@ -141,8 +141,7 @@ export async function resolveMcpAppView(input: {
 }
 
 export type McpAppToolCallResult =
-  | { success: true; result: McpAppToolResult }
-  | { success: false; code: string; error: string };
+  { success: true; result: McpAppToolResult } | { success: false; code: string; error: string };
 
 /** Serve a view's `tools/call` — same server, read-only, policy-allowed only. */
 export async function callMcpAppTool(input: {

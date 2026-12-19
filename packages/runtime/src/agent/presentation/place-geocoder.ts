@@ -71,9 +71,7 @@ const DEADLINE_FLOOR_MS = 3_000;
 const DEADLINE_CEILING_MS = 20_000;
 
 export type GeocodeOutcome =
-  | ({ status: "found" } & GeocodePoint)
-  | { status: "not_found" }
-  | { status: "unavailable" };
+  ({ status: "found" } & GeocodePoint) | { status: "not_found" } | { status: "unavailable" };
 
 export type PlaceFetch = (url: string, init: RequestInit) => Promise<Response>;
 

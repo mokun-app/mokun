@@ -166,8 +166,7 @@ export interface AgentOrchestratorConfig {
   getSkillWorkspacePolicy?: () => import("../../skills/skill-workspace-policy.js").SkillWorkspacePolicy;
   /** Settings override for local model reliability tier (`auto` = catalog). */
   getModelReliabilityTierOverride?: () =>
-    | import("../../models/model-runtime-profile.js").ModelReliabilityTierOverride
-    | undefined;
+    import("../../models/model-runtime-profile.js").ModelReliabilityTierOverride | undefined;
   /**
    * Live serving-class facts (URL + registry id). Hosted identity / non-loopback
    * URL win over leftover localhost on the gateway.
@@ -179,8 +178,7 @@ export interface AgentOrchestratorConfig {
    * `hookContext` (UserPromptSubmit `additionalContext`) follows its message.
    */
   takeSteerMessages?: () =>
-    | Promise<ReadonlyArray<string | SteeredUserInput>>
-    | ReadonlyArray<string | SteeredUserInput>;
+    Promise<ReadonlyArray<string | SteeredUserInput>> | ReadonlyArray<string | SteeredUserInput>;
   /**
    * Whether a steered message is waiting, without taking it. A final answer
    * with one waiting continues the run instead of completing it.

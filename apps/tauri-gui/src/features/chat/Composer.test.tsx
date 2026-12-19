@@ -36,11 +36,9 @@ function queueActions(overrides: Partial<ComposerQueueActions> = {}) {
   return {
     remove: vi.fn(async (_id: string | null) => {}),
     edit: vi.fn(async (_id: string | null, _text: string) => true),
-    steer: vi.fn(
-      async (_id: string): Promise<{ success: boolean; reason?: string }> => ({
-        success: true
-      })
-    ),
+    steer: vi.fn(async (_id: string): Promise<{ success: boolean; reason?: string }> => ({
+      success: true
+    })),
     ...overrides
   };
 }

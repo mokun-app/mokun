@@ -21,10 +21,7 @@ export type StrictnessDomain = "guard" | "recovery" | "budget";
 export type EffectiveStrictness = "enforce" | "steer" | "off";
 
 export type HarnessBudgetKind =
-  | "explore_only"
-  | "write_churn"
-  | "failing_batches"
-  | "failing_batches_total";
+  "explore_only" | "write_churn" | "failing_batches" | "failing_batches_total";
 
 export interface ResolveEffectiveStrictnessInput {
   domain: StrictnessDomain;

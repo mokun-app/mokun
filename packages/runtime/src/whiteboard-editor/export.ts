@@ -144,10 +144,7 @@ export class Exporter {
     } else {
       try {
         const parsed: unknown = JSON.parse(text);
-        const raw =
-          parsed && typeof parsed === "object" && "spec" in parsed
-            ? (parsed as { spec: unknown }).spec
-            : parsed;
+        const raw = parsed && typeof parsed === "object" && "spec" in parsed ? parsed.spec : parsed;
         spec = normalizeWhiteboardSpec(raw).spec;
       } catch {
         spec = undefined;

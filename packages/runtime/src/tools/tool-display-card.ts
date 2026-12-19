@@ -8,13 +8,7 @@ export type DisplayOutcomeKey = Extract<StepProseKey, `outcome.${string}`>;
 
 /** `length`: the value is an array and the fact is how many entries it holds. */
 export type DisplayFactFormat =
-  | "text"
-  | "bytes"
-  | "http"
-  | "count"
-  | "list"
-  | "duration_ms"
-  | "length";
+  "text" | "bytes" | "http" | "count" | "list" | "duration_ms" | "length";
 
 /** One labelled fact of a result record; the first of `keys` that holds a value supplies it. */
 export interface DisplayFactSpec {

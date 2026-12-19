@@ -541,7 +541,7 @@ function mergeCustomSlotSecrets(
 
 /** Load the app-wide provider slice, or `{}` when missing/corrupt. */
 export function loadGlobalProviderSettings(configDir: string): Partial<AppSettings> {
-  return pickGlobalProviderSettings(readRawGlobalFile(configDir) as Partial<AppSettings>);
+  return pickGlobalProviderSettings(readRawGlobalFile(configDir));
 }
 
 /**
@@ -588,7 +588,7 @@ function readGlobalProjectSeed(configDir: string): Partial<AppSettings> {
   for (const key of [...GLOBAL_SEEDED_PROJECT_KEYS, ...GLOBAL_PROJECT_DEFAULT_KEYS]) {
     if (Object.prototype.hasOwnProperty.call(raw, key)) picked[key] = raw[key];
   }
-  return picked as Partial<AppSettings>;
+  return picked;
 }
 
 /**
@@ -606,7 +606,7 @@ export function seedProjectFromGlobal(
       next[key] = legacy[key];
     }
   }
-  return next as Partial<AppSettings>;
+  return next;
 }
 
 /**

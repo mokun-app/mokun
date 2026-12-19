@@ -61,14 +61,12 @@ export interface ProjectConsentEntry {
 }
 
 export const PROJECT_CONSENT_ENTRIES: readonly ProjectConsentEntry[] = [
-  ...PROJECT_AGENT_DEFINITION_SEGMENTS.map(
-    (segments): ProjectConsentEntry => ({
-      segments,
-      kind: "dir",
-      toolWrite: "refused",
-      layer: "definitions"
-    })
-  ),
+  ...PROJECT_AGENT_DEFINITION_SEGMENTS.map((segments): ProjectConsentEntry => ({
+    segments,
+    kind: "dir",
+    toolWrite: "refused",
+    layer: "definitions"
+  })),
   ...(["permissions.json", "permissions.local.json", "settings.json"] as const).map(
     (name): ProjectConsentEntry => ({
       segments: [HARNESS_DIR_NAME, name],

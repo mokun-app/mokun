@@ -232,9 +232,7 @@ function blankJsoncExtras(text: string): {
 }
 
 export type JsonKind =
-  | { kind: "strict" }
-  | { kind: "jsonc"; found: string }
-  | { kind: "neither"; error: string };
+  { kind: "strict" } | { kind: "jsonc"; found: string } | { kind: "neither"; error: string };
 
 /**
  * The one three-way answer: strict JSON, JSONC (only comments and trailing

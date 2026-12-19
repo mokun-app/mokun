@@ -33,12 +33,7 @@ function resolvePlaywrightCli(packageRoot: string): string | null {
 }
 
 export type ChromiumInstallFailureKind =
-  | "offline"
-  | "permission"
-  | "disk_full"
-  | "busy"
-  | "unsupported"
-  | "failed";
+  "offline" | "permission" | "disk_full" | "busy" | "unsupported" | "failed";
 
 /**
  * Why `playwright install` failed, from the error codes in its output (Node

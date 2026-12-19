@@ -100,8 +100,7 @@ export async function appendRequestContextBlocks(
     evidenceLedger: EvidenceLedger;
     embedTexts: ContrastiveEmbedFn | undefined;
     searchProjectKnowledge:
-      | ((query: string, maxResults: number) => Promise<ProjectKnowledgeSearchResult[]>)
-      | undefined;
+      ((query: string, maxResults: number) => Promise<ProjectKnowledgeSearchResult[]>) | undefined;
     projectLayerBudget: number;
     offeredToolNames: ReadonlySet<string> | undefined;
     timer: BootstrapTimer;

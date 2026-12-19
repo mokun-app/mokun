@@ -17,13 +17,7 @@ import type {
 } from "./project-knowledge-types.js";
 
 export type FolderIndexStage =
-  | "idle"
-  | "scanning"
-  | "extracting"
-  | "embedding"
-  | "ready"
-  | "paused"
-  | "error";
+  "idle" | "scanning" | "extracting" | "embedding" | "ready" | "paused" | "error";
 
 export interface FolderIndexStageCount {
   done: number;

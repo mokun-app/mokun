@@ -83,7 +83,7 @@ describe("Vixie day matching", () => {
   const days = (source: string, from: string, count: number): string[] => {
     const e = expr(source);
     const out: string[] = [];
-    for (let after = Date.parse(from); out.length < count; ) {
+    for (let after = Date.parse(from); out.length < count;) {
       const next = cronNext(e, after, "UTC");
       if (next === null) break;
       out.push(new Date(next).toISOString().slice(0, 10));

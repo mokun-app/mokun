@@ -139,13 +139,7 @@ export function projectArtifactsError(result: unknown): string {
 }
 
 export type LibraryCategory =
-  | "documents"
-  | "presentations"
-  | "spreadsheets"
-  | "dashboards"
-  | "images"
-  | "webPages"
-  | "other";
+  "documents" | "presentations" | "spreadsheets" | "dashboards" | "images" | "webPages" | "other";
 
 /** Chip order and labels (the Mac uses the same). "other" shows only under All. */
 export const LIBRARY_CATEGORIES: ReadonlyArray<{

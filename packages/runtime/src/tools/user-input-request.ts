@@ -66,8 +66,7 @@ export interface NormalizedUserInputStep {
 }
 
 export type NormalizeUserInputResult =
-  | { ok: true; steps: NormalizedUserInputStep[] }
-  | { ok: false; reason: string };
+  { ok: true; steps: NormalizedUserInputStep[] } | { ok: false; reason: string };
 
 function normalizeOptions(rawOptions: unknown): NormalizedUserInputOption[] {
   if (!Array.isArray(rawOptions)) return [];

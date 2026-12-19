@@ -57,16 +57,14 @@ export function AgentHomePicker(props: {
   const chosen = value === null ? null : (projects.find((project) => project.id === value) ?? null);
   const label = uiText("agents.editor.project");
   const entries: MenuEntry[] = [
-    ...projects.map(
-      (project): MenuEntry => ({
-        kind: "item",
-        id: project.id,
-        label: project.name,
-        icon: project.icon ?? "folder",
-        tile: { checked: project.id === value },
-        onSelect: () => props.onChange(project.id)
-      })
-    ),
+    ...projects.map((project): MenuEntry => ({
+      kind: "item",
+      id: project.id,
+      label: project.name,
+      icon: project.icon ?? "folder",
+      tile: { checked: project.id === value },
+      onSelect: () => props.onChange(project.id)
+    })),
     ...(projects.length > 0 ? [{ kind: "separator", id: "none-separator" } as const] : []),
     {
       kind: "item",

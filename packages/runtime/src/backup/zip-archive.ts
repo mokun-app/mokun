@@ -360,7 +360,7 @@ export function extractZip(archivePath: string, targetDir: string, limits: ZipLi
   const fd = openSync(archivePath, "r");
   try {
     const chunk = Buffer.alloc(READ_CHUNK_BYTES);
-    for (let n = readSync(fd, chunk, 0, chunk.length, null); n > 0 && !state.failure; ) {
+    for (let n = readSync(fd, chunk, 0, chunk.length, null); n > 0 && !state.failure;) {
       unzip.push(new Uint8Array(chunk.subarray(0, n)), false);
       n = readSync(fd, chunk, 0, chunk.length, null);
     }
@@ -404,7 +404,7 @@ function addFile(zip: Zip, root: string, rel: string, name: string): void {
   const fd = openSync(absolute, "r");
   try {
     const chunk = Buffer.alloc(READ_CHUNK_BYTES);
-    for (let n = readSync(fd, chunk, 0, chunk.length, null); n > 0; ) {
+    for (let n = readSync(fd, chunk, 0, chunk.length, null); n > 0;) {
       entry.push(new Uint8Array(chunk.subarray(0, n)), false);
       n = readSync(fd, chunk, 0, chunk.length, null);
     }

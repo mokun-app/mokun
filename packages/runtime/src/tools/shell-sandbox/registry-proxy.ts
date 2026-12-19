@@ -225,7 +225,7 @@ export function createRegistryProxy(): http.Server {
         method: req.method,
         path: `${target.pathname}${target.search}`,
         headers,
-        lookup: (granted ? grantedLookup : registryLookup) as net.LookupFunction
+        lookup: granted ? grantedLookup : registryLookup
       },
       (upstreamRes) => {
         res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers);
@@ -255,7 +255,7 @@ export function createRegistryProxy(): http.Server {
       return;
     }
     const upstream = net.connect(
-      { port, host, lookup: (granted ? grantedLookup : registryLookup) as net.LookupFunction },
+      { port, host, lookup: granted ? grantedLookup : registryLookup },
       () => {
         client.write("HTTP/1.1 200 Connection Established\r\n\r\n");
         if (head.length > 0) upstream.write(head);

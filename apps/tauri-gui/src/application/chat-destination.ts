@@ -24,8 +24,7 @@ export type ChatDestinationPage = "projectHome" | "library" | "agents" | "archiv
 
 /** What opens the Agents page straight into the editor: a new agent filled from a chat, or an existing one. */
 export type AgentsRequest = { key: number } & (
-  | { kind: "new"; prefill: AgentPrefill }
-  | { kind: "edit"; name: string; showCheck?: boolean }
+  { kind: "new"; prefill: AgentPrefill } | { kind: "edit"; name: string; showCheck?: boolean }
 );
 
 export type ChatDestination =

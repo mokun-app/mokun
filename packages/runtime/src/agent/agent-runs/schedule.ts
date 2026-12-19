@@ -36,8 +36,7 @@ export interface ScheduleTrigger {
 }
 
 export type ScheduleParseResult =
-  | { ok: true; trigger: ScheduleTrigger }
-  | { ok: false; diagnostic: string };
+  { ok: true; trigger: ScheduleTrigger } | { ok: false; diagnostic: string };
 
 export interface MissedOccurrence {
   /** The single occurrence to run now. */

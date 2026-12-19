@@ -60,11 +60,7 @@ export interface SpeechUnknownFrame {
 }
 
 export type SpeechFrame =
-  | SpeechAudioFrame
-  | SpeechChunkFrame
-  | SpeechInterruptFrame
-  | SpeechEndFrame
-  | SpeechUnknownFrame;
+  SpeechAudioFrame | SpeechChunkFrame | SpeechInterruptFrame | SpeechEndFrame | SpeechUnknownFrame;
 
 /**
  * A header or payload longer than this is a broken stream, not a big frame.

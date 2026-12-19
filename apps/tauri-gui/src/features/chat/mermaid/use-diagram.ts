@@ -9,9 +9,7 @@ import type { ThemeMode } from "../../../ui/theme/tokens.js";
 import { cachedDiagram, renderDiagram, type RenderedDiagram } from "./diagram-renderer.js";
 
 export type DiagramState =
-  | { status: "pending" }
-  | { status: "failed" }
-  | { status: "ready"; diagram: RenderedDiagram };
+  { status: "pending" } | { status: "failed" } | { status: "ready"; diagram: RenderedDiagram };
 
 interface Settled {
   code: string;

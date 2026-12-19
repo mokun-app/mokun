@@ -108,12 +108,12 @@ export async function captureArtifactStills(
           await page.evaluate(`(${STEP_SCRIPT})(${dt})`);
           await page.evaluate(frameAdvanceScript(clockMs, dt));
         }
-        const shot = (await cdp.send("Page.captureScreenshot", {
+        const shot = await cdp.send("Page.captureScreenshot", {
           format: "png",
           ...(scale < 1
             ? { clip: { x: 0, y: 0, width: options.width, height: options.height, scale } }
             : { optimizeForSpeed: true })
-        })) as { data: string };
+        });
         const still: FilmStill = { at: targetMs / 1000, png: Buffer.from(shot.data, "base64") };
         if (options.probeScript) still.probe = await page.evaluate(options.probeScript);
         stills.push(still);

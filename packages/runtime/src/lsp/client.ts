@@ -174,10 +174,13 @@ export function hoverContentsToText(contents: unknown): string {
  * edits would leave the project half-renamed — so it refuses the whole result.
  */
 export function workspaceEditToRenameResult(result: unknown): LspRenameResult {
-  const edit = (result ?? null) as {
-    changes?: Record<string, unknown[]>;
-    documentChanges?: unknown[];
-  } | null;
+  const edit = result as
+    | {
+        changes?: Record<string, unknown[]>;
+        documentChanges?: unknown[];
+      }
+    | null
+    | undefined;
   if (Array.isArray(edit?.documentChanges)) {
     const edits: LspTextEdit[] = [];
     for (const change of edit.documentChanges) {

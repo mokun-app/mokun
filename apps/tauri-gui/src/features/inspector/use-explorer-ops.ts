@@ -26,8 +26,7 @@ export type FileOperation = (
 ) => Promise<ExplorerOpOutcome>;
 
 export type InlineEdit =
-  | { kind: "createFile" | "createFolder"; dir: string }
-  | { kind: "rename"; entry: TreeEntry };
+  { kind: "createFile" | "createFolder"; dir: string } | { kind: "rename"; entry: TreeEntry };
 
 export interface UndoOffer {
   message: string;

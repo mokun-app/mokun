@@ -120,7 +120,7 @@ function movableKeys(stacks: ReadonlyArray<readonly SlidePart[]>, keys: string[]
   const movable = new Set(
     [...slidesOf].flatMap(([key, count]) => (count >= 2 && count * 2 > keys.length ? [key] : []))
   );
-  for (let changed = true; changed; ) {
+  for (let changed = true; changed;) {
     changed = false;
     stacks.forEach((parts, slide) => {
       parts.forEach((part, index) => {

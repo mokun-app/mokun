@@ -17,15 +17,7 @@ export interface Rect {
 }
 
 export type SketchKind =
-  | "block"
-  | "bar"
-  | "circle"
-  | "ellipse"
-  | "image"
-  | "button"
-  | "chart"
-  | "cube"
-  | "phone";
+  "block" | "bar" | "circle" | "ellipse" | "image" | "button" | "chart" | "cube" | "phone";
 
 export interface Outline {
   /** Open polylines, drawn in order; a closed shape repeats its first point. */

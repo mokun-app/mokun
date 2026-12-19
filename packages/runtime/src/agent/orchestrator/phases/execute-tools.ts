@@ -178,8 +178,7 @@ function settleRejectedBatch(
 }
 
 type GuardedBatch =
-  | { outcome: TurnOutcome }
-  | { outcome: null; guardAndRun: ToolGuardAndExecuteResult };
+  { outcome: TurnOutcome } | { outcome: null; guardAndRun: ToolGuardAndExecuteResult };
 
 type GuardAndExecuteStepHost = ToolGuardAndExecuteHost &
   RejectedBatchHost &

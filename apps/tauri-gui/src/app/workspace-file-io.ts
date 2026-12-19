@@ -27,8 +27,7 @@ export type WorkspaceBinaryReadOutcome =
   | { ok: false; error: string; sizeBytes?: number };
 
 export type WorkspaceWriteOutcome =
-  | { ok: true; modifiedAtMs?: number }
-  | { ok: false; conflict?: boolean; error?: string };
+  { ok: true; modifiedAtMs?: number } | { ok: false; conflict?: boolean; error?: string };
 
 export interface WorkspaceSearchHit {
   path: string;

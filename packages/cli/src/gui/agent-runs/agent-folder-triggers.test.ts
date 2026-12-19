@@ -80,9 +80,10 @@ function runtime(
   const feed = new FakeFeed();
   const run =
     startRun ??
-    vi.fn(
-      async (_request: unknown): Promise<AgentRunStart> => ({ status: "started", sessionId: "s1" })
-    );
+    vi.fn(async (_request: unknown): Promise<AgentRunStart> => ({
+      status: "started",
+      sessionId: "s1"
+    }));
   let diagnostics: AgentTriggerDiagnosticWire[] = [];
   let active = true;
   let paused = false;
@@ -325,13 +326,11 @@ describe("AgentFolderTriggers", () => {
 
     // The runtime restarts; the files wait in the ledger.
     t.triggers.stop();
-    const busy = vi.fn(
-      async (_request: unknown): Promise<AgentRunStart> => ({
-        status: "deferred",
-        reason: "agent_busy",
-        blockedBy: "s0"
-      })
-    );
+    const busy = vi.fn(async (_request: unknown): Promise<AgentRunStart> => ({
+      status: "deferred",
+      reason: "agent_busy",
+      blockedBy: "s0"
+    }));
     const restarted = runtime(t.agent, t.root, busy);
     restarted.triggers.sync();
     await settle();
@@ -489,9 +488,10 @@ describe("folder trigger allow-list", () => {
       triggers: [{ kind: "folder", path: inbox }]
     } as unknown as AgentCatalogEntry;
     const feed = new FakeFeed();
-    const startRun = vi.fn(
-      async (_r: unknown): Promise<AgentRunStart> => ({ status: "started", sessionId: "s" })
-    );
+    const startRun = vi.fn(async (_r: unknown): Promise<AgentRunStart> => ({
+      status: "started",
+      sessionId: "s"
+    }));
     let diagnostics: AgentTriggerDiagnosticWire[] = [];
     const triggers = new AgentFolderTriggers({
       agents: () => [{ project: { projectId: "a", root: home }, entry }],

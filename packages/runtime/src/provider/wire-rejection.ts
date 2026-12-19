@@ -74,7 +74,7 @@ type RejectionBody = {
 function parseRejectionBody(body: string): RejectionBody | undefined {
   try {
     const parsed: unknown = JSON.parse(body);
-    return typeof parsed === "object" && parsed !== null ? (parsed as RejectionBody) : undefined;
+    return typeof parsed === "object" && parsed !== null ? parsed : undefined;
   } catch (error) {
     // not JSON — callers fall back to text patterns
     noteSuppressedError("wire-rejection.parseRejectionBody", error, "probe");

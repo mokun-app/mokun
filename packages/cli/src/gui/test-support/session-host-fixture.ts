@@ -40,9 +40,7 @@ export function userText(request: ChatCompletionRequest): string {
 
 /** What the scripted provider answers for one request (`null` = plain text reply). */
 export type ScriptedReply =
-  | { content: string }
-  | { toolCall: { name: string; args: unknown } }
-  | { fail: string };
+  { content: string } | { toolCall: { name: string; args: unknown } } | { fail: string };
 
 /**
  * A provider whose streamed replies are held until the test releases them,

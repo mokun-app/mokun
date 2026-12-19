@@ -66,9 +66,7 @@ export interface KnowledgeIndexStatus {
 }
 
 export type KnowledgeIndexRowState =
-  | { kind: "ready" }
-  | { kind: "notIndexedYet" }
-  | { kind: "issues"; count: number };
+  { kind: "ready" } | { kind: "notIndexedYet" } | { kind: "issues"; count: number };
 
 export interface KnowledgeIndexErrorRow {
   /** Absolute path (opens in the file manager). */

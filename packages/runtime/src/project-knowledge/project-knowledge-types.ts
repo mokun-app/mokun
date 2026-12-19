@@ -189,12 +189,7 @@ export interface ProjectKnowledgeSearchResult {
 
 /** Index families whose disk bytes `measureKnowledgeFootprint` reports (one per table plus its indexes). */
 export type KnowledgeFootprintFamily =
-  | "embeddings"
-  | "chunks"
-  | "wordFts"
-  | "trigram"
-  | "files"
-  | "other";
+  "embeddings" | "chunks" | "wordFts" | "trigram" | "files" | "other";
 
 export type KnowledgeFamilyBytes = Record<KnowledgeFootprintFamily, number>;
 

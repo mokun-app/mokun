@@ -149,8 +149,7 @@ function shouldBlockGuard(guardId: string, ctx: SubAgentGuardContext): boolean {
 
 /** A block names the guard that refused (absent only for the fail-closed missing-facts refusal). */
 export type SubAgentGuardResult =
-  | { blocked: true; message: string; guardId?: string }
-  | { blocked: false };
+  { blocked: true; message: string; guardId?: string } | { blocked: false };
 
 function refuse(guardId: string, refusal: PolicyRefusal): SubAgentGuardResult {
   return { blocked: true, message: renderBlockedRefusal(refusal), guardId };

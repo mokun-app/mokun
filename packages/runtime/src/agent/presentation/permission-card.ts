@@ -220,27 +220,23 @@ export function renderPermissionCard(
     ...(sentence ? { sentence } : {}),
     ...(card.fields
       ? {
-          fields: card.fields.map(
-            (field): PermissionField => ({
-              label: text(field.label),
-              value: text(field.value),
-              ...(field.hint ? { hint: text(field.hint) } : {}),
-              ...(field.block ? { block: true as const } : {}),
-              depth: field.depth
-            })
-          )
+          fields: card.fields.map((field): PermissionField => ({
+            label: text(field.label),
+            value: text(field.value),
+            ...(field.hint ? { hint: text(field.hint) } : {}),
+            ...(field.block ? { block: true as const } : {}),
+            depth: field.depth
+          }))
         }
       : {}),
     alwaysLabel: text(card.alwaysLabel),
-    alwaysOptions: card.alwaysOptions.map(
-      (option): PermissionAlwaysOption => ({
-        id: option.kind,
-        kind: option.kind,
-        label: text(option.label),
-        help: text(option.help),
-        value: option.value,
-        ...(option.values ? { values: option.values } : {})
-      })
-    )
+    alwaysOptions: card.alwaysOptions.map((option): PermissionAlwaysOption => ({
+      id: option.kind,
+      kind: option.kind,
+      label: text(option.label),
+      help: text(option.help),
+      value: option.value,
+      ...(option.values ? { values: option.values } : {})
+    }))
   };
 }

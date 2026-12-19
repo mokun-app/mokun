@@ -288,16 +288,13 @@ describe("session messages", () => {
           isError: true
         },
         { id: "m_sys", order: 3, createdAt: 3, role: "system", text: "Request failed (HTTP 503)." },
-        ...Array.from(
-          { length: 6 },
-          (_, i): StoreMessage => ({
-            id: `m_a${i}`,
-            order: 4 + i,
-            createdAt: 4 + i,
-            role: "assistant",
-            text: `progress note ${i}`
-          })
-        )
+        ...Array.from({ length: 6 }, (_, i): StoreMessage => ({
+          id: `m_a${i}`,
+          order: 4 + i,
+          createdAt: 4 + i,
+          role: "assistant",
+          text: `progress note ${i}`
+        }))
       ]
     });
     const read = JSON.parse(

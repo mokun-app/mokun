@@ -19,10 +19,7 @@ import type { ChatStore } from "../application/chat-store.js";
 import { DESIGN_FRAME_READY_TIMEOUT_MS } from "../domain/design-frame-url.js";
 
 export type DesignPaintMoment =
-  | "draft_painted"
-  | "refine_painted"
-  | "edit_painted"
-  | "history_painted";
+  "draft_painted" | "refine_painted" | "edit_painted" | "history_painted";
 
 /** The params of `reportDesignTiming`. */
 export interface DesignMomentReport {

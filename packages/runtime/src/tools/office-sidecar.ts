@@ -307,7 +307,7 @@ export function describeAppliedPatches(
 
 /** The patch's fields over the previous item's; a non-object item replaces. */
 export function overlayIndexedItem<T>(previous: T, item: T): T {
-  return isRecord(previous) && isRecord(item) ? ({ ...previous, ...item } as T) : item;
+  return isRecord(previous) && isRecord(item) ? { ...previous, ...item } : item;
 }
 
 /**

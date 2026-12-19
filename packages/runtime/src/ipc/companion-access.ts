@@ -44,9 +44,7 @@ export interface CompanionAccess {
 
 /** Who sent a request, as the IPC server resolved it. */
 export type IpcClientIdentity =
-  | { kind: "device"; id: string; name: string }
-  | { kind: "admin" }
-  | { kind: "shared" };
+  { kind: "device"; id: string; name: string } | { kind: "admin" } | { kind: "shared" };
 
 export const COMPANION_PAIR_PATH = "/pair";
 export const COMPANION_PAIRING_PATH = "/api/companion/pairing";

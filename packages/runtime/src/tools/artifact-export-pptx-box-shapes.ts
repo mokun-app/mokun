@@ -38,9 +38,7 @@ const NEAR_PX = 0.5;
 const INVISIBLE_ALPHA = 0.004;
 
 export type BoxGeometry =
-  | { kind: "rect" }
-  | { kind: "ellipse" }
-  | { kind: "roundRect"; adj: number };
+  { kind: "rect" } | { kind: "ellipse" } | { kind: "roundRect"; adj: number };
 
 /** A native shape in slide pixels: its path, and the paints in PowerPoint's terms (transparency in percent). */
 export interface BoxShape {

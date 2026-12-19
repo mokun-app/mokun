@@ -13,8 +13,7 @@ export type ReadBinaryOutcome =
   | { ok: false; error: string; sizeBytes?: number };
 
 export type WriteFileOutcome =
-  | { ok: true; modifiedAtMs?: number }
-  | { ok: false; conflict?: boolean; error?: string };
+  { ok: true; modifiedAtMs?: number } | { ok: false; conflict?: boolean; error?: string };
 
 export interface EditorFileIO {
   readFile: (path: string, options?: { maxBytes?: number }) => Promise<ReadFileOutcome>;

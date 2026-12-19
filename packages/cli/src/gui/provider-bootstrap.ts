@@ -244,7 +244,7 @@ function pickSwitches(settings: Partial<AppSettings>): Partial<AppSettings> {
   for (const key of GLOBAL_PROJECT_DEFAULT_KEYS) {
     if (source[key] !== undefined) picked[key] = source[key];
   }
-  return picked as Partial<AppSettings>;
+  return picked;
 }
 
 /** The switches the project at `root` stores itself: those it overrides, the rest follow the app. */
@@ -263,7 +263,7 @@ export function pickProjectScopedSettings(settings: Partial<AppSettings>): Parti
   for (const key of PROJECT_SCOPED_SETTING_KEYS) {
     if (source[key] !== undefined) picked[key] = source[key];
   }
-  return picked as Partial<AppSettings>;
+  return picked;
 }
 
 /** The project-scoped keys of `next` that differ from what the project at `root` has now. */
@@ -276,7 +276,7 @@ export function changedProjectScopedSettings(
   const picked = pickProjectScopedSettings(next) as Record<string, unknown>;
   return Object.fromEntries(
     Object.entries(picked).filter(([key, value]) => !isDeepStrictEqual(value, current[key]))
-  ) as Partial<AppSettings>;
+  );
 }
 
 /** Save the project-scoped keys of `patch` into the own settings file of the project folder `project`. */

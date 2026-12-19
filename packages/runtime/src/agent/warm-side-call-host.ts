@@ -16,8 +16,7 @@ import { runWarmSideCall, type WarmSideCallOutcome } from "./warm-side-call.js";
 export type WarmSideCallRefusal = "turn_running" | "endpoint_busy";
 
 export type ControllerWarmSideCallOutcome =
-  | WarmSideCallOutcome
-  | { ok: false; reason: WarmSideCallRefusal };
+  WarmSideCallOutcome | { ok: false; reason: WarmSideCallRefusal };
 
 export function warmSideCallRefusal(
   deps: Pick<AgentControllerDeps, "getProviderBaseUrl">,

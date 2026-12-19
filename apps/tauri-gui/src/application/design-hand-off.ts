@@ -70,8 +70,7 @@ export function handOffPreselection(
  * first page (`openRef`, a ref every chat of the project resolves), or the refusal.
  */
 export type HandOffOutcome =
-  | { success: true; path: string; openRef?: string }
-  | { success: false; error: string };
+  { success: true; path: string; openRef?: string } | { success: false; error: string };
 
 export function readHandOffOutcome(result: unknown, fallback: string): HandOffOutcome {
   if (isRecord(result) && result.success === true && typeof result.path === "string") {

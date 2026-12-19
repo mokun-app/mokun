@@ -4,15 +4,11 @@ import { finite, messageRecord, record } from "./protocol-values.js";
 
 /** A host's request to move a deck page's stage; `index` is zero-based. */
 export type DesignPreviewDeckCommand =
-  | { command: "next" }
-  | { command: "prev" }
-  | { command: "goto"; index: number };
+  { command: "next" } | { command: "prev" } | { command: "goto"; index: number };
 
 /** A motion page's seek, play or pause; `time` is seconds, clamped to the film. */
 export type DesignPreviewMotionCommand =
-  | { command: "seek"; time: number }
-  | { command: "play" }
-  | { command: "pause" };
+  { command: "seek"; time: number } | { command: "play" } | { command: "pause" };
 
 /** A `scene:<id>` label of a motion page's timeline, `at` in seconds. */
 export interface DesignPreviewMotionScene {

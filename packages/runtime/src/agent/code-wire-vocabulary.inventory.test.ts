@@ -460,11 +460,9 @@ describe("code wire vocabulary inventory", () => {
     const registryDescription = registryTool?.function.description;
     const wireDescription = wireTool?.function.description;
     const registryParameters = registryTool?.function.parameters as
-      | { properties?: Record<string, { type?: string; description?: string }> }
-      | undefined;
+      { properties?: Record<string, { type?: string; description?: string }> } | undefined;
     const wireParameters = wireTool?.function.parameters as
-      | { properties?: Record<string, { type?: string; description?: string }> }
-      | undefined;
+      { properties?: Record<string, { type?: string; description?: string }> } | undefined;
     const registryPatchDescription = registryParameters?.properties?.patch?.description;
 
     expect(registryDescription).toMatch(/all batches are atomic/i);

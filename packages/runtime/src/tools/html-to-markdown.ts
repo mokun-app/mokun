@@ -18,10 +18,21 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 // The parser, article finder and writer load on the first conversion; a start without one never pays for them.
 const requireOwn = createRequire(import.meta.url);
 const linkedom = loadOnce(() => requireOwn("linkedom") as typeof Linkedom);
+// Readability and Turndown read any DOM-shaped node; their types name the DOM lib this package
+// compiles without, so they are typed here for the `Dom` / `DomElement` they are handed.
 const readability = loadOnce(
-  () => requireOwn("@mozilla/readability") as { Readability: typeof ReadabilityClass }
+  () =>
+    requireOwn("@mozilla/readability") as {
+      Readability: new (
+        document: Dom,
+        options?: ConstructorParameters<typeof ReadabilityClass>[1]
+      ) => ReadabilityClass;
+    }
 );
-const turndown = loadOnce(() => requireOwn("turndown") as typeof TurndownService);
+type DomTurndown = Omit<TurndownService, "turndown"> & { turndown(node: DomElement): string };
+const turndown = loadOnce(
+  () => requireOwn("turndown") as new (options?: TurndownService.Options) => DomTurndown
+);
 
 /** Elements that are never content, whatever the page. */
 const NOISE_SELECTOR = "script, style, noscript, iframe, svg, canvas, template, head, dialog";
@@ -194,7 +205,7 @@ function removeChrome(root: DomElement): void {
 /** The article Readability finds, or null when it is missing or too small a part of the page. */
 function readArticle(document: Dom, pageLength: number): DomElement | null {
   try {
-    const parsed = new (readability().Readability)(document.cloneNode(true) as never, {
+    const parsed = new (readability().Readability)(document.cloneNode(true), {
       keepClasses: true,
       maxElemsToParse: ARTICLE_MAX_ELEMENTS
     }).parse();
@@ -238,7 +249,7 @@ function isFirstRow(row: DomElement): boolean {
   return row.closest("table")?.querySelector("tr") === row;
 }
 
-function addTableRules(service: TurndownService): void {
+function addTableRules(service: DomTurndown): void {
   service.addRule("tableCell", {
     filter: ["th", "td"],
     replacement: (content) => `${tableCellText(content)} | `
@@ -262,7 +273,7 @@ function addTableRules(service: TurndownService): void {
   });
 }
 
-function addContentRules(service: TurndownService, baseUrl: string | undefined): void {
+function addContentRules(service: DomTurndown, baseUrl: string | undefined): void {
   service.addRule("fencedCode", {
     filter: "pre",
     replacement: (_content, node) => {
@@ -319,7 +330,7 @@ function addContentRules(service: TurndownService, baseUrl: string | undefined):
   });
 }
 
-function createService(baseUrl: string | undefined): TurndownService {
+function createService(baseUrl: string | undefined): DomTurndown {
   const service = new (turndown())({
     headingStyle: "atx",
     codeBlockStyle: "fenced",
@@ -347,7 +358,7 @@ function convert(html: string, options: HtmlToMarkdownOptions): string {
   removeAll(page, NOISE_SELECTOR);
   const content = (options.article ? readArticle(document, textLength(page)) : null) ?? page;
   removeChrome(content);
-  return tidy(createService(options.baseUrl).turndown(content as never));
+  return tidy(createService(options.baseUrl).turndown(content));
 }
 
 /**

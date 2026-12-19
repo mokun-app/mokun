@@ -10,13 +10,7 @@ import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../i18n/ui-text.js";
 
 export type CustomizePaneId =
-  | "memory"
-  | "index"
-  | "subAgents"
-  | "mcp"
-  | "skills"
-  | "security"
-  | "docsync";
+  "memory" | "index" | "subAgents" | "mcp" | "skills" | "security" | "docsync";
 
 export type ShellModal = { kind: "settings" };
 

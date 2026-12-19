@@ -25,9 +25,8 @@ function status(accepted: boolean): SpeechResult<SpeechStatus> {
 }
 
 function apiOf(accepted: boolean, acceptOk = true) {
-  const acceptTerms = vi.fn(
-    async (): Promise<SpeechResult<null>> =>
-      acceptOk ? { ok: true, value: null } : { ok: false, message: "no" }
+  const acceptTerms = vi.fn(async (): Promise<SpeechResult<null>> =>
+    acceptOk ? { ok: true, value: null } : { ok: false, message: "no" }
   );
   const statusCall = vi.fn(async () => status(accepted));
   return {

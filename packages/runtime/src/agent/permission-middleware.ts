@@ -340,8 +340,7 @@ async function askUserBeforeRun(input: {
   onDecision: PermissionDecisionSink | undefined;
   onSuspension: ((event: { toolCall: ProviderToolCall; suspended: boolean }) => void) | undefined;
   onRememberPath:
-    | ((event: { pathPrefix: string; tool: string; access: "read" | "write" }) => void)
-    | undefined;
+    ((event: { pathPrefix: string; tool: string; access: "read" | "write" }) => void) | undefined;
   onRememberRule: ((event: { rule: string; tool: string }) => void) | undefined;
 }): Promise<{ rejection?: string; widened?: boolean }> {
   const { a, deps, controller, plan, onDecision, onSuspension, onRememberPath, onRememberRule } =

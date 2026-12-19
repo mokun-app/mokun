@@ -123,7 +123,7 @@ function scanInstalledDirectDeps(
   for (const section of sections) {
     const deps = pkg[section];
     if (!deps || typeof deps !== "object") continue;
-    for (const name of Object.keys(deps as Record<string, unknown>)) {
+    for (const name of Object.keys(deps)) {
       names.add(name);
     }
   }
@@ -137,11 +137,7 @@ function scanInstalledDirectDeps(
     if (dep.status !== "ok") continue;
     const depScripts = dep.pkg.scripts;
     if (depScripts && typeof depScripts === "object") {
-      scanLifecycleScripts(
-        depScripts as Record<string, unknown>,
-        `node_modules/${name}/package.json`,
-        findings
-      );
+      scanLifecycleScripts(depScripts, `node_modules/${name}/package.json`, findings);
     }
   }
 }

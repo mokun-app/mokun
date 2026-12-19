@@ -99,7 +99,7 @@ export class LocalEmbeddingProvider implements EmbeddingProvider {
     const lane = resolveEmbedLane(kind, options?.lane);
     const vectors: number[][] = [];
 
-    for (let i = 0; i < texts.length; ) {
+    for (let i = 0; i < texts.length;) {
       const { rows, consumed } = await this.scheduler.run(lane, async () => {
         // Inside the slot no batch is in flight, so a device move is safe here.
         await this.followDevicePreference();

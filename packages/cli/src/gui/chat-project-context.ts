@@ -446,13 +446,11 @@ export function chatProjectSources(workspaceRoot: string, configDir?: string) {
         };
       })
       .filter((source): source is ProjectKnowledgeSource => source !== null),
-    ...readOnlyPaths.map(
-      (entry): ProjectKnowledgeSource => ({
-        path: entry.path,
-        label: entry.label?.trim() || path.basename(entry.path),
-        kind: "read-only"
-      })
-    )
+    ...readOnlyPaths.map((entry): ProjectKnowledgeSource => ({
+      path: entry.path,
+      label: entry.label?.trim() || path.basename(entry.path),
+      kind: "read-only"
+    }))
   ];
   return {
     manifest,

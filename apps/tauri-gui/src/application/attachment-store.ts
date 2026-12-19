@@ -346,8 +346,7 @@ function readSummary(
 }
 
 export type AttachResultView =
-  | { ok: true; summary: AttachmentSummaryView }
-  | { ok: false; reason: string; code?: string };
+  { ok: true; summary: AttachmentSummaryView } | { ok: false; reason: string; code?: string };
 
 /**
  * Decode the unified `attach` result. The id comes from `attachment.id`

@@ -78,8 +78,7 @@ export type { DesignEditMode } from "./design-edit-flush.js";
 
 /** What the page types into: one string, or the runs of an element with inline children. */
 export type DesignTextEditing =
-  | { selector: string; text: string }
-  | { selector: string; runs: string[] };
+  { selector: string; text: string } | { selector: string; runs: string[] };
 
 /** The picked text the page lets the user type into, with the draft it shows; null when Edit has none. */
 export function designTextEditing(

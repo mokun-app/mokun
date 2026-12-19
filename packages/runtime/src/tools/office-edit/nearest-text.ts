@@ -19,8 +19,7 @@ export interface TextPart {
 }
 
 export type NearestText =
-  | { kind: "text"; text: string; label: string }
-  | { kind: "spans"; from: string; to: string };
+  { kind: "text"; text: string; label: string } | { kind: "spans"; from: string; to: string };
 
 /**
  * Bigram Dice coefficient from which a window of text counts as the one the

@@ -9,15 +9,7 @@
 import { artifactKindOf } from "./artifact-kind.js";
 
 export type CanvasRenderer =
-  | "html"
-  | "markdown"
-  | "image"
-  | "pdf"
-  | "office"
-  | "table"
-  | "audio"
-  | "video"
-  | "source";
+  "html" | "markdown" | "image" | "pdf" | "office" | "table" | "audio" | "video" | "source";
 
 /** Renderers chosen by extension; other text / code files read as `source`. */
 export const CANVAS_RENDERER_EXTENSIONS: Readonly<

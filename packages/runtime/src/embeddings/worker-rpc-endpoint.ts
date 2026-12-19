@@ -46,7 +46,7 @@ export class WorkerEndpoint {
     onNotify?: (method: string, args: unknown) => void
   ): void {
     // The peer builds its requests from the same `Calls` map, so each handler gets the args it declares.
-    this.handlers = handlers as Readonly<Record<string, CallHandler>>;
+    this.handlers = handlers;
     if (onNotify) this.onNotify = onNotify;
   }
 

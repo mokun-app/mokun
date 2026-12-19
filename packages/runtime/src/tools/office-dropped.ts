@@ -8,15 +8,7 @@
  */
 
 export type OfficeDroppedKind =
-  | "block"
-  | "sheet"
-  | "slide"
-  | "table"
-  | "row"
-  | "column"
-  | "bullet"
-  | "textbox"
-  | "chart";
+  "block" | "sheet" | "slide" | "table" | "row" | "column" | "bullet" | "textbox" | "chart";
 
 export interface OfficeDroppedItem {
   index: number;

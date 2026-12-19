@@ -419,9 +419,7 @@ export function normalizeTable(
   }
   const tableTheme = coerceObject(table.theme) as OfficeTableTheme | null;
   const theme =
-    inheritedTheme || tableTheme
-      ? ({ ...(inheritedTheme ?? {}), ...(tableTheme ?? {}) } as OfficeTableTheme)
-      : undefined;
+    inheritedTheme || tableTheme ? { ...(inheritedTheme ?? {}), ...(tableTheme ?? {}) } : undefined;
   return {
     columns,
     rows,

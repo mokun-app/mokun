@@ -178,13 +178,11 @@ export interface OrchestratorHost {
   readonly resolveCapabilityCall: import("../types.js").AgentOrchestratorConfig["resolveCapabilityCall"];
   readonly maxTurns: number;
   readonly getTodos:
-    | (() => Array<{ status: string; content: string; obligationEpochId?: string }>)
-    | undefined;
+    (() => Array<{ status: string; content: string; obligationEpochId?: string }>) | undefined;
   readonly getActiveTodoObligationEpochId: (() => string | null) | undefined;
   readonly getMaxPromptTokens: (() => number | undefined) | undefined;
   readonly getServedContextTokens:
-    | ((role?: ModelRole, modelId?: string) => number | undefined)
-    | undefined;
+    ((role?: ModelRole, modelId?: string) => number | undefined) | undefined;
   readonly prepareServingModel: PrepareServingModel | undefined;
   readonly getWorkingFolder: (() => string | null) | undefined;
   /** The chat's shell grants: a widened sandbox is not the closed one a provenance hit may rest on. */
@@ -192,8 +190,7 @@ export interface OrchestratorHost {
   readonly getReadRoots: (() => string[]) | undefined;
   readonly getSkillWorkspacePolicy: AgentOrchestratorConfig["getSkillWorkspacePolicy"] | undefined;
   readonly getModelReliabilityTierOverride:
-    | AgentOrchestratorConfig["getModelReliabilityTierOverride"]
-    | undefined;
+    AgentOrchestratorConfig["getModelReliabilityTierOverride"] | undefined;
   readonly getLiveProviderContext: AgentOrchestratorConfig["getLiveProviderContext"] | undefined;
   readonly takeSteerMessages: AgentOrchestratorConfig["takeSteerMessages"] | undefined;
   readonly hasSteerMessages: AgentOrchestratorConfig["hasSteerMessages"] | undefined;
@@ -209,14 +206,7 @@ export interface OrchestratorHost {
   readonly preRunTree: AgentOrchestratorConfig["preRunTree"];
   readonly enableThinking: boolean;
   readonly reasoningEffort:
-    | "none"
-    | "minimal"
-    | "low"
-    | "medium"
-    | "high"
-    | "xhigh"
-    | "max"
-    | undefined;
+    "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | undefined;
   refreshToolsForContext?: (input: { query: string; reason: string }) => Promise<boolean>;
   readonly systemPrompt: string;
   readonly toolContextReminder: string | undefined;

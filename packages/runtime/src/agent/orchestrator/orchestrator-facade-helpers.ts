@@ -90,8 +90,7 @@ export function getForkSurface(
 
 export function buildOrchestratorTodoTailReminder(
   getTodos:
-    | (() => Array<{ status: string; content: string; obligationEpochId?: string }>)
-    | undefined,
+    (() => Array<{ status: string; content: string; obligationEpochId?: string }>) | undefined,
   getActiveTodoObligationEpochId: (() => string | null) | undefined,
   registry: ToolRegistry,
   options: { suppress?: boolean } = {}

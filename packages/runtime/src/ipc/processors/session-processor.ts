@@ -4,7 +4,6 @@ import { DEFAULT_APPROVAL_MODE } from "../../permissions/approval-mode.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { IpcRequestError } from "../ipc-request-error.js";
 import { IPC_SESSION_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
-import type { SessionListParams } from "../protocol/sessions.js";
 import {
   handleAttachChatProjectDocument,
   handleAttachChatProjectReadOnlyPath,
@@ -45,7 +44,7 @@ export type { SessionProcessorContext } from "./session-processor-types.js";
 
 function handleListSessions({ deps }: SessionProcessorContext, params: unknown): unknown {
   // The one sidebar order for every client (pinned, recent, archived).
-  const rows = deps.listSessions?.((params ?? undefined) as SessionListParams | undefined);
+  const rows = deps.listSessions?.(params ?? undefined);
   return { sessions: rows ? orderSessionList(rows) : [] };
 }
 

@@ -60,10 +60,7 @@ export interface FolderIndexProgressWire {
 }
 
 export type FolderIndexBadge =
-  | { kind: "percent"; value: number }
-  | { kind: "ready" }
-  | { kind: "paused" }
-  | { kind: "warning" };
+  { kind: "percent"; value: number } | { kind: "ready" } | { kind: "paused" } | { kind: "warning" };
 export type FolderIndexStageState = "done" | "active" | "pending";
 
 export interface FolderIndexStageRow {

@@ -41,7 +41,7 @@ export class LedgerDb {
   }
 
   protected rows(text: string, ...params: SQLInputValue[]): Row[] {
-    return this.sql(text).all(...params) as Row[];
+    return this.sql(text).all(...params);
   }
 
   /**

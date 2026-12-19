@@ -26,10 +26,7 @@ import type {
 import { asRecord } from "../utils/unknown-record.js";
 
 export type ProviderUsageWire =
-  | "openai_chat"
-  | "openai_responses"
-  | "anthropic_messages"
-  | "gemini_generate_content";
+  "openai_chat" | "openai_responses" | "anthropic_messages" | "gemini_generate_content";
 
 /** Host-reported usage in the canonical shape. Absent keys were not sent. */
 export interface NormalizedProviderUsage {

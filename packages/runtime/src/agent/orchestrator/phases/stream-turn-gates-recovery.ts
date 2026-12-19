@@ -472,8 +472,7 @@ function arrayParameterNames(
 ): string[] {
   const properties = (
     specs.find((spec) => spec.function.name === tool)?.function.parameters as
-      | { properties?: Record<string, { type?: unknown }> }
-      | undefined
+      { properties?: Record<string, { type?: unknown }> } | undefined
   )?.properties;
   return Object.entries(properties ?? {})
     .filter(

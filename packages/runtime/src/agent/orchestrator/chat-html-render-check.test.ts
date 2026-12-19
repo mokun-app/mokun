@@ -260,14 +260,12 @@ describe("chat HTML render check", () => {
     );
     page(root, "artifacts/a/a.html", "<html></html>");
     const report = vi.fn();
-    const inspect = vi.fn(
-      async (): Promise<RenderedPageInspection> => ({
-        ...clean,
-        overflowWidths: [390],
-        emptyPanels: ["later"],
-        lowContrast: ["p.lede 2.3:1 (needs 4.5:1)"]
-      })
-    );
+    const inspect = vi.fn(async (): Promise<RenderedPageInspection> => ({
+      ...clean,
+      overflowWidths: [390],
+      emptyPanels: ["later"],
+      lowContrast: ["p.lede 2.3:1 (needs 4.5:1)"]
+    }));
     await runChatHtmlRenderCheck({
       runKey: {},
       workspaceRoot: root,

@@ -77,7 +77,7 @@ function mp4Info(bytes: Buffer): { width: number; height: number; seconds: numbe
   let width = 0;
   let height = 0;
   const walk = (start: number, end: number): void => {
-    for (let at = start; at + 8 <= end; ) {
+    for (let at = start; at + 8 <= end;) {
       const short = bytes.readUInt32BE(at);
       const size =
         short === 1 ? Number(bytes.readBigUInt64BE(at + 8)) : short === 0 ? end - at : short;
@@ -126,7 +126,7 @@ function webmInfo(bytes: Uint8Array): {
   const out = { width: 0, height: 0, durationMs: 0, blocks: 0, codec: "" };
   const masters = new Set([0x18538067, 0x1654ae6b, 0xae, 0xe0, 0x1549a966, 0x1f43b675]);
   const walk = (start: number, end: number): void => {
-    for (let at = start; at < end; ) {
+    for (let at = start; at < end;) {
       const id = readVint(bytes, at, true);
       const size = readVint(bytes, at + id.length, false);
       const body = at + id.length + size.length;

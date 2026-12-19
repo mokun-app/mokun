@@ -24,8 +24,7 @@ export type SpeechExecutor = (
 
 /** `refusal`: the runtime said no with a code; absent = the call itself failed (`message`). */
 export type SpeechResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; message: string; refusal?: SpeechRefusal };
+  { ok: true; value: T } | { ok: false; message: string; refusal?: SpeechRefusal };
 
 /** What `talkSubmit` did with the turn. */
 export interface TalkSubmitOutcome {

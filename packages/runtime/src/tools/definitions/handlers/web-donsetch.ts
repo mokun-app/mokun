@@ -230,7 +230,7 @@ function extractLastJson(stdout: string): DonsetchJsonPayload | null {
     if (!line.startsWith("{")) continue;
     try {
       const parsed = JSON.parse(line) as unknown;
-      return parsed && typeof parsed === "object" ? (parsed as DonsetchJsonPayload) : null;
+      return parsed && typeof parsed === "object" ? parsed : null;
     } catch (error) {
       noteSuppressedError("web-donsetch.extractLastJson", error, "probe");
       continue;

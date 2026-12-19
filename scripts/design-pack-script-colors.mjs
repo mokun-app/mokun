@@ -43,7 +43,7 @@ const loadTypescript = () => (typescript ??= createRequire(import.meta.url)("typ
 /** Raw source index of every cooked character of a string body (escapes collapse to their start). */
 function cookedMap(raw) {
   const map = [];
-  for (let i = 0; i < raw.length; ) {
+  for (let i = 0; i < raw.length;) {
     if (raw[i] !== "\\") {
       map.push(i++);
       continue;

@@ -35,7 +35,7 @@ function ledgerFor(sourceId: string): UntrustedContentLedger {
 }
 
 function userMessages(entry: LexicalCase): ProviderMessage[] {
-  return [{ role: "user", content: entry.user ?? NEUTRAL_REQUEST } as ProviderMessage];
+  return [{ role: "user", content: entry.user ?? NEUTRAL_REQUEST }];
 }
 
 const SHOULD_FIRE = new Set<LexicalRole>(["positive", "altered"]);

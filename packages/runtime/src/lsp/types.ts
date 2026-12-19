@@ -69,5 +69,4 @@ export interface LspTextEdit {
  * also creates, renames or deletes files — and carries the reason for the model.
  */
 export type LspRenameResult =
-  | { status: "edits"; edits: LspTextEdit[] }
-  | { status: "refused"; message: string };
+  { status: "edits"; edits: LspTextEdit[] } | { status: "refused"; message: string };

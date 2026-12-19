@@ -94,12 +94,10 @@ export const renderDeckPages: RenderDeckPages = async (
   );
   return new Map(
     await Promise.all(
-      raster.pages.map(
-        async (page): Promise<[number, Uint8Array]> => [
-          page.page,
-          new Uint8Array(await readFile(page.path))
-        ]
-      )
+      raster.pages.map(async (page): Promise<[number, Uint8Array]> => [
+        page.page,
+        new Uint8Array(await readFile(page.path))
+      ])
     )
   );
 };

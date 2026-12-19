@@ -134,14 +134,7 @@ export interface DesignFrame {
 }
 
 type AgentState =
-  | "mode"
-  | "markers"
-  | "selection"
-  | "css"
-  | "attributes"
-  | "text"
-  | "direct"
-  | "all";
+  "mode" | "markers" | "selection" | "css" | "attributes" | "text" | "direct" | "all";
 
 /** Tell the page agent what the host wants shown (all of it after a load). */
 function postAgentState(to: DesignFramePoster, current: DesignFrameInput, which: AgentState): void {

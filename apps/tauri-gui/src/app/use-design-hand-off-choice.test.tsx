@@ -65,9 +65,10 @@ describe("useDesignHandOffChoice", () => {
   });
 
   it("adds the design to the chosen project and offers to open it", async () => {
-    const handOff = vi.fn(
-      async (): Promise<HandOffOutcome> => ({ success: true, path: "library/Pitch Deck" })
-    );
+    const handOff = vi.fn(async (): Promise<HandOffOutcome> => ({
+      success: true,
+      path: "library/Pitch Deck"
+    }));
     const chat = chatPort(handOff);
     const h = mount(chat);
     h.open("d1");

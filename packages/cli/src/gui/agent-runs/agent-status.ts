@@ -169,7 +169,7 @@ export function composeAgentsStatus(
       const state = ctx.sessionHost.get(run.sessionId)?.store.getState();
       const ask = state?.pendingPermission;
       // Always allow offers the narrowest rule for this very call, never the whole tool.
-      const args = state && ask ? pendingArguments(state as never, ask) : undefined;
+      const args = state && ask ? pendingArguments(state, ask) : undefined;
       const toolOf = (name: string) =>
         ctx.mcpStacks
           ?.peek(ctx.mcpStacks.rootFor({ workspaceOverride: run.projectRoot }))

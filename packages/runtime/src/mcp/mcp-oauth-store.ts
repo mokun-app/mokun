@@ -162,7 +162,7 @@ export async function clearPersistedMcpOAuth(
 
 function unseal(blob: SealedBlob, key: Buffer): SecretPart {
   const parsed = unsealJson(blob, key);
-  return isRecord(parsed) ? (parsed as SecretPart) : {};
+  return isRecord(parsed) ? parsed : {};
 }
 
 function isSealedFile(value: unknown): value is SealedFile {

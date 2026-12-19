@@ -192,9 +192,7 @@ export function recoverTextOnlyAssistantTurn(
 }
 
 export type FinalTurnGateVerdict =
-  | { kind: "fallthrough" }
-  | { kind: "retry"; recovery: RecoveryEvent }
-  | { kind: "deliver" };
+  { kind: "fallthrough" } | { kind: "retry"; recovery: RecoveryEvent } | { kind: "deliver" };
 
 /**
  * Executes the first gate that acts. A `discard_retry` gate whose budget is

@@ -526,13 +526,7 @@ export interface TurnFilesChangedSummary {
 
 /** What a created-file card is for: the user-facing file kinds, never source, data or text. */
 export type DeliverableKind =
-  | "html"
-  | "pdf"
-  | "document"
-  | "presentation"
-  | "spreadsheet"
-  | "image"
-  | "archive";
+  "html" | "pdf" | "document" | "presentation" | "spreadsheet" | "image" | "archive";
 
 /** One file a finished turn shows as a card under its answer (`buildDeliverableFiles`). */
 export interface TurnDeliverableFile {

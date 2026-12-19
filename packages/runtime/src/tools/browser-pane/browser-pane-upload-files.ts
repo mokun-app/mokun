@@ -28,8 +28,7 @@ export const BROWSER_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 export const BROWSER_UPLOAD_MAX_FILES = 20;
 
 export type VettedUpload =
-  | { ok: true; files: string[]; bytes: number }
-  | { ok: false; error: string };
+  { ok: true; files: string[]; bytes: number } | { ok: false; error: string };
 
 function refuse(error: string): { ok: false; error: string } {
   return { ok: false, error: `${error} Nothing was uploaded.` };

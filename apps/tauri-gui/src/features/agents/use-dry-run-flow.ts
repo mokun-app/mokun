@@ -74,12 +74,10 @@ export function useDryRunFlow(input: DryRunFlowInput): DryRunFlow {
     input.onError(null);
     void input
       .onDryRun(draft)
-      .catch(
-        (thrown: unknown): AgentsResult<string> => ({
-          ok: false,
-          error: unknownErrorMessage(thrown)
-        })
-      )
+      .catch((thrown: unknown): AgentsResult<string> => ({
+        ok: false,
+        error: unknownErrorMessage(thrown)
+      }))
       .then((result) => {
         if (!result.ok) {
           input.onError(result.error);

@@ -218,7 +218,7 @@ export function buildProviderPayload(
   });
   const isLoopback = remoteWire === null;
   if (remoteWire) {
-    applyWireParameterMappings(payload as Record<string, unknown>, remoteWire);
+    applyWireParameterMappings(payload, remoteWire);
     payload.messages = applyToolCallContinuationFallback(
       payload.messages,
       remoteWire.toolCallContinuationFallback
@@ -239,13 +239,13 @@ export function buildProviderPayload(
     delete payload.prompt_cache_key;
   }
   if (remoteWire) {
-    applyHostCacheAndRouting(payload as Record<string, unknown>, remoteWire, {
+    applyHostCacheAndRouting(payload, remoteWire, {
       familyModelId,
       ...(target.routing ? { routing: target.routing } : {})
     });
   }
   if (remoteWire) {
-    wireReasoningEffort = applyHostedPayloadFields(payload as Record<string, unknown>, remoteWire, {
+    wireReasoningEffort = applyHostedPayloadFields(payload, remoteWire, {
       ...(target.provider ? { provider: target.provider } : {}),
       baseUrl: target.baseUrl,
       familyModelId,
@@ -307,10 +307,7 @@ export function buildProviderPayload(
     ...providerExtensions
   };
   for (const field of target.omitFields ?? []) delete result[field as keyof ProviderPayload];
-  renameWireFields(
-    result as Record<string, unknown>,
-    getLearnedWireRenames(wireRequest.model, servingIdentity)
-  );
+  renameWireFields(result, getLearnedWireRenames(wireRequest.model, servingIdentity));
   return result;
 }
 

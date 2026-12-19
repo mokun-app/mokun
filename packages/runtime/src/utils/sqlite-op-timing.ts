@@ -87,8 +87,8 @@ function instrumentStatement(statement: StatementSync, label: string, sql: strin
 export function instrumentSqliteDatabase(db: DatabaseSync, label: string): DatabaseSync {
   if (!sessionTimingEnabled() || instrumented.has(db)) return db;
   instrumented.add(db);
-  const prepare = Reflect.get(db, "prepare") as (this: DatabaseSync, sql: string) => StatementSync;
-  const exec = Reflect.get(db, "exec") as (this: DatabaseSync, sql: string) => void;
+  const prepare = Reflect.get<DatabaseSync, "prepare">(db, "prepare");
+  const exec = Reflect.get<DatabaseSync, "exec">(db, "exec");
   Object.defineProperty(db, "prepare", {
     configurable: true,
     value(this: DatabaseSync, sql: string) {

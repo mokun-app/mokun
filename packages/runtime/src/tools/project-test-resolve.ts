@@ -406,8 +406,7 @@ export function isTestableSourceChange(relPath: string): boolean {
 }
 
 export type AffectedTestResolution =
-  | (ResolvedProjectTest & { scope: "affected" | "full" })
-  | SkippedProjectTest;
+  (ResolvedProjectTest & { scope: "affected" | "full" }) | SkippedProjectTest;
 
 /**
  * The tests a change can break, as one command: vitest `related`, jest

@@ -322,8 +322,7 @@ export function docxAddFootnote(pkg: OoxmlPackage, op: { after: string; text: st
 }
 
 type NoteLookup =
-  | { ok: true; name: string; xml: string; note: Note }
-  | { ok: false; reason: string };
+  { ok: true; name: string; xml: string; note: Note } | { ok: false; reason: string };
 
 function findNote(pkg: OoxmlPackage, opName: string, raw: unknown): NoteLookup {
   const id = footnoteId(raw);

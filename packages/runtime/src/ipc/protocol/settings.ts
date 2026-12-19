@@ -10,10 +10,7 @@ import type { IpcSwitchScope } from "../switch-wire.js";
 
 /** Why a backup call failed when the client can act on it: ask for a password, or say it is wrong. */
 export type BackupErrorCode =
-  | "password_required"
-  | "password_too_short"
-  | "wrong_password"
-  | "corrupt";
+  "password_required" | "password_too_short" | "wrong_password" | "corrupt";
 
 export interface IpcSettingsMethods {
   // Memory. `workspaceRoot`: a chat project's folder (or the shared Chat Workspace); the call

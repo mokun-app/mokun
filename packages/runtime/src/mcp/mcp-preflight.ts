@@ -44,19 +44,10 @@ import {
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 export type McpProbeStatus =
-  | "ready"
-  | "needs_auth"
-  | "needs_client_config"
-  | "unreachable"
-  | "blocked"
-  | "error";
+  "ready" | "needs_auth" | "needs_client_config" | "unreachable" | "blocked" | "error";
 
 export type McpProbeRegistration =
-  | "not_needed"
-  | "pre_registered"
-  | "client_metadata"
-  | "dynamic"
-  | "manual_required";
+  "not_needed" | "pre_registered" | "client_metadata" | "dynamic" | "manual_required";
 
 export interface McpProbeAuthorizationServer {
   issuer: string;

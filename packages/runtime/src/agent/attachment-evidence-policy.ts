@@ -85,12 +85,7 @@ export interface AttachmentEvidenceTarget {
 }
 
 export type AttachmentEvidenceOperation =
-  | "observe"
-  | "inspect"
-  | "compute"
-  | "transform"
-  | "materialize"
-  | "manage";
+  "observe" | "inspect" | "compute" | "transform" | "materialize" | "manage";
 
 export interface AttachmentAnalysisEvidenceCandidate {
   path: string;

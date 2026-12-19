@@ -10,8 +10,7 @@ import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import { isRecord } from "../domain/is-record.js";
 
 export type CommandOutcome =
-  | { kind: "done"; result: unknown }
-  | { kind: "refused"; reason: string; unknown: boolean };
+  { kind: "done"; result: unknown } | { kind: "refused"; reason: string; unknown: boolean };
 
 export class CommandRefusedError extends Error {
   readonly unknown: boolean;

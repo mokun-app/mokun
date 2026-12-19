@@ -254,10 +254,7 @@ export async function captureSlideLayers(
 }
 
 export type SlidePart =
-  | { layer: SlideLayer }
-  | { box: DeckTextBox }
-  | { chart: SlideChart }
-  | { table: SlideTable };
+  { layer: SlideLayer } | { box: DeckTextBox } | { chart: SlideChart } | { table: SlideTable };
 
 /** The pixel frame of a part. */
 export const partFrame = (part: SlidePart) =>
@@ -323,10 +320,10 @@ export function stackSlideParts(
   tables: readonly SlideTable[] = []
 ): SlidePart[] {
   const keyed = [
-    ...layers.map((layer) => ({ key: layer.key, part: { layer } as SlidePart })),
-    ...boxes.map((box) => ({ key: box.paintKey ?? Infinity, part: { box } as SlidePart })),
-    ...charts.map((chart) => ({ key: chart.key ?? Infinity, part: { chart } as SlidePart })),
-    ...tables.map((table) => ({ key: table.key ?? Infinity, part: { table } as SlidePart }))
+    ...layers.map((layer) => ({ key: layer.key, part: { layer } })),
+    ...boxes.map((box) => ({ key: box.paintKey ?? Infinity, part: { box } })),
+    ...charts.map((chart) => ({ key: chart.key ?? Infinity, part: { chart } })),
+    ...tables.map((table) => ({ key: table.key ?? Infinity, part: { table } }))
   ];
   const painted = keyed
     .sort((a, b) => (a.key === b.key ? 0 : a.key < b.key ? -1 : 1))

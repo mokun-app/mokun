@@ -20,8 +20,7 @@ import { readOpenWebuiExport } from "./open-webui-export.js";
 import { candidatesFromItems, splitPastedList } from "./pasted-list.js";
 
 export type ImportSource =
-  | { kind: "paste"; text: string; app?: ImportApp }
-  | { kind: "paths"; paths: string[] };
+  { kind: "paste"; text: string; app?: ImportApp } | { kind: "paths"; paths: string[] };
 
 /** Why a source produced nothing (`import.error.<code>` in the display catalog). */
 export type ImportReadErrorCode = "unreadable" | "unrecognized" | "download_list";

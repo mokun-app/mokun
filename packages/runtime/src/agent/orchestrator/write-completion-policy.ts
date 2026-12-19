@@ -30,10 +30,7 @@ export const MAX_TRUNCATED_WRITE_RETRIES = 2;
 export type WriteCompletionReason = "truncated" | "create_exists";
 
 export type WriteCompletionKind =
-  | "chunked_create_append"
-  | "read_then_replace"
-  | "run_analysis"
-  | "artifact";
+  "chunked_create_append" | "read_then_replace" | "run_analysis" | "artifact";
 
 export interface WriteCompletionInput {
   path?: string;

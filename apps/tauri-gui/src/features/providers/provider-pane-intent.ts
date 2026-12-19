@@ -7,9 +7,7 @@
 import { useSyncExternalStore } from "react";
 
 export type ProviderPaneTarget =
-  | { kind: "allModels" }
-  | { kind: "provider"; providerId: string }
-  | { kind: "add" };
+  { kind: "allModels" } | { kind: "provider"; providerId: string } | { kind: "add" };
 
 let pending: ProviderPaneTarget | null = null;
 const listeners = new Set<() => void>();

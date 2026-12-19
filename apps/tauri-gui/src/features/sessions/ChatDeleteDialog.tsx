@@ -86,9 +86,7 @@ function ChatDeleteFileRow(props: {
 
 /** What the dialog knows about the chat's files: still asking, none to show, or the list. */
 type Files =
-  | { phase: "loading" }
-  | { phase: "plain" }
-  | { phase: "sheet"; files: ChatDeleteFile[] };
+  { phase: "loading" } | { phase: "plain" } | { phase: "sheet"; files: ChatDeleteFile[] };
 
 export function ChatDeleteDialog(props: {
   mode: ThemeMode;

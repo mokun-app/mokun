@@ -22,8 +22,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 
 export type WorkspaceToolPath =
-  | { kind: "inside"; relative: string }
-  | { kind: "outside"; absolute: string };
+  { kind: "inside"; relative: string } | { kind: "outside"; absolute: string };
 
 function looksAbsolute(candidate: string): boolean {
   return path.isAbsolute(candidate) || /^[a-zA-Z]:[\\/]/.test(candidate);

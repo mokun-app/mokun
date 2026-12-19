@@ -167,9 +167,10 @@ export function renderShape(
   );
   const stroke = [...holders]
     .reverse()
-    .reduce<
-      Stroke | undefined
-    >((base, holder) => readStroke(firstChild(holder, "ln"), part.colors, base), style.stroke);
+    .reduce<Stroke | undefined>(
+      (base, holder) => readStroke(firstChild(holder, "ln"), part.colors, base),
+      style.stroke
+    );
   if (holders.some((holder) => (firstChild(holder, "effectLst")?.children.length ?? 0) > 0))
     env.note("effects-ignored: shadows and glows are not drawn");
   const needsSvg =

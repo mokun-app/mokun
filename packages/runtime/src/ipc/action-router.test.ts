@@ -32,9 +32,10 @@ describe("IPC action router", () => {
     ).rejects.toThrow(/not allowed for companion/);
   });
   it("answers absent or mistyped params as 400 before any processor runs", async () => {
-    const handle = vi.fn(
-      async (): Promise<IpcActionResult> => ({ handled: true, result: { success: true } })
-    );
+    const handle = vi.fn(async (): Promise<IpcActionResult> => ({
+      handled: true,
+      result: { success: true }
+    }));
     const router = createIpcActionRouter({} as any, [{ name: "p", handle }]);
     const cases: Array<[string, unknown]> = [
       ["deleteSession", undefined],
@@ -58,18 +59,14 @@ describe("IPC action router", () => {
 
   it("returns the first handled processor result", async () => {
     const first = vi.fn(async (): Promise<IpcActionResult> => ({ handled: false }));
-    const second = vi.fn(
-      async (): Promise<IpcActionResult> => ({
-        handled: true,
-        result: { ok: true }
-      })
-    );
-    const third = vi.fn(
-      async (): Promise<IpcActionResult> => ({
-        handled: true,
-        result: { ok: false }
-      })
-    );
+    const second = vi.fn(async (): Promise<IpcActionResult> => ({
+      handled: true,
+      result: { ok: true }
+    }));
+    const third = vi.fn(async (): Promise<IpcActionResult> => ({
+      handled: true,
+      result: { ok: false }
+    }));
 
     const router = createIpcActionRouter({} as any, [
       { name: "first", handle: first },

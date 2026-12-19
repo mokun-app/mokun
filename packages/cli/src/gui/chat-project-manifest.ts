@@ -28,7 +28,7 @@ function readManifest(rootPath: string): Partial<ProjectRecord> | null {
     const parsed: unknown = JSON.parse(
       fs.readFileSync(path.join(rootPath, CHAT_PROJECT_MANIFEST), "utf-8")
     );
-    return parsed && typeof parsed === "object" ? (parsed as Partial<ProjectRecord>) : null;
+    return parsed && typeof parsed === "object" ? parsed : null;
   } catch (error) {
     noteSuppressedError("chat-project-index.readManifest", error, "probe");
     return null;

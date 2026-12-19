@@ -6,12 +6,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import {
-  encodeSpeechFrame,
-  type SpeechEndReason,
-  type SpeechFrameDraft,
-  type SpeechFrameHeader
-} from "./speech-wire.js";
+import { encodeSpeechFrame, type SpeechEndReason, type SpeechFrameDraft } from "./speech-wire.js";
 
 /**
  * How long a stream waits for its client to open the body before it is cancelled.
@@ -100,7 +95,7 @@ export class SpeechStream {
   /** Stamps `seq` and queues the frame; `false` once the stream is closed. */
   push(draft: SpeechFrameDraft, payload?: Buffer): boolean {
     if (this.closed) return false;
-    const header = { ...draft, seq: this.seq++ } as SpeechFrameHeader;
+    const header = { ...draft, seq: this.seq++ };
     const frame = encodeSpeechFrame(header, payload);
     this.queue.push(frame);
     this.queuedBytes += frame.length;

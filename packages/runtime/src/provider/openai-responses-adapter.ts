@@ -94,15 +94,14 @@ function userContent(message: ProviderMessage): string | ResponsesContentPart[] 
   if (!Array.isArray(message.content)) return messageContentText(message.content);
   if (!message.content.some((part) => part.type === "image_url"))
     return messageContentText(message.content);
-  return message.content.map(
-    (part): ResponsesContentPart =>
-      part.type === "text"
-        ? { type: "input_text", text: part.text }
-        : {
-            type: "input_image",
-            image_url: part.image_url.url,
-            ...(part.image_url.detail ? { detail: part.image_url.detail } : {})
-          }
+  return message.content.map((part): ResponsesContentPart =>
+    part.type === "text"
+      ? { type: "input_text", text: part.text }
+      : {
+          type: "input_image",
+          image_url: part.image_url.url,
+          ...(part.image_url.detail ? { detail: part.image_url.detail } : {})
+        }
   );
 }
 
@@ -111,15 +110,13 @@ function toResponsesTools(
   namespace: string | undefined
 ): OpenAiResponsesTool[] | undefined {
   if (!tools?.length) return undefined;
-  const functions = tools.map(
-    (tool): OpenAiResponsesFunctionTool => ({
-      type: "function",
-      name: tool.function.name,
-      ...(tool.function.description ? { description: tool.function.description } : {}),
-      ...(tool.function.parameters ? { parameters: tool.function.parameters } : {}),
-      ...(tool.function.strict !== undefined ? { strict: tool.function.strict } : {})
-    })
-  );
+  const functions = tools.map((tool): OpenAiResponsesFunctionTool => ({
+    type: "function",
+    name: tool.function.name,
+    ...(tool.function.description ? { description: tool.function.description } : {}),
+    ...(tool.function.parameters ? { parameters: tool.function.parameters } : {}),
+    ...(tool.function.strict !== undefined ? { strict: tool.function.strict } : {})
+  }));
   if (!namespace) return functions;
   return [{ type: "namespace", name: namespace, description: "Mokun tools", tools: functions }];
 }

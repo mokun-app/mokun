@@ -45,8 +45,7 @@ export function formatArtifactResult(toolName: string, rawOutput: string): Displ
     const parsed = JSON.parse(rawOutput) as Record<string, unknown>;
     if (parsed.success === false) return failurePhrase(parsed.error, "result.artifact.failed");
     const quality = parsed.quality as
-      | { score?: unknown; checks?: unknown; summary?: unknown }
-      | undefined;
+      { score?: unknown; checks?: unknown; summary?: unknown } | undefined;
     const score = typeof quality?.score === "number" ? quality.score : undefined;
     const checks = Array.isArray(quality?.checks)
       ? (quality.checks as Array<Record<string, unknown>>)

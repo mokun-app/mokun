@@ -92,12 +92,7 @@ export interface LeaseInfo {
 
 /** What a boot should do about an existing lease it found on disk. */
 export type ReapDecision =
-  | "skip-self"
-  | "remove-stale"
-  | "reap"
-  | "yield-live"
-  | "pid-reused"
-  | "identity-unproven";
+  "skip-self" | "remove-stale" | "reap" | "yield-live" | "pid-reused" | "identity-unproven";
 
 /**
  * Decide the fate of a lease, purely, so the policy is unit-testable without

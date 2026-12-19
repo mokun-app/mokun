@@ -46,7 +46,7 @@ export function loadGlobalProjectDefaults(configDir: string): Partial<AppSetting
   for (const key of GLOBAL_PROJECT_DEFAULT_KEYS) {
     if (validValue(raw[key])) picked[key] = raw[key];
   }
-  return picked as Partial<AppSettings>;
+  return picked;
 }
 
 /** The app's value of every switch: what the file stores, else the default. */
@@ -66,7 +66,7 @@ export function pickGlobalProjectDefaults(settings: Partial<AppSettings>): Parti
   for (const key of GLOBAL_PROJECT_DEFAULT_KEYS) {
     if (validValue(settings[key])) picked[key] = settings[key];
   }
-  return picked as Partial<AppSettings>;
+  return picked;
 }
 
 /**

@@ -38,12 +38,7 @@ export type ThemePreference = "system" | "light" | "dark";
 /** Resizable shell columns (sidebar, inspector) and the companion kinds. */
 /** Draggable widths; `designPreview` is the browser while it shows a design project (Swift `designPreviewWidth`). */
 export type ShellColumn =
-  | "sidebar"
-  | "inspector"
-  | "canvas"
-  | "editor"
-  | "browser"
-  | "designPreview";
+  "sidebar" | "inspector" | "canvas" | "editor" | "browser" | "designPreview";
 
 /** Resolve a preference to a concrete palette mode. */
 export function resolveThemeMode(preference: ThemePreference, prefersDark: boolean): ThemeMode {

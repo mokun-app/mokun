@@ -170,12 +170,10 @@ describe("useWorktreeDiscard", () => {
   });
 
   it("sends nothing more when the second confirm is cancelled", async () => {
-    const send = vi.fn(
-      async (): Promise<DiscardOutcome> => ({
-        kind: "needsForce",
-        risk: { kind: "uncommittedFiles", count: 1 }
-      })
-    );
+    const send = vi.fn(async (): Promise<DiscardOutcome> => ({
+      kind: "needsForce",
+      risk: { kind: "uncommittedFiles", count: 1 }
+    }));
     const { result } = renderHook(() => useWorktreeDiscard(send));
     act(() => result.current.begin(SESSION));
     await act(() => result.current.submit());

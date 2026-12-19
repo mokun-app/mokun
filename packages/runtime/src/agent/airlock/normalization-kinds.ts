@@ -104,12 +104,10 @@ const REPLACE_COERCIONS = [
 ];
 const replaceTextNotes = (keys: readonly string[]): Array<[string, string]> =>
   keys.flatMap((key) =>
-    REPLACE_COERCIONS.flatMap(
-      (coercion): Array<[string, string]> => [
-        [`replace_${key}_${coercion}`, coercion],
-        [`replace_edits_${key}_${coercion}`, coercion]
-      ]
-    )
+    REPLACE_COERCIONS.flatMap((coercion): Array<[string, string]> => [
+      [`replace_${key}_${coercion}`, coercion],
+      [`replace_edits_${key}_${coercion}`, coercion]
+    ])
   );
 
 const OBJECT_REPLACEMENT: NormalizationDeclaration = {

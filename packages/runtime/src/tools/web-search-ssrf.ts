@@ -170,7 +170,7 @@ function withoutCredentialHeaders(
 
 /** Fetch options carrying undici's `dispatcher`, which the `RequestInit` typings of the Tauri build lack. */
 function asFetchInit(options: object): RequestInit {
-  return options as unknown as RequestInit;
+  return options;
 }
 
 /**

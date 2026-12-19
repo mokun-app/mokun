@@ -15,16 +15,14 @@ function deferred<T>() {
 
 function textLoader(files: Record<string, Promise<string>>): ArtifactPreviewLoader {
   return {
-    prepare: vi.fn(
-      async (sessionId: string, relativePath: string): Promise<PreviewHandle> => ({
-        previewId: relativePath,
-        sessionId,
-        relativePath,
-        mimeType: "text/plain",
-        kind: "text",
-        byteLength: 0
-      })
-    ),
+    prepare: vi.fn(async (sessionId: string, relativePath: string): Promise<PreviewHandle> => ({
+      previewId: relativePath,
+      sessionId,
+      relativePath,
+      mimeType: "text/plain",
+      kind: "text",
+      byteLength: 0
+    })),
     read: vi.fn(async (handle: PreviewHandle) => ({
       mimeType: "text/plain",
       kind: "text" as const,

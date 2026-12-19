@@ -63,8 +63,7 @@ export async function readCapped(response: Response, maxBytes: number): Promise<
   const reader = response.body?.getReader();
   while (reader) {
     const { done, value } = (await reader.read()) as
-      | { done: true; value?: undefined }
-      | { done: false; value: Uint8Array };
+      { done: true; value?: undefined } | { done: false; value: Uint8Array };
     if (done) break;
     total += value.byteLength;
     if (total > maxBytes) {

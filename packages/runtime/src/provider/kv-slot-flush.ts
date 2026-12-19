@@ -301,7 +301,7 @@ export interface LlamaKvSlotActionResult {
 }
 
 function resolveFetch(options: LlamaKvSlotRequestOptions): FetchLike | undefined {
-  return options.fetchImpl ?? ((globalThis as { fetch?: FetchLike }).fetch as FetchLike);
+  return options.fetchImpl ?? (globalThis as { fetch?: FetchLike }).fetch;
 }
 
 function gateLoopback(baseUrl: string): LlamaKvSlotActionResult | null {

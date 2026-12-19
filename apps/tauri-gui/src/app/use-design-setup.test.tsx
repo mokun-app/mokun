@@ -8,13 +8,11 @@ function setup(
   link?: DesignSetupPort["linkRepository"]
 ) {
   const port: DesignSetupPort = {
-    pick: vi.fn(
-      async (kind): Promise<DesignSource | null> => ({
-        grantId: `g-${kind}`,
-        name: `${kind}.x`,
-        kind
-      })
-    ),
+    pick: vi.fn(async (kind): Promise<DesignSource | null> => ({
+      grantId: `g-${kind}`,
+      name: `${kind}.x`,
+      kind
+    })),
     prepare: vi.fn(async () => (typeof prepared === "function" ? prepared() : prepared)),
     linkRepository: link
   };

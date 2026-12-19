@@ -28,8 +28,7 @@ export interface McpScriptCall {
 }
 
 export type McpScriptCallAnswer =
-  | { ok: true; value: unknown }
-  | { ok: false; error: string; code?: string };
+  { ok: true; value: unknown } | { ok: false; error: string; code?: string };
 
 export interface McpScriptOptions {
   code: string;

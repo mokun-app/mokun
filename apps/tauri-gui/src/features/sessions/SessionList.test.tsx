@@ -477,14 +477,12 @@ describe("SessionList", () => {
     });
 
     it("confirms, offers the branch (off by default) and sends the discard", async () => {
-      const send = vi.fn(
-        async (): Promise<DiscardOutcome> => ({
-          kind: "discarded",
-          branch: "mokun/w",
-          branchDeleted: false,
-          branchDeleteError: null
-        })
-      );
+      const send = vi.fn(async (): Promise<DiscardOutcome> => ({
+        kind: "discarded",
+        branch: "mokun/w",
+        branchDeleted: false,
+        branchDeleteError: null
+      }));
       render(<SessionList {...props({ sessions: withWorktree, onDiscardWorktree: send })} />);
       openMenu("Wt");
       fireEvent.click(screen.getByRole("menuitem", { name: /Discard worktree/ }));

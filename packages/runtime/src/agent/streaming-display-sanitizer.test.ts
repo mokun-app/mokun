@@ -118,7 +118,7 @@ function buildStream(
 function cumulativeSteps(seed: number, text: string): string[] {
   const random = rng(seed ^ 0x9e3779b9);
   const steps: string[] = [];
-  for (let end = 0; end < text.length; ) {
+  for (let end = 0; end < text.length;) {
     end = Math.min(text.length, end + 1 + Math.floor(random() * 40));
     steps.push(text.slice(0, end));
   }

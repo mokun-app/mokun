@@ -54,8 +54,7 @@ export type LogRowSource =
   | { list: "network"; seq: number; entry: BrowserPaneNetworkEntry };
 
 export type LogRowReferenceResult =
-  | { ok: true; reference: LogRowReference }
-  | { ok: false; error: string };
+  { ok: true; reference: LogRowReference } | { ok: false; error: string };
 
 const REFUSED = "This row cannot be sent: its address could not be redacted.";
 
@@ -169,5 +168,5 @@ export function logRowReferenceOf(
     url: info?.active === false ? info.url : shownUrl(session),
     title: info?.title ?? ""
   };
-  return formatLogRowReference({ ...found, seq: input.seq } as LogRowSource, page);
+  return formatLogRowReference({ ...found, seq: input.seq }, page);
 }

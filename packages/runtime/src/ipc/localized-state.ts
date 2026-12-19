@@ -210,7 +210,7 @@ export const LOCALIZED_ACTION_METHODS = [
 /** A `{ text }` note of a result list in `locale`, where it still holds its phrase's base text. */
 function localizedNote(note: unknown, phrase: unknown, locale: DisplayLocale): unknown {
   if (typeof note !== "object" || note === null || !("text" in note)) return note;
-  const { text } = note as { text: unknown };
+  const { text } = note;
   if (typeof text !== "string") return note;
   return { ...note, text: localizedScalar(text, phrase as DisplayPhrase, locale) ?? text };
 }

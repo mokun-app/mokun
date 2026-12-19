@@ -68,12 +68,10 @@ export function useDesignHandOffChoice(input: {
     setState({ ...state, phase: { kind: "running" } });
     void chat
       .handOff(state.designId, selected.id)
-      .catch(
-        (cause: unknown): HandOffOutcome => ({
-          success: false,
-          error: unknownErrorMessage(cause)
-        })
-      )
+      .catch((cause: unknown): HandOffOutcome => ({
+        success: false,
+        error: unknownErrorMessage(cause)
+      }))
       .then((outcome) =>
         setState((prev) =>
           prev && prev.designId === state.designId

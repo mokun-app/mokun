@@ -99,7 +99,7 @@ export function planSources(root = ROOT) {
 /** Reads `package/versions.json` out of an npm tarball (a gzip of a tar with a flat enough layout). */
 export function readTarEntry(tarGz, wanted) {
   const tar = gunzipSync(tarGz);
-  for (let offset = 0; offset + 512 <= tar.length; ) {
+  for (let offset = 0; offset + 512 <= tar.length;) {
     const name = tar
       .subarray(offset, offset + 100)
       .toString("latin1")

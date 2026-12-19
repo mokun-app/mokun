@@ -98,11 +98,16 @@ export function vadModelFile(dir: string): string {
 }
 
 export function supertonicFiles(dir: string): SupertonicFiles {
-  const entries = Object.entries(SUPERTONIC_FILES).map(([key, file]) => [
-    key,
-    path.join(dir, file)
-  ]);
-  return Object.fromEntries(entries) as unknown as SupertonicFiles;
+  const at = (file: string): string => path.join(dir, file);
+  return {
+    durationPredictor: at(SUPERTONIC_FILES.durationPredictor),
+    textEncoder: at(SUPERTONIC_FILES.textEncoder),
+    vectorEstimator: at(SUPERTONIC_FILES.vectorEstimator),
+    vocoder: at(SUPERTONIC_FILES.vocoder),
+    ttsJson: at(SUPERTONIC_FILES.ttsJson),
+    unicodeIndexer: at(SUPERTONIC_FILES.unicodeIndexer),
+    voiceStyle: at(SUPERTONIC_FILES.voiceStyle)
+  };
 }
 
 export function kokoroFiles(dir: string): KokoroFiles {

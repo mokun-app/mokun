@@ -37,8 +37,7 @@ export type SkillHookPathPlaceholder = (typeof SKILL_HOOK_PATH_PLACEHOLDERS)[num
 export type SkillHookPathValues = Record<SkillHookPathPlaceholder, string>;
 
 export type SkillHookCommandResolution =
-  | { ok: true; command: string }
-  | { ok: false; reason: string };
+  { ok: true; command: string } | { ok: false; reason: string };
 
 type QuoteContext = "unquoted" | "double" | "single";
 

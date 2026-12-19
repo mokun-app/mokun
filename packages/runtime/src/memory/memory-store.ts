@@ -454,7 +454,7 @@ export class MemoryStore {
       result[category] = row.count;
     }
 
-    return result as Record<MemoryCategory, number>;
+    return result;
   }
 
   /** Get total memory count for a workspace */

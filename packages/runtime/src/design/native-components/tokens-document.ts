@@ -122,7 +122,7 @@ export function tokensDocument(
       json[name] = {
         ...record,
         tokens: [...(Array.isArray(record.tokens) ? (record.tokens as Entry[]) : [])]
-      } as Family;
+      };
   }
   let count = 0;
   for (const token of tokens) {

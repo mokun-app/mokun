@@ -22,8 +22,7 @@ export interface FileChange {
 }
 
 export type FileChangeView =
-  | { kind: "change"; change: FileChange }
-  | { kind: "error"; message: string };
+  { kind: "change"; change: FileChange } | { kind: "error"; message: string };
 
 export function readFileChangeResult(value: unknown): FileChangeView {
   if (!value || typeof value !== "object")

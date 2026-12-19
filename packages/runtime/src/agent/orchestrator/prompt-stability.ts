@@ -11,11 +11,7 @@ import { createHash } from "node:crypto";
  * generation) is reported.
  */
 export type PromptLayer =
-  | "constitution"
-  | "project"
-  | "memory"
-  | "tool_schemas"
-  | "template_kwargs";
+  "constitution" | "project" | "memory" | "tool_schemas" | "template_kwargs";
 
 export interface PromptLayerDrift {
   layer: PromptLayer;

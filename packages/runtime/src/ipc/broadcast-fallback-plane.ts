@@ -6,11 +6,7 @@
  * module owns visibility so silent full-resync regressions stay measurable.
  */
 export type FullStateFallbackReason =
-  | "no_previous"
-  | "unpatchable_field"
-  | "messages_delta_unsafe"
-  | "patch_over_budget"
-  | "unknown";
+  "no_previous" | "unpatchable_field" | "messages_delta_unsafe" | "patch_over_budget" | "unknown";
 
 export interface FullStateFallbackDiagnosis {
   reason: FullStateFallbackReason;

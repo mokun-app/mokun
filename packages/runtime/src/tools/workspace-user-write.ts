@@ -158,11 +158,7 @@ function detectWriteConflict(
 }
 
 export type WorkspaceFileOperationKind =
-  | "createFile"
-  | "createFolder"
-  | "rename"
-  | "duplicate"
-  | "delete";
+  "createFile" | "createFolder" | "rename" | "duplicate" | "delete";
 
 export const WORKSPACE_FILE_OPERATION_KINDS: readonly WorkspaceFileOperationKind[] = [
   "createFile",

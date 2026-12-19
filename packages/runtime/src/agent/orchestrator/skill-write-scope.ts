@@ -17,9 +17,7 @@ import { parseToolPath } from "./tool-call-parsing.js";
 import type { PolicyRefusal } from "../steering-render.js";
 
 export type SkillScopeGuardId =
-  | "skill_package_scope"
-  | "skill_artifact_scope"
-  | "skill_deliverable_scope";
+  "skill_package_scope" | "skill_artifact_scope" | "skill_deliverable_scope";
 
 export interface SkillWriteRefusal {
   guardId: SkillScopeGuardId;

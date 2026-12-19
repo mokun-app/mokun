@@ -451,15 +451,17 @@ export interface IpcAgentMethods {
  * and `getAgentsStatus` is sync (it rides every state snapshot).
  */
 export type AgentsHost = {
-  [M in Exclude<
-    keyof IpcAgentMethods,
-    | "getModelServingSlots"
-    | "getAgentsStatus"
-    | "listAgentTemplates"
-    | "describeAgentGrants"
-    | "editAgentGrants"
-    | "previewAgentTrigger"
-  >]: (
+  [
+    M in Exclude<
+      keyof IpcAgentMethods,
+      | "getModelServingSlots"
+      | "getAgentsStatus"
+      | "listAgentTemplates"
+      | "describeAgentGrants"
+      | "editAgentGrants"
+      | "previewAgentTrigger"
+    >
+  ]: (
     params: IpcAgentMethods[M]["params"]
   ) => IpcAgentMethods[M]["result"] | Promise<IpcAgentMethods[M]["result"]>;
 } & {

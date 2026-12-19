@@ -10,13 +10,7 @@
  */
 
 export type KiwiValue =
-  | boolean
-  | number
-  | bigint
-  | string
-  | Uint8Array
-  | KiwiValue[]
-  | { [field: string]: KiwiValue };
+  boolean | number | bigint | string | Uint8Array | KiwiValue[] | { [field: string]: KiwiValue };
 
 export type KiwiKind = "ENUM" | "STRUCT" | "MESSAGE";
 
@@ -318,5 +312,5 @@ export function decodeKiwiMessage(
   if (typeof message !== "object" || message instanceof Uint8Array || Array.isArray(message)) {
     throw new KiwiFormatError(`${root} is not a message.`);
   }
-  return message as { [field: string]: KiwiValue };
+  return message;
 }

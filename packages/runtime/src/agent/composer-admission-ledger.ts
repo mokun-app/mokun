@@ -39,7 +39,7 @@ export class ComposerAdmissionLedger {
     isAdmitted: (result: T) => boolean
   ): Promise<ComposerAdmission<T>> {
     if (!clientMessageId) return { result: await admit(), duplicate: false };
-    for (let prior = this.admissions.get(clientMessageId); prior; ) {
+    for (let prior = this.admissions.get(clientMessageId); prior;) {
       try {
         const result = (await prior) as T;
         if (isAdmitted(result)) return { result, duplicate: true };

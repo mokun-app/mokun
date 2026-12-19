@@ -8,12 +8,7 @@ import { uiText } from "../../i18n/ui-text.js";
 import type { DirListing } from "./explorer-tree.js";
 
 export type ExplorerStatus =
-  | "noRoot"
-  | "searching"
-  | "searchFailed"
-  | "noMatches"
-  | "readFailed"
-  | "scanning";
+  "noRoot" | "searching" | "searchFailed" | "noMatches" | "readFailed" | "scanning";
 
 export function explorerStatus(input: {
   hasRoot: boolean;

@@ -24,9 +24,7 @@ export interface ProviderCredentialField {
 
 /** Explanatory note shown under a provider's fields. */
 export type ProviderNoticeKind =
-  | "azure_deployment_names"
-  | "openrouter_provider_order"
-  | "opencodego_models";
+  "azure_deployment_names" | "openrouter_provider_order" | "opencodego_models";
 
 export interface ProviderFieldLayout {
   fields: readonly ProviderCredentialField[];

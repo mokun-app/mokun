@@ -14,9 +14,7 @@ import { uiText } from "../../i18n/ui-text.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 
 type TextState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; text: string };
+  { status: "loading" } | { status: "error"; message: string } | { status: "ready"; text: string };
 
 const LOADING: TextState = { status: "loading" };
 

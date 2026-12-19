@@ -81,12 +81,10 @@ describe("Open in Design dialog (folder choice)", () => {
   });
 
   it("opens loose by default and keeps a refusal in the dialog", async () => {
-    const onOpen = vi.fn(
-      async (): Promise<OpenInDesignOutcome> => ({
-        kind: "refused",
-        message: "The page is not an HTML page"
-      })
-    );
+    const onOpen = vi.fn(async (): Promise<OpenInDesignOutcome> => ({
+      kind: "refused",
+      message: "The page is not an HTML page"
+    }));
     dialog(onOpen);
     fireEvent.click(screen.getByRole("button", { name: "Open in Design" }));
     expect((await screen.findByRole("alert")).textContent).toContain(
@@ -151,11 +149,9 @@ describe("Open in Design dialog (folder choice)", () => {
   });
 
   it("keeps a refused create in the dialog, with the name still to fix, and opens nothing", async () => {
-    const createFolder = vi.fn(
-      async (): Promise<CreateFolderOutcome> => ({
-        error: "The project could not be created: That name is taken"
-      })
-    );
+    const createFolder = vi.fn(async (): Promise<CreateFolderOutcome> => ({
+      error: "The project could not be created: That name is taken"
+    }));
     const onOpen = dialog(undefined, createFolder);
     fireEvent.click(screen.getByRole("button", { name: "New project…" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Project name" }), {

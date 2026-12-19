@@ -365,11 +365,10 @@ describe("scheduler once (Q7) and lock (Q11)", () => {
     } as unknown as AgentCatalogEntry;
     const agentRow: ScheduledAgent = { project: { projectId: "p", root: "/r" }, entry };
     let blocked = true;
-    const startRun = vi.fn(
-      async (): Promise<AgentRunStart> =>
-        blocked
-          ? { status: "blocked", reason: "needs_trust:once", problems: [] }
-          : { status: "started", sessionId: "s" }
+    const startRun = vi.fn(async (): Promise<AgentRunStart> =>
+      blocked
+        ? { status: "blocked", reason: "needs_trust:once", problems: [] }
+        : { status: "started", sessionId: "s" }
     );
     const scheduler = new AgentScheduler({
       agents: () => [agentRow],

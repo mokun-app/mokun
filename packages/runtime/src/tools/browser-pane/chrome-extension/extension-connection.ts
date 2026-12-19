@@ -73,7 +73,7 @@ export class ExtensionConnection {
       this.callbacks.set(id, { resolve, reject, method });
     });
     this.socket.send(JSON.stringify({ id, method, params }));
-    return (await answer) as ExtensionCommands[M]["result"];
+    return await answer;
   }
 
   close(reason: string): void {

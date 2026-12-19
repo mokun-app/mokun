@@ -3,15 +3,7 @@
  * a string array an enum, `any` only has to be present when required.
  */
 export type ParamKind =
-  | "string"
-  | "id"
-  | "number"
-  | "int"
-  | "boolean"
-  | "object"
-  | "array"
-  | "any"
-  | readonly string[];
+  "string" | "id" | "number" | "int" | "boolean" | "object" | "array" | "any" | readonly string[];
 
 /**
  * The keys a method reads from its params object. A trailing `?` marks a key

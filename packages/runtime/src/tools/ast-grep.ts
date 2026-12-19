@@ -114,8 +114,7 @@ export interface AstGrepSearchOptions {
 }
 
 export type AstGrepSearchResult =
-  | { ok: true; matches: AstGrepMatch[]; truncated: boolean }
-  | { ok: false; error: string };
+  { ok: true; matches: AstGrepMatch[]; truncated: boolean } | { ok: false; error: string };
 
 /** Infer the language from an explicit hint, the include globs, or the scope path. */
 export function inferAstGrepLanguage(options: {

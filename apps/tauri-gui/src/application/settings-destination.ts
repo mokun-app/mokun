@@ -9,8 +9,7 @@ import { uiText } from "../i18n/ui-text.js";
 import { CHAT_PANES, type CustomizePaneId, type ProjectGroupSurface } from "./shell-modal.js";
 
 export type SettingsDestination =
-  | { kind: "app"; category: string }
-  | { kind: "project"; pane: CustomizePaneId };
+  { kind: "app"; category: string } | { kind: "project"; pane: CustomizePaneId };
 
 /** Where the window opens. */
 export interface SettingsLanding {

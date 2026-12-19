@@ -87,8 +87,7 @@ export function restoreSessionRows(
       withSessionTx(db, () => {
         for (const id of ids) {
           const local = db.prepare("SELECT rev FROM main.sessions WHERE id = ?").get(id) as
-            | { rev: number }
-            | undefined;
+            { rev: number } | undefined;
           if (local && mode === "merge") {
             counts.kept.push(id);
             continue;

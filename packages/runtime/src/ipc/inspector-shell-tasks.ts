@@ -88,21 +88,19 @@ export function listInspectorShellTasks(
       .flatMap((root) => peekShellManager(root)?.list(Number.MAX_SAFE_INTEGER) ?? [])
       .filter((task) => !filter?.origin || task.origin === filter.origin)
       .sort((a, b) => b.startedAt - a.startedAt)
-      .map(
-        (task): InspectorShellTaskListItem => ({
-          taskId: task.id,
-          command: task.command,
-          status: task.status,
-          origin: task.origin,
-          startedAtMs: task.startedAt,
-          ...(typeof task.endedAt === "number" ? { endedAtMs: task.endedAt } : {}),
-          ...(typeof task.pid === "number" && task.pid > 0 ? { pid: task.pid } : {}),
-          ...(task.exitCode !== undefined ? { exitCode: task.exitCode ?? null } : {}),
-          ...(task.signal ? { signal: task.signal } : {}),
-          pty: task.transport === "pty",
-          interactive: task.interactive === true
-        })
-      );
+      .map((task): InspectorShellTaskListItem => ({
+        taskId: task.id,
+        command: task.command,
+        status: task.status,
+        origin: task.origin,
+        startedAtMs: task.startedAt,
+        ...(typeof task.endedAt === "number" ? { endedAtMs: task.endedAt } : {}),
+        ...(typeof task.pid === "number" && task.pid > 0 ? { pid: task.pid } : {}),
+        ...(task.exitCode !== undefined ? { exitCode: task.exitCode ?? null } : {}),
+        ...(task.signal ? { signal: task.signal } : {}),
+        pty: task.transport === "pty",
+        interactive: task.interactive === true
+      }));
     return { success: true, tasks };
   } catch (error) {
     return { success: false, error: unknownErrorMessage(error) };

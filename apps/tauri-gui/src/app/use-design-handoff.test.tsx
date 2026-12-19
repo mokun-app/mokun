@@ -127,12 +127,10 @@ describe("useDesignHandoff", () => {
   it("shows a refusal inline and stays open", async () => {
     const h = harness(
       port({
-        prepare: vi.fn(
-          async (): Promise<DesignHandoffOutcome> => ({
-            success: false,
-            error: "This design has no pages yet."
-          })
-        )
+        prepare: vi.fn(async (): Promise<DesignHandoffOutcome> => ({
+          success: false,
+          error: "This design has no pages yet."
+        }))
       })
     );
     render(<h.Host />);

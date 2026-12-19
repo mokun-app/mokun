@@ -167,9 +167,7 @@ export function refreshRunConfig(
   gateway: ProviderGateway | OpenAICompatibleGateway,
   observer: SubAgentRunObserver | undefined
 ): void {
-  const config = session.config as {
-    -readonly [K in keyof SubAgentSession["config"]]: SubAgentSession["config"][K];
-  };
+  const config = session.config;
   config.abortSignal = abortSignal;
   config.gateway = gateway;
   if (context.parentFilesModifiedThisSession) {

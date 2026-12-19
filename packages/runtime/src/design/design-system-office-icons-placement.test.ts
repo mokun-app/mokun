@@ -45,12 +45,10 @@ const media = (file: string, markup: Uint8Array) => ({
   [`ppt/media/${file}.png`]: SAMPLE_PNG
 });
 const rels = (...files: string[]): Array<[string, string, string]> =>
-  files.flatMap(
-    (file, i): Array<[string, string, string]> => [
-      [`rId${2 + 2 * i}`, "image", `../media/${file}.png`],
-      [`rId${3 + 2 * i}`, "image", `../media/${file}.svg`]
-    ]
-  );
+  files.flatMap((file, i): Array<[string, string, string]> => [
+    [`rId${2 + 2 * i}`, "image", `../media/${file}.png`],
+    [`rId${3 + 2 * i}`, "image", `../media/${file}.svg`]
+  ]);
 const icon = (name: string, alt: string, index: number, box?: ReturnType<typeof own>) =>
   pic({
     name,

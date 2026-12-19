@@ -84,8 +84,7 @@ export class PermissionPolicyEngine {
   private readonly sessionRules = new Map<string, readonly ParsedPermissionRule[]>();
   /** Owner of a bridged `mcp_*` tool (the live MCP bridge), for server-scoped rules. */
   private mcpServerIdOf:
-    | ((toolName: string, sessionId: string | undefined) => string | undefined)
-    | undefined;
+    ((toolName: string, sessionId: string | undefined) => string | undefined) | undefined;
 
   /** Told which session grant allowed a call (a session-source allow rule won). */
   private sessionGrantObserver: ((sessionId: string, rule: string) => void) | undefined;

@@ -59,9 +59,7 @@ export function liveReasoningRailPreviewFromSanitized(sanitized: string): string
 }
 
 export type StreamingReasoningWireDiff =
-  | { kind: "none" }
-  | { kind: "append"; delta: string }
-  | { kind: "replace"; value: string | null };
+  { kind: "none" } | { kind: "append"; delta: string } | { kind: "replace"; value: string | null };
 
 export type StreamingTextWireDiff = StreamingReasoningWireDiff;
 

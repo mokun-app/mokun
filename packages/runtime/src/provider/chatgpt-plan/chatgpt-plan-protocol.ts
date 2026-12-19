@@ -387,7 +387,7 @@ export async function fetchJwks(
   if (!isRecord(parsed) || !Array.isArray(parsed.keys)) {
     throw new ChatgptPlanHttpError(reply.status, undefined, "JWKS fetch failed");
   }
-  return parsed.keys.filter(isRecord) as JsonWebKey[];
+  return parsed.keys.filter(isRecord);
 }
 
 export interface VerifiedIdentity {

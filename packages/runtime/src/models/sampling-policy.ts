@@ -53,11 +53,7 @@ export interface ModelSamplingTable {
 }
 
 export type SamplingTurnKind =
-  | "precise"
-  | "general"
-  | "factual"
-  | "creative"
-  | "repetition_recovery";
+  "precise" | "general" | "factual" | "creative" | "repetition_recovery";
 
 export function resolveSamplingParams(args: {
   table: ModelSamplingTable | undefined;

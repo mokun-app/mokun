@@ -52,9 +52,7 @@ export function successorOf(
 }
 
 export type TurnOffPlan =
-  | { kind: "free" }
-  | { kind: "switch"; successor: SuccessorModel }
-  | { kind: "only" };
+  { kind: "free" } | { kind: "switch"; successor: SuccessorModel } | { kind: "only" };
 
 /**
  * Turning a model's switch off: free unless chats run on it, then either they

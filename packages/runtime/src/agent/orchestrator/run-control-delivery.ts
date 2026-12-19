@@ -58,9 +58,7 @@ export interface ControlDeliveryHost
   controlDeliveries: Map<string, ControlDelivery>;
   readonly run: {
     readonly activeLoopCtx?:
-      | { readonly output: Pick<RunOutputState, "turnCount"> }
-      | null
-      | undefined;
+      { readonly output: Pick<RunOutputState, "turnCount"> } | null | undefined;
   };
 }
 

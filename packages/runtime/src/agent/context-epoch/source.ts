@@ -22,7 +22,7 @@ export function defineContextSource<T>(spec: {
 }): ContextSource<T> {
   const source: ContextSource<T> = {
     key: spec.key,
-    serialize: spec.serialize ?? ((value: T) => value as unknown),
+    serialize: spec.serialize ?? ((value: T) => value),
     deserialize: spec.deserialize ?? ((json: unknown) => json as T),
     load: spec.load,
     renderBaseline: spec.renderBaseline,

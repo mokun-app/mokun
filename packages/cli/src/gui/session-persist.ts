@@ -171,7 +171,7 @@ export function applyChatWorkingFolder(
     saveSession(
       scope.sessionId,
       {
-        messages: existing.messages as Parameters<typeof saveSession>[1]["messages"],
+        messages: existing.messages,
         ...(existing.todos ? { todos: existing.todos } : {}),
         activeTodoObligationEpochId: existing.activeTodoObligationEpochId ?? null,
         ...(existing.contextEpoch ? { contextEpoch: existing.contextEpoch } : {}),

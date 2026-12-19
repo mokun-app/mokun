@@ -144,11 +144,7 @@ function presetFromName(name: string | undefined): PresentationThemePreset | und
  */
 export function resolvePresentationThemePreset(spec: PresentationSpec): PresentationThemePreset {
   const presetFromTheme = typeof spec.theme === "string" ? spec.theme : undefined;
-  return (
-    presetFromName(spec.themePreset as string | undefined) ??
-    presetFromName(presetFromTheme) ??
-    DEFAULT_PRESET
-  );
+  return presetFromName(spec.themePreset) ?? presetFromName(presetFromTheme) ?? DEFAULT_PRESET;
 }
 
 export function resolvePresentationTheme(spec: PresentationSpec): ResolvedPresentationTheme {

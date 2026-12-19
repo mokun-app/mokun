@@ -290,12 +290,10 @@ export async function evaluateInPage(
       return { ok: false, error: exceptionDetailsText(record.exceptionDetails) };
     }
     return await settledValue(cdp, record.result);
-  })().catch(
-    (error: unknown): BrowserPaneEvaluateResult => ({
-      ok: false,
-      error: unknownErrorMessage(error)
-    })
-  );
+  })().catch((error: unknown): BrowserPaneEvaluateResult => ({
+    ok: false,
+    error: unknownErrorMessage(error)
+  }));
   try {
     const finished = await Promise.race([run, clock.elapsed]);
     if (finished) return finished;
@@ -490,7 +488,7 @@ export class BrowserPaneDiagnostics {
     const method =
       request && typeof request.method === "string" && request.method ? request.method : "GET";
     const entry: BrowserPaneNetworkEntry = named(
-      { method, url: capBrowserPaneUrl(rawUrl), at: Date.now() } as BrowserPaneNetworkEntry,
+      { method, url: capBrowserPaneUrl(rawUrl), at: Date.now() },
       source.frameOfFrame(record.frameId)
     );
     if (typeof record.type === "string" && record.type) entry.type = record.type;

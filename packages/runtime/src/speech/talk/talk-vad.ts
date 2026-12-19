@@ -105,8 +105,7 @@ export interface VadPort {
 }
 
 export type VadOutcome =
-  | { status: "ready"; vad: VadPort }
-  | { status: "unavailable"; detail: string };
+  { status: "ready"; vad: VadPort } | { status: "unavailable"; detail: string };
 
 export interface VadOptions {
   env?: NodeJS.ProcessEnv;

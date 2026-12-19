@@ -335,8 +335,7 @@ export const SESSION_COLUMNS = `id, title, workspace_root, project_name, repo_ro
 
 export function getSessionRow(db: DatabaseSync, id: string): SessionRow | undefined {
   const record = prepared(db, `SELECT ${SESSION_COLUMNS} FROM sessions WHERE id = ?`).get(id) as
-    | Record<string, unknown>
-    | undefined;
+    Record<string, unknown> | undefined;
   return record ? toSessionRow(record) : undefined;
 }
 
@@ -579,8 +578,7 @@ export function sessionImportsMap(db: DatabaseSync): Map<string, ImportedFileSta
     db,
     "SELECT path, mtime_ms, size, needs_sanitize FROM session_imports"
   ).all() as
-    | Array<{ path: string; mtime_ms: number; size: number; needs_sanitize: number }>
-    | undefined;
+    Array<{ path: string; mtime_ms: number; size: number; needs_sanitize: number }> | undefined;
   const map = new Map<string, ImportedFileState>();
   for (const row of rows ?? []) {
     map.set(row.path, {

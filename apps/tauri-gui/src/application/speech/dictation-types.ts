@@ -27,11 +27,7 @@ export type DictationAvailability =
   | {
       kind: "unavailable";
       reason:
-        | "no-native-shell"
-        | "no-connection"
-        | "status-failed"
-        | "no-recognition"
-        | "no-capture";
+        "no-native-shell" | "no-connection" | "status-failed" | "no-recognition" | "no-capture";
     };
 
 export interface DictationState {

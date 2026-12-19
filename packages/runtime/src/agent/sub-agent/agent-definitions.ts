@@ -43,11 +43,7 @@ import {
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export type SubAgentDefinitionSource =
-  | "project"
-  | "user"
-  | "claude-project"
-  | "claude-user"
-  | "claude-plugin";
+  "project" | "user" | "claude-project" | "claude-user" | "claude-plugin";
 
 export interface SubAgentDefinition extends Partial<AgentFields> {
   name: string;

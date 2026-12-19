@@ -55,7 +55,7 @@ function sha256(file) {
   const chunk = Buffer.allocUnsafe(1 << 20);
   const fd = openSync(file, "r");
   try {
-    for (let n; (n = readSync(fd, chunk, 0, chunk.length, null)) > 0; )
+    for (let n; (n = readSync(fd, chunk, 0, chunk.length, null)) > 0;)
       hash.update(chunk.subarray(0, n));
   } finally {
     closeSync(fd);

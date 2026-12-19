@@ -43,8 +43,7 @@ export interface BrowserLaunchpadView {
 }
 
 export type StartScriptAnswer =
-  | { ok: true; alreadyRunning: boolean }
-  | { ok: false; reason: string };
+  { ok: true; alreadyRunning: boolean } | { ok: false; reason: string };
 
 export interface RecentPagesAnswer {
   persisted: boolean;

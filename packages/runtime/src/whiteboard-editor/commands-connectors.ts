@@ -265,8 +265,7 @@ function neighborOnSide(
 
 /** What a click on a side dot will do — the overlay previews it on hover. */
 export type QuickPlan =
-  | { kind: "connect"; targetId: string }
-  | { kind: "create"; rect: Rect; source: WhiteboardElement };
+  { kind: "connect"; targetId: string } | { kind: "create"; rect: Rect; source: WhiteboardElement };
 
 export function planQuickConnect(
   spec: WhiteboardSpec,

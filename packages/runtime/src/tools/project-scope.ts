@@ -54,9 +54,7 @@ async function readText(file: string): Promise<string | null> {
 function packageJsonIdentity(pkg: Record<string, unknown>): ProjectIdentity {
   const deps = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]
     .map((field) => pkg[field])
-    .flatMap((value) =>
-      value && typeof value === "object" ? Object.keys(value as Record<string, unknown>) : []
-    );
+    .flatMap((value) => (value && typeof value === "object" ? Object.keys(value) : []));
   return { names: typeof pkg.name === "string" ? [pkg.name] : [], deps };
 }
 
@@ -139,7 +137,7 @@ export async function scopeProjectRoots(
   for (const dir of new Set([...scoped, ...candidates])) {
     identities.set(dir, await readProjectIdentity(dir));
   }
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     const names = new Set([...scoped].flatMap((dir) => identities.get(dir)?.names ?? []));
     for (const dir of candidates) {

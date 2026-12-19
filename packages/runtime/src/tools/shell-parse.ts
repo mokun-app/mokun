@@ -96,7 +96,7 @@ function renameWasmImport(wasm: Uint8Array, from: string, to: string): Uint8Arra
     return Buffer.from(out);
   };
   const bytes = Buffer.from(wasm);
-  for (let at = 8; at < bytes.length; ) {
+  for (let at = 8; at < bytes.length;) {
     let size = 0;
     let start = at + 1;
     for (let shift = 0, byte = 0x80; byte & 0x80; shift += 7) {

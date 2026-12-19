@@ -9,8 +9,7 @@ import { isRecord } from "./is-record.js";
 
 /** What the runtime would lose; each risk is asked about on its own, then the request is resent with that risk's flag. */
 export type DiscardRisk =
-  | { kind: "uncommittedFiles"; count: number }
-  | { kind: "unmergedCommits"; count: number };
+  { kind: "uncommittedFiles"; count: number } | { kind: "unmergedCommits"; count: number };
 
 export type DiscardOutcome =
   | {

@@ -49,8 +49,7 @@ function persistedTranscript(id: string): string {
   const db = new DatabaseSync(path.join(getSessionsDir(), "sessions.db"), { readOnly: true });
   try {
     const row = db.prepare("SELECT record_json FROM sessions WHERE id = ?").get(id) as
-      | { record_json: string }
-      | undefined;
+      { record_json: string } | undefined;
     const messages = db
       .prepare("SELECT message_json FROM messages WHERE session_id = ? ORDER BY seq")
       .all(id) as Array<{ message_json: string }>;

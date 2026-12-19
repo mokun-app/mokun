@@ -67,5 +67,4 @@ export function stepSatisfied(
 
 /** How onboarding ends: back to the shell, or into a space. */
 export type OnboardingExit =
-  | { kind: "welcome" }
-  | { kind: "space"; surface: "code" | "chat" | "design"; prompt: string };
+  { kind: "welcome" } | { kind: "space"; surface: "code" | "chat" | "design"; prompt: string };

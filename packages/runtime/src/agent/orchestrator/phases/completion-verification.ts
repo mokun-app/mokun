@@ -11,22 +11,19 @@ import type { OrchestratorHost, TurnContext } from "./types.js";
 const GATES: unique symbol = Symbol("verification-gates");
 
 export type VerificationOptOut =
-  | "chat_mode_no_writes"
-  | "structural_gates_only"
-  | "aborted"
-  | "harness_stop";
+  "chat_mode_no_writes" | "structural_gates_only" | "aborted" | "harness_stop";
 
 export type VerificationEvidence =
   | { readonly [GATES]: true; tier: "gates_ran" }
   | { readonly [GATES]: true; tier: "opt_out"; reason: VerificationOptOut };
 
 export function verificationOptOut(reason: VerificationOptOut): VerificationEvidence {
-  return { tier: "opt_out", reason, [GATES]: true } as VerificationEvidence;
+  return { tier: "opt_out", reason, [GATES]: true };
 }
 
 /** The evidence of a turn whose completion gates all ran; only `runCompletionGates` mints it. */
 export function mintGatesRan(): VerificationEvidence {
-  return { tier: "gates_ran", [GATES]: true } as VerificationEvidence;
+  return { tier: "gates_ran", [GATES]: true };
 }
 
 /**

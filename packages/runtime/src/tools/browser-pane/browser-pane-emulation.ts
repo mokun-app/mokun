@@ -74,8 +74,7 @@ const PRESET_VIEWPORTS: Readonly<Record<TouchDevice, BrowserPaneViewport>> = {
 const EMULATED_TOUCH_POINTS = 5;
 
 export type EmulationResolution =
-  | { ok: true; status: BrowserPaneEmulationStatus | undefined }
-  | { ok: false; error: string };
+  { ok: true; status: BrowserPaneEmulationStatus | undefined } | { ok: false; error: string };
 
 function sizeProblem(width: number, height: number): string | undefined {
   const inRange = (side: number): boolean =>
@@ -267,7 +266,7 @@ export async function captureViewportPng(
   cdp: CDPSession,
   viewport: BrowserPaneViewport
 ): Promise<{ bytes: Buffer; width: number; height: number }> {
-  const shot = (await cdp.send("Page.captureScreenshot", { format: "png" })) as { data: string };
+  const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
   let bytes: Buffer = Buffer.from(shot.data, "base64");
   const dims = pngDimensions(bytes);
   if (dims && (dims.width !== viewport.width || dims.height !== viewport.height)) {
@@ -282,10 +281,10 @@ export async function captureViewportPng(
 
 /** `clip` (CSS px) of the emulated render at device pixels, like Playwright's `scale: "device"`. */
 export async function captureRegionPng(cdp: CDPSession, clip: BrowserPaneRegion): Promise<Buffer> {
-  const shot = (await cdp.send("Page.captureScreenshot", {
+  const shot = await cdp.send("Page.captureScreenshot", {
     format: "png",
     clip: { ...clip, scale: 1 }
-  })) as { data: string };
+  });
   return Buffer.from(shot.data, "base64");
 }
 

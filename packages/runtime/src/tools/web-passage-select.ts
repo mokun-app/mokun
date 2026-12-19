@@ -139,7 +139,7 @@ function splitOversized(block: string): string[] {
     if (unitSize > TARGET_CHUNK_CHARS * 2) {
       if (current) pieces.push(current);
       current = "";
-      for (let rest = unit; rest; ) {
+      for (let rest = unit; rest;) {
         // A single grapheme beyond the budget stays whole.
         const piece = budgetPrefix(rest, TARGET_CHUNK_CHARS) || rest;
         pieces.push(piece);

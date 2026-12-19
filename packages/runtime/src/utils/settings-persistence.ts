@@ -276,7 +276,7 @@ export function loadStoredProjectScopedSettings(
   for (const key of PROJECT_SCOPED_SETTING_KEYS) {
     if (admitted[key] !== undefined) picked[key] = admitted[key];
   }
-  return picked as Partial<AppSettings>;
+  return picked;
 }
 
 /**

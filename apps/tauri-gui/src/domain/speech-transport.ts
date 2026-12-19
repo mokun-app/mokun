@@ -37,8 +37,7 @@ export interface TalkAudioAnswer {
 
 /** What `POST /api/speech/dictate` answered: the text heard and the language it detected. */
 export type DictationResult =
-  | { ok: true; text: string; locale?: string }
-  | { ok: false; failure: SpeechTransportFailure };
+  { ok: true; text: string; locale?: string } | { ok: false; failure: SpeechTransportFailure };
 
 export interface SpeechTransport {
   /** Whether the shell can carry speech at all (false in a plain browser). */

@@ -26,8 +26,7 @@ function sessionRowFacts(id: string): { rev: number; updatedAt: number } | null 
   const db = new DatabaseSync(path.join(getSessionsDir(), "sessions.db"), { readOnly: true });
   try {
     const row = db.prepare("SELECT rev, updated_at FROM sessions WHERE id = ?").get(id) as
-      | { rev: number; updated_at: number }
-      | undefined;
+      { rev: number; updated_at: number } | undefined;
     return row ? { rev: row.rev, updatedAt: row.updated_at } : null;
   } finally {
     db.close();
@@ -39,8 +38,7 @@ function persistedSessionBytes(id: string): string {
   const db = new DatabaseSync(path.join(getSessionsDir(), "sessions.db"), { readOnly: true });
   try {
     const record = db.prepare("SELECT record_json FROM sessions WHERE id = ?").get(id) as
-      | { record_json: string }
-      | undefined;
+      { record_json: string } | undefined;
     const messages = db
       .prepare("SELECT message_json FROM messages WHERE session_id = ?")
       .all(id) as Array<{ message_json: string }>;

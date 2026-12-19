@@ -37,7 +37,7 @@ function activeChain(messages: Raw[]): Raw[] {
   )[0];
   const chain: Raw[] = [];
   const seen = new Set<unknown>();
-  for (let node = newest; node && !seen.has(node); ) {
+  for (let node = newest; node && !seen.has(node);) {
     seen.add(node);
     chain.push(node);
     node = typeof node.parentMessageId === "string" ? byId.get(node.parentMessageId) : undefined;

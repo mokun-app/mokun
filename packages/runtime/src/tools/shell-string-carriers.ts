@@ -344,8 +344,7 @@ const DISPATCHER_RUNNING_VERBS: Readonly<Record<string, ReadonlySet<string>>> = 
 };
 
 export type CommandWordContext =
-  | { kind: "program" }
-  | { kind: "informational" | "dispatcher"; program: string };
+  { kind: "program" } | { kind: "informational" | "dispatcher"; program: string };
 
 /** What the program `name` does with a later word that spells a command. */
 export function commandWordContext(name: string, informationalLookup: boolean): CommandWordContext {

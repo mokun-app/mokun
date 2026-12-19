@@ -28,12 +28,7 @@ import type { NotifyMode } from "./quiet-run.js";
 import { withTriggerSummary, type AgentTriggerWire } from "./trigger-summary.js";
 
 export type AgentTemplateCategory =
-  | "work"
-  | "documents"
-  | "learning"
-  | "home"
-  | "watchers"
-  | "on_call";
+  "work" | "documents" | "learning" | "home" | "watchers" | "on_call";
 
 /** What the user still has to fill in before the agent is useful. */
 export type AgentTemplateSetup = "folder" | "time" | "text";

@@ -249,15 +249,13 @@ export function listSessionPeers(
         meta.archivedAt === undefined
     )
     .sort((a, b) => b.updatedAt - a.updatedAt)
-    .map(
-      (meta): SessionPeer => ({
-        sessionId: meta.id,
-        title: titleOf(meta, []),
-        status: "idle",
-        live: false,
-        updatedAt: new Date(meta.updatedAt).toISOString()
-      })
-    );
+    .map((meta): SessionPeer => ({
+      sessionId: meta.id,
+      title: titleOf(meta, []),
+      status: "idle",
+      live: false,
+      updatedAt: new Date(meta.updatedAt).toISOString()
+    }));
   const needle = input.query?.trim().toLowerCase();
   const all = [...peers, ...rest];
   const matching = needle

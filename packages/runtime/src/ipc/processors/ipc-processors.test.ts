@@ -228,8 +228,8 @@ describe("IPC processors", () => {
       },
       { success: false as const, code: "same_project" as const, error: "already there" }
     ];
-    const moveSessionToProject = vi.fn<NonNullable<IpcServerDeps["moveSessionToProject"]>>(
-      () => results.shift()!
+    const moveSessionToProject = vi.fn<NonNullable<IpcServerDeps["moveSessionToProject"]>>(() =>
+      results.shift()!
     );
     const context = {
       deps: { listSessions, moveSessionToProject } as unknown as IpcServerDeps,

@@ -16,11 +16,7 @@ import { uiText } from "../../i18n/ui-text.js";
 import { languageName } from "./import-labels.js";
 
 export type StyleKey =
-  | "answerLength"
-  | "answerTone"
-  | "answerStructure"
-  | "answerEmoji"
-  | "answerLanguage";
+  "answerLength" | "answerTone" | "answerStructure" | "answerEmoji" | "answerLanguage";
 
 export interface StyleChip {
   key: StyleKey;

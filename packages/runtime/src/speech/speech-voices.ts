@@ -58,28 +58,23 @@ function supertonicVoices(): SpeechVoiceInfo[] {
 }
 
 function kokoroVoices(): SpeechVoiceInfo[] {
-  const english = KOKORO_ENGLISH.map(
-    (code, sid): SpeechVoiceInfo => ({
-      id: `kokoro-zh:${sid}`,
-      engine: "kokoro-zh",
-      sid,
-      name: code,
-      gender: "female",
-      languages: ["en"]
-    })
-  );
+  const english = KOKORO_ENGLISH.map((code, sid): SpeechVoiceInfo => ({
+    id: `kokoro-zh:${sid}`,
+    engine: "kokoro-zh",
+    sid,
+    name: code,
+    gender: "female",
+    languages: ["en"]
+  }));
   const chinese = (first: number, count: number, gender: SpeechVoiceGender, mark: string) =>
-    Array.from(
-      { length: count },
-      (_, n): SpeechVoiceInfo => ({
-        id: `kokoro-zh:${first + n}`,
-        engine: "kokoro-zh",
-        sid: first + n,
-        name: `zh-${mark}${n + 1}`,
-        gender,
-        languages: ["zh", "en"]
-      })
-    );
+    Array.from({ length: count }, (_, n): SpeechVoiceInfo => ({
+      id: `kokoro-zh:${first + n}`,
+      engine: "kokoro-zh",
+      sid: first + n,
+      name: `zh-${mark}${n + 1}`,
+      gender,
+      languages: ["zh", "en"]
+    }));
   return [
     ...english,
     ...chinese(KOKORO_FEMALE_FIRST, KOKORO_FEMALE_COUNT, "female", "F"),

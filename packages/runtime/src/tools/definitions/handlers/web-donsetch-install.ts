@@ -117,8 +117,7 @@ export interface DonsetchPin {
 }
 
 export type DonsetchInstallOutcome =
-  | { status: "installed"; path: string }
-  | { status: "unavailable"; reason: string };
+  { status: "installed"; path: string } | { status: "unavailable"; reason: string };
 
 /** The part of a response body reader the download uses. */
 interface ByteReader {
@@ -203,9 +202,7 @@ function pinFileCandidates(env: NodeJS.ProcessEnv): string[] {
 }
 
 export type PinRead =
-  | { kind: "none" }
-  | { kind: "unsupported" }
-  | { kind: "pin"; pin: DonsetchPin };
+  { kind: "none" } | { kind: "unsupported" } | { kind: "pin"; pin: DonsetchPin };
 
 function parsePin(raw: unknown, target: string): PinRead {
   if (!isRecord(raw)) return { kind: "none" };

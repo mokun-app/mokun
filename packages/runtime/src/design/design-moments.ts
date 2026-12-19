@@ -29,8 +29,7 @@ export const CLIENT_DESIGN_MOMENTS = [
 export const DESIGN_MOMENTS = [...RUNTIME_DESIGN_MOMENTS, ...CLIENT_DESIGN_MOMENTS] as const;
 
 export type DesignMoment =
-  | (typeof RUNTIME_DESIGN_MOMENTS)[number]
-  | (typeof CLIENT_DESIGN_MOMENTS)[number];
+  (typeof RUNTIME_DESIGN_MOMENTS)[number] | (typeof CLIENT_DESIGN_MOMENTS)[number];
 
 /** `ok` is the moment the user wanted; `fallback` a lane that handed over to a turn; `failed` a refusal or an error. */
 export type DesignMomentOutcome = "ok" | "fallback" | "failed";

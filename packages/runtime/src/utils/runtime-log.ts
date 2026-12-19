@@ -205,7 +205,7 @@ export function installRuntimeLogStamp(options: RuntimeLogStampOptions): () => v
       noteSuppressedError("runtime-log.flush", error, "best-effort");
     }
   };
-  stream.write = wrapped as RuntimeLogStream["write"];
+  stream.write = wrapped;
   process.once("exit", flush);
 
   const uninstall = (): void => {

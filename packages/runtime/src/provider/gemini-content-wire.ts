@@ -210,7 +210,7 @@ function replayLayout(
       parts.push(functionCallPart(call, signature));
       continue;
     }
-    parts.push({ ...item } as GeminiPart);
+    parts.push({ ...item });
   }
   for (const call of pending.values()) parts.push(functionCallPart(call));
   return parts;

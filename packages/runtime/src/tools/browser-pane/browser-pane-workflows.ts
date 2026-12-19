@@ -191,8 +191,7 @@ export async function listWorkflows(workspaceRoot: string): Promise<BrowserWorkf
 }
 
 export type WorkflowLoad =
-  | { ok: true; workflow: BrowserWorkflow }
-  | { ok: false; reason: "missing" | "unreadable" };
+  { ok: true; workflow: BrowserWorkflow } | { ok: false; reason: "missing" | "unreadable" };
 
 /** One workflow by name (or slug), told apart from a file that exists but cannot be used. */
 export function loadWorkflow(workspaceRoot: string, name: string): Promise<WorkflowLoad> {

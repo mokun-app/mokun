@@ -60,14 +60,12 @@ export function buildToolDefinitions(
   tools: ToolDescriptor[],
   role: SubAgentType
 ): ProviderToolDefinition[] {
-  return filterToolsForRole(tools, role).map(
-    (t): ProviderToolDefinition => ({
-      type: "function",
-      function: {
-        name: t.name,
-        ...(t.description ? { description: t.description } : {}),
-        ...(t.parameters ? { parameters: t.parameters } : {})
-      }
-    })
-  );
+  return filterToolsForRole(tools, role).map((t): ProviderToolDefinition => ({
+    type: "function",
+    function: {
+      name: t.name,
+      ...(t.description ? { description: t.description } : {}),
+      ...(t.parameters ? { parameters: t.parameters } : {})
+    }
+  }));
 }

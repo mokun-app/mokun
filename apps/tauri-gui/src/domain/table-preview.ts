@@ -15,8 +15,7 @@ export interface TablePreview {
 }
 
 export type TablePreviewView =
-  | { kind: "tables"; tables: TablePreview[] }
-  | { kind: "error"; message: string };
+  { kind: "tables"; tables: TablePreview[] } | { kind: "error"; message: string };
 
 /** JSON cells as the file showed them: empty for null, TRUE/FALSE for booleans. */
 export function tableCellText(value: unknown): string {

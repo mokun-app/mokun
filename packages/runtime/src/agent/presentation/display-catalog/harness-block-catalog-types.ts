@@ -30,11 +30,7 @@ export interface OpenWorkWords {
 
 /** Todo statuses plus `unverified` (a check that did not run). */
 export type OpenWorkStatusWord =
-  | "pending"
-  | "in_progress"
-  | "completed"
-  | "cancelled"
-  | "unverified";
+  "pending" | "in_progress" | "completed" | "cancelled" | "unverified";
 
 export type StopLineRenderers = {
   readonly [C in LiveHarnessStopCode]: (args: HarnessStopArgs) => string | undefined;

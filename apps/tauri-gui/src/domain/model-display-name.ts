@@ -23,7 +23,7 @@ export function modelDisplayName(model: string): string {
   if (!WEIGHT_FILE.test(base)) return base || model;
   let name = base.replace(WEIGHT_FILE, "").replace(SHARD, "");
   // Suffixes stack (`-UD-Q4_K_XL`, `-Q8_0`, `-GGUF`): cut until none is left.
-  for (let next = name.replace(QUANT_TOKEN, ""); next !== name && next; ) {
+  for (let next = name.replace(QUANT_TOKEN, ""); next !== name && next;) {
     name = next;
     next = name.replace(QUANT_TOKEN, "");
   }

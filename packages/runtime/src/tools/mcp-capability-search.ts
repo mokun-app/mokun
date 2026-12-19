@@ -184,16 +184,14 @@ export function listCapabilityTools(state: McpCapabilityState): ResolvedMcpTool[
       })
     };
   });
-  const builtins = (state.switchedOffBuiltins ?? []).map(
-    (tool): ResolvedMcpTool => ({
-      tool,
-      serverId: "",
-      rawName: tool.name,
-      qualifiedName: tool.name,
-      route: "call",
-      builtin: true
-    })
-  );
+  const builtins = (state.switchedOffBuiltins ?? []).map((tool): ResolvedMcpTool => ({
+    tool,
+    serverId: "",
+    rawName: tool.name,
+    qualifiedName: tool.name,
+    route: "call",
+    builtin: true
+  }));
   return [...mcp, ...builtins];
 }
 

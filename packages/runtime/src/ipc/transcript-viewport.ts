@@ -97,7 +97,7 @@ export function fitStateFrameToSocketBudget<
   let messages = snapshot.messages;
   while (messages.length > 1) {
     messages = messages.slice(messages.length - Math.max(1, messages.length >> 1));
-    candidate = { ...snapshot, messages, transcriptOlderAvailable: true } as T;
+    candidate = { ...snapshot, messages, transcriptOlderAvailable: true };
     json = serialize(candidate);
     if (Buffer.byteLength(json, "utf8") <= byteBudget) {
       return { snapshot: candidate, json };

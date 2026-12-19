@@ -14,8 +14,7 @@ export interface McpAppToolReply {
 }
 
 export type McpAppViewOutcome =
-  | { ok: true; html: string; prefersBorder: boolean }
-  | { ok: false; error: string };
+  { ok: true; html: string; prefersBorder: boolean } | { ok: false; error: string };
 
 export interface McpAppHostActions {
   /** Runtime `getMcpAppView` — the page for a completed step; the tool is not re-run. */

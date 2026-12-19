@@ -220,15 +220,13 @@ export async function searchSearXNG(
 
     return results
       .slice(0, maxResults)
-      .map(
-        (r): SearchResult => ({
-          title: r.title || "(no title)",
-          url: r.url || "",
-          snippet: r.content || "",
-          source: "web",
-          ...(r.publishedDate ? { publishedAt: r.publishedDate } : {})
-        })
-      )
+      .map((r): SearchResult => ({
+        title: r.title || "(no title)",
+        url: r.url || "",
+        snippet: r.content || "",
+        source: "web",
+        ...(r.publishedDate ? { publishedAt: r.publishedDate } : {})
+      }))
       .filter((r) => r.url.length > 0);
   } catch (error) {
     noteSuppressedError("web-search-backends.searchSearXNG", error, "probe");

@@ -202,8 +202,7 @@ export function describeElement(
   const html = el.outerHTML || "";
   const win: Window = (el.ownerDocument && el.ownerDocument.defaultView) || window;
   const root: Document | ShadowRoot = (el.getRootNode ? el.getRootNode() : el.ownerDocument) as
-    | Document
-    | ShadowRoot;
+    Document | ShadowRoot;
   const path: PageElementFacts["path"] = [];
   let node: Element | null = el;
   while (node && node.nodeType === 1 && path.length < MAX_STEPS) {

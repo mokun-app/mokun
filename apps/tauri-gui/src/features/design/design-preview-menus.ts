@@ -62,15 +62,13 @@ export function blendMenuEntries(input: {
   return [
     { kind: "separator", id: "blend" },
     { kind: "header", id: "blend:header", label: uiText("design.menus.blendWith") },
-    ...others.map(
-      (page): MenuEntry => ({
-        kind: "item",
-        id: `blend:${designPageId(page)}`,
-        label: designPageName(page),
-        disabled: input.busy,
-        onSelect: () => input.onBlend(designPageId(page))
-      })
-    )
+    ...others.map((page): MenuEntry => ({
+      kind: "item",
+      id: `blend:${designPageId(page)}`,
+      label: designPageName(page),
+      disabled: input.busy,
+      onSelect: () => input.onBlend(designPageId(page))
+    }))
   ];
 }
 
@@ -97,16 +95,14 @@ export function variantMenuEntries(input: {
           }
         ]
       : []),
-    ...unit.pages.map(
-      (page): MenuEntry => ({
-        kind: "item",
-        id: `page:${designPageId(page)}`,
-        label: designPageName(page),
-        icon: designPageId(page) === input.selectedPageId ? "check" : undefined,
-        hint: page.drift ? uiText("design.drift.badge") : undefined,
-        onSelect: () => input.onSelect(designPageId(page))
-      })
-    )
+    ...unit.pages.map((page): MenuEntry => ({
+      kind: "item",
+      id: `page:${designPageId(page)}`,
+      label: designPageName(page),
+      icon: designPageId(page) === input.selectedPageId ? "check" : undefined,
+      hint: page.drift ? uiText("design.drift.badge") : undefined,
+      onSelect: () => input.onSelect(designPageId(page))
+    }))
   ]);
   const pageCount = input.units.reduce((sum, unit) => sum + unit.pages.length, 0);
   if (pageCount < 2) return rows;
@@ -186,15 +182,13 @@ export function deviceMenuEntries(
     ...devices,
     { kind: "separator", id: "zoom-gap" },
     { kind: "header", id: "zoom", label: uiText("design.menus.zoom") },
-    ...choices.map(
-      (choice): MenuEntry => ({
-        kind: "item",
-        id: `zoom:${choice}`,
-        label: choice === "fit" ? uiText("design.menus.zoomFit") : zoomLabel(choice),
-        icon: isCurrent(choice) ? "check" : undefined,
-        onSelect: () => zoom.onZoom(choice)
-      })
-    )
+    ...choices.map((choice): MenuEntry => ({
+      kind: "item",
+      id: `zoom:${choice}`,
+      label: choice === "fit" ? uiText("design.menus.zoomFit") : zoomLabel(choice),
+      icon: isCurrent(choice) ? "check" : undefined,
+      onSelect: () => zoom.onZoom(choice)
+    }))
   ];
 }
 
@@ -321,18 +315,16 @@ export function videoDurationEntries(
       id: "duration",
       label: uiText("design.menus.length", { format: EXPORT_ROWS[format].label })
     },
-    ...DESIGN_VIDEO_DURATIONS.map(
-      (duration): MenuEntry => ({
-        kind: "item",
-        id: `duration:${duration}`,
-        label:
-          duration === "auto"
-            ? uiText("design.menus.auto")
-            : uiText("design.menus.seconds", { count: duration }),
-        icon: duration === "auto" ? "sparkle" : "clock",
-        onSelect: () => onPick(duration)
-      })
-    )
+    ...DESIGN_VIDEO_DURATIONS.map((duration): MenuEntry => ({
+      kind: "item",
+      id: `duration:${duration}`,
+      label:
+        duration === "auto"
+          ? uiText("design.menus.auto")
+          : uiText("design.menus.seconds", { count: duration }),
+      icon: duration === "auto" ? "sparkle" : "clock",
+      onSelect: () => onPick(duration)
+    }))
   ];
 }
 
@@ -375,16 +367,14 @@ export function jobMenuEntries(actions: DesignJobActions): MenuEntry[] {
     ...(actions.blocked
       ? [{ kind: "header" as const, id: "blocked", label: actions.blocked, note: true }]
       : []),
-    ...jobs.map(
-      (job): MenuEntry => ({
-        kind: "item",
-        id: job.id,
-        label: job.label,
-        icon: job.glyph,
-        disabled: job.disabled,
-        onSelect: job.run
-      })
-    )
+    ...jobs.map((job): MenuEntry => ({
+      kind: "item",
+      id: job.id,
+      label: job.label,
+      icon: job.glyph,
+      disabled: job.disabled,
+      onSelect: job.run
+    }))
   ];
 }
 

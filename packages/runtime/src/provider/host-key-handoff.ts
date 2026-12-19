@@ -65,8 +65,7 @@ export const hostKeyHandoff = new HostKeyHandoff(process.env.MOKUN_PROVIDER_KEYS
 
 /** What a rejected key tells the user: the keys never arrived while the host's hand-over is pending. */
 export function authFailureDetail():
-  | "error.detail.provider_keys_pending"
-  | "error.detail.auth_failed" {
+  "error.detail.provider_keys_pending" | "error.detail.auth_failed" {
   return hostKeyHandoff.isPending()
     ? "error.detail.provider_keys_pending"
     : "error.detail.auth_failed";

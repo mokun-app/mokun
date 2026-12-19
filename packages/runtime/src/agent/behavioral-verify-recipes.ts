@@ -15,10 +15,7 @@ import { listHtmlLinkedScripts } from "../tools/vanilla-web-project.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export type BehavioralRecipeId =
-  | "dom_interactive"
-  | "form_interactive"
-  | "spa_shell"
-  | "static_page";
+  "dom_interactive" | "form_interactive" | "spa_shell" | "static_page";
 
 export interface BehavioralVerifyRecipe {
   id: BehavioralRecipeId;

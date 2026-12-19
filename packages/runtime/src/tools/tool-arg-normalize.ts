@@ -282,8 +282,7 @@ function inferMissingReplacePath(args: Record<string, unknown>): void {
 
 /** Strict parse outcome — unparseable arguments are an error, never `{}`. */
 export type ToolArgumentsParse =
-  | { ok: true; args: Record<string, unknown> }
-  | { ok: false; error: string };
+  { ok: true; args: Record<string, unknown> } | { ok: false; error: string };
 
 /**
  * Parse tool arguments JSON and canonicalize path-bearing arguments. Values are

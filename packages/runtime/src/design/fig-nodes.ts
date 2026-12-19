@@ -23,7 +23,7 @@ export const rec = (value: KiwiValue | undefined): FigRecord | null =>
   value !== null &&
   !Array.isArray(value) &&
   !(value instanceof Uint8Array)
-    ? (value as FigRecord)
+    ? value
     : null;
 
 export const arr = (value: KiwiValue | undefined): KiwiValue[] =>
@@ -203,7 +203,7 @@ export function nearestSelfOrAncestor(
   const path: FigNode[] = [];
   const seen = new Set<FigNode>();
   let result: FigNode | null = null;
-  for (let current: FigNode | undefined = node; current && !seen.has(current); ) {
+  for (let current: FigNode | undefined = node; current && !seen.has(current);) {
     const known = memo.get(current);
     if (known !== undefined) {
       result = known;

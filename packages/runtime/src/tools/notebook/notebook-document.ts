@@ -42,8 +42,7 @@ export interface NotebookTextFormat {
 }
 
 export type NotebookParseResult =
-  | { ok: true; notebook: Notebook; format: NotebookTextFormat }
-  | { ok: false; error: string };
+  { ok: true; notebook: Notebook; format: NotebookTextFormat } | { ok: false; error: string };
 
 export function isNotebookPath(filePath: string): boolean {
   return /\.ipynb$/i.test(filePath);

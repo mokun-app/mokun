@@ -25,13 +25,7 @@ import type {
 
 /** The runtime's groups; the rest are the client's own. */
 export type SearchGroup =
-  | "commands"
-  | "chats"
-  | "projects"
-  | "artifacts"
-  | "automations"
-  | "settings"
-  | "ask";
+  "commands" | "chats" | "projects" | "artifacts" | "automations" | "settings" | "ask";
 
 type RuntimeGroup = "chats" | "projects" | "artifacts";
 

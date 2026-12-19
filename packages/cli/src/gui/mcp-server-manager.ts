@@ -106,7 +106,7 @@ function keptLaunchFields(
     if (elsewhere && !KEPT_WHEN_POINTING_ELSEWHERE.has(field)) continue;
     if (!(field in edited) && stored[field] !== undefined) kept[field] = stored[field];
   }
-  return kept as Partial<McpServerConfigLocal>;
+  return kept;
 }
 
 export class McpServerManager {

@@ -35,9 +35,10 @@ let zone: string | undefined = "UTC";
 async function setup(agents: ScheduledAgent[], pid = 100) {
   const configDir = await makeTempDir("mokun-scheduler-");
   const ledger = new AgentRunLedger(configDir);
-  const startRun = vi.fn(
-    async (): Promise<AgentRunStart> => ({ status: "started", sessionId: "s1" })
-  );
+  const startRun = vi.fn(async (): Promise<AgentRunStart> => ({
+    status: "started",
+    sessionId: "s1"
+  }));
   const lockFile = schedulerLockPath(configDir);
   const make = (ownPid: number, run = startRun) =>
     new AgentScheduler({
@@ -191,9 +192,10 @@ describe("AgentScheduler", () => {
 
   it("lets only one scheduler per config dir fire, and the other takes over when it stops", async () => {
     const { make, startRun } = await setup([agent("once", "08:00", "hour")]);
-    const second = vi.fn(
-      async (): Promise<AgentRunStart> => ({ status: "started", sessionId: "s2" })
-    );
+    const second = vi.fn(async (): Promise<AgentRunStart> => ({
+      status: "started",
+      sessionId: "s2"
+    }));
     const first = make(100, startRun);
     const other = make(200, second);
     first.start();

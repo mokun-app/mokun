@@ -12,8 +12,7 @@ import {
 import { tryResolveGrantedReadPath, type GrantPathContext } from "./sandbox-roots.js";
 
 export type OfficeTemplateResolution =
-  | { ref?: string; parts?: TemplateParts; abs?: string }
-  | { error: string };
+  { ref?: string; parts?: TemplateParts; abs?: string } | { error: string };
 
 export async function resolveOfficeTemplate(
   requested: unknown,

@@ -45,8 +45,7 @@ export interface SkillHookPackageEntry {
 }
 
 export type SkillHookPackageListing =
-  | { ok: true; entries: SkillHookPackageEntry[] }
-  | { ok: false; reason: string };
+  { ok: true; entries: SkillHookPackageEntry[] } | { ok: false; reason: string };
 
 /** Every snapshot entry of the package at `realRoot` (already realpath'd), sorted. */
 export function listSkillHookPackage(realRoot: string): SkillHookPackageListing {

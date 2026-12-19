@@ -15,13 +15,7 @@ export type AttachmentKind = "image" | "document";
 
 /** What the file *is* — drives the manifest affordance, not the transport. */
 export type AttachmentMediaClass =
-  | "image"
-  | "document"
-  | "tabular"
-  | "archive"
-  | "audio"
-  | "video"
-  | "binary";
+  "image" | "document" | "tabular" | "archive" | "audio" | "video" | "binary";
 
 export interface AttachmentClassification {
   kind: AttachmentKind;

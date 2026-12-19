@@ -272,9 +272,7 @@ export function lastUsedOf(
 }
 
 export type GrantUse =
-  | { kind: "new" }
-  | { kind: "never" }
-  | { kind: "used"; at: number; unused: boolean };
+  { kind: "new" } | { kind: "never" } | { kind: "used"; at: number; unused: boolean };
 
 /**
  * How a row's rules were used. A rule the agent does not have saved yet is

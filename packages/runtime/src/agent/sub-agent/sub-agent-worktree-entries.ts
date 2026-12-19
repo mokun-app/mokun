@@ -18,9 +18,7 @@ import { isPathInsideOrSame } from "@mokun/core";
 import { isSandboxSecretPath } from "../../tools/shell-sandbox/cache-paths.js";
 
 export type WorktreeEntry =
-  | { kind: "file"; data: Buffer; mode: number }
-  | { kind: "link"; target: string }
-  | null;
+  { kind: "file"; data: Buffer; mode: number } | { kind: "link"; target: string } | null;
 
 export type MergeRefusalReason = "unsafe-link" | "unsupported";
 

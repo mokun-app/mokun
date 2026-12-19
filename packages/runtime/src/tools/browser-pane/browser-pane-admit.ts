@@ -17,8 +17,7 @@ import type { BrowserPaneActor } from "./browser-pane-types.js";
 import { displayHostOf, normalizeBrowserPaneUrl } from "./browser-pane-url.js";
 
 export type PaneAdmission =
-  | { ok: true; url: string; label: string }
-  | { ok: false; error: string; refusedUrl?: string };
+  { ok: true; url: string; label: string } | { ok: false; error: string; refusedUrl?: string };
 
 export async function admitPaneAddress(
   deps: { localFiles: BrowserPaneLocalFiles; guard: BrowserPaneNetworkGuard },

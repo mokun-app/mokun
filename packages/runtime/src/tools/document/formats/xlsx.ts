@@ -231,7 +231,9 @@ function readWorksheet(
 }
 
 export async function readXlsxUnits(filePath: string): Promise<XlsxReadResult> {
-  const ExcelJS = await import("@excel.js/exceljs" as string).then(
+  // Typed as a plain string so the optional dependency stays out of the type graph.
+  const exceljsPackage: string = "@excel.js/exceljs";
+  const ExcelJS = await import(exceljsPackage).then(
     (m: { default?: unknown }) => (m.default ?? m) as { Workbook: new () => unknown }
   );
   const workbook = new ExcelJS.Workbook() as {

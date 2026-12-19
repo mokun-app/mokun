@@ -273,8 +273,7 @@ export class AgentEventBridge {
 
   /** The finished segment for a steered user message, drained from the live rail. */
   public splitLiveTurnBeforeSteer():
-    | { assistantId: string; turnPresentation: LiveTurnPresentation }
-    | undefined {
+    { assistantId: string; turnPresentation: LiveTurnPresentation } | undefined {
     return splitLiveTurnBeforeSteer(this.store, this.liveTurnTracker);
   }
 

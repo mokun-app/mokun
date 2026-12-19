@@ -124,15 +124,13 @@ export function folderSystemEntries(
       icon: hasSystem ? undefined : "check",
       onSelect: () => pick(null)
     },
-    ...systems.map(
-      (system): MenuEntry => ({
-        kind: "item",
-        id: system.id,
-        label: system.title,
-        icon: isCurrentDesignSystem(system, folder) ? "check" : undefined,
-        onSelect: () => pick(system.id)
-      })
-    )
+    ...systems.map((system): MenuEntry => ({
+      kind: "item",
+      id: system.id,
+      label: system.title,
+      icon: isCurrentDesignSystem(system, folder) ? "check" : undefined,
+      onSelect: () => pick(system.id)
+    }))
   ];
 }
 
@@ -147,16 +145,14 @@ export function moveEntries(
       id: "title",
       label: uiText("designFolders.menu.moveHeader", { name: design.name })
     },
-    ...targets.map(
-      (target): MenuEntry => ({
-        kind: "item",
-        id: target.folderId ?? "none",
-        label: target.name ?? uiText("designFolders.menu.noProject"),
-        icon: target.current ? "check" : target.folderId ? "folder" : undefined,
-        disabled: target.current,
-        onSelect: () => move(target.folderId)
-      })
-    )
+    ...targets.map((target): MenuEntry => ({
+      kind: "item",
+      id: target.folderId ?? "none",
+      label: target.name ?? uiText("designFolders.menu.noProject"),
+      icon: target.current ? "check" : target.folderId ? "folder" : undefined,
+      disabled: target.current,
+      onSelect: () => move(target.folderId)
+    }))
   ];
 }
 

@@ -82,12 +82,7 @@ export interface BuiltinToolExecutorDeps
   runResearchPlanner?: ResearchPlanner;
   /** Fetch engine for web_fetch; read live per escalation. */
   getWebFetchEngine?: () =>
-    | "auto"
-    | "donsetch-first"
-    | "donsetch"
-    | "crawl4ai"
-    | "static"
-    | undefined;
+    "auto" | "donsetch-first" | "donsetch" | "crawl4ai" | "static" | undefined;
   /** Loads deferred MCP server tool schemas for the active task. */
   enableMcpServerForTask?: (server: string, reason?: string) => Promise<string>;
   /** Read-only integrations `deep_research` may search beside the web; the host decides which. */

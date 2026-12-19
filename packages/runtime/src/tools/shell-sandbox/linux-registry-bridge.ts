@@ -27,8 +27,7 @@ import { registryProxyEnv } from "./registry-proxy.js";
 export const LINUX_SANDBOX_PROXY_PORT = 3128;
 
 export type LinuxRegistryBridge =
-  | { kind: "node"; executable: string }
-  | { kind: "socat"; executable: string };
+  { kind: "node"; executable: string } | { kind: "socat"; executable: string };
 
 /**
  * Node bridge: `node -e <script> <port> <socket> -- <command…>`. Listens, then

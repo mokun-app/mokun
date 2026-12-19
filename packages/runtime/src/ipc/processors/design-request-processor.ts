@@ -340,8 +340,7 @@ async function quickEditRequest(
     surface
   });
   const reference = (admission.handled ? admission.result : undefined) as
-    | { success?: boolean; id?: unknown }
-    | undefined;
+    { success?: boolean; id?: unknown } | undefined;
   if (reference?.success !== true || typeof reference.id !== "string") {
     return designFailure("request_failed");
   }

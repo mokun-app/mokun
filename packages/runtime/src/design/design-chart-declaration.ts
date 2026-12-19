@@ -83,15 +83,7 @@ export interface DesignChartDeclaration {
 }
 
 export type DesignChartRefusalReason =
-  | "not_json"
-  | "too_large"
-  | "shape"
-  | "kind"
-  | "data"
-  | "stacking"
-  | "options"
-  | "color"
-  | "text";
+  "not_json" | "too_large" | "shape" | "kind" | "data" | "stacking" | "options" | "color" | "text";
 
 export type DesignChartResult =
   | { ok: true; declaration: DesignChartDeclaration }

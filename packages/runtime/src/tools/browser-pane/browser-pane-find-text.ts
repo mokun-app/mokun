@@ -123,7 +123,7 @@ export function findHits(
   const joined = joinSegments(segments);
   const { folded, rawAt } = foldForMatchWithMap(joined.text);
   const hits: FindPiece[][] = [];
-  for (let at = folded.indexOf(needle); at >= 0 && hits.length < limit; ) {
+  for (let at = folded.indexOf(needle); at >= 0 && hits.length < limit;) {
     const end = at + needle.length;
     // A hit ending inside a folded grapheme (`ss` of ß) still covers the whole grapheme.
     let after = end;

@@ -139,7 +139,7 @@ export function adaptPage(page: {
   };
 }): BrowserVerifyPage {
   return {
-    evaluate: (fn, arg) => page.evaluate(fn as never, arg as never),
+    evaluate: (fn, arg) => page.evaluate(fn, arg),
     waitForTimeout: (ms) => page.waitForTimeout(ms),
     click: (selector, options) => page.click(selector, options),
     fill: async (selector, value, options) => {

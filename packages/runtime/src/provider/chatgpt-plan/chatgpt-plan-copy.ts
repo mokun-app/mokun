@@ -14,11 +14,7 @@ import type { DisplayPhrase } from "../../agent/presentation/types.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export type ChatgptPlanAuthErrorKind =
-  | "signed_out"
-  | "needs_reauth"
-  | "plan_usage_disabled"
-  | "client"
-  | "unavailable";
+  "signed_out" | "needs_reauth" | "plan_usage_disabled" | "client" | "unavailable";
 
 /** A sign-in failure whose text is a catalog phrase. */
 export class ChatgptPlanSignInFailure extends Error {

@@ -147,7 +147,7 @@ function matchParen(value, open) {
  */
 export function findColorLiterals(value, { named = true } = {}) {
   const out = [];
-  for (let i = 0; i < value.length; ) {
+  for (let i = 0; i < value.length;) {
     const rest = value.slice(i);
     const c = value[i];
     if (c === '"' || c === "'") {

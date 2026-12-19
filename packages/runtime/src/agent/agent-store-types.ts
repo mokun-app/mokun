@@ -204,13 +204,7 @@ export interface MessageCitation {
 }
 
 export type InlineWidgetKind =
-  | "table"
-  | "cards"
-  | "checklist"
-  | "metric-strip"
-  | "timeline"
-  | "image-gallery"
-  | "chart";
+  "table" | "cards" | "checklist" | "metric-strip" | "timeline" | "image-gallery" | "chart";
 
 export interface InlineWidgetColumn {
   key: string;

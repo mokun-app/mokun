@@ -55,14 +55,7 @@ export abstract class AgentOrchestratorState {
   modelForRole: (role: ModelRole) => Promise<ModelSelectionResult>;
   enableThinking: boolean;
   readonly reasoningEffort:
-    | "none"
-    | "minimal"
-    | "low"
-    | "medium"
-    | "high"
-    | "xhigh"
-    | "max"
-    | undefined;
+    "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | undefined;
   readonly submitInput = new SubmitInputState();
 
   history!: HistoryManager;
@@ -98,8 +91,7 @@ export abstract class AgentOrchestratorState {
   forkSkillCall: AgentOrchestratorConfig["forkSkillCall"];
   resolveCapabilityCall: AgentOrchestratorConfig["resolveCapabilityCall"];
   readonly getTodos:
-    | (() => Array<{ status: string; content: string; obligationEpochId?: string }>)
-    | undefined;
+    (() => Array<{ status: string; content: string; obligationEpochId?: string }>) | undefined;
   readonly getActiveTodoObligationEpochId: (() => string | null) | undefined;
   readonly getMaxPromptTokens: (() => number | undefined) | undefined;
   getServedContextTokens: ((role?: ModelRole, modelId?: string) => number | undefined) | undefined;
@@ -109,8 +101,7 @@ export abstract class AgentOrchestratorState {
   readonly getReadRoots: (() => string[]) | undefined;
   readonly getSkillWorkspacePolicy: AgentOrchestratorConfig["getSkillWorkspacePolicy"] | undefined;
   readonly getModelReliabilityTierOverride:
-    | AgentOrchestratorConfig["getModelReliabilityTierOverride"]
-    | undefined;
+    AgentOrchestratorConfig["getModelReliabilityTierOverride"] | undefined;
   readonly getLiveProviderContext: AgentOrchestratorConfig["getLiveProviderContext"] | undefined;
   readonly takeSteerMessages: AgentOrchestratorConfig["takeSteerMessages"] | undefined;
   readonly hasSteerMessages: AgentOrchestratorConfig["hasSteerMessages"] | undefined;

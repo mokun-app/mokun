@@ -86,7 +86,7 @@ export function formatGitResult(action: string, parsed: Record<string, unknown>)
     }
 
     case "commit": {
-      const message = String(parsed.message as string | undefined);
+      const message = String(parsed.message);
       const output = parsed.output as string | undefined;
       if (output && output.includes("branch")) {
         const hashMatch = output.match(/[0-9a-f]{7,40}/);

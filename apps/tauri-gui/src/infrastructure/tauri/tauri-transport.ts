@@ -23,8 +23,7 @@ import { readHostTimeZone } from "./host-time-zone.js";
 
 /** Rust sends immutable event identity and loss notifications unchanged. */
 type NativeStreamFrame =
-  | ({ type: "event" } & RuntimeStreamEvent)
-  | ({ type: "loss" } & RuntimeTransportLoss);
+  ({ type: "event" } & RuntimeStreamEvent) | ({ type: "loss" } & RuntimeTransportLoss);
 
 interface NativeExecuteResult {
   id?: string;

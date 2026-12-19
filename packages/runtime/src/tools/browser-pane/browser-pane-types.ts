@@ -330,8 +330,7 @@ export interface BrowserPaneActionResult {
 }
 
 export type BrowserPanePickResult =
-  | { ok: true; element: PickedElement; url: string; title: string }
-  | { ok: false; error: string };
+  { ok: true; element: PickedElement; url: string; title: string } | { ok: false; error: string };
 
 export interface BrowserPaneHostOptions {
   /**

@@ -88,8 +88,7 @@ export const SKIP_REASON_PAUSED = "paused";
 export type StartWaitReason = "agent_busy" | "lane_busy";
 
 export type RunStartDecision =
-  | { action: "start" }
-  | { action: "wait"; reason: StartWaitReason; blockedBy: string };
+  { action: "start" } | { action: "wait"; reason: StartWaitReason; blockedBy: string };
 
 /**
  * Last runs kept per agent before never-opened ones are archived.

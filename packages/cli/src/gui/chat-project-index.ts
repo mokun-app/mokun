@@ -62,9 +62,7 @@ function withFolders(index: ChatProjectIndex, folders: DesignFolderRecord[]): Ch
 }
 
 type ParsedIndex =
-  | { kind: "missing" }
-  | { kind: "corrupt" }
-  | { kind: "ok"; index: ChatProjectIndex };
+  { kind: "missing" } | { kind: "corrupt" } | { kind: "ok"; index: ChatProjectIndex };
 
 function parseIndex(configDir: string): ParsedIndex {
   let raw: string;

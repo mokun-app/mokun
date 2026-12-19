@@ -156,14 +156,12 @@ export function buildCodeProjectTree(
   const byId = foldersById(folders, active);
   const activeId = active ? workspacePathKey(active.root) : null;
   const { chats } = placeChats(byId, activeId, activeSessions, sessions);
-  const nodes = [...byId].map(
-    ([id, folder]): CodeProjectNode => ({
-      id,
-      folder,
-      project: folderProject(id, folder, ranking.pinned.has(id)),
-      sessions: chats.get(id) ?? []
-    })
-  );
+  const nodes = [...byId].map(([id, folder]): CodeProjectNode => ({
+    id,
+    folder,
+    project: folderProject(id, folder, ranking.pinned.has(id)),
+    sessions: chats.get(id) ?? []
+  }));
   const place = (node: CodeProjectNode): number => ranking.order.indexOf(node.id);
   // A window's own folder without a recents record has no opening time: it is the newest.
   const opened = (node: CodeProjectNode): number =>

@@ -44,7 +44,7 @@ export async function collectChatCompletion(
   for await (const chunk of chunks) {
     id ||= chunk.id ?? "";
     model = chunk.model ?? model;
-    if (chunk.usage) usage = chunk.usage as ChatCompletionResponse["usage"];
+    if (chunk.usage) usage = chunk.usage;
     const choice = chunk.choices[0];
     if (!choice) continue;
     content += choice.delta?.content ?? "";

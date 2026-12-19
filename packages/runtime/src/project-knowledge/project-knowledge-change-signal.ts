@@ -27,8 +27,7 @@ export class KnowledgeChangeSignal {
   token(): string {
     try {
       const row = this.probe?.prepare("PRAGMA data_version").get() as
-        | { data_version: number }
-        | undefined;
+        { data_version: number } | undefined;
       if (row) return String(row.data_version);
     } catch (error) {
       noteSuppressedError("knowledge-change-signal.read", error, "probe");

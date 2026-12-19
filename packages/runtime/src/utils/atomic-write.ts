@@ -115,7 +115,7 @@ function writeFileSyncFlushed(file: string, content: string | Uint8Array, durabl
   const fd = openSync(file, "w");
   try {
     const bytes = typeof content === "string" ? Buffer.from(content) : content;
-    for (let offset = 0; offset < bytes.length; ) offset += writeSync(fd, bytes, offset);
+    for (let offset = 0; offset < bytes.length;) offset += writeSync(fd, bytes, offset);
     if (durable) fsyncSync(fd);
   } finally {
     closeSync(fd);

@@ -23,8 +23,7 @@ export interface SessionMoveResult {
 }
 
 export type SessionMoveOutcome =
-  | { kind: "moved"; result: SessionMoveResult }
-  | { kind: "refused"; text: string };
+  { kind: "moved"; result: SessionMoveResult } | { kind: "refused"; text: string };
 
 const REFUSAL_KEYS = {
   unavailable: "chatTree.refusal.unavailable",

@@ -40,13 +40,7 @@ export type { PendingPermissionView, PendingUserInputView } from "./interaction-
 export type { SessionActivityMap, SessionActivityView } from "./session-activity.js";
 
 export type StoreConnectionStatus =
-  | "idle"
-  | "connecting"
-  | "ready"
-  | "reconnecting"
-  | "failed"
-  | "incompatible"
-  | "stopped";
+  "idle" | "connecting" | "ready" | "reconnecting" | "failed" | "incompatible" | "stopped";
 
 export interface ArchivedWindow {
   sessionId: string;
@@ -128,11 +122,7 @@ export interface ChatStoreView {
  * and a shell hook that needs one derives a small value with `useChatSelector`.
  */
 type HotStreamKey =
-  | "liveTurn"
-  | "streamingText"
-  | "streamingReasoning"
-  | "lastDeliveryIndex"
-  | "scalars";
+  "liveTurn" | "streamingText" | "streamingReasoning" | "lastDeliveryIndex" | "scalars";
 
 /** The scalars the shell reads; telemetry scalars (tokens/s, context, ledger) stay out. */
 export const SHELL_SCALAR_KEYS = [

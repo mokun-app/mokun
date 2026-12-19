@@ -57,8 +57,7 @@ export interface SkillHookToolMatch {
 }
 
 export type SkillHookMatcherTranslation =
-  | { supported: true; match?: SkillHookToolMatch }
-  | { supported: false; reason: string };
+  { supported: true; match?: SkillHookToolMatch } | { supported: false; reason: string };
 
 const HOOK_SCOPE_HINT =
   "skill hooks match only shell commands, file creates and in-place edits, MCP tool names and Mokun tool names";

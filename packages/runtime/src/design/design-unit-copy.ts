@@ -73,7 +73,7 @@ function hashFile(hash: ReturnType<typeof createHash>, file: string): void {
   const fd = openSync(file, "r");
   try {
     const chunk = Buffer.alloc(HASH_CHUNK_BYTES);
-    for (let n = readSync(fd, chunk, 0, chunk.length, null); n > 0; ) {
+    for (let n = readSync(fd, chunk, 0, chunk.length, null); n > 0;) {
       hash.update(chunk.subarray(0, n));
       n = readSync(fd, chunk, 0, chunk.length, null);
     }

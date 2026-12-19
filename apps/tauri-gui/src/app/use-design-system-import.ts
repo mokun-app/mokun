@@ -42,12 +42,12 @@ export function useDesignSystemImport(input: {
       setError(null);
       setImportNotes(null);
       try {
-        const result = await designSystemImport.run(connectionId, picked).catch(
-          (cause: unknown): DesignSystemImportOutcome => ({
+        const result = await designSystemImport
+          .run(connectionId, picked)
+          .catch((cause: unknown): DesignSystemImportOutcome => ({
             success: false,
             error: unknownErrorMessage(cause)
-          })
-        );
+          }));
         if (!result.success || !result.systemId) {
           setError(
             result.error

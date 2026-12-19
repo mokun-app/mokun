@@ -124,7 +124,7 @@ export function appendHarnessOwnedFileSync(file: string, text: string): void {
   try {
     if (!fstatSync(fd).isFile()) refuseNonRegular(file);
     const bytes = Buffer.from(text, "utf8");
-    for (let offset = 0; offset < bytes.length; ) offset += writeSync(fd, bytes, offset);
+    for (let offset = 0; offset < bytes.length;) offset += writeSync(fd, bytes, offset);
   } finally {
     closeSync(fd);
   }

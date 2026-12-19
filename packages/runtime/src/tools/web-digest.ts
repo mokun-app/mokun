@@ -151,12 +151,7 @@ export interface ResearchPlannerOptions {
  * outcome returns null.
  */
 export type ResearchPlannerOutcome =
-  | "ok"
-  | "truncated"
-  | "empty"
-  | "reasoning_exhausted"
-  | "tool_call"
-  | "error";
+  "ok" | "truncated" | "empty" | "reasoning_exhausted" | "tool_call" | "error";
 
 export interface ResearchPlannerDiagnostics {
   outcome: ResearchPlannerOutcome;

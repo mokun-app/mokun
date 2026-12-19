@@ -117,8 +117,7 @@ export interface IpcProjectDeps {
   }) => Promise<import("../design/design-system-library.js").ImportDesignSystemResult>;
   /** What the import in flight is doing (`design-system-import-progress.ts`); rides the snapshot + patches. */
   getDesignSystemImportProgress?: () =>
-    | import("../design/design-system-import-progress.js").DesignSystemImportProgress
-    | null;
+    import("../design/design-system-import-progress.js").DesignSystemImportProgress | null;
   /** A design system's picker preview (pack or library). */
   readDesignSystemPreview?: (id: string) => DesignSystemPreview | null;
   /** Remove or retitle an imported design system in the library. */

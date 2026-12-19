@@ -97,7 +97,7 @@ export function groupRuns(stack: readonly StackedPart[]): RunNode[] {
 
   const build = (from: number, to: number, within: readonly Run[]): RunNode[] => {
     const nodes: RunNode[] = [];
-    for (let index = from; index <= to; ) {
+    for (let index = from; index <= to;) {
       const run = within.find((candidate) => candidate.first === index);
       if (run) {
         const inner = within.filter(

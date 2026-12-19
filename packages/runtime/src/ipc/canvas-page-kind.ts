@@ -22,11 +22,7 @@ import { isHtmlRef, resolveReviewPage } from "./processors/design-page-edit.js";
 import type { IpcActionResult } from "./protocol.js";
 
 export type CanvasPageKind =
-  | "chat.page"
-  | "design.page"
-  | "code.mockup"
-  | "repo.page"
-  | "office.file";
+  "chat.page" | "design.page" | "code.mockup" | "repo.page" | "office.file";
 
 /** An absolute file a ref names (`@fs/<path>` or the path itself); null for a chat ref. */
 function absoluteOf(ref: string): string | null {

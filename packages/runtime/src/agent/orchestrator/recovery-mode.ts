@@ -153,9 +153,7 @@ export function isTransientRecoveryMode(kind: RecoveryModeKind): boolean {
  * - otherwise the active contract stands.
  */
 export type RecoveryArmPrecedence =
-  | "replace"
-  | "active_contract_stands"
-  | "verification_blocked_owns_subject";
+  "replace" | "active_contract_stands" | "verification_blocked_owns_subject";
 
 export function resolveRecoveryArmPrecedence(
   active: RecoveryModeState | null | undefined,
@@ -272,14 +270,7 @@ export function renderSteerNote(input: {
  * pre-guard registry test uses; keep it coarse on purpose.
  */
 export type MoveFamily =
-  | "write"
-  | "verify"
-  | "done"
-  | "locate"
-  | "repair"
-  | "bootstrap"
-  | "wait"
-  | "answer";
+  "write" | "verify" | "done" | "locate" | "repair" | "bootstrap" | "wait" | "answer";
 
 export function familyOfNextAction(action: RecoveryNextAction): MoveFamily {
   switch (action) {

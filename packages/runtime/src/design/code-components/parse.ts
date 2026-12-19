@@ -6,7 +6,7 @@ import { loadRequiredLanguageParsers } from "../../symbols/language-parser.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { ComponentProp } from "../design-system-components.js";
 import { JSX_KINDS, readJsx, type JsxNode, type JsxScope } from "./jsx.js";
-import { readProps, type LocalTypes } from "./props.js";
+import { readProps } from "./props.js";
 
 /**
  * What one module of a React codebase declares: the components it defines
@@ -193,7 +193,7 @@ function build(
   return {
     name,
     exportedAs,
-    props: readProps(found.fn, found.wrapper, declarations.types as LocalTypes),
+    props: readProps(found.fn, found.wrapper, declarations.types),
     markup: readJsx(found.fn, scope)
   };
 }

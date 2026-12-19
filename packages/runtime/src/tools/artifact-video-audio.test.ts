@@ -70,7 +70,7 @@ function readWebm(bytes: Uint8Array): WebmRead {
   let cluster = -1;
   let clusterStart = 0;
   const walk = (start: number, end: number): void => {
-    for (let at = start; at < end; ) {
+    for (let at = start; at < end;) {
       const id = vint(bytes, at, true);
       const size = vint(bytes, at + id.length, false);
       const body = at + id.length + size.length;

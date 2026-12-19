@@ -179,19 +179,16 @@ const open: Spec[] = [
   }
 ];
 const many: Spec[] = [
-  ...Array.from(
-    { length: 7 },
-    (_, index): Spec => ({
-      id: `c${index}`,
-      thought: `Module ${index} needs a look before the schedule can change: its slot search decides how the frost rule applies to the beds that follow.`,
-      title: index % 3 === 0 ? "Edited" : "Read",
-      summary: `planner/module_${index}.py`,
-      icon: index % 3 === 0 ? "write" : "read",
-      toolName: index % 3 === 0 ? "workspace_edit" : "workspace_read",
-      seconds: 3 + index,
-      ...(index % 3 === 0 ? { additions: 12 + index, deletions: 3 } : {})
-    })
-  ),
+  ...Array.from({ length: 7 }, (_, index): Spec => ({
+    id: `c${index}`,
+    thought: `Module ${index} needs a look before the schedule can change: its slot search decides how the frost rule applies to the beds that follow.`,
+    title: index % 3 === 0 ? "Edited" : "Read",
+    summary: `planner/module_${index}.py`,
+    icon: index % 3 === 0 ? "write" : "read",
+    toolName: index % 3 === 0 ? "workspace_edit" : "workspace_read",
+    seconds: 3 + index,
+    ...(index % 3 === 0 ? { additions: 12 + index, deletions: 3 } : {})
+  })),
   {
     id: "c9",
     title: "Running",

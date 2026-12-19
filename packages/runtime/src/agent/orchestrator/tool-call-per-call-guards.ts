@@ -181,13 +181,11 @@ function steerOnProjectMapWrite(
   p: string | undefined
 ): void {
   const { loopCtx, workspaceRoot, sink } = batch.state.options;
-  if (
-    !(
-      loopCtx.bootstrapRecord.projectMapEnabled &&
-      p &&
-      FULL_FILE_REWRITE_TOOLS.has(tc.function.name)
-    )
-  )
+  if (!(
+    loopCtx.bootstrapRecord.projectMapEnabled &&
+    p &&
+    FULL_FILE_REWRITE_TOOLS.has(tc.function.name)
+  ))
     return;
   const mapCheck = validateProjectMapWrite({
     map: batch.projectMap,

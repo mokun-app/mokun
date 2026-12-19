@@ -26,22 +26,14 @@ export type AgentsResult<T> =
 
 /** The refusal codes of `runAgent`, `resolveAgentLink`, `saveAgent` and `moveAgent`; one this client does not know is dropped. */
 export type AgentErrorCode =
-  | "wrong_runtime"
-  | "agent_changed"
-  | "agent_exists"
-  | AgentHomeRefusal
-  | AgentMoveRefusal;
+  "wrong_runtime" | "agent_changed" | "agent_exists" | AgentHomeRefusal | AgentMoveRefusal;
 
 /** Why a home project was refused by `saveAgent` or `moveAgent`. */
 export type AgentHomeRefusal = "project_not_found" | "project_archived" | "project_design";
 
 /** Why `moveAgent` changed nothing, besides the home refusals. */
 export type AgentMoveRefusal =
-  | "agent_not_found"
-  | "agent_running"
-  | "same_home"
-  | "needs_trust"
-  | "callable_needs_no_project";
+  "agent_not_found" | "agent_running" | "same_home" | "needs_trust" | "callable_needs_no_project";
 
 const ERROR_CODES: ReadonlySet<string> = new Set([
   "wrong_runtime",

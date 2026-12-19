@@ -56,8 +56,7 @@ export interface ChurnWriteAttempt {
 }
 
 export type ChurnVerdict =
-  | { kind: "none" }
-  | { kind: "revert"; path: string; revertedPaths: string[] };
+  { kind: "none" } | { kind: "revert"; path: string; revertedPaths: string[] };
 
 /** The call executes project code, so the file state before it was observed, not merely written. */
 export function callRunsProjectCode(toolName: string, argumentsJson: string): boolean {

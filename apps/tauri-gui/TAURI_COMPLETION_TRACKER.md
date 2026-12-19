@@ -450,7 +450,7 @@ IPC/plane, no new policy). Fix status as of 2026-09-14:
       detail panel, not in the switcher; the dialog was a parallel edit
       mechanism beside `ProjectDetailPanel` over the same `updateChatProject`
       owner). Dialog + test + dead prop + unused state removed.
-- [x] **Cmd+` (toggle terminal)**: wired in the hotkey handler (Swift
+- [x] **Cmd+\` (toggle terminal)**: wired in the hotkey handler (Swift
       `MokunHotKeys` map), toggling the bottom terminal region.
 - [x] **MCP connect/reconnect affordance**: closed at the shared owner — new
       canonical `reconnectMcpServer` IPC (protocol + `IPC_MCP_METHODS` +

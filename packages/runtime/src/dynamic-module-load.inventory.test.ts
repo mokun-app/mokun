@@ -20,7 +20,7 @@ const DYNAMIC_LOAD_ALLOW: Record<string, string> = {
   "packages/runtime/src/tools/document/pdfjs-loader.ts":
     "URL built from require.resolve of the bundled pdfjs-dist package",
   "packages/runtime/src/tools/document/formats/xlsx.ts":
-    "constant package name cast to string to keep the optional dependency out of the type graph"
+    "constant package name typed as string to keep the optional dependency out of the type graph"
 };
 
 function isLiteral(node: ts.Expression | undefined): boolean {

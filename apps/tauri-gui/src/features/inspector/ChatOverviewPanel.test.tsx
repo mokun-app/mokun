@@ -208,9 +208,10 @@ describe("ChatOverviewPanel", () => {
 
   it("keeps the dialog and the refusal when the page cannot be opened, and Cancel opens nothing", async () => {
     const offered: ArtifactEntry = { ...created, canOpenInDesign: true };
-    const open = vi.fn(
-      async (): Promise<OpenInDesignOutcome> => ({ kind: "refused", message: "Not a page" })
-    );
+    const open = vi.fn(async (): Promise<OpenInDesignOutcome> => ({
+      kind: "refused",
+      message: "Not a page"
+    }));
     render(
       <Harness
         artifacts={[offered]}

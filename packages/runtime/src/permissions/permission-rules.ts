@@ -44,12 +44,7 @@ export { extractPermissionFacts } from "./permission-facts.js";
 
 export type PermissionRuleDecision = "allow" | "ask" | "deny";
 export type PermissionRuleSource =
-  | "managed"
-  | "user"
-  | "project"
-  | "local"
-  | "claude-import"
-  | "session";
+  "managed" | "user" | "project" | "local" | "claude-import" | "session";
 
 export interface ParsedPermissionRule {
   raw: string;

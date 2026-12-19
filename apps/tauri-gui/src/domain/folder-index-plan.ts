@@ -92,9 +92,7 @@ export async function loadFolderIndexPlan(
 
 /** The confirmation's data: still measuring, measured, or not measurable (fail open). */
 export type FolderIndexPlanState =
-  | { phase: "loading" }
-  | { phase: "ready"; plan: FolderIndexPlan }
-  | { phase: "unavailable" };
+  { phase: "loading" } | { phase: "ready"; plan: FolderIndexPlan } | { phase: "unavailable" };
 
 export interface FolderIndexPlanPresentation {
   title: string;

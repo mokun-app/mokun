@@ -316,7 +316,7 @@ export function validateProviderRequest(
     options.allowedFields ??
     (wire === "anthropic_messages" ? ANTHROPIC_FIELDS : OPENAI_CHAT_FIELDS);
   const issues = Object.keys(record)
-    .filter((field) => !fields.includes(field as never))
+    .filter((field) => !fields.includes(field))
     .map((field) =>
       issue("unsupported_field", options, {
         field,

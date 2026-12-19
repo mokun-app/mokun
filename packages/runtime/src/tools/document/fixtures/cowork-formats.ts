@@ -145,9 +145,7 @@ export async function generateCoworkFormatFiles(root: string): Promise<CoworkFor
   const locked = await PDFDocument.load(
     buildMinimalPdf([{ texts: [{ x: 72, y: 740, text: "Gehaltsliste 2026" }] }])
   );
-  locked.encrypt({ userPassword: "geheim", ownerPassword: "geheim" } as Parameters<
-    typeof locked.encrypt
-  >[0]);
+  locked.encrypt({ userPassword: "geheim", ownerPassword: "geheim" });
   await writeFile(files.locked, await locked.save());
   const numbers = path.join(root, "Kalkulation.numbers");
   const recording = path.join(root, "Besprechung.m4a");

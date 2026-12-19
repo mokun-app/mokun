@@ -33,8 +33,7 @@ export const HARNESS_STOP_MAX_TURNS = (maxTurns: number): string =>
  * reads it in its UI language.
  */
 export type HarnessNote =
-  | { code: "answer_cut_off" }
-  | { code: "shell_tasks_cancelled"; count: number };
+  { code: "answer_cut_off" } | { code: "shell_tasks_cancelled"; count: number };
 
 /** The base-language text of a note (the stored spelling the wire swaps). */
 export function renderHarnessNote(note: HarnessNote): string {

@@ -211,8 +211,7 @@ export function describeBrowserPanePrompt(prompt: BrowserPanePrompt): string {
 
 /** Page work that ran to the end, or was let go before it did. */
 export type BrowserPanePageWork<T> =
-  | { settled: true; value: T }
-  | { settled: false; reason: "dialog" | "timeout" | "aborted" };
+  { settled: true; value: T } | { settled: false; reason: "dialog" | "timeout" | "aborted" };
 
 /**
  * Waits for `work` on `page` unless the page opens a dialog first — Chromium

@@ -318,11 +318,10 @@ export function elideImageParts(
       (part): part is MessageContentText => part.type === "text" && !isImageOmittedNotice(part.text)
     )
   );
-  return content.map(
-    (part): MessageContent =>
-      part.type === "image_url" && planned.has(part)
-        ? { type: "text", text: elisionNotice(part, images, refs, reason) }
-        : part
+  return content.map((part): MessageContent =>
+    part.type === "image_url" && planned.has(part)
+      ? { type: "text", text: elisionNotice(part, images, refs, reason) }
+      : part
   );
 }
 

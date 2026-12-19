@@ -90,8 +90,8 @@ function parseType(type: unknown): ParsedDesignTokens["type"] {
       : []
   );
   const families = isRecord(type.families)
-    ? Object.entries(type.families).flatMap(
-        ([key, stack]): Array<[string, string]> => (text(stack) ? [[key, text(stack)]] : [])
+    ? Object.entries(type.families).flatMap(([key, stack]): Array<[string, string]> =>
+        text(stack) ? [[key, text(stack)]] : []
       )
     : [];
   const styles = (Array.isArray(type.groups) ? type.groups : []).flatMap((group) => {

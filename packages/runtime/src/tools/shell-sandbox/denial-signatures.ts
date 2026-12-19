@@ -140,8 +140,7 @@ type DeniedResource = "network" | "filesystem" | "credential" | "service";
 
 /** A service shape counts only under the adapter whose policy withholds that service. */
 type DenialShape = { pattern: Pick<RegExp, "test"> } & (
-  | { denied: Exclude<DeniedResource, "service"> }
-  | { denied: "service"; helper: OsSandboxHelper }
+  { denied: Exclude<DeniedResource, "service"> } | { denied: "service"; helper: OsSandboxHelper }
 );
 
 /** Literal output of the named tool (libc `gai_strerror`, Go `net`, JDK, `tunnel`, urllib3, undici, libcurl, git, RubyGems, R). */

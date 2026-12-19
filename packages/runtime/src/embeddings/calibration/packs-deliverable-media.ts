@@ -26,14 +26,12 @@ const rows = (family: DeliverableFamily | null, texts: readonly string[], ho = f
   texts.map((text): DeliverableRow => ({ text, family, ...(ho ? { ho: true } : {}) }));
 
 const medium = (page: PageMedium, texts: readonly string[], ho = false) =>
-  texts.map(
-    (text): DeliverableRow => ({
-      text,
-      family: page === "research" ? "report" : "page",
-      medium: page,
-      ...(ho ? { ho: true } : {})
-    })
-  );
+  texts.map((text): DeliverableRow => ({
+    text,
+    family: page === "research" ? "report" : "page",
+    medium: page,
+    ...(ho ? { ho: true } : {})
+  }));
 
 export const DELIVERABLE_MEDIA_ROWS: readonly DeliverableRow[] = [
   ...medium("deck", [

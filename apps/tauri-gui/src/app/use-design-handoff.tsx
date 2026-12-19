@@ -134,12 +134,12 @@ export function useDesignHandoff(input: {
     async (target: DesignHandoffTarget, name: string): Promise<void> => {
       if (!port || !designId || !connectionId) return;
       setPicker((prev) => (prev ? { ...prev, busyName: name, error: null } : prev));
-      const outcome = await port.prepare(connectionId, designId, target).catch(
-        (cause: unknown): DesignHandoffOutcome => ({
+      const outcome = await port
+        .prepare(connectionId, designId, target)
+        .catch((cause: unknown): DesignHandoffOutcome => ({
           success: false,
           error: unknownErrorMessage(cause)
-        })
-      );
+        }));
       if (!outcome.success) {
         const error = handoffFailureText(outcome);
         setPicker((prev) => (prev ? { ...prev, busyName: null, error } : prev));

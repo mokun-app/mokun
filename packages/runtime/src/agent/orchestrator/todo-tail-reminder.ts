@@ -31,7 +31,7 @@ export function countPendingTodos(host: TodoTailHost): number {
       status:
         t.status === "completed" || t.status === "in_progress" || t.status === "cancelled"
           ? t.status
-          : ("pending" as TodoItem["status"]),
+          : "pending",
       ...(t.kind ? { kind: t.kind } : {}),
       ...(t.obligationEpochId ? { obligationEpochId: t.obligationEpochId } : {})
     })),
@@ -67,7 +67,7 @@ export function buildTodoTailReminder(
       status:
         t.status === "completed" || t.status === "in_progress" || t.status === "cancelled"
           ? t.status
-          : ("pending" as TodoItem["status"]),
+          : "pending",
       ...(t.kind ? { kind: t.kind } : {}),
       ...(t.obligationEpochId ? { obligationEpochId: t.obligationEpochId } : {})
     })),

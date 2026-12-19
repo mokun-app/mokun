@@ -184,9 +184,7 @@ async function familyCss(family: string, fetchFn: FontFetch): Promise<string | n
  * (foreign file hosts, too large) — remembered for this process only.
  */
 type FamilyOutcome =
-  | { kind: "served"; family: CachedFamily }
-  | { kind: "unserved" }
-  | { kind: "unusable" };
+  { kind: "served"; family: CachedFamily } | { kind: "unserved" } | { kind: "unusable" };
 
 class UnusableFamilyError extends Error {}
 

@@ -61,7 +61,7 @@ export function* jsonPieces(value: unknown, depth = 0): Generator<string> {
 
 function* stringPieces(text: string): Generator<string> {
   yield '"';
-  for (let from = 0; from < text.length; ) {
+  for (let from = 0; from < text.length;) {
     let to = Math.min(text.length, from + STRING_CHARS_PER_PIECE);
     const last = text.charCodeAt(to - 1);
     // A pair cut in two would be escaped as two lone surrogates.

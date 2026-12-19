@@ -42,8 +42,7 @@ import {
 import { composeAnswerWithNote, runStructuralYieldGate } from "./finalize-turn-open-work.js";
 
 export type CompletionGatesResult =
-  | TurnOutcome
-  | { kind: "gates_passed"; evidence: VerificationEvidence; deliveryText?: string };
+  TurnOutcome | { kind: "gates_passed"; evidence: VerificationEvidence; deliveryText?: string };
 
 export type CompletionGateHost = RunControlHost &
   Parameters<typeof stopWithAnswer>[0] &

@@ -60,7 +60,7 @@ function decodeAnsiC(s: string, i: number): { text: string; next: number } {
 
 function ansiC(body: string): string {
   let out = "";
-  for (let i = 0; i < body.length; ) {
+  for (let i = 0; i < body.length;) {
     if (body[i] === "\\") {
       const decoded = decodeAnsiC(body, i + 1);
       out += decoded.text;

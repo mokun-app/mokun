@@ -31,8 +31,7 @@ export const MOKUN_DESIGN_SYSTEM_KEY = "mokun/design-system";
 
 /** `present: false` is an explicit "no DESIGN.md" (unavailable keeps the last value). */
 export type DesignSystemSourceValue =
-  | ({ present: true } & ProjectDesignSystem)
-  | { present: false };
+  ({ present: true } & ProjectDesignSystem) | { present: false };
 
 const USE =
   "Use only its colors, type and spacing: map them onto CSS custom properties in :root once and reference those variables.";

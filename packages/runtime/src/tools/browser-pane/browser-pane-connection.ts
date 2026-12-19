@@ -9,11 +9,7 @@ import { conciseError } from "./browser-pane-text.js";
 
 /** Where Mokun stands with a browser it only borrows. */
 export type BrowserPaneConnectionState =
-  | "not_connected"
-  | "awaiting_user"
-  | "connected"
-  | "disconnected_by_user"
-  | "connection_ended";
+  "not_connected" | "awaiting_user" | "connected" | "disconnected_by_user" | "connection_ended";
 
 /** What an engine knows about the browser it borrows; read per answer, never cached. */
 export interface BrowserPaneConnection {

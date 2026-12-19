@@ -172,14 +172,7 @@ export function resizeItem(input: WhiteboardSpec, id: string, board: Box): White
 // MARK: insert
 
 export type InsertKind =
-  | "text"
-  | "sticky"
-  | "shape"
-  | "frame"
-  | "image"
-  | "table"
-  | "card"
-  | "emoji";
+  "text" | "sticky" | "shape" | "frame" | "image" | "table" | "card" | "emoji";
 
 export interface InsertRequest {
   kind: InsertKind;

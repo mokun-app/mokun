@@ -63,5 +63,5 @@ export function buildMinimalMsg(spec: MsgFixture): Buffer {
       stream("__substg1.0_37010102", data)
     );
   }
-  return Buffer.from(burn(entries as Parameters<typeof burn>[0]));
+  return Buffer.from(burn(entries));
 }

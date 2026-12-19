@@ -50,8 +50,7 @@ export interface ProjectDocumentRow {
 }
 
 export type SetInContextResult =
-  | { success: true; inContext: boolean; changed: boolean }
-  | { success: false; error: string };
+  { success: true; inContext: boolean; changed: boolean } | { success: false; error: string };
 
 function manifestPath(projectRoot: string): string {
   return path.join(path.resolve(projectRoot), CHAT_PROJECT_MANIFEST);

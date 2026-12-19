@@ -275,8 +275,7 @@ export function looksLikeInBandToolCall(text: string): boolean {
 export type WarmSideCallFailure = "cold" | "error" | "empty" | "truncated" | "tool_call";
 
 export type WarmSideCallOutcome =
-  | { ok: true; text: string }
-  | { ok: false; reason: WarmSideCallFailure; detail?: string };
+  { ok: true; text: string } | { ok: false; reason: WarmSideCallFailure; detail?: string };
 
 /**
  * Run one side call that is worth sending ONLY as an append-turn on the live

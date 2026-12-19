@@ -104,8 +104,7 @@ export interface ImportCommitted {
 }
 
 export type ImportCommitOutcome =
-  | { kind: "ok"; committed: ImportCommitted }
-  | { kind: "refused"; error: string };
+  { kind: "ok"; committed: ImportCommitted } | { kind: "refused"; error: string };
 
 export interface ImportBatch {
   batchId: string;

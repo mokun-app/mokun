@@ -7,8 +7,7 @@
  * without a controlKey does not compile.
  */
 export type HarnessMessageChannel =
-  | { channel: "history" }
-  | { channel: "steering"; controlKey: string };
+  { channel: "history" } | { channel: "steering"; controlKey: string };
 
 export const HISTORY_CHANNEL: HarnessMessageChannel = { channel: "history" };
 

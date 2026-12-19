@@ -17,8 +17,7 @@ export interface InlineWidgetReplyRequest {
 }
 
 export type InlineWidgetReplyResolution =
-  | { ok: true; text: string; alreadyChosen: boolean }
-  | { ok: false; error: string };
+  { ok: true; text: string; alreadyChosen: boolean } | { ok: false; error: string };
 
 /** `{messageId, item}` or `{messageId, reply}` — exactly one target index. */
 export function parseInlineWidgetReplyRequest(

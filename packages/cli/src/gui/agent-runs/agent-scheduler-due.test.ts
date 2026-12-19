@@ -173,13 +173,11 @@ describe("due slots", () => {
 
   it("keeps a once slot that found the agent busy until it runs", async () => {
     const dir = await makeTempDir("mokun-due-");
-    const startRun = vi.fn(
-      async (): Promise<AgentRunStart> => ({
-        status: "deferred",
-        reason: "agent_busy",
-        blockedBy: "s0"
-      })
-    );
+    const startRun = vi.fn(async (): Promise<AgentRunStart> => ({
+      status: "deferred",
+      reason: "agent_busy",
+      blockedBy: "s0"
+    }));
     const once = agent("once", { every: "once", at: "2026-11-02T08:00" });
     const { scheduler, ledger } = runtime(dir, [once], startRun);
     scheduler.start();

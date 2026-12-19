@@ -21,8 +21,7 @@ const COMMENTS = "word/comments.xml";
 const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
 export type OpOutcome =
-  | { ok: true; summary: string; formulaText?: FormulaTextCell[] }
-  | { ok: false; reason: string };
+  { ok: true; summary: string; formulaText?: FormulaTextCell[] } | { ok: false; reason: string };
 
 /** Body, headers and footers — where visible text lives. */
 function textParts(pkg: OoxmlPackage): string[] {

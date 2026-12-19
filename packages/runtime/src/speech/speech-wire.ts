@@ -78,10 +78,7 @@ export interface SpeechEndHeader extends FrameBase {
 }
 
 export type SpeechFrameHeader =
-  | SpeechAudioHeader
-  | SpeechChunkHeader
-  | SpeechInterruptHeader
-  | SpeechEndHeader;
+  SpeechAudioHeader | SpeechChunkHeader | SpeechInterruptHeader | SpeechEndHeader;
 
 /** A header without its sequence number: the stream stamps it on write. */
 export type SpeechFrameDraft = SpeechFrameHeader extends infer Header

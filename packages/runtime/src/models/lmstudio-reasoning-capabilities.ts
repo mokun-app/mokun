@@ -213,8 +213,7 @@ export async function fetchDeclaredReasoningLevels(
     ...(options?.headers ? { headers: options.headers } : {})
   });
   const body = (await probeJson(probe, `${baseUrl.replace(/\/+$/, "")}/models`)) as
-    | { data?: unknown[] }
-    | undefined;
+    { data?: unknown[] } | undefined;
   const data = body?.data;
   return declaredLevelsOf(Array.isArray(data) ? data : []);
 }

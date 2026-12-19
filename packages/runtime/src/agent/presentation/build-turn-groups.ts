@@ -33,15 +33,7 @@ const MIN_TOOL_STEPS_TO_COLLAPSE = 2;
 const MAX_ACTIVITY_CHIPS = 3;
 
 type ActivityKind =
-  | "read"
-  | "search"
-  | "write"
-  | "shell"
-  | "git"
-  | "artifact"
-  | "knowledge"
-  | "browser"
-  | "other";
+  "read" | "search" | "write" | "shell" | "git" | "artifact" | "knowledge" | "browser" | "other";
 
 /** The chip a tool step counts under: its presentation icon, which `resolveToolPresentationIcon` already derives from the effects-plane vocabulary. */
 const KIND_BY_ICON: Partial<Record<PresentationIcon, ActivityKind>> = {

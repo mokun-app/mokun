@@ -460,7 +460,7 @@ export class DesignPreviewAgent {
     this.send({
       type: "picked",
       purpose,
-      element: primary.element as DesignPreviewElement,
+      element: primary.element,
       selector: primary.selector,
       label: pickedElementLabel(primary.element),
       ...(purpose === "edit" ? this.editFacts(primary.selector) : {}),

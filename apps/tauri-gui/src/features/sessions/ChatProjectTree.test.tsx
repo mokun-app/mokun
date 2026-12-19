@@ -38,18 +38,16 @@ function config(overrides: Partial<ChatTreeConfig> = {}): ChatTreeConfig {
     onArchiveProject: vi.fn(async () => {}),
     archivedProjectIds: new Set<string>(),
     onDeleteProject: vi.fn(async () => {}),
-    moveSession: vi.fn(
-      async (): Promise<SessionMoveOutcome> => ({
-        kind: "moved",
-        result: {
-          sessionId: "a",
-          projectId: "kitchen",
-          projectRoot: "/d/kitchen",
-          droppedFolders: [],
-          keptFilesLeft: []
-        }
-      })
-    ),
+    moveSession: vi.fn(async (): Promise<SessionMoveOutcome> => ({
+      kind: "moved",
+      result: {
+        sessionId: "a",
+        projectId: "kitchen",
+        projectRoot: "/d/kitchen",
+        droppedFolders: [],
+        keptFilesLeft: []
+      }
+    })),
     ...overrides
   };
 }

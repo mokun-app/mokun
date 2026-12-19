@@ -85,7 +85,7 @@ function argsOf(valueArguments: Node | null, depth: number): Arg[] {
       const value = arg.childForFieldName("value");
       return {
         ...(label ? { label } : {}),
-        value: value ? toExpr(value, depth + 1) : ({ k: "other", text: arg.text } as Expr)
+        value: value ? toExpr(value, depth + 1) : { k: "other", text: arg.text }
       };
     });
 }

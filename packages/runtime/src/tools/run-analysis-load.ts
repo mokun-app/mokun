@@ -245,8 +245,7 @@ export function missingInputsError(code: string): string | null {
 }
 
 export type LoadAnalysisResult =
-  | { ok: true; payload: AnalysisDataPayload }
-  | { ok: false; error: string };
+  { ok: true; payload: AnalysisDataPayload } | { ok: false; error: string };
 
 /**
  * Load every input of a run into one payload. One input keeps its own table

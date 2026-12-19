@@ -57,10 +57,7 @@ function sheetGrid(spec: Record<string, unknown>): string {
     return out;
   };
   const show = (cell: unknown): string => {
-    const value =
-      cell !== null && typeof cell === "object" && "value" in cell
-        ? (cell as { value: unknown }).value
-        : cell;
+    const value = cell !== null && typeof cell === "object" && "value" in cell ? cell.value : cell;
     return value === null || value === undefined ? "" : asScalarString(value).slice(0, 40);
   };
   return sheets

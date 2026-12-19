@@ -29,8 +29,7 @@ export function safeExternalHref(value: unknown): string | null {
  * scheme (and remote `file://host/…`) is refused.
  */
 export type CitationOpenTarget =
-  | { kind: "external"; href: string }
-  | { kind: "managedPath"; href: string; path: string };
+  { kind: "external"; href: string } | { kind: "managedPath"; href: string; path: string };
 
 /** Local filesystem path of a `file:` URL (fragment/query dropped), or null. */
 export function managedPathFromFileUrl(value: unknown): string | null {

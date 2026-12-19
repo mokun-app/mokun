@@ -17,14 +17,7 @@ import {
 } from "../models/open-model-family-policy.js";
 
 export type HostedReasoningEffort =
-  | "none"
-  | "minimal"
-  | "low"
-  | "medium"
-  | "high"
-  | "xhigh"
-  | "max"
-  | "default";
+  "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "default";
 
 /**
  * OpenRouter's unified `reasoning` object for Claude (openrouter.ai/docs

@@ -14,13 +14,7 @@ import { formatLocale } from "./ui-locale.js";
 
 /** `unknown`: an origin this client has no wording for; shown neutrally. */
 export type RunTrigger =
-  | "mention"
-  | "schedule"
-  | "folder"
-  | "manual"
-  | "test"
-  | "external"
-  | "unknown";
+  "mention" | "schedule" | "folder" | "manual" | "test" | "external" | "unknown";
 
 /** `SessionRunOrigin` of the session catalog. */
 export interface RunOriginView {

@@ -29,7 +29,7 @@ export function parseWavPcm(wav: Buffer): PcmAudio {
     throw new Error("The soundtrack is not a WAV file");
   }
   let format: { channels: number; sampleRate: number; bits: number } | null = null;
-  for (let at = 12; at + 8 <= wav.length; ) {
+  for (let at = 12; at + 8 <= wav.length;) {
     const id = wav.toString("ascii", at, at + 4);
     const size = wav.readUInt32LE(at + 4);
     const body = at + 8;

@@ -162,7 +162,7 @@ export function createLoopRecorder(): LoopRecorder {
   // need record/flush, so a minimal fake is cast — this is NOT an outcome cast.
   const traceRecorder = {
     record: (event: { type: string }) => {
-      events.push({ source: "trace", ...event } as RecordedLoopEvent);
+      events.push({ source: "trace", ...event });
     },
     noteModelToolCall: () => {},
     flush: async () => {}
@@ -173,7 +173,7 @@ export function createLoopRecorder(): LoopRecorder {
     traceRecorder,
     attach(eventEmitter: AgentEventEmitter): void {
       eventEmitter.on((event) => {
-        events.push({ source: "agent", ...event } as RecordedLoopEvent);
+        events.push({ source: "agent", ...event });
       });
     },
     ofSource(source) {

@@ -371,10 +371,10 @@ export async function captureArtifactFrames(
         const file = path.join(options.outDir, frameFileName(index));
         // CDP directly: Playwright's screenshot adds caret/animation bookkeeping per call; the
         // speed-optimized PNG encoder is ~3× faster per frame and stays lossless.
-        const shot = (await cdp.send("Page.captureScreenshot", {
+        const shot = await cdp.send("Page.captureScreenshot", {
           format: "png",
           optimizeForSpeed: true
-        })) as { data: string };
+        });
         await writeFile(file, Buffer.from(shot.data, "base64"));
         frames.push(file);
         if (index % Math.max(1, Math.round(options.fps)) === 0) {

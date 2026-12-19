@@ -225,7 +225,7 @@ export function previewTrigger(
     return { valid: false, error: "in_past", summary, next };
   }
   if (trigger.kind === "schedule") {
-    for (let after = now; next.length < count; ) {
+    for (let after = now; next.length < count;) {
       const occurrence = nextOccurrence(trigger, after, options.timeZone);
       if (!occurrence) break;
       next.push(occurrence.toISOString());

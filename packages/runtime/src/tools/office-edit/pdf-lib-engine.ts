@@ -30,7 +30,7 @@ import { burnRedactionBoxes, type PdfBox } from "./pdf-redact-burn.js";
 import { opSign, opStampPageNumbers, opWatermark } from "./pdf-lib-stamp.js";
 
 async function loadPdfLib(): Promise<PdfLib> {
-  return (await import("@cantoo/pdf-lib")) as PdfLib;
+  return await import("@cantoo/pdf-lib");
 }
 
 /** Text boxes (PDF user space) where `find` occurs on each 1-based page, from pdf.js positions. */
@@ -194,9 +194,7 @@ export async function pdfLibEdit(
       );
     }
     // Decryption = the pages copied into a fresh document (metadata and form fields do not survive on this engine).
-    const locked = await PDFDocument.load(source, { password } as Parameters<
-      PdfLib["PDFDocument"]["load"]
-    >[1]);
+    const locked = await PDFDocument.load(source, { password });
     doc = await PDFDocument.create();
     for (const page of await doc.copyPages(locked, locked.getPageIndices())) doc.addPage(page);
     decrypted = true;

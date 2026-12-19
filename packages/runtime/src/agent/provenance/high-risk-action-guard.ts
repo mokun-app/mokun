@@ -408,6 +408,8 @@ export function assessWriteHighRiskAction(input: {
         reusable: scope !== "all"
       };
     });
+  // What leaves the machine or outlives the chat is held against everything.
+  const everything: LedgerScope = "all";
   const fields = extractToolFieldSinkWrites(input.toolCall).map((write) => ({
     path: write.sink,
     content: write.content,
@@ -416,8 +418,7 @@ export function assessWriteHighRiskAction(input: {
     // other write, while memory / instruction / skill fields always ask.
     standingInstruction: !write.publishes,
     loadedAsInstructions: !write.publishes && !write.memory,
-    // What leaves the machine or outlives the chat is held against everything.
-    scope: "all" as LedgerScope,
+    scope: everything,
     reusable: false,
     ...(write.publishes ? { publishes: true } : {})
   }));

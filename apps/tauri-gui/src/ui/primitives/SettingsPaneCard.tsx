@@ -50,8 +50,7 @@ const ROW_VERTICAL_INSET = 12;
 const DENSE_ROW_VERTICAL_INSET = 8;
 
 export type SettingsCardBlock =
-  | { kind: "card"; cells: number[][] }
-  | { kind: "bare"; index: number };
+  { kind: "card"; cells: number[][] } | { kind: "bare"; index: number };
 
 /** Pure grouping (Swift `SettingsCardLayout.blocks`). */
 export function settingsCardBlocks(roles: readonly SettingsCardRole[]): SettingsCardBlock[] {

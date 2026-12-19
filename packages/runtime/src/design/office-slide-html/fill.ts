@@ -144,7 +144,7 @@ export function readStroke(
     ...(join ? { join } : {}),
     ...(head ? { head } : {}),
     ...(tail ? { tail } : {})
-  } as Stroke;
+  };
 }
 
 /** The theme's format scheme: fill, outline and background styles a `p:style` indexes. */

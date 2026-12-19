@@ -15,12 +15,7 @@ import { isRecord } from "./is-record.js";
 import { uiText } from "../i18n/ui-text.js";
 
 export type PermissionRuleSource =
-  | "managed"
-  | "user"
-  | "project"
-  | "local"
-  | "claude-import"
-  | "session";
+  "managed" | "user" | "project" | "local" | "claude-import" | "session";
 
 export type PermissionRuleDecision = "deny" | "ask" | "allow";
 
