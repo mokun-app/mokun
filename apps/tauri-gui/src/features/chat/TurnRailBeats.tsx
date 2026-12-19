@@ -49,7 +49,7 @@ export function TurnRailBeats({
   const entering = useAppendedKeys(from, live);
   const windowed = live ? views.findLastIndex((view) => view.thoughtSteps.length > 0) : -1;
   return (
-    // Swift rail VStack(spacing: rowSpacing); beats share the header's column.
+    // Swift `TurnBeatList` VStack(spacing: beatSpacing); beats share the header's column.
     <ul
       style={{
         listStyle: "none",
@@ -57,7 +57,7 @@ export function TurnRailBeats({
         padding: 0,
         display: "flex",
         flexDirection: "column",
-        gap: turnActivityMetrics.rowSpacing
+        gap: turnActivityMetrics.beatSpacing
       }}
     >
       {views.slice(from).map((view, index) => (

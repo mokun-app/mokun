@@ -27,6 +27,8 @@ export const turnActivityMetrics = {
   rowSpacing: 11,
   groupSpacing: 14,
   rowMinHeight: 22,
+  /** Between the beats of an open group: a step more than between rows, so each beat reads as one. */
+  beatSpacing: 16,
   disclosureWidth,
   /** Where a row's text and bodies start: past the gutter, the glyph column and the gap. */
   contentLeading: disclosureWidth + 22 + 10

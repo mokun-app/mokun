@@ -5,8 +5,8 @@
  * Prose never sits in a beat: mid-turn answers stay between groups.
  */
 
-import type { JSX } from "react";
-import { memo, useState } from "react";
+import type { JSX, RefObject } from "react";
+import { memo, useRef, useState } from "react";
 import type { ChatMessage } from "../../domain/presentation.js";
 import {
   fontStacks,
@@ -33,15 +33,16 @@ import { failureHeadline, resolveRowBody, type RowBody } from "./step-body.js";
 import { useStepDetailHost } from "./step-detail-host.js";
 import { SubAgentRailRow } from "./SubAgentRailRow.js";
 import { RAIL_PAD } from "./chat-gutter.js";
+import { useBeatDot } from "./RailHairline.js";
 import { turnGroupExpansion } from "./turn-group-expansion.js";
 
 /**
- * Diameter of a beat's dot, px.
+ * Diameter of a beat's dot, px: odd, so on a 1x screen it centres on an odd line height exactly.
  * @provenance design
  */
-const DOT_SIZE = 7;
+const DOT_SIZE = 5;
 /**
- * Height of a row of calls, px: the dot centres on it when a beat has no thought.
+ * Height of a row of calls, px: where the dot starts before its first line is measured.
  * @provenance design
  */
 const CHIP_ROW_HEIGHT = 24;
@@ -100,23 +101,28 @@ function ChipBody({
   ) : null;
 }
 
+/** The beat's mark on the hairline; `useBeatDot` moves it level with the beat's first line. */
 function BeatDot({
   mode,
   uiSize,
   live,
-  withThought
+  withThought,
+  dot
 }: {
   mode: ThemeMode;
   uiSize: number;
   live: boolean;
   withThought: boolean;
+  dot: RefObject<HTMLSpanElement | null>;
 }): JSX.Element {
   const palette = paletteFor(mode);
   const line = withThought ? uiSize * 1.45 : CHIP_ROW_HEIGHT;
   return (
     <span
+      ref={dot}
       aria-hidden="true"
       data-role="beat-dot"
+      data-rail-mark=""
       {...(live ? { className: "cx-pulse" } : {})}
       style={{
         position: "absolute",
@@ -210,6 +216,9 @@ function RailBeatView({
   const [, rerender] = useState(0);
   const messageFor: MessageFor = (id) => detailHost?.messageFor(id) ?? null;
   const streaming = view.thoughtSteps.some((step) => isRunning(step.phase));
+  const beatRef = useRef<HTMLLIElement>(null);
+  const dotRef = useRef<HTMLSpanElement>(null);
+  useBeatDot(beatRef, dotRef);
   const thoughtKey = `${scope}:${view.key}`;
   const mode_ = thoughtMode({
     density,
@@ -224,6 +233,7 @@ function RailBeatView({
   if (!withThought && !streaming && view.chips.length === 0) return null;
   return (
     <li
+      ref={beatRef}
       {...(enter ? { className: "cx-row-in" } : {})}
       data-role="rail-beat"
       data-live={streaming}
@@ -235,7 +245,13 @@ function RailBeatView({
         gap: 6
       }}
     >
-      <BeatDot mode={mode} uiSize={uiSize} live={streaming} withThought={withThought} />
+      <BeatDot
+        mode={mode}
+        uiSize={uiSize}
+        live={streaming}
+        withThought={withThought}
+        dot={dotRef}
+      />
       {view.thoughtSteps.length > 0 ? (
         <BeatThought
           mode={mode}

@@ -96,7 +96,7 @@ describe("live thinking row", () => {
     expect(beat()?.getAttribute("data-mode")).toBe("window");
   });
 
-  it("keeps the ended thought's text and eases it from the window to the tail", () => {
+  it("keeps the ended thought's text and rests it as a two-line tail", () => {
     const { container, rerender } = render(
       <TurnSteps mode="light" turn={thinking} live streamingReasoning="weighing the options" />
     );
@@ -106,12 +106,12 @@ describe("live thinking row", () => {
       startedAt: 1,
       steps: [{ ...thinking.steps[0]!, phase: "completed", reasoning: "weighing the options" }]
     });
-    const frame = container.querySelector('[data-role="thinking-body"]');
+    expect(container.querySelector('[data-role="thinking-body"]')?.getAttribute("data-lines")).toBe(
+      "8"
+    );
     rerender(<TurnSteps mode="light" turn={done} live={false} streamingReasoning={null} />);
     fireEvent.click(screen.getByRole("button", { expanded: false }));
     const tail = container.querySelector('[data-role="thinking-body"]');
-    // The same element: only its line budget changes, and the height eases.
-    expect(tail).toBe(frame);
     expect(tail?.getAttribute("data-lines")).toBe("2");
     expect(tail?.textContent).toBe("weighing the options");
   });

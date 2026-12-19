@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import {
   fontStacks,
   paletteFor,
@@ -7,7 +7,8 @@ import {
   typeScale,
   type ThemeMode
 } from "../../ui/theme/tokens.js";
-import { RAIL_PAD, turnActivityMetrics } from "./chat-gutter.js";
+import { turnActivityMetrics } from "./chat-gutter.js";
+import { RailColumn } from "./RailHairline.js";
 import { railHeader, type RailHeader } from "../../domain/rail-header.js";
 import { GroupHeaderButton } from "./TurnGroupHeader.js";
 import { RailOpenAllProvider } from "./RailDisclosure.js";
@@ -71,6 +72,7 @@ export function TurnStepGroup({
   header: GroupHeader;
   icon: ReturnType<typeof exploreCollapseIcon>;
   chatFontSize: number;
+  /** The group opened, by the reader or by itself: its thoughts are about to show. */
   onExpand: () => void;
   openByDefault: boolean;
   /** The group is the in-flight trailing one of a live turn. */
@@ -95,6 +97,11 @@ export function TurnStepGroup({
     live
   );
   const expanded = choice ?? openByDefault;
+  // A turn whose bodies were cut to previews fetches them whole once a group of it is open.
+  const opened = useEffectEvent(onExpand);
+  useEffect(() => {
+    if (expanded) opened();
+  }, [expanded]);
   const from = showAll ? 0 : projection.visibleFrom;
   const lined = live && !expanded && Boolean(liveLine);
   const parts = railHeader({
@@ -111,7 +118,6 @@ export function TurnStepGroup({
   // ⌥-click: everything opens (the group, its folded rows, every body); once more it closes again.
   const toggleAll = (): void => {
     const open = !allOpen;
-    if (open && !expanded) onExpand();
     turnGroupExpansion.rememberBodies(groupId, open, live);
     turnGroupExpansion.rememberChoice(groupId, open, live);
     setAllOpen(open);
@@ -155,8 +161,7 @@ export function TurnStepGroup({
         allOpen={allOpen}
         onToggleAll={toggleAll}
         onToggle={() => {
-          if (!expanded) onExpand();
-          else {
+          if (expanded) {
             turnGroupExpansion.rememberBodies(groupId, false, live);
             setAllOpen(false);
           }
@@ -187,7 +192,7 @@ export function TurnStepGroup({
   );
 }
 
-/** The beats' column: one step in on a hairline from the header glyph's centre, and the gutters stay clear of it. */
+/** The beats' column under the header, on a hairline from the header glyph's centre that breaks around each dot. */
 export function GroupRowsFrame({
   palette,
   children
@@ -197,17 +202,7 @@ export function GroupRowsFrame({
 }): JSX.Element {
   return (
     <div style={{ paddingTop: turnActivityMetrics.rowSpacing }}>
-      <div
-        data-role="turn-group-rows"
-        style={{
-          marginInlineStart:
-            turnActivityMetrics.disclosureWidth + turnActivityMetrics.columnWidth / 2,
-          paddingInlineStart: RAIL_PAD,
-          borderInlineStart: `1px solid ${palette.borderSoft}`
-        }}
-      >
-        {children}
-      </div>
+      <RailColumn color={palette.borderSoft}>{children}</RailColumn>
     </div>
   );
 }
@@ -233,7 +228,7 @@ function EarlierStepsButton({
       style={{
         display: "block",
         minHeight: turnActivityMetrics.rowMinHeight,
-        marginBottom: turnActivityMetrics.rowSpacing,
+        marginBottom: turnActivityMetrics.beatSpacing,
         padding: 0,
         paddingInlineStart: 0,
         fontFamily: fontStacks.chrome,

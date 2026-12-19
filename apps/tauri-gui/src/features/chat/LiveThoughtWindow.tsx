@@ -11,10 +11,10 @@ import { useLayoutEffect, useRef } from "react";
 import { fontStacks, paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
 
 /**
- * Line height of a thought window, in em.
+ * Line height of a thought window and tail, in em.
  * @provenance design
  */
-const LINE_HEIGHT = 1.45;
+export const LIVE_THOUGHT_LINE_HEIGHT = 1.45;
 
 /** Markdown markers a streamed thought carries (heading hashes, emphasis, code ticks); the words stay. */
 export function plainReasoning(text: string): string {
@@ -66,7 +66,10 @@ export function LiveThoughtWindow({
     if (!box || !body) return;
     const fit = (): void => {
       const fontSize = parseFloat(getComputedStyle(box).fontSize) || uiSize;
-      const frame = liveThoughtFrame(body.offsetHeight, fontSize * LINE_HEIGHT * lines);
+      const frame = liveThoughtFrame(
+        body.offsetHeight,
+        fontSize * LIVE_THOUGHT_LINE_HEIGHT * lines
+      );
       box.style.height = `${frame.height}px`;
       body.style.transform = `translateY(${frame.offset}px)`;
       box.dataset["fade"] = String(frame.fade);
@@ -93,7 +96,7 @@ export function LiveThoughtWindow({
         overflow: "hidden",
         fontFamily: fontStacks.chrome,
         fontSize: uiSize,
-        lineHeight: LINE_HEIGHT,
+        lineHeight: LIVE_THOUGHT_LINE_HEIGHT,
         color: palette.inkSecondary,
         whiteSpace: "pre-wrap",
         overflowWrap: "anywhere"

@@ -7,6 +7,7 @@
  */
 
 import type { ToolDensity } from "./chat-appearance-prefs.js";
+import { plainReasoning } from "./LiveThoughtWindow.js";
 
 export type ThoughtMode = "hidden" | "window" | "tail" | "full";
 
@@ -37,6 +38,37 @@ export function thoughtMode({
   if (open === false) return density === "compact" ? "hidden" : resting;
   if (density === "compact") return "hidden";
   return density === "detailed" && !windowed ? "full" : resting;
+}
+
+const ELLIPSIS = "\u2026";
+
+/** A thought as one paragraph of plain words: markdown marks dropped, paragraph breaks folded into spaces. */
+export function foldThought(text: string): string {
+  return plainReasoning(text).split(/\s+/u).filter(Boolean).join(" ");
+}
+
+/**
+ * The end of a folded thought that fits its tail: the whole thought when it fits, else the most
+ * words from its end behind "…" that still do. Fewer words always fit when more do, so the start
+ * is found by halving.
+ */
+export function thoughtTail(folded: string, fits: (candidate: string) => boolean): string {
+  if (!folded || fits(folded)) return folded;
+  const words = folded.split(" ");
+  let low = 1;
+  let high = words.length - 1;
+  let best = `${ELLIPSIS}${words[words.length - 1] ?? ""}`;
+  while (low <= high) {
+    const start = (low + high) >> 1;
+    const candidate = `${ELLIPSIS}${words.slice(start).join(" ")}`;
+    if (fits(candidate)) {
+      best = candidate;
+      high = start - 1;
+    } else {
+      low = start + 1;
+    }
+  }
+  return best;
 }
 
 /** The click on a beat's thought: full opens, anything else goes back to automatic. */

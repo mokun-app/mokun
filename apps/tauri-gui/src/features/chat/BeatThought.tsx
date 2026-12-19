@@ -1,16 +1,22 @@
 /**
  * The thought of one beat, in the UI face and the secondary ink. While it streams (and as the
  * newest thought of a live turn) it reads through a window of eight lines; every other finished
- * thought shows its last two; a click opens the whole markdown thought and a second one returns
- * to the automatic view. The window and the tail are one element, so the change between them
- * eases the height instead of cutting it.
+ * thought shows its last two whole lines (`ThoughtTail`); a click opens the whole markdown thought
+ * and a second one returns to the automatic view.
  */
 
 import type { JSX } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { uiText } from "../../i18n/ui-text.js";
 import { fontStacks, paletteFor, radii, type ThemeMode } from "../../ui/theme/tokens.js";
-import { THOUGHT_TAIL_LINES, THOUGHT_WINDOW_LINES, type ThoughtMode } from "./beat-thought.js";
-import { LiveThoughtWindow } from "./LiveThoughtWindow.js";
+import {
+  foldThought,
+  THOUGHT_TAIL_LINES,
+  THOUGHT_WINDOW_LINES,
+  thoughtTail,
+  type ThoughtMode
+} from "./beat-thought.js";
+import { LIVE_THOUGHT_LINE_HEIGHT, LiveThoughtWindow } from "./LiveThoughtWindow.js";
 import { MarkdownRenderer } from "./MarkdownRenderer.js";
 
 /**
@@ -93,12 +99,11 @@ export function BeatThought({
         }}
         style={{ cursor: "default", borderRadius: radii.segment }}
       >
-        <LiveThoughtWindow
-          mode={mode}
-          text={text}
-          uiSize={uiSize}
-          lines={thought === "window" ? THOUGHT_WINDOW_LINES : THOUGHT_TAIL_LINES}
-        />
+        {thought === "window" ? (
+          <LiveThoughtWindow mode={mode} text={text} uiSize={uiSize} lines={THOUGHT_WINDOW_LINES} />
+        ) : (
+          <ThoughtTail mode={mode} text={text} uiSize={uiSize} />
+        )}
       </div>
       {notice ? (
         <div
@@ -113,6 +118,77 @@ export function BeatThought({
           {notice}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * A finished thought's last lines: the whole lines it ends on at the beat's width, paragraph breaks
+ * folded and "…" in front, so its first line is a real one beside the beat's dot. A hidden probe of
+ * the same width measures each candidate; before the first measure (and without layout) it is the
+ * whole folded thought, which the line clamp cuts.
+ */
+function ThoughtTail({
+  mode,
+  text,
+  uiSize
+}: {
+  mode: ThemeMode;
+  text: string;
+  uiSize: number;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  const probeRef = useRef<HTMLDivElement>(null);
+  const folded = foldThought(text);
+  const [shown, setShown] = useState(folded);
+  useLayoutEffect(() => {
+    const probe = probeRef.current;
+    if (!probe) return;
+    let width = -1;
+    const fit = (): void => {
+      if (probe.clientWidth === width) return;
+      width = probe.clientWidth;
+      const line =
+        parseFloat(getComputedStyle(probe).lineHeight) || uiSize * LIVE_THOUGHT_LINE_HEIGHT;
+      const fits = (candidate: string): boolean => {
+        probe.textContent = candidate;
+        return probe.offsetHeight <= line * THOUGHT_TAIL_LINES + 1;
+      };
+      setShown(width > 0 ? thoughtTail(folded, fits) : folded);
+      probe.textContent = "";
+    };
+    fit();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    observer?.observe(probe);
+    return () => observer?.disconnect();
+  }, [folded, uiSize]);
+  const face = {
+    fontFamily: fontStacks.chrome,
+    fontSize: uiSize,
+    lineHeight: LIVE_THOUGHT_LINE_HEIGHT,
+    overflowWrap: "anywhere"
+  } as const;
+  return (
+    <div style={{ position: "relative" }}>
+      <div
+        ref={probeRef}
+        aria-hidden="true"
+        style={{ ...face, position: "absolute", insetInline: 0, top: 0, visibility: "hidden" }}
+      />
+      <div
+        data-role="thinking-body"
+        data-lines={THOUGHT_TAIL_LINES}
+        style={{
+          ...face,
+          color: palette.inkSecondary,
+          display: "-webkit-box",
+          WebkitBoxOrient: "vertical",
+          WebkitLineClamp: THOUGHT_TAIL_LINES,
+          overflow: "hidden"
+        }}
+      >
+        {shown}
+      </div>
     </div>
   );
 }
