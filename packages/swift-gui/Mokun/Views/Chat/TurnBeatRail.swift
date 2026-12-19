@@ -122,9 +122,10 @@ struct TurnBeatView: View {
         }
     }
 
-    /// While a thought streams its dot breathes beside the newest line, where the words appear: it stands on
-    /// that line's baseline, which SwiftUI knows for the window's text.
-    private var followsNewestLine: Bool { beat.streaming && mode == .window && !beat.thought.isEmpty }
+    /// While a thought shows in its window (it streams, or it is the newest of a live turn) the dot stands
+    /// beside the window's newest line, where the words appear, on that line's baseline, which SwiftUI knows
+    /// for the window's text; the window scrolls its first lines away.
+    private var followsNewestLine: Bool { mode == .window && !beat.thought.isEmpty }
 
     /// On the group's hairline, level with the middle of the beat's first line; it breathes in the accent
     /// while the thought streams. Its edges sit on the pixel grid, so it stays sharp.

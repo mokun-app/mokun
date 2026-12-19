@@ -100,7 +100,7 @@ function lineMiddle(root: HTMLElement, skip: HTMLElement, newest = false): numbe
 export function useBeatDot(
   beat: RefObject<HTMLElement | null>,
   dot: RefObject<HTMLElement | null>,
-  /** The beat's thought streams: its dot breathes beside the newest line, where the words appear. */
+  /** The beat's thought shows in its live window: its dot stands beside the newest line. */
   followsNewest = false
 ): void {
   const changed = useContext(RailMarksChanged);
