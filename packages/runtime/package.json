@@ -65,7 +65,7 @@
     "@excel.js/exceljs": "0.15.0",
     "@sourcegraph/scip-typescript": "^0.6.2",
     "@upstash/context7-mcp": "4.9.10",
-    "epub2": "^3.0.2",
+    "epub2": "^4.0.0",
     "node-pty": "1.2.0-beta.19",
     "officeparser": "8.9.0",
     "playwright": "1.66.0",
