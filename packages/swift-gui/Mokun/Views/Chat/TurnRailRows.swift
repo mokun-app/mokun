@@ -24,6 +24,7 @@ struct TurnFoldedRowsButton: View {
                         .offset(x: TurnActivityMetrics.hairlineInset - TurnActivityMetrics.railIndent - TurnActivityMetrics.iconSize / 2)
                         .accessibilityHidden(true)
                 }
+                .railMark(dy: TurnActivityMetrics.rowMinHeight / 2, radius: TurnActivityMetrics.iconSize / 2)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

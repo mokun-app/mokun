@@ -176,7 +176,7 @@ struct TurnCollapsedExploreGroup: View {
     }
 
     /// The beats of an open group start where the header's glyph column starts, right of a hairline that runs
-    /// down from under the header glyph's centre; each beat's dot sits on it.
+    /// down from under the header glyph's centre; it breaks around each beat's dot.
     private func openBeats(_ model: Derived, chipsLine: [TurnGroup.HeaderPart]) -> some View {
         VStack(alignment: .leading, spacing: TurnActivityMetrics.rowSpacing) {
             if !chipsLine.isEmpty {
@@ -188,13 +188,7 @@ struct TurnCollapsedExploreGroup: View {
             }
             beats(model)
         }
-        .background(alignment: .leading) {
-            Rectangle()
-                .fill(MokunTheme.borderSoft)
-                .frame(width: 1)
-                .padding(.leading, TurnActivityMetrics.hairlineInset)
-                .accessibilityHidden(true)
-        }
+        .railHairline()
     }
 
     /// The group's header line — the single place a group prints what it did or does.

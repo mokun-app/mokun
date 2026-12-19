@@ -2,14 +2,14 @@ import SwiftUI
 import MokunGUIKit
 
 /// How a beat shows its thought: `window` while it streams and for the newest thought of a live turn
-/// (8 lines, newest text at the bottom), `tail` for every other finished thought (its last 2 lines),
-/// `full` after a click or at the detailed density, `hidden` at the compact density until a click.
-/// Shown text never vanishes by itself: only the height is bounded.
+/// (8 lines, newest text at the bottom), `tail` for every other finished thought (its last 2 lines as
+/// they wrap, see `ThoughtTail`), `full` after a click or at the detailed density, `hidden` at the
+/// compact density until a click. Shown text never vanishes by itself: only the height is bounded.
 enum TurnThoughtMode: Equatable {
     case window, tail, full, hidden
 
     static let windowLines: CGFloat = 8
-    static let tailLines: CGFloat = 2
+    static let tailLines = 2
 
     /// `choice` is the user's click on this beat: true opened it whole, false sent it back to its automatic
     /// mode. A choice always wins over the density.
@@ -55,6 +55,9 @@ struct TurnBeatThought: View {
     @State private var hovered = false
 
     private var points: CGFloat { MokunType.proseMatchedSansSize(fontSize) }
+
+    /// The space above the thought's first line, in every mode that sets it as text.
+    static let textTop: CGFloat = 2
 
     var body: some View {
         switch mode {
@@ -105,19 +108,10 @@ struct TurnBeatThought: View {
             }
         } else {
             Button(action: toggle) {
-                Text(LiveThoughtViewport.plainText(LiveThoughtViewport.window(of: text) ?? text))
-                    .font(MokunType.chatUi(fontSize))
-                    .lineSpacing(points * 0.25)
-                    .foregroundStyle(hovered && mode == .tail ? MokunTheme.ink : MokunTheme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
-                    .padding(.bottom, 4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .liveThoughtViewport(
-                        lines: mode == .window ? TurnThoughtMode.windowLines : TurnThoughtMode.tailLines,
-                        lineHeight: points * 1.45, capped: true
-                    )
-                    .contentShape(Rectangle())
+                Group {
+                    if mode == .window { windowText } else { ThoughtTailText(text: text, hovered: hovered) }
+                }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .onHover { hovered = $0 }
@@ -129,5 +123,115 @@ struct TurnBeatThought: View {
                 transaction.disablesAnimations = true
             }
         }
+    }
+
+    /// The live window: the newest lines of a streaming thought, scrolling up as it grows.
+    private var windowText: some View {
+        Text(LiveThoughtViewport.plainText(LiveThoughtViewport.window(of: text) ?? text))
+            .font(MokunType.chatUi(fontSize))
+            .lineSpacing(points * 0.25)
+            .foregroundStyle(MokunTheme.inkSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, Self.textTop)
+            .padding(.bottom, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .liveThoughtViewport(lines: TurnThoughtMode.windowLines, lineHeight: points * 1.45, capped: true)
+    }
+}
+
+/// A finished thought's last lines: whole lines as they wrap at the beat's width, so the first line sits
+/// level with the beat's dot and no line is cut or faded.
+private struct ThoughtTailText: View {
+    let text: String
+    let hovered: Bool
+    @Environment(\.chatFontSize) private var fontSize
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        let points = MokunType.proseMatchedSansSize(fontSize)
+        Text(ThoughtTail.text(text, width: width, font: NSFont.systemFont(ofSize: points), lines: TurnThoughtMode.tailLines))
+            .font(MokunType.chatUi(fontSize))
+            .lineSpacing(points * 0.25)
+            .lineLimit(TurnThoughtMode.tailLines)
+            .foregroundStyle(hovered ? MokunTheme.ink : MokunTheme.inkSecondary)
+            .padding(.top, TurnBeatThought.textTop)
+            .padding(.bottom, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
+    }
+}
+
+/// The last `lines` lines of a thought as TextKit wraps it at `width`: markdown marks dropped, paragraph
+/// breaks folded into spaces (so no shown line is empty) and "…" in front when earlier text is left out.
+/// Without a width yet it is the whole folded text, which the view's line limit cuts.
+enum ThoughtTail {
+    /// Text laid out per tail: several times the two widest lines, so the cut never shows.
+    private static let measuredCharacters = 1_200
+    private static let ellipsis = "\u{2026}"
+    private nonisolated(unsafe) static let cache: NSCache<NSString, NSString> = {
+        let cache = NSCache<NSString, NSString>()
+        cache.countLimit = 256
+        return cache
+    }()
+
+    static func text(_ thought: String, width: CGFloat, font: NSFont, lines: Int) -> String {
+        let flat = folded(thought)
+        guard width > 0, lines > 0, !flat.isEmpty else { return flat }
+        let key = "\(Int(width.rounded()))|\(font.pointSize)|\(lines)|\(flat)" as NSString
+        if let hit = cache.object(forKey: key) { return hit as String }
+        let result = measuredTail(flat, width: width, font: font, lines: lines)
+        cache.setObject(result as NSString, forKey: key)
+        return result
+    }
+
+    /// The thought as one paragraph of plain words.
+    static func folded(_ thought: String) -> String {
+        LiveThoughtViewport.plainText(thought)
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+    }
+
+    private static func measuredTail(_ flat: String, width: CGFloat, font: NSFont, lines: Int) -> String {
+        var source = flat
+        var cut = false
+        if flat.count > measuredCharacters {
+            let start = flat.index(flat.endIndex, offsetBy: -measuredCharacters)
+            let afterSpace = flat[start...].firstIndex(of: " ").map { flat.index(after: $0) } ?? start
+            source = String(flat[afterSpace...])
+            cut = true
+        }
+        let starts = lineStarts(source, width: width, font: font)
+        guard starts.count > lines else { return cut ? ellipsis + source : source }
+        let utf16 = source.utf16
+        var offset = starts[starts.count - lines]
+        // "…" widens the first shown line: step a word on until the tail fits again.
+        for _ in 0..<8 {
+            let index = utf16.index(utf16.startIndex, offsetBy: offset)
+            let candidate = ellipsis + source[index...]
+            if lineStarts(candidate, width: width, font: font).count <= lines { return candidate }
+            guard let space = source[index...].dropFirst().firstIndex(of: " ") else { return candidate }
+            offset = utf16.distance(from: utf16.startIndex, to: source.index(after: space))
+        }
+        return ellipsis + source[utf16.index(utf16.startIndex, offsetBy: offset)...]
+    }
+
+    /// The UTF-16 offset each wrapped line starts at.
+    private static func lineStarts(_ text: String, width: CGFloat, font: NSFont) -> [Int] {
+        let storage = NSTextStorage(string: text, attributes: [.font: font])
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        layout.ensureLayout(for: container)
+        var starts: [Int] = []
+        var glyph = 0
+        while glyph < layout.numberOfGlyphs {
+            var range = NSRange()
+            layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &range)
+            starts.append(layout.characterIndexForGlyph(at: range.location))
+            glyph = max(NSMaxRange(range), glyph + 1)
+        }
+        return starts
     }
 }

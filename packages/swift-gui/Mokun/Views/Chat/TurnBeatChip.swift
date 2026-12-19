@@ -73,6 +73,12 @@ struct TurnBeatCall: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var chip: RailChip { item.chip }
+
+    /// From the call's top to the middle of its row, where its glyph and text are centred.
+    static func firstLineMiddle(fontSize: Double) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: MokunType.chatCaptionPoints(fontSize))
+        return max(TurnActivityMetrics.rowMinHeight, RailMarkMetrics.lineHeight(font)) / 2
+    }
     private var running: Bool { chip.phase == .running }
     private var failed: Bool { chip.phase == .failed }
 

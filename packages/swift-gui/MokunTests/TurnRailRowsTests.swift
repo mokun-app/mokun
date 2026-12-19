@@ -177,11 +177,85 @@ final class LiveThoughtViewportTests: XCTestCase {
     func testTheTailAndTheWindowHoldTheirLines() {
         XCTAssertEqual(TurnThoughtMode.windowLines, 8)
         XCTAssertEqual(TurnThoughtMode.tailLines, 2)
-        XCTAssertEqual(LiveThoughtViewport.fadeFraction(lines: TurnThoughtMode.tailLines), 0.5, accuracy: 0.0001)
-        XCTAssertLessThan(
-            LiveThoughtViewport.maxHeight(fontSize: 13, lines: TurnThoughtMode.tailLines),
-            LiveThoughtViewport.maxHeight(fontSize: 13, lines: TurnThoughtMode.windowLines)
-        )
+    }
+
+    private let tailFont = NSFont.systemFont(ofSize: 13)
+
+    private func lineCount(_ text: String, width: CGFloat) -> Int {
+        let storage = NSTextStorage(string: text, attributes: [.font: tailFont])
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        layout.ensureLayout(for: container)
+        var lines = 0
+        var glyph = 0
+        while glyph < layout.numberOfGlyphs {
+            var range = NSRange()
+            layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &range)
+            lines += 1
+            glyph = max(NSMaxRange(range), glyph + 1)
+        }
+        return lines
+    }
+
+    func testTailIsTheLastTwoWholeLinesBehindAnEllipsis() {
+        let thought = (1...14).map { "Step \($0) compares the packet count of bed \($0) with the catalog." }.joined(separator: " ")
+        let tail = ThoughtTail.text(thought, width: 320, font: tailFont, lines: 2)
+        XCTAssertTrue(tail.hasPrefix("\u{2026}"))
+        XCTAssertTrue(tail.hasSuffix("bed 14 with the catalog."))
+        XCTAssertEqual(lineCount(tail, width: 320), 2)
+        // Starts on a word: the text after the ellipsis is a run of the thought's own words.
+        XCTAssertTrue(thought.contains(String(tail.dropFirst())))
+        XCTAssertTrue(thought.contains(" " + String(tail.dropFirst())))
+    }
+
+    func testTailFoldsParagraphsSoNoShownLineIsEmpty() {
+        let thought = "Now three short tips for the raised bed:\n\n1. Keep the leaves dry under a roof of foil.\n\n## Next\n**Water** at the roots."
+        let tail = ThoughtTail.text(thought, width: 2_000, font: tailFont, lines: 2)
+        XCTAssertEqual(tail, "Now three short tips for the raised bed: 1. Keep the leaves dry under a roof of foil. Next Water at the roots.")
+        XCTAssertFalse(tail.contains("\n"))
+    }
+
+    func testShortThoughtTailIsTheWholeThought() {
+        XCTAssertEqual(ThoughtTail.text("Read the seed list.", width: 320, font: tailFont, lines: 2), "Read the seed list.")
+        // Before the first layout there is no width: the folded text, which the line limit cuts.
+        XCTAssertEqual(ThoughtTail.text("A\n\nB", width: 0, font: tailFont, lines: 2), "A B")
+    }
+
+    func testHairlineBreaksAroundEveryMarkAndDropsStubs() {
+        let gap = RailHairlineShape.gap
+        let pieces = RailHairlineShape.segments(marks: [(y: 60, radius: 3), (y: 12, radius: 3)], height: 120)
+        // Above the first dot only 12 - 3 - gap = 4 pt are left: too short to draw.
+        XCTAssertEqual(pieces, [(12 + 3 + gap)...(60 - 3 - gap), (60 + 3 + gap)...120])
+        XCTAssertEqual(RailHairlineShape.segments(marks: [], height: 40), [0...40])
+        XCTAssertEqual(RailHairlineShape.segments(marks: [(y: 20, radius: 3)], height: 30), [0...(20 - 3 - gap)])
+    }
+
+    func testDotSitsOnTheMiddleOfTheFirstLine() {
+        // The middle of the line box is the middle of the capitals, within a point: what the eye reads as level.
+        let font = NSFont.systemFont(ofSize: MokunType.proseMatchedSansSize(14))
+        XCTAssertEqual(RailMarkMetrics.lineHeight(font) / 2, font.ascender - font.capHeight / 2, accuracy: 1)
+        // TextKit draws a whole thought at most a pixel higher than SwiftUI text, never lower.
+        for points: CGFloat in [12, 13, 13.5, 14, 15, 16, 17] {
+            let face = NSFont.systemFont(ofSize: points)
+            for scale: CGFloat in [1, 2] {
+                let rise = RailMarkMetrics.textKitRise(face, scale: scale)
+                XCTAssertGreaterThanOrEqual(rise, 0)
+                XCTAssertLessThanOrEqual(rise, 1)
+            }
+        }
+        // At 16 pt on a 1x screen: SwiftUI draws on 16 (the ascender 15.47 rounded up), TextKit on 15.
+        XCTAssertEqual(RailMarkMetrics.textKitRise(NSFont.systemFont(ofSize: 16), scale: 1), 1)
+        // A call: the middle of its row, where its glyph is centred.
+        XCTAssertEqual(TurnBeatCall.firstLineMiddle(fontSize: 14), TurnActivityMetrics.rowMinHeight / 2, accuracy: 0.001)
+    }
+
+    func testDotSnapsToThePixelGrid() {
+        XCTAssertEqual(RailMarkMetrics.pixelAligned(6.7, scale: 1), 6)
+        XCTAssertEqual(RailMarkMetrics.pixelAligned(6.7, scale: 2), 6.5)
+        XCTAssertEqual(RailMarkMetrics.pixelAligned(6.7, scale: 0), 6.7)
     }
 
     func testHeightCapScalesWithTheChatFontAndStaysFinite() {
@@ -443,6 +517,54 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
         }
     }
 
+    /// An opened settled group whose thoughts wrap past the tail: the last one ends on a paragraph and a list
+    /// item, one beat has calls but no thought before them.
+    func testRenderOpenedLongThoughts() async throws {
+        guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
+            throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR to render the rail")
+        }
+        let dir = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        func thought(_ id: String, _ text: String) -> TurnStepSnapshot {
+            TurnStepSnapshot(
+                id: id, kind: .thinking, phase: .completed, title: "Thinking", summary: "", subtitle: nil, icon: .tool,
+                reasoning: text, toolCallId: nil, toolName: nil, argsPreview: nil, startedAt: 1_000, completedAt: 3_000,
+                thinkingDurationMs: 2_000
+            )
+        }
+        let list = [
+            tool("o0", "Read", icon: .read, name: "workspace_read", subtitle: "beds.csv", path: "/work/beds.csv"),
+            thought("o1", "The gardener asks for tips against blight in a raised bed, read one page closely and give three short tips. One search is enough. The earlier search returned a seed catalog page about blight in wet summers, which may be worth a look."),
+            tool("o2", "Searched web", icon: .search, name: "web_search", subtitle: "blight raised bed tips", outcome: "10 results"),
+            thought("o3", "Read one page in detail."),
+            tool("o4", "Fetched page", icon: .web, name: "web_fetch", subtitle: "example.org/blight"),
+            thought("o5", "Now three short tips. The page did not mention raised beds; the tips carry over anyway:\n\n1. Keep the leaves dry under a roof of foil, the single most useful step on the page.")
+        ]
+        var edit = tool("o6", "Edited", icon: .write, name: "workspace_edit", subtitle: "planner/beds.py", path: "/work/planner/beds.py")
+        edit.additions = 11
+        edit.deletions = 2
+        edit.countsInDiff = true
+        let failed = TurnStepSnapshot(
+            id: "o7", kind: .tool, phase: .failed, title: "Couldn't finish the command", summary: "",
+            subtitle: "Runs the planner tests", icon: .terminal, reasoning: nil, toolCallId: "o7", toolName: "shell_exec",
+            argsPreview: nil, targetPath: nil, startedAt: 1_000, completedAt: 5_000
+        )
+        let coded = list + [thought("o8", "Apply the edit and run the tests."), edit, failed]
+        let group = TurnCollapsedExploreGroup(
+            groupId: "lt", steps: coded, group: TurnGroup(id: "lt", stepIds: coded.map(\.id), collapses: true),
+            isLiveTrailingGroup: false
+        )
+        TurnGroupExpansion.remember(true, for: "lt", groupIsLive: false)
+        for scheme in [ColorScheme.light, .dark] {
+            try await render(group, name: "opened-long-thoughts", dir: dir, scheme: scheme, height: 420)
+        }
+        for density in [ChatToolDensity.compact, .detailed] {
+            try await render(
+                group.environment(\.chatToolDensity, density), name: "opened-\(density)", dir: dir, scheme: .light, height: 520
+            )
+        }
+    }
+
     /// Opened shell rows: a wrapped command with short output, a long script that failed, a one-liner.
     private func commandRows() throws -> some View {
         let rows: [(step: TurnStepSnapshot, output: StepDetailOutput)] = [
@@ -487,3 +609,4 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
         }
     }
 }
+

@@ -27,7 +27,9 @@ enum TurnActivityMetrics {
     /// The group's hairline runs under the header glyph's centre.
     static let hairlineInset: CGFloat = gutterWidth + columnWidth / 2
     /// The dot that starts a beat, centred on the hairline.
-    static let beatDot: CGFloat = 7
+    static let beatDot: CGFloat = 5
+    /// Between the beats of an open group: a step more than between rows, so each beat reads as one.
+    static let beatSpacing: CGFloat = 16
 }
 
 /// Thoughts longer than this start collapsed: laying out a 100k-char selectable

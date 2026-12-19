@@ -1,9 +1,9 @@
 import SwiftUI
 import MokunGUIKit
 
-/// One beat of a group: a dot on the group's hairline, the thought (a window while it streams, its last two
-/// lines after), a wrapping row of chips for the calls it led to, and what those open to. Mid-turn prose never
-/// sits in here: the answer segments stay outside the groups.
+/// One beat of a group: a dot on the group's hairline (which breaks around it), the thought (a window while
+/// it streams, its last two lines after), a wrapping row of chips for the calls it led to, and what those open
+/// to. Mid-turn prose never sits in here: the answer segments stay outside the groups.
 struct TurnBeatView: View {
     let beat: RailDisplayBeat<TurnStepSnapshot>
     /// The thought streams, or it is the newest one of a live turn: it shows in its window.
@@ -15,6 +15,7 @@ struct TurnBeatView: View {
     @Environment(\.chatToolDensity) private var density
     @Environment(\.chatFontSize) private var fontSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
     @State private var choice: Bool?
     @State private var open: Set<String> = []
 
@@ -91,11 +92,27 @@ struct TurnBeatView: View {
         }
     }
 
-    /// On the group's hairline, level with the first line of the beat; it breathes in the accent while the
-    /// thought streams.
+    /// From the beat's top to the middle of its first line (the middle of its line box, where an icon beside
+    /// the text is centred too), whatever leads the beat. A whole finished thought is drawn by TextKit, which
+    /// sets its glyphs higher than SwiftUI text by `RailMarkMetrics.textKitRise`.
+    private var dotCenter: CGFloat {
+        if !showsThought { return TurnBeatCall.firstLineMiddle(fontSize: fontSize) }
+        let caption = NSFont.systemFont(ofSize: MokunType.chatCaptionPoints(fontSize))
+        let ui = NSFont.systemFont(ofSize: points)
+        let top = TurnBeatThought.textTop
+        switch mode {
+        case .hidden: return RailMarkMetrics.lineHeight(caption) / 2
+        case _ where beat.thought.isEmpty: return RailMarkMetrics.lineHeight(ui) / 2
+        case .full where beat.streaming: return top + RailMarkMetrics.lineHeight(caption) / 2
+        case .full: return top + RailMarkMetrics.lineHeight(ui) / 2 - RailMarkMetrics.textKitRise(ui, scale: displayScale)
+        case .window, .tail: return top + RailMarkMetrics.lineHeight(ui) / 2
+        }
+    }
+
+    /// On the group's hairline, level with the middle of the beat's first line; it breathes in the accent
+    /// while the thought streams. Its edges sit on the pixel grid, so it stays sharp.
     private var dot: some View {
         let size = TurnActivityMetrics.beatDot
-        let center = showsThought ? 2 + points * 0.725 : MokunControlSize.compactIcon / 2
         return Group {
             if beat.streaming {
                 MokunPulseDot(tint: MokunTheme.accent, size: size, style: .breathing)
@@ -104,7 +121,9 @@ struct TurnBeatView: View {
             }
         }
         .frame(width: size, height: size)
-        .offset(x: TurnActivityMetrics.hairlineInset - TurnActivityMetrics.railIndent - size / 2, y: center - size / 2)
+        .railMark(dy: size / 2, radius: size / 2)
+        .alignmentGuide(.leading) { _ in TurnActivityMetrics.railIndent - TurnActivityMetrics.hairlineInset + size / 2 }
+        .alignmentGuide(.top) { _ in -RailMarkMetrics.pixelAligned(dotCenter - size / 2, scale: displayScale) }
         .accessibilityHidden(true)
     }
 
@@ -132,7 +151,7 @@ struct TurnBeatList: View {
     var onNeedHeavyBodies: (() -> Void)? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TurnActivityMetrics.rowSpacing) {
+        VStack(alignment: .leading, spacing: TurnActivityMetrics.beatSpacing) {
             if !revealedAll, rail.foldedSteps > 0 {
                 TurnFoldedRowsButton(count: rail.foldedSteps, reveal: revealAll)
             }
@@ -148,5 +167,103 @@ struct TurnBeatList: View {
             }
         }
         .padding(.leading, TurnActivityMetrics.railIndent)
+        // An earlier turn carries each thought cut to a preview: opening its group fetches them whole.
+        .onAppear {
+            if bodiesDeferred, rail.beats.contains(where: { !$0.thought.isEmpty }) { onNeedHeavyBodies?() }
+        }
+    }
+}
+
+// MARK: - The hairline and its marks
+
+/// Where a dot (or another glyph) sits on a group's hairline: the line breaks around it.
+struct RailMark {
+    /// The top leading corner of the view that carries the mark.
+    let anchor: Anchor<CGPoint>
+    /// From that corner down to the mark's centre.
+    let dy: CGFloat
+    let radius: CGFloat
+}
+
+struct RailMarkKey: PreferenceKey {
+    static var defaultValue: [RailMark] { [] }
+
+    static func reduce(value: inout [RailMark], nextValue: () -> [RailMark]) {
+        value += nextValue()
+    }
+}
+
+extension View {
+    /// Puts a mark of `radius` on the enclosing group's hairline, `dy` below this view's top.
+    func railMark(dy: CGFloat, radius: CGFloat) -> some View {
+        anchorPreference(key: RailMarkKey.self, value: .topLeading) { [RailMark(anchor: $0, dy: dy, radius: radius)] }
+    }
+
+    /// Draws the group's hairline behind this view, broken around the marks inside it, and keeps those
+    /// marks from an enclosing group's line.
+    func railHairline() -> some View {
+        backgroundPreferenceValue(RailMarkKey.self) { marks in
+            GeometryReader { proxy in
+                RailHairlineShape(marks: marks.map { (proxy[$0.anchor].y + $0.dy, $0.radius) })
+                    .stroke(MokunTheme.borderSoft, style: StrokeStyle(lineWidth: 1, lineCap: .round))
+            }
+            .accessibilityHidden(true)
+        }
+        .transformPreference(RailMarkKey.self) { $0 = [] }
+    }
+}
+
+/// The hairline under a group's header glyph: a stroke from the top to the bottom that leaves a gap above
+/// and below every mark, and drops the stubs too short to read as line.
+struct RailHairlineShape: Shape {
+    /// Each mark's centre (y) and radius.
+    let marks: [(y: CGFloat, radius: CGFloat)]
+
+    /// Clear space between a mark and the line on either side of it.
+    static let gap: CGFloat = 5
+    /// A piece of line shorter than this is left out.
+    static let shortestSegment: CGFloat = 6
+
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            for segment in Self.segments(marks: marks, height: rect.height) {
+                path.move(to: CGPoint(x: TurnActivityMetrics.hairlineInset, y: segment.lowerBound))
+                path.addLine(to: CGPoint(x: TurnActivityMetrics.hairlineInset, y: segment.upperBound))
+            }
+        }
+    }
+
+    /// The pieces of line between the marks, top to bottom.
+    static func segments(marks: [(y: CGFloat, radius: CGFloat)], height: CGFloat) -> [ClosedRange<CGFloat>] {
+        var pieces: [ClosedRange<CGFloat>] = []
+        var top: CGFloat = 0
+        for mark in marks.sorted(by: { $0.y < $1.y }) {
+            let bottom = mark.y - mark.radius - gap
+            if bottom - top >= shortestSegment { pieces.append(top...bottom) }
+            top = max(top, mark.y + mark.radius + gap)
+        }
+        if height - top >= shortestSegment { pieces.append(top...height) }
+        return pieces
+    }
+}
+
+/// The measures a mark on the hairline is placed by: the middle of a line is half its height, the same
+/// centre an icon beside the text is set on.
+enum RailMarkMetrics {
+    static func lineHeight(_ font: NSFont) -> CGFloat { font.ascender - font.descender + font.leading }
+
+    /// How much higher TextKit draws a line than SwiftUI text from the same top: both report the rounded
+    /// baseline, but SwiftUI draws its glyphs on the next pixel below the font's ascender and TextKit on its
+    /// own rounded baseline offset.
+    static func textKitRise(_ font: NSFont, scale: CGFloat) -> CGFloat {
+        guard scale > 0 else { return 0 }
+        let swiftUI = (font.ascender * scale).rounded(.up) / scale
+        return max(0, swiftUI - NSLayoutManager().defaultBaselineOffset(for: font))
+    }
+
+    /// On the pixel grid, rounded toward the line's top: an optical centre sits a hair above the geometric one.
+    static func pixelAligned(_ value: CGFloat, scale: CGFloat) -> CGFloat {
+        guard scale > 0 else { return value }
+        return (value * scale).rounded(.down) / scale
     }
 }
