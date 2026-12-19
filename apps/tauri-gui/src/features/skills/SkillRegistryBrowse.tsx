@@ -318,7 +318,16 @@ export function SkillRegistryBrowse({
       ) : skills.length === 0 ? (
         <EmptyState mode={mode}>{uiText("skills.registry.empty")}</EmptyState>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1, minHeight: 0 }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto"
+          }}
+        >
           {skills.map((skill) => (
             <SkillRegistryCard
               key={skill.id}
