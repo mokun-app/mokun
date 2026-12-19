@@ -993,7 +993,22 @@ final class ChatMessageGroupingTests: XCTestCase {
             fallback: .whimsicalIdle
         ))
 
-        // Idle fallback only when nothing is running.
+        // The group header names a finished call's wait, a thought's gap and the first token: no second row.
+        let done = TurnStepSnapshot(
+            id: "c2", kind: .tool, phase: .completed, title: "Created presentation",
+            summary: "deck", subtitle: nil, icon: .document, reasoning: nil,
+            toolCallId: "call2", toolName: "create_presentation", argsPreview: nil,
+            startedAt: 1, completedAt: 2, thinkingDurationMs: nil
+        )
+        for fallback in [ChatGenerationStatusKind.whimsicalIdle, .composing(tokensPerSecond: nil)] {
+            XCTAssertNil(resolveTurnChromeLiveStatus(isLive: true, steps: [done], fallback: fallback))
+        }
+        // What no header says stays, with or without a step.
+        for fallback in [ChatGenerationStatusKind.compacting, .waitingProvider] {
+            XCTAssertEqual(resolveTurnChromeLiveStatus(isLive: true, steps: [done], fallback: fallback), fallback)
+        }
+
+        // The one line before the first step.
         XCTAssertEqual(
             resolveTurnChromeLiveStatus(isLive: true, steps: [], fallback: .whimsicalIdle),
             .whimsicalIdle

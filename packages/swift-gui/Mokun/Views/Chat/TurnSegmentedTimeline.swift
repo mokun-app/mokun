@@ -61,9 +61,8 @@ struct TurnSegmentedTimeline: View, Equatable {
     private func segmentView(segment: TurnRailSegment<TurnStepSnapshot>, isLast: Bool) -> some View {
         switch segment {
         case .group(let rail):
-            // One stable renderer for every group — collapse vs plain is an
-            // INTERNAL style switch, never a view-type swap under the segment id
-            // (that remounted the live rail on the thinking→tool transition).
+            // One renderer, one header line, for every group: a group never changes form under its
+            // segment id when its second tool arrives.
             TurnCollapsedExploreGroup(
                 groupId: rail.id,
                 steps: rail.steps,
@@ -71,7 +70,6 @@ struct TurnSegmentedTimeline: View, Equatable {
                 isLiveTrailingGroup: isLive && isLast,
                 mode: mode,
                 submitTopic: submitTopic,
-                forcePlainRows: !rail.collapses,
                 bodiesDeferred: bodiesDeferred,
                 onNeedHeavyBodies: onNeedHeavyBodies
             )

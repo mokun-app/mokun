@@ -36,26 +36,48 @@ func liveRunningSteps(in steps: [TurnStepSnapshot]) -> [TurnStepSnapshot] {
     BrowserStepFold.hidingFolded(steps).filter(\.isInFlightTool)
 }
 
-/// Chrome trail pulse — the status line for states no step shows.
+/// Chrome trail pulse — the status line for states the group header cannot say.
 ///
-/// A running thought is its beat's text and a running tool is a running chip of its beat, so neither
-/// gets a pulse. While a tool runs, only the states its chip cannot say (approval, input, compaction,
-/// provider wait) survive as the pulse.
+/// Once the turn has a step, the live group's header names what happens now (the running call, else
+/// the thinking clock), so thinking, idle, composing and active-tool states get no second row. What
+/// survives is what no header says: approval, input, compaction, provider wait. Before the first step
+/// there is no header, and the fallback is the one line.
 func resolveTurnChromeLiveStatus(
     isLive: Bool,
     steps: [TurnStepSnapshot],
     fallback: ChatGenerationStatusKind?
 ) -> ChatGenerationStatusKind? {
     guard isLive else { return nil }
-    if TurnThinkingDuration.hasRunning(steps) { return nil }
-
-    if !liveRunningSteps(in: steps).isEmpty {
-        switch fallback {
-        case .activeTool, .whimsicalIdle, .composing: return nil
-        default: return fallback
-        }
+    if steps.isEmpty { return fallback }
+    switch fallback {
+    case .activeTool, .whimsicalIdle, .composing: return nil
+    default: return fallback
     }
-    return fallback
+}
+
+/// What a group's header line says when the runtime gave it no words, and what a live shut group says now.
+enum TurnHeaderLine {
+    /// A call as its row names it: the title, then its target.
+    static func call(_ step: TurnStepSnapshot) -> String {
+        let target = step.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return target.isEmpty ? step.displayTitle : "\(step.displayTitle) \(target)"
+    }
+
+    /// A shut live group: the running call's label and target, else the thinking clock.
+    static func live(steps: [TurnStepSnapshot], now: Date = Date()) -> String {
+        if let running = liveRunningSteps(in: steps).last { return call(running) }
+        let ms = TurnThinkingDuration.totalMs(steps, now: now)
+        return ms >= TurnThinkingDuration.minDisplayedMs ? formatThinkingDuration(ms) : String(localized: "Thinking…")
+    }
+
+    /// A settled group without runtime words: its one call, or for a thought-only group the thinking
+    /// label. `nil` for anything bigger, which the caller counts.
+    static func settled(steps: [TurnStepSnapshot], now: Date = Date()) -> (text: String, isThinking: Bool)? {
+        let tools = BrowserStepFold.hidingFolded(steps).filter { $0.kind == .tool }
+        if tools.count == 1 { return (call(tools[0]), false) }
+        if tools.isEmpty, let label = TurnThinkingDuration.label(for: steps, now: now) { return (label, true) }
+        return nil
+    }
 }
 
 /// Steps the collapse header summarises: finished thoughts and tools. The thought in flight (its

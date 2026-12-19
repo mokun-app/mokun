@@ -112,7 +112,7 @@ public struct TurnGroup: Codable, Hashable, Sendable, Identifiable {
 
     public let id: String
     public let stepIds: [String]
-    /// Two or more tool steps: the group folds under its header; fewer stay plain rows.
+    /// Two or more tool steps. Every group draws one header line; this only says whether it counts tools.
     public let collapses: Bool
     /// The model's own description of the step now running, else of the last one done.
     public let headlineText: String?
@@ -178,6 +178,13 @@ extension TurnGroup {
     private static let thoughtTimeKeys: Set<String> = [
         "collapse.thought_for", "collapse.thought_for_minutes", "collapse.thought_briefly"
     ]
+
+    /// The runtime gave the header words of its own (a headline or an activity chip); without them the
+    /// client names the group by its single call or its thinking, and the time chip alone is no title.
+    public var namesItsWork: Bool {
+        if !(headlineText?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) { return true }
+        return chips.contains { !Self.timeKeys.contains($0.phrase.key) && !$0.isRunningThought }
+    }
 
     /// The headline is always the title; a thought in flight puts its clock right after it instead of
     /// replacing it, and the time chip trails only while none runs. The chips line only summarizes rows

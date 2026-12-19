@@ -13,6 +13,53 @@ final class TurnRailRowsTests: XCTestCase {
         XCTAssertEqual(Array(TurnHeaderClock(ticking: false).entries(from: start, mode: .normal)), [start])
     }
 
+    private func call(_ id: String, title: String, subtitle: String?, running: Bool) -> TurnStepSnapshot {
+        TurnStepSnapshot(
+            id: id, kind: .tool, phase: running ? .running : .completed, title: title, summary: "",
+            subtitle: subtitle, icon: .read, reasoning: nil, toolCallId: id, toolName: "workspace_read",
+            argsPreview: nil, startedAt: 1_000, completedAt: running ? nil : 2_000
+        )
+    }
+
+    private func thinking(_ id: String, running: Bool, startedMs: Double = 1_000) -> TurnStepSnapshot {
+        TurnStepSnapshot(
+            id: id, kind: .thinking, phase: running ? .running : .completed, title: "Thinking", summary: "",
+            subtitle: nil, icon: .tool, reasoning: "x", toolCallId: nil, toolName: nil, argsPreview: nil,
+            startedAt: startedMs, completedAt: running ? nil : startedMs + 4_000, thinkingDurationMs: running ? nil : 4_000
+        )
+    }
+
+    func testShutLiveHeaderNamesTheRunningCallElseThinking() {
+        let now = Date(timeIntervalSince1970: 13)
+        let running = call("c1", title: "Reading", subtitle: "notes.md", running: true)
+        XCTAssertEqual(TurnHeaderLine.live(steps: [thinking("t1", running: false), running], now: now), "Reading notes.md")
+        XCTAssertEqual(TurnHeaderLine.live(steps: [thinking("t1", running: true)], now: now), formatThinkingDuration(12_000))
+        // The gap between a thought and its call still says thinking, with the time so far.
+        XCTAssertEqual(
+            TurnHeaderLine.live(steps: [thinking("t1", running: false), call("c0", title: "Read", subtitle: nil, running: false)], now: now),
+            formatThinkingDuration(4_000)
+        )
+        XCTAssertEqual(TurnHeaderLine.live(steps: [thinking("t1", running: true, startedMs: 12_900)], now: now), String(localized: "Thinking…"))
+    }
+
+    func testSettledGroupWithoutRuntimeWordsNamesItsCallOrItsThinking() {
+        let one = call("c1", title: "Read", subtitle: "notes.md", running: false)
+        XCTAssertEqual(TurnHeaderLine.settled(steps: [thinking("t1", running: false), one])?.text, "Read notes.md")
+        XCTAssertEqual(TurnHeaderLine.settled(steps: [thinking("t1", running: false)])?.text, formatThoughtDuration(4_000))
+        XCTAssertEqual(TurnHeaderLine.settled(steps: [thinking("t1", running: false)])?.isThinking, true)
+        XCTAssertNil(TurnHeaderLine.settled(steps: [one, call("c2", title: "Read", subtitle: "b.md", running: false)]))
+    }
+
+    func testOnlyAHeadlineOrActivityChipCountsAsRuntimeWords() {
+        func group(headline: String? = nil, chips: [TurnGroup.Chip] = []) -> TurnGroup {
+            TurnGroup(id: "g", stepIds: ["a"], collapses: false, headlineText: headline, chips: chips)
+        }
+        XCTAssertFalse(group(chips: [.init(key: "collapse.worked", text: "Worked 2s")]).namesItsWork)
+        XCTAssertFalse(group(headline: "  ").namesItsWork)
+        XCTAssertTrue(group(headline: "Check the seed inventory").namesItsWork)
+        XCTAssertTrue(group(chips: [.init(key: "explore.searches", text: "1 search")]).namesItsWork)
+    }
+
     private func edit(_ id: String, call: String, adds: Int, diff: String, action: String) -> TurnStepSnapshot {
         var step = TurnStepSnapshot(
             id: id, kind: .tool, phase: .completed, title: "Edited notes.md", summary: "", subtitle: nil,
@@ -359,6 +406,40 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
             TurnGroupExpansion.remember(false, for: "b1", groupIsLive: false)
             let liveShut = TurnCollapsedExploreGroup(groupId: "c1", steps: steps(live: true), group: group(live: true), isLiveTrailingGroup: true)
             try await render(liveShut, name: "live-folded", dir: dir, scheme: scheme, height: 90)
+        }
+    }
+
+    /// One form for every group: the live turn before a tool, one call running, and settled one-call,
+    /// thought-only and many-call groups.
+    func testRenderGroupForms() async throws {
+        guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
+            throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR to render the rail")
+        }
+        let dir = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let now = Date().timeIntervalSince1970 * 1000
+        func thought(_ id: String, running: Bool) -> TurnStepSnapshot {
+            TurnStepSnapshot(
+                id: id, kind: .thinking, phase: running ? .running : .completed, title: "Thinking", summary: "",
+                subtitle: nil, icon: .tool, reasoning: "The catalog lists nine varieties; compare the counts first.",
+                toolCallId: nil, toolName: nil, argsPreview: nil, startedAt: now - 12_000,
+                completedAt: running ? nil : now - 8_000, thinkingDurationMs: running ? nil : 4_000
+            )
+        }
+        let read = tool("r1", "Read", icon: .read, name: "workspace_read", subtitle: "inventory.csv", path: "/work/inventory.csv")
+        let fetching = tool("r2", "Fetching page", icon: .web, name: "web_fetch", subtitle: "example.org/seeds", running: true)
+        func plain(_ id: String, _ list: [TurnStepSnapshot], live: Bool) -> TurnCollapsedExploreGroup {
+            TurnCollapsedExploreGroup(
+                groupId: id, steps: list, group: TurnGroup(id: id, stepIds: list.map(\.id), collapses: list.count > 1),
+                isLiveTrailingGroup: live
+            )
+        }
+        for scheme in [ColorScheme.light, .dark] {
+            try await render(plain("f1", [thought("t1", running: true)], live: true), name: "form-live-thinking", dir: dir, scheme: scheme, height: 90)
+            try await render(plain("f2", [thought("t2", running: false), fetching], live: true), name: "form-live-one-call", dir: dir, scheme: scheme, height: 90)
+            try await render(plain("f3", [thought("t3", running: false), read], live: false), name: "form-settled-one-call", dir: dir, scheme: scheme, height: 90)
+            try await render(plain("f4", [thought("t4", running: false)], live: false), name: "form-settled-thought-only", dir: dir, scheme: scheme, height: 90)
+            try await render(plain("f5", Array(steps(live: false).prefix(4)), live: false), name: "form-settled-many", dir: dir, scheme: scheme, height: 90)
         }
     }
 
