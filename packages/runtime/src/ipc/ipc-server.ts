@@ -3,6 +3,8 @@
  * Provides HTTP + WebSocket interface for the Swift frontend to communicate with the runtime
  */
 
+import { anySessionBusy } from "../agent/session-activity.js";
+import { liveSessionActivity } from "./state-snapshot.js";
 import { networkInterfaces } from "node:os";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createTlsServer } from "node:https";
@@ -356,6 +358,8 @@ export class IpcServer {
       });
     } else if (pathname === "/api/state" && req.method === "GET") {
       this.handleGetState(req, res);
+    } else if (pathname === "/api/activity" && req.method === "GET") {
+      answerJson(res, 200, { busy: anySessionBusy(liveSessionActivity(this.deps)) });
     } else if (pathname === "/api/action" && req.method === "POST") {
       return this.handleAction(req, res, identity);
     } else if (pathname === "/api/models" && req.method === "GET") {

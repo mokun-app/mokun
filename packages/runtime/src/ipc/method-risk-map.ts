@@ -220,6 +220,8 @@ const COMPANION_FORBIDDEN_RUN_PARAMS: readonly string[] = [
 export const IPC_HTTP_ROUTE_TIER_DECISIONS: Readonly<Record<string, string>> = {
   "/health": "liveness and protocol numbers only",
   "/api/state": "state snapshot built for the tier (IpcStateBroadcaster)",
+  "/api/activity":
+    "one boolean (any chat running or waiting on the user), no chat data; read from the stores without a snapshot",
   "/api/action": "every method passes assertIpcMethodAuthorized and projectIpcResultForTier",
   "/api/models": "model ids the composer lists",
   "/api/artifacts/":

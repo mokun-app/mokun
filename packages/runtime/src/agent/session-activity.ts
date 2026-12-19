@@ -78,6 +78,13 @@ export function projectSessionActivity(
   return out;
 }
 
+/** Whether any chat is mid-run or parked on the user: the Mac's keep-awake and pool-eviction question. */
+export function anySessionBusy(activity: Readonly<Record<string, SessionActivity>>): boolean {
+  return Object.values(activity).some(
+    (row) => row.generating || row.pendingPermission || row.pendingUserInput
+  );
+}
+
 /** One word per conversation for listings (`mokun mcp`, `list_sessions`). */
 export type ChatStatus = "running" | "waiting_for_user" | "failed" | "idle";
 

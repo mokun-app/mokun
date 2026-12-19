@@ -767,6 +767,19 @@ describe("IpcServer companion networking/auth", () => {
     }
   });
 
+  it("answers /api/activity with one boolean, and demands the token", async () => {
+    const server = makeServer({ authToken: "activity-secret" });
+    const port = await server.start();
+    try {
+      const url = `http://127.0.0.1:${port}/api/activity`;
+      expect((await fetch(url)).status).not.toBe(200);
+      const res = await fetch(url, { headers: { "X-Mokun-Token": "activity-secret" } });
+      expect(await res.json()).toEqual({ busy: false });
+    } finally {
+      server.stop();
+    }
+  });
+
   it("serves state in the UI language the client renders its chrome in", async () => {
     const server = makeServer({ authToken: "locale-secret" });
     const port = await server.start();

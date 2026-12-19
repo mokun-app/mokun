@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { createInitialAgentState } from "./agent-store-initial-state.js";
 import type { AgentState } from "./agent-store-types.js";
-import { chatStatus, sessionActivityOf } from "./session-activity.js";
+import {
+  anySessionBusy,
+  chatStatus,
+  sessionActivityOf,
+  type SessionActivity
+} from "./session-activity.js";
 
 function state(patch: Partial<AgentState>): AgentState {
   return { ...createInitialAgentState(), sessionId: "s1", ...patch };
@@ -63,5 +68,25 @@ describe("sessionActivityOf — status word", () => {
     expect(activity.status).toBe("failed");
     expect(activity.error).toBeUndefined();
     expect(chatStatus(activity)).toBe("failed");
+  });
+});
+
+describe("anySessionBusy", () => {
+  const row = (over: Partial<SessionActivity>): SessionActivity => ({
+    status: "idle",
+    generating: false,
+    phase: "idle",
+    pendingPermission: false,
+    pendingUserInput: false,
+    ...over
+  });
+  it("is true for a running chat or an open ask, false for idle and failed", () => {
+    expect(anySessionBusy({})).toBe(false);
+    expect(anySessionBusy({ a: row({}), b: row({ status: "failed", phase: "failed" }) })).toBe(
+      false
+    );
+    expect(anySessionBusy({ a: row({}), b: row({ generating: true }) })).toBe(true);
+    expect(anySessionBusy({ a: row({ pendingPermission: true }) })).toBe(true);
+    expect(anySessionBusy({ a: row({ pendingUserInput: true }) })).toBe(true);
   });
 });

@@ -14,7 +14,7 @@ import { browserPaneClientState } from "./browser-pane-client-state.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 import { applyTranscriptViewport } from "./transcript-viewport.js";
 import type { SnapshotWireCaches } from "./state-snapshot-cache.js";
-import { projectSessionActivity } from "../agent/session-activity.js";
+import { projectSessionActivity, type SessionActivity } from "../agent/session-activity.js";
 import { capCumulativeStreamWire } from "../agent/live-reasoning-rail.js";
 import { resolveCompanionMood } from "../agent/presentation/companion-mood.js";
 import { WIRE_VIEWPORT_BYTE_BUDGET } from "./turn-fidelity-plane.js";
@@ -75,6 +75,14 @@ function effectiveThinkingLevel(deps: IpcServerDeps, state: AgentState): string 
       ...(discovered ? { discovered } : {})
     }
   );
+}
+
+/** Every live chat's activity row; the snapshot and the light `/api/activity` read share it. */
+export function liveSessionActivity(deps: IpcServerDeps): Record<string, SessionActivity> {
+  return {
+    ...deps.externalSessionActivity?.(),
+    ...projectSessionActivity(deps.liveSessionStores?.() ?? [deps.store])
+  };
 }
 
 export function createStateSnapshot(deps: IpcServerDeps, wire: SnapshotWireCaches): StateSnapshot {
@@ -154,10 +162,7 @@ export function createStateSnapshot(deps: IpcServerDeps, wire: SnapshotWireCache
       "toolDiagnostics",
       deps.agentController.getToolDiagnostics()
     ),
-    sessionActivity: snapshotIdentity.stable("sessionActivity", {
-      ...deps.externalSessionActivity?.(),
-      ...projectSessionActivity(deps.liveSessionStores?.() ?? [deps.store])
-    }),
+    sessionActivity: snapshotIdentity.stable("sessionActivity", liveSessionActivity(deps)),
     unseenCompletions: snapshotIdentity.stable(
       "unseenCompletions",
       deps.unseenCompletions?.() ?? []
