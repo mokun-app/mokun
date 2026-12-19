@@ -201,14 +201,28 @@ final class LiveThoughtViewportTests: XCTestCase {
     }
 
     func testTailIsTheLastTwoWholeLinesBehindAnEllipsis() {
-        let thought = (1...14).map { "Step \($0) compares the packet count of bed \($0) with the catalog." }.joined(separator: " ")
+        // One long sentence: no sentence start fits, so the tail starts mid-sentence.
+        let thought = (1...30).map { "bed \($0) against the catalog" }.joined(separator: ", ") + " and done"
         let tail = ThoughtTail.text(thought, width: 320, font: tailFont, lines: 2)
         XCTAssertTrue(tail.hasPrefix("\u{2026}"))
-        XCTAssertTrue(tail.hasSuffix("bed 14 with the catalog."))
+        XCTAssertTrue(tail.hasSuffix("bed 30 against the catalog and done"))
         XCTAssertEqual(lineCount(tail, width: 320), 2)
         // Starts on a word: the text after the ellipsis is a run of the thought's own words.
         XCTAssertTrue(thought.contains(String(tail.dropFirst())))
         XCTAssertTrue(thought.contains(" " + String(tail.dropFirst())))
+    }
+
+    func testTailStartsAtASentenceWhenTheRestFits() {
+        let thought = "The catalog lists nine varieties of tomato for the raised beds this year. "
+            + "Compare the counts with the packets on hand. Flag the gaps."
+        let tail = ThoughtTail.text(thought, width: 320, font: tailFont, lines: 2)
+        XCTAssertEqual(tail, "Compare the counts with the packets on hand. Flag the gaps.")
+        XCTAssertLessThanOrEqual(lineCount(tail, width: 320), 2)
+        // A last sentence too long for the lines falls back to its end behind an ellipsis.
+        let long = "Short one. " + (1...12).map { "word\($0)" }.joined(separator: " ") + " ends here."
+        let cut = ThoughtTail.text(long, width: 160, font: tailFont, lines: 2)
+        XCTAssertTrue(cut.hasPrefix("\u{2026}"))
+        XCTAssertTrue(cut.hasSuffix("ends here."))
     }
 
     func testTailFoldsParagraphsSoNoShownLineIsEmpty() {
@@ -225,12 +239,12 @@ final class LiveThoughtViewportTests: XCTestCase {
     }
 
     func testHairlineBreaksAroundEveryMarkAndDropsStubs() {
-        let gap = RailHairlineShape.gap
-        let pieces = RailHairlineShape.segments(marks: [(y: 60, radius: 3), (y: 12, radius: 3)], height: 120)
+        let gap = RailHairline.gap
+        let pieces = RailHairline.segments(marks: [(y: 60, radius: 3), (y: 12, radius: 3)], height: 120)
         // Above the first dot only 12 - 3 - gap = 4 pt are left: too short to draw.
         XCTAssertEqual(pieces, [(12 + 3 + gap)...(60 - 3 - gap), (60 + 3 + gap)...120])
-        XCTAssertEqual(RailHairlineShape.segments(marks: [], height: 40), [0...40])
-        XCTAssertEqual(RailHairlineShape.segments(marks: [(y: 20, radius: 3)], height: 30), [0...(20 - 3 - gap)])
+        XCTAssertEqual(RailHairline.segments(marks: [], height: 40), [0...40])
+        XCTAssertEqual(RailHairline.segments(marks: [(y: 20, radius: 3)], height: 30), [0...(20 - 3 - gap)])
     }
 
     func testDotSitsOnTheMiddleOfTheFirstLine() {

@@ -53,6 +53,7 @@ struct TurnBeatThought: View {
     let toggle: () -> Void
     @Environment(\.chatFontSize) private var fontSize
     @State private var hovered = false
+    @FocusState private var lessFocused: Bool
 
     private var points: CGFloat { MokunType.proseMatchedSansSize(fontSize) }
 
@@ -90,14 +91,21 @@ struct TurnBeatThought: View {
         .accessibilityValue(String(localized: "Collapsed"))
     }
 
+    /// The whole thought; its "Show less" is quiet rail ink that shows while the pointer is over the thought
+    /// (or it has focus), so a group of whole thoughts does not repeat a control under every one.
     private var fullThought: some View {
         VStack(alignment: .leading, spacing: 6) {
             TurnThinkingExpandedDetailPublic(reasoning: text, isLive: streaming, ink: MokunTheme.inkSecondary)
             Button(String(localized: "Show less"), action: toggle)
                 .buttonStyle(.plain)
                 .font(MokunType.chatChrome(fontSize, offset: -3, weight: .medium))
-                .foregroundStyle(MokunTheme.accent)
+                .foregroundStyle(MokunTheme.railInk)
+                .focused($lessFocused)
+                .opacity(hovered || lessFocused ? 1 : 0)
+                .animation(MokunMotion.quick, value: hovered)
         }
+        .contentShape(Rectangle())
+        .onHover { hovered = $0 }
     }
 
     @ViewBuilder
@@ -161,9 +169,11 @@ private struct ThoughtTailText: View {
     }
 }
 
-/// The last `lines` lines of a thought as TextKit wraps it at `width`: markdown marks dropped, paragraph
-/// breaks folded into spaces (so no shown line is empty) and "…" in front when earlier text is left out.
-/// Without a width yet it is the whole folded text, which the view's line limit cuts.
+/// The end of a thought in at most `lines` lines as TextKit wraps it at `width`: markdown marks dropped and
+/// paragraph breaks folded into spaces (so no shown line is empty). It starts at the earliest sentence whose
+/// rest still fits, so it reads as whole sentences; only when the last sentence alone is too long does it
+/// start mid-sentence, behind "…". Sentences are the system's (ICU) boundaries, in any language. Without a
+/// width yet it is the whole folded text, which the view's line limit cuts.
 enum ThoughtTail {
     /// Text laid out per tail: several times the two widest lines, so the cut never shows.
     private static let measuredCharacters = 1_200
@@ -204,6 +214,11 @@ enum ThoughtTail {
         guard starts.count > lines else { return cut ? ellipsis + source : source }
         let utf16 = source.utf16
         var offset = starts[starts.count - lines]
+        // A sentence that starts before the last lines needs more of them than there are: look from there on.
+        for sentence in sentenceStarts(source) where sentence >= offset {
+            let candidate = String(source[utf16.index(utf16.startIndex, offsetBy: sentence)...])
+            if lineStarts(candidate, width: width, font: font).count <= lines { return candidate }
+        }
         // "…" widens the first shown line: step a word on until the tail fits again.
         for _ in 0..<8 {
             let index = utf16.index(utf16.startIndex, offsetBy: offset)
@@ -213,6 +228,18 @@ enum ThoughtTail {
             offset = utf16.distance(from: utf16.startIndex, to: source.index(after: space))
         }
         return ellipsis + source[utf16.index(utf16.startIndex, offsetBy: offset)...]
+    }
+
+    /// The UTF-16 offset each sentence starts at.
+    private static func sentenceStarts(_ text: String) -> [Int] {
+        var starts: [Int] = []
+        let whole = text as NSString
+        whole.enumerateSubstrings(
+            in: NSRange(location: 0, length: whole.length), options: [.bySentences, .substringNotRequired]
+        ) { _, range, _, _ in
+            starts.append(range.location)
+        }
+        return starts
     }
 
     /// The UTF-16 offset each wrapped line starts at.

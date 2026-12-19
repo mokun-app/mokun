@@ -204,8 +204,15 @@ extension View {
     func railHairline() -> some View {
         backgroundPreferenceValue(RailMarkKey.self) { marks in
             GeometryReader { proxy in
-                RailHairlineShape(marks: marks.map { (proxy[$0.anchor].y + $0.dy, $0.radius) })
-                    .stroke(MokunTheme.borderSoft, style: StrokeStyle(lineWidth: 1, lineCap: .round))
+                let height = proxy.size.height
+                let pieces = RailHairline.segments(marks: marks.map { (proxy[$0.anchor].y + $0.dy, $0.radius) }, height: height)
+                ForEach(Array(pieces.enumerated()), id: \.offset) { index, piece in
+                    RailHairlinePiece(
+                        length: piece.upperBound - piece.lowerBound,
+                        fades: index == pieces.count - 1 && piece.upperBound >= height
+                    )
+                    .offset(x: TurnActivityMetrics.hairlineInset - 0.5, y: piece.lowerBound)
+                }
             }
             .accessibilityHidden(true)
         }
@@ -213,25 +220,40 @@ extension View {
     }
 }
 
-/// The hairline under a group's header glyph: a stroke from the top to the bottom that leaves a gap above
-/// and below every mark, and drops the stubs too short to read as line.
-struct RailHairlineShape: Shape {
-    /// Each mark's centre (y) and radius.
-    let marks: [(y: CGFloat, radius: CGFloat)]
+/// One piece of a group's hairline; the piece that runs out at the group's end fades over its last points
+/// instead of stopping hard.
+private struct RailHairlinePiece: View {
+    let length: CGFloat
+    let fades: Bool
 
+    var body: some View {
+        let fadeStart = max(0, 1 - RailHairline.fadeLength / max(length, 1))
+        Capsule()
+            .fill(
+                fades
+                    ? AnyShapeStyle(LinearGradient(
+                        stops: [
+                            .init(color: MokunTheme.borderSoft, location: 0),
+                            .init(color: MokunTheme.borderSoft, location: fadeStart),
+                            .init(color: .clear, location: 1)
+                        ],
+                        startPoint: .top, endPoint: .bottom
+                    ))
+                    : AnyShapeStyle(MokunTheme.borderSoft)
+            )
+            .frame(width: 1, height: length)
+    }
+}
+
+/// The hairline under a group's header glyph: pieces from the top to the bottom that leave a gap above
+/// and below every mark, without the stubs too short to read as line.
+enum RailHairline {
     /// Clear space between a mark and the line on either side of it.
     static let gap: CGFloat = 5
     /// A piece of line shorter than this is left out.
     static let shortestSegment: CGFloat = 6
-
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            for segment in Self.segments(marks: marks, height: rect.height) {
-                path.move(to: CGPoint(x: TurnActivityMetrics.hairlineInset, y: segment.lowerBound))
-                path.addLine(to: CGPoint(x: TurnActivityMetrics.hairlineInset, y: segment.upperBound))
-            }
-        }
-    }
+    /// The points over which the line runs out below the last beat.
+    static let fadeLength: CGFloat = 16
 
     /// The pieces of line between the marks, top to bottom.
     static func segments(marks: [(y: CGFloat, radius: CGFloat)], height: CGFloat) -> [ClosedRange<CGFloat>] {
