@@ -146,6 +146,7 @@ struct TurnCollapsedExploreGroup: View {
             onNeedHeavyBodies: onNeedHeavyBodies
         )
         .environment(\.railBodies, bodies)
+        .environment(\.railTargetsInCodeFace, mode == .code)
     }
 
     @ViewBuilder

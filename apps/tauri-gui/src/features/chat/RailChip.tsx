@@ -18,6 +18,8 @@ import type { ChatStepView } from "../../domain/presentation.js";
 import { isRunning } from "./rail-beats.js";
 import { chipDiff, chipOutcome, chipTargets, chipTitle, type ChipView } from "./rail-beat-view.js";
 import { StepDiffBadges } from "./StepDiffBadges.js";
+import { detailIsCode } from "./step-body.js";
+import { useChatSurface } from "./chat-surface.js";
 import { StepGlyph } from "./StepGlyph.js";
 import { MIN_RUNNING_SECONDS, runningStepSince, settledStepSeconds } from "./step-time.js";
 import { useAgentChipTitle } from "./SubAgentRailRow.js";
@@ -86,6 +88,9 @@ export function RailChip({
   const agentTitle = useAgentChipTitle(chip.agentId, view.members);
   const title = chip.kind === "agent" ? agentTitle : chipTitle(view);
   const targets = chipTargets(view);
+  // Files and hosts are code in a code project; in a chat they are words like the rest of the row.
+  const surface = useChatSurface();
+  const codeTargets = surface === "code" && targets ? detailIsCode(view.members, targets) : false;
   const outcome = chipOutcome(view);
   const diff = chipDiff(view);
   const time = useChipTime(view.members);
@@ -111,7 +116,8 @@ export function RailChip({
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            color: ink
+            color: ink,
+            ...(codeTargets ? { fontFamily: fontStacks.mono, fontSize: uiSize - 1 } : {})
           }}
         >
           {targets}

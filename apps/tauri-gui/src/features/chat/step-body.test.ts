@@ -134,9 +134,16 @@ describe("row parts", () => {
   };
 
   it("draws a path, URL or host in code", () => {
-    expect(detailIsCode({ ...base, targetPath: "src/a.ts" }, "a.ts")).toBe(true);
-    expect(detailIsCode(base, "https://garden.example/compost")).toBe(true);
-    expect(detailIsCode(base, "garden.example")).toBe(true);
-    expect(detailIsCode(base, "compost basics")).toBe(false);
+    expect(detailIsCode([{ ...base, targetPath: "src/a.ts" }], "a.ts")).toBe(true);
+    expect(detailIsCode([base], "https://garden.example/compost")).toBe(true);
+    expect(detailIsCode([base], "garden.example")).toBe(true);
+    expect(detailIsCode([base], "compost basics")).toBe(false);
+  });
+
+  it("draws a folded call's targets in code only when every call names a file", () => {
+    const file = { ...base, targetPath: "src/a.ts" };
+    expect(detailIsCode([file, { ...base, targetPath: "src/b.ts" }], "a.ts, b.ts")).toBe(true);
+    expect(detailIsCode([file, base], "a.ts, compost basics")).toBe(false);
+    expect(detailIsCode([], "compost basics")).toBe(false);
   });
 });

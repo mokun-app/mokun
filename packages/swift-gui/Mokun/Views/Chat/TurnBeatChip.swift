@@ -71,6 +71,7 @@ struct TurnBeatCall: View {
     @Environment(\.chatFontSize) private var fontSize
     @Environment(\.chatToolMessageIndex) private var toolMessageIndex
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.railTargetsInCodeFace) private var targetsInCodeFace
 
     private var chip: RailChip { item.chip }
 
@@ -177,7 +178,10 @@ struct TurnBeatCall: View {
             }
             if let target = words.target {
                 Text(target)
-                    .font(words.targetIsMono ? MokunType.chatMono(fontSize, offset: -3) : MokunType.chatCaption(fontSize))
+                    .font(
+                        words.targetIsMono && targetsInCodeFace
+                            ? MokunType.chatMono(fontSize, offset: -3) : MokunType.chatCaption(fontSize)
+                    )
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -200,4 +204,10 @@ struct TurnBeatCall: View {
         .turnRowHover()
         .help([words.title, words.target].compactMap { $0 }.joined(separator: " "))
     }
+}
+
+extension EnvironmentValues {
+    /// A call names its files and hosts in the code face where they are code, in a code project; in a chat
+    /// they are words like the rest of the row.
+    @Entry var railTargetsInCodeFace = true
 }

@@ -106,7 +106,13 @@ export function finishedRowDetail(step: ChatStepView, message: ChatMessage | nul
 const URL_OR_HOST =
   /^(?:[a-z][a-z0-9+.-]*:\/\/\S+|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?(?:\/\S*)?)$/i;
 
-/** Whether a row's detail is a file path (the step carries `targetPath`) or parses as a URL / host: drawn monospace. */
-export function detailIsCode(step: ChatStepView, detail: string): boolean {
-  return Boolean(step.targetPath) || URL_OR_HOST.test(detail.trim());
+/**
+ * Whether a call's detail is code: every step it stands for names a file (`targetPath`), or the
+ * detail parses as a URL / host. Drawn monospace where the transcript is a code project's.
+ */
+export function detailIsCode(steps: readonly ChatStepView[], detail: string): boolean {
+  return (
+    (steps.length > 0 && steps.every((step) => Boolean(step.targetPath))) ||
+    URL_OR_HOST.test(detail.trim())
+  );
 }
