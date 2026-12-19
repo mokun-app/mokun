@@ -97,9 +97,9 @@
     },
     {
       "type": "application",
-      "bom-ref": "mokun:asset/Chromium (Playwright Chrome for Testing + headless shell)@153.0.8010.12",
+      "bom-ref": "mokun:asset/Chromium (Playwright Chrome for Testing + headless shell)@160.0.8195.19",
       "name": "Chromium (Playwright Chrome for Testing + headless shell)",
-      "version": "153.0.8010.12",
+      "version": "160.0.8195.19",
       "scope": "required",
       "licenses": [
         {
@@ -603,9 +603,9 @@
     },
     {
       "type": "application",
-      "bom-ref": "mokun:asset/Playwright ffmpeg (ms-playwright/ffmpeg-1011)@1011",
-      "name": "Playwright ffmpeg (ms-playwright/ffmpeg-1011)",
-      "version": "1011",
+      "bom-ref": "mokun:asset/Playwright ffmpeg (ms-playwright/ffmpeg-1013)@1013",
+      "name": "Playwright ffmpeg (ms-playwright/ffmpeg-1013)",
+      "version": "1013",
       "scope": "required",
       "licenses": [
         {
@@ -39612,11 +39612,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/playwright@1.63.0",
+      "bom-ref": "pkg:npm/playwright@1.66.0",
       "name": "playwright",
-      "version": "1.63.0",
+      "version": "1.66.0",
       "scope": "required",
-      "purl": "pkg:npm/playwright@1.63.0",
+      "purl": "pkg:npm/playwright@1.66.0",
       "licenses": [
         {
           "license": {
@@ -39641,11 +39641,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/playwright-core@1.63.0",
+      "bom-ref": "pkg:npm/playwright-core@1.66.0",
       "name": "playwright-core",
-      "version": "1.63.0",
+      "version": "1.66.0",
       "scope": "required",
-      "purl": "pkg:npm/playwright-core@1.63.0",
+      "purl": "pkg:npm/playwright-core@1.66.0",
       "licenses": [
         {
           "license": {

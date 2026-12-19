@@ -166,12 +166,28 @@ async function setText(write: Write, value: BrowserPaneFieldValue): Promise<void
   }
   if (field.readOnly) throw new FieldValueError(`${label} is read-only.`);
   await withPaneDeadline("action", (timeout) => locator.fill(value, { timeout }));
+  if (field.kind === "text" && VALUE_INPUT_TYPES.has(field.type)) {
+    // The browser empties a value in the wrong format without an error, and fill() does not check.
+    const held = await withPaneDeadline("action", (timeout) => locator.inputValue({ timeout }));
+    if (!sameTypedValue(field.type, held, value)) {
+      throw new FieldValueError(
+        `${label} is a ${fieldNoun(field)} and did not take “${value}”: it holds “${held}” now. Pass the value in the field's own format.`
+      );
+    }
+    return;
+  }
   // fill() fires `input` (and `change` for range / date / color); a text field's native `change` waits for blur.
-  if (field.kind === "text" && !VALUE_INPUT_TYPES.has(field.type)) {
+  if (field.kind === "text") {
     await withPaneDeadline("action", (timeout) =>
       locator.evaluate(fireChange as (element: never) => void, undefined, { timeout })
     );
   }
+}
+
+/** A colour reads back in lower case; every other typed input keeps the text it took. */
+function sameTypedValue(type: string, held: string, asked: string): boolean {
+  const wanted = asked.trim();
+  return type === "color" ? held === wanted.toLowerCase() : held === wanted;
 }
 
 /** Runs in the page. `locator.dispatchEvent` cannot resolve a snapshot's `aria-ref`; `evaluate` can. */

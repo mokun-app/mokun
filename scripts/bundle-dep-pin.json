@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:57:28.739Z",
+  "generatedAt": "2026-12-19T13:32:15.471Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.15.0",
@@ -193,8 +193,8 @@
       "tier": "C"
     },
     "playwright": {
-      "version": "1.63.0",
-      "integrity": "sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==",
+      "version": "1.66.0",
+      "integrity": "sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==",
       "tier": "A"
     },
     "postal-mime": {

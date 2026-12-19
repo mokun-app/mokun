@@ -56,7 +56,7 @@
       "demand": "File-level weak copyleft: ship the EPL-2.0 text; source of any modified EPL files must be made available (unmodified here)."
     },
     {
-      "name": "Playwright ffmpeg (ms-playwright/ffmpeg-1011)",
+      "name": "Playwright ffmpeg (ms-playwright/ffmpeg-1013)",
       "license": "LGPL-2.1-or-later",
       "why": "Separate ffmpeg executable installed by 'playwright install chromium' into Resources/ms-playwright (Mac).",
       "demand": "Ship the LGPL text; provide the library's source (or a written offer); recipients must be able to replace the library with a modified build."

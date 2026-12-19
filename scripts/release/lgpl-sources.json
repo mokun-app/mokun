@@ -3,17 +3,17 @@
   "archives": [
     {
       "id": "playwright-ffmpeg",
-      "name": "Playwright ffmpeg (ms-playwright/ffmpeg-1011)",
+      "name": "Playwright ffmpeg (ms-playwright/ffmpeg-1013)",
       "license": "LGPL-2.1-or-later",
       "version": "7.0.1",
       "url": "https://ffmpeg.org/releases/ffmpeg-7.0.1.tar.xz",
-      "evidence": "ffmpeg-mac -version reports n7.0.1-playwright-build-1011; Playwright builds it from upstream with the configure flags printed there (Playwright's build repository is private)."
+      "evidence": "ffmpeg-mac -version reports n7.0.1-playwright-build-1013; Playwright builds it from upstream with the configure flags printed there (Playwright's build repository is private)."
     }
   ],
   "replace": {
     "libvips": "Mac and Linux: the shared library lives in node_modules/@img/sharp-libvips-<platform>/lib/ inside the app's runtime folder; build libvips from the archive (the sharp-libvips build recipe lists every dependency) and put the result in that folder. sharp loads it dynamically.",
     "ffmpeg": "Linux and Windows: ffmpeg is a separate executable, resources/ffmpeg/ffmpeg(.exe) beside the app. Build it from the archive and replace the file; Mokun starts it as a program.",
-    "playwright-ffmpeg": "Mac: ms-playwright/ffmpeg-1011/ffmpeg-mac in the app's Resources is a separate executable. Replace the file with your own build.",
+    "playwright-ffmpeg": "Mac: ms-playwright/ffmpeg-1013/ffmpeg-mac in the app's Resources is a separate executable. Replace the file with your own build.",
     "python": "The Python packages are plain source files in the app's python/lib/python3.13/site-packages folder; replace the package folder."
   }
 }

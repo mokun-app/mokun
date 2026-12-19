@@ -78,7 +78,7 @@ licence is recorded in `third-party-assets.json`.
 | ---------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
 | Playwright (npm, driver + library) | Apache-2.0                                               | optionalDependency, install pruned to darwin-arm64             |
 | Chromium build                     | Chromium BSD-3-style (+ embedded third-party components) | browser binary, launched as separate process                   |
-| Playwright ffmpeg (`ffmpeg-1011`)  | **LGPL-2.1-or-later** (`COPYING.LGPLv2.1` beside it)     | separate executable installed by `playwright install chromium` |
+| Playwright ffmpeg (`ffmpeg-1013`)  | **LGPL-2.1-or-later** (`COPYING.LGPLv2.1` beside it)     | separate executable installed by `playwright install chromium` |
 
 ## Bundled native runtime pieces
 
