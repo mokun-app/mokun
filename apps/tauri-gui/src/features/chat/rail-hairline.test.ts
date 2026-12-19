@@ -14,12 +14,12 @@ describe("the hairline of an open group", () => {
       )
     ).toEqual([
       { top: 12 + 3 + RAIL_MARK_GAP, bottom: 60 - 3 - RAIL_MARK_GAP },
-      { top: 60 + 3 + RAIL_MARK_GAP, bottom: 120 }
+      { top: 60 + 3 + RAIL_MARK_GAP, bottom: 120, runsOut: true }
     ]);
   });
 
   it("runs the whole height without marks and stops short of a last mark near the bottom", () => {
-    expect(hairlineSegments([], 40)).toEqual([{ top: 0, bottom: 40 }]);
+    expect(hairlineSegments([], 40)).toEqual([{ top: 0, bottom: 40, runsOut: true }]);
     expect(hairlineSegments([{ center: 20, radius: 3 }], 30)).toEqual([
       { top: 0, bottom: 20 - 3 - RAIL_MARK_GAP }
     ]);

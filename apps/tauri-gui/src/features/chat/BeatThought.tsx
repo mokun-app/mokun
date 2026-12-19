@@ -67,12 +67,19 @@ export function BeatThought({
   if (!text.trim()) return null;
   if (thought === "full") {
     return (
-      <div data-role="beat-thought" data-mode="full" style={{ minWidth: 0 }}>
+      // The "Show less" is quiet: it shows while the pointer is over the thought or it has focus.
+      <div
+        data-role="beat-thought"
+        data-mode="full"
+        className="cx-thought-full"
+        style={{ minWidth: 0 }}
+      >
         <div data-role="thinking-body" style={{ maxHeight: FULL_MAX_HEIGHT, overflowY: "auto" }}>
           <MarkdownRenderer mode={mode} text={text} fontSize={uiSize} chrome="rail" />
         </div>
         <button
           type="button"
+          data-role="thought-less"
           aria-expanded={true}
           onClick={onToggle}
           style={{ ...control, marginTop: 4, color: palette.railInk }}

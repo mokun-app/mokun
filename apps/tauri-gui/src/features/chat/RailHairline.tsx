@@ -17,7 +17,12 @@ import {
 } from "react";
 import { radii } from "../../ui/theme/tokens.js";
 import { RAIL_PAD, turnActivityMetrics } from "./chat-gutter.js";
-import { hairlineSegments, pixelAligned, type RailSegment } from "./rail-hairline.js";
+import {
+  hairlineSegments,
+  pixelAligned,
+  RAIL_FADE_LENGTH,
+  type RailSegment
+} from "./rail-hairline.js";
 
 /** Asks the enclosing column to measure its marks again: a beat moved its dot. */
 const RailMarksChanged = createContext<(() => void) | null>(null);
@@ -121,7 +126,12 @@ export function useBeatDot(
 function sameSegments(a: readonly RailSegment[], b: readonly RailSegment[]): boolean {
   return (
     a.length === b.length &&
-    a.every((piece, index) => piece.top === b[index]?.top && piece.bottom === b[index]?.bottom)
+    a.every(
+      (piece, index) =>
+        piece.top === b[index]?.top &&
+        piece.bottom === b[index]?.bottom &&
+        piece.runsOut === b[index]?.runsOut
+    )
   );
 }
 
@@ -180,7 +190,10 @@ export function RailColumn({
               height: piece.bottom - piece.top,
               width: 1,
               borderRadius: radii.pill,
-              background: color
+              // The piece that runs out below the last beat fades instead of stopping hard.
+              background: piece.runsOut
+                ? `linear-gradient(to bottom, ${color} calc(100% - ${RAIL_FADE_LENGTH}px), transparent)`
+                : color
             }}
           />
         ))}

@@ -463,6 +463,15 @@ a[href] {
 }
 
 /* Row hover tint — the CSS stand-in for SwiftUI list hover affordances. */
+/* A whole thought's "Show less": quiet until the pointer is over the thought or the control has focus. */
+.cx-thought-full [data-role="thought-less"] {
+  opacity: 0;
+  transition: opacity var(--mokun-motion-quick);
+}
+.cx-thought-full:hover [data-role="thought-less"],
+.cx-thought-full [data-role="thought-less"]:focus-visible {
+  opacity: 1;
+}
 .cx-hover-row {
   transition: background var(--mokun-duration-quick) ease-out;
 }

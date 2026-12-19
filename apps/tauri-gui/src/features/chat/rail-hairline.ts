@@ -13,6 +13,11 @@ export const RAIL_MARK_GAP = 5;
  * @provenance design
  */
 export const RAIL_SHORTEST_SEGMENT = 6;
+/**
+ * The px over which the line runs out below the last beat.
+ * @provenance design
+ */
+export const RAIL_FADE_LENGTH = 16;
 
 export interface RailMarkSpan {
   /** The mark's centre from the top of the line's column, px. */
@@ -23,6 +28,8 @@ export interface RailMarkSpan {
 export interface RailSegment {
   top: number;
   bottom: number;
+  /** The piece runs on to the column's end, below the last mark: it fades out. */
+  runsOut?: true;
 }
 
 /** The pieces of line between the marks, top to bottom, over a column `height` tall. */
@@ -34,7 +41,7 @@ export function hairlineSegments(marks: readonly RailMarkSpan[], height: number)
     if (bottom - top >= RAIL_SHORTEST_SEGMENT) pieces.push({ top, bottom });
     top = Math.max(top, mark.center + mark.radius + RAIL_MARK_GAP);
   }
-  if (height - top >= RAIL_SHORTEST_SEGMENT) pieces.push({ top, bottom: height });
+  if (height - top >= RAIL_SHORTEST_SEGMENT) pieces.push({ top, bottom: height, runsOut: true });
   return pieces;
 }
 

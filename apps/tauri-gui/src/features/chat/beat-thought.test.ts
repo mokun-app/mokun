@@ -44,14 +44,21 @@ describe("a finished thought's tail", () => {
     expect(thoughtTail("", fitsIn(0))).toBe("");
   });
 
-  it("keeps the most words from the end behind an ellipsis that still fit", () => {
+  it("starts at the earliest sentence whose rest still fits", () => {
     const folded =
       "Step one reads the beds. Step two counts the packets. Step three writes the sheet.";
+    expect(thoughtTail(folded, fitsIn(60))).toBe(
+      "Step two counts the packets. Step three writes the sheet."
+    );
+    expect(thoughtTail(folded, fitsIn(30))).toBe("Step three writes the sheet.");
+  });
+
+  it("keeps the most words from the end behind an ellipsis when the last sentence is too long", () => {
+    const folded = "Short one. The planner counts every packet in every bed against the catalog";
     const tail = thoughtTail(folded, fitsIn(30));
-    expect(tail).toBe("\u2026Step three writes the sheet.");
-    expect(tail.length).toBeLessThanOrEqual(30);
+    expect(tail).toBe("\u2026every bed against the catalog");
     // One word more would not fit.
-    expect(`\u2026the packets. ${tail.slice(1)}`.length).toBeGreaterThan(30);
+    expect(`\u2026in ${tail.slice(1)}`.length).toBeGreaterThan(30);
   });
 
   it("falls back to the last word when nothing longer fits", () => {

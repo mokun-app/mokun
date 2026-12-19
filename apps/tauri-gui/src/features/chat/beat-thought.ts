@@ -48,12 +48,28 @@ export function foldThought(text: string): string {
 }
 
 /**
- * The end of a folded thought that fits its tail: the whole thought when it fits, else the most
- * words from its end behind "…" that still do. Fewer words always fit when more do, so the start
- * is found by halving.
+ * The end of a folded thought that fits its tail: the whole thought when it fits, else its rest from
+ * the earliest sentence that still fits, so it reads as whole sentences; only when the last sentence
+ * alone is too long, the most words from its end behind "…". Sentences are the platform's (ICU)
+ * boundaries, in any language. Fewer words always fit when more do, so each start is found by halving.
  */
 export function thoughtTail(folded: string, fits: (candidate: string) => boolean): string {
   if (!folded || fits(folded)) return folded;
+  const sentences = sentenceStarts(folded);
+  let lowSentence = 1;
+  let highSentence = sentences.length - 1;
+  let fromSentence: string | null = null;
+  while (lowSentence <= highSentence) {
+    const pick = (lowSentence + highSentence) >> 1;
+    const candidate = folded.slice(sentences[pick]).trim();
+    if (fits(candidate)) {
+      fromSentence = candidate;
+      highSentence = pick - 1;
+    } else {
+      lowSentence = pick + 1;
+    }
+  }
+  if (fromSentence) return fromSentence;
   const words = folded.split(" ");
   let low = 1;
   let high = words.length - 1;
@@ -69,6 +85,13 @@ export function thoughtTail(folded: string, fits: (candidate: string) => boolean
     }
   }
   return best;
+}
+
+/** Where each sentence of `text` starts (UTF-16 indices), by the platform's sentence boundaries. */
+function sentenceStarts(text: string): number[] {
+  return [...new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(text)].map(
+    (segment) => segment.index
+  );
 }
 
 /** The click on a beat's thought: full opens, anything else goes back to automatic. */
