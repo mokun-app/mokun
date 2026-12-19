@@ -142,15 +142,41 @@ final class LiveThoughtViewportTests: XCTestCase {
     }
 
     @MainActor
-    func testFoldRemembersOnlyTheViewsOffTheWindow() {
-        let id = "turn-fold-test"
-        XCTAssertEqual(TurnLiveThoughtFold.state(id), .windowed)
-        TurnLiveThoughtFold.remember(.full, for: id)
-        XCTAssertEqual(TurnLiveThoughtFold.state(id), .full)
-        TurnLiveThoughtFold.remember(.shut, for: id)
-        XCTAssertEqual(TurnLiveThoughtFold.state(id), .shut)
-        TurnLiveThoughtFold.remember(.windowed, for: id)
-        XCTAssertEqual(TurnLiveThoughtFold.state(id), .windowed)
+    func testFoldRemembersTheUsersClickPerBeat() {
+        let id = "beat-fold-test"
+        XCTAssertNil(TurnBeatThoughtFold.choice(for: id))
+        TurnBeatThoughtFold.remember(true, for: id)
+        XCTAssertEqual(TurnBeatThoughtFold.choice(for: id), true)
+        TurnBeatThoughtFold.remember(false, for: id)
+        XCTAssertEqual(TurnBeatThoughtFold.choice(for: id), false)
+    }
+
+    func testThoughtModeFollowsStreamingDensityAndTheUsersClick() {
+        func mode(_ choice: Bool?, _ density: ChatToolDensity, windowed: Bool = false) -> TurnThoughtMode {
+            .resolve(choice: choice, density: density, windowed: windowed)
+        }
+        XCTAssertEqual(mode(nil, .standard, windowed: true), .window)
+        XCTAssertEqual(mode(nil, .standard), .tail)
+        XCTAssertEqual(mode(nil, .detailed), .full)
+        XCTAssertEqual(mode(nil, .compact, windowed: true), .hidden)
+        // A click always wins: whole when opened, the automatic mode when sent back.
+        XCTAssertEqual(mode(true, .compact), .full)
+        XCTAssertEqual(mode(true, .standard, windowed: true), .full)
+        XCTAssertEqual(mode(false, .detailed, windowed: true), .window)
+        XCTAssertEqual(mode(false, .detailed), .tail)
+        XCTAssertEqual(mode(false, .compact), .hidden)
+        XCTAssertTrue(TurnThoughtMode.tail.clickedChoice)
+        XCTAssertFalse(TurnThoughtMode.full.clickedChoice)
+    }
+
+    func testTheTailAndTheWindowHoldTheirLines() {
+        XCTAssertEqual(TurnThoughtMode.windowLines, 8)
+        XCTAssertEqual(TurnThoughtMode.tailLines, 2)
+        XCTAssertEqual(LiveThoughtViewport.fadeFraction(lines: TurnThoughtMode.tailLines), 0.5, accuracy: 0.0001)
+        XCTAssertLessThan(
+            LiveThoughtViewport.maxHeight(fontSize: 13, lines: TurnThoughtMode.tailLines),
+            LiveThoughtViewport.maxHeight(fontSize: 13, lines: TurnThoughtMode.windowLines)
+        )
     }
 
     func testHeightCapScalesWithTheChatFontAndStaysFinite() {
@@ -403,8 +429,9 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
              "presentation":{"kind":"tool","phase":"completed","title":"","summary":"","icon":"terminal","detail":{"output":\(output)}}}
             """.utf8))
         }
+        let beats = RailBeatsDisplay.project(rows.map(\.step), live: false).beats
         return VStack(alignment: .leading, spacing: 10) {
-            ForEach(rows.map(\.step)) { TurnCursorStepLine(step: $0) }
+            ForEach(beats) { TurnBeatView(beat: $0, windowed: false) }
         }
         .environment(\.chatToolMessageIndex, ChatToolMessageIndex.build(from: messages))
         .environment(\.railBodies, RailBodies(generation: 1, open: true))

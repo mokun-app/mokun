@@ -3,10 +3,11 @@ import MokunGUIKit
 
 /// Folding group header: the headline (plan item or the model's description) is the title and never
 /// changes for a thought in flight, whose clock trails at the right edge while the group is shut.
-/// When the group settles it folds back to the density default, dropping what the user chose live.
-/// A shut group never opens by itself: it does not paint the live thought body under the header.
-/// When `forcePlainRows` is set (fewer than 2 tools), skip the accordion
-/// entirely and paint the steps as normal rows — rails start at 2+ tools.
+/// Every group starts at the density default, the live one included; while it is live a shut header names
+/// what happens now. When it settles it folds back to the density default, dropping what the user chose
+/// live. A shut group never opens by itself.
+/// When `forcePlainRows` is set (fewer than 2 tools), skip the accordion entirely and paint the
+/// same beats without a header — rails start at 2+ tools.
 struct TurnCollapsedExploreGroup: View {
     /// Segment id — anchored on the group's first step, stable for the whole turn.
     let groupId: String
@@ -35,37 +36,26 @@ struct TurnCollapsedExploreGroup: View {
     /// the header, icon, diff badge and animation key would otherwise each
     /// re-derive the history lists (10–15 passes per body on a 300-step rail).
     private struct Derived {
-        let visibleLiveThinking: TurnStepSnapshot?
+        /// The thought in flight of the live trailing group: its clock trails in a shut header.
+        let liveThinking: TurnStepSnapshot?
         let historySteps: [TurnStepSnapshot]
-        /// The group as rows (`RailDisplay.project`); its pulses paint below the answer, in the chrome.
-        let rail: RailDisplayProjection<TurnStepSnapshot>
-        /// Header omits thinking while the live block owns the duration (one label).
+        /// The group as beats (`RailBeatsDisplay.project`): the running thought and the running tools are in them.
+        let rail: RailBeatsDisplayProjection<TurnStepSnapshot>
+        /// The header sums finished steps only; the thought in flight is the clock.
         let headerSourceSteps: [TurnStepSnapshot]
-        /// In-flight tools are NEVER painted inline here — ConversationTurnChrome
-        /// owns their rows *below* the streaming answer. Rendering them under
-        /// the tool group left "Creating…" stuck above new LLM text.
-        let hasInlineRunningTools: Bool
     }
 
     private var derived: Derived {
         // Thinking is live only for the trailing group — an older group's thought
         // can never still be running, and treating it as live would tick its total.
-        // Tools in flight suppress the thinking stream (chrome trail owns tools).
-        let live = shouldStreamLiveThinking(isLiveTrailingGroup: isLiveTrailingGroup, steps: steps)
-            ? liveThinkingStep(in: steps)
-            : nil
+        let live = isLiveTrailingGroup ? liveThinkingStep(in: steps) : nil
         var history = collapsedHistorySteps(in: steps)
         if let live { history = history.filter { $0.id != live.id } }
         return Derived(
-            visibleLiveThinking: live,
+            liveThinking: live,
             historySteps: history,
-            rail: RailDisplay.project(
-                railProjectionSteps(in: steps, live: isLiveTrailingGroup),
-                live: isLiveTrailingGroup,
-                group: group
-            ),
-            headerSourceSteps: live == nil ? history : history.filter { $0.kind != .thinking },
-            hasInlineRunningTools: isLiveTrailingGroup && !liveRunningSteps(in: steps).isEmpty
+            rail: RailBeatsDisplay.project(BrowserStepFold.hidingFolded(steps), live: isLiveTrailingGroup, group: group),
+            headerSourceSteps: live == nil ? history : history.filter { $0.kind != .thinking }
         )
     }
 
@@ -123,12 +113,11 @@ struct TurnCollapsedExploreGroup: View {
         let model = derived
         VStack(alignment: .leading, spacing: TurnActivityMetrics.rowSpacing) {
             if forcePlainRows {
-                plainRows(model)
+                beats(model)
             } else {
                 collapsedRail(model)
             }
         }
-        .closesLiveThoughtWindowWithoutAnimation(model.visibleLiveThinking?.id)
         .animation(
             MokunMotion.standard,
             value: expanded
@@ -136,14 +125,7 @@ struct TurnCollapsedExploreGroup: View {
         .animation(
             (reduceMotion || !isLiveTrailingGroup) ? nil : MokunMotion.quick,
             value: TurnRailKey(
-                count: model.rail.rows.count, last: model.rail.rows.last?.id, extra: model.rail.foldedSteps
-            )
-        )
-        .animation(
-            (reduceMotion || !isLiveTrailingGroup) ? nil : MokunMotion.standard,
-            value: TurnRailKey(
-                count: forcePlainRows ? 1 : 0, last: model.visibleLiveThinking?.id,
-                extra: model.hasInlineRunningTools ? 1 : 0
+                count: model.rail.beats.count, last: model.rail.beats.last?.id, extra: model.rail.foldedSteps
             )
         )
         .onAppear {
@@ -167,46 +149,23 @@ struct TurnCollapsedExploreGroup: View {
         }
     }
 
-    @ViewBuilder
-    private func plainRows(_ model: Derived) -> some View {
-        ForEach(model.rail.rows) { railRow($0) }
-        if let live = model.visibleLiveThinking {
-            TurnLiveThinkingBlock(steps: steps, reasoning: live.reasoning)
-        }
-    }
-
-    @ViewBuilder
-    private func railRow(_ item: RailDisplayRow<TurnStepSnapshot>) -> some View {
-        if item.row.kind == .agent {
-            TurnAgentRailRow(item: item)
-        } else if item.row.kind == .run, item.run != nil {
-            TurnRunRailRow(item: item, bodiesDeferred: bodiesDeferred, onNeedHeavyBodies: onNeedHeavyBodies)
-        } else if let card = item.step.browser?.card, card.drawsAsCard {
-            BrowserStepCardView(card: card)
-        } else {
-            toolLine(item)
-        }
-    }
-
-    private func toolLine(_ item: RailDisplayRow<TurnStepSnapshot>) -> some View {
-        TurnCursorStepLine(
-            step: item.step,
-            mode: mode,
-            submitTopic: submitTopic,
+    private func beats(_ model: Derived) -> some View {
+        TurnBeatList(
+            rail: model.rail,
+            isLiveTrailingGroup: isLiveTrailingGroup,
+            revealedAll: revealedAll,
+            revealAll: revealAllRows,
             bodiesDeferred: bodiesDeferred,
-            onNeedHeavyBodies: onNeedHeavyBodies,
-            mergedDetail: item.mergedDetail,
-            thoughts: item.thoughts,
-            members: item.members,
-            retried: item.retried
+            onNeedHeavyBodies: onNeedHeavyBodies
         )
+        .environment(\.railBodies, bodies)
     }
 
     @ViewBuilder
     private func collapsedRail(_ model: Derived) -> some View {
         // One header view for every state (shut or open, thought live or not): a tap always animates
         // its chevron. Only a shut group with a thought in flight ticks its clock, once a second.
-        let clocked = expanded ? nil : model.visibleLiveThinking
+        let clocked = expanded ? nil : model.liveThinking
         let hasFoldedRows = model.rail.foldedSteps > 0 && !revealedAll
         if clocked != nil || !model.headerSourceSteps.isEmpty {
             TimelineView(TurnHeaderClock(ticking: clocked != nil)) { context in
@@ -215,44 +174,32 @@ struct TurnCollapsedExploreGroup: View {
             }
         }
 
-        // A finished, folded group keeps its last page preview under the header; opened, it is in its row.
+        // A finished, folded group keeps its last page preview under the header; opened, it is in its beat.
         if !expanded, !isLiveTrailingGroup,
            let card = steps.last(where: { $0.browser?.card?.drawsAsCard == true })?.browser?.card {
             BrowserStepCardView(card: card)
         }
 
         let chipsLine = expanded ? (group?.header(runningThoughtLabel: nil, expanded: true, hasFoldedRows: hasFoldedRows).chipsLine ?? []) : []
-        if expanded, !(model.rail.rows.isEmpty && chipsLine.isEmpty && model.visibleLiveThinking == nil) {
-            openRows(model, chipsLine: chipsLine)
+        if expanded, !(model.rail.beats.isEmpty && chipsLine.isEmpty) {
+            openBeats(model, chipsLine: chipsLine)
                 .transition(RailReveal())
         }
     }
 
-    /// The rows of an open group start where the header's glyph column starts, right of a hairline that runs
-    /// down from under the header glyph's centre, clear of the rows' chevrons.
-    private func openRows(_ model: Derived, chipsLine: [TurnGroup.HeaderPart]) -> some View {
+    /// The beats of an open group start where the header's glyph column starts, right of a hairline that runs
+    /// down from under the header glyph's centre; each beat's dot sits on it.
+    private func openBeats(_ model: Derived, chipsLine: [TurnGroup.HeaderPart]) -> some View {
         VStack(alignment: .leading, spacing: TurnActivityMetrics.rowSpacing) {
             if !chipsLine.isEmpty {
                 ExploreCollapseSummaryText(parts: chipsLine, fontSize: fontSize, style: .chips)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, TurnActivityMetrics.gutterWidth)
+                    .padding(.leading, TurnActivityMetrics.railIndent + TurnActivityMetrics.gutterWidth)
                     .contentTransition(.numericText())
                     .animation(MokunMotion.quick, value: chipsLine.map(\.text))
             }
-            if !revealedAll, model.rail.foldedSteps > 0 {
-                TurnFoldedRowsButton(count: model.rail.foldedSteps, reveal: revealAllRows)
-            }
-            ForEach(model.rail.visibleRows(revealingAll: revealedAll)) { item in
-                railRow(item)
-                    .transition(.opacity)
-            }
-            if let live = model.visibleLiveThinking {
-                TurnLiveThinkingBlock(steps: steps, reasoning: live.reasoning)
-                    .transition(.opacity)
-            }
+            beats(model)
         }
-        .environment(\.railBodies, bodies)
-        .padding(.leading, TurnActivityMetrics.railIndent)
         .background(alignment: .leading) {
             Rectangle()
                 .fill(MokunTheme.borderSoft)
@@ -276,6 +223,7 @@ struct TurnCollapsedExploreGroup: View {
             : shipped.title
         let trailing = shipped.trailing
         // A title that is itself the clock (no headline, no chips) changes digits, it does not cross-fade.
+        let liveLine = isLiveTrailingGroup && !expanded ? liveHeaderLine(thoughtLabel) : nil
         let summaryKey = thoughtLabel != nil && shipped.clock == nil ? "clock" : parts.map(\.text).joined(separator: "|")
         Button(action: headerClicked) {
             TurnAlignedRow(disclosure: TurnDisclosure(expanded: expanded, hovered: headerHovered)) {
@@ -284,10 +232,18 @@ struct TurnCollapsedExploreGroup: View {
                 // One line: the summary truncates; the clock right after it and the cluster (diff,
                 // trailing text) never wrap.
                 HStack(alignment: .center, spacing: 8) {
-                    ExploreCollapseSummaryText(parts: parts, fontSize: fontSize, style: .title)
-                        .contentTransition(.opacity)
-                        .animation(MokunMotion.quick, value: summaryKey)
-                    if let clock = shipped.clock {
+                    if let liveLine {
+                        ActivityShimmeringText(
+                            text: liveLine, font: MokunType.chatUi(fontSize, weight: .medium),
+                            active: !reduceMotion, truncates: true
+                        )
+                        .lineLimit(1)
+                    } else {
+                        ExploreCollapseSummaryText(parts: parts, fontSize: fontSize, style: .title)
+                            .contentTransition(.opacity)
+                            .animation(MokunMotion.quick, value: summaryKey)
+                    }
+                    if liveLine == nil, let clock = shipped.clock {
                         Text(clock)
                             .font(MokunType.chatCaption(fontSize))
                             .monospacedDigit()
@@ -311,8 +267,17 @@ struct TurnCollapsedExploreGroup: View {
         .onHover { headerHovered = $0 }
         .contextMenu { Button("Expand all") { setEverything(open: true) } }
         .accessibilityAction(named: Text("Expand all")) { setEverything(open: true) }
-        .accessibilityLabel((parts.map(\.text) + [shipped.clock, trailing].compactMap { $0 }).joined(separator: ", "))
+        .accessibilityLabel(((liveLine.map { [$0] } ?? parts.map(\.text)) + [shipped.clock, trailing].compactMap { $0 }).joined(separator: ", "))
         .accessibilityHint(expanded ? String(localized: "Collapse steps") : String(localized: "Expand steps"))
+    }
+
+    /// What a shut live group says it is doing: the running call's label and target, else the thinking clock.
+    private func liveHeaderLine(_ thoughtLabel: String?) -> String? {
+        if let call = liveRunningSteps(in: steps).last {
+            let target = call.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return target.isEmpty ? call.displayTitle : "\(call.displayTitle) \(target)"
+        }
+        return thoughtLabel
     }
 
     private func headerGlyph(_ headerSourceSteps: [TurnStepSnapshot]) -> some View {

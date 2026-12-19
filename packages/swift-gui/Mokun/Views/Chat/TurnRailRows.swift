@@ -1,7 +1,8 @@
 import SwiftUI
 import MokunGUIKit
 
-/// The "+N more" row of a live group; one click opens every row for the rest of the turn.
+/// The "N earlier steps" row of a live group, on the hairline where a beat's dot would be; one click opens
+/// every beat for the rest of the turn.
 struct TurnFoldedRowsButton: View {
     let count: Int
     let reveal: () -> Void
@@ -9,28 +10,28 @@ struct TurnFoldedRowsButton: View {
 
     var body: some View {
         Button(action: reveal) {
-            TurnAlignedRow {
-                Image(systemName: "ellipsis")
-                    .font(MokunType.glyph(TurnActivityMetrics.iconSize - 1, weight: .medium))
-                    .foregroundStyle(MokunTheme.railInk)
-                    .frame(width: TurnActivityMetrics.iconSize, height: TurnActivityMetrics.iconSize)
-                    .accessibilityHidden(true)
-            } content: {
-                Text(RailRows.foldedLabel(count))
-                    .font(MokunType.chatUi(fontSize))
-                    .foregroundStyle(MokunTheme.railInk)
-                    .lineLimit(1)
-                    .contentTransition(.numericText())
-                    .animation(MokunMotion.quick, value: count)
-            }
-            .contentShape(Rectangle())
+            Text(RailRows.foldedLabel(count))
+                .font(MokunType.chatUi(fontSize))
+                .foregroundStyle(MokunTheme.railInk)
+                .lineLimit(1)
+                .contentTransition(.numericText())
+                .animation(MokunMotion.quick, value: count)
+                .frame(minHeight: TurnActivityMetrics.rowMinHeight, alignment: .leading)
+                .overlay(alignment: .leading) {
+                    Image(systemName: "ellipsis")
+                        .font(MokunType.glyph(TurnActivityMetrics.iconSize - 1, weight: .medium))
+                        .foregroundStyle(MokunTheme.railInk)
+                        .offset(x: TurnActivityMetrics.hairlineInset - TurnActivityMetrics.railIndent - TurnActivityMetrics.iconSize / 2)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .turnRowHover()
     }
 }
 
-// MARK: - The two edges of a rail row: disclosure gutter (left), one trailing cluster (right)
+// MARK: - The disclosure edge of a rail row
 
 /// The disclosure chevron in a row's left gutter: faint at rest, full under the pointer and while open.
 struct TurnRowChevron: View {
@@ -46,58 +47,6 @@ struct TurnRowChevron: View {
             .animation(MokunMotion.standard, value: expanded)
             .animation(MokunMotion.quick, value: hovered)
             .accessibilityHidden(true)
-    }
-}
-
-/// What a row's trailing cluster says: its facts, and how long its steps took. The duration takes the
-/// facts' place under the pointer; a running step shows its clock beside them. Right-aligned, so the
-/// trailing edge never moves.
-struct TurnRowCluster<Facts: View>: View {
-    let steps: [RailStep]
-    /// A run reports the time between its first start and last end, not the sum of its steps.
-    var wallClock = false
-    /// The pointer is on the row.
-    var hovered: Bool
-    @ViewBuilder var facts: () -> Facts
-    @Environment(\.chatFontSize) private var fontSize
-
-    private var settled: Int? {
-        guard wallClock else { return RailStepDuration.settledSeconds(steps) }
-        guard steps.allSatisfy({ $0.phase != .running && $0.phase != .pending }),
-              let start = steps.compactMap(\.startedAt).min(),
-              let end = steps.compactMap(\.completedAt).max() else { return nil }
-        let ms = max(0, end - start)
-        return ms >= Double(ThinkingDurationFormat.minDisplayedMs) ? max(1, Int((ms / 1000).rounded())) : nil
-    }
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 8) {
-            ZStack(alignment: .trailing) {
-                facts().opacity(settled != nil && hovered ? 0 : 1)
-                if let seconds = settled {
-                    label(seconds)
-                        .opacity(hovered ? 1 : 0)
-                        .accessibilityHidden(true)
-                }
-            }
-            if settled == nil, let since = RailStepDuration.runningSince(steps) {
-                TimelineView(.periodic(from: since, by: 1)) { context in
-                    let elapsed = Int(context.date.timeIntervalSince(since))
-                    if elapsed >= RailStepDuration.minRunningSeconds { label(elapsed) }
-                }
-            }
-        }
-        .animation(MokunMotion.quick, value: hovered)
-        .fixedSize()
-        .layoutPriority(1)
-    }
-
-    private func label(_ seconds: Int) -> some View {
-        Text(elapsedLabel(seconds: seconds))
-            .font(MokunType.chatUi(fontSize))
-            .monospacedDigit()
-            .foregroundStyle(MokunTheme.railInk)
-            .lineLimit(1)
     }
 }
 
@@ -120,9 +69,7 @@ extension EnvironmentValues {
 }
 
 private struct FollowsRailBodies: ViewModifier {
-    @Binding var expanded: Bool
-    let canOpen: Bool
-    let hydrate: (() -> Void)?
+    let apply: (Bool) -> Void
     @Environment(\.railBodies) private var bodies
 
     func body(content: Content) -> some View {
@@ -130,19 +77,27 @@ private struct FollowsRailBodies: ViewModifier {
             .onAppear { if bodies.open { apply(true) } }
             .onChange(of: bodies) { _, next in apply(next.open) }
     }
-
-    private func apply(_ open: Bool) {
-        let target = open && canOpen
-        guard target != expanded else { return }
-        if target { hydrate?() }
-        withTransaction(Transaction(animation: nil)) { expanded = target }
-    }
 }
 
 extension View {
     /// A row with an expand body opens and shuts with the group's open-all signal; one without stays as it is.
     func followsRailBodies(_ expanded: Binding<Bool>, canOpen: Bool = true, hydrate: (() -> Void)? = nil) -> some View {
-        modifier(FollowsRailBodies(expanded: expanded, canOpen: canOpen, hydrate: hydrate))
+        modifier(FollowsRailBodies { open in
+            let target = open && canOpen
+            guard target != expanded.wrappedValue else { return }
+            if target { hydrate?() }
+            withTransaction(Transaction(animation: nil)) { expanded.wrappedValue = target }
+        })
+    }
+
+    /// The chips of a beat that have a body (`ids`) open and shut with the group's open-all signal.
+    func followsRailBodies(opening ids: [String], into open: Binding<Set<String>>, hydrate: (() -> Void)? = nil) -> some View {
+        modifier(FollowsRailBodies { all in
+            let target = all ? Set(ids) : []
+            guard target != open.wrappedValue else { return }
+            if !target.isEmpty { hydrate?() }
+            withTransaction(Transaction(animation: nil)) { open.wrappedValue = target }
+        })
     }
 }
 

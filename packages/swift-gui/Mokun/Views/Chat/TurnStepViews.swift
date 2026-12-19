@@ -20,10 +20,10 @@ extension EnvironmentValues {
 /// Unified turn container — the single owner of a live turn's visual stack.
 ///
 /// Cursor-parity ordering, one owner, no split across sibling subtrees:
-///   1. segmented rail (completed tools + thinking; in-flight tools stay out)
+///   1. segmented rail (beats: the running thought and the running tools are in them)
 ///   2. the live streaming answer (`liveStreamingSlot`), injected by ChatView
-///   3. live activity below the answer — every running tool is its own row, and the
-///      pulse covers only states without one. Running thinking streams inline.
+///   3. the status line below the answer, only for what a beat cannot say (approval, input,
+///      compaction, provider wait)
 ///
 /// Finished turns may arrive with `bodiesDeferred` (Turn-Fidelity Plane light
 /// projection). Expand triggers a single `fetchTurnDetails` hydrate so the
@@ -119,15 +119,9 @@ struct ConversationTurnChrome<Slot: View, Content: View>: View {
         bodiesDeferred && (hydratedSteps == nil || hydratedSignature != railSignature)
     }
 
-    /// Trail pulse below streaming text. See `resolveTurnChromeLiveStatus`.
+    /// Status line below streaming text. See `resolveTurnChromeLiveStatus`.
     private func effectiveLiveStatus(for displaySteps: [TurnStepSnapshot]) -> ChatGenerationStatusKind? {
         resolveTurnChromeLiveStatus(isLive: isLive, steps: displaySteps, fallback: liveStatus)
-    }
-
-    /// Running tools leave the rail (`RailDisplay` settles them) and paint here, so a step
-    /// is never on the rail twice; it moves into the rail when it finishes.
-    private func livePulses(in steps: [TurnStepSnapshot]) -> [RailDisplayPulse<TurnStepSnapshot>] {
-        isLive ? RailDisplay.pulses(steps) : []
     }
 
     private func ensureHeavyBodies() {
@@ -173,7 +167,6 @@ struct ConversationTurnChrome<Slot: View, Content: View>: View {
         let effective = effectiveSteps
         let display = displaySteps(from: effective)
         let status = effectiveLiveStatus(for: display)
-        let pulses = livePulses(in: display)
         VStack(alignment: .leading, spacing: 8) {
             if !effective.isEmpty {
                 TurnSegmentedTimeline(
@@ -206,18 +199,6 @@ struct ConversationTurnChrome<Slot: View, Content: View>: View {
                 liveStreamingSlot()
             }
 
-            ForEach(pulses) { pulse in
-                TurnCursorStepLine(
-                    step: pulse.step,
-                    mode: mode,
-                    submitTopic: submitTopic,
-                    thoughts: pulse.thoughts
-                )
-                .padding(.leading, ChatGutter.rowHorizontal)
-                .padding(.trailing, 10)
-                .transition(.opacity)
-            }
-
             if let status {
                 TurnLiveActivityStatusRow(
                     status: status,
@@ -229,13 +210,8 @@ struct ConversationTurnChrome<Slot: View, Content: View>: View {
                 .transition(.opacity)
             }
         }
-        .closesLiveThoughtWindowWithoutAnimation(
-            streamingThoughtId(isLiveTrailingGroup: isLive, steps: display)
-        )
         .animation(MokunMotion.standard, value: isLive)
         .closesPulseWithoutAnimation(status != nil)
-        // A pulse hands over to its rail row by a plain cross-fade: the pulse leaves in `quick` as the row enters.
-        .animation(MokunMotion.quick, value: TurnRailKey(count: pulses.count, last: pulses.last?.id))
         .environment(\.turnLiveStatusPlacement, isLive ? .bottom : .inline)
         .onChange(of: turnId) { _, new in
             guard let new, !new.isEmpty else { return }

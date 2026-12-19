@@ -779,18 +779,15 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertTrue(TurnThinkingDuration.hasRunning([thinking]))
         XCTAssertTrue(liveRunningSteps(in: [thinking]).isEmpty)
 
-        // A running tool closes the thought body (chrome owns the tool pulse).
+        // A running tool is a chip of its beat; the thought in flight stays the live thought.
         let mixed = [thinking, tool]
         XCTAssertEqual(liveRunningSteps(in: mixed).map(\.id), ["w1"])
         XCTAssertFalse(collapsedHistorySteps(in: mixed).contains { $0.id == "w1" })
         XCTAssertFalse(collapsedHistorySteps(in: mixed).contains { $0.id == "t1" })
         XCTAssertEqual(liveThinkingStep(in: mixed)?.id, "t1")
-        XCTAssertFalse(shouldStreamLiveThinking(isLiveTrailingGroup: true, steps: mixed))
-        XCTAssertTrue(shouldStreamLiveThinking(isLiveTrailingGroup: true, steps: [thinking]))
-        XCTAssertFalse(shouldStreamLiveThinking(isLiveTrailingGroup: false, steps: [thinking]))
     }
 
-    func testOnlyRunningThoughtOwnsLiveReasoningAndToolInFlightClosesIt() {
+    func testOnlyRunningThoughtOwnsLiveReasoning() {
         let completedThought = TurnStepSnapshot(
             id: "t1", kind: .thinking, phase: .completed, title: "Thought", summary: "…tail",
             subtitle: nil, icon: .tool, reasoning: "full cumulative reasoning", toolCallId: nil,
@@ -809,49 +806,9 @@ final class ChatMessageGroupingTests: XCTestCase {
         )
 
         XCTAssertNil(liveThinkingStep(in: [completedThought]))
-        XCTAssertFalse(shouldStreamLiveThinking(
-            isLiveTrailingGroup: true,
-            steps: [completedThought]
-        ))
         XCTAssertEqual(liveThinkingStep(in: [completedThought, resumedThought])?.id, "t2")
-        XCTAssertTrue(shouldStreamLiveThinking(
-            isLiveTrailingGroup: true,
-            steps: [completedThought, resumedThought]
-        ))
-        XCTAssertFalse(shouldStreamLiveThinking(
-            isLiveTrailingGroup: true,
-            steps: [completedThought, resumedThought, runningTool]
-        ))
+        XCTAssertEqual(liveThinkingStep(in: [completedThought, resumedThought, runningTool])?.id, "t2")
         XCTAssertTrue(collapsedHistorySteps(in: [completedThought]).contains { $0.id == "t1" })
-    }
-
-    func testStreamingThoughtIdNamesTheOpenWindowAndGoesNilWhenItCloses() {
-        func thought(_ id: String, _ phase: PresentationPhase, completedAt: Double? = nil) -> TurnStepSnapshot {
-            TurnStepSnapshot(
-                id: id, kind: .thinking, phase: phase, title: "Thinking", summary: "s",
-                subtitle: nil, icon: .tool, reasoning: "r", toolCallId: nil, toolName: nil,
-                argsPreview: nil, startedAt: 1, completedAt: completedAt
-            )
-        }
-        let tool = TurnStepSnapshot(
-            id: "w1", kind: .tool, phase: .running, title: "Reading", summary: "a.swift",
-            subtitle: nil, icon: .read, reasoning: nil, toolCallId: "c1", toolName: "workspace_read",
-            argsPreview: nil, startedAt: 2, completedAt: nil
-        )
-        let streaming = [thought("t1", .running)]
-        XCTAssertEqual(streamingThoughtId(isLiveTrailingGroup: true, steps: streaming), "t1")
-        // The thought finishing, a tool taking over, or the group settling closes the window.
-        XCTAssertNil(streamingThoughtId(isLiveTrailingGroup: true, steps: [thought("t1", .completed, completedAt: 2)]))
-        XCTAssertNil(streamingThoughtId(isLiveTrailingGroup: true, steps: streaming + [tool]))
-        XCTAssertNil(streamingThoughtId(isLiveTrailingGroup: false, steps: streaming))
-        // The next thought opens a window of its own at once: the id changes, it never reads nil.
-        XCTAssertEqual(
-            streamingThoughtId(
-                isLiveTrailingGroup: true,
-                steps: [thought("t1", .completed, completedAt: 2), thought("t2", .running)]
-            ),
-            "t2"
-        )
     }
 
     func testNextThinkingClosesPreviousThoughtInCollapsedHistory() {
@@ -872,7 +829,6 @@ final class ChatMessageGroupingTests: XCTestCase {
         )
         let steps = [first, tool, next]
         XCTAssertEqual(liveThinkingStep(in: steps)?.id, "t2")
-        XCTAssertTrue(shouldStreamLiveThinking(isLiveTrailingGroup: true, steps: steps))
         XCTAssertTrue(collapsedHistorySteps(in: steps).contains { $0.id == "t1" })
         XCTAssertTrue(collapsedHistorySteps(in: steps).contains { $0.id == "w1" })
         XCTAssertFalse(collapsedHistorySteps(in: steps).contains { $0.id == "t2" })

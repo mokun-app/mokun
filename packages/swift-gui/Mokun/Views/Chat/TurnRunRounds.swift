@@ -1,106 +1,24 @@
 import SwiftUI
 import MokunGUIKit
 
-/// A run row: an edit → check loop on one file, folded into one line that opens to one line per
-/// round. A round opens to the bodies of its own steps; a round with retried failures carries a
-/// quiet retry line under it.
-struct TurnRunRailRow: View {
-    let item: RailDisplayRow<TurnStepSnapshot>
+/// What a run chip opens to: one line per round of the edit → check loop. A round opens to the bodies
+/// of its own steps; a round with retried failures carries a quiet retry line under it.
+struct TurnRunRounds: View {
+    let run: RailDisplayRun<TurnStepSnapshot>
     var bodiesDeferred = false
     var onNeedHeavyBodies: (() -> Void)? = nil
-    @Environment(\.chatFontSize) private var fontSize
-    @State private var expanded = false
-    @State private var hovered = false
-
-    private var run: RailDisplayRun<TurnStepSnapshot>? { item.run }
-    private var isRunning: Bool { item.row.phase == .running }
-    /// The file, unless the run's title already names it.
-    private var targetLabel: String {
-        RailRowFacts.resolve(
-            title: run?.run.title ?? item.step.displayTitle, detail: run?.run.targetLabel, programs: [],
-            outcome: nil, running: false, failed: false, merged: false
-        ).detail ?? ""
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Button {
-                if !expanded, bodiesDeferred { onNeedHeavyBodies?() }
-                withTransaction(Transaction(animation: nil)) { expanded.toggle() }
-            } label: {
-                headerLine.contentShape(Rectangle())
+            ForEach(run.rounds) { round in
+                TurnRunRoundLine(round: round, bodiesDeferred: bodiesDeferred, onNeedHeavyBodies: onNeedHeavyBodies)
             }
-            .buttonStyle(.plain)
-            .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
-            .turnRowHover()
-            .onHover { hovered = $0 }
-            .followsRailBodies($expanded, hydrate: bodiesDeferred ? onNeedHeavyBodies : nil)
-
-            if expanded, let run {
-                TurnAlignedRow {
-                    Color.clear.frame(width: TurnActivityMetrics.iconSize, height: 1)
-                } content: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        TurnCarriedThoughts(texts: item.thoughts)
-                        ForEach(run.rounds) { round in
-                            TurnRunRoundLine(round: round, bodiesDeferred: bodiesDeferred, onNeedHeavyBodies: onNeedHeavyBodies)
-                        }
-                    }
-                    .railFadeIn()
-                }
-            }
-        }
-    }
-
-    private var headerLine: some View {
-        TurnAlignedRow(disclosure: TurnDisclosure(expanded: expanded, hovered: hovered)) {
-            if isRunning {
-                TurnActivityEllipsis(size: TurnActivityMetrics.iconSize)
-            } else {
-                MokunSymbolImage(
-                    name: presentationSymbolName(.write),
-                    pointSize: TurnActivityMetrics.iconSize - 1,
-                    weight: .medium
-                )
-                .foregroundStyle(MokunTheme.railInk)
-            }
-        } content: {
-            HStack(alignment: .center, spacing: 8) {
-                title.layoutPriority(1)
-                Text(targetLabel)
-                    .font(MokunType.chatUi(fontSize))
-                    .foregroundStyle(MokunTheme.railInk)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(run?.run.targetPath ?? "")
-                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                TurnRowCluster(steps: item.members.map(\.asRailStep), wallClock: true, hovered: hovered) {
-                    Text(RailRunLabels.edits(run?.run.edits ?? 0))
-                        .font(MokunType.chatUi(fontSize))
-                        .monospacedDigit()
-                        .foregroundStyle(MokunTheme.railInk)
-                        .lineLimit(1)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var title: some View {
-        let text = run?.run.title ?? item.step.displayTitle
-        if isRunning {
-            ActivityShimmeringText(text: text, font: MokunType.chatUi(fontSize), active: true)
-        } else {
-            Text(text)
-                .font(MokunType.chatUi(fontSize))
-                .foregroundStyle(MokunTheme.inkSecondary)
-                .lineLimit(1)
         }
     }
 }
 
 /// One round of a run: number, what it did, thoughts, the check that closed it.
-private struct TurnRunRoundLine: View {
+struct TurnRunRoundLine: View {
     let round: RailDisplayRun<TurnStepSnapshot>.Round
     var bodiesDeferred = false
     var onNeedHeavyBodies: (() -> Void)? = nil
@@ -216,35 +134,5 @@ enum TurnRailRowFacts {
     static func accessibilityText(title: String, facts: RailRowFacts) -> String {
         ([title] + [facts.detail].compactMap { $0 } + facts.programs + [facts.outcome].compactMap { $0 })
             .joined(separator: ", ")
-    }
-}
-
-/// The program of a shell row as a small monospace tag; `+N` stands for programs past the cap.
-struct TurnProgramTags: View {
-    let facts: RailRowFacts
-    @Environment(\.chatFontSize) private var fontSize
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(Array(facts.programs.enumerated()), id: \.offset) { _, program in
-                Text(program)
-                    .font(MokunType.chatMono(fontSize, offset: -4))
-                    .foregroundStyle(MokunTheme.inkSecondary)
-                    .lineLimit(1)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 1)
-                    .background(
-                        RoundedRectangle(cornerRadius: MokunRadius.badge, style: .continuous)
-                            .fill(MokunTheme.inlineCodeFill)
-                    )
-            }
-            if facts.morePrograms > 0 {
-                Text("+\(facts.morePrograms)")
-                    .font(MokunType.chatCaption(fontSize))
-                    .monospacedDigit()
-                    .foregroundStyle(MokunTheme.railInk)
-            }
-        }
-        .fixedSize()
     }
 }

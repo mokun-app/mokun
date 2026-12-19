@@ -1,11 +1,11 @@
 // Chat/SubAgentRailRun.swift
-// A sub-agent run is drawn by the rail row of the tool call that started it (never twice):
-// this file holds the lookup from that row to its run record and the row itself.
+// A sub-agent run is drawn by the rail chip of the tool call that started it (never twice):
+// this file holds the lookup from that chip to its run record and the record it opens to.
 
 import SwiftUI
 import MokunGUIKit
 
-/// True when a run record names the tool call that started it, so its rail row draws it and the
+/// True when a run record names the tool call that started it, so its rail chip draws it and the
 /// standalone block stays out. Records of older sessions carry no call id and keep the block.
 func subAgentRunIsRailAnchored(_ message: StoreMessage) -> Bool {
     guard let id = message.subAgentRun?.spawnToolCallId?.trimmingCharacters(in: .whitespacesAndNewlines) else {
@@ -14,8 +14,8 @@ func subAgentRunIsRailAnchored(_ message: StoreMessage) -> Bool {
     return !id.isEmpty
 }
 
-/// The run an agent row paints: the latest record started by one of the row's tool calls, else the
-/// latest record of the row's agent. `runs` are the transcript's run-record messages in order.
+/// The run an agent chip paints: the latest record started by one of the chip's tool calls, else the
+/// latest record of the chip's agent. `runs` are the transcript's run-record messages in order.
 func resolveRailAgentRun(
     toolCallIds: [String],
     agentId: String?,
@@ -32,41 +32,19 @@ func resolveRailAgentRun(
     return runs.last { $0.subAgentRun?.agentId == agentId }
 }
 
-/// Rail row of an agent: the run's card (running) or compact row (finished), opening the inspector.
-struct TurnAgentRailRow: View {
-    let item: RailDisplayRow<TurnStepSnapshot>
+/// The run record an agent chip opens to: the run's card (running) or compact row (finished), opening the inspector.
+struct TurnAgentRunRecord: View {
+    let item: RailDisplayChip<TurnStepSnapshot>
     @Environment(\.chatToolMessageIndex) private var toolMessageIndex
     @Environment(\.chatFontSize) private var fontSize
 
+    /// The record that names the chip: the latest one its tool calls started.
+    static func record(of item: RailDisplayChip<TurnStepSnapshot>, in runs: [StoreMessage]) -> StoreMessage? {
+        resolveRailAgentRun(toolCallIds: item.members.compactMap(\.toolCallId), agentId: item.chip.agentId, in: runs)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: TurnActivityMetrics.rowSpacing) {
-            if !item.thoughts.isEmpty { thoughts }
-            // The row opens the inspector, not a body: it keeps the disclosure gutter empty.
-            run.padding(.leading, TurnActivityMetrics.gutterWidth)
-        }
-    }
-
-    /// The agent row has no expand body, so the thoughts that led up to it stay in view.
-    private var thoughts: some View {
-        TurnAlignedRow {
-            Image(systemName: "brain")
-                .font(MokunType.glyph(TurnActivityMetrics.iconSize - 1, weight: .medium))
-                .foregroundStyle(MokunTheme.railInk)
-                .frame(width: TurnActivityMetrics.iconSize, height: TurnActivityMetrics.iconSize)
-                .accessibilityHidden(true)
-        } content: {
-            TurnCarriedThoughts(texts: item.thoughts, showsGlyph: false)
-        }
-    }
-
-    @ViewBuilder
-    private var run: some View {
-        let start = resolveRailAgentRun(
-            toolCallIds: item.members.compactMap(\.toolCallId),
-            agentId: item.row.agentId,
-            in: toolMessageIndex.runs
-        )
-        if let start, let record = start.subAgentRun {
+        if let start = Self.record(of: item, in: toolMessageIndex.runs), let record = start.subAgentRun {
             SubAgentAccordionRow(
                 run: SubAgentRun(name: record.name, startMessage: start, content: [], endMessage: nil),
                 embeddedInRail: true
@@ -76,7 +54,7 @@ struct TurnAgentRailRow: View {
         }
     }
 
-    /// The run record lands a moment after its spawn step; the row holds its place meanwhile.
+    /// The run record lands a moment after its spawn step; the body holds its place meanwhile.
     private var placeholder: some View {
         HStack(spacing: 8) {
             SubAgentIcon(key: nil, size: 18)
@@ -92,7 +70,7 @@ struct TurnAgentRailRow: View {
                     .truncationMode(.tail)
             }
             Spacer(minLength: 6)
-            if item.row.phase == .running || item.row.phase == .pending {
+            if item.chip.phase == .running || item.chip.phase == .pending {
                 SubAgentStatusGlyph(status: .running, size: 12)
             }
         }

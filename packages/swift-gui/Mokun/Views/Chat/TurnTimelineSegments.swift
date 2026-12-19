@@ -18,36 +18,7 @@ extension TurnStepSnapshot {
     var isInFlightTool: Bool { kind == .tool && isInFlight }
 }
 
-/// Stream the latest thought body while the trailing turn is live. A running
-/// tool is the next block — Cursor-close the previous thought.
-func shouldStreamLiveThinking(isLiveTrailingGroup: Bool, steps: [TurnStepSnapshot]) -> Bool {
-    guard isLiveTrailingGroup else { return false }
-    guard liveThinkingStep(in: steps) != nil else { return false }
-    return liveRunningSteps(in: steps).isEmpty
-}
-
-/// The thought whose window is open right now; nil once none streams. The only fact the
-/// handoff below needs: the window closing is the one layout change a transcript following
-/// its tail must not animate.
-func streamingThoughtId(isLiveTrailingGroup: Bool, steps: [TurnStepSnapshot]) -> String? {
-    shouldStreamLiveThinking(isLiveTrailingGroup: isLiveTrailingGroup, steps: steps)
-        ? liveThinkingStep(in: steps)?.id : nil
-}
-
 extension View {
-    /// The live thought window closes (the thought finished, or a tool took over) in one frame.
-    /// The transcript clip is corrected onto its anchor synchronously, so a height that eases
-    /// over `standard` would draw the content a window-height off its clip and glide it back.
-    /// Placed on the container's content, before its `.animation` modifiers, so it has the
-    /// last word. A thought starting, or the next one following at once, animates as before.
-    func closesLiveThoughtWindowWithoutAnimation(_ streamingThoughtId: String?) -> some View {
-        transaction(value: streamingThoughtId) { transaction in
-            guard streamingThoughtId == nil else { return }
-            transaction.animation = nil
-            transaction.disablesAnimations = true
-        }
-    }
-
     /// The trail pulse (waiting / idle microcopy) comes and goes in one frame. It appears as the
     /// thought ends and leaves with the first answer token, so an eased height would glide the
     /// answer's rows for `standard` while its own text grows every frame; one synchronous layout
@@ -61,17 +32,15 @@ extension View {
 }
 
 func liveRunningSteps(in steps: [TurnStepSnapshot]) -> [TurnStepSnapshot] {
-    // Tools only — a running thought streams inline (`liveThinkingStep`).
+    // Tools only — a running thought streams in its beat (`liveThinkingStep`).
     BrowserStepFold.hidingFolded(steps).filter(\.isInFlightTool)
 }
 
-/// Chrome trail pulse — the status line for states no step row shows.
+/// Chrome trail pulse — the status line for states no step shows.
 ///
-/// A running thought is its own inline row and a running tool is its own row below
-/// the streaming answer (`ConversationTurnChrome`), so neither gets a pulse. Painting
-/// tools under the tool group left "Creating…" stuck above new LLM text whenever
-/// stream + tool overlapped. While a tool row runs, only the states it cannot say
-/// (approval, input, compaction, provider wait) survive as the pulse.
+/// A running thought is its beat's text and a running tool is a running chip of its beat, so neither
+/// gets a pulse. While a tool runs, only the states its chip cannot say (approval, input, compaction,
+/// provider wait) survive as the pulse.
 func resolveTurnChromeLiveStatus(
     isLive: Bool,
     steps: [TurnStepSnapshot],
@@ -89,11 +58,8 @@ func resolveTurnChromeLiveStatus(
     return fallback
 }
 
-/// Steps the collapse header summarises and reveals on expand.
-///
-/// In-flight thinking is a sibling stream (`liveThinkingStep`), not a header
-/// row — otherwise the next thought cannot close the previous one. Running
-/// TOOLS stay out too (their rows sit below the answer, in the chrome).
+/// Steps the collapse header summarises: finished thoughts and tools. The thought in flight (its
+/// clock ticks in the header) and tools in flight stay out until they settle.
 func collapsedHistorySteps(in steps: [TurnStepSnapshot]) -> [TurnStepSnapshot] {
     steps.filter { step in
         if isLiveThinkingStep(step) { return false }
@@ -101,30 +67,27 @@ func collapsedHistorySteps(in steps: [TurnStepSnapshot]) -> [TurnStepSnapshot] {
     }
 }
 
-/// What the rail projects. A live group keeps its tools in flight so `RailDisplay` can settle them
-/// into pulses and bind the thought before one to it; a finished group never shows them.
-func railProjectionSteps(in steps: [TurnStepSnapshot], live: Bool) -> [TurnStepSnapshot] {
-    BrowserStepFold.hidingFolded(live ? steps.filter { !isLiveThinkingStep($0) } : collapsedHistorySteps(in: steps))
-}
-
-/// The live thought streams into a window of fixed height from its first token: text fills it
-/// from the top, then scrolls with the newest line at the bottom. The body's own height is never
-/// part of the transcript layout: a thought thousands of characters long, a window start that
-/// snaps to a paragraph, or a token that reflows the text cannot move the rows around it or the
-/// scroll anchor below it, and TextKit text that outgrows its frame is clipped instead of
-/// painting over them.
+/// A thought body in a window of bounded height: text fills it from the top, then scrolls with the
+/// newest line at the bottom behind a faded top edge. Without `capped` the window is as tall as its
+/// limit from the first token, so a thought thousands of characters long, a window start that snaps
+/// to a paragraph, or a token that reflows the text never moves the rows around it or the scroll
+/// anchor below it; TextKit text that outgrows its frame is clipped instead of painting over them.
+/// With `capped` the window is as tall as its text up to that limit (a beat's thought, which the
+/// chips below follow).
 enum LiveThoughtViewport {
     static let visibleLines: CGFloat = 12
     /// Characters kept in the window: the visible lines at the widest column (12 × ~130 = ~1,560), times 3
     /// so a window start that snaps back to a paragraph still leaves the lines filled.
     static let windowCharacters = 4_800
     /// Share of the window the top edge fades over: the first line.
-    static var fadeFraction: CGFloat { 1 / visibleLines }
+    static var fadeFraction: CGFloat { fadeFraction(lines: visibleLines) }
     private static let verticalPadding: CGFloat = 6
 
+    static func fadeFraction(lines: CGFloat) -> CGFloat { 1 / lines }
+
     /// `lineHeight` defaults to the caption line the live window is set in.
-    static func maxHeight(fontSize: Double, lineHeight: CGFloat? = nil) -> CGFloat {
-        visibleLines * (lineHeight ?? CGFloat(fontSize) * 1.15) + verticalPadding
+    static func maxHeight(fontSize: Double, lineHeight: CGFloat? = nil, lines: CGFloat = visibleLines) -> CGFloat {
+        lines * (lineHeight ?? CGFloat(fontSize) * 1.15) + verticalPadding
     }
 
     static func window(of reasoning: String?) -> String? {
@@ -144,6 +107,8 @@ enum LiveThoughtViewport {
 
 private struct LiveThoughtViewportModifier: ViewModifier {
     var lineHeight: CGFloat?
+    var lines: CGFloat
+    var capped: Bool
     /// Set while the text is taller than the window, for a control that shows the rest.
     var overflowing: Binding<Bool>?
     @Environment(\.chatFontSize) private var fontSize
@@ -152,7 +117,7 @@ private struct LiveThoughtViewportModifier: ViewModifier {
     @State private var lineShift: CGFloat = 0
 
     func body(content: Content) -> some View {
-        let limit = LiveThoughtViewport.maxHeight(fontSize: fontSize, lineHeight: lineHeight)
+        let limit = LiveThoughtViewport.maxHeight(fontSize: fontSize, lineHeight: lineHeight, lines: lines)
         let overflows = contentHeight > limit
         content
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { newHeight in
@@ -162,7 +127,7 @@ private struct LiveThoughtViewportModifier: ViewModifier {
             }
             .onChange(of: overflows) { _, now in overflowing?.wrappedValue = now }
             .offset(y: lineShift)
-            .frame(height: limit, alignment: overflows ? .bottom : .top)
+            .frame(height: capped ? (contentHeight > 0 ? min(contentHeight, limit) : nil) : limit, alignment: overflows ? .bottom : .top)
             .clipped()
             // Once the thought outgrows the window its newest text sits at the bottom and its top edge fades in.
             .mask(fadeMask(limit: limit, overflows: overflows))
@@ -183,7 +148,7 @@ private struct LiveThoughtViewportModifier: ViewModifier {
             .fill(MokunTheme.ink)
             .overlay(alignment: .top) {
                 LinearGradient(colors: [MokunTheme.ink, .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: limit * LiveThoughtViewport.fadeFraction)
+                    .frame(height: limit * LiveThoughtViewport.fadeFraction(lines: lines))
                     .opacity(overflows ? 1 : 0)
                     .blendMode(.destinationOut)
             }
@@ -194,7 +159,10 @@ private struct LiveThoughtViewportModifier: ViewModifier {
 
 extension View {
     /// Bounds a streaming thought body (see `LiveThoughtViewport`).
-    func liveThoughtViewport(lineHeight: CGFloat? = nil, overflowing: Binding<Bool>? = nil) -> some View {
-        modifier(LiveThoughtViewportModifier(lineHeight: lineHeight, overflowing: overflowing))
+    func liveThoughtViewport(
+        lines: CGFloat = LiveThoughtViewport.visibleLines, lineHeight: CGFloat? = nil, capped: Bool = false,
+        overflowing: Binding<Bool>? = nil
+    ) -> some View {
+        modifier(LiveThoughtViewportModifier(lineHeight: lineHeight, lines: lines, capped: capped, overflowing: overflowing))
     }
 }
