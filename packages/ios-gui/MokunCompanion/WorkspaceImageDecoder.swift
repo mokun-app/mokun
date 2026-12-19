@@ -26,6 +26,16 @@ enum WorkspaceImageDecoder {
         return thumbnail(data).map(DecodedWorkspaceImage.init)
     }
 
+    /// The file's bytes of a `readWorkspaceFile` reply, for the offline picture cache.
+    static func rawBytes(fromReply reply: Data) -> Data? {
+        struct Reply: Decodable {
+            struct Result: Decodable { let contentBase64: String? }
+            let result: Result?
+        }
+        return (try? JSONDecoder().decode(Reply.self, from: reply))?.result?.contentBase64
+            .flatMap { Data(base64Encoded: $0) }
+    }
+
     static func thumbnail(_ data: Data, maxPixelSize: Int = maxPixelSize) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [

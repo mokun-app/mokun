@@ -22,6 +22,7 @@ final class HostStore: ObservableObject {
             hosts = decoded
         }
         selectedHostId = UserDefaults.standard.string(forKey: selectedKey).flatMap(UUID.init(uuidString:))
+        ChatCache.activate(selectedHost?.id)
     }
 
     /// One unreadable entry costs that entry, never the whole list (and with it every token's owner).
@@ -36,6 +37,7 @@ final class HostStore: ObservableObject {
     func select(_ host: CompanionHost) {
         selectedHostId = host.id
         UserDefaults.standard.set(host.id.uuidString, forKey: selectedKey)
+        ChatCache.activate(host.id)
     }
 
     /// Saves the Mac and its token; false (nothing added) when the Keychain refuses the token.
@@ -75,7 +77,9 @@ final class HostStore: ObservableObject {
         }
         persist()
         Keychain.delete(account: host.id.uuidString)
-        ChatCache.purgeAll()
+        ChatCache.purge(host: host.id)
+        Outbox.shared.forget(host: host.id)
+        if ChatCache.activeHost == host.id { ChatCache.activate(selectedHost?.id) }
     }
 
     func token(for host: CompanionHost) -> String {

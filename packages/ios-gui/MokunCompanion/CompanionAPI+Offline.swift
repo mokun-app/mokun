@@ -1,0 +1,130 @@
+import Foundation
+import ImageIO
+import Network
+import UIKit
+
+/// What the phone fetches before it is asked, so the latest chats read without the Mac.
+enum OfflinePrefetchPolicy {
+    /// Most recent chats kept readable offline without having been opened.
+    /// @provenance design
+    static let recentChats = 8
+
+    /// Step bodies and long message texts fetched per chat, newest first: the ones a person opens
+    /// from the activity sheet or the "show more" of the last answers.
+    /// @provenance design
+    static let detailsPerChat = 6
+
+    /// Largest picture kept for offline reading; a bigger file costs more budget than it is worth.
+    /// @provenance design
+    static let maxCachedImageBytes = 4 * 1_048_576
+
+    /// Prefetch only while it costs the person nothing: in front, connected, and on a network that
+    /// is neither metered nor in Low Data Mode.
+    static func allows(isConstrained: Bool, isExpensive: Bool, isActive: Bool, isConnected: Bool) -> Bool {
+        isActive && isConnected && !isConstrained && !isExpensive
+    }
+
+    /// The chats to fetch: the newest ones the phone holds no fresh copy of. `transcriptAge` is when
+    /// the phone's copy was written; a copy at least as new as the chat's last change is skipped.
+    static func targets(sessions: [SessionSummary], transcriptAge: (String) -> Date?) -> [SessionSummary] {
+        let candidates = sessions
+            .filter { !$0.isCode && !$0.isDesignProject && !$0.isArchived }
+            .sorted { ($0.updatedAt ?? 0) > ($1.updatedAt ?? 0) }
+            .prefix(recentChats)
+        return candidates.filter { session in
+            guard let age = transcriptAge(session.id) else { return true }
+            return age.timeIntervalSince1970 * 1000 < (session.updatedAt ?? 0)
+        }
+    }
+
+    struct Details: Equatable {
+        var turnIds: [String] = []
+        var textMessageIds: [String] = []
+    }
+
+    /// Which turns ship light (their step bodies are fetched on open) and which texts are cut to a
+    /// preview, newest first, bounded.
+    static func details(in messages: [ChatMessage]) -> Details {
+        var result = Details()
+        for message in messages.reversed() {
+            if result.turnIds.count < detailsPerChat, let turn = message.turnPresentation,
+               turn.bodiesDeferred == true {
+                result.turnIds.append(turn.turnId)
+            }
+            if result.textMessageIds.count < detailsPerChat, message.textDeferred == true {
+                result.textMessageIds.append(message.id)
+            }
+        }
+        return result
+    }
+}
+
+extension CompanionAPI {
+    /// Called once the socket is up: queued messages first (the person is waiting on them), then the
+    /// quiet prefetch.
+    func afterConnect() {
+        noteSynced()
+        prefetchTask?.cancel()
+        prefetchTask = Task { [weak self] in
+            await self?.flushOutbox()
+            await self?.prefetchRecent()
+        }
+    }
+
+    /// Points the offline cache and the outbox at `host` and shows what the phone holds of it.
+    func activateOfflineCache(for host: CompanionHost) {
+        if ChatCache.activeHost != host.id { ChatCache.activate(host.id) }
+        Outbox.shared.activate(host: host.id)
+        if lastSyncedAt == nil { lastSyncedAt = ChatCache.lastSync() }
+        if !surface.isCode, sessions.isEmpty {
+            sessions = ChatCache.loadSessions().filter { !$0.isDesignProject }
+        }
+    }
+
+    func noteSynced() {
+        let now = Date()
+        lastSyncedAt = now
+        ChatCache.markSynced(now)
+    }
+
+    func flushOutbox() async {
+        await Outbox.shared.flush(surface: surface) { [weak self] item in
+            guard let self else { return .rejected(code: SendResult.unreachableCode, reason: "", missing: []) }
+            return await self.sendMessage(item.text, clientMessageId: item.id, sessionId: item.sessionId)
+        }
+    }
+
+    private var mayPrefetch: Bool {
+        OfflinePrefetchPolicy.allows(
+            isConstrained: currentPath?.isConstrained ?? false, isExpensive: currentPath?.isExpensive ?? false,
+            isActive: UIApplication.shared.applicationState == .active, isConnected: status == .connected)
+    }
+
+    func prefetchRecent() async {
+        guard !surface.isCode else { return }
+        for session in OfflinePrefetchPolicy.targets(sessions: sessions, transcriptAge: ChatCache.transcriptAge) {
+            guard mayPrefetch, !Task.isCancelled else { return }
+            // The open chat is written from the live stream.
+            guard session.id != displayedSessionId else { continue }
+            let messages = await peekSession(session.id)
+            guard !messages.isEmpty else { continue }
+            let todos = ChatCache.loadTranscript(for: session.id)?.todos
+            ChatCache.saveInBackground(ChatCacheSnapshot(messages: messages, sessionId: session.id, todos: todos))
+            let details = OfflinePrefetchPolicy.details(in: messages)
+            for turnId in details.turnIds where mayPrefetch && !Task.isCancelled {
+                _ = await fetchTurnSteps(sessionId: session.id, turnId: turnId)
+            }
+            for messageId in details.textMessageIds where mayPrefetch && !Task.isCancelled {
+                _ = await fetchFullMessageText(sessionId: session.id, messageId: messageId)
+            }
+        }
+    }
+
+    /// Keeps a fetched picture for offline reading when it is a picture and small enough.
+    static func cacheImage(_ data: Data, key: String) {
+        guard data.count <= OfflinePrefetchPolicy.maxCachedImageBytes,
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
+              CGImageSourceGetType(source) != nil else { return }
+        ChatCache.saveImage(data, key: key)
+    }
+}

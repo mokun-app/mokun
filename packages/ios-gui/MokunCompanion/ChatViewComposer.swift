@@ -10,6 +10,14 @@ extension ChatView {
             if let runState, !runState.composerQueue.isEmpty {
                 ComposerQueueList(items: runState.composerQueue)
             }
+            if PlanVisibility.isShown(sessionId: session.id, todos: planTodos, dismissed: dismissedPlan) {
+                PlanStrip(todos: planTodos, isGenerating: isGenerating) { showPlan = true }
+                    .padding(.horizontal, CompanionSpace.s12)
+                    .padding(.top, CompanionSpace.s8)
+            }
+            OutboxList(outbox: Outbox.shared, sessionId: session.id) { text in
+                composerText = composerText.isEmpty ? text : composerText + "\n" + text
+            }
             composer
         }
     }

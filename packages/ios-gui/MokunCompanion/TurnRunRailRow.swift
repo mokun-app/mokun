@@ -5,16 +5,20 @@ import MokunGUIKit
 /// round. A round opens to the bodies of its own steps; a round with retried failures carries a
 /// quiet retry line under it.
 struct TurnRunRailRow: View {
-    let item: RailDisplayRow<TurnStepSnapshot>
+    /// The run the group's header describes; nil when the group carries none for this chip.
+    let run: TurnGroup.Run?
+    /// Every step of the run's chip, in order.
+    let members: [TurnStepSnapshot]
+    let isRunning: Bool
+    /// Steps the run's rounds name, and the ones a later step retried.
+    let rounds: [TurnRunRound]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
 
-    private var run: RailDisplayRun<TurnStepSnapshot>? { item.run }
-    private var isRunning: Bool { item.row.phase == .running }
     /// The file, unless the run's title already names it.
     private var targetLabel: String {
         RailRowFacts.resolve(
-            title: run?.run.title ?? item.step.displayTitle, detail: run?.run.targetLabel, programs: [],
+            title: run?.title ?? members.last?.displayTitle ?? "", detail: run?.targetLabel, programs: [],
             outcome: nil, running: false, failed: false, merged: false
         ).detail ?? ""
     }
@@ -31,14 +35,13 @@ struct TurnRunRailRow: View {
             .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
             .followsRailBodies($expanded)
 
-            if expanded, let run {
+            if expanded, run != nil {
                 TurnAlignedRow {
                     Color.clear.railGlyphSpacer()
                 } content: {
                     VStack(alignment: .leading, spacing: CompanionSpace.s6) {
-                        TurnCarriedThoughts(texts: item.thoughts)
-                        ForEach(run.rounds) { TurnRunRoundLine(round: $0) }
-                        TurnRowDurationFooter(steps: item.members.map(\.asRailStep), wallClock: true)
+                        ForEach(rounds) { TurnRunRoundLine(round: $0) }
+                        TurnRowDurationFooter(steps: members.map(\.asRailStep), wallClock: true)
                     }
                     .railFadeIn()
                 }
@@ -65,12 +68,12 @@ struct TurnRunRailRow: View {
                     .truncationMode(.middle)
             }
         } trailing: {
-            TurnRowCluster(steps: item.members.map(\.asRailStep)) {
-                Text(RailRunLabels.edits(run?.run.edits ?? 0))
+            TurnRowCluster(steps: members.map(\.asRailStep)) {
+                Text(RailRunLabels.edits(run?.edits ?? 0))
                     .companionFont(MokunType.railTitle)
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                    .animation(CompanionMotion.quick, value: run?.run.edits)
+                    .animation(CompanionMotion.quick, value: run?.edits)
                     .foregroundStyle(MokunTheme.railInk)
                     .lineLimit(1)
             }
@@ -79,7 +82,7 @@ struct TurnRunRailRow: View {
 
     @ViewBuilder
     private var title: some View {
-        let text = run?.run.title ?? item.step.displayTitle
+        let text = run?.title ?? members.last?.displayTitle ?? ""
         if isRunning {
             ActivityShimmeringText(text: text, font: MokunType.railTitle, active: !reduceMotion)
         } else {
@@ -91,9 +94,29 @@ struct TurnRunRailRow: View {
     }
 }
 
+/// One round of a run: the wire round plus the snapshots of its steps that are present.
+struct TurnRunRound: Identifiable {
+    /// 1-based, as the round is numbered on screen.
+    let number: Int
+    let round: TurnGroup.Run.Round
+    let steps: [TurnStepSnapshot]
+    /// Steps of the round that failed and were retried (also in `steps`).
+    let retried: [TurnStepSnapshot]
+
+    var id: Int { number }
+
+    static func rounds(of run: TurnGroup.Run, steps: [String: TurnStepSnapshot], recovered: Set<String>) -> [TurnRunRound] {
+        run.rounds.enumerated().map { offset, round in
+            let present = round.stepIds.compactMap { steps[$0] }
+            return TurnRunRound(
+                number: offset + 1, round: round, steps: present, retried: present.filter { recovered.contains($0.id) })
+        }
+    }
+}
+
 /// One round of a run: number, what it did, thoughts, the check that closed it.
 private struct TurnRunRoundLine: View {
-    let round: RailDisplayRun<TurnStepSnapshot>.Round
+    let round: TurnRunRound
     @Environment(\.toolMessageIndex) private var toolMessages
     @State private var expanded = false
 

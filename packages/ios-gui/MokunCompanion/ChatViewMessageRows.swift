@@ -82,17 +82,10 @@ struct MessageRow: View {
     /// The turn's one rail row (thoughts folded in) shows above the answer.
     private var assistantRow: some View {
         VStack(alignment: .leading, spacing: CompanionSpace.s8) {
-            // A turn of thoughts alone opens in place: a sheet for one thought is too much.
+            // One quiet line per turn; its thoughts and calls read on the activity sheet.
             if let railSteps, let onOpenActivity,
-               let summary = TurnActivitySummary.of(railSteps, groups: message.turnPresentation?.groups ?? []),
-               summary.toolRows > 0 {
+               let summary = TurnActivitySummary.of(railSteps, groups: message.turnPresentation?.groups ?? []) {
                 TurnActivityLine(summary: summary, open: onOpenActivity)
-            } else if let railSteps {
-                TurnSegmentedTimeline(
-                    steps: railSteps, groups: message.turnPresentation?.groups ?? [],
-                    mode: .chat, isLive: false, proseSize: proseSize
-                )
-                .environment(\.requestRailBodies, fullText.bodiesRequest(for: message.turnPresentation))
             }
             // The runtime numbers the markers and carries their sources on the answer.
             MarkdownView(

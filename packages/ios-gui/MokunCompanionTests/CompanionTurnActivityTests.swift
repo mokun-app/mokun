@@ -6,8 +6,9 @@ import XCTest
 /// them, and a turn of thoughts alone read as its thought.
 final class CompanionTurnActivityTests: XCTestCase {
     private func step(_ id: String, kind: String = "tool", phase: String = "completed", started: Double? = nil,
-                      completed: Double? = nil, thinkingMs: Int? = nil) throws -> TurnStepSnapshot {
-        var fields: [String: Any] = ["id": id, "kind": kind, "phase": phase, "title": "Read", "summary": "", "icon": "tool"]
+                      completed: Double? = nil, thinkingMs: Int? = nil, icon: String = "tool",
+                      title: String = "Read") throws -> TurnStepSnapshot {
+        var fields: [String: Any] = ["id": id, "kind": kind, "phase": phase, "title": title, "summary": "", "icon": icon]
         if let started { fields["startedAt"] = started }
         if let completed { fields["completedAt"] = completed }
         if let thinkingMs { fields["thinkingDurationMs"] = thinkingMs }
@@ -80,16 +81,25 @@ final class CompanionTurnActivityTests: XCTestCase {
         XCTAssertNil(TurnLivePlanItem(todos: [CompanionTodo(id: "1", content: "Done", status: "completed")], generating: false))
     }
 
-    func testOnlyARunOfLookupsFoldsOnALongSheet() throws {
-        func row(_ id: String, icon: String) throws -> RailDisplayRow<TurnStepSnapshot> {
-            let snapshot = try JSONDecoder().decode(TurnStepSnapshot.self, from: JSONSerialization.data(withJSONObject: [
-                "id": id, "kind": "tool", "phase": "completed", "title": id, "summary": "", "icon": icon]))
-            return try XCTUnwrap(RailDisplay.project([snapshot], live: false, group: nil).rows.first)
-        }
-        let rows = [try row("r1", icon: "read"), try row("s1", icon: "search"), try row("r2", icon: "read"),
-                    try row("w1", icon: "write"), try row("r3", icon: "read")]
-        let folded = TurnSheetOutline.items(rows, folding: true)
-        XCTAssertEqual(folded.map(\.id), ["lookups-r1", "w1", "r3"])
-        XCTAssertEqual(TurnSheetOutline.items(rows, folding: false).count, 5)
+    /// Reads and searches of one thought are one Explored row; the write after them stays its own.
+    func testLookupsOfOneThoughtFoldIntoOneRow() throws {
+        let steps = [
+            try step("think", kind: "thinking", thinkingMs: 2_000),
+            try step("r1", icon: "read", title: "Read"),
+            try step("s1", icon: "search", title: "Searched"),
+            try step("r2", icon: "read", title: "Read"),
+            try step("w1", icon: "write", title: "Edited"),
+        ]
+        let groups = [TurnGroup(id: "g", stepIds: steps.map(\.id), collapses: true)]
+        let rows = turnActivityRows(steps, groups: groups)
+        XCTAssertEqual(rows.map(\.chip.kind), [.explore, .tool])
+        XCTAssertEqual(rows.first?.steps.map(\.id), ["r1", "s1", "r2"])
+    }
+
+    func testTheThinkingClockCountsSecondsFromTheThoughtsStart() {
+        let now = Date(timeIntervalSince1970: 1_000)
+        XCTAssertEqual(TurnThinkingClock.label(startedAt: nil, now: now), String(localized: "Thinking"))
+        let label = TurnThinkingClock.label(startedAt: 996_000, now: now)
+        XCTAssertEqual(label, String(localized: "Thinking \(elapsedLabel(seconds: 4))"))
     }
 }

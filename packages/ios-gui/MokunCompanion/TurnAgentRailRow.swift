@@ -42,21 +42,22 @@ extension EnvironmentValues {
 /// chat info sheet lists.
 struct TurnAgentRailRow: View {
     private let railMetrics = RailMetrics()
-    let item: RailDisplayRow<TurnStepSnapshot>
+    /// Every step of the agent's chip, in order.
+    let members: [TurnStepSnapshot]
+    let agentId: String?
+    let phase: RailStep.Phase
     @Environment(\.companionRunMessages) private var runMessages
-    @Environment(\.requestRailBodies) private var requestBodies
     @State private var showsDetail = false
 
     var body: some View {
         let run = resolveCompanionAgentRun(
-            toolCallIds: item.members.compactMap(\.toolCallId),
-            agentId: item.row.agentId,
+            toolCallIds: members.compactMap(\.toolCallId),
+            agentId: agentId,
             in: runMessages
         )
-        let running = run?.isRunning ?? (item.row.phase == .running || item.row.phase == .pending)
-        let failed = run?.isFailed ?? (item.row.phase == .failed)
+        let running = run?.isRunning ?? (phase == .running || phase == .pending)
+        let failed = run?.isFailed ?? (phase == .failed)
         VStack(alignment: .leading, spacing: TurnActivityMetrics.rowSpacing) {
-            thoughts
             // The row opens the run's detail, not a body: it shows no disclosure chevron.
             if let run {
                 Button {
@@ -75,23 +76,6 @@ struct TurnAgentRailRow: View {
             if let run {
                 TurnAgentDetailSheet(key: SubAgentRunKey(run), runs: runMessages.compactMap(\.subAgentRun))
             }
-        }
-    }
-
-    /// The agent row has no expand body of its own, so the thoughts that led up to it stay in view,
-    /// whole: they ask for the rail's bodies as soon as they show.
-    @ViewBuilder
-    private var thoughts: some View {
-        if !item.thoughts.isEmpty {
-            TurnAlignedRow {
-                Image(systemName: "brain")
-                    .companionFont(MokunType.railGlyph)
-                    .foregroundStyle(MokunTheme.inkMuted)
-                    .accessibilityHidden(true)
-            } content: {
-                TurnCarriedThoughts(texts: item.thoughts, showsGlyph: false)
-            }
-            .onAppear { requestBodies?() }
         }
     }
 

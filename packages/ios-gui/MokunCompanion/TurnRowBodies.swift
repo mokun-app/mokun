@@ -82,38 +82,6 @@ struct TurnMemberBodies: View {
     }
 }
 
-/// Thoughts a tool / agent / run row carries, drawn as a thought: the standalone thought row's
-/// glyph and label as one header, then each text in order. `showsGlyph` is off where the row
-/// already paints the glyph in its own gutter.
-struct TurnCarriedThoughts: View {
-    let texts: [String]
-    var showsGlyph = true
-
-    var body: some View {
-        if !texts.isEmpty {
-            VStack(alignment: .leading, spacing: CompanionSpace.s6) {
-                HStack(alignment: .center, spacing: CompanionSpace.s6) {
-                    if showsGlyph {
-                        Image(systemName: "brain")
-                            .companionFont(MokunType.railGlyph)
-                            .foregroundStyle(MokunTheme.inkMuted)
-                            .accessibilityHidden(true)
-                    }
-                    Text("Thought")
-                        .companionFont(MokunType.railTitle)
-                        .foregroundStyle(MokunTheme.inkMuted)
-                }
-                VStack(alignment: .leading, spacing: CompanionSpace.s6) {
-                    ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
-                        TurnThinkingExpandedDetail(reasoning: text)
-                    }
-                }
-                .railGlyphIndent(showsGlyph ? CompanionSpace.s6 : nil)
-            }
-        }
-    }
-}
-
 struct TurnThinkingExpandedDetail: View {
     let reasoning: String
     @Environment(\.chatTextScale) private var chatTextScale

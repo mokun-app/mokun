@@ -127,7 +127,7 @@ enum SendResult: Equatable {
 
     static func decode(from data: Data?) -> SendResult {
         guard let data else {
-            return .rejected(code: nil, reason: String(localized: "Could not reach the \(HostKind.current.name) — message not sent."), missing: [])
+            return .rejected(code: unreachableCode, reason: String(localized: "Could not reach the \(HostKind.current.name) — message not sent."), missing: [])
         }
         struct Payload: Decodable {
             let success: Bool?

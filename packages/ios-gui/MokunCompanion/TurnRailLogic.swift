@@ -115,16 +115,6 @@ func collapsedHistorySteps(in steps: [TurnStepSnapshot]) -> [TurnStepSnapshot] {
     }
 }
 
-/// What the rail projects. A live group keeps its tools in flight so `RailDisplay` can settle them
-/// into pulses and bind the thought before one to it; a finished group never shows them.
-func railProjectionSteps(in steps: [TurnStepSnapshot], live: Bool) -> [TurnStepSnapshot] {
-    droppingFoldedBrowserSteps(
-        live
-            ? steps.filter { !($0.kind == .thinking && ($0.phase == .running || $0.phase == .pending)) }
-            : collapsedHistorySteps(in: steps)
-    )
-}
-
 /// How long a turn has been working, or worked, from its steps' epoch-millisecond stamps; nil
 /// before any step has started.
 func turnElapsedMs(_ steps: [TurnStepSnapshot], now: Date = Date()) -> Int? {

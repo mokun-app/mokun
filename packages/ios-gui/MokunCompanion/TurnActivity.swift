@@ -18,13 +18,13 @@ struct TurnActivitySummary: Equatable {
         let thoughts = steps.filter { $0.kind == .thinking }
         guard steps.contains(where: { $0.kind == .tool }) || !thoughts.isEmpty else { return nil }
         let rows = turnActivityRows(steps, groups: groups)
-        let failed = rows.filter { $0.row.phase == .failed }
+        let failed = rows.filter { $0.chip.phase == .failed }
         return TurnActivitySummary(
             elapsedMs: turnElapsedMs(steps, now: now),
             toolRows: rows.count,
             failedRows: failed.count,
             thoughtMs: ThinkingDurationFormat.totalMs(thoughts.map(\.asCollapseStep), now: now),
-            lastFailure: failed.last?.step
+            lastFailure: failed.last?.steps.last
         )
     }
 
@@ -55,14 +55,26 @@ struct TurnActivitySummary: Equatable {
     var accessibilityText: String { [headline, failedText].compactMap { $0 }.joined(separator: ", ") }
 }
 
-/// The tool, agent and run rows of a settled turn, in order, as the activity sheet lays them out.
-func turnActivityRows(_ steps: [TurnStepSnapshot], groups: [TurnGroup]) -> [RailDisplayRow<TurnStepSnapshot>] {
+/// A call of a settled turn as the activity sheet draws it: a chip of the beats, with its steps.
+struct TurnActivityRow {
+    let chip: RailChip
+    let steps: [TurnStepSnapshot]
+}
+
+/// The calls of a settled turn, in order: repeats merged, a retried failure riding on its retry.
+func turnActivityRows(_ steps: [TurnStepSnapshot], groups: [TurnGroup]) -> [TurnActivityRow] {
     TurnRailLayout.segments(steps: steps, groups: groups, id: \.id, isAnswer: { $0.kind == .answer })
-        .flatMap { segment -> [RailDisplayRow<TurnStepSnapshot>] in
+        .flatMap { segment -> [TurnActivityRow] in
             guard case .group(let rail) = segment else { return [] }
-            return RailDisplay.project(railProjectionSteps(in: rail.steps, live: false), live: false, group: rail.group).rows
+            let shown = droppingFoldedBrowserSteps(rail.steps)
+            let byId = Dictionary(shown.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            return RailBeats.project(
+                steps: shown.map(\.asRailStep), live: false,
+                recoveredStepIds: rail.group?.recoveredStepIds ?? [], runs: rail.group?.runs ?? []
+            ).beats.flatMap(\.chips).map { chip in
+                TurnActivityRow(chip: chip, steps: chip.stepIds.compactMap { byId[$0] })
+            }
         }
-        .filter { $0.row.kind != .thought }
 }
 
 /// The finished turn's one line above its answer, with the reason of a failure that stayed under it; a
@@ -175,6 +187,11 @@ struct TurnLiveActivityLine: View {
         steps.last { $0.kind == .tool && ($0.phase == .running || $0.phase == .pending) }
     }
 
+    /// The thought in flight: the line says how long it has run, never what it says.
+    private var runningThought: TurnStepSnapshot? {
+        steps.last { $0.kind == .thinking && ($0.phase == .running || $0.phase == .pending) }
+    }
+
     /// A wait for the person outranks what runs: the card below says what to decide.
     private var waitStatus: ChatGenerationStatusKind? {
         switch liveStatus {
@@ -249,7 +266,9 @@ struct TurnLiveActivityLine: View {
                         .truncationMode(.middle)
                 }
             }
-        } else if let liveStatus {
+        } else if let runningThought {
+            TurnThinkingClock(step: runningThought)
+        } else if let liveStatus, !liveStatus.isIdlePlaceholder {
             TurnLiveStatusBare(status: liveStatus, mode: mode)
         } else {
             Text("Working")

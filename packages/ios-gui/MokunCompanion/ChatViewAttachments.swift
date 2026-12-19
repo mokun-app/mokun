@@ -270,7 +270,18 @@ extension ChatView {
         let attachments = ownAttachments
         guard !text.isEmpty || !attachments.isEmpty, !isUploadingAttachment, !sendingDraft else { return }
         if let draft { return submitDraft(draft, text: text) }
+        if api.status != .connected {
+            guard attachments.isEmpty, editingMessageId == nil else {
+                Haptics.warning()
+                composerNotice = String(localized: "Attachments and edits need a connection to your \(HostKind.current.name).")
+                return
+            }
+            return queueOffline(text)
+        }
         Haptics.send()
+        dismissedPlan = PlanVisibility.dismissalOnSend(
+            sessionId: session.id, todos: planTodos, isGenerating: isGenerating) ?? dismissedPlan
+        let clientId = UUID().uuidString
         let typed = composerText
         let editId = editingMessageId
         composerText = ""
@@ -284,10 +295,25 @@ extension ChatView {
             if let editId {
                 result = await api.editUserMessage(messageId: editId, text: text, attachmentIds: ids)
             } else {
-                result = await api.sendMessage(text, attachmentIds: ids, chatMcpServers: servers)
+                result = await api.sendMessage(text, attachmentIds: ids, chatMcpServers: servers, clientMessageId: clientId)
+            }
+            if result.isUnreachable, ids.isEmpty, editId == nil,
+               Outbox.shared.enqueue(text: text, sessionId: session.id, surface: api.surface, id: clientId) {
+                return
             }
             restoreDraftIfRejected(result, draft: typed, attachments: attachments, editId: editId)
         }
+    }
+
+    /// The Mac is out of reach: the text waits in the outbox and goes out, in order, once it is back.
+    private func queueOffline(_ text: String) {
+        guard Outbox.shared.enqueue(text: text, sessionId: session.id, surface: api.surface) else {
+            Haptics.warning()
+            return
+        }
+        Haptics.send()
+        composerText = ""
+        composerNotice = nil
     }
 
     /// A rejected send puts the draft + still-valid chips back and says why.

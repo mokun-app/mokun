@@ -75,6 +75,11 @@ struct ChatView: View {
     /// Last-known messages for this chat, shown read-only when the Mac is
     /// unreachable so the transcript isn't blank offline.
     @State private var cachedMessages: [ChatMessage] = []
+    /// The plan the phone last saw for this chat, read while the Mac is out of reach.
+    @State private var cachedTodos: [CompanionTodo] = []
+    @State var showPlan = false
+    /// The finished plan the person sent a message past; the strip hides it while the todos still match.
+    @State var dismissedPlan: String?
     /// The transcript row whose activity sheet is open.
     @State private var activityTarget: TranscriptActivityTarget?
 
@@ -116,6 +121,8 @@ struct ChatView: View {
     @ViewBuilder
     private var connectionBanner: some View {
         switch api.status {
+        case .connecting where api.isRetrying:
+            OfflineLine(lastSyncedAt: api.lastSyncedAt, retrying: true)
         case .connecting:
             HStack(spacing: CompanionSpace.s8) {
                 ProgressView().controlSize(.small)
@@ -195,6 +202,7 @@ struct ChatView: View {
             fileBase: ChatFileLink.chatBase(isCode: api.surface.isCode, workspaceRoot: session.workspaceRoot),
             isPresented: $showBrowser))
         .sheet(isPresented: $showInfo) { infoSheet }
+        .sheet(isPresented: $showPlan) { PlanSheet(todos: planTodos, isGenerating: isGenerating) }
         .sheet(isPresented: $showPlus, onDismiss: runPendingPlusAction) { plusSheet }
         .modifier(ChatAttachmentPickers(
             showPhotos: $showPhotoPicker, photoItems: $photoItems, showFiles: $showFileImporter,
@@ -261,7 +269,9 @@ struct ChatView: View {
                 applyPendingShareIfNeeded()
                 return
             }
-            cachedMessages = ChatCache.loadMessages(for: session.id)
+            let cached = ChatCache.loadTranscript(for: session.id)
+            cachedMessages = cached?.messages ?? []
+            cachedTodos = cached?.todos ?? []
             await api.openSession(session.id)
             await api.refreshThinkingMode()
             await speech.refreshStatus(api: api)
@@ -317,6 +327,9 @@ struct ChatView: View {
                 : .composing(tokensPerSecond: nil)
         }
     }
+
+    /// The plan to show: the live one while this chat is focused, else the copy the phone holds.
+    var planTodos: [CompanionTodo] { runState.map { $0.todos ?? [] } ?? cachedTodos }
 
     /// Live run state, only while it belongs to this chat (the socket follows
     /// whichever session the Mac has open).

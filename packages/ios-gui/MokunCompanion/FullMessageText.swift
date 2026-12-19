@@ -104,17 +104,21 @@ final class FullMessageTextStore: ObservableObject {
     }
 }
 
-private extension TurnStepSnapshot {
+extension TurnStepSnapshot {
     var isSettled: Bool { phase == .completed || phase == .failed || phase == .cancelled }
 }
 
 extension CompanionAPI {
     /// The un-projected steps of one turn (`fetchTurnDetails`); nil when the Mac did not deliver them.
     func fetchTurnSteps(sessionId: String, turnId: String) async -> [TurnStepSnapshot]? {
-        guard let reply = await rawAction(
+        if let reply = await rawAction(
             "fetchTurnDetails", params: ["id": sessionId, "turnId": turnId],
-            sessionId: sessionId), reply.status == 200 else { return nil }
-        return Self.turnSteps(fromTurnDetailsReply: reply.data)
+            sessionId: sessionId), reply.status == 200, let steps = Self.turnSteps(fromTurnDetailsReply: reply.data) {
+            // Only a turn whose steps all settled is final; a running one would freeze half-done offline.
+            if steps.allSatisfy(\.isSettled) { ChatCache.saveTurn(steps, sessionId: sessionId, turnId: turnId) }
+            return steps
+        }
+        return ChatCache.loadTurn(sessionId: sessionId, turnId: turnId)
     }
 
     /// `fetchTurnDetails` reply: `{ result: { success, turn: { turnPresentation: { steps } } } }`.

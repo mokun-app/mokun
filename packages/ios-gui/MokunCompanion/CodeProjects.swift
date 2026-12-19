@@ -37,6 +37,21 @@ struct CodeProjectsReply: Equatable {
     }
 }
 
+extension CodeProjectsReply {
+    /// The repos as last seen; none of them is live while the Mac is out of reach.
+    init(cached: CachedCodeProjects) {
+        self.init(enabled: cached.enabled, projects: cached.projects.map {
+            CodeProject(projectId: $0.projectId, name: $0.name, live: false)
+        })
+    }
+}
+
+extension CachedCodeProjects {
+    init(_ reply: CodeProjectsReply) {
+        self.init(enabled: reply.enabled, projects: reply.projects.map { Row(projectId: $0.projectId, name: $0.name) })
+    }
+}
+
 /// `wakeCodeProject`: the Mac starts that repo's code runtime.
 enum WakeAnswer: Equatable {
     case live, waking, disabled, unknown
@@ -61,7 +76,12 @@ enum WakeAnswer: Equatable {
 extension CompanionAPI {
     /// The repos the phone may open code chats in (chat surface). An older Mac answers "no code".
     func listCodeProjects() async -> CodeProjectsReply {
-        CodeProjectsReply.decode(reply: await rawAction("listCodeProjects", params: [:])?.data)
+        guard let data = await rawAction("listCodeProjects", params: [:])?.data else {
+            return ChatCache.loadCodeProjects().map(CodeProjectsReply.init(cached:)) ?? CodeProjectsReply()
+        }
+        let reply = CodeProjectsReply.decode(reply: data)
+        ChatCache.saveCodeProjects(CachedCodeProjects(reply))
+        return reply
     }
 
     /// Ask the Mac to start a repo's code runtime (chat surface).

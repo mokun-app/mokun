@@ -29,7 +29,7 @@ extension CompanionAPI {
         // An incognito chat leaves nothing behind, on the phone either.
         guard let sid = state.sessionId, let msgs = state.messages, state.generating != true,
               state.incognito != true else { return }
-        cachePending.stage(ChatCacheSnapshot(messages: msgs, sessionId: sid))
+        cachePending.stage(ChatCacheSnapshot(messages: msgs, sessionId: sid, todos: state.todos))
         cacheSaveTask?.cancel()
         cacheSaveTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.5))

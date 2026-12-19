@@ -29,6 +29,8 @@ private struct CodeSurfaceBody: View {
         Group {
             if connection.phase == .live {
                 live
+            } else if let cached = offlineChat {
+                offlineRead(cached)
             } else {
                 state
             }
@@ -39,6 +41,22 @@ private struct CodeSurfaceBody: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await connection.reconnectIfNeeded() } }
         }
+    }
+
+    /// A chat the phone holds a copy of while the Mac cannot be reached: read it instead of the "not running" state.
+    private var offlineChat: SessionSummary? {
+        guard parent.status != .connected, case .chat(let session) = target,
+              ChatCache.hasTranscript(for: session.id) else { return nil }
+        return session
+    }
+
+    private func offlineRead(_ session: SessionSummary) -> some View {
+        ChatView(session: session.onRepo(connection.project))
+            .id(target.viewId)
+            .environmentObject(connection.api)
+            .safeAreaInset(edge: .top, spacing: CompanionSpace.s0) {
+                OfflineLine(lastSyncedAt: parent.lastSyncedAt, retrying: false)
+            }
     }
 
     @ViewBuilder

@@ -32,6 +32,11 @@ final class CompanionAPI: ObservableObject {
     var preferredOrigin: String?
     /// Origins the Mac itself listed; they replace the saved alternates until the next disconnect.
     private var learnedAlternates: [String]?
+    /// When this phone last heard from the Mac (a connection, a refreshed list); what the offline line states.
+    @Published var lastSyncedAt: Date?
+    /// The network path as the monitor last saw it; prefetch checks it for Low Data Mode and metered links.
+    var currentPath: NWPath?
+    var prefetchTask: Task<Void, Never>?
     @Published var state = CompanionState()
     /// Which runtime patch baseline `state` holds (`StateStreamRevision`).
     var stateRevision = StateStreamRevision()
@@ -147,6 +152,7 @@ final class CompanionAPI: ObservableObject {
         connectGeneration += 1
         let generation = connectGeneration
         teardownSocket()
+        activateOfflineCache(for: host)
         guard !host.needsPairing, var hostURL = URL(string: host.baseURL) else {
             shouldStayConnected = false
             status = .failed(String(localized: "This \(HostKind.current.name) must be paired again. Remove it and scan the new code in Settings → iOS Companion."))
@@ -210,6 +216,7 @@ final class CompanionAPI: ObservableObject {
             isRetrying = false
             await refreshSessions()
             await refreshNotificationLevel()
+            afterConnect()
         } catch {
             guard generation == connectGeneration else { return }
             if pin.didReject {
@@ -278,6 +285,7 @@ final class CompanionAPI: ObservableObject {
         connectGeneration += 1
         backoffPending = false
         reconnectTask?.cancel(); reconnectTask = nil
+        prefetchTask?.cancel(); prefetchTask = nil
         lastHost = nil
         preferredOrigin = nil
         learnedAlternates = nil
@@ -354,6 +362,7 @@ final class CompanionAPI: ObservableObject {
             designChats = (wrapped.result?.sessions ?? []).filter(\.isDesignProject)
             sessions = ChatProjectCatalog.reconcile(wrapped.result?.sessions ?? [], catalog: catalog)
             ChatCache.saveSessions(sessions)
+            lastSyncedAt = Date()
         }
     }
 
@@ -376,18 +385,27 @@ final class CompanionAPI: ObservableObject {
     /// The whole `text` of a user / assistant message the open snapshot cut to a
     /// preview (`textDeferred`); nil when the Mac did not deliver it.
     func fetchFullMessageText(sessionId: String, messageId: String) async -> String? {
-        guard let reply = await rawAction(
+        if let reply = await rawAction(
             "fetchMessageDetails", params: ["id": sessionId, "messageId": messageId],
-            sessionId: sessionId), reply.status == 200 else { return nil }
-        return Self.fullText(fromMessageDetailsReply: reply.data)
+            sessionId: sessionId), reply.status == 200, let text = Self.fullText(fromMessageDetailsReply: reply.data) {
+            ChatCache.saveFullText(text, sessionId: sessionId, messageId: messageId)
+            return text
+        }
+        return ChatCache.loadFullText(sessionId: sessionId, messageId: messageId)
     }
 
     /// The whole output and failure of a tool row whose `detail` carries only previews.
     func fetchFullStepBodies(sessionId: String, messageId: String) async -> (output: String?, failure: String?)? {
-        guard let reply = await rawAction(
+        if let reply = await rawAction(
             "fetchMessageDetails", params: ["id": sessionId, "messageId": messageId],
-            sessionId: sessionId), reply.status == 200 else { return nil }
-        return Self.fullStepBodies(fromMessageDetailsReply: reply.data)
+            sessionId: sessionId), reply.status == 200,
+           let bodies = Self.fullStepBodies(fromMessageDetailsReply: reply.data) {
+            ChatCache.saveStepBodies(
+                ChatCache.StepBodies(output: bodies.output, failure: bodies.failure),
+                sessionId: sessionId, messageId: messageId)
+            return bodies
+        }
+        return ChatCache.loadStepBodies(sessionId: sessionId, messageId: messageId).map { ($0.output, $0.failure) }
     }
 
     nonisolated static func fullStepBodies(fromMessageDetailsReply data: Data) -> (output: String?, failure: String?)? {
@@ -407,15 +425,17 @@ final class CompanionAPI: ObservableObject {
     /// A picture of the chat's workspace for a tool row: tried against the chat's working folder,
     /// then the project workspace. `nil` when it is outside both, gone, or too large.
     func workspaceImage(atPath path: String) async -> UIImage? {
+        let cacheKey = "ws|\(displayedSessionId ?? "")|\(path)"
         for root in ["working-folder", "workspace"] {
             guard let reply = await rawAction(
                 "readWorkspaceFile",
                 params: ["path": path, "root": root, "encoding": "base64", "maxBytes": 8_000_000]
             ), reply.status == 200,
                   let decoded = await WorkspaceImageDecoder.image(fromReply: reply.data) else { continue }
+            if let raw = WorkspaceImageDecoder.rawBytes(fromReply: reply.data) { Self.cacheImage(raw, key: cacheKey) }
             return decoded.image
         }
-        return nil
+        return ChatCache.loadImage(key: cacheKey).flatMap { WorkspaceImageDecoder.thumbnail($0) }
     }
 
     /// Create a new chat. `chatProjectId` names a chat project (the Mac resolves its
@@ -540,16 +560,16 @@ final class CompanionAPI: ObservableObject {
     /// same id — never a second message.
     func sendMessage(
         _ text: String, attachmentIds: [String] = [], chatMcpServers: [String] = [],
-        clientMessageId: String = UUID().uuidString
+        clientMessageId: String = UUID().uuidString, sessionId: String? = nil
     ) async -> SendResult {
         notifier.requestAuthorizationIfUseful(computerSetting: notificationLevelSetting)
         let params = Self.sendMessageParams(
             text: text, attachmentIds: attachmentIds, chatMcpServers: chatMcpServers,
             clientMessageId: clientMessageId
         )
-        let reply = await rawAction("sendMessage", params: params)
+        let reply = await rawAction("sendMessage", params: params, sessionId: sessionId)
         if reply != nil { return SendResult.decode(from: reply?.data) }
-        return SendResult.decode(from: await rawAction("sendMessage", params: params)?.data)
+        return SendResult.decode(from: await rawAction("sendMessage", params: params, sessionId: sessionId)?.data)
     }
 
     /// Regenerate the last assistant reply (needs the user/assistant pair ids).
@@ -911,6 +931,7 @@ final class CompanionAPI: ObservableObject {
         let monitor = NWPathMonitor()
         pathMonitor = monitor
         monitor.pathUpdateHandler = { [weak self] path in
+            Task { @MainActor [weak self] in self?.currentPath = path }
             guard path.status == .satisfied else { return }
             Task { @MainActor [weak self] in
                 guard let self, self.shouldStayConnected else { return }

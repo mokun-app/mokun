@@ -44,8 +44,6 @@ final class CompanionBrowserStepCardTests: XCTestCase {
     func testFoldedStepsAreSkippedExceptWhileRunning() throws {
         let kept = droppingFoldedBrowserSteps(try steps(stretch))
         XCTAssertEqual(kept.map(\.id), ["s1", "s3"])
-        let projected = railProjectionSteps(in: try steps(stretch), live: false)
-        XCTAssertEqual(projected.map(\.id), ["s1"])
     }
 
     func testLinkOnDevOriginOpensInPane() throws {

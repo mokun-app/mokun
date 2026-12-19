@@ -8,8 +8,6 @@ struct TurnCursorStepLine: View {
     var mode: MokunSurfaceMode = .chat
     /// Targets of a merged row; replaces the detail of its latest step.
     var mergedDetail: String? = nil
-    /// Reasoning of the thoughts that led up to this tool; opens above its own body.
-    var thoughts: [String] = []
     /// Every step a merged row stands for; its expand body opens each one's own body in order.
     var members: [TurnStepSnapshot] = []
     /// Failed steps a later step retried: a quiet "↻ N retries" line under the row.
@@ -29,7 +27,6 @@ struct TurnCursorStepLine: View {
     private var verb: String {
         if isThinking {
             if let ms = step.thinkingDurationMs, ms >= 500 { return formatThoughtDuration(ms) }
-            if isRunning { return generationIdlePhrase(at: Date(), mode: mode) }
             return String(localized: "Thought briefly")
         }
         return step.displayTitle
@@ -73,9 +70,7 @@ struct TurnCursorStepLine: View {
                 collapsed: isFailed ? failureReason : turnToolFinishedCollapsedDetail(step: step))
             : .none
         let hasDetail: Bool
-        if !thoughts.isEmpty {
-            hasDetail = true
-        } else if isMerged {
+        if isMerged {
             hasDetail = !bodies.isEmpty
         } else if isThinking {
             hasDetail = !(step.reasoning?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "").isEmpty
@@ -258,33 +253,19 @@ struct TurnCursorStepLine: View {
     /// The one-line detail with the thought glyph right after it.
     @ViewBuilder
     private var detailCluster: some View {
-        if facts.detail != nil || !thoughts.isEmpty {
-            HStack(spacing: CompanionSpace.s4) {
-                if let detail = facts.detail {
-                    Text(detail)
-                        .companionFont(detailIsMonospace(detail)
-                            ? MokunType.railMono : placement == .sheet ? MokunType.railDetail : MokunType.railTitle)
-                        .foregroundStyle(detailColor)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                }
-                // Squeezed by a long verb, only the detail truncates; the thought glyph keeps its width.
-                if !thoughts.isEmpty { TurnThoughtGlyph().fixedSize() }
-            }
+        if let detail = facts.detail {
+            Text(detail)
+                .companionFont(detailIsMonospace(detail)
+                    ? MokunType.railMono : placement == .sheet ? MokunType.railDetail : MokunType.railTitle)
+                .foregroundStyle(detailColor)
+                .lineLimit(1)
+                .truncationMode(.tail)
         }
     }
 
     @ViewBuilder
     private func verbText(expandable: Bool) -> some View {
-        if isRunning, isThinking {
-            TimelineView(.periodic(from: .now, by: generationIdlePhraseCycleDuration)) { context in
-                ActivityShimmeringText(
-                    text: generationIdlePhrase(at: context.date, mode: mode),
-                    font: MokunType.railTitle,
-                    active: !reduceMotion
-                )
-            }
-        } else if isRunning {
+        if isRunning {
             ActivityShimmeringText(
                 text: verb,
                 font: MokunType.railTitle,
@@ -318,12 +299,10 @@ struct TurnCursorStepLine: View {
         }
     }
 
-    /// What opening the row shows: the thoughts that led to it, then the merged members' bodies, the
-    /// reasoning or the tool's own body.
+    /// What opening the row shows: the merged members' bodies, the reasoning or the tool's own body.
     @ViewBuilder
     private func expandBody(_ expand: ExpandFacts) -> some View {
         VStack(alignment: .leading, spacing: CompanionSpace.s6) {
-            TurnCarriedThoughts(texts: thoughts)
             if isMerged {
                 TurnMemberBodies(bodies: expand.memberBodies)
             } else if isThinking, let reasoning = step.reasoning, !reasoning.isEmpty {

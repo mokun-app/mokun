@@ -1,0 +1,141 @@
+import Foundation
+
+/// A text message typed while the Mac was out of reach, waiting to be sent. `id` is the
+/// `clientMessageId` it is sent with, so a send that arrived but was never acknowledged is
+/// admitted once by the runtime, never twice.
+struct OutboxItem: Codable, Identifiable, Equatable {
+    let id: String
+    let sessionId: String
+    /// `chat`, or the id of the code project whose runtime owns the chat.
+    let surface: String
+    var text: String
+    let createdAt: Date
+}
+
+/// The ordered queue of waiting messages. Pure value: ordering, cancel and edit are tested without I/O.
+struct OutboxQueue: Codable, Equatable {
+    private(set) var items: [OutboxItem] = []
+
+    /// Per-chat cap: a phone left offline for a day must not pile up an unbounded backlog.
+    /// @provenance design
+    static let maxPerChat = 20
+
+    @discardableResult
+    mutating func enqueue(_ item: OutboxItem) -> Bool {
+        guard !item.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              self.items(inSession: item.sessionId).count < Self.maxPerChat,
+              !items.contains(where: { $0.id == item.id }) else { return false }
+        items.append(item)
+        return true
+    }
+
+    mutating func cancel(id: String) { items.removeAll { $0.id == id } }
+
+    mutating func edit(id: String, text: String) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        items[index].text = text
+    }
+
+    func items(inSession sessionId: String) -> [OutboxItem] { items.filter { $0.sessionId == sessionId } }
+
+    /// What one runtime surface has to send, oldest first.
+    func pending(surface: String) -> [OutboxItem] { items.filter { $0.surface == surface } }
+
+    static func surfaceKey(_ surface: RuntimeSurface) -> String { surface.codeProjectId ?? "chat" }
+}
+
+/// The outbox the app shows and flushes; persisted per Mac so a queued message survives a relaunch.
+@MainActor
+final class Outbox: ObservableObject {
+    static let shared = Outbox()
+
+    @Published private(set) var queue = OutboxQueue()
+    /// Chats a flush is sending from, so two triggers (socket up, foreground) never send twice.
+    private var flushing: Set<String> = []
+
+    private var loadedHost: UUID?
+
+    /// Loads `host`'s queue unless it is the one already held.
+    func activate(host: UUID) {
+        guard loadedHost != host else { return }
+        loadedHost = host
+        refusals = [:]
+        queue = ChatCache.loadOutbox()
+    }
+
+    /// The Mac was removed: its queued messages went with its cache.
+    func forget(host: UUID) {
+        guard loadedHost == host else { return }
+        loadedHost = nil
+        queue = OutboxQueue()
+        refusals = [:]
+    }
+
+    @discardableResult
+    func enqueue(text: String, sessionId: String, surface: RuntimeSurface, id: String = UUID().uuidString) -> Bool {
+        let item = OutboxItem(
+            id: id, sessionId: sessionId, surface: OutboxQueue.surfaceKey(surface), text: text, createdAt: Date())
+        guard queue.enqueue(item) else { return false }
+        persist()
+        return true
+    }
+
+    func cancel(id: String) {
+        refusals[id] = nil
+        queue.cancel(id: id)
+        persist()
+    }
+
+    func edit(id: String, text: String) {
+        refusals[id] = nil
+        queue.edit(id: id, text: text)
+        persist()
+    }
+
+    func items(inSession sessionId: String) -> [OutboxItem] { queue.items(inSession: sessionId) }
+
+    /// Why the Mac refused a waiting message, by item id; the row says so until it is edited or cancelled.
+    @Published private(set) var refusals: [String: String] = [:]
+
+    /// Sends this surface's waiting messages in order. It stops at the first one the Mac cannot take
+    /// (unreachable: stays queued; refused: stays queued with its reason), so order is never broken.
+    func flush(surface: RuntimeSurface, send: (OutboxItem) async -> SendResult) async {
+        let key = OutboxQueue.surfaceKey(surface)
+        guard flushing.insert(key).inserted else { return }
+        defer { flushing.remove(key) }
+        while let next = queue.pending(surface: key).first {
+            let result = await send(next)
+            if case .sent = result {
+                queue.cancel(id: next.id)
+                persist()
+                continue
+            }
+            if !result.isUnreachable, case .rejected(_, let reason, _) = result { refusals[next.id] = reason }
+            return
+        }
+    }
+
+    private func persist() { ChatCache.saveOutbox(queue) }
+}
+
+extension ChatCache {
+    static func saveOutbox(_ queue: OutboxQueue) {
+        guard let store = store() else { return }
+        // Written in place, not queued: the queue is small and a relaunch right after must see it.
+        put(queue, at: Paths.outbox, in: store)
+    }
+
+    static func loadOutbox() -> OutboxQueue {
+        get(OutboxQueue.self, at: Paths.outbox) ?? OutboxQueue()
+    }
+}
+
+extension SendResult {
+    static let unreachableCode = "unreachable"
+
+    /// The Mac never answered: nothing was admitted, so the text can wait and go later.
+    var isUnreachable: Bool {
+        if case .rejected(let code, _, _) = self { return code == Self.unreachableCode }
+        return false
+    }
+}

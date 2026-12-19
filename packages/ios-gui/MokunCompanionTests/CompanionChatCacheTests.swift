@@ -38,6 +38,8 @@ final class CompanionChatCacheTests: XCTestCase {
     }
 
     func testBlockingWriteLandsAfterEarlierBackgroundWrites() throws {
+        let scope = try OfflineTestScope()
+        defer { scope.end() }
         let sessionId = "test-\(UUID().uuidString)"
         ChatCache.saveInBackground(try snapshot(sessionId, "older"))
         ChatCache.saveAndWait(try snapshot(sessionId, "newer"))

@@ -1,9 +1,8 @@
 import SwiftUI
 import MokunGUIKit
 
-/// Cursor-style turn rail — collapsed tool batches + plain answers, hard-left
-/// aligned icons. Ported from packages/swift-gui …/TurnSegmentedTimeline.swift,
-/// adapted to the companion's CompanionAPI/ChatMessage/MarkdownView.
+/// The turn's activity on its sheet: each rail group as a section of beats, with the model's words
+/// between them.
 struct TurnSegmentedTimeline: View {
     let steps: [TurnStepSnapshot]
     /// The runtime's step groups for `steps`.
@@ -13,7 +12,6 @@ struct TurnSegmentedTimeline: View {
     var isLive: Bool = false
     var proseSize: CGFloat = 16
     @EnvironmentObject private var api: CompanionAPI
-    @Environment(\.railPlacement) private var placement
 
     private var segments: [TurnRailSegment<TurnStepSnapshot>] {
         TurnRailLayout.segments(steps: steps, groups: groups, id: \.id, isAnswer: { $0.kind == .answer })
@@ -21,66 +19,35 @@ struct TurnSegmentedTimeline: View {
     private var showsLiveStatus: Bool { isLive && liveStatus != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: placement == .sheet ? CompanionSpace.s20 : TurnActivityMetrics.groupSpacing) {
+        VStack(alignment: .leading, spacing: CompanionSpace.s20) {
             ForEach(Array(segments.enumerated()), id: \.element.id) { index, segment in
                 switch segment {
                 case .group(let rail):
-                    TurnCollapsedExploreGroup(
-                        steps: rail.steps,
-                        group: rail.group,
-                        collapses: rail.collapses,
-                        isLiveTrailingGroup: isLive && index == segments.count - 1,
-                        mode: mode
-                    )
+                    TurnSheetSection(
+                        steps: rail.steps, group: rail.group,
+                        facts: TurnRailGroupFacts(
+                            steps: rail.steps, group: rail.group, isLive: isLive && index == segments.count - 1),
+                        collapses: rail.collapses, mode: mode)
                 case .answer(_, let step):
                     TurnPlainAnswerText(step: step, proseSize: proseSize)
                 }
             }
-
-            if showsLiveStatus, let liveStatus {
-                // A running tool is a pulse row of its group; a thought in flight has no row of its
-                // own, so this line stays the one live phrase instead of a second copy in the group.
-                let trailingHasRunningTool = segments.last.map { segment -> Bool in
-                    if case .group(let rail) = segment {
-                        return liveRunningSteps(in: rail.steps).contains { $0.kind == .tool }
-                    }
-                    return false
-                } ?? false
-                if !trailingHasRunningTool {
-                    if placement == .sheet {
-                        HStack(spacing: CompanionSpace.s12) {
-                            TurnRunningDot().frame(width: TurnSheetMetrics.glyphColumn)
-                            TurnLiveStatusBare(status: liveStatus, mode: mode)
-                        }
-                        .frame(minHeight: OpaqueChromeMetrics.side)
-                    } else {
-                        TurnAlignedRow(icon: {
-                            TurnRunningDot()
-                        }) {
-                            TurnLiveStatusBare(status: liveStatus, mode: mode)
-                        }
-                    }
+            if showsLiveStatus, let liveStatus, !steps.contains(where: { $0.phase == .running || $0.phase == .pending }) {
+                HStack(spacing: CompanionSpace.s12) {
+                    TurnRunningDot().frame(width: TurnSheetMetrics.glyphColumn)
+                    TurnLiveStatusBare(status: liveStatus, mode: mode)
                 }
+                .frame(minHeight: OpaqueChromeMetrics.side)
             }
         }
-        .padding(.leading, placement == .sheet ? CompanionSpace.s16 : ChatGutter.rowHorizontal)
-        .padding(.trailing, placement == .sheet ? CompanionSpace.s16 : CompanionSpace.s10)
-        // A new segment appears without an animation of its own; the group animates what happens
-        // inside it (its rows, its height) under its own modifiers.
-        .animation(nil, value: SegmentsKey(count: segments.count, last: steps.last?.id))
+        .padding(.horizontal, CompanionSpace.s16)
         .environment(\.toolMessageIndex, ToolMessageIndex(api.state.messages ?? []))
         .environment(\.railSectionShowsTime, groupCount > 1)
-        .environment(\.railSheetOutline, placement == .sheet && TurnSheetOutline.folds(steps, groups: groups))
     }
 
     private var groupCount: Int {
         segments.count { if case .group = $0 { true } else { false } }
     }
-}
-
-private struct SegmentsKey: Equatable {
-    let count: Int
-    let last: String?
 }
 
 /// A finished row's mark: a small success check.
@@ -172,125 +139,6 @@ struct TurnPlainAnswerText: View {
     }
 }
 
-/// Marks a row that thoughts led up to; they open with the row.
-struct TurnThoughtGlyph: View {
-    var body: some View {
-        Image(systemName: "brain")
-            .companionFont(CompanionTheme.chrome(CompanionType.micro, weight: .medium))
-            .foregroundStyle(MokunTheme.inkMuted.opacity(CompanionOpacity.dimmed))
-            .layoutPriority(1)
-            .accessibilityLabel(String(localized: "Thought"))
-    }
-}
-
-struct TurnCursorLiveActionLine: View {
-    let step: TurnStepSnapshot
-    /// Reasoning of the thoughts that led up to this tool; only their glyph shows while it runs.
-    var thoughts: [String] = []
-    var mode: MokunSurfaceMode = .chat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.railPlacement) private var placement
-
-    private var verb: String {
-        if step.kind == .thinking {
-            return generationIdlePhrase(at: Date(), mode: mode)
-        }
-        return step.displayTitle
-    }
-
-    /// The step in flight on the activity sheet: a sheet row whose glyph is the dot and whose trailing
-    /// fact is its clock.
-    private var sheetLine: some View {
-        HStack(alignment: .center, spacing: CompanionSpace.s12) {
-            TurnSheetGlyph(step: step)
-            ActivityShimmeringText(text: verb, font: MokunType.railTitle, active: !reduceMotion)
-                .lineLimit(1)
-                .layoutPriority(1)
-            if let detail = facts.detail {
-                // What the tool reports doing ("Read 2 of 4 pages") is prose; only a bare target is a path.
-                let mono = !reportsActivity && TurnRailRowFacts.detailIsMonospace(detail, step: step, members: [])
-                Text(detail)
-                    .companionFont(mono ? MokunType.railMono : MokunType.railDetail)
-                    .foregroundStyle(MokunTheme.inkSecondary)
-                    .lineLimit(1)
-                    .truncationMode(mono ? .middle : .tail)
-            }
-            Spacer(minLength: 0)
-            if let started = step.startedAt {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(elapsedLabel(seconds: max(0, Int(context.date.timeIntervalSince1970 - started / 1000))))
-                        .companionFont(MokunType.railDetail)
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .foregroundStyle(MokunTheme.railInk)
-                        .fixedSize()
-                }
-            }
-        }
-        .padding(.vertical, TurnSheetMetrics.rowVertical)
-        .frame(minHeight: OpaqueChromeMetrics.side)
-    }
-
-    private var reportsActivity: Bool {
-        !(step.activity?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "").isEmpty
-    }
-
-    private var facts: RailRowFacts {
-        var raw: String?
-        if let activity = step.activity?.trimmingCharacters(in: .whitespacesAndNewlines), !activity.isEmpty {
-            raw = activity
-        } else if let subtitle = step.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines),
-                  !subtitle.isEmpty, !looksLikeTechnicalDump(subtitle) {
-            raw = subtitle
-        }
-        return TurnRailRowFacts.resolve(step: step, members: [], title: verb, detail: raw, running: true)
-    }
-
-    var body: some View {
-        if placement == .sheet { sheetLine } else { transcriptLine }
-    }
-
-    private var transcriptLine: some View {
-        TurnAlignedRow {
-            TurnStepGlyph(step: step)
-        } content: {
-            HStack(alignment: .firstTextBaseline, spacing: CompanionSpace.s8) {
-                if step.kind == .thinking {
-                    TimelineView(.periodic(from: .now, by: generationIdlePhraseCycleDuration)) { context in
-                        ActivityShimmeringText(
-                            text: generationIdlePhrase(at: context.date, mode: mode),
-                            font: MokunType.railTitle,
-                            active: !reduceMotion
-                        )
-                    }
-                } else {
-                    ActivityShimmeringText(
-                        text: verb,
-                        font: MokunType.railTitle,
-                        active: !reduceMotion
-                    )
-                }
-
-                if let detail = facts.detail {
-                    Text(detail)
-                        .companionFont(MokunType.railTitle)
-                        .foregroundStyle(MokunTheme.railInk)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                if !thoughts.isEmpty { TurnThoughtGlyph() }
-
-                Spacer(minLength: 0)
-
-                TurnRowCluster(steps: [step.asRailStep]) {
-                    if !facts.programs.isEmpty { TurnProgramTags(facts: facts) }
-                }
-            }
-        }
-    }
-}
-
-
 struct TurnLiveStatusBare: View {
     let status: ChatGenerationStatusKind
     var mode: MokunSurfaceMode = .chat
@@ -302,37 +150,13 @@ struct TurnLiveStatusBare: View {
         case .waitingProvider: return String(localized: "Waiting for provider…")
         case .awaitingPermission: return String(localized: "Waiting for your approval…")
         case .awaitingInput: return String(localized: "Waiting for your input…")
-        case .whimsicalIdle, .composing:
-            return generationIdlePhrase(at: Date(), mode: mode)
-        }
-    }
-
-    private var usesIdlePhrase: Bool {
-        switch status {
-        case .whimsicalIdle, .composing: return true
-        default: return false
+        case .whimsicalIdle, .composing: return String(localized: "Working")
         }
     }
 
     var body: some View {
-        Group {
-            if usesIdlePhrase {
-                TimelineView(.periodic(from: .now, by: generationIdlePhraseCycleDuration)) { context in
-                    ActivityShimmeringText(
-                        text: generationIdlePhrase(at: context.date, mode: mode),
-                        font: MokunType.railTitle,
-                        active: !reduceMotion
-                    )
-                }
-            } else {
-                ActivityShimmeringText(
-                    text: phrase,
-                    font: MokunType.railTitle,
-                    active: !reduceMotion
-                )
-            }
-        }
-        .lineLimit(1)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        ActivityShimmeringText(text: phrase, font: MokunType.railTitle, active: !reduceMotion)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

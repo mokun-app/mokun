@@ -383,27 +383,12 @@ enum ChatGenerationStatusKind: Equatable {
     case awaitingInput
     case whimsicalIdle
     case composing(tokensPerSecond: Double?)
-}
 
-let generationIdlePhraseCycleDuration: TimeInterval = 5
-
-private let companionIdlePhrases: [String] = [
-    String(localized: "Thinking it through…"),
-    String(localized: "Working on it…"),
-    String(localized: "Piecing it together…"),
-    String(localized: "Getting into it…"),
-    String(localized: "On it…"),
-    String(localized: "Reasoning about this…"),
-    String(localized: "Lining things up…"),
-    String(localized: "Almost there…")
-]
-
-func generationIdlePhrase(
-    at date: Date,
-    mode: MokunSurfaceMode = .chat
-) -> String {
-    let bucket = Int(date.timeIntervalSinceReferenceDate / generationIdlePhraseCycleDuration)
-    let mixed = (bucket &* 1_103_515_245) &+ 12_345
-    let idx = (mixed & 0x7fffffff) % companionIdlePhrases.count
-    return companionIdlePhrases[idx]
+    /// The status that only says the run is busy: the activity line shows the thought clock or "Working" for it.
+    var isIdlePlaceholder: Bool {
+        switch self {
+        case .whimsicalIdle, .composing: true
+        default: false
+        }
+    }
 }

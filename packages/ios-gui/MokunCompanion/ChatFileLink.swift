@@ -98,9 +98,11 @@ extension CompanionAPI {
 
     /// One file's bytes over the authorized artifacts route; nil on any failure.
     func artifactData(sessionId: String, path: String) async -> Data? {
+        let key = "art|\(sessionId)|\(path)"
         guard let request = artifactRequest(sessionId: sessionId, path: path),
               let (data, response) = try? await pinnedSession.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return ChatCache.loadImage(key: key) }
+        Self.cacheImage(data, key: key)
         return data
     }
 }

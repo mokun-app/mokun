@@ -1,33 +1,6 @@
 import SwiftUI
 import MokunGUIKit
 
-/// The "+N more" row of a live group; one tap opens every row for the rest of the turn.
-struct TurnFoldedRowsButton: View {
-    let count: Int
-    let reveal: () -> Void
-
-    var body: some View {
-        Button(action: reveal) {
-            TurnAlignedRow {
-                Image(systemName: "ellipsis")
-                    .companionFont(MokunType.railGlyph)
-                    .foregroundStyle(MokunTheme.inkMuted)
-                    .railGlyphFrame()
-                    .accessibilityHidden(true)
-            } content: {
-                Text(RailRows.foldedLabel(count))
-                    .companionFont(MokunType.railTitle)
-                    .foregroundStyle(MokunTheme.inkMuted)
-                    .lineLimit(1)
-                    .contentTransition(.numericText())
-                    .animation(CompanionMotion.quick, value: count)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 // MARK: - The two edges of a rail row: glyph column (left), one trailing cluster (right)
 
 /// A row's disclosure state: drawn as the chevron right after the row's words.

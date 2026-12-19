@@ -30,6 +30,10 @@ The project signs automatically with the Mokun team (`DEVELOPMENT_TEAM` in the p
 
 Notifications are local (`CompanionNotifier.swift`); no push service backs them. They appear while the app is in front or in the short window iOS gives a backgrounded app; a run that ends while the app is suspended is announced when it reconnects.
 
+## Offline reading and the outbox
+
+The phone keeps what it has seen so it reads without the Mac (`ChatCache.swift`, `OfflineStore.swift`): the chat list including code chats, each opened chat's transcript and plan, the activity sheet's step data, long message texts and pictures. While connected, in front and on a network that is neither metered nor in Low Data Mode, it also fetches the most recent chats ahead of need (`OfflinePrefetchPolicy`). Files live in Application Support, one folder per paired Mac, excluded from backups, under Data Protection `completeUntilFirstUserAuthentication`, trimmed to a byte budget by least recent use; removing a Mac deletes its folder. A text typed while the Mac is out of reach waits in the outbox (`Outbox.swift`) and is sent in order on reconnect; attachments, edits, approvals and answers never queue.
+
 ## Before an App Store release
 
 - **EULA addendum for the speech model.** The Companion ships Supertonic 3 (BigScience OpenRAIL-M, see `docs/License-Inventory.md`). Section 4(a) of that licence needs its Attachment A use restrictions in an agreement that governs use; Apple's standard EULA has no such clause. In App Store Connect → the app → App Information → License Agreement, add a custom EULA (or an addendum to the standard one) with the same paragraph the in-app model terms show (runtime display catalog, „Bedingungen für mitgelieferte Modelle“). Have someone with legal background read it once. The text, and every other App Store Connect field, is in [store/APP-STORE.md](store/APP-STORE.md).
