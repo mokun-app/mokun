@@ -566,7 +566,7 @@ export interface TurnGroup {
   headlineText?: string;
   /** Activity counts of the settled steps, in header order; empty when the group has none. */
   chips: TurnGroupChip[];
-  /** Edit → check loops on one file; each folds into one rail row (`contracts/rail-rows.json`). */
+  /** Edit → check loops on one file; each folds into one rail chip (`contracts/rail-beats.json`). */
   runs?: TurnGroupRun[];
   /**
    * Failed tool steps a later step of the group retried with success. Clients draw them as a quiet

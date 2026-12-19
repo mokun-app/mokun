@@ -34,88 +34,46 @@ final class TurnRailRowsTests: XCTestCase {
         )
     }
 
-    func testMergedRowTakesDetailFromTheLatestStepItStandsFor() throws {
-        let rows = RailDisplay.project([
+    func testMergedChipTakesDetailFromTheLatestStepItStandsFor() throws {
+        let chips = RailBeatsDisplay.project([
             edit("a", call: "c1", adds: 2, diff: "+first", action: "wrote first"),
             edit("b", call: "c2", adds: 3, diff: "+second", action: "wrote second"),
-        ], live: false).rows
-        XCTAssertEqual(rows.count, 1)
-        let row = try XCTUnwrap(rows.first)
-        XCTAssertEqual(row.id, "a")
-        XCTAssertEqual(row.step.id, "a")
-        XCTAssertEqual(row.step.toolCallId, "c2")
-        XCTAssertEqual(row.step.additions, 5)
-        XCTAssertEqual(row.step.diff, "+second")
-        XCTAssertEqual(row.step.actions, ["wrote second"])
+        ], live: false).beats.flatMap(\.chips)
+        let chip = try XCTUnwrap(chips.first)
+        XCTAssertEqual(chips.count, 1)
+        XCTAssertEqual(chip.id, "a")
+        XCTAssertEqual(chip.step.toolCallId, "c2")
+        XCTAssertEqual(chip.step.additions, 5)
+        XCTAssertEqual(chip.step.diff, "+second")
+        XCTAssertEqual(chip.step.actions, ["wrote second"])
+        XCTAssertEqual(chip.members.map(\.diff), ["+first", "+second"])
     }
 
-    func testUnmergedRowKeepsItsOwnStepAndDetail() throws {
+    func testUnmergedChipKeepsItsOwnStep() throws {
         let step = edit("a", call: "c1", adds: 2, diff: "+first", action: "wrote first")
-        let row = try XCTUnwrap(RailDisplay.project([step], live: false).rows.first)
-        XCTAssertEqual(row.step, step)
-        XCTAssertNil(row.mergedDetail)
+        let chip = try XCTUnwrap(RailBeatsDisplay.project([step], live: false).beats.first?.chips.first)
+        XCTAssertEqual(chip.step, step)
     }
 
-    func testThoughtAttachesToTheNextToolAsText() throws {
-        let rows = RailDisplay.project([
+    func testThoughtOpensTheBeatOfTheToolsAfterIt() throws {
+        let beats = RailBeatsDisplay.project([
             thought("th1", "check the bed layout"),
             edit("a", call: "c1", adds: 1, diff: "+x", action: "wrote"),
-        ], live: false).rows
-        XCTAssertEqual(rows.count, 1)
-        XCTAssertEqual(rows[0].thoughts, ["check the bed layout"])
+        ], live: false).beats
+        XCTAssertEqual(beats.count, 1)
+        XCTAssertTrue(beats[0].thought.contains("check the bed layout"))
+        XCTAssertEqual(beats[0].chips.map(\.id), ["a"])
     }
 
-    func testTrailingThoughtsBecomeOneThoughtRow() throws {
-        let rows = RailDisplay.project([
-            edit("a", call: "c1", adds: 1, diff: "+x", action: "wrote"),
-            thought("th1", "first idea"),
-            thought("th2", "second idea"),
-        ], live: false).rows
-        XCTAssertEqual(rows.map(\.id), ["a", "th1"])
-        XCTAssertEqual(rows[1].step.kind, .thinking)
-        XCTAssertTrue(rows[1].thoughts.isEmpty)
-    }
-
-    func testLiveWindowFoldsEarlierRows() {
-        let steps = (1...6).map { edit("e\($0)", call: "c\($0)", adds: 1, diff: "+x", action: "w") }
-            .enumerated().map { index, step in
-                // Distinct titles keep every step its own row.
-                TurnStepSnapshot(
-                    id: step.id, kind: .tool, phase: .completed, title: "Step \(index)", summary: "",
-                    subtitle: nil, icon: .tool, reasoning: nil, toolCallId: step.toolCallId, toolName: nil,
-                    argsPreview: nil, startedAt: 1
-                )
-            }
-        let live = RailDisplay.project(steps, live: true)
+    func testLiveWindowFoldsEarlierBeats() {
+        let steps = (1...6).flatMap { index in
+            [thought("th\(index)", "idea \(index)"), edit("e\(index)", call: "c\(index)", adds: 1, diff: "+x", action: "w")]
+        }
+        let live = RailBeatsDisplay.project(steps, live: true)
         XCTAssertEqual(live.foldedSteps, 2)
-        XCTAssertEqual(live.visibleRows(revealingAll: false).map(\.id), ["e3", "e4", "e5", "e6"])
-        XCTAssertEqual(live.visibleRows(revealingAll: true).count, 6)
-        XCTAssertEqual(RailDisplay.project(steps, live: false).foldedSteps, 0)
-    }
-
-    func testMergedRowKeepsEveryMemberForItsExpandBody() throws {
-        let row = try XCTUnwrap(RailDisplay.project([
-            edit("a", call: "c1", adds: 2, diff: "+first", action: "wrote first"),
-            edit("b", call: "c2", adds: 3, diff: "+second", action: "wrote second"),
-        ], live: false).rows.first)
-        XCTAssertEqual(row.members.map(\.toolCallId), ["c1", "c2"])
-        XCTAssertEqual(row.members.map(\.diff), ["+first", "+second"])
-    }
-
-    func testThoughtBeforeARunningToolRidesOnItsPulseNotOnARow() {
-        let running = TurnStepSnapshot(
-            id: "b", kind: .tool, phase: .running, title: "Ran a command", summary: "", subtitle: nil,
-            icon: .terminal, reasoning: nil, toolCallId: "c2", toolName: "shell_run", argsPreview: nil,
-            startedAt: 3
-        )
-        let projection = RailDisplay.project([
-            edit("a", call: "c1", adds: 1, diff: "+x", action: "wrote"),
-            thought("th1", "run the tests"),
-            running,
-        ], live: true)
-        XCTAssertEqual(projection.rows.map(\.id), ["a"])
-        XCTAssertEqual(projection.pulses.map(\.id), ["b"])
-        XCTAssertEqual(projection.pulses.first?.thoughts, ["run the tests"])
+        XCTAssertEqual(live.visibleBeats(revealingAll: false).count, 4)
+        XCTAssertEqual(live.visibleBeats(revealingAll: true).count, 6)
+        XCTAssertEqual(RailBeatsDisplay.project(steps, live: false).foldedSteps, 0)
     }
 }
 

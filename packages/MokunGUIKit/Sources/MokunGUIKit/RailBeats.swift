@@ -63,7 +63,7 @@ public enum RailBeats {
     public static let liveWindow = 4
     /// Targets a chip names before "+N".
     /// @provenance contract
-    public static let maxTargets = RailRows.maxTargets
+    public static let maxTargets = 3
     /// Icons whose calls fold into one explore chip.
     /// @provenance contract
     public static let exploreIcons: Set<RailStep.Icon> = [.read, .search]
@@ -79,10 +79,10 @@ public enum RailBeats {
     public static func project(
         steps: [RailStep], live: Bool, recoveredStepIds: [String] = [], runs: [TurnGroup.Run] = []
     ) -> RailBeatProjection {
-        let liveThoughtId = live ? RailRows.runningTailThoughtId(steps) : nil
+        let liveThoughtId = live ? runningTailThoughtId(steps) : nil
         var builder = Builder(
             recovered: Set(recoveredStepIds),
-            runOfStep: RailRows.runIndex(runs, present: Set(steps.map(\.id)))
+            runOfStep: runIndex(runs, present: Set(steps.map(\.id)))
         )
         for step in steps { builder.add(step) }
         let beats = builder.finish()
@@ -93,6 +93,47 @@ public enum RailBeats {
         let from = beats.count - liveWindow
         let folded = beats[..<from].reduce(0) { $0 + $1.chips.reduce(0) { $0 + $1.count } }
         return RailBeatProjection(beats: beats, liveThoughtId: liveThoughtId, visibleFrom: from, foldedSteps: folded)
+    }
+
+    /// Whether `later` is the call that made the failed step good: the runtime's own test, the same tool
+    /// on the same file. A step without a tool name, or either without a target path, matches.
+    static func retries(_ failed: RailStep, with later: RailStep) -> Bool {
+        guard let name = failed.toolName, let laterName = later.toolName else { return true }
+        guard name == laterName else { return false }
+        guard let path = failed.targetPath, let laterPath = later.targetPath, !path.isEmpty, !laterPath.isEmpty
+        else { return true }
+        return path == laterPath
+    }
+
+    /// Step id → run id for runs with at least one step present; the first run claiming a step wins.
+    static func runIndex(_ runs: [TurnGroup.Run], present: Set<String>) -> [String: String] {
+        var index: [String: String] = [:]
+        for run in runs where run.stepIds.contains(where: present.contains) {
+            for id in run.stepIds where present.contains(id) && index[id] == nil { index[id] = run.id }
+        }
+        return index
+    }
+
+    /// A stop never merges; a failure merges only with a failure, so repeated failed attempts of
+    /// one call are one failed chip and a success is never hidden among them.
+    static func merges(_ open: RailStep.Phase, _ next: RailStep.Phase) -> Bool {
+        open != .cancelled && next != .cancelled && (open == .failed) == (next == .failed)
+    }
+
+    /// "N earlier steps" for the beats a live group keeps folded — not "+N more", which the
+    /// group header already uses for its overflowing categories.
+    public static func foldedLabel(_ count: Int) -> String {
+        String(
+            localized: "\(count) earlier steps", bundle: .module,
+            comment: "Rail: steps of a live group folded above its last rows; tapping shows them"
+        )
+    }
+
+    static func runningTailThoughtId(_ steps: [RailStep]) -> String? {
+        guard let last = steps.last, last.kind == .thinking,
+              last.phase == .running || last.phase == .pending, last.completedAt == nil
+        else { return nil }
+        return last.id
     }
 
     private struct ChipBuilder {
@@ -113,7 +154,7 @@ public enum RailBeats {
 
         func accepts(_ step: RailStep) -> Bool {
             guard kind == .tool, let last = steps.last else { return false }
-            return base == TurnStepCoalesce.toolTitleBase(step.title) && RailRows.merges(last.phase, step.phase)
+            return base == TurnStepCoalesce.toolTitleBase(step.title) && RailBeats.merges(last.phase, step.phase)
         }
 
         /// Reads and searches that all succeeded or are still running: the calls an explore chip may take in.
@@ -204,7 +245,7 @@ public enum RailBeats {
         }
 
         private mutating func attachRetries(to step: RailStep) {
-            let carried = pending.filter { RailRows.retries($0.step, with: step) }
+            let carried = pending.filter { RailBeats.retries($0.step, with: step) }
             guard !carried.isEmpty else { return }
             for (b, beat) in beats.enumerated() {
                 guard let c = beat.chips.firstIndex(where: { $0.steps.contains { $0.id == step.id } }) else { continue }
@@ -250,4 +291,26 @@ public enum RailBeats {
             return out
         }
     }
+}
+
+/// The targets a chip names: distinct non-empty subtitles in order, the rest counted.
+struct RailTargetCount {
+    private var distinct: [String] = []
+    private(set) var missing = 0
+
+    init(steps: [RailStep] = []) {
+        steps.forEach { add($0) }
+    }
+
+    mutating func add(_ step: RailStep) {
+        let target = step.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if target.isEmpty {
+            missing += 1
+        } else if !distinct.contains(target) {
+            distinct.append(target)
+        }
+    }
+
+    var shown: [String] { Array(distinct.prefix(RailBeats.maxTargets)) }
+    var more: Int { max(0, distinct.count - RailBeats.maxTargets) }
 }

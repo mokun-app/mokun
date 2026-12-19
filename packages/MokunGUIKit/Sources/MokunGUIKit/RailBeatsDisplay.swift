@@ -1,5 +1,32 @@
 import Foundation
 
+/// What an app's own step snapshot must offer for the kit to bind rail beats to it.
+public protocol RailSnapshot {
+    var id: String { get }
+    var asRailStep: RailStep { get }
+    /// The reasoning as the app shows it; empty when there is nothing to show.
+    var railThoughtText: String { get }
+    func applyingRailStep(_ rail: RailStep) -> Self
+}
+
+/// A run bound to its snapshots: what a client needs to paint the run row and its rounds.
+public struct RailDisplayRun<Step: RailSnapshot & Equatable>: Equatable {
+    /// One round: the wire round plus the snapshots of its steps that are present.
+    public struct Round: Equatable, Identifiable {
+        /// 1-based, as the round is numbered on screen.
+        public let number: Int
+        public let round: TurnGroup.Run.Round
+        public let steps: [Step]
+        /// Steps of the round that failed and were retried (also in `steps`).
+        public let retried: [Step]
+
+        public var id: Int { number }
+    }
+
+    public let run: TurnGroup.Run
+    public let rounds: [Round]
+}
+
 /// A chip ready to paint: the contract chip plus the snapshots it paints and expands from.
 public struct RailDisplayChip<Step: RailSnapshot & Equatable>: Identifiable, Equatable {
     public let chip: RailChip
@@ -47,7 +74,7 @@ public enum RailBeatsDisplay {
     public static func project<Step: RailSnapshot & Equatable>(
         _ history: [Step], live: Bool, group: TurnGroup? = nil
     ) -> RailBeatsDisplayProjection<Step> {
-        let byId = RailDisplay.index(history)
+        let byId = RailBeatsDisplay.index(history)
         let runs = group?.runs ?? []
         let recovered = group?.recoveredStepIds ?? []
         let projection = RailBeats.project(
@@ -90,11 +117,50 @@ public enum RailBeatsDisplay {
         case .agent:
             return make(first)
         case .run:
-            let run = RailDisplay.bindRun(chip.runId, runs: runs, byId: byId, recovered: recovered)
+            let run = RailBeatsDisplay.bindRun(chip.runId, runs: runs, byId: byId, recovered: recovered)
             return make(members.last { !recovered.contains($0.id) } ?? latest, run: run)
         case .tool, .explore:
             let title = chip.kind == .explore ? RailBeats.exploredTitle : (chip.title ?? latest.asRailStep.title)
-            return make(RailDisplay.mergedStep(members, id: chip.id, phase: chip.phase, title: title))
+            return make(RailBeatsDisplay.mergedStep(members, id: chip.id, phase: chip.phase, title: title))
         }
+    }
+
+    /// By id without trapping on duplicates: the latest wins.
+    static func index<Step: RailSnapshot>(_ steps: [Step]) -> [String: Step] {
+        Dictionary(steps.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
+    }
+
+    /// The run bound to its snapshots, rounds numbered from 1; nil when the group has no such run.
+    static func bindRun<Step: RailSnapshot & Equatable>(
+        _ runId: String?, runs: [TurnGroup.Run], byId: [String: Step], recovered: Set<String>
+    ) -> RailDisplayRun<Step>? {
+        guard let run = runs.first(where: { $0.id == runId }) else { return nil }
+        let rounds = run.rounds.enumerated().map { offset, round -> RailDisplayRun<Step>.Round in
+            let steps = round.stepIds.compactMap { byId[$0] }
+            return .init(number: offset + 1, round: round, steps: steps, retried: steps.filter { recovered.contains($0.id) })
+        }
+        return RailDisplayRun(run: run, rounds: rounds)
+    }
+
+    /// What a merged row or chip paints: its latest member, which carries the actions and command,
+    /// with the summed diff and the merged title. A single member paints as it is.
+    static func mergedStep<Step: RailSnapshot>(
+        _ members: [Step], id: String, phase: RailStep.Phase, title: String
+    ) -> Step {
+        let latest = members[members.count - 1]
+        guard members.count > 1 else { return latest }
+        let steps = members.map(\.asRailStep)
+        var rail = latest.asRailStep
+        rail.id = id
+        rail.phase = phase
+        rail.title = title
+        rail.additions = summed(steps.map(\.additions))
+        rail.deletions = summed(steps.map(\.deletions))
+        return latest.applyingRailStep(rail)
+    }
+
+    private static func summed(_ values: [Int?]) -> Int? {
+        let total = values.compactMap { $0 }.reduce(0, +)
+        return total > 0 ? total : nil
     }
 }

@@ -28,68 +28,6 @@ final class RailDisplayTests: EnglishUITestCase {
         ), command: nil)
     }
 
-    func testFinishedThoughtBeforeRunningToolRidesOnItsPulse() {
-        let projection = RailDisplay.project(
-            [tool("t1", target: "a.py"), thought("th1", text: "check beds"), tool("t2", .running, title: "Ran a command")],
-            live: true
-        )
-        XCTAssertEqual(projection.rows.map(\.id), ["t1"])
-        XCTAssertEqual(projection.rows[0].thoughts, [])
-        XCTAssertEqual(projection.pulses.map(\.id), ["t2"])
-        XCTAssertEqual(projection.pulses[0].thoughts, ["check beds"])
-    }
-
-    func testOnlyTheFirstOfSeveralToolsInFlightTakesTheThought() {
-        let pulses = RailDisplay.pulses([thought("th1"), tool("t1", .running), tool("t2", .pending, title: "Searched web")])
-        XCTAssertEqual(pulses.map(\.id), ["t1", "t2"])
-        XCTAssertEqual(pulses.map(\.thoughts), [["idea"], []])
-    }
-
-    func testRunningThoughtStaysOutOfThePulse() {
-        let live = thought("th1", .running)
-        let projection = RailDisplay.project([tool("t1"), live, tool("t2", .running)], live: true)
-        XCTAssertEqual(projection.pulses[0].thoughts, [])
-        XCTAssertEqual(projection.rows.map(\.id), ["t1"])
-    }
-
-    func testAThoughtAfterAFinishedToolWithNothingRunningStaysAThoughtRow() {
-        let projection = RailDisplay.project([tool("t1"), thought("th1")], live: true)
-        XCTAssertEqual(projection.rows.map(\.row.kind), [.tool, .thought])
-        XCTAssertTrue(projection.pulses.isEmpty)
-    }
-
-    func testNothingIsSettledOutsideALiveGroup() {
-        let projection = RailDisplay.project([thought("th1"), tool("t1", .running)], live: false)
-        XCTAssertEqual(projection.rows.map(\.id), ["t1"])
-        XCTAssertEqual(projection.rows[0].thoughts, ["idea"])
-        XCTAssertTrue(projection.pulses.isEmpty)
-    }
-
-    func testMergedRowKeepsEveryMemberAndSumsTheDiff() throws {
-        let projection = RailDisplay.project(
-            [tool("t1", target: "a", additions: 2), tool("t2", target: "b", additions: 3), tool("t3", target: "c")],
-            live: false
-        )
-        let row = try XCTUnwrap(projection.rows.first)
-        XCTAssertEqual(projection.rows.count, 1)
-        XCTAssertEqual(row.members.map(\.id), ["t1", "t2", "t3"])
-        XCTAssertEqual(row.step.rail.additions, 5)
-        XCTAssertEqual(row.step.command, "t3")
-        XCTAssertEqual(row.step.rail.title, "Read, 3 times")
-        XCTAssertEqual(row.mergedDetail, "a, b, c")
-    }
-
-    func testWindowCountsTheSettledRowsOnly() {
-        var steps = (1...6).map { tool("t\($0)", title: "Step \($0)") }
-        steps.append(tool("run", .running, title: "Live"))
-        let projection = RailDisplay.project(steps, live: true)
-        XCTAssertEqual(projection.rows.count, 6)
-        XCTAssertEqual(projection.visibleFrom, 2)
-        XCTAssertEqual(projection.foldedSteps, 2)
-        XCTAssertEqual(projection.visibleRows(revealingAll: true).count, 6)
-        XCTAssertEqual(projection.visibleRows(revealingAll: false).count, 4)
-    }
-
     func testBeatsBindThoughtTextAndChipsToSnapshots() throws {
         let projection = RailBeatsDisplay.project([
             thought("th1", text: "look first"), thought("th2", text: "then read"),
@@ -114,5 +52,23 @@ final class RailDisplayTests: EnglishUITestCase {
         let chip = try XCTUnwrap(projection.beats.first?.chips.first)
         XCTAssertEqual(chip.chip.phase, .running)
         XCTAssertEqual(chip.step.id, "t1")
+    }
+
+    func testRunChipCarriesRoundsAndRetries() throws {
+        func step(_ id: String, _ phase: RailStep.Phase, _ icon: RailStep.Icon = .write) -> Snap {
+            Snap(rail: RailStep(id: id, kind: .tool, phase: phase, title: "Edited board", summary: "", subtitle: "b.html", icon: icon))
+        }
+        let steps = [step("a", .failed), step("b", .completed), step("c", .completed, .browser), step("d", .completed)]
+        let run = TurnGroup.Run(
+            id: "run_a", stepIds: ["a", "b", "c", "d"], targetLabel: "b.html", title: "Edited board",
+            rounds: [.init(stepIds: ["a", "b", "c"], edits: 1, checks: 1, retries: 1, checked: true), .init(stepIds: ["d"], edits: 1)]
+        )
+        let group = TurnGroup(id: "g", stepIds: ["a", "b", "c", "d"], collapses: true, runs: [run], recoveredStepIds: ["a"])
+        let chips = RailBeatsDisplay.project(steps, live: false, group: group).beats.flatMap(\.chips)
+        XCTAssertEqual(chips.count, 1)
+        let shown = try XCTUnwrap(chips.first?.run)
+        XCTAssertEqual(shown.rounds.map(\.number), [1, 2])
+        XCTAssertEqual(shown.rounds[0].retried.map(\.id), ["a"])
+        XCTAssertEqual(chips[0].step.id, "d")
     }
 }

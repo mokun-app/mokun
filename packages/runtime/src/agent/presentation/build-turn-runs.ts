@@ -1,6 +1,6 @@
 /**
  * Retried failures and edit → check loops of one group of steps (`TurnGroup.recoveredStepIds`,
- * `TurnGroup.runs`). Clients fold them by `contracts/rail-rows.json`; this is the one place that
+ * `TurnGroup.runs`). Clients fold them by `contracts/rail-beats.json`; this is the one place that
  * decides which failures a later step made good and which steps form a loop.
  */
 

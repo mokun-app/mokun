@@ -751,14 +751,14 @@ final class ChatMessageGroupingTests: XCTestCase {
     }
 
     func testPrepareLiveTurnStepsContinuesWithSearches() {
-        // Same-title web searches become one row that keeps each query.
-        let twoSearches = RailDisplay.project([
+        // Same-title web searches become one chip that keeps each query.
+        let twoSearches = RailBeatsDisplay.project([
             TurnStepSnapshot(id: "s1", kind: .tool, phase: .completed, title: "Searched web", summary: "a", subtitle: "cats", icon: .search, reasoning: nil, toolCallId: "1", toolName: "web_search", argsPreview: nil, startedAt: 1, completedAt: 2, thinkingDurationMs: nil),
             TurnStepSnapshot(id: "s2", kind: .tool, phase: .completed, title: "Searched web", summary: "b", subtitle: "dogs", icon: .search, reasoning: nil, toolCallId: "2", toolName: "web_search", argsPreview: nil, startedAt: 3, completedAt: 4, thinkingDurationMs: nil)
-        ], live: false).rows
+        ], live: false).beats.flatMap(\.chips)
         XCTAssertEqual(twoSearches.count, 1)
-        XCTAssertEqual(twoSearches[0].step.title, TurnStepCoalesce.repeatedTitle("Searched web", count: 2))
-        XCTAssertEqual(twoSearches[0].mergedDetail, "cats, dogs")
+        XCTAssertEqual(twoSearches[0].members.map(\.id), ["s1", "s2"])
+        XCTAssertEqual(twoSearches[0].chip.targetsDetail, "cats, dogs")
     }
 
     func testLiveThinkingAndMicrocopyStayStackedNotCompeting() {

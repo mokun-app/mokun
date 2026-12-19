@@ -1,7 +1,7 @@
 import Foundation
 
-/// Adjacent-thinking coalesce and tool-title parsing for the turn rail. Tool rows are built by
-/// `RailRows.project`.
+/// Adjacent-thinking coalesce and tool-title parsing for the turn rail. Tool chips are built by
+/// `RailBeats.project`.
 public enum TurnStepCoalesce {
     /// One title repeated `count` times, in words a person can read.
     public static func repeatedTitle(_ title: String, count: Int) -> String {

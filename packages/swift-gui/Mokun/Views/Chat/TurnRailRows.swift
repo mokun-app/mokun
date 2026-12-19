@@ -10,7 +10,7 @@ struct TurnFoldedRowsButton: View {
 
     var body: some View {
         Button(action: reveal) {
-            Text(RailRows.foldedLabel(count))
+            Text(RailBeats.foldedLabel(count))
                 .font(MokunType.chatUi(fontSize))
                 .foregroundStyle(MokunTheme.railInk)
                 .lineLimit(1)
