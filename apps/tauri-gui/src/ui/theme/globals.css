@@ -93,7 +93,8 @@
 /* Body-prose cut of the same face. Chromium renders Pagella lighter and a
    touch smaller than AppKit's Palatino (no font smoothing on Windows/Linux),
    so chat prose gets +5% size here and a hairline stroke via
-   `.mokun-prose-body`. Headings keep "Mokun Prose" (bold cut, Swift parity). */
+   `.mokun-prose-body`. Headings keep "Mokun Prose" (bold cut, Swift parity).
+   Windows replaces these faces and the stroke (platform-type.ts). */
 @font-face {
   font-family: "Mokun Prose Text";
   src: url("./fonts/texgyrepagella-regular.otf") format("opentype");
