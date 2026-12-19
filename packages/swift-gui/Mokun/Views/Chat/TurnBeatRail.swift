@@ -50,7 +50,9 @@ struct TurnBeatView: View {
                 TurnBeatThought(text: beat.thought, mode: mode, streaming: beat.streaming, toggle: toggleThought)
                     .overlay(alignment: Alignment(horizontal: .leading, vertical: .lastTextBaseline)) {
                         if followsNewestLine {
-                            dot.padding(.leading, TurnActivityMetrics.hairlineInset - TurnActivityMetrics.railIndent - TurnActivityMetrics.beatDot / 2)
+                            dot
+                                .alignmentGuide(.lastTextBaseline) { _ in dotTopToNewestBaseline }
+                                .padding(.leading, dotLeading)
                         }
                     }
             }
@@ -82,7 +84,11 @@ struct TurnBeatView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .topLeading) {
-            if !followsNewestLine { dot }
+            if !followsNewestLine {
+                dot
+                    .padding(.leading, dotLeading)
+                    .padding(.top, RailMarkMetrics.pixelAligned(dotCenter - TurnActivityMetrics.beatDot / 2, scale: displayScale))
+            }
         }
         .followsRailBodies(
             opening: beat.chips.filter { bodies[$0.id]?.opens ?? false }.map(\.id), into: $open,
@@ -133,14 +139,21 @@ struct TurnBeatView: View {
         }
         .frame(width: size, height: size)
         .railMark(dy: size / 2, radius: size / 2)
-        .alignmentGuide(.leading) { _ in TurnActivityMetrics.railIndent - TurnActivityMetrics.hairlineInset + size / 2 }
-        .alignmentGuide(.top) { _ in -RailMarkMetrics.pixelAligned(dotCenter - size / 2, scale: displayScale) }
-        .alignmentGuide(.lastTextBaseline) { _ in
-            RailMarkMetrics.pixelAligned(
-                size / 2 + NSFont.systemFont(ofSize: points).capHeight / 2, scale: displayScale, up: true
-            )
-        }
         .accessibilityHidden(true)
+    }
+
+    // The dot is placed by padding, not by its own alignment guides: an overlay drops the guides of a view
+    // inside an `if`.
+    /// From the beat's leading edge to the dot's: the dot's centre on the group's hairline.
+    private var dotLeading: CGFloat {
+        TurnActivityMetrics.hairlineInset - TurnActivityMetrics.railIndent - TurnActivityMetrics.beatDot / 2
+    }
+
+    /// From the live dot's top to the newest line's baseline: the dot centred on that line's capitals.
+    private var dotTopToNewestBaseline: CGFloat {
+        RailMarkMetrics.pixelAligned(
+            TurnActivityMetrics.beatDot / 2 + NSFont.systemFont(ofSize: points).capHeight / 2, scale: displayScale, up: true
+        )
     }
 
     private func toggleThought() {

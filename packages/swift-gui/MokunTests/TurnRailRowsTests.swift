@@ -616,3 +616,86 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
         }
     }
 }
+
+/// Renders beats and finds the dot and its line in the bitmap: the dot stands level with the middle of the
+/// line beside it (capital top to baseline), whatever leads the beat.
+@MainActor
+final class TurnBeatDotPlacementTests: XCTestCase {
+    private func thought(_ text: String) -> TurnStepSnapshot {
+        TurnStepSnapshot(
+            id: "t", kind: .thinking, phase: .completed, title: "Thinking", summary: "", subtitle: nil, icon: .tool,
+            reasoning: text, toolCallId: nil, toolName: nil, argsPreview: nil, startedAt: 1_000, completedAt: 3_000,
+            thinkingDurationMs: 2_000
+        )
+    }
+
+    private let read = TurnStepSnapshot(
+        id: "r", kind: .tool, phase: .completed, title: "Read", summary: "", subtitle: "beds.csv", icon: .read,
+        reasoning: nil, toolCallId: "r", toolName: "workspace_read", argsPreview: nil, targetPath: "/work/beds.csv",
+        startedAt: 1_000, completedAt: 2_000
+    )
+
+    /// Rows with ink in `columns`, and how much.
+    private func ink(_ rep: NSBitmapImageRep, columns: ClosedRange<Int>, above threshold: CGFloat) -> [Int: Int] {
+        var rows: [Int: Int] = [:]
+        for y in 0..<rep.pixelsHigh {
+            for x in columns where x < rep.pixelsWide {
+                guard let color = rep.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                let luminance = 0.3 * color.redComponent + 0.59 * color.greenComponent + 0.11 * color.blueComponent
+                if 1 - luminance > threshold { rows[y, default: 0] += 1 }
+            }
+        }
+        return rows
+    }
+
+    /// The offset of the dot's middle from the middle of the line beside it, in pixels.
+    private func offset(of steps: [TurnStepSnapshot], fontSize: Double) throws -> CGFloat {
+        let beat = try XCTUnwrap(RailBeatsDisplay.project(steps, live: false).beats.first)
+        return try measure(TurnBeatView(beat: beat, windowed: false), fontSize: fontSize)
+    }
+
+    private func measure(_ beatView: some View, fontSize: Double) throws -> CGFloat {
+        let view = beatView
+            .padding(.leading, TurnActivityMetrics.railIndent)
+            .frame(width: 480, alignment: .topLeading).padding(.top, 20).padding(.leading, 10)
+            .frame(width: 500, height: 120, alignment: .topLeading).background(Color.white)
+            .environment(\.chatFontSize, fontSize)
+            .environment(\.colorScheme, .light)
+        let host = NSHostingView(rootView: view)
+        host.frame = NSRect(x: 0, y: 0, width: 500, height: 120)
+        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: .aqua)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: rep)
+        window.orderOut(nil)
+        let scale = CGFloat(rep.pixelsWide) / host.bounds.width
+        let dotX = Int(((10 + TurnActivityMetrics.hairlineInset) * scale).rounded())
+        let dotRows = ink(rep, columns: (dotX - Int(3 * scale))...(dotX + Int(3 * scale)), above: 0.2).keys.sorted()
+        let first = try XCTUnwrap(dotRows.first, "no dot on the hairline")
+        let dot = dotRows.prefix { $0 - first < Int(8 * scale) }
+        let dotMiddle = CGFloat(dot.first! + dot.last! + 1) / 2
+        // The line beside the dot: its contiguous rows of ink, the baseline being the last dense row.
+        let text = ink(rep, columns: Int((10 + TurnActivityMetrics.railIndent) * scale)...(rep.pixelsWide - 1), above: 0.2)
+        var top = Int(dotMiddle)
+        guard text[top] != nil || text[top - 1] != nil || text[top + 1] != nil else {
+            XCTFail("no text beside the dot"); return .infinity
+        }
+        if text[top] == nil { top += text[top - 1] != nil ? -1 : 1 }
+        var bottom = top
+        while text[top - 1] != nil { top -= 1 }
+        while text[bottom + 1] != nil { bottom += 1 }
+        let peak = (top...bottom).compactMap { text[$0] }.max() ?? 1
+        let baseline = (top...bottom).last { (text[$0] ?? 0) * 4 >= peak } ?? bottom
+        let lineMiddle = CGFloat(top + baseline + 1) / 2
+        return (dotMiddle - lineMiddle) / scale
+    }
+
+    func testDotsStandLevelWithTheirLine() throws {
+        for size in [13.0, 16, 19] {
+            XCTAssertLessThanOrEqual(abs(try offset(of: [thought("Hold the line here."), read], fontSize: size)), 1, "thought at \(size)")
+            XCTAssertLessThanOrEqual(abs(try offset(of: [read], fontSize: size)), 1.5, "call row at \(size)")
+        }
+    }
+}
