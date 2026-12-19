@@ -48,6 +48,11 @@ struct TurnBeatView: View {
         VStack(alignment: .leading, spacing: 6) {
             if showsThought {
                 TurnBeatThought(text: beat.thought, mode: mode, streaming: beat.streaming, toggle: toggleThought)
+                    .overlay(alignment: Alignment(horizontal: .leading, vertical: .lastTextBaseline)) {
+                        if followsNewestLine {
+                            dot.padding(.leading, TurnActivityMetrics.hairlineInset - TurnActivityMetrics.railIndent - TurnActivityMetrics.beatDot / 2)
+                        }
+                    }
             }
             if !chips.isEmpty {
                 FlowLayout(spacing: 14) {
@@ -76,7 +81,9 @@ struct TurnBeatView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .topLeading) { dot }
+        .overlay(alignment: .topLeading) {
+            if !followsNewestLine { dot }
+        }
         .followsRailBodies(
             opening: beat.chips.filter { bodies[$0.id]?.opens ?? false }.map(\.id), into: $open,
             hydrate: bodiesDeferred ? onNeedHeavyBodies : nil
@@ -109,6 +116,10 @@ struct TurnBeatView: View {
         }
     }
 
+    /// While a thought streams its dot breathes beside the newest line, where the words appear: it stands on
+    /// that line's baseline, which SwiftUI knows for the window's text.
+    private var followsNewestLine: Bool { beat.streaming && mode == .window && !beat.thought.isEmpty }
+
     /// On the group's hairline, level with the middle of the beat's first line; it breathes in the accent
     /// while the thought streams. Its edges sit on the pixel grid, so it stays sharp.
     private var dot: some View {
@@ -124,6 +135,11 @@ struct TurnBeatView: View {
         .railMark(dy: size / 2, radius: size / 2)
         .alignmentGuide(.leading) { _ in TurnActivityMetrics.railIndent - TurnActivityMetrics.hairlineInset + size / 2 }
         .alignmentGuide(.top) { _ in -RailMarkMetrics.pixelAligned(dotCenter - size / 2, scale: displayScale) }
+        .alignmentGuide(.lastTextBaseline) { _ in
+            RailMarkMetrics.pixelAligned(
+                size / 2 + NSFont.systemFont(ofSize: points).capHeight / 2, scale: displayScale, up: true
+            )
+        }
         .accessibilityHidden(true)
     }
 
@@ -279,9 +295,10 @@ enum RailMarkMetrics {
         NSLayoutManager().defaultBaselineOffset(for: font) - font.capHeight / 2
     }
 
+
     /// On the pixel grid, rounded toward the line's top: an optical centre sits a hair above the geometric one.
-    static func pixelAligned(_ value: CGFloat, scale: CGFloat) -> CGFloat {
+    static func pixelAligned(_ value: CGFloat, scale: CGFloat, up: Bool = false) -> CGFloat {
         guard scale > 0 else { return value }
-        return (value * scale).rounded(.down) / scale
+        return (value * scale).rounded(up ? .up : .down) / scale
     }
 }

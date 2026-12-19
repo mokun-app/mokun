@@ -616,5 +616,3 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
         }
     }
 }
-
-

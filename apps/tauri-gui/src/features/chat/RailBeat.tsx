@@ -221,13 +221,13 @@ function RailBeatView({
   const streaming = view.thoughtSteps.some((step) => isRunning(step.phase));
   const beatRef = useRef<HTMLLIElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
-  useBeatDot(beatRef, dotRef);
   const thoughtKey = `${scope}:${view.key}`;
   const mode_ = thoughtMode({
     density,
     windowed: windowed || streaming,
     open: turnGroupExpansion.thoughtOpen(thoughtKey)
   });
+  useBeatDot(beatRef, dotRef, streaming && mode_ === "window");
   const shown = view.chips.filter((chip) => !chip.card);
   const withThought = view.thoughtSteps.length > 0 && (mode_ === "hidden" || text.trim() !== "");
   const retries = view.chips.filter(

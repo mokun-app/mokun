@@ -59,6 +59,8 @@ struct TurnBeatThought: View {
 
     /// The space above the thought's first line, in every mode that sets it as text.
     static let textTop: CGFloat = 2
+    /// The space below its last line in the window and the tail.
+    static let textBottom: CGFloat = 4
 
     var body: some View {
         switch mode {
@@ -141,7 +143,7 @@ struct TurnBeatThought: View {
             .foregroundStyle(MokunTheme.railInk)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, Self.textTop)
-            .padding(.bottom, 4)
+            .padding(.bottom, Self.textBottom)
             .frame(maxWidth: .infinity, alignment: .leading)
             .liveThoughtViewport(lines: TurnThoughtMode.windowLines, lineHeight: points * 1.45, capped: true)
     }
@@ -163,7 +165,7 @@ private struct ThoughtTailText: View {
             .lineLimit(TurnThoughtMode.tailLines)
             .foregroundStyle(hovered ? MokunTheme.inkSecondary : MokunTheme.railInk)
             .padding(.top, TurnBeatThought.textTop)
-            .padding(.bottom, 4)
+            .padding(.bottom, TurnBeatThought.textBottom)
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
     }
