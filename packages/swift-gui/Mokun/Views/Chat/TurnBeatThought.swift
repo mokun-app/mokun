@@ -45,7 +45,7 @@ enum TurnBeatThoughtFold {
 }
 
 /// One beat's thought text. Window and tail are buttons (a click opens the whole thought); the whole thought
-/// is selectable text with a "Show less" under it. The text is the chat UI face in the secondary ink.
+/// is selectable text with a "Show less" under it. The text is the chat UI face in the rail ink.
 struct TurnBeatThought: View {
     let text: String
     let mode: TurnThoughtMode
@@ -95,7 +95,7 @@ struct TurnBeatThought: View {
     /// (or it has focus), so a group of whole thoughts does not repeat a control under every one.
     private var fullThought: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TurnThinkingExpandedDetailPublic(reasoning: text, isLive: streaming, ink: MokunTheme.inkSecondary)
+            TurnThinkingExpandedDetailPublic(reasoning: text, isLive: streaming, ink: MokunTheme.railInk)
             Button(String(localized: "Show less"), action: toggle)
                 .buttonStyle(.plain)
                 .font(MokunType.chatChrome(fontSize, offset: -3, weight: .medium))
@@ -138,7 +138,7 @@ struct TurnBeatThought: View {
         Text(LiveThoughtViewport.plainText(LiveThoughtViewport.window(of: text) ?? text))
             .font(MokunType.chatUi(fontSize))
             .lineSpacing(points * 0.25)
-            .foregroundStyle(MokunTheme.inkSecondary)
+            .foregroundStyle(MokunTheme.railInk)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, Self.textTop)
             .padding(.bottom, 4)
@@ -161,7 +161,7 @@ private struct ThoughtTailText: View {
             .font(MokunType.chatUi(fontSize))
             .lineSpacing(points * 0.25)
             .lineLimit(TurnThoughtMode.tailLines)
-            .foregroundStyle(hovered ? MokunTheme.ink : MokunTheme.inkSecondary)
+            .foregroundStyle(hovered ? MokunTheme.inkSecondary : MokunTheme.railInk)
             .padding(.top, TurnBeatThought.textTop)
             .padding(.bottom, 4)
             .frame(maxWidth: .infinity, alignment: .leading)

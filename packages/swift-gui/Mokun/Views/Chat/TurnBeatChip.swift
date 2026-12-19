@@ -172,7 +172,7 @@ struct TurnBeatCall: View {
             } else {
                 Text(words.title)
                     .font(MokunType.chatCaption(fontSize))
-                    .foregroundStyle(failed ? MokunTheme.danger : MokunTheme.inkSecondary)
+                    .foregroundStyle(failed ? MokunTheme.danger : MokunTheme.railInk)
                     .lineLimit(1)
             }
             if let target = words.target {

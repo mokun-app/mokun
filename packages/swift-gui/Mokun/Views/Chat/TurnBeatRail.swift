@@ -117,7 +117,7 @@ struct TurnBeatView: View {
             if beat.streaming {
                 MokunPulseDot(tint: MokunTheme.accent, size: size, style: .breathing)
             } else {
-                Circle().fill(MokunTheme.railInk)
+                Circle().fill(MokunTheme.railInk.opacity(MokunOpacity.dimmed))
             }
         }
         .frame(width: size, height: size)
