@@ -238,15 +238,15 @@ button {
   content: "";
   width: 7px;
   height: 4px;
-  /* AppKit checkboxes draw a white check in both appearances. */
-  border: solid white;
+  /* Swift `MokunCheckboxStyle`: the on-accent check on the apricot fill. */
+  border: solid var(--mokun-on-accent);
   border-width: 0 0 1.5px 1.5px;
   transform: translateY(-1px) rotate(-45deg) scale(0);
   transition: transform var(--mokun-duration-quick) ease-out;
 }
 .cx-checkbox:checked {
-  background: var(--mokun-accent);
-  border-color: var(--mokun-accent);
+  background: var(--mokun-accent-fill);
+  border-color: var(--mokun-accent-fill);
 }
 .cx-checkbox:checked::after {
   transform: translateY(-1px) rotate(-45deg) scale(1);
