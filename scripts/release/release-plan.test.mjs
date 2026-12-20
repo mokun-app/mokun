@@ -23,7 +23,8 @@ function tree(version, overrides = {}, notes = "Fixed things.") {
       "json-text": `{\n  "version": "${v}"\n}\n`,
       cargo: `[package]\nversion = "${v}"\n`,
       "cargo-lock": `[[package]]\nname = "mokun-tauri"\nversion = "${v}"\n`,
-      xcode: `MARKETING_VERSION = ${v};\n`
+      xcode: `MARKETING_VERSION = ${v};\n`,
+      "ts-const": `export const RELEASE_VERSION = "${v}";\n`
     }[kind];
     writeFileSync(full, text);
   }
