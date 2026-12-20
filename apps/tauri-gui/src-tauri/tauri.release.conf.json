@@ -19,7 +19,7 @@
     ],
     "linux": {
       "deb": {
-        "depends": ["bubblewrap"],
+        "depends": ["bubblewrap", "libsecret-tools"],
         "recommends": [
           "gstreamer1.0-plugins-base",
           "gstreamer1.0-plugins-good",
@@ -31,7 +31,7 @@
         }
       },
       "rpm": {
-        "depends": ["bubblewrap"],
+        "depends": ["bubblewrap", "/usr/bin/secret-tool"],
         "recommends": ["gstreamer1-plugins-base", "gstreamer1-plugins-good", "pipewire-gstreamer"],
         "compression": {
           "type": "zstd",
