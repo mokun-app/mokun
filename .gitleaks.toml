@@ -30,6 +30,7 @@ paths = [
   '''^packages/runtime/src/agent/provenance/egress-destination-policy\.test\.ts$''',
   '''^packages/runtime/src/tools/definitions/handlers/skill-path-reads\.test\.ts$''',
   '''^packages/codegraph/__tests__/config-values\.test\.ts$''',
+  '''^packages/cli/src/gui/mcp-secret-sealing\.test\.ts$''',
 ]
 
 # The extension manifest's `key` is the public half of the key pair that fixes the
