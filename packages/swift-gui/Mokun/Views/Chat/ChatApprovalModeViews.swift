@@ -86,12 +86,12 @@ struct PlanApprovalCard: View {
                     }) {
                         Text(busy ? String(localized: "Sending…") : String(localized: "Request changes"))
                     }
-                    .buttonStyle(MokunPrimaryButtonStyle(size: .medium))
+                    .buttonStyle(MokunSecondaryButtonStyle(size: .medium))
                     .disabled(busy || feedback.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             } else {
                 Button(String(localized: "Request changes")) { showingFeedback = true }
-                    .buttonStyle(MokunPrimaryButtonStyle(size: .medium))
+                    .buttonStyle(MokunSecondaryButtonStyle(size: .medium))
                     .disabled(busy)
             }
         }
