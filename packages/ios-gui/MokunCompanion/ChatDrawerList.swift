@@ -90,7 +90,7 @@ enum DrawerMetrics {
     static let titleSize: CGFloat = 18
     /// Leading and trailing edge of a row's content.
     static let inset = CompanionSpace.s24
-    /// How far the open chat's rounded fill sits in from the drawer's edges.
+    /// How far the open chat's raised card sits in from the drawer's edges.
     static let fillInset = CompanionSpace.s12
     /// Vertical padding of a text row; a title line plus this gives a 54 pt row.
     static let rowPadding = CompanionSpace.s16
@@ -112,14 +112,17 @@ enum DrawerMetrics {
     static let primaryGap = CompanionSpace.s8
 }
 
-/// The open chat's highlight: a rounded fill inset from the drawer's edges, nothing for other rows.
+/// The open chat's highlight: the Mac sidebar's raised card (panel fill, soft border, raised shadow), inset
+/// from the drawer's edges; nothing for other rows.
 private struct DrawerRowFill: View {
     let selected: Bool
 
     var body: some View {
         if selected {
-            RoundedRectangle(cornerRadius: CompanionRadius.panel, style: .continuous)
-                .fill(CompanionTheme.rowSelectedFill)
+            let shape = RoundedRectangle(cornerRadius: CompanionRadius.panel, style: .continuous)
+            shape.fill(CompanionTheme.panelBackground)
+                .overlay(shape.strokeBorder(CompanionTheme.borderSoft, lineWidth: 1))
+                .companionElevation(.raised)
                 .padding(.horizontal, DrawerMetrics.fillInset)
         } else {
             Color.clear
@@ -128,7 +131,7 @@ private struct DrawerRowFill: View {
 }
 
 extension View {
-    /// A drawer row's frame: the shared content inset, no separator, the rounded fill when it is the open chat.
+    /// A drawer row's frame: the shared content inset, no separator, the raised card when it is the open chat.
     func drawerRow(selected: Bool = false, top: CGFloat = CompanionSpace.s0, bottom: CGFloat = CompanionSpace.s0) -> some View {
         listRowBackground(DrawerRowFill(selected: selected))
             .listRowSeparator(.hidden)
