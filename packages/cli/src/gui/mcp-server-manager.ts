@@ -5,9 +5,11 @@ import {
   assertSupportedMcpTransport,
   expandMcpLaunchPath,
   isRecord,
-  normalizeMcpServers,
+  mcpBundlesRoot,
   noteSuppressedError,
+  parsePastedMcpText,
   readMcpConfigDocument,
+  removeMcpBundleDir,
   resolveMcpLaunchCwd,
   updateFileAtomic,
   type McpOAuthConfig,
@@ -34,6 +36,8 @@ export type McpServerConfigLocal = {
   url?: string;
   env?: Record<string, string>;
   headers?: Record<string, string>;
+  /** Start folder of a stdio server; an installed `.mcpb` bundle starts in its own folder. */
+  cwd?: string;
   /** Start a stdio server in the project folder (`McpServerConfig.startInProject`). */
   startInProject?: boolean;
   /** OAuth client options (pre-registered client, CIMD URL, grant, scope). */
@@ -312,7 +316,11 @@ export class McpServerManager {
       return;
     }
     if (this.mutate("project", drop)) return;
-    this.mutate("global", drop);
+    const removed = this.readGlobal().servers.find((server) => server.name === name);
+    if (this.mutate("global", drop)) {
+      // A project file may name the same bundle folder; only an app-wide entry owns it.
+      removeMcpBundleDir(mcpBundlesRoot(this.configDir), removed?.cwd);
+    }
   }
 
   /**
@@ -433,12 +441,12 @@ export class McpServerManager {
     return outcome === true;
   }
 
-  /** Pasted JSON in any supported shape (Claude Desktop, VS Code, Cursor, Cline, FastMCP, Mokun). */
+  /** Pasted text in any form `parsePastedMcpText` reads: server JSON, a URL, an install link or command. */
   private parsePastedServers(serverJson: string, defaultEnabled: boolean): McpServerConfigLocal[] {
-    const servers = normalizeMcpServers(JSON.parse(serverJson), defaultEnabled);
+    const servers = parsePastedMcpText(serverJson, defaultEnabled);
     if (!servers) {
       throw new Error(
-        "Unrecognised MCP server JSON format. Supported: Claude Desktop (mcpServers), VS Code (servers), Cursor (url+headers), or a single server object."
+        "Unrecognised MCP server. Paste server JSON (mcpServers, servers or one server object), a server URL, an install link or an install command such as `claude mcp add …` or `npx -y …`."
       );
     }
     for (const server of servers) assertSupportedMcpTransport(server.transport);

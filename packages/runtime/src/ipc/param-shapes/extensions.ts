@@ -48,6 +48,15 @@ export const EXTENSIONS_PARAM_SHAPES: ParamShapes<IpcExtensionMethods> = {
   getPendingMcpProjectServers: { "workspaceRoot?": "string" },
   trustMcpProjectServer: { name: "id", launchDigest: "id", "workspaceRoot?": "string" },
   blockMcpProjectServer: { name: "string", "workspaceRoot?": "string" },
+  previewMcpBundle: { archivePath: "id" },
+  installMcpBundle: {
+    archivePath: "id",
+    expectedDigest: "id",
+    "userConfig?": "object",
+    "waitForAttach?": "boolean",
+    "workspaceRoot?": "string",
+    "scope?": ["global", "project"]
+  },
   probeMcpServer: { "url?": "string", "json?": "string", "transport?": "string" },
   listLspServers: null,
   installLspServer: { id: "string" }

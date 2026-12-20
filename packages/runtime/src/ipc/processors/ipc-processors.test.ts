@@ -883,6 +883,32 @@ describe("IPC processors", () => {
     expect(toggleMcpServer).toHaveBeenCalledWith("docs", true, undefined);
   });
 
+  it("installs a previewed bundle and adds its server through the add-server path", async () => {
+    const installMcpBundle = vi.fn(() => ({
+      name: "tide-tables",
+      installDir: "/config/mcp-bundles/tide-tables",
+      serverJson: '{"mcpServers":{"tide-tables":{"command":"node"}}}'
+    }));
+    const addMcpServer = vi.fn(async () => undefined);
+    const result = await handleMcpAction(
+      { deps: { installMcpBundle, addMcpServer } as any },
+      "installMcpBundle",
+      { archivePath: "/downloads/tide.mcpb", expectedDigest: "abc", scope: "global" }
+    );
+    expect(installMcpBundle).toHaveBeenCalledWith({
+      archivePath: "/downloads/tide.mcpb",
+      expectedDigest: "abc",
+      userConfig: {}
+    });
+    expect(addMcpServer).toHaveBeenCalledWith(
+      '{"mcpServers":{"tide-tables":{"command":"node"}}}',
+      true,
+      undefined,
+      "global"
+    );
+    expect(result).toEqual({ handled: true, result: { success: true, name: "tide-tables" } });
+  });
+
   it("routes probeMcpServer json through the add-server parser and probes the target", async () => {
     // Port 1 refuses at once: the probe reports unreachable without network.
     const resolveMcpProbeTarget = vi.fn(() => ({ url: "http://127.0.0.1:1/mcp" }));

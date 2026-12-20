@@ -127,6 +127,20 @@ export interface IpcExtensionMethods {
    * Side-effect-free "Test connection" (`mcp/mcp-preflight.ts`): `url` or the
    * pasted server `json` (first remote server in it). Result: `McpProbeReport`.
    */
+  /** Read a `.mcpb` bundle on this machine: manifest summary, questions, archive digest (`McpbPreview`). */
+  previewMcpBundle: { params: { archivePath: string }; result: unknown };
+  /** Install the previewed bundle (digest pinned) and add its server like a pasted one. */
+  installMcpBundle: {
+    params: {
+      archivePath: string;
+      expectedDigest: string;
+      userConfig?: Record<string, unknown>;
+      waitForAttach?: boolean;
+      workspaceRoot?: string;
+      scope?: IpcSwitchScope;
+    };
+    result: { success: boolean; name: string };
+  };
   probeMcpServer: {
     params: { url?: string; json?: string; transport?: "streamable-http" | "sse" };
     result: unknown;

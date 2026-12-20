@@ -1,3 +1,4 @@
+import type { McpbInstallResult, McpbPreview } from "../mcp/mcpb-install.js";
 import type { McpProbeTarget, McpStdioProbeTarget } from "../mcp/mcp-preflight.js";
 import type { PendingMcpServerWire } from "../mcp/project-trust.js";
 import type { ProjectHooksPayload } from "../hooks/project-hooks.js";
@@ -82,6 +83,14 @@ export interface IpcExtensionDeps {
     workspaceRoot?: string
   ) => void | Promise<void>;
   blockMcpProjectServer?: (name: string, workspaceRoot?: string) => void | Promise<void>;
+  /** `.mcpb` bundles (`mcp/mcpb-install.ts`) under the host's bundles root. */
+  previewMcpBundle?: (archivePath: string) => McpbPreview;
+  /** Extracts and places the bundle; the processor then adds `serverJson` through `addMcpServer`. */
+  installMcpBundle?: (input: {
+    archivePath: string;
+    expectedDigest: string;
+    userConfig: Record<string, unknown>;
+  }) => McpbInstallResult;
   /** Resolve pasted server JSON to a probe target with the add-server parser (`probeMcpServer`). */
   resolveMcpProbeTarget?: (json: string) => McpProbeTarget | McpStdioProbeTarget;
 }

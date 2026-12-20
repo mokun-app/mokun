@@ -86,6 +86,8 @@ export const IPC_MCP_METHODS = new Set<IpcMethod>([
   "getPendingMcpProjectServers",
   "trustMcpProjectServer",
   "blockMcpProjectServer",
+  "previewMcpBundle",
+  "installMcpBundle",
   "probeMcpServer"
 ]);
 

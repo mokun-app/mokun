@@ -41,6 +41,7 @@ import type { SettingsUpdater } from "./settings-apply.js";
 import { deliverPendingBrief, openChatProjectById } from "./design-brief-delivery.js";
 import { inspectorIpcDeps } from "./ipc-deps-inspector.js";
 import { mcpIpcDeps } from "./ipc-deps-mcp.js";
+import { mcpBundleIpcDeps } from "./ipc-deps-mcp-bundle.js";
 import {
   chatProjectIpcDeps,
   designLibraryIpcDeps,
@@ -247,6 +248,7 @@ export function buildIpcServerDeps(
     sessionRemovalIpcDeps(ctx, view.focus),
     skillIpcDeps(ctx),
     mcpIpcDeps(ctx),
+    mcpBundleIpcDeps(ctx),
     inspectorIpcDeps(ctx),
     agentsIpcDeps(ctx),
     focusedSessionIpcDeps(ctx, view.focus)

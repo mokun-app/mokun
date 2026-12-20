@@ -451,4 +451,44 @@ describe("McpServerManager", () => {
       );
     });
   });
+
+  it("adds a server from an install command or a bare URL, not only JSON", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addGlobalServer("claude mcp add almanac -e ALMANAC_KEY=k -- npx -y almanac-mcp");
+      manager.addGlobalServer("https://mcp.lantern.example/mcp");
+      const listed = manager.listServers(undefined, "global");
+      expect(listed).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: "almanac",
+            command: "npx",
+            args: ["-y", "almanac-mcp"],
+            env: { ALMANAC_KEY: "k" }
+          }),
+          expect.objectContaining({ name: "lantern", url: "https://mcp.lantern.example/mcp" })
+        ])
+      );
+      expect(() => manager.addGlobalServer("Add the lantern server, please.")).toThrow(
+        /Unrecognised MCP server/
+      );
+    });
+  });
+
+  it("removes an app-wide bundle server together with its bundle folder", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      const bundleDir = path.join(configDir, "mcp-bundles", "tide-tables");
+      fs.mkdirSync(path.join(bundleDir, "server"), { recursive: true });
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addGlobalServer(
+        JSON.stringify({
+          mcpServers: {
+            "tide-tables": { command: "node", args: ["server/index.js"], cwd: bundleDir }
+          }
+        })
+      );
+      manager.removeServer("tide-tables");
+      expect(fs.existsSync(bundleDir)).toBe(false);
+    });
+  });
 });

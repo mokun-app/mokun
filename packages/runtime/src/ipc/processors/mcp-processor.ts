@@ -39,6 +39,34 @@ async function handleMcpConfigAction(
       return { handled: true, result: { success: true } };
     }
 
+    case "previewMcpBundle": {
+      const { archivePath } = params as { archivePath: string };
+      if (!deps.previewMcpBundle) throw new Error("previewMcpBundle not available");
+      return { handled: true, result: deps.previewMcpBundle(archivePath) };
+    }
+
+    case "installMcpBundle": {
+      const { archivePath, expectedDigest, userConfig, waitForAttach, workspaceRoot, scope } =
+        params as {
+          archivePath: string;
+          expectedDigest: string;
+          userConfig?: Record<string, unknown>;
+          waitForAttach?: boolean;
+          workspaceRoot?: string;
+          scope?: IpcSwitchScope;
+        };
+      if (!deps.installMcpBundle || !deps.addMcpServer) {
+        throw new Error("installMcpBundle not available");
+      }
+      const installed = deps.installMcpBundle({
+        archivePath,
+        expectedDigest,
+        userConfig: userConfig ?? {}
+      });
+      await deps.addMcpServer(installed.serverJson, waitForAttach !== false, workspaceRoot, scope);
+      return { handled: true, result: { success: true, name: installed.name } };
+    }
+
     case "toggleMcpServer": {
       const { name, enabled, workspaceRoot } = params as {
         name: string;
