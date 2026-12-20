@@ -25,8 +25,8 @@ final class SettingsSearchIndexTests: XCTestCase {
     }
 
     func testCustomizeHitsOnlyOfferPanesTheModeHas() {
-        XCTAssertFalse(SettingsSearchIndex.customizeHits(matching: "sub-agents", panes: CustomizePane.codePanes).isEmpty)
-        XCTAssertTrue(SettingsSearchIndex.customizeHits(matching: "sub-agents", panes: CustomizePane.chatPanes).isEmpty)
+        XCTAssertFalse(SettingsSearchIndex.customizeHits(matching: "sandbox", panes: CustomizePane.codePanes).isEmpty)
+        XCTAssertTrue(SettingsSearchIndex.customizeHits(matching: "sandbox", panes: CustomizePane.chatPanes).isEmpty)
     }
 
     func testRowsFollowTheirControlsToTheirNewPages() {

@@ -65,7 +65,7 @@ enum CustomizePane: String, CaseIterable, Identifiable {
 
     /// The panes of a chat project, a design project and the shared space. A chat project shows them on its home's
     /// Knowledge and Settings tabs, the shared space on the Settings window's app pages; only an open design lists them in the Settings
-    /// window (`SettingsProjectGroup`). No shell hooks, sub-agents or DocSync.
+    /// window (`SettingsProjectGroup`). No shell hooks or DocSync.
     static var chatPanes: [CustomizePane] {
         [.memory, .index, .mcp, .skills]
     }
