@@ -8,6 +8,7 @@ import {
   mcpBundlesRoot,
   noteSuppressedError,
   parsePastedMcpText,
+  readForeignMcpConfigs,
   readMcpConfigDocument,
   removeMcpBundleDir,
   resolveMcpLaunchCwd,
@@ -53,6 +54,10 @@ export type McpServerListEntry = McpServerConfigLocal & {
   surfaces?: BundledMcpSurface[];
   /** False iff the project the list was asked for switched this server off for itself. */
   projectEnabled?: boolean;
+  /** True for a project server another tool's repo file declares: listed, never edited or removed here. */
+  readOnly?: boolean;
+  /** Project-relative path of the file behind a `readOnly` row. */
+  sourcePath?: string;
 };
 
 type McpConfig = {
@@ -151,13 +156,23 @@ export class McpServerManager {
     };
 
     const global = this.readGlobal().servers.map((server) => decorate(server, "global"));
+    const foreign =
+      scope === "global"
+        ? []
+        : readForeignMcpConfigs(this.projectRoot()).flatMap((file) =>
+            file.servers.map((server): McpServerListEntry => ({
+              ...withoutClientSecret(server),
+              scope: "project",
+              readOnly: true,
+              sourcePath: file.relPath
+            }))
+          );
     const project =
       scope === "global"
         ? []
         : this.readProject().servers.map((server) => decorate(server, "project"));
     const byName = new Map<string, McpServerListEntry>();
-    for (const server of global) byName.set(server.name, server);
-    for (const server of project) byName.set(server.name, server);
+    for (const server of [...global, ...foreign, ...project]) byName.set(server.name, server);
     const all = [...byName.values()];
     if (!surface) return all;
     return all.filter(
@@ -231,6 +246,7 @@ export class McpServerManager {
       );
     }
 
+    if (scope !== "global") this.assertNotReadOnly(name);
     const requestedScope =
       scope ??
       (this.readProject().servers.some((server) => server.name === name) ? "project" : "global");
@@ -300,6 +316,7 @@ export class McpServerManager {
       cfg.servers[idx] = { ...cfg.servers[idx], enabled } as McpServerConfigLocal;
       return true;
     };
+    if (scope === "project") this.assertNotReadOnly(name);
     const scopes = scope ? [scope] : (["project", "global"] as const);
     if (scopes.some((candidate) => this.mutate(candidate, flip))) return;
     throw new Error(`MCP server not found: ${name}`);
@@ -320,6 +337,9 @@ export class McpServerManager {
       return;
     }
     if (this.mutate("project", drop)) return;
+    if (!this.readGlobal().servers.some((server) => server.name === name)) {
+      this.assertNotReadOnly(name);
+    }
     const removed = this.readGlobal().servers.find((server) => server.name === name);
     if (this.mutate("global", drop)) {
       // A project file may name the same bundle folder; only an app-wide entry owns it.
@@ -333,6 +353,9 @@ export class McpServerManager {
    */
   setDisabledTools(name: string, disabledTools: string[]): void {
     this.ensureBundledServersSeeded();
+    if (!this.readGlobal().servers.some((server) => server.name === name)) {
+      this.assertNotReadOnly(name);
+    }
     const names = [
       ...new Set(disabledTools.map((tool) => tool.trim()).filter((tool) => tool.length > 0))
     ].sort();
@@ -404,6 +427,19 @@ export class McpServerManager {
           `"${server.name}" is a bundled MCP server. Toggle it in the MCP list instead of adding a duplicate.`
         );
       }
+    }
+  }
+
+  /** Names the repo's files of other tools declare and `.mokun/mcp.json` does not: Mokun never writes those files. */
+  private assertNotReadOnly(name: string): void {
+    if (this.readProject().servers.some((server) => server.name === name)) return;
+    const file = readForeignMcpConfigs(this.projectRoot()).find((entry) =>
+      entry.servers.some((server) => server.name === name)
+    );
+    if (file) {
+      throw new Error(
+        `MCP server "${name}" comes from ${file.relPath}, which Mokun does not edit. Change it in that file, or switch it off for this project.`
+      );
     }
   }
 

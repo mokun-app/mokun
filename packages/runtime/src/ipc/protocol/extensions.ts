@@ -62,6 +62,9 @@ export interface IpcExtensionMethods {
   // MCP
   // A server row carries `scope` ("global" | "project": whose config holds it) and, unless `scope: "global"`
   // was asked, `projectEnabled` (false iff the addressed project switched it off). `enabled` stays the server's own flag.
+  // A project server another tool's repo file declares (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`) carries
+  // `readOnly: true` and `sourcePath` (project-relative file): edit and remove are refused, a project switch-off goes
+  // into `disabledMcpServers`.
   listMcpServers: {
     params: { workspaceRoot?: string; scope?: IpcSwitchScope } | undefined;
     result: { servers: unknown[]; switches?: IpcSwitchesWire };

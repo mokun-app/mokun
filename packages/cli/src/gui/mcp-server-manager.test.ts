@@ -491,4 +491,46 @@ describe("McpServerManager", () => {
       expect(fs.existsSync(bundleDir)).toBe(false);
     });
   });
+
+  it("lists another tool's repo servers read-only and refuses to rewrite their file", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      fs.mkdirSync(workspaceRoot, { recursive: true });
+      const file = path.join(workspaceRoot, ".cursor", "mcp.json");
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const body = JSON.stringify({
+        mcpServers: { palette: { command: "npx", args: ["palette"] } }
+      });
+      fs.writeFileSync(file, body);
+      const manager = new McpServerManager(configDir, workspaceRoot);
+
+      expect(manager.listServers().find((server) => server.name === "palette")).toMatchObject({
+        scope: "project",
+        readOnly: true,
+        sourcePath: ".cursor/mcp.json"
+      });
+      expect(() => manager.updateServer("palette", '{"command":"npx"}')).toThrow(
+        ".cursor/mcp.json"
+      );
+      expect(() => manager.removeServer("palette")).toThrow(".cursor/mcp.json");
+      expect(() => manager.toggleServer("palette", false, "project")).toThrow(".cursor/mcp.json");
+      expect(() => manager.setDisabledTools("palette", ["x"])).toThrow(".cursor/mcp.json");
+      expect(fs.readFileSync(file, "utf8")).toBe(body);
+    });
+  });
+
+  it("lists a .mokun/mcp.json server over a foreign one of the same name", () => {
+    withTempDirs(({ configDir, workspaceRoot }) => {
+      fs.mkdirSync(workspaceRoot, { recursive: true });
+      fs.writeFileSync(
+        path.join(workspaceRoot, ".mcp.json"),
+        JSON.stringify({ mcpServers: { palette: { command: "npx", args: ["theirs"] } } })
+      );
+      const manager = new McpServerManager(configDir, workspaceRoot);
+      manager.addProjectServer(JSON.stringify({ name: "palette", command: "npx", args: ["ours"] }));
+      const row = manager.listServers().find((server) => server.name === "palette");
+      expect(row?.args).toEqual(["ours"]);
+      expect(row).not.toHaveProperty("readOnly");
+      manager.removeServer("palette");
+    });
+  });
 });

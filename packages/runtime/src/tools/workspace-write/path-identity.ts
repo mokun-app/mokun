@@ -20,6 +20,7 @@ import { lstatSync, readdirSync, readlinkSync, realpathSync, type Stats } from "
 import os from "node:os";
 import path from "node:path";
 
+import { FOREIGN_MCP_CONFIG_FILES } from "../../mcp/foreign-repo-config.js";
 import { mokunConfigDir } from "../document/config-dir.js";
 import { trimTrailing } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
@@ -89,7 +90,13 @@ export const PROJECT_CONSENT_ENTRIES: readonly ProjectConsentEntry[] = [
     toolWrite: "consent",
     layer: "local"
   },
-  { segments: [".claude", "hooks"], kind: "dir", toolWrite: "consent", layer: "shared" }
+  { segments: [".claude", "hooks"], kind: "dir", toolWrite: "consent", layer: "shared" },
+  ...FOREIGN_MCP_CONFIG_FILES.map((relPath): ProjectConsentEntry => ({
+    segments: relPath.split("/"),
+    kind: "file",
+    toolWrite: "consent",
+    layer: "shared"
+  }))
 ];
 
 /** The entries the OS sandboxes and the text fallback lock (everything git does not own). */

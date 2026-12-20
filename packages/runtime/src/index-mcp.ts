@@ -5,6 +5,11 @@ export {
   McpAutoOnboardingService,
   type McpAutoOnboardingPaths
 } from "./mcp/auto-onboarding-service.js";
+export {
+  FOREIGN_MCP_CONFIG_FILES,
+  readForeignMcpConfigs,
+  type ForeignMcpConfigRead
+} from "./mcp/foreign-repo-config.js";
 export { expandMcpLaunchPath, resolveMcpLaunchCwd } from "./mcp/launch-path.js";
 export {
   applyProjectTrustGate,

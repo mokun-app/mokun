@@ -4,7 +4,6 @@
 // another project launches identically is the same pooled client
 // (`McpClientPool`), so a global server runs once per runtime.
 import fs from "node:fs";
-import path from "node:path";
 
 import {
   McpToolBridge,
@@ -24,6 +23,7 @@ import {
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { projectMcpConfigPaths } from "./mcp-config-watch.js";
 import { managedProjectRootOf } from "./project-context.js";
 import type { SessionScope } from "./session-scope.js";
 import {
@@ -102,9 +102,9 @@ export interface McpStackHost {
  * so a repo edit of it would otherwise wait for an unrelated reload.
  */
 function projectMcpConfigStamp(root: string): string {
-  return [".mokun/mcp.json", ".mokun/mcp.d"]
-    .map((rel) => {
-      const stat = fs.statSync(path.join(root, rel), { throwIfNoEntry: false });
+  return projectMcpConfigPaths(root)
+    .map((file) => {
+      const stat = fs.statSync(file, { throwIfNoEntry: false });
       return stat ? `${stat.mtimeMs}:${stat.size}` : "-";
     })
     .join("|");

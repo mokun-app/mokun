@@ -10,6 +10,7 @@ import {
   CONSENT_BEARING_CONFIG_PATHS,
   evaluatePathBoundary
 } from "../../agent/policy/path-boundary-policy.js";
+import { FOREIGN_MCP_CONFIG_FILES } from "../../mcp/foreign-repo-config.js";
 import { claudeHookImportPaths } from "../../hooks/hook-layers.js";
 import { getProjectHooksPath } from "../../hooks/project-hooks.js";
 import { permissionSettingsFiles } from "../../permissions/permission-settings.js";
@@ -48,7 +49,8 @@ function loadedProjectFiles(root: string): string[] {
       homeDir: home
     }),
     getProjectHooksPath(root),
-    getProjectSettingsPath(root)
+    getProjectSettingsPath(root),
+    ...FOREIGN_MCP_CONFIG_FILES.map((rel) => path.join(root, ...rel.split("/")))
   ]
     .filter((file) => !path.relative(root, file).startsWith(".."))
     .map(inside);
@@ -61,6 +63,19 @@ describe("project consent files: one declaration", () => {
     const loaded = loadedProjectFiles(root);
     expect(loaded.length).toBeGreaterThanOrEqual(6);
     for (const file of loaded) expect(declared, file).toContain(file);
+  });
+
+  it("asks the user before a tool writes another tool's MCP config file", () => {
+    const root = path.join(os.tmpdir(), "consent-inventory-foreign-mcp");
+    for (const rel of FOREIGN_MCP_CONFIG_FILES) {
+      const verdict = evaluatePathBoundary({
+        path: rel,
+        toolName: "workspace_create",
+        workspaceRoot: root
+      });
+      expect(verdict.decision, rel).toBe("ask");
+      expect(verdict.alwaysAsk, rel).toBe(true);
+    }
   });
 
   it("feeds the consent-ask lists of the write plane from the same entries", () => {

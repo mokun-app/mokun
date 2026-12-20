@@ -1,5 +1,5 @@
 // ── External edits of MCP config files ────────────────────────────────────
-// A hand edit (or another tool) of `mcp.json` / `.mokun/mcp.json` / `.mokun/mcp.d`
+// A hand edit (or another tool) of `mcp.json` / `.mokun/mcp.json` / `.mokun/mcp.d` / a repo's `.mcp.json`
 // reaches the running stacks through the same reload as a GUI edit. The watch
 // sits on the containing directory (an editor's atomic replace swaps the
 // file's inode), and a path that does not exist yet is followed from its
@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { noteSuppressedError } from "@mokun/runtime";
+import { FOREIGN_MCP_CONFIG_FILES, noteSuppressedError } from "@mokun/runtime";
 
 /**
  * Quiet time after the last file event before the config is re-read: one save
@@ -15,6 +15,15 @@ import { noteSuppressedError } from "@mokun/runtime";
  * @provenance design
  */
 export const MCP_CONFIG_DEBOUNCE_MS = 250;
+
+/** Every file or folder a project's MCP servers are read from: Mokun's own and other tools' repo files. */
+export function projectMcpConfigPaths(root: string): string[] {
+  return [
+    path.join(root, ".mokun", "mcp.json"),
+    path.join(root, ".mokun", "mcp.d"),
+    ...FOREIGN_MCP_CONFIG_FILES.map((rel) => path.join(root, ...rel.split("/")))
+  ];
+}
 
 /** What to watch for `target`: itself when it is a directory, else the nearest existing ancestor, filtered to the child on the way to it. */
 function watchPlan(target: string): { dir: string; only?: string } {

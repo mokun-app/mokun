@@ -4,9 +4,10 @@ import os from "node:os";
 import path from "node:path";
 
 import { writeEffectiveMcpConfig } from "./effective-config-writer.js";
+import { FOREIGN_MCP_CONFIG_FILES, readForeignMcpConfigs } from "./foreign-repo-config.js";
 import { buildEffectiveMcpConfig } from "./merger.js";
 import { applyProjectTrustGate, readProjectMcpTrust } from "./project-trust.js";
-import type { McpBuildResult, McpSourceConfig } from "./types.js";
+import type { McpBuildResult, McpSourceConfig, McpValidationIssue } from "./types.js";
 import { readAndValidateMcpFile, validateMcpConfigValue } from "./validator.js";
 import {
   discoverClaudePluginComponents,
@@ -129,11 +130,50 @@ export class McpAutoOnboardingService {
       }
     }
 
+    if (this.paths.configDir && this.paths.workspaceRoot) {
+      this.addForeignSources(this.paths.workspaceRoot, sources, issues, unreadable);
+    }
+
     this.lastSources = sources;
     return {
       ...this.applyTrustGate(buildEffectiveMcpConfig({ sources, issues })),
       unreadable
     };
+  }
+
+  /** Other tools' repo files rank below every `.mokun` source and wait for trust like them. */
+  private addForeignSources(
+    workspaceRoot: string,
+    sources: McpSourceConfig[],
+    issues: McpValidationIssue[],
+    unreadable: string[]
+  ): void {
+    readForeignMcpConfigs(workspaceRoot).forEach((file, index) => {
+      for (const skipped of file.skipped) {
+        issues.push({
+          severity: "warning",
+          filePath: file.filePath,
+          serverName: skipped.serverName,
+          message: skipped.message
+        });
+      }
+      if (file.error !== undefined) {
+        issues.push({ severity: "error", filePath: file.filePath, message: file.error });
+        unreadable.push(file.filePath);
+        return;
+      }
+      const result = validateMcpConfigValue(
+        { schemaVersion: "1.0.0", servers: file.servers },
+        {
+          kind: "fragment",
+          filePath: file.filePath,
+          priority: 2,
+          order: index - FOREIGN_MCP_CONFIG_FILES.length
+        }
+      );
+      issues.push(...result.issues);
+      if (result.source) sources.push(result.source);
+    });
   }
 
   private applyTrustGate(result: McpBuildResult): McpBuildResult {

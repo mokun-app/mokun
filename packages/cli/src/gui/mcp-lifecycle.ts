@@ -21,7 +21,7 @@ import {
 import { attachToolImage } from "./attachment-wiring.js";
 import { grantedFolderRoots } from "./granted-folders.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { watchMcpConfig } from "./mcp-config-watch.js";
+import { projectMcpConfigPaths, watchMcpConfig } from "./mcp-config-watch.js";
 import { McpStack, mcpProjectRoot, type McpStackHost, type McpSurface } from "./mcp-stack.js";
 import { ReleaseGrace } from "./mcp-stack-grace.js";
 import { collectMcpDisabledToolsByServer } from "./mcp-runtime.js";
@@ -95,10 +95,7 @@ export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {
       void stack.prime();
       this.configWatches.set(
         root,
-        watchMcpConfig(
-          [path.join(root, ".mokun", "mcp.json"), path.join(root, ".mokun", "mcp.d")],
-          () => void this.applyExternalEdit(root)
-        )
+        watchMcpConfig(projectMcpConfigPaths(root), () => void this.applyExternalEdit(root))
       );
     }
     return stack;

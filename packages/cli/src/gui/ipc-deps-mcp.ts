@@ -8,7 +8,7 @@ import {
 } from "@mokun/runtime";
 import { buildMcpAppHost } from "./mcp-app-host-wiring.js";
 import { isMcpOAuthIdentityReferenced, type McpOAuthIdentity } from "./mcp-oauth-references.js";
-import type { McpServerConfigLocal } from "./mcp-server-manager.js";
+import type { McpServerConfigLocal, McpServerListEntry } from "./mcp-server-manager.js";
 import { managedChatProjectRoot } from "./chat-project-index.js";
 import type { McpStack } from "./mcp-stack.js";
 import {
@@ -67,15 +67,15 @@ async function reloadAffected(
   await ctx.mcpStacks.reload(scope === "global" ? undefined : target);
 }
 
-function scopeOfServer(
+function findListedServer(
   ctx: GuiRuntimeContext,
   target: string,
   name: string
-): "global" | "project" | undefined {
+): McpServerListEntry | undefined {
   return ctx.mcpServerManager
     .forWorkspace(target)
     .listServers()
-    .find((server) => server.name === name)?.scope;
+    .find((server) => server.name === name);
 }
 
 /**
@@ -191,10 +191,12 @@ async function toggleMcpServer(
   workspaceRoot?: string
 ): Promise<void> {
   const target = mcpTargetWorkspace(ctx, workspaceRoot);
-  const owner = scopeOfServer(ctx, target, name);
-  const level = scope ?? (workspaceRoot ? "project" : undefined);
+  const entry = findListedServer(ctx, target, name);
+  // A server another tool's repo file declares is not the project's to write.
+  const owner = entry?.readOnly ? undefined : entry?.scope;
+  const level = scope ?? (workspaceRoot || entry?.readOnly ? "project" : undefined);
   if (level === "project" && owner !== "project") {
-    if (!enabled && !owner) throw new Error(`MCP server not found: ${name}`);
+    if (!enabled && !entry) throw new Error(`MCP server not found: ${name}`);
     setProjectDisabled(ctx, target, "disabledMcpServers", name, !enabled);
     await reloadAffected(ctx, target, "project");
     return;

@@ -458,6 +458,42 @@ describe("mcpIpcDeps project targeting", () => {
       expect(projectDisabled(ctx, projectB).mcpServers).toEqual([]);
     });
 
+    describe("a server another tool's repo file declares", () => {
+      const fileBody = JSON.stringify({
+        mcpServers: { "ledger-tool": { command: "node", args: ["ledger.js"] } }
+      });
+      const writeFile = (projectRoot: string): string => {
+        const file = path.join(projectRoot, ".mcp.json");
+        fs.writeFileSync(file, fileBody);
+        return file;
+      };
+
+      it("switches off through the project's list and leaves the file byte-identical", async () => {
+        const { ctx, deps, projectA } = setup();
+        const file = writeFile(projectA);
+        const row = (await deps.listMcpServers({ workspaceRoot: projectA })).servers.find(
+          (server: { name: string }) => server.name === "ledger-tool"
+        );
+        expect(row).toMatchObject({ scope: "project", readOnly: true, sourcePath: ".mcp.json" });
+
+        await deps.toggleMcpServer("ledger-tool", false, "project", projectA);
+
+        expect(projectDisabled(ctx, projectA).mcpServers).toEqual(["ledger-tool"]);
+        expect(fs.readFileSync(file, "utf8")).toBe(fileBody);
+        expect(fs.existsSync(path.join(projectA, ".mokun", "mcp.json"))).toBe(false);
+      });
+
+      it("refuses edit and remove with the file named", async () => {
+        const { deps, projectA } = setup();
+        const file = writeFile(projectA);
+        await expect(
+          deps.updateMcpServer("ledger-tool", '{"command":"node"}', "project", projectA)
+        ).rejects.toThrow(".mcp.json");
+        await expect(deps.removeMcpServer("ledger-tool", projectA)).rejects.toThrow(".mcp.json");
+        expect(fs.readFileSync(file, "utf8")).toBe(fileBody);
+      });
+    });
+
     it("refuses to switch off a server nobody knows", async () => {
       const { deps, projectA } = setup();
       await expect(deps.toggleMcpServer("ghost", false, "project", projectA)).rejects.toThrow(
