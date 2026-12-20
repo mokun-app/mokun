@@ -59,6 +59,7 @@ final class ServicesFlightTests: XCTestCase {
         XCTAssertEqual(PanelCacheDomain.affected(byWrite: "deleteSkill"), [.skills])
         XCTAssertEqual(PanelCacheDomain.affected(byWrite: "updateMemory"), [.memories])
         XCTAssertEqual(PanelCacheDomain.affected(byWrite: "toggleMcpServer"), [.mcp])
+        XCTAssertEqual(PanelCacheDomain.affected(byWrite: "setSkillEnabled"), [.skills])
         XCTAssertTrue(PanelCacheDomain.affected(byWrite: "listSkills").isEmpty)
     }
 }

@@ -173,6 +173,11 @@ struct McpServerInfo: Codable, Identifiable {
     var signInReason: String? = nil
     /// Why an enabled server is not connected (runtime health record); runtime output, shown verbatim.
     var connectError: String? = nil
+    /// Inside a project: false iff this project switched the server off. Absent at app scope (on).
+    var projectEnabled: Bool? = nil
+    /// A project server read from another tool's file (`sourcePath`, relative to the project): switchable, not editable.
+    var readOnly: Bool? = nil
+    var sourcePath: String? = nil
 
     /// Enabled, but the live bridge lists nothing and no sign-in is pending — the one state a reconnect can fix.
     var needsReconnect: Bool { enabled && connected == false && needsSignIn != true }
@@ -197,7 +202,7 @@ struct McpServerInfo: Codable, Identifiable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case name, transport, enabled, command, args, url, env, headers, timeoutMs, scope, bundled, surfaces, tools, disabledTools, connected, startInProject, needsSignIn, signInReason, connectError
+        case name, transport, enabled, command, args, url, env, headers, timeoutMs, scope, bundled, surfaces, tools, disabledTools, connected, startInProject, needsSignIn, signInReason, connectError, projectEnabled, readOnly, sourcePath
     }
 
     /// Decode `listMcpServers` through JSONSerialization so nested `tools`

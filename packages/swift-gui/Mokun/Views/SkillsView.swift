@@ -89,23 +89,25 @@ struct SkillsView: View {
             } else if apiService.currentState != nil {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-                        HStack(alignment: .center, spacing: 10) {
-                            MokunSegmentedControl(
-                                segments: SkillsPanel.allCases.map { panel in
-                                    .init(value: panel, systemImage: panel.icon, title: .verbatim(panel.label), help: .verbatim(panel.help))
-                                },
-                                selection: vm.skillsPanel,
-                                onSelect: { vm.skillsPanel = $0 }
-                            )
-                            Spacer(minLength: 0)
-                            MokunToolbarButton(systemImage: "arrow.clockwise", help: "Refresh skills") {
-                                vm.loadSkills(apiService: apiService, appState: appState, force: true)
+                        if apiService.projectScopeIsApp {
+                            HStack(alignment: .center, spacing: 10) {
+                                MokunSegmentedControl(
+                                    segments: SkillsPanel.allCases.map { panel in
+                                        .init(value: panel, systemImage: panel.icon, title: .verbatim(panel.label), help: .verbatim(panel.help))
+                                    },
+                                    selection: vm.skillsPanel,
+                                    onSelect: { vm.skillsPanel = $0 }
+                                )
+                                Spacer(minLength: 0)
+                                MokunToolbarButton(systemImage: "arrow.clockwise", help: "Refresh skills") {
+                                    vm.loadSkills(apiService: apiService, appState: appState, force: true)
+                                }
                             }
                         }
 
-                        if vm.skillsPanel == .plugins {
+                        if apiService.projectScopeIsApp && vm.skillsPanel == .plugins {
                             ClaudePluginsPanel()
-                        } else if vm.skillsPanel == .browse {
+                        } else if apiService.projectScopeIsApp && vm.skillsPanel == .browse {
                             SkillRegistryBrowseView(installScope: $vm.installScope) { installedSkillId in
                                 vm.skillsPanel = .installed
                                 vm.loadSkills(apiService: apiService, appState: appState, force: true)
@@ -117,6 +119,9 @@ struct SkillsView: View {
                         } else {
                             skillInstallPanel
 
+                            if !apiService.projectScopeIsApp {
+                                Text("In this project").mokunSectionTitle()
+                            }
                             SettingsSearchField(prompt: String(localized: "Search skills"), text: $vm.searchText)
 
                         if vm.isLoading {
@@ -132,7 +137,13 @@ struct SkillsView: View {
                         } else {
                             LazyVStack(spacing: 10) {
                                 ForEach(vm.filteredSkills) { skill in
-                                    SkillRow(skill: skill, onSelect: { vm.selectedSkill = skill })
+                                    SkillRow(
+                                        skill: skill,
+                                        onSelect: { vm.selectedSkill = skill },
+                                        onToggle: apiService.projectScopeIsApp ? nil : { enabled in
+                                            vm.setEnabled(skill.id, enabled: enabled, apiService: apiService, appState: appState)
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -214,15 +225,6 @@ struct SkillsView: View {
 
                 Spacer(minLength: 8)
 
-                if !apiService.projectScopeIsApp {
-                    SettingsMenuButton(
-                        label: String(localized: "Install for"),
-                        selection: $vm.installScope,
-                        options: SkillInstallScope.allCases.map { SettingsSegmentOption(value: $0, label: $0.label) }
-                    )
-                    .help(vm.installScope.hint)
-                }
-
                 Button {
                     showingImporter = true
                 } label: {
@@ -269,6 +271,8 @@ struct SkillsView: View {
 private struct SkillRow: View {
     let skill: SkillState
     let onSelect: () -> Void
+    /// Set inside a project: the row shows its origin and this project's switch.
+    var onToggle: ((Bool) -> Void)?
 
     @State private var isHovered = false
 
@@ -281,6 +285,9 @@ private struct SkillRow: View {
                     Text(skill.name)
                         .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
                         .foregroundStyle(MokunTheme.ink)
+                    if onToggle != nil {
+                        McpScopeBadge(title: skill.origin.label, tint: MokunTheme.inkSecondary)
+                    }
                 }
                 Text(skill.description.isEmpty ? String(localized: "No description provided yet.") : skill.description)
                     .font(MokunType.chrome(MokunType.body))
@@ -289,6 +296,14 @@ private struct SkillRow: View {
             }
 
             Spacer()
+
+            if let onToggle {
+                Toggle("", isOn: Binding(get: { skill.projectSwitchOn }, set: onToggle))
+                    .labelsHidden()
+                    .toggleStyle(.mokunSwitch)
+                    .controlSize(.small)
+                    .accessibilityLabel("Enable \(skill.name)")
+            }
 
             MokunSymbolImage(name: "chevron.right", pointSize: MokunIconSize.tiny, weight: .semibold)
                 .foregroundStyle(MokunTheme.inkMuted)

@@ -263,18 +263,24 @@ final class ProjectHomeSnapshotTests: XCTestCase {
         api.cachedMemoryWorkspaceRoot = root
         api.cachedMemorySearch = ""
         let servers = ["browser", "calendar", "files", "notes", "weather", "tasks", "mail"].enumerated().map { index, name in
-            McpServerInfo(
+            var server = McpServerInfo(
                 name: name, transport: "stdio", enabled: index % 3 != 0, command: "npx", args: [name], url: nil,
-                env: nil, headers: nil, timeoutMs: nil, scope: index < 2 ? "global" : "project", bundled: nil, surfaces: nil
+                env: nil, headers: nil, timeoutMs: nil, scope: index < 3 ? "global" : "project", bundled: nil, surfaces: nil
             )
+            // One app server this project switched off for itself, beside one the app switched off.
+            server.projectEnabled = index != 1
+            return server
         }
         api.cachedMcpServersByRoot[root] = servers
         api.cachedSkills = ["Plan a planting calendar", "Summarize a seed catalog", "Draft a watering schedule", "Convert units",
                             "Write a shopping list", "Check frost dates", "Compost calculator"].enumerated().map { index, name in
-            SkillState(
+            var skill = SkillState(
                 id: "skill-\(index)", name: name, description: "Invented skill that \(name.lowercased()) for this render.",
-                slashCommand: nil, source: "project", mode: nil, priority: nil
+                slashCommand: nil, source: index < 3 ? "global" : "project", mode: nil, priority: nil
             )
+            skill.scope = index < 3 ? "global" : "project"
+            skill.projectEnabled = index != 2
+            return skill
         }
         api.cachedSkillsRoot = root == SidebarScenario.sharedRoot ? nil : root
     }

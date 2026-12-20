@@ -337,8 +337,19 @@ extension MokunAPIService {
         return try await performAction(method: "addMcpServerGlobal", params: params)
     }
 
-    func toggleMcpServer(name: String, enabled: Bool) async throws -> Bool {
-        return try await performAction(method: "toggleMcpServer", params: projectParams(["name": name, "enabled": enabled]))
+    /// `scope` says whose switch it is: "project" for this project's own, "global" for the app's.
+    func toggleMcpServer(name: String, enabled: Bool, scope: String) async throws -> Bool {
+        return try await performAction(
+            method: "toggleMcpServer", params: projectParams(["name": name, "enabled": enabled, "scope": scope])
+        )
+    }
+
+    /// A skill's switch for the open project only; the runtime bumps `skillsVersion`.
+    func setSkillEnabled(id: String, enabled: Bool) async throws -> Bool {
+        return try await performAction(
+            method: "setSkillEnabled",
+            params: projectParams(["id": id, "enabled": enabled, "scope": "project"])
+        )
     }
 
     func setTaskMcpServers(_ servers: [String]) async throws -> ToolDiagnostics? {

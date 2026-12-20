@@ -11,6 +11,10 @@ struct SkillState: Codable, Identifiable {
     let source: String?
     let mode: String?
     let priority: String?
+    /// "global" (the app's) or "project"; nil from a runtime that does not say.
+    var scope: String? = nil
+    /// Inside a project: false iff this project switched the skill off. Absent at app scope (on).
+    var projectEnabled: Bool? = nil
 }
 
 struct InstalledSkillSummary: Codable, Hashable {

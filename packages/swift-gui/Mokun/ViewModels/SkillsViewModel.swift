@@ -86,6 +86,23 @@ final class SkillsViewModel {
         }
     }
 
+    /// Turns a skill on or off for the open project only.
+    func setEnabled(_ id: String, enabled: Bool, apiService: MokunAPIService, appState: MokunAppState) {
+        if let index = skills.firstIndex(where: { $0.id == id }) { skills[index].projectEnabled = enabled }
+        mutations.enqueue { [weak self] in
+            do {
+                _ = try await apiService.setSkillEnabled(id: id, enabled: enabled)
+            } catch {
+                guard !Task.isCancelled else { return }
+                appState.showToast(
+                    String(localized: "Could not update skill — \(error.localizedDescription)"),
+                    isError: true
+                )
+            }
+            self?.loadSkills(apiService: apiService, appState: appState, force: true)
+        }
+    }
+
     func installSkillPackage(
         from url: URL,
         apiService: MokunAPIService,

@@ -24,14 +24,22 @@ struct McpServerRow: View {
     let onDelete: (() -> Void)?
     var isReconnecting = false
     var onReconnect: (() -> Void)?
+    /// A project's list: the switch is this project's, and the row names where it comes from.
+    var inProject = false
     @State private var confirmDelete = false
 
-    private var needsReconnect: Bool { server.needsReconnect }
+    private var isActive: Bool { server.isActive(inProject: inProject) }
+    private var needsReconnect: Bool { server.needsReconnect && isActive }
 
     /// Running → success, enabled but unreachable → warning, off → muted.
     private var statusColor: Color {
         if needsReconnect || server.signInStatus != nil { return MokunTheme.warning }
-        return server.enabled ? MokunTheme.success : MokunTheme.inkMuted.opacity(0.3)
+        return isActive ? MokunTheme.success : MokunTheme.inkMuted.opacity(0.3)
+    }
+
+    private var statusLine: String {
+        if inProject && server.isOffInApp { return String(localized: "Off in the app") }
+        return server.signInStatus ?? server.connectFailure ?? server.transport.uppercased()
     }
 
     var body: some View {
@@ -40,13 +48,16 @@ struct McpServerRow: View {
                 .fill(statusColor)
                 .frame(width: 8, height: 8)
                 .frame(width: 22)
-                .help(needsReconnect ? String(localized: "Enabled, not connected") : (server.enabled ? String(localized: "Enabled") : String(localized: "Disabled")))
+                .help(needsReconnect ? String(localized: "Enabled, not connected") : (isActive ? String(localized: "Enabled") : String(localized: "Disabled")))
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(server.name)
                         .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
                         .foregroundStyle(MokunTheme.ink)
+                    if inProject {
+                        McpScopeBadge(title: server.origin.label, tint: MokunTheme.inkSecondary)
+                    }
                     if server.isBundled {
                         McpScopeBadge(
                             title: server.isCodeOnlyBundled
@@ -69,7 +80,7 @@ struct McpServerRow: View {
                         .lineLimit(1)
                 }
 
-                Text(server.signInStatus ?? server.connectFailure ?? server.transport.uppercased())
+                Text(statusLine)
                     .font(MokunType.chrome(MokunType.caption, weight: .semibold))
                     .foregroundStyle(MokunTheme.inkMuted)
                     .lineLimit(1)
@@ -79,9 +90,10 @@ struct McpServerRow: View {
             Spacer()
 
             Toggle("", isOn: Binding(
-                get: { server.enabled },
+                get: { inProject ? server.projectSwitchOn : server.enabled },
                 set: { onToggle($0) }
             ))
+            .disabled(inProject && server.isOffInApp)
             .labelsHidden()
             .toggleStyle(.mokunSwitch)
             .controlSize(.small)

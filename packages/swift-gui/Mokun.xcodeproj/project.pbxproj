@@ -632,6 +632,7 @@
 		MCPCATALOG01 /* McpConnectorCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPCATALOG02 /* McpConnectorCatalogView.swift */; };
 		MCPEDITPNL001 /* McpServerEditorPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPEDITPNL002 /* McpServerEditorPanel.swift */; };
 		MCPROW000001 /* MCPServerRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPROW000002 /* MCPServerRow.swift */; };
+		PSRCARD01B /* MCPProjectServerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = PSRCARD01F /* MCPProjectServerCard.swift */; };
 		MCPTRUSTD01 /* McpProjectTrustDialogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPTRUSTD02 /* McpProjectTrustDialogView.swift */; };
 		MDBLOCKS0001 /* MarkdownBlocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = MDBLOCKS0002 /* MarkdownBlocks.swift */; };
 		MDCODEBLK001 /* MarkdownCodeBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = MDCODEBLK002 /* MarkdownCodeBlock.swift */; };
@@ -885,6 +886,7 @@
 		SPLSTSESS001 /* Models/MokunModels+SessionSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTSESS002 /* Models/MokunModels+SessionSummary.swift */; };
 		854497BA8C2C74006FF67332 /* Models/MokunModels+SessionMove.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */; };
 		SPLSTSKIL001 /* Models/MokunModels+SkillRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTSKIL002 /* Models/MokunModels+SkillRegistry.swift */; };
+		PSROWS001B /* ProjectScopeRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = PSROWS001F /* ProjectScopeRows.swift */; };
 		SRCLOSSYB /* Models/LossyDecoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCLOSSYF /* Models/LossyDecoding.swift */; };
 		SRCCTXBRKB /* Models/ContextBreakdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCCTXBRKF /* Models/ContextBreakdown.swift */; };
 		SRCCTXPRSB /* Models/ContextBreakdownPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */; };
@@ -1002,6 +1004,7 @@
 		TESTSURFACE01 /* SurfaceModeCapabilitiesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTSURFACE11 /* SurfaceModeCapabilitiesTests.swift */; };
 		TESTSVCDECB /* ServicesDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTSVCDECF /* ServicesDecodingTests.swift */; };
 		TESTSVCFLTB /* ServicesFlightTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTSVCFLTF /* ServicesFlightTests.swift */; };
+		PSRTEST01B /* ProjectScopeRowsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = PSRTEST01F /* ProjectScopeRowsTests.swift */; };
 		TESTSVCLIVB /* ServicesLivenessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTSVCLIVF /* ServicesLivenessTests.swift */; };
 		TESTSVCSTOB /* ServicesStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTSVCSTOF /* ServicesStorageTests.swift */; };
 		TESTSVCSWGB /* ServicesSwitchGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTSVCSWGF /* ServicesSwitchGateTests.swift */; };
@@ -1821,6 +1824,7 @@
 		MCPCATALOG02 /* McpConnectorCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpConnectorCatalogView.swift; sourceTree = "<group>"; };
 		MCPEDITPNL002 /* McpServerEditorPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpServerEditorPanel.swift; sourceTree = "<group>"; };
 		MCPROW000002 /* MCPServerRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServerRow.swift; sourceTree = "<group>"; };
+		PSRCARD01F /* MCPProjectServerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPProjectServerCard.swift; sourceTree = "<group>"; };
 		MCPTRUSTD02 /* McpProjectTrustDialogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpProjectTrustDialogView.swift; sourceTree = "<group>"; };
 		MDBLOCKS0002 /* MarkdownBlocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownBlocks.swift; sourceTree = "<group>"; };
 		MDCODEBLK002 /* MarkdownCodeBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownCodeBlock.swift; sourceTree = "<group>"; };
@@ -2079,6 +2083,7 @@
 		SPLSTSESS002 /* Models/MokunModels+SessionSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+SessionSummary.swift"; sourceTree = "<group>"; };
 		18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+SessionMove.swift"; sourceTree = "<group>"; };
 		SPLSTSKIL002 /* Models/MokunModels+SkillRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+SkillRegistry.swift"; sourceTree = "<group>"; };
+		PSROWS001F /* ProjectScopeRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/ProjectScopeRows.swift"; sourceTree = "<group>"; };
 		SRCLOSSYF /* Models/LossyDecoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/LossyDecoding.swift; sourceTree = "<group>"; };
 		SRCCTXBRKF /* Models/ContextBreakdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ContextBreakdown.swift; sourceTree = "<group>"; };
 		SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ContextBreakdownPresentation.swift; sourceTree = "<group>"; };
@@ -2192,6 +2197,7 @@
 		TESTSURFACE11 /* SurfaceModeCapabilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfaceModeCapabilitiesTests.swift; sourceTree = "<group>"; };
 		TESTSVCDECF /* ServicesDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesDecodingTests.swift; sourceTree = "<group>"; };
 		TESTSVCFLTF /* ServicesFlightTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesFlightTests.swift; sourceTree = "<group>"; };
+		PSRTEST01F /* ProjectScopeRowsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectScopeRowsTests.swift; sourceTree = "<group>"; };
 		TESTSVCLIVF /* ServicesLivenessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesLivenessTests.swift; sourceTree = "<group>"; };
 		TESTSVCSTOF /* ServicesStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesStorageTests.swift; sourceTree = "<group>"; };
 		TESTSVCSWGF /* ServicesSwitchGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesSwitchGateTests.swift; sourceTree = "<group>"; };
@@ -2464,6 +2470,7 @@
 				ABC1234567895 /* Models/MokunModels.swift */,
 				CMSETTINGS002 /* Models/MokunModels+Settings.swift */,
 				SPLSTSKIL002 /* Models/MokunModels+SkillRegistry.swift */,
+				PSROWS001F /* ProjectScopeRows.swift */,
 				SPLSTSESS002 /* Models/MokunModels+SessionSummary.swift */,
 				18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */,
 				SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */,
@@ -2752,6 +2759,7 @@
 				MCPBNDVW02 /* McpBundleInstallPanel.swift */,
 				MCPEDITPNL002 /* McpServerEditorPanel.swift */,
 				MCPROW000002 /* MCPServerRow.swift */,
+				PSRCARD01F /* MCPProjectServerCard.swift */,
 				MCPCATALOG02 /* McpConnectorCatalogView.swift */,
 				MCPTRUSTD02 /* McpProjectTrustDialogView.swift */,
 				ABC1234567909 /* MemoryView.swift */,
@@ -3516,6 +3524,7 @@
 				TESTSVCSWGF /* ServicesSwitchGateTests.swift */,
 				TESTSVCSTOF /* ServicesStorageTests.swift */,
 				TESTSVCFLTF /* ServicesFlightTests.swift */,
+				PSRTEST01F /* ProjectScopeRowsTests.swift */,
 				TESTSVCDECF /* ServicesDecodingTests.swift */,
 				TESTSVCTRNF /* ServicesTransportTests.swift */,
 				TESTPERF2F /* TranscriptPerformanceHarness.swift */,
@@ -4112,6 +4121,7 @@
 				ABC1234567894 /* Models/MokunModels.swift in Sources */,
 				CMSETTINGS001 /* Models/MokunModels+Settings.swift in Sources */,
 				SPLSTSKIL001 /* Models/MokunModels+SkillRegistry.swift in Sources */,
+				PSROWS001B /* ProjectScopeRows.swift in Sources */,
 				SPLSTSESS001 /* Models/MokunModels+SessionSummary.swift in Sources */,
 				854497BA8C2C74006FF67332 /* Models/MokunModels+SessionMove.swift in Sources */,
 				SPLSTHOOK001 /* Models/MokunModels+ProjectHooks.swift in Sources */,
@@ -4253,6 +4263,7 @@
 				MCPBNDVW01 /* McpBundleInstallPanel.swift in Sources */,
 				MCPEDITPNL001 /* McpServerEditorPanel.swift in Sources */,
 				MCPROW000001 /* MCPServerRow.swift in Sources */,
+				PSRCARD01B /* MCPProjectServerCard.swift in Sources */,
 				MCPCATALOG01 /* McpConnectorCatalogView.swift in Sources */,
 				MCPTRUSTD01 /* McpProjectTrustDialogView.swift in Sources */,
 				ABC1234567908 /* MemoryView.swift in Sources */,
@@ -4981,6 +4992,7 @@
 				TESTSVCSWGB /* ServicesSwitchGateTests.swift in Sources */,
 				TESTSVCSTOB /* ServicesStorageTests.swift in Sources */,
 				TESTSVCFLTB /* ServicesFlightTests.swift in Sources */,
+				PSRTEST01B /* ProjectScopeRowsTests.swift in Sources */,
 				TESTSVCDECB /* ServicesDecodingTests.swift in Sources */,
 				TESTSVCTRNB /* ServicesTransportTests.swift in Sources */,
 				TESTPERF2B /* TranscriptPerformanceHarness.swift in Sources */,

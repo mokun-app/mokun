@@ -37,6 +37,11 @@ final class MCPViewModel {
     var globalServers: [McpServerInfo] { servers.filter(\.isGlobal) }
     var projectServers: [McpServerInfo] { servers.filter { !$0.isGlobal } }
 
+    /// A project's one list: its own servers first, then the app's.
+    var projectScopeServers: [McpServerInfo] {
+        servers.filter { $0.origin == .project } + servers.filter { $0.origin == .app }
+    }
+
     var remoteConnectors: [McpConnectorCatalogEntry] { catalog }
 
     func isConnectorInstalled(_ entry: McpConnectorCatalogEntry) -> Bool {
@@ -164,10 +169,13 @@ final class MCPViewModel {
     }
 
     func toggle(_ name: String, enabled: Bool, apiService: MokunAPIService, appState: MokunAppState) {
-        if let index = servers.firstIndex(where: { $0.name == name }) { servers[index].enabled = enabled }
+        let inProject = !apiService.projectScopeIsApp
+        if let index = servers.firstIndex(where: { $0.name == name }) {
+            if inProject { servers[index] = servers[index].settingProjectSwitch(enabled) } else { servers[index].enabled = enabled }
+        }
         mutations.enqueue { [weak self] in
             do {
-                _ = try await apiService.toggleMcpServer(name: name, enabled: enabled)
+                _ = try await apiService.toggleMcpServer(name: name, enabled: enabled, scope: inProject ? "project" : "global")
                 apiService.invalidateMcpServersCache()
                 self?.mutationRevision += 1
             } catch {

@@ -74,7 +74,7 @@ struct MCPView: View {
     private var summaryHeader: some View {
         MokunPaneHeader(inset: .page) {
             McpCountChip(
-                text: String(localized: "\(vm.servers.filter(\.enabled).count) enabled", comment: "Count of enabled MCP servers"),
+                text: String(localized: "\(vm.servers.filter { $0.isActive(inProject: !apiService.projectScopeIsApp) }.count) enabled", comment: "Count of enabled MCP servers"),
                 systemImage: "checkmark.circle.fill",
                 tint: MokunTheme.success
             )
@@ -98,7 +98,7 @@ struct MCPView: View {
                 McpBundleInstallPanel(
                     model: bundle,
                     saveGlobal: $vm.addGlobal,
-                    showsScopeToggle: !apiService.projectScopeIsApp,
+                    showsScopeToggle: false,
                     onInstall: { vm.installBundle(apiService: apiService, appState: appState) },
                     onDismiss: { vm.dismissAddPanel() }
                 )
@@ -135,7 +135,7 @@ struct MCPView: View {
                 error: $vm.addError,
                 isAdding: $vm.isAdding,
                 saveGlobal: $vm.addGlobal,
-                showsScopeToggle: !apiService.projectScopeIsApp,
+                showsScopeToggle: false,
                 onTestConnection: { vm.testConnection(apiService: apiService) },
                 isTestingConnection: vm.isProbing,
                 probeSummary: vm.probeSummary,
@@ -189,22 +189,17 @@ struct MCPView: View {
             .padding(.vertical, 10)
     }
 
-    /// The ready-made connectors first, then the user's own, one card per scope.
+    /// The user's own connectors first, one card per scope, then the ready-made ones.
     @ViewBuilder
     private var serverContent: some View {
         if vm.isLoading && vm.servers.isEmpty {
             MokunListSkeleton(rows: 4, rowHeight: 56)
                 .padding(.horizontal, ShellModalMetrics.contentInset)
                 .padding(.top, 12)
+        } else if !apiService.projectScopeIsApp {
+            projectServerContent
         } else {
             ScrollView {
-                McpConnectorCatalogView(
-                    connectors: vm.remoteConnectors,
-                    connectingId: vm.connectingId,
-                    servers: vm.servers
-                ) { connector in
-                    vm.connectConnector(connector, apiService: apiService, appState: appState)
-                }
                 if vm.servers.isEmpty {
                     MokunEmptyState(
                         systemImage: MokunSymbol.mcp,
@@ -236,9 +231,37 @@ struct MCPView: View {
                     .padding(.horizontal, ShellModalMetrics.contentInset)
                     .padding(.vertical, 14)
                 }
+                McpConnectorCatalogView(
+                    connectors: vm.remoteConnectors,
+                    connectingId: vm.connectingId,
+                    servers: vm.servers
+                ) { connector in
+                    vm.connectConnector(connector, apiService: apiService, appState: appState)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+
+    /// A project's list: everything that runs here, each row with its origin and this project's switch.
+    private var projectServerContent: some View {
+        ScrollView {
+            if vm.servers.isEmpty {
+                MokunEmptyState(
+                    systemImage: MokunSymbol.mcp,
+                    title: "No custom connectors yet",
+                    text: "Add a connector and Mokun can use it whenever a task needs it."
+                )
+                .frame(maxWidth: 420)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 28)
+            } else {
+                McpProjectServerCard(servers: vm.projectScopeServers) { serverRow(for: $0) }
+                    .padding(.horizontal, ShellModalMetrics.contentInset)
+                    .padding(.vertical, 14)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
 
@@ -282,15 +305,18 @@ struct MCPView: View {
 
     @ViewBuilder
     private func serverRow(for server: McpServerInfo) -> some View {
-        McpServerRow(
+        // A project manages only its own servers; the app's are edited on the Connectors page.
+        let ownedHere = apiService.projectScopeIsApp || (server.origin == .project && !server.isReadOnly)
+        return McpServerRow(
             server: server,
             onToggle: { enabled in
                 vm.toggle(server.name, enabled: enabled, apiService: apiService, appState: appState)
             },
-            onEdit: { vm.beginEditing(server, apiService: apiService, appState: appState) },
-            onDelete: server.isBundled ? nil : { vm.remove(server.name, apiService: apiService, appState: appState) },
+            onEdit: ownedHere ? { vm.beginEditing(server, apiService: apiService, appState: appState) } : nil,
+            onDelete: server.isBundled || !ownedHere ? nil : { vm.remove(server.name, apiService: apiService, appState: appState) },
             isReconnecting: vm.reconnectingName == server.name,
-            onReconnect: { vm.reconnect(server.name, apiService: apiService, appState: appState) }
+            onReconnect: { vm.reconnect(server.name, apiService: apiService, appState: appState) },
+            inProject: !apiService.projectScopeIsApp
         )
     }
 }
