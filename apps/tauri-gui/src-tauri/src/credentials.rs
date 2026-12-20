@@ -2,13 +2,15 @@
 //!
 //! Credentials are supplied to the runtime as settings payloads and are never
 //! persisted to plaintext disk, renderer storage, or logs. When the OS store
-//! is unavailable (for example a locked Linux Secret Service), a `set` falls
-//! back to an explicit in-memory entry for the process lifetime and
-//! `is_persistent` turns false while any such entry exists or the store does
-//! not answer — it never silently writes plaintext.
+//! is unavailable (for example Linux without a Secret Service), a `set` seals
+//! the value into `credentials-local.json` if the user agreed to local sealing
+//! (`credentials_local.rs`), else holds it in memory for the process lifetime:
+//! `is_persistent` turns false while any such entry exists or nothing stores.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
+
+use crate::credentials_local::LocalSeal;
 
 /// Keychain service name shared by every Mokun credential.
 pub const SERVICE: &str = "app.mokun.desktop";
@@ -69,6 +71,8 @@ impl OsSecretStore for Keyring {
 
 pub struct CredentialStore {
     os: Option<Box<dyn OsSecretStore>>,
+    /// Sealed fallback for an unavailable OS store; used only with the user's consent.
+    local: Option<LocalSeal>,
     /// Memory-only backend, plus values saved while the OS store was unavailable.
     memory: Mutex<HashMap<String, String>>,
 }
@@ -89,7 +93,11 @@ impl CredentialStore {
         if forced_memory {
             Self::memory_only()
         } else {
-            Self::with_os_store(Box::new(Keyring))
+            let store = Self::with_os_store(Box::new(Keyring));
+            match crate::companion::current_config_dir() {
+                Ok(dir) => store.with_local_seal(LocalSeal::new(dir)),
+                Err(_) => store,
+            }
         }
     }
 
@@ -98,6 +106,7 @@ impl CredentialStore {
     pub fn memory_only() -> Self {
         Self {
             os: None,
+            local: None,
             memory: Mutex::new(HashMap::new()),
         }
     }
@@ -105,8 +114,19 @@ impl CredentialStore {
     pub fn with_os_store(os: Box<dyn OsSecretStore>) -> Self {
         Self {
             os: Some(os),
+            local: None,
             memory: Mutex::new(HashMap::new()),
         }
+    }
+
+    pub fn with_local_seal(mut self, local: LocalSeal) -> Self {
+        self.local = Some(local);
+        self
+    }
+
+    /// The sealed fallback, when the user agreed to it.
+    fn consented_seal(&self) -> Option<&LocalSeal> {
+        self.local.as_ref().filter(|seal| seal.allowed())
     }
 
     pub fn backend(&self) -> CredentialBackend {
@@ -129,7 +149,7 @@ impl CredentialStore {
         let Some(os) = &self.os else {
             return false;
         };
-        self.memory().is_empty() && os.get(PROBE_KEY).is_ok()
+        self.memory().is_empty() && (os.get(PROBE_KEY).is_ok() || self.consented_seal().is_some())
     }
 
     /// Read a credential value. `Ok(None)` means absent (never set or cleared);
@@ -139,9 +159,33 @@ impl CredentialStore {
             return Ok(Some(value.clone()));
         }
         match &self.os {
-            Some(os) => os.get(key),
+            Some(os) => match os.get(key) {
+                Err(CredentialError::Unavailable) => self.sealed_get(key),
+                other => other,
+            },
             None => Ok(None),
         }
+    }
+
+    fn sealed_get(&self, key: &str) -> Result<Option<String>, CredentialError> {
+        match self.consented_seal() {
+            Some(seal) => Ok(seal.load()?.remove(key)),
+            None => Err(CredentialError::Unavailable),
+        }
+    }
+
+    /// Seal `value` (or drop `key` when `None`); `false` when there is no consent to do so.
+    fn sealed_put(&self, key: &str, value: Option<&str>) -> Result<bool, CredentialError> {
+        let Some(seal) = self.consented_seal() else {
+            return Ok(false);
+        };
+        let mut values = seal.load()?;
+        match value {
+            Some(value) => values.insert(key.to_owned(), value.to_owned()),
+            None => values.remove(key),
+        };
+        seal.store(&values)?;
+        Ok(true)
     }
 
     pub fn set(&self, key: &str, value: &str) -> Result<(), CredentialError> {
@@ -155,7 +199,10 @@ impl CredentialStore {
                 Ok(())
             }
             Err(CredentialError::Unavailable) => {
-                self.memory().insert(key.to_owned(), value.to_owned());
+                // A sealed file that cannot be written leaves the value in memory.
+                if !matches!(self.sealed_put(key, Some(value)), Ok(true)) {
+                    self.memory().insert(key.to_owned(), value.to_owned());
+                }
                 Ok(())
             }
             Err(error) => Err(error),
@@ -169,7 +216,11 @@ impl CredentialStore {
             return Ok(());
         };
         match os.clear(key) {
-            Err(CredentialError::Unavailable) if held_in_memory => Ok(()),
+            Err(CredentialError::Unavailable) => match self.sealed_put(key, None) {
+                Ok(true) => Ok(()),
+                _ if held_in_memory => Ok(()),
+                _ => Err(CredentialError::Unavailable),
+            },
             other => other,
         }
     }

@@ -1030,6 +1030,72 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/aead@0.5.2",
+      "name": "aead",
+      "version": "0.5.2",
+      "scope": "required",
+      "purl": "pkg:cargo/aead@0.5.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/traits"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/aes@0.8.4",
+      "name": "aes",
+      "version": "0.8.4",
+      "scope": "required",
+      "purl": "pkg:cargo/aes@0.8.4",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/block-ciphers"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/aes@0.9.3",
       "name": "aes",
       "version": "0.9.3",
@@ -1044,6 +1110,39 @@
         {
           "type": "website",
           "url": "https://github.com/RustCrypto/block-ciphers"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/aes-gcm@0.10.3",
+      "name": "aes-gcm",
+      "version": "0.10.3",
+      "scope": "required",
+      "purl": "pkg:cargo/aes-gcm@0.10.3",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/AEADs"
         }
       ],
       "properties": [
@@ -2884,6 +2983,39 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/cipher@0.4.4",
+      "name": "cipher",
+      "version": "0.4.4",
+      "scope": "required",
+      "purl": "pkg:cargo/cipher@0.4.4",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/traits"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/cipher@0.5.2",
       "name": "cipher",
       "version": "0.5.2",
@@ -3383,6 +3515,39 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/cpufeatures@0.2.17",
+      "name": "cpufeatures",
+      "version": "0.2.17",
+      "scope": "required",
+      "purl": "pkg:cargo/cpufeatures@0.2.17",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/utils"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/cpufeatures@0.3.1",
       "name": "cpufeatures",
       "version": "0.3.1",
@@ -3616,6 +3781,39 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/crypto-common@0.1.7",
+      "name": "crypto-common",
+      "version": "0.1.7",
+      "scope": "required",
+      "purl": "pkg:cargo/crypto-common@0.1.7",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/traits"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/crypto-common@0.2.2",
       "name": "crypto-common",
       "version": "0.2.2",
@@ -3733,6 +3931,39 @@
         {
           "type": "website",
           "url": "https://github.com/mmastrac/linktime"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/ctr@0.9.2",
+      "name": "ctr",
+      "version": "0.9.2",
+      "scope": "required",
+      "purl": "pkg:cargo/ctr@0.9.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/block-modes"
         }
       ],
       "properties": [
@@ -5999,6 +6230,41 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/generic-array@0.14.7",
+      "name": "generic-array",
+      "version": "0.14.7",
+      "scope": "required",
+      "purl": "pkg:cargo/generic-array@0.14.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/fizyk20/generic-array.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/getrandom@0.2.17",
       "name": "getrandom",
       "version": "0.2.17",
@@ -6079,6 +6345,39 @@
         {
           "type": "website",
           "url": "https://github.com/rust-random/getrandom"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/ghash@0.5.1",
+      "name": "ghash",
+      "version": "0.5.1",
+      "scope": "required",
+      "purl": "pkg:cargo/ghash@0.5.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/universal-hashes"
         }
       ],
       "properties": [
@@ -7822,6 +8121,39 @@
         {
           "type": "website",
           "url": "https://github.com/bojand/infer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/inout@0.1.4",
+      "name": "inout",
+      "version": "0.1.4",
+      "scope": "required",
+      "purl": "pkg:cargo/inout@0.1.4",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/utils"
         }
       ],
       "properties": [
@@ -10540,6 +10872,39 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/opaque-debug@0.3.1",
+      "name": "opaque-debug",
+      "version": "0.3.1",
+      "scope": "required",
+      "purl": "pkg:cargo/opaque-debug@0.3.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/utils"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/open@5.4.4",
       "name": "open",
       "version": "5.4.4",
@@ -11348,6 +11713,39 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/polyval@0.6.2",
+      "name": "polyval",
+      "version": "0.6.2",
+      "scope": "required",
+      "purl": "pkg:cargo/polyval@0.6.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/universal-hashes"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/potential_utf@0.1.6",
       "name": "potential_utf",
       "version": "0.1.6",
@@ -11865,6 +12263,39 @@
         {
           "type": "website",
           "url": "https://github.com/rust-random/rand_core"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/rand_core@0.6.4",
+      "name": "rand_core",
+      "version": "0.6.4",
+      "scope": "required",
+      "purl": "pkg:cargo/rand_core@0.6.4",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rust-random/rand"
         }
       ],
       "properties": [
@@ -16573,6 +17004,39 @@
         {
           "type": "website",
           "url": "https://github.com/unicode-rs/unicode-segmentation"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/universal-hash@0.5.1",
+      "name": "universal-hash",
+      "version": "0.5.1",
+      "scope": "required",
+      "purl": "pkg:cargo/universal-hash@0.5.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/RustCrypto/traits"
         }
       ],
       "properties": [

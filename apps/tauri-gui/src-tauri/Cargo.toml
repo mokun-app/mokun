@@ -50,6 +50,10 @@ if-addrs = "=0.16.0"
 # Admin-route pinning (companion_admin.rs): SHA-256 of the DER certificate.
 sha2 = "=0.11.3"
 base64 = "=0.23.1"
+# Local sealing of credentials without an OS store (credentials_local.rs): the same
+# HKDF-SHA256 + AES-256-GCM as the runtime's local-key backend.
+aes-gcm = "=0.10.3"
+hkdf = "=0.13.0"
 futures-util = "0.3"
 tokio = { version = "1", features = [
   "rt-multi-thread",

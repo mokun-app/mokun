@@ -111,3 +111,61 @@ fn set_falls_back_to_memory_when_the_os_store_is_unavailable() {
         Err(CredentialError::Unavailable)
     );
 }
+
+fn consented_seal(
+    answer: Option<bool>,
+) -> (std::path::PathBuf, crate::credentials_local::LocalSeal) {
+    let dir = std::env::temp_dir().join(format!("mokun-cred-seal-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).expect("dir");
+    if let Some(local_key) = answer {
+        std::fs::write(
+            dir.join("secret-store-local-key-consent.json"),
+            format!(r#"{{"localKey":{local_key}}}"#),
+        )
+        .expect("consent");
+    }
+    (dir.clone(), crate::credentials_local::LocalSeal::new(dir))
+}
+
+#[test]
+fn consent_seals_values_to_disk_when_the_os_store_is_unavailable() {
+    if std::env::var("MOKUN_SECRET_STORE").is_ok() {
+        return;
+    }
+    let (dir, seal) = consented_seal(Some(true));
+    let store = CredentialStore::with_os_store(Box::new(LockedStore)).with_local_seal(seal);
+    store.set("anthropicApiKey", "sk-synthetic").expect("set");
+    let raw = std::fs::read_to_string(dir.join("credentials-local.json")).expect("sealed file");
+    assert!(!raw.contains("sk-synthetic"));
+    assert!(store.is_persistent());
+    // A fresh process reads it back from the sealed file.
+    let fresh = CredentialStore::with_os_store(Box::new(LockedStore))
+        .with_local_seal(crate::credentials_local::LocalSeal::new(dir.clone()));
+    assert_eq!(
+        fresh.get("anthropicApiKey"),
+        Ok(Some("sk-synthetic".to_owned()))
+    );
+    fresh.clear("anthropicApiKey").expect("clear");
+    assert_eq!(fresh.get("anthropicApiKey"), Ok(None));
+    assert!(!dir.join("credentials-local.json").exists());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn without_consent_values_stay_in_memory_and_nothing_is_written() {
+    if std::env::var("MOKUN_SECRET_STORE").is_ok() {
+        return;
+    }
+    for answer in [None, Some(false)] {
+        let (dir, seal) = consented_seal(answer);
+        let store = CredentialStore::with_os_store(Box::new(LockedStore)).with_local_seal(seal);
+        store.set("anthropicApiKey", "sk-synthetic").expect("set");
+        assert_eq!(
+            store.get("anthropicApiKey"),
+            Ok(Some("sk-synthetic".to_owned()))
+        );
+        assert!(!store.is_persistent());
+        assert!(!dir.join("credentials-local.json").exists());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
