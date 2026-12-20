@@ -9,26 +9,16 @@
 
 import type { JSX } from "react";
 import { useEffect, useRef, useState } from "react";
-import {
-  paletteFor,
-  withAlpha,
-  type ThemeMode,
-  radii,
-  iconSizes,
-  roleStyle,
-  sizeStyle
-} from "../../ui/theme/tokens.js";
+import { type ThemeMode, iconSizes } from "../../ui/theme/tokens.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { Chip } from "../../ui/primitives/Chip.js";
 import { PaneHeader } from "../../ui/primitives/PaneHeader.js";
-import { Icon } from "../../ui/icons/Icon.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { useConfirmAlert, type ConfirmRequest } from "../../ui/primitives/AlertDialog.js";
 import { McpConnectorGrid } from "./McpConnectorGrid.js";
 import { McpServerEditorPanel } from "./McpServerEditorPanel.js";
 import { McpPaneAddPanel } from "./McpAddPanel.js";
-import { McpServerList } from "./McpServerRows.js";
-import { McpProjectList } from "./McpProjectList.js";
+import { McpServersSection, McpProjectAddButton } from "./McpServersSection.js";
 import {
   editableServerJson,
   mcpProjectState,
@@ -49,7 +39,6 @@ export {
   validateServerJson
 } from "./mcp-model.js";
 import { uiText } from "../../i18n/ui-text.js";
-import { SHELL_MODAL_METRICS } from "../../application/derived/shell-modal-metrics.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 import { useReloadOnChange } from "../../ui/primitives/use-reload-on-change.js";
@@ -146,7 +135,6 @@ export function McpView({
   bundleActions,
   projectScope = false
 }: McpViewProps): JSX.Element {
-  const palette = paletteFor(mode);
   const confirm = useConfirmAlert(mode);
   const [servers, setServers] = useState<McpServerEntry[]>([]);
   const [connectors, setConnectors] = useState<McpConnectorEntry[]>([]);
@@ -425,68 +413,18 @@ export function McpView({
         />
       ) : null}
 
-      {/* Server list with scope sections. */}
-      {loading && servers.length === 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 16px" }}>
-          {[0, 1, 2, 3].map((row) => (
-            <div
-              key={row}
-              aria-hidden="true"
-              className="cx-skeleton cx-fade-in"
-              style={{
-                height: 56,
-                borderRadius: radii.control,
-                background: withAlpha(palette.panelMuted, 0.6)
-              }}
-            />
-          ))}
-        </div>
-      ) : servers.length === 0 ? (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 14,
-            padding: "28px 20px 20px"
-          }}
-        >
-          <Icon id="mcp" size={iconSizes.display} />
-          <span style={{ ...roleStyle("panelTitle"), color: palette.ink }}>
-            {uiText("mcp.view.emptyTitle")}
-          </span>
-          <span
-            style={{
-              ...sizeStyle("sectionTitle"),
-              color: palette.inkSecondary,
-              textAlign: "center",
-              maxWidth: 340
-            }}
-          >
-            {uiText("mcp.view.emptyText")}
-          </span>
-        </div>
-      ) : projectScope ? (
-        <McpProjectList
-          mode={mode}
-          servers={servers}
-          pending={pending}
-          onToggle={toggle}
-          onEdit={beginEditing}
-          onRemove={(server) => confirm.ask(deleteRequest(server, () => removeServer(server.name)))}
-        />
-      ) : (
-        <McpServerList
-          mode={mode}
-          servers={servers}
-          pending={pending}
-          sharedChatSpace={sharedChatSpace}
-          onToggle={toggle}
-          onEdit={beginEditing}
-          onSignInAgain={reconnect}
-          onRemove={(server) => confirm.ask(deleteRequest(server, () => removeServer(server.name)))}
-        />
-      )}
+      <McpServersSection
+        mode={mode}
+        servers={servers}
+        loading={loading}
+        pending={pending}
+        projectScope={projectScope}
+        sharedChatSpace={sharedChatSpace}
+        onToggle={toggle}
+        onEdit={beginEditing}
+        onSignInAgain={reconnect}
+        onRemove={(server) => confirm.ask(deleteRequest(server, () => removeServer(server.name)))}
+      />
 
       {/* Connector catalog (Swift `McpConnectorCatalogView`). */}
       {connectors.length > 0 && !projectScope ? (
@@ -504,18 +442,7 @@ export function McpView({
       ) : null}
       {projectScope ? addPanel : null}
       {projectScope ? (
-        <div style={{ padding: `0 ${SHELL_MODAL_METRICS.contentInset}px 20px` }}>
-          <Button
-            mode={mode}
-            variant="primary"
-            size="compact"
-            onClick={() => setAddOpen((open) => !open)}
-            style={{ display: "inline-flex", alignItems: "center", gap: 8 }}
-          >
-            <PhosphorGlyph id="plus" size={iconSizes.inline} />
-            {uiText("mcp.project.add")}
-          </Button>
-        </div>
+        <McpProjectAddButton mode={mode} onClick={() => setAddOpen((open) => !open)} />
       ) : null}
 
       {confirm.element}

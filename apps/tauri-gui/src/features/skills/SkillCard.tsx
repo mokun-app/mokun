@@ -40,6 +40,173 @@ export interface SkillCardProps {
  */
 const ACTIONS_RIGHT = 12 + 8 + 12;
 
+type Palette = ReturnType<typeof paletteFor>;
+
+function SkillCardText({
+  palette,
+  skill,
+  projectScoped
+}: {
+  palette: Palette;
+  skill: SkillEntry;
+  projectScoped: boolean;
+}): JSX.Element {
+  return (
+    <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+        <span
+          style={{
+            ...roleStyle("sectionTitle", "medium"),
+            color: palette.ink,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap"
+          }}
+        >
+          {skill.name}
+        </span>
+        {skill.slashCommand ? (
+          <code style={{ ...sizeStyle("caption"), color: palette.accent }}>
+            {skill.slashCommand}
+          </code>
+        ) : null}
+      </div>
+      <div
+        style={{
+          ...roleStyle("sectionTitle", "inherit"),
+          color: palette.inkSecondary,
+          display: "-webkit-box",
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden"
+        }}
+      >
+        {skill.description.length === 0 ? uiText("skills.card.noDescription") : skill.description}
+      </div>
+      {projectScoped ? (
+        <span style={{ ...sizeStyle("badge"), color: palette.inkMuted }}>
+          {uiText(
+            skill.scope === "project" ? "skills.import.scopeProject" : "skills.import.scopeGlobal"
+          )}
+        </span>
+      ) : skill.source ? (
+        <span style={{ ...sizeStyle("badge"), color: palette.inkMuted }}>{skill.source}</span>
+      ) : null}
+    </div>
+  );
+}
+
+function SkillRowActions({
+  palette,
+  skill,
+  pending,
+  canExport,
+  projectScoped,
+  onRemove,
+  onExport
+}: {
+  palette: Palette;
+  skill: SkillEntry;
+  pending: boolean;
+  canExport: boolean;
+  projectScoped: boolean;
+  onRemove: (skill: SkillEntry) => void;
+  onExport: (skill: SkillEntry) => void;
+}): JSX.Element {
+  return (
+    <span
+      className="cx-row-actions"
+      style={{
+        position: "absolute",
+        top: 14,
+        insetInlineEnd: ACTIONS_RIGHT + (projectScoped ? SWITCH_SIZE.small.width + 12 : 0),
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 4,
+        padding: "2px 4px",
+        borderRadius: radii.toolbarButton,
+        background: palette.panelBackground
+      }}
+    >
+      {canExport ? (
+        <button
+          type="button"
+          aria-label={uiText("skills.card.export", { name: skill.name })}
+          title={uiText("skills.card.exportTitle")}
+          onClick={() => onExport(skill)}
+          disabled={pending}
+          className="cx-press"
+          style={{
+            color: palette.inkSecondary,
+            flexShrink: 0,
+            padding: 2,
+            display: "inline-flex"
+          }}
+        >
+          <PhosphorGlyph id="arrow-square-out" size={iconSizes.inline} />
+        </button>
+      ) : null}
+      {projectScoped && skill.scope !== "project" ? null : (
+        <button
+          type="button"
+          aria-label={uiText("skills.card.delete", { name: skill.name })}
+          title={uiText("skills.card.deleteTitle")}
+          onClick={() => onRemove(skill)}
+          disabled={pending}
+          className="cx-press"
+          style={{
+            color: palette.inkMuted,
+            flexShrink: 0,
+            padding: 2,
+            display: "inline-flex"
+          }}
+        >
+          <PhosphorGlyph id="trash" size={iconSizes.inline} />
+        </button>
+      )}
+    </span>
+  );
+}
+
+function SkillChevron({
+  palette,
+  skill,
+  onOpen
+}: {
+  palette: Palette;
+  skill: SkillEntry;
+  onOpen?: ((skill: SkillEntry) => void) | undefined;
+}): JSX.Element {
+  return (
+    <span
+      {...(onOpen
+        ? {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": uiText("skills.card.open", { name: skill.name }),
+            onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              onOpen(skill);
+            }
+          }
+        : { "aria-hidden": true })}
+      style={{
+        color: withAlpha(palette.inkMuted, 0.55),
+        paddingTop: 4,
+        flexShrink: 0,
+        /* SF chevron.right is ~8 pt wide; keep the chevron column in place. */
+        width: 8,
+        display: "inline-flex",
+        justifyContent: "center",
+        overflow: "visible"
+      }}
+    >
+      <PhosphorGlyph id="caret-right" size={iconSizes.inline} />
+    </span>
+  );
+}
+
 export function SkillCard({
   mode,
   skill,
@@ -76,98 +243,16 @@ export function SkillCard({
       <span style={{ color: palette.accent, marginTop: 2, flexShrink: 0, display: "inline-flex" }}>
         <PhosphorGlyph id="book" size={iconSizes.toolbar} />
       </span>
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-          <span
-            style={{
-              ...roleStyle("sectionTitle", "medium"),
-              color: palette.ink,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
-            }}
-          >
-            {skill.name}
-          </span>
-          {skill.slashCommand ? (
-            <code style={{ ...sizeStyle("caption"), color: palette.accent }}>
-              {skill.slashCommand}
-            </code>
-          ) : null}
-        </div>
-        <div
-          style={{
-            ...roleStyle("sectionTitle", "inherit"),
-            color: palette.inkSecondary,
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden"
-          }}
-        >
-          {skill.description.length === 0 ? uiText("skills.card.noDescription") : skill.description}
-        </div>
-        {projectSwitch ? (
-          <span style={{ ...sizeStyle("badge"), color: palette.inkMuted }}>
-            {uiText(
-              skill.scope === "project" ? "skills.import.scopeProject" : "skills.import.scopeGlobal"
-            )}
-          </span>
-        ) : skill.source ? (
-          <span style={{ ...sizeStyle("badge"), color: palette.inkMuted }}>{skill.source}</span>
-        ) : null}
-      </div>
-      <span
-        className="cx-row-actions"
-        style={{
-          position: "absolute",
-          top: 14,
-          insetInlineEnd: ACTIONS_RIGHT + (projectSwitch ? SWITCH_SIZE.small.width + 12 : 0),
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 4,
-          padding: "2px 4px",
-          borderRadius: radii.toolbarButton,
-          background: palette.panelBackground
-        }}
-      >
-        {canExport ? (
-          <button
-            type="button"
-            aria-label={uiText("skills.card.export", { name: skill.name })}
-            title={uiText("skills.card.exportTitle")}
-            onClick={() => onExport(skill)}
-            disabled={pending}
-            className="cx-press"
-            style={{
-              color: palette.inkSecondary,
-              flexShrink: 0,
-              padding: 2,
-              display: "inline-flex"
-            }}
-          >
-            <PhosphorGlyph id="arrow-square-out" size={iconSizes.inline} />
-          </button>
-        ) : null}
-        {projectSwitch && skill.scope !== "project" ? null : (
-          <button
-            type="button"
-            aria-label={uiText("skills.card.delete", { name: skill.name })}
-            title={uiText("skills.card.deleteTitle")}
-            onClick={() => onRemove(skill)}
-            disabled={pending}
-            className="cx-press"
-            style={{
-              color: palette.inkMuted,
-              flexShrink: 0,
-              padding: 2,
-              display: "inline-flex"
-            }}
-          >
-            <PhosphorGlyph id="trash" size={iconSizes.inline} />
-          </button>
-        )}
-      </span>
+      <SkillCardText palette={palette} skill={skill} projectScoped={Boolean(projectSwitch)} />
+      <SkillRowActions
+        palette={palette}
+        skill={skill}
+        pending={pending}
+        canExport={canExport}
+        projectScoped={Boolean(projectSwitch)}
+        onRemove={onRemove}
+        onExport={onExport}
+      />
       {projectSwitch ? (
         <Switch
           mode={mode}
@@ -178,32 +263,7 @@ export function SkillCard({
           onToggle={projectSwitch.onToggle}
         />
       ) : null}
-      <span
-        {...(onOpen
-          ? {
-              role: "button",
-              tabIndex: 0,
-              "aria-label": uiText("skills.card.open", { name: skill.name }),
-              onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                onOpen(skill);
-              }
-            }
-          : { "aria-hidden": true })}
-        style={{
-          color: withAlpha(palette.inkMuted, 0.55),
-          paddingTop: 4,
-          flexShrink: 0,
-          /* SF chevron.right is ~8 pt wide; keep the chevron column in place. */
-          width: 8,
-          display: "inline-flex",
-          justifyContent: "center",
-          overflow: "visible"
-        }}
-      >
-        <PhosphorGlyph id="caret-right" size={iconSizes.inline} />
-      </span>
+      <SkillChevron palette={palette} skill={skill} onOpen={onOpen} />
     </li>
   );
 }

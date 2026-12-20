@@ -46,7 +46,7 @@ export interface McpServerRowProps {
 }
 
 const ROW_HEIGHT = 68;
-const ROW_INSET = 18;
+export const ROW_INSET = 18;
 /** Row inset + 8 px dot + 12 px spacing: where the text column starts. */
 const TEXT_LEADING = ROW_INSET + 8 + 12;
 

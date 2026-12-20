@@ -10,7 +10,7 @@ import { Switch } from "../../ui/primitives/Switch.js";
 import { SHELL_MODAL_METRICS } from "../../application/derived/shell-modal-metrics.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { mcpProjectState, mcpSignInStatus, type McpServerEntry } from "./mcp-model.js";
-import { McpServerRowText, McpStatusDot, RowIconButton } from "./McpServerRows.js";
+import { McpServerRowText, McpStatusDot, ROW_INSET, RowIconButton } from "./McpServerRows.js";
 
 export interface McpProjectListProps {
   mode: ThemeMode;
@@ -21,9 +21,6 @@ export interface McpProjectListProps {
   onEdit: (server: McpServerEntry) => void;
   onRemove: (server: McpServerEntry) => void;
 }
-
-/** Row inset of the connector rows (`McpServerRows`). */
-const ROW_INSET = 18;
 
 function McpProjectRow({
   mode,

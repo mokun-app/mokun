@@ -20,11 +20,10 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
-import { EmptyState } from "../../ui/primitives/EmptyState.js";
 import { useConfirmAlert, type ConfirmRequest } from "../../ui/primitives/AlertDialog.js";
 import { SkillRegistryBrowse, type RegistryActions } from "./SkillRegistryBrowse.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import { SkillCard } from "./SkillCard.js";
+import { SkillList } from "./SkillList.js";
 import { SkillImportPanel } from "./SkillImportPanel.js";
 import { SkillDetailView } from "./SkillDetailView.js";
 import { ClaudePluginsPanel, type PluginCall } from "./ClaudePluginsPanel.js";
@@ -330,66 +329,19 @@ export function SkillsView({
 
             {error ? <InlineError mode={mode}>{error}</InlineError> : null}
 
-            {loading && skills.length === 0 ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {[0, 1, 2, 3, 4].map((row) => (
-                  <div
-                    key={row}
-                    aria-hidden="true"
-                    className="cx-skeleton cx-fade-in"
-                    style={{
-                      height: 52,
-                      borderRadius: radii.panel,
-                      background: withAlpha(palette.panelMuted, 0.6)
-                    }}
-                  />
-                ))}
-              </div>
-            ) : visible.length === 0 ? (
-              <EmptyState mode={mode}>
-                {skills.length === 0
-                  ? uiText("skills.list.empty")
-                  : uiText("skills.list.noMatches")}
-              </EmptyState>
-            ) : (
-              <ul
-                aria-label={uiText("skills.list.label")}
-                style={{
-                  listStyle: "none",
-                  margin: 0,
-                  padding: 0,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 8,
-                  flexShrink: 0
-                }}
-              >
-                {visible.map((skill) => (
-                  <SkillCard
-                    key={skill.id}
-                    mode={mode}
-                    skill={skill}
-                    pending={pending === skill.id}
-                    onExport={(target) => exportSkillPackage(target)}
-                    canExport={
-                      !projectScope && Boolean(exportSkill) && (skill.source ?? "") !== "builtin"
-                    }
-                    projectSwitch={
-                      projectScope
-                        ? {
-                            on: skill.projectEnabled !== false,
-                            onToggle: () => setProjectEnabled(skill, skill.projectEnabled === false)
-                          }
-                        : undefined
-                    }
-                    onRemove={(target) =>
-                      confirm.ask(deleteRequest(target, () => removeSkill(target)))
-                    }
-                    onOpen={actions.listFiles ? setSelected : undefined}
-                  />
-                ))}
-              </ul>
-            )}
+            <SkillList
+              mode={mode}
+              skills={skills}
+              visible={visible}
+              loading={loading}
+              pending={pending}
+              projectScope={projectScope}
+              exportAvailable={Boolean(exportSkill)}
+              onExport={exportSkillPackage}
+              onRemove={(target) => confirm.ask(deleteRequest(target, () => removeSkill(target)))}
+              onOpen={actions.listFiles ? setSelected : undefined}
+              onToggleProject={setProjectEnabled}
+            />
           </>
         )}
       </div>
