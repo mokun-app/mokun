@@ -115,3 +115,20 @@ export {
   userInputAnswersToElicitResult,
   type ParkUserInput
 } from "./mcp/mcp-elicitation.js";
+export {
+  McpSecretMissingError,
+  hasSecretToken,
+  isMcpCredentialEntry,
+  mcpSecretRefIds,
+  mintMcpSecretId,
+  sealMcpServerSecrets,
+  type McpSecretBearing,
+  type SealMcpSecretsOptions
+} from "./mcp/mcp-secret-refs.js";
+export {
+  createMcpSecretVault,
+  sharedMcpSecretVault,
+  type McpSecretPersistence,
+  type McpSecretVault,
+  type McpSecretVaultOptions
+} from "./mcp/mcp-secret-vault.js";

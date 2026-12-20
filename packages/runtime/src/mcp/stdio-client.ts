@@ -20,6 +20,7 @@ import { callMcpTool, callMcpToolResult } from "./mcp-client-call.js";
 import { requestOptions } from "./mcp-client-request.js";
 import { launchNamedFolders } from "./launch-path.js";
 import { resolveStdioMcpChildSpawn } from "./mcp-child-env.js";
+import { expandMcpLaunchSecrets, type McpSecretLookup } from "./mcp-secret-vault.js";
 import { mcpOuterDeadlineMs, withMcpDeadline, type McpOperation } from "./mcp-deadline.js";
 import type { McpCallOptions } from "./mcp-transport-failure.js";
 
@@ -74,6 +75,8 @@ export interface McpServerConfig {
   readOnly?: boolean;
   /** Client-side capability handlers (roots, elicitation, list-change). */
   handlers?: McpClientHandlers;
+  /** Where `${secret:…}` references are read from; default: the shared vault. */
+  secretLookup?: McpSecretLookup;
 }
 
 /**
@@ -114,13 +117,21 @@ export class StdioMcpClient {
     if (!this.config.command.trim()) {
       throw new Error(`MCP client ${this.config.id} spawn plan missing executable`);
     }
+    const launch = await expandMcpLaunchSecrets(
+      {
+        name: this.config.id,
+        ...(this.config.args ? { args: this.config.args } : {}),
+        ...(this.config.env ? { env: this.config.env } : {})
+      },
+      this.config.secretLookup
+    );
     const spawn = resolveStdioMcpChildSpawn({
       command: this.config.command,
       parentEnv: process.env,
       systemTmpDir: os.tmpdir(),
       homeDir: os.homedir(),
-      ...(this.config.args ? { args: this.config.args } : {}),
-      ...(this.config.env ? { perServerEnv: this.config.env } : {}),
+      ...(launch.args ? { args: launch.args } : {}),
+      ...(launch.env ? { perServerEnv: launch.env } : {}),
       ...(this.config.cwd ? { cwd: this.config.cwd } : {}),
       ...(this.config.workspaceRoot ? { workspaceRoot: this.config.workspaceRoot } : {})
     });

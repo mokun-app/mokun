@@ -27,6 +27,7 @@ import {
   resolveBundledMcpLaunch,
   type BundledMcpSurface
 } from "./bundled-mcp.js";
+import { sealStoredMcpSecrets } from "./mcp-secret-migration.js";
 import { McpServerManager } from "./mcp-server-manager.js";
 
 export type EnabledMcpServer =
@@ -175,6 +176,11 @@ export async function loadEnabledMcpServers(
   // enabled flag participates in effective config like any other server.
   const manager = new McpServerManager(paths.configDir, paths.workspaceRoot);
   manager.ensureBundledServers();
+  await sealStoredMcpSecrets(manager, "global");
+  await sealStoredMcpSecrets(manager, "project", undefined, {
+    configDir: paths.configDir,
+    workspaceRoot: paths.workspaceRoot
+  });
   const surface = paths.surface ?? "code";
 
   const result = await createOnboardingService(paths).build();

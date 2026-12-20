@@ -95,7 +95,7 @@ export interface IpcExtensionDeps {
     archivePath: string;
     expectedDigest: string;
     userConfig: Record<string, unknown>;
-  }) => McpbInstallResult;
+  }) => McpbInstallResult | Promise<McpbInstallResult>;
   /** Resolve pasted server JSON to a probe target with the add-server parser (`probeMcpServer`). */
   resolveMcpProbeTarget?: (json: string) => McpProbeTarget | McpStdioProbeTarget;
 }

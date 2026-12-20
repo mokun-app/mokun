@@ -28,7 +28,8 @@ import {
   resolveMcpbDefault,
   resolveMcpbLaunch,
   resolveMcpbUserValues,
-  type McpbHostDirs
+  type McpbHostDirs,
+  type McpbUserValues
 } from "./mcpb-launch.js";
 import {
   parseMcpbManifest,
@@ -79,6 +80,8 @@ export interface McpbInstallResult {
   installDir: string;
   /** One `mcpServers` document, added through the same path as pasted JSON. */
   serverJson: string;
+  /** Answers of `sensitive` fields as they appear in `serverJson`: the host seals them before the entry is stored. */
+  sensitiveValues: string[];
 }
 
 interface McpbHost {
@@ -197,6 +200,25 @@ function placeBundle(extracted: string, installDir: string): void {
   rmSync(previous, { recursive: true, force: true });
 }
 
+function sensitiveAnswers(
+  fields: readonly McpbUserConfigField[],
+  values: McpbUserValues
+): string[] {
+  const out = new Set<string>();
+  for (const field of fields) {
+    const value = field.sensitive ? values[field.key] : undefined;
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      out.add(value.join(","));
+      value.forEach((entry) => out.add(entry));
+    } else {
+      out.add(String(value));
+    }
+  }
+  out.delete("");
+  return [...out];
+}
+
 export function installMcpBundle(
   input: { archivePath: string; expectedDigest: string; userConfig: Record<string, unknown> },
   host: McpbHost
@@ -225,7 +247,8 @@ export function installMcpBundle(
     return {
       name: manifest.name,
       installDir,
-      serverJson: JSON.stringify({ mcpServers: { [manifest.name]: server } })
+      serverJson: JSON.stringify({ mcpServers: { [manifest.name]: server } }),
+      sensitiveValues: sensitiveAnswers(manifest.userConfig, values)
     };
   });
 }

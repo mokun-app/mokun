@@ -38,6 +38,7 @@ export async function probeStdioServer(target: McpStdioProbeTarget): Promise<Mcp
     ...(target.args ? { args: target.args } : {}),
     ...(target.env ? { env: target.env } : {}),
     ...(target.cwd ? { cwd: target.cwd } : {}),
+    ...(target.secretLookup ? { secretLookup: target.secretLookup } : {}),
     ...(target.timeoutMs !== undefined ? { timeoutMs: target.timeoutMs } : {})
   });
   try {

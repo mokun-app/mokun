@@ -18,6 +18,7 @@ import {
   trustMcpProjectServer
 } from "./mcp-runtime.js";
 import { projectDisabled, setProjectDisabled } from "./app-switches.js";
+import { sealServerJsonForWrite } from "./mcp-secret-sealing.js";
 import { addGlobalMcpServer } from "./wire-agent-controller-mcp.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
@@ -158,7 +159,9 @@ async function addMcpServer(
     return;
   }
   const { root } = await acquireMcpTarget(ctx, workspaceRoot);
-  const written = ctx.mcpServerManager.forWorkspace(root).addProjectServer(json);
+  const written = ctx.mcpServerManager
+    .forWorkspace(root)
+    .addProjectServer(await sealServerJsonForWrite(json));
   trustTypedMcpServers(ctx, root, written);
   if (waitForAttach) await ctx.mcpStacks.reload(root);
   else reloadMcpInBackground(ctx, root);
@@ -172,7 +175,16 @@ async function updateMcpServer(
   workspaceRoot?: string
 ): Promise<void> {
   const { root } = await acquireMcpTarget(ctx, workspaceRoot);
-  const updated = ctx.mcpServerManager.forWorkspace(root).updateServer(name, json, scope);
+  const manager = ctx.mcpServerManager.forWorkspace(root);
+  const inProject = manager.storedServers("project").some((server) => server.name === name);
+  const existing = manager
+    .storedServers(scope ?? (inProject ? "project" : "global"))
+    .find((server) => server.name === name);
+  const updated = manager.updateServer(
+    name,
+    await sealServerJsonForWrite(json, { existing }),
+    scope
+  );
   if (updated.scope === "project") trustTypedMcpServers(ctx, root, [updated.server]);
   await reloadAffected(ctx, root, updated.scope);
 }
@@ -180,7 +192,7 @@ async function updateMcpServer(
 /**
  * `global` flips the app's server only. `project` flips a server the project's
  * own config holds; any other server is switched off or on again in the
- * project's `disabledMcpServers`, leaving every other project as it is. A call
+ * project's `projectDisabledMcpServers`, leaving every other project as it is. A call
  * that names a project and no scope acts as `project`.
  */
 async function toggleMcpServer(
@@ -197,7 +209,7 @@ async function toggleMcpServer(
   const level = scope ?? (workspaceRoot || entry?.readOnly ? "project" : undefined);
   if (level === "project" && owner !== "project") {
     if (!enabled && !entry) throw new Error(`MCP server not found: ${name}`);
-    setProjectDisabled(ctx, target, "disabledMcpServers", name, !enabled);
+    setProjectDisabled(ctx, target, "projectDisabledMcpServers", name, !enabled);
     await reloadAffected(ctx, target, "project");
     return;
   }

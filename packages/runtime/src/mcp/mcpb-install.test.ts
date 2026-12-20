@@ -101,6 +101,7 @@ describe("MCP bundle install", () => {
         }
       }
     });
+    expect(result.sensitiveValues).toEqual(["k-123"]);
     expect(previewMcpBundle(archive, options).installed).toBe(true);
     expect(removeMcpBundleDir(options.bundlesRoot, installDir)).toBe(true);
     expect(existsSync(installDir)).toBe(false);

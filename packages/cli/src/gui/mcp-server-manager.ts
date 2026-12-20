@@ -12,8 +12,10 @@ import {
   readMcpConfigDocument,
   removeMcpBundleDir,
   resolveMcpLaunchCwd,
+  sharedMcpSecretVault,
   updateFileAtomic,
   type McpOAuthConfig,
+  type McpSecretVault,
   type McpProbeTarget,
   type McpStdioProbeTarget
 } from "@mokun/runtime";
@@ -26,6 +28,7 @@ import {
   isBundledMcpName,
   type BundledMcpSurface
 } from "./bundled-mcp.js";
+import { droppedSecretIds } from "./mcp-secret-sealing.js";
 
 export type McpServerConfigLocal = {
   name: string;
@@ -101,6 +104,9 @@ function pointsElsewhere(updated: McpServerConfigLocal, existing: McpServerConfi
   );
 }
 
+/** Credentials live in these files (as references), so only the owner reads them. */
+const OWNER_ONLY = { mode: 0o600 } as const;
+
 const KEPT_WHEN_POINTING_ELSEWHERE: ReadonlySet<string> = new Set(["timeoutMs"]);
 
 function keptLaunchFields(
@@ -124,12 +130,14 @@ export class McpServerManager {
   /** A function root follows the host's active workspace; a string pins one project. */
   constructor(
     private readonly configDir: string,
-    private readonly workspaceRoot: string | (() => string)
+    private readonly workspaceRoot: string | (() => string),
+    /** Where the secrets of a removed or edited-away reference are deleted; the shared vault by default. */
+    private readonly vault?: Pick<McpSecretVault, "delete">
   ) {}
 
   /** The same global config, project scope pinned to `root`. */
   forWorkspace(root: string): McpServerManager {
-    return new McpServerManager(this.configDir, root);
+    return new McpServerManager(this.configDir, root, this.vault);
   }
 
   /** Persist missing bundled servers into global mcp.json (idempotent). */
@@ -251,6 +259,7 @@ export class McpServerManager {
       scope ??
       (this.readProject().servers.some((server) => server.name === name) ? "project" : "global");
     let result: McpServerConfigLocal | undefined;
+    let previous: McpServerConfigLocal | undefined;
     this.mutate(requestedScope, (cfg) => {
       const existingIdx = cfg.servers.findIndex((server) => server.name === name);
       if (existingIdx < 0) {
@@ -302,8 +311,10 @@ export class McpServerManager {
               }
             : {})
       };
+      previous = existing;
       cfg.servers[existingIdx] = result;
     });
+    if (previous && result) this.releaseSecrets(droppedSecretIds(previous, result));
     return { server: result!, scope: requestedScope };
   }
 
@@ -323,8 +334,10 @@ export class McpServerManager {
   }
 
   removeServer(name: string): void {
+    let dropped: McpServerConfigLocal | undefined;
     const drop = (cfg: McpConfig): boolean => {
-      const had = cfg.servers.some((server) => server.name === name);
+      dropped = cfg.servers.find((server) => server.name === name);
+      const had = dropped !== undefined;
       cfg.servers = cfg.servers.filter((server) => server.name !== name);
       return had;
     };
@@ -336,7 +349,7 @@ export class McpServerManager {
       this.mutate("global", drop);
       return;
     }
-    if (this.mutate("project", drop)) return;
+    if (this.mutate("project", drop)) return this.releaseDropped(dropped);
     if (!this.readGlobal().servers.some((server) => server.name === name)) {
       this.assertNotReadOnly(name);
     }
@@ -344,7 +357,38 @@ export class McpServerManager {
     if (this.mutate("global", drop)) {
       // A project file may name the same bundle folder; only an app-wide entry owns it.
       removeMcpBundleDir(mcpBundlesRoot(this.configDir), removed?.cwd);
+      this.releaseDropped(dropped);
     }
+  }
+
+  private releaseDropped(server: McpServerConfigLocal | undefined): void {
+    if (server) this.releaseSecrets(droppedSecretIds(server));
+  }
+
+  /** Best effort: a vault that cannot delete never fails the user's edit. */
+  private releaseSecrets(ids: string[]): void {
+    if (ids.length === 0) return;
+    (this.vault ?? sharedMcpSecretVault()).delete(ids).catch((error: unknown) => {
+      noteSuppressedError("mcp-server-manager.releaseSecrets", error, "best-effort");
+    });
+  }
+
+  /** The servers one scope's own file stores, as written (references unexpanded). */
+  storedServers(scope: "global" | "project"): McpServerConfigLocal[] {
+    return (scope === "global" ? this.readGlobal() : this.readProject()).servers;
+  }
+
+  /** Rewrites the stored servers of one scope in place; the file is written only when one changed. */
+  rewriteServers(
+    scope: "global" | "project",
+    rewrite: (server: McpServerConfigLocal) => McpServerConfigLocal
+  ): boolean {
+    return this.mutate(scope, (cfg) => {
+      const next = cfg.servers.map(rewrite);
+      if (JSON.stringify(next) === JSON.stringify(cfg.servers)) return false;
+      cfg.servers = next;
+      return true;
+    });
   }
 
   /**
@@ -471,13 +515,17 @@ export class McpServerManager {
    */
   private mutate(scope: "global" | "project", change: (cfg: McpConfig) => boolean | void): boolean {
     let outcome: boolean | undefined;
-    updateFileAtomic(this.configPath(scope), (current) => {
-      const cfg = parseMcpConfigText(current);
-      outcome = change(cfg) !== false;
-      if (!outcome) return undefined;
-      const next = JSON.stringify(cfg, null, 2);
-      return current === undefined && cfg.servers.length === 0 ? undefined : next;
-    });
+    updateFileAtomic(
+      this.configPath(scope),
+      (current) => {
+        const cfg = parseMcpConfigText(current);
+        outcome = change(cfg) !== false;
+        if (!outcome) return undefined;
+        const next = JSON.stringify(cfg, null, 2);
+        return current === undefined && cfg.servers.length === 0 ? undefined : next;
+      },
+      OWNER_ONLY
+    );
     return outcome === true;
   }
 

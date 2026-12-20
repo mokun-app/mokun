@@ -7,6 +7,7 @@ import type { McpToolBridge, AgentController } from "@mokun/runtime";
 import { CODEGRAPH_SERVER_ID, isCodegraphServer } from "./codegraph-launch.js";
 import type { EnabledMcpServer } from "./mcp-runtime.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { sealServerJsonForWrite } from "./mcp-secret-sealing.js";
 
 export type BridgedMcpTool = Awaited<ReturnType<McpToolBridge["getTools"]>>[number];
 
@@ -85,7 +86,7 @@ export async function addGlobalMcpServer(
   json: string,
   waitForAttach = true
 ): Promise<void> {
-  ctx.mcpServerManager.addGlobalServer(json);
+  ctx.mcpServerManager.addGlobalServer(await sealServerJsonForWrite(json));
   const attach = (): Promise<void> => ctx.mcpStacks.reloadAll(ctx.mcpStacks.focusedRoot());
   if (waitForAttach) {
     await attach();

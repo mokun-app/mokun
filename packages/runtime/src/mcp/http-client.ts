@@ -19,6 +19,7 @@ import { mcpOuterDeadlineMs, withMcpDeadline, type McpOperation } from "./mcp-de
 import type { McpCallOptions } from "./mcp-transport-failure.js";
 import { createGuardedMcpFetch, type FetchLike, type ResolveHost } from "./mcp-url-guard.js";
 import { withTokenResponseCompat } from "./oauth-token-compat.js";
+import { expandMcpLaunchSecrets, type McpSecretLookup } from "./mcp-secret-vault.js";
 import { MokunOAuthProvider, type McpOAuthOptions } from "./oauth-provider.js";
 import { assertSupportedMcpTransport } from "./validator.js";
 
@@ -56,6 +57,8 @@ export interface HttpMcpServerConfig {
   oauthSecretStore?: OsSecretStore | null;
   /** Client-side capability handlers (roots, elicitation, list-change). */
   handlers?: McpClientHandlers;
+  /** Where `${secret:…}` references are read from; default: the shared vault. */
+  secretLookup?: McpSecretLookup;
   /** Test seams: the fetch under the URL guard, its DNS, and the browser opener. */
   baseFetch?: FetchLike;
   resolveHost?: ResolveHost;
@@ -111,6 +114,8 @@ export class HttpMcpClient {
   private signInPermitted = false;
   /** Requests (connect included) in flight; the loopback server lives no longer than they do. */
   private inFlight = 0;
+  /** URL and headers with placeholders expanded, set by each dial. */
+  private launch: { url: string; headers: Record<string, string> } | null = null;
 
   constructor(readonly config: HttpMcpServerConfig) {}
 
@@ -130,8 +135,8 @@ export class HttpMcpClient {
     authProvider: MokunOAuthProvider | undefined
   ): StreamableHTTPClientTransport {
     assertSupportedMcpTransport(this.config.transport);
-    const url = new URL(this.config.url);
-    const headers = this.config.headers ?? {};
+    const url = new URL(this.launch?.url ?? this.config.url);
+    const headers = this.launch?.headers ?? this.config.headers ?? {};
     // Every request — MCP, OAuth discovery, registration, token — passes the
     // URL guard (`mcp-url-guard.ts`); token responses get vendor compat.
     const guardedFetch = withTokenResponseCompat(
@@ -194,6 +199,15 @@ export class HttpMcpClient {
   }
 
   private async dial(signal?: AbortSignal): Promise<void> {
+    const expanded = await expandMcpLaunchSecrets(
+      {
+        name: this.config.id,
+        url: this.config.url,
+        ...(this.config.headers ? { headers: this.config.headers } : {})
+      },
+      this.config.secretLookup
+    );
+    this.launch = { url: expanded.url, headers: expanded.headers ?? {} };
     // The provider is inert until the server answers 401, so open servers
     // connect exactly as without it.
     if (this.config.oauthStorageDir) {

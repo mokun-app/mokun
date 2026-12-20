@@ -58,7 +58,7 @@ async function handleMcpConfigAction(
       if (!deps.installMcpBundle || !deps.addMcpServer) {
         throw new Error("installMcpBundle not available");
       }
-      const installed = deps.installMcpBundle({
+      const installed = await deps.installMcpBundle({
         archivePath,
         expectedDigest,
         userConfig: userConfig ?? {}

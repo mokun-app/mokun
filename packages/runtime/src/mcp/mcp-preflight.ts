@@ -32,6 +32,8 @@ import {
 import type { McpOAuthConfig } from "./types.js";
 import { capabilityNames, listProbeTools, type McpProbeTool } from "./mcp-preflight-tools.js";
 import { probeStdioServer } from "./mcp-preflight-stdio.js";
+import { McpSecretMissingError } from "./mcp-secret-refs.js";
+import { expandMcpLaunchSecrets, type McpSecretLookup } from "./mcp-secret-vault.js";
 import { MCP_SSE_UNSUPPORTED } from "./validator.js";
 import {
   describeCut,
@@ -105,6 +107,8 @@ export interface McpStdioProbeTarget {
   env?: Record<string, string>;
   cwd?: string;
   timeoutMs?: number;
+  /** Where `${secret:…}` references are read from; default: the shared vault. */
+  secretLookup?: McpSecretLookup;
 }
 
 export function isStdioProbeTarget(
@@ -115,6 +119,8 @@ export function isStdioProbeTarget(
 
 export interface McpProbeInput extends McpProbeTarget {
   timeoutMs?: number;
+  /** Where `${secret:…}` references are read from; default: the shared vault. */
+  secretLookup?: McpSecretLookup;
   /** Test seams. */
   baseFetch?: FetchLike;
   resolveHost?: ResolveHost;
@@ -173,7 +179,9 @@ interface Observed {
 export async function probeMcpServer(
   input: McpProbeInput | McpStdioProbeTarget
 ): Promise<McpProbeReport> {
-  const report = isStdioProbeTarget(input) ? await probeStdioServer(input) : await runProbe(input);
+  const report = isStdioProbeTarget(input)
+    ? await probeStdioServer(input)
+    : await probeRemote(input);
   return { ...report, summary: summarizeMcpProbeReport(report) };
 }
 
@@ -209,6 +217,39 @@ function probeTargetRefusal(input: McpProbeTarget): { code: string; message: str
     return { code: "invalid_url", message: "An MCP server URL must use http or https." };
   } catch (error) {
     return { code: "invalid_url", message: unknownErrorMessage(error) };
+  }
+}
+
+/** Expands `${secret:…}` / env placeholders first; a missing secret is a start failure the user can act on. */
+async function probeRemote(input: McpProbeInput): Promise<McpProbeReport> {
+  try {
+    const expanded = await expandMcpLaunchSecrets(
+      { name: "preflight", url: input.url, ...(input.headers ? { headers: input.headers } : {}) },
+      input.secretLookup
+    );
+    const report = await runProbe({
+      ...input,
+      url: expanded.url,
+      headers: expanded.headers ?? {}
+    });
+    return { ...report, url: input.url };
+  } catch (error) {
+    if (!(error instanceof McpSecretMissingError)) throw error;
+    return {
+      url: input.url,
+      transport: "streamable-http",
+      status: "error",
+      initialize: "failed",
+      auth: {
+        required: false,
+        requiredScopes: [],
+        scopesSupported: [],
+        authorizationServers: [],
+        registration: "not_needed"
+      },
+      warnings: [{ code: "secret_missing", message: error.message }],
+      durationMs: 0
+    };
   }
 }
 

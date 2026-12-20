@@ -18,6 +18,7 @@ import path from "node:path";
 
 import { findSecretPaths, isCredentialEntryName, textHasSecret } from "../replay/redaction.js";
 import { looksLikeSecretAssignment } from "../tools/shell-safety-policy.js";
+import { hasSecretToken } from "../mcp/mcp-secret-refs.js";
 import { setupItemId, type SetupItemKind, type SetupMcpServer } from "./setup-bundle-format.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
@@ -126,8 +127,9 @@ export function sanitizeSetupMcpServer(server: SetupMcpServer): {
     for (const [key, value] of Object.entries(record)) {
       const secret =
         value !== "" &&
-        !ENV_REFERENCE_RE.test(value.trim()) &&
-        (isCredentialEntryName(key) || textLooksSecret(value) || /^bearer\s/i.test(value));
+        (hasSecretToken(value) ||
+          (!ENV_REFERENCE_RE.test(value.trim()) &&
+            (isCredentialEntryName(key) || textLooksSecret(value) || /^bearer\s/i.test(value))));
       if (secret) {
         removed.push(key);
         findings.push(
