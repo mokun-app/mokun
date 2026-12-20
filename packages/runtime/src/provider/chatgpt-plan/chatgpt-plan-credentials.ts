@@ -2,8 +2,7 @@
  * The ChatGPT plan sign-in on disk: the installation's agent-host id and the
  * one registration (issued client id, verified identity, tokens). Sealed under
  * a data key in the OS secure store like the other bulk secrets
- * (`utils/sealed-json.ts`); without a store the 0600 file is the fallback —
- * losing a freshly rotated refresh token is worse than the at-rest exposure.
+ * (`utils/sealed-json.ts`); without a store the sign-in stays in memory.
  */
 
 import { readFile, unlink } from "node:fs/promises";
@@ -131,22 +130,19 @@ export class ChatgptPlanCredentialStore {
   }
 
   async write(credentials: ChatgptPlanCredentials): Promise<void> {
-    if (this.secretStore) {
-      try {
-        const key = await ensureSealKey(this.secretStore, CHATGPT_PLAN_KEY_ACCOUNT);
-        const doc: SealedFile = {
-          version: 1,
-          sealed: sealJson(credentials, key, CHATGPT_PLAN_KEY_ACCOUNT)
-        };
-        await writeOwnerOnlyFileAtomic(this.filePath, JSON.stringify(doc, null, 2));
-        return;
-      } catch (error) {
-        console.warn(
-          `[chatgpt-plan] secure store unavailable (${unknownErrorMessage(error)}); keeping the sign-in as an owner-only file`
-        );
-      }
+    if (!this.secretStore) return;
+    try {
+      const key = await ensureSealKey(this.secretStore, CHATGPT_PLAN_KEY_ACCOUNT);
+      const doc: SealedFile = {
+        version: 1,
+        sealed: sealJson(credentials, key, CHATGPT_PLAN_KEY_ACCOUNT)
+      };
+      await writeOwnerOnlyFileAtomic(this.filePath, JSON.stringify(doc, null, 2));
+    } catch (error) {
+      console.warn(
+        `[chatgpt-plan] secure store unavailable (${unknownErrorMessage(error)}); the sign-in stays in memory`
+      );
     }
-    await writeOwnerOnlyFileAtomic(this.filePath, JSON.stringify(credentials, null, 2));
   }
 
   async remove(): Promise<void> {

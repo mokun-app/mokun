@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -57,12 +57,10 @@ describe("ChatGPT plan credential store", () => {
     ).resolves.toBeUndefined();
   });
 
-  it("falls back to an owner-only file without a secure store", async () => {
+  it("writes nothing without a secure store", async () => {
     const file = await fileIn(await makeTempDir("mokun-chatgpt-plan-"));
-    const store = new ChatgptPlanCredentialStore(file, null);
-    await store.write(CREDENTIALS);
-    expect((await stat(file)).mode & 0o077).toBe(0);
-    await expect(store.read()).resolves.toEqual(CREDENTIALS);
+    await new ChatgptPlanCredentialStore(file, null).write(CREDENTIALS);
+    await expect(readFile(file, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("drops fields of the wrong type and reads a missing file as signed out", async () => {
@@ -70,11 +68,14 @@ describe("ChatGPT plan credential store", () => {
     const store = new ChatgptPlanCredentialStore(path.join(dir, "none.json"), null);
     await expect(store.read()).resolves.toBeUndefined();
     const file = await fileIn(dir);
+    await writeFile(
+      file,
+      JSON.stringify({
+        agentHostId: "urn:uuid:host",
+        registration: { clientId: "c", subject: "s", savedAt: 1, tokens: { accessToken: 7 } }
+      })
+    );
     const broken = new ChatgptPlanCredentialStore(file, null);
-    await broken.write({
-      agentHostId: "urn:uuid:host",
-      registration: { clientId: "c", subject: "s", savedAt: 1, tokens: { accessToken: 7 } }
-    } as unknown as ChatgptPlanCredentials);
     const read = await broken.read();
     expect(read?.registration?.tokens).toBeUndefined();
     expect(read?.registration?.clientId).toBe("c");

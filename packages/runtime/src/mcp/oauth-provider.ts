@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import path from "node:path";
 import type {
   OAuthClientMetadata,
   OAuthClientProvider,
@@ -15,7 +16,7 @@ import {
   writeMcpOAuthState,
   type PersistedOAuthState
 } from "./mcp-oauth-store.js";
-import type { OsSecretStore } from "../utils/os-secret-store.js";
+import { sealingStore, type OsSecretStore } from "../utils/os-secret-store.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export { OAuthAuthorizationIncompleteError };
@@ -94,6 +95,7 @@ export class OAuthSignInRequiredError extends OAuthAuthorizationIncompleteError 
 
 export class MokunOAuthProvider implements OAuthClientProvider {
   private readonly storagePath: string;
+  private readonly storageDir: string;
   private cache: PersistedOAuthState | null = null;
   private readonly callbackServer: OAuthCallbackServer;
   private redirected = false;
@@ -108,7 +110,7 @@ export class MokunOAuthProvider implements OAuthClientProvider {
     storageDir: string,
     private readonly scope?: string,
     options?: McpOAuthOptions,
-    /** OS secure store sealing the secrets; absent → owner-only plaintext file. */
+    /** OS secure store sealing the secrets; absent → local sealing once consented, else memory. */
     private readonly secretStore?: OsSecretStore | null,
     /** Opens the authorization page; the system browser unless a test injects one. */
     private readonly openUrl: (url: string) => void = openInBrowser,
@@ -124,6 +126,7 @@ export class MokunOAuthProvider implements OAuthClientProvider {
     this.callbackServer = new OAuthCallbackServer(serverId, this.pinnedPort, (port) =>
       this.notify?.({ kind: "callback_port_busy", port })
     );
+    this.storageDir = storageDir;
     this.storagePath = mcpOAuthStoragePath(serverId, storageDir, serverUrl);
     const metadataUrl = this.options.clientMetadataUrl?.trim();
     if (metadataUrl && this.isInteractive && !this.hasStaticClient) {
@@ -374,8 +377,13 @@ export class MokunOAuthProvider implements OAuthClientProvider {
 
   // ── Persistence ────────────────────────────────────────────────────────────
 
+  /** The OS store, else local sealing once the user agreed; the state dir sits in the config dir. */
+  private sealing(): OsSecretStore | null {
+    return sealingStore(this.secretStore, path.dirname(this.storageDir));
+  }
+
   private async load(): Promise<PersistedOAuthState> {
-    this.cache ??= await readMcpOAuthState(this.storagePath, this.secretStore);
+    this.cache ??= await readMcpOAuthState(this.storagePath, this.sealing());
     return this.cache;
   }
 
@@ -384,7 +392,7 @@ export class MokunOAuthProvider implements OAuthClientProvider {
     // A fresh sign-in replaces what could not be opened; until then the sealed file is left alone.
     if (hasSecrets(next)) delete next.secretsLocked;
     this.cache = next;
-    await writeMcpOAuthState(this.storagePath, next, this.secretStore);
+    await writeMcpOAuthState(this.storagePath, next, this.sealing());
   }
 }
 

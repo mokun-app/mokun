@@ -245,6 +245,11 @@ export interface IpcServerDeps
     edit: import("../permissions/permission-settings-writer.js").PermissionRuleEdit
   ) => import("../permissions/permission-settings.js").PermissionRulesPayload;
   listProviders?: () => { providers: unknown[] };
+  /** Secret-store situation and the user's consent to local sealing. */
+  secretStore?: {
+    status(): import("../utils/secret-store-status.js").SecretStoreStatus;
+    setLocalKeyConsent(localKey: boolean): void;
+  };
   chatgptPlan?: Pick<ChatgptPlanSession, "status" | "startSignIn" | "cancelSignIn" | "signOut">;
   /**
    * The live document index (absent while "Search documents" is off). A getter:

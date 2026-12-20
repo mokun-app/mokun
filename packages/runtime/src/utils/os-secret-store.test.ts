@@ -6,7 +6,8 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { MOKUN_SECRET_SERVICE, type SecretCommandRunner } from "./os-secret-core.js";
 import { createSecretServiceStore } from "./os-secret-linux.js";
 import { createMacosKeychainStore } from "./os-secret-macos.js";
-import { resolveOsSecretStore } from "./os-secret-store.js";
+import { createMemorySecretStore, resolveOsSecretStore, sealingStore } from "./os-secret-store.js";
+import { writeLocalKeySecretConsent } from "./secret-store-consent.js";
 import { createWindowsDpapiStore } from "./os-secret-windows.js";
 
 type Call = { command: string; args: string[]; stdin?: string };
@@ -175,5 +176,35 @@ describe("Windows DPAPI store (powershell.exe, faked)", () => {
     await expect(store.set("acct", "ff")).rejects.toThrow(/DPAPI seal failed/);
     expect(existsSync(path.join(dir, "acct.dpapi"))).toBe(false);
     await expect(store.get("..\\evil")).rejects.toThrow(/account/);
+  });
+});
+
+describe("sealingStore", () => {
+  const realHome = { homeDir: "/home/alice", accountHomeDir: "/home/alice" };
+
+  it("prefers the OS store", () => {
+    const os = createMemorySecretStore();
+    expect(sealingStore(os, makeTempDirSync("mokun-sealing-"), { ...realHome, env: {} })).toBe(os);
+  });
+
+  it("keeps secrets in memory until the user agreed to local sealing", () => {
+    const dir = makeTempDirSync("mokun-sealing-");
+    const input = { ...realHome, env: {} };
+    expect(sealingStore(null, dir, input)).toBeNull();
+    writeLocalKeySecretConsent(dir, false);
+    expect(sealingStore(null, dir, input)).toBeNull();
+    writeLocalKeySecretConsent(dir, true);
+    expect(sealingStore(null, dir, input)?.kind).toBe("local-key");
+  });
+
+  it("seals locally for MOKUN_SECRET_STORE=file and in a redirected home", () => {
+    const dir = makeTempDirSync("mokun-sealing-");
+    expect(
+      sealingStore(null, dir, { ...realHome, env: { MOKUN_SECRET_STORE: "file" } })?.kind
+    ).toBe("local-key");
+    expect(
+      sealingStore(null, dir, { homeDir: "/tmp/eval-home", accountHomeDir: "/home/alice", env: {} })
+        ?.kind
+    ).toBe("local-key");
   });
 });

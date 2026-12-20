@@ -8,7 +8,7 @@ import {
   BrowserPaneCookieJar,
   browserPaneCookieJarPath,
   GitStripMonitor,
-  sharedOsSecretStore,
+  sharedSealingStore,
   unknownErrorMessage,
   workspaceChangeFeed,
   type IpcServerDeps
@@ -54,7 +54,7 @@ export function browserPaneCookieJar(ctx: GuiRuntimeContext): BrowserPaneCookieJ
   const hub = workbenchHub(ctx);
   hub.cookies ??= new BrowserPaneCookieJar({
     filePath: browserPaneCookieJarPath(ctx.configDir),
-    store: sharedOsSecretStore()
+    store: sharedSealingStore(ctx.configDir)
   });
   return hub.cookies;
 }

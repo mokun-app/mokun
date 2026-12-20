@@ -13,7 +13,7 @@ import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { paneDeadlineMs } from "../browser-pane-deadline.js";
 import { loadPlaywrightModule } from "../../browser-verify/playwright.js";
 import { ChromeConnector, type ChromeConnectorOptions } from "./extension-connect.js";
-import { sharedOsSecretStore } from "../../../utils/os-secret-store.js";
+import { sharedSealingStore } from "../../../utils/os-secret-store.js";
 import { ChromePairingStore, chromePairingPath } from "./extension-pairing.js";
 import { redactRelaySecrets, type ExtensionRelay } from "./extension-relay.js";
 
@@ -28,7 +28,7 @@ export function chromeEngineOptionsFor(
   mode: { chat: boolean }
 ): ChromeEngineOptions {
   return {
-    pairing: new ChromePairingStore(chromePairingPath(configDir), sharedOsSecretStore()),
+    pairing: new ChromePairingStore(chromePairingPath(configDir), sharedSealingStore(configDir)),
     tabGroupTitle: mode.chat ? "Mokun" : "Mokun Code"
   };
 }

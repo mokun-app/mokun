@@ -4,6 +4,7 @@ import type {
   ProjectKnowledgeSourceStatus
 } from "../../project-knowledge/project-knowledge-types.js";
 import type { OsSandboxStatus } from "./wire-types.js";
+import type { SecretStoreStatus } from "../../utils/secret-store-status.js";
 import type { ChatgptPlanStatus } from "../../provider/chatgpt-plan/chatgpt-plan-session.js";
 import type { LocalServerInfo } from "../../provider/local-server-discovery.js";
 import type { IpcSwitchScope } from "../switch-wire.js";
@@ -212,6 +213,10 @@ export interface IpcSettingsMethods {
     params: undefined;
     result: { status: ChatgptPlanStatus; revoked: boolean };
   };
+  /** Where secrets live on this machine and whether the user agreed to local sealing (`utils/secret-store-status.ts`). */
+  getSecretStoreStatus: { params: undefined; result: SecretStoreStatus };
+  /** Records the user's answer to "seal secrets under a key kept on this machine"; returns the new status. */
+  setLocalKeySecretConsent: { params: { localKey: boolean }; result: SecretStoreStatus };
   // Backup
   exportMokunBackup: {
     params: {

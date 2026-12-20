@@ -1,13 +1,14 @@
 /**
  * Persistence for one MCP server's OAuth state (`<configDir>/mcp-oauth/<id>.json`).
  *
- * With an OS secure store (`utils/os-secret-store.ts`) the secret part —
- * tokens, the registered client (may carry a DCR `client_secret`) and the
- * in-flight PKCE verifier — is sealed with AES-256-GCM under one data key that
- * lives only in the Keychain / Secret Service; the file keeps the sealed blob
- * plus non-secret metadata (discovery state, the registered loopback
- * redirect). Without a store the file stays the plaintext 0600 JSON it always
- * was.
+ * The secret part — tokens, the registered client (may carry a DCR
+ * `client_secret`) and the in-flight PKCE verifier — is sealed with
+ * AES-256-GCM under one data key held by the sealing store
+ * (`utils/os-secret-store.ts` `sealingStore`: the Keychain / Secret Service /
+ * DPAPI, or the local-key backend the user agreed to); the file keeps the
+ * sealed blob plus non-secret metadata (discovery state, the registered
+ * loopback redirect). Without a sealing store the secrets stay in the
+ * provider's memory and the file keeps none.
  *
  * Migration of a plaintext file is crash-safe and idempotent: the key is
  * created (create-only) and read back first, the sealed document is verified
@@ -199,10 +200,12 @@ function sealedDocument(state: PersistedOAuthState, key: Buffer): string {
   return text;
 }
 
+let warnedMemoryOnly = false;
+
 /**
- * Write one server's state. With a store, secrets are sealed; when the store
- * fails, the 0600 plaintext file is the fallback — losing a freshly rotated
- * refresh token would be worse than the at-rest exposure we had before.
+ * Write one server's state. Secrets are sealed under the store's key; without
+ * one (or when it fails) this write leaves the file alone and the caller's
+ * memory holds them. Secret-free state is plain metadata.
  */
 export async function writeMcpOAuthState(
   storagePath: string,
@@ -212,16 +215,25 @@ export async function writeMcpOAuthState(
   if (held.secretsLocked && !hasSecrets(held)) return;
   const state: PersistedOAuthState = { ...held };
   delete state.secretsLocked;
-  if (store && hasSecrets(state)) {
+  if (hasSecrets(state)) {
+    if (!store) {
+      if (!warnedMemoryOnly) {
+        warnedMemoryOnly = true;
+        console.warn(
+          "[mcp-oauth] no secure store and no consent for local sealing: sign-ins stay in memory"
+        );
+      }
+      return;
+    }
     try {
       const key = await ensureSealKey(store, MCP_OAUTH_KEY_ACCOUNT);
       await writeOwnerOnlyFileAtomic(storagePath, sealedDocument(state, key));
-      return;
     } catch (error) {
       console.warn(
-        `[mcp-oauth] secure store unavailable (${unknownErrorMessage(error)}); keeping ${path.basename(storagePath)} as owner-only plaintext`
+        `[mcp-oauth] secure store unavailable (${unknownErrorMessage(error)}); sign-in stays in memory`
       );
     }
+    return;
   }
   await writeOwnerOnlyFileAtomic(storagePath, JSON.stringify(state, null, 2));
 }

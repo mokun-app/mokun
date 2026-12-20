@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 
-export type OsSecretStoreKind = "macos-keychain" | "secret-service" | "windows-dpapi" | "memory";
+export type OsSecretStoreKind =
+  "macos-keychain" | "secret-service" | "windows-dpapi" | "local-key" | "memory";
 
 export interface OsSecretStore {
   readonly kind: OsSecretStoreKind;

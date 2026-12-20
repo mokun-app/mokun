@@ -5,7 +5,7 @@
  */
 
 import { openInBrowser } from "../../mcp/oauth-provider.js";
-import { sharedOsSecretStore } from "../../utils/os-secret-store.js";
+import { sharedSealingStore } from "../../utils/os-secret-store.js";
 import { mokunConfigDir } from "../../tools/document/config-dir.js";
 import { CHATGPT_PLAN_PREFERRED_PORT } from "./chatgpt-plan-callback-server.js";
 import {
@@ -20,7 +20,7 @@ export function chatgptPlanSession(): ChatgptPlanSession {
   shared ??= new ChatgptPlanSession({
     store: new ChatgptPlanCredentialStore(
       chatgptPlanCredentialsPath(mokunConfigDir()),
-      sharedOsSecretStore()
+      sharedSealingStore(mokunConfigDir())
     ),
     fetch: (url, init) => fetch(url, init),
     openUrl: openInBrowser,

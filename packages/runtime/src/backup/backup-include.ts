@@ -10,6 +10,7 @@ import path from "node:path";
 import { COMPANION_TOKEN_FILE, SECRET_BLOB_DIR } from "@mokun/core";
 
 import { ReplayRedactor } from "../replay/redaction.js";
+import { SECRET_STORE_CONSENT_FILE } from "../utils/secret-store-consent.js";
 import { BROWSER_PANE_COOKIE_DIR } from "../tools/browser-pane/browser-pane-cookie-jar.js";
 import {
   API_KEY_FIELDS,
@@ -65,6 +66,12 @@ export function isUnsafeZipEntry(name: string): boolean {
 } /** Per-server MCP OAuth state (`mcp/mcp-oauth-store.ts`) — tokens, sealed or not. */
 const MCP_OAUTH_DIR = "mcp-oauth";
 
+const MACHINE_BOUND_SECRET_FILES: readonly string[] = [
+  "mcp-secrets.json",
+  "credentials-local.json",
+  "local-seal-salt"
+];
+
 /** Never copy from a zip or from disk into a backup. */
 export function isSecretBackupPath(relativePosix: string): boolean {
   const posix = toPosixRelative(relativePosix);
@@ -77,6 +84,8 @@ export function isSecretBackupPath(relativePosix: string): boolean {
   if (parts[0] === BROWSER_PANE_COOKIE_DIR) return true;
   // DPAPI blobs (Windows secret store) open only under this Windows login.
   if (parts[0] === SECRET_BLOB_DIR) return true;
+  // Sealed MCP credential values and the local-key store's files: bound to this machine's key.
+  if (parts.length === 1 && MACHINE_BOUND_SECRET_FILES.includes(base)) return true;
   return base === COMPANION_TOKEN_FILE;
 }
 
@@ -95,7 +104,8 @@ export const DECISION_RECORD_FILES: readonly string[] = [
   "agent-trust.json",
   "git-control-accepted.json",
   "mcp-allowed-tools.json",
-  "project-settings-seal.json"
+  "project-settings-seal.json",
+  SECRET_STORE_CONSENT_FILE
 ];
 
 export function isDecisionRecordPath(relativePosix: string): boolean {

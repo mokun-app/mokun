@@ -17,7 +17,7 @@ import {
 import { importMokunBackup } from "./mokun-backup.js";
 
 const SRC = path.resolve(import.meta.dirname, "..");
-const DECISION_NAME = /^[a-z0-9-]*(trust|seal|accepted|allowed-tools)[a-z0-9-]*\.json$/;
+const DECISION_NAME = /^[a-z0-9-]*(trust|seal|accepted|allowed-tools|consent)[a-z0-9-]*\.json$/;
 const cleanup: string[] = [];
 
 afterEach(async () => {

@@ -35,6 +35,11 @@ async function chatgptPlanAction(
   }
 }
 
+function secretStoreAction(deps: IpcServerDeps): NonNullable<IpcServerDeps["secretStore"]> {
+  if (!deps.secretStore) throw new Error("The secret store is not available in this host");
+  return deps.secretStore;
+}
+
 /**
  * `getModels` and `testConnection` are explicit refreshes through the catalog
  * owner (`discoverProviderModels`): an empty id is the settings provider, and
@@ -66,6 +71,18 @@ export async function handleProviderAction(
     case "cancelChatgptPlanSignIn":
     case "signOutChatgptPlan":
       return { handled: true, result: await chatgptPlanAction(deps, method, params) };
+
+    case "getSecretStoreStatus":
+      return { handled: true, result: secretStoreAction(deps).status() };
+
+    case "setLocalKeySecretConsent": {
+      if (!isRecord(params) || typeof params.localKey !== "boolean") {
+        throw new Error("setLocalKeySecretConsent requires localKey: boolean");
+      }
+      const secretStore = secretStoreAction(deps);
+      secretStore.setLocalKeyConsent(params.localKey);
+      return { handled: true, result: secretStore.status() };
+    }
 
     case "testConnection": {
       if (!deps.discoverProviderModels) {

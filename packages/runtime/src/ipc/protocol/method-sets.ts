@@ -140,7 +140,9 @@ export const IPC_PROVIDER_METHODS = new Set<IpcMethod>([
   "getChatgptPlanStatus",
   "startChatgptPlanSignIn",
   "cancelChatgptPlanSignIn",
-  "signOutChatgptPlan"
+  "signOutChatgptPlan",
+  "getSecretStoreStatus",
+  "setLocalKeySecretConsent"
 ]);
 
 export const IPC_BACKUP_METHODS = new Set<IpcMethod>([

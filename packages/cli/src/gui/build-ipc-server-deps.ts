@@ -42,6 +42,7 @@ import { deliverPendingBrief, openChatProjectById } from "./design-brief-deliver
 import { inspectorIpcDeps } from "./ipc-deps-inspector.js";
 import { mcpIpcDeps } from "./ipc-deps-mcp.js";
 import { mcpBundleIpcDeps } from "./ipc-deps-mcp-bundle.js";
+import { secretStoreIpcDeps } from "./ipc-deps-secret-store.js";
 import {
   chatProjectIpcDeps,
   designLibraryIpcDeps,
@@ -249,6 +250,7 @@ export function buildIpcServerDeps(
     skillIpcDeps(ctx),
     mcpIpcDeps(ctx),
     mcpBundleIpcDeps(ctx),
+    secretStoreIpcDeps(ctx),
     inspectorIpcDeps(ctx),
     agentsIpcDeps(ctx),
     focusedSessionIpcDeps(ctx, view.focus)

@@ -14,7 +14,9 @@
  *    Manager applies); the sealed blob lives in `getSecretBlobDir(configDir)`.
  *    One backend for the GUI sidecar AND headless `mokun exec`, so both read
  *    the same data key — no second key home in the Tauri keyring.
- *  - elsewhere / unavailable: `null` → callers keep their 0600 file.
+ *  - elsewhere / unavailable: `null`. Callers seal through
+ *    {@link sealingStore}: the local-key backend (`os-secret-local.ts`) once the
+ *    user agreed, else the secret stays in memory — never a plaintext file.
  *
  * Only SHORT values belong here (the interactive `security -i` line buffer
  * is ~4 kB, and values never ride argv): callers store one data key and seal
@@ -28,6 +30,8 @@ import path from "node:path";
 import { getGlobalConfigDirFromEnv, getSecretBlobDir } from "@mokun/core";
 
 import type { OsSecretStore, SecretCommandRunner } from "./os-secret-core.js";
+import { createLocalKeySecretStore } from "./os-secret-local.js";
+import { envConsentsToLocalKeySecrets, localKeySecretsAllowed } from "./secret-store-consent.js";
 import { createMacosKeychainStore, MACOS_SECURITY } from "./os-secret-macos.js";
 import { createSecretServiceStore } from "./os-secret-linux.js";
 import { createWindowsDpapiStore, windowsPowershellPath } from "./os-secret-windows.js";
@@ -115,18 +119,23 @@ function accountHome(): string | undefined {
   }
 }
 
+/** A redirected `$HOME` (isolated eval / test homes) must never reach the user's real Keychain. */
+function homeIsRedirected(input: ResolveOsSecretStoreInput): boolean {
+  const homeDir = input.homeDir ?? os.homedir();
+  const realHome = "accountHomeDir" in input ? input.accountHomeDir : accountHome();
+  return !realHome || path.resolve(homeDir) !== path.resolve(realHome);
+}
+
 /**
- * The OS store for this process, or `null` when the caller must keep its 0600
- * file: `MOKUN_SECRET_STORE=file`, a redirected `$HOME` (isolated eval / test
- * homes must never write the user's real Keychain), or a missing `security` /
- * `secret-tool` / `powershell.exe`.
+ * The OS store for this process, or `null` when the caller has no store:
+ * `MOKUN_SECRET_STORE=file`, a redirected `$HOME`, or a missing `security` /
+ * `secret-tool` / `powershell.exe`. What a caller does then is
+ * {@link sealingStore}'s call.
  */
 export function resolveOsSecretStore(input: ResolveOsSecretStoreInput = {}): OsSecretStore | null {
   const env = input.env ?? process.env;
-  if ((env.MOKUN_SECRET_STORE ?? "").trim().toLowerCase() === "file") return null;
+  if (envConsentsToLocalKeySecrets(env) || homeIsRedirected(input)) return null;
   const homeDir = input.homeDir ?? os.homedir();
-  const realHome = "accountHomeDir" in input ? input.accountHomeDir : accountHome();
-  if (!realHome || path.resolve(homeDir) !== path.resolve(realHome)) return null;
   const platform = input.platform ?? process.platform;
   const fileExists = input.fileExists ?? existsSync;
   if (platform === "darwin") {
@@ -146,10 +155,41 @@ export function resolveOsSecretStore(input: ResolveOsSecretStoreInput = {}): OsS
   return null;
 }
 
+const localStores = new Map<string, OsSecretStore>();
+
+/**
+ * The store that seals bulk secrets: the OS store, else the local-key backend
+ * (a redirected `$HOME` implies consent — the isolated home is the point
+ * there — otherwise the user's answer or `MOKUN_SECRET_STORE=file`), else
+ * `null` and the secret stays in memory. Resolved per call, so a consent given
+ * mid-run applies at the next write.
+ */
+export function sealingStore(
+  osStore: OsSecretStore | null | undefined,
+  configDir: string,
+  input: ResolveOsSecretStoreInput = {}
+): OsSecretStore | null {
+  if (osStore) return osStore;
+  if (!homeIsRedirected(input) && !localKeySecretsAllowed(configDir, input.env ?? process.env)) {
+    return null;
+  }
+  let local = localStores.get(configDir);
+  if (!local) {
+    local = createLocalKeySecretStore(configDir);
+    localStores.set(configDir, local);
+  }
+  return local;
+}
+
 let shared: OsSecretStore | null | undefined;
 
 /** Process-wide resolution of {@link resolveOsSecretStore} (the OS store is per user, not per session). */
 export function sharedOsSecretStore(): OsSecretStore | null {
   if (shared === undefined) shared = resolveOsSecretStore();
   return shared;
+}
+
+/** {@link sealingStore} over the process's shared OS store. */
+export function sharedSealingStore(configDir: string): OsSecretStore | null {
+  return sealingStore(sharedOsSecretStore(), configDir);
 }

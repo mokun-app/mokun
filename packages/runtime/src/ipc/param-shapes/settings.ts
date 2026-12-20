@@ -58,6 +58,8 @@ export const SETTINGS_PARAM_SHAPES: ParamShapes<IpcSettingsMethods> = {
   startChatgptPlanSignIn: { "openBrowser?": "boolean" },
   cancelChatgptPlanSignIn: null,
   signOutChatgptPlan: null,
+  getSecretStoreStatus: null,
+  setLocalKeySecretConsent: { localKey: "boolean" },
   exportMokunBackup: {
     destinationPath: "string",
     "includeLogs?": "boolean",

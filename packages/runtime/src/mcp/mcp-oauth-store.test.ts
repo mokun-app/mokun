@@ -1,4 +1,4 @@
-import { readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
@@ -12,6 +12,7 @@ import {
   writeMcpOAuthState,
   type PersistedOAuthState
 } from "./mcp-oauth-store.js";
+import { createLocalKeySecretStore } from "../utils/os-secret-local.js";
 import { createMemorySecretStore, type OsSecretStore } from "../utils/os-secret-store.js";
 
 const STATE: PersistedOAuthState = {
@@ -25,13 +26,26 @@ async function storagePath(): Promise<string> {
 }
 
 describe("mcp-oauth-store", () => {
-  it("keeps the 0600 plaintext file when no secure store exists", async () => {
+  it("keeps secrets out of the file without a store and writes secret-free metadata", async () => {
     const file = await storagePath();
     await writeMcpOAuthState(file, STATE, null);
-    const raw = await readFile(file, "utf8");
-    expect(raw).toContain("at-secret");
-    expect((await stat(file)).mode & 0o777).toBe(0o600);
-    expect(await readMcpOAuthState(file, null)).toEqual(STATE);
+    await expect(readFile(file, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    const metadata: PersistedOAuthState = {
+      discoveryState: { authorizationServerUrl: "https://auth.example.com" }
+    };
+    await writeMcpOAuthState(file, metadata, null);
+    expect(await readMcpOAuthState(file, null)).toEqual(metadata);
+  });
+
+  it("seals under the local-key backend and reads the secrets back", async () => {
+    const dir = await makeTempDir("mokun-mcp-oauth-local-");
+    const file = mcpOAuthStoragePath("srv", dir);
+    const store = createLocalKeySecretStore(dir, { machineId: "machine-a", uid: 1000 });
+    await writeMcpOAuthState(file, STATE, store);
+    expect(await readFile(file, "utf8")).not.toContain("at-secret");
+    expect(await readMcpOAuthState(file, store)).toEqual(STATE);
+    const elsewhere = createLocalKeySecretStore(dir, { machineId: "machine-b", uid: 1000 });
+    expect((await readMcpOAuthState(file, elsewhere)).secretsLocked).toBe(true);
   });
 
   it("seals secrets under a store key and keeps discovery metadata readable", async () => {
