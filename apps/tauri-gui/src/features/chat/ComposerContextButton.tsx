@@ -29,7 +29,6 @@ export function ComposerContextButton({
   mode,
   meter,
   showTokenCounts,
-  taskBudget,
   usageLedger,
   contextBreakdown,
   cacheHitRatio,
@@ -40,7 +39,6 @@ export function ComposerContextButton({
   meter: ContextMeterInput;
   /** False hides the numbers on the ring; the button and its popover stay. */
   showTokenCounts: boolean;
-  taskBudget?: unknown;
   usageLedger?: unknown;
   contextBreakdown?: ContextBreakdown | null;
   cacheHitRatio?: number | null;
@@ -92,7 +90,6 @@ export function ComposerContextButton({
       <ComposerContextPopover
         mode={mode}
         meter={meter}
-        taskBudget={taskBudget}
         usageLedger={usageLedger}
         contextBreakdown={contextBreakdown ?? null}
         cacheHitRatio={cacheHitRatio ?? null}

@@ -118,9 +118,8 @@ export interface UsageCostCell {
   hint: string;
 }
 
-/** One row of the composer popover's Usage grid; tokens stay numbers, the view formats them. */
+/** The composer popover's chat usage line; tokens stay numbers, the view formats them. */
 export interface UsageGridRow {
-  scope: "run" | "chat";
   tokens:
     | { kind: "total"; total: number }
     | { kind: "split"; prompt: number; completion: number }
@@ -134,23 +133,13 @@ function costCell(cost: UsageCostDisplay | null): UsageCostCell | null {
 }
 
 /**
- * The popover's "This run" and "This chat" rows. The runtime decides whether a cost exists and whether it is
+ * The popover's "This chat" row. The runtime decides whether a cost exists and whether it is
  * an estimate; an incomplete chat shows its reason in place of tokens and no cost.
  */
-export function usageGridRows(taskBudget: unknown, usageLedger: unknown): UsageGridRow[] {
-  const rows = usageHonestyRows(taskBudget, usageLedger);
-  const budget = isRecord(taskBudget) ? taskBudget : null;
+export function usageChatRow(usageLedger: unknown): UsageGridRow | null {
+  const rows = usageHonestyRows(null, usageLedger);
   const ledger = isRecord(usageLedger) ? usageLedger : null;
   const session = ledger && isRecord(ledger.session) ? ledger.session : null;
-  const result: UsageGridRow[] = [];
-
-  const total = budget?.totalTokens;
-  const runTokens =
-    typeof total === "number" && Number.isFinite(total)
-      ? ({ kind: "total", total } as const)
-      : null;
-  const runCost = costCell(rows.submitCost);
-  if (runTokens || runCost) result.push({ scope: "run", tokens: runTokens, cost: runCost });
 
   const prompt = session?.promptTokens;
   const completion = session?.completionTokens;
@@ -162,6 +151,5 @@ export function usageGridRows(taskBudget: unknown, usageLedger: unknown): UsageG
   const chatCost = costCell(
     rows.sessionIncomplete ? null : usageCostDisplay(session?.costUsd, session?.costEstimated)
   );
-  if (chatTokens || chatCost) result.push({ scope: "chat", tokens: chatTokens, cost: chatCost });
-  return result;
+  return chatTokens || chatCost ? { tokens: chatTokens, cost: chatCost } : null;
 }

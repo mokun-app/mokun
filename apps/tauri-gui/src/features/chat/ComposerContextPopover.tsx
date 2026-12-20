@@ -26,7 +26,7 @@ import {
 import { ContextBar, ContextPartList } from "./ContextBreakdownList.js";
 import { buildContextBreakdownView, type ContextBreakdownView } from "./context-breakdown-view.js";
 import type { ContextBreakdown } from "../../domain/context-breakdown.js";
-import { usageGridRows, type UsageGridRow } from "../../domain/usage-honesty.js";
+import { usageChatRow, type UsageGridRow } from "../../domain/usage-honesty.js";
 import { formatLocale } from "../../domain/ui-locale.js";
 import { activeUiLocale, uiText } from "../../i18n/ui-text.js";
 
@@ -89,19 +89,16 @@ function tokensCell(tokens: UsageGridRow["tokens"]): UsageCell | null {
   }
 }
 
-function usageRows(
-  taskBudget: unknown,
-  usageLedger: unknown,
-  cacheHitRatio: number | null
-): UsageRow[] {
+function usageRows(usageLedger: unknown, cacheHitRatio: number | null): UsageRow[] {
   const rows: UsageRow[] = [];
   if (cacheHitRatio !== null)
     rows.push([uiText("contextBreakdown.fromCache"), { text: cachePercent(cacheHitRatio) }, null]);
-  for (const row of usageGridRows(taskBudget, usageLedger))
+  const chat = usageChatRow(usageLedger);
+  if (chat)
     rows.push([
-      uiText(row.scope === "run" ? "contextBreakdown.thisRun" : "contextBreakdown.thisChat"),
-      tokensCell(row.tokens),
-      row.cost ? { text: row.cost.value, hint: row.cost.hint } : null
+      uiText("contextBreakdown.thisChat"),
+      tokensCell(chat.tokens),
+      chat.cost ? { text: chat.cost.value, hint: chat.cost.hint } : null
     ]);
   return rows;
 }
@@ -240,7 +237,6 @@ function CompactRow({
 export function ComposerContextPopover({
   mode,
   meter,
-  taskBudget,
   usageLedger,
   contextBreakdown = null,
   cacheHitRatio = null,
@@ -249,8 +245,6 @@ export function ComposerContextPopover({
 }: {
   mode: ThemeMode;
   meter: ContextMeterInput;
-  /** Live `taskBudget` scalar (provider-reported submit tokens). */
-  taskBudget?: unknown;
   /** Live `usageLedger` scalar (the session honesty matrix). */
   usageLedger?: unknown;
   /** Runtime `contextBreakdown`; null before the first request of the chat. */
@@ -273,7 +267,7 @@ export function ComposerContextPopover({
         compactNumber
       )
     : null;
-  const usage = usageRows(taskBudget, usageLedger, cacheHitRatio);
+  const usage = usageRows(usageLedger, cacheHitRatio);
   const critical = meter.level === "critical";
   const quiet = {
     ...sizeStyle("badge"),

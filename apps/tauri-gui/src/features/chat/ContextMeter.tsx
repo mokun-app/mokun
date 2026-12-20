@@ -34,7 +34,6 @@ export function contextMeterProps(scalars: {
   maxContextTokens?: unknown;
   contextWindowSource?: unknown;
   contextUsageLevel?: unknown;
-  taskBudget?: unknown;
   usageLedger?: unknown;
   contextBreakdown?: unknown;
   cacheHitRatio?: unknown;
@@ -43,7 +42,6 @@ export function contextMeterProps(scalars: {
   maxContextTokens: number | null;
   contextWindowAssumed: boolean;
   contextUsageLevel: ContextUsageLevel;
-  taskBudget: unknown;
   usageLedger: unknown;
   contextBreakdown: ContextBreakdown | null;
   cacheHitRatio: number | null;
@@ -54,7 +52,6 @@ export function contextMeterProps(scalars: {
     maxContextTokens: count(scalars.maxContextTokens),
     contextWindowAssumed: isContextWindowAssumed(scalars.contextWindowSource),
     contextUsageLevel: readContextUsageLevel(scalars.contextUsageLevel),
-    taskBudget: scalars.taskBudget,
     usageLedger: scalars.usageLedger,
     contextBreakdown: readContextBreakdown(scalars.contextBreakdown),
     cacheHitRatio: typeof scalars.cacheHitRatio === "number" ? scalars.cacheHitRatio : null

@@ -141,8 +141,6 @@ export interface ComposerProps {
   contextWindowAssumed?: boolean;
   /** Runtime `contextUsageLevel`: tints the context ring. */
   contextUsageLevel?: ContextUsageLevel;
-  /** Live `taskBudget` scalar: the context popover's provider-reported submit tokens. */
-  taskBudget?: unknown;
   /** Live `usageLedger` scalar: the context popover's session tokens and cost. */
   usageLedger?: unknown;
   /** Runtime `contextBreakdown`, decoded; null before the chat's first request. */

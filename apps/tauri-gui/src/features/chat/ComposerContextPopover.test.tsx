@@ -43,13 +43,12 @@ describe("ComposerContextPopover", () => {
     expect(screen.getByText("/ 65.5K tokens (assumed)")).toBeDefined();
   });
 
-  it("lays run and chat out as label, compact tokens and cost, one line each", () => {
+  it("lays the chat out as label, compact tokens and cost on one line", () => {
     render(
       <ComposerContextPopover
         mode="light"
         meter={meter(null, null)}
         cacheHitRatio={0.99}
-        taskBudget={{ totalTokens: 98_000 }}
         usageLedger={{
           thisSubmit: { costUsd: 0.0421 },
           session: {
@@ -64,13 +63,11 @@ describe("ComposerContextPopover", () => {
     );
     expect(screen.getByText("From cache")).toBeDefined();
     expect(screen.getByText("99%")).toBeDefined();
-    expect(screen.getByText("This run")).toBeDefined();
-    expect(screen.getByText("98K tokens")).toBeDefined();
-    expect(screen.getByText("$0.0421")).toBeDefined();
+    expect(screen.queryByText("This run")).toBeNull();
     expect(screen.getByText("This chat")).toBeDefined();
     const chat = screen.getByText("136K tokens", { selector: "span[title]" });
     expect(chat.getAttribute("title")).toBe("134,016 input · 1,659 output");
-    expect(screen.getAllByTitle("Provider-reported")).toHaveLength(2);
+    expect(screen.getAllByTitle("Provider-reported")).toHaveLength(1);
     expect(screen.queryByText(/prompt/)).toBeNull();
   });
 
@@ -86,7 +83,6 @@ describe("ComposerContextPopover", () => {
       />
     );
     const estimate = "Estimated from list prices — not reported by the provider";
-    expect(screen.getByText("≈ $0.42").getAttribute("title")).toBe(estimate);
     expect(screen.getByText("≈ $1.50").getAttribute("title")).toBe(estimate);
     expect(screen.queryByTitle("Provider-reported")).toBeNull();
   });

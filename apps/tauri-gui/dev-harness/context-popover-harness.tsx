@@ -122,7 +122,6 @@ createRoot(document.getElementById("root") as HTMLElement).render(
       generating={state === "running"}
       onCompact={() => undefined}
       cacheHitRatio={0.99}
-      taskBudget={{ totalTokens: 98_000 }}
       usageLedger={usageLedger}
     />
   </div>

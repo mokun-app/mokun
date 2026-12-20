@@ -134,7 +134,6 @@ export function ComposerBar({
           mode={mode}
           meter={contextMeterInput(props)}
           showTokenCounts={props.showTokenCounts ?? true}
-          taskBudget={props.taskBudget}
           usageLedger={props.usageLedger}
           contextBreakdown={props.contextBreakdown ?? null}
           cacheHitRatio={props.cacheHitRatio ?? null}

@@ -336,17 +336,22 @@ describe("Composer bar", () => {
         {...props({
           contextTokens: 1,
           maxContextTokens: 10,
-          taskBudget: { totalTokens: 4_200 },
           usageLedger: {
             thisSubmit: { costUsd: 0.42 },
-            session: { incomplete: false, costUsd: 1.5, eventCount: 2 }
+            session: {
+              incomplete: false,
+              promptTokens: 4_000,
+              completionTokens: 200,
+              costUsd: 1.5,
+              eventCount: 2
+            }
           }
         })}
       />
     );
     const usage = screen.getByRole("region", { name: "Usage" });
     expect(within(usage).getByText("4.2K tokens")).toBeDefined();
-    expect(within(usage).getAllByTitle("Provider-reported")).toHaveLength(2);
+    expect(within(usage).getAllByTitle("Provider-reported")).toHaveLength(1);
   });
 
   it("sends MCP pins from the code surface too, never a goal flag", async () => {
