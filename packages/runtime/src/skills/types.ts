@@ -125,6 +125,8 @@ export interface SkillSettings {
   tokenBudget: number;
   maxSkillsPerTurn: number;
   discoveryDirs: string[];
+  /** Skill ids THIS project switched off: still listed, never offered to the model. */
+  disabledSkills?: readonly string[];
 }
 
 /** Default skill settings. */

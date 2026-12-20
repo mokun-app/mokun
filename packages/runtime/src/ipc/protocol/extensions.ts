@@ -4,6 +4,8 @@ import type { IpcSwitchScope, IpcSwitchesWire } from "../switch-wire.js";
 export interface IpcExtensionMethods {
   // Skills
   // The skill methods take `workspaceRoot`: a chat project's folder (else the focused chat's project).
+  // A skill row carries `scope` ("global" | "project": who owns it) and, unless `scope: "global"` was asked,
+  // `projectEnabled` (false iff the addressed project switched it off).
   listSkills: {
     params: { workspaceRoot?: string; scope?: IpcSwitchScope } | undefined;
     result: { skills: unknown[]; switches?: IpcSwitchesWire };
@@ -24,6 +26,16 @@ export interface IpcExtensionMethods {
     result: unknown;
   };
   deleteSkill: { params: { id?: string; workspaceRoot?: string }; result: unknown };
+  /**
+   * Switch one skill off (`enabled: false`) or on again for ONE project: the
+   * skill stays installed and listed (`projectEnabled: false`), the project's
+   * models and slash commands no longer offer it. Only `scope: "project"`
+   * exists; the project is `workspaceRoot`.
+   */
+  setSkillEnabled: {
+    params: { id: string; enabled: boolean; workspaceRoot: string; scope: "project" };
+    result: { success: boolean };
+  };
   searchSkillRegistry: {
     params: { query?: string; page?: number };
     result: unknown;
@@ -48,6 +60,8 @@ export interface IpcExtensionMethods {
   listMokunPlugins: { params: undefined; result: { plugins: unknown[] } };
   uninstallMokunPlugin: { params: { name: string }; result: { success: boolean; error?: string } };
   // MCP
+  // A server row carries `scope` ("global" | "project": whose config holds it) and, unless `scope: "global"`
+  // was asked, `projectEnabled` (false iff the addressed project switched it off). `enabled` stays the server's own flag.
   listMcpServers: {
     params: { workspaceRoot?: string; scope?: IpcSwitchScope } | undefined;
     result: { servers: unknown[]; switches?: IpcSwitchesWire };
@@ -69,8 +83,15 @@ export interface IpcExtensionMethods {
     params: { json: string; waitForAttach?: boolean };
     result: { success: boolean };
   };
+  /**
+   * `scope: "global"` flips the app's server (global config) only. `scope: "project"` flips the `enabled` of a
+   * server the project's own config holds; any other server (app-wide, bundled) is added to / removed from the
+   * project's `disabledMcpServers` and stays as it is for every other project. Without `scope`, a call that
+   * names a `workspaceRoot` acts as `"project"`; a call without either keeps the legacy reach (the project's
+   * own server, else the app's).
+   */
   toggleMcpServer: {
-    params: { name: string; enabled: boolean; workspaceRoot?: string };
+    params: { name: string; enabled: boolean; workspaceRoot?: string; scope?: IpcSwitchScope };
     result: { success: boolean };
   };
   reconnectMcpServer: {

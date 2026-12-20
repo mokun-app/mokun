@@ -30,6 +30,11 @@ export interface IpcExtensionDeps {
     params: WithProjectRoot<{ id: string; destinationPath?: string }>
   ) => Promise<SkillExportResult>;
   deleteSkill?: ProjectWorkspaceOp<[id: string], { success: boolean; error?: string }>;
+  setSkillEnabled?: (params: {
+    id: string;
+    enabled: boolean;
+    workspaceRoot: string;
+  }) => void | Promise<void>;
   searchSkillRegistry?: (params: { query?: string; page?: number }) => Promise<unknown>;
   getRegistrySkill?: (params: { namespace: string; slug: string }) => Promise<unknown>;
   installFromRegistry?: (
@@ -67,7 +72,7 @@ export interface IpcExtensionDeps {
   }) => { servers: McpServerRow[] } | Promise<{ servers: McpServerRow[] }>;
   addMcpServer?: ScopedProjectOp<[json: string, waitForAttach?: boolean]>;
   addMcpServerGlobal?: (json: string, waitForAttach?: boolean) => void | Promise<void>;
-  toggleMcpServer?: ProjectWorkspaceOp<[name: string, enabled: boolean]>;
+  toggleMcpServer?: ProjectWorkspaceOp<[name: string, enabled: boolean, scope?: IpcSwitchScope]>;
   reconnectMcpServer?: ProjectWorkspaceOp<[name: string], { success: boolean; error?: string }>;
   updateMcpServer?: ProjectWorkspaceOp<[name: string, json: string, scope?: "global" | "project"]>;
   removeMcpServer?: ProjectWorkspaceOp<[name: string]>;

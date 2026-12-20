@@ -7,10 +7,14 @@ export interface SkillWireRow {
   source?: string;
   mode?: string;
   priority?: string;
+  /** Whose skill this is: the app's (installed for every project) or the listed project's own. */
+  scope: "global" | "project";
+  /** False iff the addressed project switched this skill off; absent in the app's own list. */
+  projectEnabled?: boolean;
 }
 
 /** One skill with its body and package location. */
-export interface SkillWireDetail extends SkillWireRow {
+export interface SkillWireDetail extends Omit<SkillWireRow, "scope" | "projectEnabled"> {
   content: string;
   sourceDir?: string;
   filePath?: string;

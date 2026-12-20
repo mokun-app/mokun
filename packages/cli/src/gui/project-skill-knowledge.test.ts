@@ -90,6 +90,42 @@ describe("skills per chat project", () => {
     expect((await deps.listSkills(projectB)).map((row) => row.id)).toEqual(["shared-notes"]);
   });
 
+  it("switches one skill off for one project and lists it as such", async () => {
+    const { ctx, chatIn, projectA, projectB } = setup();
+    const chatA = chatIn(projectA);
+    const chatB = chatIn(projectB);
+    const deps = skillIpcDeps(ctx);
+
+    await deps.setSkillEnabled({ id: "shared-notes", enabled: false, workspaceRoot: projectA });
+
+    expect(offered(chatA)).toEqual(["only-in-alpha"]);
+    expect(offered(chatB)).toEqual(["shared-notes"]);
+    expect(chatA.skillService.loadSkill("shared-notes")).toMatchObject({ success: false });
+    expect(ctx.bumpSkillsVersion).toHaveBeenCalled();
+    const rowsA = await deps.listSkills(projectA);
+    expect(rowsA.map((row) => [row.id, row.scope, row.projectEnabled])).toEqual([
+      ["only-in-alpha", "project", true],
+      ["shared-notes", "global", false]
+    ]);
+    expect((await deps.listSkills(projectB))[0]).toMatchObject({ projectEnabled: true });
+    expect((await deps.listSkills(projectA, "global"))[0]).not.toHaveProperty("projectEnabled");
+    const stored = path.join(projectA, ".mokun", "settings.json");
+    expect(JSON.parse(fs.readFileSync(stored, "utf8"))).toMatchObject({
+      disabledSkills: ["shared-notes"]
+    });
+
+    await deps.setSkillEnabled({ id: "shared-notes", enabled: true, workspaceRoot: projectA });
+    expect(offered(chatA)).toEqual(["only-in-alpha", "shared-notes"]);
+    expect(JSON.parse(fs.readFileSync(stored, "utf8"))).not.toHaveProperty("disabledSkills");
+  });
+
+  it("refuses to switch off a skill the project does not have", async () => {
+    const { ctx, projectB } = setup();
+    expect(() =>
+      skillIpcDeps(ctx).setSkillEnabled({ id: "ghost", enabled: false, workspaceRoot: projectB })
+    ).toThrow("Skill not found");
+  });
+
   it("applies a project-scoped settings save to that project's chats alone", async () => {
     const { ctx, settingsDeps, chatIn, projectA, projectB } = setup();
     const chatA = chatIn(projectA);

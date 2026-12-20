@@ -155,7 +155,14 @@ export function blockMcpProjectServerEntry(paths: McpRuntimePaths, serverName: s
   blockProjectMcpServer(paths.configDir, paths.workspaceRoot, serverName);
 }
 
-export async function loadEnabledMcpServers(paths: McpRuntimePaths): Promise<{
+/**
+ * The servers a project starts: the effective config minus what the project
+ * switched off for itself (`projectDisabled`, which lands in `disabled`).
+ */
+export async function loadEnabledMcpServers(
+  paths: McpRuntimePaths,
+  projectDisabled: readonly string[] = []
+): Promise<{
   total: number;
   enabled: EnabledMcpServer[];
   disabled: string[];
@@ -171,9 +178,11 @@ export async function loadEnabledMcpServers(paths: McpRuntimePaths): Promise<{
   const surface = paths.surface ?? "code";
 
   const result = await createOnboardingService(paths).build();
-  const surfaceServers = result.effective.servers.filter((server) =>
-    isBundledMcpAvailableInSurface(server.name, surface)
-  );
+  const surfaceServers = result.effective.servers
+    .filter((server) => isBundledMcpAvailableInSurface(server.name, surface))
+    .map((server) =>
+      projectDisabled.includes(server.name) ? { ...server, enabled: false } : server
+    );
   const trustedRepo = new Set(result.trustedRepoNames ?? []);
   const enabled = surfaceServers
     .filter((server) => server.enabled)

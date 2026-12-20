@@ -43,6 +43,31 @@ async function makeDiskSkill(overrides: Partial<Skill> = {}): Promise<Skill> {
   return base;
 }
 
+describe("SkillService per-project disable list", () => {
+  it("keeps a switched-off skill listed but never offers, resolves or loads it", () => {
+    const service = new SkillService({
+      enabled: true,
+      tokenBudget: 10_000,
+      maxSkillsPerTurn: 5,
+      discoveryDirs: []
+    }).addSkills([
+      makeSkill(),
+      makeSkill({ id: "docs-writer", name: "Docs Writer", slashCommand: "/docs-writer" })
+    ]);
+
+    service.setDisabledSkills(["react-ui"]);
+
+    expect(service.listMeta().map((skill) => skill.id)).toEqual(["react-ui", "docs-writer"]);
+    expect(service.listCatalogEntries().map((entry) => entry.id)).toEqual(["docs-writer"]);
+    expect(service.loadSkill("react-ui").success).toBe(false);
+    expect(service.loadSkill("docs-writer").success).toBe(true);
+    expect(service.openSkill("react-ui")).toBeNull();
+
+    service.setDisabledSkills([]);
+    expect(service.listCatalogEntries().map((entry) => entry.id)).toContain("react-ui");
+  });
+});
+
 describe("SkillService progressive disclosure", () => {
   it("lists enabled skill metadata via listCatalogEntries without injecting bodies by default", () => {
     const service = new SkillService({

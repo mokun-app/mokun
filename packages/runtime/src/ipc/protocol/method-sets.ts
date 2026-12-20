@@ -61,6 +61,7 @@ export const IPC_SKILL_METHODS = new Set<IpcMethod>([
   "readSkillFile",
   "exportSkill",
   "deleteSkill",
+  "setSkillEnabled",
   "searchSkillRegistry",
   "getRegistrySkill",
   "installFromRegistry",

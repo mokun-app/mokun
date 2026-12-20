@@ -11,7 +11,12 @@ import {
   searchRegistrySkills,
   type IpcServerDeps
 } from "@mokun/runtime";
-import { switchesOf, type SwitchScope } from "./app-switches.js";
+import {
+  projectDisabled,
+  setProjectDisabled,
+  switchesOf,
+  type SwitchScope
+} from "./app-switches.js";
 import { finishSkillInstall } from "./skill-install-wiring.js";
 import { skillsFor, skillTargetRoot } from "./skill-projects.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
@@ -25,7 +30,8 @@ function projectSkills(ctx: GuiRuntimeContext, requested: string | undefined) {
 }
 
 function listSkillRows(ctx: GuiRuntimeContext, requested: string | undefined, scope?: SwitchScope) {
-  const { service } = projectSkills(ctx, requested);
+  const { root, service } = projectSkills(ctx, requested);
+  const off = scope === "global" ? [] : projectDisabled(ctx, root).skills;
   // Bundled skills are structural, never listed. The app's list names no project's own skills.
   return service
     .listMeta()
@@ -38,8 +44,24 @@ function listSkillRows(ctx: GuiRuntimeContext, requested: string | undefined, sc
       ...(skill.slashCommand ? { slashCommand: skill.slashCommand } : {}),
       ...(skill.source ? { source: skill.source } : {}),
       ...(skill.mode ? { mode: skill.mode } : {}),
-      ...(skill.priority ? { priority: skill.priority } : {})
+      ...(skill.priority ? { priority: skill.priority } : {}),
+      scope: skill.source === "project" ? ("project" as const) : ("global" as const),
+      ...(scope === "global" ? {} : { projectEnabled: !off.includes(skill.id) })
     }));
+}
+
+/** Switch one skill off / on for the project at `workspaceRoot`, then re-apply its skill filter. */
+function setSkillEnabled(
+  ctx: GuiRuntimeContext,
+  params: { id: string; enabled: boolean; workspaceRoot: string }
+): void {
+  const { root, service } = projectSkills(ctx, params.workspaceRoot);
+  if (!params.enabled && !service.listMeta().some((skill) => skill.id === params.id)) {
+    throw new Error("Skill not found");
+  }
+  setProjectDisabled(ctx, root, "disabledSkills", params.id, !params.enabled);
+  ctx.applySkillFilter(root);
+  ctx.bumpSkillsVersion();
 }
 
 function skillInstallRoot(root: string, scope: "global" | "project"): string {
@@ -112,6 +134,7 @@ export function skillIpcDeps(
     | "switchesOf"
     | "installSkill"
     | "deleteSkill"
+    | "setSkillEnabled"
     | "getSkill"
     | "listSkillFiles"
     | "readSkillFile"
@@ -136,6 +159,7 @@ export function skillIpcDeps(
       return finishSkillInstall(ctx, result, root);
     },
     deleteSkill: (id, workspaceRoot) => deleteSkill(ctx, id, workspaceRoot),
+    setSkillEnabled: (params) => setSkillEnabled(ctx, params),
     getSkill: (id, workspaceRoot) => getSkillDetail(ctx, id, workspaceRoot),
     listSkillFiles: (id, workspaceRoot) => {
       const skill = projectSkills(ctx, workspaceRoot).service.getById(id);

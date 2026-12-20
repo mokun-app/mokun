@@ -46,6 +46,10 @@ export interface AppSettings {
   docSyncEnabled: boolean;
   docSyncTech: string;
   mcpEnabled: boolean;
+  /** Connectors (by server name) this project switches off for itself; stored in the project's own settings file only. */
+  disabledMcpServers?: string[];
+  /** Skills (by id) this project switches off for itself; stored in the project's own settings file only. */
+  disabledSkills?: string[];
   cavemanLevel: CavemanLevel;
   // Personalization (Settings › Personalization, onboarding): answer style plus two
   // free texts, additive to the system prompt in every mode. Owner: `personalization.ts`.

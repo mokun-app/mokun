@@ -880,7 +880,14 @@ describe("IPC processors", () => {
     });
     await handleMcpAction({ deps }, "toggleMcpServer", { name: "docs", enabled: true });
     expect(addMcpServer).toHaveBeenCalledWith("{}", false, "/projects/a", undefined);
-    expect(toggleMcpServer).toHaveBeenCalledWith("docs", true, undefined);
+    expect(toggleMcpServer).toHaveBeenCalledWith("docs", true, undefined, undefined);
+    await handleMcpAction({ deps }, "toggleMcpServer", {
+      name: "docs",
+      enabled: false,
+      scope: "project",
+      workspaceRoot: "/projects/a"
+    });
+    expect(toggleMcpServer).toHaveBeenCalledWith("docs", false, "project", "/projects/a");
   });
 
   it("installs a previewed bundle and adds its server through the add-server path", async () => {
@@ -1417,6 +1424,22 @@ describe("IPC processors", () => {
       id: "att-1"
     });
     expect(detach).toHaveBeenCalledWith("att-1");
+  });
+
+  it("hands a per-project skill switch to the host with the project it names", async () => {
+    const { handleSkillAction } = await import("./skill-processor.js");
+    const setSkillEnabled = vi.fn(async () => undefined);
+    const result = await handleSkillAction(
+      { deps: { setSkillEnabled } as any },
+      "setSkillEnabled",
+      { id: "checklist", enabled: false, workspaceRoot: "/projects/a", scope: "project" }
+    );
+    expect(setSkillEnabled).toHaveBeenCalledWith({
+      id: "checklist",
+      enabled: false,
+      workspaceRoot: "/projects/a"
+    });
+    expect(result).toEqual({ handled: true, result: { success: true } });
   });
 
   it("hides command hints with profile-denied preferred tools", async () => {

@@ -9,6 +9,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import {
   GLOBAL_PROJECT_DEFAULT_KEYS,
+  loadStoredProjectScopedSettings,
   getGlobalProviderSettingsPath,
   noteSuppressedError,
   pickGlobalProjectDefaults,
@@ -26,6 +27,7 @@ import {
   clearProjectSettingsFor,
   persistProjectSettingsFor,
   projectSettingsFor,
+  type ProjectSettingsHost,
   projectSwitchOverrides,
   switchOverrideRoot
 } from "./provider-bootstrap.js";
@@ -55,6 +57,37 @@ export function switchesOf(ctx: SwitchHost, root: string | undefined): IpcSwitch
     mcpEnabled: { value: effective.mcpEnabled, origin: origin("mcpEnabled") },
     skillsEnabled: { value: effective.skillsEnabled, origin: origin("skillsEnabled") }
   };
+}
+
+/** What the project at `root` switches off for itself: connector names and skill ids. Empty for no project. */
+export function projectDisabled(
+  ctx: ProjectSettingsHost,
+  root: string | undefined
+): { mcpServers: string[]; skills: string[] } {
+  const project = switchOverrideRoot(ctx, root);
+  const stored = project ? loadStoredProjectScopedSettings(project, ctx.configDir) : {};
+  return { mcpServers: stored.disabledMcpServers ?? [], skills: stored.disabledSkills ?? [] };
+}
+
+/**
+ * Switch `name` off (`off`) or on again in the project's own list; the list's
+ * key leaves the file when it empties. Reloads nothing: the caller applies
+ * the effect it owns (`ctx.mcpStacks.reload`, `applySkillFilter`).
+ */
+export function setProjectDisabled(
+  ctx: ProjectSettingsHost,
+  root: string | undefined,
+  key: "disabledMcpServers" | "disabledSkills",
+  name: string,
+  off: boolean
+): void {
+  const project = switchOverrideRoot(ctx, root);
+  if (!project) throw new Error("Switching one off for a project needs the project it belongs to");
+  const current = loadStoredProjectScopedSettings(project, ctx.configDir)[key] ?? [];
+  const next = (off ? [...new Set([...current, name])] : current.filter((n) => n !== name)).sort();
+  if (isDeepStrictEqual(next, current)) return;
+  if (next.length === 0) clearProjectSettingsFor(ctx, project, [key]);
+  else persistProjectSettingsFor(ctx, project, { [key]: next });
 }
 
 /** Re-apply what a changed switch drives: the connectors' stacks, the skill filter, the clients' lists. */

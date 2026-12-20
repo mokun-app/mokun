@@ -124,6 +124,19 @@ export async function handleSkillAction(
       return { handled: true, result: await deps.deleteSkill(id, workspaceRoot) };
     }
 
+    case "setSkillEnabled": {
+      const { id, enabled, workspaceRoot } = params as {
+        id: string;
+        enabled: boolean;
+        workspaceRoot: string;
+      };
+      if (!deps.setSkillEnabled) {
+        throw new Error("Per-project skill switches are not available in this runtime");
+      }
+      await deps.setSkillEnabled({ id, enabled, workspaceRoot });
+      return { handled: true, result: { success: true } };
+    }
+
     case "searchSkillRegistry":
     case "getRegistrySkill":
     case "installFromRegistry":

@@ -51,6 +51,8 @@ export type McpServerListEntry = McpServerConfigLocal & {
   bundled?: boolean;
   /** Which GUI surfaces expose this bundled server (omit for user servers). */
   surfaces?: BundledMcpSurface[];
+  /** False iff the project the list was asked for switched this server off for itself. */
+  projectEnabled?: boolean;
 };
 
 type McpConfig = {
@@ -289,7 +291,8 @@ export class McpServerManager {
     return { server: result!, scope: requestedScope };
   }
 
-  toggleServer(name: string, enabled: boolean): void {
+  /** Flip the server's own `enabled` in `scope`'s config; without `scope` the project's entry wins over the app's. */
+  toggleServer(name: string, enabled: boolean, scope?: "global" | "project"): void {
     this.ensureBundledServersSeeded();
     const flip = (cfg: McpConfig): boolean => {
       const idx = cfg.servers.findIndex((server) => server.name === name);
@@ -297,7 +300,8 @@ export class McpServerManager {
       cfg.servers[idx] = { ...cfg.servers[idx], enabled } as McpServerConfigLocal;
       return true;
     };
-    if (this.mutate("project", flip) || this.mutate("global", flip)) return;
+    const scopes = scope ? [scope] : (["project", "global"] as const);
+    if (scopes.some((candidate) => this.mutate(candidate, flip))) return;
     throw new Error(`MCP server not found: ${name}`);
   }
 

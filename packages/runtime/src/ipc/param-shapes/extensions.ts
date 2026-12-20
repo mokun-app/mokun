@@ -10,6 +10,7 @@ export const EXTENSIONS_PARAM_SHAPES: ParamShapes<IpcExtensionMethods> = {
   readSkillFile: { id: "id", relativePath: "id", "workspaceRoot?": "string" },
   exportSkill: { id: "id", "destinationPath?": "id", "workspaceRoot?": "string" },
   deleteSkill: { id: "id", "workspaceRoot?": "string" },
+  setSkillEnabled: { id: "id", enabled: "boolean", workspaceRoot: "string", scope: ["project"] },
   searchSkillRegistry: { "query?": "string", "page?": "number" },
   getRegistrySkill: { namespace: "string", slug: "string" },
   installFromRegistry: {
@@ -32,7 +33,12 @@ export const EXTENSIONS_PARAM_SHAPES: ParamShapes<IpcExtensionMethods> = {
     "scope?": ["global", "project"]
   },
   addMcpServerGlobal: { json: "string", "waitForAttach?": "boolean" },
-  toggleMcpServer: { name: "string", enabled: "boolean", "workspaceRoot?": "string" },
+  toggleMcpServer: {
+    name: "string",
+    enabled: "boolean",
+    "workspaceRoot?": "string",
+    "scope?": ["global", "project"]
+  },
   reconnectMcpServer: { name: "string", "workspaceRoot?": "string" },
   setTaskMcpServers: { "servers?": "array" },
   updateMcpServer: {

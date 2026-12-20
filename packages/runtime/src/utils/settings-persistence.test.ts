@@ -129,6 +129,31 @@ describe("settings persistence", () => {
     }
   });
 
+  it("keeps a project's own disable lists across a full save with stale settings", async () => {
+    const workspaceRoot = await makeTempDir("mokun-settings-disabled-");
+    saveProjectScopedSettingsOrThrow(
+      workspaceRoot,
+      { disabledMcpServers: ["notes"], disabledSkills: ["checklist"] },
+      configDir
+    );
+    expect(loadStoredProjectScopedSettings(workspaceRoot, configDir)).toEqual({
+      disabledMcpServers: ["notes"],
+      disabledSkills: ["checklist"]
+    });
+
+    saveProjectSettings(
+      workspaceRoot,
+      { ...defaultSettings, disabledMcpServers: ["stale"], maxContextTokens: 123_000 },
+      configDir
+    );
+
+    expect(loadStoredProjectScopedSettings(workspaceRoot, configDir)).toEqual({
+      disabledMcpServers: ["notes"],
+      disabledSkills: ["checklist"]
+    });
+    expect(loadProjectSettings(workspaceRoot, configDir).maxContextTokens).toBe(123_000);
+  });
+
   it("drops the standing MCP pin list a project file still carries", async () => {
     const workspaceRoot = await makeTempDir("mokun-settings-pins-");
     await mkdir(path.join(workspaceRoot, ".mokun"), { recursive: true });

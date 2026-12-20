@@ -6,6 +6,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { readProjectMcpTrust } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { projectDisabled } from "./app-switches.js";
 import { mcpIpcDeps, mcpTargetWorkspace } from "./ipc-deps-mcp.js";
 import { McpServerManager } from "./mcp-server-manager.js";
 import { loadEnabledMcpServers } from "./mcp-runtime.js";
@@ -349,7 +350,7 @@ describe("mcpIpcDeps project targeting", () => {
   it("shows no connect error for a disabled server", async () => {
     const { deps, projectB, failures } = setup();
     await deps.addMcpServer(NOTES_SERVER, true, projectB);
-    await deps.toggleMcpServer("notes", false, projectB);
+    await deps.toggleMcpServer("notes", false, undefined, projectB);
     failures.set("notes", { lastFailureAt: 1, lastError: "spawn notes-demo ENOENT" });
     const { servers } = await deps.listMcpServers({ workspaceRoot: projectB });
     expect(servers.find((server: { name: string }) => server.name === "notes")).not.toHaveProperty(
@@ -379,15 +380,90 @@ describe("mcpIpcDeps project targeting", () => {
     const { ctx, deps, mcpStacks, projectA, projectB } = setup();
     await deps.addMcpServer(NOTES_SERVER, true, projectB);
     mcpStacks.reload.mockClear();
-    await deps.toggleMcpServer("notes", false, projectB);
+    await deps.toggleMcpServer("notes", false, undefined, projectB);
     expect(mcpStacks.reload).toHaveBeenCalledWith(projectB);
 
     ctx.mcpServerManager.addGlobalServer(
       JSON.stringify({ name: "shared", command: "node", args: ["s.js"] })
     );
     mcpStacks.reload.mockClear();
-    await deps.toggleMcpServer("shared", false, projectA);
+    await deps.toggleMcpServer("shared", false, "global", projectA);
     expect(mcpStacks.reload).toHaveBeenCalledWith(undefined);
+  });
+
+  describe("a project switches an app-wide server off for itself", () => {
+    const globalServer = JSON.stringify({ name: "shared", command: "node", args: ["s.js"] });
+    const rowOf = async (
+      deps: ReturnType<typeof mcpIpcDeps>,
+      workspaceRoot: string,
+      scope?: "global" | "project"
+    ) =>
+      (await deps.listMcpServers({ workspaceRoot, ...(scope ? { scope } : {}) })).servers.find(
+        (server: { name: string }) => server.name === "shared"
+      );
+    const ownFlag = (ctx: GuiRuntimeContext) =>
+      ctx.mcpServerManager.listServers(undefined, "global").find((s) => s.name === "shared")
+        ?.enabled;
+
+    it("writes the project's list and leaves the app's config alone", async () => {
+      const { ctx, deps, mcpStacks, projectA, projectB } = setup();
+      ctx.mcpServerManager.addGlobalServer(globalServer);
+      mcpStacks.reload.mockClear();
+
+      await deps.toggleMcpServer("shared", false, "project", projectA);
+
+      expect(ownFlag(ctx)).toBe(true);
+      expect(mcpStacks.reload).toHaveBeenCalledWith(projectA);
+      expect(await rowOf(deps, projectA)).toMatchObject({ enabled: true, projectEnabled: false });
+      expect(await rowOf(deps, projectB)).toMatchObject({ enabled: true, projectEnabled: true });
+      expect(await rowOf(deps, projectA, "global")).not.toHaveProperty("projectEnabled");
+      const loaded = await loadEnabledMcpServers(
+        { configDir: ctx.configDir, workspaceRoot: projectA, surface: "chat" },
+        projectDisabled(ctx, projectA).mcpServers
+      );
+      expect(loaded.enabled.map((server) => server.name)).not.toContain("shared");
+      expect(loaded.disabled).toContain("shared");
+
+      await deps.toggleMcpServer("shared", true, "project", projectA);
+      expect(await rowOf(deps, projectA)).toMatchObject({ projectEnabled: true });
+      expect(projectDisabled(ctx, projectA).mcpServers).toEqual([]);
+    });
+
+    it("treats a call that names a project and no scope as the project's", async () => {
+      const { ctx, deps, projectA } = setup();
+      ctx.mcpServerManager.addGlobalServer(globalServer);
+      await deps.toggleMcpServer("shared", false, undefined, projectA);
+      expect(ownFlag(ctx)).toBe(true);
+      expect(projectDisabled(ctx, projectA).mcpServers).toEqual(["shared"]);
+    });
+
+    it("flips the app's own flag only for scope global", async () => {
+      const { ctx, deps, projectA } = setup();
+      ctx.mcpServerManager.addGlobalServer(globalServer);
+      await deps.toggleMcpServer("shared", false, "global", projectA);
+      expect(ownFlag(ctx)).toBe(false);
+      expect(projectDisabled(ctx, projectA).mcpServers).toEqual([]);
+    });
+
+    it("flips a server the project owns in its own config", async () => {
+      const { ctx, deps, projectB } = setup();
+      await deps.addMcpServer(NOTES_SERVER, true, projectB);
+      await deps.toggleMcpServer("notes", false, "project", projectB);
+      expect(
+        ctx.mcpServerManager
+          .forWorkspace(projectB)
+          .listServers()
+          .find((server) => server.name === "notes")?.enabled
+      ).toBe(false);
+      expect(projectDisabled(ctx, projectB).mcpServers).toEqual([]);
+    });
+
+    it("refuses to switch off a server nobody knows", async () => {
+      const { deps, projectA } = setup();
+      await expect(deps.toggleMcpServer("ghost", false, "project", projectA)).rejects.toThrow(
+        "not found"
+      );
+    });
   });
 
   it("keeps a hand-edited repo server pending; toggling it does not trust it", async () => {

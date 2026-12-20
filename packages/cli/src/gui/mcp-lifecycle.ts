@@ -28,7 +28,7 @@ import { collectMcpDisabledToolsByServer } from "./mcp-runtime.js";
 import { McpServerManager } from "./mcp-server-manager.js";
 import { noticeMcpOAuth, mcpServerScope } from "./mcp-oauth-notice.js";
 import { focusedManagedRoot } from "./project-context.js";
-import { watchAppSwitches } from "./app-switches.js";
+import { projectDisabled, watchAppSwitches } from "./app-switches.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 import type { SessionScope } from "./session-scope.js";
 import { rediscoverProjectSkills } from "./skill-projects.js";
@@ -55,6 +55,7 @@ export class McpStacks implements Pick<McpToolBridge, "conversationsCalling"> {
       workspaceRoot: ctx.workspaceRoot,
       pool: this.pool,
       mcpEnabled: (root) => projectSettingsFor(ctx, root).mcpEnabled !== false,
+      disabledServersOf: (root) => projectDisabled(ctx, root).mcpServers,
       disabledToolsOf: (root) =>
         collectMcpDisabledToolsByServer(
           ctx.mcpServerManager.forWorkspace(root).listServers(ctx.isChatMode ? "chat" : "code")

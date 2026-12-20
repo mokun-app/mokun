@@ -265,8 +265,12 @@ export class SkillService {
     return this.allMeta.map((m) => ({ id: m.id, sourceDir: m.sourceDir, mode: m.mode }));
   }
 
+  private isDisabled(id: string): boolean {
+    return this.settings.disabledSkills?.includes(id) === true;
+  }
+
   private isMetaVisible(meta: DiscoveredSkillMeta): boolean {
-    return skillMatchesSurface(meta.mode, this.surfaceMode);
+    return skillMatchesSurface(meta.mode, this.surfaceMode) && !this.isDisabled(meta.id);
   }
 
   private visibleMeta(): DiscoveredSkillMeta[] {
@@ -275,11 +279,15 @@ export class SkillService {
 
   /** Resolve a `load_skill` key; ambiguity narrows to what the catalog offers. */
   private findMeta(skillIdOrName: string): SkillKeyResolution<DiscoveredSkillMeta> {
-    return resolveSkillKey(this.surfaceMeta(), skillIdOrName, {
-      matchName: true,
-      loose: true,
-      prefer: (m) => this.isMetaVisible(m) && m.modelInvocable !== false
-    });
+    return resolveSkillKey(
+      this.surfaceMeta().filter((m) => !this.isDisabled(m.id)),
+      skillIdOrName,
+      {
+        matchName: true,
+        loose: true,
+        prefer: (m) => this.isMetaVisible(m) && m.modelInvocable !== false
+      }
+    );
   }
 
   private markSkillActive(skillId: string): void {
@@ -291,6 +299,12 @@ export class SkillService {
   setEnabled(enabled: boolean): this {
     if (this.settings.enabled === enabled) return this;
     this.settings.enabled = enabled;
+    return this;
+  }
+
+  /** Switch these skills off for this project (the ids it lists); the rest of the catalog is untouched. */
+  setDisabledSkills(ids: readonly string[]): this {
+    this.settings.disabledSkills = [...ids];
     return this;
   }
 
@@ -444,7 +458,7 @@ export class SkillService {
    */
   renderBody(skillId: string): SkillBodySpan | null {
     const meta = this.metaById(skillId);
-    if (!meta || !this.settings.enabled) return null;
+    if (!meta || !this.settings.enabled || this.isDisabled(meta.id)) return null;
     const settings = this.injectionSettings();
     const key = skillBodyCacheKey(meta, this.surfaceMode, settings.tokenBudget, this.baseDir);
     let text = this.renderedBodies.get(key);

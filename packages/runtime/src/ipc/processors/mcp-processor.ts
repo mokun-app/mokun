@@ -68,13 +68,14 @@ async function handleMcpConfigAction(
     }
 
     case "toggleMcpServer": {
-      const { name, enabled, workspaceRoot } = params as {
+      const { name, enabled, workspaceRoot, scope } = params as {
         name: string;
         enabled: boolean;
         workspaceRoot?: string;
+        scope?: IpcSwitchScope;
       };
       if (!deps.toggleMcpServer) throw new Error("toggleMcpServer not available");
-      await deps.toggleMcpServer(name, enabled, workspaceRoot);
+      await deps.toggleMcpServer(name, enabled, scope, workspaceRoot);
       return { handled: true, result: { success: true } };
     }
 

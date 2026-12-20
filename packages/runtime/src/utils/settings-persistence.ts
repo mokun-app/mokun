@@ -15,7 +15,11 @@ import {
   GLOBAL_PROVIDER_SETTING_KEYS,
   GLOBAL_UNSEEDABLE_KEYS
 } from "./global-provider-settings.js";
-import { PROJECT_SAFE_SETTING_KEYS, USER_CONSENT_SETTING_KEYS } from "./project-setting-keys.js";
+import {
+  PROJECT_ONLY_SETTING_KEYS,
+  PROJECT_SAFE_SETTING_KEYS,
+  USER_CONSENT_SETTING_KEYS
+} from "./project-setting-keys.js";
 import { API_KEY_FIELDS, redactSettingsForPersistence } from "./settings-redaction.js";
 import { noteSuppressedError } from "./unknown-error.js";
 
@@ -38,7 +42,8 @@ export const PROJECT_SCOPED_SETTING_KEYS = [
   "skillsEnabled",
   "autoMemoryEnabled",
   "projectKnowledgeEnabled",
-  "projectRerankerEnabled"
+  "projectRerankerEnabled",
+  ...PROJECT_ONLY_SETTING_KEYS
 ] as const satisfies ReadonlyArray<keyof AppSettings>;
 
 const SEAL_FILE = "project-settings-seal.json";
@@ -219,10 +224,10 @@ export function saveProjectSettingsOrThrow(
     kept.add(key);
   }
   const content = projectSettingsFileContent(stored, redactSettingsForPersistence(next), next);
-  // The switches the app holds are the project's own override only: a full save never writes or drops one.
+  // The switches the app holds and the project's disable lists are the project's own: a full save never writes or drops one.
   const carried: Record<string, string> = {};
   const priorSeals = readSeals(configDir, workspaceRoot);
-  for (const key of GLOBAL_PROJECT_DEFAULT_KEYS) {
+  for (const key of [...GLOBAL_PROJECT_DEFAULT_KEYS, ...PROJECT_ONLY_SETTING_KEYS]) {
     if (stored && key in stored) content[key] = stored[key];
     else delete content[key];
     const seal = priorSeals[key];

@@ -8,6 +8,16 @@
 import type { AppSettings } from "../agent/theme.js";
 
 /**
+ * Lists a project keeps for itself, with no app-wide counterpart: what it
+ * switches off of the app's connectors and skills. They only narrow what the
+ * project offers.
+ */
+export const PROJECT_ONLY_SETTING_KEYS = [
+  "disabledMcpServers",
+  "disabledSkills"
+] as const satisfies ReadonlyArray<keyof AppSettings>;
+
+/**
  * Harmless per-workspace preferences a repository may ship in
  * `.mokun/settings.json`: none of them weakens a security plane or widens what
  * the agent can reach.
@@ -19,6 +29,7 @@ export const PROJECT_SAFE_SETTING_KEYS = [
   "chatThinkingMode",
   "chatThinkingModeByModel",
   "docSyncTech",
+  ...PROJECT_ONLY_SETTING_KEYS,
   "maxConcurrentSubAgents",
   "maxTurns",
   "modelReliabilityTierOverride",

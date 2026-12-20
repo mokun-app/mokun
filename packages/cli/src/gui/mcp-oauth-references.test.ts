@@ -97,7 +97,7 @@ describe("removing a server keeps shared OAuth state", () => {
     const { ctx, deps, storageDir, projectA } = setup();
     ctx.mcpServerManager.forWorkspace(projectA).addProjectServer(serverJson("notes", URL_A));
     await signIn(storageDir, "notes", URL_A);
-    await deps.toggleMcpServer?.("notes", false, projectA);
+    await deps.toggleMcpServer?.("notes", false, undefined, projectA);
     expect(stateExists(storageDir, "notes", URL_A)).toBe(true);
   });
 });

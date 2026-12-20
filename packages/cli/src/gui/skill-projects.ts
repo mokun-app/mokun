@@ -24,6 +24,7 @@ import {
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { focusedManagedRoot, managedProjectRootOf, namedProjectRoot } from "./project-context.js";
 import type { SessionScope } from "./session-scope.js";
+import { projectDisabled } from "./app-switches.js";
 import { projectSettingsFor } from "./provider-bootstrap.js";
 
 /**
@@ -74,8 +75,9 @@ export function discoveredSkillsFor(
 }
 
 /**
- * Apply a project's master switch (`skillsEnabled`) to its skills: every
- * discovered skill is available while it is on. No root: every project the
+ * Apply a project's master switch (`skillsEnabled`) and its own disable list
+ * (`disabledSkills`) to its skills: every discovered skill not on the list is
+ * available while the switch is on. No root: every project the
  * catalog knows (a process-wide value moved).
  */
 export function applySkillFilter(ctx: SkillProjectHost, root?: string): void {
@@ -83,7 +85,9 @@ export function applySkillFilter(ctx: SkillProjectHost, root?: string): void {
     for (const known of ctx.skillService.knownRoots()) applySkillFilter(ctx, known);
     return;
   }
-  skillsFor(ctx, root).setEnabled(projectSettingsFor(ctx, root).skillsEnabled !== false);
+  skillsFor(ctx, root)
+    .setEnabled(projectSettingsFor(ctx, root).skillsEnabled !== false)
+    .setDisabledSkills(projectDisabled(ctx, root).skills);
 }
 
 /** What changes re-discover the skills of project `root`: skill folders, and plugin config files (watched once their folder exists). */

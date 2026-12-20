@@ -76,6 +76,8 @@ export interface McpStackHost {
   readonly pool: McpClientPool<McpStack>;
   /** The project's own `mcpEnabled` (it inherits the process value until it stores one). */
   mcpEnabled(root: string): boolean;
+  /** Server names the project switched off for itself (its own settings file). */
+  disabledServersOf(root: string): string[];
   /** Raw tool names the user turned off, per server, as the project's config stores them. */
   disabledToolsOf(root: string): Record<string, string[]>;
   /** Handlers for a pooled client, answering for every stack that holds it. */
@@ -281,11 +283,14 @@ export class McpStack {
     Awaited<ReturnType<typeof loadEnabledMcpServers>> & { mcpOn: boolean }
   > {
     const mcpOn = this.host.mcpEnabled(this.root);
-    const mcp = await loadEnabledMcpServers({
-      configDir: this.host.configDir,
-      workspaceRoot: this.root,
-      surface: this.host.isChatMode ? "chat" : "code"
-    });
+    const mcp = await loadEnabledMcpServers(
+      {
+        configDir: this.host.configDir,
+        workspaceRoot: this.root,
+        surface: this.host.isChatMode ? "chat" : "code"
+      },
+      this.host.disabledServersOf(this.root)
+    );
     return { ...mcp, mcpOn };
   }
 

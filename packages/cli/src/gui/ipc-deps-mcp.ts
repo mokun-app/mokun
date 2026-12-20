@@ -17,6 +17,7 @@ import {
   mcpOAuthStorageDir,
   trustMcpProjectServer
 } from "./mcp-runtime.js";
+import { projectDisabled, setProjectDisabled } from "./app-switches.js";
 import { addGlobalMcpServer } from "./wire-agent-controller-mcp.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
@@ -101,8 +102,10 @@ async function listMcpServers(ctx: GuiRuntimeContext, options: ListMcpOptions) {
     .forWorkspace(stack.root)
     .listServers(mcpSurface(ctx), global ? "global" : undefined);
   const health = stack.bridge.getHealth();
+  const off = global ? [] : projectDisabled(ctx, stack.root).mcpServers;
   return {
     servers: attachMcpToolInventory(servers, stack.tools).map((server) => {
+      const projectEnabled = !off.includes(server.name);
       const reason = health.signInReason(server.name);
       const needsSignIn = health.listAwaitingAuthorization().includes(server.name);
       // `needsSignIn`: a stored sign-in cannot be used and nobody has asked for a new one yet;
@@ -112,6 +115,7 @@ async function listMcpServers(ctx: GuiRuntimeContext, options: ListMcpOptions) {
       const snapshot = health.getSnapshot(server.name);
       const connectError =
         server.enabled &&
+        projectEnabled &&
         server.connected !== true &&
         !needsSignIn &&
         snapshot.lastFailureAt !== null
@@ -119,6 +123,7 @@ async function listMcpServers(ctx: GuiRuntimeContext, options: ListMcpOptions) {
           : null;
       return {
         ...server,
+        ...(global ? {} : { projectEnabled }),
         needsSignIn,
         ...(needsSignIn && reason ? { signInReason: reason } : {}),
         ...(connectError ? { connectError } : {})
@@ -172,16 +177,30 @@ async function updateMcpServer(
   await reloadAffected(ctx, root, updated.scope);
 }
 
+/**
+ * `global` flips the app's server only. `project` flips a server the project's
+ * own config holds; any other server is switched off or on again in the
+ * project's `disabledMcpServers`, leaving every other project as it is. A call
+ * that names a project and no scope acts as `project`.
+ */
 async function toggleMcpServer(
   ctx: GuiRuntimeContext,
   name: string,
   enabled: boolean,
+  scope?: "global" | "project",
   workspaceRoot?: string
 ): Promise<void> {
   const target = mcpTargetWorkspace(ctx, workspaceRoot);
-  const scope = scopeOfServer(ctx, target, name);
-  ctx.mcpServerManager.forWorkspace(target).toggleServer(name, enabled);
-  await reloadAffected(ctx, target, scope);
+  const owner = scopeOfServer(ctx, target, name);
+  const level = scope ?? (workspaceRoot ? "project" : undefined);
+  if (level === "project" && owner !== "project") {
+    if (!enabled && !owner) throw new Error(`MCP server not found: ${name}`);
+    setProjectDisabled(ctx, target, "disabledMcpServers", name, !enabled);
+    await reloadAffected(ctx, target, "project");
+    return;
+  }
+  ctx.mcpServerManager.forWorkspace(target).toggleServer(name, enabled, level);
+  await reloadAffected(ctx, target, level ?? owner);
 }
 
 async function removeMcpServer(
@@ -296,8 +315,8 @@ export function mcpIpcDeps(
       addMcpServer(ctx, json, waitForAttach, workspaceRoot, scope),
     addMcpServerGlobal: (json: string, waitForAttach = true) =>
       addGlobalMcpServer(ctx, json, waitForAttach),
-    toggleMcpServer: (name: string, enabled: boolean, workspaceRoot?: string) =>
-      toggleMcpServer(ctx, name, enabled, workspaceRoot),
+    toggleMcpServer: (name: string, enabled: boolean, scope?, workspaceRoot?: string) =>
+      toggleMcpServer(ctx, name, enabled, scope, workspaceRoot),
     reconnectMcpServer: (name: string, workspaceRoot?: string) =>
       reconnectMcpServer(ctx, name, workspaceRoot),
     updateMcpServer: (

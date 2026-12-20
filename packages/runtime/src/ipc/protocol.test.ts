@@ -10,6 +10,14 @@ describe("audited IPC parameter contracts", () => {
     ["readSkillFile", { id: "skill", relativePath: "SKILL.md" }],
     ["exportSkill", { id: "skill" }],
     ["deleteSkill", { id: "skill" }],
+    [
+      "setSkillEnabled",
+      { id: "skill", enabled: false, workspaceRoot: "/tmp/project", scope: "project" }
+    ],
+    [
+      "toggleMcpServer",
+      { name: "docs", enabled: false, workspaceRoot: "/tmp/p", scope: "project" }
+    ],
     ["installFromRegistry", { namespace: "openai", slug: "skill", acknowledgedRisks: false }],
     ["listMemories", { search: "term", maxResults: 10 }],
     ["deleteMemory", { id: "memory", hard: false }],
@@ -47,6 +55,9 @@ describe("audited IPC parameter contracts", () => {
     ["readSkillFile", { id: "skill", relativePath: 7 }],
     ["exportSkill", { id: "skill", destinationPath: false }],
     ["deleteSkill", { id: 4 }],
+    ["setSkillEnabled", { id: "skill", enabled: false, workspaceRoot: "/tmp/p", scope: "global" }],
+    ["setSkillEnabled", { id: "skill", enabled: false, scope: "project" }],
+    ["toggleMcpServer", { name: "docs", enabled: false, scope: "machine" }],
     ["installFromRegistry", { namespace: "openai", slug: "skill", acknowledgedRisks: "yes" }],
     ["listMemories", { maxResults: "10" }],
     ["deleteMemory", { id: "memory", hard: "false" }],
