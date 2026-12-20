@@ -632,7 +632,7 @@ describe("SubAgentHandler model pick", () => {
     const result = await handler.handleSpawnSubAgent(spawn({ model: "nimbus-mini" }));
 
     expect(result.output).toContain("picked answer");
-    expect(result.output).toContain("model: nimbus-mini (CloudCo)");
+    expect(result.output).toContain("model: nimbus-mini (CloudCo, the chat's own provider)");
     expect(traced.find((row) => row.phase === "started")).toMatchObject({
       model: "nimbus-mini",
       provider: "cloudco"
@@ -669,6 +669,7 @@ describe("SubAgentHandler model pick", () => {
     const first = await handler.handleSpawnSubAgent(spawn({ model: "vega-pro" }), {
       userTexts: ["have vega-pro check it"]
     });
+    expect(first.output).toContain("model: vega-pro (OtherCo, not the chat's provider)");
     const agentId = first.output.match(/id: ([\w-]+)/)![1]!;
     await handler.handleSubAgentTask(
       call("subagent_task", { action: "message", agent_id: agentId, message: "And again." })

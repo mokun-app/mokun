@@ -16,6 +16,12 @@ export type SubAgentModelChoice = Omit<ModelChoice, "paused">;
 export interface SubAgentModelPick extends MainModelPick {
   /** The provider's display name, so a report can say where the run served. */
   providerLabel?: string;
+  /**
+   * Whether it is the provider the chat runs on, decided at spawn time: the
+   * Models list never marks the chat's own (it must not change mid-session),
+   * so the report is where the main agent learns it.
+   */
+  onChatProvider?: boolean;
   /** The window the catalog knows for it (absent: the parent's budget applies). */
   contextTokens?: number;
 }

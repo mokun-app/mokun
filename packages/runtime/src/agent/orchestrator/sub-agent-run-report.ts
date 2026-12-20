@@ -89,7 +89,14 @@ export function formatRunReport(
  * it to the user and must not guess the provider from the model id alone.
  */
 export function servedOnText(pick: SubAgentModelPick | undefined): string {
-  return pick ? `, model: ${pick.model} (${pick.providerLabel ?? pick.provider})` : "";
+  if (!pick) return "";
+  const where =
+    pick.onChatProvider === undefined
+      ? ""
+      : pick.onChatProvider
+        ? ", the chat's own provider"
+        : ", not the chat's provider";
+  return `, model: ${pick.model} (${pick.providerLabel ?? pick.provider}${where})`;
 }
 
 export function unknownAgentMessage(idOrName: string): string {

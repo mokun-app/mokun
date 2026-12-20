@@ -183,7 +183,8 @@ export class SubAgentHandler {
     });
     if ("error" in resolved) return resolved;
     const { provider, model } = resolved.pick;
-    return provider === main.provider && model === main.model ? {} : { pick: resolved.pick };
+    if (provider === main.provider && model === main.model) return {};
+    return { pick: { ...resolved.pick, onChatProvider: provider === main.provider } };
   }
 
   /** The gateway a run of this entry serves on: its own pick's, else the role's. */
