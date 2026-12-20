@@ -4,7 +4,8 @@
  * 14 px name (semibold folders, medium files), 16 px indent per level,
  * git badge capsule on the trailing edge.
  * VS Code additions: names tinted by git status, a dot on folders with
- * changed descendants, selection / active-editor / drop-target fills, and
+ * changed descendants, drop-target / just-changed fills, the selected or
+ * active-editor row as the sidebar's raised card (`selectedRowCardStyle`), and
  * fuzzy-match highlighting for filter results. Behavior (keyboard, drag,
  * menus) is attached by the tree view through `rowProps`.
  */
@@ -17,6 +18,8 @@ import {
   paletteFor,
   motion,
   radii,
+  selectedRowCardStyle,
+  sidebarDerivedColors,
   tintColor,
   withAlpha,
   type ThemeMode,
@@ -198,18 +201,20 @@ export function ExplorerRow({
         : active
           ? palette.ink
           : palette.inkSecondary;
-  const background = dropTarget
-    ? withAlpha(palette.accent, 0.22)
+  const card = (selected || active) && !dropTarget && !highlighted;
+  const surface = dropTarget
+    ? {
+        background: withAlpha(palette.accent, 0.22),
+        boxShadow: `inset 0 0 0 1px ${withAlpha(palette.accentFill, 0.6)}`
+      }
     : highlighted
-      ? withAlpha(palette.accent, 0.3)
-      : selected || active
-        ? palette.rowSelectedFill
-        : undefined;
+      ? { background: withAlpha(palette.accent, 0.3), boxShadow: "none" }
+      : selectedRowCardStyle(sidebarDerivedColors(palette), card);
   const dir =
     showPath && entry.path.includes("/") ? entry.path.slice(0, entry.path.lastIndexOf("/")) : "";
   return (
     <div
-      className="cx-hover-row"
+      className={card ? undefined : "cx-hover-row"}
       {...rowProps}
       style={{
         display: "flex",
@@ -218,9 +223,8 @@ export function ExplorerRow({
         borderRadius: radii.segment,
         cursor: "default",
         outlineOffset: -2,
-        background,
-        boxShadow: dropTarget ? `inset 0 0 0 1px ${withAlpha(palette.accentFill, 0.6)}` : undefined,
-        transition: `background ${motion.standard}`,
+        ...surface,
+        transition: `background ${motion.standard}, box-shadow ${motion.quick}`,
         ...rowProps?.style
       }}
     >
