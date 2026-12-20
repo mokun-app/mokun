@@ -23,7 +23,7 @@ const THEME_SCRIPT = `<script>
 /**
  * @param {{ base: string, title: string, description: string, canonical: string,
  *   alternates: [string, string][],
- *   og?: { description: string, image: string, imageAlt?: string, locale?: string },
+ *   og?: { description: string, image: string, imageAlt?: string, locale?: string, type?: string },
  *   robots?: string }} page
  * The social card is 1200 × 630 (tools/brand.mjs).
  */
@@ -47,7 +47,7 @@ export function siteHead({
     ${alternates.map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${href}" />`).join("\n    ")}
     ${
       og
-        ? `<meta property="og:type" content="website" />
+        ? `<meta property="og:type" content="${og.type ?? "website"}" />
     <meta property="og:site_name" content="Mokun" />
     <meta property="og:locale" content="${og.locale ?? "en_US"}" />
     <meta property="og:url" content="${canonical}" />

@@ -829,6 +829,220 @@ code {
   text-underline-offset: 3px;
 }
 
+/* ---------- blog: index, posts, release notes ---------- */
+
+.post {
+  padding: 132px 0 96px;
+}
+.post__head,
+.post__article {
+  max-width: 44rem;
+}
+.post h1 {
+  font-size: clamp(38px, 5vw, 58px);
+}
+.post__meta {
+  margin-bottom: 18px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.post__meta a {
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.post__lede {
+  margin: 18px 0 30px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.post__article > h2 {
+  margin: 52px 0 14px;
+  padding-top: 18px;
+  border-top: 2px solid var(--apricot);
+  font-size: 30px;
+}
+.post__article h3 {
+  margin: 30px 0 10px;
+  font-size: 22px;
+}
+.post__article > p,
+.post__article li,
+.release p,
+.release li {
+  color: var(--ink-2);
+}
+.post__article > p + p {
+  margin-top: 14px;
+}
+.post__article strong {
+  color: var(--ink);
+}
+.post__article a:not(.btn) {
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.post__article ul,
+.post__article ol {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding-left: 1.4em;
+}
+.post__article ul {
+  list-style: disc;
+}
+.post__article ol {
+  list-style: decimal;
+}
+.post__article li::marker {
+  color: var(--apricot);
+  font-weight: 700;
+}
+.post__article pre {
+  margin: 22px 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  border: var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 6px 6px 0 var(--offset);
+  font: 13.5px/1.6 var(--mono);
+  /* Log lines wrap: a reader compares them line by line, not by scrolling sideways. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.post__article pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+.post__article blockquote {
+  margin: 22px 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--apricot);
+}
+.post__article .table {
+  margin: 22px 0;
+  overflow-x: auto;
+}
+.post__article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15.5px;
+}
+.post__article th,
+.post__article td {
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--line-color);
+  text-align: left;
+}
+.post__article td {
+  border-bottom-width: 1px;
+  color: var(--ink-2);
+}
+.post__article .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.post__end {
+  margin-top: 64px;
+  padding: 28px;
+  border: var(--line);
+  border-radius: var(--r-card);
+  background: var(--hero);
+  color: var(--on-hero);
+  box-shadow: 8px 8px 0 var(--offset);
+}
+.post__end h2 {
+  font-size: 28px;
+}
+.post__end p {
+  margin-top: 10px;
+  color: var(--on-hero-2);
+}
+.post__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px !important;
+}
+.post-list {
+  display: grid;
+  gap: 0;
+  max-width: 44rem;
+  margin-top: 48px;
+}
+.post-list li {
+  padding: 26px 0;
+  border-top: 2px solid var(--line-color);
+}
+.post-list time {
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.post-list h2 {
+  margin-top: 6px;
+  font-size: clamp(26px, 3vw, 34px);
+}
+.post-list h2 a {
+  text-decoration: none;
+}
+.post-list h2 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--apricot);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.post-list p {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+.release-card {
+  display: grid;
+  gap: 4px;
+  max-width: 44rem;
+  margin-top: 48px;
+  padding: 22px 24px;
+  border: var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: 6px 6px 0 var(--offset);
+  text-decoration: none;
+  color: var(--ink-2);
+  transition: transform 0.15s var(--ease);
+}
+.release-card:hover {
+  transform: translate(-1px, -1px);
+}
+.release-card__title {
+  font: 400 26px/1.15 var(--serif);
+  color: var(--ink);
+}
+.release-card__latest {
+  margin-top: 6px;
+  font-size: 14.5px;
+}
+.release {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 2px solid var(--apricot);
+}
+.release > h2 {
+  font-size: 34px;
+}
+.release > .post__meta {
+  margin: 6px 0 0;
+}
+.release > p:not(.post__meta) {
+  margin-top: 16px;
+}
+.release h3 {
+  margin: 28px 0 8px;
+  font-size: 21px;
+}
+
 /* ---------- motion ---------- */
 
 .js .rise {

@@ -1,6 +1,8 @@
 // English copy of the landing page (the site is English only for now; copy/de.mjs keeps the
 // header and footer words of the German legal pages). Facts in it are read from the code;
 // README.md lists where each one comes from.
+import { blogIsLive } from "../blog/posts.mjs";
+
 export default {
   lang: "en",
   title: "Mokun — an open-source AI agent for local models",
@@ -16,7 +18,8 @@ export default {
       ["#modes", "Product"],
       ["#tuned", "Local models"],
       ["#features", "Features"],
-      ["#faq", "FAQ"]
+      ["#faq", "FAQ"],
+      ...(blogIsLive() ? [["blog/", "Blog"]] : [])
     ],
     otherLanguage: "Deutsch",
     theme: "Dark theme",

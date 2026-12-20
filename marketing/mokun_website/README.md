@@ -41,6 +41,35 @@ header and footer words from the landing copy. When the
 app starts or stops talking to a host, change section 4 of the app privacy page and the extension
 store copy in `apps/browser-extension/store/PRIVACY.md` in the same commit.
 
+## Blog and release notes
+
+The blog is written by one build, in English only:
+
+```bash
+node marketing/mokun_website/tools/build-blog.mjs
+```
+
+- **Posts** are Markdown files in `tools/blog/posts/<slug>.md`. The front matter holds `title`,
+  `description` (the lede under the heading and the search snippet), `draft: true` or a `date`
+  (`YYYY-MM-DD`), and optionally `source`, a repository path the post's "Read the code" button
+  opens. `tools/blog/markdown.mjs` reads a small subset: headings, paragraphs, lists, fenced code,
+  quotes, tables, inline code, bold, italic and links.
+- **Nothing goes live while every post is a draft.** Then there is no `blog/` folder, no "Blog"
+  link in the header and footer, and no blog lines in `sitemap.xml` or `llms.txt`.
+- **Preview:** every build writes the whole blog, drafts included, to `tools/blog/preview/`
+  (git-ignored, never published, noindex): `http://localhost:8091/tools/blog/preview/`.
+- **Publishing a post:** replace `draft: true` with its `date`, then run `build-blog.mjs` and
+  `build-pages.mjs` and `build-legal.mjs` (the header link). The first published post brings the
+  blog live: `blog/index.html`, the post pages, the Atom feed `blog/feed.xml`, the release notes and
+  the sitemap and `llms.txt` lines.
+- **Release notes** (`blog/releases.html`) come from `docs/releases/<version>.md`, newest first,
+  dated by the `v<version>` tag; notes without a tag yet stay off the page. Build again after a
+  release.
+- The words around the posts are in `tools/copy/blog.mjs`.
+
+A post follows the page's copy rules (`design-spec.md`): plain and concrete, every number from the
+code or a measurement it names, and examples built from invented data.
+
 ## Local preview
 
 ```bash
@@ -86,6 +115,8 @@ assets/
   img/grain.png, favicon.png, apple-touch-icon.png, og.png   (tools/brand.mjs)
   video/                 the promo tour for the hero, re-encoded for the web (see Video), and
                          its two posters
+blog/                    written by tools/build-blog.mjs once a post is published (see Blog and
+                         release notes)
 robots.txt, sitemap.xml  for search engines; add a page to the sitemap when you add one
 llms.txt                 a plain summary for AI answer engines
 tools/                   page builds, screenshot capture, brand renders
