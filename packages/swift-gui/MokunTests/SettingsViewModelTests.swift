@@ -31,29 +31,6 @@ final class SettingsViewModelTests: XCTestCase {
         return try JSONDecoder().decode(AppSettings.self, from: json)
     }
 
-    func testSubAgentSettingsDefaultWhenKeysAreMissing() throws {
-        let settings = try sampleSettings()
-        XCTAssertFalse(settings.subAgentsEnabled)
-        XCTAssertEqual(settings.subAgentModel, "")
-        XCTAssertEqual(settings.subAgentProvider, "")
-        XCTAssertEqual(settings.maxConcurrentSubAgents, 2)
-    }
-
-    func testSubAgentSettingsDecodeAndRoundTrip() throws {
-        let encoded = try JSONEncoder().encode(try sampleSettings())
-        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
-        object["subAgentsEnabled"] = true
-        object["subAgentModel"] = "qwen-small"
-        object["subAgentProvider"] = "openrouter"
-        object["maxConcurrentSubAgents"] = 3
-        let data = try JSONSerialization.data(withJSONObject: object)
-        let settings = try JSONDecoder().decode(AppSettings.self, from: data)
-        XCTAssertTrue(settings.subAgentsEnabled)
-        XCTAssertEqual(settings.subAgentModel, "qwen-small")
-        XCTAssertEqual(settings.subAgentProvider, "openrouter")
-        XCTAssertEqual(settings.maxConcurrentSubAgents, 3)
-    }
-
     func testDesignEverywhereDefaultsOnAndSurvivesASave() throws {
         let defaults = try sampleSettings()
         XCTAssertTrue(defaults.designEverywhere)
@@ -78,32 +55,6 @@ final class SettingsViewModelTests: XCTestCase {
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
         XCTAssertEqual(object["defaultDesignSystem"] as? String, "minimal")
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: encoded).defaultDesignSystem, "minimal")
-    }
-
-    func testSubAgentModelChoiceReadsTheComposerCatalog() throws {
-        var settings = try sampleSettings()
-        settings.provider = "lmstudio"
-        settings.enabledModels = [
-            EnabledProviderModel(provider: "lmstudio", model: "qwen3.6-35b"),
-            EnabledProviderModel(provider: "openrouter", model: "vendor/small")
-        ]
-
-        XCTAssertEqual(RoleCatalogModelChoice.resolve(provider: "", model: "", settings: settings), .sameAsChat)
-        XCTAssertEqual(RoleCatalogModelChoice.resolve(provider: "openrouter", model: "  ", settings: settings), .sameAsChat)
-        // An empty provider means the chat's provider.
-        XCTAssertEqual(
-            RoleCatalogModelChoice.resolve(provider: "", model: "qwen3.6-35b", settings: settings),
-            .catalog(EnabledProviderModel(provider: "lmstudio", model: "qwen3.6-35b"))
-        )
-        XCTAssertEqual(
-            RoleCatalogModelChoice.resolve(provider: "openrouter", model: "vendor/small", settings: settings),
-            .catalog(EnabledProviderModel(provider: "openrouter", model: "vendor/small"))
-        )
-        // A saved id the catalog no longer lists stays visible instead of reading as "Same as chat".
-        XCTAssertEqual(
-            RoleCatalogModelChoice.resolve(provider: "ollama", model: "qwen3.6-35b", settings: settings),
-            .unlisted(provider: "ollama", model: "qwen3.6-35b")
-        )
     }
 
     func testCancelPendingWorkDropsScheduledSave() async throws {

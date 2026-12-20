@@ -279,7 +279,7 @@ final class CodeWorkspaceTreeTests: XCTestCase {
         XCTAssertEqual(ProjectHomeTab.tabs(for: .chat), [.chats, .files, .knowledge, .settings])
         XCTAssertEqual(
             ProjectHomeTab.settings.sections(for: .code),
-            [.general, .mcp, .skills, .memorySearch, .subAgents, .shell, .docsync]
+            [.general, .mcp, .skills, .memorySearch, .shell, .docsync]
         )
         XCTAssertFalse(ProjectHomeTab.settings.sections(for: .code).contains(.danger), "nothing destructive to offer")
         XCTAssertEqual(ProjectHomeSection.section(for: .security, kind: .code), .shell)

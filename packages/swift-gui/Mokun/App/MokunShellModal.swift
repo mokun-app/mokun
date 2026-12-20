@@ -18,7 +18,6 @@ enum ShellModal: Equatable {
 enum CustomizePane: String, CaseIterable, Identifiable {
     case memory = "Memory"
     case index = "Index"
-    case subAgents = "Sub-Agents"
     case mcp = "MCP"
     case skills = "Skills"
     case security = "Shell & security"
@@ -31,7 +30,6 @@ enum CustomizePane: String, CaseIterable, Identifiable {
         switch self {
         case .memory: return String(localized: "Memory", comment: "Customize pane")
         case .index: return String(localized: "Index", comment: "Customize pane: indexed folders")
-        case .subAgents: return String(localized: "Sub-Agents", comment: "Customize pane")
         case .skills: return String(localized: "Skills", comment: "Customize pane")
         case .security: return String(localized: "Shell & security", comment: "Customize pane")
         case .docsync: return String(localized: "DocSync", comment: "Customize pane: library docs matching the project's stack")
@@ -43,7 +41,6 @@ enum CustomizePane: String, CaseIterable, Identifiable {
         switch self {
         case .memory:    return "brain"
         case .index:     return "doc.text.magnifyingglass"
-        case .subAgents: return "person.2"
         case .mcp:       return MokunSymbol.mcp
         case .skills:    return MokunSymbol.skill
         case .security:  return "lock.shield"
@@ -55,7 +52,6 @@ enum CustomizePane: String, CaseIterable, Identifiable {
         switch self {
         case .memory: return String(localized: "What Mokun remembers across chats")
         case .index: return String(localized: "Which folders Mokun can search and quote")
-        case .subAgents: return String(localized: "Sub-agents for side tasks and parallel work")
         case .mcp: return String(localized: "Apps and services Mokun can use")
         case .skills: return String(localized: "Installed skills and what they may run")
         case .security: return String(localized: "What shell commands may do without asking")
@@ -64,7 +60,7 @@ enum CustomizePane: String, CaseIterable, Identifiable {
     }
 
     static var codePanes: [CustomizePane] {
-        [.memory, .index, .subAgents, .mcp, .skills, .security, .docsync]
+        [.memory, .index, .mcp, .skills, .security, .docsync]
     }
 
     /// The panes of a chat project, a design project and the shared space. A chat project shows them on its home's

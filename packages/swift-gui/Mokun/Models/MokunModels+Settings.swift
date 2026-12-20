@@ -69,13 +69,6 @@ struct AppSettings: Codable {
     var projectKnowledgeEnabled: Bool
     var projectRerankerEnabled: Bool
     var npmIgnoreScripts: Bool
-    var maxConcurrentSubAgents: Int
-    /// Opt-in: the agent may spawn sub-agents (explore / general) and message them.
-    var subAgentsEnabled: Bool
-    /// Model for spawned sub-agents; empty = main model.
-    var subAgentModel: String
-    /// Provider for spawned sub-agents; empty = default provider.
-    var subAgentProvider: String
 
     // ── Multi-provider fields ─────────────────────────────────────────────
     var provider: String
@@ -129,8 +122,7 @@ struct AppSettings: Codable {
         case searchBackend, braveApiKey, searxngBaseUrl, webFetchEngine, donsetchSearch, browserDeveloperMode, browserSearchEngine, browserSearchEngineCustomUrl, designEverywhere, defaultDesignSystem, chatDisabledTools
         case projectKnowledgeEnabled
         case projectRerankerEnabled
-        case npmIgnoreScripts, maxConcurrentSubAgents
-        case subAgentsEnabled, subAgentModel, subAgentProvider
+        case npmIgnoreScripts
         case provider
         case anthropicApiKey, anthropicBaseUrl
         case openRouterApiKey, openRouterBaseUrl, openRouterProviderOrder
@@ -196,10 +188,6 @@ struct AppSettings: Codable {
         projectKnowledgeEnabled = (try? c.decode(Bool.self, forKey: .projectKnowledgeEnabled)) ?? true
         projectRerankerEnabled = (try? c.decode(Bool.self, forKey: .projectRerankerEnabled)) ?? false
         npmIgnoreScripts    = (try? c.decode(Bool.self,     forKey: .npmIgnoreScripts)) ?? false
-        maxConcurrentSubAgents = (try? c.decode(Int.self, forKey: .maxConcurrentSubAgents)) ?? 2
-        subAgentsEnabled    = (try? c.decode(Bool.self,     forKey: .subAgentsEnabled)) ?? false
-        subAgentModel       = (try? c.decode(String.self,   forKey: .subAgentModel)) ?? ""
-        subAgentProvider    = (try? c.decode(String.self,   forKey: .subAgentProvider)) ?? ""
         provider            = (try? c.decode(String.self,   forKey: .provider)) ?? ""
         anthropicApiKey     = (try? c.decode(String.self,   forKey: .anthropicApiKey)) ?? ""
         anthropicBaseUrl    = (try? c.decode(String.self,   forKey: .anthropicBaseUrl)) ?? ""

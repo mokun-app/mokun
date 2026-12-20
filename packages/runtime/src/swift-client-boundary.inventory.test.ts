@@ -307,8 +307,7 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "Views/Inspector/InspectorFilesPanel.swift": 1,
       "Views/Licenses/OpenSourceLicensesView.swift": 1,
       "Views/ChatDestination.swift": 1,
-      "Views/SessionListSupport.swift": 1,
-      "Views/Settings/SettingsPickerControls.swift": 1
+      "Views/SessionListSupport.swift": 1
     };
     const found: Record<string, number> = {};
     for (const dir of ["Views", "App"]) {

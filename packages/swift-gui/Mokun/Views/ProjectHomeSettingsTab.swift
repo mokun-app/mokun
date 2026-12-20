@@ -41,7 +41,7 @@ struct ProjectHomeSettingsTab: View {
         case .design: SettingsPage { design }
         case .storage: SettingsPage { storage }
         case .danger: SettingsPage { dangerZone }
-        case .instructions, .sources, .memories, .subAgents, .shell, .docsync: EmptyView()
+        case .instructions, .sources, .memories, .shell, .docsync: EmptyView()
         }
     }
 

@@ -214,7 +214,7 @@ final class ProjectHomeTests: XCTestCase {
 
         let landings: [(CustomizePane, ProjectHomeSection)] = [
             (.mcp, .mcp), (.skills, .skills), (.memory, .memorySearch), (.index, .memorySearch),
-            (.subAgents, .general), (.security, .general), (.docsync, .general)
+            (.security, .general), (.docsync, .general)
         ]
         for (pane, section) in landings {
             appState.presentCustomize(pane)

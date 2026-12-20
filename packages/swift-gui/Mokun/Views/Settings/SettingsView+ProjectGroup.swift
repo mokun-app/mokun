@@ -114,7 +114,7 @@ extension SettingsView {
         case .mcp: MCPView()
         case .skills: SkillsView()
         case .docsync: DocSyncView()
-        case .subAgents, .security: EmptyView()
+        case .security: EmptyView()
         }
     }
 }

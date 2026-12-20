@@ -151,7 +151,6 @@ enum SettingsSearchIndex {
         .init(id: "customize.memory.auto", pane: .memory, title: String(localized: "Remember automatically"), subtitle: String(localized: "Auto memory extraction")),
         .init(id: "customize.index.search", pane: .index, title: String(localized: "Search documents"), subtitle: String(localized: "Document index, working folders")),
         .init(id: "customize.index.rerank", pane: .index, title: String(localized: "Sharper search everywhere"), subtitle: String(localized: "On-device reranker")),
-        .init(id: "customize.subagents", pane: .subAgents, title: String(localized: "Sub-agents"), subtitle: String(localized: "Sub-agents, model, parallel limit")),
         .init(id: "customize.security.sandbox", pane: .security, title: String(localized: "Shell sandbox"), subtitle: String(localized: "Auto-approve, network, filesystem")),
         .init(id: "customize.security.hooks", pane: .security, title: String(localized: "Project hooks"), subtitle: String(localized: "hooks.json")),
         .init(id: "customize.security.skillHooks", pane: .security, title: String(localized: "Approved skill hooks"), subtitle: nil),

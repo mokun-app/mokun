@@ -298,7 +298,6 @@ struct CodeHomeSettingsTab: View {
                     KnowledgeIndexView(viewModel: knowledge, embedded: true)
                 }
             }
-        case .subAgents: SettingsView(embeddedPane: .subAgents)
         case .shell: SettingsView(embeddedPane: .security)
         case .docsync: SettingsView(embeddedPane: .docsync)
         default: EmptyView()

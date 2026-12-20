@@ -15,7 +15,6 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
     case storage
     case danger
     /// Code workspaces only: the panes the Settings window's "This project" group held.
-    case subAgents
     case shell
     case docsync
 
@@ -24,7 +23,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
     var tab: ProjectHomeTab {
         switch self {
         case .instructions, .sources, .memories: return .knowledge
-        case .general, .mcp, .skills, .memorySearch, .design, .storage, .danger, .subAgents, .shell, .docsync:
+        case .general, .mcp, .skills, .memorySearch, .design, .storage, .danger, .shell, .docsync:
             return .settings
         }
     }
@@ -41,7 +40,6 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .design: return String(localized: "Design")
         case .storage: return String(localized: "Storage")
         case .danger: return String(localized: "Danger zone")
-        case .subAgents: return CustomizePane.subAgents.title
         case .shell: return String(localized: "Shell & security")
         case .docsync: return CustomizePane.docsync.title
         }
@@ -64,7 +62,6 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .design: return "paintpalette"
         case .storage: return "internaldrive"
         case .danger: return "exclamationmark.triangle"
-        case .subAgents: return CustomizePane.subAgents.systemImage
         case .shell: return CustomizePane.security.systemImage
         case .docsync: return CustomizePane.docsync.systemImage
         }
@@ -77,7 +74,6 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .memory, .index: return .memorySearch
         case .mcp: return .mcp
         case .skills: return .skills
-        case .subAgents: return kind == .code ? .subAgents : .general
         case .security: return kind == .code ? .shell : .general
         case .docsync: return kind == .code ? .docsync : .general
         case nil: return .general
@@ -89,7 +85,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         switch (tab, kind) {
         case (.knowledge, _): return [.instructions, .sources, .memories]
         case (.settings, .chat): return [.general, .mcp, .skills, .memorySearch, .design, .storage, .danger]
-        case (.settings, .code): return [.general, .mcp, .skills, .memorySearch, .subAgents, .shell, .docsync]
+        case (.settings, .code): return [.general, .mcp, .skills, .memorySearch, .shell, .docsync]
         default: return []
         }
     }
