@@ -79,7 +79,7 @@ type Tally = Map<ContextPartKind, Map<string, { tokens: number; count: number }>
 function add(tally: Tally, kind: ContextPartKind, key: string, tokens: number, count = 0): void {
   if (tokens <= 0 && count <= 0) return;
   let items = tally.get(kind);
-  if (!items) tally.set(kind, (items = new Map()));
+  if (!items) tally.set(kind, (items = new Map<string, { tokens: number; count: number }>()));
   const item = items.get(key) ?? { tokens: 0, count: 0 };
   item.tokens += Math.max(0, tokens);
   item.count += count;
@@ -199,7 +199,7 @@ function foldToolResults(items: ContextBreakdownItem[]): ContextBreakdownItem[] 
 function partsOf(tally: Tally): ContextBreakdownPart[] {
   const parts: ContextBreakdownPart[] = [];
   for (const kind of PART_ORDER) {
-    const entries = [...(tally.get(kind) ?? new Map()).entries()];
+    const entries = [...(tally.get(kind)?.entries() ?? [])];
     const sorted: ContextBreakdownItem[] = entries
       .map(([key, value]) => ({
         key,
