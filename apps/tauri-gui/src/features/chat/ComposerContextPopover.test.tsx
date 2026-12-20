@@ -43,8 +43,39 @@ describe("ComposerContextPopover", () => {
     expect(screen.getByText("/ 65.5K tokens (assumed)")).toBeDefined();
   });
 
-  it("marks a list-price cost as an estimate and keeps provider-reported cost plain", () => {
-    const { rerender } = render(
+  it("lays run and chat out as label, compact tokens and cost, one line each", () => {
+    render(
+      <ComposerContextPopover
+        mode="light"
+        meter={meter(null, null)}
+        cacheHitRatio={0.99}
+        taskBudget={{ totalTokens: 98_000 }}
+        usageLedger={{
+          thisSubmit: { costUsd: 0.0421 },
+          session: {
+            incomplete: false,
+            promptTokens: 134_016,
+            completionTokens: 1_659,
+            costUsd: 1.5,
+            eventCount: 2
+          }
+        }}
+      />
+    );
+    expect(screen.getByText("From cache")).toBeDefined();
+    expect(screen.getByText("99%")).toBeDefined();
+    expect(screen.getByText("This run")).toBeDefined();
+    expect(screen.getByText("98K tokens")).toBeDefined();
+    expect(screen.getByText("$0.0421")).toBeDefined();
+    expect(screen.getByText("This chat")).toBeDefined();
+    const chat = screen.getByText("136K tokens", { selector: "span[title]" });
+    expect(chat.getAttribute("title")).toBe("134,016 input · 1,659 output");
+    expect(screen.getAllByTitle("Provider-reported")).toHaveLength(2);
+    expect(screen.queryByText(/prompt/)).toBeNull();
+  });
+
+  it("marks a list-price cost as an estimate in the cost tooltip", () => {
+    render(
       <ComposerContextPopover
         mode="light"
         meter={meter(null, null)}
@@ -54,28 +85,13 @@ describe("ComposerContextPopover", () => {
         }}
       />
     );
-    expect(screen.getByText("Estimated")).toBeDefined();
-    expect(screen.getByText("Estimated (session)")).toBeDefined();
-    expect(screen.queryByText("Provider-reported")).toBeNull();
-    expect(
-      screen.getByTitle("≈ $0.42 — Estimated from list prices — not reported by the provider")
-    ).toBeDefined();
-
-    rerender(
-      <ComposerContextPopover
-        mode="light"
-        meter={meter(null, null)}
-        usageLedger={{
-          thisSubmit: { costUsd: 0.42 },
-          session: { incomplete: false, costUsd: 1.5, eventCount: 2 }
-        }}
-      />
-    );
-    expect(screen.getByText("Provider-reported")).toBeDefined();
-    expect(screen.queryByText("Estimated")).toBeNull();
+    const estimate = "Estimated from list prices — not reported by the provider";
+    expect(screen.getByText("≈ $0.42").getAttribute("title")).toBe(estimate);
+    expect(screen.getByText("≈ $1.50").getAttribute("title")).toBe(estimate);
+    expect(screen.queryByTitle("Provider-reported")).toBeNull();
   });
 
-  it("names why the session total is incomplete instead of a number", () => {
+  it("says Incomplete for the chat total and keeps the reason in its tooltip", () => {
     render(
       <ComposerContextPopover
         mode="light"
@@ -83,7 +99,7 @@ describe("ComposerContextPopover", () => {
         usageLedger={{ session: { incomplete: true, incompleteReason: "Turn 2 has no usage" } }}
       />
     );
-    expect(screen.getByText("Turn 2 has no usage")).toBeDefined();
+    expect(screen.getByText("Incomplete").getAttribute("title")).toBe("Turn 2 has no usage");
   });
 
   describe("with a breakdown", () => {

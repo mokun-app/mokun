@@ -390,8 +390,6 @@ const en = {
     window: "Window",
     windowAssumed: "{{used}} / {{max}} (assumed)",
     idle: "Idle",
-    thisSubmit: "This submit (provider-reported tokens)",
-    thisSession: "This session",
     usage: "Usage"
   },
   slash: {
@@ -992,8 +990,6 @@ export const chat: SectionCatalogs<typeof en> = {
       window: "Fenster",
       windowAssumed: "{{used}} / {{max}} (angenommen)",
       idle: "Inaktiv",
-      thisSubmit: "Diese Anfrage (vom Anbieter gemeldete Tokens)",
-      thisSession: "Diese Sitzung",
       usage: "Nutzung"
     },
     slash: {
@@ -1593,8 +1589,6 @@ export const chat: SectionCatalogs<typeof en> = {
       window: "Ventana de contexto",
       windowAssumed: "{{used}} / {{max}} (supuesto)",
       idle: "Inactivo",
-      thisSubmit: "Este envío (tokens según el proveedor)",
-      thisSession: "Esta sesión",
       usage: "Uso"
     },
     slash: {
@@ -2205,8 +2199,6 @@ export const chat: SectionCatalogs<typeof en> = {
       window: "Fenêtre",
       windowAssumed: "{{used}} / {{max}} (supposé)",
       idle: "Inactif",
-      thisSubmit: "Cet envoi (tokens indiqués par le fournisseur)",
-      thisSession: "Cette session",
       usage: "Utilisation"
     },
     slash: {
@@ -2805,8 +2797,6 @@ export const chat: SectionCatalogs<typeof en> = {
       window: "窗口",
       windowAssumed: "{{used}} / {{max}}（假定）",
       idle: "空闲",
-      thisSubmit: "本次请求（提供商报告的 token）",
-      thisSession: "本次会话",
       usage: "用量"
     },
     slash: {
@@ -3388,8 +3378,6 @@ export const chat: SectionCatalogs<typeof en> = {
       window: "ウインドウ",
       windowAssumed: "{{used}} / {{max}}（推定）",
       idle: "アイドル中",
-      thisSubmit: "今回の送信（プロバイダ報告のトークン）",
-      thisSession: "このセッション",
       usage: "使用量"
     },
     slash: {

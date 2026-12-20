@@ -1,10 +1,10 @@
 /**
  * What the composer's context ring opens, in Chat, Code and Design alike: the context window and,
- * when the runtime reports them, this submit's and this session's provider tokens and cost.
+ * when the runtime reports them, this run's and this chat's provider tokens and cost.
  * Nothing else about the session lives here.
  */
 
-import type { JSX } from "react";
+import { Fragment, type JSX } from "react";
 import { Button } from "../../ui/primitives/Button.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { PanelSection, PanelSectionHeader, PanelStack } from "../../ui/primitives/PanelList.js";
@@ -26,11 +26,7 @@ import {
 import { ContextBar, ContextPartList } from "./ContextBreakdownList.js";
 import { buildContextBreakdownView, type ContextBreakdownView } from "./context-breakdown-view.js";
 import type { ContextBreakdown } from "../../domain/context-breakdown.js";
-import {
-  hasUsageHonesty,
-  usageHonestyRows,
-  type UsageCostDisplay
-} from "../../domain/usage-honesty.js";
+import { usageGridRows, type UsageGridRow } from "../../domain/usage-honesty.js";
 import { formatLocale } from "../../domain/ui-locale.js";
 import { activeUiLocale, uiText } from "../../i18n/ui-text.js";
 
@@ -53,78 +49,112 @@ export function compactNumber(value: number, locale: string = activeUiLocale): s
   }).format(value);
 }
 
-/** `[label, value, hint?]` — the hint is the row tooltip (an estimated cost). */
-type UsageRow = readonly [string, string, string?];
-
-function costRow(cost: UsageCostDisplay): UsageRow {
-  return cost.hint ? [cost.label, cost.value, cost.hint] : [cost.label, cost.value];
-}
-
 function cachePercent(ratio: number): string {
   return new Intl.NumberFormat(formatLocale, { style: "percent", maximumFractionDigits: 0 }).format(
     Math.min(Math.max(ratio, 0), 1)
   );
 }
 
-/** The usage rows the runtime reported, in the order: submit tokens, submit cost, session, cost. */
+/** One cell of the usage grid: right-aligned, tabular digits, never wrapping. */
+interface UsageCell {
+  text: string;
+  hint?: string | undefined;
+  muted?: boolean;
+}
+
+/** `[label, tokens cell, cost cell]` — the cache share and the run / chat totals the runtime reported. */
+type UsageRow = readonly [string, UsageCell | null, UsageCell | null];
+
+function groupedNumber(value: number): string {
+  return new Intl.NumberFormat(activeUiLocale, { useGrouping: "always" }).format(value);
+}
+
+function tokensCell(tokens: UsageGridRow["tokens"]): UsageCell | null {
+  if (!tokens) return null;
+  switch (tokens.kind) {
+    case "total":
+      return { text: uiText("contextBreakdown.tokens", { n: compactNumber(tokens.total) }) };
+    case "split":
+      return {
+        text: uiText("contextBreakdown.tokens", {
+          n: compactNumber(tokens.prompt + tokens.completion)
+        }),
+        hint: uiText("contextBreakdown.tokensIO", {
+          input: groupedNumber(tokens.prompt),
+          output: groupedNumber(tokens.completion)
+        })
+      };
+    case "incomplete":
+      return { text: uiText("contextBreakdown.incomplete"), hint: tokens.reason, muted: true };
+  }
+}
+
 function usageRows(
   taskBudget: unknown,
   usageLedger: unknown,
   cacheHitRatio: number | null
 ): UsageRow[] {
-  const usage = usageHonestyRows(taskBudget, usageLedger);
   const rows: UsageRow[] = [];
   if (cacheHitRatio !== null)
-    rows.push([uiText("contextBreakdown.fromCache"), cachePercent(cacheHitRatio)]);
-  if (!hasUsageHonesty(usage)) return rows;
-  if (usage.submitTokens) rows.push([uiText("chat.overview.thisSubmit"), usage.submitTokens]);
-  if (usage.submitCost) rows.push(costRow(usage.submitCost));
-  const session = usage.sessionIncomplete ?? usage.sessionTokens;
-  if (session) rows.push([uiText("chat.overview.thisSession"), session]);
-  if (usage.sessionCost) rows.push(costRow(usage.sessionCost));
+    rows.push([uiText("contextBreakdown.fromCache"), { text: cachePercent(cacheHitRatio) }, null]);
+  for (const row of usageGridRows(taskBudget, usageLedger))
+    rows.push([
+      uiText(row.scope === "run" ? "contextBreakdown.thisRun" : "contextBreakdown.thisChat"),
+      tokensCell(row.tokens),
+      row.cost ? { text: row.cost.value, hint: row.cost.hint } : null
+    ]);
   return rows;
 }
 
-function Row({
-  mode,
-  label,
-  value,
-  hint
-}: {
-  mode: ThemeMode;
-  label: string;
-  value: string;
-  hint?: string | undefined;
-}): JSX.Element {
+/**
+ * Minimum width of the cost column, so amounts of different rows end on one edge.
+ * @provenance design
+ */
+const USAGE_COST_MIN_WIDTH = 64;
+
+function UsageGrid({ mode, rows }: { mode: ThemeMode; rows: readonly UsageRow[] }): JSX.Element {
   const palette = paletteFor(mode);
+  const cell = (data: UsageCell | null, extra: object): JSX.Element => (
+    <span
+      title={data?.hint}
+      style={{
+        textAlign: "end",
+        whiteSpace: "nowrap",
+        fontVariantNumeric: "tabular-nums",
+        ...sizeStyle("caption", "semibold"),
+        lineHeight: lineHeights.badge,
+        color: data?.muted ? palette.inkMuted : palette.ink,
+        ...extra
+      }}
+    >
+      {data?.text}
+    </span>
+  );
   return (
     <div
-      title={hint ? `${value} — ${hint}` : undefined}
-      style={{ display: "flex", alignItems: "baseline", gap: 10, minWidth: 0 }}
+      style={{
+        display: "grid",
+        gridTemplateColumns: `minmax(0, 1fr) auto minmax(${USAGE_COST_MIN_WIDTH}px, auto)`,
+        columnGap: 12,
+        rowGap: 4,
+        alignItems: "baseline"
+      }}
     >
-      <span
-        style={{
-          flexShrink: 0,
-          ...sizeStyle("caption", "medium"),
-          lineHeight: lineHeights.badge,
-          color: palette.inkMuted
-        }}
-      >
-        {label}
-      </span>
-      <span
-        style={{
-          flex: 1,
-          minWidth: 0,
-          textAlign: "end",
-          overflowWrap: "anywhere",
-          ...sizeStyle("caption", "semibold"),
-          lineHeight: lineHeights.badge,
-          color: palette.ink
-        }}
-      >
-        {value}
-      </span>
+      {rows.map(([label, tokens, cost]) => (
+        <Fragment key={label}>
+          <span
+            style={{
+              ...sizeStyle("caption", "medium"),
+              lineHeight: lineHeights.badge,
+              color: palette.inkMuted
+            }}
+          >
+            {label}
+          </span>
+          {cell(tokens, {})}
+          {cell(cost, {})}
+        </Fragment>
+      ))}
     </div>
   );
 }
@@ -293,9 +323,7 @@ export function ComposerContextPopover({
         {usage.length > 0 ? (
           <PanelSection label={uiText("chat.overview.usage")}>
             <PanelSectionHeader mode={mode} title={uiText("chat.overview.usage")} />
-            {usage.map(([label, value, hint]) => (
-              <Row key={label} mode={mode} label={label} value={value} hint={hint} />
-            ))}
+            <UsageGrid mode={mode} rows={usage} />
           </PanelSection>
         ) : null}
       </PanelStack>

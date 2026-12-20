@@ -2,7 +2,7 @@
  * Dev-only page for looking at the composer's context popover: vite dev serves
  * `/dev-harness/context-popover.html`; the production build only takes `index.html`, so this never
  * ships. Query: `theme=light|dark`, `state=full|critical|assumed|first|running`,
- * `uiLocale=<tag>` (dev catalog preview). Invented data; compact is a stub.
+ * `usage=reported|estimated|incomplete`, `uiLocale=<tag>` (dev catalog preview). Invented data; compact is a stub.
  */
 
 import { createRoot } from "react-dom/client";
@@ -76,6 +76,22 @@ const breakdown = readContextBreakdown({
   ]
 });
 
+const usage = params.get("usage");
+const usageLedger = {
+  thisSubmit: { costUsd: 0.0421, costEstimated: usage === "estimated" },
+  session:
+    usage === "incomplete"
+      ? { incomplete: true, incompleteReason: "Turn 4 has no provider usage", eventCount: 7 }
+      : {
+          incomplete: false,
+          promptTokens: 134_016,
+          completionTokens: 1_659,
+          costUsd: 0.31,
+          costEstimated: usage === "estimated",
+          eventCount: 7
+        }
+};
+
 const used = state === "critical" ? 118_000 : state === "first" ? 0 : 54_800;
 const meter = contextMeterInput({
   contextTokens: used,
@@ -103,19 +119,11 @@ createRoot(document.getElementById("root") as HTMLElement).render(
       contextBreakdown={
         state === "first" ? null : state === "critical" ? scaled(breakdown) : breakdown
       }
-      cacheHitRatio={0.87}
       generating={state === "running"}
       onCompact={() => undefined}
-      usageLedger={{
-        thisSubmit: { inputTokens: 21_300, outputTokens: 840, costUsd: 0.042 },
-        session: {
-          incomplete: false,
-          inputTokens: 188_000,
-          outputTokens: 9_400,
-          costUsd: 0.31,
-          eventCount: 7
-        }
-      }}
+      cacheHitRatio={0.99}
+      taskBudget={{ totalTokens: 98_000 }}
+      usageLedger={usageLedger}
     />
   </div>
 );

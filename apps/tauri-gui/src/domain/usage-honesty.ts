@@ -111,3 +111,57 @@ export function hasUsageHonesty(rows: UsageHonestyRows): boolean {
     rows.sessionIncomplete
   );
 }
+
+/** A cost cell of the popover grid: the amount and what to say about its origin on hover. */
+export interface UsageCostCell {
+  value: string;
+  hint: string;
+}
+
+/** One row of the composer popover's Usage grid; tokens stay numbers, the view formats them. */
+export interface UsageGridRow {
+  scope: "run" | "chat";
+  tokens:
+    | { kind: "total"; total: number }
+    | { kind: "split"; prompt: number; completion: number }
+    | { kind: "incomplete"; reason: string }
+    | null;
+  cost: UsageCostCell | null;
+}
+
+function costCell(cost: UsageCostDisplay | null): UsageCostCell | null {
+  return cost ? { value: cost.value, hint: cost.hint ?? cost.label } : null;
+}
+
+/**
+ * The popover's "This run" and "This chat" rows. The runtime decides whether a cost exists and whether it is
+ * an estimate; an incomplete chat shows its reason in place of tokens and no cost.
+ */
+export function usageGridRows(taskBudget: unknown, usageLedger: unknown): UsageGridRow[] {
+  const rows = usageHonestyRows(taskBudget, usageLedger);
+  const budget = isRecord(taskBudget) ? taskBudget : null;
+  const ledger = isRecord(usageLedger) ? usageLedger : null;
+  const session = ledger && isRecord(ledger.session) ? ledger.session : null;
+  const result: UsageGridRow[] = [];
+
+  const total = budget?.totalTokens;
+  const runTokens =
+    typeof total === "number" && Number.isFinite(total)
+      ? ({ kind: "total", total } as const)
+      : null;
+  const runCost = costCell(rows.submitCost);
+  if (runTokens || runCost) result.push({ scope: "run", tokens: runTokens, cost: runCost });
+
+  const prompt = session?.promptTokens;
+  const completion = session?.completionTokens;
+  const chatTokens = rows.sessionIncomplete
+    ? ({ kind: "incomplete", reason: rows.sessionIncomplete } as const)
+    : rows.sessionTokens !== null && typeof prompt === "number" && typeof completion === "number"
+      ? ({ kind: "split", prompt, completion } as const)
+      : null;
+  const chatCost = costCell(
+    rows.sessionIncomplete ? null : usageCostDisplay(session?.costUsd, session?.costEstimated)
+  );
+  if (chatTokens || chatCost) result.push({ scope: "chat", tokens: chatTokens, cost: chatCost });
+  return result;
+}

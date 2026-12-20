@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ESTIMATED_COST_HINT,
   hasUsageHonesty,
+  usageGridRows,
   providerReportedUsd,
   tokenPair,
   usageCostDisplay,
@@ -71,5 +72,44 @@ describe("usage-honesty", () => {
     });
     expect(rows.sessionCost).toBeNull();
     expect(rows.submitCost?.label).toBe("Estimated");
+  });
+
+  it("builds the popover grid rows without computing anything client-side", () => {
+    expect(usageGridRows(null, null)).toEqual([]);
+    expect(
+      usageGridRows(
+        { totalTokens: 136_000 },
+        {
+          thisSubmit: { costUsd: 0.5, costEstimated: true },
+          session: {
+            incomplete: false,
+            promptTokens: 100,
+            completionTokens: 20,
+            costUsd: 2,
+            eventCount: 1
+          }
+        }
+      )
+    ).toEqual([
+      {
+        scope: "run",
+        tokens: { kind: "total", total: 136_000 },
+        cost: { value: "≈ $0.50", hint: ESTIMATED_COST_HINT }
+      },
+      {
+        scope: "chat",
+        tokens: { kind: "split", prompt: 100, completion: 20 },
+        cost: { value: "$2.00", hint: "Provider-reported" }
+      }
+    ]);
+    expect(
+      usageGridRows(null, { session: { incomplete: true, costUsd: 3, eventCount: 1 } })
+    ).toEqual([
+      {
+        scope: "chat",
+        tokens: { kind: "incomplete", reason: "Incomplete — some turns have no provider usage" },
+        cost: null
+      }
+    ]);
   });
 });

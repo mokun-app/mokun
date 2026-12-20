@@ -345,8 +345,8 @@ describe("Composer bar", () => {
       />
     );
     const usage = screen.getByRole("region", { name: "Usage" });
-    expect(within(usage).getByText("4k")).toBeDefined();
-    expect(within(usage).getByText("Provider-reported")).toBeDefined();
+    expect(within(usage).getByText("4.2K tokens")).toBeDefined();
+    expect(within(usage).getAllByTitle("Provider-reported")).toHaveLength(2);
   });
 
   it("sends MCP pins from the code surface too, never a goal flag", async () => {
