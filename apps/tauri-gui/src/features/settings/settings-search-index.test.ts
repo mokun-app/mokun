@@ -31,8 +31,8 @@ describe("settings search index (Swift SettingsSearchIndexTests)", () => {
   });
 
   it("offers only the panes the surface has", () => {
-    expect(customizeSearchHits("sub-agents", codePanes)).not.toEqual([]);
-    expect(customizeSearchHits("sub-agents", chatPanes)).toEqual([]);
+    expect(customizeSearchHits("sandbox", codePanes)).not.toEqual([]);
+    expect(customizeSearchHits("sandbox", chatPanes)).toEqual([]);
   });
 
   it("finds the shared-space page by the words of its subject, and no page for skills or connectors", () => {

@@ -395,16 +395,8 @@ describe("App", () => {
     expect(codeLoads()).toBe(before);
   });
 
-  it("edits the helper model and theme from the app and project pages of Settings", async () => {
+  it("edits the theme from the app page of Settings", async () => {
     const transport = fakeTransport();
-    transport.respondOk("getSettings", () => ({
-      subAgentsEnabled: false,
-      subAgentProvider: "",
-      subAgentModel: "",
-      provider: "",
-      defaultModel: "",
-      enabledModels: [{ provider: "lmstudio", model: "qwen-35b" }]
-    }));
     render(<AppRoot transport={transport} workspaceRoot="/tmp/mokun-ws" workspaceName="demo" />);
     await waitFor(() => expect(transport.methodsCalled("listSessions")).toHaveLength(1));
     // The chat's model reads images itself: Settings has no Models pane.
@@ -412,20 +404,6 @@ describe("App", () => {
     expect(screen.queryByRole("button", { name: "Models" })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(screen.getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
-    // Sub-agents are a per-project decision: the project group's Sub-Agents page.
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());
-    openCustomizePane("Sub-Agents");
-    // The helper model comes from the composer's catalog (models checked in Providers).
-    fireEvent.click(await screen.findByRole("button", { name: "Sub-agent model" }));
-    fireEvent.click(screen.getByRole("option", { name: "lmstudio · qwen-35b" }));
-    await waitFor(() =>
-      expect(
-        transport
-          .methodsCalled("updateSettings")
-          .some((call) => JSON.stringify(call.params).includes('"subAgentModel":"qwen-35b"'))
-      ).toBe(true)
-    );
   });
 
   it("uploads picked files through attach, sends their ids, and clears drafts", async () => {

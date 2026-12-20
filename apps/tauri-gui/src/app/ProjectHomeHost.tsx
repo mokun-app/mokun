@@ -85,7 +85,6 @@ const SECTION_GLYPH: Readonly<Record<ProjectHomeSection, string>> = {
   design: "sparkle",
   storage: "hard-drives",
   danger: "warning",
-  subAgents: "users",
   shell: "shield-check",
   docsync: "file-text"
 };

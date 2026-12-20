@@ -26,7 +26,6 @@ describe("project home sections", () => {
       "mcp",
       "skills",
       "memorySearch",
-      "subAgents",
       "shell",
       "docsync"
     ]);

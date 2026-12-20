@@ -109,8 +109,6 @@ export interface SettingsCardSchema {
   title: string;
   subtitle?: string;
   items: readonly SettingsItem[];
-  /** Swift `.disabled(…).opacity(0.55)` on the whole section. */
-  disabledWhen?: readonly SettingsCondition[];
 }
 
 /** Items without a section header (project panes above a resource list). */

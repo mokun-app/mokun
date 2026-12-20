@@ -9,8 +9,7 @@
 import type { MokunSurfaceMode } from "@mokun/runtime/ipc/browser";
 import { uiText } from "../i18n/ui-text.js";
 
-export type CustomizePaneId =
-  "memory" | "index" | "subAgents" | "mcp" | "skills" | "security" | "docsync";
+export type CustomizePaneId = "memory" | "index" | "mcp" | "skills" | "security" | "docsync";
 
 export type ShellModal = { kind: "settings" };
 
@@ -34,12 +33,6 @@ export const CUSTOMIZE_PANES: Readonly<Record<CustomizePaneId, CustomizePaneEntr
     title: uiText("shell.customize.index.title"),
     glyph: "magnifying-glass",
     subtitle: uiText("shell.customize.index.subtitle")
-  },
-  subAgents: {
-    id: "subAgents",
-    title: uiText("shell.customize.subAgents.title"),
-    glyph: "users",
-    subtitle: uiText("shell.customize.subAgents.subtitle")
   },
   mcp: {
     id: "mcp",
@@ -70,14 +63,13 @@ export const CUSTOMIZE_PANES: Readonly<Record<CustomizePaneId, CustomizePaneEntr
 const CODE_PANES: readonly CustomizePaneId[] = [
   "memory",
   "index",
-  "subAgents",
   "mcp",
   "skills",
   "security",
   "docsync"
 ];
 
-/** Chat projects have no shell hooks, sub-agents or DocSync. */
+/** Chat projects have no shell hooks or DocSync. */
 export const CHAT_PANES: readonly CustomizePaneId[] = ["memory", "index", "mcp", "skills"];
 
 /**

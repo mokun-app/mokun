@@ -6,7 +6,6 @@ describe("customize panes", () => {
     expect(customizePanes("code").map((pane) => pane.id)).toEqual([
       "memory",
       "index",
-      "subAgents",
       "mcp",
       "skills",
       "security",

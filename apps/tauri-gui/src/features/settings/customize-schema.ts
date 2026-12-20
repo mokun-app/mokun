@@ -79,7 +79,6 @@ function inheritanceNotes(
   ];
 }
 
-const subAgentsOff: SettingsCondition[] = [{ key: "subAgentsEnabled", truthy: false }];
 const sandboxOff: SettingsCondition[] = [{ key: "shellOsSandboxMode", equals: "off" }];
 
 /** Project-group panes (Swift `SettingsView+Project.swift`). */
@@ -153,46 +152,6 @@ export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
               { key: "semanticMemoryEnabled", truthy: false }
             ],
             link: { label: uiText("settings.project.index.openSettings"), target: "memory" }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: "subAgents",
-    cards: [
-      {
-        id: "sub-agents",
-        title: uiText("settings.project.subAgents.title"),
-        items: [
-          toggleCard(
-            "subAgentsEnabled",
-            uiText("settings.project.subAgents.enable"),
-            uiText("settings.project.subAgents.enableDetail")
-          )
-        ]
-      },
-      {
-        id: "helper-model",
-        title: uiText("settings.project.subAgents.modelTitle"),
-        subtitle: uiText("settings.project.subAgents.modelSubtitle"),
-        disabledWhen: subAgentsOff,
-        items: [{ type: "slot", id: "subAgentRole" }]
-      },
-      {
-        id: "parallel-work",
-        title: uiText("settings.project.subAgents.parallelTitle"),
-        subtitle: uiText("settings.project.subAgents.parallelSubtitle"),
-        disabledWhen: subAgentsOff,
-        items: [
-          {
-            key: "maxConcurrentSubAgents",
-            label: uiText("settings.project.subAgents.atOnce"),
-            control: { kind: "stepper", min: 1, max: 16 }
-          },
-          {
-            type: "note",
-            text: uiText("settings.project.subAgents.parallelNote")
           }
         ]
       }

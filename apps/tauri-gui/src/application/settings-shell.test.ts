@@ -41,15 +41,13 @@ describe("a project's settings in the Chat tab", () => {
       surface: "code" as const,
       modal: { kind: "settings" as const }
     };
-    const sub = shellProjectPresented(code, "subAgents", null, "/work/garden");
-    expect(sub.modal).toBeNull();
-    expect(sub.chatDestination).toEqual({
+    const security = shellProjectPresented(code, "security", null, "/work/garden");
+    expect(security.modal).toBeNull();
+    expect(security.chatDestination).toEqual({
       page: "codeHome",
       root: "/work/garden",
       tab: "settings"
     });
-    expect(sectionOf(sub.projectHomeSections, "/work/garden", "settings")).toBe("subAgents");
-    const security = shellProjectPresented(code, "security", null, "/work/garden");
     expect(sectionOf(security.projectHomeSections, "/work/garden", "settings")).toBe("shell");
     const plain = shellProjectPresented(code, null, null, "/work/garden");
     expect(sectionOf(plain.projectHomeSections, "/work/garden", "settings")).toBe("general");

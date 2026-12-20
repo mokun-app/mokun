@@ -150,21 +150,6 @@ const en = {
       searchDetailAll:
         "Indexes the working folder of each chat, so answers can look things up and quote them."
     },
-    subAgents: {
-      title: "Sub-Agents",
-      enable: "Let the agent start sub-agents",
-      enableDetail:
-        "Sub-agents explore the codebase, research a question or work on separate parts in parallel, each in its own context; reports come back as a summary. When off, the agent does everything itself in the main chat.",
-      modelTitle: "Sub-agent model",
-      modelSubtitle:
-        "Sub-agents can run on a different model than the main chat — often a smaller, faster one keeps them quick and cheap. Pick from the models checked in Providers, the same list as the composer.",
-      parallelTitle: "Parallel work",
-      parallelSubtitle:
-        "How many sub-agents may run at the same time. More finish sooner but put more load on your computer or provider; extra sub-agents wait in line.",
-      atOnce: "Sub-agents at once",
-      parallelNote:
-        "Sub-agents on the same local server as the main model slow it down unless the server serves several requests at once (llama.cpp --parallel 2 or more). A separate provider or a remote model avoids this."
-    },
     shell: {
       title: "Shell commands",
       subtitle: "What commands the agent runs in this project may do on their own.",
@@ -527,10 +512,6 @@ const en = {
           title: "Sharper search everywhere",
           subtitle: "On-device reranker"
         }
-      },
-      subagents: {
-        title: "Sub-agents",
-        subtitle: "Model, parallel limit"
       },
       security: {
         sandbox: {
@@ -992,19 +973,6 @@ const en = {
     hint: "Scan the Projects folder and rebuild index.json from manifests on disk",
     rebuilding: "Rebuilding…"
   },
-  rolePicker: {
-    modelRequired: "{{provider}} · model required",
-    withModel: "{{provider}} · {{model}}",
-    defaultModel: "default model",
-    sameAsChat: "Same as chat",
-    hint: "Checking models in Providers fills this list.",
-    manage: "Manage models…",
-    unchecked: "{{provider}} · not checked in Providers",
-    defaultProvider: "Default provider",
-    model: "Model",
-    helpersUse: "Sub-agents will use: {{model}}",
-    helperModel: "Sub-agent model"
-  },
   field: {
     sandboxEnforced: "Enforced by the desktop app — the sandbox floor is non-downgradable.",
     sandboxEnforcedHelp: "OS sandbox is enforced (require) in the desktop app",
@@ -1280,21 +1248,6 @@ export const settings: SectionCatalogs<typeof en> = {
         openSettings: "Einstellungen öffnen",
         searchDetailAll:
           "Indexiert den Arbeitsordner jedes Chats, damit Antworten darin nachschlagen und daraus zitieren können."
-      },
-      subAgents: {
-        title: "Sub-Agenten",
-        enable: "Agent darf Sub-Agenten starten",
-        enableDetail:
-          "Sub-Agenten erkunden die Codebasis, recherchieren eine Frage oder arbeiten parallel an einzelnen Teilen, jeweils in eigenem Kontext; ihre Berichte kommen als Zusammenfassung zurück. Wenn aus, erledigt der Agent alles selbst im Haupt-Chat.",
-        modelTitle: "Sub-Agent-Modell",
-        modelSubtitle:
-          "Sub-Agenten können ein anderes Modell als der Haupt-Chat nutzen – ein kleineres, schnelleres hält sie oft flott und günstig. Zur Wahl stehen die in den Anbietern angehakten Modelle, dieselbe Liste wie im Eingabefeld.",
-        parallelTitle: "Parallele Arbeit",
-        parallelSubtitle:
-          "Wie viele Sub-Agenten gleichzeitig laufen dürfen. Mehr sind schneller fertig, belasten aber deinen Computer oder Anbieter stärker; weitere Sub-Agenten warten in der Schlange.",
-        atOnce: "Sub-Agenten gleichzeitig",
-        parallelNote:
-          "Sub-Agenten auf demselben lokalen Server wie das Hauptmodell bremsen es aus, sofern der Server nicht mehrere Anfragen gleichzeitig bedient (llama.cpp --parallel 2 oder mehr). Ein eigener Anbieter oder ein entferntes Modell vermeidet das."
       },
       shell: {
         title: "Shell-Befehle",
@@ -1659,10 +1612,6 @@ export const settings: SectionCatalogs<typeof en> = {
             title: "Überall genauer suchen",
             subtitle: "Lokaler Reranker"
           }
-        },
-        subagents: {
-          title: "Sub-Agenten",
-          subtitle: "Modell, Parallel-Limit"
         },
         security: {
           sandbox: {
@@ -2131,19 +2080,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hint: "Den Projects-Ordner durchsuchen und index.json aus den Manifesten auf der Festplatte neu aufbauen",
       rebuilding: "Wird neu aufgebaut…"
     },
-    rolePicker: {
-      modelRequired: "{{provider}} · Modell erforderlich",
-      withModel: "{{provider}} · {{model}}",
-      defaultModel: "Standardmodell",
-      sameAsChat: "Wie im Chat",
-      hint: "Diese Liste füllt sich, wenn du unter „Anbieter“ Modelle anhakst.",
-      manage: "Modelle verwalten…",
-      unchecked: "{{provider}} · in den Anbietern nicht angehakt",
-      defaultProvider: "Standardanbieter",
-      model: "Modell",
-      helpersUse: "Sub-Agenten nutzen: {{model}}",
-      helperModel: "Sub-Agent-Modell"
-    },
     field: {
       sandboxEnforced:
         "Von der Desktop-App erzwungen – die Mindest-Sandbox lässt sich nicht herabsetzen.",
@@ -2421,21 +2357,6 @@ export const settings: SectionCatalogs<typeof en> = {
         openSettings: "Abrir Ajustes",
         searchDetailAll:
           "Indexa la carpeta de trabajo de cada chat, para que las respuestas puedan consultarla y citarla."
-      },
-      subAgents: {
-        title: "Subagentes",
-        enable: "Permitir que el agente inicie subagentes",
-        enableDetail:
-          "Los subagentes exploran el código, investigan una pregunta o trabajan en partes separadas en paralelo, cada uno en su propio contexto; sus informes vuelven como resumen. Si está desactivado, el agente lo hace todo él mismo en el chat principal.",
-        modelTitle: "Modelo de los subagentes",
-        modelSubtitle:
-          "Los subagentes pueden usar un modelo distinto al del chat principal; uno más pequeño y rápido suele mantenerlos ágiles y baratos. Elige entre los modelos marcados en Proveedores, la misma lista que en el campo de mensaje.",
-        parallelTitle: "Trabajo en paralelo",
-        parallelSubtitle:
-          "Cuántos subagentes pueden ejecutarse a la vez. Más terminan antes, pero cargan más tu equipo o tu proveedor; los subagentes adicionales esperan en cola.",
-        atOnce: "Subagentes a la vez",
-        parallelNote:
-          "Los subagentes en el mismo servidor local que el modelo principal lo ralentizan, salvo que el servidor atienda varias peticiones a la vez (llama.cpp --parallel 2 o más). Un proveedor aparte o un modelo remoto lo evita."
       },
       shell: {
         title: "Comandos de shell",
@@ -2804,10 +2725,6 @@ export const settings: SectionCatalogs<typeof en> = {
             title: "Búsqueda más precisa en todas partes",
             subtitle: "Reranker en este equipo"
           }
-        },
-        subagents: {
-          title: "Subagentes",
-          subtitle: "Modelo, límite en paralelo"
         },
         security: {
           sandbox: {
@@ -3281,19 +3198,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hint: "Examinar la carpeta Projects y reconstruir index.json a partir de los manifiestos del disco",
       rebuilding: "Reconstruyendo…"
     },
-    rolePicker: {
-      modelRequired: "{{provider}} · se necesita un modelo",
-      withModel: "{{provider}} · {{model}}",
-      defaultModel: "modelo predeterminado",
-      sameAsChat: "Igual que el chat",
-      hint: "Esta lista se llena al marcar modelos en Proveedores.",
-      manage: "Gestionar modelos…",
-      unchecked: "{{provider}} · no marcado en Proveedores",
-      defaultProvider: "Proveedor predeterminado",
-      model: "Modelo",
-      helpersUse: "Los subagentes usarán: {{model}}",
-      helperModel: "Modelo de los subagentes"
-    },
     field: {
       sandboxEnforced:
         "Lo impone la app de escritorio: el nivel mínimo de la sandbox no se puede rebajar.",
@@ -3575,21 +3479,6 @@ export const settings: SectionCatalogs<typeof en> = {
         openSettings: "Ouvrir les paramètres",
         searchDetailAll:
           "Indexe le dossier de travail de chaque chat, pour que les réponses puissent y chercher et le citer."
-      },
-      subAgents: {
-        title: "Sous-agents",
-        enable: "Laisser l’agent lancer des sous-agents",
-        enableDetail:
-          "Les sous-agents explorent le code, étudient une question ou travaillent en parallèle sur des parties distinctes, chacun dans son propre contexte ; leurs rapports reviennent sous forme de résumé. Désactivé, l’agent fait tout lui-même dans le chat principal.",
-        modelTitle: "Modèle des sous-agents",
-        modelSubtitle:
-          "Les sous-agents peuvent utiliser un autre modèle que le chat principal — un modèle plus petit et plus rapide les garde souvent vifs et économiques. Choisissez parmi les modèles cochés dans Fournisseurs, la même liste que dans le champ de saisie.",
-        parallelTitle: "Travail en parallèle",
-        parallelSubtitle:
-          "Combien de sous-agents peuvent tourner en même temps. Plus ils sont nombreux, plus ils finissent tôt, mais plus ils chargent votre ordinateur ou votre fournisseur ; les sous-agents en surplus attendent leur tour.",
-        atOnce: "Sous-agents simultanés",
-        parallelNote:
-          "Des sous-agents sur le même serveur local que le modèle principal le ralentissent, sauf si le serveur traite plusieurs requêtes à la fois (llama.cpp --parallel 2 ou plus). Un fournisseur distinct ou un modèle distant évite cela."
       },
       shell: {
         title: "Commandes shell",
@@ -3957,10 +3846,6 @@ export const settings: SectionCatalogs<typeof en> = {
             title: "Recherche plus précise partout",
             subtitle: "Reranker sur l’appareil"
           }
-        },
-        subagents: {
-          title: "Sous-agents",
-          subtitle: "Modèle, limite de parallélisme"
         },
         security: {
           sandbox: {
@@ -4438,19 +4323,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hint: "Analyser le dossier Projects et reconstruire index.json à partir des manifestes sur le disque",
       rebuilding: "Reconstruction…"
     },
-    rolePicker: {
-      modelRequired: "{{provider}} · modèle requis",
-      withModel: "{{provider}} · {{model}}",
-      defaultModel: "modèle par défaut",
-      sameAsChat: "Identique au chat",
-      hint: "Cochez des modèles dans Fournisseurs pour remplir cette liste.",
-      manage: "Gérer les modèles…",
-      unchecked: "{{provider}} · non coché dans Fournisseurs",
-      defaultProvider: "Fournisseur par défaut",
-      model: "Modèle",
-      helpersUse: "Les sous-agents utiliseront : {{model}}",
-      helperModel: "Modèle des sous-agents"
-    },
     field: {
       sandboxEnforced:
         "Imposé par l’app de bureau — le niveau minimal du bac à sable ne peut pas être abaissé.",
@@ -4717,21 +4589,6 @@ export const settings: SectionCatalogs<typeof en> = {
         semanticOff: "{{device}}已关闭按含义搜索，因此搜索只匹配字词，也不会重排序。",
         openSettings: "打开设置",
         searchDetailAll: "为每个聊天的工作文件夹建立索引，以便回答时查阅和引用。"
-      },
-      subAgents: {
-        title: "子智能体",
-        enable: "允许智能体启动子智能体",
-        enableDetail:
-          "子智能体会探索代码库、研究问题或并行处理不同部分，各自拥有独立上下文；报告以摘要形式返回。关闭后，智能体会在主聊天中独自完成所有工作。",
-        modelTitle: "子智能体模型",
-        modelSubtitle:
-          "子智能体可以使用与主聊天不同的模型——通常更小、更快的模型能让它们既快又省。可从“提供商”中勾选的模型里选择，与输入框中的列表相同。",
-        parallelTitle: "并行工作",
-        parallelSubtitle:
-          "可同时运行的子智能体数量。数量越多完成越快，但会加重电脑或提供商的负载；多出的子智能体会排队等待。",
-        atOnce: "同时运行的子智能体",
-        parallelNote:
-          "与主模型位于同一本地服务器上的子智能体会拖慢主模型，除非服务器能同时处理多个请求（llama.cpp --parallel 2 或更多）。使用单独的提供商或远程模型可避免此问题。"
       },
       shell: {
         title: "Shell 命令",
@@ -5095,10 +4952,6 @@ export const settings: SectionCatalogs<typeof en> = {
             title: "处处更精准的搜索",
             subtitle: "本机重排序器"
           }
-        },
-        subagents: {
-          title: "子智能体",
-          subtitle: "模型、并行上限"
         },
         security: {
           sandbox: {
@@ -5542,19 +5395,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hint: "扫描 Projects 文件夹，并根据磁盘上的清单重建 index.json",
       rebuilding: "正在重建…"
     },
-    rolePicker: {
-      modelRequired: "{{provider}} · 需要选择模型",
-      withModel: "{{provider}} · {{model}}",
-      defaultModel: "默认模型",
-      sameAsChat: "与聊天相同",
-      hint: "在“提供商”中勾选模型即可填充此列表。",
-      manage: "管理模型…",
-      unchecked: "{{provider}} · 未在“提供商”中勾选",
-      defaultProvider: "默认提供商",
-      model: "模型",
-      helpersUse: "子智能体将使用：{{model}}",
-      helperModel: "子智能体模型"
-    },
     field: {
       sandboxEnforced: "由桌面应用强制执行——沙盒的最低级别不可降低。",
       sandboxEnforcedHelp: "桌面应用中强制使用系统沙盒（require）",
@@ -5820,21 +5660,6 @@ export const settings: SectionCatalogs<typeof en> = {
         openSettings: "設定を開く",
         searchDetailAll:
           "各チャットの作業フォルダをインデックス化し、回答で調べたり引用したりできるようにします。"
-      },
-      subAgents: {
-        title: "サブエージェント",
-        enable: "エージェントにサブエージェントの起動を許可",
-        enableDetail:
-          "サブエージェントはコードベースを調べたり、質問を調査したり、別々の部分を並行して作業したりします。それぞれ独自のコンテキストで動き、結果は要約として返ってきます。オフの場合、エージェントはメインのチャットですべて自分で行います。",
-        modelTitle: "サブエージェントのモデル",
-        modelSubtitle:
-          "サブエージェントはメインのチャットとは別のモデルを使えます。小さく速いモデルにすると、多くの場合すばやく低コストに動きます。プロバイダでチェックしたモデル（入力欄と同じリスト）から選んでください。",
-        parallelTitle: "並行作業",
-        parallelSubtitle:
-          "同時に実行できるサブエージェントの数です。多いほど早く終わりますが、コンピュータやプロバイダへの負荷が増えます。上限を超えたサブエージェントは順番を待ちます。",
-        atOnce: "同時実行するサブエージェント数",
-        parallelNote:
-          "メインのモデルと同じローカルサーバ上のサブエージェントは、サーバが複数のリクエストを同時に処理できない限り（llama.cpp --parallel 2 以上）、メインのモデルを遅くします。別のプロバイダやリモートのモデルを使えば避けられます。"
       },
       shell: {
         title: "シェルコマンド",
@@ -6201,10 +6026,6 @@ export const settings: SectionCatalogs<typeof en> = {
             title: "すべての検索をより正確に",
             subtitle: "デバイス上のリランカー"
           }
-        },
-        subagents: {
-          title: "サブエージェント",
-          subtitle: "モデル、並列数の上限"
         },
         security: {
           sandbox: {
@@ -6668,19 +6489,6 @@ export const settings: SectionCatalogs<typeof en> = {
         "一覧にプロジェクトが見つからない場合にのみ必要です。ディスク上のプロジェクトフォルダから一覧を再構築します。",
       hint: "Projects フォルダをスキャンし、ディスク上のマニフェストから index.json を再構築",
       rebuilding: "再構築中…"
-    },
-    rolePicker: {
-      modelRequired: "{{provider}} · モデルが必要",
-      withModel: "{{provider}} · {{model}}",
-      defaultModel: "デフォルトのモデル",
-      sameAsChat: "チャットと同じ",
-      hint: "「プロバイダ」でモデルにチェックを入れると、この一覧に表示されます。",
-      manage: "モデルを管理…",
-      unchecked: "{{provider}} · 「プロバイダ」で未チェック",
-      defaultProvider: "デフォルトのプロバイダ",
-      model: "モデル",
-      helpersUse: "サブエージェントが使うモデル：{{model}}",
-      helperModel: "サブエージェントのモデル"
     },
     field: {
       sandboxEnforced:

@@ -34,7 +34,6 @@ export type ProjectHomeSection =
   | "design"
   | "storage"
   | "danger"
-  | "subAgents"
   | "shell"
   | "docsync";
 
@@ -46,13 +45,12 @@ const SECTIONS: Readonly<Record<ProjectHomeTab, readonly ProjectHomeSection[]>> 
   settings: ["general", "mcp", "skills", "memorySearch", "design", "storage", "danger"]
 };
 
-/** A code workspace has no project record (no design system, storage card or danger zone) but a shell, sub-agents and DocSync. */
+/** A code workspace has no project record (no design system, storage card or danger zone) but a shell and DocSync. */
 const CODE_SETTINGS: readonly ProjectHomeSection[] = [
   "general",
   "mcp",
   "skills",
   "memorySearch",
-  "subAgents",
   "shell",
   "docsync"
 ];
@@ -108,8 +106,6 @@ export function sectionForPane(
       return "mcp";
     case "skills":
       return "skills";
-    case "subAgents":
-      return kind === "code" ? "subAgents" : "general";
     case "security":
       return kind === "code" ? "shell" : "general";
     case "docsync":

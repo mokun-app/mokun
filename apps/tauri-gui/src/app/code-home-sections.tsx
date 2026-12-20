@@ -100,8 +100,6 @@ export function codeSettingsSection(
         </>,
         customize.index?.resource
       );
-    case "subAgents":
-      return pane(customize.subAgents?.settings);
     case "shell":
       return pane(customize.security?.settings);
     case "docsync":

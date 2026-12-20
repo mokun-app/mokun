@@ -288,23 +288,15 @@ export function GenericSettingsSection({
         </SettingsCard>
       );
     }
-    const disabled = entry.disabledWhen
-      ? conditionsHold(entry.disabledWhen, settings, facts)
-      : false;
     return (
-      <div
+      <SettingsPaneCard
         key={entry.id}
-        aria-disabled={disabled || undefined}
-        style={disabled ? { opacity: 0.55, pointerEvents: "none" } : undefined}
+        mode={mode}
+        title={entry.title}
+        {...(entry.subtitle ? { subtitle: entry.subtitle } : {})}
       >
-        <SettingsPaneCard
-          mode={mode}
-          title={entry.title}
-          {...(entry.subtitle ? { subtitle: entry.subtitle } : {})}
-        >
-          {entry.items.map(renderItem)}
-        </SettingsPaneCard>
-      </div>
+        {entry.items.map(renderItem)}
+      </SettingsPaneCard>
     );
   };
 

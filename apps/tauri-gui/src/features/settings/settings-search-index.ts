@@ -409,12 +409,6 @@ export const CUSTOMIZE_SEARCH_ROWS: readonly CustomizeSearchHit[] = [
     uiText("settings.searchRows.customize.index.rerank.subtitle")
   ),
   projectRow(
-    "customize.subagents",
-    "subAgents",
-    uiText("settings.searchRows.customize.subagents.title"),
-    uiText("settings.searchRows.customize.subagents.subtitle")
-  ),
-  projectRow(
     "customize.security.sandbox",
     "security",
     uiText("settings.searchRows.customize.security.sandbox.title"),

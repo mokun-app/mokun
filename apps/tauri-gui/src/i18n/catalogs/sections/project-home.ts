@@ -20,7 +20,6 @@ const en = {
     design: "Design",
     storage: "Storage",
     danger: "Danger zone",
-    subAgents: "Sub-agents",
     shell: "Shell & security",
     docsync: "DocSync"
   },
@@ -97,7 +96,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
       design: "Design",
       storage: "Speicher",
       danger: "Gefahrenzone",
-      subAgents: "Sub-Agenten",
       shell: "Shell & Sicherheit",
       docsync: "Doku-Abgleich"
     },
@@ -172,7 +170,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
       design: "Diseño",
       storage: "Almacenamiento",
       danger: "Zona de peligro",
-      subAgents: "Subagentes",
       shell: "Shell y seguridad",
       docsync: "Sincronización de docs"
     },
@@ -248,7 +245,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
       design: "Design",
       storage: "Stockage",
       danger: "Zone de danger",
-      subAgents: "Sous-agents",
       shell: "Shell et sécurité",
       docsync: "Synchronisation des docs"
     },
@@ -325,7 +321,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
       design: "デザイン",
       storage: "ストレージ",
       danger: "危険な操作",
-      subAgents: "サブエージェント",
       shell: "シェルとセキュリティ",
       docsync: "ドキュメント同期"
     },
@@ -399,7 +394,6 @@ export const projectHome: SectionCatalogs<typeof en> = {
       design: "设计",
       storage: "存储",
       danger: "危险区域",
-      subAgents: "子智能体",
       shell: "Shell 与安全",
       docsync: "文档同步"
     },

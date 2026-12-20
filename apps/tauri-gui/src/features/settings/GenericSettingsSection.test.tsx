@@ -7,14 +7,13 @@ import { findSettingsSchema } from "./settings-schema.js";
 const advanced = findSettingsSchema("advanced");
 const security = findSettingsSchema("security");
 const web = findSettingsSchema("webSearch");
-const subAgents = findSettingsSchema("subAgents");
 const memory = findSettingsSchema("memory");
 const chats = findSettingsSchema("chats");
 const index = findSettingsSchema("index");
 const skills = findSettingsSchema("skills");
 const mcp = findSettingsSchema("mcp");
 if (!skills || !mcp) throw new Error("settings schema missing");
-if (!chats || !advanced || !security || !web || !subAgents || !memory || !index) {
+if (!chats || !advanced || !security || !web || !memory || !index) {
   throw new Error("settings schema missing");
 }
 
@@ -142,37 +141,6 @@ describe("GenericSettingsSection", () => {
     fireEvent.keyDown(field, { key: "Enter" });
     await waitFor(() => expect(onSecret).toHaveBeenCalledWith("exaApiKey", "k-1"));
     expect(save).not.toHaveBeenCalled();
-  });
-
-  it("dims a section while its condition holds and feeds render-function slots", async () => {
-    const save = vi.fn().mockResolvedValue(undefined);
-    render(
-      <GenericSettingsSection
-        mode="light"
-        category={subAgents}
-        actions={{ load: vi.fn().mockResolvedValue({ subAgentsEnabled: false }), save }}
-        slots={{
-          subAgentRole: ({ settings, update }) => (
-            <button type="button" onClick={() => update({ subAgentModel: "small" })}>
-              {`role:${String(settings.subAgentsEnabled)}`}
-            </button>
-          )
-        }}
-      />
-    );
-    const slot = await screen.findByText("role:false");
-    expect(slot.closest("[aria-disabled='true']")).not.toBeNull();
-    fireEvent.click(screen.getByRole("switch", { name: "Let the agent start sub-agents" }));
-    await waitFor(() =>
-      expect(save).toHaveBeenCalledWith(expect.objectContaining({ subAgentsEnabled: true }))
-    );
-    expect(screen.getByText("role:true").closest("[aria-disabled='true']")).toBeNull();
-    fireEvent.click(screen.getByText("role:true"));
-    await waitFor(() =>
-      expect(save).toHaveBeenLastCalledWith(
-        expect.objectContaining({ subAgentsEnabled: true, subAgentModel: "small" })
-      )
-    );
   });
 
   // General-chat memory is an opt-in; "Remember automatically" stays visible but

@@ -4,8 +4,6 @@ import type { ParityScripted } from "./parity-session-responders.js";
 
 /** Swift 15-settings baseline: every role inherits the default provider. */
 const PARITY_SETTINGS = {
-  subAgentProvider: "",
-  subAgentModel: "",
   provider: "custom",
   defaultModel: "/Volumes/Models/LLMs/unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-Q8_0.gguf",
   enabledModels: [
@@ -29,8 +27,6 @@ const PARITY_SETTINGS = {
   autoDetectContextLength: true,
   maxContextTokens: 131_072,
   safetyBufferPercent: 10,
-  subAgentsEnabled: false,
-  maxConcurrentSubAgents: 4,
   shellAutoApprove: false,
   shellOsSandboxMode: "prefer",
   shellSandboxFullNetwork: false,

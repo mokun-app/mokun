@@ -1,6 +1,6 @@
 /**
  * Project panes of the Settings window — replica of the Swift project group:
- * what the open project decides for itself (memory, index, sub-agents,
+ * what the open project decides for itself (memory, index,
  * MCP, skills, shell & security, DocSync). Each pane is its schema-driven
  * settings, and — for Memory / Index / MCP / Skills / DocSync — the pane's
  * own list below them (Swift `CustomizePane.hasResourceView`).
@@ -18,7 +18,6 @@ import {
   type ProjectGroupSurface
 } from "../application/shell-modal.js";
 import type { ProjectPaneContent } from "../features/settings/SettingsProjectGroup.js";
-import { SubAgentModelRow } from "../features/settings/SettingsCatalogModelPicker.js";
 import { KnowledgeIndexView } from "../features/settings/KnowledgeIndexView.js";
 import {
   readKnowledgeIndexClearResult,
@@ -151,19 +150,6 @@ export function useCustomizeSurface(input: CustomizeSurfaceInput): CustomizeSurf
           sharedChatSpace={input.sharedChatSpace}
         />
       )
-    },
-    subAgents: {
-      settings: schemaPane(customizeDeps, "subAgents", {
-        subAgentRole: (context) => (
-          <SubAgentModelRow
-            mode={theme}
-            {...context}
-            loadProviders={input.providers.list}
-            unavailableModels={input.unavailableModels}
-            onManageModels={() => onOpenSettings("providers")}
-          />
-        )
-      })
     },
     mcp: withResource(
       "mcp",

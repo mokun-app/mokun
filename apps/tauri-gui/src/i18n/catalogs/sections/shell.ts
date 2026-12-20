@@ -80,10 +80,6 @@ const en = {
       title: "Index",
       subtitle: "Which folders Mokun can search and quote"
     },
-    subAgents: {
-      title: "Sub-Agents",
-      subtitle: "Sub-agents for side tasks and parallel work"
-    },
     mcp: {
       title: "Connectors",
       subtitle: "Connected tools and services"
@@ -185,10 +181,6 @@ export const shell: SectionCatalogs<typeof en> = {
         title: "Index",
         subtitle: "Welche Ordner Mokun durchsuchen und zitieren kann"
       },
-      subAgents: {
-        title: "Sub-Agenten",
-        subtitle: "Sub-Agenten für Nebenaufgaben und parallele Arbeit"
-      },
       mcp: {
         title: "Connectors",
         subtitle: "Verbundene Tools und Dienste"
@@ -287,10 +279,6 @@ export const shell: SectionCatalogs<typeof en> = {
       index: {
         title: "Índice",
         subtitle: "Qué carpetas puede buscar y citar Mokun"
-      },
-      subAgents: {
-        title: "Subagentes",
-        subtitle: "Subagentes para tareas secundarias y trabajo en paralelo"
       },
       mcp: {
         title: "Conectores",
@@ -392,10 +380,6 @@ export const shell: SectionCatalogs<typeof en> = {
         title: "Index",
         subtitle: "Les dossiers que Mokun peut rechercher et citer"
       },
-      subAgents: {
-        title: "Sous-agents",
-        subtitle: "Sous-agents pour les tâches annexes et le travail en parallèle"
-      },
       mcp: {
         title: "Connecteurs",
         subtitle: "Outils et services connectés"
@@ -492,10 +476,6 @@ export const shell: SectionCatalogs<typeof en> = {
       index: {
         title: "索引",
         subtitle: "Mokun 可以搜索和引用的文件夹"
-      },
-      subAgents: {
-        title: "子智能体",
-        subtitle: "用于支线任务和并行工作的子智能体"
       },
       mcp: {
         title: "连接器",
@@ -594,10 +574,6 @@ export const shell: SectionCatalogs<typeof en> = {
       index: {
         title: "インデックス",
         subtitle: "Mokun が検索・引用できるフォルダ"
-      },
-      subAgents: {
-        title: "サブエージェント",
-        subtitle: "サイドタスクや並行作業のためのサブエージェント"
       },
       mcp: {
         title: "コネクタ",
