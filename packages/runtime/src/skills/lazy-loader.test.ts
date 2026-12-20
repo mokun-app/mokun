@@ -6,6 +6,13 @@ import { clearSkillCache, discoverSkillsMetadata, resolveSkillContent } from "./
 import { SkillService } from "./service.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
+/** Ids of the skills a user installed, sorted: the app's own (`builtin`) are always there. */
+const installedIds = (metas: ReadonlyArray<{ id: string; source?: string }>) =>
+  metas
+    .filter((m) => m.source !== "builtin")
+    .map((m) => m.id)
+    .sort();
+
 function tmp(prefix: string): string {
   return makeTempDirSync(prefix);
 }
@@ -80,7 +87,7 @@ describe("discoverSkillsMetadata with a fixture HOME", () => {
     enablePlugins("alpha@mp", "beta@mp");
 
     const found = discoverSkillsMetadata(project, [".claude/skills"]);
-    expect(found.map((m) => m.id).sort()).toEqual(["alpha:lint", "beta:lint"]);
+    expect(installedIds(found)).toEqual(["alpha:lint", "beta:lint"]);
     expect(found.find((m) => m.id === "alpha:lint")?.pluginRoot).toBe(a);
   });
 
@@ -163,8 +170,8 @@ describe("discoverSkillsMetadata with a fixture HOME", () => {
     );
     enablePlugins("tools@mp", "tools@mp2");
 
-    const found = discoverSkillsMetadata(project, []);
-    expect(found.map((m) => m.id).sort()).toEqual(["tools@mp2:lint", "tools@mp:lint"]);
+    const found = discoverSkillsMetadata(project, []).filter((m) => m.source !== "builtin");
+    expect(installedIds(found)).toEqual(["tools@mp2:lint", "tools@mp:lint"]);
     // The pre-qualification id stays an alias, so `/tools:lint` reports ambiguity.
     expect(found.every((m) => m.legacyIds?.includes("tools:lint"))).toBe(true);
   });
@@ -218,15 +225,15 @@ describe("discoverSkillsMetadata with a fixture HOME", () => {
       discoveryDirs: [".mokun/skills"]
     };
     const service = new SkillService(settings, project).discover();
-    expect(service.listMeta()).toEqual([]);
+    expect(installedIds(service.listMeta())).toEqual([]);
     skill(path.join(project, ".mokun", "skills", "fresh"), "Fresh");
 
     // discover() then clearCache() (the old watcher order) serves the cached scan.
     service.discover().clearCache();
-    expect(service.listMeta().map((s) => s.id)).toEqual([]);
+    expect(installedIds(service.listMeta())).toEqual([]);
     service.clearCache();
     service.discover();
-    expect(service.listMeta().map((s) => s.id)).toEqual(["fresh"]);
+    expect(installedIds(service.listMeta())).toEqual(["fresh"]);
   });
 });
 

@@ -48,8 +48,9 @@ export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096"
 # Build from nothing: `tsc -b` never deletes the output of a removed source, and
 # each package keeps its tsbuildinfo inside dist (tsBuildInfoFile: dist/.tsbuildinfo),
 # so removing dist removes both and tsc cannot call itself up to date without outputs.
-# The one non-tsc file in dist (the runtime's hash-anchors.dict) is restored by the
-# runtime build script; the whiteboard / design-preview bundles are generated .ts in src.
+# The non-tsc files in dist (the runtime's hash-anchors.dict and the mokun-help skill)
+# are restored by the runtime build script; the whiteboard / design-preview bundles are
+# generated .ts in src.
 for PKG in core runtime codegraph cli; do
   rm -rf "$ROOT/packages/$PKG/dist"
 done

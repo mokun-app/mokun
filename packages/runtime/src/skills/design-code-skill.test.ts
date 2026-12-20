@@ -14,6 +14,7 @@ import { resetDesignPackCacheForTests } from "../design/design-pack.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { clearSkillCache } from "./lazy-loader.js";
 import { SkillService } from "./service.js";
+import { APP_HELP_SKILL_ID } from "../app-help/app-help-skill.js";
 
 const SCRIPTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../scripts");
 const AUTHORED = path.resolve(SCRIPTS, "../packages/runtime/design-pack");
@@ -94,7 +95,8 @@ describe("design-code skill on the two surfaces", () => {
   it("is offered to the model in code mode, next to no Design tab skill", () => {
     const ids = service("code", makeTempDirSync("design-code-project-"))
       .listCatalogEntries()
-      .map((entry) => entry.id);
+      .map((entry) => entry.id)
+      .filter((id) => id !== APP_HELP_SKILL_ID);
     expect(ids).toEqual(["design-code"]);
   });
 

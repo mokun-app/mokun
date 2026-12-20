@@ -32,7 +32,7 @@ function projectSkills(ctx: GuiRuntimeContext, requested: string | undefined) {
 function listSkillRows(ctx: GuiRuntimeContext, requested: string | undefined, scope?: SwitchScope) {
   const { root, service } = projectSkills(ctx, requested);
   const off = scope === "global" ? [] : projectDisabled(ctx, root).skills;
-  // Bundled skills are structural, never listed. The app's list names no project's own skills.
+  // Bundled skills are part of the app, never listed. The app's list names no project's own skills.
   return service
     .listMeta()
     .filter((skill) => skill.source !== "builtin")

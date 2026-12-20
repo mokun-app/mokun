@@ -58,6 +58,7 @@
     "design-preview:bundle": "node scripts/build-whiteboard-editor.mjs",
     "palette:generate": "node scripts/design/generate-palette.mjs",
     "motion:generate": "node scripts/design/generate-motion.mjs",
+    "app-help:generate": "node scripts/app-help/generate-app-help.mjs",
     "design-pack:update-pin": "node scripts/update-design-pack-pin.mjs",
     "ffmpeg:update-pin": "node scripts/update-ffmpeg-pin.mjs",
     "lsp:update-pins": "node scripts/update-lsp-pins.mjs",

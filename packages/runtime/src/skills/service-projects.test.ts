@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { clearSkillCache } from "./lazy-loader.js";
 import { SkillService } from "./service.js";
 import { DEFAULT_SKILL_SETTINGS } from "./types.js";
+import { APP_HELP_SKILL_ID } from "../app-help/app-help-skill.js";
 
 function writeSkill(dir: string, id: string): void {
   mkdirSync(path.join(dir, id), { recursive: true });
@@ -16,7 +17,10 @@ function writeSkill(dir: string, id: string): void {
 }
 
 function catalogIds(service: SkillService): string[] {
-  return service.listCatalogEntries().map((entry) => entry.id);
+  return service
+    .listCatalogEntries()
+    .map((entry) => entry.id)
+    .filter((id) => id !== APP_HELP_SKILL_ID);
 }
 
 describe("skills per project root", () => {

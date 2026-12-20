@@ -1,0 +1,11 @@
+# Headless / benchmark
+
+```bash
+mokun exec --output-format stream-json --permission-mode accept-edits "update the changelog"
+mokun agent list --json
+mokun agent run morning-briefing --text "focus on invoices"
+```
+
+`mokun exec` boots the same runtime as the app and exits `0` / `1` / `2` (completed / blocked or cancelled / failed). `mokun agent run <name>` and `mokun agent list` start or list the agents of the **running app** through its authenticated IPC (exit `0` ok, `1` failed, `2` usage, `3` no running app); the run keeps your normal approvals and is marked as started from outside.
+
+`mokun mcp` serves Mokun to other agents (Claude Code, Cursor, Codex) as an MCP server on stdio: list / read chats, send to a chat in the running app without moving its window, one-shot headless runs, memory search — Mokun-MCP-Server.md.

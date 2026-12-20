@@ -1,0 +1,45 @@
+# Providers
+
+Settings → **Providers**. Mokun supports 27 provider types:
+
+| Provider             | Type  | Notes                                                                                                                      |
+| -------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| LM Studio            | Local | OpenAI-compatible at `localhost:1234`; what `mokun exec` uses without a setting. In the app you pick the provider yourself |
+| Ollama               | Local | `localhost:11434` by default                                                                                               |
+| llama.cpp            | Local | `llama-server`, OpenAI-compatible at `127.0.0.1:8080/v1`                                                                   |
+| OpenAI               | Cloud | API key required                                                                                                           |
+| Azure OpenAI         | Cloud | Endpoint + API key + deployment names                                                                                      |
+| Anthropic            | Cloud | API key + optional base URL override                                                                                       |
+| OpenRouter           | Cloud | API key required                                                                                                           |
+| Google Gemini        | Cloud | API key required                                                                                                           |
+| DeepSeek             | Cloud | API key required                                                                                                           |
+| Mistral              | Cloud | API key required                                                                                                           |
+| xAI (Grok)           | Cloud | API key required                                                                                                           |
+| Groq                 | Cloud | API key required                                                                                                           |
+| Together AI          | Cloud | API key required                                                                                                           |
+| Fireworks AI         | Cloud | API key required                                                                                                           |
+| Eden AI              | Cloud | API key; one key for many labs (`provider/model` ids), global or EU                                                        |
+| Cerebras             | Cloud | API key; very fast open-weight inference                                                                                   |
+| SambaNova            | Cloud | API key; fast open-weight inference                                                                                        |
+| DeepInfra            | Cloud | API key; low-cost open-weight hosting                                                                                      |
+| Novita AI            | Cloud | API key; low-cost open-weight hosting                                                                                      |
+| Nebius               | Cloud | API key; Nebius Token Factory                                                                                              |
+| Moonshot AI          | Cloud | API key; Kimi models, international or China endpoint                                                                      |
+| Z.AI                 | Cloud | API key; GLM models, international, coding plan or China (BigModel)                                                        |
+| Alibaba Model Studio | Cloud | API key; Qwen via DashScope, Singapore, Beijing or Virginia                                                                |
+| MiniMax              | Cloud | API key; international or China endpoint                                                                                   |
+| OpenCode Go          | Cloud | API key; open-weight coding models on the OpenCode Go plan                                                                 |
+| ChatGPT              | Cloud | Sign in with your ChatGPT plan; no API key                                                                                 |
+| Custom               | Any   | OpenAI-compatible endpoint + optional API key; add as many as you need                                                     |
+
+API keys are stored in the macOS Keychain — never written to disk in plaintext. The local providers (LM Studio, Ollama, llama.cpp) take an optional key too, for `llama-server --api-key`, LM Studio authentication or a reverse proxy: it is kept as `providerApiKey:<id>`, sent as `Authorization: Bearer` on every request and on the model fetch and server detection to that provider's own loopback address, and omitted while the field is empty.
+
+Eden AI through OpenCode Go are catalog providers (ChatGPT signs in instead of taking a key): one runtime row each (`ProviderMeta.keyedCredentials`), the key stored as `providerApiKey:<id>`, an optional base URL with the provider's official endpoints (region, plan) one click away. Their dialects come from the existing wire owners: Moonshot, Z.AI and MiniMax get the native `thinking` fields, Alibaba the DashScope `enable_thinking` dialect, Eden AI, DeepInfra, Novita and Nebius the multi-lab aggregator policy, Cerebras and SambaNova the strict Chat Completions policy. Cerebras, DeepInfra and Moonshot receive the per-chat `prompt_cache_key`; the others cache automatically.
+
+**Model facts (context window, vision, reasoning, prices).** Mokun reads them from the server first: the loaded window of a local stack, then the provider's own model listing (Anthropic `max_input_tokens`, Gemini `inputTokenLimit`, `context_length`-style fields on OpenAI-compatible `/models`). A hosted model the listing does not describe is looked up on [models.dev](https://models.dev). An Azure deployment name identifies no model, so write `deployment=model` in the Deployments field (`my-coder=gpt-5.4`); without it Mokun learns the model from the first answer's `model` field (Chat Completions) and plans the first turn with the conservative default window.
+
+**Per-model limits.** A checked model in Providers has a limits button (sliders icon): context window, max output and "same model as" (the catalog model a custom name stands for). They win over every catalog, except that a smaller window the server actually loaded still caps the context. Empty fields mean automatic. The models.dev data ships as a snapshot (`npm run models-dev:snapshot`), so an offline start still knows hosted models.
+
+**OpenRouter.** "Provider order" pins the upstream hosts (`anthropic, google-vertex`): requests go only to them, in that order, without fallback. Mokun sends a per-chat `session_id` so turns stay on the host with the warm cache, and Claude models get Anthropic prompt caching (`cache_control`) and OpenRouter's `reasoning` object for thinking (the chat's thinking level as `effort`, `none` where Claude can turn thinking off, else the lowest effort). Other hosts get the per-chat cache key where they route on one: OpenAI and Azure `prompt_cache_key` (OpenAI with 24 h retention), Mistral and Together `prompt_cache_key`, xAI `x-grok-conv-id`, Fireworks `x-session-affinity`.
+
+The main model is chosen only in the composer model picker. It also reads attached images, writes memories, and the document reranker is the bundled Qwen3-Reranker. Sub-agents run on the chat's model.

@@ -1,0 +1,88 @@
+# Chat
+
+### Sending messages
+
+Type in the composer and press **Return** to send.
+
+- **Shift+Return** — insert a newline without sending
+- While the agent is generating, the send button becomes **Stop** (⌘.); a message sent meanwhile is queued and sent when the turn finishes
+- **⌘L** focuses the composer
+- **⌘K** opens Search (chats, projects and files)
+
+The composer's **+** menu attaches files, sets a working folder (Chat mode), and toggles skills (for the workspace) and MCP servers (for this chat). Beside it sit the model picker, the thinking-level picker (the levels the live model offers), the approval-mode picker and the context ring, which opens the session overview (model, context use, todos, tokens and cost).
+
+### Approval modes
+
+The approval-mode picker sets how much the agent may do in this chat without asking:
+
+| Mode                                       | Behavior                                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| **Ask before edits** (`ask`)               | Every file edit asks first                                                                              |
+| **Accept edits** (`accept-edits`, default) | Workspace edits run; shell, delete and git changes ask unless the OS sandbox covers them                |
+| **Full auto** (`full-auto`)                | Runs without dialogs; destructive or secret-touching commands still ask                                 |
+| **Plan** (`plan`)                          | Read-only — the agent answers with a plan; **Approve plan** switches back to Accept edits and continues |
+
+### File references (`#`)
+
+Type `#` in the composer to open the file autocomplete popup (workspace files):
+
+- **↑↓** — navigate suggestions
+- **Return** / **Tab** — insert the selected path as `#path`
+- **Esc** — dismiss
+
+A `#path` reference to a workspace **image** is attached as an image; any other path stays in the text, and the agent reads the file with its tools. **Mention in Chat** in the Files explorer inserts the same reference.
+
+### Attachments
+
+Attach files with **+ → Attach files**, drag and drop, or paste. The runtime identifies each file by its content (not its extension) and keeps a copy with the chat. Up to 20 attachments per message, 64 MB per file.
+
+- **Images** go to the model as pixels (scaled down to Settings → Chats & Attachments → **Largest image**). Images always go to the chat's model; if it cannot read them, pick a vision-capable model in the composer.
+- **Documents** — PDF, Word/RTF/ODT, Excel/ODS/CSV, PowerPoint/ODP, EPUB, email, iWork, text and code — are read through the runtime's document plane; scanned pages and images are OCR'd (Apple Vision on this Mac, bundled PP-OCRv5 as fallback). The content reaches the model as document context, not as visible text in your message.
+
+Answers that cite an attachment link back to the page.
+
+Pasted text of any length stays in the text field; pasted files and pictures become removable attachment chips.
+
+### Slash commands & composer intents
+
+Type `/` at the start of the composer for the command palette. Examples:
+
+| Command                                                                       | Use for                                        |
+| ----------------------------------------------------------------------------- | ---------------------------------------------- |
+| `/dashboard` `/planner` `/tracker` `/whiteboard`                              | Specialized artifacts                          |
+| `/artifact` `/prototype`                                                      | General HTML pages and apps                    |
+| `/report`                                                                     | A designed report page (chat)                  |
+| `/widget` `/table`                                                            | Compact inline chat widgets                    |
+| `/research` `/summarize` `/compare` `/explain`                                | Analysis                                       |
+| `/debug` `/fix` `/test` `/verify` `/review` `/security` `/refactor` `/commit` | Code workflows (Code mode)                     |
+| `/plan` `/handoff` `/goal`                                                    | Planning and long runs                         |
+| `/compact`                                                                    | Summarize the conversation now to free context |
+
+Commands add intent to your message; they do not switch modes. The palette also lists skills, command files (`.mokun/commands`, `.claude/commands`, plugin commands) and MCP prompts (`/mcp__<server>__<prompt>`). Mokun also recognizes plain-language artifact requests ("build a dashboard…") and steers them to the matching artifact family.
+
+Full list: Features.md — Composer slash commands.
+
+### Working folder
+
+Composer **+ → Work in a folder** attaches a folder to the chat (Chat mode); the chip above the composer names it (× detaches it).
+
+- **Index progress.** A thin ring and the percentage show how much of the folder is searchable; a check means ready, an orange mark means some files could not be read. Click the chip for details: overall progress with an estimate (only once it has been measured), the stages (finding files, reading contents, reading scans, understanding contents) with counts and time, files that could not be read (**Open**), and **Pause / Resume**. You can ask questions right away — files you ask about are prepared first.
+- **Sources.** Source chips under an answer open the cited file; PDF citations open at the page.
+- **Created files.** Files Mokun writes appear as cards under the answer with **Show in Finder**, **Preview** (Quick Look) and **Open**.
+- **Recordings.** When the folder holds audio or video, the chip's details show how many recordings there are and how long they run. **Make searchable…** opens a confirmation with the estimated transcription time; after you confirm, they are transcribed in the background (new recordings too) and become searchable. **Stop transcribing** turns it off. Transcripts stay in Mokun's cache — the folder is not changed.
+- **Inline previews.** Selecting a Word, Excel or PowerPoint file shows its pages inline — the same pages the agent looks at — with the page count and which renderer drew them (Quick Look, an installed LibreOffice or the Office rendering pack).
+- **Office rendering pack.** Settings → Chats & Attachments → **Office rendering** offers a pinned LibreOffice build for page previews and old `.doc` / `.xls` / `.ppt` files. It shows the download and disk size first and installs only after you confirm; **Remove** deletes it again.
+
+### Regenerate, edit and fork
+
+In Chat mode, the last assistant answer offers **Regenerate** (message actions or context menu); earlier answers offer **Fork from here**. User messages offer **Edit** and **Fork** in both modes. Answers also offer **Copy**, **Copy as Markdown** and **Read aloud**.
+
+**File → Export as Markdown / HTML / PDF…** exports the open chat.
+
+### Checkpoints (Code mode)
+
+Every message you send starts a checkpoint — files are snapshotted before the agent's first write, and shell commands are covered by ghost snapshots. Hover one of your messages and click **Restore checkpoint** to rewind both the workspace files _and_ the conversation to just before that message (a confirmation explains that later checkpoints are undone too).
+
+To undo a single file instead, open the turn's **Files Changed** card: each file has **Undo** (→ "Undone") and **Open in Editor**; the conversation stays as it is. There are no `/rewind` or `/checkpoints` commands.
+
+See Guardrails for details.

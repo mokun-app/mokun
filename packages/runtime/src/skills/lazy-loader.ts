@@ -32,6 +32,7 @@ import {
 import { getGlobalSkillDiscoveryDirs, getHomeDir } from "./skill-paths.js";
 import { skillSurfacesOverlap } from "./skill-surface.js";
 import { resolveDesignPackDir } from "../design/design-pack.js";
+import { resolveAppHelpSkillDir } from "../app-help/app-help-skill.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export { readSkillMetadata, type DiscoveredSkillMeta } from "./skill-metadata.js";
@@ -177,6 +178,10 @@ export function discoverSkillsMetadata(
   // projects (`SkillService.setStructuralSkills`, which also admits an `auto`
   // project's type skills to `load_skill`), never from the catalog.
   if (designPackDir) collect(path.join(designPackDir, "skills"), "builtin");
+  // Mokun's own manual (`app-help/app-help-skill.ts`), read-only and in the
+  // model's catalog like any skill; a user skill with the same id overrides it.
+  const appHelpDir = resolveAppHelpSkillDir();
+  if (appHelpDir) collect(appHelpDir, "builtin");
 
   // Deduplicate by filePath AND by id-per-surface. Discovery
   // order is the tiebreak, so precedence is the documented one instead of

@@ -59,6 +59,7 @@ describe("skill content loads per skill, not per listing", () => {
   it("listing the catalog reads no asset", () => {
     const ids = service()
       .listMeta()
+      .filter((m) => m.source !== "builtin")
       .map((m) => m.id)
       .sort();
     expect(ids).toEqual(["alpha", "beta"]);

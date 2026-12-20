@@ -97,7 +97,9 @@ describe("Claude-compat loaders confine workspace-rooted files", () => {
       const plain = path.join(root, ".mokun", "skills", "ok");
       mkdirSync(plain, { recursive: true });
       writeFileSync(path.join(plain, "SKILL.md"), "---\nname: ok\ndescription: d\n---\nbody\n");
-      const found = discoverSkillsMetadata(root, [".mokun/skills"]);
+      const found = discoverSkillsMetadata(root, [".mokun/skills"]).filter(
+        (s) => s.source !== "builtin"
+      );
       expect(found.map((s) => s.name)).toEqual(["ok"]);
       const meta = found[0]!;
       expect(resolveSkillContent(meta).content).toContain("body");
