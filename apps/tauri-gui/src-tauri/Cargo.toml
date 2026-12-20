@@ -1,6 +1,6 @@
 [package]
 name = "mokun-tauri"
-version = "1.3.0"
+version = "1.4.0"
 description = "Mokun desktop shell (Tauri) — thin native layer over the shared runtime IPC backend"
 license = "Apache-2.0"
 publish = false
