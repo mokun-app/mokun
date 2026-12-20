@@ -24,7 +24,7 @@ struct AgentPermissionEditor: View {
                         group: group,
                         items: diff.items(in: group),
                         offers: offers.filter { $0.group == group },
-                        onConnect: { appState.presentCustomize(.mcp) }
+                        onConnect: { appState.presentAppPage(.connectors) }
                     )
                 }
                 footer(opener: !showsMore && !holdsMore(diff, offers))

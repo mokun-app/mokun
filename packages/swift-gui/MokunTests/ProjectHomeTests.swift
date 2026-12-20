@@ -294,21 +294,32 @@ final class ProjectHomeTests: XCTestCase {
         appState.chatProjectSettingsOpener = { _ in false }
         appState.presentCustomize(.mcp)
         XCTAssertEqual(appState.presentedModal, .settings, "the Design tab keeps listing its open design's panes")
+
+        appState.dismissModal()
+        let savedMode = appState.surfaceMode
+        defer { appState.surfaceMode = savedMode }
+        appState.surfaceMode = .code
+        appState.lastCodeWorkspacePath = nil
+        appState.presentCustomize(.mcp)
+        XCTAssertNil(appState.presentedModal, "a Code tab with no folder has no project: the app's page opens")
+        XCTAssertEqual(appState.visibleChatDestination(designTab: false), .connectors)
     }
 
     func testTheSharedSpaceOpensItsSettingsPageInsteadOfAHome() throws {
         let shared = try XCTUnwrap(store.project(with: ChatProject.sharedChatId))
-        let expected: [(CustomizePane?, SettingsCategory)] = [
-            (.skills, .skills), (.mcp, .connectors), (.memory, .memory), (.index, .memory), (nil, .memory)
-        ]
-        for (pane, page) in expected {
+        for pane in [CustomizePane.memory, .index, nil] {
             let appState = MokunAppState()
             ProjectHomeNavigation.openSettings(pane: pane, appState: appState, chatProjects: store)
             XCTAssertEqual(store.activeProject?.id, shared.id)
             XCTAssertEqual(appState.presentedModal, .settings)
-            XCTAssertEqual(appState.settingsLanding, .app(page), "\(String(describing: pane))")
-            XCTAssertEqual(appState.settingsSpeaksForApp, page.speaksForApp)
-            XCTAssertEqual(appState.settingsSpeaksForSharedSpace, page.speaksForSharedSpace)
+            XCTAssertEqual(appState.settingsLanding, .app(.memory), "\(String(describing: pane))")
+            XCTAssertNil(appState.projectHomeId)
+        }
+        for (pane, page) in [(CustomizePane.skills, ChatDestination.skills), (.mcp, .connectors)] {
+            let appState = MokunAppState()
+            ProjectHomeNavigation.openSettings(pane: pane, appState: appState, chatProjects: store)
+            XCTAssertNil(appState.presentedModal, "the app's page opens in the main area")
+            XCTAssertEqual(appState.visibleChatDestination(designTab: false), page, "\(pane)")
             XCTAssertNil(appState.projectHomeId)
         }
     }

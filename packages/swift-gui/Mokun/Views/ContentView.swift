@@ -171,8 +171,8 @@ struct ContentView: View {
     var surface: ClientSurface { designStore.clientSurface(for: appState.surfaceMode) }
     private var paneScope: ProjectPaneScope {
         let shared = chatProjects.project(with: ChatProject.sharedChatId)
-        // Skills and Connectors in Settings speak for the app, Memory & search for the shared space, whatever home is open behind them.
-        guard !appState.settingsSpeaksForApp else { return .app }
+        // The Skills and Connectors pages speak for the app, Memory & search for the shared space, whatever home is open behind them.
+        guard appState.visibleChatDestination(designTab: surface == .design)?.speaksForApp != true else { return .app }
         guard !appState.settingsSpeaksForSharedSpace else { return ProjectHomeScope.sharedSpace(shared: shared) }
         // Only an attached code home speaks for its project: an asleep one has no runtime of its own to name.
         if appState.surfaceMode == .code, !appState.presentedModalIsSettings,

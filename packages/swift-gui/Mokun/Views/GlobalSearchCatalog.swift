@@ -11,6 +11,8 @@ enum GlobalSearchCommand: String, CaseIterable, Identifiable, Hashable {
     case newProject
     case library
     case agents
+    case skills
+    case connectors
     case archive
     case settings
     case customize
@@ -25,6 +27,8 @@ enum GlobalSearchCommand: String, CaseIterable, Identifiable, Hashable {
         case .newProject: return String(localized: "New project")
         case .library: return String(localized: "Library")
         case .agents: return String(localized: "Automations", comment: "Saved recipes that run on request, on a schedule or when a file arrives")
+        case .skills: return ChatDestination.skills.title
+        case .connectors: return ChatDestination.connectors.title
         case .archive: return ChatDestination.archive.title
         case .settings: return String(localized: "Settings")
         case .customize: return String(localized: "Project Settings")
@@ -34,7 +38,12 @@ enum GlobalSearchCommand: String, CaseIterable, Identifiable, Hashable {
 
     /// Words a person may type that the title does not carry. English on purpose, like the settings pages' terms.
     var searchTerms: [String] {
-        self == .onboarding ? ["onboarding", "setup"] : []
+        switch self {
+        case .onboarding: return ["onboarding", "setup"]
+        case .skills: return ["skill", "instructions", "scripts"]
+        case .connectors: return ["mcp", "server", "connection", "connector", "tools", "integration"]
+        default: return []
+        }
     }
 
     var systemImage: String {
@@ -44,6 +53,8 @@ enum GlobalSearchCommand: String, CaseIterable, Identifiable, Hashable {
         case .newProject: return "folder.badge.plus"
         case .library: return ChatDestination.library.systemImage
         case .agents: return ChatDestination.agents.systemImage
+        case .skills: return ChatDestination.skills.systemImage
+        case .connectors: return ChatDestination.connectors.systemImage
         case .archive: return ChatDestination.archive.systemImage
         case .settings: return "gearshape"
         case .customize: return "slider.horizontal.3"

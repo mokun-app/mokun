@@ -26,7 +26,7 @@ struct AgentTemplatesSection: View {
                     AgentTemplateRow(
                         card: card,
                         onUse: { viewModel.begin(templateId: card.id, folder: card.choosesFolder ? chooseFolder() : nil) },
-                        onConnect: { appState.presentCustomize(.mcp) }
+                        onConnect: { appState.presentAppPage(.connectors) }
                     )
                 }
             }

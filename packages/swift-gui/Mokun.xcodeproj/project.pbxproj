@@ -289,6 +289,7 @@
 		KEEBF83C92A505107129A3C2 /* ProjectFilesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = KEEPF83C92A505107129A3C2 /* ProjectFilesTests.swift */; };
 		4D7F6D4E681F37EBBE1176E0 /* ProjectFileStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D803029D57508233D51767CB /* ProjectFileStateTests.swift */; };
 		4B5AB597737F3A6A48B7FCE6 /* LibraryOriginTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A402A993177955A4ED0B2DA5 /* LibraryOriginTests.swift */; };
+		APPPG0001 /* AppPagesSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = APPPG0002 /* AppPagesSnapshotTests.swift */; };
 		KEEB79C1303160987B6F3FE8 /* FilesSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = KEEP79C1303160987B6F3FE8 /* FilesSnapshotTests.swift */; };
 		CHATGUTTER01 /* ChatGutter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATGUTTER11 /* ChatGutter.swift */; };
 		CHATHISTISO01 /* ChatHistoryIsolation.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATHISTISO11 /* ChatHistoryIsolation.swift */; };
@@ -813,6 +814,8 @@
 		SSBSCOPE1 /* GlobalSearchScope.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBSCOPE2 /* GlobalSearchScope.swift */; };
 		SSBROUTER1 /* ChatHitRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBROUTER2 /* ChatHitRouter.swift */; };
 		PBPRV24CB /* ChatHitRouter+Provenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = PBPRV24CF /* ChatHitRouter+Provenance.swift */; };
+		SSBSKLPG1 /* SkillsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBSKLPG2 /* SkillsPage.swift */; };
+		SSBCONPG1 /* ConnectorsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBCONPG2 /* ConnectorsPage.swift */; };
 		SSBARCHPG1 /* ArchivePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBARCHPG2 /* ArchivePage.swift */; };
 		SSBPALETTE1 /* GlobalSearchPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBPALETTE2 /* GlobalSearchPalette.swift */; };
 		SSBGSCAT1 /* GlobalSearchCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBGSCAT2 /* GlobalSearchCatalog.swift */; };
@@ -1472,6 +1475,7 @@
 		KEEPF83C92A505107129A3C2 /* ProjectFilesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectFilesTests.swift; sourceTree = "<group>"; };
 		D803029D57508233D51767CB /* ProjectFileStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectFileStateTests.swift; sourceTree = "<group>"; };
 		A402A993177955A4ED0B2DA5 /* LibraryOriginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryOriginTests.swift; sourceTree = "<group>"; };
+		APPPG0002 /* AppPagesSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPagesSnapshotTests.swift; sourceTree = "<group>"; };
 		KEEP79C1303160987B6F3FE8 /* FilesSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesSnapshotTests.swift; sourceTree = "<group>"; };
 		CHATGUTTER11 /* ChatGutter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGutter.swift; sourceTree = "<group>"; };
 		CHATHISTISO11 /* ChatHistoryIsolation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatHistoryIsolation.swift; sourceTree = "<group>"; };
@@ -2000,6 +2004,8 @@
 		SSBSCOPE2 /* GlobalSearchScope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalSearchScope.swift; sourceTree = "<group>"; };
 		SSBROUTER2 /* ChatHitRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatHitRouter.swift; sourceTree = "<group>"; };
 		PBPRV24CF /* ChatHitRouter+Provenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatHitRouter+Provenance.swift"; sourceTree = "<group>"; };
+		SSBSKLPG2 /* SkillsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillsPage.swift; sourceTree = "<group>"; };
+		SSBCONPG2 /* ConnectorsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectorsPage.swift; sourceTree = "<group>"; };
 		SSBARCHPG2 /* ArchivePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchivePage.swift; sourceTree = "<group>"; };
 		SSBPALETTE2 /* GlobalSearchPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalSearchPalette.swift; sourceTree = "<group>"; };
 		SSBGSCAT2 /* GlobalSearchCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalSearchCatalog.swift; sourceTree = "<group>"; };
@@ -2696,6 +2702,8 @@
 				SSBGSFILT2 /* GlobalSearchFilterBar.swift */,
 				SSBGSSTAT2 /* GlobalSearchStates.swift */,
 				SSBGSROW2 /* GlobalSearchRow.swift */,
+				SSBSKLPG2 /* SkillsPage.swift */,
+				SSBCONPG2 /* ConnectorsPage.swift */,
 				SSBARCHPG2 /* ArchivePage.swift */,
 				SSBROUTER2 /* ChatHitRouter.swift */,
 				PBPRV24CF /* ChatHitRouter+Provenance.swift */,
@@ -3456,6 +3464,7 @@
 				KEEPF83C92A505107129A3C2 /* ProjectFilesTests.swift */,
 				D803029D57508233D51767CB /* ProjectFileStateTests.swift */,
 				A402A993177955A4ED0B2DA5 /* LibraryOriginTests.swift */,
+				APPPG0002 /* AppPagesSnapshotTests.swift */,
 				KEEP79C1303160987B6F3FE8 /* FilesSnapshotTests.swift */,
 				TESTKCPOL2 /* KeychainCredentialPolicyTests.swift */,
 				TESTTASKB2 /* TaskBudgetStateTests.swift */,
@@ -4291,6 +4300,8 @@
 				SSBGSFILT1 /* GlobalSearchFilterBar.swift in Sources */,
 				SSBGSSTAT1 /* GlobalSearchStates.swift in Sources */,
 				SSBGSROW1 /* GlobalSearchRow.swift in Sources */,
+				SSBSKLPG1 /* SkillsPage.swift in Sources */,
+				SSBCONPG1 /* ConnectorsPage.swift in Sources */,
 				SSBARCHPG1 /* ArchivePage.swift in Sources */,
 				SSBROUTER1 /* ChatHitRouter.swift in Sources */,
 				PBPRV24CB /* ChatHitRouter+Provenance.swift in Sources */,
@@ -4913,6 +4924,7 @@
 				KEEBF83C92A505107129A3C2 /* ProjectFilesTests.swift in Sources */,
 				4D7F6D4E681F37EBBE1176E0 /* ProjectFileStateTests.swift in Sources */,
 				4B5AB597737F3A6A48B7FCE6 /* LibraryOriginTests.swift in Sources */,
+				APPPG0001 /* AppPagesSnapshotTests.swift in Sources */,
 				KEEB79C1303160987B6F3FE8 /* FilesSnapshotTests.swift in Sources */,
 				TESTKCPOL1 /* KeychainCredentialPolicyTests.swift in Sources */,
 				TESTTASKB1 /* TaskBudgetStateTests.swift in Sources */,

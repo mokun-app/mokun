@@ -107,27 +107,25 @@ final class SettingsDestinationTests: XCTestCase {
         XCTAssertEqual(state.settingsLanding, .app(.keyboard))
     }
 
-    // MARK: Skills, Connectors, Memory & search
+    // MARK: Memory & search
 
     func testThePagesComeInTheDocumentedOrder() {
         let all = SettingsCategory.allCases
         XCTAssertEqual(all, [
-            .general, .providers, .personalization, .appearance, .chats, .skills, .connectors, .activeTools, .memory,
+            .general, .providers, .personalization, .appearance, .chats, .activeTools, .memory,
             .webSearch, .shell, .voice, .languageServers, .dataImport, .backup, .companion, .keyboard, .advanced
         ])
         XCTAssertEqual(SettingsCategory.webSearch.title, "Web & browser")
         XCTAssertEqual(all.firstIndex(of: .dataImport)! + 1, all.firstIndex(of: .backup))
-        XCTAssertEqual(all.filter(\.speaksForApp), [.skills, .connectors])
         XCTAssertEqual(all.filter(\.speaksForSharedSpace), [.memory, .dataImport])
-        XCTAssertEqual(all.filter(\.hasOwnColumn), [.skills, .connectors, .memory, .dataImport])
+        XCTAssertEqual(all.filter(\.hasOwnColumn), [.memory, .dataImport])
     }
 
-    func testEntryPointsWithoutAProjectMapToThePageOfTheirConcept() {
-        XCTAssertEqual(SettingsCategory.appPage(for: .skills), .skills)
-        XCTAssertEqual(SettingsCategory.appPage(for: .mcp), .connectors)
-        XCTAssertEqual(SettingsCategory.appPage(for: .memory), .memory)
-        XCTAssertEqual(SettingsCategory.appPage(for: .index), .memory)
-        XCTAssertEqual(SettingsCategory.appPage(for: nil), .memory)
+    func testOnlySkillsAndMcpHaveAnAppPageOutsideSettings() {
+        XCTAssertEqual(ChatDestination.appPage(for: .skills), .skills)
+        XCTAssertEqual(ChatDestination.appPage(for: .mcp), .connectors)
+        for pane in [CustomizePane.memory, .index, .security] { XCTAssertNil(ChatDestination.appPage(for: pane), "\(pane)") }
+        XCTAssertNil(ChatDestination.appPage(for: nil))
     }
 
     @MainActor
@@ -137,20 +135,34 @@ final class SettingsDestinationTests: XCTestCase {
         for mode in [MokunSurfaceMode.chat, .code] {
             let state = MokunAppState()
             state.surfaceMode = mode
-            XCTAssertFalse(state.settingsSpeaksForApp)
-            state.presentSettings(.skills)
-            XCTAssertTrue(state.settingsSpeaksForApp, "\(mode)")
-            XCTAssertFalse(state.settingsSpeaksForSharedSpace)
-            state.presentSettings(.connectors)
-            XCTAssertTrue(state.settingsSpeaksForApp)
-            state.presentSettings(.providers)
-            XCTAssertFalse(state.settingsSpeaksForApp, "another page restores the normal scope")
-            state.presentSettings(.skills)
-            state.dismissModal()
-            XCTAssertFalse(state.settingsSpeaksForApp, "closing the window restores the normal scope")
-            state.presentSettings(landing: .project(.skills))
-            XCTAssertFalse(state.settingsSpeaksForApp, "a project's own pane is not the app's")
+            XCTAssertNil(state.visibleChatDestination(designTab: false)?.speaksForApp)
+            state.presentSettings(.keyboard)
+            state.presentAppPage(.skills)
+            XCTAssertNil(state.presentedModal, "the page replaces the Settings window")
+            XCTAssertEqual(state.visibleChatDestination(designTab: false), .skills, "\(mode)")
+            XCTAssertEqual(state.visibleChatDestination(designTab: false)?.speaksForApp, true)
+            state.presentAppPage(.connectors)
+            XCTAssertEqual(state.visibleChatDestination(designTab: false)?.speaksForApp, true)
+            state.presentAgents()
+            XCTAssertEqual(state.visibleChatDestination(designTab: false)?.speaksForApp, false, "another page restores the normal scope")
+            state.presentAppPage(.skills)
+            XCTAssertNil(state.visibleChatDestination(designTab: true), "the Design tab shows no page")
+            state.showChat()
+            XCTAssertNil(state.visibleChatDestination(designTab: false))
         }
+    }
+
+    @MainActor
+    func testTheSidebarOffersSkillsAndConnectorsOnChatAndCode() {
+        let savedMode = MokunAppState().surfaceMode
+        defer { MokunAppState().surfaceMode = savedMode }
+        let state = MokunAppState()
+        state.surfaceMode = .chat
+        XCTAssertEqual(state.chatDestinationRows, [.library, .agents, .skills, .connectors])
+        state.surfaceMode = .code
+        XCTAssertEqual(state.chatDestinationRows, [.agents, .skills, .connectors])
+        XCTAssertEqual(ChatDestination.skills.title, "Skills")
+        XCTAssertEqual(ChatDestination.connectors.title, "Connectors")
     }
 
     @MainActor
@@ -162,7 +174,7 @@ final class SettingsDestinationTests: XCTestCase {
         XCTAssertFalse(chat.settingsSpeaksForSharedSpace)
         chat.presentSettings(.memory)
         XCTAssertTrue(chat.settingsSpeaksForSharedSpace)
-        chat.presentSettings(.skills)
+        chat.presentSettings(.keyboard)
         XCTAssertFalse(chat.settingsSpeaksForSharedSpace)
         chat.dismissModal()
         chat.settingsPage = .app(.memory)
@@ -201,9 +213,8 @@ final class SettingsDestinationTests: XCTestCase {
         XCTAssertEqual(state.projectHomeSections.section(of: .settings, in: home), .memorySearch)
     }
 
-    func testSettingsSearchFindsTheNewPages() {
+    func testSettingsSearchFindsTheSharedSpacePages() {
         let expectations: [(String, SettingsCategory)] = [
-            ("scripts", .skills), ("mcp", .connectors), ("connector", .connectors), ("integration", .connectors),
             ("remember", .memory), ("documents", .memory), ("knowledge", .memory)
         ]
         for (query, category) in expectations {
@@ -211,9 +222,9 @@ final class SettingsDestinationTests: XCTestCase {
         }
     }
 
-    func testTheWindowResumesOnTheNewPagesInEveryMode() {
+    func testTheWindowResumesOnTheSharedSpacePagesInEveryMode() {
         for mode in MokunSurfaceMode.allCases {
-            for page in [SettingsCategory.skills, .connectors, .memory] {
+            for page in [SettingsCategory.memory, .dataImport] {
                 XCTAssertEqual(SettingsLanding.resumed(.app(page), mode: mode), .app(page))
             }
         }

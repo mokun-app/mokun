@@ -1,10 +1,11 @@
 // ChatDestination.swift
-// Chat tab destinations: the pages shown in the main area in place of the chat (Library and Automations
-// rows under "New chat", a project's home from its sidebar row, Archive from the list's end).
+// Destinations: the pages shown in the main area in place of the chat (Library, Automations, Skills and
+// Connectors rows under "New chat", a project's home from its sidebar row, Archive from the list's end).
 
 import SwiftUI
 
-/// A page of the Chat tab. Content, not configuration (Settings stays a dialog).
+/// A page shown in the main area instead of the chat. Skills and Connectors are the app's own lists and switches;
+/// the rest of the app's settings stay a dialog.
 enum ChatDestination: String, CaseIterable, Identifiable, Hashable {
     /// One chat project's home (`MokunAppState.projectHomeId`); reached from the project's sidebar row, never a nav row.
     case projectHome
@@ -12,6 +13,8 @@ enum ChatDestination: String, CaseIterable, Identifiable, Hashable {
     case codeStart
     case library
     case agents
+    case skills
+    case connectors
     /// Reached from the list-end row and the palette, never from a nav row.
     case archive
 
@@ -23,7 +26,22 @@ enum ChatDestination: String, CaseIterable, Identifiable, Hashable {
         case .codeStart: return String(localized: "New chat")
         case .library: return String(localized: "Library", comment: "Promoted chat files")
         case .agents: return String(localized: "Automations", comment: "Saved recipes that run on request, on a schedule or when a file arrives")
+        case .skills: return String(localized: "Skills", comment: "Sidebar row and page: ready-made know-how")
+        case .connectors: return String(localized: "Connectors", comment: "Sidebar row and page: apps and services Mokun can use")
         case .archive: return String(localized: "archive.title")
+        }
+    }
+
+    /// Skills and Connectors speak for the app, on every tab and whichever project is open behind the page
+    /// (`ContentView.paneScope`): their switches and lists are the app's, a project only deviates from them.
+    var speaksForApp: Bool { self == .skills || self == .connectors }
+
+    /// The page a project-less entry point for `pane` lands on; nil for panes without an app page.
+    static func appPage(for pane: CustomizePane?) -> ChatDestination? {
+        switch pane {
+        case .skills: return .skills
+        case .mcp: return .connectors
+        default: return nil
         }
     }
 
@@ -33,6 +51,8 @@ enum ChatDestination: String, CaseIterable, Identifiable, Hashable {
         case .codeStart: return "square.and.pencil"
         case .library: return "books.vertical"
         case .agents: return "bolt"
+        case .skills: return MokunSymbol.skill
+        case .connectors: return MokunSymbol.mcp
         case .archive: return "archivebox"
         }
     }
@@ -45,6 +65,12 @@ extension MokunAppState {
 
     func presentAgents() {
         setChatDestination(.agents)
+    }
+
+    /// Skills or Connectors from outside the page (a Settings window, a card, a menu): the window closes.
+    func presentAppPage(_ destination: ChatDestination) {
+        setChatDestination(destination)
+        dismissModal()
     }
 
     /// The Automations page with a new automation open, at home in `projectId`.
@@ -67,8 +93,8 @@ extension MokunAppState {
         setChatDestination(nil)
     }
 
-    /// The page the main area shows instead of the chat: the Chat tab's pages, and Agents and Archive
-    /// in the Code tab too (plus a workspace's home and its start page); never the Design tab (its Archive row switches to the Chat tab first).
+    /// The page the main area shows instead of the chat: the Chat tab's pages, and Agents, Skills, Connectors
+    /// and Archive in the Code tab too (plus a workspace's home and its start page); never the Design tab (its Archive row switches to the Chat tab first).
     func visibleChatDestination(designTab: Bool) -> ChatDestination? {
         guard !designTab, let chatDestination else { return nil }
         if surfaceMode.capabilities.showsChatProjects { return chatDestination == .codeStart ? nil : chatDestination }
@@ -85,9 +111,9 @@ extension MokunAppState {
         visibleChatDestination(designTab: designTab) == .projectHome ? projectHomeId : nil
     }
 
-    /// The sidebar rows under "Search": Library and Automations in Chat, Automations alone in Code.
+    /// The sidebar rows under "Search": Library first in Chat, then Automations, Skills and Connectors in both.
     var chatDestinationRows: [ChatDestination] {
-        surfaceMode.capabilities.showsChatProjects ? [.library, .agents] : [.agents]
+        (surfaceMode.capabilities.showsChatProjects ? [.library] : []) + [.agents, .skills, .connectors]
     }
 }
 
@@ -101,47 +127,55 @@ struct ChatDestinationPage: View {
         case .codeStart: CodeStartPage()
         case .library: LibraryPage()
         case .agents: AgentsPage()
+        case .skills: SkillsPage()
+        case .connectors: ConnectorsPage()
         case .archive: ArchivePage()
         }
     }
 }
 
-/// Page chrome shared by Library, Automations and Archive: prose heading, one line of
-/// context, a trailing action, then the content in the composer column.
+/// Page chrome shared by Library, Automations, Skills, Connectors and Archive: prose heading, one line of
+/// context, a trailing action, then the content in the composer column. A page whose content scrolls
+/// itself (`scrolls: false`) gets the column's full height instead of a scroll view around it.
 struct ChatDestinationScaffold<Accessory: View, Content: View>: View {
     let title: String
     var subtitle: String? = nil
+    var scrolls = true
     @ViewBuilder let accessory: () -> Accessory
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                HStack(alignment: .bottom, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(title)
-                            .mokunText(.displayTitle)
-                            .foregroundStyle(MokunTheme.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        if let subtitle {
-                            Text(subtitle)
-                                .font(MokunType.chrome(MokunType.body))
-                                .foregroundStyle(MokunTheme.inkSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    accessory()
-                }
-                content()
-            }
-            .frame(maxWidth: MokunTheme.composerMaxWidth, alignment: .leading)
-            .padding(.horizontal, 28)
-            .padding(.top, 40)
-            .padding(.bottom, 48)
-            .windowAxisCentered()
+        if scrolls {
+            ScrollView { column.windowAxisCentered() }.scrollIndicators(.automatic)
+        } else {
+            column.frame(maxHeight: .infinity, alignment: .top).windowAxisCentered()
         }
-        .scrollIndicators(.automatic)
+    }
+
+    private var column: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            HStack(alignment: .bottom, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(title)
+                        .mokunText(.displayTitle)
+                        .foregroundStyle(MokunTheme.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(MokunType.chrome(MokunType.body))
+                            .foregroundStyle(MokunTheme.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+                accessory()
+            }
+            content()
+        }
+        .frame(maxWidth: MokunTheme.composerMaxWidth, alignment: .leading)
+        .padding(.horizontal, 28)
+        .padding(.top, 40)
+        .padding(.bottom, scrolls ? 48 : 0)
     }
 }
 

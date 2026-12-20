@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The switches of a project's panes (Memory, Index, Connectors, Skills), one view each. An open design's Settings
-// window group and a project's home show them for the project; the Settings window's Skills and Connectors pages
+// window group and a project's home show them for the project; the Skills and Connectors pages of the main area
 // (`SwitchLevel.app`) for the app and its Memory & search page (`sharedSpace`) for the chats that belong to no
 // project. They read and write through `SettingsViewModel`, which speaks for `apiService.projectScopeRoot`
 // (nil: the app, or the shared space on the Memory & search page).
@@ -107,7 +107,7 @@ struct ProjectIndexSettings: View {
     }
 }
 
-/// Where the switches of skills and connectors are shown: the Settings page of the app, or one project's home.
+/// Where the switches of skills and connectors are shown: the app's own page, or one project's home.
 enum SwitchLevel {
     case app
     case project
@@ -117,7 +117,7 @@ enum SwitchLevel {
 /// go back to the app's.
 private struct SwitchOriginNote: View {
     let appText: String
-    let page: SettingsCategory
+    let page: ChatDestination
     let keys: [SwitchKey]
     let model: SettingsViewModel
     @Environment(MokunAPIService.self) private var apiService
@@ -136,7 +136,7 @@ private struct SwitchOriginNote: View {
                     .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
                     .foregroundStyle(MokunTheme.accent)
             } else {
-                Button("Open Settings") { appState.presentSettings(page) }
+                Button("Open \(page.title)") { appState.presentAppPage(page) }
                     .buttonStyle(.plain)
                     .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
                     .foregroundStyle(MokunTheme.accent)
@@ -148,7 +148,7 @@ private struct SwitchOriginNote: View {
 
 struct ProjectMcpSettings: View {
     let model: SettingsViewModel
-    /// The Settings window's page speaks for the app, a project's home for that project.
+    /// The app's page speaks for the app, a project's home for that project.
     var level: SwitchLevel = .project
     @Environment(MokunAPIService.self) private var apiService
 
@@ -166,7 +166,7 @@ struct ProjectMcpSettings: View {
             )
             if !isApp {
                 SwitchOriginNote(
-                    appText: String(localized: "Connectors from Settings also apply here."),
+                    appText: String(localized: "The app’s connectors also apply here."),
                     page: .connectors, keys: [.mcpEnabled], model: model
                 )
             }
@@ -193,7 +193,7 @@ struct ProjectSkillsSettings: View {
             )
             if !isApp {
                 SwitchOriginNote(
-                    appText: String(localized: "Skills from Settings also apply here."),
+                    appText: String(localized: "The app’s skills also apply here."),
                     page: .skills, keys: [.skillsEnabled], model: model
                 )
             }

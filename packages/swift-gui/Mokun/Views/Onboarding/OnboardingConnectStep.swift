@@ -1,6 +1,6 @@
 // Views/Onboarding/OnboardingConnectStep.swift
 // Step 4: the apps Mokun may reach and the large tools it carries. Left, the runtime's connector catalog
-// (Connect is the one-click add of Settings › Connectors; any other server is added from its config);
+// (Connect is the one-click add of the Connectors page; any other server is added from its config);
 // right, the runtime's onboarding tool choices as switches. A switched-off tool is still fetched when a
 // chat needs it.
 

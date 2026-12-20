@@ -63,9 +63,7 @@ enum SettingsSearchIndex {
         .init(id: "providers.default", category: .providers, title: String(localized: "Default model"), subtitle: String(localized: "Used by every chat")),
         .init(id: "providers.custom", category: .providers, title: String(localized: "Custom endpoint"), subtitle: String(localized: "OpenAI-compatible server")),
 
-        // Skills, Connectors, Memory & search
-        .init(id: "skills.use", category: .skills, title: String(localized: "Use skills"), subtitle: nil),
-        .init(id: "connectors.use", category: .connectors, title: String(localized: "Use connectors"), subtitle: nil),
+        // Memory & search
         .init(id: "memory.chats", category: .memory, title: String(localized: "Use memory in general chats"), subtitle: nil),
         .init(id: "memory.auto", category: .memory, title: String(localized: "Remember automatically"), subtitle: nil),
         .init(id: "memory.search", category: .memory, title: String(localized: "Search documents"), subtitle: nil),

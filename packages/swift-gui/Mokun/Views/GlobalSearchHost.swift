@@ -110,7 +110,7 @@ struct GlobalSearchHost: View {
         }
     }
 
-    /// Agents is a page of the Chat and the Code tab; only the Design tab switches.
+    /// Automations, Skills and Connectors are pages of the Chat and the Code tab; only the Design tab switches.
     private func showAutomationsTab() {
         if appState.surfaceMode == .code {
             appState.dismissModal()
@@ -142,6 +142,12 @@ struct GlobalSearchHost: View {
         case .agents:
             showAutomationsTab()
             appState.presentAgents()
+        case .skills:
+            showAutomationsTab()
+            appState.presentAppPage(.skills)
+        case .connectors:
+            showAutomationsTab()
+            appState.presentAppPage(.connectors)
         case .settings:
             appState.presentSettings()
         case .customize:

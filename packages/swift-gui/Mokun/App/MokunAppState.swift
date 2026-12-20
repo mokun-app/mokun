@@ -155,12 +155,6 @@ final class MokunAppState {
 
     var presentedModalIsSettings: Bool { presentedModal == .settings }
 
-    /// The Settings window is up on Skills or Connectors, which speak for the app on every tab.
-    var settingsSpeaksForApp: Bool {
-        guard presentedModal == .settings, case .app(let category)? = settingsPage else { return false }
-        return category.speaksForApp
-    }
-
     /// The Settings window is up on the page that speaks for the shared space of the chats of no project.
     var settingsSpeaksForSharedSpace: Bool {
         guard presentedModal == .settings, surfaceMode == .chat, case .app(let category)? = settingsPage else { return false }
@@ -177,6 +171,8 @@ final class MokunAppState {
             presentProjectHome(SessionListCatalog.standardizedRoot(root), tab: section.tab, section: section)
             return
         }
+        // No project to speak for: Skills and Connectors are the app's own pages.
+        if surfaceMode == .code, let page = ChatDestination.appPage(for: pane) { return presentAppPage(page) }
         presentSettings(landing: pane.map(SettingsLanding.project)
             ?? SettingsProjectGroup.firstLanding(for: surfaceMode, onDesignTab: surfaceMode == .chat))
     }

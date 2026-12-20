@@ -40591,36 +40591,36 @@
         }
       }
     },
-    "Connectors from Settings also apply here." : {
+    "The app’s connectors also apply here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectors aus den Einstellungen gelten auch hier."
+            "value" : "Die Connectors der App gelten auch hier."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los conectores de Ajustes también se aplican aquí."
+            "value" : "Los conectores de la app también se aplican aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les connecteurs des réglages s’appliquent aussi ici."
+            "value" : "Les connecteurs de l’app s’appliquent aussi ici."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定のコネクタはここにも適用されます。"
+            "value" : "アプリのコネクタはここにも適用されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置中的连接器在这里同样适用。"
+            "value" : "应用的连接器在这里同样适用。"
           }
         }
       }
@@ -125924,36 +125924,36 @@
         }
       }
     },
-    "Skills from Settings also apply here." : {
+    "The app’s skills also apply here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skills aus den Einstellungen gelten auch hier."
+            "value" : "Die Skills der App gelten auch hier."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los skills de Ajustes también se aplican aquí."
+            "value" : "Los skills de la app también se aplican aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les skills des réglages s’appliquent aussi ici."
+            "value" : "Les skills de l’app s’appliquent aussi ici."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定のスキルはここにも適用されます。"
+            "value" : "アプリのスキルはここにも適用されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置中的技能在这里同样适用。"
+            "value" : "应用的技能在这里同样适用。"
           }
         }
       }

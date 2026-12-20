@@ -48,7 +48,7 @@ enum ProjectHomeTab: String, CaseIterable, Identifiable {
 struct ProjectPaneScope: Equatable {
     var settingsRoot: String?
     var dataRoot: String?
-    /// The panes are the app's own (Settings › Skills and Connectors): their calls name the `global` level, so
+    /// The panes are the app's own (the Skills and Connectors pages): their calls name the `global` level, so
     /// no runtime reads the missing root as the open code folder or the shared space.
     var isApp = false
 

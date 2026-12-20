@@ -8,8 +8,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case personalization
     case appearance
     case chats
-    case skills
-    case connectors
     case activeTools
     case memory
     case webSearch
@@ -29,8 +27,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .general: return String(localized: "General")
         case .providers: return String(localized: "Providers")
         case .personalization: return String(localized: "Personalization")
-        case .skills: return String(localized: "Skills", comment: "Settings page")
-        case .connectors: return String(localized: "Connectors", comment: "Settings page")
         case .memory: return String(localized: "Memory & search", comment: "Settings page")
         case .appearance: return String(localized: "Appearance")
         case .chats: return String(localized: "Chats & attachments")
@@ -53,8 +49,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .general: return String(localized: "Language, notifications and what happens when Mokun starts.")
         case .providers: return String(localized: "Accounts, API keys and the models the composer offers.")
         case .personalization: return String(localized: "How Mokun answers, and what it should know about you. This adds to Mokun's own instructions; it never replaces them.")
-        case .skills: return String(localized: "Ready-made know-how Mokun picks up for a task. Available in every chat; a project can add its own or turn them off.")
-        case .connectors: return String(localized: "Apps and services Mokun can use, like your calendar, a database or your issue tracker. Available in every chat; a project can add its own or turn them off.")
         case .memory: return String(localized: "What Mokun remembers across your general chats and which documents it can search. Each project keeps its own.")
         case .appearance: return String(localized: "How chats look and how answers appear.")
         case .chats: return String(localized: "Where chats are kept and what a message may carry.")
@@ -76,8 +70,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .general: return "gearshape"
         case .providers: return "network"
         case .personalization: return "person.crop.circle"
-        case .skills: return MokunSymbol.skill
-        case .connectors: return MokunSymbol.mcp
         case .memory: return "brain"
         case .appearance: return "paintbrush"
         case .chats: return "bubble.left.and.bubble.right"
@@ -113,10 +105,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
                 "personalization", "answer style", "length", "tone", "emoji", "language",
                 "about me", "instructions", "custom instructions", "terse", "caveman"
             ]
-        case .skills:
-            return ["skill", "skills", "instructions", "scripts"]
-        case .connectors:
-            return ["mcp", "server", "connection", "connector", "tools", "integration"]
         case .memory:
             return [
                 "memory", "remember", "memories", "index", "search", "documents", "knowledge",
@@ -181,26 +169,13 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Skills and Connectors speak for the app, on every tab and whichever project is open behind the window
-    /// (`ContentView.paneScope`): their switches and lists are the app's, a project only deviates from them.
-    var speaksForApp: Bool { self == .skills || self == .connectors }
-
     /// Memory & search speaks for the shared space of the chats that belong to no project. The runtime that owns
     /// that space is the Chat tab's; the Code tab's runtime answers for its folder only.
     /// An import brings chats and projects to that tab, so Import data speaks for it too.
     var speaksForSharedSpace: Bool { self == .memory || self == .dataImport }
 
     /// The pages that fill the window beside the category list with their own header and body.
-    var hasOwnColumn: Bool { speaksForApp || speaksForSharedSpace }
-
-    /// The page a settings entry point without a project lands on: the pane's concept, memory by default.
-    static func appPage(for pane: CustomizePane?) -> SettingsCategory {
-        switch pane {
-        case .skills: return .skills
-        case .mcp: return .connectors
-        default: return .memory
-        }
-    }
+    var hasOwnColumn: Bool { speaksForSharedSpace }
 
     func matches(query: String) -> Bool {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)

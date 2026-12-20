@@ -24,7 +24,11 @@ enum ProjectHomeNavigation {
     /// the section its pane moved to, or the Settings page of the shared space.
     static func openSettings(pane: CustomizePane?, appState: MokunAppState, chatProjects: ChatProjectStore) {
         guard let project = chatProjects.activeProject, !project.isSharedChatSpace else {
-            appState.presentSettings(SettingsCategory.appPage(for: pane))
+            if let page = ChatDestination.appPage(for: pane) {
+                appState.presentAppPage(page)
+            } else {
+                appState.presentSettings(.memory)
+            }
             return
         }
         let section = ProjectHomeSection.section(for: pane)

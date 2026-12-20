@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// The Skills, Connectors, Memory & search and Import data pages. Skills and Connectors hold the app's switches and lists on
-/// every tab; Memory & search and Import data hold the shared space of the chats that belong to no project. `ContentView.paneScope`
-/// binds the panes to that level while one of these pages is up.
+/// The Memory & search and Import data pages: they hold the shared space of the chats that belong to no project.
+/// `ContentView.paneScope` binds the panes to that level while one of these pages is up.
 extension SettingsView {
     func ownColumn(_ category: SettingsCategory) -> some View {
-        let access = category.speaksForApp ? .live : SharedSpacePageAccess.resolve(
+        let access = SharedSpacePageAccess.resolve(
             surfaceMode: appState.surfaceMode,
             runtimeServesChat: MokunAppPaths.isChatWorkspace(runtimeManager.currentWorkspace)
         )
@@ -68,16 +67,6 @@ extension SettingsView {
     @ViewBuilder
     private func ownBody(_ category: SettingsCategory) -> some View {
         switch category {
-        case .skills:
-            VStack(spacing: 0) {
-                SettingsPage(scrolls: false) { ProjectSkillsSettings(model: viewModel, level: .app) }
-                SkillsView().gatedBySwitch(viewModel.settings?.skillsEnabled ?? true)
-            }
-        case .connectors:
-            VStack(spacing: 0) {
-                SettingsPage(scrolls: false) { ProjectMcpSettings(model: viewModel, level: .app) }
-                MCPView().gatedBySwitch(viewModel.settings?.mcpEnabled ?? true)
-            }
         case .memory:
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
