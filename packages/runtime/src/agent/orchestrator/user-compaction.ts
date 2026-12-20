@@ -7,6 +7,9 @@
  */
 
 import type { ModelRole } from "../../models/types.js";
+import { getTokenEstimateCalibration } from "../../models/token-calibration.js";
+import { buildContextBreakdown } from "../context-breakdown.js";
+import { estimatePromptTokens } from "./provider-payload-policy.js";
 import { PROMPT_BUDGET_AGGRESSIVE_KEEP_RECENT_TURNS } from "./prompt-compaction-policy.js";
 import {
   buildCompactionBridgeTurn,
@@ -21,6 +24,8 @@ import type { ToolSurfaceState } from "./host-tool-surface-state.js";
 export interface UserCompactionHost extends Pick<
   AgentOrchestratorState,
   | "systemPrompt"
+  | "id"
+  | "eventEmitter"
   | "activeRunControls"
   | "getServedContextTokens"
   | "modelProfileCache"
@@ -68,6 +73,33 @@ export async function resolveUserCompactionBridgeTurn(
 }
 
 /**
+ * The context as it stands after a manual compaction, so the composer's meter
+ * shows the smaller prompt now instead of after the next turn. Counted on the
+ * stored history (system prompt first), never by rendering a request: a render
+ * would mark history as served and move the KV-safe optimization checkpoints.
+ * Its compaction point is unknown outside a turn; the store keeps the last one.
+ */
+function publishCompactedContext(host: UserCompactionHost): void {
+  const surface = host.toolSurface.lastLiveTurnSurface;
+  const messages = [
+    { role: "system" as const, content: host.systemPrompt },
+    ...host.history.getHistory()
+  ];
+  const counted = estimatePromptTokens(messages, surface?.tools);
+  host.eventEmitter.emit({
+    type: "stream_telemetry",
+    orchestratorId: host.id,
+    promptTokens: Math.round(counted * getTokenEstimateCalibration(surface?.modelId ?? "")),
+    contextBreakdown: buildContextBreakdown({
+      messages,
+      toolSpecs: surface?.tools,
+      compactAtTokens: 0,
+      noticeOrigin: (content) => host.history.noticeOriginOf(content)
+    })
+  });
+}
+
+/**
  * Force a structural context bridge, bypassing the automatic epoch no-op. The
  * bridge call holds the session's run-abort slot, so `cancel()` stops it.
  */
@@ -93,7 +125,10 @@ export async function runUserInitiatedCompaction(
       fallbackRecentMessages: 10,
       ...(bridgeTurn ? { bridgeTurn } : {})
     });
-    if (result.compacted) await host.afterStructuralCompaction(result.summary);
+    if (result.compacted) {
+      await host.afterStructuralCompaction(result.summary);
+      publishCompactedContext(host);
+    }
     return {
       ...result,
       messageCountBefore,

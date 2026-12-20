@@ -1517,6 +1517,38 @@ describe("AgentEventBridge result body phrases", () => {
   });
 });
 
+describe("AgentEventBridge context breakdown", () => {
+  it("keeps the last turn's compaction point for a breakdown read outside a turn", () => {
+    const { store, orchestrator } = createBridgeHarness();
+    const part = {
+      kind: "conversation" as const,
+      tokens: 900,
+      items: [{ key: "user", tokens: 900 }]
+    };
+    orchestrator.emit({
+      type: "stream_telemetry",
+      orchestratorId: "main",
+      promptTokens: 900,
+      contextBreakdown: { totalTokens: 900, compactAtTokens: 50_000, parts: [part] }
+    });
+    orchestrator.emit({
+      type: "stream_telemetry",
+      orchestratorId: "main",
+      promptTokens: 300,
+      contextBreakdown: {
+        totalTokens: 300,
+        compactAtTokens: 0,
+        parts: [{ ...part, tokens: 300, items: [{ key: "user", tokens: 300 }] }]
+      }
+    });
+    expect(store.getState().contextBreakdown).toMatchObject({
+      totalTokens: 300,
+      compactAtTokens: 50_000
+    });
+    expect(store.getState().contextTokens).toBe(300);
+  });
+});
+
 describe("AgentEventBridge usage ledger", () => {
   it("records host usage without inventing USD", () => {
     const { store, orchestrator } = createBridgeHarness();

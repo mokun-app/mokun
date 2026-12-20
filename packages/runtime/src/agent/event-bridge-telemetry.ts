@@ -5,6 +5,7 @@
  */
 import type { AgentStore } from "./agent-store.js";
 import type { StreamTelemetryAgentEvent } from "./events.js";
+import type { ContextBreakdown } from "./context-breakdown.js";
 import {
   KvCacheReuseTracker,
   ServingAdvisoryReporter,
@@ -81,8 +82,11 @@ export class StreamTelemetryProjector {
       this.store.setState((prev) => ({ ...prev, contextTokens: tokens }));
     }
     if (telemetryEvent.contextBreakdown) {
-      const contextBreakdown = telemetryEvent.contextBreakdown;
-      this.store.setState((prev) => ({ ...prev, contextBreakdown }));
+      const next = telemetryEvent.contextBreakdown;
+      this.store.setState((prev) => ({
+        ...prev,
+        contextBreakdown: withKnownCompactionPoint(next, prev.contextBreakdown)
+      }));
     }
     if (telemetryEvent.cacheHitRatio !== undefined) {
       const ratio = telemetryEvent.cacheHitRatio;
@@ -136,4 +140,14 @@ export class StreamTelemetryProjector {
       );
     }
   }
+}
+
+/** A breakdown read outside a turn (after `/compact`) has no budget of its own: it keeps the last turn's. */
+function withKnownCompactionPoint(
+  next: ContextBreakdown,
+  previous: ContextBreakdown | undefined
+): ContextBreakdown {
+  return next.compactAtTokens > 0 || !previous
+    ? next
+    : { ...next, compactAtTokens: previous.compactAtTokens };
 }

@@ -53,7 +53,7 @@ export interface ContextBreakdownPart {
 export interface ContextBreakdown {
   /** Sum of the parts; the scale `scaleContextBreakdown` maps from. */
   totalTokens: number;
-  /** Prompt size at which older history is compacted (the turn's context budget). */
+  /** Prompt size at which older history is compacted (the turn's context budget); 0 when read outside a turn. */
   compactAtTokens: number;
   parts: ContextBreakdownPart[];
 }
