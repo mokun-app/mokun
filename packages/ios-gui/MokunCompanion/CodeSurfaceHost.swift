@@ -55,7 +55,7 @@ private struct CodeSurfaceBody: View {
             .id(target.viewId)
             .environmentObject(connection.api)
             .safeAreaInset(edge: .top, spacing: CompanionSpace.s0) {
-                OfflineLine(lastSyncedAt: parent.lastSyncedAt, retrying: false)
+                ConnectionCapsule(phase: .offline, lastSyncedAt: parent.lastSyncedAt)
             }
     }
 

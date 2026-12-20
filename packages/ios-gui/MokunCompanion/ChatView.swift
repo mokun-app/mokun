@@ -113,45 +113,17 @@ struct ChatView: View {
         api.state.sessionId == session.id ? api.state.backgroundTasks ?? [] : []
     }
 
-    /// Thin status strip when the Mac is unreachable (asleep, Tailscale off,
-    /// companion stopped). The chat below stays readable — it's the last
-    /// received state.
+    /// Floats over the transcript while the Mac is out of reach (asleep, Mokun closed, network gone); the
+    /// chat below stays readable, it's the last received state.
     @ViewBuilder
     private var connectionBanner: some View {
         switch api.status {
-        case .connecting where api.isRetrying:
-            OfflineLine(lastSyncedAt: api.lastSyncedAt, retrying: true)
         case .connecting:
-            HStack(spacing: CompanionSpace.s8) {
-                ProgressView().controlSize(.small)
-                Text("Reconnecting to your \(HostKind.current.name)…")
-                    .companionFont(CompanionTheme.chrome(CompanionType.label))
-                    .foregroundStyle(CompanionTheme.inkSecondary)
-                Spacer()
-            }
-            .padding(.horizontal, CompanionSpace.s14)
-            .padding(.vertical, CompanionSpace.s8)
-            .background(CompanionTheme.panelMuted)
+            ConnectionCapsule(phase: .connecting, lastSyncedAt: api.lastSyncedAt)
         case .failed:
-            HStack(spacing: CompanionSpace.s8) {
-                Image(systemName: "wifi.exclamationmark")
-                    .companionFont(CompanionTheme.chrome(CompanionType.label))
-                    .foregroundStyle(CompanionTheme.danger)
-                Text("\(HostKind.current.name) unreachable — asleep, or Tailscale off?")
-                    .companionFont(CompanionTheme.chrome(CompanionType.label))
-                    .foregroundStyle(CompanionTheme.ink)
-                    .lineLimit(2)
-                Spacer()
-                Button("Retry") {
-                    Haptics.tap()
-                    Task { await api.reconnectIfNeeded() }
-                }
-                .companionFont(CompanionTheme.chrome(CompanionType.label, weight: .semibold))
-                .foregroundStyle(CompanionTheme.ink)
+            ConnectionCapsule(phase: .unreachable, lastSyncedAt: api.lastSyncedAt) {
+                Task { await api.reconnectIfNeeded() }
             }
-            .padding(.horizontal, CompanionSpace.s14)
-            .padding(.vertical, CompanionSpace.s8)
-            .background(CompanionTheme.danger.opacity(0.10))
         default:
             EmptyView()
         }
@@ -185,11 +157,10 @@ struct ChatView: View {
     private var pendingUserInput: PendingUserInput? { runState?.pendingUserInput }
 
     var body: some View {
-        VStack(spacing: CompanionSpace.s0) {
-            connectionBanner
-            transcript
-                .safeAreaInset(edge: .bottom, spacing: CompanionSpace.s0) { composerStack }
-        }
+        transcript
+            .safeAreaInset(edge: .bottom, spacing: CompanionSpace.s0) { composerStack }
+            .overlay(alignment: .top) { connectionBanner }
+            .animation(CompanionMotion.standard, value: api.status)
         .companionBackground()
         .navigationTitle(session.displayTitle)
         .navigationBarTitleDisplayMode(.inline)

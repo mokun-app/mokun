@@ -41,15 +41,24 @@ final class CompanionOfflineReadingTests: XCTestCase {
         XCTAssertEqual(details.textMessageIds, ["m8", "m6", "m4", "m2", "m0"])
     }
 
-    func testOfflineLineNamesTheTimeOfTheLastSync() {
+    func testOfflineCapsuleNamesTheTimeOfTheLastSync() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        XCTAssertEqual(OfflineLine.text(syncedAt: nil, now: now, calendar: calendar), String(localized: "Offline"))
-        let today = OfflineLine.text(syncedAt: now.addingTimeInterval(-3600), now: now, calendar: calendar)
-        let earlier = OfflineLine.text(syncedAt: now.addingTimeInterval(-3 * 86_400), now: now, calendar: calendar)
+        XCTAssertEqual(ConnectionCapsule.text(syncedAt: nil, now: now, calendar: calendar), String(localized: "Offline"))
+        let today = ConnectionCapsule.text(syncedAt: now.addingTimeInterval(-3600), now: now, calendar: calendar)
+        let earlier = ConnectionCapsule.text(syncedAt: now.addingTimeInterval(-3 * 86_400), now: now, calendar: calendar)
         XCTAssertTrue(today.hasPrefix(String(localized: "Offline")))
         XCTAssertNotEqual(today, earlier, "an earlier day carries its date")
+    }
+
+    func testUnreachableHintAddsTheLastSyncOnlyWhenKnown() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let check = String(localized: "Is it asleep, or is Mokun closed there?")
+        XCTAssertEqual(ConnectionCapsule.hint(syncedAt: nil, now: now), check)
+        let known = ConnectionCapsule.hint(syncedAt: now.addingTimeInterval(-600), now: now)
+        XCTAssertTrue(known.hasPrefix(check + " "))
+        XCTAssertGreaterThan(known.count, check.count + 1)
     }
 
     func testPlanSummaryNamesTheStepInPlay() {

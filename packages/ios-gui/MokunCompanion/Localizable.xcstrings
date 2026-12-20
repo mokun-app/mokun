@@ -35,6 +35,40 @@
         }
       }
     },
+    "%@ unreachable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nicht erreichbar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ inaccesible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ injoignable"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に接続できません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 %@"
+          }
+        }
+      }
+    },
     "%lld failed" : {
       "comment" : "Turn activity: tool steps that failed and were not retried",
       "localizations" : {
@@ -363,6 +397,40 @@
         }
       }
     },
+    "Connecting to your %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde mit deinem %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando con tu %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à votre %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に接続中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在连接你的 %@"
+          }
+        }
+      }
+    },
     "Download" : {
       "localizations" : {
         "de" : {
@@ -601,6 +669,40 @@
         }
       }
     },
+    "Is it asleep, or is Mokun closed there?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schläft er, oder ist Mokun dort geschlossen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Está en reposo o Mokun está cerrado allí?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Est-il en veille, ou Mokun y est-il fermé ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スリープ中か、Mokun が終了していませんか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已进入睡眠，或 Mokun 已关闭。"
+          }
+        }
+      }
+    },
     "It isn't in this chat on your %@ anymore." : {
       "localizations" : {
         "de" : {
@@ -669,6 +771,40 @@
         }
       }
     },
+    "Last synced %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt synchronisiert %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sincronización: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière synchronisation : %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終同期 %@。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步 %@。"
+          }
+        }
+      }
+    },
     "Listening" : {
       "localizations" : {
         "de" : {
@@ -699,6 +835,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在聆听"
+          }
+        }
+      }
+    },
+    "Mokun Companion connects to the Mokun app on your computer. Enable it there: Mokun → Settings → iOS Companion." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion verbindet sich mit der Mokun-App auf deinem Computer. Aktiviere es dort: Mokun → Einstellungen → iOS-Begleit-App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion se conecta a la app Mokun de tu equipo. Actívalo allí: Mokun → Ajustes → App complementaria de iOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion se connecte à l’app Mokun sur votre ordinateur. Activez-le là-bas : Mokun → Réglages → App compagnon iOS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion はコンピュータの Mokun アプリに接続します。コンピュータ側で有効にしてください：Mokun → 設定 → iOS コンパニオン。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun Companion 会连接到你电脑上的 Mokun App。请在电脑上启用：Mokun → 设置 → iOS 配套应用。"
           }
         }
       }
@@ -2694,40 +2864,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 个 token · %2$lld%%"
-          }
-        }
-      }
-    },
-    "%@ unreachable — asleep, or Tailscale off?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ nicht erreichbar – im Ruhezustand oder Tailscale aus?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ inaccesible: ¿en reposo o con Tailscale desactivado?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ injoignable — en veille, ou Tailscale désactivé ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ に接続できません。スリープ中か、Tailscale がオフではありませんか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法连接 %@。它可能已进入睡眠，或 Tailscale 已关闭。"
           }
         }
       }
@@ -6888,40 +7024,6 @@
     },
     "Mokun Companion" : {
       "shouldTranslate" : false
-    },
-    "Mokun Companion connects to the Mokun app on your computer over Tailscale or your local network. Enable it there: Mokun → Settings → iOS Companion." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion verbindet sich über Tailscale oder dein lokales Netzwerk mit der Mokun-App auf deinem Computer. Aktiviere es dort: Mokun → Einstellungen → iOS-Begleit-App."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion se conecta a la app Mokun de tu equipo a través de Tailscale o de tu red local. Actívalo allí: Mokun → Ajustes → App complementaria de iOS."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion se connecte à l’app Mokun sur votre ordinateur via Tailscale ou votre réseau local. Activez-le là-bas : Mokun → Réglages → App compagnon iOS."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion は Tailscale またはローカルネットワーク経由でコンピュータの Mokun アプリに接続します。コンピュータ側で有効にしてください：Mokun → 設定 → iOS コンパニオン。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun Companion 通过 Tailscale 或本地网络连接到你电脑上的 Mokun App。请在电脑上启用：Mokun → 设置 → iOS 配套应用。"
-          }
-        }
-      }
     },
     "Mokun Companion is licensed under the Apache License 2.0." : {
       "localizations" : {
@@ -16483,40 +16585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此项目中最近打开"
-          }
-        }
-      }
-    },
-    "Reconnecting to your %@…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbindung zu deinem %@ wird wiederhergestellt…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reconectando con tu %@…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reconnexion à votre %@…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ に再接続中…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在重新连接你的 %@…"
           }
         }
       }
