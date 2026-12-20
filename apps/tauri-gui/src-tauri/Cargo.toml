@@ -88,7 +88,7 @@ windows-core = "=0.62.2"
 window-vibrancy = "=0.8.1"
 # The window's system menu (`window_menu.rs`); the version tauri / wry already resolve,
 # so `Window::hwnd()` hands out this crate's HWND.
-windows = { version = "=0.62.2", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "=0.101.0", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # The WebKitGTK handle `with_webview` hands out (design_preview.rs registers
