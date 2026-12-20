@@ -11,10 +11,16 @@ export interface SkillEntry {
   description: string;
   slashCommand?: string;
   source?: string;
+  /** Origin in a project's list: an app skill or one installed in this project (wire `scope`). */
+  scope?: "global" | "project";
+  /** Project scope only: false when this project switched the skill off (wire `projectEnabled`). */
+  projectEnabled?: boolean;
 }
 
 export interface SkillActions {
   list: () => Promise<SkillEntry[]>;
+  /** `setSkillEnabled` for this project only (project panes). */
+  setEnabled?: (id: string, enabled: boolean) => Promise<boolean>;
   /** Canonical `deleteSkill` IPC (built-ins refuse in the runtime owner). */
   deleteSkill: (id: string) => Promise<boolean>;
   /** `listSkillFiles` / `readSkillFile` (Swift `SkillDetailView`); absent = no detail view. */
@@ -32,7 +38,9 @@ export function readSkillEntry(value: unknown): SkillEntry | null {
     name: record.name,
     description: record.description,
     ...(typeof record.slashCommand === "string" ? { slashCommand: record.slashCommand } : {}),
-    ...(typeof record.source === "string" ? { source: record.source } : {})
+    ...(typeof record.source === "string" ? { source: record.source } : {}),
+    ...(record.scope === "global" || record.scope === "project" ? { scope: record.scope } : {}),
+    ...(typeof record.projectEnabled === "boolean" ? { projectEnabled: record.projectEnabled } : {})
   };
 }
 

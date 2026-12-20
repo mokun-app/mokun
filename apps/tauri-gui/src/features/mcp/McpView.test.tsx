@@ -204,7 +204,7 @@ describe("McpView", () => {
       "true"
     );
     fireEvent.click(screen.getByLabelText("Enable connector web"));
-    await waitFor(() => expect(toggle).toHaveBeenCalledWith("web", true));
+    await waitFor(() => expect(toggle).toHaveBeenCalledWith("web", true, "global"));
   });
 
   it("removes non-bundled servers only after confirming; bundled have no remove", async () => {
@@ -403,12 +403,12 @@ describe("McpView", () => {
     expect(screen.queryByLabelText("Add connector GitHub")).toBeNull();
   });
 
-  it("shows the ready-made connectors before the user's own", async () => {
+  it("shows the user's own connectors before the ready-made ones", async () => {
     render(<McpView mode="light" actions={actions()} />);
     await screen.findByText("files");
     const catalog = screen.getByRole("region", { name: "Ready-made" });
     const own = screen.getByRole("list", { name: "Connectors" });
-    expect(catalog.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(own.compareDocumentPosition(catalog) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("shows enabled and total counts in the summary row", async () => {

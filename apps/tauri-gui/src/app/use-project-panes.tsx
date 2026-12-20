@@ -213,7 +213,8 @@ export function useProjectPanes(
     sharedChatSpace: shared,
     projectId: project.id,
     memoryEnabled: true,
-    gates: base.gates
+    gates: base.gates,
+    projectScope: scope === "project"
   });
   const surface = useCustomizeSurface({
     ...env.customize,

@@ -28,7 +28,12 @@ const en = {
   errors: {
     load: "Could not load skills",
     export: "Could not export {{name}}",
-    delete: "Could not delete {{name}}"
+    delete: "Could not delete {{name}}",
+    update: "Could not update {{name}}"
+  },
+  project: {
+    title: "In this project",
+    enable: "Turn {{name}} on or off in this project"
   },
   card: {
     noDescription: "No description provided yet.",
@@ -199,7 +204,12 @@ export const skills: SectionCatalogs<typeof en> = {
     errors: {
       load: "Skills konnten nicht geladen werden",
       export: "{{name}} konnte nicht exportiert werden",
-      delete: "{{name}} konnte nicht gelöscht werden"
+      delete: "{{name}} konnte nicht gelöscht werden",
+      update: "{{name}} konnte nicht geändert werden"
+    },
+    project: {
+      title: "In diesem Projekt",
+      enable: "{{name}} in diesem Projekt ein- oder ausschalten"
     },
     card: {
       noDescription: "Noch keine Beschreibung vorhanden.",
@@ -369,7 +379,12 @@ export const skills: SectionCatalogs<typeof en> = {
     errors: {
       load: "No se pudieron cargar los skills",
       export: "No se pudo exportar {{name}}",
-      delete: "No se pudo eliminar {{name}}"
+      delete: "No se pudo eliminar {{name}}",
+      update: "No se pudo cambiar {{name}}"
+    },
+    project: {
+      title: "En este proyecto",
+      enable: "Activar o desactivar {{name}} en este proyecto"
     },
     card: {
       noDescription: "Aún no hay descripción.",
@@ -542,7 +557,12 @@ export const skills: SectionCatalogs<typeof en> = {
     errors: {
       load: "Impossible de charger les skills",
       export: "Impossible d’exporter {{name}}",
-      delete: "Impossible de supprimer {{name}}"
+      delete: "Impossible de supprimer {{name}}",
+      update: "Impossible de modifier {{name}}"
+    },
+    project: {
+      title: "Dans ce projet",
+      enable: "Activer ou désactiver {{name}} dans ce projet"
     },
     card: {
       noDescription: "Aucune description pour l’instant.",
@@ -715,7 +735,12 @@ export const skills: SectionCatalogs<typeof en> = {
     errors: {
       load: "无法加载技能",
       export: "无法导出 {{name}}",
-      delete: "无法删除 {{name}}"
+      delete: "无法删除 {{name}}",
+      update: "无法更改 {{name}}"
+    },
+    project: {
+      title: "在此项目中",
+      enable: "在此项目中开启或关闭 {{name}}"
     },
     card: {
       noDescription: "暂无描述。",
@@ -876,7 +901,12 @@ export const skills: SectionCatalogs<typeof en> = {
     errors: {
       load: "スキルを読み込めませんでした",
       export: "{{name}} を書き出せませんでした",
-      delete: "{{name}} を削除できませんでした"
+      delete: "{{name}} を削除できませんでした",
+      update: "{{name}} を変更できませんでした"
+    },
+    project: {
+      title: "このプロジェクトで",
+      enable: "このプロジェクトで {{name}} をオン／オフ"
     },
     card: {
       noDescription: "説明はまだありません。",

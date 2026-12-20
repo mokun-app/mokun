@@ -74,6 +74,7 @@ pub const RENDERER_PATH_KEYS: &[(&str, &[&str])] = &[
     ("listSkillFiles", &["workspaceRoot"]),
     ("readSkillFile", &["workspaceRoot"]),
     ("deleteSkill", &["workspaceRoot"]),
+    ("setSkillEnabled", &["workspaceRoot"]),
     ("installFromRegistry", &["workspaceRoot"]),
 ];
 

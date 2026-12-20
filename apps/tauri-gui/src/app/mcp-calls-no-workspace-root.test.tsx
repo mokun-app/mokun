@@ -33,7 +33,7 @@ describe("Tauri MCP calls never carry workspaceRoot", () => {
 
     const ipc = renderHook(() => useIpcActions(store)).result.current.mcpActions;
     await ipc.list();
-    await ipc.toggle("a", true);
+    await ipc.toggle("a", true, "project");
     await ipc.reconnect("a");
     await ipc.update("a", "{}", "project");
     await ipc.setDisabledTools("a", ["t"]);

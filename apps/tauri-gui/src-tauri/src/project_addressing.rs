@@ -25,6 +25,7 @@ pub const PROJECT_ADDRESSED_METHODS: &[&str] = &[
     "readSkillFile",
     "exportSkill",
     "deleteSkill",
+    "setSkillEnabled",
     "listMcpServers",
     "addMcpServer",
     "installMcpBundle",

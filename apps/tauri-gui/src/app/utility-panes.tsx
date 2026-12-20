@@ -96,6 +96,8 @@ export type ResourceNodesInput = Pick<
   projectId?: string | undefined;
   /** The master switches the Skills and Connectors lists sit under: off dims the list and takes no input. */
   gates?: { skillsOn: boolean; mcpOn: boolean } | undefined;
+  /** A project's panes: one list per pane of what runs in the project, switches for the project only. */
+  projectScope?: boolean | undefined;
 };
 
 /** A list under its master switch reads inactive and takes no input while the switch is off. */
@@ -140,6 +142,7 @@ export function customizeResourceNodes(
           pendingTrustCount={input.mcpQueue.pending.length}
           onReviewPendingTrust={input.mcpQueue.present}
           sharedChatSpace={input.sharedChatSpace}
+          projectScope={input.projectScope === true}
           chatRunning={input.chatRunning}
           serverCounts={input.mcpServerCounts}
           bundleActions={mcpBundleActions(input.connectionId, input.projectId)}
@@ -157,6 +160,7 @@ export function customizeResourceNodes(
           exportSkill={skillImport.exportSkill}
           skillsVersion={input.skillsVersion}
           initialInstallScope={input.sharedChatSpace ? "global" : "project"}
+          projectScope={input.projectScope === true}
         />
       </Gated>
     )

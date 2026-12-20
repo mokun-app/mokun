@@ -16,6 +16,7 @@ import {
   type ThemeMode,
   radii,
   iconSizes,
+  roleStyle,
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
@@ -155,6 +156,8 @@ export interface SkillsViewProps {
   skillsVersion?: number | undefined;
   /** Where a new skill installs until the menu says otherwise: the app, or the project the page is for. */
   initialInstallScope?: "global" | "project" | undefined;
+  /** A project's pane: one list of what runs in this project with its switches; no registry, no plugins. */
+  projectScope?: boolean | undefined;
 }
 
 function deleteRequest(skill: SkillEntry, onConfirm: () => void): ConfirmRequest {
@@ -175,7 +178,8 @@ export function SkillsView({
   exportSkill,
   pluginCall,
   skillsVersion,
-  initialInstallScope = "global"
+  initialInstallScope = "global",
+  projectScope = false
 }: SkillsViewProps): JSX.Element {
   const palette = paletteFor(mode);
   const [filter, setFilter] = useState("");
@@ -186,8 +190,16 @@ export function SkillsView({
   const [importError, setImportError] = useState<string | null>(null);
   const [selected, setSelected] = useState<SkillEntry | null>(null);
   const confirm = useConfirmAlert(mode);
-  const { skills, loading, error, pending, reload, exportSkillPackage, removeSkill } =
-    useInstalledSkills(actions, exportSkill, skillsVersion);
+  const {
+    skills,
+    loading,
+    error,
+    pending,
+    reload,
+    exportSkillPackage,
+    removeSkill,
+    setProjectEnabled
+  } = useInstalledSkills(actions, exportSkill, skillsVersion);
 
   const needle = filter.trim().toLowerCase();
   const visible =
@@ -262,17 +274,25 @@ export function SkillsView({
           overflowY: panel === "browse" ? "hidden" : "auto"
         }}
       >
-        <SkillsControlsRow
-          mode={mode}
-          panel={panel}
-          withPlugins={pluginCall !== undefined}
-          onSelect={setPanel}
-          onReload={reload}
-        />
+        {projectScope ? null : (
+          <SkillsControlsRow
+            mode={mode}
+            panel={panel}
+            withPlugins={pluginCall !== undefined}
+            onSelect={setPanel}
+            onReload={reload}
+          />
+        )}
 
-        {panel === "plugins" && pluginCall ? (
+        {projectScope ? (
+          <span style={{ ...roleStyle("body", "semibold"), color: palette.inkSecondary }}>
+            {uiText("skills.project.title")}
+          </span>
+        ) : null}
+
+        {panel === "plugins" && pluginCall && !projectScope ? (
           <ClaudePluginsPanel mode={mode} call={pluginCall} />
-        ) : panel === "browse" ? (
+        ) : panel === "browse" && !projectScope ? (
           <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
             <SkillRegistryBrowse
               mode={mode}
@@ -351,7 +371,17 @@ export function SkillsView({
                     skill={skill}
                     pending={pending === skill.id}
                     onExport={(target) => exportSkillPackage(target)}
-                    canExport={Boolean(exportSkill) && (skill.source ?? "") !== "builtin"}
+                    canExport={
+                      !projectScope && Boolean(exportSkill) && (skill.source ?? "") !== "builtin"
+                    }
+                    projectSwitch={
+                      projectScope
+                        ? {
+                            on: skill.projectEnabled !== false,
+                            onToggle: () => setProjectEnabled(skill, skill.projectEnabled === false)
+                          }
+                        : undefined
+                    }
                     onRemove={(target) =>
                       confirm.ask(deleteRequest(target, () => removeSkill(target)))
                     }

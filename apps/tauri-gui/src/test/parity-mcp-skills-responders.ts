@@ -150,5 +150,8 @@ export function registerMcpSkillResponders(scripted: ParityScripted): void {
       json: JSON.stringify({ mcpServers: { [id]: { url: `https://${id}.example.invalid/mcp` } } })
     }))
   }));
-  scripted.respondOk("listSkills", () => ({ skills: structuredClone(PARITY_SKILLS) }));
+  scripted.respondOk("listSkills", () => ({
+    skills: PARITY_SKILLS.map((skill) => ({ ...structuredClone(skill), scope: "global" }))
+  }));
+  scripted.respondOk("setSkillEnabled", () => ({ success: true }));
 }

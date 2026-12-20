@@ -17,6 +17,7 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
+import { Switch, SWITCH_SIZE } from "../../ui/primitives/Switch.js";
 import type { SkillEntry } from "./skill-model.js";
 import { uiText } from "../../i18n/ui-text.js";
 
@@ -29,6 +30,8 @@ export interface SkillCardProps {
   canExport: boolean;
   /** Opens the detail view (Swift `SkillRow.onSelect`); absent = no detail. */
   onOpen?: ((skill: SkillEntry) => void) | undefined;
+  /** A project's list: the origin and a switch for this project only; export and app skills' delete go. */
+  projectSwitch?: { on: boolean; onToggle: () => void } | undefined;
 }
 
 /**
@@ -44,7 +47,8 @@ export function SkillCard({
   onRemove,
   onExport,
   canExport,
-  onOpen
+  onOpen,
+  projectSwitch
 }: SkillCardProps): JSX.Element {
   const palette = paletteFor(mode);
   return (
@@ -103,7 +107,13 @@ export function SkillCard({
         >
           {skill.description.length === 0 ? uiText("skills.card.noDescription") : skill.description}
         </div>
-        {skill.source ? (
+        {projectSwitch ? (
+          <span style={{ ...sizeStyle("badge"), color: palette.inkMuted }}>
+            {uiText(
+              skill.scope === "project" ? "skills.import.scopeProject" : "skills.import.scopeGlobal"
+            )}
+          </span>
+        ) : skill.source ? (
           <span style={{ ...sizeStyle("badge"), color: palette.inkMuted }}>{skill.source}</span>
         ) : null}
       </div>
@@ -112,7 +122,7 @@ export function SkillCard({
         style={{
           position: "absolute",
           top: 14,
-          insetInlineEnd: ACTIONS_RIGHT,
+          insetInlineEnd: ACTIONS_RIGHT + (projectSwitch ? SWITCH_SIZE.small.width + 12 : 0),
           display: "inline-flex",
           alignItems: "center",
           gap: 4,
@@ -139,23 +149,35 @@ export function SkillCard({
             <PhosphorGlyph id="arrow-square-out" size={iconSizes.inline} />
           </button>
         ) : null}
-        <button
-          type="button"
-          aria-label={uiText("skills.card.delete", { name: skill.name })}
-          title={uiText("skills.card.deleteTitle")}
-          onClick={() => onRemove(skill)}
-          disabled={pending}
-          className="cx-press"
-          style={{
-            color: palette.inkMuted,
-            flexShrink: 0,
-            padding: 2,
-            display: "inline-flex"
-          }}
-        >
-          <PhosphorGlyph id="trash" size={iconSizes.inline} />
-        </button>
+        {projectSwitch && skill.scope !== "project" ? null : (
+          <button
+            type="button"
+            aria-label={uiText("skills.card.delete", { name: skill.name })}
+            title={uiText("skills.card.deleteTitle")}
+            onClick={() => onRemove(skill)}
+            disabled={pending}
+            className="cx-press"
+            style={{
+              color: palette.inkMuted,
+              flexShrink: 0,
+              padding: 2,
+              display: "inline-flex"
+            }}
+          >
+            <PhosphorGlyph id="trash" size={iconSizes.inline} />
+          </button>
+        )}
       </span>
+      {projectSwitch ? (
+        <Switch
+          mode={mode}
+          checked={projectSwitch.on}
+          disabled={pending}
+          label={uiText("skills.project.enable", { name: skill.name })}
+          size="small"
+          onToggle={projectSwitch.onToggle}
+        />
+      ) : null}
       <span
         {...(onOpen
           ? {

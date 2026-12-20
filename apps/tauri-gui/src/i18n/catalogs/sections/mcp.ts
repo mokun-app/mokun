@@ -88,6 +88,11 @@ const en = {
     menuTools: "Tools…",
     menuDelete: "Delete…"
   },
+  project: {
+    title: "In this project",
+    offInApp: "Off in the app",
+    add: "Add for this project"
+  },
   view: {
     loadFailed: "Could not load connectors",
     enableFailed: "Could not enable {{name}}",
@@ -226,6 +231,11 @@ export const mcp: SectionCatalogs<typeof en> = {
       menuTools: "Tools…",
       menuDelete: "Löschen…"
     },
+    project: {
+      title: "In diesem Projekt",
+      offInApp: "In der App aus",
+      add: "Für dieses Projekt hinzufügen"
+    },
     view: {
       loadFailed: "Connectors konnten nicht geladen werden",
       enableFailed: "{{name}} konnte nicht aktiviert werden",
@@ -363,6 +373,11 @@ export const mcp: SectionCatalogs<typeof en> = {
       menuEdit: "Editar…",
       menuTools: "Herramientas…",
       menuDelete: "Eliminar…"
+    },
+    project: {
+      title: "En este proyecto",
+      offInApp: "Desactivado en la app",
+      add: "Añadir para este proyecto"
     },
     view: {
       loadFailed: "No se pudieron cargar los conectores",
@@ -505,6 +520,11 @@ export const mcp: SectionCatalogs<typeof en> = {
       menuTools: "Outils…",
       menuDelete: "Supprimer…"
     },
+    project: {
+      title: "Dans ce projet",
+      offInApp: "Désactivé dans l’app",
+      add: "Ajouter pour ce projet"
+    },
     view: {
       loadFailed: "Impossible de charger les connecteurs",
       enableFailed: "Impossible d’activer {{name}}",
@@ -636,6 +656,11 @@ export const mcp: SectionCatalogs<typeof en> = {
       menuTools: "工具…",
       menuDelete: "删除…"
     },
+    project: {
+      title: "在此项目中",
+      offInApp: "在应用中已关闭",
+      add: "为此项目添加"
+    },
     view: {
       loadFailed: "无法加载连接器",
       enableFailed: "无法启用 {{name}}",
@@ -762,6 +787,11 @@ export const mcp: SectionCatalogs<typeof en> = {
       menuEdit: "編集…",
       menuTools: "ツール…",
       menuDelete: "削除…"
+    },
+    project: {
+      title: "このプロジェクトで",
+      offInApp: "アプリでオフ",
+      add: "このプロジェクト用に追加"
     },
     view: {
       loadFailed: "コネクタを読み込めませんでした",

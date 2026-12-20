@@ -35,6 +35,7 @@ export interface UtilityActions {
   memoryActions: MemoryActions;
   skillsActions: {
     list: () => Promise<SkillEntry[]>;
+    setEnabled: (id: string, enabled: boolean) => Promise<boolean>;
     deleteSkill: (id: string) => Promise<boolean>;
     listFiles: (id: string) => Promise<SkillFileNode[]>;
     readFile: (id: string, relativePath: string) => Promise<SkillFileContent | null>;
@@ -84,6 +85,8 @@ export function useIpcActions(chatStore: RuntimePort): UtilityActions {
           .map((entry) => readSkillEntry(entry))
           .filter((entry) => entry !== null);
       },
+      setEnabled: async (id: string, enabled: boolean) =>
+        chatStore.execute("setSkillEnabled", { id, enabled, scope: "project" }),
       deleteSkill: async (id: string) => {
         const outcome = await chatStore.executeRaw("deleteSkill", { id });
         return (
@@ -201,8 +204,8 @@ export function useIpcActions(chatStore: RuntimePort): UtilityActions {
           .map((entry) => readMcpServer(entry))
           .filter((entry) => entry !== null);
       },
-      toggle: async (name: string, enabled: boolean) =>
-        chatStore.execute("toggleMcpServer", { name, enabled }),
+      toggle: async (name: string, enabled: boolean, scope: "global" | "project") =>
+        chatStore.execute("toggleMcpServer", { name, enabled, scope }),
       reconnect: async (name: string) => {
         const outcome = await chatStore.executeRaw("reconnectMcpServer", { name });
         return outcome.kind === "ok" && isRecord(outcome.result)

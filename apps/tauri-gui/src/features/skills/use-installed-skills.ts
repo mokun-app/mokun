@@ -18,6 +18,8 @@ export interface InstalledSkillsState {
   reload: () => void;
   exportSkillPackage: (skill: SkillEntry) => void;
   removeSkill: (skill: SkillEntry) => void;
+  /** A project's switch for one skill (`setSkillEnabled`); the row flips only once the runtime took it. */
+  setProjectEnabled: (skill: SkillEntry, on: boolean) => void;
 }
 
 export function useInstalledSkills(
@@ -95,5 +97,33 @@ export function useInstalledSkills(
       .finally(() => setPending(null));
   };
 
-  return { skills, loading, error, pending, reload, exportSkillPackage, removeSkill };
+  const setProjectEnabled = (skill: SkillEntry, on: boolean): void => {
+    if (pending !== null || !actions.setEnabled) return;
+    setPending(skill.id);
+    void actions
+      .setEnabled(skill.id, on)
+      .then((ok) => {
+        if (ok) {
+          setSkills((prev) =>
+            prev.map((entry) => (entry.id === skill.id ? { ...entry, projectEnabled: on } : entry))
+          );
+          setError(null);
+        } else {
+          setError(uiText("skills.errors.update", { name: skill.name }));
+        }
+      })
+      .catch(() => setError(uiText("skills.errors.update", { name: skill.name })))
+      .finally(() => setPending(null));
+  };
+
+  return {
+    skills,
+    loading,
+    error,
+    pending,
+    reload,
+    exportSkillPackage,
+    removeSkill,
+    setProjectEnabled
+  };
 }

@@ -66,7 +66,7 @@ function scopeBadgeLabel(server: McpServerEntry, sharedChatSpace: boolean): stri
 }
 
 /** Swift `MokunIconButtonStyle` / `MokunDangerIconButtonStyle` (28 pt). */
-function RowIconButton({
+export function RowIconButton({
   mode,
   danger,
   label,
@@ -146,7 +146,7 @@ function ScopeBadge({ label, fill }: { label: string; fill: string }): JSX.Eleme
 }
 
 /** The name, command and status lines of one row. */
-function McpServerRowText({
+export function McpServerRowText({
   palette,
   server,
   badge,
@@ -210,7 +210,7 @@ function McpServerRowText({
 }
 
 /** Swift: sign-in or enabled-but-unreachable → warning, running → success, off → muted. */
-function McpStatusDot({
+export function McpStatusDot({
   palette,
   server,
   attention

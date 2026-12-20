@@ -16,7 +16,13 @@ export interface McpServerEntry {
   name: string;
   transport: string;
   enabled: boolean;
+  /** Project scope only: false when this project switched the server off (wire `projectEnabled`). */
+  projectEnabled?: boolean;
   scope?: string;
+  /** A project server read from another tool's file: switchable here, edited only in that file. */
+  readOnly?: boolean;
+  /** That file, relative to the project (`.mcp.json`, `.cursor/mcp.json`). */
+  sourcePath?: string;
   bundled: boolean;
   connected?: boolean;
   /** A stored sign-in cannot be used and nobody asked for a new one (wire `needsSignIn`). */
@@ -55,7 +61,8 @@ export interface McpConnectorEntry {
 
 export interface McpActions {
   list: () => Promise<McpServerEntry[]>;
-  toggle: (name: string, enabled: boolean) => Promise<boolean>;
+  /** `scope`: whose switch it is — the app's server flag, or this project's own say. */
+  toggle: (name: string, enabled: boolean, scope: "global" | "project") => Promise<boolean>;
   /** Explicit per-server reconnect (canonical `reconnectMcpServer` IPC). */
   reconnect: (name: string) => Promise<boolean>;
   /** Canonical `updateMcpServer` — JSON + scope of the edited server. */
@@ -104,6 +111,38 @@ export function mcpNeedsReconnect(server: McpServerEntry): boolean {
   return server.enabled && server.connected === false && server.needsSignIn !== true;
 }
 
+/** What a project's switch means for one row of "In this project". */
+export interface McpProjectState {
+  /** The server runs in this project. */
+  on: boolean;
+  /** The app switched a global server off: nothing a project can do (shown inactive, no working switch). */
+  offInApp: boolean;
+  /** The server belongs to this project; false: an app server or a bundled one. */
+  projectOwned: boolean;
+  /** Edit and delete are offered: a project's own server, unless another tool's file owns it. */
+  editable: boolean;
+}
+
+export function mcpProjectState(server: McpServerEntry): McpProjectState {
+  const projectOwned = !server.bundled && server.scope !== undefined && server.scope !== "global";
+  const editable = projectOwned && server.readOnly !== true;
+  if (editable) return { on: server.enabled, offInApp: false, projectOwned, editable };
+  const offInApp = !projectOwned && !server.enabled;
+  return {
+    on: server.enabled && server.projectEnabled !== false,
+    offInApp,
+    projectOwned,
+    editable
+  };
+}
+
+/** The row after a project switch flipped: an editable project server flips `enabled`, any other its `projectEnabled`. */
+export function withProjectSwitch(server: McpServerEntry, on: boolean): McpServerEntry {
+  return mcpProjectState(server).editable
+    ? { ...server, enabled: on }
+    : { ...server, projectEnabled: on };
+}
+
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
@@ -115,7 +154,10 @@ export function readMcpServer(value: unknown): McpServerEntry | null {
     name: value.name,
     transport: typeof value.transport === "string" ? value.transport : "stdio",
     enabled: value.enabled === true,
+    ...(typeof value.projectEnabled === "boolean" ? { projectEnabled: value.projectEnabled } : {}),
     bundled: value.bundled === true,
+    ...(value.readOnly === true ? { readOnly: true } : {}),
+    ...(optionalString(value.sourcePath) ? { sourcePath: value.sourcePath as string } : {}),
     ...(optionalString(value.scope) ? { scope: value.scope as string } : {}),
     ...(typeof value.connected === "boolean" ? { connected: value.connected } : {}),
     ...(value.awaitsIdleChat === true ? { awaitsIdleChat: true } : {}),

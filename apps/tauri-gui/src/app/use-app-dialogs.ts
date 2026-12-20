@@ -208,7 +208,8 @@ export function useAppDialogs(input: AppDialogsInput) {
     sections: settingsSections,
     resources: customizeResourceNodes({
       ...utilityInput,
-      gates: code ? codePanes.gates : undefined
+      gates: code ? codePanes.gates : undefined,
+      projectScope: code
     })
   });
   const projectPaneEnv: ProjectPaneEnv = {

@@ -28,8 +28,11 @@ import { McpConnectorGrid } from "./McpConnectorGrid.js";
 import { McpServerEditorPanel } from "./McpServerEditorPanel.js";
 import { McpPaneAddPanel } from "./McpAddPanel.js";
 import { McpServerList } from "./McpServerRows.js";
+import { McpProjectList } from "./McpProjectList.js";
 import {
   editableServerJson,
+  mcpProjectState,
+  withProjectSwitch,
   type McpActions,
   type McpConnectorEntry,
   type McpServerEntry
@@ -46,6 +49,7 @@ export {
   validateServerJson
 } from "./mcp-model.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { SHELL_MODAL_METRICS } from "../../application/derived/shell-modal-metrics.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 import { useReloadOnChange } from "../../ui/primitives/use-reload-on-change.js";
@@ -65,6 +69,8 @@ export interface McpViewProps {
   serverCounts?: { connected: number; total: number } | undefined;
   /** `.mcpb` install; absent → no "Open .mcpb…" button. */
   bundleActions?: McpBundleActions | null | undefined;
+  /** A project's pane: one list of what runs in this project, switches for this project only, no catalog. */
+  projectScope?: boolean;
 }
 
 /** Summary row (Swift MCPView header): enabled / total counts and the Add Server button. */
@@ -137,7 +143,8 @@ export function McpView({
   sharedChatSpace = false,
   chatRunning = false,
   serverCounts,
-  bundleActions
+  bundleActions,
+  projectScope = false
 }: McpViewProps): JSX.Element {
   const palette = paletteFor(mode);
   const confirm = useConfirmAlert(mode);
@@ -197,18 +204,23 @@ export function McpView({
 
   const toggle = (server: McpServerEntry): void => {
     setPending(server.name);
+    const wasOn = projectScope ? mcpProjectState(server).on : server.enabled;
     void actions
-      .toggle(server.name, !server.enabled)
+      .toggle(server.name, !wasOn, projectScope ? "project" : "global")
       .then((ok) => {
         if (ok)
           setServers((prev) =>
             prev.map((row) =>
-              row.name === server.name ? { ...row, enabled: !server.enabled } : row
+              row.name !== server.name
+                ? row
+                : projectScope
+                  ? withProjectSwitch(row, !wasOn)
+                  : { ...row, enabled: !wasOn }
             )
           );
         else
           setError(
-            uiText(server.enabled ? "mcp.view.disableFailed" : "mcp.view.enableFailed", {
+            uiText(wasOn ? "mcp.view.disableFailed" : "mcp.view.enableFailed", {
               name: server.name
             })
           );
@@ -331,6 +343,26 @@ export function McpView({
     addJsonServer(connector.json, "global", connector.id, { waitForAttach: false });
   };
 
+  const addPanel =
+    addOpen &&
+    (bundle.element ?? (
+      <McpPaneAddPanel
+        mode={mode}
+        json={addJson}
+        global={addGlobal}
+        busy={pending !== null}
+        error={addError ?? bundle.pickError ?? probe.error}
+        onJsonChange={setAddJson}
+        {...(projectScope ? {} : { onGlobalChange: setAddGlobal })}
+        onAdd={() => addJsonServer(addJson, addGlobal ? "global" : "project")}
+        onClose={() => setAddOpen(false)}
+        onTest={probe.test ? () => probe.test?.(addJson) : undefined}
+        testing={probe.testing}
+        probe={probe.summary}
+        {...bundle.trigger}
+      />
+    ));
+
   const enabledCount = servers.filter((server) => server.enabled).length;
   return (
     <div
@@ -342,12 +374,14 @@ export function McpView({
         overflowY: "auto"
       }}
     >
-      <McpSummaryBar
-        mode={mode}
-        enabledCount={enabledCount}
-        total={servers.length}
-        onAdd={() => setAddOpen((open) => !open)}
-      />
+      {projectScope ? null : (
+        <McpSummaryBar
+          mode={mode}
+          enabledCount={enabledCount}
+          total={servers.length}
+          onAdd={() => setAddOpen((open) => !open)}
+        />
+      )}
 
       {pendingTrustCount > 0 && onReviewPendingTrust ? (
         <McpTrustBanner
@@ -363,24 +397,7 @@ export function McpView({
         </InlineError>
       ) : null}
 
-      {addOpen &&
-        (bundle.element ?? (
-          <McpPaneAddPanel
-            mode={mode}
-            json={addJson}
-            global={addGlobal}
-            busy={pending !== null}
-            error={addError ?? bundle.pickError ?? probe.error}
-            onJsonChange={setAddJson}
-            onGlobalChange={setAddGlobal}
-            onAdd={() => addJsonServer(addJson, addGlobal ? "global" : "project")}
-            onClose={() => setAddOpen(false)}
-            onTest={probe.test ? () => probe.test?.(addJson) : undefined}
-            testing={probe.testing}
-            probe={probe.summary}
-            {...bundle.trigger}
-          />
-        ))}
+      {projectScope ? null : addPanel}
 
       {/* Edit sheet (Swift `McpServerEditorPanel`). */}
       {editing ? (
@@ -408,20 +425,6 @@ export function McpView({
         />
       ) : null}
 
-      {/* Connector catalog (Swift `McpConnectorCatalogView`). */}
-      {connectors.length > 0 ? (
-        <div style={{ flexShrink: 0 }}>
-          <McpConnectorGrid
-            mode={mode}
-            connectors={connectors}
-            servers={servers}
-            connectingId={
-              pending !== null && connectors.some((c) => c.id === pending) ? pending : null
-            }
-            onConnect={connectConnector}
-          />
-        </div>
-      ) : null}
       {/* Server list with scope sections. */}
       {loading && servers.length === 0 ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 16px" }}>
@@ -463,6 +466,15 @@ export function McpView({
             {uiText("mcp.view.emptyText")}
           </span>
         </div>
+      ) : projectScope ? (
+        <McpProjectList
+          mode={mode}
+          servers={servers}
+          pending={pending}
+          onToggle={toggle}
+          onEdit={beginEditing}
+          onRemove={(server) => confirm.ask(deleteRequest(server, () => removeServer(server.name)))}
+        />
       ) : (
         <McpServerList
           mode={mode}
@@ -475,6 +487,36 @@ export function McpView({
           onRemove={(server) => confirm.ask(deleteRequest(server, () => removeServer(server.name)))}
         />
       )}
+
+      {/* Connector catalog (Swift `McpConnectorCatalogView`). */}
+      {connectors.length > 0 && !projectScope ? (
+        <div style={{ flexShrink: 0 }}>
+          <McpConnectorGrid
+            mode={mode}
+            connectors={connectors}
+            servers={servers}
+            connectingId={
+              pending !== null && connectors.some((c) => c.id === pending) ? pending : null
+            }
+            onConnect={connectConnector}
+          />
+        </div>
+      ) : null}
+      {projectScope ? addPanel : null}
+      {projectScope ? (
+        <div style={{ padding: `0 ${SHELL_MODAL_METRICS.contentInset}px 20px` }}>
+          <Button
+            mode={mode}
+            variant="primary"
+            size="compact"
+            onClick={() => setAddOpen((open) => !open)}
+            style={{ display: "inline-flex", alignItems: "center", gap: 8 }}
+          >
+            <PhosphorGlyph id="plus" size={iconSizes.inline} />
+            {uiText("mcp.project.add")}
+          </Button>
+        </div>
+      ) : null}
 
       {confirm.element}
     </div>

@@ -22,6 +22,7 @@ export const PROJECT_ADDRESSED_METHODS: ReadonlySet<string> = new Set([
   "readSkillFile",
   "exportSkill",
   "deleteSkill",
+  "setSkillEnabled",
   "listMcpServers",
   "addMcpServer",
   "installMcpBundle",
