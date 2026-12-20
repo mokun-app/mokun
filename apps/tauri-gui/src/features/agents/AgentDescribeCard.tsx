@@ -1,6 +1,6 @@
 /**
  * The describe card of the Agents page: a sentence about the job (prose font,
- * composer look), "When?" chips and the send button. A sentence alone is
+ * composer look), "When?" chips and Continue. A sentence alone is
  * drafted by the model (`draftAgent`) and confirmed on a card; a chip or
  * "More…" is an explicit pick and only pre-fills the editor — the text becomes
  * the instructions, a chip a first trigger, "More…" opens the trigger sheet.
@@ -16,15 +16,8 @@ import {
   type TriggerChipId
 } from "../../domain/agent-triggers.js";
 import { uiText } from "../../i18n/ui-text.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import {
-  fontStacks,
-  paletteFor,
-  radii,
-  type ThemeMode,
-  iconSizes,
-  sizeStyle
-} from "../../ui/theme/tokens.js";
+import { fontStacks, paletteFor, radii, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
+import { Button } from "../../ui/primitives/Button.js";
 import { Chip } from "../../ui/primitives/Chip.js";
 import { AgentDraftCard } from "./AgentDraftCard.js";
 import { useDraftFlow } from "./use-draft-flow.js";
@@ -156,31 +149,15 @@ export function AgentDescribeCard({
             {uiText("agents.draft.drafting")}
           </span>
         ) : null}
-        <button
-          type="button"
-          aria-label={uiText("agents.describe.continue")}
-          title={uiText("agents.describe.continue")}
+        <Button
+          mode={mode}
+          variant="primary"
           disabled={!canSend || flow.drafting}
           onClick={send}
-          style={{
-            marginInlineStart: "auto",
-            width: 32,
-            height: 32,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: radii.emptyCard,
-            border: "none",
-            background: palette.accent,
-            color: palette.onAccent,
-            opacity: canSend && !flow.drafting ? 1 : 0.4
-          }}
+          style={{ marginInlineStart: "auto" }}
         >
-          <PhosphorGlyph
-            id={flow.drafting ? "circle-notch" : "arrow-up"}
-            size={iconSizes.toolbar}
-          />
-        </button>
+          {uiText("agents.describe.continue")}
+        </Button>
       </div>
     </section>
   );

@@ -18,7 +18,13 @@ import {
   type DesignMotionState
 } from "../../domain/design-motion.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
-import { paletteFor, withAlpha, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
+import {
+  opacity,
+  paletteFor,
+  withAlpha,
+  type ThemeMode,
+  sizeStyle
+} from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 /**
@@ -202,11 +208,13 @@ function FilmMarks(props: {
             height: MARK_SIZE,
             marginLeft: -MARK_SIZE / 2,
             padding: 0,
-            border: 0,
+            border: `1px solid ${withAlpha(palette.accentFill, opacity.faint)}`,
             borderRadius: "50%",
-            background: palette.accentFill,
-            color: palette.onAccent,
-            ...sizeStyle("badge", "bold"),
+            // Swift `markerBadge`: the accent tint laid over the panel, not a solid fill.
+            background: `linear-gradient(${withAlpha(palette.accent, opacity.tint)}, ${withAlpha(palette.accent, opacity.tint)}), ${palette.panelBackground}`,
+            color: palette.accent,
+            fontVariantNumeric: "tabular-nums",
+            ...sizeStyle("badge", "semibold"),
             cursor: "default",
             pointerEvents: "auto"
           }}

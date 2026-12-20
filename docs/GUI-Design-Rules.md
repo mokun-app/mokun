@@ -249,7 +249,13 @@ canvas, settings) supports the conversation.
 - **V5** Color marks the minority that needs attention. A normal state is
   neutral. The apricot accent is spent only on a surface's primary action, the
   "needs you" dot, links and the current plan step; selection, tags, pin glyphs,
-  file-type badges and the queued-message clock are ink tones.
+  file-type badges and the queued-message clock are ink tones. A filled accent
+  control is raised: one primary button style per client (`MokunAccentFill`,
+  `accentSurface` / `<Button variant="primary">`), never a flat apricot slab.
+  Flat solid apricot is for marks that show a state (switch on, checkbox,
+  number badge, dot, progress); secondary actions beside the primary take the
+  secondary style. Tauri: `tokens.test.ts` fails on a solid accent face of a
+  `<button>`.
 
 ## Accessibility (Mac)
 

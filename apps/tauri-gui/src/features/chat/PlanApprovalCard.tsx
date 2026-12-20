@@ -6,9 +6,10 @@
  * never composes those calls itself.
  */
 
-import { useState, type CSSProperties, type JSX } from "react";
+import { useState, type JSX } from "react";
 import { uiText } from "../../i18n/ui-text.js";
-import { paletteFor, type ThemeMode, radii, sizeStyle } from "../../ui/theme/tokens.js";
+import { Button } from "../../ui/primitives/Button.js";
+import { type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
 import type { MessageActionHandlers } from "./message-row-chrome.js";
 import {
   inlinePromptCardStyle,
@@ -56,22 +57,6 @@ export function planApprovalActions(
     : {};
 }
 
-const buttonStyle = (mode: ThemeMode, primary: boolean): CSSProperties => {
-  const palette = paletteFor(mode);
-  return {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 6,
-    padding: "6px 12px",
-    borderRadius: radii.pill,
-    border: `1px solid ${primary ? palette.accentFill : palette.borderSoft}`,
-    background: primary ? palette.accentFill : "transparent",
-    color: primary ? palette.onAccent : palette.ink,
-    ...sizeStyle("bodySmall"),
-    cursor: "default"
-  };
-};
-
 export function PlanApprovalCard({
   mode,
   messageId,
@@ -118,15 +103,16 @@ export function PlanApprovalCard({
         {uiText("chat.approval.planPaused")}
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <button
-          type="button"
+        <Button
+          mode={mode}
+          variant="primary"
+          size="medium"
           data-testid="plan-approve"
           disabled={!ready}
           onClick={approve}
-          style={buttonStyle(mode, true)}
         >
           {busy === "approve" ? uiText("chat.approval.approving") : uiText("chat.approval.approve")}
-        </button>
+        </Button>
         <span style={{ ...sizeStyle("caption"), opacity: 0.6 }}>⏎</span>
       </div>
       <div
@@ -148,17 +134,17 @@ export function PlanApprovalCard({
           }}
         />
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button
-            type="button"
+          <Button
+            mode={mode}
+            size="medium"
             data-testid="plan-request-changes"
             disabled={!ready || feedback.trim().length === 0}
             onClick={sendFeedback}
-            style={buttonStyle(mode, false)}
           >
             {busy === "feedback"
               ? uiText("chat.approval.sendingFeedback")
               : uiText("chat.approval.requestChanges")}
-          </button>
+          </Button>
         </div>
       </div>
       {error ? (

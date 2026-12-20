@@ -1079,7 +1079,7 @@ describe("design-token hygiene", () => {
     // Shrink-only: a row that no longer matches must leave the baseline.
     const BASELINE = new Set(
       `chat/ChatTimeline chat/Citations chat/ComposerDock chat/ComposerDockNotices
-        chat/FollowUpChips chat/PlanApprovalCard design/DesignChoiceChip
+        chat/FollowUpChips design/DesignChoiceChip
         mcp/McpServerRows memory/MemoryFilterBar memory/MemoryViewRows 
         shell/InstructionChip shell/ShellModal shell/SurfaceModeSwitcher
         skills/SkillDetailView skills/SkillsView
@@ -1155,6 +1155,86 @@ describe("design-token hygiene", () => {
               continue;
             for (const property of expression.expression.properties) {
               if (ts.isPropertyAssignment(property) && SIZE_KEYS.has(property.name.getText())) {
+                const { line } = sf.getLineAndCharacterOfPosition(property.getStart());
+                hits.push(`${rel}:${line + 1} ${property.getText()}`);
+              }
+            }
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sf);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("fills a pressable control with the accent only through the raised surface", () => {
+    // A filled accent button is raised (`<Button variant="primary">`, `accentSurface`), like
+    // Swift `MokunAccentFill`. A flat solid apricot is a mark (dot, number, progress) and is
+    // never the face of a <button> or role="button": not inline, not through a local style
+    // helper. Tints (`withAlpha(palette.accent, …)`) are neither and stay free.
+    const SOLID = new Set(["accent", "accentFill"]);
+    const solidIn = (value: ts.Node): boolean => {
+      if (ts.isCallExpression(value)) return solidIn(value.expression);
+      if (ts.isPropertyAccessExpression(value) && SOLID.has(value.name.text)) return true;
+      let found = false;
+      ts.forEachChild(value, (child) => {
+        found ||= solidIn(child);
+      });
+      return found;
+    };
+    const solidFills = (literal: ts.ObjectLiteralExpression): ts.PropertyAssignment[] =>
+      literal.properties.filter(
+        (property): property is ts.PropertyAssignment =>
+          ts.isPropertyAssignment(property) &&
+          ["background", "backgroundColor"].includes(property.name.getText()) &&
+          solidIn(property.initializer)
+      );
+    const hits: string[] = [];
+    for (const abs of files) {
+      if (!abs.endsWith(".tsx")) continue;
+      const rel = path.relative(SRC, abs).split(path.sep).join("/");
+      const sf = ts.createSourceFile(
+        abs,
+        readFileSync(abs, "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+        ts.ScriptKind.TSX
+      );
+      const helpers = new Map<string, ts.Node>();
+      const collect = (node: ts.Node): void => {
+        if (ts.isFunctionDeclaration(node) && node.name) helpers.set(node.name.text, node);
+        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer)
+          helpers.set(node.name.text, node.initializer);
+        ts.forEachChild(node, collect);
+      };
+      collect(sf);
+      const literalsOf = (node: ts.Node): ts.ObjectLiteralExpression[] => {
+        const out: ts.ObjectLiteralExpression[] = [];
+        const walk = (child: ts.Node): void => {
+          if (ts.isObjectLiteralExpression(child)) out.push(child);
+          ts.forEachChild(child, walk);
+        };
+        walk(node);
+        return out;
+      };
+      const visit = (node: ts.Node): void => {
+        if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+          const attrs = node.attributes.properties.filter(ts.isJsxAttribute);
+          const pressable =
+            node.tagName.getText() === "button" ||
+            attrs.some(
+              (attr) => attr.name.getText() === "role" && attr.initializer?.getText() === '"button"'
+            );
+          const style = attrs.find((attr) => attr.name.getText() === "style")?.initializer;
+          if (pressable && style && ts.isJsxExpression(style) && style.expression) {
+            const value = style.expression;
+            const helper =
+              ts.isCallExpression(value) && ts.isIdentifier(value.expression)
+                ? helpers.get(value.expression.text)
+                : undefined;
+            for (const literal of literalsOf(helper ?? value)) {
+              for (const property of solidFills(literal)) {
                 const { line } = sf.getLineAndCharacterOfPosition(property.getStart());
                 hits.push(`${rel}:${line + 1} ${property.getText()}`);
               }
