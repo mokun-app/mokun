@@ -11,7 +11,8 @@ enum ExplorerMetrics {
 }
 
 /// One tree row: chevron, icon, name tinted by git status, folder roll-up dot,
-/// status badge. Selection / active-file / drop-target highlights.
+/// status badge. The selected or active file is the sidebar's raised card
+/// (`SidebarRowBackground`); drop targets and fresh changes get an accent wash.
 struct ExplorerTreeRowView: View {
     let row: ExplorerRow
     let isSelected: Bool
@@ -72,7 +73,7 @@ struct ExplorerTreeRowView: View {
             shape.fill(MokunTheme.accent.opacity(MokunOpacity.tintStrong))
                 .overlay(shape.stroke(MokunTheme.accentFill.opacity(MokunOpacity.dimmed), lineWidth: 1))
         } else if isSelected || isActiveFile {
-            shape.fill(MokunTheme.sidebarSelectedFill)
+            SidebarRowBackground(cornerRadius: MokunRadius.segment, isSelected: true, hoverFill: .clear)
         } else if isHighlighted {
             shape.fill(MokunTheme.accent.opacity(MokunOpacity.tint))
         } else if isHovering {
@@ -271,10 +272,7 @@ struct ExplorerSearchResultRow: View {
         }
         .padding(.horizontal, 8)
         .frame(height: ExplorerMetrics.rowHeight)
-        .background(
-            RoundedRectangle(cornerRadius: MokunRadius.segment, style: .continuous)
-                .fill(isSelected ? MokunTheme.sidebarSelectedFill : .clear)
-        )
+        .background(SidebarRowBackground(cornerRadius: MokunRadius.segment, isSelected: isSelected, hoverFill: .clear))
         .contentShape(Rectangle())
     }
 }
