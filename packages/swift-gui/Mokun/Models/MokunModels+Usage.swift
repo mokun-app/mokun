@@ -210,16 +210,11 @@ struct UsageRowsPresentation: Equatable {
 
     let rows: [Row]
 
-    init(cacheHitRatio: Double?, taskBudget: TaskBudget?, ledger: UsageLedgerView?, locale: Locale = ComposerContextPopover.displayLocale()) {
+    init(cacheHitRatio: Double?, ledger: UsageLedgerView?, locale: Locale = ComposerContextPopover.displayLocale()) {
         var rows: [Row] = []
         if let cache = cacheHitRatio {
             let percent = min(max(cache, 0), 1).formatted(.percent.precision(.fractionLength(0)).locale(locale))
             rows.append(Row(label: String(localized: "From cache"), tokens: Cell(text: percent), cost: nil))
-        }
-        let submitCost = ledger.flatMap { Self.costCell($0.thisSubmit.costUsd, $0.thisSubmit.costEstimated, locale: locale) }
-        if taskBudget != nil || submitCost != nil {
-            let tokens = taskBudget.map { Cell(text: Self.tokens($0.totalTokens, locale: locale)) }
-            rows.append(Row(label: String(localized: "This run"), tokens: tokens, cost: submitCost))
         }
         if let session = ledger?.session {
             let tokens: Cell?

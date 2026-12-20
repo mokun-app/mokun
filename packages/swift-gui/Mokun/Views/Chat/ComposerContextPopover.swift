@@ -145,7 +145,7 @@ struct ComposerContextPopover: View {
     }
 
     private var usagePresentation: UsageRowsPresentation {
-        UsageRowsPresentation(cacheHitRatio: state?.cacheHitRatio, taskBudget: state?.taskBudget, ledger: state?.usageLedger)
+        UsageRowsPresentation(cacheHitRatio: state?.cacheHitRatio, ledger: state?.usageLedger)
     }
 
     /// One grid so the token and cost columns share their edges across rows.
