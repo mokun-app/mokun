@@ -118,6 +118,7 @@ enum AgentStatePatchPlane {
         "isLoading": Applier { state, value in assign(&state.isLoading, value) },
         "contextTokens": Applier { state, value in assign(&state.contextTokens, value) },
         "contextUsageLevel": Applier { state, value in assignOptional(&state.contextUsageLevel, value) },
+        "contextBreakdown": Applier { state, value in assignDecodable(&state.contextBreakdown, value) },
         "activeTool": Applier(.liveTurn) { state, value in assignOptional(&state.activeTool, value) },
         "activeToolCallId": Applier(.liveTurn) { state, value in assignOptional(&state.activeToolCallId, value) },
         "transcriptOlderAvailable": Applier(.transcript) { state, value in
@@ -328,6 +329,7 @@ enum AgentStatePatchPlane {
         predecode(&prepared, "toolCallRecords", as: [ToolCallRecord].self)
         predecode(&prepared, "activeSubAgents", as: [SubAgentInfo].self)
         predecode(&prepared, "taskBudget", as: TaskBudget.self)
+        predecode(&prepared, "contextBreakdown", as: ContextBreakdown.self)
         predecode(&prepared, "usageLedger", as: UsageLedgerView.self)
         predecode(&prepared, "harnessObservability", as: HarnessObservability.self)
         predecode(&prepared, "sessionActivity", as: [String: SessionActivity].self)

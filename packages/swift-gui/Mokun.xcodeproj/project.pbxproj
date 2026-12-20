@@ -343,6 +343,8 @@
 		CMPXBLD00011 /* ComposerModelThinkingPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00011 /* ComposerModelThinkingPicker.swift */; };
 		CMPXBLD00012 /* ComposerBarChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00012 /* ComposerBarChips.swift */; };
 		CTXPOPB0001 /* ComposerContextPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = CTXPOPF0001 /* ComposerContextPopover.swift */; };
+		CTXBARB0001 /* ComposerContextBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CTXBARF0001 /* ComposerContextBar.swift */; };
+		CTXLSTB0001 /* ComposerContextBreakdownList.swift in Sources */ = {isa = PBXBuildFile; fileRef = CTXLSTF0001 /* ComposerContextBreakdownList.swift */; };
 		CMPXBLD00013 /* ComposerUserInputBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00013 /* ComposerUserInputBar.swift */; };
 		CMPXBLD00014 /* ComposerDock.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00014 /* ComposerDock.swift */; };
 		CMPXBLD00015 /* ChatInputView+Dock.swift in Sources */ = {isa = PBXBuildFile; fileRef = CMPXREF00015 /* ChatInputView+Dock.swift */; };
@@ -878,6 +880,8 @@
 		854497BA8C2C74006FF67332 /* Models/MokunModels+SessionMove.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */; };
 		SPLSTSKIL001 /* Models/MokunModels+SkillRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTSKIL002 /* Models/MokunModels+SkillRegistry.swift */; };
 		SRCLOSSYB /* Models/LossyDecoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCLOSSYF /* Models/LossyDecoding.swift */; };
+		SRCCTXBRKB /* Models/ContextBreakdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCCTXBRKF /* Models/ContextBreakdown.swift */; };
+		SRCCTXPRSB /* Models/ContextBreakdownPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */; };
 		SPRKLBF0001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = SPRKLPR0001 /* Sparkle */; };
 		UPDMD0001 /* ViewModels/AppUpdateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = UPDMD0002 /* ViewModels/AppUpdateModel.swift */; };
 		UPDRW0001 /* Views/Settings/UpdatesSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = UPDRW0002 /* Views/Settings/UpdatesSettingsRow.swift */; };
@@ -935,6 +939,7 @@
 		TESTHITL01 /* MokunUserNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTHITL02 /* MokunUserNotificationTests.swift */; };
 		TESTINPUTVM1 /* ChatInputViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTINPUTVM2 /* ChatInputViewModelTests.swift */; };
 		TESTINSPTAB1 /* InspectorTabTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTINSPTAB2 /* InspectorTabTests.swift */; };
+		TESTCTXBRK1 /* ContextBreakdownPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCTXBRK2 /* ContextBreakdownPresentationTests.swift */; };
 		W4SLOTB00012 /* InspectorSlotsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W4SLOTF00012 /* InspectorSlotsTests.swift */; };
 		TESTKBCHR001 /* MokunKeyboardChromeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTKBCHR002 /* MokunKeyboardChromeTests.swift */; };
 		TESTKCPOL1 /* KeychainCredentialPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTKCPOL2 /* KeychainCredentialPolicyTests.swift */; };
@@ -1520,6 +1525,8 @@
 		CMPXREF00011 /* ComposerModelThinkingPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerModelThinkingPicker.swift; sourceTree = "<group>"; };
 		CMPXREF00012 /* ComposerBarChips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerBarChips.swift; sourceTree = "<group>"; };
 		CTXPOPF0001 /* ComposerContextPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerContextPopover.swift; sourceTree = "<group>"; };
+		CTXBARF0001 /* ComposerContextBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerContextBar.swift; sourceTree = "<group>"; };
+		CTXLSTF0001 /* ComposerContextBreakdownList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerContextBreakdownList.swift; sourceTree = "<group>"; };
 		CMPXREF00013 /* ComposerUserInputBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerUserInputBar.swift; sourceTree = "<group>"; };
 		CMPXREF00014 /* ComposerDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerDock.swift; sourceTree = "<group>"; };
 		CMPXREF00015 /* ChatInputView+Dock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatInputView+Dock.swift"; sourceTree = "<group>"; };
@@ -2059,6 +2066,8 @@
 		18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+SessionMove.swift"; sourceTree = "<group>"; };
 		SPLSTSKIL002 /* Models/MokunModels+SkillRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+SkillRegistry.swift"; sourceTree = "<group>"; };
 		SRCLOSSYF /* Models/LossyDecoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/LossyDecoding.swift; sourceTree = "<group>"; };
+		SRCCTXBRKF /* Models/ContextBreakdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ContextBreakdown.swift; sourceTree = "<group>"; };
+		SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ContextBreakdownPresentation.swift; sourceTree = "<group>"; };
 		STERMVIEW002 /* TerminalScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScreenView.swift; sourceTree = "<group>"; };
 		STREAMREV11 /* StreamingMarkdownReveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingMarkdownReveal.swift; sourceTree = "<group>"; };
 		STRMFRZ11 /* StreamFreezeBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamFreezeBuffer.swift; sourceTree = "<group>"; };
@@ -2112,6 +2121,7 @@
 		TESTHITL02 /* MokunUserNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunUserNotificationTests.swift; sourceTree = "<group>"; };
 		TESTINPUTVM2 /* ChatInputViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputViewModelTests.swift; sourceTree = "<group>"; };
 		TESTINSPTAB2 /* InspectorTabTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorTabTests.swift; sourceTree = "<group>"; };
+		TESTCTXBRK2 /* ContextBreakdownPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextBreakdownPresentationTests.swift; sourceTree = "<group>"; };
 		W4SLOTF00012 /* InspectorSlotsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorSlotsTests.swift; sourceTree = "<group>"; };
 		TESTKBCHR002 /* MokunKeyboardChromeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunKeyboardChromeTests.swift; sourceTree = "<group>"; };
 		TESTKCPOL2 /* KeychainCredentialPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainCredentialPolicyTests.swift; sourceTree = "<group>"; };
@@ -2579,6 +2589,8 @@
 				DHND02 /* Services/MokunAPIService+DesignFolders.swift */,
 				APIPANEL0011 /* Services/MokunAPIService+PanelCache.swift */,
 				SRCLOSSYF /* Models/LossyDecoding.swift */,
+				SRCCTXBRKF /* Models/ContextBreakdown.swift */,
+				SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */,
 				OPSWSVC0011 /* Services/MokunAPIService+OptimisticSwitch.swift */,
 				APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */,
 				APIWS0000011 /* Services/MokunAPIService+WebSocket.swift */,
@@ -2821,6 +2833,8 @@
 				CMPXREF00013 /* ComposerUserInputBar.swift */,
 				CMPXREF00012 /* ComposerBarChips.swift */,
 				CTXPOPF0001 /* ComposerContextPopover.swift */,
+				CTXBARF0001 /* ComposerContextBar.swift */,
+				CTXLSTF0001 /* ComposerContextBreakdownList.swift */,
 				CMPXREF00011 /* ComposerModelThinkingPicker.swift */,
 				CMPXREF00010 /* ComposerContextStrip.swift */,
 				CMPXREF00009 /* ComposerFolderChip.swift */,
@@ -3289,6 +3303,7 @@
 				WRAPCODETEST002 /* WrappedCodeTextTests.swift */,
 				TESTFIND02 /* TranscriptFindTests.swift */,
 				TESTINSPTAB2 /* InspectorTabTests.swift */,
+				TESTCTXBRK2 /* ContextBreakdownPresentationTests.swift */,
 				W4SLOTF00012 /* InspectorSlotsTests.swift */,
 				TESTW3DK02 /* MokunDefaultsKeyTests.swift */,
 				WFOLD00008F /* WorkingFolderExplorerTests.swift */,
@@ -4111,6 +4126,8 @@
 				L2UNKSND001 /* Services/UnknownSendLedger.swift in Sources */,
 				APIPANEL0001 /* Services/MokunAPIService+PanelCache.swift in Sources */,
 				SRCLOSSYB /* Models/LossyDecoding.swift in Sources */,
+				SRCCTXBRKB /* Models/ContextBreakdown.swift in Sources */,
+				SRCCTXPRSB /* Models/ContextBreakdownPresentation.swift in Sources */,
 				OPSWSVC0001 /* Services/MokunAPIService+OptimisticSwitch.swift in Sources */,
 				APISOUL000001 /* Services/MokunAPIService+ProjectKnowledge.swift in Sources */,
 				APIWS0000001 /* Services/MokunAPIService+WebSocket.swift in Sources */,
@@ -4352,6 +4369,8 @@
 				CMPXBLD00013 /* ComposerUserInputBar.swift in Sources */,
 				CMPXBLD00012 /* ComposerBarChips.swift in Sources */,
 				CTXPOPB0001 /* ComposerContextPopover.swift in Sources */,
+				CTXBARB0001 /* ComposerContextBar.swift in Sources */,
+				CTXLSTB0001 /* ComposerContextBreakdownList.swift in Sources */,
 				CMPXBLD00011 /* ComposerModelThinkingPicker.swift in Sources */,
 				CMPXBLD00010 /* ComposerContextStrip.swift in Sources */,
 				CMPXBLD00009 /* ComposerFolderChip.swift in Sources */,
@@ -4786,6 +4805,7 @@
 				WRAPCODETEST001 /* WrappedCodeTextTests.swift in Sources */,
 				TESTFIND01 /* TranscriptFindTests.swift in Sources */,
 				TESTINSPTAB1 /* InspectorTabTests.swift in Sources */,
+				TESTCTXBRK1 /* ContextBreakdownPresentationTests.swift in Sources */,
 				W4SLOTB00012 /* InspectorSlotsTests.swift in Sources */,
 				TESTW3DK01 /* MokunDefaultsKeyTests.swift in Sources */,
 				WFOLD00008B /* WorkingFolderExplorerTests.swift in Sources */,

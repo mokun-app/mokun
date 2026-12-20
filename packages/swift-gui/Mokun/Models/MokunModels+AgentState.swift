@@ -74,6 +74,8 @@ struct AgentState: Codable, Sendable {
     /// Runtime `contextUsageLevel` (`normal` / `elevated` / `critical`); patchable. Render it with
     /// `ContextUsagePresentation.Level(wire:)`; nil on older runtimes.
     var contextUsageLevel: String?
+    /// What the prompt is made of; nil before the chat's first request and on older runtimes.
+    var contextBreakdown: ContextBreakdown?
     var activeTool: String?
     var activeToolCallId: String?
     let availableModels: [String]
@@ -144,7 +146,7 @@ struct AgentState: Codable, Sendable {
         case transcriptOlderAvailable
         case promptProgress
         case tokensPerSecond, completionTokens, isLoading, currentView, contextTokens
-        case maxContextTokens, contextWindowSource, contextUsageLevel, activeTool, activeToolCallId, availableModels, workspaceSummary, workspaceRoot
+        case maxContextTokens, contextWindowSource, contextUsageLevel, contextBreakdown, activeTool, activeToolCallId, availableModels, workspaceSummary, workspaceRoot
         case toolDiagnostics, pendingPermission, pendingUserInput, chatThinkingCapabilities
         case activeSkills, skillsVersion, cacheHitRatio, memoryEnabled
         case harnessObservability, harnessInlineNotice, composerQueue
@@ -202,6 +204,7 @@ struct AgentState: Codable, Sendable {
         maxContextTokens: Int,
         contextWindowSource: String? = nil,
         contextUsageLevel: String? = nil,
+        contextBreakdown: ContextBreakdown? = nil,
         activeTool: String?,
         activeToolCallId: String? = nil,
         availableModels: [String],
@@ -261,6 +264,7 @@ struct AgentState: Codable, Sendable {
         self.maxContextTokens = maxContextTokens
         self.contextWindowSource = contextWindowSource
         self.contextUsageLevel = contextUsageLevel
+        self.contextBreakdown = contextBreakdown
         self.activeTool = activeTool
         self.activeToolCallId = activeToolCallId
         self.availableModels = availableModels
@@ -333,6 +337,7 @@ struct AgentState: Codable, Sendable {
         maxContextTokens = try c.decode(Int.self, forKey: .maxContextTokens)
         contextWindowSource = try c.decodeIfPresent(String.self, forKey: .contextWindowSource)
         contextUsageLevel = try c.decodeIfPresent(String.self, forKey: .contextUsageLevel)
+        contextBreakdown = try? c.decodeIfPresent(ContextBreakdown.self, forKey: .contextBreakdown)
         activeTool = try c.decodeIfPresent(String.self, forKey: .activeTool)
         activeToolCallId = try c.decodeIfPresent(String.self, forKey: .activeToolCallId)
         availableModels = try c.decode([String].self, forKey: .availableModels)
