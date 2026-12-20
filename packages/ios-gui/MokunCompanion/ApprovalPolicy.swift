@@ -34,6 +34,9 @@ struct ApprovalChoices: Equatable {
     /// The scopes the runtime offered, in its order; none for a flagged call, a refusal, a dry run or a forced ask.
     let remember: [PermissionAlwaysOption]
 
+    /// The one scope "Always" grants on the first tap; several open a menu of them (as on the Mac).
+    var directRemember: PermissionAlwaysOption? { remember.count == 1 ? remember.first : nil }
+
     static func make(for ask: PendingPermission) -> ApprovalChoices {
         let level = ask.safetyLevel ?? ""
         let kind: Kind = level == "secret_write" ? .refused : (ask.dryRun != nil ? .dryRun : .command)

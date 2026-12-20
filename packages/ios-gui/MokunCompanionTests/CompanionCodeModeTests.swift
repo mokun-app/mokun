@@ -146,6 +146,7 @@ final class CompanionCodeModeTests: XCTestCase {
         let choices = ApprovalChoices.make(for: prefixed)
         XCTAssertEqual(choices.remember.map(\.kind), [.rule, .prefix])
         XCTAssertEqual(choices.remember[1].names, ["git status", "ls"])
+        XCTAssertNil(choices.directRemember, "two scopes need the menu")
         XCTAssertFalse(choices.denyIsDefault)
         XCTAssertEqual(prefixed.presentation?.preview, "git status && ls")
     }
@@ -160,6 +161,7 @@ final class CompanionCodeModeTests: XCTestCase {
         let choices = ApprovalChoices.make(for: mcp)
         XCTAssertEqual(choices.remember.first?.kind, .mcpTool)
         XCTAssertEqual(choices.remember.first?.names, ["mcp_ledger__post_entry"])
+        XCTAssertEqual(choices.directRemember?.kind, .mcpTool, "one scope is granted on the first tap")
         XCTAssertEqual(mcp.presentation?.subtitle, "Ledger · Post Entry")
     }
 

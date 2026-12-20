@@ -105,7 +105,12 @@ struct ApprovalCard: View {
             ) { decide(.deny) }
             Spacer(minLength: CompanionSpace.s0)
             if choices.canAllow {
-                if !choices.remember.isEmpty { rememberMenu }
+                if let only = choices.directRemember {
+                    ApprovalButton(title: ask.presentation?.alwaysLabel ?? only.label, role: .secondary) { decide(.allow(only)) }
+                        .accessibilityHint(only.label)
+                } else if !choices.remember.isEmpty {
+                    rememberMenu
+                }
                 ApprovalButton(
                     title: choices.kind == .dryRun ? String(localized: "Run for real") : String(localized: "Allow"),
                     role: choices.denyIsDefault ? .danger : .primary
