@@ -627,9 +627,16 @@ describe("SubAgentHandler model pick", () => {
 
   it("serves a same-provider hosted model through its own gateway, probe and budget", async () => {
     const { handler, main, picked, prepared } = pickedHandler();
+    const traced: Array<Record<string, unknown>> = [];
+    handler.runObserver = { trace: (row) => traced.push({ ...row }) };
     const result = await handler.handleSpawnSubAgent(spawn({ model: "nimbus-mini" }));
 
     expect(result.output).toContain("picked answer");
+    expect(result.output).toContain("model: nimbus-mini (CloudCo)");
+    expect(traced.find((row) => row.phase === "started")).toMatchObject({
+      model: "nimbus-mini",
+      provider: "cloudco"
+    });
     expect(main.requests).toHaveLength(0);
     expect(picked.requests.map((request) => request.model)).toEqual(["nimbus-mini"]);
     expect(prepared).toEqual([{ model: "nimbus-mini", provider: "cloudco" }]);
@@ -637,9 +644,10 @@ describe("SubAgentHandler model pick", () => {
 
   it("keeps the chat's own path when the chat's model is asked or none is", async () => {
     const { handler, main, picked, lookups } = pickedHandler();
-    await handler.handleSpawnSubAgent(spawn({ model: "nimbus-large" }));
+    const asked = await handler.handleSpawnSubAgent(spawn({ model: "nimbus-large" }));
     await handler.handleSpawnSubAgent(spawn({}));
 
+    expect(asked.output).not.toContain("model:");
     expect(picked.requests).toHaveLength(0);
     expect(lookups).toEqual([]);
     expect(main.requests.map((request) => request.model)).toEqual(["sub-model", "sub-model"]);

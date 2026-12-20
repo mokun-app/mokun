@@ -7,6 +7,7 @@ import type { AgentEventEmitter } from "../events.js";
 import type { OpenAICompatibleGateway } from "../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../provider/provider-types.js";
 import type { SubAgentSession } from "../sub-agent/sub-agent-executor.js";
+import type { SubAgentModelPick } from "../sub-agent/sub-agent-model-pick.js";
 import type {
   SubAgentEventHandler,
   SubAgentRunObserver,
@@ -30,7 +31,7 @@ export interface SubAgentEntry {
    */
   resultSeen: boolean;
   /** Set when the run serves on a model other than the chat's; unset = the role gateway. */
-  pick?: { provider: string; model: string };
+  pick?: SubAgentModelPick;
 }
 
 /** Where a run's lifecycle events go: the orchestrator that owns the sub-agents. */
@@ -76,6 +77,7 @@ export function announceRun(
     name: state.name,
     agentType: state.type,
     phase: "started",
+    ...(entry.pick ? { model: entry.pick.model, provider: entry.pick.provider } : {}),
     ...(resumed ? { resumed: true } : {}),
     ...(entry.background ? { background: true } : {})
   });
@@ -91,7 +93,11 @@ export function settleRun(
 ): SubAgentCallResult {
   const { state } = entry.session;
   const { result, written } = executed;
-  const formatted = formatRunReport(entry.session, { ...result, filesWritten: [...written] });
+  const formatted = formatRunReport(
+    entry.session,
+    { ...result, filesWritten: [...written] },
+    entry.pick
+  );
   const callResult: SubAgentCallResult = carried
     ? {
         output: `${carried.output}\n\n---\n\n${formatted.text}`,

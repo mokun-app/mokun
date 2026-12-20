@@ -5,6 +5,7 @@
 
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import type { SubAgentSession } from "../sub-agent/sub-agent-executor.js";
+import type { SubAgentModelPick } from "../sub-agent/sub-agent-model-pick.js";
 import type { SubAgentParentBrief, SubAgentRunResult } from "../sub-agent/types.js";
 import { classifySubAgentResult, type SubAgentResultOutcome } from "./sub-agent-partial.js";
 
@@ -54,7 +55,8 @@ export function plain(output: string): SubAgentCallResult {
  */
 export function formatRunReport(
   session: SubAgentSession,
-  result: SubAgentRunResult
+  result: SubAgentRunResult,
+  pick?: SubAgentModelPick
 ): { text: string; outcome: SubAgentResultOutcome } {
   const { id, name, type } = session.state;
   const body =
@@ -77,9 +79,17 @@ export function formatRunReport(
   const written =
     result.filesWritten.length > 0 ? `\nFiles written: ${result.filesWritten.join(", ")}` : "";
   return {
-    text: `${header} id: ${id}, type: ${type}${written}\n\n${capped || "(no report text)"}`,
+    text: `${header} id: ${id}, type: ${type}${servedOnText(pick)}${written}\n\n${capped || "(no report text)"}`,
     outcome
   };
+}
+
+/**
+ * Where a run served when it was not the chat's model: the main agent reports
+ * it to the user and must not guess the provider from the model id alone.
+ */
+export function servedOnText(pick: SubAgentModelPick | undefined): string {
+  return pick ? `, model: ${pick.model} (${pick.providerLabel ?? pick.provider})` : "";
 }
 
 export function unknownAgentMessage(idOrName: string): string {

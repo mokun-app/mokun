@@ -37,7 +37,7 @@ describe("resolveSubAgentModelPick", () => {
     it("allows a hosted model of the same provider unasked", () => {
       expect(
         resolveSubAgentModelPick({ ...base, main: hostedMain, requested: "nimbus-mini" })
-      ).toEqual({ pick: { provider: "cloudco", model: "nimbus-mini" } });
+      ).toEqual({ pick: { provider: "cloudco", providerLabel: "cloudco", model: "nimbus-mini" } });
     });
 
     it("refuses another provider unless the user named it", () => {
@@ -55,7 +55,7 @@ describe("resolveSubAgentModelPick", () => {
           requested: "vega-pro",
           userTexts: ["Please let VEGA-PRO review this."]
         })
-      ).toEqual({ pick: { provider: "otherco", model: "vega-pro" } });
+      ).toEqual({ pick: { provider: "otherco", providerLabel: "otherco", model: "vega-pro" } });
     });
 
     it("refuses a local model that is not known to be loaded, unless named", () => {
@@ -71,7 +71,7 @@ describe("resolveSubAgentModelPick", () => {
           requested: "acme/boson-30b",
           userTexts: ["use boson-30b for the grunt work"]
         })
-      ).toEqual({ pick: { provider: "lab", model: "acme/boson-30b" } });
+      ).toEqual({ pick: { provider: "lab", providerLabel: "lab", model: "acme/boson-30b" } });
     });
   });
 
@@ -88,7 +88,7 @@ describe("resolveSubAgentModelPick", () => {
           userTexts: [],
           requested: "acme/gluon-3b"
         })
-      ).toEqual({ pick: { provider: "lab", model: "acme/gluon-3b" } });
+      ).toEqual({ pick: { provider: "lab", providerLabel: "lab", model: "acme/gluon-3b" } });
     });
 
     it("refuses an unloaded sibling (it would swap the chat's model out) and any hosted provider", () => {
@@ -154,7 +154,7 @@ describe("resolveSubAgentModelPick", () => {
         userTexts: [],
         requested: "shared-1"
       })
-    ).toEqual({ pick: { provider: "cloudco", model: "shared-1" } });
+    ).toEqual({ pick: { provider: "cloudco", providerLabel: "cloudco", model: "shared-1" } });
   });
 
   it("lists the catalog when the id is unknown", () => {
@@ -170,14 +170,21 @@ describe("resolveSubAgentModelPick", () => {
           main: hostedMain,
           definitionModel: { provider: "otherco", id: "vega-pro" }
         })
-      ).toEqual({ pick: { provider: "otherco", model: "vega-pro" } });
+      ).toEqual({ pick: { provider: "otherco", providerLabel: "otherco", model: "vega-pro" } });
       expect(
         resolveSubAgentModelPick({
           ...base,
           main: hostedMain,
           definitionModel: { provider: "lab", id: "acme/quark-8b" }
         })
-      ).toEqual({ pick: { provider: "lab", model: "acme/quark-8b", contextTokens: 32_768 } });
+      ).toEqual({
+        pick: {
+          provider: "lab",
+          providerLabel: "lab",
+          model: "acme/quark-8b",
+          contextTokens: 32_768
+        }
+      });
     });
 
     it("errors when its provider is not in the catalog", () => {
@@ -198,7 +205,7 @@ describe("resolveSubAgentModelPick", () => {
           definitionModel: { provider: "otherco", id: "vega-pro" },
           requested: "nimbus-mini"
         })
-      ).toEqual({ pick: { provider: "cloudco", model: "nimbus-mini" } });
+      ).toEqual({ pick: { provider: "cloudco", providerLabel: "cloudco", model: "nimbus-mini" } });
     });
   });
 });

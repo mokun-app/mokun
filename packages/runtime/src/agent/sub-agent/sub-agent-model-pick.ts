@@ -14,6 +14,8 @@ import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 export type SubAgentModelChoice = Omit<ModelChoice, "paused">;
 
 export interface SubAgentModelPick extends MainModelPick {
+  /** The provider's display name, so a report can say where the run served. */
+  providerLabel?: string;
   /** The window the catalog knows for it (absent: the parent's budget applies). */
   contextTokens?: number;
 }
@@ -85,6 +87,7 @@ function definitionPick(
   return {
     pick: {
       provider: definitionModel.provider,
+      providerLabel: listed[0]!.providerLabel,
       model: definitionModel.id,
       ...(exact?.contextTokens !== undefined ? { contextTokens: exact.contextTokens } : {})
     }
@@ -116,6 +119,7 @@ export function resolveSubAgentModelPick(input: {
   return {
     pick: {
       provider: choice.provider,
+      providerLabel: choice.providerLabel,
       model: choice.model,
       ...(choice.contextTokens !== undefined ? { contextTokens: choice.contextTokens } : {})
     }

@@ -34,6 +34,7 @@ import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import {
   formatRoster,
   plain,
+  servedOnText,
   unknownAgentMessage,
   type SubAgentBackgroundReport,
   type SubAgentCallContext,
@@ -41,6 +42,7 @@ import {
 } from "./sub-agent-run-report.js";
 import {
   resolveSubAgentModelPick,
+  type SubAgentModelPick,
   type SubAgentModelServing
 } from "../sub-agent/sub-agent-model-pick.js";
 import { RunSlots } from "./sub-agent-run-slots.js";
@@ -167,7 +169,7 @@ export class SubAgentHandler {
   private resolveServing(
     args: SpawnSubAgentArgs,
     context: SubAgentCallContext
-  ): { pick?: { provider: string; model: string } } | { error: string } {
+  ): { pick?: SubAgentModelPick } | { error: string } {
     const serving = this.modelServing;
     if (!serving) return {};
     const main = serving.mainPick();
@@ -180,7 +182,7 @@ export class SubAgentHandler {
     });
     if ("error" in resolved) return resolved;
     const { provider, model } = resolved.pick;
-    return provider === main.provider && model === main.model ? {} : { pick: { provider, model } };
+    return provider === main.provider && model === main.model ? {} : { pick: resolved.pick };
   }
 
   /** The gateway a run of this entry serves on: its own pick's, else the role's. */
@@ -410,7 +412,7 @@ export class SubAgentHandler {
     }
     return Promise.resolve(
       plain(
-        `[sub-agent ${state.name} started in background] id: ${state.id}, type: ${state.type}. ` +
+        `[sub-agent ${state.name} started in background] id: ${state.id}, type: ${state.type}${servedOnText(entry.pick)}. ` +
           `Keep working; its report arrives as a notice when it finishes. ` +
           `Use subagent_task with action="message" to steer it or action="wait" when you need its result.`
       )

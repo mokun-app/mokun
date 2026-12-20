@@ -248,6 +248,9 @@ export interface SubAgentTraceRow {
   name: string;
   agentType: SubAgentType;
   phase: "started" | "turn" | "finished";
+  /** The model and provider a run serves on when it is not the chat's own (set on "started"). */
+  model?: string;
+  provider?: string;
   resumed?: boolean;
   background?: boolean;
   turn?: number;
