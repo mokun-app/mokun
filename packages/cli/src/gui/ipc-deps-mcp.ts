@@ -251,7 +251,7 @@ async function reconnectMcpServer(
   if (pending.some((entry) => entry.server.name === name && !entry.reservedName)) {
     return {
       success: false,
-      error: `"${name}" is waiting for your approval (Settings › Connectors).`
+      error: `"${name}" is waiting for your approval (Connectors page).`
     };
   }
   const result = await stack.bridge.reconnectServer(name);

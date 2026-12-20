@@ -30,7 +30,7 @@ export const DISPLAY_EXAMPLES: ToolDisplayExamples = {
     failure: JSON.stringify({
       success: false,
       error:
-        'MCP server "pantry" is not available to enable: it is switched off or not set up in Settings › Connectors. Only the user can turn it on there: ask them to, or continue without it.',
+        'MCP server "pantry" is not available to enable: it is switched off or not set up on the Connectors page in the sidebar. Only the user can turn it on there: ask them to, or continue without it.',
       availableServers: ["garden"]
     })
   },

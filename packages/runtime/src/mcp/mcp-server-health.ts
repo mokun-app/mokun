@@ -112,7 +112,7 @@ export class McpServerHealth {
     const snap = this.ensure(serverId);
     snap.state = "open";
     snap.openedAt = null;
-    snap.lastError = "waiting for the user to approve this project server (Settings › Connectors)";
+    snap.lastError = "waiting for the user to approve this project server (Connectors page)";
     this.awaitingTrust.add(serverId);
   }
 

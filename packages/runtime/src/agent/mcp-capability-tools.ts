@@ -115,7 +115,7 @@ export function searchMcpToolsForTask(
       ? {
           unavailableServers: failed,
           unavailableHint:
-            "These configured servers failed to connect, so they have no tools. Tell the user the error and to check Settings › Connectors."
+            "These configured servers failed to connect, so they have no tools. Tell the user the error and to check the Connectors page in the sidebar."
         }
       : {}),
     ...(matches.length === 0

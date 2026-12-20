@@ -21,7 +21,7 @@ export const MCP_TASK_TOOLS: ProviderToolDefinition[] = [
         "Do not run `smithery mcp add` or `npx @smithery/cli` — connect the server in Mokun's Connectors catalog, then call this. " +
         "Calls after loading are `mcp_<server>_<tool>` (not `mcp__server__tool`). " +
         "Large servers are not loaded: reach them with `search_mcp_tools` then `call_mcp_tool`. " +
-        "Pinned or already-loaded servers do not need this. A server switched off in Settings › Connectors: ask the user to enable it.",
+        "Pinned or already-loaded servers do not need this. A server switched off on the Connectors page in the sidebar: ask the user to enable it.",
       parameters: {
         type: "object",
         properties: {

@@ -200,7 +200,7 @@ describe("search_mcp_tools / call_mcp_tool host", () => {
       expect(result.unavailableServers).toEqual([
         { server: "weather-demo", status: "unavailable", error: "spawn weather-demo-bin ENOENT" }
       ]);
-      expect(String(result.unavailableHint)).toContain("Settings › Connectors");
+      expect(String(result.unavailableHint)).toContain("Connectors page in the sidebar");
     });
 
     it("leaves the result unchanged when nothing failed", async () => {

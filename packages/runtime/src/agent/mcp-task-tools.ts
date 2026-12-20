@@ -94,14 +94,14 @@ export async function enableMcpServerForTask(
     return JSON.stringify({
       success: false,
       error:
-        `MCP server "${normalized}" is not available to enable: it is switched off or not set up in Settings › Connectors. ` +
+        `MCP server "${normalized}" is not available to enable: it is switched off or not set up on the Connectors page in the sidebar. ` +
         "Only the user can turn it on there: ask them to, or continue without it.",
       availableServers: [...pool].sort(),
       connectedServers: connected,
       ...(unavailable.length > 0
         ? {
             unavailableServers: unavailable,
-            hint: "A configured server is listed in unavailableServers when it is down or still waiting for the user's approval (Settings › Connectors). Name it to the user instead of guessing other servers."
+            hint: "A configured server is listed in unavailableServers when it is down or still waiting for the user's approval (Connectors page). Name it to the user instead of guessing other servers."
           }
         : {})
     });
