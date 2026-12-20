@@ -66,7 +66,10 @@ export function projectDisabled(
 ): { mcpServers: string[]; skills: string[] } {
   const project = switchOverrideRoot(ctx, root);
   const stored = project ? loadStoredProjectScopedSettings(project, ctx.configDir) : {};
-  return { mcpServers: stored.disabledMcpServers ?? [], skills: stored.disabledSkills ?? [] };
+  return {
+    mcpServers: stored.projectDisabledMcpServers ?? [],
+    skills: stored.projectDisabledSkills ?? []
+  };
 }
 
 /**
@@ -77,7 +80,7 @@ export function projectDisabled(
 export function setProjectDisabled(
   ctx: ProjectSettingsHost,
   root: string | undefined,
-  key: "disabledMcpServers" | "disabledSkills",
+  key: "projectDisabledMcpServers" | "projectDisabledSkills",
   name: string,
   off: boolean
 ): void {

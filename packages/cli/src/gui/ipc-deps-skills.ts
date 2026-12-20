@@ -59,7 +59,7 @@ function setSkillEnabled(
   if (!params.enabled && !service.listMeta().some((skill) => skill.id === params.id)) {
     throw new Error("Skill not found");
   }
-  setProjectDisabled(ctx, root, "disabledSkills", params.id, !params.enabled);
+  setProjectDisabled(ctx, root, "projectDisabledSkills", params.id, !params.enabled);
   ctx.applySkillFilter(root);
   ctx.bumpSkillsVersion();
 }

@@ -64,7 +64,7 @@ export interface IpcExtensionMethods {
   // was asked, `projectEnabled` (false iff the addressed project switched it off). `enabled` stays the server's own flag.
   // A project server another tool's repo file declares (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`) carries
   // `readOnly: true` and `sourcePath` (project-relative file): edit and remove are refused, a project switch-off goes
-  // into `disabledMcpServers`.
+  // into `projectDisabledMcpServers`.
   listMcpServers: {
     params: { workspaceRoot?: string; scope?: IpcSwitchScope } | undefined;
     result: { servers: unknown[]; switches?: IpcSwitchesWire };
@@ -89,7 +89,7 @@ export interface IpcExtensionMethods {
   /**
    * `scope: "global"` flips the app's server (global config) only. `scope: "project"` flips the `enabled` of a
    * server the project's own config holds; any other server (app-wide, bundled) is added to / removed from the
-   * project's `disabledMcpServers` and stays as it is for every other project. Without `scope`, a call that
+   * project's `projectDisabledMcpServers` and stays as it is for every other project. Without `scope`, a call that
    * names a `workspaceRoot` acts as `"project"`; a call without either keeps the legacy reach (the project's
    * own server, else the app's).
    */

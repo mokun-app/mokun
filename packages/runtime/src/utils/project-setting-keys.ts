@@ -13,8 +13,8 @@ import type { AppSettings } from "../agent/theme.js";
  * project offers.
  */
 export const PROJECT_ONLY_SETTING_KEYS = [
-  "disabledMcpServers",
-  "disabledSkills"
+  "projectDisabledMcpServers",
+  "projectDisabledSkills"
 ] as const satisfies ReadonlyArray<keyof AppSettings>;
 
 /**

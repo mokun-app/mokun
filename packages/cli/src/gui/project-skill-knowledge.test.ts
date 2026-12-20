@@ -111,12 +111,12 @@ describe("skills per chat project", () => {
     expect((await deps.listSkills(projectA, "global"))[0]).not.toHaveProperty("projectEnabled");
     const stored = path.join(projectA, ".mokun", "settings.json");
     expect(JSON.parse(fs.readFileSync(stored, "utf8"))).toMatchObject({
-      disabledSkills: ["shared-notes"]
+      projectDisabledSkills: ["shared-notes"]
     });
 
     await deps.setSkillEnabled({ id: "shared-notes", enabled: true, workspaceRoot: projectA });
     expect(offered(chatA)).toEqual(["only-in-alpha", "shared-notes"]);
-    expect(JSON.parse(fs.readFileSync(stored, "utf8"))).not.toHaveProperty("disabledSkills");
+    expect(JSON.parse(fs.readFileSync(stored, "utf8"))).not.toHaveProperty("projectDisabledSkills");
   });
 
   it("refuses to switch off a skill the project does not have", async () => {

@@ -266,7 +266,7 @@ export class SkillService {
   }
 
   private isDisabled(id: string): boolean {
-    return this.settings.disabledSkills?.includes(id) === true;
+    return this.settings.projectDisabledSkills?.includes(id) === true;
   }
 
   private isMetaVisible(meta: DiscoveredSkillMeta): boolean {
@@ -304,7 +304,7 @@ export class SkillService {
 
   /** Switch these skills off for this project (the ids it lists); the rest of the catalog is untouched. */
   setDisabledSkills(ids: readonly string[]): this {
-    this.settings.disabledSkills = [...ids];
+    this.settings.projectDisabledSkills = [...ids];
     return this;
   }
 

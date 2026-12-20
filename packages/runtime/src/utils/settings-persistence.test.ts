@@ -133,23 +133,23 @@ describe("settings persistence", () => {
     const workspaceRoot = await makeTempDir("mokun-settings-disabled-");
     saveProjectScopedSettingsOrThrow(
       workspaceRoot,
-      { disabledMcpServers: ["notes"], disabledSkills: ["checklist"] },
+      { projectDisabledMcpServers: ["notes"], projectDisabledSkills: ["checklist"] },
       configDir
     );
     expect(loadStoredProjectScopedSettings(workspaceRoot, configDir)).toEqual({
-      disabledMcpServers: ["notes"],
-      disabledSkills: ["checklist"]
+      projectDisabledMcpServers: ["notes"],
+      projectDisabledSkills: ["checklist"]
     });
 
     saveProjectSettings(
       workspaceRoot,
-      { ...defaultSettings, disabledMcpServers: ["stale"], maxContextTokens: 123_000 },
+      { ...defaultSettings, projectDisabledMcpServers: ["stale"], maxContextTokens: 123_000 },
       configDir
     );
 
     expect(loadStoredProjectScopedSettings(workspaceRoot, configDir)).toEqual({
-      disabledMcpServers: ["notes"],
-      disabledSkills: ["checklist"]
+      projectDisabledMcpServers: ["notes"],
+      projectDisabledSkills: ["checklist"]
     });
     expect(loadProjectSettings(workspaceRoot, configDir).maxContextTokens).toBe(123_000);
   });

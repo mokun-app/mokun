@@ -18,7 +18,6 @@ import {
   trustMcpProjectServer
 } from "./mcp-runtime.js";
 import { projectDisabled, setProjectDisabled } from "./app-switches.js";
-import { sealServerJsonForWrite } from "./mcp-secret-sealing.js";
 import { addGlobalMcpServer } from "./wire-agent-controller-mcp.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
@@ -159,9 +158,7 @@ async function addMcpServer(
     return;
   }
   const { root } = await acquireMcpTarget(ctx, workspaceRoot);
-  const written = ctx.mcpServerManager
-    .forWorkspace(root)
-    .addProjectServer(await sealServerJsonForWrite(json));
+  const written = ctx.mcpServerManager.forWorkspace(root).addProjectServer(json);
   trustTypedMcpServers(ctx, root, written);
   if (waitForAttach) await ctx.mcpStacks.reload(root);
   else reloadMcpInBackground(ctx, root);
@@ -175,16 +172,7 @@ async function updateMcpServer(
   workspaceRoot?: string
 ): Promise<void> {
   const { root } = await acquireMcpTarget(ctx, workspaceRoot);
-  const manager = ctx.mcpServerManager.forWorkspace(root);
-  const inProject = manager.storedServers("project").some((server) => server.name === name);
-  const existing = manager
-    .storedServers(scope ?? (inProject ? "project" : "global"))
-    .find((server) => server.name === name);
-  const updated = manager.updateServer(
-    name,
-    await sealServerJsonForWrite(json, { existing }),
-    scope
-  );
+  const updated = ctx.mcpServerManager.forWorkspace(root).updateServer(name, json, scope);
   if (updated.scope === "project") trustTypedMcpServers(ctx, root, [updated.server]);
   await reloadAffected(ctx, root, updated.scope);
 }

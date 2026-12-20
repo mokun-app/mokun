@@ -76,7 +76,7 @@ export function discoveredSkillsFor(
 
 /**
  * Apply a project's master switch (`skillsEnabled`) and its own disable list
- * (`disabledSkills`) to its skills: every discovered skill not on the list is
+ * (`projectDisabledSkills`) to its skills: every discovered skill not on the list is
  * available while the switch is on. No root: every project the
  * catalog knows (a process-wide value moved).
  */
