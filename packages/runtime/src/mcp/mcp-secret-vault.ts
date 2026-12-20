@@ -69,14 +69,27 @@ function stringValues(raw: unknown): Values {
   return out;
 }
 
-/** What the file holds: its values, or `locked` when sealed secrets cannot be opened. */
-type Disk = { values: Values; locked: boolean };
+/**
+ * What the file holds. `unopenable`: sealed under a key this machine does not
+ * have. `storeUnavailable`: the store did not answer now (a locked keyring
+ * whose prompt was dismissed or timed out); the file may be fine.
+ */
+type Disk = { values: Values; state: "ok" | "unopenable" | "storeUnavailable" };
 
 export function createMcpSecretVault(options: McpSecretVaultOptions): McpSecretVault {
   const file = path.join(options.configDir, MCP_SECRETS_FILE);
   const currentStore = (): OsSecretStore | null =>
     typeof options.store === "function" ? options.store() : options.store;
   const memory: Values = {};
+  let warnedUnavailable = false;
+  const warnStoreUnavailable = (error: unknown): void => {
+    noteSuppressedError("mcp-secret-vault.store", error, "best-effort");
+    if (warnedUnavailable) return;
+    warnedUnavailable = true;
+    console.warn(
+      `[mcp-secrets] could not reach the secure store (${unknownErrorMessage(error)}); values stay in memory for this session`
+    );
+  };
   let queue: Promise<unknown> = Promise.resolve();
   const inTurn = <T>(run: () => Promise<T>): Promise<T> => {
     const result = queue.then(run);
@@ -91,24 +104,28 @@ export function createMcpSecretVault(options: McpSecretVaultOptions): McpSecretV
     try {
       parsed = JSON.parse(await readFile(file, "utf8"));
     } catch (error) {
-      if (unknownErrorCode(error) === "ENOENT") return { values: {}, locked: false };
+      if (unknownErrorCode(error) === "ENOENT") return { values: {}, state: "ok" };
       console.warn(`[mcp-secrets] unreadable ${MCP_SECRETS_FILE}: ${unknownErrorMessage(error)}`);
-      return { values: {}, locked: true };
+      return { values: {}, state: "unopenable" };
     }
-    if (isRecord(parsed) && isSealedBlob(parsed.sealed)) {
-      try {
-        const key = store ? await readSealKey(store, MCP_SECRETS_KEY_ACCOUNT) : null;
-        if (!key) throw new Error("data key missing from the secure store");
-        return { values: stringValues(unsealJson(parsed.sealed, key)), locked: false };
-      } catch (error) {
-        console.warn(
-          `[mcp-secrets] cannot open ${MCP_SECRETS_FILE}: ${unknownErrorMessage(error)}`
-        );
-        return { values: {}, locked: true };
-      }
+    if (!isRecord(parsed) || !isSealedBlob(parsed.sealed)) {
+      console.warn(`[mcp-secrets] ${MCP_SECRETS_FILE} is not a sealed document`);
+      return { values: {}, state: "unopenable" };
     }
-    console.warn(`[mcp-secrets] ${MCP_SECRETS_FILE} is not a sealed document`);
-    return { values: {}, locked: true };
+    let key: Buffer | null;
+    try {
+      key = store ? await readSealKey(store, MCP_SECRETS_KEY_ACCOUNT) : null;
+    } catch (error) {
+      warnStoreUnavailable(error);
+      return { values: {}, state: "storeUnavailable" };
+    }
+    try {
+      if (!key) throw new Error("data key missing from the secure store");
+      return { values: stringValues(unsealJson(parsed.sealed, key)), state: "ok" };
+    } catch (error) {
+      console.warn(`[mcp-secrets] cannot open ${MCP_SECRETS_FILE}: ${unknownErrorMessage(error)}`);
+      return { values: {}, state: "unopenable" };
+    }
   }
 
   async function sealedDocument(values: Values, current: OsSecretStore): Promise<string> {
@@ -137,7 +154,8 @@ export function createMcpSecretVault(options: McpSecretVaultOptions): McpSecretV
     const store = currentStore();
     if (!store) return change(memory);
     const disk = await readDisk(store);
-    if (disk.locked) {
+    if (disk.state === "storeUnavailable") return change(memory);
+    if (disk.state === "unopenable") {
       throw new Error(
         `${MCP_SECRETS_FILE} holds secrets this machine cannot open; remove the file to start over`
       );
@@ -145,7 +163,13 @@ export function createMcpSecretVault(options: McpSecretVaultOptions): McpSecretV
     // Values held in memory before the store became available move into it.
     Object.assign(disk.values, memory);
     change(disk.values);
-    await writeDisk(disk.values, store);
+    try {
+      await writeDisk(disk.values, store);
+    } catch (error) {
+      warnStoreUnavailable(error);
+      change(memory);
+      return;
+    }
     for (const id of Object.keys(memory)) delete memory[id];
   }
 

@@ -22,7 +22,8 @@ export interface SecretCommandResult {
 export type SecretCommandRunner = (
   command: string,
   args: string[],
-  stdin?: string
+  stdin?: string,
+  timeoutMs?: number
 ) => Promise<SecretCommandResult>;
 
 /** Keychain service / Secret Service attribute shared by every runtime secret. */
@@ -76,5 +77,5 @@ export function runSecretCommand(
   });
 }
 
-export const defaultRunner: SecretCommandRunner = (command, args, stdin) =>
-  runSecretCommand(command, args, stdin);
+export const defaultRunner: SecretCommandRunner = (command, args, stdin, timeoutMs) =>
+  runSecretCommand(command, args, stdin, timeoutMs);

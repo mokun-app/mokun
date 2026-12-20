@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import { createMemorySecretStore } from "../utils/os-secret-store.js";
+import { createMemorySecretStore, type OsSecretStore } from "../utils/os-secret-store.js";
 import { createMcpSecretVault, MCP_SECRETS_FILE } from "./mcp-secret-vault.js";
 
 describe("mcp-secret-vault", () => {
@@ -37,6 +37,41 @@ describe("mcp-secret-vault", () => {
     await vault.putMany({ a: "1" });
     await vault.delete(["a"]);
     await expect(stat(path.join(configDir, MCP_SECRETS_FILE))).rejects.toThrow();
+  });
+
+  it("keeps a write in memory while the store does not answer", async () => {
+    const configDir = await makeTempDir("mokun-mcp-secrets-");
+    const working = createMemorySecretStore();
+    await createMcpSecretVault({ configDir, store: working }).putMany({ a: "1" });
+    const sealedBefore = await readFile(path.join(configDir, MCP_SECRETS_FILE), "utf8");
+    const locked: OsSecretStore = {
+      ...working,
+      get: () => Promise.reject(new Error("secret-tool timed out after 120000ms"))
+    };
+    const vault = createMcpSecretVault({ configDir, store: locked });
+
+    await vault.putMany({ b: "2" });
+    expect(await vault.get(["a", "b"])).toEqual({ b: "2" });
+    expect(await readFile(path.join(configDir, MCP_SECRETS_FILE), "utf8")).toBe(sealedBefore);
+  });
+
+  it("keeps a write in memory when sealing it fails", async () => {
+    const configDir = await makeTempDir("mokun-mcp-secrets-");
+    const refusing: OsSecretStore = {
+      ...createMemorySecretStore(),
+      add: () => Promise.reject(new Error("Secret Service write failed (1): dismissed"))
+    };
+    const vault = createMcpSecretVault({ configDir, store: refusing });
+    await vault.putMany({ a: "1" });
+    expect(await vault.get(["a"])).toEqual({ a: "1" });
+    await expect(stat(path.join(configDir, MCP_SECRETS_FILE))).rejects.toThrow();
+  });
+
+  it("still refuses to overwrite a file whose key is gone", async () => {
+    const configDir = await makeTempDir("mokun-mcp-secrets-");
+    await createMcpSecretVault({ configDir, store: createMemorySecretStore() }).putMany({ a: "1" });
+    const vault = createMcpSecretVault({ configDir, store: createMemorySecretStore() });
+    await expect(vault.putMany({ b: "2" })).rejects.toThrow("cannot open");
   });
 
   it("keeps values in memory only without a store", async () => {

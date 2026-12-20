@@ -7,6 +7,13 @@ import {
   type SecretCommandRunner
 } from "./os-secret-core.js";
 
+/**
+ * A locked collection (common after an automatic login) makes `secret-tool`
+ * wait for the desktop's unlock prompt; a person typing the keyring password
+ * needs far longer than a command that answers on its own.
+ */
+const UNLOCK_PROMPT_TIMEOUT_MS = 120_000; // @provenance design time for a person to answer the OS unlock prompt
+
 /** Linux Secret Service through `secret-tool`; the value is read from stdin. */
 export function createSecretServiceStore(
   secretTool: string,
@@ -22,7 +29,12 @@ export function createSecretServiceStore(
     kind: "secret-service",
     async get(account) {
       assertAccount(account);
-      const result = await run(secretTool, ["lookup", ...attrs(account)]);
+      const result = await run(
+        secretTool,
+        ["lookup", ...attrs(account)],
+        undefined,
+        UNLOCK_PROMPT_TIMEOUT_MS
+      );
       // `lookup` exits 1 with empty output when nothing matches.
       if (result.code !== 0) {
         if (!result.stdout && !result.stderr.trim()) return undefined;
@@ -37,7 +49,8 @@ export function createSecretServiceStore(
       const result = await run(
         secretTool,
         ["store", `--label=${MOKUN_SECRET_SERVICE} ${account}`, ...attrs(account)],
-        value
+        value,
+        UNLOCK_PROMPT_TIMEOUT_MS
       );
       if (result.code !== 0) {
         throw new Error(`Secret Service write failed (${result.code}): ${result.stderr.trim()}`);

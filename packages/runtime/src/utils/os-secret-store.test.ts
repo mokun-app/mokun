@@ -71,6 +71,19 @@ describe("Secret Service store (secret-tool)", () => {
     const { run } = recordingRunner(() => ({ code: 1 }));
     expect(await createSecretServiceStore("secret-tool", run).get("acct")).toBeUndefined();
   });
+
+  it("gives lookup and store time for the keyring's unlock prompt", async () => {
+    const timeouts: Array<number | undefined> = [];
+    const run: SecretCommandRunner = async (_command, args, _stdin, timeoutMs) => {
+      timeouts.push(timeoutMs);
+      return { code: 0, stdout: args[0] === "lookup" ? "cafe\n" : "", stderr: "" };
+    };
+    const store = createSecretServiceStore("secret-tool", run);
+    await store.set("acct", "cafe");
+    await store.get("acct");
+    expect(timeouts).toHaveLength(2);
+    for (const timeout of timeouts) expect(timeout).toBeGreaterThanOrEqual(60_000);
+  });
 });
 
 describe("resolveOsSecretStore", () => {
