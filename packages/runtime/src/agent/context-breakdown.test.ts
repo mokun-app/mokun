@@ -8,6 +8,7 @@ import { buildSystemPrompt } from "./prompts/system-prompts.js";
 import { wrapSkillBody } from "../skills/skill-history.js";
 import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history-manager-types.js";
 import { estimatePromptTokens } from "./orchestrator/provider-payload-policy.js";
+import { prepareControlInjection } from "./orchestrator/control-injection.js";
 
 function tool(name: string, description: string): ProviderToolDefinition {
   return {
@@ -34,6 +35,7 @@ function conversation(): ProviderMessage[] {
     { role: "system", content: epochNotice },
     { role: "system", content: wrapSkillBody("seed-sorter", "Sort seeds by sowing month.") },
     { role: "system", content: "[context-budget] Context is filling up." },
+    { role: "user", content: prepareControlInjection("[WORKSPACE WRITE LEDGER] saved plots.json") },
     {
       role: "user",
       content: [
@@ -127,6 +129,7 @@ describe("buildContextBreakdown", () => {
     expect(item("conversation", "reasoning")!.tokens).toBeGreaterThan(0);
     expect(item("conversation", "toolCalls")?.count).toBe(2);
     expect(item("conversation", "assistant")!.tokens).toBeGreaterThan(0);
+    // The write ledger is served in the user role but is the harness's notice, not the user's.
     expect(item("conversation", "user")?.count).toBe(1);
   });
 

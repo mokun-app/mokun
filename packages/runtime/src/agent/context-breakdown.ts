@@ -23,6 +23,7 @@ import {
   splitContentForEstimation
 } from "./orchestrator/provider-payload-policy.js";
 import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history-manager-types.js";
+import { isControlInjectionWrapped } from "./orchestrator/control-injection.js";
 
 /** Where a harness notice in history came from, when its writer said so. */
 export type HistoryNoticeOrigin = "memory" | "session_context";
@@ -163,6 +164,18 @@ function tallyToolResult(tally: Tally, message: ProviderMessage, toolName: strin
   tallyWithImages(tally, message, "toolResults", `tool:${toolName}`, 1);
 }
 
+/**
+ * A harness notice served in the user role (`renderDerivedContextNotices`): its whole
+ * body is the wrapped notice as stored, so it is the harness speaking, not the user.
+ */
+function isRenderedNotice(message: ProviderMessage): boolean {
+  return (
+    message.role === "user" &&
+    typeof message.content === "string" &&
+    isControlInjectionWrapped(message.content)
+  );
+}
+
 function tallyHistory(
   tally: Tally,
   messages: readonly ProviderMessage[],
@@ -171,7 +184,9 @@ function tallyHistory(
   const callNames = new Map<string, string>();
   messages.forEach((message, index) => {
     if (index === 0 && message.role === "system") return tallySystemPrompt(tally, message);
-    if (message.role === "system") return tallyHistorySystem(tally, message, noticeOrigin);
+    if (message.role === "system" || isRenderedNotice(message)) {
+      return tallyHistorySystem(tally, message, noticeOrigin);
+    }
     if (message.role === "user") return tallyWithImages(tally, message, "conversation", "user", 1);
     if (message.role === "assistant") {
       for (const call of message.tool_calls ?? []) callNames.set(call.id, call.function.name);
