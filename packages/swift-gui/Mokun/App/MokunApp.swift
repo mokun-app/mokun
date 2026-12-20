@@ -243,6 +243,9 @@ struct MokunApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
         .defaultSize(width: 1200, height: 800)
+        // Opened files and links go to `MokunAppDelegate.application(_:open:)`, which brings the
+        // window that exists to the front; SwiftUI would otherwise open a new window for each.
+        .handlesExternalEvents(matching: [])
         .commands {
             MokunMenuCommands(appState: appState, apiService: apiService, canvasStore: canvasStore, designViewers: designViewers, updates: appUpdates)
         }

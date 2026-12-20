@@ -28,6 +28,9 @@ struct McpServerEditorPanel: View {
     var onTestConnection: (() -> Void)?
     var isTestingConnection = false
     var probeSummary: McpProbeSummary?
+    /// Add panel only: pick a `.mcpb` bundle instead of pasting text.
+    var onOpenBundle: (() -> Void)?
+    var placeholder = McpServerEditorPanel.jsonPlaceholder
     let onAdd: () -> Void
     let onDismiss: () -> Void
 
@@ -66,16 +69,7 @@ struct McpServerEditorPanel: View {
                     )
                     .overlay(alignment: .topLeading) {
                         if jsonText.isEmpty {
-                            Text("""
-                            {
-                              "mcpServers": {
-                                "my-server": {
-                                  "command": "node",
-                                  "args": ["/path/to/server.js"]
-                                }
-                              }
-                            }
-                            """)
+                            Text(verbatim: placeholder)
                             .font(MokunType.mono(MokunType.body))
                             .foregroundStyle(MokunTheme.inkMuted)
                             .padding(10)
@@ -134,6 +128,11 @@ struct McpServerEditorPanel: View {
 
             if showsJsonEditor {
                 HStack {
+                    if let onOpenBundle {
+                        Button(String(localized: "Open .mcpb…", comment: "MCP add panel: choose a bundle file"), action: onOpenBundle)
+                            .buttonStyle(MokunSecondaryButtonStyle(size: .medium))
+                            .help("Install an MCP bundle file (.mcpb or .dxt)")
+                    }
                     Spacer()
                     if let onTestConnection {
                         Button(isTestingConnection ? String(localized: "Testing…") : String(localized: "Test connection"), action: onTestConnection)
@@ -160,6 +159,26 @@ struct McpServerEditorPanel: View {
                 )
         )
     }
+}
+
+extension McpServerEditorPanel {
+    static let jsonPlaceholder = """
+    {
+      "mcpServers": {
+        "my-server": {
+          "command": "node",
+          "args": ["/path/to/server.js"]
+        }
+      }
+    }
+    """
+
+    /// What the add panel reads besides JSON (runtime `parsePastedMcpText`).
+    static let pastePlaceholder = """
+    https://mcp.example.com/mcp
+    claude mcp add my-server -- npx -y my-mcp-server
+    { "mcpServers": { … } }
+    """
 }
 
 /// Runtime-authored "Test connection" result: headline + plain lines.

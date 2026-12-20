@@ -1,6 +1,7 @@
 // MCPView.swift
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct MCPView: View {
     @Environment(MokunAPIService.self) private var apiService
@@ -61,6 +62,11 @@ struct MCPView: View {
         .onChange(of: apiService.currentState?.skillsVersion) { _, _ in
             vm.load(apiService: apiService, appState: appState, force: true)
         }
+        .onChange(of: appState.pendingMcpBundle, initial: true) { _, url in
+            guard let url else { return }
+            appState.pendingMcpBundle = nil
+            vm.openBundle(url, apiService: apiService)
+        }
         .onDisappear { vm.cancelPendingWork() }
     }
 
@@ -85,10 +91,45 @@ struct MCPView: View {
         }
     }
 
+    @ViewBuilder
     private var addServerPanel: some View {
+        Group {
+            if let bundle = vm.bundle {
+                McpBundleInstallPanel(
+                    model: bundle,
+                    saveGlobal: $vm.addGlobal,
+                    showsScopeToggle: !apiService.projectScopeIsApp,
+                    onInstall: { vm.installBundle(apiService: apiService, appState: appState) },
+                    onDismiss: { vm.dismissAddPanel() }
+                )
+            } else {
+                pasteServerPanel
+            }
+        }
+        .padding(.horizontal, ShellModalMetrics.contentInset)
+        .padding(.vertical, 10)
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first, url.isFileURL else { return false }
+            vm.openBundle(url, apiService: apiService)
+            return true
+        }
+    }
+
+    private func chooseBundle() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = ["mcpb", "dxt"].compactMap { UTType(filenameExtension: $0) }
+        panel.prompt = String(localized: "Open")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        vm.openBundle(url, apiService: apiService)
+    }
+
+    private var pasteServerPanel: some View {
             McpServerEditorPanel(
                 title: String(localized: "Add custom connector"),
-                subtitle: String(localized: "Paste a Claude Desktop, Cursor, VS Code, or native Mokun MCP JSON config."),
+                subtitle: String(localized: "Paste a server URL, an install command or link, or MCP JSON.", comment: "MCP add panel subtitle"),
                 primaryActionTitle: String(localized: "Add"),
                 jsonText: $vm.addJson,
                 error: $vm.addError,
@@ -98,11 +139,11 @@ struct MCPView: View {
                 onTestConnection: { vm.testConnection(apiService: apiService) },
                 isTestingConnection: vm.isProbing,
                 probeSummary: vm.probeSummary,
+                onOpenBundle: chooseBundle,
+                placeholder: McpServerEditorPanel.pastePlaceholder,
                 onAdd: { vm.addServer(apiService: apiService, appState: appState) },
                 onDismiss: { vm.dismissAddPanel() }
             )
-            .padding(.horizontal, ShellModalMetrics.contentInset)
-            .padding(.vertical, 10)
     }
 
     private func editServerPanel(_ editingServer: McpServerInfo) -> some View {

@@ -83,6 +83,8 @@ final class MokunAppState {
     var startingAgents: [String: AgentStarting] = [:]
     /// Agent links ("mokun://agent/run?…") waiting for the first-time confirmation, and the allowed ones.
     let agentLinks = AgentLinkCoordinator()
+    /// An `.mcpb` file the Finder opened in Mokun: the Connectors page takes it once.
+    var pendingMcpBundle: URL?
     /// Unsaved work on the page in front (the agent editor) that the sidebar and the tab switch must not lose.
     let navigationGuard = NavigationGuard()
     /// A right inspector (column or compact popover) is on screen; it reports itself (`RightInspectorView`).

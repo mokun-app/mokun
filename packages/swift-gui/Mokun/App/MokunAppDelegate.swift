@@ -19,8 +19,20 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     @MainActor
     func flushHeldLinks() {
         guard let appState else { return }
-        for url in heldLinks { appState.agentLinks.receive(url) }
+        for url in heldLinks { route(url, appState: appState) }
         heldLinks = []
+    }
+
+    /// A bundle file opens the Connectors page with its install card; anything else is an agent link.
+    @MainActor
+    private func route(_ url: URL, appState: MokunAppState) {
+        if url.isFileURL, McpBundleInstallModel.isBundleFile(url) {
+            appState.pendingMcpBundle = url
+            appState.presentAppPage(.connectors)
+            agents?.showMainWindow()
+        } else {
+            appState.agentLinks.receive(url)
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -62,13 +74,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         return !(runtimeManager?.agentsKeepAlive ?? false)
     }
 
-    /// `mokun://agent/run?…` from another app: handled here so no second window opens.
+    /// `mokun://agent/run?…` from another app, or an `.mcpb` file from the Finder: handled here so no
+    /// second window opens.
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let appState else {
             heldLinks.append(contentsOf: urls)
             return
         }
-        for url in urls { appState.agentLinks.receive(url) }
+        for url in urls { route(url, appState: appState) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

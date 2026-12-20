@@ -129,9 +129,26 @@ The **Connectors** page (a sidebar row under Automations) holds the connectors o
 - All configured servers with their connection status (connected / disconnected / disabled)
 - The number of tools each server provides, with per-tool switches (`disabledTools`)
 - Per-server enable/disable toggle
-- **Add custom connector** (paste JSON; global or project scope) with **Test connection**
+- **Add custom connector** (paste a server URL, an install command or link, or JSON; or open an `.mcpb` bundle; global or project scope) with **Test connection**
 - Edit server JSON, remove server
 - Pending project servers waiting for trust (**Review** → trust or **Block for project**)
+
+### What the add panel reads
+
+Pasted text goes through one reader, `packages/runtime/src/mcp/mcp-paste-text.ts`, which hands every form to the JSON normalizer (`mcp-config-normalize.ts`), so a field one form understands is never dropped by another:
+
+- **Server JSON** — Claude Desktop / Claude Code / Cursor `mcpServers`, VS Code `servers`, Cline, FastMCP, a bare server object, Mokun's own file.
+- **A server URL** — `https://mcp.example.com/mcp` becomes a Streamable HTTP server named after the host (a path ending in `/sse` is the legacy SSE transport).
+- **An install command** — `claude mcp add [-t http] [-e KEY=value] [-H "Name: value"] <name> <url | -- command args…>` (also `gemini`, `qwen`, `codex mcp add`, `claude mcp add-json <name> '<json>'`), `code --add-mcp '<json>'`, or a bare launch line such as `KEY=value npx -y some-mcp-server`. A leading `$ ` prompt is ignored; flags after the launched program stay its arguments.
+- **An install link** — `cursor://…/mcp/install?name=…&config=<base64>`, `vscode:mcp/install?<json>` and the `vscode.dev` / `insiders.vscode.dev` redirect badges.
+
+A name the paste does not give comes from the host or the launched package (`@scope/server-files` → `files`). Text that is none of these (a sentence, several commands) is refused with the list of accepted forms.
+
+### MCP bundles (`.mcpb`)
+
+An MCP Bundle (`.mcpb`, also `.dxt`) is a zip with a `manifest.json` and the server's code. **Open .mcpb…** in the add panel, a file dropped on it, or a bundle opened from the Finder (Mac) shows the bundle's name, version, author, declared tools and its `user_config` questions (text, secret, number, switch, folder or file, several folders); answers are checked against the manifest (required, `min` / `max`) and defaults resolve `${HOME}`, `${DESKTOP}`, `${DOCUMENTS}`.
+
+Install (`previewMcpBundle` / `installMcpBundle`, `packages/runtime/src/mcp/mcpb-install.ts`) is pinned to the previewed archive digest, extracts through the backup plane's validated zip reader (no links, size caps) and places the bundle in `<config dir>/mcp-bundles/<name>/`; installing the same name again replaces it. The manifest's `mcp_config` (with the platform override for this OS) is resolved once into an ordinary stdio entry: `${__dirname}`, `${user_config.KEY}` and the folder variables are substituted, a `multiple` answer used as a whole argument becomes one argument per value, a command written relative to the bundle runs the bundle's file (`.exe` implied on Windows for `binary`), `uv` bundles without `mcp_config` run `uv run --directory <bundle> <entry_point>`, and `cwd` is the bundle folder. From there it is a server like any other (same spawn, env filter, scope and trust); secret answers land in its `env` in `mcp.json`, like a pasted key. A server that runs plain `node` uses the user's Node when one is on the PATH, else the Node Mokun ships (`buildRichPath` in `mcp-child-env.ts`). A signed bundle's signature block is cut off before extraction and not verified. Removing an app-wide bundle server removes its folder; a bundle whose `compatibility.platforms` excludes this OS is shown but not installed.
 
 **Bundled servers** (shipped with Mokun) appear in the same list with a BUNDLED badge. They can be toggled on or off and have their tools switched like any other server, but cannot be edited or removed. Both ship turned off:
 

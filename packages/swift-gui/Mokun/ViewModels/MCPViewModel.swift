@@ -25,6 +25,8 @@ final class MCPViewModel {
     @ObservationIgnored private let probeSlot = LatestTaskSlot()
     /// Server whose reconnect is in flight (one at a time).
     var reconnectingName: String?
+    /// The `.mcpb` bundle the add panel is installing instead of pasted text.
+    var bundle: McpBundleInstallModel?
 
     /// Bumps when a mutation settled on the runtime, so the view can re-check what now awaits consent.
     private(set) var mutationRevision = 0
@@ -249,7 +251,7 @@ final class MCPViewModel {
     func addServer(apiService: MokunAPIService, appState: MokunAppState) {
         let trimmed = addJson.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            addError = String(localized: "Paste a valid MCP server JSON first.")
+            addError = String(localized: "Paste a server URL, an install command or MCP JSON first.", comment: "MCP add panel: Add or Test with an empty field")
             return
         }
         isAdding = true
@@ -281,14 +283,42 @@ final class MCPViewModel {
         showAddPanel = false
         addJson = ""
         addError = nil
+        bundle = nil
         clearProbe()
+    }
+
+    /// Show an `.mcpb` bundle in the add panel; a file of another kind says so.
+    func openBundle(_ url: URL, apiService: MokunAPIService) {
+        showAddPanel = true
+        guard McpBundleInstallModel.isBundleFile(url) else {
+            addError = String(localized: "Choose an .mcpb bundle.", comment: "MCP add panel: a dropped file is not a bundle")
+            return
+        }
+        addError = nil
+        clearProbe()
+        let model = McpBundleInstallModel(archiveURL: url)
+        bundle = model
+        Task { await model.load(apiService: apiService) }
+    }
+
+    func installBundle(apiService: MokunAPIService, appState: MokunAppState) {
+        guard let bundle else { return }
+        let saveGlobal = addGlobal
+        mutations.enqueue { [weak self] in
+            guard let self else { return }
+            guard await bundle.install(apiService: apiService, saveGlobal: saveGlobal) else { return }
+            dismissAddPanel()
+            apiService.invalidateMcpServersCache()
+            mutationRevision += 1
+            load(apiService: apiService, appState: appState, force: true)
+        }
     }
 
     /// Probe the pasted server (remote or stdio) without saving it.
     func testConnection(apiService: MokunAPIService) {
         let trimmed = addJson.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            addError = String(localized: "Paste a valid MCP server JSON first.")
+            addError = String(localized: "Paste a server URL, an install command or MCP JSON first.", comment: "MCP add panel: Add or Test with an empty field")
             return
         }
         isProbing = true
