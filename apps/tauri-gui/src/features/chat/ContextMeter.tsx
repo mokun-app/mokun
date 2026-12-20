@@ -9,6 +9,7 @@ import type { CSSProperties, JSX } from "react";
 import { paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
 import { formatLocale } from "../../domain/ui-locale.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { readContextBreakdown, type ContextBreakdown } from "../../domain/context-breakdown.js";
 
 export function contextMeterRatio(contextTokens: number, maxContextTokens: number): number {
   if (!(maxContextTokens > 0)) return 0;
@@ -35,6 +36,8 @@ export function contextMeterProps(scalars: {
   contextUsageLevel?: unknown;
   taskBudget?: unknown;
   usageLedger?: unknown;
+  contextBreakdown?: unknown;
+  cacheHitRatio?: unknown;
 }): {
   contextTokens: number | null;
   maxContextTokens: number | null;
@@ -42,6 +45,8 @@ export function contextMeterProps(scalars: {
   contextUsageLevel: ContextUsageLevel;
   taskBudget: unknown;
   usageLedger: unknown;
+  contextBreakdown: ContextBreakdown | null;
+  cacheHitRatio: number | null;
 } {
   const count = (value: unknown): number | null => (typeof value === "number" ? value : null);
   return {
@@ -50,7 +55,9 @@ export function contextMeterProps(scalars: {
     contextWindowAssumed: isContextWindowAssumed(scalars.contextWindowSource),
     contextUsageLevel: readContextUsageLevel(scalars.contextUsageLevel),
     taskBudget: scalars.taskBudget,
-    usageLedger: scalars.usageLedger
+    usageLedger: scalars.usageLedger,
+    contextBreakdown: readContextBreakdown(scalars.contextBreakdown),
+    cacheHitRatio: typeof scalars.cacheHitRatio === "number" ? scalars.cacheHitRatio : null
   };
 }
 

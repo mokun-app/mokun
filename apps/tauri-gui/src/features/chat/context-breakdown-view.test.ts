@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { readContextBreakdown } from "../../domain/context-breakdown.js";
+import { buildContextBreakdownView, PART_TINTS } from "./context-breakdown-view.js";
+
+const k = (n: number): string => `${n / 1000}K`;
+const breakdown = readContextBreakdown({
+  totalTokens: 40_000,
+  compactAtTokens: 100_000,
+  parts: [
+    {
+      kind: "tools",
+      tokens: 30_000,
+      items: [
+        { key: "builtin", tokens: 24_000, count: 41 },
+        { key: "mcp:notes", tokens: 6_000, count: 9 }
+      ]
+    },
+    {
+      kind: "toolResults",
+      tokens: 10_000,
+      items: [
+        { key: "tool:shell", tokens: 6_000, count: 9 },
+        { key: "tool:read_file", tokens: 2_000, count: 5 },
+        { key: "otherTools", tokens: 2_000, count: 3 }
+      ]
+    }
+  ]
+});
+
+describe("buildContextBreakdownView", () => {
+  it("derives metas, tints, percent of the window and the free share", () => {
+    const view = buildContextBreakdownView(breakdown!, 200_000, 40_000, k);
+    const [tools, results] = view.parts;
+    expect(tools).toMatchObject({ label: "Tools", meta: "50 tools", tint: PART_TINTS.tools });
+    expect(tools?.percentText).toBe("15%");
+    expect(results?.meta).toBe("14 calls");
+    expect(results?.items.map((item) => [item.label, item.meta])).toEqual([
+      ["shell", "9×"],
+      ["read_file", "5×"],
+      ["3 more", null]
+    ]);
+    expect(tools?.items[0]).toMatchObject({ label: "Built-in", meta: "41" });
+    expect(tools?.items[1]).toMatchObject({ label: "MCP · notes", meta: "9" });
+    expect(tools?.items[0]?.share).toBeCloseTo(0.8);
+    expect(view.free).toEqual({ tokensText: "160K", percentText: "80%" });
+    expect(view.compactAtRatio).toBeCloseTo(0.5);
+    expect(view.compactsAtText).toBe("Compacts at 100K");
+    expect(view.leftText).toBe("60K left");
+  });
+
+  it("omits the tick when compaction is not inside the window and the free row when it is unknown", () => {
+    expect(buildContextBreakdownView(breakdown!, 90_000, 40_000, k).compactAtRatio).toBeNull();
+    const unknown = buildContextBreakdownView(breakdown!, null, null, k);
+    expect(unknown.free).toBeNull();
+    expect(unknown.parts[0]?.percentText).toBe("");
+  });
+});

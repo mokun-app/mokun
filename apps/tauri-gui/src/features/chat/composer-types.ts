@@ -22,6 +22,7 @@ import type { ThemeMode } from "../../ui/theme/tokens.js";
 import type { ComposerPrompts } from "../interactions/ComposerPromptCards.js";
 import type { ProviderModelOption } from "../providers/model-catalog.js";
 import type { ChatAttachmentActions } from "./Attachments.js";
+import type { ContextBreakdown } from "../../domain/context-breakdown.js";
 import type { ContextUsageLevel } from "./ContextMeter.js";
 import type { ProviderRemedy } from "../../domain/failure-notice.js";
 import type { FileMentionSearch } from "./use-file-mention.js";
@@ -144,6 +145,10 @@ export interface ComposerProps {
   taskBudget?: unknown;
   /** Live `usageLedger` scalar: the context popover's session tokens and cost. */
   usageLedger?: unknown;
+  /** Runtime `contextBreakdown`, decoded; null before the chat's first request. */
+  contextBreakdown?: ContextBreakdown | null;
+  /** Runtime `cacheHitRatio` (0..1): the popover's "From cache" row. */
+  cacheHitRatio?: number | null;
   /** Runtime `providerHealth`: `down` shows a notice in the dock. */
   providerHealth?: string | null | undefined;
   /** Opens Providers from the model popover footer (Swift Manage models…). */

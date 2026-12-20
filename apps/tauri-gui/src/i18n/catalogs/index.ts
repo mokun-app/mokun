@@ -12,6 +12,7 @@ import { designImport } from "./sections/design-import.js";
 import { designTakeOver } from "./sections/design-take-over.js";
 import { chat } from "./sections/chat.js";
 import { composer } from "./sections/composer.js";
+import { contextBreakdown } from "./sections/context-breakdown.js";
 import { inspector } from "./sections/inspector.js";
 import { editor } from "./sections/editor.js";
 import { browser } from "./sections/browser.js";
@@ -62,6 +63,7 @@ const SECTIONS = {
   designTakeOver,
   chat,
   composer,
+  contextBreakdown,
   inspector,
   editor,
   browser,

@@ -318,8 +318,9 @@ describe("Composer bar", () => {
     expect(screen.queryByRole("dialog", { name: "Context" })).toBeNull();
     fireEvent.click(ring);
     const popover = screen.getByRole("dialog", { name: "Context" });
-    expect(within(popover).getByText("Window")).toBeDefined();
-    expect(within(popover).getByText("10K / 100K")).toBeDefined();
+    expect(within(popover).getByText("10K")).toBeDefined();
+    expect(within(popover).getByText("/ 100K tokens")).toBeDefined();
+    expect(within(popover).getByText("10% used")).toBeDefined();
     fireEvent.click(ring);
     expect(screen.queryByRole("dialog", { name: "Context" })).toBeNull();
   });

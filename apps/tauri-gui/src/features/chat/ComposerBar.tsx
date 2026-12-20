@@ -69,6 +69,11 @@ export function ComposerBar({
     profile.approvalMode && actsOnFiles && props.onSetApprovalMode && props.approvalMode
       ? { value: props.approvalMode, set: props.onSetApprovalMode }
       : null;
+  // The palette's `/compact` control: the runtime queues it until a running turn ends.
+  const compact = () => {
+    const commandHint = props.commands?.find((command) => command.id === "compact");
+    void props.onSend("/compact", commandHint ? { commandHint } : undefined);
+  };
   return (
     <div className="cx-composer-bar">
       {profile.addEntry === "attach" ? (
@@ -131,6 +136,10 @@ export function ComposerBar({
           showTokenCounts={props.showTokenCounts ?? true}
           taskBudget={props.taskBudget}
           usageLedger={props.usageLedger}
+          contextBreakdown={props.contextBreakdown ?? null}
+          cacheHitRatio={props.cacheHitRatio ?? null}
+          generating={props.generating}
+          onCompact={compact}
         />
       ) : null}
       {profile.dictation && dictation ? (

@@ -68,7 +68,7 @@ export const SNAPSHOT_KEY_OWNERS: Readonly<Record<string, KeyOwner>> = {
   tokensPerSecond: notShown(
     "the status line omits tokens per second on the Mac too (telemetry only)"
   ),
-  cacheHitRatio: notShown("Mac decodes it but no view shows it"),
+  cacheHitRatio: scalar("cacheHitRatio"),
   completionTokens: scalar("completionTokens"),
   taskBudget: scalar("taskBudget"),
   usageLedger: scalar("usageLedger"),
@@ -78,6 +78,7 @@ export const SNAPSHOT_KEY_OWNERS: Readonly<Record<string, KeyOwner>> = {
   maxContextTokens: scalar("maxContextTokens"),
   contextWindowSource: scalar("contextWindowSource"),
   contextUsageLevel: scalar("contextUsageLevel"),
+  contextBreakdown: scalar("contextBreakdown"),
   activeTool: scalar("activeTool"),
   activeToolCallId: notShown("Mac keeps it only to reset optimistic state; no view reads it"),
   skillsVersion: scalar("skillsVersion"),

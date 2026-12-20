@@ -23,13 +23,18 @@ import {
 import { CONTEXT_POPOVER_WIDTH, ComposerContextPopover } from "./ComposerContextPopover.js";
 import { ComposerPopoverAnchor } from "./ComposerPopover.js";
 import { uiText } from "../../i18n/ui-text.js";
+import type { ContextBreakdown } from "../../domain/context-breakdown.js";
 
 export function ComposerContextButton({
   mode,
   meter,
   showTokenCounts,
   taskBudget,
-  usageLedger
+  usageLedger,
+  contextBreakdown,
+  cacheHitRatio,
+  generating,
+  onCompact
 }: {
   mode: ThemeMode;
   meter: ContextMeterInput;
@@ -37,6 +42,11 @@ export function ComposerContextButton({
   showTokenCounts: boolean;
   taskBudget?: unknown;
   usageLedger?: unknown;
+  contextBreakdown?: ContextBreakdown | null;
+  cacheHitRatio?: number | null;
+  generating?: boolean;
+  /** Sends `/compact`; the popover closes after it. */
+  onCompact?: (() => void) | undefined;
 }): JSX.Element {
   const [open, setOpen] = useState(false);
   const palette = paletteFor(mode);
@@ -84,6 +94,17 @@ export function ComposerContextButton({
         meter={meter}
         taskBudget={taskBudget}
         usageLedger={usageLedger}
+        contextBreakdown={contextBreakdown ?? null}
+        cacheHitRatio={cacheHitRatio ?? null}
+        generating={generating ?? false}
+        onCompact={
+          onCompact
+            ? () => {
+                setOpen(false);
+                onCompact();
+              }
+            : undefined
+        }
       />
     </ComposerPopoverAnchor>
   );

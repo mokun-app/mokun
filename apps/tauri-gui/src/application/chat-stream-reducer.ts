@@ -92,6 +92,8 @@ export const PATCHABLE_SCALAR_KEYS = [
   "contextWindowSource",
   // How full the window is on the one user-facing scale (runtime-owned; rendered as-is).
   "contextUsageLevel",
+  // What the prompt is made of per part (runtime-scaled to `contextTokens`; null clears).
+  "contextBreakdown",
   "mcpConnected",
   "mcpTotal",
   "activeTool",
