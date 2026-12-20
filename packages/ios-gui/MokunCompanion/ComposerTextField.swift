@@ -5,7 +5,8 @@ import UniformTypeIdentifiers
 
 /// The composer's text field: a `UITextView`, because a SwiftUI text field pastes text only. Holding
 /// the field offers Paste for a picture or file on the clipboard too, and pasting one attaches it
-/// (`onPasteFiles`); text pastes as text. It grows with its text up to `maxLines`, then scrolls.
+/// (`onPasteFiles`); text pastes as text. It grows with its text up to `ComposerFieldHeight.cap`, then
+/// scrolls.
 ///
 /// The prompt is SwiftUI text over the view, not a label inside it: the text view stacks its own
 /// layout views above any subview it is given, so a label there vanished once the field had focus.
@@ -13,11 +14,10 @@ struct ComposerTextField: View {
     @Binding var text: String
     let prompt: String
     let font: CompanionFont
-    var maxLines = 5
     let onPasteFiles: ([NSItemProvider]) -> Void
 
     var body: some View {
-        ComposerTextView(text: $text, prompt: prompt, font: font, maxLines: maxLines, onPasteFiles: onPasteFiles)
+        ComposerTextView(text: $text, prompt: prompt, font: font, onPasteFiles: onPasteFiles)
             .overlay(alignment: .topLeading) {
                 if text.isEmpty {
                     Text(prompt)
@@ -35,7 +35,6 @@ private struct ComposerTextView: UIViewRepresentable {
     @Binding var text: String
     let prompt: String
     let font: CompanionFont
-    let maxLines: Int
     let onPasteFiles: ([NSItemProvider]) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -49,7 +48,8 @@ private struct ComposerTextView: UIViewRepresentable {
         view.textContainer.lineFragmentPadding = 0
         view.textColor = UIColor(CompanionTheme.ink)
         view.tintColor = UIColor(CompanionTheme.ink)
-        view.isScrollEnabled = false
+        // Always on: switching scrolling on and off as the text crosses the cap reset the offset.
+        view.isScrollEnabled = true
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let swipe = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.swipe(_:)))
         swipe.delegate = context.coordinator
@@ -71,15 +71,15 @@ private struct ComposerTextView: UIViewRepresentable {
         view.accessibilityLabel = prompt
     }
 
-    /// Its text's height, at most `maxLines` lines; past that the view scrolls inside it.
+    /// Its text's height, at most `ComposerFieldHeight.cap`; past that the view scrolls inside it. Measured
+    /// on a twin outside the window: measuring the field itself re-lays its text out and threw the
+    /// visible lines back to the top on every key.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView view: FilePasteTextView, context: Context) -> CGSize? {
         let width = proposal.width ?? view.bounds.width
         guard width > 0, let font = view.font else { return nil }
-        let content = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
-        let cap = ceil(font.lineHeight * CGFloat(maxLines))
-        let scrolls = content > cap
-        if view.isScrollEnabled != scrolls { DispatchQueue.main.async { view.isScrollEnabled = scrolls } }
-        return CGSize(width: width, height: max(ceil(font.lineHeight), min(content, cap)))
+        let content = ComposerFieldHeight.contentHeight(of: view.text ?? "", font: font, width: width)
+        let cap = ComposerFieldHeight.cap(lineHeight: font.lineHeight, windowHeight: view.window?.bounds.height)
+        return CGSize(width: width, height: ComposerFieldHeight.height(content: content, lineHeight: font.lineHeight, cap: cap))
     }
 
     final class Coordinator: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
@@ -100,7 +100,7 @@ private struct ComposerTextView: UIViewRepresentable {
             guard let view = pan.view as? UITextView else { return }
             switch pan.state {
             case .began:
-                swipeStartedAtTop = !view.isScrollEnabled || view.contentOffset.y <= -view.adjustedContentInset.top
+                swipeStartedAtTop = view.contentOffset.y <= -view.adjustedContentInset.top
             case .ended:
                 if swipeStartedAtTop, KeyboardDismiss.isSwipeDown(
                     translation: pan.translation(in: view), velocity: pan.velocity(in: view)) {
@@ -120,9 +120,53 @@ private struct ComposerTextView: UIViewRepresentable {
     }
 }
 
+/// How tall the composer's field is: its text, at least one line, at most a share of the window.
+@MainActor
+enum ComposerFieldHeight {
+    /// The field grows to this share of the window before it scrolls: about ten lines on a phone held
+    /// upright, fewer at large text sizes or in landscape. @provenance design
+    static let windowShare: CGFloat = 0.3
+    /// Lines the field may reach before it knows its window. @provenance design
+    static let fallbackLines: CGFloat = 5
+
+    private static let twin: UITextView = {
+        let view = UITextView()
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.isScrollEnabled = false
+        return view
+    }()
+
+    /// The height `text` lays out to in `font` at `width`, with the field's own line breaking.
+    static func contentHeight(of text: String, font: UIFont, width: CGFloat) -> CGFloat {
+        twin.font = font
+        twin.text = text
+        return ceil(twin.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
+    }
+
+    static func cap(lineHeight: CGFloat, windowHeight: CGFloat?) -> CGFloat {
+        guard let windowHeight, windowHeight > 0 else { return ceil(lineHeight * fallbackLines) }
+        return max(ceil(lineHeight), floor(windowHeight * windowShare))
+    }
+
+    nonisolated static func height(content: CGFloat, lineHeight: CGFloat, cap: CGFloat) -> CGFloat {
+        max(ceil(lineHeight), min(content, cap))
+    }
+}
+
 /// A text view whose Paste also takes pictures and files, handed to `onPasteFiles`.
 final class FilePasteTextView: UITextView {
     var onPasteFiles: (([NSItemProvider]) -> Void)?
+
+    /// A new line scrolls the caret into view before the field has grown to show it; once the text fits
+    /// again it sits at the top, so the lines do not slide up and back down.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let top = -adjustedContentInset.top
+        if contentSize.height <= bounds.height + 0.5, contentOffset.y != top {
+            contentOffset.y = top
+        }
+    }
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         if action == #selector(paste(_:)), ClipboardFiles.holdsFiles(types: UIPasteboard.general.types) { return true }
