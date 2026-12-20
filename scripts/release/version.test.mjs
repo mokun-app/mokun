@@ -40,7 +40,8 @@ function sampleTexts(version) {
     "json-text": `{\n  "productName": "Mokun",\n  "version": "${version}",\n  "bundle": { "active": true }\n}\n`,
     cargo: `[package]\nname = "mokun-tauri"\nversion = "${version}"\n\n[dependencies]\nserde = { version = "1" }\n`,
     "cargo-lock": `[[package]]\nname = "mokun-tauri"\nversion = "${version}"\n\n[[package]]\nname = "serde"\nversion = "1.0.230"\n`,
-    xcode: `\t\t\t\tMARKETING_VERSION = ${version};\n\t\t\t\tPRODUCT_NAME = Mokun;\n\t\t\t\tMARKETING_VERSION = ${version};\n`
+    xcode: `\t\t\t\tMARKETING_VERSION = ${version};\n\t\t\t\tPRODUCT_NAME = Mokun;\n\t\t\t\tMARKETING_VERSION = ${version};\n`,
+    "ts-const": `/** The release. */\nexport const RELEASE_VERSION = "${version}";\n`
   };
 }
 

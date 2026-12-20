@@ -2,7 +2,8 @@
 /**
  * The one release version of Mokun: the root package.json `version`, copied
  * into every place a build reads it from (workspace manifests and lockfiles,
- * the Tauri config and crates, the Mac and Companion Xcode projects). The
+ * the Tauri config and crates, the Mac and Companion Xcode projects, the
+ * runtime's own constant). The
  * browser extension is left out: it ships through its own store on its own
  * schedule.
  *
@@ -39,7 +40,7 @@ const OWN_CRATES = new Set(["mokun-tauri", "mokun-install", "mokun-pack", "mokun
 
 /**
  * Every file that carries the release version, with how to read and write it.
- * @type {ReadonlyArray<{ file: string, kind: "package" | "npm-lock" | "json-text" | "cargo" | "cargo-lock" | "xcode" }>}
+ * @type {ReadonlyArray<{ file: string, kind: "package" | "npm-lock" | "json-text" | "cargo" | "cargo-lock" | "xcode" | "ts-const" }>}
  */
 export const VERSION_SITES = [
   { file: "package.json", kind: "package" },
@@ -55,7 +56,8 @@ export const VERSION_SITES = [
   { file: "apps/tauri-gui/installer/Cargo.toml", kind: "cargo" },
   { file: "apps/tauri-gui/installer/Cargo.lock", kind: "cargo-lock" },
   { file: "packages/swift-gui/Mokun.xcodeproj/project.pbxproj", kind: "xcode" },
-  { file: "packages/ios-gui/MokunCompanion.xcodeproj/project.pbxproj", kind: "xcode" }
+  { file: "packages/ios-gui/MokunCompanion.xcodeproj/project.pbxproj", kind: "xcode" },
+  { file: "packages/runtime/src/release-version.ts", kind: "ts-const" }
 ];
 
 const RELEASE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -108,6 +110,7 @@ const CARGO_VERSION = /^(version = ")([^"]*)(")$/m;
 const CARGO_LOCK_ENTRY = /^name = "([^"]+)"\nversion = "([^"]*)"$/gm;
 const XCODE_VERSION = /(MARKETING_VERSION = )([^;]*)(;)/g;
 const JSON_TOP_VERSION = /^( {2}"version": ")([^"]*)(")/m;
+const TS_CONST_VERSION = /^(export const RELEASE_VERSION = ")([^"]*)(";)$/m;
 
 /** The versions one file carries (one per entry it holds), read from its text. */
 export function readSite(kind, text) {
@@ -130,6 +133,8 @@ export function readSite(kind, text) {
         .map((m) => m[2]);
     case "xcode":
       return [...text.matchAll(XCODE_VERSION)].map((m) => m[2]);
+    case "ts-const":
+      return [TS_CONST_VERSION.exec(text)?.[2]];
     default:
       throw new Error(`unknown version site kind ${kind}`);
   }
@@ -159,6 +164,8 @@ export function writeSite(kind, text, version) {
       );
     case "xcode":
       return text.replace(XCODE_VERSION, `$1${version}$3`);
+    case "ts-const":
+      return text.replace(TS_CONST_VERSION, `$1${version}$3`);
     default:
       throw new Error(`unknown version site kind ${kind}`);
   }

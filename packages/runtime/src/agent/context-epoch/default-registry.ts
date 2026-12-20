@@ -5,12 +5,13 @@ import { createEnvContextSource } from "./sources/env.js";
 import { createInstructionsContextSource } from "./sources/instructions.js";
 import { createPersonalizationContextSource } from "./sources/personalization.js";
 import { createSkillCatalogContextSource } from "./sources/skill-catalog.js";
+import { createAppContextSource } from "./sources/app.js";
 import { createFolderContextSource } from "./sources/folder.js";
 import { createDesignSystemContextSource } from "./sources/design-system.js";
 
 /**
  * Default ambient ContextSource set:
- * env + instructions + personalization (baseline) · date + skill-catalog + folder + design-system (history).
+ * env + instructions + personalization + app (baseline) · date + skill-catalog + folder + design-system (history).
  * The surface operating contract is part of the system prompt (`mode-reminder.ts`).
  * Loaded skill **bodies** are conversation content (`skills/skill-history.ts`), not a source.
  */
@@ -21,6 +22,7 @@ export function createDefaultContextSourceRegistry(
     .register(createEnvContextSource(store))
     .register(createInstructionsContextSource(store))
     .register(createPersonalizationContextSource(store))
+    .register(createAppContextSource(store))
     .register(createDateContextSource(store))
     .register(createSkillCatalogContextSource(store))
     .register(createFolderContextSource(store))

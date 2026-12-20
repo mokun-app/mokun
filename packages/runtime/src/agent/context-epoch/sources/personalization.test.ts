@@ -10,6 +10,7 @@ import type { ProviderMessage } from "../../../provider/openai-compatible-gatewa
 import { measurePrefixReuse, type RequestView } from "../../orchestrator/prefix-reuse.js";
 import { normalizePersonalization } from "../../personalization.js";
 import { DEFAULT_PERSONALIZATION, type PersonalizationSettings } from "../../theme-settings.js";
+import { loadAppSourceValue, renderAppBlock } from "./app.js";
 
 const ENV = { workspaceSummary: "root: /tmp/demo", cwd: "/tmp/demo", surface: "code" as const };
 
@@ -44,7 +45,9 @@ describe("mokun/personalization source", () => {
     await withDefaults.controller.admitAtBoundary(withDefaults.sink);
     await notFed.controller.admitAtBoundary(notFed.sink);
     expect(withDefaults.controller.getBaseline()).toBe(notFed.controller.getBaseline());
-    expect(withDefaults.controller.getBaseline()).toBe("WORKSPACE:\nroot: /tmp/demo");
+    expect(withDefaults.controller.getBaseline()).toBe(
+      `WORKSPACE:\nroot: /tmp/demo\n\n${renderAppBlock(loadAppSourceValue(null))}`
+    );
     expect(withDefaults.notices).toEqual(notFed.notices);
   });
 

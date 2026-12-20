@@ -9,6 +9,7 @@ import {
   valuesEqual
 } from "../index.js";
 import { createDateContextSource } from "./date.js";
+import { loadAppSourceValue, renderAppBlock } from "./app.js";
 
 describe("Phase 3 ambient sources (env/date)", () => {
   it("env lands in baseline; date admits as a history notice only", async () => {
@@ -28,7 +29,9 @@ describe("Phase 3 ambient sources (env/date)", () => {
     );
     const notices: string[] = [];
     await controller.ensureInitialized();
-    expect(controller.getBaseline()).toBe("WORKSPACE:\nroot: /tmp\nproject: demo");
+    expect(controller.getBaseline()).toBe(
+      `WORKSPACE:\nroot: /tmp\nproject: demo\n\n${renderAppBlock(loadAppSourceValue(null))}`
+    );
     expect(controller.getBaseline()).not.toContain("Current date:");
 
     await controller.admitAtBoundary({
