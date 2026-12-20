@@ -184,6 +184,10 @@ export interface BuiltinToolExecutorDeps
   noteDeliverableWrite?: (logicalPath: string) => void;
   /** Load a skill into the sticky session set (Claude-style). */
   loadSkill?: (skillIdOrName: string) => SkillLoadAck | Promise<SkillLoadAck>;
+  /** This user's app as `mokun_app_status` reports it; absent = the host reports nothing. */
+  readAppStatus?: () =>
+    | import("../../app-help/app-status.js").AppStatusSnapshot
+    | Promise<import("../../app-help/app-status.js").AppStatusSnapshot>;
   /** WS-K — cross-session write conflict plane (same repo, parallel sessions). */
   sessionWriteScope?: {
     repoRoot: string;

@@ -379,6 +379,12 @@ export const TOOL_RAIL_TITLES: Record<string, ToolRailTitle> = {
   ),
   load_skill: entry(undefined, "loaded_skill", "failed_load_skill", "cancelled_load_skill"),
   read_skill_file: entry(undefined, "read_skill", "failed_read_skill", "cancelled_read_skill"),
+  mokun_app_status: entry(
+    undefined,
+    "checked_app_status",
+    "failed_app_status",
+    "cancelled_app_status"
+  ),
   synthesize_skill: entry(
     undefined,
     "synthesized_skill",

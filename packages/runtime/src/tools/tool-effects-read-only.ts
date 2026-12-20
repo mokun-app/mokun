@@ -87,6 +87,7 @@ const READ_ONLY_BUILTIN_SCHEDULING: Readonly<Record<string, "parallel" | "ordere
   show_places: "ordered",
   create_inline_widget: "ordered",
   load_skill: "ordered",
+  mokun_app_status: "parallel",
   get_artifact_craft: "ordered",
   search_mcp_tools: "ordered",
   deep_research: "ordered"
@@ -173,6 +174,7 @@ export const DRY_RUN_READ_TOOLS: ReadonlySet<string> = new Set([
   "session",
   "update_todo_list",
   "load_skill",
+  "mokun_app_status",
   "search_mcp_tools"
 ]);
 
@@ -276,6 +278,7 @@ const READ_ONLY_WITHOUT_FILE_CONTENT_BY_REASON: Readonly<Record<string, readonly
     "show_places",
     "create_inline_widget",
     "load_skill",
+    "mokun_app_status",
     "get_artifact_craft",
     "extract_memory",
     "shell_kill"

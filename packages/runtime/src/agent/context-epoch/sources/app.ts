@@ -19,13 +19,18 @@ const PLATFORM_NAMES: Readonly<Record<string, string>> = {
   linux: "Linux"
 };
 
+/** `macOS` / `Windows` / `Linux`; another platform keeps Node's name. */
+export function platformName(platform: NodeJS.Platform = process.platform): string {
+  return PLATFORM_NAMES[platform] ?? platform;
+}
+
 export function loadAppSourceValue(
   catalog: ReadonlyArray<{ id?: string }> | null,
   platform: NodeJS.Platform = process.platform
 ): AppSourceValue {
   return {
     version: RELEASE_VERSION,
-    platform: PLATFORM_NAMES[platform] ?? platform,
+    platform: platformName(platform),
     helpSkill: catalog?.some((entry) => entry.id === APP_HELP_SKILL_ID) ?? false
   };
 }

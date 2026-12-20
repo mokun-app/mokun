@@ -61,6 +61,7 @@ export const CHAT_FILES_BASE = [
   "workspace_search_structural",
   "read_skill_file",
   "load_skill",
+  "mokun_app_status",
   "synthesize_skill",
   "request_user_input",
   "request_run_goal",

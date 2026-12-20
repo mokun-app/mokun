@@ -56,6 +56,7 @@ import { memoryOfferFor } from "./memory-offer.js";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
 import { synthesizedSkillInstaller } from "./skill-install-wiring.js";
 import { attachToolImage } from "./attachment-wiring.js";
+import { appStatusFor } from "./app-status-wiring.js";
 import { applyEffectiveShellSandbox } from "./shell-sandbox-wiring.js";
 import {
   chatProjectRootFor,
@@ -411,6 +412,7 @@ export function createBoundExecuteBuiltinTool(
         ...skillReadDeps(ctx, scope),
         noteSkillFileRead: (relativePath) => scope.skillService.noteSkillFileRead(relativePath),
         noteDeliverableWrite: (logicalPath) => scope.skillService.noteDeliverableWrite(logicalPath),
+        readAppStatus: () => appStatusFor(ctx, scope),
         loadSkill: async (skillIdOrName) => {
           const result = scope.skillService.loadSkill(skillIdOrName);
           if (!result.success) return result;

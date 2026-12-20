@@ -156,6 +156,7 @@ const STEP_LABEL_PROSE_EN = {
   "label.recalling_memories": "recalling memories",
   "label.loading_skill_named": "loading skill {skill}",
   "label.loading_skill": "loading skill",
+  "label.checking_app_status": "checking Mokun’s settings",
   "label.reading_skill_file_path": "reading skill file {path}",
   "label.reading_skill_file": "reading skill file",
   "label.running_analysis": "running analysis",

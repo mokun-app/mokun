@@ -58,7 +58,7 @@ describe("final offered code surface", () => {
     // The code-family loader builtin is gone, not merely excluded.
     expect(BUILTIN_TOOLS.map((tool) => tool.function.name)).not.toContain("enable_tool_family");
     expect(result.exposedToolNames).toHaveLength(expectedCodePool.length);
-    expect(result.exposedToolNames.length).toBe(41);
+    expect(result.exposedToolNames.length).toBe(42);
     for (const name of CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS) {
       expect(result.exposedToolNames).not.toContain(name);
     }
@@ -92,11 +92,11 @@ describe("final offered code surface", () => {
     );
     const fingerprint = fingerprintWireToolSpecs(fragile);
     expect(fingerprint.count).toBe(expectedCodePool.length);
-    expect(fingerprint.count).toBe(41);
-    expect(fingerprint.bytes).toBe(58483);
-    expect(fingerprint.estimatedTokens).toBe(14621);
+    expect(fingerprint.count).toBe(42);
+    expect(fingerprint.bytes).toBe(58987);
+    expect(fingerprint.estimatedTokens).toBe(14747);
     expect(fingerprint.hash).toBe(
-      "5e0fcf3ff485877bdfe857ff207600ef9fc49e0627ee2f78e951dae4373fb763"
+      "079d7660a0798f5bf7f5fe35e77e8beb5d05b71074caa0c6cf5f18fd34ffd6f7"
     );
     for (const name of CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS) {
       expect(fingerprint.names).not.toContain(name);

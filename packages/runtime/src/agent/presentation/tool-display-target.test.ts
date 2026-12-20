@@ -24,6 +24,7 @@ const NO_TARGET = new Set([
   "request_run_goal",
   "read_session",
   "mark_chapter",
+  "mokun_app_status",
   "suggest_followups",
   // A program body is no target; the row says it chains integration calls.
   "run_mcp_script"

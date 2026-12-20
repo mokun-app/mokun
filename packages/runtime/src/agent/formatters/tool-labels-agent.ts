@@ -48,6 +48,8 @@ export function agentToolLabelPhrase(
       const skill = typeof parsedArgs?.name === "string" ? parsedArgs.name.trim() : "";
       return skill ? phrase("label.loading_skill_named", { skill }) : phrase("label.loading_skill");
     }
+    case "mokun_app_status":
+      return phrase("label.checking_app_status");
     case "read_skill_file": {
       const path = extractPath(parsedArgs);
       return path

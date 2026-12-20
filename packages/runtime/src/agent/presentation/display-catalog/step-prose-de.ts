@@ -144,6 +144,7 @@ const STEP_LABEL_PROSE_DE: StepLabelProseTable = {
   "label.recalling_memories": "rufe Erinnerungen ab",
   "label.loading_skill_named": "lade Skill {skill}",
   "label.loading_skill": "lade Skill",
+  "label.checking_app_status": "prüfe Mokun-Einstellungen",
   "label.reading_skill_file_path": "lese Skill-Datei {path}",
   "label.reading_skill_file": "lese Skill-Datei",
   "label.running_analysis": "führe Analyse aus",

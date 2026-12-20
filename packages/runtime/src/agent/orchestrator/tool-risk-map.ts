@@ -150,6 +150,7 @@ export const DEFAULT_TOOL_RISK_MAP: Record<string, RiskTier> = {
   create_inline_widget: "low",
   load_skill: "low",
   read_skill_file: "low",
+  mokun_app_status: "low",
   run_analysis: "low"
 };
 

@@ -23,6 +23,7 @@ import { resolveSessionHandlerName } from "../../session-actions.js";
 import { handleSkillLoaderTool } from "./skill-loader-tool-handlers.js";
 import { handleUserInputTool } from "./user-input-tool-handlers.js";
 import { handleWorkbenchTool } from "./workbench-tool-handlers.js";
+import { handleAppStatusTool } from "./app-status-tool-handlers.js";
 import { handleWorkspaceReadTool } from "./workspace-read-tool-handlers.js";
 
 /** What every dispatch stage of one builtin call shares: one grant list and its projections. */
@@ -74,6 +75,8 @@ export async function dispatchControlTools(
   const { workspaceRoot, grants, deliverableScope, writeContext } = scope;
   const skillLoaderResult = await handleSkillLoaderTool(name, args, deps, writeContext);
   if (skillLoaderResult !== null) return skillLoaderResult;
+  const appStatusResult = await handleAppStatusTool(name, deps);
+  if (appStatusResult !== null) return appStatusResult;
   const mcpCapabilityResult = await handleMcpCapabilityTool(name, args, deps.mcpCapabilities ?? {});
   if (mcpCapabilityResult !== null) return mcpCapabilityResult;
 

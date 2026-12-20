@@ -65,7 +65,8 @@ const PINNED_ICONS: Record<string, string[]> = {
     "read_session",
     "mark_chapter",
     "load_skill",
-    "read_skill_file"
+    "read_skill_file",
+    "mokun_app_status"
   ],
   search: [
     "workspace_glob",

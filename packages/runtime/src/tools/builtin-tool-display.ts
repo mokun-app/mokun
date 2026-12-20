@@ -8,6 +8,7 @@ import { CHAT_CARD_TOOLS_DISPLAY } from "./definitions/chat-card-tools.display.j
 import { CHAT_PROJECT_TOOLS_DISPLAY } from "./definitions/chat-project-tools.display.js";
 import { CHECKPOINT_TOOL_SCHEMAS_DISPLAY } from "./definitions/checkpoint-tool-schemas.display.js";
 import { CONVERSATION_OUTLINE_TOOLS_DISPLAY } from "./definitions/conversation-outline-tools.display.js";
+import { APP_STATUS_TOOLS_DISPLAY } from "./definitions/app-status-tools.display.js";
 import { DOCSYNC_TOOLS_DISPLAY } from "./definitions/docsync-tools.display.js";
 import { EDIT_DOCUMENT_TOOLS_DISPLAY } from "./definitions/edit-document-tools.display.js";
 import { EMAIL_DRAFT_TOOLS_DISPLAY } from "./definitions/email-draft-tools.display.js";
@@ -45,6 +46,7 @@ export const BUILTIN_TOOL_DISPLAY: Readonly<Record<string, ToolDisplayCard>> = {
   ...CHAT_PROJECT_TOOLS_DISPLAY,
   ...CHECKPOINT_TOOL_SCHEMAS_DISPLAY,
   ...CONVERSATION_OUTLINE_TOOLS_DISPLAY,
+  ...APP_STATUS_TOOLS_DISPLAY,
   ...DOCSYNC_TOOLS_DISPLAY,
   ...EDIT_DOCUMENT_TOOLS_DISPLAY,
   ...EMAIL_DRAFT_TOOLS_DISPLAY,

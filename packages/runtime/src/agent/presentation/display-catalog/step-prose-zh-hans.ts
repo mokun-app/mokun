@@ -140,6 +140,7 @@ const STEP_LABEL_PROSE_ZH_HANS: StepLabelProseTable = {
   "label.recalling_memories": "正在调取记忆",
   "label.loading_skill_named": "正在加载技能 {skill}",
   "label.loading_skill": "正在加载技能",
+  "label.checking_app_status": "正在查看 Mokun 设置",
   "label.reading_skill_file_path": "正在读取技能文件 {path}",
   "label.reading_skill_file": "正在读取技能文件",
   "label.running_analysis": "正在运行分析",

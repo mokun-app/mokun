@@ -140,6 +140,7 @@ const STEP_LABEL_PROSE_JA: StepLabelProseTable = {
   "label.recalling_memories": "メモリを呼び出し中",
   "label.loading_skill_named": "スキル {skill} を読み込み中",
   "label.loading_skill": "スキルを読み込み中",
+  "label.checking_app_status": "Mokun の設定を確認中",
   "label.reading_skill_file_path": "スキルファイル {path} を読み取り中",
   "label.reading_skill_file": "スキルファイルを読み取り中",
   "label.running_analysis": "分析を実行中",

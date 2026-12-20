@@ -55,3 +55,4 @@ export {
   previewClaudePluginFromUrl,
   uninstallMokunPlugin
 } from "./skills/registry/claude-plugin-installer.js";
+export type { AppConnectorState, AppStatusSnapshot } from "./app-help/app-status.js";
