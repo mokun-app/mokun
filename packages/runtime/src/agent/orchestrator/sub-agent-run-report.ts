@@ -18,6 +18,8 @@ export interface SubAgentCallContext {
   parentBrief?: SubAgentParentBrief | undefined;
   /** The parent's `spawn_subagent` / `subagent_task` call this run belongs to; the handler sets it. */
   toolCallId?: string | undefined;
+  /** What the user wrote in the parent conversation: the evidence for naming a sub-agent model. */
+  userTexts?: readonly string[] | undefined;
 }
 
 /** A sub-agent call's result, with the writes it actually made. */

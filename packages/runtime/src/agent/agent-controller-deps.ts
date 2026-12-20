@@ -68,6 +68,8 @@ export interface AgentControllerDeps {
   subAgentTools?: ToolDescriptor[] | null;
   /** Named sub-agent definitions (`.mokun/agents`, imported `.claude/agents`), read once per scope. */
   subAgentDefinitions?: readonly import("./sub-agent/agent-definitions.js").SubAgentDefinition[];
+  /** The model catalog (read once per scope, as listed in the spawn description) and the hands to serve a spawn on one. */
+  subAgentModels?: import("./sub-agent/sub-agent-model-pick.js").SubAgentModelServing;
   /**
    * Live read of the chat builtins the user switched off (Settings › Active
    * tools). Read at every prepare: a tool switched on joins the wire at the

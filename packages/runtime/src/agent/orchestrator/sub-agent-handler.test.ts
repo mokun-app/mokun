@@ -8,6 +8,7 @@ import { clearServingSlotsCache } from "../../provider/serving-slots.js";
 import { AgentEventEmitter, type AnyAgentEvent } from "../events.js";
 import type { ToolDescriptor } from "../sub-agent/types.js";
 import { endpointDecodeWidth } from "../../provider/serving-slots.js";
+import type { SubAgentModelChoice } from "../sub-agent/sub-agent-model-pick.js";
 import { SubAgentHandler } from "./sub-agent-handler.js";
 
 type Request = { model: string; messages: ProviderMessage[] };
@@ -584,5 +585,89 @@ describe("SubAgentHandler run-slot limit follows the endpoint's decode slots", (
     const hosted = { url: "https://api.example.com/v1", provider: "openai" };
     expect(await limitOn(hosted, slots(1), 3)).toBe(3);
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("SubAgentHandler model pick", () => {
+  const catalog: SubAgentModelChoice[] = [
+    { provider: "cloudco", providerLabel: "CloudCo", model: "nimbus-large", hosting: "hosted" },
+    { provider: "cloudco", providerLabel: "CloudCo", model: "nimbus-mini", hosting: "hosted" },
+    { provider: "otherco", providerLabel: "OtherCo", model: "vega-pro", hosting: "hosted" }
+  ];
+
+  function pickedHandler() {
+    const main = fakeGateway(() => "main answer");
+    const picked = fakeGateway(() => "picked answer");
+    const { handler } = makeHandler(main);
+    const prepared: Array<{ model: string; provider?: string }> = [];
+    const lookups: string[] = [];
+    Object.assign(handler, {
+      prepareServingModel: async (
+        _role: string,
+        model: string,
+        options?: { provider?: string }
+      ) => {
+        prepared.push({ model, ...(options?.provider ? { provider: options.provider } : {}) });
+      }
+    });
+    handler.modelServing = {
+      catalog,
+      mainPick: () => ({ provider: "cloudco", model: "nimbus-large" }),
+      gatewayForProvider: (provider) => {
+        lookups.push(provider);
+        return picked as never;
+      },
+      maxPromptTokensFor: () => 4096
+    };
+    return { handler, main, picked, prepared, lookups };
+  }
+
+  const spawn = (args: Record<string, unknown>) =>
+    call("spawn_subagent", { prompt: "Look around", agent_type: "explore", ...args });
+
+  it("serves a same-provider hosted model through its own gateway, probe and budget", async () => {
+    const { handler, main, picked, prepared } = pickedHandler();
+    const result = await handler.handleSpawnSubAgent(spawn({ model: "nimbus-mini" }));
+
+    expect(result.output).toContain("picked answer");
+    expect(main.requests).toHaveLength(0);
+    expect(picked.requests.map((request) => request.model)).toEqual(["nimbus-mini"]);
+    expect(prepared).toEqual([{ model: "nimbus-mini", provider: "cloudco" }]);
+  });
+
+  it("keeps the chat's own path when the chat's model is asked or none is", async () => {
+    const { handler, main, picked, lookups } = pickedHandler();
+    await handler.handleSpawnSubAgent(spawn({ model: "nimbus-large" }));
+    await handler.handleSpawnSubAgent(spawn({}));
+
+    expect(picked.requests).toHaveLength(0);
+    expect(lookups).toEqual([]);
+    expect(main.requests.map((request) => request.model)).toEqual(["sub-model", "sub-model"]);
+  });
+
+  it("answers a refused model as the call's result and spawns nothing", async () => {
+    const { handler, main, picked } = pickedHandler();
+    const result = await handler.handleSpawnSubAgent(spawn({ model: "vega-pro" }));
+
+    expect(result.isReport).toBe(false);
+    expect(result.output).toContain("did not ask for it");
+    expect(main.requests).toHaveLength(0);
+    expect(picked.requests).toHaveLength(0);
+    expect(handler.pendingBackground()).toEqual([]);
+  });
+
+  it("lets the user's own words admit another provider, and resumes on that pick's gateway", async () => {
+    const { handler, main, picked, lookups } = pickedHandler();
+    const first = await handler.handleSpawnSubAgent(spawn({ model: "vega-pro" }), {
+      userTexts: ["have vega-pro check it"]
+    });
+    const agentId = first.output.match(/id: ([\w-]+)/)![1]!;
+    await handler.handleSubAgentTask(
+      call("subagent_task", { action: "message", agent_id: agentId, message: "And again." })
+    );
+
+    expect(picked.requests).toHaveLength(2);
+    expect(main.requests).toHaveLength(0);
+    expect(lookups.length).toBeGreaterThanOrEqual(2);
   });
 });

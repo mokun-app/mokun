@@ -16,7 +16,8 @@ import {
   resolveGrantedReadRoots,
   resolveWriteSandboxRoots,
   saveAllowedPathEntries,
-  type AgentControllerDeps
+  type AgentControllerDeps,
+  type SubAgentModelServing
 } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
@@ -26,7 +27,7 @@ import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import { applyEffectiveShellSandbox, effectiveShellAutoApprove } from "./shell-sandbox-wiring.js";
 import { addGlobalMcpServer } from "./wire-agent-controller-mcp.js";
-import { prepareServingWithReasoning } from "./model-catalog-wiring.js";
+import { modelChoicesFor, prepareServingWithReasoning } from "./model-catalog-wiring.js";
 import {
   buildServingContext,
   gatewayForRoleIn,
@@ -126,6 +127,31 @@ export function servingDeps(
     getReasoningCapability: (modelId: string) =>
       ctx.reasoningCapabilityCache.get(modelId, mainConnectionOf(ctx, store).baseUrl),
     getMaxContextMessages: () => resolveGuiMaxContextMessages(ctx, store)
+  };
+}
+
+/**
+ * Models a sub-agent spawn of this chat may name: the picker's choices whose
+ * credential works, read once per conversation (the spawn description lists
+ * them and must stay byte-stable).
+ * @provenance cap
+ */
+const SUB_AGENT_MODEL_CATALOG_MAX = 24;
+
+/** The model catalog and serving hands of this conversation's spawns. */
+export function subAgentModelServing(
+  ctx: GuiRuntimeContext,
+  store: SessionScope["store"]
+): SubAgentModelServing {
+  const catalog = modelChoicesFor(ctx, ctx.settings, store)
+    .filter((choice) => !choice.paused)
+    .slice(0, SUB_AGENT_MODEL_CATALOG_MAX)
+    .map(({ paused: _paused, ...choice }) => choice);
+  return {
+    catalog,
+    mainPick: () => mainPickOf(ctx, store),
+    gatewayForProvider: (provider) => ctx.roleGateways.gatewayForProvider(provider),
+    maxPromptTokensFor: (pick) => resolveMaxPromptTokens(ctx, store, pick)
   };
 }
 

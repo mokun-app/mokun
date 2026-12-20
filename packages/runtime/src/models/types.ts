@@ -10,12 +10,14 @@ export type ModelRole = "main" | "subagent";
 /**
  * Refresh serving metadata (context window, model descriptors) for the model a
  * role is about to run. `force` re-probes past the discovery cache — after the
- * server rejected a prompt as too long without naming its window.
+ * server rejected a prompt as too long without naming its window. `provider`
+ * probes that provider's endpoint instead of the session's own (a sub-agent
+ * running on another model).
  */
 export type PrepareServingModel = (
   role: ModelRole,
   modelId: string,
-  options?: { force?: boolean }
+  options?: { force?: boolean; provider?: string }
 ) => Promise<void>;
 
 export interface PersistedModelSelection {

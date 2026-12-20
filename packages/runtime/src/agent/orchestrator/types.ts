@@ -44,6 +44,8 @@ export interface AgentOrchestratorConfig {
     readOnly?: boolean;
   }>;
   subAgentTools?: ToolDescriptor[];
+  /** The chat's model catalog and serving hands: a spawn may run on another model (`sub-agent-model-pick.ts`). */
+  subAgentModels?: import("../sub-agent/sub-agent-model-pick.js").SubAgentModelServing;
   middlewares?: ToolMiddleware[];
   maxTurns?: number;
   modelForRole: (role: ModelRole) => Promise<ModelSelectionResult>;

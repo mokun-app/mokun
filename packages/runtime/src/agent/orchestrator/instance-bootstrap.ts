@@ -294,6 +294,7 @@ function createSubAgentHandler(
     target.subAgentHandler.resolveCapabilityCall = config.resolveCapabilityCall;
   }
   if (config.subAgentDefinitions) target.subAgentHandler.definitions = config.subAgentDefinitions;
+  target.subAgentHandler.modelServing = config.subAgentModels;
   if (config.subAgentWorktreeMerge) {
     target.subAgentHandler.worktreeMerge = config.subAgentWorktreeMerge;
   }

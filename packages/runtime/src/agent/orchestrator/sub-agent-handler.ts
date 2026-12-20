@@ -39,6 +39,10 @@ import {
   type SubAgentCallContext,
   type SubAgentCallResult
 } from "./sub-agent-run-report.js";
+import {
+  resolveSubAgentModelPick,
+  type SubAgentModelServing
+} from "../sub-agent/sub-agent-model-pick.js";
 import { RunSlots } from "./sub-agent-run-slots.js";
 import {
   announceRun,
@@ -108,6 +112,9 @@ export class SubAgentHandler {
    */
   worktreeMerge: SubAgentMergeTarget | undefined;
 
+  /** Set by bootstrap when the chat has a model catalog: a spawn may then run on another model. */
+  modelServing: SubAgentModelServing | undefined;
+
   /** Named agents (`.mokun/agents`, imported `.claude/agents`) — read once per conversation. */
   definitions: readonly SubAgentDefinition[] = [];
 
@@ -131,15 +138,18 @@ export class SubAgentHandler {
         "[error] SubAgentHandler not properly initialized: subAgentTools is missing. Cannot spawn sub-agent."
       );
     }
+    const serving = this.resolveServing(args, context);
+    if ("error" in serving) return plain(serving.error);
     const contextFiles = await readSubAgentContextFiles({
       workspaceRoot: this.workspaceRoot,
       ctxFiles: args.ctxFiles,
       maxPromptTokens: this.getMaxPromptTokens?.(),
       readStateSessionKey: this.readStateSessionKey
     });
-    const session = this.createSpawnSession(args, context, contextFiles);
+    const session = this.createSpawnSession(args, context, contextFiles, serving.pick);
     const entry: SubAgentEntry = {
       session,
+      ...(serving.pick ? { pick: serving.pick } : {}),
       background: args.background,
       running: null,
       abort: null,
@@ -153,11 +163,59 @@ export class SubAgentHandler {
     });
   }
 
+  /** The model rule for this spawn; `pick` is set only for a model other than the chat's. */
+  private resolveServing(
+    args: SpawnSubAgentArgs,
+    context: SubAgentCallContext
+  ): { pick?: { provider: string; model: string } } | { error: string } {
+    const serving = this.modelServing;
+    if (!serving) return {};
+    const main = serving.mainPick();
+    const resolved = resolveSubAgentModelPick({
+      requested: args.model,
+      definitionModel: findSubAgentDefinition(this.definitions, args.agentName)?.model,
+      main,
+      catalog: serving.catalog,
+      userTexts: context.userTexts ?? []
+    });
+    if ("error" in resolved) return resolved;
+    const { provider, model } = resolved.pick;
+    return provider === main.provider && model === main.model ? {} : { pick: { provider, model } };
+  }
+
+  /** The gateway a run of this entry serves on: its own pick's, else the role's. */
+  private gatewayOf(entry: SubAgentEntry): ProviderGateway | OpenAICompatibleGateway {
+    return entry.pick && this.modelServing
+      ? this.modelServing.gatewayForProvider(entry.pick.provider)
+      : this.roleGateway();
+  }
+
+  /** The config of a run on another model: its model, its provider's probe and its window's budget. */
+  private pickServingConfig(pick: { provider: string; model: string }) {
+    const promptTokens = this.modelServing?.maxPromptTokensFor(pick);
+    const prepare = this.prepareServingModel;
+    return {
+      modelForRole: (role: ModelRole): Promise<ModelSelectionResult> =>
+        Promise.resolve({ role, modelId: pick.model, source: "session" as const }),
+      ...(prepare
+        ? {
+            prepareServingModel: ((role, modelId, options) =>
+              prepare(role, modelId, {
+                ...options,
+                provider: pick.provider
+              })) as PrepareServingModel
+          }
+        : {}),
+      ...(promptTokens !== undefined ? { maxPromptTokens: promptTokens } : {})
+    };
+  }
+
   /** The session a spawn runs in, built from the brief, the named definition and the parent's facts. */
   private createSpawnSession(
     args: SpawnSubAgentArgs,
     context: SubAgentCallContext,
-    contextFiles: Awaited<ReturnType<typeof readSubAgentContextFiles>>
+    contextFiles: Awaited<ReturnType<typeof readSubAgentContextFiles>>,
+    pick: { provider: string; model: string } | undefined
   ): SubAgentSession {
     const definition = findSubAgentDefinition(this.definitions, args.agentName);
     return createSubAgentSession({
@@ -184,7 +242,7 @@ export class SubAgentHandler {
           }
         : {}),
       ...(this.resolveCapabilityCall ? { resolveCapabilityCall: this.resolveCapabilityCall } : {}),
-      gateway: this.gatewayForRole?.("subagent") ?? this.gateway,
+      gateway: pick ? this.modelServing!.gatewayForProvider(pick.provider) : this.roleGateway(),
       modelForRole: this.modelForRole,
       ...(this.prepareServingModel ? { prepareServingModel: this.prepareServingModel } : {}),
       cwd: this.workspaceRoot,
@@ -199,6 +257,7 @@ export class SubAgentHandler {
         : {}),
       parentFileWriteGenerationsAtSpawn: new Map(context.parentFileWriteGenerations ?? []),
       ...this.maxPromptTokensConfig(),
+      ...(pick ? this.pickServingConfig(pick) : {}),
       ...(context.parentBrief ? { parentBrief: context.parentBrief } : {}),
       ...(this.getSkillsContext?.() ? { skillsContext: this.getSkillsContext() } : {})
     });
@@ -334,13 +393,7 @@ export class SubAgentHandler {
     entry.abort = abort;
     entry.resultSeen = false;
     const observer = this.runObserver;
-    refreshRunConfig(
-      entry.session,
-      context,
-      abort.signal,
-      this.gatewayForRole?.("subagent") ?? this.gateway,
-      observer
-    );
+    refreshRunConfig(entry.session, context, abort.signal, this.gatewayOf(entry), observer);
     const events = { orchestratorId: this.orchestratorId, emitter: this.eventEmitter };
     announceRun(events, entry, goal, resumed, context, observer);
     const onProgress = forwardProgress(events, entry, observer);
@@ -372,7 +425,7 @@ export class SubAgentHandler {
     detachParentAbort: () => void
   ): Promise<{ result: SubAgentRunResult; written: Set<string> }> {
     const { state } = entry.session;
-    const releaseSlot = await this.acquireRunSlot(signal);
+    const releaseSlot = await this.acquireRunSlot(signal, this.gatewayOf(entry));
     try {
       if (!releaseSlot) {
         return {
@@ -418,8 +471,10 @@ export class SubAgentHandler {
   }
 
   /** The slot's release; null when the run was cancelled while it waited (no slot is held then). */
-  private async acquireRunSlot(signal: AbortSignal): Promise<(() => void) | null> {
-    const gateway = this.gatewayForRole?.("subagent") ?? this.gateway;
+  private async acquireRunSlot(
+    signal: AbortSignal,
+    gateway: ProviderGateway | OpenAICompatibleGateway
+  ): Promise<(() => void) | null> {
     const url = gateway.getEndpointUrl?.() ?? "";
     const key = url ? servingEndpointKey(url) : "";
     let lane = this.runLanes.get(key);
@@ -464,6 +519,10 @@ export class SubAgentHandler {
         return;
       }
     }
+  }
+
+  private roleGateway(): ProviderGateway | OpenAICompatibleGateway {
+    return this.gatewayForRole?.("subagent") ?? this.gateway;
   }
 
   private maxPromptTokensConfig(): { maxPromptTokens?: number } {

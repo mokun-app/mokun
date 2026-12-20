@@ -148,6 +148,29 @@ export function mainEndpointUrlOf(
   return gateway.getEndpointUrl?.() ?? mainConnectionOf(ctx, store).baseUrl;
 }
 
+/** The gateway a role runs on, or the explicit provider's (a sub-agent serving on another model). */
+function servingGatewayIn(
+  ctx: GuiRuntimeContext,
+  store: AgentStore,
+  role: ModelRole,
+  provider?: string
+): ProviderGateway {
+  return provider
+    ? ctx.roleGateways.gatewayForProvider(provider)
+    : gatewayForRoleIn(ctx, store, role);
+}
+
+/** Base URL + key of the explicit provider, else of the session's main provider. */
+function servingConnectionOf(
+  ctx: GuiRuntimeContext,
+  store: AgentStore,
+  provider?: string
+): { baseUrl: string; apiKey: string } {
+  return provider
+    ? getProviderConnectionInfo({ ...ctx.settings, provider })
+    : mainConnectionOf(ctx, store);
+}
+
 function resolveLiveServingIdentity(
   ctx: GuiRuntimeContext,
   store: AgentStore,
@@ -195,13 +218,16 @@ export function resolveServedContextWindowWithSource(
   ctx: GuiRuntimeContext,
   store: AgentStore,
   role: ModelRole = "main",
-  modelId?: string
+  modelId?: string,
+  explicitProvider?: string
 ): ResolvedContextWindow {
   const configured = configuredPromptTokens(ctx);
-  const roleGateway = gatewayForRoleIn(ctx, store, role);
-  const baseUrl = roleGateway.getEndpointUrl?.() ?? mainConnectionOf(ctx, store).baseUrl;
+  const roleGateway = servingGatewayIn(ctx, store, role, explicitProvider);
+  const baseUrl =
+    roleGateway.getEndpointUrl?.() ?? servingConnectionOf(ctx, store, explicitProvider).baseUrl;
   const activeModel = modelId ?? store.getState().activeModel;
-  const provider = roleGateway.getProviderIdentity?.() ?? mainPickOf(ctx, store).provider;
+  const provider =
+    roleGateway.getProviderIdentity?.() ?? explicitProvider ?? mainPickOf(ctx, store).provider;
   const discovered = baseUrl ? ctx.contextWindowCache.get(baseUrl, activeModel) : undefined;
   return resolveContextWindow(
     configured,
@@ -342,10 +368,16 @@ export function watchContextWindowMeter(ctx: GuiRuntimeContext, store: AgentStor
 }
 
 /** Prompt budget = served window minus the settings safety buffer (5–50 %). */
-export function resolveMaxPromptTokens(ctx: GuiRuntimeContext, store: AgentStore): number {
+export function resolveMaxPromptTokens(
+  ctx: GuiRuntimeContext,
+  store: AgentStore,
+  pick?: MainModelPick
+): number {
   const safetyBuffer = Math.max(5, Math.min(50, Number(ctx.settings.safetyBufferPercent ?? 10)));
   // The provider's input cap, when below the window, bounds the prompt side only.
-  const window = promptWindowTokens(resolveServedContextWindowWithSource(ctx, store));
+  const window = promptWindowTokens(
+    resolveServedContextWindowWithSource(ctx, store, "main", pick?.model, pick?.provider)
+  );
   return Math.floor(window * ((100 - safetyBuffer) / 100));
 }
 
@@ -358,7 +390,7 @@ export function resolveMaxPromptTokens(ctx: GuiRuntimeContext, store: AgentStore
 export const SEND_PROBE_WAIT_MS = 1_000;
 
 /**
- * Refresh the discovered context window for the role's endpoint before assembly.
+ * Refresh the discovered context window for the role's endpoint (or `options.provider`'s) before assembly.
  * A send waits at most {@link SEND_PROBE_WAIT_MS} and then plans from the cached
  * window (the fail-open budget); a forced re-probe, which follows a rejected
  * prompt and sizes its retry from the answer, waits for the probe.
@@ -368,15 +400,16 @@ export async function prepareServingModel(
   store: AgentStore,
   role: ModelRole,
   modelId: string,
-  options: { force?: boolean } = {}
+  options: { force?: boolean; provider?: string } = {}
 ): Promise<void> {
   try {
-    const roleGateway = gatewayForRoleIn(ctx, store, role);
+    const roleGateway = servingGatewayIn(ctx, store, role, options.provider);
     const roleEndpoint = roleGateway.getEndpointUrl?.();
-    const fallbackEndpoint = mainConnectionOf(ctx, store).baseUrl;
+    const fallbackEndpoint = servingConnectionOf(ctx, store, options.provider).baseUrl;
     const endpoint = roleEndpoint || fallbackEndpoint;
     if (!endpoint || !modelId) return;
-    const provider = roleGateway.getProviderIdentity?.() ?? mainPickOf(ctx, store).provider;
+    const provider =
+      roleGateway.getProviderIdentity?.() ?? options.provider ?? mainPickOf(ctx, store).provider;
     await ctx.contextWindowCache.refresh(endpoint, modelId, {
       ...(options.force ? { force: true } : { waitMs: SEND_PROBE_WAIT_MS }),
       ...(provider ? { provider } : {}),

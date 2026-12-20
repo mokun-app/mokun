@@ -67,3 +67,55 @@ describe("spawn_subagent card", () => {
     expect(spawn?.description).toContain("Otherwise do the work yourself");
   });
 });
+
+describe("spawn_subagent model list", () => {
+  const choice = (model: string, extra: Record<string, unknown> = {}) => ({
+    provider: "cloudco",
+    providerLabel: "CloudCo",
+    model,
+    ...extra
+  });
+  const two = [
+    choice("nimbus-large", { hosting: "hosted" }),
+    choice("acme/quark-8b", { hosting: "local", loaded: true, displayName: "Quark 8B" })
+  ];
+
+  it("is absent for a single model and the schema has no `model`", () => {
+    const [spawn] = createSubAgentToolDescriptors([], [choice("nimbus-large")]);
+    expect(spawn?.description).not.toContain("Models —");
+    expect(spawn?.parameters).not.toHaveProperty("properties.model");
+  });
+
+  it("lists each model with its known facts and offers the argument", () => {
+    const [spawn] = createSubAgentToolDescriptors([], two);
+    expect(spawn?.description).toContain("- nimbus-large — CloudCo, hosted\n");
+    expect(spawn?.description).toContain("- acme/quark-8b — CloudCo, local, loaded, Quark 8B");
+    expect(spawn?.parameters).toHaveProperty("properties.model.type", "string");
+  });
+
+  it("is byte-stable across builds and prepares of one session", async () => {
+    const first = createSubAgentToolDescriptors([], two);
+    expect(JSON.stringify(createSubAgentToolDescriptors([], two))).toBe(JSON.stringify(first));
+    const a = await prepareControllerTools(ctx({ subAgentTools: first }));
+    const b = await prepareControllerTools(
+      ctx({ subAgentTools: first, sessionExposedToolNames: a.exposedToolNames })
+    );
+    expect(b.exposedToolNames).toEqual(a.exposedToolNames);
+  });
+
+  it("names project agents in the policy only when some are listed", () => {
+    const [none] = createSubAgentToolDescriptors();
+    expect(none?.description).not.toContain("project agent");
+    const [some] = createSubAgentToolDescriptors([
+      {
+        name: "reviewer",
+        description: "Reviews diffs",
+        prompt: "p",
+        agentType: "explore",
+        source: "project",
+        path: "/tmp/x.md"
+      }
+    ]);
+    expect(some?.description).toContain("a project agent listed below fits the task");
+  });
+});

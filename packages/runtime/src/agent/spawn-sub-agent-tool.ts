@@ -11,27 +11,35 @@
 import type { SubAgentDefinition } from "./sub-agent/agent-definitions.js";
 import { truncateWithin } from "../utils/text-utils.js";
 import type { ToolDescriptor } from "./sub-agent/types.js";
+import type { SubAgentModelChoice } from "./sub-agent/sub-agent-model-pick.js";
 
 const NOT_IN_LOOP =
   "[error] Sub-agent tools run inside the main agent loop only; do the work directly here.";
 
-const SPAWN_DESCRIPTION =
-  "Delegate one self-contained task to an autonomous sub-agent with its own context window; you see only its report. " +
-  "Spawn one when: the user asks for work to be delegated, split up or run in parallel (in whatever words or language); a skill tells you to; a project agent listed below fits the task; " +
-  'or, on your own, for a large read-only investigation that would flood your context (many files or documents, research with several independent angles) — use agent_type "explore" for that. ' +
-  "Otherwise do the work yourself: small tasks and work tightly coupled to what you are editing stay here.\n\n" +
-  "How: {prompt, description, agent_type, background}. `prompt` is the full brief: goal, relevant paths and constraints, and what the report must contain — the sub-agent does not see this conversation; it explores the workspace (and any folder granted to this chat) itself. " +
-  '`agent_type`: "explore" (read-only: locate, trace, review, plan) or "general" (can edit, run commands and verify). ' +
-  "Many files: give each explore agent one group of files and ask for every finding with its ref (Licenses.xlsx#Costs!C5, Report.pdf#p=4) so you can cite and check it. " +
-  "Research with several independent angles (products to compare, separate sub-questions): spawn one explore agent per angle in the same response, so they run side by side. Each brief is self-contained and asks for a short finding with its source links; synthesize the findings yourself. A single lookup needs no sub-agent. " +
-  "`background: true` returns at once; the report arrives later as a notice. " +
-  "The result names an agent id — continue that agent with subagent_task (its context is kept).";
+function spawnDescription(hasProjectAgents: boolean): string {
+  return (
+    "Delegate one self-contained task to an autonomous sub-agent with its own context window; you see only its report. " +
+    "Spawn one when: the user asks for work to be delegated, split up or run in parallel (in whatever words or language); a skill tells you to; " +
+    (hasProjectAgents ? "a project agent listed below fits the task; " : "") +
+    'or, on your own, for a large read-only investigation that would flood your context (many files or documents, research with several independent angles) — use agent_type "explore" for that. ' +
+    "Otherwise do the work yourself: small tasks and work tightly coupled to what you are editing stay here.\n\n" +
+    "How: {prompt, description, agent_type, background}. `prompt` is the full brief: goal, relevant paths and constraints, and what the report must contain — the sub-agent does not see this conversation; it explores the workspace (and any folder granted to this chat) itself. " +
+    '`agent_type`: "explore" (read-only: locate, trace, review, plan) or "general" (can edit, run commands and verify). ' +
+    "Many files: give each explore agent one group of files and ask for every finding with its ref (Licenses.xlsx#Costs!C5, Report.pdf#p=4) so you can cite and check it. " +
+    "Research with several independent angles (products to compare, separate sub-questions): spawn one explore agent per angle in the same response, so they run side by side. Each brief is self-contained and asks for a short finding with its source links; synthesize the findings yourself. A single lookup needs no sub-agent. " +
+    "`background: true` returns at once; the report arrives later as a notice. " +
+    "The result names an agent id — continue that agent with subagent_task (its context is kept)."
+  );
+}
 
 const TASK_DESCRIPTION =
   "Talk to sub-agents you spawned. " +
   'action="message" with agent_id + message: a finished agent resumes with its context and returns a new report; a running one reads the message at its next turn. ' +
   'action="wait" (optional agent_id): block until a background agent finishes; returns every report ready by then and names the agents still running. ' +
   'action="stop" with agent_id: cancel a running agent. action="list": every agent with id, type and status.';
+
+/** A model list shorter than this has nothing to choose; the `model` argument is not offered. */
+const MIN_MODEL_CHOICES = 2; // @provenance design
 
 const MAX_CATALOG_DESCRIPTION_CHARS = 160;
 
@@ -47,17 +55,41 @@ function agentCatalog(definitions: readonly SubAgentDefinition[]): string {
 }
 
 /**
+ * The models a spawn may name, one line each. It never marks the chat's own
+ * model: the pick can change mid-session, the description must not.
+ */
+function modelCatalog(models: readonly SubAgentModelChoice[]): string {
+  if (models.length < MIN_MODEL_CHOICES) return "";
+  const lines = models.map((choice) => {
+    const facts = [
+      choice.providerLabel,
+      choice.hosting,
+      choice.loaded === true ? "loaded" : undefined,
+      choice.displayName
+    ].filter((fact): fact is string => !!fact);
+    return `- ${choice.model} — ${facts.join(", ")}`;
+  });
+  return (
+    "\n\nModels — omit `model` to run on this chat's current model. Pass another id only when the user asked for that model, " +
+    "or when it runs on this chat's provider and is hosted or already loaded; anything else is refused:\n" +
+    lines.join("\n")
+  );
+}
+
+/**
  * `spawn_subagent` and `subagent_task` — pass both or neither to the tool
  * surface. `definitions` (project / user / imported agent files) are read
- * once per conversation, so the schema stays byte-stable for its lifetime.
+ * once per conversation, and so is the model `catalog`, so the schema stays
+ * byte-stable for its lifetime.
  */
 export function createSubAgentToolDescriptors(
-  definitions: readonly SubAgentDefinition[] = []
+  definitions: readonly SubAgentDefinition[] = [],
+  catalog: readonly SubAgentModelChoice[] = []
 ): ToolDescriptor[] {
   return [
     {
       name: "spawn_subagent",
-      description: `${SPAWN_DESCRIPTION}${agentCatalog(definitions)}`,
+      description: `${spawnDescription(definitions.length > 0)}${agentCatalog(definitions)}${modelCatalog(catalog)}`,
       parameters: {
         type: "object",
         properties: {
@@ -82,6 +114,15 @@ export function createSubAgentToolDescriptors(
             type: "boolean",
             description: "true = return immediately and deliver the report later as a notice."
           },
+          ...(catalog.length >= MIN_MODEL_CHOICES
+            ? {
+                model: {
+                  type: "string",
+                  description:
+                    "Model id from the Models list. Omit to run on this chat's current model."
+                }
+              }
+            : {}),
           ctx_files: {
             type: "array",
             items: { type: "string" },

@@ -6,6 +6,16 @@ import {
   parseSubAgentTaskArgs
 } from "./sub-agent-tool-args.js";
 
+describe("parseSpawnSubAgentArgs model", () => {
+  it("reads the requested model id and omits it when absent or blank", () => {
+    const parse = (extra: Record<string, unknown>) =>
+      parseSpawnSubAgentArgs(JSON.stringify({ prompt: "Look", agent_type: "explore", ...extra }));
+    expect(parse({ model: " nimbus-mini " })?.model).toBe("nimbus-mini");
+    expect(parse({})).not.toHaveProperty("model");
+    expect(parse({ model: "  " })).not.toHaveProperty("model");
+  });
+});
+
 describe("parseSpawnSubAgentArgs", () => {
   it("reads the native shape", () => {
     expect(

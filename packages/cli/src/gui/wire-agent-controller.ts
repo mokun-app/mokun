@@ -44,6 +44,7 @@ import { type PendingUserInput } from "./wire-builtin-tool-executor.js";
 import {
   mcpDeps,
   permissionDeps,
+  subAgentModelServing,
   servingDeps,
   workspaceDeps
 } from "./wire-agent-controller-deps.js";
@@ -84,13 +85,15 @@ export function buildSessionController(
   const mcpRoot = ctx.mcpStacks.rootFor(scope);
   const mcp = ctx.mcpStacks.stackFor(mcpRoot).surface();
   // Named sub-agents of this workspace, read once per conversation: the spawn
-  // tool's schema lists them and must stay byte-stable for the session (KV).
+  // tool's schema lists them and must stay byte-stable for the session (KV);
+  // the model catalog below is latched for the same reason.
   const subAgentDefinitions = ctx.isChatMode
     ? []
     : loadSubAgentDefinitions({
         workspaceRoot: getEffectiveWorkspaceRoot(ctx, scope),
         configDir: ctx.configDir
       });
+  const subAgentModels = subAgentModelServing(ctx, store);
   const controller = new AgentController(store, {
     ...servingDeps(ctx, store),
     ...mcpDeps(ctx, scope, mcpRoot, mcp),
@@ -124,8 +127,9 @@ export function buildSessionController(
     memoryInjector: scope.memoryInjector ?? null,
     checkpointManager: scope.checkpointManager,
     codeRepairSession: scope.codeRepairSession,
-    subAgentTools: createSubAgentToolDescriptors(subAgentDefinitions),
+    subAgentTools: createSubAgentToolDescriptors(subAgentDefinitions, subAgentModels.catalog),
     subAgentDefinitions,
+    subAgentModels,
     getServingClass: () => resolveGuiServingClass(ctx, scope.store),
     ...browserToolSurfaceDeps(ctx, scope),
     loadCommandFiles: () =>

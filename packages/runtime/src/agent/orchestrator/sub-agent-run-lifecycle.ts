@@ -29,6 +29,8 @@ export interface SubAgentEntry {
    * notice). A report is handed over — and its writes booked — exactly once.
    */
   resultSeen: boolean;
+  /** Set when the run serves on a model other than the chat's; unset = the role gateway. */
+  pick?: { provider: string; model: string };
 }
 
 /** Where a run's lifecycle events go: the orchestrator that owns the sub-agents. */

@@ -152,6 +152,7 @@ function skillAndSubAgentPart(host: CapabilityHost): ConfigPart {
     ...(host.deps.subAgentDefinitions
       ? { subAgentDefinitions: host.deps.subAgentDefinitions }
       : {}),
+    ...(host.deps.subAgentModels ? { subAgentModels: host.deps.subAgentModels } : {}),
     ...(host.deps.checkpointManager?.recordBeforeWrite
       ? {
           subAgentWorktreeMerge: {

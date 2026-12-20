@@ -17,6 +17,7 @@ import {
   pinIdleForkServing,
   prepareServingModel,
   refreshContextWindowMeter,
+  resolveMaxPromptTokens,
   sessionPickOf,
   watchContextWindowMeter
 } from "./wire-agent-controller-serving.js";
@@ -336,5 +337,51 @@ describe("send-path window probe", () => {
       force: true,
       provider: "custom:hosted"
     });
+  });
+});
+
+describe("serving another provider's model (a sub-agent pick)", () => {
+  const SIDE_ENDPOINT = "https://side.example.test/v1";
+
+  function twoProviders() {
+    const { ctx, store, gatewayFor } = fixture();
+    const side = {
+      getEndpointUrl: () => SIDE_ENDPOINT,
+      getProviderIdentity: () => "side"
+    } as unknown as ProviderGateway;
+    Object.assign(ctx.roleGateways, {
+      gatewayForProvider: (id: string) => (id === "side" ? side : gatewayFor(id))
+    });
+    return { ctx, store };
+  }
+
+  it("probes the named provider's endpoint, not the chat's", async () => {
+    const { ctx, store } = twoProviders();
+    const refresh = vi.fn(async () => undefined);
+    ctx.contextWindowCache = { refresh, get: () => undefined } as unknown as ContextWindowCache;
+    ctx.reportError = vi.fn();
+
+    await prepareServingModel(ctx, store, "subagent", "side-model", { provider: "side" });
+
+    expect(refresh).toHaveBeenCalledWith(
+      SIDE_ENDPOINT,
+      "side-model",
+      expect.objectContaining({ provider: "side" })
+    );
+  });
+
+  it("sizes the prompt budget from the pick's own window", () => {
+    const { ctx, store } = twoProviders();
+    const get = vi.fn((baseUrl: string) =>
+      baseUrl === SIDE_ENDPOINT
+        ? { contextTokens: 20_000, source: "server" }
+        : { contextTokens: 100_000, source: "server" }
+    );
+    ctx.contextWindowCache = { get } as unknown as ContextWindowCache;
+    ctx.settings = { ...ctx.settings, maxContextTokens: 1_000_000 };
+
+    const side = resolveMaxPromptTokens(ctx, store, { provider: "side", model: "side-model" });
+    expect(get).toHaveBeenCalledWith(SIDE_ENDPOINT, "side-model");
+    expect(side).toBeLessThan(20_000);
   });
 });

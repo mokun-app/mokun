@@ -125,6 +125,10 @@ export {
   type AgentOrchestratorConfig
 } from "./agent/orchestrator.js";
 export { createSubAgentToolDescriptors } from "./agent/spawn-sub-agent-tool.js";
+export type {
+  SubAgentModelChoice,
+  SubAgentModelServing
+} from "./agent/sub-agent/sub-agent-model-pick.js";
 export { loadCommandFiles, type CommandFile } from "./agent/command-files.js";
 export {
   loadAgentCatalog,

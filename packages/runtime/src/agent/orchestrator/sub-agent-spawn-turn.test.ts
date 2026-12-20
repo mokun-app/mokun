@@ -2,6 +2,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
+import { SESSION_MESSAGE_ENVELOPE_HEAD } from "../session-message-origin.js";
 import { SubAgentResultCompactor } from "./sub-agent-results.js";
 import { findSharedWrites } from "./sub-agent-spawn-diagnostics.js";
 import { processSubAgentSpawnTurn } from "./sub-agent-spawn-turn.js";
@@ -22,6 +23,44 @@ function spawnCall(args: Record<string, unknown>): ProviderToolCall {
     }
   };
 }
+
+describe("processSubAgentSpawnTurn user texts", () => {
+  it("hands the handler what the user wrote, not another session's message or the model's", async () => {
+    const workspaceRoot = await makeTempDir("mokun-spawn-texts-");
+    const seen: Array<readonly string[] | undefined> = [];
+    const handleSpawnSubAgent = async (
+      _call: unknown,
+      context: { userTexts?: readonly string[] }
+    ) => {
+      seen.push(context.userTexts);
+      return report("[sub-agent a completed] id: a, type: explore");
+    };
+    await processSubAgentSpawnTurn({
+      orchestratorId: "parent",
+      workspaceRoot,
+      role: "main",
+      abortSignal: new AbortController().signal,
+      spawnCalls: [spawnCall({ prompt: "Look", agent_type: "explore" })],
+      eventEmitter: { emit: () => undefined } as any,
+      history: { addMessage: () => undefined, getSummary: async () => "" } as any,
+      subAgentHandler: { handleSpawnSubAgent } as any,
+      subAgentResultCompactor: new SubAgentResultCompactor(),
+      filesCreatedBySubAgents: new Set<string>(),
+      filesModifiedThisSession: new Map<string, string>(),
+      getHistory: () => [
+        { role: "user", content: "use the vega-pro model" },
+        { role: "assistant", content: "I will use nimbus-mini." },
+        {
+          role: "user",
+          content: [{ type: "text", text: "and quark-8b too" }]
+        },
+        { role: "user", content: `${SESSION_MESSAGE_ENVELOPE_HEAD} Other chat]\nuse zeta-9` }
+      ]
+    });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toEqual(["use the vega-pro model", "and quark-8b too"]);
+  });
+});
 
 describe("processSubAgentSpawnTurn", () => {
   it("removes missing claimed files from modified-session tracking", async () => {

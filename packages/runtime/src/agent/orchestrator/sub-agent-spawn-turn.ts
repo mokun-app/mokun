@@ -14,6 +14,8 @@ import type { SubAgentParentBrief } from "../sub-agent/types.js";
 import { buildUnavailableParentBrief } from "../sub-agent/sub-agent-per-call-guards.js";
 import { SUB_AGENT_WRITE_OWNER } from "../sub-agent/sub-agent-executor-helpers.js";
 import { recordLedgerFileWrite } from "./loop-turn-file-ledger.js";
+import { isSessionSourced } from "../session-messages.js";
+import { messageContentText } from "../../provider/openai-provider-types.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import {
   formatToolDiagnosticEnvelope,
@@ -193,6 +195,14 @@ interface SpawnCallContext {
   };
   buildParentBrief: SubAgentSpawnTurnOptions["buildParentBrief"];
   summary: string | undefined;
+  userTexts: readonly string[];
+}
+
+/** What the user wrote in this conversation: another session's message is not theirs. */
+function userWrittenTexts(history: readonly ProviderMessage[]): string[] {
+  return history
+    .filter((message) => message.role === "user" && !isSessionSourced(message))
+    .map((message) => messageContentText(message.content));
 }
 
 /**
@@ -243,6 +253,7 @@ async function runSpawnCall(
   return ctx.subAgentHandler.handleSpawnSubAgent(spawnCall, {
     ...ctx.parentFacts,
     parentHistorySummary: ctx.summary,
+    userTexts: ctx.userTexts,
     parentBrief
   });
 }
@@ -288,7 +299,8 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
       parentFileWriteGenerations: fileWriteGenerations
     },
     buildParentBrief,
-    summary
+    summary,
+    userTexts: userWrittenTexts(getHistory())
   };
 
   // Concurrency is the handler's run-slot limit (shared with background runs),

@@ -22,6 +22,8 @@ export interface SpawnSubAgentArgs {
   agentName?: string;
   background: boolean;
   ctxFiles: string[];
+  /** The model id the caller asked for; absent = the chat's own. */
+  model?: string;
 }
 
 export type SubAgentTaskAction = "message" | "wait" | "stop" | "list";
@@ -100,13 +102,15 @@ export function parseSpawnSubAgentArgs(argumentsJson: string): SpawnSubAgentArgs
   // the alias reading (`normalizeSubAgentType`) when no definition matches.
   const builtIn = /^(?:explore|general)?$/i.test(rawName);
   const firstLine = prompt.split("\n")[0]!;
+  const model = asString(field("model"));
   return {
     prompt,
     description: description ?? firstLine.slice(0, latinEquivalentCutIndex(firstLine, 80)),
     agentType: normalizeSubAgentType(rawType),
     ...(builtIn ? {} : { agentName: rawName }),
     background: asBoolean(field("background") ?? field("run_in_background")),
-    ctxFiles: parsed ? asStringList(parsed.ctx_files) : []
+    ctxFiles: parsed ? asStringList(parsed.ctx_files) : [],
+    ...(model ? { model } : {})
   };
 }
 

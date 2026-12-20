@@ -139,7 +139,7 @@ export async function prepareServingWithReasoning(
   store: AgentStore,
   role: ModelRole,
   modelId: string,
-  options?: { force?: boolean }
+  options?: { force?: boolean; provider?: string }
 ): Promise<void> {
   await Promise.all([
     prepareServingModel(ctx, store, role, modelId, options),
@@ -179,9 +179,10 @@ function syncAvailableModels(ctx: GuiRuntimeContext): void {
  */
 export function unavailableModelsFor(
   ctx: GuiRuntimeContext,
-  settings: AppSettings = ctx.settings
+  settings: AppSettings = ctx.settings,
+  store: AgentStore = ctx.store
 ): ProviderModelRef[] {
-  const { activeProvider, activeModel } = ctx.store.getState();
+  const { activeProvider, activeModel } = store.getState();
   return unavailableEnabledModels({
     enabled: enabledModelsForPicker(settings),
     listedIds: (provider) => ctx.modelDiscovery.listedModelIds(provider),
@@ -192,9 +193,10 @@ export function unavailableModelsFor(
 /** The chat picker's checked models by provider, as the Mac picker lists them (no keys, no URLs). */
 export function modelChoicesFor(
   ctx: GuiRuntimeContext,
-  settings: AppSettings = ctx.settings
+  settings: AppSettings = ctx.settings,
+  store?: AgentStore
 ): ModelChoice[] {
-  return choicesFor(ctx, settings, true);
+  return choicesFor(ctx, settings, true, store);
 }
 
 /** The same choices without the serving facts (no gateway is built): what the live-model invariant needs. */
@@ -205,7 +207,8 @@ export function pickableChoicesFor(ctx: GuiRuntimeContext, settings: AppSettings
 function choicesFor(
   ctx: GuiRuntimeContext,
   settings: AppSettings,
-  withFacts: boolean
+  withFacts: boolean,
+  store?: AgentStore
 ): ModelChoice[] {
   const provider = (settings.provider ?? "").trim();
   const model = settings.defaultModel ?? "";
@@ -213,7 +216,7 @@ function choicesFor(
   return buildModelChoices({
     enabled: enabledModelsForPicker(settings),
     seed: provider && model ? { provider, model } : null,
-    unavailable: unavailableModelsFor(ctx, settings),
+    unavailable: unavailableModelsFor(ctx, settings, store),
     providerLabel: (id) => providerLabelOf(settings, id),
     paused: (id) => pauseOf(providerCredential(id, evidence)),
     ...(withFacts
