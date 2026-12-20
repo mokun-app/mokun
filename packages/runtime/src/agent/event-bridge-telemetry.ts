@@ -80,6 +80,10 @@ export class StreamTelemetryProjector {
       const tokens = telemetryEvent.promptTokens;
       this.store.setState((prev) => ({ ...prev, contextTokens: tokens }));
     }
+    if (telemetryEvent.contextBreakdown) {
+      const contextBreakdown = telemetryEvent.contextBreakdown;
+      this.store.setState((prev) => ({ ...prev, contextBreakdown }));
+    }
     if (telemetryEvent.cacheHitRatio !== undefined) {
       const ratio = telemetryEvent.cacheHitRatio;
       this.store.setState((prev) => ({ ...prev, cacheHitRatio: ratio }));

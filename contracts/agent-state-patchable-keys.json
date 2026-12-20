@@ -26,6 +26,7 @@
     "isLoading",
     "contextTokens",
     "contextUsageLevel",
+    "contextBreakdown",
     "activeTool",
     "activeToolCallId",
     "transcriptOlderAvailable",

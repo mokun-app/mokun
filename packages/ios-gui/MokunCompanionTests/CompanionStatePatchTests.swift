@@ -209,6 +209,8 @@ final class CompanionStatePatchTests: XCTestCase {
             "conversationOutline",
             // The git strip belongs to code mode; the phone serves chats only.
             "gitStrip",
+            // The phone's run status shows the context share only; the part breakdown is the computer's popover.
+            "contextBreakdown",
             // Mac chrome: provider catalog health, MCP counts, the todo epoch and the project summary.
             "providerCatalogStatus", "mcpConnected", "mcpTotal",
             // Feeds the provider settings on the computer; the phone's model picker names them from `modelChoices`.

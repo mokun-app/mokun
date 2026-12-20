@@ -65,6 +65,7 @@ export function beginSessionState(prev: AgentState, args: BeginSessionArgs): Age
     cacheHitRatio: undefined,
     completionTokens: 0,
     contextTokens: 0,
+    contextBreakdown: undefined,
     // Presentation + harness surfaces.
     liveTurnPresentation: null,
     toolCallRecords: [],

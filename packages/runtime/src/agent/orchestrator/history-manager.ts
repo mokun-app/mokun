@@ -18,6 +18,7 @@ import {
   resolveCompactionPressureTokens
 } from "./prompt-compaction-policy.js";
 import { prepareControlInjection } from "./control-injection.js";
+import type { HistoryNoticeOrigin } from "../context-breakdown.js";
 import { notifyHistoryContextRemoved } from "./history-context-removal.js";
 import { HistoryPrefixGuard } from "./history-prefix-guard.js";
 import { ReasoningDemotionTracker } from "./reasoning-demotion-tracker.js";
@@ -74,6 +75,8 @@ export class HistoryManager {
    */
   private readonly host: ManagedCompactionHost;
   private readonly pending = new PendingAttachments();
+  /** Which writer a notice in history came from (served content → origin); read by the context breakdown. */
+  private readonly noticeOrigins = new Map<string, HistoryNoticeOrigin>();
   private cachedRequestMessagesVersion = -1;
   private cachedRequestSystemPrompt = "";
   /** Last provider-history view plus the raw-history boundary it represented. */
@@ -217,7 +220,7 @@ export class HistoryManager {
     return Promise.resolve(
       commitPreparedMemoryInjectionToHistory({
         memoryInjector: this.memoryInjector,
-        addSystemNoticeOnce: (content) => this.addSystemNoticeOnce(content),
+        addSystemNoticeOnce: (content) => this.addSystemNoticeOnce(content, { origin: "memory" }),
         promptBudgetTokens
       })
     );
@@ -235,6 +238,10 @@ export class HistoryManager {
 
   setHistory(messages: ProviderMessage[]) {
     this.host.messages = messages;
+    const kept = new Set(messages.map((message) => message.content));
+    for (const content of this.noticeOrigins.keys()) {
+      if (!kept.has(content)) this.noticeOrigins.delete(content);
+    }
     // A wholesale replacement (hydration, session switch) is a new conversation
     // as far as the model-bridge epoch is concerned.
     this.host.semanticTurnClock = 0;
@@ -379,12 +386,22 @@ export class HistoryManager {
    * back after another one was announced is news again, so only the newest
    * system message counts as "already stated".
    */
-  addSystemNoticeOnce(content: string, options?: { latestOnly?: boolean }): boolean {
-    if (this.hasSystemNotice(content, options)) return false;
+  addSystemNoticeOnce(
+    content: string,
+    options?: { latestOnly?: boolean; origin?: HistoryNoticeOrigin }
+  ): boolean {
     // Durable history: wrap as control audience, but no per-submit canary —
     // canaries would break exact-match dedup and rewrite the KV prefix.
-    this.addMessage({ role: "system", content: prepareControlInjection(content) });
+    const prepared = prepareControlInjection(content);
+    if (options?.origin) this.noticeOrigins.set(prepared, options.origin);
+    if (this.hasSystemNotice(content, options)) return false;
+    this.addMessage({ role: "system", content: prepared });
     return true;
+  }
+
+  /** The writer of a notice as served, when it named itself (`addSystemNoticeOnce` `origin`). */
+  noticeOriginOf(content: string): HistoryNoticeOrigin | undefined {
+    return this.noticeOrigins.get(content);
   }
 
   /** The identical notice is already in history (the newest system message only with `latestOnly`). */

@@ -586,6 +586,8 @@ export interface AgentState {
     | "memory"
     | "skills";
   contextTokens: number;
+  /** What the last served request was made of, as counted when it was assembled. */
+  contextBreakdown?: import("./context-breakdown.js").ContextBreakdown | undefined;
   maxContextTokens: number;
   /** Where {@link maxContextTokens} came from; `assumed` = no server or catalog reported it. */
   contextWindowSource: ContextWindowSource;

@@ -39,6 +39,7 @@ export type LightweightStatePatch = Partial<
     | "isLoading"
     | "contextTokens"
     | "contextUsageLevel"
+    | "contextBreakdown"
     | "activeTool"
     | "activeToolCallId"
     | "transcriptOlderAvailable"
@@ -117,6 +118,7 @@ const LIVE_PATCHABLE_SNAPSHOT_KEYS = [
   "isLoading",
   "contextTokens",
   "contextUsageLevel",
+  "contextBreakdown",
   "activeTool",
   "activeToolCallId",
   "transcriptOlderAvailable",

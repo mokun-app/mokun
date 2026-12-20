@@ -160,7 +160,7 @@ describe("ContextEpochController", () => {
     value = "v2";
     await controller.admitAtBoundary({ addSystemNoticeOnce: add });
     expect(add).toHaveBeenCalledTimes(1);
-    expect(add).toHaveBeenCalledWith("NOTICE:v2", { latestOnly: true });
+    expect(add).toHaveBeenCalledWith("NOTICE:v2", { latestOnly: true, origin: "session_context" });
     expect(String(add.mock.calls[0]![0])).not.toMatch(/mokun-cx:/);
   });
 

@@ -237,6 +237,8 @@ export interface StreamTelemetryAgentEvent extends AgentEvent {
   cacheHitRatio?: number;
   /** Cumulative submit task-budget snapshot for GUI display. */
   taskBudget?: TaskBudgetSnapshot;
+  /** What the request just assembled is made of; sent with its estimated `promptTokens`. */
+  contextBreakdown?: import("./context-breakdown.js").ContextBreakdown;
   /** Honest provider usage for the turn that just ended (no guessed USD). */
   usageTurn?: import("./orchestrator/usage-ledger.js").ProviderUsageReport & {
     submitId?: string;

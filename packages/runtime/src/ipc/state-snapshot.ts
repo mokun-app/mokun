@@ -10,6 +10,7 @@ import {
 } from "../agent/thinking-mode-config.js";
 import { resolveChatThinkingCapabilities } from "../models/chat-thinking-capabilities.js";
 import { contextWindowScalars, generationOutcomeScalars } from "./state-snapshot-scalars.js";
+import { scaleContextBreakdown } from "../agent/context-breakdown.js";
 import { catalogSnapshotFields } from "./catalog-snapshot-fields.js";
 import { browserPaneClientState } from "./browser-pane-client-state.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
@@ -143,6 +144,10 @@ export function createStateSnapshot(deps: IpcServerDeps, wire: SnapshotWireCache
     completionTokens: state.completionTokens,
     taskBudget: state.taskBudget,
     usageLedger: snapshotIdentity.stable("usageLedger", state.usageLedger),
+    contextBreakdown: snapshotIdentity.stable(
+      "contextBreakdown",
+      scaleContextBreakdown(state.contextBreakdown, state.contextTokens) ?? null
+    ),
     isLoading: state.isLoading,
     currentView: state.currentView,
     ...contextWindowScalars(state),

@@ -301,7 +301,7 @@ function estimateToolSpecTokens(toolSpecs: ProviderToolDefinition[] | undefined)
 // formula for a typical photo. Running the base64 through the text tokenizer
 // instead over-counted a 1.3MB photo as ~400k "tokens", which force-compacted
 // the entire history on every image turn.
-const IMAGE_BLOCK_TOKEN_ESTIMATE = 1_500; // @provenance design
+export const IMAGE_BLOCK_TOKEN_ESTIMATE = 1_500; // @provenance design
 /**
  * Char stand-in for the flat image token charge so calibration stays paired.
  * @provenance derived

@@ -127,6 +127,8 @@ export interface StateSnapshot extends CatalogSnapshotFields {
   contextWindowSource: AgentState["contextWindowSource"];
   /** How full the window is, on the one user-facing scale; clients render it, never re-derive it. */
   contextUsageLevel: ContextUsageLevel;
+  /** The served request by part, scaled to {@link contextTokens}; null before the first request. Clients render it, never re-derive it. */
+  contextBreakdown: import("../agent/context-breakdown.js").ContextBreakdown | null;
   activeTool: string | null;
   activeToolCallId: string | null;
   skillsVersion: number;

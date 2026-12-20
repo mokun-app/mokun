@@ -19,6 +19,7 @@
 
 import { randomUUID } from "node:crypto";
 import type { ContextSourceRegistry } from "./registry.js";
+import type { HistoryNoticeOrigin } from "../context-breakdown.js";
 import {
   CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION,
   isPersistedContextEpoch,
@@ -34,7 +35,10 @@ import type { ContextSnapshot } from "./types.js";
 
 export interface ContextUpdateSink {
   /** Durable history notice — must not plant a per-submit canary. */
-  addSystemNoticeOnce(content: string, options?: { latestOnly?: boolean }): boolean;
+  addSystemNoticeOnce(
+    content: string,
+    options?: { latestOnly?: boolean; origin?: HistoryNoticeOrigin }
+  ): boolean;
 }
 
 export type AdmitAtBoundaryResult =
@@ -239,7 +243,10 @@ export class ContextEpochController {
 
     // A reconciled notice is a delta against the admitted snapshot, never an
     // unchanged restatement: only an identical latest system message is a repeat.
-    const noticeAppended = sink.addSystemNoticeOnce(reconciled.notice, { latestOnly: true });
+    const noticeAppended = sink.addSystemNoticeOnce(reconciled.notice, {
+      latestOnly: true,
+      origin: "session_context"
+    });
     return {
       tag: "Updated",
       epochId: this.epochId!,

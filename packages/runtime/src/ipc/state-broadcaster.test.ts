@@ -1018,6 +1018,7 @@ function createSnapshot(overrides: Partial<StateSnapshot>): StateSnapshot {
     maxContextTokens: 8192,
     contextWindowSource: "discovered",
     contextUsageLevel: "normal",
+    contextBreakdown: null,
     activeTool: null,
     activeToolCallId: null,
     skillsVersion: 1,

@@ -1918,6 +1918,36 @@ describe("HistoryManager.addSystemNoticeOnce", () => {
 
     expect(history.getHistory().filter((m) => m.role === "system")).toHaveLength(1);
   });
+
+  it("remembers the origin a writer gives, also for a notice already in history", () => {
+    const history = makeHistory();
+    const restored = prepareControlInjection("## Project Knowledge\n- seeds live in plots.json");
+    history.setHistory([
+      { role: "user", content: "go" },
+      { role: "system", content: restored }
+    ]);
+
+    expect(
+      history.addSystemNoticeOnce("## Project Knowledge\n- seeds live in plots.json", {
+        origin: "memory"
+      })
+    ).toBe(false);
+    history.addSystemNoticeOnce("Calendar date updated:\n2031-04-02", {
+      origin: "session_context"
+    });
+    history.addSystemNoticeOnce("[AUTO VERIFY] ok");
+
+    const served = history.getHistory().map((m) => String(m.content));
+    expect(served.map((content) => history.noticeOriginOf(content))).toEqual([
+      undefined,
+      "memory",
+      "session_context",
+      undefined
+    ]);
+
+    history.setHistory([{ role: "user", content: "fresh" }]);
+    expect(history.noticeOriginOf(restored)).toBeUndefined();
+  });
 });
 
 describe("bridge compaction side effects", () => {
