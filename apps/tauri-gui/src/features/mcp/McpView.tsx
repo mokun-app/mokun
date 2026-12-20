@@ -30,13 +30,14 @@ import { McpPaneAddPanel } from "./McpAddPanel.js";
 import { McpServerList } from "./McpServerRows.js";
 import {
   editableServerJson,
-  validateServerJson,
   type McpActions,
   type McpConnectorEntry,
   type McpServerEntry
 } from "./mcp-model.js";
 import { McpTrustBanner } from "./McpTrustBanner.js";
 import { useMcpProbe } from "./use-mcp-probe.js";
+import { useMcpBundle } from "./use-mcp-bundle.js";
+import type { McpBundleActions } from "./mcp-bundle-model.js";
 
 export {
   editableServerJson,
@@ -62,6 +63,8 @@ export interface McpViewProps {
   chatRunning?: boolean;
   /** Runtime `mcpConnected` / `mcpTotal`; a change in either re-lists the servers. */
   serverCounts?: { connected: number; total: number } | undefined;
+  /** `.mcpb` install; absent → no "Open .mcpb…" button. */
+  bundleActions?: McpBundleActions | null | undefined;
 }
 
 /** Summary row (Swift MCPView header): enabled / total counts and the Add Server button. */
@@ -133,7 +136,8 @@ export function McpView({
   onReviewPendingTrust,
   sharedChatSpace = false,
   chatRunning = false,
-  serverCounts
+  serverCounts,
+  bundleActions
 }: McpViewProps): JSX.Element {
   const palette = paletteFor(mode);
   const confirm = useConfirmAlert(mode);
@@ -147,6 +151,7 @@ export function McpView({
   const [addGlobal, setAddGlobal] = useState(sharedChatSpace);
   const [addError, setAddError] = useState<string | null>(null);
   const probe = useMcpProbe(actions);
+  const bundle = useMcpBundle(mode, bundleActions, sharedChatSpace, setAddOpen, () => refresh());
   const clearProbe = probe.clear;
   // A closed add panel forgets its last connection test.
   useEffect(() => {
@@ -301,11 +306,7 @@ export function McpView({
     pendingKey = "add",
     options?: { waitForAttach?: boolean }
   ): void => {
-    const problem = validateServerJson(json);
-    if (problem) {
-      setAddError(problem);
-      return;
-    }
+    if (json.trim().length === 0) return;
     setAddError(null);
     setPending(pendingKey);
     const request =
@@ -362,22 +363,24 @@ export function McpView({
         </InlineError>
       ) : null}
 
-      {addOpen ? (
-        <McpPaneAddPanel
-          mode={mode}
-          json={addJson}
-          global={addGlobal}
-          busy={pending !== null}
-          error={addError ?? probe.error}
-          onJsonChange={setAddJson}
-          onGlobalChange={setAddGlobal}
-          onAdd={() => addJsonServer(addJson, addGlobal ? "global" : "project")}
-          onClose={() => setAddOpen(false)}
-          onTest={probe.test ? () => probe.test?.(addJson) : undefined}
-          testing={probe.testing}
-          probe={probe.summary}
-        />
-      ) : null}
+      {addOpen &&
+        (bundle.element ?? (
+          <McpPaneAddPanel
+            mode={mode}
+            json={addJson}
+            global={addGlobal}
+            busy={pending !== null}
+            error={addError ?? bundle.pickError ?? probe.error}
+            onJsonChange={setAddJson}
+            onGlobalChange={setAddGlobal}
+            onAdd={() => addJsonServer(addJson, addGlobal ? "global" : "project")}
+            onClose={() => setAddOpen(false)}
+            onTest={probe.test ? () => probe.test?.(addJson) : undefined}
+            testing={probe.testing}
+            probe={probe.summary}
+            {...bundle.trigger}
+          />
+        ))}
 
       {/* Edit sheet (Swift `McpServerEditorPanel`). */}
       {editing ? (

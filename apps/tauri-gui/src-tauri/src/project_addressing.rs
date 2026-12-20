@@ -27,6 +27,7 @@ pub const PROJECT_ADDRESSED_METHODS: &[&str] = &[
     "deleteSkill",
     "listMcpServers",
     "addMcpServer",
+    "installMcpBundle",
     "toggleMcpServer",
     "reconnectMcpServer",
     "updateMcpServer",

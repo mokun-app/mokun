@@ -1,6 +1,7 @@
 /**
- * MCP add panel (Swift `McpServerEditorPanel` add mode): paste any supported
- * server JSON plus the Swift `addGlobal` scope toggle (project by default).
+ * MCP add panel (Swift `McpServerEditorPanel` add mode): paste a server URL,
+ * an install command or link, or any supported server JSON, plus the Swift
+ * `addGlobal` scope toggle (project by default).
  * The onboarding's connectors step shows it bare; `McpPaneAddPanel` places it
  * on the Connectors page.
  */
@@ -23,6 +24,13 @@ import type { McpProbeSummary } from "./mcp-model.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
 
+/** What the runtime's paste reader takes besides JSON (`mcp/mcp-paste-text.ts`); technical, not translated. */
+const PASTE_PLACEHOLDER = [
+  "https://mcp.example.com/mcp",
+  "claude mcp add my-server -- npx -y my-mcp-server",
+  '{ "mcpServers": { … } }'
+].join("\n");
+
 export interface McpAddPanelProps {
   mode: ThemeMode;
   json: string;
@@ -40,6 +48,9 @@ export interface McpAddPanelProps {
   onTest?: (() => void) | undefined;
   testing?: boolean;
   probe?: McpProbeSummary | null;
+  /** "Open .mcpb…" (bundle install); absent → no button. */
+  onOpenBundle?: (() => void) | undefined;
+  openingBundle?: boolean;
 }
 
 export function McpAddPanel({
@@ -54,7 +65,9 @@ export function McpAddPanel({
   onClose,
   onTest,
   testing = false,
-  probe = null
+  probe = null,
+  onOpenBundle,
+  openingBundle = false
 }: McpAddPanelProps): JSX.Element {
   const palette = paletteFor(mode);
   const probeTone =
@@ -102,10 +115,21 @@ export function McpAddPanel({
         aria-label={uiText("mcp.add.jsonLabel")}
         value={json}
         rows={4}
-        placeholder='{"mcpServers":{"name":{"command":"npx","args":["-y","pkg"]}}}'
+        placeholder={PASTE_PLACEHOLDER}
         onChange={(event) => onJsonChange(event.target.value)}
       />
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        {onOpenBundle ? (
+          <Button
+            mode={mode}
+            variant="secondary"
+            aria-label={uiText("mcpBundle.openLabel")}
+            disabled={openingBundle || busy}
+            onClick={onOpenBundle}
+          >
+            {uiText("mcpBundle.open")}
+          </Button>
+        ) : null}
         <Button
           mode={mode}
           variant="primary"

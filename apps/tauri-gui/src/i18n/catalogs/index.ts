@@ -18,6 +18,7 @@ import { editor } from "./sections/editor.js";
 import { browser } from "./sections/browser.js";
 import { skills } from "./sections/skills.js";
 import { mcp } from "./sections/mcp.js";
+import { mcpBundle } from "./sections/mcp-bundle.js";
 import { nav } from "./sections/nav.js";
 import { providers } from "./sections/providers.js";
 import { providerPane } from "./sections/provider-pane.js";
@@ -69,6 +70,7 @@ const SECTIONS = {
   browser,
   skills,
   mcp,
+  mcpBundle,
   nav,
   providers,
   providerPane,

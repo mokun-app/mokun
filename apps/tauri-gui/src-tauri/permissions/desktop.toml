@@ -32,7 +32,8 @@
 #                skill/backup/setup export, `save_managed_file_copy` — its
 #                source passes the `open_managed_path` root check) is the writer
 #                whose destination is user-authored in the dialog; a setup preview re-issues one
-#                `Open` grant for the same file for its import (`setup_share.rs`). The import-from-another-assistant
+#                `Open` grant for the same file for its import (`setup_share.rs`); an MCP bundle preview keeps the
+#                picked path under an opaque one-use token for its install (`mcp_bundle.rs`). The import-from-another-assistant
 #                picker opens the dialog itself and forwards `previewImport {paths}` with the
 #                picked paths, which stay on the Rust side (`import_assistants.rs`).
 #   preview    — scoped artifact bytes/handles, registered per session+path.
@@ -116,6 +117,8 @@ permissions = [
   "allow-save-pdf-file",
   "allow-open-selected-path",
   "allow-install-skill-from-grant",
+  "allow-preview-mcp-bundle-from-grant",
+  "allow-install-mcp-bundle",
   "allow-export-skill-to-save-dialog",
   "allow-export-mokun-backup-to-save-dialog",
   "allow-import-mokun-backup-from-grant",

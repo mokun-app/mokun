@@ -40,6 +40,8 @@ fn main() {
             "save_pdf_file",
             "open_selected_path",
             "install_skill_from_grant",
+            "preview_mcp_bundle_from_grant",
+            "install_mcp_bundle",
             "export_skill_to_save_dialog",
             "export_mokun_backup_to_save_dialog",
             "import_mokun_backup_from_grant",

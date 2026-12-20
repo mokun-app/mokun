@@ -359,21 +359,19 @@ describe("McpView", () => {
     expect(screen.queryByLabelText("Test connection")).toBeNull();
   });
 
-  it("validates add-server JSON before calling the runtime", async () => {
-    const addJson = vi.fn(async () => true);
+  it("hands any pasted text to the runtime and shows its refusal", async () => {
+    const addJson = vi.fn(async () => false);
     render(<McpView mode="light" actions={actions({ addJson })} />);
     await screen.findByText("files");
     fireEvent.click(screen.getByText("Add custom connector"));
-    fireEvent.change(screen.getByLabelText("Add connector JSON"), { target: { value: "{}" } });
-    fireEvent.click(screen.getByLabelText("Add connector"));
-    expect(addJson).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toMatch(/mcpServers/);
-
     fireEvent.change(screen.getByLabelText("Add connector JSON"), {
-      target: { value: '{"mcpServers":{"a":{"command":"x"}}}' }
+      target: { value: "https://mcp.example.test/sse" }
     });
     fireEvent.click(screen.getByLabelText("Add connector"));
-    await waitFor(() => expect(addJson).toHaveBeenCalledWith(expect.any(String), "project"));
+    await waitFor(() =>
+      expect(addJson).toHaveBeenCalledWith("https://mcp.example.test/sse", "project")
+    );
+    expect(await screen.findByRole("alert")).toBeTruthy();
   });
 
   it("adds a connector from the catalog", async () => {

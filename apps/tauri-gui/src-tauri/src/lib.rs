@@ -42,6 +42,7 @@ mod install_layout;
 pub mod keep_alive;
 pub mod key_seed;
 mod launch_flags;
+mod mcp_bundle;
 pub mod mcp_app_view;
 pub mod media_permission;
 pub mod media_stream;
@@ -2074,6 +2075,7 @@ pub fn run() {
         .manage(companion::CompanionManager::default())
         .manage(keep_alive::KeepAliveRuntimes::default())
         .manage(mcp_app_view::McpAppViews::default())
+        .manage(mcp_bundle::McpBundlePaths::default())
         .register_uri_scheme_protocol(mcp_app_view::MCP_APP_SCHEME, |ctx, request| {
             let views = ctx.app_handle().state::<mcp_app_view::McpAppViews>();
             mcp_app_view::respond(&views, &request)
@@ -2186,6 +2188,8 @@ pub fn run() {
             open_source_licenses::open_source_licenses_search,
             save_pdf_file,
             install_skill_from_grant,
+            mcp_bundle::preview_mcp_bundle_from_grant,
+            mcp_bundle::install_mcp_bundle,
             export_skill_to_save_dialog,
             export_mokun_backup_to_save_dialog,
             import_mokun_backup_from_grant,

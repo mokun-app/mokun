@@ -24,7 +24,7 @@ const en = {
   },
   add: {
     title: "Add custom connector",
-    hint: "Paste a Claude Desktop, Cursor, VS Code, or native Mokun MCP JSON config.",
+    hint: "Paste a server URL, an install command or link, or MCP JSON.",
     jsonLabel: "Add connector JSON",
     addLabel: "Add connector",
     adding: "Adding…",
@@ -160,7 +160,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     },
     add: {
       title: "Eigenen Connector hinzufügen",
-      hint: "Füge eine MCP-JSON-Konfiguration aus Claude Desktop, Cursor, VS Code oder im Mokun-Format ein.",
+      hint: "Füge eine Server-URL, einen Installationsbefehl oder -link oder MCP-JSON ein.",
       jsonLabel: "Connector-JSON hinzufügen",
       addLabel: "Connector hinzufügen",
       adding: "Wird hinzugefügt…",
@@ -298,7 +298,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     },
     add: {
       title: "Añadir conector personalizado",
-      hint: "Pega una configuración JSON de MCP de Claude Desktop, Cursor, VS Code o nativa de Mokun.",
+      hint: "Pega una URL de servidor, un comando o enlace de instalación, o JSON de MCP.",
       jsonLabel: "JSON del conector que se añadirá",
       addLabel: "Añadir conector",
       adding: "Añadiendo…",
@@ -439,7 +439,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     },
     add: {
       title: "Ajouter un connecteur personnalisé",
-      hint: "Collez une configuration JSON MCP de Claude Desktop, Cursor, VS Code ou au format natif Mokun.",
+      hint: "Collez une URL de serveur, une commande ou un lien d’installation, ou du JSON MCP.",
       jsonLabel: "JSON du connecteur à ajouter",
       addLabel: "Ajouter le connecteur",
       adding: "Ajout…",
@@ -575,7 +575,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     },
     add: {
       title: "添加自定义连接器",
-      hint: "粘贴 Claude Desktop、Cursor、VS Code 或 Mokun 原生格式的 MCP JSON 配置。",
+      hint: "粘贴服务器 URL、安装命令或链接，或 MCP JSON。",
       jsonLabel: "要添加的连接器 JSON",
       addLabel: "添加连接器",
       adding: "正在添加…",
@@ -699,7 +699,7 @@ export const mcp: SectionCatalogs<typeof en> = {
     },
     add: {
       title: "カスタムコネクタを追加",
-      hint: "Claude Desktop、Cursor、VS Code、または Mokun ネイティブ形式の MCP JSON 設定を貼り付けてください。",
+      hint: "サーバの URL、インストールコマンドやリンク、または MCP の JSON を貼り付けてください。",
       jsonLabel: "追加するコネクタの JSON",
       addLabel: "コネクタを追加",
       adding: "追加中…",

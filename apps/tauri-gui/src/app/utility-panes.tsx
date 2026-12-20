@@ -21,6 +21,7 @@ import { ProvidersView } from "../features/providers/ProvidersView.js";
 import { McpView } from "../features/mcp/McpView.js";
 import { MemoryView } from "../features/memory/MemoryView.js";
 import { SkillsView } from "../features/skills/SkillsView.js";
+import { mcpBundleActions } from "./mcp-bundle-actions.js";
 import { skillImportActions } from "./skill-import-actions.js";
 
 export interface UtilityPanesInput {
@@ -141,6 +142,7 @@ export function customizeResourceNodes(
           sharedChatSpace={input.sharedChatSpace}
           chatRunning={input.chatRunning}
           serverCounts={input.mcpServerCounts}
+          bundleActions={mcpBundleActions(input.connectionId, input.projectId)}
         />
       </Gated>
     ),
