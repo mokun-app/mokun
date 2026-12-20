@@ -87,7 +87,9 @@ and [inspector guidance](https://developer.apple.com/videos/play/wwdc2023/10161/
 │  Search         │  · user messages (right)                             │
 │  Library        │  · assistant answers (markdown)                      │
 │  Automations    │  · turn steps (collapsible rail)                     │
-│  Projects       │  · sub-agent runs, files changed, created files      │
+│  Skills         │  · sub-agent runs, files changed, created files      │
+│  Connectors     │                                                      │
+│  Projects       │                                                      │
 │   (chats under  │                                                      │
 │   each; pinned  │  ┌── Composer ──────────────────────────────────┐   │
 │   first)        │  │  approval / question bars when pending        │   │
@@ -97,7 +99,7 @@ and [inspector guidance](https://developer.apple.com/videos/play/wwdc2023/10161/
 └─────────────────┴──────────────────────────────────────────────────────┘
 ```
 
-The **Library** row exists in Chat mode only; Code mode has **Automations** alone. In **Chat mode**, opening an HTML artifact or whiteboard adds a Canvas column between the transcript and the inspector: sidebar · chat · canvas · inspector. Full screen Canvas fills the middle; Close restores the layout above.
+The **Library** row exists in Chat mode only; Code mode starts with **Automations**. **Automations**, **Skills** and **Connectors** open their page in the main area on both tabs, like Library; Skills and Connectors there speak for the app, whichever project is open. In **Chat mode**, opening an HTML artifact or whiteboard adds a Canvas column between the transcript and the inspector: sidebar · chat · canvas · inspector. Full screen Canvas fills the middle; Close restores the layout above.
 
 ---
 
@@ -237,7 +239,7 @@ Settings search also finds per-project options and opens the matching project pa
 
 ### Settings (all projects)
 
-Categories appear in this order. Skills and Connectors speak for the app on every tab; Memory & search and Import data speak for the general chats that belong to no project. A project's own settings sit on its home.
+Categories appear in this order. Memory & search and Import data speak for the general chats that belong to no project. Skills and Connectors are not in Settings: they are pages of their own in the sidebar (see _Skills, Connectors and Memory_ below). A project's own settings sit on its home.
 
 | Pane                | What it holds                                                                                                                                                                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -246,7 +248,6 @@ Categories appear in this order. Skills and Connectors speak for the app on ever
 | Personalization     | Answer style (length, tone, structure, emoji, language, terse answers) and **About you**: instructions added to Mokun's own, never replacing them                                                                                                                                                |
 | Appearance          | Theme, text size, token usage, how answers appear (smooth / instant), tool-step detail, desk pet                                                                                                                                                                                                 |
 | Chats & attachments | Chat folder (applies after restart), largest image, design quality in every chat, default design system, Office rendering pack                                                                                                                                                                   |
-| Skills, Connectors  | See _Skills, Connectors and Memory_ below                                                                                                                                                                                                                                                        |
 | Active tools        | The tools every chat sends to the model, with their token cost; one you turn off stays reachable and loads when a chat needs it                                                                                                                                                                  |
 | Memory & search     | On-device search models (search by meaning, app-wide, on every tab), then the general chats' memory and document search — see _Skills, Connectors and Memory_ below                                                                                                                              |
 | Web & browser       | One engine choice (built-in multi-search, Exa, DuckDuckGo, Brave, SearXNG), how pages are opened (JavaScript rendering), the bundled browser, the browser pane (developer mode, address-bar search engine), map lookups                                                                          |
@@ -263,15 +264,15 @@ The main model and the thinking level are chosen in the composer only. Task Budg
 
 ### Skills, Connectors and Memory
 
-Three Settings pages hold what Mokun can do, use and remember in your general chats (the chats of no project):
+Three pages hold what Mokun can do, use and remember in your general chats (the chats of no project): **Skills** and **Connectors** are sidebar rows under Automations and open in the main area; **Memory & search** is a Settings page.
 
-| Settings page   | What it holds                                                                                                                        |
+| Page            | What it holds                                                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Skills          | Use skills; installed skills, add a skill, browse the registry, Claude Code plugins. Available in every chat.                        |
 | Connectors      | Use connectors; the ready-made catalog (one click, sign-in in the browser), then your custom connectors. Available in every chat.    |
 | Memory & search | Use memory in general chats (off by default), Remember automatically, the stored memories; Search documents and the indexed folders. |
 
-A project's home (Settings tab) shows the same sections for that project only: its own switch, its own skills and connectors on top of the ones from Settings, and its own memory. Skills and connectors from Settings also apply in every project unless the project turns them off; memory is never shared between projects.
+A project's home (Settings tab) shows the same sections for that project only: its own switch, its own skills and connectors on top of the app's (the sidebar pages), and its own memory. The app's skills and connectors also apply in every project unless the project turns them off; memory is never shared between projects.
 
 ### Project panes (this project)
 
@@ -371,7 +372,7 @@ The main model is chosen only in the composer model picker. It also reads attach
 
 ## MCP
 
-Settings → **Connectors** (general chats and every project) and a project's home → Settings → **Connectors** (that project only). A connector is an app or service Mokun reaches through a Model Context Protocol (MCP) server. The page starts with the catalog of ready-made connectors — vendor-hosted remote MCP servers such as GitLab, Linear, Notion, Supabase or Canva — and lists your custom connectors below, with their connection status and their tools (individual tools can be switched off). **Add custom connector** accepts pasted MCP JSON. Mokun uses an enabled connector on its own when a task needs it; nothing has to be switched on per chat. Connect writes the same `mcp.json` as Add Server, labels the tile **Connected** when that recipe URL is installed, and opens the provider login in the browser when the server supports it. There is no plugin store.
+The **Connectors** row in the sidebar (general chats and every project) and a project's home → Settings → **Connectors** (that project only). A connector is an app or service Mokun reaches through a Model Context Protocol (MCP) server. The page starts with the catalog of ready-made connectors — vendor-hosted remote MCP servers such as GitLab, Linear, Notion, Supabase or Canva — and lists your custom connectors below, with their connection status and their tools (individual tools can be switched off). **Add custom connector** accepts pasted MCP JSON. Mokun uses an enabled connector on its own when a task needs it; nothing has to be switched on per chat. Connect writes the same `mcp.json` as Add Server, labels the tile **Connected** when that recipe URL is installed, and opens the provider login in the browser when the server supports it. There is no plugin store.
 
 Servers live in `~/Library/Application Support/mokun/mcp.json` (all projects) and `.mokun/mcp.json` in a workspace (this project; a project's servers must be trusted before they start). The Claude Desktop / Cursor format is accepted:
 
@@ -411,7 +412,7 @@ Before each message, the most relevant memories are retrieved (keyword + on-devi
 
 ## Skills
 
-Settings → **Skills** (every chat) and a project's home → Settings → **Skills** (that project only). Skills are `SKILL.md` packages that bring instructions, references and scripts the agent loads from the skill catalog when a task matches, or that you run as a `/` command.
+The **Skills** row in the sidebar (every chat) and a project's home → Settings → **Skills** (that project only). Skills are `SKILL.md` packages that bring instructions, references and scripts the agent loads from the skill catalog when a task matches, or that you run as a `/` command.
 
 Mokun discovers skills in:
 

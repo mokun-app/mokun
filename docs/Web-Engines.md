@@ -291,7 +291,7 @@ per-server toggles, the hybrid MCP route), no extra code:
 }
 ```
 
-Paste it in Settings → Connectors → **Add custom connector** (the Claude Desktop
+Paste it on the Connectors page (sidebar) → **Add custom connector** (the Claude Desktop
 `mcpServers` shape is accepted). The command needs `donsetch` on `PATH`
 (`brew install donsetch`) or an absolute path to a binary; Mokun's own
 download lives under `<config>/tools/donsetch/<tag>/`.

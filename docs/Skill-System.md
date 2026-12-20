@@ -192,7 +192,7 @@ Mokun does not check a skill's markup vocabulary. A skill's design system lives 
 
 ## Synthesizing skills
 
-In chat, the agent can save a pattern from the session with `synthesize_skill`: it builds a `<name>/SKILL.md` package and installs it into the project's `.mokun/skills/` through the same install routine as Settings → Skills. Like every installed skill it is available from the next message; a model-written body is prompt text for future sessions, so review or delete it under Settings → Skills.
+In chat, the agent can save a pattern from the session with `synthesize_skill`: it builds a `<name>/SKILL.md` package and installs it into the project's `.mokun/skills/` through the same install routine as the Skills page. Like every installed skill it is available from the next message; a model-written body is prompt text for future sessions, so review or delete it on the Skills page (sidebar).
 
 ---
 
