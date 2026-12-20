@@ -1,4 +1,5 @@
 import {
+  mcpSecretRefIds,
   mcpServerLaunchDigest,
   readProjectMcpTrust,
   trustProjectMcpServer,
@@ -12,7 +13,7 @@ import {
 import { isBundledMcpName } from "./bundled-mcp.js";
 import type { McpServerConfigLocal, McpServerManager } from "./mcp-server-manager.js";
 
-type Vault = Pick<McpSecretVault, "putMany" | "persistence">;
+type Vault = Pick<McpSecretVault, "putMany" | "delete" | "persistence">;
 type Sealed = { original: McpServerConfigLocal; sealed: McpServerConfigLocal; ids: string[] };
 
 /** A server whose env / headers still hold a plaintext credential, with its sealed twin. */
@@ -99,11 +100,28 @@ export async function sealStoredMcpSecrets(
     if (twins.size === 0) return;
     await vault.putMany(secrets);
     manager.rewriteServers(scope, (server) => swapStillPlaintext(server, twins));
+    await dropUnlanded(manager, scope, Object.keys(secrets), vault);
     if (trust) approveSealed(manager, scope, twins, trust);
   } catch (error) {
     noteSuppressedError("mcp-secret-migration", error, "best-effort");
     console.warn(`[mcp-secrets] could not seal ${scope} mcp.json: ${unknownErrorMessage(error)}`);
   }
+}
+
+/**
+ * Another runtime sharing the config dir may have sealed the same plaintext
+ * first: its reference won the file, so ours never landed. Stored values no
+ * entry references are dropped again.
+ */
+async function dropUnlanded(
+  manager: McpServerManager,
+  scope: "global" | "project",
+  minted: string[],
+  vault: Vault
+): Promise<void> {
+  const landed = new Set(manager.storedServers(scope).flatMap((server) => mcpSecretRefIds(server)));
+  const orphans = minted.filter((id) => !landed.has(id));
+  if (orphans.length > 0) await vault.delete(orphans);
 }
 
 function approveSealed(

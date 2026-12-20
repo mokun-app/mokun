@@ -193,6 +193,29 @@ describe("sealStoredMcpSecrets", () => {
     expect(stored(foreign)).toBe(foreignText);
   });
 
+  it("drops its own value when another runtime sealed the same entry first", async () => {
+    const { configDir, workspaceRoot, manager, vault, values } = setup();
+    const file = path.join(workspaceRoot, ".mokun", "mcp.json");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(plaintext));
+    const rival = new McpServerManager(configDir, workspaceRoot, vault);
+    let raced = false;
+    const racing: McpSecretVault = {
+      ...vault,
+      putMany: async (incoming) => {
+        await vault.putMany(incoming);
+        if (raced) return;
+        raced = true;
+        await sealStoredMcpSecrets(rival, "project", vault);
+      }
+    };
+
+    await sealStoredMcpSecrets(manager, "project", racing);
+    const landed = JSON.parse(stored(file)).servers[0].env.GITHUB_TOKEN as string;
+    expect(ref(landed)).toBe(true);
+    expect(Object.keys(values)).toEqual([landed.slice("${secret:".length, -1)]);
+  });
+
   it("does nothing while the vault only holds memory", async () => {
     const { workspaceRoot, manager } = setup();
     const file = path.join(workspaceRoot, ".mokun", "mcp.json");
