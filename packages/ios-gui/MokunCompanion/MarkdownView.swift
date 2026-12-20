@@ -46,8 +46,7 @@ private struct MarkdownBlockView: View, @MainActor Equatable {
 
     /// The face of this block's words: the surface's body face for an answer, the system face for a thought.
     private func face(_ size: CGFloat, weight: Font.Weight = .regular, italic: Bool = false) -> CompanionFont {
-        if voice.usesSans { return CompanionTheme.chrome(size, weight: weight) }
-        return italic ? CompanionTheme.proseItalic(size) : CompanionTheme.prose(size, weight: weight)
+        voice.bodyFont(size, weight: weight, italic: italic)
     }
 
     /// A heading keeps the serif on every surface; only a thought sets it in the system face.

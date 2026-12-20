@@ -76,6 +76,12 @@ enum CompanionTheme {
         CompanionFont(face: .proseItalic, size: size, weight: .regular)
     }
 
+    /// System sans set as body text (a Code answer, its user bubble): the chrome face, scaled like `prose`
+    /// so it keeps its step to the serif at every Dynamic Type size.
+    static func proseSans(_ size: CGFloat, weight: Font.Weight = .regular) -> CompanionFont {
+        CompanionFont(face: .proseSans, size: size, weight: weight)
+    }
+
     /// System sans for chrome (labels, buttons, chips).
     static func chrome(_ size: CGFloat, weight: Font.Weight = .regular) -> CompanionFont {
         CompanionFont(face: .chrome, size: size, weight: weight)
@@ -91,7 +97,7 @@ enum CompanionTheme {
 /// read the Dynamic Type size the view is rendered with. A baked `Font` would keep the size it
 /// was built at when the text size changes while the app is open.
 struct CompanionFont: Equatable {
-    enum Face: Equatable { case prose, proseItalic, chrome, mono }
+    enum Face: Equatable { case prose, proseItalic, proseSans, chrome, mono }
 
     let face: Face
     let size: CGFloat
@@ -110,15 +116,15 @@ struct CompanionFont: Equatable {
     /// and reaches the accessibility sizes. @provenance design
     static func growthCap(_ face: Face) -> CGFloat? {
         switch face {
-        case .prose, .proseItalic: return 1.55
+        case .prose, .proseItalic, .proseSans: return 1.55
         case .mono: return 1.7
         case .chrome: return nil
         }
     }
 
     /// The text style whose Dynamic Type curve scales a role: chrome follows the style whose default
-    /// size it is (13 is footnote, 12 caption), so small roles grow by their own, steeper steps; prose,
-    /// mono and any size off the ramp follow body.
+    /// size it is (13 is footnote, 12 caption), so small roles grow by their own, steeper steps; prose
+    /// in either face, mono and any size off the ramp follow body.
     static func textStyle(base: CGFloat, face: Face) -> UIFont.TextStyle {
         guard face == .chrome else { return .body }
         switch base {
@@ -160,7 +166,7 @@ struct CompanionFont: Equatable {
                 ?? .systemFont(ofSize: points, weight: uiWeight)
         case .proseItalic:
             return UIFont(name: "Palatino-Italic", size: points) ?? .italicSystemFont(ofSize: points)
-        case .chrome:
+        case .chrome, .proseSans:
             return .systemFont(ofSize: points, weight: uiWeight)
         case .mono:
             return .monospacedSystemFont(ofSize: points, weight: uiWeight)

@@ -46,9 +46,9 @@ struct MessageRow: View {
                 let body = fullText.displayText(for: message)
                 if !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     // The answer's body size below it, so a question never reads a step smaller or larger.
-                    let size = proseFace.bodyPoints(chatPoints: proseSize)
+                    let size = proseFace.companionBodyPoints(chatPoints: proseSize)
                     Text(MarkdownInline.render(body, base: size, typeSize: typeSize))
-                        .companionFont(CompanionTheme.chrome(size))
+                        .companionFont(CompanionTheme.proseSans(size))
                         .foregroundStyle(CompanionTheme.ink)
                         .multilineTextAlignment(.leading)
                         .padding(.horizontal, CompanionSpace.s14)
