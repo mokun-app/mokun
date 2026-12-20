@@ -23,7 +23,7 @@ import {
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { finishSkillInstall } from "./skill-install-wiring.js";
-import { sealServerJsonForWrite } from "./mcp-secret-sealing.js";
+import { writeSealedServerJson } from "./mcp-secret-sealing.js";
 
 // The bundle carries the user's own setup and imports into the global skills
 // folder, so it reads the shared space's catalog — never the focused project's.
@@ -85,9 +85,9 @@ export function setupShareIpcDeps(
           ...importTargets(),
           ...input,
           // `disabled: true` — the pasted-JSON normalizer's off switch.
-          addMcpServer: async (server) =>
-            ctx.mcpServerManager.addGlobalServer(
-              await sealServerJsonForWrite(JSON.stringify({ ...server, disabled: true }))
+          addMcpServer: (server) =>
+            writeSealedServerJson(JSON.stringify({ ...server, disabled: true }), {}, (sealed) =>
+              ctx.mcpServerManager.addGlobalServer(sealed)
             )
         });
         if (result.installedSkillIds.length > 0) {

@@ -8,7 +8,7 @@ import {
   type McpSecretVault
 } from "@mokun/runtime";
 
-type Vault = Pick<McpSecretVault, "putMany">;
+type Vault = Pick<McpSecretVault, "putMany" | "get" | "delete">;
 
 export interface SealForWriteOptions {
   vault?: Vault;
@@ -113,6 +113,37 @@ function sealRawEntry(
   Object.assign(secrets, local);
 }
 
+/** The pasted text with credentials as references, and the values those references need. */
+function sealedText(
+  serverJson: string,
+  options: SealForWriteOptions
+): { text: string; secrets: Record<string, string> } {
+  let doc: unknown;
+  try {
+    doc = JSON.parse(serverJson);
+  } catch (error) {
+    noteSuppressedError("mcp-secret-sealing.parse", error, "probe");
+    doc = undefined;
+  }
+  const secrets: Record<string, string> = {};
+  let text: string;
+  if (doc !== undefined) {
+    for (const [name, entry] of rawEntries(doc)) sealRawEntry(name, entry, secrets, options);
+    text = JSON.stringify(doc);
+  } else {
+    const servers = parsePastedMcpText(serverJson, true);
+    if (!servers) return { text: serverJson, secrets };
+    const entries: Record<string, RawServer> = {};
+    for (const server of servers) {
+      const { name, ...rest } = server;
+      entries[name] = rest;
+      sealRawEntry(name, entries[name], secrets, options);
+    }
+    text = JSON.stringify({ mcpServers: entries });
+  }
+  return Object.keys(secrets).length === 0 ? { text: serverJson, secrets } : { text, secrets };
+}
+
 /**
  * The pasted server text of a write with its credential `env` / `headers`
  * values turned into `${secret:…}` references, the values stored in the vault
@@ -126,32 +157,36 @@ export async function sealServerJsonForWrite(
   serverJson: string,
   options: SealForWriteOptions = {}
 ): Promise<string> {
-  let doc: unknown;
+  const { text, secrets } = sealedText(serverJson, options);
+  if (Object.keys(secrets).length > 0) {
+    await (options.vault ?? sharedMcpSecretVault()).putMany(secrets);
+  }
+  return text;
+}
+
+/**
+ * Seals the text, then runs the write. A write that throws (unknown server,
+ * name clash) leaves the vault as it was: ids minted for it are deleted and a
+ * reused id gets its earlier value back.
+ */
+export async function writeSealedServerJson<T>(
+  serverJson: string,
+  options: SealForWriteOptions,
+  write: (sealed: string) => T
+): Promise<T> {
+  const { text, secrets } = sealedText(serverJson, options);
+  const ids = Object.keys(secrets);
+  if (ids.length === 0) return write(text);
+  const vault = options.vault ?? sharedMcpSecretVault();
+  const before = await vault.get(ids);
+  await vault.putMany(secrets);
   try {
-    doc = JSON.parse(serverJson);
+    return write(text);
   } catch (error) {
-    noteSuppressedError("mcp-secret-sealing.parse", error, "probe");
-    doc = undefined;
+    await vault.delete(ids.filter((id) => !(id in before)));
+    if (Object.keys(before).length > 0) await vault.putMany(before);
+    throw error;
   }
-  const secrets: Record<string, string> = {};
-  let output: string;
-  if (doc !== undefined) {
-    for (const [name, entry] of rawEntries(doc)) sealRawEntry(name, entry, secrets, options);
-    output = JSON.stringify(doc);
-  } else {
-    const servers = parsePastedMcpText(serverJson, true);
-    if (!servers) return serverJson;
-    const entries: Record<string, RawServer> = {};
-    for (const server of servers) {
-      const { name, ...rest } = server;
-      entries[name] = rest;
-      sealRawEntry(name, entries[name], secrets, options);
-    }
-    output = JSON.stringify({ mcpServers: entries });
-  }
-  if (Object.keys(secrets).length === 0) return serverJson;
-  await (options.vault ?? sharedMcpSecretVault()).putMany(secrets);
-  return output;
 }
 
 /** Vault ids the old entry referenced and the new one does not. */

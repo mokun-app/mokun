@@ -8,7 +8,7 @@ import type { McpSecretVault } from "@mokun/runtime";
 import { readProjectMcpTrust, trustProjectMcpServer } from "@mokun/runtime";
 
 import { sealStoredMcpSecrets } from "./mcp-secret-migration.js";
-import { sealServerJsonForWrite } from "./mcp-secret-sealing.js";
+import { sealServerJsonForWrite, writeSealedServerJson } from "./mcp-secret-sealing.js";
 import { McpServerManager } from "./mcp-server-manager.js";
 
 function fakeVault(persistence: "sealed" | "memory" = "sealed") {
@@ -152,6 +152,36 @@ describe("McpServerManager secrets", () => {
     manager.removeServer("github");
     await new Promise((resolve) => setImmediate(resolve));
     expect(values).toEqual({});
+  });
+});
+
+describe("writeSealedServerJson", () => {
+  it("leaves the vault as it was when the write throws", async () => {
+    const { vault, values } = fakeVault();
+    values.old = "ghp_earlier_value_1234567890";
+    const existing = { env: { GITHUB_TOKEN: "${secret:old}" } };
+    const failing = (): never => {
+      throw new Error("MCP server not found: github");
+    };
+
+    await expect(
+      writeSealedServerJson(github("ghp_new_value_1234567890ab"), { vault, existing }, failing)
+    ).rejects.toThrow("not found");
+    await expect(
+      writeSealedServerJson(github("ghp_other_1234567890abcd"), { vault }, failing)
+    ).rejects.toThrow("not found");
+    expect(values).toEqual({ old: "ghp_earlier_value_1234567890" });
+  });
+
+  it("hands the sealed text to the write and keeps the values on success", async () => {
+    const { vault, values } = fakeVault();
+    const written = await writeSealedServerJson(
+      github("ghp_kept_1234567890abcdef"),
+      { vault },
+      (text) => text
+    );
+    expect(written).not.toContain("ghp_kept");
+    expect(Object.values(values)).toEqual(["ghp_kept_1234567890abcdef"]);
   });
 });
 
