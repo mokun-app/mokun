@@ -175,6 +175,7 @@ export class SubAgentHandler {
     const main = serving.mainPick();
     const resolved = resolveSubAgentModelPick({
       requested: args.model,
+      requestedProvider: args.provider,
       definitionModel: findSubAgentDefinition(this.definitions, args.agentName)?.model,
       main,
       catalog: serving.catalog,

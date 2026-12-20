@@ -24,6 +24,8 @@ export interface SpawnSubAgentArgs {
   ctxFiles: string[];
   /** The model id the caller asked for; absent = the chat's own. */
   model?: string;
+  /** Which provider's listing of `model` (id or display name); absent = the rule's choice. */
+  provider?: string;
 }
 
 export type SubAgentTaskAction = "message" | "wait" | "stop" | "list";
@@ -103,6 +105,7 @@ export function parseSpawnSubAgentArgs(argumentsJson: string): SpawnSubAgentArgs
   const builtIn = /^(?:explore|general)?$/i.test(rawName);
   const firstLine = prompt.split("\n")[0]!;
   const model = asString(field("model"));
+  const provider = asString(field("provider"));
   return {
     prompt,
     description: description ?? firstLine.slice(0, latinEquivalentCutIndex(firstLine, 80)),
@@ -110,7 +113,8 @@ export function parseSpawnSubAgentArgs(argumentsJson: string): SpawnSubAgentArgs
     ...(builtIn ? {} : { agentName: rawName }),
     background: asBoolean(field("background") ?? field("run_in_background")),
     ctxFiles: parsed ? asStringList(parsed.ctx_files) : [],
-    ...(model ? { model } : {})
+    ...(model ? { model } : {}),
+    ...(provider ? { provider } : {})
   };
 }
 

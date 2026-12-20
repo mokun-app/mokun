@@ -54,6 +54,12 @@ function agentCatalog(definitions: readonly SubAgentDefinition[]): string {
   return `\n\nProject agents — pass the name as \`agent_type\` to use one (it brings its own instructions and tools):\n${lines.join("\n")}`;
 }
 
+/** Whether some model id is listed under more than one provider (then `provider` picks the listing). */
+function listsSharedModelIds(models: readonly SubAgentModelChoice[]): boolean {
+  if (models.length < MIN_MODEL_CHOICES) return false;
+  return new Set(models.map((choice) => choice.model)).size < models.length;
+}
+
 /**
  * The models a spawn may name, one line each. It never marks the chat's own
  * model: the pick can change mid-session, the description must not.
@@ -69,9 +75,12 @@ function modelCatalog(models: readonly SubAgentModelChoice[]): string {
     ].filter((fact): fact is string => !!fact);
     return `- ${choice.model} — ${facts.join(", ")}`;
   });
+  const shared = listsSharedModelIds(models)
+    ? " An id listed under several providers runs on this chat's provider unless you also pass `provider`, which the user must have named."
+    : "";
   return (
     "\n\nModels — omit `model` to run on this chat's current model. Pass another id only when the user asked for that model, " +
-    "or when it runs on this chat's provider and is hosted or already loaded; anything else is refused:\n" +
+    `or when it runs on this chat's provider and is hosted or already loaded; anything else is refused.${shared}\n` +
     lines.join("\n")
   );
 }
@@ -120,6 +129,15 @@ export function createSubAgentToolDescriptors(
                   type: "string",
                   description:
                     "Model id from the Models list. Omit to run on this chat's current model."
+                }
+              }
+            : {}),
+          ...(listsSharedModelIds(catalog)
+            ? {
+                provider: {
+                  type: "string",
+                  description:
+                    "Provider name from the Models list, only when that model id is listed under several providers."
                 }
               }
             : {}),

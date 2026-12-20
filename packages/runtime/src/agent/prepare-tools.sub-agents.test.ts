@@ -93,6 +93,26 @@ describe("spawn_subagent model list", () => {
     expect(spawn?.parameters).toHaveProperty("properties.model.type", "string");
   });
 
+  it("offers `provider` only when an id is listed under several providers", () => {
+    const [plainSpawn] = createSubAgentToolDescriptors([], two);
+    expect(plainSpawn?.parameters).not.toHaveProperty("properties.provider");
+    expect(plainSpawn?.description).not.toContain("`provider`");
+    const shared = [
+      ...two,
+      {
+        ...choice("nimbus-large", { hosting: "hosted" }),
+        provider: "otherco",
+        providerLabel: "OtherCo"
+      }
+    ];
+    const [spawn] = createSubAgentToolDescriptors([], shared);
+    expect(spawn?.parameters).toHaveProperty("properties.provider.type", "string");
+    expect(spawn?.description).toContain(
+      "unless you also pass `provider`, which the user must have named"
+    );
+    expect(spawn?.description).toContain("- nimbus-large — OtherCo, hosted");
+  });
+
   it("is byte-stable across builds and prepares of one session", async () => {
     const first = createSubAgentToolDescriptors([], two);
     expect(JSON.stringify(createSubAgentToolDescriptors([], two))).toBe(JSON.stringify(first));

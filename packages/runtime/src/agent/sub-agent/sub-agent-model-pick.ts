@@ -43,9 +43,7 @@ function escapeRegExp(text: string): string {
 /** The ways the user may refer to a model: its id, the id's last path segment, its display name. */
 function namingsOf(choice: SubAgentModelChoice): string[] {
   const tail = choice.model.split("/").pop() ?? "";
-  return [choice.model, tail, choice.displayName ?? ""].filter(
-    (name) => latinEquivalentLength(name) >= MIN_NAMED_CHARS
-  );
+  return [choice.model, tail, choice.displayName ?? ""];
 }
 
 /** A whole-token occurrence: a name inside a longer word does not count. */
@@ -53,9 +51,29 @@ function occursAsToken(name: string, text: string): boolean {
   return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, "iu").test(text);
 }
 
-function userNamed(choice: SubAgentModelChoice, userTexts: readonly string[]): boolean {
-  const names = namingsOf(choice);
-  return userTexts.some((text) => names.some((name) => occursAsToken(name, text)));
+function mentioned(names: readonly string[], userTexts: readonly string[]): boolean {
+  const usable = names.filter((name) => latinEquivalentLength(name) >= MIN_NAMED_CHARS);
+  return userTexts.some((text) => usable.some((name) => occursAsToken(name, text)));
+}
+
+/**
+ * The user named this listing: its model, and — when the id is listed under
+ * several providers — also its provider, or the name would not say which one.
+ */
+function userNamed(
+  choice: SubAgentModelChoice,
+  catalog: readonly SubAgentModelChoice[],
+  userTexts: readonly string[]
+): boolean {
+  if (!mentioned(namingsOf(choice), userTexts)) return false;
+  const shared = catalog.filter((entry) => entry.model === choice.model).length > 1;
+  return !shared || mentioned([choice.providerLabel, choice.provider], userTexts);
+}
+
+/** Provider id or display name, compared without case. */
+function isProvider(choice: SubAgentModelChoice, name: string): boolean {
+  const wanted = name.trim().toLowerCase();
+  return choice.provider.toLowerCase() === wanted || choice.providerLabel.toLowerCase() === wanted;
 }
 
 /** Chat's provider, and a model that is hosted or already in memory: nothing leaves, nothing is evicted. */
@@ -97,17 +115,34 @@ function definitionPick(
 /** The single owner of the sub-agent model rule; pure. */
 export function resolveSubAgentModelPick(input: {
   requested?: string | undefined;
+  /** Which provider's listing of `requested` (id or display name). */
+  requestedProvider?: string | undefined;
   definitionModel?: { provider: string; id: string } | undefined;
   main: MainModelPick;
   catalog: readonly SubAgentModelChoice[];
   /** What the user wrote in this conversation (never other sessions' or the harness's text). */
   userTexts: readonly string[];
 }): SubAgentModelResolution {
-  const { requested, definitionModel, main, catalog, userTexts } = input;
+  const { requested, requestedProvider, definitionModel, main, catalog, userTexts } = input;
   if (!requested)
     return definitionModel ? definitionPick(definitionModel, catalog) : { pick: main };
-  if (requested === main.model) return { pick: main };
+  const mainProviderAsked =
+    !requestedProvider ||
+    catalog.some(
+      (entry) => entry.provider === main.provider && isProvider(entry, requestedProvider)
+    );
+  if (requested === main.model && mainProviderAsked) return { pick: main };
   const matches = catalog.filter((choice) => choice.model === requested);
+  if (requestedProvider && matches.length > 0) {
+    const listed = matches.find((candidate) => isProvider(candidate, requestedProvider));
+    if (!listed) {
+      const providers = matches.map((entry) => entry.providerLabel).join(", ");
+      return {
+        error: `[error] "${requested}" is not listed under ${requestedProvider}; it is listed under: ${providers}.`
+      };
+    }
+    matches.splice(0, matches.length, listed);
+  }
   const choice = matches.find((candidate) => candidate.provider === main.provider) ?? matches[0];
   if (!choice) {
     const ids = [...new Set(catalog.map((entry) => entry.model))].join(", ");
@@ -115,7 +150,7 @@ export function resolveSubAgentModelPick(input: {
       error: `[error] Unknown model "${requested}". Available: ${ids || "none"}. Omit \`model\` to use the chat's model.`
     };
   }
-  if (!harmless(choice, main) && !userNamed(choice, userTexts)) return refusal(requested);
+  if (!harmless(choice, main) && !userNamed(choice, catalog, userTexts)) return refusal(requested);
   return {
     pick: {
       provider: choice.provider,

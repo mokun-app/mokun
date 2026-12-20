@@ -13,6 +13,8 @@ describe("parseSpawnSubAgentArgs model", () => {
     expect(parse({ model: " nimbus-mini " })?.model).toBe("nimbus-mini");
     expect(parse({})).not.toHaveProperty("model");
     expect(parse({ model: "  " })).not.toHaveProperty("model");
+    expect(parse({ model: "shared-1", provider: " Other Co " })?.provider).toBe("Other Co");
+    expect(parse({ model: "shared-1" })).not.toHaveProperty("provider");
   });
 });
 

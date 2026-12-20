@@ -157,6 +157,61 @@ describe("resolveSubAgentModelPick", () => {
     ).toEqual({ pick: { provider: "cloudco", providerLabel: "cloudco", model: "shared-1" } });
   });
 
+  describe("an id listed under several providers", () => {
+    const twin = [
+      choice("cloudco", "shared-1", { hosting: "hosted" }),
+      { ...choice("otherco", "shared-1", { hosting: "hosted" }), providerLabel: "Other Co" }
+    ];
+    const ask = (requestedProvider: string | undefined, userTexts: string[]) =>
+      resolveSubAgentModelPick({
+        main: hostedMain,
+        catalog: twin,
+        userTexts,
+        requested: "shared-1",
+        requestedProvider
+      });
+
+    it("takes the other provider's listing only when the user named model and provider", () => {
+      expect(ask("Other Co", ["use shared-1 please"])).toHaveProperty("error");
+      expect(ask("otherco", ["use shared-1 via Other Co"])).toEqual({
+        pick: { provider: "otherco", providerLabel: "Other Co", model: "shared-1" }
+      });
+    });
+
+    it("stays on the chat's provider when no provider is passed, whatever the user wrote", () => {
+      expect(ask(undefined, ["use shared-1 via Other Co"])).toEqual({
+        pick: { provider: "cloudco", providerLabel: "cloudco", model: "shared-1" }
+      });
+    });
+
+    it("lets the chat's own provider listing through without naming", () => {
+      expect(ask("CLOUDCO", [])).toEqual({
+        pick: { provider: "cloudco", providerLabel: "cloudco", model: "shared-1" }
+      });
+    });
+
+    it("names the providers that list the id when the asked one does not", () => {
+      expect(ask("thirdco", [])).toEqual({
+        error: expect.stringContaining("listed under: cloudco, Other Co")
+      });
+    });
+  });
+
+  it("does not take the chat's model from another provider's listing without naming", () => {
+    const twinMain = [
+      choice("cloudco", "nimbus-large", { hosting: "hosted" }),
+      choice("otherco", "nimbus-large", { hosting: "hosted" })
+    ];
+    const asked = resolveSubAgentModelPick({
+      main: hostedMain,
+      catalog: twinMain,
+      userTexts: ["try nimbus-large"],
+      requested: "nimbus-large",
+      requestedProvider: "otherco"
+    });
+    expect(asked).toHaveProperty("error");
+  });
+
   it("lists the catalog when the id is unknown", () => {
     const result = resolveSubAgentModelPick({ ...base, main: hostedMain, requested: "nope" });
     expect(result).toEqual({ error: expect.stringContaining("nimbus-mini") });
