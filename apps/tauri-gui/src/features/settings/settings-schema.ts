@@ -101,7 +101,7 @@ export type SettingsItem =
   | { type: "cardGrid"; items: readonly SettingsField[] }
   | { type: "slot"; id: string; visibleWhen?: readonly SettingsCondition[] };
 
-/** A Settings category a link opens (from an app page or from a project pane). */
+/** A page a link opens: a Settings category, or the Skills or Connectors page (from an app page or from a project pane). */
 export type SettingsDeepLinkTarget = "providers" | "memory" | "skills" | "connectors";
 
 export interface SettingsCardSchema {

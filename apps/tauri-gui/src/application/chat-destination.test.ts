@@ -87,6 +87,21 @@ describe("chat destinations", () => {
   });
 });
 
+describe("skills and connectors pages", () => {
+  it.each(["skills", "connectors"] as const)(
+    "open %s in the Chat and the Code tab, and nowhere else",
+    (page) => {
+      const opened = shellChatDestinationOpened(chat, page);
+      expect(opened.chatDestination).toEqual({ page });
+      expect(shellChatDestinationOpened(opened, page)).toBe(opened);
+      expect(shellChatDestination(opened)).toEqual({ page });
+      expect(shellChatDestination({ ...opened, surface: "code" })).toEqual({ page });
+      expect(shellChatDestination({ ...opened, designTab: true })).toBeNull();
+      expect(shellSurfaceSelected(opened, "code").chatDestination).toBeNull();
+    }
+  );
+});
+
 describe("archive page", () => {
   it("opens in the Chat and the Code tab, and nowhere else", () => {
     const archive = shellChatDestinationOpened(chat, "archive");

@@ -18,8 +18,6 @@ export type SettingsCategoryId =
   | "general"
   | "providers"
   | "personalization"
-  | "skills"
-  | "connectors"
   | "memory"
   | "appearance"
   | "chats"
@@ -127,20 +125,6 @@ export const SETTINGS_NAV: readonly SettingsCategoryEntry[] = [
     description: uiText("settings.categories.chats.description"),
     glyph: "chats",
     searchTerms: ["session", "auto save", "image", "attachment", "media", "upload"]
-  },
-  {
-    id: "skills",
-    label: uiText("settings.categories.skills.label"),
-    description: uiText("settings.categories.skills.description"),
-    glyph: "book-open",
-    searchTerms: ["skill", "skills", "instructions", "scripts"]
-  },
-  {
-    id: "connectors",
-    label: uiText("settings.categories.connectors.label"),
-    description: uiText("settings.categories.connectors.description"),
-    glyph: "plug",
-    searchTerms: ["mcp", "server", "connection", "connector", "tools", "integration"]
   },
   {
     id: "activeTools",

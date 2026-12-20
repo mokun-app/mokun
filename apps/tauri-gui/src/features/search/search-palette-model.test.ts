@@ -167,10 +167,17 @@ describe("search palette model", () => {
     expect(binary.kind === "artifact" && binary.plan).toEqual({ kind: "system" });
   });
 
-  it("offers the Archive command after Automations", () => {
+  it("offers Skills and Connectors after Automations, then the Archive", () => {
     expect(matchingCommands("archive", true).map((command) => command.id)).toEqual(["archive"]);
-    const ids = matchingCommands("a", true).map((command) => command.id);
-    expect(ids.indexOf("archive")).toBe(ids.indexOf("agents") + 1);
+    const ids = matchingCommands("i", true).map((command) => command.id);
+    expect(ids.slice(ids.indexOf("agents"), ids.indexOf("archive") + 1)).toEqual([
+      "agents",
+      "skills",
+      "connectors",
+      "archive"
+    ]);
+    expect(matchingCommands("mcp", true).map((command) => command.id)).toEqual(["connectors"]);
+    expect(matchingCommands("scripts", true).map((command) => command.id)).toEqual(["skills"]);
   });
 
   it("reads the archive date and why a chat matched", () => {

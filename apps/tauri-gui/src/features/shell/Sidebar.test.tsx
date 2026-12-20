@@ -92,20 +92,38 @@ describe("Sidebar", () => {
       current: null,
       onOpenProjects: vi.fn(),
       onOpenLibrary: vi.fn(),
-      onOpenAgents: vi.fn()
+      onOpenAgents: vi.fn(),
+      onOpenSkills: vi.fn(),
+      onOpenConnectors: vi.fn()
     };
     const { rerender } = render(<Sidebar {...props({ destinations })} />);
     fireEvent.click(screen.getByRole("button", { name: "Library" }));
     expect(destinations.onOpenLibrary).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Automations" }));
     expect(destinations.onOpenAgents).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Skills" }));
+    expect(destinations.onOpenSkills).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Connectors" }));
+    expect(destinations.onOpenConnectors).toHaveBeenCalled();
+    // The rows sit in this order: Library, Automations, Skills, Connectors.
+    const order = ["Library", "Automations", "Skills", "Connectors"].map((name) =>
+      screen.getByRole("button", { name })
+    );
+    order.slice(1).forEach((row, index) => {
+      expect(order[index]!.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING
+      );
+    });
     // Runs waiting on the user count on the Automations row.
     rerender(<Sidebar {...props({ destinations: { ...destinations, agentsWaiting: 2 } })} />);
     expect(screen.getByLabelText("2 waiting or unread")).toBeDefined();
-    // The Code tab wires the Automations row alone.
-    rerender(<Sidebar {...props({ destinations: { current: null, onOpenAgents: vi.fn() } })} />);
+    // The Code tab wires every row but the Library.
+    const { onOpenLibrary: _library, ...codeRows } = destinations;
+    rerender(<Sidebar {...props({ destinations: codeRows })} />);
     expect(screen.queryByRole("button", { name: "Library" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Automations" })).toBeDefined();
+    for (const name of ["Automations", "Skills", "Connectors"]) {
+      expect(screen.getByRole("button", { name })).toBeDefined();
+    }
     rerender(<Sidebar {...props()} />);
     expect(screen.queryByRole("button", { name: "Projects" })).toBeNull();
   });

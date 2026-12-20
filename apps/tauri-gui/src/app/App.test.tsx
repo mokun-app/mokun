@@ -166,7 +166,8 @@ function openCustomizePane(label: string): void {
   }
   // The Code tree's entry opens the folder's home on its Settings tab.
   const sections: Record<string, string> = { "Sub-Agents": "Sub-agents", MCP: "Connectors" };
-  fireEvent.click(screen.getByRole("button", { name: sections[label] ?? label }));
+  // The sidebar's own Skills / Connectors rows come first; the home's section list is the last.
+  fireEvent.click(screen.getAllByRole("button", { name: sections[label] ?? label }).at(-1)!);
 }
 
 /** Opens the memories list of the Code folder in front: its home's Knowledge tab. */

@@ -35,12 +35,11 @@ describe("settings search index (Swift SettingsSearchIndexTests)", () => {
     expect(customizeSearchHits("sub-agents", chatPanes)).toEqual([]);
   });
 
-  it("finds the shared-space pages by the words of their subject", () => {
+  it("finds the shared-space page by the words of its subject, and no page for skills or connectors", () => {
+    const ids = SETTINGS_NAV.map((entry) => entry.id as string);
+    expect(ids).not.toContain("skills");
+    expect(ids).not.toContain("connectors");
     for (const [query, id] of [
-      ["scripts", "skills"],
-      ["mcp", "connectors"],
-      ["server", "connectors"],
-      ["integration", "connectors"],
       ["documents", "memory"],
       ["remember", "memory"]
     ] as const) {

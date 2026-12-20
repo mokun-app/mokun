@@ -1,6 +1,11 @@
 import type { SectionCatalogs } from "../section.js";
 
 const en = {
+  page: {
+    title: "Connectors",
+    description:
+      "Apps and services Mokun can use, like your calendar, a database or your issue tracker. Available in every chat; a project can add its own or turn them off."
+  },
   validation: {
     invalidJson: "Not valid JSON",
     expectedMap: 'Expected an object with an "mcpServers" map',
@@ -132,6 +137,11 @@ const en = {
 export const mcp: SectionCatalogs<typeof en> = {
   en,
   de: {
+    page: {
+      title: "Connectors",
+      description:
+        "Apps und Dienste, die Mokun nutzen kann, etwa dein Kalender, eine Datenbank oder dein Issue-Tracker. In jedem Chat verfügbar; ein Projekt kann eigene ergänzen oder sie abschalten."
+    },
     validation: {
       invalidJson: "Kein gültiges JSON",
       expectedMap: "Erwartet wird ein Objekt mit einer „mcpServers“-Map",
@@ -264,6 +274,11 @@ export const mcp: SectionCatalogs<typeof en> = {
     }
   },
   es: {
+    page: {
+      title: "Conectores",
+      description:
+        "Apps y servicios que Mokun puede usar, como tu calendario, una base de datos o tu gestor de incidencias. Disponibles en todos los chats; un proyecto puede añadir los suyos o desactivarlos."
+    },
     validation: {
       invalidJson: "JSON no válido",
       expectedMap: "Se esperaba un objeto con un mapa «mcpServers»",
@@ -398,6 +413,11 @@ export const mcp: SectionCatalogs<typeof en> = {
     }
   },
   fr: {
+    page: {
+      title: "Connecteurs",
+      description:
+        "Applications et services que Mokun peut utiliser, comme votre agenda, une base de données ou votre outil de suivi des tickets. Disponibles dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
+    },
     validation: {
       invalidJson: "JSON non valide",
       expectedMap: "Un objet avec une table « mcpServers » est attendu",
@@ -534,6 +554,11 @@ export const mcp: SectionCatalogs<typeof en> = {
     }
   },
   "zh-Hans": {
+    page: {
+      title: "连接器",
+      description:
+        "Mokun 可以使用的应用和服务，例如你的日历、数据库或问题追踪器。在每个聊天中可用；项目可以添加自己的连接器，或将其关闭。"
+    },
     validation: {
       invalidJson: "不是有效的 JSON",
       expectedMap: "应为包含“mcpServers”映射的对象",
@@ -653,6 +678,11 @@ export const mcp: SectionCatalogs<typeof en> = {
     }
   },
   ja: {
+    page: {
+      title: "コネクタ",
+      description:
+        "カレンダー、データベース、課題管理ツールなど、Mokun が使えるアプリとサービスです。すべてのチャットで使えます。プロジェクトは独自のものを追加したり、オフにしたりできます。"
+    },
     validation: {
       invalidJson: "有効な JSON ではありません",
       expectedMap: "「mcpServers」マップを含むオブジェクトが必要です",

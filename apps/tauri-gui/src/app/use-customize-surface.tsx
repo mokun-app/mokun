@@ -27,6 +27,7 @@ import {
 import type { SettingsSections } from "./use-settings-sections.js";
 import { SettingsAccentLink, SettingsNote } from "../features/settings/settings-controls.js";
 import { uiText } from "../i18n/ui-text.js";
+import type { SettingsDeepLinkTarget } from "../features/settings/settings-schema.js";
 import { schemaPane, type SchemaPaneDeps, type SettingsProviders } from "./use-settings-surface.js";
 
 export interface CustomizeSurfaceInput {
@@ -40,6 +41,8 @@ export interface CustomizeSurfaceInput {
   unavailableModels: ReadonlyArray<UnavailableModelRef>;
   /** Opens Settings at an app category ("Manage models…", Index › "Open Settings"). */
   onOpenSettings: (category: string) => void;
+  /** Opens the app's Skills or Connectors page (a project note's "also applies here" link). */
+  onOpenAppPage: (page: "skills" | "connectors") => void;
   /** The per-pane resource lists (MemoryView, McpView, SkillsView). */
   resources: Partial<Record<CustomizePaneId, ReactNode>>;
   /** Chat surface and the active project is the shared Mokun Chat space. */
@@ -68,7 +71,7 @@ export interface CustomizeSurface {
 }
 
 export function useCustomizeSurface(input: CustomizeSurfaceInput): CustomizeSurface {
-  const { theme, chatStore, deps, sections, resources, onOpenSettings } = input;
+  const { theme, chatStore, deps, sections, resources, onOpenSettings, onOpenAppPage } = input;
   const loadKnowledgeStatus = useCallback(async () => {
     const outcome = await chatStore.executeRaw("getProjectKnowledgeStatus", undefined);
     return outcome.kind === "ok" ? readKnowledgeIndexStatus(outcome.result) : null;
@@ -100,7 +103,10 @@ export function useCustomizeSurface(input: CustomizeSurfaceInput): CustomizeSurf
   );
   const customizeDeps = {
     ...deps,
-    onNavigate: onOpenSettings,
+    onNavigate: (target: SettingsDeepLinkTarget) =>
+      target === "skills" || target === "connectors"
+        ? onOpenAppPage(target)
+        : onOpenSettings(target),
     facts: {
       sharedChatSpace: input.sharedChatSpace,
       platform: input.platform,

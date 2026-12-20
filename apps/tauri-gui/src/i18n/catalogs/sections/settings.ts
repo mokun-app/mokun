@@ -220,14 +220,16 @@ const en = {
       enableDetail: "When off, no connector is started in this project.",
       enableAll: "Use connectors",
       enableAllDetail: "When off, no connector is started in any chat.",
-      appNote: "Connectors from Settings also apply here."
+      appNote: "Connectors for every chat also apply here.",
+      openApp: "Open Connectors"
     },
     skills: {
       enable: "Use skills in this project",
       enableDetail: "When off, no skill is used in this project.",
       enableAll: "Use skills",
       enableAllDetail: "When off, no skill is used in any chat.",
-      appNote: "Skills from Settings also apply here."
+      appNote: "Skills for every chat also apply here.",
+      openApp: "Open Skills"
     },
     docsync: {
       enable: "Fetch docs for this project's stack",
@@ -296,16 +298,6 @@ const en = {
     advanced: {
       label: "Advanced",
       description: "Context window, connection, token savings and repairs."
-    },
-    skills: {
-      label: "Skills",
-      description:
-        "Ready-made know-how Mokun picks up for a task. Available in every chat; a project can add its own or turn them off."
-    },
-    connectors: {
-      label: "Connectors",
-      description:
-        "Apps and services Mokun can use, like your calendar, a database or your issue tracker. Available in every chat; a project can add its own or turn them off."
     },
     memory: {
       label: "Memory & search",
@@ -1359,14 +1351,16 @@ export const settings: SectionCatalogs<typeof en> = {
         enableDetail: "Wenn aus, wird in diesem Projekt kein Connector gestartet.",
         enableAll: "Connectors nutzen",
         enableAllDetail: "Wenn aus, wird in keinem Chat ein Connector gestartet.",
-        appNote: "Connectors aus den Einstellungen gelten auch hier."
+        appNote: "Connectors für alle Chats gelten auch hier.",
+        openApp: "Connectors öffnen"
       },
       skills: {
         enable: "Skills in diesem Projekt nutzen",
         enableDetail: "Wenn aus, wird in diesem Projekt kein Skill verwendet.",
         enableAll: "Skills nutzen",
         enableAllDetail: "Wenn aus, wird in keinem Chat ein Skill verwendet.",
-        appNote: "Skills aus den Einstellungen gelten auch hier."
+        appNote: "Skills für alle Chats gelten auch hier.",
+        openApp: "Skills öffnen"
       },
       docsync: {
         enable: "Docs für den Stack dieses Projekts abrufen",
@@ -1436,16 +1430,6 @@ export const settings: SectionCatalogs<typeof en> = {
       advanced: {
         label: "Erweitert",
         description: "Kontextfenster, Verbindung, Token sparen und Reparaturen."
-      },
-      skills: {
-        label: "Skills",
-        description:
-          "Fertiges Know-how, das Mokun für eine Aufgabe aufgreift. In jedem Chat verfügbar; ein Projekt kann eigene ergänzen oder sie abschalten."
-      },
-      connectors: {
-        label: "Connectors",
-        description:
-          "Apps und Dienste, die Mokun nutzen kann, etwa dein Kalender, eine Datenbank oder dein Issue-Tracker. In jedem Chat verfügbar; ein Projekt kann eigene ergänzen oder sie abschalten."
       },
       memory: {
         label: "Erinnerungen & Suche",
@@ -2509,14 +2493,16 @@ export const settings: SectionCatalogs<typeof en> = {
         enableDetail: "Si está desactivado, no se inicia ningún conector en este proyecto.",
         enableAll: "Usar conectores",
         enableAllDetail: "Si está desactivado, no se inicia ningún conector en ningún chat.",
-        appNote: "Los conectores de Ajustes también se aplican aquí."
+        appNote: "Los conectores de todos los chats también se aplican aquí.",
+        openApp: "Abrir conectores"
       },
       skills: {
         enable: "Usar skills en este proyecto",
         enableDetail: "Si está desactivado, no se usa ningún skill en este proyecto.",
         enableAll: "Usar skills",
         enableAllDetail: "Si está desactivado, no se usa ningún skill en ningún chat.",
-        appNote: "Los skills de Ajustes también se aplican aquí."
+        appNote: "Los skills de todos los chats también se aplican aquí.",
+        openApp: "Abrir skills"
       },
       docsync: {
         enable: "Obtener la documentación del stack de este proyecto",
@@ -2588,16 +2574,6 @@ export const settings: SectionCatalogs<typeof en> = {
       advanced: {
         label: "Avanzado",
         description: "Ventana de contexto, conexión, ahorro de tokens y reparaciones."
-      },
-      skills: {
-        label: "Skills",
-        description:
-          "Conocimiento ya preparado que Mokun usa para una tarea. Disponible en todos los chats; un proyecto puede añadir los suyos o desactivarlos."
-      },
-      connectors: {
-        label: "Conectores",
-        description:
-          "Apps y servicios que Mokun puede usar, como tu calendario, una base de datos o tu gestor de incidencias. Disponibles en todos los chats; un proyecto puede añadir los suyos o desactivarlos."
       },
       memory: {
         label: "Memoria y búsqueda",
@@ -3671,14 +3647,16 @@ export const settings: SectionCatalogs<typeof en> = {
         enableDetail: "Désactivé, aucun connecteur n’est lancé dans ce projet.",
         enableAll: "Utiliser les connecteurs",
         enableAllDetail: "Désactivé, aucun connecteur n’est lancé dans aucun chat.",
-        appNote: "Les connecteurs des réglages s’appliquent aussi ici."
+        appNote: "Les connecteurs de tous les chats s’appliquent aussi ici.",
+        openApp: "Ouvrir les connecteurs"
       },
       skills: {
         enable: "Utiliser des skills dans ce projet",
         enableDetail: "Désactivé, aucun skill n’est utilisé dans ce projet.",
         enableAll: "Utiliser les skills",
         enableAllDetail: "Désactivé, aucun skill n’est utilisé dans aucun chat.",
-        appNote: "Les skills des réglages s’appliquent aussi ici."
+        appNote: "Les skills de tous les chats s’appliquent aussi ici.",
+        openApp: "Ouvrir les skills"
       },
       docsync: {
         enable: "Récupérer la documentation de la stack de ce projet",
@@ -3749,16 +3727,6 @@ export const settings: SectionCatalogs<typeof en> = {
       advanced: {
         label: "Avancé",
         description: "Fenêtre de contexte, connexion, économie de tokens et réparations."
-      },
-      skills: {
-        label: "Skills",
-        description:
-          "Savoir-faire prêt à l’emploi que Mokun utilise pour une tâche. Disponible dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
-      },
-      connectors: {
-        label: "Connecteurs",
-        description:
-          "Applications et services que Mokun peut utiliser, comme votre agenda, une base de données ou votre outil de suivi des tickets. Disponibles dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
       },
       memory: {
         label: "Mémoire et recherche",
@@ -4820,14 +4788,16 @@ export const settings: SectionCatalogs<typeof en> = {
         enableDetail: "关闭后，此项目不会启动连接器。",
         enableAll: "使用连接器",
         enableAllDetail: "关闭后，任何聊天都不会启动连接器。",
-        appNote: "设置中的连接器在这里同样适用。"
+        appNote: "适用于所有聊天的连接器在这里同样适用。",
+        openApp: "打开连接器"
       },
       skills: {
         enable: "在此项目中使用技能",
         enableDetail: "关闭后，此项目不会使用技能。",
         enableAll: "使用技能",
         enableAllDetail: "关闭后，任何聊天都不会使用技能。",
-        appNote: "设置中的技能在这里同样适用。"
+        appNote: "适用于所有聊天的技能在这里同样适用。",
+        openApp: "打开技能"
       },
       docsync: {
         enable: "获取此项目技术栈的文档",
@@ -4896,16 +4866,6 @@ export const settings: SectionCatalogs<typeof en> = {
       advanced: {
         label: "高级",
         description: "上下文窗口、连接、节省 token 与修复。"
-      },
-      skills: {
-        label: "技能",
-        description:
-          "Mokun 会为某项任务调用的现成技能。在每个聊天中可用；项目可以添加自己的技能，或将其关闭。"
-      },
-      connectors: {
-        label: "连接器",
-        description:
-          "Mokun 可以使用的应用和服务，例如你的日历、数据库或问题追踪器。在每个聊天中可用；项目可以添加自己的连接器，或将其关闭。"
       },
       memory: {
         label: "记忆与搜索",
@@ -5933,14 +5893,16 @@ export const settings: SectionCatalogs<typeof en> = {
         enableDetail: "オフの場合、このプロジェクトではコネクタは起動しません。",
         enableAll: "コネクタを使う",
         enableAllDetail: "オフの場合、どのチャットでもコネクタは起動しません。",
-        appNote: "設定のコネクタはここにも適用されます。"
+        appNote: "すべてのチャット向けのコネクタはここにも適用されます。",
+        openApp: "コネクタを開く"
       },
       skills: {
         enable: "このプロジェクトでスキルを使う",
         enableDetail: "オフの場合、このプロジェクトではスキルは使われません。",
         enableAll: "スキルを使う",
         enableAllDetail: "オフの場合、どのチャットでもスキルは使われません。",
-        appNote: "設定のスキルはここにも適用されます。"
+        appNote: "すべてのチャット向けのスキルはここにも適用されます。",
+        openApp: "スキルを開く"
       },
       docsync: {
         enable: "このプロジェクトの技術スタックのドキュメントを取得",
@@ -6010,16 +5972,6 @@ export const settings: SectionCatalogs<typeof en> = {
       advanced: {
         label: "詳細設定",
         description: "コンテキストウインドウ、接続、トークンの節約、修復。"
-      },
-      skills: {
-        label: "スキル",
-        description:
-          "Mokun がタスクに応じて使う、すぐ使えるノウハウです。すべてのチャットで使えます。プロジェクトは独自のものを追加したり、オフにしたりできます。"
-      },
-      connectors: {
-        label: "コネクタ",
-        description:
-          "カレンダー、データベース、課題管理ツールなど、Mokun が使えるアプリとサービスです。すべてのチャットで使えます。プロジェクトは独自のものを追加したり、オフにしたりできます。"
       },
       memory: {
         label: "メモリと検索",

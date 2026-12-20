@@ -211,11 +211,11 @@ const en = {
       "Pick a skill to use it in your next message. Mokun also loads one itself when it fits.",
     skillsPick: "Use one in your next message",
     mcpTitle:
-      "Connectors enabled in Settings. Off in this chat until you turn one on — Mokun can also enable them when needed.",
+      "Your connectors. Off in this chat until you turn one on — Mokun can also enable them when needed.",
     noSkills: "No skills installed",
     noDescription: "No description",
     loadingServers: "Loading connectors…",
-    noMcp: "No connectors enabled in Settings. Enable them there to use them in this chat."
+    noMcp: "No connectors set up. Add them on the Connectors page to use them in this chat."
   },
   queue: {
     updateFailed: "Could not update the queued message.",
@@ -810,12 +810,12 @@ export const chat: SectionCatalogs<typeof en> = {
         "Wähle einen Skill für deine nächste Nachricht. Mokun lädt auch selbst einen, wenn er passt.",
       skillsPick: "In der nächsten Nachricht verwenden",
       mcpTitle:
-        "In den Einstellungen aktivierte Connectors. In diesem Chat aus, bis du einen einschaltest – Mokun kann sie bei Bedarf auch selbst aktivieren.",
+        "Deine Connectors. In diesem Chat aus, bis du einen einschaltest – Mokun kann sie bei Bedarf auch selbst aktivieren.",
       noSkills: "Keine Skills installiert",
       noDescription: "Keine Beschreibung",
       loadingServers: "Connectors werden geladen…",
       noMcp:
-        "In den Einstellungen sind keine Connectors aktiviert. Aktiviere sie dort, um sie in diesem Chat zu nutzen."
+        "Keine Connectors eingerichtet. Füge sie auf der Seite Connectors hinzu, um sie in diesem Chat zu nutzen."
     },
     queue: {
       updateFailed: "Die wartende Nachricht konnte nicht aktualisiert werden.",
@@ -1407,11 +1407,12 @@ export const chat: SectionCatalogs<typeof en> = {
         "Elige un skill para tu próximo mensaje. Mokun también carga uno por sí mismo cuando encaja.",
       skillsPick: "Úsalo en tu próximo mensaje",
       mcpTitle:
-        "Conectores activados en los ajustes. Desactivados en este chat hasta que actives uno; Mokun también puede activarlos cuando haga falta.",
+        "Tus conectores. Desactivados en este chat hasta que actives uno; Mokun también puede activarlos cuando haga falta.",
       noSkills: "No hay skills instalados",
       noDescription: "Sin descripción",
       loadingServers: "Cargando conectores…",
-      noMcp: "No hay conectores activados en los ajustes. Actívalos allí para usarlos en este chat."
+      noMcp:
+        "No hay conectores configurados. Añádelos en la página Conectores para usarlos en este chat."
     },
     queue: {
       updateFailed: "No se pudo actualizar el mensaje en cola.",
@@ -2016,12 +2017,12 @@ export const chat: SectionCatalogs<typeof en> = {
         "Choisissez un skill pour votre prochain message. Mokun en charge aussi un de lui-même quand il convient.",
       skillsPick: "À utiliser dans votre prochain message",
       mcpTitle:
-        "Connecteurs activés dans les paramètres. Désactivés dans ce chat tant que vous n’en activez pas un — Mokun peut aussi les activer au besoin.",
+        "Vos connecteurs. Désactivés dans ce chat tant que vous n’en activez pas un — Mokun peut aussi les activer au besoin.",
       noSkills: "Aucun skill installé",
       noDescription: "Aucune description",
       loadingServers: "Chargement des connecteurs…",
       noMcp:
-        "Aucun connecteur activé dans les paramètres. Activez-en dans les paramètres pour les utiliser dans ce chat."
+        "Aucun connecteur configuré. Ajoutez-en sur la page Connecteurs pour les utiliser dans ce chat."
     },
     queue: {
       updateFailed: "Impossible de mettre à jour le message en file d’attente.",
@@ -2620,12 +2621,11 @@ export const chat: SectionCatalogs<typeof en> = {
       offInChat: "此聊天中关闭",
       skillsTitle: "选择一个技能用于下一条消息。合适时 Mokun 也会自行加载。",
       skillsPick: "在下一条消息中使用",
-      mcpTitle:
-        "在设置中启用的连接器。在你开启之前，它们在此聊天中保持关闭——Mokun 也可以在需要时启用它们。",
+      mcpTitle: "你的连接器。在你开启之前，它们在此聊天中保持关闭——Mokun 也可以在需要时启用它们。",
       noSkills: "未安装技能",
       noDescription: "无描述",
       loadingServers: "正在加载连接器…",
-      noMcp: "设置中未启用连接器。请在设置中启用，才能在此聊天中使用。"
+      noMcp: "尚未设置连接器。请在“连接器”页面添加，才能在此聊天中使用。"
     },
     queue: {
       updateFailed: "无法更新排队的消息。",
@@ -3202,11 +3202,12 @@ export const chat: SectionCatalogs<typeof en> = {
         "次のメッセージで使うスキルを選びます。合う場合は Mokun が自分で読み込むこともあります。",
       skillsPick: "次のメッセージで使う",
       mcpTitle:
-        "設定で有効になっているコネクタです。オンにするまでこのチャットではオフです。必要に応じて Mokun が有効にすることもあります。",
+        "コネクタです。オンにするまでこのチャットではオフです。必要に応じて Mokun が有効にすることもあります。",
       noSkills: "スキルがインストールされていません",
       noDescription: "説明なし",
       loadingServers: "コネクタを読み込み中…",
-      noMcp: "設定で有効なコネクタがありません。このチャットで使うには、設定で有効にしてください。"
+      noMcp:
+        "コネクタが設定されていません。このチャットで使うには、コネクタのページで追加してください。"
     },
     queue: {
       updateFailed: "送信待ちのメッセージを更新できませんでした。",

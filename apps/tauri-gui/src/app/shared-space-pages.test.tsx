@@ -34,8 +34,6 @@ function transportWithSharedSpace(): FakeTransport {
 
 /** The app group's entry for each pane, the first of its name in the Settings window. */
 const PANE_LABELS = {
-  skills: "Skills",
-  mcp: "Connectors",
   memory: "Memory & search",
   dataImport: "Import data",
   general: "General",
@@ -69,41 +67,7 @@ async function openSettingsOn(
   return { dialog, transport };
 }
 
-/** The `scope` the runtime was asked for, per call of `method`. */
-function scopesOf(transport: FakeTransport, method: string): unknown[] {
-  return transport
-    .methodsCalled(method)
-    .map((call) => (call.params as { scope?: unknown } | undefined)?.scope);
-}
-
-describe("the pages of the Settings window that are not about one project", () => {
-  it("speak for every chat on Skills, with a project open behind the window", async () => {
-    const { dialog, transport } = await openSettingsOn("skills");
-    expect(await within(dialog).findByRole("switch", { name: "Use skills" })).toBeTruthy();
-    expect(within(dialog).queryByText("Use skills in this project")).toBeNull();
-    expect(await within(dialog).findByText("Review")).toBeTruthy();
-    expect(within(dialog).getByRole("heading", { name: "Skills" })).toBeTruthy();
-    expect(scopesOf(transport, "listSkills")).toContain("global");
-    expect(scopesOf(transport, "getSettings")).toContain("global");
-  });
-
-  it("show the ready-made connectors before the user's own on Connectors", async () => {
-    const { dialog, transport } = await openSettingsOn("mcp");
-    expect(await within(dialog).findByRole("switch", { name: "Use connectors" })).toBeTruthy();
-    expect(within(dialog).queryByText("Use connectors in this project")).toBeNull();
-    expect(within(dialog).getByRole("heading", { name: "Connectors" })).toBeTruthy();
-    await waitFor(() => expect(within(dialog).getByText("No custom connectors yet")).toBeTruthy());
-    expect(scopesOf(transport, "listMcpServers")).toContain("global");
-  });
-
-  it("answer the same on the Code tab: Skills and Connectors are the app's", async () => {
-    const skills = await openSettingsOn("skills", "Code");
-    expect(await within(skills.dialog).findByRole("switch", { name: "Use skills" })).toBeTruthy();
-    expect(within(skills.dialog).queryByText("Skills from Settings also apply here.")).toBeNull();
-    expect(await within(skills.dialog).findByText("Review")).toBeTruthy();
-    expect(scopesOf(skills.transport, "listSkills")).toContain("global");
-  });
-
+describe("the page of the Settings window that is not about one project", () => {
   it("stack memory above the document index on Memory & search", async () => {
     const { dialog } = await openSettingsOn("memory");
     const memory = await within(dialog).findByRole("switch", {

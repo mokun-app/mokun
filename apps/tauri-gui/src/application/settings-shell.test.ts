@@ -19,20 +19,20 @@ describe("a project's settings in the Chat tab", () => {
   });
 
   it("open the shared space's Settings page instead of a home", () => {
-    const shared = shellProjectPresented(chatTab, "skills", { id: "default-chat", shared: true });
-    expect(shared.modal).toEqual({ kind: "settings" });
-    expect(shared.settingsLanding).toEqual(appLanding("skills"));
-    expect(shared.chatDestination).toBeNull();
-    const pages = (["mcp", "index", "memory", null] as const).map(
+    const pages = (["index", "memory", null] as const).map(
       (pane) =>
         shellProjectPresented(chatTab, pane, { id: "default-chat", shared: true }).settingsLanding
     );
-    expect(pages).toEqual([
-      appLanding("connectors"),
-      appLanding("memory"),
-      appLanding("memory"),
-      appLanding("memory")
-    ]);
+    expect(pages).toEqual([appLanding("memory"), appLanding("memory"), appLanding("memory")]);
+  });
+
+  it("lead the shared space's skills and connectors to the app's own pages, over no dialog", () => {
+    const open = { ...chatTab, modal: { kind: "settings" as const } };
+    const skills = shellProjectPresented(open, "skills", { id: "default-chat", shared: true });
+    expect(skills.modal).toBeNull();
+    expect(skills.chatDestination).toEqual({ page: "skills" });
+    const mcp = shellProjectPresented(open, "mcp", { id: "default-chat", shared: true });
+    expect(mcp.chatDestination).toEqual({ page: "connectors" });
   });
 
   it("open the code workspace's home on the section of the pane, over no dialog", () => {

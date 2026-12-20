@@ -2,7 +2,7 @@
  * MCP add panel (Swift `McpServerEditorPanel` add mode): paste any supported
  * server JSON plus the Swift `addGlobal` scope toggle (project by default).
  * The onboarding's connectors step shows it bare; `McpPaneAddPanel` places it
- * in Settings › Connectors.
+ * on the Connectors page.
  */
 
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -176,7 +176,7 @@ export function McpAddPanel({
   );
 }
 
-/** The panel as Settings › Connectors places it: inset in the pane, a divider below. */
+/** The panel as the Connectors page places it: inset in the pane, a divider below. */
 export function McpPaneAddPanel(props: McpAddPanelProps): JSX.Element {
   return (
     <>

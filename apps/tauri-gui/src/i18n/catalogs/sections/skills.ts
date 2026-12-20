@@ -1,6 +1,11 @@
 import type { SectionCatalogs } from "../section.js";
 
 const en = {
+  page: {
+    title: "Skills",
+    description:
+      "Ready-made know-how Mokun picks up for a task. Available in every chat; a project can add its own or turn them off."
+  },
   panel: {
     label: "Skills panel",
     installed: "Installed",
@@ -166,6 +171,11 @@ const en = {
 export const skills: SectionCatalogs<typeof en> = {
   en,
   de: {
+    page: {
+      title: "Skills",
+      description:
+        "Fertiges Know-how, das Mokun für eine Aufgabe aufgreift. In jedem Chat verfügbar; ein Projekt kann eigene ergänzen oder sie abschalten."
+    },
     panel: {
       label: "Skill-Bereich",
       installed: "Installiert",
@@ -332,6 +342,11 @@ export const skills: SectionCatalogs<typeof en> = {
     }
   },
   es: {
+    page: {
+      title: "Skills",
+      description:
+        "Conocimiento ya preparado que Mokun usa para una tarea. Disponible en todos los chats; un proyecto puede añadir los suyos o desactivarlos."
+    },
     panel: {
       label: "Panel de skills",
       installed: "Instalados",
@@ -500,6 +515,11 @@ export const skills: SectionCatalogs<typeof en> = {
     }
   },
   fr: {
+    page: {
+      title: "Skills",
+      description:
+        "Savoir-faire prêt à l’emploi que Mokun utilise pour une tâche. Disponible dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
+    },
     panel: {
       label: "Panneau des skills",
       installed: "Installés",
@@ -668,6 +688,11 @@ export const skills: SectionCatalogs<typeof en> = {
     }
   },
   "zh-Hans": {
+    page: {
+      title: "技能",
+      description:
+        "Mokun 会为某项任务调用的现成技能。在每个聊天中可用；项目可以添加自己的技能，或将其关闭。"
+    },
     panel: {
       label: "技能面板",
       installed: "已安装",
@@ -824,6 +849,11 @@ export const skills: SectionCatalogs<typeof en> = {
     }
   },
   ja: {
+    page: {
+      title: "スキル",
+      description:
+        "Mokun がタスクに応じて使う、すぐ使えるノウハウです。すべてのチャットで使えます。プロジェクトは独自のものを追加したり、オフにしたりできます。"
+    },
     panel: {
       label: "スキルパネル",
       installed: "インストール済み",

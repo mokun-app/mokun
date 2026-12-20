@@ -4,7 +4,14 @@
  * modal.
  */
 
-import { useCallback, useMemo, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  type Dispatch,
+  type MutableRefObject,
+  type SetStateAction
+} from "react";
 import {
   persistTheme,
   shellModalDismissed,
@@ -127,6 +134,8 @@ export function useAppDialogs(input: AppDialogsInput) {
     []
   );
   const dismissModal = useCallback(() => setShell((prev) => shellModalDismissed(prev)), []);
+  // The destination surface, built after the dialogs, binds the Skills / Connectors opener here.
+  const appPageOpener: AppPageOpenerRef = useRef(() => {});
 
   // The shared Mokun Chat space, not `memoryEnabled`, selects the memory section.
   const sharedChatSpace = shell.surface === "chat" && activeProject?.isSharedChatSpace === true;
@@ -179,7 +188,14 @@ export function useAppDialogs(input: AppDialogsInput) {
     },
     onSecretsChanged: syncSettingsToRuntime
   });
-  const customizeEnv = customizeEnvOf(shell, view, ipcActions, capabilities, presentSettings);
+  const customizeEnv = customizeEnvOf(
+    shell,
+    view,
+    ipcActions,
+    capabilities,
+    presentSettings,
+    (page) => appPageOpener.current(page)
+  );
   const customizeSurface = useCustomizeSurface({
     ...customizeEnv,
     surface: settingsSurfaceOf(shell),
@@ -210,9 +226,13 @@ export function useAppDialogs(input: AppDialogsInput) {
     presentCustomize,
     landSettings,
     dismissModal,
+    appPageOpener,
     activeProjectName: activeProject?.name ?? null
   };
 }
+
+/** Opens the app's Skills or Connectors page. */
+export type AppPageOpenerRef = MutableRefObject<(page: "skills" | "connectors") => void>;
 
 const openPath = (path: string, reveal: boolean): void => {
   void openManagedPath(path, reveal).catch(() => {});
@@ -262,7 +282,8 @@ function customizeEnvOf(
   view: ShellChatView,
   ipcActions: UtilityActions,
   capabilities: ClientCapabilities,
-  onOpenSettings: (category?: string) => void
+  onOpenSettings: (category?: string) => void,
+  onOpenAppPage: (page: "skills" | "connectors") => void
 ): ProjectPaneEnv["customize"] {
   return {
     theme: shell.theme,
@@ -270,6 +291,7 @@ function customizeEnvOf(
     providers: ipcActions.providersActions,
     unavailableModels: view.stream.unavailableModels,
     onOpenSettings,
+    onOpenAppPage,
     folderIndexProgress: view.stream.scalars.folderIndexProgress,
     homeDir: capabilities.homeDir,
     onOpenPath: openPath,

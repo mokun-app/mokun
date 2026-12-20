@@ -29,6 +29,8 @@ export interface DestinationPageProps {
   asideBelowHeader?: boolean | undefined;
   /** The scrolling page element (width measurement). */
   pageRef?: Ref<HTMLDivElement> | undefined;
+  /** Content that scrolls itself: the page does not scroll and gives it the column's remaining height. */
+  fill?: boolean | undefined;
   children: ReactNode;
 }
 
@@ -40,8 +42,12 @@ export function DestinationPage({
   aside,
   asideBelowHeader = false,
   pageRef,
+  fill = false,
   children
 }: DestinationPageProps): JSX.Element {
+  const fillColumn = fill
+    ? ({ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 } as const)
+    : {};
   const headerEl = (
     <PageHeader
       mode={mode}
@@ -58,8 +64,9 @@ export function DestinationPage({
       style={{
         flex: 1,
         minHeight: 0,
-        overflow: "auto",
-        padding: `40px ${DESTINATION_PAGE_INSET}px 48px`
+        overflow: fill ? "hidden" : "auto",
+        padding: `40px ${DESTINATION_PAGE_INSET}px ${fill ? 0 : 48}px`,
+        ...(fill ? { display: "flex", flexDirection: "column" } : {})
       }}
     >
       <div
@@ -68,12 +75,20 @@ export function DestinationPage({
             typeScale.composerMaxWidth + (aside ? DESTINATION_ASIDE_WIDTH + ASIDE_GAP : 0)
           ),
           display: "grid",
-          gap: 20
+          gap: 20,
+          ...fillColumn
         }}
       >
         {asideBelowHeader ? headerEl : null}
-        <div style={{ display: "flex", alignItems: "flex-start", gap: ASIDE_GAP }}>
-          <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 20 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: fill ? "stretch" : "flex-start",
+            gap: ASIDE_GAP,
+            ...(fill ? { flex: 1, minHeight: 0 } : {})
+          }}
+        >
+          <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 20, ...fillColumn }}>
             {asideBelowHeader ? null : headerEl}
             {children}
           </div>

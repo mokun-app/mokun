@@ -226,9 +226,9 @@ describe("GenericSettingsSection", () => {
   // note points back to the app page.
   it("words the skills and connectors switches for the app page or for a project", async () => {
     const load = vi.fn().mockResolvedValue({ skillsEnabled: true, mcpEnabled: true });
-    for (const [category, all, project, target] of [
-      [skills, "Use skills", "Use skills in this project", "skills"],
-      [mcp, "Use connectors", "Use connectors in this project", "connectors"]
+    for (const [category, all, project, target, link] of [
+      [skills, "Use skills", "Use skills in this project", "skills", "Open Skills"],
+      [mcp, "Use connectors", "Use connectors in this project", "connectors", "Open Connectors"]
     ] as const) {
       const onNavigate = vi.fn();
       const { container, unmount } = render(
@@ -243,7 +243,7 @@ describe("GenericSettingsSection", () => {
       const app = within(container);
       expect(await app.findByRole("switch", { name: all })).toBeDefined();
       expect(app.queryByRole("switch", { name: project })).toBeNull();
-      expect(app.queryByText("Open settings")).toBeNull();
+      expect(app.queryByText(link)).toBeNull();
       unmount();
 
       const inProject = render(
@@ -258,8 +258,8 @@ describe("GenericSettingsSection", () => {
       const home = within(inProject.container);
       expect(await home.findByRole("switch", { name: project })).toBeDefined();
       expect(home.queryByRole("switch", { name: all })).toBeNull();
-      expect(home.getAllByText(/from Settings also apply here\./)).toHaveLength(1);
-      fireEvent.click(home.getByText("Open settings"));
+      expect(home.getAllByText(/for every chat also apply here\./)).toHaveLength(1);
+      fireEvent.click(home.getByText(link));
       expect(onNavigate).toHaveBeenCalledWith(target);
       inProject.unmount();
     }
@@ -269,8 +269,8 @@ describe("GenericSettingsSection", () => {
   it("shows one note per project: the app pointer, or the project's own setting", async () => {
     const load = vi.fn().mockResolvedValue({ skillsEnabled: true, mcpEnabled: true });
     for (const [category, fact, text] of [
-      [skills, "skillsOverridden", "Skills from Settings also apply here."],
-      [mcp, "mcpOverridden", "Connectors from Settings also apply here."]
+      [skills, "skillsOverridden", "Skills for every chat also apply here."],
+      [mcp, "mcpOverridden", "Connectors for every chat also apply here."]
     ] as const) {
       const follows = render(
         <GenericSettingsSection

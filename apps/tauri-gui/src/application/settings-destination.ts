@@ -30,15 +30,11 @@ export function projectLanding(pane: CustomizePaneId): SettingsLanding {
 }
 
 /**
- * The app page that speaks for the shared chat space on `pane`: skills, connectors, or memory & search
- * (also for the index). Null for a pane only a project has.
+ * The Settings page that speaks for the shared chat space on `pane`: memory & search (also for the
+ * index). Null for any other pane: skills and connectors are the app's own pages, a project has the rest.
  */
 export function sharedSpaceLanding(pane: CustomizePaneId): SettingsLanding | null {
   switch (pane) {
-    case "skills":
-      return appLanding("skills");
-    case "mcp":
-      return appLanding("connectors");
     case "memory":
     case "index":
       return appLanding("memory");

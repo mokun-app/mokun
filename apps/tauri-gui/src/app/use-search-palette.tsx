@@ -119,6 +119,12 @@ export function runPaletteCommand(id: PaletteCommandId, current: SearchPaletteIn
       if (current.shell.surface !== "code") toChatTab();
       current.destinations.openAgents();
       return;
+    case "skills":
+    case "connectors":
+      if (current.shell.surface !== "code") toChatTab();
+      if (id === "skills") current.destinations.openSkills();
+      else current.destinations.openConnectors();
+      return;
     case "archive":
       current.openArchive();
       return;

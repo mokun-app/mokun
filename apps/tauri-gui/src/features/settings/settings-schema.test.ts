@@ -192,8 +192,6 @@ describe("settings-categories", () => {
       "Personalization",
       "Appearance",
       "Chats & attachments",
-      "Skills",
-      "Connectors",
       "Active tools",
       "Memory & search",
       "Web & browser",

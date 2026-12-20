@@ -1,5 +1,5 @@
 /**
- * The Chat tab's destination pages (Projects, Library — sidebar rows below
+ * The destination pages (Library, Automations, Skills, Connectors — sidebar rows below
  * "New chat") wired out of `App.tsx`: the destination state
  * (`useChatDestination`), the Library page's IO (`useLibraryCommands`) and the
  * page node that takes the chat column's place. `App.tsx` renders `page`
@@ -10,6 +10,7 @@
  */
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -22,9 +23,11 @@ import type { DesktopPlatform } from "../domain/capabilities.js";
 import type { SettingsCategoryId } from "../features/settings/settings-categories.js";
 import type { LeaveGuard } from "../application/leave-guard.js";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
+import type { ChatProjectSummary } from "../application/session-store.js";
 import type { ArtifactPreviewLoader } from "../features/inspector/ArtifactPreview.js";
 import { AgentsPage } from "../features/agents/AgentsPage.js";
 import { useAgentsWorkspace } from "../features/agents/use-agents-workspace.js";
+import { AppResourcePage, type AppResourcePageId } from "./AppResourcePage.js";
 import { LibraryPage } from "../features/library/LibraryPage.js";
 import { ArchivePage } from "../features/sessions/ArchivePage.js";
 import { openManagedPath, pickDirectory } from "../infrastructure/tauri/desktop-bridge.js";
@@ -73,7 +76,7 @@ export interface DestinationSurfaceInput {
   /** The ⌘K palette's Settings and Customize commands. */
   dialogs: Pick<
     ReturnType<typeof useAppDialogs>,
-    "presentSettings" | "presentCustomize" | "dismissModal" | "projectPaneEnv"
+    "presentSettings" | "presentCustomize" | "dismissModal" | "projectPaneEnv" | "appPageOpener"
   >;
   /** Scheduled code projects the shell could not keep running in the background (the Agents page says so). */
   keepAliveSkipped?: number;
@@ -158,7 +161,7 @@ export function useDestinationSurface(input: DestinationSurfaceInput): Destinati
     openChatProject,
     leave: baseDestinations.leave,
     openLibrary: baseDestinations.openLibrary,
-    openConnectors: () => input.dialogs.presentCustomize("mcp"),
+    openConnectors: baseDestinations.openConnectors,
     ...(input.keepAliveSkipped ? { keepAliveSkipped: input.keepAliveSkipped } : {}),
     ...(input.keepAliveFailed ? { keepAliveFailed: input.keepAliveFailed } : {})
   });
@@ -191,6 +194,7 @@ export function useDestinationSurface(input: DestinationSurfaceInput): Destinati
     platform: input.platform,
     openSearch: (scope) => searchPaletteRef.current?.open(scope)
   });
+  useAppPageOpener(input.dialogs, input.shell.surface, toChatTab, baseDestinations);
   const waitingCount = agentsBadgeCount(agents.status);
   const destinations = useMemo(
     () => ({
@@ -223,6 +227,8 @@ export function useDestinationSurface(input: DestinationSurfaceInput): Destinati
     page = <ArchivePage mode={theme} {...archive} />;
   } else if (destination?.page === "library") {
     page = <LibraryPage mode={theme} {...library} openInDesign={input.openInDesign} />;
+  } else if (destination?.page === "skills" || destination?.page === "connectors") {
+    page = appResourcePage(input, destination.page, commands.projects);
   } else if (projectHome) {
     page = projectHome;
   }
@@ -255,4 +261,46 @@ export function useDestinationSurface(input: DestinationSurfaceInput): Destinati
     showArchive,
     toChatTab
   };
+}
+
+/**
+ * The Skills or Connectors page with Settings closed; from the Design tab the Chat tab comes first.
+ * Bound into the dialogs, whose project panes link to it.
+ */
+function useAppPageOpener(
+  dialogs: Pick<DestinationSurfaceInput["dialogs"], "dismissModal" | "appPageOpener">,
+  surfaceKind: DestinationSurfaceInput["shell"]["surface"],
+  toChatTab: () => void,
+  pages: { openSkills: () => void; openConnectors: () => void }
+): void {
+  const { dismissModal, appPageOpener } = dialogs;
+  const { openSkills, openConnectors } = pages;
+  const open = useCallback(
+    (page: AppResourcePageId): void => {
+      dismissModal();
+      if (surfaceKind !== "code") toChatTab();
+      (page === "skills" ? openSkills : openConnectors)();
+    },
+    [dismissModal, surfaceKind, toChatTab, openSkills, openConnectors]
+  );
+  useEffect(() => {
+    appPageOpener.current = open;
+  }, [appPageOpener, open]);
+}
+
+function appResourcePage(
+  input: DestinationSurfaceInput,
+  page: AppResourcePageId,
+  projects: readonly ChatProjectSummary[]
+): ReactNode {
+  return (
+    <AppResourcePage
+      mode={input.theme}
+      page={page}
+      chatStore={input.chatStore}
+      env={input.dialogs.projectPaneEnv}
+      projects={projects}
+      connected={input.view.connection === "ready"}
+    />
+  );
 }

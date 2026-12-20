@@ -1,5 +1,5 @@
 /**
- * Destinations (Library and project homes in the Chat tab, Agents and Archive in
+ * Destinations (Library and project homes in the Chat tab, Agents, Skills, Connectors and Archive in
  * Chat and Code) out of `App.tsx`: the page
  * on screen, the sidebar rows' wiring and the way back to the chat. Pure
  * transitions live in `application/chat-destination.ts`.
@@ -40,6 +40,10 @@ export interface ChatDestinationCommands {
   selectHomeSection: (section: ProjectHomeSection) => void;
   openLibrary: () => void;
   openAgents: () => void;
+  /** The app's Skills page (every chat; a project's own skills are its home's section). */
+  openSkills: () => void;
+  /** The app's Connectors page, likewise. */
+  openConnectors: () => void;
   /** The Archive page (the list's last row); the Design tab goes through `DestinationSurface.showArchive`. */
   openArchive: () => void;
   /** The Agents page on a new agent's editor, filled from a chat. */
@@ -68,6 +72,9 @@ export function useChatDestination(
       setShell((prev) => shellProjectHomeSectionSelected(prev, section));
     const openLibrary = (): void => setShell((prev) => shellChatDestinationOpened(prev, "library"));
     const openAgents = (): void => setShell((prev) => shellChatDestinationOpened(prev, "agents"));
+    const openSkills = (): void => setShell((prev) => shellChatDestinationOpened(prev, "skills"));
+    const openConnectors = (): void =>
+      setShell((prev) => shellChatDestinationOpened(prev, "connectors"));
     const openArchive = (): void => setShell((prev) => shellChatDestinationOpened(prev, "archive"));
     const openAgentFromChat = (prefill: AgentPrefill): void =>
       setShell((prev) => shellAgentsRequested(prev, { kind: "new", prefill }));
@@ -82,15 +89,14 @@ export function useChatDestination(
     // A workspace's home is a home to the sidebar's rows.
     const sidebarPage =
       destination?.page === "codeHome" ? "projectHome" : (destination?.page ?? null);
-    // The Code tab has the Agents row alone.
-    const sidebar: SidebarDestinations =
-      shell.surface === "code"
-        ? { current: sidebarPage, onOpenAgents: openAgents }
-        : {
-            current: sidebarPage,
-            onOpenLibrary: openLibrary,
-            onOpenAgents: openAgents
-          };
+    // The Code tab has no Library row.
+    const sidebar: SidebarDestinations = {
+      current: sidebarPage,
+      ...(shell.surface === "code" ? {} : { onOpenLibrary: openLibrary }),
+      onOpenAgents: openAgents,
+      onOpenSkills: openSkills,
+      onOpenConnectors: openConnectors
+    };
     return {
       destination,
       openProjectHome,
@@ -99,6 +105,8 @@ export function useChatDestination(
       selectHomeSection,
       openLibrary,
       openAgents,
+      openSkills,
+      openConnectors,
       openArchive,
       openAgentFromChat,
       openAgentEditor,

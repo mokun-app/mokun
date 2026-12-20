@@ -1,7 +1,7 @@
 /**
- * The Skills, Connectors and Memory & search pages of the Settings window. They always speak for the
- * shared chat space — the chats that belong to no project — whatever project or tab is open behind the
- * window: the panes are the project panes, read and written through a port that names the space by id
+ * The Memory & search page of the Settings window. It always speaks for the shared chat space — the
+ * chats that belong to no project — whatever project or tab is open behind the window: the panes are
+ * the project panes, read and written through a port that names the space by id
  * (`use-project-panes.tsx`), so no ambient scope is involved.
  */
 
@@ -28,8 +28,6 @@ import { useProjectPanes, type PaneScope, type ProjectPaneEnv } from "./use-proj
 
 /** Each page and the project panes it shows, top to bottom. */
 const PAGE_PANES = {
-  skills: ["skills"],
-  connectors: ["mcp"],
   memory: ["memory", "index"]
 } as const satisfies Record<string, readonly CustomizePaneId[]>;
 
@@ -39,13 +37,20 @@ const STACKED_PANE_MIN_HEIGHT = 380;
 /** The Mac settings column: the reading width plus the inset each pane keeps on both sides. */
 const PAGE_COLUMN_MAX_WIDTH = SETTINGS_PAGE_MAX_WIDTH + 2 * SHELL_MODAL_METRICS.contentInset;
 
-/** Skills and Connectors speak for the app; Memory & search for the chats' space. */
-const PAGE_SCOPE = { skills: "app", connectors: "app", memory: "space" } as const satisfies Record<
-  string,
-  PaneScope
->;
+const PAGE_SCOPE = { memory: "space" } as const satisfies Record<string, PaneScope>;
 
 export type SharedSpacePageId = keyof typeof PAGE_PANES;
+
+/** The chats that belong to no project, as a project the panes can be read for. */
+export function sharedSpaceProject(projects: readonly ChatProjectSummary[]): {
+  id: string;
+  workspaceRoot: string | undefined;
+} {
+  const shared = projects.find(
+    (project) => project.isSharedChatSpace === true || project.id === SHARED_CHAT_PROJECT_ID
+  );
+  return { id: shared?.id ?? SHARED_CHAT_PROJECT_ID, workspaceRoot: shared?.workspaceRoot };
+}
 
 export interface SharedSpaceInput {
   mode: ThemeMode;
@@ -97,13 +102,10 @@ function SharedSpaceContent(props: SharedSpaceInput & { page: SharedSpacePageId 
 
 function SharedSpaceBody(props: SharedSpaceInput & { page: SharedSpacePageId }): JSX.Element {
   const { page, mode } = props;
-  const shared = props.projects.find(
-    (project) => project.isSharedChatSpace === true || project.id === SHARED_CHAT_PROJECT_ID
-  );
   const panes = useProjectPanes(
     props.env,
     props.chatStore,
-    { id: shared?.id ?? SHARED_CHAT_PROJECT_ID, workspaceRoot: shared?.workspaceRoot },
+    sharedSpaceProject(props.projects),
     PAGE_SCOPE[page]
   );
   const label = findSettingsNavEntry(page)?.label ?? page;

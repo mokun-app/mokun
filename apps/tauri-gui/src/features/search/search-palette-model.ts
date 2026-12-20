@@ -231,6 +231,8 @@ export type PaletteCommandId =
   | "new-project"
   | "library"
   | "agents"
+  | "skills"
+  | "connectors"
   | "archive"
   | "settings"
   | "project-settings"
@@ -255,6 +257,18 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
   { id: "new-project", title: uiText("nav.search.commands.newProject"), glyph: "folder-plus" },
   { id: "library", title: uiText("nav.search.commands.library"), glyph: "books" },
   { id: "agents", title: uiText("agents.page.title"), glyph: "lightning" },
+  {
+    id: "skills",
+    title: uiText("skills.page.title"),
+    glyph: "book-open",
+    searchTerms: ["skill", "instructions", "scripts"]
+  },
+  {
+    id: "connectors",
+    title: uiText("mcp.page.title"),
+    glyph: "plug",
+    searchTerms: ["mcp", "server", "connection", "integration", "tools"]
+  },
   { id: "archive", title: uiText("nav.search.commands.archive"), glyph: "archive" },
   { id: "settings", title: uiText("nav.search.commands.settings"), glyph: "gear" },
   {

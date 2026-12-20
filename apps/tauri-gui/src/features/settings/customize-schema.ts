@@ -66,14 +66,14 @@ const overridden = (originKey: string, truthy: boolean): SettingsCondition[] => 
 function inheritanceNotes(
   originKey: string,
   text: string,
-  target: SettingsDeepLinkTarget
+  link: { label: string; target: SettingsDeepLinkTarget }
 ): SettingsItem[] {
   return [
     {
       type: "note",
       text,
       visibleWhen: overridden(originKey, false),
-      link: { label: uiText("settings.project.index.openSettings"), target }
+      link
     },
     { type: "slot", id: "overrideNote", visibleWhen: overridden(originKey, true) }
   ];
@@ -356,7 +356,10 @@ export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
               uiText("settings.project.mcp.enableDetail")
             ]
           }),
-          ...inheritanceNotes("mcpOverridden", uiText("settings.project.mcp.appNote"), "connectors")
+          ...inheritanceNotes("mcpOverridden", uiText("settings.project.mcp.appNote"), {
+            label: uiText("settings.project.mcp.openApp"),
+            target: "connectors"
+          })
         ]
       }
     ]
@@ -377,11 +380,10 @@ export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
               uiText("settings.project.skills.enableDetail")
             ]
           }),
-          ...inheritanceNotes(
-            "skillsOverridden",
-            uiText("settings.project.skills.appNote"),
-            "skills"
-          )
+          ...inheritanceNotes("skillsOverridden", uiText("settings.project.skills.appNote"), {
+            label: uiText("settings.project.skills.openApp"),
+            target: "skills"
+          })
         ]
       }
     ]

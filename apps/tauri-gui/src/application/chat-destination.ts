@@ -1,12 +1,12 @@
 /**
- * Destinations: the Library, Agents and Archive pages and a chat project's home
+ * Destinations: the Library, Agents, Skills, Connectors and Archive pages and a chat project's home
  * that take the chat pane's place (sidebar rows below "New chat", like Claude /
  * ChatGPT; the Archive page sits behind the list's last row, a home behind its
  * project's name in the tree). Not a dialog — Settings may still open over a
  * page. `null` is the chat. Selecting or creating a chat, switching the chat
  * project and any Code / Design switch return to the chat (Swift twin: the Mac
- * sidebar). Library and project homes belong to the Chat tab; Agents and
- * Archive show in the Code tab too. Pure transitions over
+ * sidebar). Library and project homes belong to the Chat tab; Agents, Skills,
+ * Connectors and Archive show in the Code tab too. Pure transitions over
  * `AppShellState.chatDestination`.
  */
 
@@ -20,7 +20,8 @@ import {
   type ProjectHomeTab
 } from "./project-home.js";
 
-export type ChatDestinationPage = "projectHome" | "library" | "agents" | "archive";
+export type ChatDestinationPage =
+  "projectHome" | "library" | "agents" | "skills" | "connectors" | "archive";
 
 /** What opens the Agents page straight into the editor: a new agent filled from a chat, or an existing one. */
 export type AgentsRequest = { key: number } & (
@@ -33,7 +34,10 @@ export type ChatDestination =
   | { page: "codeHome"; root: string; tab: ProjectHomeTab }
   | { page: "library" }
   | { page: "archive" }
-  | { page: "agents"; request?: AgentsRequest };
+  | { page: "agents"; request?: AgentsRequest }
+  /** The app's own skills and connectors (every chat), not one project's. */
+  | { page: "skills" }
+  | { page: "connectors" };
 
 /** The destination after the user asks for `page` (same reference when nothing changes). */
 export function chatDestinationOpened(
@@ -143,7 +147,15 @@ export function shellChatDestinationLeft(state: AppShellState): AppShellState {
   return state.chatDestination === null ? state : { ...state, chatDestination: null };
 }
 
-/** The page on screen: the Chat tab has all of them, the Code tab Agents, Archive and a workspace's home, Design none. */
+const CODE_PAGES: ReadonlySet<ChatDestination["page"]> = new Set([
+  "agents",
+  "skills",
+  "connectors",
+  "archive",
+  "codeHome"
+]);
+
+/** The page on screen: the Chat tab has all of them, the Code tab all but Library and a project's home, Design none. */
 export function shellChatDestination(
   state: Pick<AppShellState, "surface" | "designTab" | "chatDestination">
 ): ChatDestination | null {
@@ -152,8 +164,7 @@ export function shellChatDestination(
     return state.chatDestination?.page === "codeHome" ? null : state.chatDestination;
   }
   const page = state.chatDestination?.page;
-  return state.surface === "code" &&
-    (page === "agents" || page === "archive" || page === "codeHome")
+  return state.surface === "code" && page !== undefined && CODE_PAGES.has(page)
     ? state.chatDestination
     : null;
 }
