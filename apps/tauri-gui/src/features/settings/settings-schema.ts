@@ -199,7 +199,8 @@ const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
               )
             }
           },
-          { type: "slot", id: "autostart" }
+          { type: "slot", id: "autostart" },
+          { type: "slot", id: "secretStore" }
         ]
       },
       { slot: "welcome" }

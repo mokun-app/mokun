@@ -32,6 +32,7 @@ import { interactions } from "./sections/interactions.js";
 import { library } from "./sections/library.js";
 import { agents } from "./sections/agents.js";
 import { tray } from "./sections/tray.js";
+import { secretStore } from "./sections/secret-store.js";
 import { welcome } from "./sections/welcome.js";
 import { docsync } from "./sections/docsync.js";
 import { app } from "./sections/app.js";
@@ -84,6 +85,7 @@ const SECTIONS = {
   library,
   agents,
   tray,
+  secretStore,
   welcome,
   docsync,
   app,

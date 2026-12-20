@@ -11,6 +11,7 @@ import { useMemo, useState } from "react";
 import { App } from "./App.js";
 import { AppProviders } from "./AppProviders.js";
 import { WelcomeView } from "../features/welcome/WelcomeView.js";
+import { SecretStorePromptHost } from "./SecretStorePromptHost.js";
 import { InertWhile, OnboardingHost, OnboardingLayer } from "./OnboardingHost.js";
 import { useWelcomeRecents } from "./use-welcome-recents.js";
 import { useOnboardingRoot } from "./use-onboarding-root.js";
@@ -171,6 +172,10 @@ export function AppRoot({
         />
       </InertWhile>
       {codeStart.screen}
+      <SecretStorePromptHost
+        mode={mode}
+        coveredByOtherScreen={onboarding.open || codeStart.screen !== null}
+      />
       <OnboardingLayer
         open={onboarding.open}
         mode={mode}

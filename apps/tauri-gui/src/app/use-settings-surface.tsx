@@ -174,6 +174,7 @@ export function useSettingsSurface(input: SettingsSurfaceInput): SettingsSurface
     general: schemaPane(deps, "general", {
       language: <LanguageRow mode={theme} />,
       autostart: <AutostartRow mode={theme} bridge={trayBridge} />,
+      secretStore: sections.secretStoreSection,
       welcome: <WelcomeReplayCard mode={theme} onShow={input.onShowWelcome} />
     }),
     appearance: (

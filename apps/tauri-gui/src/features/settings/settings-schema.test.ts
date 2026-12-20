@@ -153,7 +153,7 @@ describe("where the moved settings live", () => {
           ? entry.items.flatMap((item) => (item.type === "slot" ? [item.id] : []))
           : []
     );
-    expect(slots).toEqual(["language", "autostart", "welcome"]);
+    expect(slots).toEqual(["language", "autostart", "secretStore", "welcome"]);
   });
 
   it("opens Advanced with Context and keeps only compact tool data under Save tokens", () => {

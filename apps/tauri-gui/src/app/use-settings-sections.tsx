@@ -14,6 +14,8 @@ import { platformCopy, type DesktopPlatform } from "../domain/capabilities.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { BackupSettings } from "../features/settings/BackupSettings.js";
 import { DocSyncView } from "../features/docsync/DocSyncView.js";
+import { SecretStoreRow } from "../features/settings/SecretStoreRow.js";
+import { secretStoreActionsFor } from "./secret-store-ipc-actions.js";
 import { OsSandboxStatusRow } from "../features/settings/OsSandboxStatusRow.js";
 import { OfficePackSettings } from "../features/settings/OfficePackSettings.js";
 import { ProjectHooksSettings } from "../features/settings/ProjectHooksSettings.js";
@@ -45,6 +47,7 @@ export interface SettingsSections {
   projectIndexSection: JSX.Element;
   docSyncSection: JSX.Element;
   sandboxStatusSection: JSX.Element;
+  secretStoreSection: JSX.Element;
   languageServersSection: JSX.Element;
   officePackSection: JSX.Element;
   allowedCommandsSection: JSX.Element;
@@ -190,6 +193,11 @@ export function useSettingsSections({
     [theme, commands.loadOsSandboxStatus, commands.setupOsSandbox]
   );
 
+  const secretStoreSection = useMemo(
+    () => <SecretStoreRow mode={theme} actions={secretStoreActionsFor(chatStore)} />,
+    [theme, chatStore]
+  );
+
   const languageServersSection = useMemo(
     () => (
       <LanguageServersSettings
@@ -261,6 +269,7 @@ export function useSettingsSections({
     projectIndexSection,
     docSyncSection,
     sandboxStatusSection,
+    secretStoreSection,
     languageServersSection,
     officePackSection,
     allowedCommandsSection,
