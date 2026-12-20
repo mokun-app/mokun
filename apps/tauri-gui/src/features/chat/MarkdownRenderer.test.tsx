@@ -151,6 +151,21 @@ describe("MarkdownRenderer Swift block chrome", () => {
     expect(open).toHaveBeenCalledTimes(2);
   });
 
+  it("hands a Settings pane link to the opener in context", () => {
+    const open = vi.fn();
+    render(
+      <FileLinkOpenerContext.Provider value={open}>
+        <MarkdownRenderer
+          mode="light"
+          text="Open [Providers](mokun://settings/providers) or [this](mokun://agent/run?name=a)."
+        />
+      </FileLinkOpenerContext.Provider>
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Providers" }));
+    expect(open).toHaveBeenLastCalledWith("mokun://settings/providers");
+    expect(screen.queryByRole("link", { name: "this" })).toBeNull();
+  });
+
   it("keeps file links as plain text without an opener", () => {
     render(<MarkdownRenderer mode="light" text="See [notes](file:///ws/notes.md) here." />);
     expect(screen.queryByRole("link", { name: "notes" })).toBeNull();

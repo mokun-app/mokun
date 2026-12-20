@@ -93,6 +93,15 @@ final class AttachmentCitationTests: XCTestCase {
         }
     }
 
+    func testSettingsLinksOpenTheirPane() throws {
+        let providers = try XCTUnwrap(URL(string: "mokun://settings/providers"))
+        XCTAssertEqual(ChatLinkOpenPolicy.decide(providers), .openSettings(pane: "providers"))
+        for raw in ["mokun://settings", "mokun://settings/a/b", "mokun://settings/../x", "mokun://agent/run?name=a"] {
+            let url = try XCTUnwrap(URL(string: raw))
+            XCTAssertEqual(ChatLinkOpenPolicy.decide(url), .refuse, raw)
+        }
+    }
+
     func testOtherSchemesAreRefused() throws {
         for raw in [
             "javascript:alert(1)",

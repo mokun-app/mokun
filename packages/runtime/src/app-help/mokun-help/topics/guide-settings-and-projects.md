@@ -7,6 +7,8 @@ Settings is a dialog over the chat (dimmed, blurred backdrop; close with ✕, Es
 
 Settings search also finds per-project options and opens the matching project pane.
 
+Ask Mokun about its own settings in any chat: it answers from its built-in manual, checks how your app is set up, and links the page it names — a click opens that Settings page (Mac and Windows/Linux app).
+
 ### Settings (all projects)
 
 Categories appear in this order. Memory & search and Import data speak for the general chats that belong to no project. Skills and Connectors are not in Settings: they are pages of their own in the sidebar (see _Skills, Connectors and Memory_ below). A project's own settings sit on its home.

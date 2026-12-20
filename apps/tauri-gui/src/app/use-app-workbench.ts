@@ -27,6 +27,8 @@ export interface AppWorkbenchInput {
   canvas: AppShellStateModel["canvas"];
   commands: AppCommands;
   inspectorCommands: ReturnType<typeof useInspectorCommands>;
+  /** Opens Settings at a pane id (answer links to a pane). */
+  openSettings: (category: string) => void;
 }
 
 export function useAppWorkbench(input: AppWorkbenchInput) {
@@ -41,7 +43,8 @@ export function useAppWorkbench(input: AppWorkbenchInput) {
     workspaceRoot: view.stream.workspaceRoot,
     chatFileRoots: inspectorCommands.chatFileRoots,
     openEditorFile: workspaceFiles.openEditorFile,
-    openCanvas: openCanvasArtifact
+    openCanvas: openCanvasArtifact,
+    openSettings: input.openSettings
   });
   const whiteboardDeps = useWhiteboardDeps(chatStore);
   const folderTranscription = useFolderTranscription(chatStore);

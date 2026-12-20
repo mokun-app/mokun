@@ -163,6 +163,10 @@ struct MokunApp: App {
                         [apiService.scope?.workspaceRoot, apiService.scope?.workingFolder]
                             .compactMap { $0 }.filter { !$0.isEmpty }
                     }
+                    // `mokun://settings/<pane>` in an answer opens that pane; an unknown pane opens Settings.
+                    ChatLinkOpenPolicy.settingsRouter = { pane in
+                        appState.presentSettings(SettingsCategory(rawValue: pane))
+                    }
                     ChatLinkOpenPolicy.localFileRouter = { url, line in
                         switch LocalFileLinkRoute.decide(
                             file: url,

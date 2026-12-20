@@ -58,6 +58,7 @@ import { citationChipNumber, citationUrlsMatch } from "./inline-citations.js";
 import { citationOpenTarget, managedPathFromFileUrl } from "../../ui/markdown/safe-link-policy.js";
 import { FileLink, useFileLinkOpener, type FileLinkOpener } from "./markdown-file-link.js";
 import { MarkdownWebLink } from "./MarkdownWebLink.js";
+import { settingsPaneOfLink } from "../settings/settings-link.js";
 import { StepImagePreview } from "./StepImagePreview.js";
 import { answerImageRef, useStepImageHost } from "./step-image-host.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -70,7 +71,9 @@ import type { StreamingBlocks } from "./streaming-markdown-blocks.js";
  * when an opener is in context.
  */
 function transcriptUrlTransform(url: string): string {
-  return managedPathFromFileUrl(url) !== null ? url : defaultUrlTransform(url);
+  return managedPathFromFileUrl(url) !== null || settingsPaneOfLink(url) !== null
+    ? url
+    : defaultUrlTransform(url);
 }
 
 /** Raw fenced source for executable blocks (diagrams/math render from text). */
@@ -209,7 +212,11 @@ function componentsFor(
             />
           );
         }
-        if (openFileLink && typeof href === "string" && managedPathFromFileUrl(href) !== null) {
+        if (
+          openFileLink &&
+          typeof href === "string" &&
+          (managedPathFromFileUrl(href) !== null || settingsPaneOfLink(href) !== null)
+        ) {
           return (
             <FileLink mode={mode} href={href.trim()} onOpen={openFileLink}>
               {children}

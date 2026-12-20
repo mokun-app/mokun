@@ -73,6 +73,7 @@ export function useAppModel(props: AppWorkspaceProps) {
       ),
     [view.stream.connectionId, commands.refreshRuntimeIfActiveProject, confirmFolderIndex]
   );
+  const openSettings = settingsOpener(setShell, ui.setSettingsCategory);
   const designSurface = useDesignSurface({
     chatStore,
     view,
@@ -81,7 +82,7 @@ export function useAppModel(props: AppWorkspaceProps) {
     commands,
     workspaceRoot,
     projectGrants,
-    openSettings: settingsOpener(setShell, ui.setSettingsCategory),
+    openSettings,
     onOpenWorkspace,
     onOpenChatWorkspace: props.onOpenChatWorkspace,
     workspaceLeaseId,
@@ -96,7 +97,8 @@ export function useAppModel(props: AppWorkspaceProps) {
     setShell,
     canvas: ui.canvas,
     commands,
-    inspectorCommands
+    inspectorCommands,
+    openSettings
   });
   const shellLayout = useShellLayout(
     shell,

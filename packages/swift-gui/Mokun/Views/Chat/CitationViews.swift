@@ -22,6 +22,8 @@ enum ChatLinkOpenPolicy {
         case revealFile(URL)
         /// An http(s) link on one of this chat's dev origins opens in the browser pane.
         case openInPane(URL)
+        /// `mokun://settings/<pane>` (`contracts/settings-panes.json`) opens that Settings pane.
+        case openSettings(pane: String)
         case refuse
     }
 
@@ -45,6 +47,7 @@ enum ChatLinkOpenPolicy {
         guard let scheme = url.scheme?.lowercased() else { return .refuse }
         if isDevOrigin, isWebURL(url) { return .openInPane(url) }
         if externalSchemes.contains(scheme) { return .openExternal(url) }
+        if scheme == "mokun" { return settingsPane(url).map { .openSettings(pane: $0) } ?? .refuse }
         guard scheme == "file" else { return .refuse }
         let path = url.path(percentEncoded: false)
         guard path.hasPrefix("/"), path.count > 1 else { return .refuse }
@@ -67,6 +70,16 @@ enum ChatLinkOpenPolicy {
         return .openFile(fileURL)
     }
 
+    /// The pane id of a `mokun://settings/<pane>` link; any other `mokun:` link is no settings link.
+    static func settingsPane(_ url: URL) -> String? {
+        guard url.host(percentEncoded: false)?.lowercased() == "settings" else { return nil }
+        let parts = url.path(percentEncoded: false).split(separator: "/")
+        guard parts.count == 1, let pane = parts.first, pane.allSatisfy({ $0.isASCII && $0.isLetter }) else {
+            return nil
+        }
+        return String(pane)
+    }
+
     /// First line of a runtime `#L42` / `#L42-L50` anchor.
     static func lineAnchor(_ fragment: String) -> Int? {
         guard fragment.hasPrefix("L") else { return nil }
@@ -79,6 +92,9 @@ enum ChatLinkOpenPolicy {
     /// shell, which owns those stores. Returns false to fall back to the
     /// default handling below. It never launches anything.
     @MainActor static var localFileRouter: ((URL, Int?) -> Bool)?
+
+    /// Opens Settings at a pane id, installed by the app shell (which owns the Settings dialog).
+    @MainActor static var settingsRouter: ((String) -> Void)?
 
     /// Folders a file link may open from (workspace and working folder), set by the app shell.
     @MainActor static var rootsProvider: (() -> [String])?
@@ -129,6 +145,10 @@ enum ChatLinkOpenPolicy {
             return true
         case .openPDFPage(let target, let page):
             ArtifactWindowManager.openPDF(at: target, page: page)
+            return true
+        case .openSettings(let pane):
+            guard let route = settingsRouter else { return false }
+            route(pane)
             return true
         case .revealFile(let target):
             // A workspace script revealed for its executable bit still opens as text in the editor.
