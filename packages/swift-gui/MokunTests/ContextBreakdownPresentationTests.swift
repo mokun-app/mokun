@@ -36,7 +36,7 @@ final class ContextBreakdownPresentationTests: XCTestCase {
         let view = try presentation()
         XCTAssertEqual(view.rows[1].windowShare, 19_600.0 / 128_000.0, accuracy: 1e-9)
         XCTAssertEqual(view.freeTokens, 128_000 - 54_800)
-        XCTAssertEqual(ContextBreakdownPresentation.percent(view.freeShare, hasTokens: false), 57)
+        XCTAssertEqual(ContextBreakdownPresentation.percentText(view.freeShare, locale: Locale(identifier: "en")), "57%")
     }
 
     func testCompactionPointAndTokensLeft() throws {
@@ -61,9 +61,12 @@ final class ContextBreakdownPresentationTests: XCTestCase {
         XCTAssertEqual(rows[4].meta, "2 images")
     }
 
-    func testTinyPartNeverReadsAsZeroPercent() {
-        XCTAssertEqual(ContextBreakdownPresentation.percent(0.001), 1)
-        XCTAssertEqual(ContextBreakdownPresentation.percent(0.43, hasTokens: false), 43)
+    func testTinyPartReadsAsLessThanOnePercent() {
+        let en = Locale(identifier: "en")
+        XCTAssertEqual(ContextBreakdownPresentation.percentText(0.002, locale: en), "<1%")
+        XCTAssertEqual(ContextBreakdownPresentation.percentText(0.43, locale: en), "43%")
+        XCTAssertEqual(ContextBreakdownPresentation.percentText(0, locale: en), "0%")
+        XCTAssertEqual(ContextBreakdownPresentation.percentText(0.43, locale: Locale(identifier: "de")), "43\u{00A0}%")
     }
 
     func testUnknownWindowYieldsNoPresentation() {

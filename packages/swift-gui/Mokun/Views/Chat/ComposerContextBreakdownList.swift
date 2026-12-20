@@ -54,7 +54,7 @@ struct ComposerContextBreakdownList: View {
                     .frame(width: Metrics.swatch, height: Metrics.swatch)
                 labelAndMeta(row.label, row.meta, size: MokunType.caption, weight: .medium)
                 Spacer(minLength: 0)
-                figures(tokens: row.tokens, percent: ContextBreakdownPresentation.percent(row.windowShare))
+                figures(tokens: row.tokens, share: row.windowShare)
             }
             .frame(minHeight: Metrics.rowHeight)
             .contentShape(Rectangle())
@@ -117,7 +117,7 @@ struct ComposerContextBreakdownList: View {
             Spacer(minLength: 0)
             figures(
                 tokens: presentation.freeTokens,
-                percent: ContextBreakdownPresentation.percent(presentation.freeShare, hasTokens: false)
+                share: presentation.freeShare
             )
         }
         .frame(minHeight: Metrics.rowHeight)
@@ -143,13 +143,13 @@ struct ComposerContextBreakdownList: View {
         }
     }
 
-    private func figures(tokens: Int, percent: Int) -> some View {
+    private func figures(tokens: Int, share: Double) -> some View {
         HStack(spacing: Metrics.rowGap) {
             Text(ComposerContextPopover.compactNumber(tokens))
                 .font(MokunType.chrome(MokunType.caption, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(MokunTheme.ink)
-            Text(Double(percent) / 100, format: .percent.locale(ComposerContextPopover.displayLocale()))
+            Text(ContextBreakdownPresentation.percentText(share, locale: ComposerContextPopover.displayLocale()))
                 .font(MokunType.chrome(MokunType.sectionLabel))
                 .monospacedDigit()
                 .foregroundStyle(MokunTheme.inkMuted)

@@ -51,10 +51,11 @@ struct ContextBreakdownPresentation: Equatable {
         leftUntilCompaction = max(0, breakdown.compactAtTokens - contextTokens)
     }
 
-    /// Whole percent for a 0…1 share; a part that exists never reads as 0 %.
-    static func percent(_ share: Double, hasTokens: Bool = true) -> Int {
-        let value = Int((share * 100).rounded())
-        return hasTokens ? max(1, value) : value
+    /// Whole percent of a 0…1 share; a share that rounds to 0 but exists reads "<1 %", never "0 %" or "1 %".
+    static func percentText(_ share: Double, locale: Locale) -> String {
+        let whole = (share * 100).rounded() / 100
+        if share > 0, whole == 0 { return "<" + 0.01.formatted(.percent.locale(locale)) }
+        return whole.formatted(.percent.locale(locale))
     }
 
     // MARK: - Parts
