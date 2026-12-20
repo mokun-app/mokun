@@ -191,8 +191,18 @@ describe("buildRichPath", () => {
   });
 
   it("reads the Windows `Path` spelling from a plain env object", () => {
-    const env = buildMcpChildEnv({ Path: winPath }, { systemTmpDir: "C:\\tmp", platform: "win32" });
-    expect(env.PATH).toBe(winPath);
+    const env = buildMcpChildEnv(
+      { Path: winPath },
+      { systemTmpDir: "C:\\tmp", platform: "win32", runtimeNodeDir: "C:\\Mokun\\runtime" }
+    );
+    expect(env.PATH).toBe(`${winPath};C:\\Mokun\\runtime`);
+  });
+
+  it("puts the Node that runs Mokun last, after every tool folder", () => {
+    const result = buildRichPath("/usr/bin", "darwin", { HOME: "/Users/demo" }, "/App/node-dir");
+    const parts = result.split(":");
+    expect(parts.at(-1)).toBe("/App/node-dir");
+    expect(parts.indexOf("/opt/homebrew/bin")).toBeLessThan(parts.indexOf("/App/node-dir"));
   });
 
   it("keeps the POSIX layout", () => {

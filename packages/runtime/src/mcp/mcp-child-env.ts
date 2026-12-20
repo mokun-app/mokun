@@ -127,6 +127,8 @@ export function buildMcpChildEnv(
     launcherCaches?: Record<string, string>;
     /** Defaults to the host platform. */
     platform?: NodeJS.Platform;
+    /** Folder of the Node that runs Mokun; defaults to `process.execPath`'s. */
+    runtimeNodeDir?: string;
   }
 ): Record<string, string> {
   const filtered: Record<string, string> = {};
@@ -141,7 +143,12 @@ export function buildMcpChildEnv(
   filtered.TEMP = options.systemTmpDir;
   filtered.TMP = options.systemTmpDir;
   const platform = options.platform ?? process.platform;
-  filtered.PATH = buildRichPath(filtered.PATH ?? envValue(parentEnv, "PATH", platform), platform);
+  filtered.PATH = buildRichPath(
+    filtered.PATH ?? envValue(parentEnv, "PATH", platform),
+    platform,
+    process.env,
+    options.runtimeNodeDir ?? path.dirname(process.execPath)
+  );
 
   return {
     ...(options.launcherCaches ?? {}),
@@ -159,7 +166,13 @@ export function buildMcpChildEnv(
 export function buildRichPath(
   existingPath: string | undefined,
   platform: NodeJS.Platform = process.platform,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  /**
+   * Folder of the Node Mokun runs on: a server that launches `node` (an `.mcpb`
+   * bundle, a hand-written entry) finds the shipped one when the user has none.
+   * Last, so any Node found on the user's PATH or the tool folders still wins.
+   */
+  runtimeNodeDir?: string
 ): string {
   const win = platform === "win32";
   const flavor = win ? path.win32 : path.posix;
@@ -193,7 +206,8 @@ export function buildRichPath(
   const parts = [
     ...(existingPath ? existingPath.split(flavor.delimiter) : []),
     ...bundled,
-    ...posixExtra
+    ...posixExtra,
+    ...(runtimeNodeDir ? [runtimeNodeDir] : [])
   ];
 
   // Windows paths ignore case and a trailing separator; POSIX entries compare verbatim.
