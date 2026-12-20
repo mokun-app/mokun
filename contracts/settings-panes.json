@@ -1,0 +1,22 @@
+{
+  "$comment": "The app-wide Settings panes, in display order: one id and one English title per pane, the same in every desktop client. `link` is the URL that opens a pane (`<id>` replaced by a pane id); the model writes it in answers about Mokun's settings (`packages/runtime/src/app-help/`) and the clients route it (Mac `SettingsCategory`, Tauri `settings-categories.ts`). A client may leave out a pane it cannot offer (Tauri shows Voice only where it can dictate); a link to such a pane opens Settings at its first pane. Project panes belong to one project and have no link. Parity: `packages/runtime/src/app-help/settings-panes-contract.inventory.test.ts` (Swift) and `apps/tauri-gui/src/features/settings/settings-panes-contract.test.ts` (Tauri).",
+  "link": "mokun://settings/<id>",
+  "panes": [
+    { "id": "general", "title": "General" },
+    { "id": "providers", "title": "Providers" },
+    { "id": "personalization", "title": "Personalization" },
+    { "id": "appearance", "title": "Appearance" },
+    { "id": "chats", "title": "Chats & attachments" },
+    { "id": "activeTools", "title": "Active tools" },
+    { "id": "memory", "title": "Memory & search" },
+    { "id": "webSearch", "title": "Web & browser" },
+    { "id": "shell", "title": "Shell & security" },
+    { "id": "voice", "title": "Voice" },
+    { "id": "languageServers", "title": "Language servers" },
+    { "id": "dataImport", "title": "Import data" },
+    { "id": "backup", "title": "Backup" },
+    { "id": "companion", "title": "iOS Companion" },
+    { "id": "keyboard", "title": "Keyboard" },
+    { "id": "advanced", "title": "Advanced" }
+  ]
+}
