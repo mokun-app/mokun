@@ -69,18 +69,7 @@ export interface SubAgentSpawnTurnOptions {
     goal: string,
     ctxFiles: readonly string[]
   ) => Promise<SubAgentParentBrief | undefined> | SubAgentParentBrief | undefined;
-  /** When false the user turned sub-agents off: every call is refused. */
-  subAgentsEnabled?: boolean;
 }
-
-function startsSubAgentWork(call: ProviderToolCall): boolean {
-  if (call.function.name === "spawn_subagent") return true;
-  const args = parseSubAgentTaskArgs(call.function.arguments);
-  return "error" in args || args.action === "message";
-}
-
-export const SUB_AGENTS_DISABLED_MESSAGE =
-  "[error] Sub-agents are turned off in Settings (Agent → Sub-Agents). Do the work directly with your own tools.";
 
 /** Book a sub-agent's workspace writes exactly like the parent's own. */
 export interface SubAgentWriteBooking {
@@ -203,7 +192,6 @@ interface SpawnCallContext {
     parentFileWriteGenerations: Map<string, number>;
   };
   buildParentBrief: SubAgentSpawnTurnOptions["buildParentBrief"];
-  subAgentsEnabled: boolean;
   summary: string | undefined;
 }
 
@@ -237,12 +225,6 @@ async function runSpawnCall(
   spawnCall: ProviderToolCall,
   ctx: SpawnCallContext
 ): Promise<SubAgentCallResult> {
-  // Off means no new work: spawns and messages are refused, but wait /
-  // stop / list still collect agents started before the switch — the
-  // final gate holds the answer for them.
-  if (!ctx.subAgentsEnabled && startsSubAgentWork(spawnCall)) {
-    return { output: SUB_AGENTS_DISABLED_MESSAGE, isReport: false, filesWritten: [] };
-  }
   const briefFor = (goal: string, ctxFiles: string[]) =>
     buildBriefFor(ctx.buildParentBrief, spawnCall.id, goal, ctxFiles);
   if (spawnCall.function.name !== "spawn_subagent") {
@@ -283,15 +265,13 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
     getHistory,
     onWorkspaceMutated,
     onSubAgentReport,
-    buildParentBrief,
-    subAgentsEnabled = true
+    buildParentBrief
   } = options;
 
   if (spawnCalls.length === 0) return;
 
   let summary: string | undefined;
   if (
-    subAgentsEnabled &&
     spawnCalls.some((call) => call.function.name === "spawn_subagent") &&
     getHistory().length > 20
   ) {
@@ -308,7 +288,6 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
       parentFileWriteGenerations: fileWriteGenerations
     },
     buildParentBrief,
-    subAgentsEnabled,
     summary
   };
 

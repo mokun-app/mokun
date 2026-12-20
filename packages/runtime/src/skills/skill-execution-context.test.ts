@@ -22,16 +22,13 @@ describe("skill execution context", () => {
     expect(mapSkillAgentToSubAgentType("my-custom-agent")).toBe("general");
   });
 
-  it("delegates conditionally on code and runs inline on chat", () => {
+  it("delegates conditionally and otherwise runs inline", () => {
     const skill = { name: "Deep Research", executionContext: "fork" as const, agent: "Explore" };
-    const code = formatSkillForkDirective(skill, "code");
-    expect(code).toContain("`spawn_subagent`");
-    expect(code).toContain('agent_type: "explore"');
-    expect(code).toContain("`prompt`");
-    expect(code).toContain("Otherwise");
-    const chat = formatSkillForkDirective(skill, "chat");
-    expect(chat).not.toContain("spawn_subagent");
-    expect(chat).toContain("follow the skill directly");
-    expect(formatSkillForkDirective({ name: "x" }, "code")).toBe("");
+    const directive = formatSkillForkDirective(skill);
+    expect(directive).toContain("`spawn_subagent`");
+    expect(directive).toContain('agent_type: "explore"');
+    expect(directive).toContain("`prompt`");
+    expect(directive).toContain("Otherwise");
+    expect(formatSkillForkDirective({ name: "x" })).toBe("");
   });
 });

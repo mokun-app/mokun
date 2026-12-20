@@ -51,7 +51,7 @@ export async function draftAgentRoute(
     ? { provider: params.model.provider, model: params.model.id }
     : appDefaultPickOf(ctx);
   if (!pick.model) return { success: false, error: "No model is selected" };
-  const gateway = ctx.roleGateways.gatewayForRole("main", pick);
+  const gateway = ctx.roleGateways.gatewayForPick(pick);
   const live = resolveLiveProviderContext({
     endpointUrl: gateway.getEndpointUrl?.(),
     settingsBaseUrl: getProviderConnectionInfo({ ...ctx.settings, provider: pick.provider })

@@ -75,8 +75,6 @@ export {
   loadGlobalProviderSettings,
   saveGlobalProviderSettings,
   resolveSettingsWithGlobalProvider,
-  seedProjectFromGlobal,
-  GLOBAL_SEEDED_PROJECT_KEYS,
   GLOBAL_PROJECT_DEFAULT_KEYS,
   customProviderWireId,
   parseCustomSlotId,

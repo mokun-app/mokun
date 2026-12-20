@@ -247,7 +247,7 @@ function formatSkillCore(
     desc,
     packageRoot,
     compatibility,
-    formatSkillForkDirective(skill, format.surface),
+    formatSkillForkDirective(skill),
     formatSkillHooksNotice(skill, format.surface, format.workspaceRoot),
     ownsOutputBlock,
     formatSkillBody(skill, bodyBudgetTokens)

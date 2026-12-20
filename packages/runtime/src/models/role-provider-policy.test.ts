@@ -5,10 +5,8 @@ import {
   defaultMainModelPick,
   defaultProviderId,
   hasSelectedProvider,
-  resolveProviderForRole,
-  resolveSessionMainModelPick,
-  resolveRoleModelOverride,
-  roleOverridesFromSettings
+  resolvePickProvider,
+  resolveSessionMainModelPick
 } from "./role-provider-policy.js";
 
 describe("role-provider-policy", () => {
@@ -22,65 +20,12 @@ describe("role-provider-policy", () => {
     expect(defaultProviderId({ ...defaultSettings, provider: " ollama " })).toBe("ollama");
   });
 
-  it("inherits default provider when role provider is empty", () => {
-    const settings = { ...defaultSettings, provider: "lmstudio", subAgentProvider: "" };
-    expect(resolveProviderForRole(settings, "subagent")).toBe("lmstudio");
-  });
-
-  it("ignores a role provider without a role model (the main model id is not valid there)", () => {
-    const settings = {
-      ...defaultSettings,
-      provider: "lmstudio",
-      subAgentProvider: "openrouter",
-      subAgentModel: ""
-    };
-    expect(resolveProviderForRole(settings, "subagent")).toBe("lmstudio");
-    expect(roleOverridesFromSettings(settings)).toEqual({ subagent: null });
-  });
-
-  it("resolves a remote sub-agent beside a local main model", () => {
-    const settings = {
-      ...defaultSettings,
-      provider: "lmstudio",
-      defaultModel: "qwen3.6-35b-a3b",
-      subAgentProvider: "openrouter",
-      subAgentModel: "anthropic/claude-sonnet-4"
-    };
-    expect(resolveProviderForRole(settings, "subagent")).toBe("openrouter");
-    expect(resolveProviderForRole(settings, "main")).toBe("lmstudio");
-    expect(resolveRoleModelOverride(settings, "subagent")).toBe("anthropic/claude-sonnet-4");
-    expect(resolveRoleModelOverride(settings, "main")).toBe("qwen3.6-35b-a3b");
-    expect(roleOverridesFromSettings(settings)).toEqual({
-      subagent: "anthropic/claude-sonnet-4"
-    });
-  });
-
-  it("main and inheriting roles follow the session pick; overrides still win", () => {
-    const settings = {
-      ...defaultSettings,
-      provider: "lmstudio",
-      subAgentProvider: "openrouter",
-      subAgentModel: "anthropic/claude-sonnet-4"
-    };
-    const pick = { provider: "anthropic" };
-    expect(resolveProviderForRole(settings, "main", pick)).toBe("anthropic");
-    expect(resolveProviderForRole(settings, "subagent", pick)).toBe("openrouter");
-    expect(resolveProviderForRole({ ...settings, subAgentModel: "" }, "subagent", pick)).toBe(
-      "anthropic"
-    );
-    expect(resolveProviderForRole(settings, "main", null)).toBe("lmstudio");
-  });
-
-  it("a role model without its own provider runs on the settings provider, not the chat's", () => {
-    const settings = {
-      ...defaultSettings,
-      provider: "lmstudio",
-      subAgentModel: "qwen-coder",
-      subAgentProvider: ""
-    };
-    expect(resolveProviderForRole(settings, "subagent", { provider: "anthropic" })).toBe(
-      "lmstudio"
-    );
+  it("runs the session pick's provider, else the settings provider", () => {
+    const settings = { ...defaultSettings, provider: "lmstudio" };
+    expect(resolvePickProvider(settings, { provider: "anthropic" })).toBe("anthropic");
+    expect(resolvePickProvider(settings, { provider: " " })).toBe("lmstudio");
+    expect(resolvePickProvider(settings, null)).toBe("lmstudio");
+    expect(resolvePickProvider(settings)).toBe("lmstudio");
   });
 
   it("a peer's file replaces our pick only when it carries a complete one", () => {

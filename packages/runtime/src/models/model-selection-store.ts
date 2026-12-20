@@ -3,13 +3,9 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { setModelIdentityRefs } from "./model-identity.js";
-import type { ModelRole, ModelRoleOverrides, PersistedModelSelection } from "./types.js";
+import type { ModelRole, PersistedModelSelection } from "./types.js";
 import { quarantineFile } from "../utils/json-store.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
-
-const EMPTY_OVERRIDES: ModelRoleOverrides = {
-  subagent: null
-};
 
 export class ModelSelectionStore {
   private cache: PersistedModelSelection | null = null;
@@ -75,42 +71,7 @@ export class ModelSelectionStore {
       const next: PersistedModelSelection = {
         ...current,
         selectedAt: Date.now(),
-        // `main` has no override, so the composer pick always wins; the
-        // sub-agent override is settings-owned and survives it.
         defaultModel: effectiveId
-      };
-      await this.persist(next);
-      return next;
-    });
-  }
-
-  async setRoleOverride(
-    role: keyof ModelRoleOverrides,
-    modelId: string | null
-  ): Promise<PersistedModelSelection> {
-    return this.enqueueMutation(async () => {
-      const current = await this.load();
-      const next: PersistedModelSelection = {
-        ...current,
-        selectedAt: Date.now(),
-        roleOverrides: {
-          ...current.roleOverrides,
-          [role]: modelId
-        }
-      };
-      await this.persist(next);
-      return next;
-    });
-  }
-
-  /** Replace every settings-owned role override at once (settings apply). */
-  async setRoleOverrides(overrides: ModelRoleOverrides): Promise<PersistedModelSelection> {
-    return this.enqueueMutation(async () => {
-      const current = await this.load();
-      const next: PersistedModelSelection = {
-        ...current,
-        selectedAt: Date.now(),
-        roleOverrides: { ...overrides }
       };
       await this.persist(next);
       return next;
@@ -130,7 +91,6 @@ export class ModelSelectionStore {
         schemaVersion: current.schemaVersion,
         selectedAt: Date.now(),
         defaultModel: current.defaultModel,
-        roleOverrides: current.roleOverrides,
         ...(Object.keys(modelRefs).length > 0 ? { modelRefs } : {})
       };
       await this.persist(next);
@@ -138,25 +98,12 @@ export class ModelSelectionStore {
     });
   }
 
-  /**
-   * Model for a role. `sessionMainModel` is the session's composer pick: it
-   * serves `main`, and every role without a settings override inherits it
-   * (the override would otherwise lose to whatever the chat picked).
-   */
+  /** Model for a role. `sessionMainModel` is the session's composer pick every role runs on. */
   async getModelForRole(
     role: ModelRole,
     sessionMainModel?: string | null
-  ): Promise<{ role: ModelRole; modelId: string; source: "session" | "role" | "default" }> {
+  ): Promise<{ role: ModelRole; modelId: string; source: "session" | "default" }> {
     const current = await this.load();
-    const roleModel = role === "main" ? null : (current.roleOverrides[role] ?? null);
-    if (roleModel !== null) {
-      return {
-        role,
-        modelId: roleModel,
-        source: "role"
-      };
-    }
-
     const sessionModel = sessionMainModel?.trim();
     if (sessionModel) {
       return { role, modelId: sessionModel, source: "session" };
@@ -205,8 +152,7 @@ function createInitialSelection(defaultModel: string): PersistedModelSelection {
   return {
     schemaVersion: "1.0.0",
     selectedAt: Date.now(),
-    defaultModel,
-    roleOverrides: EMPTY_OVERRIDES
+    defaultModel
   };
 }
 
@@ -219,12 +165,6 @@ function normalizeSelection(
     schemaVersion: "1.0.0",
     selectedAt: value.selectedAt ?? Date.now(),
     defaultModel: value.defaultModel || fallbackDefaultModel,
-    // Only the current roles survive: legacy router / planner / coder /
-    // vision keys from older files are dropped instead of shadowing the
-    // composer pick.
-    roleOverrides: {
-      subagent: value.roleOverrides?.subagent ?? null
-    },
     ...(modelRefs ? { modelRefs } : {})
   };
 }

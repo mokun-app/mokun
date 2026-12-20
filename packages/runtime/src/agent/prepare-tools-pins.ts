@@ -129,8 +129,7 @@ export interface TurnPins {
 }
 
 /**
- * A user switch (sub-agents on mid-session) appends both schemas once at the
- * end. A demand-driven refresh also pins every capability-pool tool the
+ * The two sub-agent schemas always follow the fixed block. A demand-driven refresh also pins every capability-pool tool the
  * recovery query names; chat never widens from a mention.
  */
 export function resolveTurnPins(args: {

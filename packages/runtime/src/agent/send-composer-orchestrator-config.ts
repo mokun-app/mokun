@@ -126,13 +126,7 @@ function servingLimitsPart(host: DepsHost): ConfigPart {
     ...(host.deps.getServedContextTokens
       ? { getServedContextTokens: host.deps.getServedContextTokens }
       : {}),
-    ...(host.deps.prepareServingModel
-      ? { prepareServingModel: host.deps.prepareServingModel }
-      : {}),
-    ...(host.deps.getMaxConcurrentSubAgents
-      ? { getMaxConcurrentSubAgents: host.deps.getMaxConcurrentSubAgents }
-      : {}),
-    getSubAgentsEnabled: () => host.deps.getSubAgentsEnabled?.() ?? false
+    ...(host.deps.prepareServingModel ? { prepareServingModel: host.deps.prepareServingModel } : {})
   };
 }
 
@@ -193,7 +187,7 @@ function preRunTreeOf(
 function forkSkillCallOf(host: DepsHost): NonNullable<AgentOrchestratorConfig["forkSkillCall"]> {
   return (call: ProviderToolCall, task: string) => {
     const skillService = host.deps.skillService;
-    if (!skillService || host.deps.getSubAgentsEnabled?.() !== true) return undefined;
+    if (!skillService) return undefined;
     const target = loadSkillCallTarget(call);
     // Loading activates the skill (idempotent, like the call itself
     // would), so a forked sub-agent finds its body in its context.

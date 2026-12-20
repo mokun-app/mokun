@@ -24,7 +24,7 @@ import {
   resolveEffectiveReliabilityTier,
   resolveLiveProviderContext,
   resolveMaxContextMessages,
-  resolveProviderForRole,
+  resolvePickProvider,
   resolveProviderSupport,
   resolveServingClass,
   resolveServingModelRuntimeProfile,
@@ -72,11 +72,9 @@ export function sessionPickOf(
   return resolveSessionMainModelPick(session, ctx.settings, ctx.selectionStore.peekDefaultModel());
 }
 
-const MODEL_ROLES: readonly ModelRole[] = ["main", "subagent"];
-
 /**
  * Base URL of every model endpoint a live chat can call: each chat's main pick
- * plus the sub-agent role (the app default before any chat exists).
+ * (the app default before any chat exists).
  * The embedding model reads them to stay off a GPU a local server shares
  * (`resolveEmbeddingDevice`).
  */
@@ -87,20 +85,18 @@ export function* liveModelServerUrls(ctx: GuiRuntimeContext): Generator<string> 
       ? scopes.map((scope) => mainPickOf(ctx, scope.store))
       : [appDefaultPickOf(ctx)];
   for (const pick of picks) {
-    for (const role of MODEL_ROLES) {
-      const provider = resolveProviderForRole(ctx.settings, role, pick);
-      yield getProviderConnectionInfo({ ...ctx.settings, provider }).baseUrl;
-    }
+    const provider = resolvePickProvider(ctx.settings, pick);
+    yield getProviderConnectionInfo({ ...ctx.settings, provider }).baseUrl;
   }
 }
 
-/** Gateway of `role` for this session (`main` and inheriting roles follow its pick). */
+/** Gateway every role of this session runs on: its pick's provider. */
 export function gatewayForRoleIn(
   ctx: GuiRuntimeContext,
   store: AgentStore,
-  role: ModelRole
+  _role: ModelRole
 ): ProviderGateway {
-  return ctx.roleGateways.gatewayForRole(role, mainPickOf(ctx, store));
+  return ctx.roleGateways.gatewayForPick(mainPickOf(ctx, store));
 }
 
 /** Stable handle on this session's `main` gateway; follows pick + provider hot-swaps. */
@@ -122,7 +118,7 @@ export function pinIdleForkServing(
 ): ForkServing {
   const pick = mainPickOf(ctx, store);
   return {
-    gateway: ctx.roleGateways.gatewayForRole("main", pick),
+    gateway: ctx.roleGateways.gatewayForPick(pick),
     modelId: pick.model,
     surface
   };

@@ -172,8 +172,6 @@ export interface OrchestratorHost {
   /** The conversation served (`AgentOrchestratorConfig.sessionId`). */
   readonly sessionId: string;
   readonly responseMode: "chat" | "code";
-  readonly getMaxConcurrentSubAgents: () => number;
-  readonly getSubAgentsEnabled: () => boolean;
   readonly forkSkillCall: import("../types.js").AgentOrchestratorConfig["forkSkillCall"];
   readonly resolveCapabilityCall: import("../types.js").AgentOrchestratorConfig["resolveCapabilityCall"];
   readonly maxTurns: number;

@@ -13,7 +13,6 @@ import { HistoryManager } from "./history-manager.js";
 import { resolveDefaultCompactionThreshold } from "./prompt-compaction-policy.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import { SubAgentHandler } from "./sub-agent-handler.js";
-import { resolveSubAgentConcurrency } from "./concurrency.js";
 import { TurnStateMachine } from "./turn-state-machine.js";
 import { RecoveryEngine } from "./recovery-engine.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
@@ -53,8 +52,6 @@ export interface OrchestratorBootstrapTarget {
   workspaceRoot: string;
   sessionId: string;
   responseMode: NonNullable<AgentOrchestratorConfig["responseMode"]>;
-  getMaxConcurrentSubAgents: () => number;
-  getSubAgentsEnabled: () => boolean;
   forkSkillCall: AgentOrchestratorConfig["forkSkillCall"];
   resolveCapabilityCall: AgentOrchestratorConfig["resolveCapabilityCall"];
   getTodos: AgentOrchestratorConfig["getTodos"];
@@ -121,10 +118,6 @@ function assignConfigFields(
   target.workspaceRoot = config.workspaceRoot ?? process.cwd();
   target.sessionId = config.sessionId ?? "";
   target.responseMode = config.responseMode ?? "code";
-  target.getMaxConcurrentSubAgents =
-    config.getMaxConcurrentSubAgents ??
-    (() => resolveSubAgentConcurrency(config.maxConcurrentSubAgents));
-  target.getSubAgentsEnabled = config.getSubAgentsEnabled ?? (() => true);
   target.forkSkillCall = config.forkSkillCall;
   target.resolveCapabilityCall = config.resolveCapabilityCall;
   target.getTodos = config.getTodos;
@@ -293,7 +286,6 @@ function createSubAgentHandler(
     target.gatewayForRole,
     target.prepareServingModel,
     target.middlewares,
-    () => target.getMaxConcurrentSubAgents(),
     config.getSkillsContext,
     target.sessionId
   );

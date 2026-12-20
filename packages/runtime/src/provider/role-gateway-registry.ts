@@ -6,10 +6,9 @@
  */
 
 import type { AppSettings } from "../agent/theme.js";
-import type { ModelRole } from "../models/types.js";
 import {
   defaultProviderId,
-  resolveProviderForRole,
+  resolvePickProvider,
   type MainModelPick
 } from "../models/role-provider-policy.js";
 import { createGateway } from "./provider-factory.js";
@@ -24,14 +23,11 @@ export class RoleGatewayRegistry {
   ) {}
 
   /**
-   * Gateway for the effective provider of this role. `mainPick` is the
-   * session's composer pick; without it `main` runs the settings provider.
+   * Gateway for the provider of the session's composer pick; without a pick
+   * the settings provider.
    */
-  gatewayForRole(
-    role: ModelRole,
-    mainPick?: Pick<MainModelPick, "provider"> | null
-  ): ProviderGateway {
-    return this.gatewayForProvider(resolveProviderForRole(this.getSettings(), role, mainPick));
+  gatewayForPick(mainPick?: Pick<MainModelPick, "provider"> | null): ProviderGateway {
+    return this.gatewayForProvider(resolvePickProvider(this.getSettings(), mainPick));
   }
 
   /** Gateway for an explicit provider id (model listing without flipping default). */

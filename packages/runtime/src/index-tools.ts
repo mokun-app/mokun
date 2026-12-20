@@ -124,11 +124,6 @@ export {
   type OrchestratorStatus,
   type AgentOrchestratorConfig
 } from "./agent/orchestrator.js";
-export {
-  resolveSubAgentConcurrency,
-  DEFAULT_CONCURRENT_SUBAGENTS,
-  MAX_CONCURRENT_SUBAGENTS
-} from "./agent/orchestrator/concurrency.js";
 export { createSubAgentToolDescriptors } from "./agent/spawn-sub-agent-tool.js";
 export { loadCommandFiles, type CommandFile } from "./agent/command-files.js";
 export {
@@ -287,10 +282,8 @@ export {
   defaultMainModelPick,
   defaultProviderId,
   hasSelectedProvider,
-  resolveProviderForRole,
-  resolveRoleModelOverride,
+  resolvePickProvider,
   resolveSessionMainModelPick,
-  roleOverridesFromSettings,
   type MainModelPick
 } from "./models/role-provider-policy.js";
 export { RoleGatewayRegistry, forwardingGateway } from "./provider/role-gateway-registry.js";

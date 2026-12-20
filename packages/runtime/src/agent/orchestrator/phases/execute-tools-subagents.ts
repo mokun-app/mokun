@@ -30,7 +30,6 @@ export type SpawnSubAgentsHost = Pick<
   | "getWorkingFolder"
   | "sessionShellGrants"
   | "getSkillWorkspacePolicy"
-  | "getSubAgentsEnabled"
   | "history"
   | "getWarmTurnSurface"
   | "id"
@@ -121,7 +120,6 @@ function processSpawnCalls(
       role,
       abortSignal: tctx.abortSignal,
       spawnCalls,
-      subAgentsEnabled: host.getSubAgentsEnabled(),
       eventEmitter: host.eventEmitter,
       history: host.history,
       subAgentHandler: host.subAgentHandler,

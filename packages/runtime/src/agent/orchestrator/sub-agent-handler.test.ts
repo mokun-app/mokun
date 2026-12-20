@@ -44,7 +44,21 @@ function fakeGateway(reply: (request: Request, index: number) => Promise<Answer>
   };
 }
 
-function makeHandler(gateway: ReturnType<typeof fakeGateway>, maxConcurrent = 2) {
+/** A local server that reports one decode slot: its endpoint lane runs one agent at a time. */
+function singleSlotServer(reply: Parameters<typeof fakeGateway>[0]) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(JSON.stringify({ total_slots: 1 })))
+  );
+  clearServingSlotsCache();
+  return {
+    ...fakeGateway(reply),
+    getEndpointUrl: () => "http://127.0.0.1:18080/v1",
+    getProviderIdentity: () => "custom"
+  };
+}
+
+function makeHandler(gateway: ReturnType<typeof fakeGateway>) {
   const emitter = new AgentEventEmitter();
   const events: AnyAgentEvent[] = [];
   emitter.on((event) => events.push(event));
@@ -80,8 +94,7 @@ function makeHandler(gateway: ReturnType<typeof fakeGateway>, maxConcurrent = 2)
     undefined,
     undefined,
     undefined,
-    [],
-    () => maxConcurrent
+    []
   );
   // Count per-run gateway resolution through the role lookup.
   (handler as unknown as { gatewayForRole: () => unknown }).gatewayForRole = () => {
@@ -99,6 +112,11 @@ const lastUserText = (request: Request): string =>
   String([...request.messages].reverse().find((m) => m.role === "user")?.content ?? "");
 
 describe("SubAgentHandler", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearServingSlotsCache();
+  });
+
   it("runs a foreground explore agent on the subagent role and returns its report", async () => {
     const gateway = fakeGateway(() => "The refresh lives in src/auth.ts.");
     const { handler, events, models } = makeHandler(gateway);
@@ -351,17 +369,17 @@ describe("SubAgentHandler", () => {
     expect(roster.output).toMatch(/· explore · idle — p/);
   });
 
-  it("never runs more agents at once than the configured limit", async () => {
+  it("never runs more agents at once than its endpoint decodes", async () => {
     let active = 0;
     let peak = 0;
-    const gateway = fakeGateway(async () => {
+    const gateway = singleSlotServer(async () => {
       active += 1;
       peak = Math.max(peak, active);
       await new Promise((resolve) => setTimeout(resolve, 15));
       active -= 1;
       return "done";
     });
-    const { handler } = makeHandler(gateway, 1);
+    const { handler } = makeHandler(gateway);
     await Promise.all(
       [1, 2, 3].map((i) =>
         handler.handleSpawnSubAgent(
@@ -373,8 +391,8 @@ describe("SubAgentHandler", () => {
   });
 
   it("settles a queued run as cancelled without ever starting it", async () => {
-    const gateway = fakeGateway(() => new Promise<string>(() => undefined));
-    const { handler, models } = makeHandler(gateway, 1);
+    const gateway = singleSlotServer(() => new Promise<string>(() => undefined));
+    const { handler, models } = makeHandler(gateway);
     await handler.handleSpawnSubAgent(
       call("spawn_subagent", { prompt: "Holds the slot", agent_type: "explore", background: true })
     );
@@ -394,6 +412,23 @@ describe("SubAgentHandler", () => {
     expect(settled).toContain("cancelled");
     // Only the slot holder ever resolved a model.
     expect(models).toEqual(["subagent"]);
+    handler.stopAll();
+  });
+
+  it("keeps run slots per endpoint: a held slot on one server never blocks another", async () => {
+    const stuck = fakeGateway(() => new Promise<string>(() => undefined));
+    const other = { ...fakeGateway(() => "done"), getEndpointUrl: () => "http://other-host/v1" };
+    const { handler } = makeHandler(stuck);
+    let current: unknown = stuck;
+    (handler as unknown as { gatewayForRole: () => unknown }).gatewayForRole = () => current;
+    await handler.handleSpawnSubAgent(
+      call("spawn_subagent", { prompt: "Holds A", agent_type: "explore", background: true })
+    );
+    current = other;
+    const result = await handler.handleSpawnSubAgent(
+      call("spawn_subagent", { prompt: "Runs on B", agent_type: "explore" }, "s2")
+    );
+    expect(result.output).toContain("done");
     handler.stopAll();
   });
 

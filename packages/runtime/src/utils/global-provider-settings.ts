@@ -429,18 +429,6 @@ export const GLOBAL_UNSEEDABLE_KEYS = [
 ] as const satisfies ReadonlyArray<(typeof GLOBAL_PROVIDER_SETTING_KEYS)[number]>;
 
 /**
- * Decided per project (Customize › Sub-Agents). The global file keeps its last
- * values so a project opened for the first time starts from what the user had
- * configured.
- */
-export const GLOBAL_SEEDED_PROJECT_KEYS = [
-  "subAgentModel",
-  "subAgentProvider",
-  "subAgentsEnabled",
-  "maxConcurrentSubAgents"
-] as const satisfies ReadonlyArray<keyof AppSettings>;
-
-/**
  * Project-scoped switches whose default is the app's own value: a project
  * stores one only to deviate (`global-project-defaults.ts`), the app value
  * lives in this file beside the provider slice.
@@ -585,28 +573,10 @@ function readRawGlobalFile(configDir: string): Record<string, unknown> {
 function readGlobalProjectSeed(configDir: string): Partial<AppSettings> {
   const raw = readRawGlobalFile(configDir);
   const picked: Record<string, unknown> = {};
-  for (const key of [...GLOBAL_SEEDED_PROJECT_KEYS, ...GLOBAL_PROJECT_DEFAULT_KEYS]) {
+  for (const key of GLOBAL_PROJECT_DEFAULT_KEYS) {
     if (Object.prototype.hasOwnProperty.call(raw, key)) picked[key] = raw[key];
   }
   return picked;
-}
-
-/**
- * Fill project-scoped keys from the last global value, but only when the
- * project file has never set them.
- */
-export function seedProjectFromGlobal(
-  configDir: string,
-  projectFile: Partial<AppSettings>
-): Partial<AppSettings> {
-  const legacy = readGlobalProjectSeed(configDir) as Record<string, unknown>;
-  const next: Record<string, unknown> = { ...projectFile };
-  for (const key of GLOBAL_SEEDED_PROJECT_KEYS) {
-    if (!Object.prototype.hasOwnProperty.call(next, key) && key in legacy) {
-      next[key] = legacy[key];
-    }
-  }
-  return next;
 }
 
 /**

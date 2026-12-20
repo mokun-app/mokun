@@ -41,7 +41,6 @@ export function providerConnectionChanged(a: AppSettings, b: AppSettings): boole
   if (a.providerUrl !== b.providerUrl) return true;
   if (a.requestTimeoutMs !== b.requestTimeoutMs) return true;
   if (a.maxRetries !== b.maxRetries) return true;
-  if (a.subAgentProvider !== b.subAgentProvider) return true;
   for (const field of API_KEY_FIELDS) {
     if (a[field] !== b[field]) return true;
   }

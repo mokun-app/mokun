@@ -22,12 +22,10 @@ import {
   personalizationOf,
   loadCommandFiles,
   resolveSessionEventsPath,
-  resolveSubAgentConcurrency,
   buildPathAllowRules,
   prepareShellSandboxForWorkspace,
   loadAllowedPathEntries,
-  DEFAULT_IMAGE_BUDGET_POLICY,
-  type AgentControllerDeps
+  DEFAULT_IMAGE_BUDGET_POLICY
 } from "@mokun/runtime";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
@@ -70,17 +68,6 @@ export function wireSharedAgentServices(ctx: GuiRuntimeContext): void {
   ctx.permissionPolicy = new PermissionPolicyEngine(
     buildPathAllowRules(loadAllowedPathEntries(ctx.configDir))
   );
-}
-
-/** The sub-agent opt-in and the live serving class a design request's directions gate reads. */
-function subAgentServing(
-  ctx: GuiRuntimeContext,
-  scope: SessionScope
-): Pick<AgentControllerDeps, "getSubAgentsEnabled" | "getServingClass"> {
-  return {
-    getSubAgentsEnabled: () => ctx.settings.subAgentsEnabled === true,
-    getServingClass: () => resolveGuiServingClass(ctx, scope.store)
-  };
 }
 
 /**
@@ -139,7 +126,7 @@ export function buildSessionController(
     codeRepairSession: scope.codeRepairSession,
     subAgentTools: createSubAgentToolDescriptors(subAgentDefinitions),
     subAgentDefinitions,
-    ...subAgentServing(ctx, scope),
+    getServingClass: () => resolveGuiServingClass(ctx, scope.store),
     ...browserToolSurfaceDeps(ctx, scope),
     loadCommandFiles: () =>
       ctx.isChatMode
@@ -150,8 +137,6 @@ export function buildSessionController(
           }),
     embedTextsForToolRerank: foregroundEmbedOf(ctx),
     getMaxTurns: () => DEFAULT_AGENT_MAX_TURNS,
-    getMaxConcurrentSubAgents: () =>
-      resolveSubAgentConcurrency(ctx.settings.maxConcurrentSubAgents),
     // Chat runtimes only: the code surface keeps its whole pool.
     getChatDisabledTools: () => (ctx.isChatMode ? (ctx.settings.chatDisabledTools ?? []) : []),
     getCavemanLevel: () => ctx.settings.cavemanLevel ?? "off",

@@ -31,7 +31,6 @@ describe("runSpawnSubAgentsPhase", () => {
       turnState: { current: "executing" },
       transitionTurn: vi.fn(),
       subAgentHandler: {},
-      getSubAgentsEnabled: () => true,
       getWarmTurnSurface: () => ({
         modelId: "local/sample-model",
         livePrefix: [],

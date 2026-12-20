@@ -30,7 +30,7 @@ function context() {
       }
     ]
   }));
-  const gatewayForRole = vi.fn(() => ({ createChatCompletion }));
+  const gatewayForPick = vi.fn(() => ({ createChatCompletion }));
   const ctx = {
     settings: { provider: "lmstudio" },
     mcpStacks: {
@@ -43,9 +43,9 @@ function context() {
         ]
       })
     },
-    roleGateways: { gatewayForRole }
+    roleGateways: { gatewayForPick }
   } as unknown as GuiRuntimeContext;
-  return { ctx, gatewayForRole, createChatCompletion };
+  return { ctx, gatewayForPick, createChatCompletion };
 }
 
 describe("agent draft host", () => {
@@ -61,15 +61,15 @@ describe("agent draft host", () => {
   });
 
   it("drafts on the app default model unless the request names one", async () => {
-    const { ctx, gatewayForRole, createChatCompletion } = context();
+    const { ctx, gatewayForPick, createChatCompletion } = context();
     const out = await draftAgentRoute(ctx, { text: "every morning, my issues" });
     expect(out).toMatchObject({ success: true, draft: { name: "daily" } });
-    expect(gatewayForRole).toHaveBeenCalledWith("main", {
+    expect(gatewayForPick).toHaveBeenCalledWith({
       provider: "lmstudio",
       model: "default-model"
     });
     await draftAgentRoute(ctx, { text: "x", model: { provider: "openai", id: "gpt-x" } });
-    expect(gatewayForRole).toHaveBeenLastCalledWith("main", { provider: "openai", model: "gpt-x" });
+    expect(gatewayForPick).toHaveBeenLastCalledWith({ provider: "openai", model: "gpt-x" });
     expect(createChatCompletion).toHaveBeenCalledTimes(2);
   });
 });

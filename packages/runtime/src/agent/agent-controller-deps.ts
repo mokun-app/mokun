@@ -64,16 +64,10 @@ export interface AgentControllerDeps {
   submitReadiness?: readonly import("./submit-readiness.js").SubmitReadinessGate[];
   docsyncManager: DocSyncController;
   memoryInjector?: MemoryContextInjector | null;
-  /**
-   * `spawn_subagent` + `subagent_task` schemas (executed by the orchestrator).
-   * On the code surface only while {@link getSubAgentsEnabled} is on, or once
-   * a session exposed them (the tool block never shrinks mid-session).
-   */
+  /** `spawn_subagent` + `subagent_task` schemas (executed by the orchestrator). */
   subAgentTools?: ToolDescriptor[] | null;
   /** Named sub-agent definitions (`.mokun/agents`, imported `.claude/agents`), read once per scope. */
   subAgentDefinitions?: readonly import("./sub-agent/agent-definitions.js").SubAgentDefinition[];
-  /** Live read of the user's sub-agent opt-in (settings). */
-  getSubAgentsEnabled?: () => boolean;
   /**
    * Live read of the chat builtins the user switched off (Settings › Active
    * tools). Read at every prepare: a tool switched on joins the wire at the
@@ -181,8 +175,6 @@ export interface AgentControllerDeps {
    * selected role before assembly; a submit reads `getReasoningCapability` after it.
    */
   prepareServingModel?: PrepareServingModel;
-  /** Live concurrent sub-agent limit (settings). */
-  getMaxConcurrentSubAgents?: () => number;
   /** Max turns per agent run (always {@link DEFAULT_AGENT_MAX_TURNS} in the GUI). */
   getMaxTurns?: () => number;
   getCavemanLevel?: () => CavemanLevel;

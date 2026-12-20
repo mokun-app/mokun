@@ -227,7 +227,7 @@ Cross-client wire contracts live in `contracts/`: runtime tests generate or pin 
 
 ### Model role routing
 
-`ModelSelectionStore` maps model roles (`main`, `subagent`) to model IDs; `models/role-provider-policy.ts` resolves each role's provider. `main` is the composer model picker (`defaultModel` + `provider`) and has no other owner; it also reads every image. `subagent` is an optional project settings → Sub-Agents override (provider + model); unconfigured, it falls back to the chat's pick. Setting a new default model keeps the sub-agent override. Overrides are applied from `AppSettings` on startup and on every settings update.
+`ModelSelectionStore` maps model roles (`main`, `subagent`) to model IDs; `models/role-provider-policy.ts` resolves each role's provider. `main` is the composer model picker (`defaultModel` + `provider`) and has no other owner; it also reads every image. `subagent` labels who asks and has no settings of its own: every role runs on the session's pick.
 
 ### History compaction
 
@@ -241,15 +241,15 @@ Cross-client wire contracts live in `contracts/`: runtime tests generate or pin 
 
 ### Sub-agent hierarchy
 
-Code mode has one agent; sub-agents are a user opt-in (`subAgentsEnabled`). When enabled, the main agent spawns them with `spawn_subagent` (`explore` read-only / `general` with the main agent's code tools minus the sub-agent tools) and talks to them with `subagent_task`. Both tools are executed by `SubAgentHandler` in the orchestrator (`agent/orchestrator/sub-agent-handler.ts`), which keeps each sub-agent as a resumable session (`agent/sub-agent/sub-agent-executor.ts`) with:
+Code mode has one agent; `spawn_subagent` and `subagent_task` are always on its tool surface. The main agent spawns sub-agents with `spawn_subagent` (`explore` read-only / `general` with the main agent's code tools minus the sub-agent tools) and talks to them with `subagent_task`. Both tools are executed by `SubAgentHandler` in the orchestrator (`agent/orchestrator/sub-agent-handler.ts`), which keeps each sub-agent as a resumable session (`agent/sub-agent/sub-agent-executor.ts`) with:
 
-- Its own run loop, context window and abort controller (a parent stop cancels foreground and background runs), on the `subagent` role model
+- Its own run loop, context window and abort controller (a parent stop cancels foreground and background runs), on the session's model
 - The parent's tool registry (including MCP tools), reranked against its brief, executed through the parent's middleware chain
 - A conversation that survives the run: a finished sub-agent resumes on `message`, a running one reads queued messages at its next turn; background reports arrive as a history notice
 - A `general` sub-agent in a git workspace works in its own worktree (`sub-agent-worktree.ts`) and is merged back through the checkpoint plane; files the parent changed meanwhile come back as conflicts
 - Write-conflict guard on paths the parent itself modified (files from earlier spawns stay repairable); sub-agent writes are booked like the parent's own and trigger verification
 - Named agents from `.mokun/agents/*.md` (plus read-only `.claude/agents` and plugin agents) extend `agent_type`; the same definition files are the user-started agents below, whose `title`, `model`, `thinking`, `triggers`, `grants` and `notify` fields a spawned helper ignores
-- Concurrent execution up to `maxConcurrentSubAgents` (extra spawns queue)
+- Concurrent execution per serving endpoint (hosted: 4, a local server: the slots it reports; extra spawns queue)
 
 ### Agents and triggers
 

@@ -30,7 +30,6 @@ export const PROJECT_SAFE_SETTING_KEYS = [
   "chatThinkingModeByModel",
   "docSyncTech",
   ...PROJECT_ONLY_SETTING_KEYS,
-  "maxConcurrentSubAgents",
   "maxTurns",
   "modelReliabilityTierOverride",
   "projectKnowledgeEnabled",
@@ -59,8 +58,5 @@ export const USER_CONSENT_SETTING_KEYS = [
   "shellSandboxFullNetwork",
   "shellSandboxLocalServers",
   "skillsEnabled",
-  "subAgentModel",
-  "subAgentProvider",
-  "subAgentsEnabled",
   "writeReviewMode"
 ] as const satisfies ReadonlyArray<keyof AppSettings>;

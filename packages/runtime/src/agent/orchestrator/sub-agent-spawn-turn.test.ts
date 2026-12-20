@@ -442,51 +442,6 @@ describe("sub-agent batch: tasks, observed writes, opt-in", () => {
     expect(toolMessages).toEqual(["- Kern (subagent-1) · explore · idle — trace"]);
   });
 
-  it("still lets the main agent collect running agents after the switch is turned off", async () => {
-    const handler = {
-      handleSubAgentTask: vi.fn(async () => ({
-        output: "[sub-agent Kern completed] id: subagent-1, type: explore\n\nreport",
-        isReport: true,
-        filesWritten: []
-      }))
-    };
-    const { options, toolMessages } = baseOptions({
-      subAgentsEnabled: false,
-      subAgentHandler: handler,
-      spawnCalls: [
-        {
-          id: "wait_1",
-          type: "function",
-          function: { name: "subagent_task", arguments: '{"action":"wait"}' }
-        },
-        {
-          id: "msg_1",
-          type: "function",
-          function: {
-            name: "subagent_task",
-            arguments: '{"action":"message","agent_id":"subagent-1","message":"more"}'
-          }
-        }
-      ]
-    });
-    await processSubAgentSpawnTurn(options);
-    expect(handler.handleSubAgentTask).toHaveBeenCalledTimes(1);
-    expect(toolMessages[0]).toContain("report");
-    expect(toolMessages[1]).toContain("Sub-agents are turned off in Settings");
-  });
-
-  it("refuses every call while the user has sub-agents turned off", async () => {
-    const handler = { handleSpawnSubAgent: vi.fn(), handleSubAgentTask: vi.fn() };
-    const { options, toolMessages } = baseOptions({
-      subAgentsEnabled: false,
-      subAgentHandler: handler,
-      spawnCalls: [spawnCall({ prompt: "p", agent_type: "general" })]
-    });
-    await processSubAgentSpawnTurn(options);
-    expect(handler.handleSpawnSubAgent).not.toHaveBeenCalled();
-    expect(toolMessages[0]).toContain("Sub-agents are turned off in Settings");
-  });
-
   it("answers a spawn that throws with an error result and keeps its siblings", async () => {
     let calls = 0;
     const { options, toolMessages } = baseOptions({

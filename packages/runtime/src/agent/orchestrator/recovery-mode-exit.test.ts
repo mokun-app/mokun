@@ -76,7 +76,6 @@ describe("sub-agent batch resolves the background wait mode", () => {
       turnState: { current: "executing" },
       transitionTurn: vi.fn(),
       subAgentHandler: {},
-      getSubAgentsEnabled: () => true,
       getWarmTurnSurface: () => undefined,
       eventEmitter: { emit: vi.fn() },
       history: {

@@ -116,7 +116,7 @@ function splitToolBatch(
   loopCtx: TurnContext["loopCtx"],
   toolCalls: ProviderToolCall[]
 ): SplitBatch {
-  // A `context: fork` skill loaded while sub-agents are on runs as a sub-agent.
+  // A `context: fork` skill runs as a sub-agent.
   const forked = host.forkSkillCall
     ? toolCalls.map((tc) => host.forkSkillCall!(tc, loopCtx.userMessage) ?? tc)
     : toolCalls;

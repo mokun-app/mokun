@@ -22,7 +22,6 @@ import {
   resolveCustomSlot,
   resolveSettingsWithGlobalProvider,
   saveGlobalProviderSettings,
-  seedProjectFromGlobal,
   stripGlobalProviderSettings
 } from "./global-provider-settings.js";
 import { makeTempDir } from "@mokun/core/test-support";
@@ -34,8 +33,7 @@ describe("global provider settings", () => {
       provider: "openai",
       defaultModel: "gpt-4.1",
       openAiApiKey: "sk-test",
-      themeId: "dark",
-      subAgentsEnabled: true
+      themeId: "dark"
     });
     expect(picked.provider).toBe("openai");
     expect(picked.defaultModel).toBe("gpt-4.1");
@@ -44,7 +42,6 @@ describe("global provider settings", () => {
     expect(picked.themeId).toBe("dark");
     expect(picked).not.toHaveProperty("agentMode");
     expect(picked).not.toHaveProperty("autoMemoryEnabled");
-    expect(picked).not.toHaveProperty("subAgentsEnabled");
   });
 
   it("strips provider fields from project-local settings", () => {
@@ -244,34 +241,6 @@ describe("global provider settings", () => {
     const settings = resolveSettingsWithGlobalProvider(fresh, defaultSettings);
     expect(settings.answerLength).toBe("balanced");
     expect(settings.answerStructure).toBe(true);
-  });
-
-  it("keeps formerly global sub-agent values to seed projects that never set them", async () => {
-    const configDir = await makeTempDir("mokun-global-formerly-");
-    await writeFile(
-      path.join(configDir, "provider-settings.json"),
-      JSON.stringify({
-        schemaVersion: 1,
-        provider: "ollama",
-        subAgentsEnabled: true,
-        subAgentModel: "small-model",
-        maxConcurrentSubAgents: 3
-      })
-    );
-
-    expect(loadGlobalProviderSettings(configDir)).not.toHaveProperty("subAgentsEnabled");
-
-    // Rewriting the app-wide slice must not drop the seed values.
-    saveGlobalProviderSettings(configDir, { ...defaultSettings, provider: "lmstudio" });
-
-    const fresh = seedProjectFromGlobal(configDir, {});
-    expect(fresh.subAgentsEnabled).toBe(true);
-    expect(fresh.subAgentModel).toBe("small-model");
-    expect(fresh.maxConcurrentSubAgents).toBe(3);
-
-    const decided = seedProjectFromGlobal(configDir, { subAgentsEnabled: false });
-    expect(decided.subAgentsEnabled).toBe(false);
-    expect(decided.subAgentModel).toBe("small-model");
   });
 
   it("merge overlays global onto base without dropping local fields", () => {

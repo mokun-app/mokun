@@ -110,7 +110,7 @@ describe("context window meter", () => {
       store,
       selectionStore: { peekDefaultModel: () => "local/qwen" },
       activeGateway: gateway,
-      roleGateways: { gatewayForRole: () => gateway },
+      roleGateways: { gatewayForPick: () => gateway },
       contextWindowCache: {
         refresh,
         get: () => cached
@@ -188,7 +188,7 @@ describe("hosted window from models.dev", () => {
       store,
       selectionStore: { peekDefaultModel: () => model },
       activeGateway: gateway,
-      roleGateways: { gatewayForRole: () => gateway },
+      roleGateways: { gatewayForPick: () => gateway },
       contextWindowCache: { refresh: async () => discovered, get: () => discovered },
       reportError: vi.fn()
     } as unknown as GuiRuntimeContext;
@@ -267,7 +267,7 @@ describe("send-path window probe", () => {
       store,
       selectionStore: { peekDefaultModel: () => MODEL },
       activeGateway: gateway,
-      roleGateways: { gatewayForRole: () => gateway },
+      roleGateways: { gatewayForPick: () => gateway },
       contextWindowCache: cache,
       reportError: vi.fn()
     } as unknown as GuiRuntimeContext;

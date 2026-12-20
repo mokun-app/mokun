@@ -320,7 +320,7 @@ describe("injectSkills", () => {
     assert.ok(code.includes("Changed: [output of command #1]"));
     assert.ok(code.includes("1. `git diff --name-only`"));
     const chat = injectSkills(skills, settings, "", "chat").result.promptText;
-    assert.ok(!chat.includes("spawn_subagent"));
-    assert.ok(chat.includes("Sub-agents are not available here"));
+    assert.ok(chat.includes("Execution context: fork"));
+    assert.ok(chat.includes('agent_type: "explore"'));
   });
 });

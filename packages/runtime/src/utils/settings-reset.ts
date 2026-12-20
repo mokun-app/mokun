@@ -20,10 +20,8 @@ const PRESERVE_CONNECTION_FIELDS = [
 export function buildResetSettings(current: AppSettings): AppSettings {
   const next: AppSettings = {
     ...defaultSettings,
-    // Keep the active default model empty so Providers re-pick; role overrides clear.
+    // Keep the active default model empty so Providers re-pick.
     defaultModel: "",
-    subAgentModel: "",
-    subAgentProvider: "",
     themeId: "system"
   };
   if (current.activeSessionId) {

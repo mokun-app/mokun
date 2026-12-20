@@ -17,34 +17,31 @@ function ctx(overrides: Record<string, unknown> = {}) {
 const SUB_AGENT_TOOLS = ["spawn_subagent", "subagent_task"];
 
 describe("sub-agent tools on the code surface", () => {
-  it("are absent until the controller passes them (setting off)", async () => {
+  it("are absent until the controller passes them", async () => {
     const result = await prepareControllerTools(ctx());
     expect(result.exposedToolNames.filter((n) => SUB_AGENT_TOOLS.includes(n))).toEqual([]);
   });
 
-  it("switching on mid-session appends both schemas once, at the end of the warm block", async () => {
+  it("join the end of the fixed block once and stay byte-stable across prepares", async () => {
     const cold = await prepareControllerTools(ctx());
-    const warm = await prepareControllerTools(
-      ctx({
-        subAgentTools: createSubAgentToolDescriptors(),
-        sessionExposedToolNames: cold.exposedToolNames
-      })
+    const first = await prepareControllerTools(
+      ctx({ subAgentTools: createSubAgentToolDescriptors() })
     );
-    expect(warm.exposedToolNames.slice(0, cold.exposedToolNames.length)).toEqual(
+    expect(first.exposedToolNames.slice(0, cold.exposedToolNames.length)).toEqual(
       cold.exposedToolNames
     );
-    expect(warm.exposedToolNames.slice(cold.exposedToolNames.length)).toEqual(SUB_AGENT_TOOLS);
+    expect(first.exposedToolNames.slice(cold.exposedToolNames.length)).toEqual(SUB_AGENT_TOOLS);
 
     const again = await prepareControllerTools(
       ctx({
         subAgentTools: createSubAgentToolDescriptors(),
-        sessionExposedToolNames: warm.exposedToolNames
+        sessionExposedToolNames: first.exposedToolNames
       })
     );
-    expect(again.exposedToolNames).toEqual(warm.exposedToolNames);
+    expect(again.exposedToolNames).toEqual(first.exposedToolNames);
   });
 
-  it("follow the fixed chat block when opted in", async () => {
+  it("follow the fixed chat block", async () => {
     const chat = await prepareControllerTools(
       ctx({
         workspaceSummary: `${CHAT_SURFACE_SENTINEL}\nProject: t`,
@@ -60,5 +57,13 @@ describe("spawn_subagent card", () => {
     const [spawn] = createSubAgentToolDescriptors();
     expect(spawn?.description).toContain("one explore agent per angle in the same response");
     expect(createSubAgentToolDescriptors()[0]?.description).toBe(spawn?.description);
+  });
+
+  it("states the delegation policy: asked, skill, project agent, or a large read-only investigation", () => {
+    const [spawn] = createSubAgentToolDescriptors();
+    expect(spawn?.description).toContain("the user asks for work to be delegated");
+    expect(spawn?.description).toContain("a skill tells you to");
+    expect(spawn?.description).toContain('agent_type "explore"');
+    expect(spawn?.description).toContain("Otherwise do the work yourself");
   });
 });

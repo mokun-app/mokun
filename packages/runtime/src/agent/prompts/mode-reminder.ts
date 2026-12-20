@@ -44,8 +44,7 @@ Memory and integrations
 - Use connected integrations (MCP tools) when they appear in this request and fit the task.`;
 
 function buildCodeContract(): string {
-  // Sub-agent guidance rides on the opt-in `spawn_subagent` description, never
-  // here: this prefix must not depend on that setting.
+  // Sub-agent guidance rides on the `spawn_subagent` description, never here.
   return `HOW YOU WORK
 
 Understand before you change

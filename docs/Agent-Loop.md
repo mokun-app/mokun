@@ -85,12 +85,12 @@ A thinking-only turn (reasoning with no tool or answer) is preserved and the loo
 
 ## Sub-agents
 
-Sub-agents are a user opt-in (project settings → Sub-Agents, `subAgentsEnabled`, default off; `maxConcurrentSubAgents`, default 2). Only when enabled does the agent (code, and chat through the fixed builtin block) see two tools, executed by the orchestrator's `SubAgentHandler` (`orchestrator/sub-agent-handler.ts`):
+Sub-agents need no setting: the agent (code, and chat through the fixed builtin block) always sees two tools, executed by the orchestrator's `SubAgentHandler` (`orchestrator/sub-agent-handler.ts`):
 
 - **`spawn_subagent`** `{prompt, description?, agent_type: "explore"|"general"|<named agent>, background?, ctx_files?}` — `explore` is read-only (locate, trace, review, plan); `general` has the main agent's code tools minus the sub-agent tools (no recursion). The sub-agent explores the repo itself, works up to 50 turns per run, and returns a report — the main agent sees only the report. `background: true` returns immediately; the report arrives later as a history notice, and the main agent cannot finish its answer while a background report is outstanding.
 - **`subagent_task`** `{action: "message"|"wait"|"stop"|"list", agent_id?, message?, background?}` — `message` resumes a finished sub-agent with its conversation intact or queues a message into a running one (read at its next turn); `wait` collects background reports; `stop` cancels; `list` shows the roster.
 
-Several `spawn_subagent` calls in one response run in parallel up to `maxConcurrentSubAgents`; extra spawns queue. Turning the setting off mid-session keeps the tools on the wire (prompt-cache stability) but calls are refused — see [Intentional exceptions §13](Harness-Intentional-Exceptions.md).
+Several `spawn_subagent` calls in one response run in parallel per serving endpoint (hosted: 4; a local server: the slots it reports, one when it does not say); extra spawns queue. When to delegate is the `spawn_subagent` description's policy — see [Intentional exceptions §13](Harness-Intentional-Exceptions.md).
 
 **Sub-agent properties:**
 
@@ -156,7 +156,7 @@ Every generated model turn emits `turn_ended` after stream content, reasoning, t
 | `main`     | Every code and chat turn — the composer model picker is its only owner |
 | `subagent` | Spawned sub-agents                                                     |
 
-Images go to the main model itself — there is no vision role. `subagent` is an optional project settings → Sub-Agents override (provider + model); empty falls back to the chat's model. Setting a new default model keeps this override. Overrides are applied from `AppSettings` on startup and on every settings update.
+Images go to the main model itself — there is no vision role. `subagent` labels a sub-agent's requests and runs on the chat's model.
 
 ---
 

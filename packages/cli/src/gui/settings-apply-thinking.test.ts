@@ -123,8 +123,7 @@ describe("applySettingsUpdate and a focus change while it runs", () => {
         // The window switches chats while the update is still awaiting.
         shown = second;
         return Promise.resolve();
-      },
-      setRoleOverrides: () => Promise.resolve()
+      }
     };
     const host = new Proxy(ctx, {
       get: (target, key, receiver) => {

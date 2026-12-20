@@ -22,7 +22,6 @@ import {
   saveGlobalAllowedCommands,
   pickGlobalProjectDefaults,
   saveGlobalProviderSettings,
-  roleOverridesFromSettings,
   settingsAreEquivalent,
   updateGlobalProjectDefaults,
   withSessionThinkingState,
@@ -256,8 +255,6 @@ export function createSettingsUpdater(ctx: GuiRuntimeContext): SettingsUpdater {
     if (previous.chatThinkingMode !== ctx.settings.chatThinkingMode) {
       store.setState((prev) => withSessionThinkingState(prev, undefined));
     }
-    // Vision / sub-agent model overrides follow settings on every apply.
-    await ctx.selectionStore.setRoleOverrides(roleOverridesFromSettings(ctx.settings));
     ctx.applySemanticMemorySetting();
     ctx.applyMemoryFeatureSetting();
     // A code workspace's read-only memory links reach its injector live.

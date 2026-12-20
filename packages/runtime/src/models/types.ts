@@ -2,8 +2,8 @@ import type { ProviderModel } from "../provider/openai-compatible-gateway.js";
 
 /**
  * Which model a request runs on. `main` is the model picked in the composer
- * (`defaultModel`) and never has an override; it also reads every image.
- * `subagent` may route to its own provider + model from settings.
+ * (`defaultModel`); it also reads every image. `subagent` labels a request a
+ * sub-agent makes and runs on the same session pick.
  */
 export type ModelRole = "main" | "subagent";
 
@@ -18,16 +18,10 @@ export type PrepareServingModel = (
   options?: { force?: boolean }
 ) => Promise<void>;
 
-/** Settings-backed per-role model overrides (`main` is `defaultModel`). */
-export interface ModelRoleOverrides {
-  subagent: string | null;
-}
-
 export interface PersistedModelSelection {
   schemaVersion: "1.0.0";
   selectedAt: number;
   defaultModel: string;
-  roleOverrides: ModelRoleOverrides;
   /**
    * Served model id → catalog id. A llama.cpp alias inherits that catalog
    * row (context, tool-loop ceiling, edit format) instead of the generic

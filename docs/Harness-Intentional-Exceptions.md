@@ -183,13 +183,12 @@ Unregistered `[MARKER]` prefixes stay `informational_note` unless registered in 
 
 `orchestrator/history-attachment-injection.ts` inserts a free-form `[ATTACHMENT ERROR]` system message when `buildMultimodalPayload` drops an image **at request-build time** (file vanished from the pixel temp dir, provider size cap, sensitive path). The planned delivery set is already in the manifest (`pixels=yes/no` rows); this notice covers only runtime I/O / budget failures after planning and is deterministic per run (KV-safe). If it reappears for a reusable class, lift it into a structured run control instead of widening the prose.
 
-### 13. Sub-agent tools are a user opt-in, latched per session
+### 13. Sub-agent tools are always offered; the description owns the policy
 
-`spawn_subagent` + `subagent_task` are the one pair whose visibility depends on a setting (`subAgentsEnabled`), not on a heuristic: it is a capability the user grants (it spends a second model / provider slot), like configuring an MCP server. This holds on **both** surfaces: on chat the pair follows the fixed builtin block (whose bytes never change), and `explore` agents keep the read/search/compute tools (`run_analysis` without output_file/plots) but no writer. The only setting-dependent prompt text is the folder ladder's fan-out rung, which renders only when `spawn_subagent` is offered. The KV rules still hold:
+`spawn_subagent` + `subagent_task` have no setting. They sit on the wire from the first prepare on both surfaces (on chat the pair follows the fixed builtin block, whose bytes never change; the generic per-tool switch-off under Active tools still applies), so the schemas never change inside a session. `explore` agents keep the read/search/compute tools (`run_analysis` without output_file/plots) but no writer. The KV rules hold:
 
-- The setting is read when tools are prepared. Turning it **on** mid-session appends both schemas at the end of the block — one documented `CONFIG-SWITCH` re-prefill.
-- Turning it **off** never shrinks the block: once exposed this session the schemas stay (`resolveSubAgentTools` in `agent-controller-tool-surface.ts`), and the orchestrator refuses calls with `SUB_AGENTS_DISABLED_MESSAGE` (`sub-agent-spawn-turn.ts`) until the next session.
-- No system-prompt text depends on the setting: the delegation guidance lives in the two tool descriptions; the code surface contract never names them. The folder ladder's fan-out rung (`context-epoch/sources/folder.ts`) is history-notice text that renders only when `spawn_subagent` is offered.
+- No system-prompt text mentions sub-agents: when to delegate (the user asks, a skill says so, a listed project agent fits, or a large read-only investigation) lives in the `spawn_subagent` description (`spawn-sub-agent-tool.ts`); the code surface contract never names the tools. The folder ladder's fan-out rung (`context-epoch/sources/folder.ts`) is history-notice text that renders only when `spawn_subagent` is offered.
+- A sub-agent runs on the session's pick; run slots are per serving endpoint: hosted endpoints get `HOSTED_SUB_AGENT_WIDTH`, a local server at most the slots it reports (one when it does not say).
 
 Background sub-agent reports reuse the background-shell settle channel: one append-only history notice at turn assembly (`deliverBackgroundSubAgentReports`), and the pending set feeds the existing `background-shell-pending` final gate (`subagent_task` wait is the exit move).
 

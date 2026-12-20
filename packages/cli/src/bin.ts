@@ -33,7 +33,6 @@ import {
   runModelsCurrentCommand,
   runModelsListCommand,
   runModelsSetDefaultCommand,
-  runModelsSetRoleCommand,
   type ModelCommandEnv
 } from "./commands/models.js";
 
@@ -120,7 +119,6 @@ function buildCommandTable(configDir: string, env: ModelCommandEnv): Map<string,
     ["models list", () => runModelsListCommand(env)],
     ["models current", () => runModelsCurrentCommand(env)],
     ["models set-default", (args) => runModelsSetDefaultCommand(args.slice(2), env)],
-    ["models set-role", (args) => runModelsSetRoleCommand(args.slice(2), env)],
     ["models capabilities", (args) => runModelsCapabilitiesCommand(args.slice(2), env)],
     ["mcp build", () => printLines(runMcpBuildCommand(mcpPaths))],
     ["mcp status", () => printLines(runMcpStatusCommand(mcpPaths))],

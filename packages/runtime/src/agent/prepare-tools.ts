@@ -114,8 +114,7 @@ export function prepareControllerTools(ctx: PrepareControllerToolsContext): Prep
   // one their workspace summary declares.
   const profile = ctx.clientToolProfile ?? resolveChatClientProfile(workspaceSummary);
 
-  // Present only when the user enabled sub-agents (latched per session); they
-  // follow the fixed builtin block, so its bytes never change.
+  // They follow the fixed builtin block, so its bytes never change.
   const offeredSubAgentTools = ctx.subAgentTools ?? [];
 
   const profileFilteredTools = assembleProfileFilteredTools({

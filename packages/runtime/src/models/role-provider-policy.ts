@@ -1,26 +1,12 @@
 /**
- * Per-role provider + model resolution.
+ * Provider + model resolution.
  *
- * `main` is the composer pick of the SESSION ({@link MainModelPick}); the
- * settings `provider` + `defaultModel` only seed new sessions and stand in for
- * sessions persisted before they carried a pick; the main pick also reads
- * every image. `subagent` may override both, so a remote sub-agent can run
- * beside a local main model (or any other mix). Empty provider/model means
- * "inherit the main pick".
+ * The composer pick of the SESSION ({@link MainModelPick}) is the only model
+ * every role runs on; the settings `provider` + `defaultModel` only seed new
+ * sessions and stand in for sessions persisted before they carried a pick.
  */
 
 import type { AppSettings } from "../agent/theme.js";
-import type { ModelRole, ModelRoleOverrides } from "./types.js";
-
-const ROLE_MODEL_KEYS = {
-  main: "defaultModel",
-  subagent: "subAgentModel"
-} as const satisfies Record<ModelRole, keyof AppSettings>;
-
-const ROLE_PROVIDER_KEYS = {
-  main: "provider",
-  subagent: "subAgentProvider"
-} as const satisfies Record<ModelRole, keyof AppSettings>;
 
 /** The `main` role of one session: the provider + model its composer picked. */
 export interface MainModelPick {
@@ -82,38 +68,12 @@ export function adoptPeerMainModelPick(
 }
 
 /**
- * Effective provider id for a role. `main` runs the session pick when one is
- * given. A role without its own model runs the main model, so it runs on the
- * main pick's provider (a role provider alone means nothing). A role WITH its
- * own model is an app setting: it runs on its provider override, else on the
- * settings provider — never on whatever provider the chat picked, which would
- * send e.g. a local sub-agent model id to a hosted API.
+ * Effective provider id of a session: its pick's provider, else the settings
+ * provider.
  */
-export function resolveProviderForRole(
+export function resolvePickProvider(
   settings: AppSettings,
-  role: ModelRole,
   mainPick?: Pick<MainModelPick, "provider"> | null
 ): string {
-  const mainProvider = mainPick?.provider.trim() || defaultProviderId(settings);
-  if (role === "main" || !resolveRoleModelOverride(settings, role)) return mainProvider;
-  return String(settings[ROLE_PROVIDER_KEYS[role]] ?? "").trim() || defaultProviderId(settings);
-}
-
-/** Role model id from settings, or undefined when inheriting defaultModel. */
-export function resolveRoleModelOverride(
-  settings: AppSettings,
-  role: ModelRole
-): string | undefined {
-  const value = String(settings[ROLE_MODEL_KEYS[role]] ?? "").trim();
-  return value || undefined;
-}
-
-/**
- * The settings-owned overrides the model-selection store serves. `main` never
- * has one: the composer pick (`defaultModel`) is its only owner.
- */
-export function roleOverridesFromSettings(settings: AppSettings): ModelRoleOverrides {
-  return {
-    subagent: resolveRoleModelOverride(settings, "subagent") ?? null
-  };
+  return mainPick?.provider.trim() || defaultProviderId(settings);
 }

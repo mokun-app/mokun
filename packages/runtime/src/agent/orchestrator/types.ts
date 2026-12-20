@@ -99,15 +99,9 @@ export interface AgentOrchestratorConfig {
   getServedContextTokens?: (role?: ModelRole, modelId?: string) => number | undefined;
   /** Existing discovery plane preflight for this role/model/endpoint. */
   prepareServingModel?: PrepareServingModel;
-  /** Maximum number of sub-agents allowed to execute at the same time. */
-  maxConcurrentSubAgents?: number;
-  /** Live read of concurrent sub-agent limit (settings hot-swap). */
-  getMaxConcurrentSubAgents?: () => number;
-  /** Live read of the user's sub-agent opt-in; calls are refused while off. */
-  getSubAgentsEnabled?: () => boolean;
   /**
    * `load_skill` of a `context: fork` skill → the `spawn_subagent` call that
-   * runs it (sub-agents on), else undefined (`agent/skill-fork.ts`).
+   * runs it, else undefined (`agent/skill-fork.ts`).
    */
   forkSkillCall?: (call: ProviderToolCall, task: string) => ProviderToolCall | undefined;
   /**

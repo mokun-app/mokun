@@ -4,9 +4,8 @@
  * sessions, the parent brief and the write accounting — so the descriptors'
  * own `execute` only answers a call that reached them outside that loop.
  *
- * The how-to-delegate guidance lives in these descriptions on purpose: the
- * tools are on the wire only while the user enabled sub-agents, so no prompt
- * text has to change with that setting.
+ * The when- and how-to-delegate guidance lives in these descriptions on
+ * purpose: they are the single owner, so no prompt text mentions sub-agents.
  */
 
 import type { SubAgentDefinition } from "./sub-agent/agent-definitions.js";
@@ -17,11 +16,11 @@ const NOT_IN_LOOP =
   "[error] Sub-agent tools run inside the main agent loop only; do the work directly here.";
 
 const SPAWN_DESCRIPTION =
-  "Delegate one self-contained task to an autonomous sub-agent with its own context window. " +
-  "It explores the workspace (and any folder granted to this chat) itself, works until done and returns a report — you see only that report. " +
-  "Use it for independent work that would flood your context (broad investigation, a separable module, a review, many documents) " +
-  "or to run independent tasks in parallel (several calls in one response). Do the work yourself when it is small or tightly coupled to what you are editing.\n\n" +
-  "How: {prompt, description, agent_type, background}. `prompt` is the full brief: goal, relevant paths and constraints, and what the report must contain — the sub-agent does not see this conversation. " +
+  "Delegate one self-contained task to an autonomous sub-agent with its own context window; you see only its report. " +
+  "Spawn one when: the user asks for work to be delegated, split up or run in parallel (in whatever words or language); a skill tells you to; a project agent listed below fits the task; " +
+  'or, on your own, for a large read-only investigation that would flood your context (many files or documents, research with several independent angles) — use agent_type "explore" for that. ' +
+  "Otherwise do the work yourself: small tasks and work tightly coupled to what you are editing stay here.\n\n" +
+  "How: {prompt, description, agent_type, background}. `prompt` is the full brief: goal, relevant paths and constraints, and what the report must contain — the sub-agent does not see this conversation; it explores the workspace (and any folder granted to this chat) itself. " +
   '`agent_type`: "explore" (read-only: locate, trace, review, plan) or "general" (can edit, run commands and verify). ' +
   "Many files: give each explore agent one group of files and ask for every finding with its ref (Licenses.xlsx#Costs!C5, Report.pdf#p=4) so you can cite and check it. " +
   "Research with several independent angles (products to compare, separate sub-questions): spawn one explore agent per angle in the same response, so they run side by side. Each brief is self-contained and asks for a short finding with its source links; synthesize the findings yourself. A single lookup needs no sub-agent. " +

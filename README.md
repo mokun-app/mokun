@@ -187,15 +187,14 @@ Same runtime as the app — settings, provider, MCP, skills, hooks, checkpoints.
 
 Settings live in the app (⌘,): app-wide values in `provider-settings.json` in the app's config folder (`~/Library/Application Support/mokun/` on a Mac), per-project values in `.mokun/settings.json`, API keys in the OS keychain.
 
-| Setting                   | Default                    | What it does                                                      |
-| ------------------------- | -------------------------- | ----------------------------------------------------------------- |
-| `provider`                | none — chosen on first run | Which model server to talk to                                     |
-| approval mode             | `accept-edits`             | `ask` / `accept-edits` / `full-auto` / `plan`                     |
-| `autoDetectContextLength` | `true`                     | Use the live server's context window                              |
-| `shellOsSandboxMode`      | `prefer`                   | OS shell sandbox: `off` / `prefer` / `require`                    |
-| `writeReviewMode`         | `off`                      | Review writes: `off` / `risky` / `all`                            |
-| `subAgentsEnabled`        | `false`                    | Let the code agent split work into helpers (2 at once by default) |
-| `searchBackend`           | `duckduckgo`               | `brave` or `searxng` instead                                      |
+| Setting                   | Default                    | What it does                                   |
+| ------------------------- | -------------------------- | ---------------------------------------------- |
+| `provider`                | none — chosen on first run | Which model server to talk to                  |
+| approval mode             | `accept-edits`             | `ask` / `accept-edits` / `full-auto` / `plan`  |
+| `autoDetectContextLength` | `true`                     | Use the live server's context window           |
+| `shellOsSandboxMode`      | `prefer`                   | OS shell sandbox: `off` / `prefer` / `require` |
+| `writeReviewMode`         | `off`                      | Review writes: `off` / `risky` / `all`         |
+| `searchBackend`           | `duckduckgo`               | `brave` or `searxng` instead                   |
 
 Permission rules live in `.mokun/permissions.json` and the user / managed layers; allow rules from a cloned repository are ignored, so a repo cannot grant itself access. Everything else: [GUI guide](docs/GUI-Guide.md), [Guardrails](docs/Guardrails.md).
 

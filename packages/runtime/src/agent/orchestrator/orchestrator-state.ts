@@ -86,8 +86,6 @@ export abstract class AgentOrchestratorState {
   readonly workspaceRoot: string;
   readonly sessionId: string;
   readonly responseMode: "chat" | "code";
-  getMaxConcurrentSubAgents: () => number;
-  getSubAgentsEnabled: () => boolean;
   forkSkillCall: AgentOrchestratorConfig["forkSkillCall"];
   resolveCapabilityCall: AgentOrchestratorConfig["resolveCapabilityCall"];
   readonly getTodos:
@@ -139,8 +137,6 @@ export abstract class AgentOrchestratorState {
     this.workspaceRoot = process.cwd();
     this.sessionId = "";
     this.responseMode = "code";
-    this.getMaxConcurrentSubAgents = () => 0;
-    this.getSubAgentsEnabled = () => false;
     this.forkSkillCall = undefined;
     this.resolveCapabilityCall = undefined;
     // An `ask` path-boundary verdict is only answerable when a controller exists;

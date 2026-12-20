@@ -75,7 +75,7 @@ export interface PrepareControllerToolsContext {
   pinnedMcpToolNames?: string[] | undefined;
   clientToolProfile?: ChatClientProfile | undefined;
   taskEnabledMcpServers: Set<string>;
-  /** `spawn_subagent` + `subagent_task` — passed only while the user enabled sub-agents. */
+  /** `spawn_subagent` + `subagent_task`. */
   subAgentTools?: readonly ToolDescriptor[] | null | undefined;
   /**
    * The user's browser Developer mode, latched for the session. `false` drops the

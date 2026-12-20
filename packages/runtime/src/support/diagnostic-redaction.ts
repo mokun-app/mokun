@@ -236,7 +236,6 @@ export function renderPublicTimeline(groups: TimelineGroup[]): string {
 
 const CHOICE_SETTINGS = new Set([
   "provider",
-  "subAgentProvider",
   "themeId",
   "chatStreamRevealMode",
   "notificationLevel",
@@ -251,7 +250,7 @@ const CHOICE_SETTINGS = new Set([
   "browserSearchEngine",
   "speechVoiceId"
 ]);
-const MODEL_SETTINGS = new Set(["defaultModel", "subAgentModel"]);
+const MODEL_SETTINGS = new Set(["defaultModel"]);
 const ENDPOINT_KEY = /(?:url|endpoint)$/i;
 
 /** Where an endpoint points, without saying which: `loopback`, `private-network` or `remote`. */

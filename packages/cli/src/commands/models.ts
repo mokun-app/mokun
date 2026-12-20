@@ -35,7 +35,6 @@ export async function runModelsListCommand(env: ModelCommandEnv): Promise<number
 export async function runModelsCurrentCommand(env: ModelCommandEnv): Promise<number> {
   const settings = await env.selectionStore.load();
   console.log(`default: ${settings.defaultModel}`);
-  console.log(`subagent: ${settings.roleOverrides.subagent ?? "(inherit default)"}`);
   return 0;
 }
 
@@ -51,28 +50,6 @@ export async function runModelsSetDefaultCommand(
 
   await env.selectionStore.setDefaultModel(modelId);
   console.log(`default model set to ${modelId}`);
-  return 0;
-}
-
-/** `args` = the words after `models set-role`. */
-export async function runModelsSetRoleCommand(
-  args: string[],
-  env: ModelCommandEnv
-): Promise<number> {
-  const role = args[0];
-  const modelId = args[1];
-  if (!role || !modelId) {
-    throw new Error("Usage: mokun models set-role subagent <modelId|none>");
-  }
-
-  if (role !== "subagent") {
-    throw new Error(
-      `Unsupported role: ${role} (the main model is set with \`models set-default\`)`
-    );
-  }
-
-  await env.selectionStore.setRoleOverride(role, modelId === "none" ? null : modelId);
-  console.log(`role ${role} set to ${modelId}`);
   return 0;
 }
 

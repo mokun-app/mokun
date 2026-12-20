@@ -16,7 +16,7 @@ import type {
 import type { AgentEventEmitter } from "../events.js";
 import type { OpenAICompatibleGateway } from "../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../provider/provider-types.js";
-import { endpointDecodeWidth } from "../../provider/serving-slots.js";
+import { endpointDecodeWidth, servingEndpointKey } from "../../provider/serving-slots.js";
 import type { ModelRole, PrepareServingModel } from "../../models/types.js";
 import { readSubAgentContextFiles } from "../sub-agent/sub-agent-context-files.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
@@ -53,13 +53,21 @@ export { parseSpawnSubAgentArgs } from "./sub-agent-tool-args.js";
 const MAX_KEPT_SESSIONS = 16; // @provenance cap
 
 /**
+ * Sub-agent runs a hosted endpoint is sent at once; a local server is lowered
+ * to the slots it reports (`endpointDecodeWidth`).
+ * @provenance design
+ */
+export const HOSTED_SUB_AGENT_WIDTH = 4;
+
+/**
  * Owns every sub-agent of one orchestrator: spawn, resume by message, queued
  * messages into running agents, background runs and their unseen reports, and
- * the concurrency limit shared by foreground and background runs.
+ * the per-endpoint concurrency limit shared by foreground and background runs.
  */
 export class SubAgentHandler {
   private readonly entries = new Map<string, SubAgentEntry>();
-  private readonly runSlots = new RunSlots();
+  /** One lane per serving endpoint (`""` when the gateway names none): runs on different servers never wait on each other. */
+  private readonly runLanes = new Map<string, RunSlots>();
 
   constructor(
     private readonly orchestratorId: string,
@@ -74,7 +82,6 @@ export class SubAgentHandler {
     ) => ProviderGateway | OpenAICompatibleGateway,
     private readonly prepareServingModel?: PrepareServingModel,
     private readonly toolMiddlewares: ToolMiddleware[] = [],
-    private readonly getMaxConcurrent: () => number = () => 2,
     private readonly getSkillsContext?: () => string,
     /** The parent's conversation: context files read for a sub-agent count as its reads. */
     private readonly readStateSessionKey = ""
@@ -365,9 +372,9 @@ export class SubAgentHandler {
     detachParentAbort: () => void
   ): Promise<{ result: SubAgentRunResult; written: Set<string> }> {
     const { state } = entry.session;
-    const holdsSlot = await this.acquireRunSlot(signal);
+    const releaseSlot = await this.acquireRunSlot(signal);
     try {
-      if (!holdsSlot) {
+      if (!releaseSlot) {
         return {
           result: {
             output: "[sub-agent cancelled before it started]",
@@ -405,16 +412,24 @@ export class SubAgentHandler {
         written: new Set<string>(merged?.applied)
       };
     } finally {
-      if (holdsSlot) this.runSlots.release();
+      releaseSlot?.();
       detachParentAbort();
     }
   }
 
-  /** False when the run was cancelled while it waited: no slot is held then. */
-  private async acquireRunSlot(signal: AbortSignal): Promise<boolean> {
+  /** The slot's release; null when the run was cancelled while it waited (no slot is held then). */
+  private async acquireRunSlot(signal: AbortSignal): Promise<(() => void) | null> {
     const gateway = this.gatewayForRole?.("subagent") ?? this.gateway;
-    const limit = await endpointDecodeWidth(this.getMaxConcurrent(), gateway);
-    return this.runSlots.acquire(limit, signal);
+    const url = gateway.getEndpointUrl?.() ?? "";
+    const key = url ? servingEndpointKey(url) : "";
+    let lane = this.runLanes.get(key);
+    if (!lane) {
+      lane = new RunSlots();
+      this.runLanes.set(key, lane);
+    }
+    const slots = lane;
+    const limit = await endpointDecodeWidth(HOSTED_SUB_AGENT_WIDTH, gateway);
+    return (await slots.acquire(limit, signal)) ? () => slots.release() : null;
   }
 
   /** Hand `lastResult` over once; a second consumer gets a pointer, not a re-booking. */

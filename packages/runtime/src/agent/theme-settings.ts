@@ -36,13 +36,6 @@ export interface AppSettings {
   maxImageSizeMb: number;
   /** Main model — the composer pick. The only owner of the main model. */
   defaultModel: string;
-  /** Sub-agent model (empty = main model). Only read when {@link subAgentsEnabled}. */
-  subAgentModel: string;
-  /**
-   * Optional sub-agent provider override (empty = use {@link provider}).
-   * Enables mixes like a remote sub-agent beside a local main model.
-   */
-  subAgentProvider: string;
   docSyncEnabled: boolean;
   docSyncTech: string;
   mcpEnabled: boolean;
@@ -328,16 +321,6 @@ export interface AppSettings {
   providerOrder?: string[];
   /** When true, npm install/ci must include --ignore-scripts (supply-chain safety). */
   npmIgnoreScripts: boolean;
-  /**
-   * User opt-in for sub-agents. Off: `spawn_subagent` / `subagent_task` are not
-   * on the code surface. Read once per session (tool-block stability).
-   */
-  subAgentsEnabled: boolean;
-  /**
-   * How many sub-agents may run at the same time (foreground + background).
-   * Spawn count itself is uncapped — excess spawns queue behind this limit.
-   */
-  maxConcurrentSubAgents: number;
 }
 
 /** Named Custom OpenAI-compat slot (LibreChat-style extra endpoints). */
@@ -436,8 +419,6 @@ export const defaultSettings: AppSettings = {
   // 20MB matches DEFAULT_IMAGE_BUDGET_POLICY; 5MB rejected normal phone photos.
   maxImageSizeMb: 20,
   defaultModel: "",
-  subAgentModel: "",
-  subAgentProvider: "",
   docSyncEnabled: false,
   docSyncTech: "",
   mcpEnabled: true,
@@ -533,8 +514,6 @@ export const defaultSettings: AppSettings = {
   projectKnowledgeEnabled: true,
   projectRerankerEnabled: false,
   npmIgnoreScripts: false,
-  subAgentsEnabled: false,
-  maxConcurrentSubAgents: 2,
   customProviders: [],
   enabledModels: [],
   providerOrder: []

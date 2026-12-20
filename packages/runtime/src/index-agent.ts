@@ -247,7 +247,6 @@ export {
   type ModelCapability,
   type ModelCatalog,
   type ModelRole,
-  type ModelRoleOverrides,
   type PrepareServingModel,
   type PersistedModelSelection
 } from "./models/types.js";

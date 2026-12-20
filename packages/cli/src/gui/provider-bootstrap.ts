@@ -25,12 +25,10 @@ import {
   resolveGlobalProjectDefaults,
   clearProjectScopedSettingsOrThrow,
   saveProjectScopedSettingsOrThrow,
-  roleOverridesFromSettings,
   mergeAllowedCommands,
   resolveSettingsWithGlobalProvider,
   saveProjectSettings,
   saveProjectSettingsOrThrow,
-  seedProjectFromGlobal,
   stripGlobalProviderSettings,
   type AppSettings
 } from "@mokun/runtime";
@@ -53,10 +51,7 @@ export async function bootstrapProviderAndSettings(ctx: GuiRuntimeContext): Prom
   // The Settings window's slice (provider, models, app preferences) is
   // app-wide in Application Support; what Customize shows stays per workspace
   // in .mokun/settings.json. The shell allowlist is app-wide in its own file.
-  const projectFile = seedProjectFromGlobal(
-    ctx.configDir,
-    loadProjectSettings(ctx.workspaceRoot, ctx.configDir)
-  );
+  const projectFile = loadProjectSettings(ctx.workspaceRoot, ctx.configDir);
   ctx.settings = {
     ...resolveSettingsWithGlobalProvider(ctx.configDir, {
       ...defaultSettings,
@@ -154,10 +149,6 @@ export async function bootstrapProviderAndSettings(ctx: GuiRuntimeContext): Prom
   if (ctx.settings.defaultModel) {
     await ctx.selectionStore.setDefaultModel(ctx.settings.defaultModel);
   }
-
-  // Vision / sub-agent model overrides from settings (the main model has none:
-  // the composer pick is its only owner).
-  await ctx.selectionStore.setRoleOverrides(roleOverridesFromSettings(ctx.settings));
 }
 
 // ── Per-project settings ────────────────────────────────────────────────────

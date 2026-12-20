@@ -2,13 +2,12 @@
  * Host-side fork for `context: fork` skills.
  *
  * Claude runs a fork skill in an isolated sub-agent; only its result returns.
- * When sub-agents are on, a `load_skill` call naming a fork skill is turned
+ * A `load_skill` call naming a fork skill is turned
  * into a `spawn_subagent` call with the same id before the batch is split —
  * so the sub-agent machinery (parent brief, write booking, worktree, report)
  * runs it, and the model receives the report as that call's result. The skill
  * is activated first, so the sub-agent finds its instructions in its own
- * skill context. With sub-agents off, the call stays a plain `load_skill` and
- * the skill section's directive tells the model to follow it inline.
+ * skill context.
  */
 
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";

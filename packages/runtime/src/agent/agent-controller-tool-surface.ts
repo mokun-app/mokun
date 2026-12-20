@@ -336,18 +336,6 @@ export class ControllerToolSurface {
     this.sessionBrowserChromeEngine = undefined;
   }
 
-  /**
-   * Sub-agent tools follow the user's opt-in, latched per session: once on the
-   * wire they stay (the tool block never shrinks mid-session — KV) and a call
-   * made while the setting is off is refused by the orchestrator instead.
-   */
-  private resolveSubAgentTools(): AgentControllerDeps["subAgentTools"] {
-    const tools = this.deps.subAgentTools;
-    if (!tools || tools.length === 0) return undefined;
-    const exposed = tools.some((tool) => this.sessionExposedToolNames.includes(tool.name));
-    return this.deps.getSubAgentsEnabled?.() === true || exposed ? tools : undefined;
-  }
-
   private withPinnedMcpDescriptions(
     tools: AgentControllerDeps["mcpTools"]
   ): AgentControllerDeps["mcpTools"] {
@@ -386,7 +374,7 @@ export class ControllerToolSurface {
       pinnedMcpToolNames: this.deps.pinnedMcpToolNames,
       clientToolProfile: this.sessionToolProfile,
       taskEnabledMcpServers: this.taskEnabledMcpServers,
-      subAgentTools: this.resolveSubAgentTools(),
+      subAgentTools: this.deps.subAgentTools,
       browserDeveloperMode: this.sessionBrowserDeveloperMode,
       browserChromeEngine: this.sessionBrowserChromeEngine,
       mcpConfiguredServerNames: this.deps.mcpConfiguredServerNames,

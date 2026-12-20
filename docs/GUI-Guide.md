@@ -20,7 +20,7 @@ Mokun has three surfaces: **Code**, **Chat** and **Design**. The **Code / Chat /
 | **Checkpoints**      | **Restore checkpoint** on user messages; per-file **Undo** in the turn's Files Changed card | Hidden                                                                               |
 | **Regenerate**       | —                                                                                           | Last assistant turn; earlier turns **Fork from here**                                |
 | **Chat projects**    | —                                                                                           | **Projects** tree in the sidebar; a project's home opens from its row                |
-| **Project settings** | Memory, Index, Sub-Agents, Connectors, Skills, Shell & security, DocSync                    | Memory, Index, Connectors, Skills                                                    |
+| **Project settings** | Memory, Index, Connectors, Skills, Shell & security, DocSync                                | Memory, Index, Connectors, Skills                                                    |
 
 All three surfaces share: the session sidebar, providers, model and thinking pickers, approval modes, memory, skills, MCP, settings and voice I/O.
 
@@ -216,7 +216,7 @@ Deleting a chat removes its transcript, its traces and the files generated under
 
 Code mode runs **one autonomous agent (Mokun)** — there is no mode picker. It reads files, thinks, edits, and verifies in one loop; best for local models. Review and audit asks are recognized per message (run goal `investigate` vs `change`), and the agent corrects a misread with `request_run_goal`.
 
-**Sub-agents** are an opt-in (project settings → Sub-Agents, per project). When enabled, the agent can delegate a self-contained task with `spawn_subagent`:
+**Sub-agents** need no setting. The agent delegates a self-contained task with `spawn_subagent` when you ask it to, when a skill says so, or for a large read-only investigation:
 
 | Type          | Description                                                                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -282,7 +282,6 @@ These are the **Settings** tab of a project's home (for an open design, the **Th
 | ---------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Memory           | both  | Remember automatically (general chats: see Settings › Memory & search); the stored memories (edit, delete, clear all)                                                                                                                    |
 | Index            | both  | Search documents, sharper search everywhere (reranker); every indexed folder with counts, last indexed, and the files it could not read                                                                                                  |
-| Sub-Agents       | code  | Let the agent start sub-agents, sub-agent model (picked from the composer's model catalog, or "Same as chat"), sub-agents at once (default 2)                                                                                            |
 | Connectors       | both  | Use connectors in this project; the project's custom connectors, Add custom connector                                                                                                                                                    |
 | Skills           | both  | Use skills in this project; installed skills, add a skill, browse the registry, Claude Code plugins                                                                                                                                      |
 | Shell & Security | code  | Run every command without asking; OS sandbox (When available / Always / Off), internet access in the sandbox, project files writable or read-only; block npm install scripts, new packages per chat; project hooks; approved skill hooks |
@@ -366,7 +365,7 @@ Eden AI through OpenCode Go are catalog providers (ChatGPT signs in instead of t
 
 **OpenRouter.** "Provider order" pins the upstream hosts (`anthropic, google-vertex`): requests go only to them, in that order, without fallback. Mokun sends a per-chat `session_id` so turns stay on the host with the warm cache, and Claude models get Anthropic prompt caching (`cache_control`) and OpenRouter's `reasoning` object for thinking (the chat's thinking level as `effort`, `none` where Claude can turn thinking off, else the lowest effort). Other hosts get the per-chat cache key where they route on one: OpenAI and Azure `prompt_cache_key` (OpenAI with 24 h retention), Mistral and Together `prompt_cache_key`, xAI `x-grok-conv-id`, Fireworks `x-session-affinity`.
 
-The main model is chosen only in the composer model picker. It also reads attached images, writes memories, and the document reranker is the bundled Qwen3-Reranker. One optional override, a provider + model: the **sub-agent model** (project settings → Sub-Agents; spawned sub-agents), picked from the same catalog as the composer — the models checked in Providers. "Same as chat" (empty) means the chat model; picking a new main model keeps the override.
+The main model is chosen only in the composer model picker. It also reads attached images, writes memories, and the document reranker is the bundled Qwen3-Reranker. Sub-agents run on the chat's model.
 
 ---
 

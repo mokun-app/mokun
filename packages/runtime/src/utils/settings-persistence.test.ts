@@ -167,7 +167,7 @@ describe("settings persistence", () => {
     expect(loaded).not.toHaveProperty("chatMcpServers");
   });
 
-  it("drops the removed agent modes and router/planner/coder/vision role models", async () => {
+  it("drops the removed agent modes, role models and sub-agent settings", async () => {
     const workspaceRoot = await makeTempDir("mokun-settings-roles-");
     await mkdir(path.join(workspaceRoot, ".mokun"), { recursive: true });
     await writeFile(
@@ -181,7 +181,11 @@ describe("settings persistence", () => {
         visionModel: "v",
         visionProvider: "ollama",
         memoryExtractionModel: "m",
-        projectRerankerModel: "rr"
+        projectRerankerModel: "rr",
+        subAgentsEnabled: true,
+        subAgentModel: "sa",
+        subAgentProvider: "openrouter",
+        maxConcurrentSubAgents: 3
       }),
       "utf8"
     );
@@ -198,11 +202,14 @@ describe("settings persistence", () => {
       "visionModel",
       "visionProvider",
       "memoryExtractionModel",
-      "projectRerankerModel"
+      "projectRerankerModel",
+      "subAgentsEnabled",
+      "subAgentModel",
+      "subAgentProvider",
+      "maxConcurrentSubAgents"
     ]) {
       expect(Object.prototype.hasOwnProperty.call(migrated, key)).toBe(false);
     }
-    expect(migrated.subAgentsEnabled).toBe(false);
   });
 
   describe("tracked project file", () => {
