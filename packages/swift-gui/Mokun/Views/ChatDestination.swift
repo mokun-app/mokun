@@ -95,8 +95,11 @@ extension MokunAppState {
 
     /// The page the main area shows instead of the chat: the Chat tab's pages, and Agents, Skills, Connectors
     /// and Archive in the Code tab too (plus a workspace's home and its start page); never the Design tab (its Archive row switches to the Chat tab first).
+    /// A home stays open across a tab switch but shows only on the surface of its kind: the other surface shows
+    /// its chat, and switching back finds the home again.
     func visibleChatDestination(designTab: Bool) -> ChatDestination? {
         guard !designTab, let chatDestination else { return nil }
+        if chatDestination == .projectHome, projectHomeKind != surfaceMode.projectKind { return nil }
         if surfaceMode.capabilities.showsChatProjects { return chatDestination == .codeStart ? nil : chatDestination }
         return chatDestination == .library ? nil : chatDestination
     }

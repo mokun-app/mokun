@@ -34,7 +34,7 @@ struct SidebarView: View {
     @Environment(DesignTabStore.self) private var designStore: DesignTabStore?
 
     /// Chat and Code list every project (chat project, code workspace) in one tree; the Design tab has its own.
-    private var treeKind: ProjectKind { appState.surfaceMode.capabilities.showsChatProjects ? .chat : .code }
+    private var treeKind: ProjectKind { appState.surfaceMode.projectKind }
 
     /// The Design tab's store while that tab is active; nil in Chat and Code.
     private var design: DesignTabStore? {

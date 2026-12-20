@@ -69,6 +69,9 @@ extension MokunSurfaceMode {
     /// The face of chat body text on this surface.
     var proseFace: ProseFace { .body(isCodeSurface: self == .code) }
 
+    /// The kind of project this surface lists and opens homes for: chat projects, or code workspaces.
+    var projectKind: ProjectKind { capabilities.showsChatProjects ? .chat : .code }
+
     var capabilities: SurfaceModeCapabilities {
         switch self {
         case .code:

@@ -36,8 +36,10 @@ final class MokunAppState {
     }
     /// Chat tab: the page shown in place of the chat (`ChatDestination`); nil = the chat. Changed only by `setChatDestination`.
     private(set) var chatDestination: ChatDestination?
-    /// The chat project whose home `.projectHome` shows, and the home's tab; set only by `presentProjectHome`.
+    /// The project whose home `.projectHome` shows — a chat project's id or a code workspace's root, told apart by
+    /// `projectHomeKind` — and the home's tab; set only by `presentProjectHome`.
     private(set) var projectHomeId: String?
+    private(set) var projectHomeKind: ProjectKind = .chat
     var projectHomeTab: ProjectHomeTab = .chats
     /// What the Code start page takes when it appears (its folder, a prompt); consumed once.
     private(set) var codeStartSeed: CodeStartSeed?
@@ -170,7 +172,7 @@ final class MokunAppState {
         if surfaceMode == .code, let root = lastCodeWorkspacePath {
             let section = ProjectHomeSection.section(for: pane, kind: .code)
             dismissModal()
-            presentProjectHome(SessionListCatalog.standardizedRoot(root), tab: section.tab, section: section)
+            presentProjectHome(SessionListCatalog.standardizedRoot(root), kind: .code, tab: section.tab, section: section)
             return
         }
         // No project to speak for: Skills and Connectors are the app's own pages.
@@ -179,11 +181,17 @@ final class MokunAppState {
             ?? SettingsProjectGroup.firstLanding(for: surfaceMode, onDesignTab: surfaceMode == .chat))
     }
 
-    /// The home of chat project `projectId` in the main area, on `tab`.
-    /// A `section` selects its tab too; without one the tab shows the section it was left on.
-    func presentProjectHome(_ projectId: String, tab: ProjectHomeTab = .chats, section: ProjectHomeSection? = nil) {
+    /// The home of project `projectId` (a chat project's id, or a code workspace's root for `.code`) in the main
+    /// area, on `tab`. A `section` selects its tab too; without one the tab shows the section it was left on.
+    func presentProjectHome(
+        _ projectId: String,
+        kind: ProjectKind = .chat,
+        tab: ProjectHomeTab = .chats,
+        section: ProjectHomeSection? = nil
+    ) {
         navigationGuard.run { [self] in
             projectHomeId = projectId
+            projectHomeKind = kind
             if let section { projectHomeSections.select(section, in: projectId) }
             projectHomeTab = section?.tab ?? tab
             setChatDestination(.projectHome)

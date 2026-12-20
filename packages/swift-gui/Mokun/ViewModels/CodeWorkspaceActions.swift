@@ -125,7 +125,7 @@ struct CodeWorkspaceActions {
     func openHome(root: String, tab: ProjectHomeTab = .chats, section: ProjectHomeSection? = nil) {
         appState.navigationGuard.run {
             appState.dismissModal()
-            appState.presentProjectHome(SessionListCatalog.standardizedRoot(root), tab: tab, section: section)
+            appState.presentProjectHome(SessionListCatalog.standardizedRoot(root), kind: .code, tab: tab, section: section)
             let isActive = activeRoot.map(SessionListCatalog.standardizedRoot) == SessionListCatalog.standardizedRoot(root)
             if !isActive, runtimeManager.pooledCodeRoots.contains(SessionListCatalog.standardizedRoot(root)) {
                 Task { await attach(root) }

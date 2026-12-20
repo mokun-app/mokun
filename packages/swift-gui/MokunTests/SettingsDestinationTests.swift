@@ -153,6 +153,29 @@ final class SettingsDestinationTests: XCTestCase {
     }
 
     @MainActor
+    func testAHomeShowsOnlyOnTheTabOfItsKind() {
+        let savedMode = MokunAppState().surfaceMode
+        defer { MokunAppState().surfaceMode = savedMode }
+        let state = MokunAppState()
+        state.surfaceMode = .chat
+        state.presentProjectHome("garden-planner-1a2b3c")
+        XCTAssertEqual(state.visibleProjectHomeId(designTab: false), "garden-planner-1a2b3c")
+
+        state.surfaceMode = .code
+        XCTAssertNil(state.visibleChatDestination(designTab: false), "Code never reads a chat project's id as a folder")
+        XCTAssertNil(state.visibleProjectHomeId(designTab: false))
+
+        state.surfaceMode = .chat
+        XCTAssertEqual(state.visibleProjectHomeId(designTab: false), "garden-planner-1a2b3c", "back on Chat the home is still open")
+
+        state.surfaceMode = .code
+        state.presentProjectHome("/tmp/garden-app", kind: .code)
+        XCTAssertEqual(state.visibleProjectHomeId(designTab: false), "/tmp/garden-app")
+        state.surfaceMode = .chat
+        XCTAssertNil(state.visibleChatDestination(designTab: false), "Chat never reads a folder as a chat project")
+    }
+
+    @MainActor
     func testTheSidebarOffersSkillsAndConnectorsOnChatAndCode() {
         let savedMode = MokunAppState().surfaceMode
         defer { MokunAppState().surfaceMode = savedMode }
