@@ -940,6 +940,7 @@
 		TESTINPUTVM1 /* ChatInputViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTINPUTVM2 /* ChatInputViewModelTests.swift */; };
 		TESTINSPTAB1 /* InspectorTabTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTINSPTAB2 /* InspectorTabTests.swift */; };
 		TESTCTXBRK1 /* ContextBreakdownPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTCTXBRK2 /* ContextBreakdownPresentationTests.swift */; };
+		TESTUSGROW1 /* UsageRowsPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTUSGROW2 /* UsageRowsPresentationTests.swift */; };
 		W4SLOTB00012 /* InspectorSlotsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W4SLOTF00012 /* InspectorSlotsTests.swift */; };
 		TESTKBCHR001 /* MokunKeyboardChromeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTKBCHR002 /* MokunKeyboardChromeTests.swift */; };
 		TESTKCPOL1 /* KeychainCredentialPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTKCPOL2 /* KeychainCredentialPolicyTests.swift */; };
@@ -2122,6 +2123,7 @@
 		TESTINPUTVM2 /* ChatInputViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputViewModelTests.swift; sourceTree = "<group>"; };
 		TESTINSPTAB2 /* InspectorTabTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorTabTests.swift; sourceTree = "<group>"; };
 		TESTCTXBRK2 /* ContextBreakdownPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextBreakdownPresentationTests.swift; sourceTree = "<group>"; };
+		TESTUSGROW2 /* UsageRowsPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageRowsPresentationTests.swift; sourceTree = "<group>"; };
 		W4SLOTF00012 /* InspectorSlotsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorSlotsTests.swift; sourceTree = "<group>"; };
 		TESTKBCHR002 /* MokunKeyboardChromeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunKeyboardChromeTests.swift; sourceTree = "<group>"; };
 		TESTKCPOL2 /* KeychainCredentialPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainCredentialPolicyTests.swift; sourceTree = "<group>"; };
@@ -3304,6 +3306,7 @@
 				TESTFIND02 /* TranscriptFindTests.swift */,
 				TESTINSPTAB2 /* InspectorTabTests.swift */,
 				TESTCTXBRK2 /* ContextBreakdownPresentationTests.swift */,
+				TESTUSGROW2 /* UsageRowsPresentationTests.swift */,
 				W4SLOTF00012 /* InspectorSlotsTests.swift */,
 				TESTW3DK02 /* MokunDefaultsKeyTests.swift */,
 				WFOLD00008F /* WorkingFolderExplorerTests.swift */,
@@ -4806,6 +4809,7 @@
 				TESTFIND01 /* TranscriptFindTests.swift in Sources */,
 				TESTINSPTAB1 /* InspectorTabTests.swift in Sources */,
 				TESTCTXBRK1 /* ContextBreakdownPresentationTests.swift in Sources */,
+				TESTUSGROW1 /* UsageRowsPresentationTests.swift in Sources */,
 				W4SLOTB00012 /* InspectorSlotsTests.swift in Sources */,
 				TESTW3DK01 /* MokunDefaultsKeyTests.swift in Sources */,
 				WFOLD00008B /* WorkingFolderExplorerTests.swift in Sources */,

@@ -14,10 +14,6 @@ struct ComposerContextPopover: View {
 
     private var state: AgentState? { apiService.currentState }
 
-    private var hasUsage: Bool {
-        state?.cacheHitRatio != nil || state?.taskBudget != nil || (state?.usageLedger?.session.eventCount ?? 0) > 0
-    }
-
     private var level: ContextUsagePresentation.Level { ContextUsagePresentation.Level(wire: status.contextUsageLevel) }
     private var windowAssumed: Bool {
         status.maxContextTokens > 0 && ContextUsagePresentation.isWindowAssumed(status.contextWindowSource)
@@ -44,10 +40,10 @@ struct ComposerContextPopover: View {
                         ComposerContextBreakdownList(presentation: breakdown)
                     }
                 }
-                if hasUsage {
+                if !usagePresentation.rows.isEmpty {
                     MokunPanelSection {
                         MokunSectionHeader(title: String(localized: "Usage"))
-                        usageRows
+                        usageGrid(usagePresentation)
                     }
                 }
             }
@@ -148,48 +144,46 @@ struct ComposerContextPopover: View {
         Task { _ = try? await api.sendMessage("/compact", commandHint: hint) }
     }
 
-    @ViewBuilder
-    private var usageRows: some View {
-        if let cache = state?.cacheHitRatio {
-            InspectorStatRow(
-                label: String(localized: "From cache"),
-                value: min(max(cache, 0), 1).formatted(.percent.precision(.fractionLength(0)).locale(Self.displayLocale()))
-            )
-        }
-        if let budget = state?.taskBudget {
-            InspectorStatRow(
-                label: String(localized: "This submit (provider-reported tokens)"),
-                value: "\(Self.compactNumber(budget.totalTokens))"
-            )
-        }
-        if let submit = state?.usageLedger?.thisSubmit,
-           let cost = UsageHonestyFormat.costDisplay(submit.costUsd, estimated: submit.costEstimated) {
-            InspectorStatRow(label: cost.label, value: cost.value)
-                .help(cost.help ?? "")
-        }
-        if let ledger = state?.usageLedger {
-            if ledger.session.incomplete {
-                InspectorStatRow(
-                    label: String(localized: "This session"),
-                    value: ledger.session.incompleteReason ?? String(localized: "Incomplete — some turns have no provider usage")
-                )
-            } else if let tokens = UsageHonestyFormat.tokenPair(
-                prompt: ledger.session.promptTokens,
-                completion: ledger.session.completionTokens
-            ) {
-                InspectorStatRow(label: String(localized: "This session"), value: tokens)
-            }
-            if !ledger.session.incomplete,
-               let cost = UsageHonestyFormat.costDisplay(
-                   ledger.session.costUsd,
-                   estimated: ledger.session.costEstimated,
-                   session: true
-               ) {
-                InspectorStatRow(label: cost.label, value: cost.value)
-                    .help(cost.help ?? "")
+    private var usagePresentation: UsageRowsPresentation {
+        UsageRowsPresentation(cacheHitRatio: state?.cacheHitRatio, taskBudget: state?.taskBudget, ledger: state?.usageLedger)
+    }
+
+    /// One grid so the token and cost columns share their edges across rows.
+    private func usageGrid(_ presentation: UsageRowsPresentation) -> some View {
+        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
+            ForEach(presentation.rows) { row in
+                GridRow(alignment: .firstTextBaseline) {
+                    Text(row.label)
+                        .font(MokunType.chrome(MokunType.caption, weight: .medium))
+                        .foregroundStyle(MokunTheme.inkMuted)
+                        .gridColumnAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    usageCell(row.tokens)
+                    usageCell(row.cost)
+                        .frame(minWidth: Self.costColumnMinWidth, alignment: .trailing)
+                }
             }
         }
     }
+
+    @ViewBuilder
+    private func usageCell(_ cell: UsageRowsPresentation.Cell?) -> some View {
+        if let cell {
+            Text(cell.text)
+                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(cell.muted ? MokunTheme.inkMuted : MokunTheme.ink)
+                .lineLimit(1)
+                .fixedSize()
+                .gridColumnAlignment(.trailing)
+                .help(cell.help ?? "")
+        } else {
+            Color.clear.frame(width: 0, height: 0)
+        }
+    }
+
+    /// Minimum width of the cost column, so amounts of different rows end on one edge.
+    private static let costColumnMinWidth: CGFloat = 64
 
     /// The app's display language without the system region: an English UI on a German-region Mac still reads "8.19K".
     nonisolated static func displayLocale() -> Locale { Locale(identifier: UiLocaleHeader.value()) }

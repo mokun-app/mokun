@@ -192,6 +192,72 @@ enum UsageHonestyFormat {
     }
 }
 
+/// The composer popover's Usage grid: label, tokens and cost per line. The runtime decides whether a cost
+/// exists and whether it is an estimate; this only lays the reported numbers out.
+struct UsageRowsPresentation: Equatable {
+    struct Cell: Equatable {
+        let text: String
+        var help: String? = nil
+        var muted = false
+    }
+
+    struct Row: Equatable, Identifiable {
+        let label: String
+        let tokens: Cell?
+        let cost: Cell?
+        var id: String { label }
+    }
+
+    let rows: [Row]
+
+    init(cacheHitRatio: Double?, taskBudget: TaskBudget?, ledger: UsageLedgerView?, locale: Locale = ComposerContextPopover.displayLocale()) {
+        var rows: [Row] = []
+        if let cache = cacheHitRatio {
+            let percent = min(max(cache, 0), 1).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+            rows.append(Row(label: String(localized: "From cache"), tokens: Cell(text: percent), cost: nil))
+        }
+        let submitCost = ledger.flatMap { Self.costCell($0.thisSubmit.costUsd, $0.thisSubmit.costEstimated, locale: locale) }
+        if taskBudget != nil || submitCost != nil {
+            let tokens = taskBudget.map { Cell(text: Self.tokens($0.totalTokens, locale: locale)) }
+            rows.append(Row(label: String(localized: "This run"), tokens: tokens, cost: submitCost))
+        }
+        if let session = ledger?.session {
+            let tokens: Cell?
+            if session.incomplete {
+                tokens = Cell(
+                    text: String(localized: "Incomplete"),
+                    help: session.incompleteReason ?? String(localized: "Incomplete — some turns have no provider usage"),
+                    muted: true
+                )
+            } else if let prompt = session.promptTokens, let completion = session.completionTokens {
+                let input = prompt.formatted(.number.locale(locale))
+                let output = completion.formatted(.number.locale(locale))
+                tokens = Cell(
+                    text: Self.tokens(prompt + completion, locale: locale),
+                    help: String(localized: "\(input) input · \(output) output")
+                )
+            } else {
+                tokens = nil
+            }
+            let cost = session.incomplete ? nil : Self.costCell(session.costUsd, session.costEstimated, locale: locale)
+            if tokens != nil || cost != nil {
+                rows.append(Row(label: String(localized: "This chat"), tokens: tokens, cost: cost))
+            }
+        }
+        self.rows = rows
+    }
+
+    private static func tokens(_ count: Int, locale: Locale) -> String {
+        let compact = ComposerContextPopover.compactNumber(count, locale: locale)
+        return String(localized: "\(compact) tokens")
+    }
+
+    /// Cost cell: the amount, with the estimate sentence or "Provider-reported" as its tooltip.
+    private static func costCell(_ cost: Double?, _ estimated: Bool?, locale: Locale) -> Cell? {
+        UsageHonestyFormat.costDisplay(cost, estimated: estimated, locale: locale).map { Cell(text: $0.value, help: $0.help ?? $0.label) }
+    }
+}
+
 /// Session-scoped harness counters for the Reliability page (§8.4).
 struct HarnessObservability: Codable, Hashable {
     var normalizations: Int = 0
