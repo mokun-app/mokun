@@ -66,8 +66,12 @@ function setup() {
   return { ctx, settingsDeps, chatIn, chatWorkspace, projectA, projectB };
 }
 
+/** The skills a user installed that a chat is offered; the app's own manual is always there. */
 const offered = (scope: { skillService: SkillService }): string[] =>
-  scope.skillService.listCatalogEntries().map((entry) => entry.id);
+  scope.skillService
+    .listCatalogEntries()
+    .map((entry) => entry.id)
+    .filter((id) => id !== "mokun-help");
 
 afterEach(() => {
   vi.unstubAllEnvs();
