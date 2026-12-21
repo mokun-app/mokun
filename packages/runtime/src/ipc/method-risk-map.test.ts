@@ -418,7 +418,7 @@ describe("assertIpcMethodAuthorized", () => {
       { success: true, agents: [{ grantLabels: [{ rule: "Bash(ls)", label: "x" }] }] },
       "de"
     ) as { agents: Array<{ grantLabels: Array<{ label: string }> }> };
-    expect(german.agents[0]!.grantLabels[0]!.label).toBe("Einen Befehl ausführen");
+    expect(german.agents[0]!.grantLabels[0]!.label).toBe("Befehl ausführen");
   });
 
   it("keeps a dry run's question for the phone without the call's arguments", () => {

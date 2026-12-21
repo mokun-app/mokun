@@ -103,7 +103,7 @@ describe("questions the runtime authors, per UI language", () => {
       "Don't run them"
     ]);
     const german = shown(step, "de");
-    expect(german?.question).toMatch(/^Skill „lint“ deklariert Hooks:/);
+    expect(german?.question).toMatch(/^Der Skill „lint“ definiert Hooks/);
     expect(german?.question).toContain(
       "Hook 1 – `PreToolUse` mit Matcher `Bash` → jedes Tool:\n```\nnpm run lint\n```"
     );

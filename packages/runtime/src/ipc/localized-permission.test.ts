@@ -72,7 +72,7 @@ describe("permission dialog text per UI language", () => {
       { browserPage: PAGE }
     );
     expect(shown(prompt, "de")?.reason).toBe(
-      "„hi“ in textbox „Search“ eingeben, dann Enter drücken\nauf example.com/cart\n\n„Immer“ erlaubt dem Agent auf dieser Seite auch Klicks, Eingaben und Skripte auf example.com.\n\n„Erlauben“ gilt für example.com im ganzen Chat."
+      "„hi“ in textbox „Search“ eingeben, dann Enter drücken\nauf example.com/cart\n\n„Immer“ erlaubt dem Agenten auf dieser Seite auch Klicks, Eingaben und Skripte auf example.com.\n\n„Erlauben“ gilt für example.com im ganzen Chat."
     );
     expect(shown(prompt, "ja")?.reason).toBe(
       "textbox「Search」に「hi」と入力、その後 Enter を押す\nページ：example.com/cart\n\nこのサイトで「常に」を選ぶと、エージェントは example.com でクリック、入力、スクリプトの実行もできるようになります。\n\n「許可」すると、このチャットの間は example.com で再確認しません。"

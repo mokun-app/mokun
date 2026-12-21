@@ -18,7 +18,7 @@ describe("localizeActionResult: runtime catalogs", () => {
     expect(result.providers[0]?.description).toBe(
       "Open-Weight-Modelle fürs Programmieren im OpenCode-Go-Tarif"
     );
-    expect(result.providers[1]?.description).toBe("Jeder OpenAI-kompatible Endpunkt");
+    expect(result.providers[1]?.description).toBe("Beliebiger OpenAI-kompatibler Endpunkt");
     expect(result.providers[2]?.description).toBe("kept");
   });
 
@@ -50,9 +50,9 @@ describe("localizeActionResult: runtime catalogs", () => {
       },
       "fr"
     ) as { projects: Array<{ summary: string }>; records: Array<{ summary: string }> };
-    expect(result.projects[0]?.summary).toContain("espace de chat");
+    expect(result.projects[0]?.summary).toContain("Un chat général");
     expect(result.projects[1]?.summary).toBe(SHARED_CHAT_SUMMARY);
-    expect(result.records[0]?.summary).toContain("espace de chat");
+    expect(result.records[0]?.summary).toContain("Un chat général");
     const edited = localizeActionResult(
       "getChatProject",
       { project: row("My own notes") },
