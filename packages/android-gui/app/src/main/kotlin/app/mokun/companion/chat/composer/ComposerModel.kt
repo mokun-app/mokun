@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Everything a composer model is built from, so a test swaps each piece. */
@@ -73,6 +74,7 @@ internal class ComposerModel(
         link.sessionId?.let { link.display(it) }
         scope.launch { servers.value = deps.settings.enabledServers(link.hostId, link.projectId) }
         scope.launch { persist() }
+        scope.launch { link.connection.collect { if (link.isConnected) state.notice.update { notice -> notice.takeUnless { it == ComposerNotice.NeedsConnection } } } }
     }
 
     private fun compose(run: CompanionState, text: String, chips: List<AttachmentChip>, files: List<StoredFile>, misc: Misc): ComposerUi {

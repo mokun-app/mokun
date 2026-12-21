@@ -190,6 +190,8 @@ class SendFlowTest {
             assertEquals(ComposerNotice.NeedsConnection, model.state.notice.value)
             assertEquals("hi", model.state.text())
             assertTrue(rig.gateway.actionsNamed("sendMessage").isEmpty())
+            rig.connection.value = app.mokun.client.connection.ConnectionState.Connected
+            eventually("the notice left with its reason") { model.state.notice.value == null }
         }
     }
 

@@ -1,5 +1,6 @@
 package app.mokun.companion.shell
 
+import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -60,8 +62,13 @@ fun ConnectionBannerView(banner: ConnectionBanner, onAction: (StopAction) -> Uni
 @Composable
 private fun offlineText(lastSyncedAt: Long?): String {
     if (lastSyncedAt == null) return stringResource(R.string.banner_offline)
-    val whenText = DateUtils.getRelativeTimeSpanString(lastSyncedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
-    return stringResource(R.string.banner_offline_synced, whenText)
+    return stringResource(R.string.banner_offline_synced, syncTime(LocalContext.current, lastSyncedAt))
+}
+
+/** The clock time today; an earlier day carries its date, so the text stays true however long it stands. */
+private fun syncTime(context: Context, at: Long): String {
+    val date = if (DateUtils.isToday(at)) 0 else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
+    return DateUtils.formatDateTime(context, at, DateUtils.FORMAT_SHOW_TIME or date)
 }
 
 @Composable
