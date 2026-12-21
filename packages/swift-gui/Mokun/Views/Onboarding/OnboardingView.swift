@@ -76,7 +76,7 @@ struct OnboardingView: View {
     private var footerButton: some View {
         if model.step == .ready {
             Button("Open Mokun") { OnboardingLauncher.openMokun(appState: appState) }
-                .buttonStyle(MokunPrimaryButtonStyle(size: .large))
+                .buttonStyle(MokunPrimaryButtonStyle(size: .regular))
                 .keyboardShortcut(.defaultAction)
         } else if model.progress(apiService: apiService).isSatisfied(model.step) {
             Button("Continue") { model.advance() }
@@ -103,7 +103,7 @@ struct OnboardingView: View {
         }
         .id(model.step)
         .transition(stepTransition)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .animation(MokunMotion.standard, value: model.step)
         .clipped()
     }

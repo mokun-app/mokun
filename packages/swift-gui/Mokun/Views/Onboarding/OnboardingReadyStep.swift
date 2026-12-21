@@ -17,7 +17,15 @@ struct OnboardingReadyStep: View {
     /// The closing screen is one centred column, narrower than the working steps.
     static let columnWidth: CGFloat = 640
 
+    /// Centred when it fits; a longer subtitle or larger text scrolls instead of pushing the footer.
     var body: some View {
+        ViewThatFits(in: .vertical) {
+            column.frame(maxHeight: .infinity)
+            ScrollView { column }.scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var column: some View {
         VStack(spacing: OnboardingMetrics.blockGap) {
             header
             summary
@@ -25,13 +33,13 @@ struct OnboardingReadyStep: View {
         }
         .frame(maxWidth: Self.columnWidth)
         .padding(.horizontal, OnboardingMetrics.stepInset)
-        .padding(.vertical, 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 20)
+        .frame(maxWidth: .infinity)
     }
 
     private var header: some View {
         VStack(spacing: 8) {
-            OnboardingCup(size: 64)
+            OnboardingCup(size: 52)
             Text(hasModel ? String(localized: "You're all set") : String(localized: "Almost ready"))
                 .mokunText(.displayTitle)
                 .foregroundStyle(MokunTheme.ink)

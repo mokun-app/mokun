@@ -93,7 +93,6 @@ struct OnboardingConnectStep: View {
                 .padding(.vertical, 2)
             }
         }
-        .scrollClipDisabled()
     }
 
     private func tile(_ entry: McpConnectorCatalogEntry) -> some View {
