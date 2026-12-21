@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_mac">Mac</string>
+    <string name="composer_host_pc">PC</string>
+    <string name="composer_add">Hinzufügen</string>
+    <string name="composer_stop">Generierung stoppen</string>
+    <string name="composer_save_edit">Änderung speichern</string>
+    <string name="composer_send_steer">Als Steuerung senden</string>
+    <string name="composer_send">Nachricht senden</string>
+    <string name="composer_cancel">Abbrechen</string>
+    <string name="composer_editing">Nachricht wird bearbeitet</string>
+    <string name="composer_remove_named">%1$s entfernen</string>
+    <string name="composer_limited">Eingeschränkter Anhang</string>
+    <string name="composer_queue_one">Wartende Nachricht</string>
+    <string name="composer_queue_clear">Alle löschen</string>
+    <string name="composer_queue_remove_all">Alle wartenden Nachrichten entfernen</string>
+    <string name="composer_queue_remove">Wartende Nachricht entfernen</string>
+    <string name="composer_has_attachments">Hat Anhänge</string>
+    <string name="composer_steering">Wird zugestellt</string>
+    <string name="composer_steer">Sofort senden</string>
+    <string name="composer_steer_into">Sofort in den laufenden Durchgang senden</string>
+    <string name="composer_steer_hint">Mokun liest das beim nächsten Schritt</string>
+    <string name="composer_steer_unavailable">Nicht verfügbar: läuft nach der aktuellen Aufgabe</string>
+    <string name="composer_queue_edit">Nachricht bearbeiten</string>
+    <string name="composer_save">Speichern</string>
+    <string name="composer_message">Nachricht</string>
+    <string name="composer_edit">Bearbeiten</string>
+    <string name="composer_copy">Kopieren</string>
+    <string name="composer_queue_attachments_after">Nachrichten mit Anhängen gehen erst raus, wenn der laufende Durchgang fertig ist.</string>
+    <string name="composer_queue_command_after">Befehle laufen nach der aktuellen Aufgabe.</string>
+    <string name="composer_queue_goal_after">/goal-Folgenachrichten laufen nach der aktuellen Aufgabe.</string>
+    <string name="composer_queue_mcp_after">Folgenachrichten, die Connectors hinzufügen, laufen nach der aktuellen Aufgabe.</string>
+    <string name="composer_queue_gone">Diese Nachricht hat die Warteschlange bereits verlassen.</string>
+    <string name="composer_queue_no_answer">Der %1$s hat nicht geantwortet – die Nachricht bleibt in der Warteschlange.</string>
+    <string name="composer_queue_refused">Diese Nachricht konnte nicht sofort zugestellt werden (%1$s). Sie bleibt in der Warteschlange.</string>
+    <string name="composer_steer_placeholder">Nachsteuern…</string>
+    <string name="composer_photo">Foto</string>
+    <string name="composer_camera">Kamera</string>
+    <string name="composer_file">Datei</string>
+    <string name="composer_thinking">Denken</string>
+    <string name="composer_approvals">Freigaben</string>
+    <string name="composer_model">Modell</string>
+    <string name="composer_connectors">Connectors</string>
+    <string name="composer_commands">Befehle</string>
+    <string name="composer_skills">Skills</string>
+    <string name="composer_skills_and_commands">Skills &amp; Befehle</string>
+    <string name="composer_search">Suche</string>
+    <string name="composer_no_commands">Keine Befehle</string>
+    <string name="composer_back">Zurück</string>
+    <string name="composer_mode_ask">Vor Änderungen fragen</string>
+    <string name="composer_mode_accept">Änderungen annehmen</string>
+    <string name="composer_mode_full">Vollautomatisch</string>
+    <string name="composer_mode_plan">Plan</string>
+    <string name="composer_thinking_auto">Automatisch</string>
+    <string name="composer_thinking_fast">Schnell</string>
+    <string name="composer_thinking_deep">Tief</string>
+    <string name="composer_model_needs_key">Schlüssel am %1$s nötig</string>
+    <string name="composer_model_sign_in">Am %1$s erneut anmelden</string>
+    <string name="composer_model_footer">Anbieter und Schlüssel verwaltest du in Mokun an deinem %1$s.</string>
+    <string name="composer_built_in">Integriert</string>
+    <string name="composer_built_in_note">In diesem Chat immer verfügbar – nichts zu aktivieren.</string>
+    <string name="composer_enabled_for">Aktiviert für %1$s</string>
+    <string name="composer_enabled">Aktiviert</string>
+    <string name="composer_no_connectors">Keine Connectors. Füge sie in der Mokun-App auf deinem %1$s hinzu.</string>
+    <string name="composer_connectors_note">Diese Connectors laufen auf deinem %1$s. Hier erscheinen nur Connectors, die in den Einstellungen des %2$s aktiviert sind, und nur die, die du einschaltest, können aus den Chats dieses Projekts aufgerufen werden.</string>
+    <string name="composer_bundled">mitgeliefert</string>
+    <string name="composer_loading">Lädt…</string>
+    <string name="composer_tools_on">%1$d an</string>
+    <string name="composer_full_auto_title">Vollautomatik einschalten?</string>
+    <string name="composer_full_auto_confirm">Vollautomatik einschalten</string>
+    <string name="composer_full_auto_message">Mokun führt Befehle aus und ändert Dateien, ohne vorher zu fragen.</string>
+    <string name="composer_replace_title">Entwurf ersetzen?</string>
+    <string name="composer_replace_confirm">Entwurf ersetzen</string>
+    <string name="composer_replace_message">Beim Bearbeiten einer Nachricht wird der eingegebene Text ersetzt.</string>
+    <string name="composer_refused">Die Nachricht wurde nicht gesendet (%1$s).</string>
+    <string name="composer_no_answer_send">%1$s nicht erreichbar – Nachricht nicht gesendet.</string>
+    <string name="composer_needs_connection">Anhänge und Änderungen brauchen eine Verbindung zu deinem %1$s.</string>
+    <string name="composer_draft_not_created">Der %1$s hat den Chat nicht gestartet. Versuche es erneut.</string>
+    <string name="composer_too_many">Höchstens %1$d Anhänge pro Nachricht – übersprungen: %2$d.</string>
+    <string name="composer_photo_unreadable">Foto %1$d konnte nicht aus der Mediathek gelesen werden.</string>
+    <string name="composer_photo_not_encoded">Foto konnte nicht kodiert werden.</string>
+    <string name="composer_file_unreadable">%1$s konnte nicht gelesen werden.</string>
+    <string name="composer_file_too_large">Diese Datei ist zu groß, um sie vom iPhone zu senden.</string>
+    <string name="composer_upload_no_answer">Der %1$s war zum Hochladen des Anhangs nicht erreichbar.</string>
+    <string name="composer_upload_unreadable">Der %1$s hat auf den Upload unlesbar geantwortet.</string>
+    <string name="composer_upload_rejected">Der %1$s hat den Anhang abgelehnt.</string>
+    <string name="composer_mode_no_answer">Der %1$s hat nicht geantwortet – der Freigabemodus bleibt unverändert.</string>
+    <string name="composer_mode_refused">Freigabemodus konnte nicht geändert werden (%1$s).</string>
+    <string name="composer_and_more">%1$s (und %2$d weitere)</string>
+    <plurals name="composer_queue_many">
+        <item quantity="one">Wartende Nachrichten · %1$d</item>
+        <item quantity="other">Wartende Nachrichten · %1$d</item>
+    </plurals>
+    <string-array name="composer_placeholders_chat">
+        <item>Frage einfach drauflos</item>
+        <item>Fange einfach mit der ersten vagen Idee an</item>
+        <item>Stelle die Frage, die dir schon länger im Kopf herumgeht</item>
+        <item>Beschreibe es einfach in eigenen Worten</item>
+        <item>Frage nach der praxisnahen Fassung</item>
+        <item>Wirf eine unsortierte Idee rein</item>
+        <item>Bringen wir gemeinsam Ordnung rein</item>
+        <item>Welchen Knoten lösen wir?</item>
+    </string-array>
+    <string-array name="composer_placeholders_code">
+        <item>Frage nach dem gezielten, sauberen Fix</item>
+        <item>Zeige mir die seltsame Stelle</item>
+        <item>Sage mir, was sich runder anfühlen soll</item>
+        <item>Wirf eine Datei, einen Verdacht oder einen Bug rein</item>
+        <item>Bitte um einen gründlichen Blick drauf</item>
+        <item>Gib mir den kniffligen Teil</item>
+        <item>Was soll noch runder wirken?</item>
+        <item>Zeige mir, wo es noch hakt</item>
+        <item>Bitte um eine ruhigere Variante</item>
+        <item>Sage mir, was sich noch nicht stimmig anfühlt</item>
+    </string-array>
+</resources>

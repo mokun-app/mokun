@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_activity_worked">Travail de %1$s · %2$s</string>
+    <string name="tr_back">Retour</string>
+    <string name="tr_cancel">Annuler</string>
+    <string name="tr_checked">Vérifié</string>
+    <string name="tr_checked_in_browser">Vérifié dans le navigateur</string>
+    <string name="tr_code_copy">Copier le code</string>
+    <string name="tr_compacting">Compactage du contexte…</string>
+    <string name="tr_continue">Continuer</string>
+    <string name="tr_conversation_minutes">Conversation · %1$d min</string>
+    <string name="tr_copy">Copier</string>
+    <string name="tr_duration_hm">%1$d h %2$d min</string>
+    <string name="tr_duration_ms">%1$d min %2$d s</string>
+    <string name="tr_duration_s">%1$d s</string>
+    <plurals name="tr_earlier_steps">
+        <item quantity="many">%1$d d’étapes précédentes</item>
+        <item quantity="one">%1$d étape précédente</item>
+        <item quantity="other">%1$d étapes précédentes</item>
+    </plurals>
+    <string name="tr_edit">Modifier</string>
+    <string name="tr_email_draft">Brouillon d’e-mail</string>
+    <string name="tr_exit_code">Code de sortie %1$d</string>
+    <string name="tr_explored">Exploré</string>
+    <plurals name="tr_failed_count">
+        <item quantity="many">%1$d en échec</item>
+        <item quantity="one">%1$d en échec</item>
+        <item quantity="other">%1$d en échec</item>
+    </plurals>
+    <plurals name="tr_files_changed">
+        <item quantity="many">%1$d de fichiers modifiés</item>
+        <item quantity="one">%1$d fichier modifié</item>
+        <item quantity="other">%1$d fichiers modifiés</item>
+    </plurals>
+    <string name="tr_full_message_failed">Le message complet n’a pas pu être chargé.</string>
+    <string name="tr_image">Image</string>
+    <string name="tr_image_unavailable">Image indisponible : vérifiez votre connexion réseau.</string>
+    <string name="tr_jump_to_latest">Aller au plus récent</string>
+    <string name="tr_load_image">Charger l’image</string>
+    <string name="tr_loading_full_message">Chargement du message complet…</string>
+    <string name="tr_open_in_mail">Ouvrir dans Mail</string>
+    <string name="tr_plan_item">Étape %1$d sur %2$d : %3$s</string>
+    <string name="tr_read_aloud">Lire à voix haute</string>
+    <string name="tr_regenerate">Régénérer la réponse</string>
+    <string name="tr_regenerate_failed">Impossible de régénérer la réponse.</string>
+    <string name="tr_remote_image">Image distante</string>
+    <string name="tr_remote_image_from">Image distante de %1$s</string>
+    <string name="tr_response_failed">Échec de la réponse</string>
+    <string name="tr_restore">Restaurer</string>
+    <string name="tr_restore_here">Restaurer jusqu’ici</string>
+    <string name="tr_retried">Réessayé</string>
+    <string name="tr_revert_failed">Impossible d’annuler.</string>
+    <string name="tr_revert_title">Annuler les modifications de ce fichier ?</string>
+    <string name="tr_rewind_failed">Impossible de restaurer.</string>
+    <string name="tr_rewind_message">Les fichiers et la conversation reviennent à leur état avant ce message. Les modifications ultérieures sont perdues.</string>
+    <string name="tr_rewind_title">Restaurer jusqu’à ce message ?</string>
+    <string name="tr_round">Tour %1$d</string>
+    <plurals name="tr_run_edits">
+        <item quantity="many">%1$d de modifications</item>
+        <item quantity="one">%1$d modification</item>
+        <item quantity="other">%1$d modifications</item>
+    </plurals>
+    <plurals name="tr_run_searches">
+        <item quantity="many">%1$d de recherches</item>
+        <item quantity="one">%1$d recherche</item>
+        <item quantity="other">%1$d recherches</item>
+    </plurals>
+    <string name="tr_running">En cours d’exécution</string>
+    <string name="tr_share">Partager…</string>
+    <string name="tr_show_full_message">Afficher le message complet</string>
+    <string name="tr_show_full_output">Afficher toute la sortie</string>
+    <string name="tr_shows_steps">Affiche les étapes</string>
+    <plurals name="tr_steps_count">
+        <item quantity="many">%1$d étapes</item>
+        <item quantity="one">%1$d étape</item>
+        <item quantity="other">%1$d étapes</item>
+    </plurals>
+    <string name="tr_steps_title">Étapes</string>
+    <string name="tr_stopped">Arrêté</string>
+    <string name="tr_sub_agent">Sous-agent</string>
+    <string name="tr_targets_and_more">%1$s et %2$d de plus</string>
+    <string name="tr_thinking">Réflexion</string>
+    <string name="tr_thought_briefly">Brève réflexion</string>
+    <string name="tr_thought_for">Réflexion de %1$s</string>
+    <string name="tr_undo">Annuler les modifications</string>
+    <string name="tr_undo_file">Annuler les modifications de %1$s</string>
+    <string name="tr_waiting_input">En attente de votre réponse…</string>
+    <string name="tr_waiting_permission">En attente de votre approbation…</string>
+    <string name="tr_waiting_provider">En attente du fournisseur…</string>
+    <string name="tr_working">Travaille</string>
+</resources>

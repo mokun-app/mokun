@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_new_chat">新建聊天</string>
+    <string name="drawer_automations">自动化</string>
+    <string name="drawer_projects">项目</string>
+    <string name="drawer_archived_projects">已归档的项目</string>
+    <string name="drawer_code">代码</string>
+    <string name="drawer_library">资料库</string>
+    <string name="drawer_designs">设计</string>
+    <string name="drawer_archive">已归档的聊天</string>
+    <string name="drawer_chats">聊天</string>
+    <string name="drawer_settings">设置</string>
+    <string name="drawer_search_hint">搜索</string>
+    <string name="drawer_new_chat_in">在 %1$s 中新建聊天</string>
+    <string name="drawer_code_footer">它们在你的 %1$s 上运行。</string>
+    <string name="host_noun_computer">电脑</string>
+    <string name="chat_untitled">新建聊天</string>
+    <string name="row_pinned">已置顶</string>
+    <string name="activity_running">正在运行</string>
+    <string name="activity_waiting">等待你处理</string>
+    <string name="activity_failed">失败</string>
+    <string name="origin_code">代码聊天</string>
+    <string name="origin_project">项目聊天</string>
+    <string name="delete_chat_title">删除聊天？</string>
+    <string name="delete_chat_message">聊天将从你的电脑中删除,且无法撤销。</string>
+    <string name="rename_chat_title">重命名聊天</string>
+    <string name="rename_chat_hint">标题</string>
+    <string name="archive_empty">没有已归档的聊天</string>
+    <string name="search_no_results">无结果</string>
+    <string name="search_unavailable">搜索需要连接你的电脑,但目前无法连接。</string>
+    <string name="search_from_copy">结果来自这部手机上的副本;无法连接你的电脑。</string>
+    <string name="search_files">文件</string>
+    <string name="search_scope_all">所有聊天</string>
+    <string name="search_scope_archived">已归档</string>
+    <string name="search_archived_badge">已归档</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_archive">归档</string>
+    <string name="action_back">返回</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_clear">清除</string>
+    <string name="action_computers">电脑</string>
+    <string name="action_delete">删除</string>
+    <string name="action_open_settings">打开设置</string>
+    <string name="action_pair_again">重新配对</string>
+    <string name="action_pin">置顶</string>
+    <string name="action_unpin">取消置顶</string>
+    <string name="action_rename">重命名</string>
+    <string name="action_restore">恢复</string>
+    <string name="action_retry">重试</string>
+    <string name="action_undo">撤销</string>
+    <string name="archive_done">聊天已归档</string>
+    <string name="action_save">保存</string>
+</resources>

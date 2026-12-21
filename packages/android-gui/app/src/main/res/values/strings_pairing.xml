@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_title">Pair a computer</string>
+    <string name="pair_scan_hint">On your computer, open Mokun and show the pairing code, then point the camera at it.</string>
+    <string name="pair_type_hint">Paste the pairing link your computer shows.</string>
+    <string name="pair_link_placeholder">mokun-companion://pair?…</string>
+    <string name="pair_continue">Continue</string>
+    <string name="pair_scan_instead">Scan instead</string>
+    <string name="pair_type_instead">Type the link instead</string>
+    <string name="pair_link_unreadable">That is not a Mokun pairing link.</string>
+    <string name="pair_link_expired">This pairing link has expired. Create a new one on your computer.</string>
+    <string name="pair_confirm_title">Is this your computer?</string>
+    <string name="pair_confirm_body">Check that the address and fingerprint are the ones your computer shows.</string>
+    <string name="pair_confirm_action">Pair</string>
+    <string name="pair_working">Pairing…</string>
+    <string name="pair_keystore_refused">The pairing key could not be saved on this phone. Nothing was added.</string>
+    <string name="pair_failed_expired">This pairing code has expired.</string>
+    <string name="pair_failed_rejected">The computer refused this code. It may be used already.</string>
+    <string name="pair_failed_locked">Too many wrong codes were tried from this address.</string>
+    <string name="pair_failed_unreachable">The computer could not be reached.</string>
+    <string name="pair_failed_certificate">The computer answered with another certificate than the one in the code, so nothing was sent.</string>
+    <string name="pair_failed_local_network">Local network access is off for this app.</string>
+    <string name="pair_failed_unreadable">The computer answered in a way this app does not understand.</string>
+    <string name="pair_next_new_code">Create a new code on your computer and scan it.</string>
+    <string name="pair_next_wait">Wait a few minutes, then try again.</string>
+    <string name="pair_next_same_network">Check that the phone and the computer are on the same network.</string>
+    <string name="pair_next_allow_local">Allow local network access in the system settings, then try again.</string>
+    <string name="pair_next_update">Update Mokun on your computer and try again.</string>
+    <string name="localnet_title">Local network</string>
+    <string name="localnet_why">Mokun needs to reach your computer on your home or office network. The system asks once.</string>
+    <string name="localnet_denied">Local network access is off for Mokun. Switch it on in the system settings, then come back.</string>
+    <string name="localnet_allow">Allow</string>
+    <string name="localnet_check_again">Check again</string>
+    <string name="scan_camera_why">Mokun uses the camera only to read the pairing code.</string>
+    <string name="scan_camera_allow">Allow camera</string>
+    <string name="scan_camera_refused">The camera is off for Mokun. You can type the pairing link instead.</string>
+    <string name="scan_type_link">Type the link</string>
+</resources>

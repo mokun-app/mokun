@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="asks_host_mac">Mac</string>
+    <string name="asks_host_pc">PC</string>
+    <string name="asks_title_fallback">Tool-Anfrage</string>
+    <string name="asks_deny">Ablehnen</string>
+    <string name="asks_allow">Erlauben</string>
+    <string name="asks_close">Schließen</string>
+    <string name="asks_skip">Überspringen</string>
+    <string name="asks_run_for_real">Echt ausführen</string>
+    <string name="asks_dry_run_hint">Mokun prüft, was dieses Tool tun würde. Erlaube es, um es echt auszuführen, oder überspring es.</string>
+    <string name="asks_refused_note">Mokun führt das nicht aus.</string>
+    <string name="asks_not_remembered_note">Das lässt sich nicht merken – du wirst jedes Mal gefragt.</string>
+    <string name="asks_agent_purpose">Agent: %1$s</string>
+    <string name="asks_remember_menu">Diese Antwort merken</string>
+    <string name="asks_unknown_title">Anfrage nicht erkannt</string>
+    <string name="asks_unknown_note">Das Handy kann sie nicht lesen und deshalb hier nicht erlauben. Beantworte sie an deinem %1$s.</string>
+    <string name="asks_offline">Keine Verbindung zu deinem %1$s. Du kannst antworten, sobald sie wieder steht.</string>
+    <string name="asks_notice_answered_elsewhere">Auf deinem %1$s schon beantwortet.</string>
+    <string name="asks_notice_allowed_once">Die Regel ließ sich nicht speichern – einmal erlaubt.</string>
+    <string name="asks_notice_failed">Antwort fehlgeschlagen (%1$s).</string>
+    <string name="asks_notice_no_answer">Der %1$s hat nicht geantwortet.</string>
+    <string name="asks_notice_input_not_reached">Deine Antwort hat den %1$s nicht erreicht. Versuche es erneut.</string>
+    <string name="asks_plan_title">Plan-Freigabe</string>
+    <string name="asks_plan_note">Änderungen pausieren, bis du den Plan freigibst.</string>
+    <string name="asks_plan_approve">Plan freigeben</string>
+    <string name="asks_plan_approving">Wird freigegeben…</string>
+    <string name="asks_plan_request_changes">Änderungen anfordern</string>
+    <string name="asks_plan_sending">Wird gesendet…</string>
+    <string name="asks_plan_feedback_hint">Was soll sich am Plan ändern?</string>
+    <string name="asks_plan_failed">Der Plan konnte nicht freigegeben werden (%1$s).</string>
+    <string name="asks_input_title">Eingabe nötig</string>
+    <string name="asks_input_default_question">Mokun braucht deine Eingabe</string>
+    <string name="asks_input_cancel">Abbrechen</string>
+    <string name="asks_input_placeholder">Antwort eingeben…</string>
+    <string name="asks_input_send">Senden</string>
+    <string name="asks_input_send_answer">Antwort senden</string>
+    <string name="asks_input_previous">Vorherige Frage</string>
+    <string name="asks_input_next">Nächste Frage</string>
+    <string name="asks_input_progress">%1$d/%2$d</string>
+    <string name="asks_input_hint_tree">Baumauswahl ist in diesem Build nicht verfügbar – gib den gewählten Wert ein.</string>
+    <string name="asks_input_hint_file">Dateiauswahl ist in diesem Build nicht verfügbar – gib einen Pfad relativ zum Projekt ein.</string>
+    <string name="asks_input_hint_form">Formularansicht ist in diesem Build nicht verfügbar – gib Antworten als key=value-Zeilen ein.</string>
+</resources>

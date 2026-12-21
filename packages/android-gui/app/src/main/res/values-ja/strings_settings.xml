@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_computer">コンピュータ</string>
+    <string name="settings_general">一般</string>
+    <string name="settings_about">情報</string>
+    <string name="settings_appearance">外観</string>
+    <string name="settings_appearance_system">システム</string>
+    <string name="settings_appearance_light">ライト</string>
+    <string name="settings_appearance_dark">ダーク</string>
+    <string name="settings_text_size">チャットの文字サイズ</string>
+    <string name="settings_text_size_sample">素早い茶色の狐がのろまな犬を飛び越える。</string>
+    <string name="settings_haptics">触覚フィードバック</string>
+    <string name="settings_version">バージョン</string>
+    <string name="settings_licenses">オープンソースライセンス</string>
+    <string name="settings_link_connected">接続済み</string>
+    <string name="settings_link_connecting">接続中…</string>
+    <string name="settings_link_not_connected">未接続</string>
+    <string name="settings_text_size_value">%1$d pt</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_new_chat">新規チャット</string>
+    <string name="drawer_automations">オートメーション</string>
+    <string name="drawer_projects">プロジェクト</string>
+    <string name="drawer_archived_projects">アーカイブ済みプロジェクト</string>
+    <string name="drawer_code">コード</string>
+    <string name="drawer_library">ライブラリ</string>
+    <string name="drawer_designs">デザイン</string>
+    <string name="drawer_archive">アーカイブ済みチャット</string>
+    <string name="drawer_chats">チャット</string>
+    <string name="drawer_settings">設定</string>
+    <string name="drawer_search_hint">検索</string>
+    <string name="drawer_new_chat_in">%1$s に新規チャット</string>
+    <string name="drawer_code_footer">お使いの %1$s で実行されます。</string>
+    <string name="host_noun_computer">コンピュータ</string>
+    <string name="chat_untitled">新規チャット</string>
+    <string name="row_pinned">ピン留め済み</string>
+    <string name="activity_running">実行中</string>
+    <string name="activity_waiting">応答待ち</string>
+    <string name="activity_failed">失敗</string>
+    <string name="origin_code">コードチャット</string>
+    <string name="origin_project">プロジェクトのチャット</string>
+    <string name="delete_chat_title">チャットを削除しますか？</string>
+    <string name="delete_chat_message">チャットはコンピュータから削除されます。元に戻せません。</string>
+    <string name="rename_chat_title">チャット名を変更</string>
+    <string name="rename_chat_hint">タイトル</string>
+    <string name="archive_empty">アーカイブ済みのチャットはありません</string>
+    <string name="search_no_results">結果なし</string>
+    <string name="search_unavailable">検索にはコンピュータが必要ですが、現在接続できません。</string>
+    <string name="search_from_copy">このスマートフォンのコピーからの結果です。コンピュータには接続できません。</string>
+    <string name="search_files">ファイル</string>
+    <string name="search_scope_all">すべてのチャット</string>
+    <string name="search_scope_archived">アーカイブ済み</string>
+    <string name="search_archived_badge">アーカイブ済み</string>
+</resources>

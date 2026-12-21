@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_mac">Mac</string>
+    <string name="composer_host_pc">PC</string>
+    <string name="composer_add">Ajouter</string>
+    <string name="composer_stop">Arrêter la génération</string>
+    <string name="composer_save_edit">Enregistrer la modification</string>
+    <string name="composer_send_steer">Envoyer comme consigne</string>
+    <string name="composer_send">Envoyer le message</string>
+    <string name="composer_cancel">Annuler</string>
+    <string name="composer_editing">Modification du message</string>
+    <string name="composer_remove_named">Retirer %1$s</string>
+    <string name="composer_limited">Pièce jointe limitée</string>
+    <string name="composer_queue_one">Message en file d’attente</string>
+    <string name="composer_queue_clear">Tout effacer</string>
+    <string name="composer_queue_remove_all">Retirer tous les messages en file d’attente</string>
+    <string name="composer_queue_remove">Retirer le message en file d’attente</string>
+    <string name="composer_has_attachments">Contient des pièces jointes</string>
+    <string name="composer_steering">Envoi immédiat</string>
+    <string name="composer_steer">Envoyer maintenant</string>
+    <string name="composer_steer_into">Envoyer maintenant, pendant la réponse en cours</string>
+    <string name="composer_steer_hint">Mokun le lira à sa prochaine étape</string>
+    <string name="composer_steer_unavailable">Indisponible : s’exécute après la tâche en cours</string>
+    <string name="composer_queue_edit">Modifier le message</string>
+    <string name="composer_save">Enregistrer</string>
+    <string name="composer_message">Message</string>
+    <string name="composer_edit">Modifier</string>
+    <string name="composer_copy">Copier</string>
+    <string name="composer_queue_attachments_after">Les messages avec pièces jointes sont envoyés dès que la réponse en cours est terminée.</string>
+    <string name="composer_queue_command_after">Les commandes s’exécutent après la tâche en cours.</string>
+    <string name="composer_queue_goal_after">Les messages de suivi /goal s’exécutent après la tâche en cours.</string>
+    <string name="composer_queue_mcp_after">Les messages de suivi qui ajoutent des connecteurs s’exécutent après la tâche en cours.</string>
+    <string name="composer_queue_gone">Ce message a déjà quitté la file d’attente.</string>
+    <string name="composer_queue_no_answer">Le %1$s n’a pas répondu — le message reste en file d’attente.</string>
+    <string name="composer_queue_refused">Impossible d’envoyer maintenant ce message (%1$s). Il reste en file d’attente.</string>
+    <string name="composer_steer_placeholder">Réorienter…</string>
+    <string name="composer_photo">Photo</string>
+    <string name="composer_camera">Appareil photo</string>
+    <string name="composer_file">Fichier</string>
+    <string name="composer_thinking">Réflexion</string>
+    <string name="composer_approvals">Approbations</string>
+    <string name="composer_model">Modèle</string>
+    <string name="composer_connectors">Connecteurs</string>
+    <string name="composer_commands">Commandes</string>
+    <string name="composer_skills">Skills</string>
+    <string name="composer_skills_and_commands">Skills et commandes</string>
+    <string name="composer_search">Recherche</string>
+    <string name="composer_no_commands">Aucune commande</string>
+    <string name="composer_back">Retour</string>
+    <string name="composer_mode_ask">Demander avant de modifier</string>
+    <string name="composer_mode_accept">Accepter les modifications</string>
+    <string name="composer_mode_full">Entièrement automatique</string>
+    <string name="composer_mode_plan">Plan</string>
+    <string name="composer_thinking_auto">Automatique</string>
+    <string name="composer_thinking_fast">Rapide</string>
+    <string name="composer_thinking_deep">Approfondie</string>
+    <string name="composer_model_needs_key">Clé requise sur le %1$s</string>
+    <string name="composer_model_sign_in">Reconnectez-vous sur le %1$s</string>
+    <string name="composer_model_footer">Les fournisseurs et les clés se gèrent dans Mokun sur votre %1$s.</string>
+    <string name="composer_built_in">Intégré</string>
+    <string name="composer_built_in_note">Toujours disponible dans ce chat — rien à activer.</string>
+    <string name="composer_enabled_for">Activé pour %1$s</string>
+    <string name="composer_enabled">Activés</string>
+    <string name="composer_no_connectors">Aucun connecteur. Ajoutez-en dans l’app Mokun sur votre %1$s.</string>
+    <string name="composer_connectors_note">Ces connecteurs s’exécutent sur votre %1$s. Seuls les connecteurs activés dans les réglages du %2$s apparaissent ici, et seuls ceux que vous activez peuvent être appelés depuis les chats de ce projet.</string>
+    <string name="composer_bundled">intégré</string>
+    <string name="composer_loading">Chargement…</string>
+    <string name="composer_tools_on">%1$d actifs</string>
+    <string name="composer_full_auto_title">Activer le mode automatique complet ?</string>
+    <string name="composer_full_auto_confirm">Activer le mode automatique complet</string>
+    <string name="composer_full_auto_message">Mokun exécutera des commandes et modifiera des fichiers sans vous demander d’abord.</string>
+    <string name="composer_replace_title">Remplacer votre brouillon ?</string>
+    <string name="composer_replace_confirm">Remplacer le brouillon</string>
+    <string name="composer_replace_message">Modifier un message remplace le texte saisi.</string>
+    <string name="composer_refused">Le message n’a pas été envoyé (%1$s).</string>
+    <string name="composer_no_answer_send">Impossible de joindre le %1$s — message non envoyé.</string>
+    <string name="composer_needs_connection">Les pièces jointes et les modifications nécessitent une connexion à votre %1$s.</string>
+    <string name="composer_draft_not_created">Le %1$s n’a pas créé la conversation. Réessayez.</string>
+    <string name="composer_too_many">Jusqu’à %1$d pièces jointes par message — ignorées : %2$d.</string>
+    <string name="composer_photo_unreadable">Impossible de lire la photo %1$d de la photothèque.</string>
+    <string name="composer_photo_not_encoded">Impossible d’encoder la photo.</string>
+    <string name="composer_file_unreadable">Impossible de lire %1$s.</string>
+    <string name="composer_file_too_large">Ce fichier est trop volumineux pour être envoyé depuis le téléphone.</string>
+    <string name="composer_upload_no_answer">Impossible de joindre le %1$s pour envoyer la pièce jointe.</string>
+    <string name="composer_upload_unreadable">Le %1$s a renvoyé une réponse illisible à l’envoi.</string>
+    <string name="composer_upload_rejected">Le %1$s a refusé la pièce jointe.</string>
+    <string name="composer_mode_no_answer">Le %1$s n’a pas répondu — le mode d’approbation est inchangé.</string>
+    <string name="composer_mode_refused">Impossible de changer le mode d’approbation (%1$s).</string>
+    <string name="composer_and_more">%1$s (et %2$d autres)</string>
+    <plurals name="composer_queue_many">
+        <item quantity="one">Messages en file d’attente · %1$d</item>
+        <item quantity="many">Messages en file d’attente · %1$d</item>
+        <item quantity="other">Messages en file d’attente · %1$d</item>
+    </plurals>
+    <string-array name="composer_placeholders_chat">
+        <item>Posez votre question</item>
+        <item>Partez d’une idée, même encore floue</item>
+        <item>Posez la question qui vous trotte dans la tête</item>
+        <item>Expliquez-le simplement avec vos mots</item>
+        <item>Demandez la version la plus concrète</item>
+        <item>Apportez une idée en vrac, on la clarifie ensemble</item>
+        <item>Mettons tout cela au clair ensemble</item>
+        <item>Qu’allons-nous démêler ensemble ?</item>
+    </string-array>
+    <string-array name="composer_placeholders_code">
+        <item>Demandez une correction ciblée et précise</item>
+        <item>Montrez-moi ce qui vous semble étrange</item>
+        <item>Dites-moi ce qui devrait être plus fluide</item>
+        <item>Déposez un fichier, une piste ou un bug</item>
+        <item>Demandez une relecture attentive</item>
+        <item>Confiez-moi la partie la plus délicate</item>
+        <item>Qu’est-ce qui mérite d’être peaufiné ?</item>
+        <item>Montrez-moi ce qui accroche encore</item>
+        <item>Demandez une version plus épurée</item>
+        <item>Dites-moi ce qui ne sonne pas encore juste</item>
+    </string-array>
+</resources>

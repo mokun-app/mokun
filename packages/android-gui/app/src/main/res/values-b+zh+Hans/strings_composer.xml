@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_mac">Mac</string>
+    <string name="composer_host_pc">PC</string>
+    <string name="composer_add">添加</string>
+    <string name="composer_stop">停止生成</string>
+    <string name="composer_save_edit">保存编辑</string>
+    <string name="composer_send_steer">作为引导发送</string>
+    <string name="composer_send">发送消息</string>
+    <string name="composer_cancel">取消</string>
+    <string name="composer_editing">正在编辑消息</string>
+    <string name="composer_remove_named">移除 %1$s</string>
+    <string name="composer_limited">受限附件</string>
+    <string name="composer_queue_one">排队的消息</string>
+    <string name="composer_queue_clear">全部清除</string>
+    <string name="composer_queue_remove_all">移除所有排队的消息</string>
+    <string name="composer_queue_remove">移除排队的消息</string>
+    <string name="composer_has_attachments">含附件</string>
+    <string name="composer_steering">正在立即发送</string>
+    <string name="composer_steer">立即发送</string>
+    <string name="composer_steer_into">立即发送到正在进行的轮次</string>
+    <string name="composer_steer_hint">Mokun 会在下一步读取</string>
+    <string name="composer_steer_unavailable">不可用：将在当前任务完成后运行</string>
+    <string name="composer_queue_edit">编辑消息</string>
+    <string name="composer_save">保存</string>
+    <string name="composer_message">消息</string>
+    <string name="composer_edit">编辑</string>
+    <string name="composer_copy">拷贝</string>
+    <string name="composer_queue_attachments_after">带附件的消息会在本轮结束后发送。</string>
+    <string name="composer_queue_command_after">命令会在当前任务完成后运行。</string>
+    <string name="composer_queue_goal_after">/goal 后续消息会在当前任务完成后运行。</string>
+    <string name="composer_queue_mcp_after">添加连接器的后续消息会在当前任务完成后运行。</string>
+    <string name="composer_queue_gone">该消息已离开队列。</string>
+    <string name="composer_queue_no_answer">%1$s 未响应——消息仍在排队中。</string>
+    <string name="composer_queue_refused">无法立即发送此消息（%1$s）。它仍在排队中。</string>
+    <string name="composer_steer_placeholder">调整方向…</string>
+    <string name="composer_photo">照片</string>
+    <string name="composer_camera">相机</string>
+    <string name="composer_file">文件</string>
+    <string name="composer_thinking">思考</string>
+    <string name="composer_approvals">批准</string>
+    <string name="composer_model">模型</string>
+    <string name="composer_connectors">连接器</string>
+    <string name="composer_commands">命令</string>
+    <string name="composer_skills">技能</string>
+    <string name="composer_skills_and_commands">技能与命令</string>
+    <string name="composer_search">搜索</string>
+    <string name="composer_no_commands">没有命令</string>
+    <string name="composer_back">返回</string>
+    <string name="composer_mode_ask">编辑前询问</string>
+    <string name="composer_mode_accept">接受编辑</string>
+    <string name="composer_mode_full">全自动</string>
+    <string name="composer_mode_plan">计划</string>
+    <string name="composer_thinking_auto">自动</string>
+    <string name="composer_thinking_fast">快速</string>
+    <string name="composer_thinking_deep">深度</string>
+    <string name="composer_model_needs_key">需在 %1$s 上添加密钥</string>
+    <string name="composer_model_sign_in">请在 %1$s 上重新登录</string>
+    <string name="composer_model_footer">提供商和密钥在你 %1$s 上的 Mokun 中管理。</string>
+    <string name="composer_built_in">内置</string>
+    <string name="composer_built_in_note">在此聊天中始终可用——无需启用。</string>
+    <string name="composer_enabled_for">已为 %1$s 启用</string>
+    <string name="composer_enabled">已启用</string>
+    <string name="composer_no_connectors">没有连接器。请在 %1$s 上的 Mokun App 中添加。</string>
+    <string name="composer_connectors_note">这些连接器在你的 %1$s 上运行。这里只显示在 %2$s 的设置中启用的连接器，且只有你打开的连接器才能在此项目的聊天中调用。</string>
+    <string name="composer_bundled">内置</string>
+    <string name="composer_loading">正在载入…</string>
+    <string name="composer_tools_on">已开启 %1$d 项</string>
+    <string name="composer_full_auto_title">开启全自动？</string>
+    <string name="composer_full_auto_confirm">开启全自动</string>
+    <string name="composer_full_auto_message">Mokun 将不经询问直接运行命令并编辑文件。</string>
+    <string name="composer_replace_title">要替换你的草稿吗？</string>
+    <string name="composer_replace_confirm">替换草稿</string>
+    <string name="composer_replace_message">编辑消息会替换你已输入的文字。</string>
+    <string name="composer_refused">消息未发送（%1$s）。</string>
+    <string name="composer_no_answer_send">无法连接 %1$s——消息未发送。</string>
+    <string name="composer_needs_connection">附件和编辑需要连接到你的 %1$s。</string>
+    <string name="composer_draft_not_created">%1$s 未能创建对话，请重试。</string>
+    <string name="composer_too_many">每条消息最多 %1$d 个附件，已跳过 %2$d 个。</string>
+    <string name="composer_photo_unreadable">无法从图库读取第 %1$d 张照片。</string>
+    <string name="composer_photo_not_encoded">无法编码照片。</string>
+    <string name="composer_file_unreadable">无法读取 %1$s。</string>
+    <string name="composer_file_too_large">该文件太大，无法从手机发送。</string>
+    <string name="composer_upload_no_answer">无法连接 %1$s 来上传附件。</string>
+    <string name="composer_upload_unreadable">%1$s 对上传返回了无法读取的回复。</string>
+    <string name="composer_upload_rejected">%1$s 拒绝了该附件。</string>
+    <string name="composer_mode_no_answer">%1$s 未响应——批准模式未更改。</string>
+    <string name="composer_mode_refused">无法更改批准模式（%1$s）。</string>
+    <string name="composer_and_more">%1$s（另有 %2$d 条）</string>
+    <plurals name="composer_queue_many">
+        <item quantity="other">排队的消息 · %1$d</item>
+    </plurals>
+    <string-array name="composer_placeholders_chat">
+        <item>随便问点什么</item>
+        <item>哪怕只有一个模糊念头，也可以从这儿聊起</item>
+        <item>把脑海里盘旋的问题直接说出来</item>
+        <item>用大白话直接说就好</item>
+        <item>让我整理成直接能用的版本</item>
+        <item>把零散想法丢给我一起理清</item>
+        <item>一起把思路理顺</item>
+        <item>今天先理清哪件事？</item>
+    </string-array>
+    <string-array name="composer_placeholders_code">
+        <item>来个精准利落的小修复</item>
+        <item>指给我看哪里不对劲</item>
+        <item>说说哪里还能更顺手</item>
+        <item>丢个文件、猜想或 Bug 过来</item>
+        <item>让我仔细把把关</item>
+        <item>把最乱的那块交给我</item>
+        <item>哪儿还想再打磨一下？</item>
+        <item>告诉我哪里看着别扭</item>
+        <item>换一个更克制清爽的版本</item>
+        <item>说说哪里还差点意思</item>
+    </string-array>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="header_open_drawer">Menu</string>
+    <string name="header_more">More</string>
+    <string name="header_info">Chat info</string>
+    <string name="header_browser">Browser</string>
+    <string name="header_new_incognito">New incognito chat</string>
+    <string name="header_leave_incognito">Leave incognito</string>
+    <string name="draft_chats">Chats</string>
+    <string name="draft_incognito">Incognito</string>
+    <string name="incognito_leave_title">Leave incognito?</string>
+    <string name="incognito_leave_message">This chat is deleted when you leave it.</string>
+    <string name="incognito_leave_confirm">Leave and delete</string>
+    <string name="banner_connecting">Connecting…</string>
+    <string name="banner_offline">Offline</string>
+    <string name="banner_offline_synced">Offline · last synced %1$s</string>
+    <string name="stop_needs_pairing">This phone is no longer paired with the computer. Pair it again with a new code.</string>
+    <string name="stop_token_lost">The pairing key of this phone could not be read. Pair the computer again.</string>
+    <string name="stop_pin_mismatch">The computer answered with another certificate than the one this phone paired with. Someone may be intercepting the connection. Pair again only if you changed the computer.</string>
+    <string name="stop_local_network">Local network access is off for this app, so the computer cannot be reached. Switch it on in the system settings.</string>
+    <string name="stop_surface_forbidden">This computer does not allow this part of the app from the phone. Change it in the computer’s settings.</string>
+    <string name="stop_surface_refused">The computer refused this part of the app. Try again in a moment.</string>
+</resources>

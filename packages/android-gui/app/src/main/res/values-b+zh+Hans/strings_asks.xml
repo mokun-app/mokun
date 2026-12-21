@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="asks_host_mac">Mac</string>
+    <string name="asks_host_pc">PC</string>
+    <string name="asks_title_fallback">工具请求</string>
+    <string name="asks_deny">拒绝</string>
+    <string name="asks_allow">允许</string>
+    <string name="asks_close">关闭</string>
+    <string name="asks_skip">跳过</string>
+    <string name="asks_run_for_real">真实运行</string>
+    <string name="asks_dry_run_hint">Mokun 正在检查此工具会做什么。允许则真实运行，也可以跳过。</string>
+    <string name="asks_refused_note">Mokun 不会运行此操作。</string>
+    <string name="asks_not_remembered_note">此选择无法记住——每次都会询问你。</string>
+    <string name="asks_agent_purpose">智能体：%1$s</string>
+    <string name="asks_remember_menu">记住此回答</string>
+    <string name="asks_unknown_title">无法识别的请求</string>
+    <string name="asks_unknown_note">此手机无法读取该请求，因此不能在这里允许。请在你的 %1$s 上处理。</string>
+    <string name="asks_offline">未连接到你的 %1$s。恢复连接后即可处理。</string>
+    <string name="asks_notice_answered_elsewhere">已在你的 %1$s 上处理。</string>
+    <string name="asks_notice_allowed_once">无法保存该规则，已仅本次允许。</string>
+    <string name="asks_notice_failed">无法回答（%1$s）。</string>
+    <string name="asks_notice_no_answer">%1$s 没有响应。</string>
+    <string name="asks_notice_input_not_reached">你的回答没有送达%1$s。请重试。</string>
+    <string name="asks_plan_title">计划批准</string>
+    <string name="asks_plan_note">在你批准计划之前，更改将暂停。</string>
+    <string name="asks_plan_approve">批准计划</string>
+    <string name="asks_plan_approving">正在批准…</string>
+    <string name="asks_plan_request_changes">要求修改</string>
+    <string name="asks_plan_sending">正在发送…</string>
+    <string name="asks_plan_feedback_hint">计划中应做哪些调整？</string>
+    <string name="asks_plan_failed">无法批准计划（%1$s）。</string>
+    <string name="asks_input_title">需要输入</string>
+    <string name="asks_input_default_question">Mokun 需要你的输入</string>
+    <string name="asks_input_cancel">取消</string>
+    <string name="asks_input_placeholder">输入你的回答…</string>
+    <string name="asks_input_send">发送</string>
+    <string name="asks_input_send_answer">发送回答</string>
+    <string name="asks_input_previous">上一个问题</string>
+    <string name="asks_input_next">下一个问题</string>
+    <string name="asks_input_progress">%1$d/%2$d</string>
+    <string name="asks_input_hint_tree">此版本不支持树形选择器——请输入所选的值。</string>
+    <string name="asks_input_hint_file">此版本不支持文件选择器——请输入相对于项目的路径。</string>
+    <string name="asks_input_hint_form">此版本不支持表单布局——请按 key=value 逐行输入答案。</string>
+</resources>

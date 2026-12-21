@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_starting">お使いの %1$s で起動中…</string>
+    <string name="code_waking">%1$s を起動しています。数秒かかることがあります。</string>
+    <string name="code_disabled_title">コードチャットはオフです</string>
+    <string name="code_disabled_message">お使いの %1$s の Mokun 設定で、この電話のコードチャットをオンにしてください。</string>
+    <string name="code_could_not_start_title">お使いの %1$s で起動できませんでした</string>
+    <string name="code_could_not_start_message">お使いの %2$s の Mokun で %1$s を開き、もう一度お試しください。</string>
+    <string name="code_unreachable_title">%1$s に接続できません</string>
+    <string name="code_unreachable_message">お使いの %1$s がスリープしておらず接続されていることを確認して、もう一度お試しください。</string>
+</resources>

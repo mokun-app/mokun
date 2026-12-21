@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosts_title">电脑</string>
+    <string name="hosts_add">添加电脑</string>
+    <string name="hosts_needs_pairing">需要重新配对才能连接</string>
+    <string name="hosts_remove">移除</string>
+    <string name="hosts_remove_title">移除 %1$s?</string>
+    <string name="hosts_remove_message">如果能连接到电脑,此手机会先在电脑上退出登录,然后移除它。</string>
+    <string name="hosts_rename_title">重命名电脑</string>
+    <string name="hosts_rename_hint">名称</string>
+    <string name="welcome_title">把 Mokun 装进口袋</string>
+    <string name="welcome_body">将此手机与你的 Mac 或 PC 配对,继续在原处进行的聊天。</string>
+    <string name="welcome_scan">扫描配对码</string>
+    <string name="welcome_type_link">改为输入链接</string>
+</resources>

@@ -37,6 +37,90 @@ android {
     }
 }
 
+apply(from = "notices.gradle.kts")
+
+// The two method tables and the protocol number are rules of `contracts/`; the app reads the files at run
+// time instead of keeping a copy.
+abstract class StageContracts : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val source: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val assetsDir: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun stage() {
+        files.sync {
+            from(source) {
+                include("ipc-session-scoped-methods.json", "ipc-control-lane-methods.json", "companion-protocol-version.json")
+            }
+            into(assetsDir.dir("contracts"))
+        }
+    }
+}
+
+val stageContracts = tasks.register<StageContracts>("stageContracts") {
+    source.set(rootProject.projectDir.resolve("../../contracts").canonicalFile)
+    assetsDir.set(layout.buildDirectory.dir("generated/mokun-contracts/assets"))
+}
+
+// KaTeX and Mermaid for the transcript's formulas and diagrams, from the npm packages the iPhone bundle takes
+// (`scripts/bundle-web-preview-assets.sh`). Without them nothing is staged and the source text is shown.
+abstract class StageTranscriptAssets : DefaultTask() {
+    @get:Optional
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val katex: DirectoryProperty
+
+    @get:Optional
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val mermaid: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val assetsDir: DirectoryProperty
+
+    @TaskAction
+    fun stage() {
+        val out = assetsDir.get().asFile.resolve("web").also { it.deleteRecursively(); it.mkdirs() }
+        val licenses = assetsDir.get().asFile.resolve("licenses").also { it.mkdirs() }
+        katex.orNull?.asFile?.let { dir ->
+            dir.resolve("dist/katex.min.js").copyTo(out.resolve("katex.min.js"))
+            // The sheet keeps only the woff2 faces and asks for them next to itself, as the iPhone's does.
+            val css = dir.resolve("dist/katex.min.css").readText()
+                .replace(Regex(",url\\(fonts/[^)]*\\) format\\(\"(woff|truetype)\"\\)"), "")
+                .replace("url(fonts/", "url(")
+            out.resolve("katex.min.css").writeText(css)
+            dir.resolve("dist/fonts").listFiles { f -> f.extension == "woff2" }?.forEach { it.copyTo(out.resolve(it.name)) }
+            dir.resolve("LICENSE").takeIf { it.exists() }?.copyTo(licenses.resolve("katex-LICENSE.txt"), overwrite = true)
+        }
+        mermaid.orNull?.asFile?.let { dir ->
+            dir.resolve("dist/mermaid.min.js").copyTo(out.resolve("mermaid.min.js"))
+            dir.resolve("LICENSE").takeIf { it.exists() }?.copyTo(licenses.resolve("mermaid-LICENSE.txt"), overwrite = true)
+        }
+    }
+}
+
+val repoRoot = rootProject.projectDir.resolve("../..").canonicalFile
+
+val stageTranscriptAssets = tasks.register<StageTranscriptAssets>("stageTranscriptAssets") {
+    repoRoot.resolve("node_modules/katex").takeIf { it.resolve("dist/katex.min.js").exists() }?.let { katex.set(it) }
+    repoRoot.resolve("node_modules/mermaid").takeIf { it.resolve("dist/mermaid.min.js").exists() }?.let { mermaid.set(it) }
+    assetsDir.set(layout.buildDirectory.dir("generated/mokun-transcript/assets"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(stageContracts, StageContracts::assetsDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(stageTranscriptAssets, StageTranscriptAssets::assetsDir)
+        variant.sources.assets?.addStaticSourceDirectory(layout.buildDirectory.dir("generated/mokun-notices/assets").get().asFile.path)
+    }
+}
+
 kotlin {
     jvmToolchain(25)
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
@@ -46,9 +130,11 @@ dependencies {
     implementation(project(":design"))
     implementation(project(":client"))
     implementation(project(":speech"))
+    implementation(project(":kit"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
@@ -71,6 +157,7 @@ dependencies {
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)
     testImplementation(libs.junit.vintage)
+    testImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

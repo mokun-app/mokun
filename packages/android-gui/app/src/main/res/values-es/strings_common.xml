@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_archive">Archivar</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_clear">Borrar</string>
+    <string name="action_computers">Equipos</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_open_settings">Abrir ajustes</string>
+    <string name="action_pair_again">Volver a vincular</string>
+    <string name="action_pin">Fijar</string>
+    <string name="action_unpin">Dejar de fijar</string>
+    <string name="action_rename">Renombrar</string>
+    <string name="action_restore">Restaurar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="archive_done">Chat archivado</string>
+    <string name="action_save">Guardar</string>
+</resources>

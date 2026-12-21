@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="asks_host_mac">Mac</string>
+    <string name="asks_host_pc">PC</string>
+    <string name="asks_title_fallback">ツールの要求</string>
+    <string name="asks_deny">拒否</string>
+    <string name="asks_allow">許可</string>
+    <string name="asks_close">閉じる</string>
+    <string name="asks_skip">スキップ</string>
+    <string name="asks_run_for_real">実際に実行</string>
+    <string name="asks_dry_run_hint">Mokun はこのツールの動作を確認しています。許可すると実際に実行されます。スキップもできます。</string>
+    <string name="asks_refused_note">Mokun はこれを実行しません。</string>
+    <string name="asks_not_remembered_note">この選択は覚えられません。毎回確認されます。</string>
+    <string name="asks_agent_purpose">エージェント：%1$s</string>
+    <string name="asks_remember_menu">この回答を覚えておく</string>
+    <string name="asks_unknown_title">認識できない要求</string>
+    <string name="asks_unknown_note">このスマートフォンでは内容を読み取れないため、ここでは許可できません。お使いの %1$s で回答してください。</string>
+    <string name="asks_offline">お使いの %1$s に接続できません。接続が戻ったら回答できます。</string>
+    <string name="asks_notice_answered_elsewhere">お使いの %1$s で回答済みです。</string>
+    <string name="asks_notice_allowed_once">ルールを保存できませんでした。今回のみ許可しました。</string>
+    <string name="asks_notice_failed">回答できませんでした（%1$s）。</string>
+    <string name="asks_notice_no_answer">%1$s が応答しませんでした。</string>
+    <string name="asks_notice_input_not_reached">回答が %1$s に届きませんでした。もう一度お試しください。</string>
+    <string name="asks_plan_title">プランの承認</string>
+    <string name="asks_plan_note">プランを承認するまで変更は保留されます。</string>
+    <string name="asks_plan_approve">プランを承認</string>
+    <string name="asks_plan_approving">承認中…</string>
+    <string name="asks_plan_request_changes">変更を依頼</string>
+    <string name="asks_plan_sending">送信中…</string>
+    <string name="asks_plan_feedback_hint">プランのどこを変更しますか？</string>
+    <string name="asks_plan_failed">プランを承認できませんでした（%1$s）。</string>
+    <string name="asks_input_title">入力が必要です</string>
+    <string name="asks_input_default_question">Mokun が入力を待っています</string>
+    <string name="asks_input_cancel">キャンセル</string>
+    <string name="asks_input_placeholder">回答を入力…</string>
+    <string name="asks_input_send">送信</string>
+    <string name="asks_input_send_answer">回答を送信</string>
+    <string name="asks_input_previous">前の質問</string>
+    <string name="asks_input_next">次の質問</string>
+    <string name="asks_input_progress">%1$d/%2$d</string>
+    <string name="asks_input_hint_tree">このビルドではツリーピッカーを利用できません。選択した値を入力してください。</string>
+    <string name="asks_input_hint_file">このビルドではファイルピッカーを利用できません。プロジェクトからの相対パスを入力してください。</string>
+    <string name="asks_input_hint_form">このビルドではフォーム表示を利用できません。回答を key=value 形式で 1 行ずつ入力してください。</string>
+</resources>

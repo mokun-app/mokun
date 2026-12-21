@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="info_overview">概要</string>
+    <string name="info_files">ファイル</string>
+    <string name="info_agents">サブエージェント</string>
+    <string name="info_background">バックグラウンド</string>
+    <string name="info_tools">ツール</string>
+    <string name="info_no_tasks">タスクなし</string>
+    <string name="info_no_tasks_message">このチャットの Mokun の計画がここに表示されます。</string>
+    <string name="info_folder_progress">フォルダ %1$s/%2$s</string>
+    <string name="info_folder_eta">約 %1$d 分</string>
+    <string name="info_folder_paused">フォルダ一時停止 · %1$s/%2$s</string>
+    <string name="info_folder_error">フォルダ：一部のファイルを読み取れません</string>
+    <string name="info_context_window">コンテキストウインドウ</string>
+    <string name="info_context_summary">%1$s トークン · %2$d%%</string>
+    <string name="info_context_assumed">サーバがコンテキストウインドウを報告しなかったため、このサイズを想定しています。正しくない場合は「設定 › 詳細設定 › コンテキスト」で設定してください。</string>
+    <string name="info_plan">プラン</string>
+    <string name="info_expanded">展開</string>
+    <string name="info_collapsed">折りたたみ</string>
+    <string name="info_running">実行中</string>
+    <string name="info_done">完了</string>
+    <string name="info_done_in">完了 · %1$s</string>
+    <string name="info_stopped">停止しました</string>
+    <string name="info_failed">失敗</string>
+    <string name="info_sources">ソース</string>
+    <string name="info_files_empty">ファイルはまだありません</string>
+    <string name="info_files_empty_message">このチャットでアシスタントが作成したファイルがここに表示されます。</string>
+    <string name="info_file_in_project">プロジェクト内</string>
+    <string name="info_file_in_library">ライブラリ内</string>
+    <string name="info_file_in_context">コンテキスト内</string>
+    <string name="info_file_from_design">デザイン「%1$s」から</string>
+    <string name="info_file_from_automation">オートメーション「%1$s」から</string>
+    <string name="info_file_by_you">自分で追加</string>
+    <string name="info_file_skill_output">スキルの出力</string>
+    <string name="info_file_upload">アップロード済み</string>
+    <string name="info_agents_empty">このチャットにはまだサブエージェントがありません</string>
+    <string name="info_task">タスク</string>
+    <string name="info_report">レポート</string>
+    <string name="info_steps">ステップ</string>
+    <plurals name="info_tokens">
+        <item quantity="other">%1$d トークン</item>
+    </plurals>
+    <string name="info_tools_builtin_note">このチャットでは常に利用できます。有効化は不要です。</string>
+    <string name="info_connectors">コネクタ</string>
+    <string name="info_connectors_enabled_for">%1$s で有効</string>
+    <string name="info_connectors_empty">コネクタがありません。%1$s の Mokun アプリで追加してください。</string>
+    <string name="info_turns">ターン %1$d</string>
+    <string name="info_running_count">%1$d 件実行中</string>
+    <string name="info_todo_done">完了</string>
+    <string name="info_todo_open">未完了</string>
+    <string name="info_todo_dropped">取りやめ</string>
+    <string name="info_files_failed">ファイルを読み込めませんでした</string>
+    <string name="info_connectors_failed">コネクタを読み込めませんでした。</string>
+    <plurals name="info_steps_omitted">
+        <item quantity="other">以前の %1$d ステップは表示されていません</item>
+    </plurals>
+</resources>

@@ -1,0 +1,103 @@
+package app.mokun.companion.chats
+
+import app.mokun.client.wire.SessionSummary
+import app.mokun.companion.graph.HostCaller
+import app.mokun.companion.graph.HostReply
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** Plays a computer: answers by method name and remembers every call. */
+private class ScriptedHost(private val answers: MutableMap<String, HostReply>) : HostCaller {
+    val calls = mutableListOf<Pair<String, JsonObject>>()
+
+    override suspend fun call(method: String, params: JsonObject): HostReply {
+        calls += method to params
+        return answers[method] ?: HostReply.Failed
+    }
+}
+
+private fun sessionsReply(vararg ids: String) = HostReply.Ok(
+    Json.parseToJsonElement("""{"sessions":[${ids.joinToString(",") { """{"id":"$it","title":"Chat $it","updatedAt":1000}""" }}]}""") as JsonObject,
+)
+
+class ChatListRepositoryTest {
+    @Test
+    fun `a refresh lists the computer's chats and keeps them as the phone's copy`() = runTest {
+        val kept = mutableListOf<SessionSummary>()
+        val copy = object : KeptCopy by KeptCopy.None {
+            override suspend fun saveSessions(sessions: List<SessionSummary>) {
+                kept += sessions
+            }
+        }
+        val host = ScriptedHost(mutableMapOf("listSessions" to sessionsReply("a", "b")))
+        val repo = ChatListRepository(host, copy)
+        repo.refresh()
+        assertEquals(listOf("a", "b"), repo.sessions.value.map { it.id })
+        assertEquals(listOf("a", "b"), kept.map { it.id })
+        assertEquals(false, repo.lastRefreshFailed.value)
+    }
+
+    @Test
+    fun `an unanswered refresh keeps what was shown and says so`() = runTest {
+        val answers = mutableMapOf<String, HostReply>("listSessions" to sessionsReply("a"))
+        val repo = ChatListRepository(ScriptedHost(answers))
+        repo.refresh()
+        answers.remove("listSessions")
+        repo.refresh()
+        assertEquals(listOf("a"), repo.sessions.value.map { it.id })
+        assertTrue(repo.lastRefreshFailed.value)
+    }
+
+    @Test
+    fun `an action goes to the computer with the chat's id and is followed by a refresh`() = runTest {
+        val host = ScriptedHost(mutableMapOf("listSessions" to sessionsReply("a"), "setSessionArchived" to HostReply.Ok(null)))
+        val repo = ChatListRepository(host)
+        assertTrue(repo.setArchived("a", true))
+        val (method, params) = host.calls.first()
+        assertEquals("setSessionArchived", method)
+        assertEquals("a", params["id"]?.jsonPrimitive?.content)
+        assertEquals("true", params["archived"]?.jsonPrimitive?.content)
+        assertTrue(host.calls.drop(1).any { it.first == "listSessions" })
+    }
+
+    @Test
+    fun `a refused action is reported and the list is read again anyway`() = runTest {
+        val host = ScriptedHost(mutableMapOf("listSessions" to sessionsReply("a")))
+        assertEquals(false, ChatListRepository(host).delete("a"))
+        assertTrue(host.calls.drop(1).any { it.first == "listSessions" })
+    }
+
+    @Test
+    fun `search falls back to the kept copy only when one exists`() = runTest {
+        val none = ChatListRepository(ScriptedHost(mutableMapOf()))
+        assertIs<SearchOutcome.Unavailable>(none.search("plan", SearchScope.All))
+        val held = object : KeptCopy by KeptCopy.None {
+            override suspend fun holds() = true
+
+            override suspend fun search(query: String) = listOf(SessionSummary(id = "k", title = "Plan"), SessionSummary(id = "z", title = "Plan", archivedAt = 1.0))
+        }
+        val fromCopy = ChatListRepository(ScriptedHost(mutableMapOf()), held)
+        assertEquals(listOf("k", "z"), (fromCopy.search("plan", SearchScope.All) as SearchOutcome.FromCopy).chats.map { it.id })
+        assertEquals(listOf("z"), (fromCopy.search("plan", SearchScope.Archived) as SearchOutcome.FromCopy).chats.map { it.id })
+    }
+
+    @Test
+    fun `the code catalog reads an answer and treats anything else as no code`() {
+        val reply = buildJsonObject {
+            put("enabled", true)
+            put("projects", Json.parseToJsonElement("""[{"projectId":"r1","name":"repo","live":true},{"name":"no id"}]"""))
+        }
+        val parsed = CodeProjectsReply.of(reply)
+        assertEquals(listOf(CodeProject("r1", "repo", true)), parsed.projects)
+        assertTrue(parsed.showsInDrawer)
+        assertEquals(false, CodeProjectsReply.of(null).showsInDrawer)
+    }
+}

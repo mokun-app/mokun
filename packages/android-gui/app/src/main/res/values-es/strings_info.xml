@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="info_overview">Resumen</string>
+    <string name="info_files">Archivos</string>
+    <string name="info_agents">Subagentes</string>
+    <string name="info_background">Segundo plano</string>
+    <string name="info_tools">Herramientas</string>
+    <string name="info_no_tasks">No hay tareas</string>
+    <string name="info_no_tasks_message">Aquí aparece el plan de Mokun para este chat.</string>
+    <string name="info_folder_progress">Carpeta: %1$s de %2$s</string>
+    <string name="info_folder_eta">~%1$d min</string>
+    <string name="info_folder_paused">Carpeta en pausa · %1$s de %2$s</string>
+    <string name="info_folder_error">Carpeta: algunos archivos no se pueden leer</string>
+    <string name="info_context_window">Ventana de contexto</string>
+    <string name="info_context_summary">%1$s tokens · %2$d %%</string>
+    <string name="info_context_assumed">El servidor no indicó su ventana de contexto, así que se supone este tamaño. Ajústalo en Ajustes › Avanzado › Contexto si no es correcto.</string>
+    <string name="info_plan">Plan</string>
+    <string name="info_expanded">Desplegado</string>
+    <string name="info_collapsed">Contraído</string>
+    <string name="info_running">En ejecución</string>
+    <string name="info_done">Listo</string>
+    <string name="info_done_in">Listo · %1$s</string>
+    <string name="info_stopped">Detenido</string>
+    <string name="info_failed">Error</string>
+    <string name="info_sources">Fuentes</string>
+    <string name="info_files_empty">Aún no hay archivos</string>
+    <string name="info_files_empty_message">Aquí aparecen los archivos que el asistente crea en este chat.</string>
+    <string name="info_file_in_project">En el proyecto</string>
+    <string name="info_file_in_library">En la biblioteca</string>
+    <string name="info_file_in_context">En el contexto</string>
+    <string name="info_file_from_design">Del diseño «%1$s»</string>
+    <string name="info_file_from_automation">De la automatización «%1$s»</string>
+    <string name="info_file_by_you">Añadido por ti</string>
+    <string name="info_file_skill_output">Salida de skills</string>
+    <string name="info_file_upload">Subido</string>
+    <string name="info_agents_empty">Aún no hay subagentes en este chat</string>
+    <string name="info_task">Encargo</string>
+    <string name="info_report">Informe</string>
+    <string name="info_steps">Pasos</string>
+    <plurals name="info_tokens">
+        <item quantity="one">%1$d token</item>
+        <item quantity="many">%1$d de tokens</item>
+        <item quantity="other">%1$d tokens</item>
+    </plurals>
+    <string name="info_tools_builtin_note">Siempre disponible en este chat: no hay nada que activar.</string>
+    <string name="info_connectors">Conectores</string>
+    <string name="info_connectors_enabled_for">Activado para %1$s</string>
+    <string name="info_connectors_empty">No hay conectores. Añádelos en la app Mokun de tu %1$s.</string>
+    <string name="info_turns">Turnos %1$d</string>
+    <string name="info_running_count">%1$d en ejecución</string>
+    <string name="info_todo_done">Hecho</string>
+    <string name="info_todo_open">Pendiente</string>
+    <string name="info_todo_dropped">Descartado</string>
+    <string name="info_files_failed">No se pudieron cargar los archivos</string>
+    <string name="info_connectors_failed">No se pudieron cargar los conectores.</string>
+    <plurals name="info_steps_omitted">
+        <item quantity="one">%1$d paso anterior no se muestra</item>
+        <item quantity="many">%1$d de pasos anteriores no se muestran</item>
+        <item quantity="other">%1$d pasos anteriores no se muestran</item>
+    </plurals>
+</resources>

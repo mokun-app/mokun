@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_title">コンピュータをペアリング</string>
+    <string name="pair_scan_hint">コンピュータで Mokun を開いてペアリングコードを表示し、カメラを向けてください。</string>
+    <string name="pair_type_hint">コンピュータに表示されるペアリングリンクを貼り付けてください。</string>
+    <string name="pair_link_placeholder">mokun-companion://pair?…</string>
+    <string name="pair_continue">続ける</string>
+    <string name="pair_scan_instead">代わりにスキャン</string>
+    <string name="pair_type_instead">リンクを入力</string>
+    <string name="pair_link_unreadable">Mokun のペアリングリンクではありません。</string>
+    <string name="pair_link_expired">このペアリングリンクは期限切れです。コンピュータで新しく作成してください。</string>
+    <string name="pair_confirm_title">このコンピュータで間違いありませんか？</string>
+    <string name="pair_confirm_body">アドレスとフィンガープリントがコンピュータの表示と同じか確認してください。</string>
+    <string name="pair_confirm_action">ペアリング</string>
+    <string name="pair_working">ペアリング中…</string>
+    <string name="pair_keystore_refused">ペアリングキーをこのスマートフォンに保存できませんでした。何も追加されていません。</string>
+    <string name="pair_failed_expired">このペアリングコードは期限切れです。</string>
+    <string name="pair_failed_rejected">コンピュータがこのコードを拒否しました。すでに使用済みの可能性があります。</string>
+    <string name="pair_failed_locked">このアドレスから誤ったコードが何度も試されました。</string>
+    <string name="pair_failed_unreachable">コンピュータに接続できませんでした。</string>
+    <string name="pair_failed_certificate">コードと異なる証明書が返されたため、何も送信していません。</string>
+    <string name="pair_failed_local_network">このアプリのローカルネットワークへのアクセスがオフです。</string>
+    <string name="pair_failed_unreadable">コンピュータの応答をこのアプリが解釈できませんでした。</string>
+    <string name="pair_next_new_code">コンピュータで新しいコードを作成してスキャンしてください。</string>
+    <string name="pair_next_wait">数分待ってから、もう一度お試しください。</string>
+    <string name="pair_next_same_network">スマートフォンとコンピュータが同じネットワークにあるか確認してください。</string>
+    <string name="pair_next_allow_local">システム設定でローカルネットワークへのアクセスを許可してから、もう一度お試しください。</string>
+    <string name="pair_next_update">コンピュータの Mokun を更新してから、もう一度お試しください。</string>
+    <string name="localnet_title">ローカルネットワーク</string>
+    <string name="localnet_why">Mokun は自宅やオフィスのネットワーク上のコンピュータに接続する必要があります。システムが一度だけ確認します。</string>
+    <string name="localnet_denied">Mokun のローカルネットワークへのアクセスがオフです。システム設定でオンにしてから戻ってください。</string>
+    <string name="localnet_allow">許可</string>
+    <string name="localnet_check_again">再確認</string>
+    <string name="scan_camera_why">Mokun はペアリングコードの読み取りにのみカメラを使用します。</string>
+    <string name="scan_camera_allow">カメラを許可</string>
+    <string name="scan_camera_refused">Mokun のカメラがオフです。代わりにペアリングリンクを入力できます。</string>
+    <string name="scan_type_link">リンクを入力</string>
+</resources>

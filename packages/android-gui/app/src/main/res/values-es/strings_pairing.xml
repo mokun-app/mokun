@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_title">Vincular un equipo</string>
+    <string name="pair_scan_hint">En tu equipo, abre Mokun, muestra el código de vinculación y apunta la cámara hacia él.</string>
+    <string name="pair_type_hint">Pega el enlace de vinculación que muestra tu equipo.</string>
+    <string name="pair_link_placeholder">mokun-companion://pair?…</string>
+    <string name="pair_continue">Continuar</string>
+    <string name="pair_scan_instead">Escanear</string>
+    <string name="pair_type_instead">Escribir el enlace</string>
+    <string name="pair_link_unreadable">Ese no es un enlace de vinculación de Mokun.</string>
+    <string name="pair_link_expired">Este enlace de vinculación ha caducado. Crea uno nuevo en tu equipo.</string>
+    <string name="pair_confirm_title">¿Es este tu equipo?</string>
+    <string name="pair_confirm_body">Comprueba que la dirección y la huella coinciden con las que muestra tu equipo.</string>
+    <string name="pair_confirm_action">Vincular</string>
+    <string name="pair_working">Vinculando…</string>
+    <string name="pair_keystore_refused">No se pudo guardar la clave de vinculación en este teléfono. No se añadió nada.</string>
+    <string name="pair_failed_expired">Este código de vinculación ha caducado.</string>
+    <string name="pair_failed_rejected">El equipo rechazó este código. Puede que ya se haya usado.</string>
+    <string name="pair_failed_locked">Se probaron demasiados códigos incorrectos desde esta dirección.</string>
+    <string name="pair_failed_unreachable">No se pudo llegar al equipo.</string>
+    <string name="pair_failed_certificate">El equipo respondió con otro certificado distinto al del código, así que no se envió nada.</string>
+    <string name="pair_failed_local_network">El acceso a la red local está desactivado para esta app.</string>
+    <string name="pair_failed_unreadable">El equipo respondió de una forma que esta app no entiende.</string>
+    <string name="pair_next_new_code">Crea un código nuevo en tu equipo y escanéalo.</string>
+    <string name="pair_next_wait">Espera unos minutos y vuelve a intentarlo.</string>
+    <string name="pair_next_same_network">Comprueba que el teléfono y el equipo están en la misma red.</string>
+    <string name="pair_next_allow_local">Permite el acceso a la red local en los ajustes del sistema y vuelve a intentarlo.</string>
+    <string name="pair_next_update">Actualiza Mokun en tu equipo y vuelve a intentarlo.</string>
+    <string name="localnet_title">Red local</string>
+    <string name="localnet_why">Mokun necesita llegar a tu equipo en tu red doméstica o de oficina. El sistema pregunta una vez.</string>
+    <string name="localnet_denied">El acceso a la red local está desactivado para Mokun. Actívalo en los ajustes del sistema y vuelve.</string>
+    <string name="localnet_allow">Permitir</string>
+    <string name="localnet_check_again">Comprobar de nuevo</string>
+    <string name="scan_camera_why">Mokun usa la cámara solo para leer el código de vinculación.</string>
+    <string name="scan_camera_allow">Permitir cámara</string>
+    <string name="scan_camera_refused">La cámara está desactivada para Mokun. Puedes escribir el enlace de vinculación.</string>
+    <string name="scan_type_link">Escribir el enlace</string>
+</resources>

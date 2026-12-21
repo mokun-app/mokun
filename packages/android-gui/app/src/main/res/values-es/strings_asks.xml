@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="asks_host_mac">Mac</string>
+    <string name="asks_host_pc">PC</string>
+    <string name="asks_title_fallback">Solicitud de herramienta</string>
+    <string name="asks_deny">Denegar</string>
+    <string name="asks_allow">Permitir</string>
+    <string name="asks_close">Cerrar</string>
+    <string name="asks_skip">Omitir</string>
+    <string name="asks_run_for_real">Ejecutar de verdad</string>
+    <string name="asks_dry_run_hint">Mokun está comprobando qué haría esta herramienta. Permítela para ejecutarla de verdad u omítela.</string>
+    <string name="asks_refused_note">Mokun no ejecutará esto.</string>
+    <string name="asks_not_remembered_note">Esto no se puede recordar: se te preguntará cada vez.</string>
+    <string name="asks_agent_purpose">Agente: %1$s</string>
+    <string name="asks_remember_menu">Recordar esta respuesta</string>
+    <string name="asks_unknown_title">Solicitud no reconocida</string>
+    <string name="asks_unknown_note">Este teléfono no puede leerla, así que no se puede permitir aquí. Respóndela en tu %1$s.</string>
+    <string name="asks_offline">Sin conexión con tu %1$s. Podrás responder cuando vuelva.</string>
+    <string name="asks_notice_answered_elsewhere">Ya se respondió en tu %1$s.</string>
+    <string name="asks_notice_allowed_once">No se pudo guardar la regla: permitido solo esta vez.</string>
+    <string name="asks_notice_failed">No se pudo responder (%1$s).</string>
+    <string name="asks_notice_no_answer">El %1$s no respondió.</string>
+    <string name="asks_notice_input_not_reached">Tu respuesta no llegó al %1$s. Inténtalo de nuevo.</string>
+    <string name="asks_plan_title">Aprobación del plan</string>
+    <string name="asks_plan_note">Los cambios están en pausa hasta que apruebes el plan.</string>
+    <string name="asks_plan_approve">Aprobar el plan</string>
+    <string name="asks_plan_approving">Aprobando…</string>
+    <string name="asks_plan_request_changes">Pedir cambios</string>
+    <string name="asks_plan_sending">Enviando…</string>
+    <string name="asks_plan_feedback_hint">¿Qué debe cambiar en el plan?</string>
+    <string name="asks_plan_failed">No se pudo aprobar el plan (%1$s).</string>
+    <string name="asks_input_title">Se necesita tu respuesta</string>
+    <string name="asks_input_default_question">Mokun necesita tu respuesta</string>
+    <string name="asks_input_cancel">Cancelar</string>
+    <string name="asks_input_placeholder">Escribe tu respuesta…</string>
+    <string name="asks_input_send">Enviar</string>
+    <string name="asks_input_send_answer">Enviar respuesta</string>
+    <string name="asks_input_previous">Pregunta anterior</string>
+    <string name="asks_input_next">Siguiente pregunta</string>
+    <string name="asks_input_progress">%1$d/%2$d</string>
+    <string name="asks_input_hint_tree">Los selectores de árbol no están disponibles en esta versión: escribe el valor seleccionado.</string>
+    <string name="asks_input_hint_file">Los selectores de archivos no están disponibles en esta versión: escribe una ruta relativa al proyecto.</string>
+    <string name="asks_input_hint_form">El diseño de formulario no está disponible en esta versión: escribe las respuestas como líneas key=value.</string>
+</resources>

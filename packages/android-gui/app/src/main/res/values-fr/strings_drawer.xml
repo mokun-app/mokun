@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_new_chat">Nouveau chat</string>
+    <string name="drawer_automations">Automatisations</string>
+    <string name="drawer_projects">Projets</string>
+    <string name="drawer_archived_projects">Projets archivés</string>
+    <string name="drawer_code">Code</string>
+    <string name="drawer_library">Bibliothèque</string>
+    <string name="drawer_designs">Designs</string>
+    <string name="drawer_archive">Chats archivés</string>
+    <string name="drawer_chats">Chats</string>
+    <string name="drawer_settings">Réglages</string>
+    <string name="drawer_search_hint">Recherche</string>
+    <string name="drawer_new_chat_in">Nouveau chat dans %1$s</string>
+    <string name="drawer_code_footer">Ils s’exécutent sur votre %1$s.</string>
+    <string name="host_noun_computer">ordinateur</string>
+    <string name="chat_untitled">Nouveau chat</string>
+    <string name="row_pinned">Épinglé</string>
+    <string name="activity_running">En cours d’exécution</string>
+    <string name="activity_waiting">En attente de votre réponse</string>
+    <string name="activity_failed">Échec</string>
+    <string name="origin_code">Chat de code</string>
+    <string name="origin_project">Chat de projet</string>
+    <string name="delete_chat_title">Supprimer le chat ?</string>
+    <string name="delete_chat_message">Le chat est supprimé de votre ordinateur. Cette action est irréversible.</string>
+    <string name="rename_chat_title">Renommer le chat</string>
+    <string name="rename_chat_hint">Titre</string>
+    <string name="archive_empty">Aucun chat archivé</string>
+    <string name="search_no_results">Aucun résultat</string>
+    <string name="search_unavailable">La recherche a besoin de votre ordinateur, qui est injoignable pour le moment.</string>
+    <string name="search_from_copy">Résultats issus de la copie de ce téléphone ; votre ordinateur est injoignable.</string>
+    <string name="search_files">Fichiers</string>
+    <string name="search_scope_all">Tous les chats</string>
+    <string name="search_scope_archived">Archivés</string>
+    <string name="search_archived_badge">Archivé</string>
+</resources>

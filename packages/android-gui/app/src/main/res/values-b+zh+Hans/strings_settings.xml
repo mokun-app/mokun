@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_computer">电脑</string>
+    <string name="settings_general">通用</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_appearance_system">系统</string>
+    <string name="settings_appearance_light">浅色</string>
+    <string name="settings_appearance_dark">深色</string>
+    <string name="settings_text_size">聊天文字大小</string>
+    <string name="settings_text_size_sample">天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。</string>
+    <string name="settings_haptics">触感反馈</string>
+    <string name="settings_version">版本</string>
+    <string name="settings_licenses">开源许可证</string>
+    <string name="settings_link_connected">已连接</string>
+    <string name="settings_link_connecting">正在连接…</string>
+    <string name="settings_link_not_connected">未连接</string>
+    <string name="settings_text_size_value">%1$d pt</string>
+</resources>

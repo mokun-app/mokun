@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosts_title">Equipos</string>
+    <string name="hosts_add">Añadir equipo</string>
+    <string name="hosts_needs_pairing">Vincula de nuevo para conectar</string>
+    <string name="hosts_remove">Quitar</string>
+    <string name="hosts_remove_title">¿Quitar %1$s?</string>
+    <string name="hosts_remove_message">Este teléfono cierra sesión en el equipo si puede llegar a él y luego lo olvida.</string>
+    <string name="hosts_rename_title">Renombrar equipo</string>
+    <string name="hosts_rename_hint">Nombre</string>
+    <string name="welcome_title">Tu Mokun, en el bolsillo</string>
+    <string name="welcome_body">Vincula este teléfono con tu Mac o PC para seguir tus chats donde se ejecutan.</string>
+    <string name="welcome_scan">Escanear código de vinculación</string>
+    <string name="welcome_type_link">Escribir el enlace</string>
+</resources>

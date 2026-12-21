@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosts_title">Ordinateurs</string>
+    <string name="hosts_add">Ajouter un ordinateur</string>
+    <string name="hosts_needs_pairing">Associez à nouveau pour vous connecter</string>
+    <string name="hosts_remove">Retirer</string>
+    <string name="hosts_remove_title">Retirer %1$s ?</string>
+    <string name="hosts_remove_message">Ce téléphone se déconnecte de l’ordinateur s’il peut l’atteindre, puis l’oublie.</string>
+    <string name="hosts_rename_title">Renommer l’ordinateur</string>
+    <string name="hosts_rename_hint">Nom</string>
+    <string name="welcome_title">Votre Mokun, dans la poche</string>
+    <string name="welcome_body">Associez ce téléphone à votre Mac ou PC pour poursuivre vos chats là où ils s’exécutent.</string>
+    <string name="welcome_scan">Scanner le code d’association</string>
+    <string name="welcome_type_link">Saisir le lien</string>
+</resources>

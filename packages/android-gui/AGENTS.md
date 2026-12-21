@@ -31,3 +31,10 @@ cd packages/android-gui
 ./gradlew :app:assembleDebug              # app/build/outputs/apk/debug/app-debug.apk
 npx vitest run scripts/android-boundary.test.mjs scripts/palette-generate.test.mjs scripts/motion-generate.test.mjs scripts/android-glyphs-generate.test.mjs scripts/android-icon-vector.test.mjs
 ```
+
+## App skeleton seam (`app/`)
+
+- `AppGraph` (hand-made, `graph/`) owns the host store, one `HostSession` per computer (chat connection, chat list, code surfaces on demand) and the foreground and network signals. Screens reach it through `LocalAppGraph`.
+- `navigation/` holds the typed destinations and the one back stack; `shell/` is the chat shell (drawer behind the card, wide windows side by side). Features never touch either: each gets a handle from `seam/Handles.kt` (`HostHandle`, `ChatHandle`) and the `ShellActions` interface.
+- One entry composable per feature, called from the shell and replaced by its owner in its own package: `chat/transcript/TranscriptPane`, `chat/composer/ComposerPane`, `chat/asks/AsksPane`, `chat/info/ChatInfoSheet`, `projects/ProjectPage`, `code/CodePage`, `settings/SettingsScreen`, `library/LibraryPage`, `designs/DesignsPage`, `automations/AutomationsPage`, `browser/BrowserPage`. Keep the signatures; add what you need behind them.
+- Strings: one file per feature, `res/values*/strings_<feature>.xml`, in all six languages.

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_mac">Mac</string>
+    <string name="composer_host_pc">PC</string>
+    <string name="composer_add">Add</string>
+    <string name="composer_stop">Stop generating</string>
+    <string name="composer_save_edit">Save edit</string>
+    <string name="composer_send_steer">Send as steer</string>
+    <string name="composer_send">Send message</string>
+    <string name="composer_cancel">Cancel</string>
+    <string name="composer_editing">Editing message</string>
+    <string name="composer_remove_named">Remove %1$s</string>
+    <string name="composer_limited">Limited attachment</string>
+    <string name="composer_queue_one">Queued follow-up</string>
+    <string name="composer_queue_clear">Clear all</string>
+    <string name="composer_queue_remove_all">Remove all queued follow-ups</string>
+    <string name="composer_queue_remove">Remove queued follow-up</string>
+    <string name="composer_has_attachments">Has attachments</string>
+    <string name="composer_steering">Steering</string>
+    <string name="composer_steer">Steer</string>
+    <string name="composer_steer_into">Steer into the running turn</string>
+    <string name="composer_steer_hint">Mokun reads this at its next step</string>
+    <string name="composer_steer_unavailable">Unavailable: runs after the current task</string>
+    <string name="composer_queue_edit">Edit follow-up</string>
+    <string name="composer_save">Save</string>
+    <string name="composer_message">Message</string>
+    <string name="composer_edit">Edit</string>
+    <string name="composer_copy">Copy</string>
+    <string name="composer_queue_attachments_after">Messages with attachments are sent after the turn finishes.</string>
+    <string name="composer_queue_command_after">Commands run after the current task.</string>
+    <string name="composer_queue_goal_after">/goal follow-ups run after the current task.</string>
+    <string name="composer_queue_mcp_after">Follow-ups that add connectors run after the current task.</string>
+    <string name="composer_queue_gone">That follow-up already left the queue.</string>
+    <string name="composer_queue_no_answer">The %1$s did not answer — the follow-up stays queued.</string>
+    <string name="composer_queue_refused">Couldn\'t steer this follow-up (%1$s). It stays queued.</string>
+    <string name="composer_steer_placeholder">Steer…</string>
+    <string name="composer_photo">Photo</string>
+    <string name="composer_camera">Camera</string>
+    <string name="composer_file">File</string>
+    <string name="composer_thinking">Thinking</string>
+    <string name="composer_approvals">Approvals</string>
+    <string name="composer_model">Model</string>
+    <string name="composer_connectors">Connectors</string>
+    <string name="composer_commands">Commands</string>
+    <string name="composer_skills">Skills</string>
+    <string name="composer_skills_and_commands">Skills &amp; Commands</string>
+    <string name="composer_search">Search</string>
+    <string name="composer_no_commands">No commands</string>
+    <string name="composer_back">Back</string>
+    <string name="composer_mode_ask">Ask before edits</string>
+    <string name="composer_mode_accept">Accept edits</string>
+    <string name="composer_mode_full">Full auto</string>
+    <string name="composer_mode_plan">Plan</string>
+    <string name="composer_thinking_auto">Auto</string>
+    <string name="composer_thinking_fast">Fast</string>
+    <string name="composer_thinking_deep">Deep</string>
+    <string name="composer_model_needs_key">Needs key on %1$s</string>
+    <string name="composer_model_sign_in">Sign in again on %1$s</string>
+    <string name="composer_model_footer">Providers and keys are managed in Mokun on your %1$s.</string>
+    <string name="composer_built_in">Built in</string>
+    <string name="composer_built_in_note">Always available in this chat — nothing to enable.</string>
+    <string name="composer_enabled_for">Enabled for %1$s</string>
+    <string name="composer_enabled">Enabled</string>
+    <string name="composer_no_connectors">No connectors. Add them in the Mokun app on your %1$s.</string>
+    <string name="composer_connectors_note">These connectors run on your %1$s. Only connectors enabled in the %2$s settings appear here, and only the ones you turn on can be called from this project\'s chats.</string>
+    <string name="composer_bundled">bundled</string>
+    <string name="composer_loading">Loading…</string>
+    <string name="composer_tools_on">%1$d on</string>
+    <string name="composer_full_auto_title">Turn on full auto?</string>
+    <string name="composer_full_auto_confirm">Turn on full auto</string>
+    <string name="composer_full_auto_message">Mokun will run commands and edit files without asking you first.</string>
+    <string name="composer_replace_title">Replace your draft?</string>
+    <string name="composer_replace_confirm">Replace draft</string>
+    <string name="composer_replace_message">Editing a message replaces the text you have typed.</string>
+    <string name="composer_refused">The message was not sent (%1$s).</string>
+    <string name="composer_no_answer_send">Could not reach the %1$s — message not sent.</string>
+    <string name="composer_needs_connection">Attachments and edits need a connection to your %1$s.</string>
+    <string name="composer_draft_not_created">The %1$s did not start the chat. Try again.</string>
+    <string name="composer_too_many">Up to %1$d attachments per message — skipped %2$d.</string>
+    <string name="composer_photo_unreadable">Couldn\'t read photo %1$d from the library.</string>
+    <string name="composer_photo_not_encoded">Couldn\'t encode the photo.</string>
+    <string name="composer_file_unreadable">Couldn\'t read %1$s.</string>
+    <string name="composer_file_too_large">That file is too large to send from the phone.</string>
+    <string name="composer_upload_no_answer">Could not reach the %1$s to upload the attachment.</string>
+    <string name="composer_upload_unreadable">The %1$s sent an unreadable reply to the upload.</string>
+    <string name="composer_upload_rejected">The %1$s rejected the attachment.</string>
+    <string name="composer_mode_no_answer">The %1$s did not answer — the approval mode is unchanged.</string>
+    <string name="composer_mode_refused">Couldn\'t change the approval mode (%1$s).</string>
+    <string name="composer_and_more">%1$s (and %2$d more)</string>
+    <plurals name="composer_queue_many">
+        <item quantity="one">Queued follow-ups · %1$d</item>
+        <item quantity="other">Queued follow-ups · %1$d</item>
+    </plurals>
+    <string-array name="composer_placeholders_chat">
+        <item>Ask anything</item>
+        <item>Start with the half-formed thought</item>
+        <item>Drop the question you keep circling</item>
+        <item>Tell me the thing in plain words</item>
+        <item>Ask for the useful version</item>
+        <item>Bring me a messy idea</item>
+        <item>Let\'s make sense of it</item>
+        <item>What are we untangling?</item>
+    </string-array>
+    <string-array name="composer_placeholders_code">
+        <item>Ask for the small sharp fix</item>
+        <item>Point me at the weird bit</item>
+        <item>Tell me what should feel smoother</item>
+        <item>Drop a file, a hunch, or a bug</item>
+        <item>Ask for a careful pass</item>
+        <item>Hand me the messy part</item>
+        <item>What should feel more polished?</item>
+        <item>Point me at the awkward part</item>
+        <item>Ask for the calmer version</item>
+        <item>Tell me what still feels off</item>
+    </string-array>
+</resources>

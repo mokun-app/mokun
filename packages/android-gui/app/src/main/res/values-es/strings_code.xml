@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_starting">Iniciando en tu %1$s…</string>
+    <string name="code_waking">%1$s se está iniciando. Puede tardar unos segundos.</string>
+    <string name="code_disabled_title">Los chats de código están desactivados</string>
+    <string name="code_disabled_message">Activa los chats de código para este teléfono en los ajustes de Mokun de tu %1$s.</string>
+    <string name="code_could_not_start_title">Tu %1$s no pudo iniciarlo</string>
+    <string name="code_could_not_start_message">Abre %1$s en Mokun en tu %2$s y vuelve a intentarlo.</string>
+    <string name="code_unreachable_title">No se puede acceder a %1$s</string>
+    <string name="code_unreachable_message">Comprueba que tu %1$s está activo y conectado y vuelve a intentarlo.</string>
+</resources>

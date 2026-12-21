@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="info_overview">概览</string>
+    <string name="info_files">文件</string>
+    <string name="info_agents">子智能体</string>
+    <string name="info_background">后台</string>
+    <string name="info_tools">工具</string>
+    <string name="info_no_tasks">没有任务</string>
+    <string name="info_no_tasks_message">Mokun 为此聊天制定的计划会显示在这里。</string>
+    <string name="info_folder_progress">文件夹 %1$s/%2$s</string>
+    <string name="info_folder_eta">约 %1$d 分钟</string>
+    <string name="info_folder_paused">文件夹已暂停 · %1$s/%2$s</string>
+    <string name="info_folder_error">文件夹：部分文件无法读取</string>
+    <string name="info_context_window">上下文窗口</string>
+    <string name="info_context_summary">%1$s 个 token · %2$d%%</string>
+    <string name="info_context_assumed">服务器未报告其上下文窗口，因此此大小为假定值。如有误，请在“设置 › 高级 › 上下文”中设置。</string>
+    <string name="info_plan">计划</string>
+    <string name="info_expanded">已展开</string>
+    <string name="info_collapsed">已折叠</string>
+    <string name="info_running">正在运行</string>
+    <string name="info_done">完成</string>
+    <string name="info_done_in">完成 · %1$s</string>
+    <string name="info_stopped">已停止</string>
+    <string name="info_failed">失败</string>
+    <string name="info_sources">来源</string>
+    <string name="info_files_empty">尚无文件</string>
+    <string name="info_files_empty_message">助手在此聊天中创建的文件会显示在这里。</string>
+    <string name="info_file_in_project">已在项目中</string>
+    <string name="info_file_in_library">已在资料库中</string>
+    <string name="info_file_in_context">在上下文中</string>
+    <string name="info_file_from_design">来自设计“%1$s”</string>
+    <string name="info_file_from_automation">来自自动化“%1$s”</string>
+    <string name="info_file_by_you">由你添加</string>
+    <string name="info_file_skill_output">技能输出</string>
+    <string name="info_file_upload">已上传</string>
+    <string name="info_agents_empty">此聊天中还没有子智能体</string>
+    <string name="info_task">任务</string>
+    <string name="info_report">报告</string>
+    <string name="info_steps">步骤</string>
+    <plurals name="info_tokens">
+        <item quantity="other">%1$d 个 token</item>
+    </plurals>
+    <string name="info_tools_builtin_note">在此聊天中始终可用——无需启用。</string>
+    <string name="info_connectors">连接器</string>
+    <string name="info_connectors_enabled_for">已为 %1$s 启用</string>
+    <string name="info_connectors_empty">没有连接器。请在 %1$s 上的 Mokun App 中添加。</string>
+    <string name="info_turns">轮次 %1$d</string>
+    <string name="info_running_count">%1$d 个运行中</string>
+    <string name="info_todo_done">已完成</string>
+    <string name="info_todo_open">待办</string>
+    <string name="info_todo_dropped">已放弃</string>
+    <string name="info_files_failed">无法加载文件</string>
+    <string name="info_connectors_failed">无法加载连接器。</string>
+    <plurals name="info_steps_omitted">
+        <item quantity="other">未显示 %1$d 个更早的步骤</item>
+    </plurals>
+</resources>

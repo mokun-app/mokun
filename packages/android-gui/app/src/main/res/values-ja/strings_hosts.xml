@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosts_title">コンピュータ</string>
+    <string name="hosts_add">コンピュータを追加</string>
+    <string name="hosts_needs_pairing">接続するには再ペアリングしてください</string>
+    <string name="hosts_remove">削除</string>
+    <string name="hosts_remove_title">%1$s を削除しますか？</string>
+    <string name="hosts_remove_message">コンピュータに接続できる場合はサインアウトし、その後このコンピュータを削除します。</string>
+    <string name="hosts_rename_title">コンピュータ名を変更</string>
+    <string name="hosts_rename_hint">名前</string>
+    <string name="welcome_title">Mokun をポケットに</string>
+    <string name="welcome_body">このスマートフォンを Mac または PC とペアリングして、チャットを続けましょう。</string>
+    <string name="welcome_scan">ペアリングコードをスキャン</string>
+    <string name="welcome_type_link">リンクを入力</string>
+</resources>

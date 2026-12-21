@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_archive">アーカイブ</string>
+    <string name="action_back">戻る</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_clear">消去</string>
+    <string name="action_computers">コンピュータ</string>
+    <string name="action_delete">削除</string>
+    <string name="action_open_settings">設定を開く</string>
+    <string name="action_pair_again">再ペアリング</string>
+    <string name="action_pin">ピン留め</string>
+    <string name="action_unpin">ピン留めを外す</string>
+    <string name="action_rename">名前を変更</string>
+    <string name="action_restore">復元</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_undo">元に戻す</string>
+    <string name="archive_done">チャットをアーカイブしました</string>
+    <string name="action_save">保存</string>
+</resources>

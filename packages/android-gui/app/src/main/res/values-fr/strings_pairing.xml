@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_title">Associer un ordinateur</string>
+    <string name="pair_scan_hint">Sur votre ordinateur, ouvrez Mokun, affichez le code d’association et pointez l’appareil photo dessus.</string>
+    <string name="pair_type_hint">Collez le lien d’association affiché par votre ordinateur.</string>
+    <string name="pair_link_placeholder">mokun-companion://pair?…</string>
+    <string name="pair_continue">Continuer</string>
+    <string name="pair_scan_instead">Scanner à la place</string>
+    <string name="pair_type_instead">Saisir le lien</string>
+    <string name="pair_link_unreadable">Ce n’est pas un lien d’association Mokun.</string>
+    <string name="pair_link_expired">Ce lien d’association a expiré. Créez-en un nouveau sur votre ordinateur.</string>
+    <string name="pair_confirm_title">Est-ce votre ordinateur ?</string>
+    <string name="pair_confirm_body">Vérifiez que l’adresse et l’empreinte correspondent à celles affichées par votre ordinateur.</string>
+    <string name="pair_confirm_action">Associer</string>
+    <string name="pair_working">Association…</string>
+    <string name="pair_keystore_refused">La clé d’association n’a pas pu être enregistrée sur ce téléphone. Rien n’a été ajouté.</string>
+    <string name="pair_failed_expired">Ce code d’association a expiré.</string>
+    <string name="pair_failed_rejected">L’ordinateur a refusé ce code. Il a peut-être déjà été utilisé.</string>
+    <string name="pair_failed_locked">Trop de codes erronés ont été essayés depuis cette adresse.</string>
+    <string name="pair_failed_unreachable">L’ordinateur est injoignable.</string>
+    <string name="pair_failed_certificate">L’ordinateur a présenté un autre certificat que celui du code ; rien n’a été envoyé.</string>
+    <string name="pair_failed_local_network">L’accès au réseau local est désactivé pour cette app.</string>
+    <string name="pair_failed_unreadable">L’ordinateur a répondu d’une façon que cette app ne comprend pas.</string>
+    <string name="pair_next_new_code">Créez un nouveau code sur votre ordinateur et scannez-le.</string>
+    <string name="pair_next_wait">Patientez quelques minutes, puis réessayez.</string>
+    <string name="pair_next_same_network">Vérifiez que le téléphone et l’ordinateur sont sur le même réseau.</string>
+    <string name="pair_next_allow_local">Autorisez l’accès au réseau local dans les réglages du système, puis réessayez.</string>
+    <string name="pair_next_update">Mettez Mokun à jour sur votre ordinateur et réessayez.</string>
+    <string name="localnet_title">Réseau local</string>
+    <string name="localnet_why">Mokun doit joindre votre ordinateur sur votre réseau domestique ou de bureau. Le système demande une fois.</string>
+    <string name="localnet_denied">L’accès au réseau local est désactivé pour Mokun. Activez-le dans les réglages du système, puis revenez.</string>
+    <string name="localnet_allow">Autoriser</string>
+    <string name="localnet_check_again">Vérifier à nouveau</string>
+    <string name="scan_camera_why">Mokun n’utilise l’appareil photo que pour lire le code d’association.</string>
+    <string name="scan_camera_allow">Autoriser l’appareil photo</string>
+    <string name="scan_camera_refused">L’appareil photo est désactivé pour Mokun. Vous pouvez saisir le lien d’association à la place.</string>
+    <string name="scan_type_link">Saisir le lien</string>
+</resources>

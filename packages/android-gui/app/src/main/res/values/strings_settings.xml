@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_computer">Computer</string>
+    <string name="settings_general">General</string>
+    <string name="settings_about">About</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_system">System</string>
+    <string name="settings_appearance_light">Light</string>
+    <string name="settings_appearance_dark">Dark</string>
+    <string name="settings_text_size">Chat text size</string>
+    <string name="settings_text_size_sample">The quick brown fox jumps over the lazy dog.</string>
+    <string name="settings_haptics">Haptic feedback</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_licenses">Open-Source Licenses</string>
+    <string name="settings_link_connected">Connected</string>
+    <string name="settings_link_connecting">Connecting…</string>
+    <string name="settings_link_not_connected">Not connected</string>
+    <string name="settings_text_size_value">%1$d pt</string>
+</resources>

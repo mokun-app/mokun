@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_computer">Equipo</string>
+    <string name="settings_general">General</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_appearance_system">Sistema</string>
+    <string name="settings_appearance_light">Claro</string>
+    <string name="settings_appearance_dark">Oscuro</string>
+    <string name="settings_text_size">Tamaño del texto del chat</string>
+    <string name="settings_text_size_sample">El veloz murciélago hindú comía feliz cardillo y kiwi.</string>
+    <string name="settings_haptics">Respuesta háptica</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_licenses">Licencias de código abierto</string>
+    <string name="settings_link_connected">Conectado</string>
+    <string name="settings_link_connecting">Conectando…</string>
+    <string name="settings_link_not_connected">Sin conexión</string>
+    <string name="settings_text_size_value">%1$d pt</string>
+</resources>

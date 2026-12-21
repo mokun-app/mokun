@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosts_title">Computer</string>
+    <string name="hosts_add">Computer hinzufügen</string>
+    <string name="hosts_needs_pairing">Zum Verbinden erneut koppeln</string>
+    <string name="hosts_remove">Entfernen</string>
+    <string name="hosts_remove_title">%1$s entfernen?</string>
+    <string name="hosts_remove_message">Dieses Telefon meldet sich am Computer ab, wenn er erreichbar ist, und vergisst ihn dann.</string>
+    <string name="hosts_rename_title">Computer umbenennen</string>
+    <string name="hosts_rename_hint">Name</string>
+    <string name="welcome_title">Dein Mokun für unterwegs</string>
+    <string name="welcome_body">Koppel dieses Telefon mit deinem Mac oder PC, um deine Chats dort fortzusetzen, wo sie laufen.</string>
+    <string name="welcome_scan">Kopplungscode scannen</string>
+    <string name="welcome_type_link">Link stattdessen eingeben</string>
+</resources>

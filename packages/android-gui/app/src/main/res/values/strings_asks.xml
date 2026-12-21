@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="asks_host_mac">Mac</string>
+    <string name="asks_host_pc">PC</string>
+    <string name="asks_title_fallback">Tool request</string>
+    <string name="asks_deny">Deny</string>
+    <string name="asks_allow">Allow</string>
+    <string name="asks_close">Close</string>
+    <string name="asks_skip">Skip</string>
+    <string name="asks_run_for_real">Run for real</string>
+    <string name="asks_dry_run_hint">Mokun is checking what this tool would do. Allow to run it for real, or skip it.</string>
+    <string name="asks_refused_note">Mokun will not run this.</string>
+    <string name="asks_not_remembered_note">This cannot be remembered — you will be asked every time.</string>
+    <string name="asks_agent_purpose">Agent: %1$s</string>
+    <string name="asks_remember_menu">Remember this answer</string>
+    <string name="asks_unknown_title">Request not recognized</string>
+    <string name="asks_unknown_note">This phone cannot read it, so it cannot be allowed here. Answer it on your %1$s.</string>
+    <string name="asks_offline">No connection to your %1$s. You can answer once it is back.</string>
+    <string name="asks_notice_answered_elsewhere">Already answered on your %1$s.</string>
+    <string name="asks_notice_allowed_once">Couldn\'t save that rule — allowed this once.</string>
+    <string name="asks_notice_failed">Couldn\'t answer (%1$s).</string>
+    <string name="asks_notice_no_answer">The %1$s did not answer.</string>
+    <string name="asks_notice_input_not_reached">Your answer didn\'t reach the %1$s. Try again.</string>
+    <string name="asks_plan_title">Plan approval</string>
+    <string name="asks_plan_note">Changes are paused until you approve the plan.</string>
+    <string name="asks_plan_approve">Approve plan</string>
+    <string name="asks_plan_approving">Approving…</string>
+    <string name="asks_plan_request_changes">Request changes</string>
+    <string name="asks_plan_sending">Sending…</string>
+    <string name="asks_plan_feedback_hint">What should change in the plan?</string>
+    <string name="asks_plan_failed">Could not approve the plan (%1$s).</string>
+    <string name="asks_input_title">Input Needed</string>
+    <string name="asks_input_default_question">Mokun needs your input</string>
+    <string name="asks_input_cancel">Cancel</string>
+    <string name="asks_input_placeholder">Type your answer…</string>
+    <string name="asks_input_send">Send</string>
+    <string name="asks_input_send_answer">Send answer</string>
+    <string name="asks_input_previous">Previous question</string>
+    <string name="asks_input_next">Next question</string>
+    <string name="asks_input_progress">%1$d/%2$d</string>
+    <string name="asks_input_hint_tree">Tree pickers are not available in this build — type the selected value.</string>
+    <string name="asks_input_hint_file">File pickers are not available in this build — type a project-relative path.</string>
+    <string name="asks_input_hint_form">Form layout is not available in this build — type answers as key=value lines.</string>
+</resources>

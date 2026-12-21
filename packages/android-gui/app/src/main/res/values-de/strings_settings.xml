@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_computer">Computer</string>
+    <string name="settings_general">Allgemein</string>
+    <string name="settings_about">Über</string>
+    <string name="settings_appearance">Erscheinungsbild</string>
+    <string name="settings_appearance_system">System</string>
+    <string name="settings_appearance_light">Hell</string>
+    <string name="settings_appearance_dark">Dunkel</string>
+    <string name="settings_text_size">Textgröße im Chat</string>
+    <string name="settings_text_size_sample">Zwölf Boxkämpfer jagen Viktor quer über den großen Sylter Deich.</string>
+    <string name="settings_haptics">Haptisches Feedback</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_licenses">Open-Source-Lizenzen</string>
+    <string name="settings_link_connected">Verbunden</string>
+    <string name="settings_link_connecting">Verbindung wird hergestellt…</string>
+    <string name="settings_link_not_connected">Nicht verbunden</string>
+    <string name="settings_text_size_value">%1$d pt</string>
+</resources>

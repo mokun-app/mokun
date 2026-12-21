@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_computer">Ordinateur</string>
+    <string name="settings_general">Général</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_appearance_system">Système</string>
+    <string name="settings_appearance_light">Clair</string>
+    <string name="settings_appearance_dark">Sombre</string>
+    <string name="settings_text_size">Taille du texte du chat</string>
+    <string name="settings_text_size_sample">Portez ce vieux whisky au juge blond qui fume.</string>
+    <string name="settings_haptics">Retour haptique</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_licenses">Licences open source</string>
+    <string name="settings_link_connected">Connecté</string>
+    <string name="settings_link_connecting">Connexion…</string>
+    <string name="settings_link_not_connected">Non connecté</string>
+    <string name="settings_text_size_value">%1$d pt</string>
+</resources>

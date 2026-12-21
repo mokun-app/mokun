@@ -1,14 +1,98 @@
 package app.mokun.companion
 
+import android.app.UiModeManager
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.sp
+import app.mokun.companion.graph.LocalAppGraph
+import app.mokun.companion.navigation.AppNavigation
+import app.mokun.companion.navigation.PendingLink
+import app.mokun.companion.settings.rememberAppPrefs
+import app.mokun.design.motion.LocalReducedMotion
+import app.mokun.design.motion.rememberReducedMotion
+import app.mokun.design.haptics.LocalHaptics
+import app.mokun.design.haptics.rememberHaptics
+import app.mokun.design.theme.LocalChatTextSize
+import app.mokun.design.theme.MokunTheme
+import app.mokun.kit.link.CompanionDeepLink
 
 class MainActivity : ComponentActivity() {
+    private val pending = PendingLink()
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(transparentBars { it.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES })
         super.onCreate(savedInstanceState)
-        setContent { PlaceholderScreen() }
+        // Reopened from Recents, the task still carries the link that once started it: a used pairing code.
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromRecents) take(intent)
+        val graph = (application as MokunApplication).graph
+        setContent {
+            val prefs = rememberAppPrefs()
+            val dark = prefs.appearance.isDark(isSystemInDarkTheme())
+            LaunchedEffect(dark) { systemBars(dark) }
+            val haptics by rememberUpdatedState(prefs.haptics)
+            MokunTheme(darkTheme = dark, increasedContrast = rememberIncreasedContrast()) {
+                CompositionLocalProvider(
+                    LocalAppGraph provides graph,
+                    LocalReducedMotion provides rememberReducedMotion().value,
+                    LocalHaptics provides rememberHaptics { haptics },
+                    LocalChatTextSize provides prefs.chatTextSize.sp,
+                ) { AppNavigation(pending) }
+            }
+        }
     }
+
+    /** The clock and the gesture bar follow the app's own ground, which may be held against the system's. */
+    private fun systemBars(dark: Boolean) {
+        val style = transparentBars { dark }
+        enableEdgeToEdge(style, style)
+    }
+
+    private fun transparentBars(dark: (Resources) -> Boolean) = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT, dark)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        take(intent)
+    }
+
+    /** A pairing link opened from outside waits for the navigation to take it; a share link is the composer's. */
+    private fun take(intent: Intent?) {
+        val url = intent?.dataString ?: return
+        if (CompanionDeepLink.route(url) is CompanionDeepLink.Pair) pending.link.value = url
+    }
+}
+
+/** The system's contrast setting (Android 14 and later); it follows the person changing it while the app runs. */
+@Composable
+fun rememberIncreasedContrast(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
+    val manager = LocalContext.current.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+    var increased by remember { mutableStateOf(manager.contrast > 0f) }
+    val executor = LocalContext.current.mainExecutor
+    DisposableEffect(manager) {
+        val listener = UiModeManager.ContrastChangeListener { contrast -> increased = contrast > 0f }
+        manager.addContrastChangeListener(executor, listener)
+        onDispose { manager.removeContrastChangeListener(listener) }
+    }
+    return increased
 }

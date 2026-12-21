@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_new_chat">Nuevo chat</string>
+    <string name="drawer_automations">Automatizaciones</string>
+    <string name="drawer_projects">Proyectos</string>
+    <string name="drawer_archived_projects">Proyectos archivados</string>
+    <string name="drawer_code">Código</string>
+    <string name="drawer_library">Biblioteca</string>
+    <string name="drawer_designs">Diseños</string>
+    <string name="drawer_archive">Chats archivados</string>
+    <string name="drawer_chats">Chats</string>
+    <string name="drawer_settings">Ajustes</string>
+    <string name="drawer_search_hint">Búsqueda</string>
+    <string name="drawer_new_chat_in">Nuevo chat en %1$s</string>
+    <string name="drawer_code_footer">Se ejecutan en tu %1$s.</string>
+    <string name="host_noun_computer">equipo</string>
+    <string name="chat_untitled">Nuevo chat</string>
+    <string name="row_pinned">Fijado</string>
+    <string name="activity_running">En ejecución</string>
+    <string name="activity_waiting">Esperando tu respuesta</string>
+    <string name="activity_failed">Error</string>
+    <string name="origin_code">Chat de código</string>
+    <string name="origin_project">Chat de proyecto</string>
+    <string name="delete_chat_title">¿Eliminar chat?</string>
+    <string name="delete_chat_message">El chat se elimina de tu equipo. No se puede deshacer.</string>
+    <string name="rename_chat_title">Renombrar chat</string>
+    <string name="rename_chat_hint">Título</string>
+    <string name="archive_empty">No hay chats archivados</string>
+    <string name="search_no_results">Sin resultados</string>
+    <string name="search_unavailable">La búsqueda necesita tu equipo y ahora no está disponible.</string>
+    <string name="search_from_copy">Resultados de la copia de este teléfono; tu equipo no está disponible.</string>
+    <string name="search_files">Archivos</string>
+    <string name="search_scope_all">Todos los chats</string>
+    <string name="search_scope_archived">Archivados</string>
+    <string name="search_archived_badge">Archivado</string>
+</resources>

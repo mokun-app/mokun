@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosts_title">Computers</string>
+    <string name="hosts_add">Add computer</string>
+    <string name="hosts_needs_pairing">Pair again to connect</string>
+    <string name="hosts_remove">Remove</string>
+    <string name="hosts_remove_title">Remove %1$s?</string>
+    <string name="hosts_remove_message">This phone signs out on the computer if it can reach it, then forgets it.</string>
+    <string name="hosts_rename_title">Rename computer</string>
+    <string name="hosts_rename_hint">Name</string>
+    <string name="welcome_title">Your Mokun, in your pocket</string>
+    <string name="welcome_body">Pair this phone with your Mac or PC to continue your chats where they run.</string>
+    <string name="welcome_scan">Scan pairing code</string>
+    <string name="welcome_type_link">Type the link instead</string>
+</resources>

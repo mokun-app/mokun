@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_mac">Mac</string>
+    <string name="composer_host_pc">PC</string>
+    <string name="composer_add">追加</string>
+    <string name="composer_stop">生成を停止</string>
+    <string name="composer_save_edit">編集を保存</string>
+    <string name="composer_send_steer">指示として送信</string>
+    <string name="composer_send">メッセージを送信</string>
+    <string name="composer_cancel">キャンセル</string>
+    <string name="composer_editing">メッセージを編集中</string>
+    <string name="composer_remove_named">%1$s を削除</string>
+    <string name="composer_limited">制限付きの添付ファイル</string>
+    <string name="composer_queue_one">送信待ちのメッセージ</string>
+    <string name="composer_queue_clear">すべて消去</string>
+    <string name="composer_queue_remove_all">送信待ちのメッセージをすべて削除</string>
+    <string name="composer_queue_remove">送信待ちのメッセージを削除</string>
+    <string name="composer_has_attachments">添付ファイルあり</string>
+    <string name="composer_steering">今すぐ送信中</string>
+    <string name="composer_steer">今すぐ送信</string>
+    <string name="composer_steer_into">実行中のターンに今すぐ送信</string>
+    <string name="composer_steer_hint">Mokun が次のステップで読み取ります</string>
+    <string name="composer_steer_unavailable">利用不可：現在のタスクの後に実行されます</string>
+    <string name="composer_queue_edit">メッセージを編集</string>
+    <string name="composer_save">保存</string>
+    <string name="composer_message">メッセージ</string>
+    <string name="composer_edit">編集</string>
+    <string name="composer_copy">コピー</string>
+    <string name="composer_queue_attachments_after">添付ファイル付きのメッセージは、このターンの終了後に送信されます。</string>
+    <string name="composer_queue_command_after">コマンドは現在のタスクの後に実行されます。</string>
+    <string name="composer_queue_goal_after">/goal のフォローアップは現在のタスクの後に実行されます。</string>
+    <string name="composer_queue_mcp_after">コネクタを追加するフォローアップは現在のタスクの後に実行されます。</string>
+    <string name="composer_queue_gone">このメッセージはすでに送信待ちから外れています。</string>
+    <string name="composer_queue_no_answer">%1$s から応答がありません。メッセージは送信待ちのままです。</string>
+    <string name="composer_queue_refused">このメッセージを今すぐ送信できませんでした（%1$s）。送信待ちのままです。</string>
+    <string name="composer_steer_placeholder">軌道修正…</string>
+    <string name="composer_photo">写真</string>
+    <string name="composer_camera">カメラ</string>
+    <string name="composer_file">ファイル</string>
+    <string name="composer_thinking">思考</string>
+    <string name="composer_approvals">承認</string>
+    <string name="composer_model">モデル</string>
+    <string name="composer_connectors">コネクタ</string>
+    <string name="composer_commands">コマンド</string>
+    <string name="composer_skills">スキル</string>
+    <string name="composer_skills_and_commands">スキルとコマンド</string>
+    <string name="composer_search">検索</string>
+    <string name="composer_no_commands">コマンドなし</string>
+    <string name="composer_back">戻る</string>
+    <string name="composer_mode_ask">編集前に確認</string>
+    <string name="composer_mode_accept">編集を許可</string>
+    <string name="composer_mode_full">全自動</string>
+    <string name="composer_mode_plan">プラン</string>
+    <string name="composer_thinking_auto">自動</string>
+    <string name="composer_thinking_fast">高速</string>
+    <string name="composer_thinking_deep">じっくり</string>
+    <string name="composer_model_needs_key">%1$s でキーが必要</string>
+    <string name="composer_model_sign_in">%1$s で再度サインイン</string>
+    <string name="composer_model_footer">プロバイダとキーは %1$s の Mokun で管理します。</string>
+    <string name="composer_built_in">内蔵</string>
+    <string name="composer_built_in_note">このチャットでは常に利用できます。有効化は不要です。</string>
+    <string name="composer_enabled_for">%1$s で有効</string>
+    <string name="composer_enabled">有効</string>
+    <string name="composer_no_connectors">コネクタがありません。%1$s の Mokun アプリで追加してください。</string>
+    <string name="composer_connectors_note">これらのコネクタは %1$s 上で動作します。ここには %2$s の設定で有効になっているコネクタだけが表示され、オンにしたものだけをこのプロジェクトのチャットから呼び出せます。</string>
+    <string name="composer_bundled">同梱</string>
+    <string name="composer_loading">読み込み中…</string>
+    <string name="composer_tools_on">%1$d 件オン</string>
+    <string name="composer_full_auto_title">フルオートをオンにしますか？</string>
+    <string name="composer_full_auto_confirm">フルオートをオンにする</string>
+    <string name="composer_full_auto_message">Mokun は確認なしでコマンドを実行し、ファイルを編集します。</string>
+    <string name="composer_replace_title">下書きを置き換えますか？</string>
+    <string name="composer_replace_confirm">下書きを置き換える</string>
+    <string name="composer_replace_message">メッセージを編集すると、入力したテキストが置き換えられます。</string>
+    <string name="composer_refused">メッセージを送信できませんでした（%1$s）。</string>
+    <string name="composer_no_answer_send">%1$s に接続できませんでした。メッセージは送信されていません。</string>
+    <string name="composer_needs_connection">添付ファイルと編集には %1$s への接続が必要です。</string>
+    <string name="composer_draft_not_created">%1$s がチャットを開始できませんでした。もう一度お試しください。</string>
+    <string name="composer_too_many">1 メッセージにつき添付ファイルは %1$d 件までです。%2$d 件をスキップしました。</string>
+    <string name="composer_photo_unreadable">ライブラリから写真 %1$d を読み取れませんでした。</string>
+    <string name="composer_photo_not_encoded">写真をエンコードできませんでした。</string>
+    <string name="composer_file_unreadable">%1$s を読み取れませんでした。</string>
+    <string name="composer_file_too_large">このファイルは大きすぎて iPhone から送信できません。</string>
+    <string name="composer_upload_no_answer">添付ファイルをアップロードするために %1$s に接続できませんでした。</string>
+    <string name="composer_upload_unreadable">%1$s からのアップロードへの応答を読み取れませんでした。</string>
+    <string name="composer_upload_rejected">%1$s が添付ファイルを拒否しました。</string>
+    <string name="composer_mode_no_answer">%1$s から応答がありません。承認モードは変更されていません。</string>
+    <string name="composer_mode_refused">承認モードを変更できませんでした（%1$s）。</string>
+    <string name="composer_and_more">%1$s（ほか %2$d 件）</string>
+    <plurals name="composer_queue_many">
+        <item quantity="other">送信待ちのメッセージ · %1$d</item>
+    </plurals>
+    <string-array name="composer_placeholders_chat">
+        <item>何でも聞いてください</item>
+        <item>まとまりきっていない考えからでも大丈夫です</item>
+        <item>ずっと気になっている疑問をどうぞ</item>
+        <item>思いついた言葉のままで教えてください</item>
+        <item>すぐ使える形にまとめてと依頼</item>
+        <item>散らかったアイデアをそのままどうぞ</item>
+        <item>一緒に整理していきましょう</item>
+        <item>何から紐解きましょうか？</item>
+    </string-array>
+    <string-array name="composer_placeholders_code">
+        <item>ピンポイントな修正を依頼</item>
+        <item>気になる箇所を教えてください</item>
+        <item>もっとスムーズにしたいところを教えてください</item>
+        <item>ファイルや手がかり、不具合をそのままどうぞ</item>
+        <item>じっくり見直しを依頼</item>
+        <item>ややこしい部分をお任せください</item>
+        <item>どこをさらに洗練させましょうか？</item>
+        <item>違和感がある箇所を教えてください</item>
+        <item>もう少し落ち着いた案を依頼</item>
+        <item>まだしっくりこない点を教えてください</item>
+    </string-array>
+</resources>

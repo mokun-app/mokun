@@ -1,0 +1,31 @@
+package app.mokun.companion.projects
+
+import androidx.compose.runtime.Composable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import app.mokun.companion.seam.HostHandle
+
+/** The calls of one computer's chat runtime for projects, kept while the computer is on screen. */
+@Composable
+fun rememberProjectCalls(host: HostHandle): ProjectCalls = remember(host) { ProjectCalls(HostLine.over(host.connection.actions)) }
+
+/**
+ * The sheet that makes a project. The shell offers it from the project list when [ProjectActionPolicy.canCreate]
+ * says the computer allows it; [onCreated] gets the new project's id and the list is read again.
+ */
+@Composable
+fun NewProjectSheet(host: HostHandle, onDismiss: () -> Unit, onCreated: (String) -> Unit) {
+    val calls = rememberProjectCalls(host)
+    val scope = rememberCoroutineScope()
+    val editor = remember(host) { ProjectEditor.create(scope, calls) }
+    ProjectEditSheet(editor, onDismiss) { id ->
+        scope.launchRefresh(host)
+        onCreated(id)
+    }
+}
+
+private fun CoroutineScope.launchRefresh(host: HostHandle) {
+    launch { host.chats.refresh() }
+}

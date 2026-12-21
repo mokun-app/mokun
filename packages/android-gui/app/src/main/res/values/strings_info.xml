@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="info_overview">Overview</string>
+    <string name="info_files">Files</string>
+    <string name="info_agents">Sub-Agents</string>
+    <string name="info_background">Background</string>
+    <string name="info_tools">Tools</string>
+    <string name="info_no_tasks">No tasks</string>
+    <string name="info_no_tasks_message">Mokun\'s plan for this chat shows up here.</string>
+    <string name="info_folder_progress">Folder %1$s of %2$s</string>
+    <string name="info_folder_eta">~%1$d min</string>
+    <string name="info_folder_paused">Folder paused · %1$s of %2$s</string>
+    <string name="info_folder_error">Folder: some files unreadable</string>
+    <string name="info_context_window">Context window</string>
+    <string name="info_context_summary">%1$s tokens · %2$d%%</string>
+    <string name="info_context_assumed">The server did not report its context window, so this size is assumed. Set it under Settings › Advanced › Context if it is wrong.</string>
+    <string name="info_plan">Plan</string>
+    <string name="info_expanded">Expanded</string>
+    <string name="info_collapsed">Collapsed</string>
+    <string name="info_running">Running</string>
+    <string name="info_done">Done</string>
+    <string name="info_done_in">Done · %1$s</string>
+    <string name="info_stopped">Stopped</string>
+    <string name="info_failed">Failed</string>
+    <string name="info_sources">Sources</string>
+    <string name="info_files_empty">No files yet</string>
+    <string name="info_files_empty_message">Files the assistant creates in this chat show up here.</string>
+    <string name="info_file_in_project">In project</string>
+    <string name="info_file_in_library">In Library</string>
+    <string name="info_file_in_context">In context</string>
+    <string name="info_file_from_design">From design “%1$s”</string>
+    <string name="info_file_from_automation">From automation “%1$s”</string>
+    <string name="info_file_by_you">Added by you</string>
+    <string name="info_file_skill_output">Skill output</string>
+    <string name="info_file_upload">Upload</string>
+    <string name="info_agents_empty">No sub-agents in this chat yet</string>
+    <string name="info_task">Task</string>
+    <string name="info_report">Report</string>
+    <string name="info_steps">Steps</string>
+    <plurals name="info_tokens">
+        <item quantity="one">%1$d token</item>
+        <item quantity="other">%1$d tokens</item>
+    </plurals>
+    <string name="info_tools_builtin_note">Always available in this chat — nothing to enable.</string>
+    <string name="info_connectors">Connectors</string>
+    <string name="info_connectors_enabled_for">Enabled for %1$s</string>
+    <string name="info_connectors_empty">No connectors. Add them in the Mokun app on your %1$s.</string>
+    <string name="info_turns">Turns %1$d</string>
+    <string name="info_running_count">%1$d running</string>
+    <string name="info_todo_done">Done</string>
+    <string name="info_todo_open">Open</string>
+    <string name="info_todo_dropped">Dropped</string>
+    <string name="info_files_failed">The files could not be loaded</string>
+    <string name="info_connectors_failed">The connectors could not be loaded.</string>
+    <plurals name="info_steps_omitted">
+        <item quantity="one">%1$d earlier step not shown</item>
+        <item quantity="other">%1$d earlier steps not shown</item>
+    </plurals>
+</resources>

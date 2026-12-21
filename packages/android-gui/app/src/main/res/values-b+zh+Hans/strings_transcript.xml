@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_activity_worked">已工作 %1$s · %2$s</string>
+    <string name="tr_back">返回</string>
+    <string name="tr_cancel">取消</string>
+    <string name="tr_checked">已检查</string>
+    <string name="tr_checked_in_browser">已在浏览器中检查</string>
+    <string name="tr_code_copy">复制代码</string>
+    <string name="tr_compacting">正在压缩上下文…</string>
+    <string name="tr_continue">继续</string>
+    <string name="tr_conversation_minutes">对话 · %1$d 分钟</string>
+    <string name="tr_copy">拷贝</string>
+    <string name="tr_duration_hm">%1$d小时%2$d分钟</string>
+    <string name="tr_duration_ms">%1$d分%2$d秒</string>
+    <string name="tr_duration_s">%1$d秒</string>
+    <plurals name="tr_earlier_steps">
+        <item quantity="other">更早的 %1$d 个步骤</item>
+    </plurals>
+    <string name="tr_edit">编辑</string>
+    <string name="tr_email_draft">邮件草稿</string>
+    <string name="tr_exit_code">退出码 %1$d</string>
+    <string name="tr_explored">已浏览</string>
+    <plurals name="tr_failed_count">
+        <item quantity="other">%1$d 个失败</item>
+    </plurals>
+    <plurals name="tr_files_changed">
+        <item quantity="other">%1$d 个文件已更改</item>
+    </plurals>
+    <string name="tr_full_message_failed">无法加载完整消息。</string>
+    <string name="tr_image">图片</string>
+    <string name="tr_image_unavailable">图片不可用——请检查网络连接。</string>
+    <string name="tr_jump_to_latest">跳到最新</string>
+    <string name="tr_load_image">加载图片</string>
+    <string name="tr_loading_full_message">正在加载完整消息…</string>
+    <string name="tr_open_in_mail">在邮件中打开</string>
+    <string name="tr_plan_item">第 %1$d 步，共 %2$d 步：%3$s</string>
+    <string name="tr_read_aloud">朗读</string>
+    <string name="tr_regenerate">重新生成回复</string>
+    <string name="tr_regenerate_failed">无法重新生成回复。</string>
+    <string name="tr_remote_image">远程图片</string>
+    <string name="tr_remote_image_from">来自 %1$s 的远程图片</string>
+    <string name="tr_response_failed">回复失败</string>
+    <string name="tr_restore">恢复</string>
+    <string name="tr_restore_here">恢复到此处</string>
+    <string name="tr_retried">已重试</string>
+    <string name="tr_revert_failed">无法撤销。</string>
+    <string name="tr_revert_title">撤销对此文件的更改？</string>
+    <string name="tr_rewind_failed">无法恢复。</string>
+    <string name="tr_rewind_message">文件和对话将回到此消息之前的状态，之后的更改会丢失。</string>
+    <string name="tr_rewind_title">恢复到此消息？</string>
+    <string name="tr_round">第 %1$d 轮</string>
+    <plurals name="tr_run_edits">
+        <item quantity="other">%1$d 处编辑</item>
+    </plurals>
+    <plurals name="tr_run_searches">
+        <item quantity="other">%1$d 次搜索</item>
+    </plurals>
+    <string name="tr_running">正在运行</string>
+    <string name="tr_share">共享…</string>
+    <string name="tr_show_full_message">显示完整消息</string>
+    <string name="tr_show_full_output">显示完整输出</string>
+    <string name="tr_shows_steps">显示步骤</string>
+    <plurals name="tr_steps_count">
+        <item quantity="other">%1$d 个步骤</item>
+    </plurals>
+    <string name="tr_steps_title">步骤</string>
+    <string name="tr_stopped">已停止</string>
+    <string name="tr_sub_agent">子智能体</string>
+    <string name="tr_targets_and_more">%1$s 等另外 %2$d 项</string>
+    <string name="tr_thinking">思考</string>
+    <string name="tr_thought_briefly">简短思考</string>
+    <string name="tr_thought_for">思考了 %1$s</string>
+    <string name="tr_undo">撤销更改</string>
+    <string name="tr_undo_file">撤销对 %1$s 的更改</string>
+    <string name="tr_waiting_input">正在等待你的输入…</string>
+    <string name="tr_waiting_permission">正在等待你的批准…</string>
+    <string name="tr_waiting_provider">正在等待提供商…</string>
+    <string name="tr_working">正在处理</string>
+</resources>

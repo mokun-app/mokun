@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_title">Computer koppeln</string>
+    <string name="pair_scan_hint">Öffne auf deinem Computer Mokun, zeige den Kopplungscode an und halte die Kamera darauf.</string>
+    <string name="pair_type_hint">Füge den Kopplungslink ein, den dein Computer anzeigt.</string>
+    <string name="pair_link_placeholder">mokun-companion://pair?…</string>
+    <string name="pair_continue">Weiter</string>
+    <string name="pair_scan_instead">Stattdessen scannen</string>
+    <string name="pair_type_instead">Link stattdessen eingeben</string>
+    <string name="pair_link_unreadable">Das ist kein Mokun-Kopplungslink.</string>
+    <string name="pair_link_expired">Dieser Kopplungslink ist abgelaufen. Erstelle auf dem Computer einen neuen.</string>
+    <string name="pair_confirm_title">Ist das dein Computer?</string>
+    <string name="pair_confirm_body">Prüfe, ob Adresse und Fingerabdruck mit denen auf deinem Computer übereinstimmen.</string>
+    <string name="pair_confirm_action">Koppeln</string>
+    <string name="pair_working">Wird gekoppelt…</string>
+    <string name="pair_keystore_refused">Der Kopplungsschlüssel ließ sich auf diesem Telefon nicht speichern. Es wurde nichts hinzugefügt.</string>
+    <string name="pair_failed_expired">Dieser Kopplungscode ist abgelaufen.</string>
+    <string name="pair_failed_rejected">Der Computer hat diesen Code abgelehnt. Vielleicht wurde er schon benutzt.</string>
+    <string name="pair_failed_locked">Von dieser Adresse wurden zu viele falsche Codes versucht.</string>
+    <string name="pair_failed_unreachable">Der Computer ist nicht erreichbar.</string>
+    <string name="pair_failed_certificate">Der Computer hat ein anderes Zertifikat vorgelegt als im Code, deshalb wurde nichts gesendet.</string>
+    <string name="pair_failed_local_network">Der Zugriff auf das lokale Netzwerk ist für diese App aus.</string>
+    <string name="pair_failed_unreadable">Der Computer hat in einer Form geantwortet, die diese App nicht versteht.</string>
+    <string name="pair_next_new_code">Erstelle auf dem Computer einen neuen Code und scanne ihn.</string>
+    <string name="pair_next_wait">Warte ein paar Minuten und versuche es dann erneut.</string>
+    <string name="pair_next_same_network">Prüfe, ob Telefon und Computer im selben Netzwerk sind.</string>
+    <string name="pair_next_allow_local">Erlaube den Zugriff auf das lokale Netzwerk in den Systemeinstellungen und versuche es erneut.</string>
+    <string name="pair_next_update">Aktualisiere Mokun auf deinem Computer und versuche es erneut.</string>
+    <string name="localnet_title">Lokales Netzwerk</string>
+    <string name="localnet_why">Mokun muss deinen Computer in deinem Heim- oder Büronetzwerk erreichen. Das System fragt einmal nach.</string>
+    <string name="localnet_denied">Der Zugriff auf das lokale Netzwerk ist für Mokun aus. Schalte ihn in den Systemeinstellungen ein und komm dann zurück.</string>
+    <string name="localnet_allow">Erlauben</string>
+    <string name="localnet_check_again">Erneut prüfen</string>
+    <string name="scan_camera_why">Mokun nutzt die Kamera nur, um den Kopplungscode zu lesen.</string>
+    <string name="scan_camera_allow">Kamera erlauben</string>
+    <string name="scan_camera_refused">Die Kamera ist für Mokun aus. Du kannst stattdessen den Kopplungslink eingeben.</string>
+    <string name="scan_type_link">Link eingeben</string>
+</resources>

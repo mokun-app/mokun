@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="header_open_drawer">メニュー</string>
+    <string name="header_more">その他</string>
+    <string name="header_info">チャット情報</string>
+    <string name="header_browser">ブラウザ</string>
+    <string name="header_new_incognito">新規シークレットチャット</string>
+    <string name="header_leave_incognito">シークレットを終了</string>
+    <string name="draft_chats">チャット</string>
+    <string name="draft_incognito">シークレット</string>
+    <string name="incognito_leave_title">シークレットを終了しますか？</string>
+    <string name="incognito_leave_message">このチャットは終了すると削除されます。</string>
+    <string name="incognito_leave_confirm">終了して削除</string>
+    <string name="banner_connecting">接続中…</string>
+    <string name="banner_offline">オフライン</string>
+    <string name="banner_offline_synced">オフライン · 最終同期 %1$s</string>
+    <string name="stop_needs_pairing">このスマートフォンはコンピュータとペアリングされていません。新しいコードで再ペアリングしてください。</string>
+    <string name="stop_token_lost">このスマートフォンのペアリングキーを読み取れませんでした。コンピュータを再ペアリングしてください。</string>
+    <string name="stop_pin_mismatch">ペアリング時と異なる証明書が返されました。通信が傍受されている可能性があります。コンピュータを変更した場合のみ再ペアリングしてください。</string>
+    <string name="stop_local_network">このアプリのローカルネットワークへのアクセスがオフのため、コンピュータに接続できません。システム設定でオンにしてください。</string>
+    <string name="stop_surface_forbidden">このコンピュータは、スマートフォンからのこの機能を許可していません。コンピュータの設定で変更してください。</string>
+    <string name="stop_surface_refused">コンピュータがこの機能を拒否しました。しばらくしてからもう一度お試しください。</string>
+</resources>
