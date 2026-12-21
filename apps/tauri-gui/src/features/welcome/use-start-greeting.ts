@@ -6,9 +6,7 @@
 
 import { useMemo } from "react";
 import { readCachedPreferredName } from "../../application/preferred-name-cache.js";
-import { readCodeWorkspace } from "../../application/workspace-store.js";
 import {
-  greetingSurfaceFor,
   pickStartGreeting,
   pickWelcomeGreeting,
   type GreetingSurface
@@ -25,10 +23,7 @@ export function useConversationGreeting(surface: GreetingSurface): string {
   return useMemo(() => pickStartGreeting(name, new Date(), surface), [name, surface]);
 }
 
-/** The cold-launch greeting, picked once per mount: coder lines only once a Code folder has been opened. */
+/** The cold-launch greeting, picked once per mount: stays neutral (never draws coder lines). */
 export function useWelcomeGreeting(): string {
-  return useMemo(
-    () => pickWelcomeGreeting(new Date(), greetingSurfaceFor(readCodeWorkspace() !== null)),
-    []
-  );
+  return useMemo(() => pickWelcomeGreeting(new Date(), "chat"), []);
 }

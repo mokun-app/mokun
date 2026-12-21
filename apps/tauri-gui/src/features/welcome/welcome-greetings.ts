@@ -1,9 +1,8 @@
 /**
- * Time-based welcome greetings — twin of `WelcomeGreetings`
- * (`WelcomeViewSupport.swift`): the weekday pool and the time-of-day pool,
- * one random pick. A Chat-surface pick skips the lines that speak a coder's
- * language (`CODE_ONLY`, the table in `contracts/welcome-greetings.json`); so does
- * a start page until the person has opened a Code folder (`greetingSurfaceFor`).
+ * Time-based welcome greetings — twin of `WelcomeGreetings` (`MokunGUIKit`):
+ * the weekday pool and the time-of-day pool, one random pick. Chat and start
+ * pages skip the lines that speak a coder's language (`CODE_ONLY`, the table
+ * in `contracts/welcome-greetings.json`); only the Code surface draws them.
  * Pure logic, tested.
  */
 
@@ -24,26 +23,21 @@ type GreetingPool =
   | "saturday"
   | "sunday";
 
-/** Where the greeting stands: the Chat surface draws no code-only line, the Code surface draws all. */
+/** Where the greeting stands: the Chat surface and start page draw no code-only line, the Code surface draws all. */
 export type GreetingSurface = "chat" | "code";
-
-/** The surface a start page greets as: Code's own lines only once the person has opened a Code folder. */
-export function greetingSurfaceFor(usedCode: boolean): GreetingSurface {
-  return usedCode ? "code" : "chat";
-}
 
 /** 1-based pool positions of the lines only a coder wants to hear. */
 const CODE_ONLY: Readonly<Partial<Record<GreetingPool, readonly number[]>>> = {
-  earlyMorning: [1, 9, 10],
-  morning: [4, 5, 7],
-  midday: [2],
-  afternoon: [3, 4, 8],
-  evening: [4, 9, 10],
-  lateNight: [2, 8, 9],
-  deepNight: [2, 4, 5],
+  earlyMorning: [1, 3, 9, 10],
+  morning: [1, 4, 5, 7],
+  midday: [2, 3, 6],
+  afternoon: [3, 4, 8, 9],
+  evening: [2, 4, 5, 8, 9, 10],
+  lateNight: [1, 2, 4, 7, 8, 9],
+  deepNight: [2, 3, 4, 5, 6],
   monday: [6],
-  friday: [1, 3, 5],
-  saturday: [1, 6],
+  friday: [1, 2, 3, 5],
+  saturday: [1, 4, 6, 7, 8],
   sunday: [4, 7]
 };
 

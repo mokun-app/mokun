@@ -44,11 +44,12 @@ final class WelcomeGreetingsTests: XCTestCase {
         }
     }
 
-    func testStartPageDrawsCodersLinesOnlyOnceCodeWasUsed() {
-        let plain = WelcomeGreetings.candidates(weekday: 4, hour: 6, surface: nil, usesCode: false)
-        let coder = WelcomeGreetings.candidates(weekday: 4, hour: 6, surface: nil, usesCode: true)
-        XCTAssertEqual(plain.count, 10)
-        XCTAssertEqual(coder.count, 13)
+    func testStartPageStaysNeutralLikeChat() {
+        let start = WelcomeGreetings.candidates(weekday: 4, hour: 6, surface: nil)
+        let chat = WelcomeGreetings.candidates(weekday: 4, hour: 6, surface: .chat)
+        let code = WelcomeGreetings.candidates(weekday: 4, hour: 6, surface: .code)
+        XCTAssertEqual(start, chat)
+        XCTAssertGreaterThan(code.count, start.count)
     }
 
     func testPickDrawsFromTheHoursPool() throws {

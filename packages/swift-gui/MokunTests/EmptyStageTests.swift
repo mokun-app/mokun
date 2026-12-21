@@ -4,21 +4,6 @@ import XCTest
 final class EmptyStageTests: XCTestCase {
     // MARK: - Greetings (pools and selection: MokunGUIKit `WelcomeGreetingsTests`)
 
-    func testCodeUseIsTheLastCodeWorkspaceOrAnyRecentFolder() throws {
-        let suite = "mokun.welcome-greetings.\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        XCTAssertFalse(WelcomeGreetings.usesCode(defaults: defaults))
-
-        let folder = RecentProjectsStore.RecentProject(id: UUID(), path: "/tmp/demo", name: "demo", lastOpened: Date())
-        defaults.set(try JSONEncoder().encode([folder]), forKey: MokunDefaultsKey.recentProjects)
-        XCTAssertTrue(WelcomeGreetings.usesCode(defaults: defaults))
-
-        defaults.removeObject(forKey: MokunDefaultsKey.recentProjects)
-        defaults.set("/tmp/demo", forKey: MokunDefaultsKey.lastCodeWorkspacePath)
-        XCTAssertTrue(WelcomeGreetings.usesCode(defaults: defaults))
-    }
-
     func testTheKitsGreetingResolvesFromItsOwnBundleInGerman() throws {
         let bundleURL = try XCTUnwrap(
             Bundle.allBundles.compactMap { $0.url(forResource: "MokunGUIKit_MokunGUIKit", withExtension: "bundle") }.first
@@ -28,7 +13,7 @@ final class EmptyStageTests: XCTestCase {
         let de = try XCTUnwrap(Bundle(path: try XCTUnwrap(kit.path(forResource: "de", ofType: "lproj"), "no de.lproj in the kit bundle")))
         let german = de.localizedString(forKey: "Coffee first, then magic.", value: "MISSING", table: nil)
         XCTAssertEqual(german, "Erst Kaffee, dann Magie.")
-        XCTAssertFalse(WelcomeGreetings.pick(surface: .chat, usesCode: false).isEmpty)
+        XCTAssertFalse(WelcomeGreetings.pick(surface: .chat).isEmpty)
     }
 
     // MARK: - Hand-over to the first turn

@@ -4,8 +4,7 @@ import Foundation
 /// weekday and hour. Which lines speak a coder's language is pinned to `contracts/welcome-greetings.json`
 /// by a test; Tauri keeps the same pools as catalog keys `welcome.greetings.<pool>.g<n>`.
 public enum WelcomeGreetings {
-    /// The surface a greeting is drawn for; nil is a start page, which shows the coder's lines once the
-    /// person has opened a Code folder.
+    /// The surface a greeting is drawn for; nil is a start page, which stays neutral like Chat.
     public enum Surface: Equatable, Sendable { case chat, code }
 
     /// The pools a greeting is drawn from; the raw value is the key in `contracts/welcome-greetings.json`.
@@ -29,20 +28,20 @@ public enum WelcomeGreetings {
             }
         }
 
-        /// 1-based positions of the lines that speak a coder's language: a Chat greeting never draws them.
+        /// 1-based positions of the lines that speak a coder's language: only the Code surface draws them.
         /// Mirrors `contracts/welcome-greetings.json` (pinned by a test).
         public var codeOnly: Set<Int> {
             switch self {
-            case .earlyMorning: return [1, 9, 10]
-            case .morning: return [4, 5, 7]
-            case .midday: return [2]
-            case .afternoon: return [3, 4, 8]
-            case .evening: return [4, 9, 10]
-            case .lateNight: return [2, 8, 9]
-            case .deepNight: return [2, 4, 5]
+            case .earlyMorning: return [1, 3, 9, 10]
+            case .morning: return [1, 4, 5, 7]
+            case .midday: return [2, 3, 6]
+            case .afternoon: return [3, 4, 8, 9]
+            case .evening: return [2, 4, 5, 8, 9, 10]
+            case .lateNight: return [1, 2, 4, 7, 8, 9]
+            case .deepNight: return [2, 3, 4, 5, 6]
             case .monday: return [6]
-            case .friday: return [1, 3, 5]
-            case .saturday: return [1, 6]
+            case .friday: return [1, 2, 3, 5]
+            case .saturday: return [1, 4, 6, 7, 8]
             case .sunday: return [4, 7]
             }
         }
@@ -56,11 +55,10 @@ public enum WelcomeGreetings {
     }
 
     /// What `pick` may draw at this weekday (`Calendar` numbering, 1 = Sunday) and hour: the day's own pool, if it
-    /// has one, and the hour's. The coder's lines go to the Code surface always, to a start page (`surface` nil)
-    /// once `usesCode`, and never to the Chat surface.
-    public static func candidates(weekday: Int, hour: Int, surface: Surface? = nil, usesCode: Bool = false) -> [Line] {
+    /// has one, and the hour's. Only the Code surface draws coder lines; Chat and start pages stay neutral.
+    public static func candidates(weekday: Int, hour: Int, surface: Surface? = nil) -> [Line] {
         let pools = [dayPool(weekday: weekday), timeOfDay(hour: hour)].compactMap { $0 }
-        let drawsCodeLines = surface == .code || (surface == nil && usesCode)
+        let drawsCodeLines = surface == .code
         return pools.flatMap { pool in
             pool.lines.enumerated().compactMap { index, text -> Line? in
                 let number = index + 1
@@ -71,12 +69,12 @@ public enum WelcomeGreetings {
     }
 
     public static func pick(
-        surface: Surface? = nil, usesCode: Bool = false, now: Date = Date(),
+        surface: Surface? = nil, now: Date = Date(),
         calendar: Calendar = .current
     ) -> String {
         let lines = candidates(
             weekday: calendar.component(.weekday, from: now), hour: calendar.component(.hour, from: now),
-            surface: surface, usesCode: usesCode
+            surface: surface
         )
         return lines.randomElement()?.text ?? ""
     }

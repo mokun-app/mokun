@@ -52,14 +52,14 @@ const CHAT_GENERAL_PHRASES: readonly string[] = [
   ...CHAT_MODE_PHRASES,
   ...phrasePool("creative"),
   ...phrasePool("communication"),
-  ...phrasePool("math"),
-  ...phrasePool("ai")
+  ...phrasePool("math")
 ];
 
 const CODE_GENERAL_PHRASES: readonly string[] = [
   ...CODE_MODE_PHRASES,
   ...phrasePool("design"),
-  ...phrasePool("test")
+  ...phrasePool("test"),
+  ...phrasePool("ai")
 ];
 
 function stablePhraseSeed(text: string): number {

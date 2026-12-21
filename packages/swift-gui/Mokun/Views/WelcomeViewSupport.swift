@@ -335,18 +335,9 @@ struct WelcomeGreetings {
         }
     }
 
-    /// Whether the person has opened a Code folder before: the last Code workspace or any folder on the recent list.
-    /// Until then the coder's lines read as jargon.
-    static func usesCode(defaults: UserDefaults = .standard) -> Bool {
-        if defaults.string(forKey: MokunDefaultsKey.lastCodeWorkspacePath) != nil { return true }
-        guard let data = defaults.data(forKey: MokunDefaultsKey.recentProjects),
-              let folders = try? JSONDecoder().decode([RecentProjectsStore.RecentProject].self, from: data) else { return false }
-        return !folders.isEmpty
-    }
-
     /// The greeting an empty chat or start page draws; the pools and their selection rules live in `MokunGUIKit`.
-    static func pick(surface: MokunSurfaceMode? = nil, usesCode: Bool = WelcomeGreetings.usesCode(), now: Date = Date()) -> String {
-        MokunGUIKit.WelcomeGreetings.pick(surface: surface.map(Self.kitSurface), usesCode: usesCode, now: now)
+    static func pick(surface: MokunSurfaceMode? = nil, now: Date = Date()) -> String {
+        MokunGUIKit.WelcomeGreetings.pick(surface: surface.map(Self.kitSurface), now: now)
     }
 
     private static func kitSurface(_ mode: MokunSurfaceMode) -> MokunGUIKit.WelcomeGreetings.Surface {

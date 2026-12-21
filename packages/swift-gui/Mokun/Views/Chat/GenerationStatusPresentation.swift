@@ -45,7 +45,6 @@ let chatModePhrases = [
     String(localized: "Organizing my enthusiasm…"),
     String(localized: "Taking a deep breath first…"),
     String(localized: "Settling into focus mode…"),
-    String(localized: "Loading curiosity…"),
     String(localized: "Patience is a virtue they say…"),
     String(localized: "Letting the useful answer surface…"),
     String(localized: "Finding the crisp version…"),
@@ -112,6 +111,8 @@ let codeModePhrases = [
     String(localized: "Letting the compiler breathe…"),
     String(localized: "Inspecting the tiny hinge…"),
     String(localized: "Making the local model look fancy…"),
+    String(localized: "Loading curiosity…"),
+    String(localized: "Interrogating the stack trace…"),
 ]
 
 /// Themed working-line pools. The runtime's `submitTopic` picks one of
@@ -138,7 +139,6 @@ private let explainPhrases: [String] = [
 private let debugPhrases: [String] = [
     String(localized: "Putting on detective hat…"),
     String(localized: "Following the trail of breadcrumbs…"),
-    String(localized: "Interrogating the stack trace…"),
     String(localized: "Narrowing down suspects…"),
     String(localized: "Reproducing the crime scene…"),
     String(localized: "Isolating the troublemaker…")
@@ -266,10 +266,10 @@ private func topicPhrases(_ topic: SubmitTopic) -> [String] {
 }
 
 let chatGeneralPhrases: [String] = chatModePhrases + creativePhrases + communicationPhrases
-    + mathPhrases + recipePhrases + travelPhrases + healthPhrases + musicPhrases + aiPhrases
+    + mathPhrases + recipePhrases + travelPhrases + healthPhrases + musicPhrases
 
 let codeGeneralPhrases: [String] = codeModePhrases + designPhrases + performancePhrases
-    + testPhrases
+    + testPhrases + aiPhrases
 
 private func stablePhraseSeed(_ text: String) -> Int {
     text.unicodeScalars.reduce(17) { partial, scalar in

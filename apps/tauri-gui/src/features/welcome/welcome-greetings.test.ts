@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { uiText } from "../../i18n/ui-text.js";
 import {
-  greetingSurfaceFor,
   pickStartGreeting,
   pickWelcomeGreeting,
   welcomeGreetingPool
@@ -104,17 +103,15 @@ describe("contracts/welcome-greetings.json", () => {
     }
   });
 
-  it("lets a start page draw coder lines only once the person has opened a Code folder", () => {
-    const moment = new Date(2026, 0, 9, 10, 0); // Friday morning
-    expect(welcomeGreetingPool(moment, greetingSurfaceFor(false))).toEqual(
-      welcomeGreetingPool(moment, "chat")
-    );
-    expect(welcomeGreetingPool(moment, greetingSurfaceFor(false))).not.toContain(
-      "Friday mode: ship fast, break nothing."
-    );
-    expect(welcomeGreetingPool(moment, greetingSurfaceFor(true))).toEqual(
-      welcomeGreetingPool(moment, "code")
-    );
+  it("keeps coder and nerd lines out of chat picks", () => {
+    const fridayMorning = new Date(2026, 0, 9, 10, 0);
+    const saturdayEvening = new Date(2026, 0, 10, 19, 0);
+    const chatFriday = welcomeGreetingPool(fridayMorning, "chat");
+    const chatSaturday = welcomeGreetingPool(saturdayEvening, "chat");
+    expect(chatFriday).not.toContain("Friday mode: ship fast, break nothing.");
+    expect(chatFriday).not.toContain("TGIF — one last push before rest.");
+    expect(chatSaturday).not.toContain("Evening session unlocked.");
+    expect(chatSaturday).not.toContain("Weekend warrior mode engaged.");
   });
 
   it("names only pools the clients know", () => {

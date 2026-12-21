@@ -29,6 +29,9 @@ final class GenerationIdlePhraseTests: XCTestCase {
             generationIdlePhrase(at: referenceDate, mode: .chat),
             "same date must yield the same phrase"
         )
+        XCTAssertFalse(chatGeneralPhrases.contains(String(localized: "Inference in progress…")))
+        XCTAssertFalse(chatGeneralPhrases.contains(String(localized: "Tokens aligning meaningfully…")))
+        XCTAssertFalse(chatGeneralPhrases.contains(String(localized: "Loading curiosity…")))
     }
 
     func testCodeModeUsesCodeFallbackPhrase() {
