@@ -124,7 +124,10 @@ describe("MCP SDK surface inventory", () => {
     for (const abs of walkSource(RUNTIME_SRC)) {
       const rel = path.relative(RUNTIME_SRC, abs);
       if (rel === "mcp/mcp-sdk-surface.inventory.test.ts") continue;
-      const sf = parseFile(abs);
+      const source = readFileSync(abs, "utf8");
+      // Parsing the whole runtime outlasts the test timeout on a busy machine.
+      if (!source.includes("mcp-v2/") && !source.includes("TODO(mcp-v1-soak)")) continue;
+      const sf = parseSource(source, abs);
       const mintsPath = stringLiterals(sf).some(({ text }) => text.includes("mcp-v2/"));
       const leavesTodo = extractComments(sf).some(({ text }) => text.includes("TODO(mcp-v1-soak)"));
       if (mintsPath || leavesTodo) hits.push(rel);
