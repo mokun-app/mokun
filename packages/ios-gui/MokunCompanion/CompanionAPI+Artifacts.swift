@@ -19,6 +19,33 @@ extension CompanionAPI {
         return CompanionLibrary.decode(reply: reply.data)
     }
 
+    /// Largest picture a tool row reads from the workspace. @provenance design
+    static let maxWorkspaceImageBytes = 8_000_000
+    /// Largest file the viewer reads from the workspace: the artifact route's own cap. @provenance contract
+    static let maxWorkspaceFileBytes = 10 * 1024 * 1024
+
+    /// A file a chat names, as a local copy for the viewer. The artifact route serves the phone only the
+    /// chat's own folders; a code chat's repo files (a changed file, a relative link in its answer) come
+    /// over `readWorkspaceFile` instead, from the chat's working folder, then the repo.
+    func chatFileCopy(sessionId: String, ref: String, fileName: String) async throws -> URL {
+        do {
+            return try await ArtifactFileDownloader.download(
+                request: artifactRequest(sessionId: sessionId, path: ref), session: pinnedSession, fileName: fileName)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            guard let data = await codeRepoFileData(ref: ref, maxBytes: Self.maxWorkspaceFileBytes) else { throw error }
+            return try ArtifactFileDownloader.store(data, fileName: fileName)
+        }
+    }
+
+    /// A ref of a code chat that names a path relative to its folders, read from there; nil on the chat
+    /// surface and for an `@fs/` ref (an absolute Mac path the phone is not given).
+    func codeRepoFileData(ref: String, maxBytes: Int) async -> Data? {
+        guard !ChatFileLink.namesMacPath(ref) else { return nil }
+        return await workspaceFileData(atPath: ref, maxBytes: maxBytes)
+    }
+
     /// Authorized request for an artifact file (or the listing when `path` is
     /// nil). The token rides in the header — fine for the main document; the
     /// artifacts are self-contained single files.

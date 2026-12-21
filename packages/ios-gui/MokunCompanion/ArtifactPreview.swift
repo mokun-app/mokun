@@ -69,15 +69,26 @@ enum ArtifactFileDownloader {
             let head: Data? = body.map { $0.prefix(4_096) }
             throw Failure.of(status: status, body: head)
         }
+        let destination = try destination(for: fileName)
+        try FileManager.default.moveItem(at: tempURL, to: destination)
+        return destination
+    }
+
+    /// Bytes that came another way (a repo file of a code chat), as the same kind of local copy.
+    static func store(_ data: Data, fileName: String) throws -> URL {
+        let destination = try destination(for: fileName)
+        try data.write(to: destination)
+        return destination
+    }
+
+    /// A fresh folder per copy, the file under its real name: the share sheet and QuickLook key off it.
+    private static func destination(for fileName: String) throws -> URL {
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("artifact-preview", isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        // Keep the real name: the share sheet and QuickLook key off it.
         let safeName = fileName.replacingOccurrences(of: "/", with: "_")
-        let destination = folder.appendingPathComponent(safeName.isEmpty ? "artifact" : safeName)
-        try FileManager.default.moveItem(at: tempURL, to: destination)
-        return destination
+        return folder.appendingPathComponent(safeName.isEmpty ? "artifact" : safeName)
     }
 
     static func discard(_ url: URL?) {
@@ -189,11 +200,7 @@ struct ArtifactDetailView: View {
         guard kind.readsLocalCopy else { return }
         loadError = nil
         do {
-            let url = try await ArtifactFileDownloader.download(
-                request: api.artifactRequest(sessionId: sessionId, path: entry.path),
-                session: api.pinnedSession,
-                fileName: entry.name
-            )
+            let url = try await api.chatFileCopy(sessionId: sessionId, ref: entry.path, fileName: entry.name)
             guard !Task.isCancelled else {
                 ArtifactFileDownloader.discard(url)
                 return

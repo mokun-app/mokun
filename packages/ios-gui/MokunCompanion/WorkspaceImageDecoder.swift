@@ -14,19 +14,12 @@ enum WorkspaceImageDecoder {
     /// @provenance design
     static let maxPixelSize = 2048
 
-    /// nil when the reply carries no readable picture.
-    static func image(fromReply reply: Data) async -> DecodedWorkspaceImage? {
-        struct Reply: Decodable {
-            struct Result: Decodable { let success: Bool?; let contentBase64: String? }
-            let result: Result?
-        }
-        guard let result = (try? JSONDecoder().decode(Reply.self, from: reply))?.result,
-              result.success == true, let base64 = result.contentBase64,
-              let data = Data(base64Encoded: base64) else { return nil }
-        return thumbnail(data).map(DecodedWorkspaceImage.init)
+    /// nil when the bytes are no readable picture.
+    static func image(fromBytes data: Data) async -> DecodedWorkspaceImage? {
+        thumbnail(data).map(DecodedWorkspaceImage.init)
     }
 
-    /// The file's bytes of a `readWorkspaceFile` reply, for the offline picture cache.
+    /// The file's bytes of a `readWorkspaceFile` reply.
     static func rawBytes(fromReply reply: Data) -> Data? {
         struct Reply: Decodable {
             struct Result: Decodable { let contentBase64: String? }

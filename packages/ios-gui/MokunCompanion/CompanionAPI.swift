@@ -435,16 +435,27 @@ final class CompanionAPI: ObservableObject {
     /// then the project workspace. `nil` when it is outside both, gone, or too large.
     func workspaceImage(atPath path: String) async -> UIImage? {
         let cacheKey = "ws|\(displayedSessionId ?? "")|\(path)"
-        for root in ["working-folder", "workspace"] {
-            guard let reply = await rawAction(
-                "readWorkspaceFile",
-                params: ["path": path, "root": root, "encoding": "base64", "maxBytes": 8_000_000]
-            ), reply.status == 200,
-                  let decoded = await WorkspaceImageDecoder.image(fromReply: reply.data) else { continue }
-            if let raw = WorkspaceImageDecoder.rawBytes(fromReply: reply.data) { Self.cacheImage(raw, key: cacheKey) }
+        if let raw = await workspaceFileData(atPath: path, maxBytes: Self.maxWorkspaceImageBytes),
+           let decoded = await WorkspaceImageDecoder.image(fromBytes: raw) {
+            Self.cacheImage(raw, key: cacheKey)
             return decoded.image
         }
         return ChatCache.loadImage(key: cacheKey).flatMap { WorkspaceImageDecoder.thumbnail($0) }
+    }
+
+    /// The bytes of a file of the displayed chat's working folder, else of the project workspace, over
+    /// `readWorkspaceFile`; nil when it is outside both, a dot path, gone, or larger than `maxBytes`. Only
+    /// a code runtime lets the phone read its repo; the chat surface refuses the call.
+    func workspaceFileData(atPath path: String, maxBytes: Int) async -> Data? {
+        guard surface.isCode else { return nil }
+        for root in ["working-folder", "workspace"] {
+            guard let reply = await rawAction(
+                "readWorkspaceFile",
+                params: ["path": path, "root": root, "encoding": "base64", "maxBytes": maxBytes]
+            ), reply.status == 200, let data = WorkspaceImageDecoder.rawBytes(fromReply: reply.data) else { continue }
+            return data
+        }
+        return nil
     }
 
     /// Create a new chat. `chatProjectId` names a chat project (the Mac resolves its

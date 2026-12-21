@@ -59,6 +59,13 @@ final class CompanionFilePreviewTests: XCTestCase {
         XCTAssertNil(ChatFileLink.ref(for: URL(string: "#section")!, base: "artifacts"))
     }
 
+    func testOnlyFsRefsNameAMacPath() {
+        XCTAssertTrue(ChatFileLink.namesMacPath("@fs/Users/ada/work/notes.md"))
+        XCTAssertFalse(ChatFileLink.namesMacPath("docs/tracker/notes.md"))
+        XCTAssertFalse(ChatFileLink.namesMacPath("artifacts/report.md"))
+        XCTAssertFalse(ChatFileLink.namesMacPath("@fsnotes/plan.md"))
+    }
+
     func testMarkdownAddressesResolveWhetherEncodedOrNot() {
         XCTAssertEqual(ChatFileLink.ref(forAddress: "charts/Q3 chart.png", base: "artifacts"), "artifacts/charts/Q3 chart.png")
         XCTAssertEqual(ChatFileLink.ref(forAddress: "file:///tmp/plot.png", base: ""), "@fs/tmp/plot.png")

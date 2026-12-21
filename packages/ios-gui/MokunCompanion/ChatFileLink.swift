@@ -42,6 +42,11 @@ enum ChatFileLink {
         return ref(forPath: address.removingPercentEncoding ?? address, base: base)
     }
 
+    /// A ref that names an absolute Mac path (`@fs/<path>`) rather than one relative to the chat's folders.
+    static func namesMacPath(_ ref: String) -> Bool {
+        ref.split(separator: "/", maxSplits: 1).first.map(String.init) == fsArea
+    }
+
     /// The folder of a ref: the base its own relative links resolve against.
     static func folder(of ref: String) -> String {
         (ref as NSString).deletingLastPathComponent
@@ -96,12 +101,19 @@ extension CompanionAPI {
         }
     }
 
-    /// One file's bytes over the authorized artifacts route; nil on any failure.
+    /// One file's bytes over the authorized artifacts route, a code chat's repo file over the workspace;
+    /// nil on any failure.
     func artifactData(sessionId: String, path: String) async -> Data? {
         let key = "art|\(sessionId)|\(path)"
         guard let request = artifactRequest(sessionId: sessionId, path: path),
               let (data, response) = try? await pinnedSession.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return ChatCache.loadImage(key: key) }
+              (response as? HTTPURLResponse)?.statusCode == 200 else {
+            if let repo = await codeRepoFileData(ref: path, maxBytes: Self.maxWorkspaceImageBytes) {
+                Self.cacheImage(repo, key: key)
+                return repo
+            }
+            return ChatCache.loadImage(key: key)
+        }
         Self.cacheImage(data, key: key)
         return data
     }
