@@ -6,6 +6,7 @@
  * — so no reading is ever silent. Browser-safe (bundled into the editor core).
  */
 
+import { BOARD_SPEC_KEYS, edgeListsOutsideSpec } from "./whiteboard-input-coerce.js";
 import {
   kindWasGuessed,
   WHITEBOARD_MIND_MAP_FORM,
@@ -90,4 +91,86 @@ export function readingNotes(
     );
   }
   return notes;
+}
+
+/** Aliases of the board color: read, but not a spec key worth naming. */
+const BOARD_COLOR_ALIAS_SET = new Set([
+  "background",
+  "backgroundColor",
+  "background_color",
+  "bg",
+  "bgColor",
+  "schemaVersion"
+]);
+
+/** What a connector entry reads; any other key of it is ignored. */
+export const CONNECTOR_KEYS: ReadonlySet<string> = new Set([
+  "id",
+  "from",
+  "to",
+  "fromPoint",
+  "toPoint",
+  "label",
+  "labels",
+  "waypoints",
+  "shape",
+  "fromSide",
+  "toSide",
+  "width",
+  "dash",
+  "anchor",
+  "derived",
+  "color",
+  "style",
+  "remove",
+  "delete"
+]);
+
+const CONNECTOR_FORM = "{from, to, label}";
+
+/**
+ * Board-level keys of the spec input that the reader does not use: a list of
+ * arrows under another name is read as `connectors` (and said so), anything
+ * else is reported as ignored with the keys the spec does read, so the model
+ * resends it where it belongs instead of believing it is on the board.
+ * `only: "lifted"` gives just the arrow-list notes: the coercion that lifts
+ * them runs before the normalizer, which then no longer sees the key.
+ */
+export function ignoredSpecKeyNotes(raw: Raw, only: "lifted" | "all" = "all"): string[] {
+  const lifted = new Map(edgeListsOutsideSpec(raw).map((list) => [list.key, list.items.length]));
+  const notes: string[] = [];
+  for (const [key, value] of Object.entries(raw)) {
+    if (BOARD_SPEC_KEYS.has(key) || value === undefined) continue;
+    const arrows = lifted.get(key);
+    if (arrows !== undefined) {
+      notes.push(
+        `whiteboard.${key}: ${arrows} arrow${arrows === 1 ? "" : "s"} read as connectors — arrows go in whiteboard.connectors as ${CONNECTOR_FORM}`
+      );
+      continue;
+    }
+    if (only === "lifted") continue;
+    const count = Array.isArray(value) && value.length > 0 ? ` (${value.length} items)` : "";
+    notes.push(
+      `whiteboard.${key}${count} ignored — not on the board. The spec reads ${[...BOARD_SPEC_KEYS]
+        .filter((name) => !BOARD_COLOR_ALIAS_SET.has(name))
+        .join(", ")}; arrows are whiteboard.connectors as ${CONNECTOR_FORM}`
+    );
+  }
+  return notes;
+}
+
+/** Connector entries (numbered from 1) with keys the reader does not use, one note per distinct key set. */
+export function ignoredConnectorKeyNotes(entries: readonly unknown[]): string[] {
+  const bySet = new Map<string, number[]>();
+  entries.forEach((entry, index) => {
+    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) return;
+    const extra = Object.keys(entry).filter((key) => !CONNECTOR_KEYS.has(key));
+    if (extra.length === 0) return;
+    const key = extra.join(", ");
+    bySet.set(key, [...(bySet.get(key) ?? []), index + 1]);
+  });
+  return [...bySet].map(
+    ([keys, numbers]) =>
+      `connector${numbers.length === 1 ? "" : "s"} ${numbers.slice(0, 6).join(", ")}${numbers.length > 6 ? " …" : ""}: ${keys} ignored — a connector reads ${[...CONNECTOR_KEYS].filter((name) => name !== "remove" && name !== "delete").join(", ")}`
+  );
 }

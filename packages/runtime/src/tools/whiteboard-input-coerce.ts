@@ -199,10 +199,60 @@ function liftConnectorElements(record: Raw): Raw {
   };
 }
 
+/** Board-level keys the spec reader uses, besides the board color aliases. */
+export const BOARD_SPEC_KEYS: ReadonlySet<string> = new Set([
+  "schemaVersion",
+  "title",
+  "board",
+  "tweaks",
+  "frames",
+  "elements",
+  "connectors",
+  "comments",
+  "votes",
+  "reactions",
+  ...BOARD_COLOR_ALIASES
+]);
+
+/** A non-empty list whose every item is connector-shaped: endpoints `from` and `to`, no element kind. */
+function edgeItems(value: unknown): Raw[] | undefined {
+  const list = parseJsonText(value);
+  if (!Array.isArray(list) || list.length === 0) return undefined;
+  const items = list.map((item) => connectorOf(parseJsonText(item, "object")));
+  return items.every((item): item is Raw => item !== undefined) ? items : undefined;
+}
+
+/** The board-level keys outside the spec that hold a list of arrows, with the arrows. */
+export function edgeListsOutsideSpec(record: Raw): Array<{ key: string; items: Raw[] }> {
+  const found: Array<{ key: string; items: Raw[] }> = [];
+  for (const key of Object.keys(record)) {
+    if (BOARD_SPEC_KEYS.has(key)) continue;
+    const items = edgeItems(record[key]);
+    if (items) found.push({ key, items });
+  }
+  return found;
+}
+
+/** Arrows a model keeps under a key of its own (`connections`, `edges`) join the board's connectors. */
+function liftEdgeLists(record: Raw): Raw {
+  const lists = edgeListsOutsideSpec(record);
+  if (lists.length === 0) return record;
+  const own = Array.isArray(record.connectors) ? (record.connectors as unknown[]) : [];
+  return {
+    ...without(
+      record,
+      lists.map((list) => list.key)
+    ),
+    connectors: [...own, ...lists.flatMap((list) => list.items)]
+  };
+}
+
 /** The input with stringified structural lists/objects parsed (copy-on-write). */
 export function coerceWhiteboardInput<T>(value: T): T {
   const walked = walk(parseJsonText(value), 0);
   return (
-    isRecord(walked) ? liftConnectorElements(liftFrameLists(reshapeBoard(walked))) : walked
+    isRecord(walked)
+      ? liftEdgeLists(liftConnectorElements(liftFrameLists(reshapeBoard(walked))))
+      : walked
   ) as T;
 }

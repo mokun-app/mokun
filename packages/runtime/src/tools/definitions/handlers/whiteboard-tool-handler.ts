@@ -5,6 +5,7 @@ import {
   type WhiteboardChanges,
   type WhiteboardEditResult
 } from "../../whiteboard-edit.js";
+import { ignoredSpecKeyNotes } from "../../whiteboard-input-notes.js";
 import { outlineWhiteboard, whiteboardHints } from "../../whiteboard-lint.js";
 import { applyWhiteboardOps, coerceWhiteboardOps } from "../../whiteboard-ops.js";
 import { splitMindMapInput, type MindMapSplit } from "../../whiteboard-mindmap-input.js";
@@ -53,6 +54,8 @@ export async function handleCreateWhiteboardArtifact(
   // `{mindmap: …}` items in the board become add ops, applied after it through the ops path.
   const mindMaps = rawWhiteboard ? splitMindMapInput(rawWhiteboard) : undefined;
   const whiteboardInput = mindMaps?.rest;
+  // The split lifts arrow lists a model keeps under its own key; the normalizer no longer sees that key.
+  const liftNotes = rawWhiteboard ? ignoredSpecKeyNotes(rawWhiteboard, "lifted") : [];
   const ops = coerceWhiteboardOps(args.ops);
   if (!whiteboardInput && ops.length === 0) {
     return JSON.stringify({
@@ -94,7 +97,8 @@ export async function handleCreateWhiteboardArtifact(
       preview,
       mindMaps,
       ops,
-      fallbackTitle
+      fallbackTitle,
+      liftNotes
     });
     const mode = existing ? "updated" : "created";
     try {
@@ -144,6 +148,7 @@ function buildEdit(
     mindMaps: MindMapSplit | undefined;
     ops: unknown[];
     fallbackTitle: string;
+    liftNotes: string[];
   }
 ): WhiteboardEditResult {
   const { whiteboardInput, preview } = input;
@@ -185,7 +190,9 @@ function buildEdit(
       dropped: [...edit.dropped, ...applied.dropped]
     };
   }
-  return edit;
+  return input.liftNotes.length > 0
+    ? { ...edit, dropped: [...input.liftNotes, ...edit.dropped] }
+    : edit;
 }
 
 function resultJson(result: {

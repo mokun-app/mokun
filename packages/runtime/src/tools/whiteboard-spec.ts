@@ -14,7 +14,11 @@
 
 import { readLook } from "./whiteboard-design.js";
 import { coerceWhiteboardInput } from "./whiteboard-input-coerce.js";
-import { unreadColorNote } from "./whiteboard-input-notes.js";
+import {
+  ignoredConnectorKeyNotes,
+  ignoredSpecKeyNotes,
+  unreadColorNote
+} from "./whiteboard-input-notes.js";
 import { boardRefResolver } from "./whiteboard-refs.js";
 import { flowFrames } from "./whiteboard-shorthand.js";
 import {
@@ -78,7 +82,10 @@ export interface NormalizedWhiteboardSpec {
 export function normalizeWhiteboardSpec(input: unknown): NormalizedWhiteboardSpec {
   const dropped: string[] = [];
   const rejected: string[] = [];
-  const raw = coerceWhiteboardInput(parseSpecInput(input, dropped));
+  const sent = parseSpecInput(input, dropped);
+  dropped.push(...ignoredSpecKeyNotes(sent));
+  const raw = coerceWhiteboardInput(sent);
+  if (Array.isArray(raw.connectors)) dropped.push(...ignoredConnectorKeyNotes(raw.connectors));
   const board = normalizeBoard(raw.board, dropped);
   const { frames, unplacedFrameIds } = normalizeFrames(raw, board.color, dropped, rejected);
   const tweaks = normalizeTweaks(raw.tweaks, dropped);
