@@ -8,11 +8,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.platform.LocalDensity
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.theme.PhosphorFamily
 
@@ -26,10 +28,20 @@ public fun MokunIcon(
     tint: Color = MokunTheme.colors.ink,
 ) {
     val semantic = if (description == null) modifier else modifier.semantics { contentDescription = description }
+    // The glyph is sized in dp terms: an `sp` size would outgrow its box once the font scale rises.
+    val glyphSize = with(LocalDensity.current) { size.toSp() }
     Box(semantic.size(size), contentAlignment = Alignment.Center) {
         Text(
             text = String(Character.toChars(codePoint)),
-            style = TextStyle(fontFamily = PhosphorFamily, fontSize = size.value.sp, color = tint),
+            style = TextStyle(
+                fontFamily = PhosphorFamily,
+                fontSize = glyphSize,
+                lineHeight = glyphSize,
+                color = tint,
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+            ),
+            softWrap = false,
         )
     }
 }

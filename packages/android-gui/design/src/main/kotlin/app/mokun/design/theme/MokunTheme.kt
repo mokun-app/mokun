@@ -27,16 +27,14 @@ public object MokunTheme {
         @Composable get() = LocalMokunColors.current
 }
 
-private fun MokunColors.toMaterialScheme() = if (isDark) {
-    darkColorScheme(
-        primary = accentFill, onPrimary = onAccent, background = windowBackground, onBackground = ink,
-        surface = panelBackground, onSurface = ink, surfaceVariant = panelMuted, onSurfaceVariant = inkSecondary,
-        outline = border, outlineVariant = borderSoft, error = danger, scrim = scrim,
-    )
-} else {
-    lightColorScheme(
-        primary = accentFill, onPrimary = onAccent, background = windowBackground, onBackground = ink,
-        surface = panelBackground, onSurface = ink, surfaceVariant = panelMuted, onSurfaceVariant = inkSecondary,
-        outline = border, outlineVariant = borderSoft, error = danger, scrim = scrim,
-    )
-}
+/** Every role Material's own components paint with, so none of them falls back to Material's stock purple. */
+private fun MokunColors.toMaterialScheme() = (if (isDark) darkColorScheme() else lightColorScheme()).copy(
+    primary = accentFill, onPrimary = onAccent, primaryContainer = panelMuted, onPrimaryContainer = ink, inversePrimary = accentFill,
+    secondary = accentFill, onSecondary = onAccent, secondaryContainer = panelMuted, onSecondaryContainer = ink,
+    tertiary = accentFill, onTertiary = onAccent, tertiaryContainer = panelMuted, onTertiaryContainer = ink,
+    background = windowBackground, onBackground = ink,
+    surface = panelBackground, onSurface = ink, surfaceVariant = panelMuted, onSurfaceVariant = inkSecondary, surfaceTint = panelBackground,
+    surfaceBright = panelBackground, surfaceDim = panelMuted, surfaceContainerLowest = panelBackground, surfaceContainerLow = panelBackground,
+    surfaceContainer = panelBackground, surfaceContainerHigh = panelBackground, surfaceContainerHighest = panelMuted,
+    outline = border, outlineVariant = borderSoft, error = danger, scrim = scrim,
+)
