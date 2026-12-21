@@ -90,19 +90,32 @@ public class PinnedHttp(
             .addInterceptor(headerInterceptor)
     }
 
-    /** Stops the connections and threads of this host. */
+    /**
+     * Stops the connections and threads of this host. Closing a TLS connection writes to the network,
+     * which Android refuses on the main thread, so the pools are emptied on the client's own threads.
+     */
     public fun close() {
         for (client in listOf(api, control, socket)) {
-            client.dispatcher.cancelAll()
-            client.dispatcher.executorService.shutdown()
-            client.connectionPool.evictAll()
+            val executor = client.dispatcher.executorService
+            if (executor.isShutdown) continue
+            executor.execute {
+                client.dispatcher.cancelAll()
+                client.connectionPool.evictAll()
+            }
+            executor.shutdown()
         }
     }
 
     private companion object {
         /** One computer answers on a few origins at most (LAN address, tailnet address, name). */
         const val ORIGINS_PER_DISPATCHER = 4
-        const val IDLE_KEEP_ALIVE_SECONDS = 30L
+
+        /**
+         * Below the 5 s after which the computer's server closes an idle connection: a request sent on one
+         * it just closed would be lost, and requests are not repeated unseen.
+         * @provenance external
+         */
+        const val IDLE_KEEP_ALIVE_SECONDS = 4L
 
         fun withHeaders(request: okhttp3.Request, token: () -> DeviceToken?, headers: ClientHeaders): okhttp3.Request {
             require(request.url.isHttps) { "Only https connections are made" }

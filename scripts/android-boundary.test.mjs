@@ -74,6 +74,14 @@ describe("android module boundaries", () => {
   });
 });
 
+describe("android regex engine", () => {
+  it("keeps the JVM-only (?U) flag behind its one owner", () => {
+    for (const s of handWritten.filter((x) => !x.rel.endsWith("/UnicodeRegex.kt"))) {
+      expect(s.text.includes("(?U)"), s.rel).toBe(false);
+    }
+  });
+});
+
 describe("android size limits", () => {
   it("keeps hand-written files within the line limit", () => {
     for (const s of handWritten) {

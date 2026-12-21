@@ -1,5 +1,6 @@
 package app.mokun.client.connection
 
+import app.mokun.client.api.ActionReply
 import app.mokun.client.api.AnswerListener
 import app.mokun.client.api.CompanionActions
 import app.mokun.client.api.CompanionRoutes
@@ -27,6 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -37,6 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
@@ -163,10 +166,28 @@ public class CompanionConnection(
         if (job?.isActive != true) start() else nudge()
     }
 
+    /**
+     * Shows a chat: the computer's state stream follows its focus, so the chat is focused there and its state
+     * read. A running chat keeps going when another is shown. Null leaves the computer's focus where it is (a draft).
+     */
+    public suspend fun show(sessionId: String?) {
+        displayedChat = sessionId
+        if (sessionId == null || _state.value !is ConnectionState.Connected) return
+        focus(sessionId)
+        refreshState()
+    }
+
+    private suspend fun focus(sessionId: String) {
+        val params = buildJsonObject { put("id", sessionId) }
+        // Focusing twice is focusing once, so a lost answer is worth a second try.
+        if (actions.call(SWITCH_SESSION, params, sessionId = null) is ActionReply.NoAnswer) {
+            actions.call(SWITCH_SESSION, params, sessionId = null)
+        }
+    }
+
     /** Re-reads `/api/state` and takes it unless the socket delivered a newer baseline meanwhile. */
-    public suspend fun refreshState() {
-        val snapshot = routes.state() ?: return
-        store.adoptSnapshot(snapshot.state, snapshot.rev)
+    public suspend fun refreshState(): Unit = withContext(Dispatchers.Default) {
+        routes.state()?.let { store.adoptSnapshot(it.state, it.rev) }
     }
 
     private fun nudge() {
@@ -300,7 +321,7 @@ public class CompanionConnection(
         val base = baseUrl ?: return Attempt.Retry(RetryCause.Unreachable)
         // The runtime's focus may be another chat by now: the chat on screen is focused before the socket
         // opens, so the first frame is its transcript.
-        displayedChat?.let { actions.call(SWITCH_SESSION, buildJsonObject { put("id", it) }, sessionId = null) }
+        displayedChat?.let { focus(it) }
         store.resetRevision()
         val ended = CompletableDeferred<SocketEnd>()
         val heard = AtomicBoolean(false)

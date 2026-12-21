@@ -1,5 +1,7 @@
 package app.mokun.kit.markdown
 
+private val WHITESPACE = unicodeRegex("""\s+""")
+
 /**
  * How wide a markdown table column may grow, by kind of content, and the horizontal padding of a
  * cell. A client picks the bounds that suit its chat column.
@@ -54,7 +56,7 @@ public class MarkdownTableLayout(
             // An estimate keeps a little headroom; a measured width only rounds up.
             val headroom = if (isPath) 0.0 else if (measure == null) 6.0 else 2.0
             val text = samples.maxOfOrNull(width) ?: 0.0
-            val word = samples.flatMap { sample -> sample.split(Regex("(?U)\\s+")).filter { it.isNotEmpty() }.map(width) }.maxOrNull() ?: 0.0
+            val word = samples.flatMap { sample -> sample.split(WHITESPACE).filter { it.isNotEmpty() }.map(width) }.maxOrNull() ?: 0.0
             val range = if (isPath) bounds.path else bounds.prose
             val natural = minOf(range.endInclusive, maxOf(range.start, text + bounds.cellPadding + headroom))
             widths.add(natural)

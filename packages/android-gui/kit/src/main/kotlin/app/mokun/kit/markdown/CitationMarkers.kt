@@ -8,7 +8,7 @@ public object CitationMarkers {
     /** A standalone `[n]` / `[Sn]` (1-99): not after a word character or `[`, not already a link. */
     public const val PATTERN: String = """(?<![\w\[])\[(?:S)?([1-9][0-9]?)\](?!\()"""
 
-    private val regex = Regex("(?U)$PATTERN")
+    private val regex = unicodeRegex(PATTERN)
 
     public fun link(number: Int, url: String): String = "[$number](<$url>)"
 

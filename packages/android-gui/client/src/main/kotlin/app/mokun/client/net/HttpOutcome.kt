@@ -4,7 +4,6 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -42,32 +41,21 @@ public sealed interface HttpOutcome {
 /** The answer only when one came whole; the shape every probe and list call wants. */
 public val HttpOutcome.answered: HttpOutcome.Answered? get() = this as? HttpOutcome.Answered
 
-internal suspend fun Call.awaitResponse(): Response = suspendCancellableCoroutine { continuation ->
-    continuation.invokeOnCancellation { cancel() }
-    enqueue(
+/**
+ * Runs [call] to a complete answer or to the reason there is none. The body is read on the client's own
+ * thread, whatever thread asks: a large body still comes off the network there, which Android refuses on
+ * the main thread. Cancelling the coroutine cancels the call, mid-body too; that is not an outcome and propagates.
+ */
+internal suspend fun execute(call: Call, maxBodyBytes: Long = DEFAULT_BODY_LIMIT): HttpOutcome = suspendCancellableCoroutine { continuation ->
+    continuation.invokeOnCancellation { call.cancel() }
+    call.enqueue(
         object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                continuation.resumeWithException(e)
-            }
+            override fun onFailure(call: Call, e: IOException) = continuation.resume(HttpOutcome.NoAnswer(classify(e)))
 
-            override fun onResponse(call: Call, response: Response) {
-                continuation.resume(response) { _, value, _ -> value.close() }
-            }
+            override fun onResponse(call: Call, response: Response) =
+                continuation.resume(response.use { readBody(it, maxBodyBytes) })
         },
     )
-}
-
-/**
- * Runs [call] to a complete answer or to the reason there is none. Cancelling the coroutine cancels the
- * call; that is not an outcome and propagates.
- */
-internal suspend fun execute(call: Call, maxBodyBytes: Long = DEFAULT_BODY_LIMIT): HttpOutcome {
-    val response = try {
-        call.awaitResponse()
-    } catch (e: IOException) {
-        return HttpOutcome.NoAnswer(classify(e))
-    }
-    return response.use { readBody(it, maxBodyBytes) }
 }
 
 private fun readBody(response: Response, maxBodyBytes: Long): HttpOutcome {

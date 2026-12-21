@@ -8,12 +8,19 @@ import app.mokun.client.net.NoAnswerCause
 import app.mokun.client.net.PinnedHttp
 import app.mokun.testing.FakeGateway
 import app.mokun.testing.GatewayReply
+import java.util.concurrent.Callable
+import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.runBlocking
+import okhttp3.Call
+import okhttp3.EventListener
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 class TransportTest {
@@ -59,6 +66,25 @@ class TransportTest {
             val upper = PinnedHttp(gateway.fingerprint.uppercase().dropLast(2), { null }, testHeaders)
             val answer = blocking { CompanionRoutes.get(gateway.baseUrl, "health", upper.api) }
             assertEquals(HttpOutcome.NoAnswer(NoAnswerCause.PinRejected), answer)
+        }
+    }
+
+    @Test
+    fun `a body is read off the network on the client's thread, not on the caller's`() {
+        FakeGateway().start().use { gateway ->
+            val readers = CopyOnWriteArraySet<Thread>()
+            val client = pinned(gateway).api.newBuilder().eventListener(object : EventListener() {
+                override fun responseBodyEnd(call: Call, byteCount: Long) {
+                    readers += Thread.currentThread()
+                }
+            }).build()
+            val caller = Executors.newSingleThreadExecutor()
+            val callerThread = caller.submit(Callable { Thread.currentThread() }).get()
+            val answer = runBlocking(caller.asCoroutineDispatcher()) { CompanionRoutes.get(gateway.baseUrl, "health", client) }
+            caller.shutdown()
+            assertIs<HttpOutcome.Answered>(answer)
+            assertEquals(1, readers.size)
+            assertFalse(callerThread in readers, "Android refuses network reads on the main thread")
         }
     }
 

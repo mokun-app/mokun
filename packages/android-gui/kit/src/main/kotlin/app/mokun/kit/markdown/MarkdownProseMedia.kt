@@ -11,7 +11,7 @@ public object MarkdownProseMedia {
     }
 
     private val imageRegex =
-        Regex("""(?U)(?:\[(?=!\[))?!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)(?:\]\([^)\s]*\))?""")
+        unicodeRegex("""(?:\[(?=!\[))?!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)(?:\]\([^)\s]*\))?""")
 
     /** The paragraph as text and image segments in source order; one text segment when it has no image. */
     public fun split(text: String): List<Segment> {

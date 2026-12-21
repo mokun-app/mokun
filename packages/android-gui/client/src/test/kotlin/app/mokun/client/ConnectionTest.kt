@@ -72,6 +72,36 @@ class ConnectionTest {
     }
 
     @Test
+    fun `showing a chat focuses it on the computer, a draft leaves the focus alone`() {
+        FakeGateway().start().use { gateway -> Scope().use { scope ->
+            val connection = open(gateway, scope)
+            blocking {
+                connection.start()
+                connection.reach { it is ConnectionState.Connected }
+                connection.show("chat-8")
+                connection.show(null)
+            }
+            assertEquals("chat-8", (gateway.actionsNamed("switchSession").single().params["id"] as JsonPrimitive).content)
+            assertEquals(null, connection.displayedChat)
+        } }
+    }
+
+    @Test
+    fun `a focus whose answer was lost is sent again`() {
+        FakeGateway().start().use { gateway -> Scope().use { scope ->
+            var calls = 0
+            gateway.onAction("switchSession") { if (calls++ == 0) GatewayReply.Truncated() else GatewayReply.Ok() }
+            val connection = open(gateway, scope)
+            blocking {
+                connection.start()
+                connection.reach { it is ConnectionState.Connected }
+                connection.show("chat-8")
+            }
+            assertEquals(2, gateway.actionsNamed("switchSession").size)
+        } }
+    }
+
+    @Test
     fun `the chat on screen is focused before the socket opens`() {
         FakeGateway().start().use { gateway -> Scope().use { scope ->
             val connection = open(gateway, scope)
