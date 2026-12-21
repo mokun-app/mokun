@@ -1,3 +1,5 @@
+import AppKit
+import SwiftUI
 import XCTest
 @testable import Mokun
 
@@ -92,5 +94,76 @@ final class ContextBreakdownPresentationTests: XCTestCase {
         XCTAssertEqual(state.contextBreakdown?.totalTokens, 10)
         AgentStatePatchPlane.apply(["contextBreakdown": NSNull()], to: &state)
         XCTAssertNil(state.contextBreakdown)
+    }
+}
+
+/// Opens the real context popover from its ring and expands parts while the count moves, as during a run.
+/// The popover sizes its window to its content; an animated height change there looped AppKit's
+/// constraint passes until it aborted the app.
+@MainActor
+final class ComposerContextPopoverExpandTests: XCTestCase {
+    private func spin(_ seconds: Double) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func buttons(in element: Any) -> [NSObject] {
+        guard let node = element as? NSObject else { return [] }
+        var found: [NSObject] = []
+        if (node.value(forKey: "accessibilityRole") as? NSAccessibility.Role) == .button { found.append(node) }
+        for child in (node.value(forKey: "accessibilityChildren") as? [Any]) ?? [] { found += buttons(in: child) }
+        return found
+    }
+
+    private func press(_ button: NSObject) {
+        _ = button.perform(#selector(NSAccessibilityProtocol.accessibilityPerformPress))
+    }
+
+    private func label(_ button: NSObject) -> String { (button.value(forKey: "accessibilityLabel") as? String) ?? "" }
+
+    func testExpandingPartsWhileTheCountMovesKeepsThePopoverOpen() throws {
+        let api = MokunAPIService.shared
+        var state = try PreviewFixtures.decodeAgentState()
+        state.contextTokens = 41_700
+        state.maxContextTokens = 160_000
+        state.generating = true
+        state.contextBreakdown = ContextBreakdown(totalTokens: 41_700, compactAtTokens: 144_000, parts: [
+            .init(kind: "system", tokens: 9_890, items: [.init(key: "rules", tokens: 8_000), .init(key: "project", tokens: 1_890)]),
+            .init(kind: "tools", tokens: 17_100, items: [
+                .init(key: "builtin", tokens: 15_700, count: 44), .init(key: "mcp:notes", tokens: 1_340, count: 7)
+            ]),
+            .init(kind: "conversation", tokens: 26, items: [.init(key: "user", tokens: 26, count: 1)])
+        ])
+        api.currentState = state
+        defer { api.currentState = nil }
+
+        let root = VStack {
+            Spacer()
+            ComposerContextRing(status: ComposerStatus(state), showsTokenCounts: true).padding(.bottom, 30)
+        }
+        .frame(width: 900, height: 700)
+        .environment(api)
+        let window = NSWindow(contentRect: NSRect(x: 200, y: 120, width: 900, height: 700),
+                              styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        let host = NSHostingView(rootView: root)
+        window.contentView = host
+        window.isReleasedWhenClosed = false
+        window.orderFrontRegardless()
+        defer { window.close() }
+        spin(1)
+
+        press(try XCTUnwrap(buttons(in: host).first { label($0) == "Context" }))
+        spin(1)
+        let popover = try XCTUnwrap(NSApp.windows.first { String(describing: type(of: $0)).contains("Popover") && $0.isVisible })
+
+        let parts = ["System prompt", "Tools", "Conversation"]
+        for round in 0..<18 {
+            let rows = buttons(in: try XCTUnwrap(popover.contentView))
+            let part = parts[round % parts.count]
+            press(try XCTUnwrap(rows.first { label($0).hasPrefix(part) }, "no row \(part) in \(rows.map(label))"))
+            state.contextTokens += 120 + round * 37
+            api.currentState = state
+            spin(round.isMultiple(of: 3) ? 0.05 : 0.4)
+        }
+        XCTAssertTrue(popover.isVisible)
     }
 }

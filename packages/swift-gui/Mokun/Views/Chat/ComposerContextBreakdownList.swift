@@ -38,9 +38,9 @@ struct ComposerContextBreakdownList: View {
     private func partButton(_ row: ContextBreakdownPresentation.PartRow) -> some View {
         let isOpen = expanded.contains(row.id)
         return Button {
-            withAnimation(MokunMotion.send) {
-                if isOpen { expanded.remove(row.id) } else { expanded.insert(row.id) }
-            }
+            // Not animated: the popover sizes its window to fit, and an animated height loops AppKit's
+            // constraint passes until it aborts the app.
+            if isOpen { expanded.remove(row.id) } else { expanded.insert(row.id) }
         } label: {
             HStack(spacing: Metrics.rowGap) {
                 Image(systemName: "chevron.right")
