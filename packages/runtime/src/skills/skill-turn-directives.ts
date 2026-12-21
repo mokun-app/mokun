@@ -34,7 +34,7 @@ export function buildSkillTurnDirectives(input: SkillTurnDirectiveInput): string
       "1. Follow the active skill's SKILL.md — treat its reference router as a **lookup**, not a checklist. Do **not** preload every `reference/*.md`.",
       "2. Write **new HTML deliverables** under `skill_output/` in this chat workspace — not `artifacts/`, not ad-hoc folders (`design-demos/`, `marketing-*/`, …), and not inside the installed skill package. Mokun blocks off-scope HTML creates and redirects to `skill_output/`.",
       "3. Use `read_skill_file` for skill-package paths; use `workspace_replace` for files in the chat workspace.",
-      "4. `$MOKUN_SKILL_OUTPUT` points at this chat's `skill_output/`.",
+      '4. `"$MOKUN_SKILL_OUTPUT"` points at this chat\'s `skill_output/` (quote it in shell: the path holds spaces).',
       "5. Locate deliverables with `workspace_ls skill_output` — do not run broad `find` across $HOME.",
       "6. Mokun path rules for owns_output skills are already in the skill body (and any `reference/mokun.md` excerpt) — do **not** re-read `reference/mokun.md` unless that excerpt is missing.",
       "7. **Blocking choices:** if the skill needs several user decisions, call `request_user_input` **once** with a `questions` array (one decision per item, 2–4 options each). The UI asks them sequentially in the same pause and returns all answers together — do not re-ask across multiple tool calls unless a later answer unlocks a new decision. Never dump a numbered questionnaire into one question string.",

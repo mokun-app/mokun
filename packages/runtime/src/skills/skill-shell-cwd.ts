@@ -5,6 +5,7 @@ import { skillOutputRootOf, type ChatDeliverableScope } from "../chat/chat-sessi
 import { quotePosixShellArg } from "../tools/shell-sandbox/linux-bwrap.js";
 import { escapeRegExp, replaceLiteral } from "../utils/literal-string.js";
 import { rewriteHarnessSkillInstallPaths, type SkillPathLookup } from "./skill-path-resolve.js";
+import { quoteHarnessPathVariables } from "./skill-shell-path-quoting.js";
 import { ensureSkillStateDir, getHomeDir, getSkillStateDir } from "./skill-paths.js";
 
 export type RewriteShellSkillOutputOptions = {
@@ -263,6 +264,9 @@ export function wrapShellCommandForActiveSkills(
   }
 
   if (!workspaceRoot) return { command: wrapped, changes };
+  // The exported roots hold spaces: every unquoted reference is quoted last, so
+  // it covers the rewrites above and a variable the model wrote itself.
+  wrapped = quoteHarnessPathVariables(wrapped);
   const envPrefix = [
     `export MOKUN_WORKSPACE_ROOT=${quotePosixShellArg(workspaceRoot)}`,
     `export CLAUDE_PROJECT_DIR=${quotePosixShellArg(cwd ?? workspaceRoot)}`,

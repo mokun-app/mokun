@@ -204,7 +204,7 @@ export function buildSkillScriptPathRecoveryHint(
   return renderSteerTraceFromRemedy(
     "a failed skill script may have been given a wrong path, not necessarily a content/QA failure. " +
       "Skill package paths: use `read_skill_file` or absolute paths under the package root. " +
-      "Chat deliverables in shell: prefer `$MOKUN_SKILL_OUTPUT/<file>` — skill scripts run from the package root, where a relative `skill_output/` does not resolve. " +
+      'Chat deliverables in shell: prefer `"$MOKUN_SKILL_OUTPUT"/<file>` (quoted: the path holds spaces) — skill scripts run from the package root, where a relative `skill_output/` does not resolve. ' +
       "Workspace tools keep the `skill_output/...` path. " +
       "User uploads: under the chat folder's `uploads/` — use `workspace_read` or an absolute path"
   );

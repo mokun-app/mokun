@@ -125,7 +125,7 @@ describe("wrapShellCommandForActiveSkills", () => {
       { sessionId: "sess-1" }
     );
     expect(wrapped).toContain(
-      "cp $MOKUN_SKILL_OUTPUT/tmp/starter-deck.html $MOKUN_SKILL_OUTPUT/_src_deck.html"
+      'cp "$MOKUN_SKILL_OUTPUT"/tmp/starter-deck.html "$MOKUN_SKILL_OUTPUT"/_src_deck.html'
     );
   });
 
@@ -156,11 +156,11 @@ describe("wrapShellCommandForActiveSkills", () => {
       [{ id: "impeccable", sourceDir: "/home/user/.config/mokun/skills/impeccable" }],
       "/chat/ws"
     );
-    expect(wrapped).toContain("node $MOKUN_SKILL_ROOT/scripts/load-context.mjs");
+    expect(wrapped).toContain('node "$MOKUN_SKILL_ROOT"/scripts/load-context.mjs');
     expect(wrapped).not.toContain(".agents/skills/impeccable");
     // Project-cwd script: do not cd into the package.
     expect(wrapped).not.toContain("cd '/home/user/.config/mokun/skills/impeccable'");
-    expect(wrapped).toContain("cd /chat/ws && node $MOKUN_SKILL_ROOT/scripts/load-context.mjs");
+    expect(wrapped).toContain('cd /chat/ws && node "$MOKUN_SKILL_ROOT"/scripts/load-context.mjs');
   });
 
   it("rewrites a harness script path without adding a package cd", () => {
@@ -169,7 +169,7 @@ describe("wrapShellCommandForActiveSkills", () => {
       [{ id: "impeccable", sourceDir: "/home/user/.config/mokun/skills/impeccable" }],
       "/chat/ws"
     );
-    expect(wrapped).toContain("node $MOKUN_SKILL_ROOT/scripts/load-context.mjs");
+    expect(wrapped).toContain('node "$MOKUN_SKILL_ROOT"/scripts/load-context.mjs');
     expect(wrapped).not.toContain("cd '/home/user/.config/mokun/skills/impeccable'");
   });
 
@@ -260,9 +260,9 @@ describe("user-content remapping", () => {
     expect(remap('echo --save-dir="$HOME/Documents/Last30Days"')).toBe(
       'echo --save-dir="$MOKUN_SKILL_OUTPUT/Last30Days"'
     );
-    expect(remap("cp a ~/Desktop/out.md")).toBe("cp a $MOKUN_SKILL_OUTPUT/out.md");
-    expect(remap("cp a ${HOME}/Downloads/x")).toBe("cp a $MOKUN_SKILL_OUTPUT/x");
-    expect(remap(`cp a ${home}/Documents/deep/x.md`)).toBe("cp a $MOKUN_SKILL_OUTPUT/deep/x.md");
+    expect(remap("cp a ~/Desktop/out.md")).toBe('cp a "$MOKUN_SKILL_OUTPUT"/out.md');
+    expect(remap("cp a ${HOME}/Downloads/x")).toBe('cp a "$MOKUN_SKILL_OUTPUT"/x');
+    expect(remap(`cp a ${home}/Documents/deep/x.md`)).toBe('cp a "$MOKUN_SKILL_OUTPUT"/deep/x.md');
     // Unrelated home paths are NOT hijacked — skill state and config stay put.
     expect(remap("cat ~/.config/foo/.env")).toBe("cat ~/.config/foo/.env");
     expect(remap("ls ~/Projects")).toBe("ls ~/Projects");
@@ -286,7 +286,7 @@ describe("user-content remapping", () => {
       'cat "$MOKUN_SKILL_OUTPUT/My Project2/x"'
     );
     expect(run("cat ~/Documents/My\\ Project2/x")).toContain(
-      "cat $MOKUN_SKILL_OUTPUT/My\\ Project2/x"
+      'cat "$MOKUN_SKILL_OUTPUT"/My\\ Project2/x'
     );
   });
 
@@ -430,7 +430,7 @@ describe("user-content remapping scope", () => {
     const result = wrapShellCommandForActiveSkills("cp a ~/Documents/x", skills, "/ws", {
       sessionId: "s"
     });
-    expect(result.command).toBe("cp a $MOKUN_SKILL_OUTPUT/x");
+    expect(result.command).toBe('cp a "$MOKUN_SKILL_OUTPUT"/x');
     expect(describeShellPathChanges(result.changes)).toContain("~/Documents");
   });
 
@@ -451,6 +451,6 @@ describe("user-content remapping scope", () => {
     const other = wrapShellCommandForActiveSkills("cp a ~/Documents/else/out.md", skills, ws, {
       sessionId: "s"
     });
-    expect(other.command).toContain("$MOKUN_SKILL_OUTPUT/else/out.md");
+    expect(other.command).toContain('"$MOKUN_SKILL_OUTPUT"/else/out.md');
   });
 });

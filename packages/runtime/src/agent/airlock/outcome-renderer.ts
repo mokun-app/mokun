@@ -33,7 +33,7 @@ const NOTE_SAYING: Readonly<Record<string, (fields: NoteFields) => string | unde
   skill_output_tmp_write: ({ path, target }) =>
     `A full HTML deliverable was written to \`${path}\` — \`tmp/\` is scratch only, not the build input.\n` +
     `NEXT: \`workspace_create\` the same content at the source path SKILL.md names (e.g. \`${target}\`), then run the skill build step from the package root.\n` +
-    "Shell: use `$MOKUN_SKILL_OUTPUT` — workspace tools keep the `skill_output/...` path.\n" +
+    'Shell: use `"$MOKUN_SKILL_OUTPUT"/<file>` (quoted: the path holds spaces) — workspace tools keep the `skill_output/...` path.\n' +
     "Do NOT run `find` across $HOME — use `workspace_ls skill_output` or `workspace_read`.",
   path_redirected: ({ from, to, via }) => {
     if (via === "project-library") {
