@@ -99,6 +99,14 @@ describe("AgentController design project tool profile", () => {
   });
 });
 
+/** The controller internals the project-facts tests drive. */
+type ToolSurfaceInternals = {
+  prepareTools(query: string): Promise<{ routerTools: Array<{ name: string }> }>;
+  toolSurface: { resetForSession(): void; switchedOffChatTools: ReadonlyArray<{ name: string }> };
+};
+const internalsOf = (controller: AgentController): ToolSurfaceInternals =>
+  controller as unknown as ToolSurfaceInternals;
+
 describe("AgentController project tool facts", () => {
   const SHARED = "[MOKUN_CHAT_MODE]";
   const PROJECT = `${SHARED}\n[MOKUN_CHAT_PROJECT_HISTORY]\n[MOKUN_CHAT_PROJECT_MANIFEST]`;
@@ -117,9 +125,7 @@ describe("AgentController project tool facts", () => {
       executeBuiltinTool: async () => ""
     });
     const wire = async (): Promise<string[]> =>
-      (await (controller as any).prepareTools("hi")).routerTools.map(
-        (t: { name: string }) => t.name
-      );
+      (await internalsOf(controller).prepareTools("hi")).routerTools.map((t) => t.name);
     return { state, controller, wire };
   }
 
@@ -143,7 +149,7 @@ describe("AgentController project tool facts", () => {
     const { state, controller, wire } = build(SHARED);
     await wire();
     state.summary = PROJECT;
-    (controller as any).toolSurface.resetForSession();
+    internalsOf(controller).toolSurface.resetForSession();
     expect(await wire()).toEqual(expect.arrayContaining(DOCS));
   });
 
@@ -160,7 +166,7 @@ describe("AgentController project tool facts", () => {
     const { state, controller, wire } = build(PROJECT, DOCS);
     await wire();
     const deferred = (): string[] =>
-      (controller as any).toolSurface.switchedOffChatTools.map((t: { name: string }) => t.name);
+      internalsOf(controller).toolSurface.switchedOffChatTools.map((t) => t.name);
     expect(deferred()).toEqual(expect.arrayContaining(DOCS));
     state.summary = SHARED;
     const warm = await wire();
