@@ -44,6 +44,18 @@ function mcpTools(): NonNullable<AgentControllerDeps["mcpTools"]> {
   return tools;
 }
 
+const rawCard = (name: string) => {
+  const tool = BUILTIN_TOOLS.find((entry) => entry.function.name === name);
+  if (!tool) throw new Error(`no builtin ${name}`);
+  return tool.function;
+};
+
+/** The card a tool carries on the chat wire when the whole builtin pool is offered. */
+const wireCard = (name: string) =>
+  buildFrozenWireToolSpecs([...BUILTIN_TOOLS], { intentTracing: false, chatSurface: true }).find(
+    (entry) => entry.function.name === name
+  )!.function;
+
 function controller(
   overrides: Partial<AgentControllerDeps> = {},
   summary = "[MOKUN_CHAT_MODE]\nchat project"
@@ -283,9 +295,44 @@ describe("chat tools the user switched off", () => {
       route: "call"
     });
     expect(search.matches[0]?.inputSchema).toBeDefined();
-    // The renderer's contract lives in its description: delivered whole, never cut.
-    expect(String(search.matches[0]?.description).length).toBeGreaterThan(300);
-    expect(String(search.matches[0]?.description).endsWith("…")).toBe(false);
+    // The card is the one the wire would carry: compacted, never the raw description.
+    const wire = wireCard("create_presentation");
+    expect(search.matches[0]?.description).toBe(wire.description);
+    expect(String(wire.description).length).toBeLessThan(
+      String(rawCard("create_presentation").description).length
+    );
+  });
+
+  it("returns the compacted wire description of every switched-off builtin, overlays included", async () => {
+    const target = controller({
+      getChatDisabledTools: () => ["run_analysis", "create_presentation", "web_fetch"]
+    });
+    await offeredTools(target);
+    const search = async (query: string, name: string) =>
+      (
+        JSON.parse(await target.searchMcpTools({ query })) as {
+          matches: Array<{ name: string; description?: string }>;
+        }
+      ).matches.find((match) => match.name === name);
+    for (const [query, name] of [
+      ["analyze csv python pandas", "run_analysis"],
+      ["presentation slides", "create_presentation"],
+      ["fetch web page", "web_fetch"]
+    ] as const) {
+      const found = await search(query, name);
+      expect(found?.description, name).toBe(wireCard(name).description);
+      expect(String(found?.description).length, name).toBeLessThan(
+        String(rawCard(name).description).length
+      );
+    }
+    expect(
+      String((await search("analyze csv python pandas", "run_analysis"))?.description).length
+    ).toBeLessThan(1500);
+    expect(
+      String((await search("presentation slides", "create_presentation"))?.description).length
+    ).toBeLessThan(600);
+    // An overlay that depends on another offered tool reads the reachable set.
+    expect((await search("fetch web page", "web_fetch"))?.description).toContain("workspace_read");
   });
 
   it("runs it through call_mcp_tool as itself and never puts it on the wire", async () => {
