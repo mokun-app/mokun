@@ -297,6 +297,14 @@ export function docxAddComment(
   pkg: OoxmlPackage,
   op: { on: string; text: string; author: string }
 ): OpOutcome {
+  // An empty phrase is in every paragraph: it would comment the first one.
+  if (!op.on.trim()) {
+    return {
+      ok: false,
+      reason: "add_comment needs on (the phrase in the text the comment belongs to)"
+    };
+  }
+  if (!op.text.trim()) return { ok: false, reason: "add_comment needs text (the comment itself)" };
   const xml = pkg.text(DOCUMENT);
   if (!xml) return { ok: false, reason: "word/document.xml missing" };
   let comments = pkg.text(COMMENTS);

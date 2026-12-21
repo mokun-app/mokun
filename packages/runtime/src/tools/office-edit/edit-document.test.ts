@@ -192,6 +192,26 @@ describe("edit_document — Word (surgical)", () => {
   });
 });
 
+describe("edit_document — add_comment arguments", () => {
+  it("refuses a comment without the phrase it belongs to instead of commenting the first paragraph", async () => {
+    const file = await letterDocx();
+    const before = await readFile(file);
+    const result = await run(
+      file,
+      JSON.stringify([
+        { op: "add_comment", text: "Leistungen", comment_text: "Bitte Preise prüfen" },
+        { op: "add_comment", on: "Leistungen", text: " " }
+      ])
+    );
+    expect(result.changes).toEqual([]);
+    expect(result.failed.map((failure) => failure.reason)).toEqual([
+      "add_comment needs on (the phrase in the text the comment belongs to)",
+      "add_comment needs text (the comment itself)"
+    ]);
+    expect(await readFile(file)).toEqual(before);
+  });
+});
+
 describe("edit_document — wrapped table rows", () => {
   it("inserts a totals row sent one array too deep as that row", async () => {
     const file = await letterDocx();
