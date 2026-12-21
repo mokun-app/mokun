@@ -1,8 +1,5 @@
 package app.mokun.kit.link
 
-import java.util.concurrent.Callable
-import java.util.concurrent.ExecutorCompletionService
-import java.util.concurrent.Executors
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -56,26 +53,6 @@ public object CompanionEndpoints {
     public fun decodeHealth(body: String): List<String>? {
         val list = parseObject(body)?.get("endpoints") as? JsonArray ?: return null
         return list.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content ?: return null }
-    }
-
-    /**
-     * The first candidate whose [probe] returns true (any HTTP answer), null when none does. Every probe
-     * runs at once on its own thread, so a [probe] must bound itself by [PROBE_TIMEOUT_SECONDS].
-     */
-    public fun firstAnswering(candidates: List<String>, probe: (String) -> Boolean): String? {
-        if (candidates.isEmpty()) return null
-        val pool = Executors.newFixedThreadPool(candidates.size)
-        try {
-            val done = ExecutorCompletionService<String?>(pool)
-            candidates.forEach { origin -> done.submit(Callable { if (probe(origin)) origin else null }) }
-            repeat(candidates.size) {
-                val winner = runCatching { done.take().get() }.getOrNull()
-                if (winner != null) return winner
-            }
-            return null
-        } finally {
-            pool.shutdownNow()
-        }
     }
 
     private fun asciiHost(host: String): String? =

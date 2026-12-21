@@ -78,17 +78,8 @@ class CompanionLinkContractTest {
     }
 
     @Test
-    fun raceTakesTheFirstOriginThatAnswers() {
+    fun probeBudget() {
         assertEquals(CompanionEndpoints.PROBE_TIMEOUT_SECONDS, endpoints.getValue("probeTimeout").jsonPrimitive.doubleOrNull)
-        for (case in endpoints.getValue("race").items()) {
-            val probes = case.getValue("probes").items().associateBy { it.str("origin")!! }
-            val winner = CompanionEndpoints.firstAnswering(probes.keys.toList()) { origin ->
-                val probe = probes.getValue(origin)
-                Thread.sleep(probe.getValue("delayMs").jsonPrimitive.intOrNull!!.toLong())
-                probe.getValue("answers").jsonPrimitive.booleanOrNull!!
-            }
-            assertEquals(case.str("expected"), winner, case.str("name"))
-        }
     }
 
     @Test
