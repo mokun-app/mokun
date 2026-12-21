@@ -354,13 +354,16 @@ function isAudienceAllowed(file: string, name: string): boolean {
   );
 }
 
-/** Property names and enum values anywhere in a parameter schema. */
+/** Property names and enum values anywhere in a parameter schema, shape-rendered keys included. */
 function schemaNames(value: unknown): Set<string> {
   const names = schemaStringLiterals(value);
   const visit = (child: unknown) => {
     if (!child || typeof child !== "object") return;
     if (Array.isArray(child)) return child.forEach(visit);
     const record = child as Record<string, unknown>;
+    const shape =
+      typeof record.description === "string" ? record.description.split("Shape: ")[1] : "";
+    for (const key of shape?.matchAll(/([A-Za-z_][A-Za-z0-9_]*)\??: /gu) ?? []) names.add(key[1]!);
     if (record.properties && typeof record.properties === "object") {
       for (const key of Object.keys(record.properties)) names.add(key);
     }

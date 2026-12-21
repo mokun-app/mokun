@@ -32,7 +32,9 @@ export const SHAPE_RENDERED_PARAMETERS: Readonly<Record<string, readonly string[
     "keyboard"
   ],
   workplan: ["steps", "slice", "slices"],
-  create_inline_widget: ["columns", "metrics"]
+  create_inline_widget: ["columns", "metrics"],
+  request_user_input: ["questions"],
+  browser: ["target", "to", "region", "viewport", "options", "steps"]
 };
 
 /** Shorter sub-shapes are cheaper to repeat than to reference. */

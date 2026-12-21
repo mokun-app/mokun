@@ -29,121 +29,121 @@ const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   default: {
     "intent-off": {
       count: 53,
-      bytes: 74259,
-      hash: "8c151464548ec2cee080a6271701dd64335cf445c928ed9e93a66b08b3367679"
+      bytes: 73151,
+      hash: "b8d1c230b803cd1cc4471d4f29c9f571a34135ded5f9cf5825e746a8fea84c4e"
     },
     "intent-on": {
       count: 53,
-      bytes: 75401,
-      hash: "a7cdbd1a2ec655497547243770178768106da962161bfa5f7f744905fe072f20"
+      bytes: 74293,
+      hash: "d2557109d6f83b1b91ffa1c410153f94dd9c6ac12bfc66575f082aba0ff1e6ba"
     }
   },
   project: {
     "intent-off": {
       count: 58,
-      bytes: 77335,
-      hash: "0e54ac7b30a744bd81e66484d1c5fab9cb8fddb17fce106daf3aa3618074e7a9"
+      bytes: 76227,
+      hash: "eb9f1967afad8ce7380a67775e05cb966946980522fb98c7ae0b85edf2cee8c0"
     },
     "intent-on": {
       count: 58,
-      bytes: 78586,
-      hash: "31d365199fac6dc12f84326ecdd76e9f246afde1a7b34f245167aed4341da4ac"
+      bytes: 77478,
+      hash: "576e6527b9b12f54f84086f69fb5f75b35bbf445a3438823bfd989298a1b93e9"
     }
   },
   "design-website": {
     "intent-off": {
       count: 29,
-      bytes: 33979,
-      hash: "f8ecf3c92c2f858d6812cd700c9cf9c27ea2e9eebf9bfc93cd96d800344d0df3"
+      bytes: 33547,
+      hash: "b3ca0b7c9cf6bb889d6f4195fad5b28ce6b0f41b0b90f4cf16468f22adfe7083"
     },
     "intent-on": {
       count: 29,
-      bytes: 34593,
-      hash: "ea61dde528f114ab50bef8ec875a1a338a85616eea73c421945ba7e2120f6fe1"
+      bytes: 34161,
+      hash: "c10de45f33d848fb412e7b2c1613f9d298af187417f02a7c5a6d87f5dab1d8e8"
     }
   },
   "design-dashboard": {
     "intent-off": {
       count: 29,
-      bytes: 33979,
-      hash: "f8ecf3c92c2f858d6812cd700c9cf9c27ea2e9eebf9bfc93cd96d800344d0df3"
+      bytes: 33547,
+      hash: "b3ca0b7c9cf6bb889d6f4195fad5b28ce6b0f41b0b90f4cf16468f22adfe7083"
     },
     "intent-on": {
       count: 29,
-      bytes: 34593,
-      hash: "ea61dde528f114ab50bef8ec875a1a338a85616eea73c421945ba7e2120f6fe1"
+      bytes: 34161,
+      hash: "c10de45f33d848fb412e7b2c1613f9d298af187417f02a7c5a6d87f5dab1d8e8"
     }
   },
   "design-wireframe": {
     "intent-off": {
       count: 30,
-      bytes: 36083,
-      hash: "7df3a292792a2eaf5eee50a99298c02b138a973c2091154204f388b2d635a9ea"
+      bytes: 35651,
+      hash: "494d11f8d679656a14ec6972de4c63cfb9cccb85c04bbe5ebec99d455855f42d"
     },
     "intent-on": {
       count: 30,
-      bytes: 36719,
-      hash: "5fdcda11f19561876c3cb53fc8aa3ec71250098f5ddedc3683122cf125d1c30d"
+      bytes: 36287,
+      hash: "08e6a4ffc2983c8abdd83d2c33ef513b706ea5c639031bae0f2055b170ff226a"
     }
   },
   "design-deck": {
     "intent-off": {
       count: 29,
-      bytes: 33979,
-      hash: "f8ecf3c92c2f858d6812cd700c9cf9c27ea2e9eebf9bfc93cd96d800344d0df3"
+      bytes: 33547,
+      hash: "b3ca0b7c9cf6bb889d6f4195fad5b28ce6b0f41b0b90f4cf16468f22adfe7083"
     },
     "intent-on": {
       count: 29,
-      bytes: 34593,
-      hash: "ea61dde528f114ab50bef8ec875a1a338a85616eea73c421945ba7e2120f6fe1"
+      bytes: 34161,
+      hash: "c10de45f33d848fb412e7b2c1613f9d298af187417f02a7c5a6d87f5dab1d8e8"
     }
   },
   "design-app_mockup": {
     "intent-off": {
       count: 29,
-      bytes: 33979,
-      hash: "f8ecf3c92c2f858d6812cd700c9cf9c27ea2e9eebf9bfc93cd96d800344d0df3"
+      bytes: 33547,
+      hash: "b3ca0b7c9cf6bb889d6f4195fad5b28ce6b0f41b0b90f4cf16468f22adfe7083"
     },
     "intent-on": {
       count: 29,
-      bytes: 34593,
-      hash: "ea61dde528f114ab50bef8ec875a1a338a85616eea73c421945ba7e2120f6fe1"
+      bytes: 34161,
+      hash: "c10de45f33d848fb412e7b2c1613f9d298af187417f02a7c5a6d87f5dab1d8e8"
     }
   },
   "design-design_system": {
     "intent-off": {
       count: 30,
-      bytes: 38369,
-      hash: "f9720680aebb00d93c2155d49554c06a62ecc50a74561b0ccad3ebe1f94efb29"
+      bytes: 37261,
+      hash: "0ba216673094e0cfdaa30395f7092aab13291b17f8243d8b20ae5c89d37b1485"
     },
     "intent-on": {
       count: 30,
-      bytes: 39005,
-      hash: "9a0a97fc693faa5bd9e6dde58efc3d2a4681ddc0c167048e317051c9f7aacb2a"
+      bytes: 37897,
+      hash: "8468c2d003fac52553a281f1368841656f8edf8e4059144a2b5728344f024662"
     }
   },
   "design-research": {
     "intent-off": {
       count: 30,
-      bytes: 36257,
-      hash: "54bf6638d26f1995721d0ff390904924eb4b04663dd0b25815cb6b68299e41de"
+      bytes: 35825,
+      hash: "2e74d447f4c78011631d55d630ebadfb31cfab446933deaa7541d05e50d784d9"
     },
     "intent-on": {
       count: 30,
-      bytes: 36893,
-      hash: "f8ea9ae6fb7eafa04dd0d969bc7cf4e5e815cbfc7ee82d8a3c55c3bb38ce6ca8"
+      bytes: 36461,
+      hash: "a5f85fcb711314e7e1146d8099b29a141909df5f45b8c272fbed8b064d2d6e87"
     }
   },
   "design-auto": {
     "intent-off": {
       count: 32,
-      bytes: 42751,
-      hash: "a0aae864827e1c88e4ebaac4edc013605985b2ddd5c7830bbb60608b4ccc8f2c"
+      bytes: 41643,
+      hash: "090498999af470768b878353ac6ed00f7a8a702a7a0a31940f834ea3ee02fbc7"
     },
     "intent-on": {
       count: 32,
-      bytes: 43431,
-      hash: "f8a3a9cb3453ba096c47829ac5cdc90f1c734bd2e0bd5415098af05c554a04c3"
+      bytes: 42323,
+      hash: "d192af634be693d56429a6e5be28227d1926a088e4ffa675dc8d6242f9295513"
     }
   }
 };
