@@ -81,11 +81,29 @@ export const CHAT_PROJECT_ONLY_TOOLS = new Set([
   "read_project_chat"
 ]);
 
+/**
+ * `enable_mcp_server` routes to a deferred integration, so without MCP tools it
+ * has nothing to enable. Once a session has offered it, it stays: a flapping
+ * server must not drop and re-append it, each of which re-prefills.
+ */
+function withoutIdleMcpEnabler<T extends { function: { name: string } }>(
+  tools: readonly T[],
+  ctx: Pick<PrepareControllerToolsContext, "mcpTools" | "sessionExposedToolNames">
+): T[] {
+  const keep =
+    (ctx.mcpTools?.length ?? 0) > 0 || ctx.sessionExposedToolNames?.includes("enable_mcp_server");
+  return keep ? [...tools] : tools.filter((t) => t.function.name !== "enable_mcp_server");
+}
+
 /** The surface's builtins: the chat builtins or the code capability pool; no per-query filtering. */
 function selectSurfaceBuiltinTools(
   ctx: Pick<
     PrepareControllerToolsContext,
-    "browserDeveloperMode" | "browserChromeEngine" | "chatDeferredToolNotice"
+    | "browserDeveloperMode"
+    | "browserChromeEngine"
+    | "chatDeferredToolNotice"
+    | "mcpTools"
+    | "sessionExposedToolNames"
   >,
   isChatSurface: boolean,
   isDedicatedChatProject: boolean
@@ -95,7 +113,7 @@ function selectSurfaceBuiltinTools(
         selectChatModeBuiltinTools(BUILTIN_TOOLS, isDedicatedChatProject),
         ctx.chatDeferredToolNotice
       )
-    : selectCodeModeBuiltinTools(BUILTIN_TOOLS);
+    : withoutIdleMcpEnabler(selectCodeModeBuiltinTools(BUILTIN_TOOLS), ctx);
   return withBrowserSurface(surfaceToolsForMode, {
     developerMode: ctx.browserDeveloperMode,
     chromeEngine: ctx.browserChromeEngine
