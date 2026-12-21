@@ -112,7 +112,8 @@ describe("applyStreamEvent", () => {
       kind: "apiKey",
       enabledModelCount: 1,
       credential: "rejected",
-      isLive: false
+      isLive: false,
+      selfHosted: false
     };
     const first = applyStreamEvent(
       INITIAL_CHAT_STREAM_STATE,

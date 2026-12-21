@@ -10,7 +10,8 @@ describe("readConnectedProviders", () => {
         kind: "custom",
         enabledModelCount: 5,
         credential: "ok",
-        isLive: true
+        isLive: true,
+        selfHosted: true
       },
       {
         provider: "anthropic",
@@ -21,9 +22,9 @@ describe("readConnectedProviders", () => {
         isLive: false
       }
     ]);
-    expect(rows?.map((row) => [row.provider, row.credential, row.isLive])).toEqual([
-      ["custom:a1", "ok", true],
-      ["anthropic", "rejected", false]
+    expect(rows?.map((row) => [row.provider, row.credential, row.isLive, row.selfHosted])).toEqual([
+      ["custom:a1", "ok", true, true],
+      ["anthropic", "rejected", false, false]
     ]);
   });
 
@@ -47,7 +48,8 @@ describe("readConnectedProviders", () => {
         kind: "local",
         enabledModelCount: 0,
         credential: "ok",
-        isLive: false
+        isLive: false,
+        selfHosted: false
       }
     ]);
   });

@@ -32,7 +32,8 @@ const connected: ConnectedProviderRow[] = [
     kind: "local",
     enabledModelCount: 2,
     credential: "notRequired",
-    isLive: true
+    isLive: true,
+    selfHosted: true
   },
   {
     provider: "anthropic",
@@ -40,7 +41,8 @@ const connected: ConnectedProviderRow[] = [
     kind: "apiKey",
     enabledModelCount: 1,
     credential: "rejected",
-    isLive: false
+    isLive: false,
+    selfHosted: false
   }
 ];
 
@@ -90,15 +92,20 @@ function view(props: Partial<Parameters<typeof ProvidersView>[0]> = {}) {
 }
 
 describe("ProvidersView", () => {
-  it("lists All models and the connected providers with their state in words", async () => {
+  it("lists All models and the providers by group, with a status word only where the user must act", async () => {
     render(view());
     const list = await screen.findByRole("listbox", { name: "Providers" });
     const options = within(list).getAllByRole("option");
     expect(options.map((o) => o.getAttribute("aria-label"))).toEqual([
       "All models, 3 models",
-      "LM Studio, On this PC · 2 models, In use, selected",
-      "Anthropic, Key rejected · 1 model paused"
+      "LM Studio, 2 models, selected",
+      "Anthropic, Key rejected"
     ]);
+    expect(within(list).queryByText("In use")).toBeNull();
+    const headers = ["Self-hosted", "Cloud"].map((name) => within(list).getByText(name));
+    const rows = within(list).getAllByRole("option");
+    expect(headers[0]!.compareDocumentPosition(rows[1]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(headers[1]!.compareDocumentPosition(rows[2]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByRole("button", { name: "Save provider settings" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Fetch models" })).toBeNull();
   });

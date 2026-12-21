@@ -11,26 +11,30 @@ interface ProviderWarningValue {
   warning: string | undefined;
   /** Opens the warned provider's page in Settings. */
   open: (() => void) | undefined;
-  /** Re-lists the local providers that read as down; called when a model picker opens. */
-  revalidateLocal: (() => void) | undefined;
+  /** Asks the runtime to revalidate the catalogs; called when a model picker opens. */
+  revalidateCatalogs: (() => void) | undefined;
 }
 
 const ProviderWarningContext = createContext<ProviderWarningValue>({
   warning: undefined,
   open: undefined,
-  revalidateLocal: undefined
+  revalidateCatalogs: undefined
 });
 
 export function ProviderWarningProvider(props: {
   warning: string | undefined;
   /** What "Open provider" does. */
   open?: (() => void) | undefined;
-  revalidateLocal?: (() => void) | undefined;
+  revalidateCatalogs?: (() => void) | undefined;
   children: ReactNode;
 }): JSX.Element {
   const value = useMemo(
-    () => ({ warning: props.warning, open: props.open, revalidateLocal: props.revalidateLocal }),
-    [props.warning, props.open, props.revalidateLocal]
+    () => ({
+      warning: props.warning,
+      open: props.open,
+      revalidateCatalogs: props.revalidateCatalogs
+    }),
+    [props.warning, props.open, props.revalidateCatalogs]
   );
   return createElement(ProviderWarningContext.Provider, { value }, props.children);
 }
@@ -43,6 +47,6 @@ export function useProviderWarningOpen(): (() => void) | undefined {
   return useContext(ProviderWarningContext).open;
 }
 
-export function useRevalidateLocalProviders(): (() => void) | undefined {
-  return useContext(ProviderWarningContext).revalidateLocal;
+export function useRevalidateCatalogs(): (() => void) | undefined {
+  return useContext(ProviderWarningContext).revalidateCatalogs;
 }

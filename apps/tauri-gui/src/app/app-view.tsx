@@ -99,9 +99,7 @@ function chatColumnNode(
         providerWarningProvider(view.stream.providerCatalogStatus),
         dialogs.presentSettings
       )}
-      revalidateLocal={() =>
-        surfaces.ipcActions.providersActions.revalidateLocal?.(view.stream.providerCatalogStatus)
-      }
+      revalidateCatalogs={surfaces.ipcActions.providersActions.revalidateCatalogs}
     >
       <SurfaceTransition transitionKey={surfaces.surfaceKey}>
         {design.overview ? (

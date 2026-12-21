@@ -27,6 +27,8 @@ export interface ConnectedProviderRow {
   credential: ProviderCredentialState;
   /** The provider the chats run on; at most one row. */
   isLive: boolean;
+  /** A local server, or an endpoint on loopback, the LAN or a tailnet. */
+  selfHosted: boolean;
 }
 
 function readRow(value: unknown): ConnectedProviderRow | null {
@@ -44,7 +46,8 @@ function readRow(value: unknown): ConnectedProviderRow | null {
     credential: (PROVIDER_CREDENTIAL_STATES as readonly unknown[]).includes(credential)
       ? (credential as ProviderCredentialState)
       : "ok",
-    isLive: value.isLive === true
+    isLive: value.isLive === true,
+    selfHosted: value.selfHosted === true
   };
 }
 

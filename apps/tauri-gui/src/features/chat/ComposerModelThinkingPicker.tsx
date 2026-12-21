@@ -43,7 +43,7 @@ import {
 import {
   useProviderWarning,
   useProviderWarningOpen,
-  useRevalidateLocalProviders
+  useRevalidateCatalogs
 } from "./provider-warning.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -344,10 +344,10 @@ export function ComposerModelThinkingPicker({
     if (openRequest > 0) setOpen(true);
   }, [openRequest]);
   // Only an open asks; a re-render with a new callback does not.
-  const revalidateLocal = useRef<(() => void) | undefined>(undefined);
-  revalidateLocal.current = useRevalidateLocalProviders();
+  const revalidateCatalogs = useRef<(() => void) | undefined>(undefined);
+  revalidateCatalogs.current = useRevalidateCatalogs();
   useEffect(() => {
-    if (open) revalidateLocal.current?.();
+    if (open) revalidateCatalogs.current?.();
   }, [open]);
   const options = usePickerOptions({ modelOptions, availableModels, activeProvider, activeModel });
   const providerWarning = useProviderWarning();

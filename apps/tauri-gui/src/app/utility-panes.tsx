@@ -16,7 +16,7 @@ import type { DesktopPlatform } from "../domain/capabilities.js";
 import type { ProviderCatalogStatusRow } from "../domain/provider-catalog-status.js";
 import type { ModelChoiceRef } from "../domain/unavailable-models.js";
 import type { CustomizePaneId } from "../application/shell-modal.js";
-import { RevalidateLocalOnOpen } from "../features/providers/RevalidateLocalOnOpen.js";
+import { RevalidateCatalogsOnOpen } from "../features/providers/RevalidateCatalogsOnOpen.js";
 import { ProvidersView } from "../features/providers/ProvidersView.js";
 import { McpView } from "../features/mcp/McpView.js";
 import { MemoryView } from "../features/memory/MemoryView.js";
@@ -54,10 +54,7 @@ export function providersPaneNode(input: UtilityPanesInput): ReactNode {
   const { commands, syncSettingsToRuntime } = input;
   return (
     <>
-      <RevalidateLocalOnOpen
-        actions={input.actions.providersActions}
-        rows={input.providerCatalogStatus}
-      />
+      <RevalidateCatalogsOnOpen actions={input.actions.providersActions} />
       <ProvidersView
         mode={input.theme}
         actions={input.actions.providersActions}

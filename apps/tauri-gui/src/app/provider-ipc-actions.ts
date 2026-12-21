@@ -4,10 +4,6 @@
  */
 
 import type { RuntimePort } from "../application/project-port.js";
-import {
-  createLocalCatalogRefreshGate,
-  type LocalCatalogRefreshGate
-} from "../application/local-catalog-refresh.js";
 import { isRecord } from "../domain/is-record.js";
 import { readLocalServers } from "../features/providers/local-servers.js";
 import {
@@ -25,11 +21,7 @@ function readSwitchedTo(value: unknown): { provider: string; model: string } | n
     : null;
 }
 
-const refreshGates = new WeakMap<RuntimePort, LocalCatalogRefreshGate>();
-
 export function providerActionsFor(chatStore: RuntimePort): ProviderActions {
-  const gate = refreshGates.get(chatStore) ?? createLocalCatalogRefreshGate();
-  refreshGates.set(chatStore, gate);
   const actions: ProviderActions = {
     list: async () => {
       const outcome = await chatStore.executeRaw("listProviders", undefined);
@@ -99,19 +91,11 @@ export function providerActionsFor(chatStore: RuntimePort): ProviderActions {
     chooseModel: async (model, provider) => {
       const outcome = await chatStore.executeRaw("setModel", { model, provider });
       return outcome.kind === "ok" && isRecord(outcome.result) && outcome.result.success === true;
+    },
+    // The runtime's status broadcast carries the answer back into the rows.
+    revalidateCatalogs: () => {
+      void chatStore.executeRaw("revalidateProviderCatalogs", undefined).catch(() => {});
     }
-  };
-  // The runtime's status broadcast carries the answer back into the row.
-  actions.revalidateLocal = (rows) => {
-    void actions
-      .list()
-      .then((entries) => {
-        const local = new Set(entries.filter((entry) => entry.isLocal).map((entry) => entry.id));
-        for (const id of gate.due(rows, (provider) => local.has(provider))) {
-          void actions.getModels(id).catch(() => {});
-        }
-      })
-      .catch(() => {});
   };
   return actions;
 }

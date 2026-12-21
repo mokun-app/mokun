@@ -1,6 +1,7 @@
 /**
  * The master column of Settings › Providers: "All models", then the connected
- * providers in the order they were added, then "Add provider". One listbox
+ * providers as "Self-hosted" and "Cloud" (the order they were added inside
+ * each), then "Add provider". One listbox
  * and one Tab stop; arrows, Home / End and type-ahead move inside it and the
  * detail follows at once. Return or → goes into the detail, Delete asks to
  * remove the selected provider.
@@ -27,8 +28,20 @@ export type PaneSelection = { kind: "allModels" } | { kind: "provider"; provider
 export interface ProviderListItem {
   id: string;
   name: string;
-  line: ProviderLine;
-  inUse: boolean;
+  line: ProviderLine | null;
+  offline: boolean;
+  selfHosted: boolean;
+  count: number;
+}
+
+/** The groups as shown: self-hosted first, then cloud; an empty group has no header. */
+export function listGroups(
+  items: ReadonlyArray<ProviderListItem>
+): Array<{ key: "selfHosted" | "cloud"; items: ProviderListItem[] }> {
+  return [
+    { key: "selfHosted" as const, items: items.filter((item) => item.selfHosted) },
+    { key: "cloud" as const, items: items.filter((item) => !item.selfHosted) }
+  ].filter((group) => group.items.length > 0);
 }
 
 export interface ProviderListProps {
@@ -68,8 +81,10 @@ export function ProviderList({
   const listRef = useRef<HTMLDivElement>(null);
   const typed = useRef({ text: "", at: 0 });
   const [listFocused, setListFocused] = useState(false);
-  const ids = ["all", ...items.map((item) => item.id)];
-  const names = [uiText("providerPane.list.allModels"), ...items.map((item) => item.name)];
+  const groups = listGroups(items);
+  const shown = groups.flatMap((group) => group.items);
+  const ids = ["all", ...shown.map((item) => item.id)];
+  const names = [uiText("providerPane.list.allModels"), ...shown.map((item) => item.name)];
   const selectedKey = selectionKey(selection);
   const current = Math.max(ids.indexOf(selectedKey), 0);
 
@@ -134,7 +149,6 @@ export function ProviderList({
             id="all"
             name={uiText("providerPane.list.allModels")}
             line={null}
-            inUse={false}
             index={0}
             total={ids.length}
             selected={selectedKey === "all"}
@@ -142,36 +156,40 @@ export function ProviderList({
             count={allModelsCount}
             onSelect={() => onSelect(itemSelection("all"))}
           />
-          {items.length > 0 ? (
-            <div
-              role="group"
-              aria-label={uiText("providerPane.list.connected")}
-              style={{ display: "flex", flexDirection: "column", gap: 2 }}
-            >
+          {groups.map((group) => {
+            const label = uiText(`providerPane.list.${group.key}`);
+            return (
               <div
-                aria-hidden="true"
-                style={{ ...tierStyle(mode, "group"), padding: "12px 10px 2px" }}
+                key={group.key}
+                role="group"
+                aria-label={label}
+                style={{ display: "flex", flexDirection: "column", gap: 2 }}
               >
-                {uiText("providerPane.list.connected")}
+                <div
+                  aria-hidden="true"
+                  style={{ ...tierStyle(mode, "group"), padding: "12px 10px 2px" }}
+                >
+                  {label}
+                </div>
+                {group.items.map((item) => (
+                  <ProviderListRow
+                    key={item.id}
+                    mode={mode}
+                    id={item.id}
+                    name={item.name}
+                    line={item.line}
+                    offline={item.offline}
+                    index={ids.indexOf(item.id)}
+                    total={ids.length}
+                    selected={selectedKey === item.id}
+                    listFocused={listFocused}
+                    count={item.count}
+                    onSelect={() => onSelect(itemSelection(item.id))}
+                  />
+                ))}
               </div>
-              {items.map((item, index) => (
-                <ProviderListRow
-                  key={item.id}
-                  mode={mode}
-                  id={item.id}
-                  name={item.name}
-                  line={item.line}
-                  inUse={item.inUse}
-                  index={index + 1}
-                  total={ids.length}
-                  selected={selectedKey === item.id}
-                  listFocused={listFocused}
-                  count={allModelsCount}
-                  onSelect={() => onSelect(itemSelection(item.id))}
-                />
-              ))}
-            </div>
-          ) : null}
+            );
+          })}
         </div>
       </div>
       <div style={{ padding: 10 }}>

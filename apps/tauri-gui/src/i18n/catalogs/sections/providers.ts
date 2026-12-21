@@ -87,13 +87,12 @@ const en = {
   },
   status: {
     ok: "Reachable",
-    stale: "Out of date · updated {{when}}",
-    unreachable: "Unreachable",
-    unreachableWithList: "Unreachable · list from {{when}}",
+    unreachable: "Offline",
+    unreachableWithList: "Offline · list from {{when}}",
     unchecked: "Not checked"
   },
   banner: {
-    title: "Default provider {{name}} is unreachable",
+    title: "Default provider {{name}} is offline",
     withError: "{{title}}: {{error}}",
     checkAgain: "Check again",
     checking: "Checking…"
@@ -193,13 +192,12 @@ export const providers: SectionCatalogs<typeof en> = {
     },
     status: {
       ok: "Erreichbar",
-      stale: "Veraltet · aktualisiert {{when}}",
-      unreachable: "Nicht erreichbar",
-      unreachableWithList: "Nicht erreichbar · Liste von {{when}}",
+      unreachable: "Offline",
+      unreachableWithList: "Offline · Liste von {{when}}",
       unchecked: "Nicht geprüft"
     },
     banner: {
-      title: "Standardanbieter {{name}} ist nicht erreichbar",
+      title: "Standardanbieter {{name}} ist offline",
       withError: "{{title}}: {{error}}",
       checkAgain: "Erneut prüfen",
       checking: "Wird geprüft…"
@@ -296,13 +294,12 @@ export const providers: SectionCatalogs<typeof en> = {
     },
     status: {
       ok: "Accesible",
-      stale: "Desactualizado · actualizado {{when}}",
-      unreachable: "Inaccesible",
-      unreachableWithList: "Inaccesible · lista de {{when}}",
+      unreachable: "Sin conexión",
+      unreachableWithList: "Sin conexión · lista de {{when}}",
       unchecked: "Sin comprobar"
     },
     banner: {
-      title: "El proveedor predeterminado {{name}} está inaccesible",
+      title: "El proveedor predeterminado {{name}} está sin conexión",
       withError: "{{title}}: {{error}}",
       checkAgain: "Comprobar de nuevo",
       checking: "Revisando…"
@@ -399,13 +396,12 @@ export const providers: SectionCatalogs<typeof en> = {
     },
     status: {
       ok: "Joignable",
-      stale: "Obsolète · mis à jour {{when}}",
-      unreachable: "Injoignable",
-      unreachableWithList: "Injoignable · liste mise à jour {{when}}",
+      unreachable: "Hors ligne",
+      unreachableWithList: "Hors ligne · liste mise à jour {{when}}",
       unchecked: "Non vérifié"
     },
     banner: {
-      title: "Le fournisseur par défaut {{name}} est injoignable",
+      title: "Le fournisseur par défaut {{name}} est hors ligne",
       withError: "{{title}} : {{error}}",
       checkAgain: "Vérifier à nouveau",
       checking: "Vérification…"
@@ -496,13 +492,12 @@ export const providers: SectionCatalogs<typeof en> = {
     },
     status: {
       ok: "可访问",
-      stale: "已过期 · 更新于 {{when}}",
-      unreachable: "无法访问",
-      unreachableWithList: "无法访问 · 列表来自 {{when}}",
+      unreachable: "离线",
+      unreachableWithList: "离线 · 列表来自 {{when}}",
       unchecked: "未检查"
     },
     banner: {
-      title: "默认提供商 {{name}} 无法访问",
+      title: "默认提供商 {{name}} 已离线",
       withError: "{{title}}：{{error}}",
       checkAgain: "重新检查",
       checking: "正在检查…"
@@ -595,13 +590,12 @@ export const providers: SectionCatalogs<typeof en> = {
     },
     status: {
       ok: "接続可能",
-      stale: "古い情報 · {{when}} に更新",
-      unreachable: "接続できません",
-      unreachableWithList: "接続不可 · {{when}} に取得した一覧",
+      unreachable: "オフライン",
+      unreachableWithList: "オフライン · {{when}} に取得した一覧",
       unchecked: "未確認"
     },
     banner: {
-      title: "デフォルトのプロバイダ {{name}} に接続できません",
+      title: "デフォルトのプロバイダ {{name}} はオフラインです",
       withError: "{{title}}：{{error}}",
       checkAgain: "もう一度確認",
       checking: "確認中…"

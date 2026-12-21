@@ -20,11 +20,8 @@ export function providerStatusLabel(
     row.catalogFetchedAt === null ? null : relativeOpened(row.catalogFetchedAt, now, locale);
   switch (row.state) {
     case "ok":
-      return uiText("providers.status.ok");
     case "stale":
-      return when === null
-        ? uiText("providers.status.unchecked")
-        : uiText("providers.status.stale", { when });
+      return uiText("providers.status.ok");
     case "unreachable":
       return when === null
         ? uiText("providers.status.unreachable")
@@ -34,7 +31,7 @@ export function providerStatusLabel(
   }
 }
 
-/** Banner headline / composer tooltip lead: "Default provider X is unreachable". */
+/** Banner headline / composer tooltip lead: "Default provider X is offline". */
 export function unreachableTitle(providerName: string): string {
   return uiText("providers.banner.title", { name: providerName });
 }
@@ -47,7 +44,7 @@ export function unreachableDetail(row: ProviderCatalogStatusRow, providerName: s
     : uiText("providers.banner.withError", { title, error: row.lastError });
 }
 
-/** The composer pill's warning: set only while the default provider is unreachable. */
+/** The composer pill's warning: set only while the default provider is offline. */
 export function providerWarningText(
   rows: ReadonlyArray<ProviderCatalogStatusRow>
 ): string | undefined {

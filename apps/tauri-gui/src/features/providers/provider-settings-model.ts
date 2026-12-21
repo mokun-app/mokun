@@ -331,6 +331,11 @@ export function toggleEnabledModel(
 
 export const RELIABILITY_TIERS = ["auto", "fragile", "capable"] as const;
 
+/** The user turned automatic model refresh off, so a list's age is worth showing. */
+export function autoRefreshModelsOff(settings: SettingsRecord | null): boolean {
+  return settings?.autoRefreshModels === false;
+}
+
 export function reliabilityTierFrom(settings: SettingsRecord | null): string {
   const value = settings?.modelReliabilityTierOverride;
   return typeof value === "string" && value.length > 0 ? value : "auto";

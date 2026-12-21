@@ -1,16 +1,17 @@
 /**
- * One row of the provider list: mark, name, state in words (with a dot on a
- * problem) and the "In use" badge. Its spoken name carries the state too:
- * "Splash, Custom endpoint · 5 models, in use, selected".
+ * One row of the provider list, one line like "All models": mark, name and
+ * the model count, which a status word (with a dot on a problem) replaces
+ * when the user has to act. Its spoken name carries the same:
+ * "Splash, Key rejected, selected".
  */
 
 import type { JSX } from "react";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { ProviderIcon } from "../../ui/icons/ProviderIcon.js";
-import { Badge } from "../../ui/primitives/Badge.js";
 import { tierStyle } from "../../ui/theme/hierarchy.js";
 import {
   iconSizes,
+  opacity,
   paletteFor,
   radii,
   sizeStyle,
@@ -64,9 +65,10 @@ export interface ProviderListRowProps {
   /** The provider id, or "all" for the All models row. */
   id: string;
   name: string;
-  /** Null on the All models row, which shows its count instead. */
+  /** The status word that replaces the count; null shows the count. */
   line: ProviderLine | null;
-  inUse: boolean;
+  /** The server does not answer: mark and name are dimmed. */
+  offline?: boolean;
   index: number;
   total: number;
   selected: boolean;
@@ -76,12 +78,46 @@ export interface ProviderListRowProps {
   onSelect: () => void;
 }
 
+function Trailing({
+  mode,
+  line,
+  count
+}: {
+  mode: ThemeMode;
+  line: ProviderLine | null;
+  count: number;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  const color = line ? toneColor(mode, line.tone) : palette.inkMuted;
+  return (
+    <span
+      style={{
+        ...sizeStyle("caption"),
+        color,
+        fontVariantNumeric: "tabular-nums",
+        whiteSpace: "nowrap",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6
+      }}
+    >
+      {line?.dot ? (
+        <span
+          aria-hidden="true"
+          style={{ width: 6, height: 6, borderRadius: "50%", background: color }}
+        />
+      ) : null}
+      {line ? line.text : count}
+    </span>
+  );
+}
+
 export function ProviderListRow({
   mode,
   id,
   name,
   line,
-  inUse,
+  offline = false,
   index,
   total,
   selected,
@@ -93,7 +129,6 @@ export function ProviderListRow({
   const spoken = [
     name,
     line?.text ?? uiText("providers.badge.models", { count }),
-    inUse ? uiText("providerPane.list.inUse") : null,
     selected ? uiText("providerPane.list.selected") : null
   ].filter((part): part is string => part !== null);
   return (
@@ -109,10 +144,10 @@ export function ProviderListRow({
       onClick={onSelect}
       style={{
         display: "flex",
-        alignItems: line ? "flex-start" : "center",
+        alignItems: "center",
         gap: 10,
-        padding: line ? "6px 10px" : "0 10px",
-        minHeight: line ? undefined : 28,
+        padding: "0 10px",
+        minHeight: 28,
         borderRadius: radii.row,
         cursor: "default",
         background: selected ? palette.rowSelectedFill : "transparent",
@@ -120,56 +155,23 @@ export function ProviderListRow({
           selected && listFocused ? `inset 0 0 0 1.5px ${withAlpha(palette.accent, 0.55)}` : "none"
       }}
     >
-      <span style={{ display: "inline-flex", paddingTop: line ? 1 : 0 }}>
+      <span style={{ display: "inline-flex", opacity: offline ? opacity.dimmed : 1 }}>
         <ProviderMark mode={mode} id={id} />
       </span>
-      <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 1 }}>
-        <span style={{ ...tierStyle(mode, "row"), overflowWrap: "anywhere" }}>{name}</span>
-        {line ? (
-          <span
-            style={{
-              ...sizeStyle("caption"),
-              color: toneColor(mode, line.tone),
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden"
-            }}
-          >
-            {line.dot ? (
-              <span
-                aria-hidden="true"
-                style={{
-                  display: "inline-block",
-                  width: 6,
-                  height: 6,
-                  marginInlineEnd: 5,
-                  verticalAlign: "middle",
-                  borderRadius: "50%",
-                  background: toneColor(mode, line.tone)
-                }}
-              />
-            ) : null}
-            {line.text}
-          </span>
-        ) : null}
+      <span
+        style={{
+          ...tierStyle(mode, "row"),
+          ...(offline ? { color: palette.inkSecondary } : {}),
+          flex: 1,
+          minWidth: 0,
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis"
+        }}
+      >
+        {name}
       </span>
-      {line === null ? (
-        <span
-          style={{
-            ...sizeStyle("caption"),
-            color: palette.inkMuted,
-            fontVariantNumeric: "tabular-nums"
-          }}
-        >
-          {count}
-        </span>
-      ) : null}
-      {inUse ? (
-        <Badge mode={mode} tone="accent">
-          {uiText("providerPane.list.inUse")}
-        </Badge>
-      ) : null}
+      <Trailing mode={mode} line={line} count={count} />
     </div>
   );
 }

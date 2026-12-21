@@ -57,82 +57,59 @@ export function withPendingProviders(
         enabledModelCount: 0,
         credential:
           kind === "apiKey" || kind === "plan" ? ("missing" as const) : ("notRequired" as const),
-        isLive: false
+        isLive: false,
+        selfHosted: kind === "local"
       }
     ];
   });
   return [...rows, ...added];
 }
 
-function kindWord(kind: ConnectedProviderKind, device: string): string {
-  switch (kind) {
-    case "apiKey":
-      return uiText("providerPane.kind.apiKey");
-    case "local":
-      return uiText("providerPane.kind.local", { device });
-    case "custom":
-      return uiText("providerPane.kind.custom");
-    case "plan":
-      return uiText("providerPane.kind.plan");
-  }
+/** What the list row says in place of the model count; `offline` also dims the row. */
+export interface ProviderListStatus {
+  line: ProviderLine | null;
+  offline: boolean;
+}
+
+const NO_STATUS: ProviderListStatus = { line: null, offline: false };
+
+type ProblemKey =
+  | "providerPane.line.keyRejected"
+  | "providerPane.line.signInExpired"
+  | "providerPane.line.needsKey"
+  | "providerPane.line.notSignedIn"
+  | "providerPane.line.offline";
+
+function problem(key: ProblemKey, tone: LineTone): ProviderListStatus {
+  return { line: { text: uiText(key), tone, dot: true }, offline: false };
 }
 
 /**
- * The second line of a list row: kind and models, or the problem in words.
- * A credential problem outranks reachability, which outranks "Choose models".
+ * The status word that replaces a list row's model count, or none. A credential
+ * problem outranks Offline, which outranks "Choose models"; a stale or unchecked
+ * catalog says nothing.
  */
-export function providerLine(
+export function providerListStatus(
   row: ConnectedProviderRow,
-  status: ProviderCatalogStatusRow | undefined,
-  /** "this PC" / "this computer": where a local server runs. `now` and `locale` exist for tests. */
-  context: { device: string; now?: number; locale?: string }
-): ProviderLine {
-  const { now = Date.now(), locale } = context;
-  const count = row.enabledModelCount;
-  const kind = kindWord(row.kind, context.device);
-  if (row.credential === "rejected") {
-    return {
-      text:
-        count > 0
-          ? uiText("providerPane.line.keyRejected", { count })
-          : uiText("providerPane.line.keyRejectedBare"),
-      tone: "danger",
-      dot: true
-    };
-  }
-  if (row.credential === "expired") {
-    return {
-      text:
-        count > 0
-          ? uiText("providerPane.line.signInExpired", { count })
-          : uiText("providerPane.line.signInExpiredBare"),
-      tone: "danger",
-      dot: true
-    };
-  }
+  status: ProviderCatalogStatusRow | undefined
+): ProviderListStatus {
+  if (row.credential === "rejected") return problem("providerPane.line.keyRejected", "danger");
+  if (row.credential === "expired") return problem("providerPane.line.signInExpired", "danger");
   if (row.credential === "missing") {
-    if (row.kind === "plan") {
-      return { text: uiText("providerPane.line.notSignedIn"), tone: "warning", dot: true };
-    }
-    return {
-      text:
-        count > 0
-          ? uiText("providerPane.line.needsKeyPaused", { count })
-          : uiText("providerPane.line.needsKey"),
-      tone: "warning",
-      dot: true
-    };
+    return row.kind === "plan"
+      ? problem("providerPane.line.notSignedIn", "warning")
+      : problem("providerPane.line.needsKey", "warning");
   }
   if (status?.state === "unreachable") {
-    return { text: uiText("providerPane.line.unreachable", { kind }), tone: "danger", dot: true };
+    return { ...problem("providerPane.line.offline", "danger"), offline: true };
   }
-  if (status?.state === "stale") {
-    return { text: providerStatusLabel(status, now, locale), tone: "warning", dot: true };
+  if (row.enabledModelCount === 0) {
+    return {
+      line: { text: uiText("providerPane.line.chooseModels"), tone: "accent", dot: false },
+      offline: false
+    };
   }
-  if (count === 0) {
-    return { text: uiText("providerPane.line.chooseModels"), tone: "accent", dot: true };
-  }
-  return { text: uiText("providerPane.line.models", { kind, count }), tone: "normal", dot: false };
+  return NO_STATUS;
 }
 
 /** Where the OS keeps the keys, in words ("Windows Credential Manager"). */
@@ -168,10 +145,9 @@ export function providerHeaderStatus(
   switch (status.state) {
     case "unreachable":
       return { text, tone: "danger", dot: true };
-    case "stale":
-      return { text, tone: "warning", dot: true };
     case "unchecked":
       return { text, tone: "normal", dot: false };
+    case "stale":
     case "ok":
       return {
         text:

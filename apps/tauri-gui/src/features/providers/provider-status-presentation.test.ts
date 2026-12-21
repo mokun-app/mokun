@@ -31,30 +31,28 @@ describe("providerStatusLabel", () => {
     ).toBe("Not checked");
   });
 
-  it("says how old a stale list is", () => {
-    expect(providerStatusLabel(row({ state: "stale" }), NOW, "en")).toBe(
-      "Out of date · updated 2 hr. ago"
-    );
+  it("reads a stale list like a reachable one", () => {
+    expect(providerStatusLabel(row({ state: "stale" }), NOW, "en")).toBe("Reachable");
   });
 
   it("adds the age of the shown list when unreachable with a cached catalog", () => {
     expect(providerStatusLabel(row({ state: "unreachable" }), NOW, "en")).toBe(
-      "Unreachable · list from 2 hr. ago"
+      "Offline · list from 2 hr. ago"
     );
     expect(
       providerStatusLabel(row({ state: "unreachable", catalogFetchedAt: null }), NOW, "en")
-    ).toBe("Unreachable");
+    ).toBe("Offline");
   });
 });
 
 describe("unreachable copy", () => {
   it("leads with the provider and appends the runtime's error", () => {
-    expect(unreachableTitle("LM Studio")).toBe("Default provider LM Studio is unreachable");
+    expect(unreachableTitle("LM Studio")).toBe("Default provider LM Studio is offline");
     expect(unreachableDetail(row({ lastError: "connection refused" }), "LM Studio")).toBe(
-      "Default provider LM Studio is unreachable: connection refused"
+      "Default provider LM Studio is offline: connection refused"
     );
     expect(unreachableDetail(row({ lastError: null }), "LM Studio")).toBe(
-      "Default provider LM Studio is unreachable"
+      "Default provider LM Studio is offline"
     );
   });
 });

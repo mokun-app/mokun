@@ -4,32 +4,21 @@ const en = {
   list: {
     label: "Providers",
     allModels: "All models",
-    connected: "Connected",
     add: "Add provider",
-    inUse: "In use",
+    selfHosted: "Self-hosted",
+    cloud: "Cloud",
     selected: "selected",
     searchProviders: "Search providers…"
   },
   kind: {
-    apiKey: "API key",
-    local: "On {{device}}",
-    custom: "Custom endpoint",
-    plan: "ChatGPT plan"
+    custom: "Custom endpoint"
   },
   line: {
-    models_one: "{{kind}} · {{count}} model",
-    models_other: "{{kind}} · {{count}} models",
-    unreachable: "{{kind}} · unreachable",
-    keyRejected_one: "Key rejected · {{count}} model paused",
-    keyRejected_other: "Key rejected · {{count}} models paused",
-    keyRejectedBare: "Key rejected",
-    signInExpired_one: "Sign-in expired · {{count}} model paused",
-    signInExpired_other: "Sign-in expired · {{count}} models paused",
-    signInExpiredBare: "Sign-in expired",
-    needsKey: "Needs an API key",
-    needsKeyPaused_one: "Needs an API key · {{count}} model paused",
-    needsKeyPaused_other: "Needs an API key · {{count}} models paused",
-    notSignedIn: "Not signed in",
+    keyRejected: "Key rejected",
+    signInExpired: "Sign-in expired",
+    needsKey: "Key missing",
+    notSignedIn: "Sign-in needed",
+    offline: "Offline",
     chooseModels: "Choose models"
   },
   status: {
@@ -172,32 +161,21 @@ export const providerPane: SectionCatalogs<typeof en> = {
     list: {
       label: "Anbieter",
       allModels: "Alle Modelle",
-      connected: "Verbunden",
       add: "Anbieter hinzufügen",
-      inUse: "In Verwendung",
+      selfHosted: "Selbst gehostet",
+      cloud: "Cloud",
       selected: "ausgewählt",
       searchProviders: "Anbieter suchen…"
     },
     kind: {
-      apiKey: "API-Schlüssel",
-      local: "Auf {{device}}",
-      custom: "Eigener Endpunkt",
-      plan: "ChatGPT-Abo"
+      custom: "Eigener Endpunkt"
     },
     line: {
-      models_one: "{{kind}} · {{count}} Modell",
-      models_other: "{{kind}} · {{count}} Modelle",
-      unreachable: "{{kind}} · nicht erreichbar",
-      keyRejected_one: "Schlüssel abgelehnt · {{count}} Modell pausiert",
-      keyRejected_other: "Schlüssel abgelehnt · {{count}} Modelle pausiert",
-      keyRejectedBare: "Schlüssel abgelehnt",
-      signInExpired_one: "Anmeldung abgelaufen · {{count}} Modell pausiert",
-      signInExpired_other: "Anmeldung abgelaufen · {{count}} Modelle pausiert",
-      signInExpiredBare: "Anmeldung abgelaufen",
-      needsKey: "API-Schlüssel nötig",
-      needsKeyPaused_one: "API-Schlüssel nötig · {{count}} Modell pausiert",
-      needsKeyPaused_other: "API-Schlüssel nötig · {{count}} Modelle pausiert",
-      notSignedIn: "Nicht angemeldet",
+      keyRejected: "Schlüssel abgelehnt",
+      signInExpired: "Anmeldung abgelaufen",
+      needsKey: "Schlüssel fehlt",
+      notSignedIn: "Anmeldung nötig",
+      offline: "Offline",
       chooseModels: "Modelle wählen"
     },
     status: {
@@ -343,36 +321,21 @@ export const providerPane: SectionCatalogs<typeof en> = {
     list: {
       label: "Proveedores",
       allModels: "Todos los modelos",
-      connected: "Conectados",
       add: "Añadir proveedor",
-      inUse: "En uso",
+      selfHosted: "Autoalojados",
+      cloud: "Nube",
       selected: "seleccionado",
       searchProviders: "Buscar proveedores…"
     },
     kind: {
-      apiKey: "Clave de API",
-      local: "En {{device}}",
-      custom: "Endpoint personalizado",
-      plan: "Plan de ChatGPT"
+      custom: "Endpoint personalizado"
     },
     line: {
-      models_one: "{{kind}} · {{count}} modelo",
-      models_many: "{{kind}} · {{count}} de modelos",
-      models_other: "{{kind}} · {{count}} modelos",
-      unreachable: "{{kind}} · inaccesible",
-      keyRejected_one: "Clave rechazada · {{count}} modelo en pausa",
-      keyRejected_many: "Clave rechazada · {{count}} de modelos en pausa",
-      keyRejected_other: "Clave rechazada · {{count}} modelos en pausa",
-      keyRejectedBare: "Clave rechazada",
-      signInExpired_one: "Inicio de sesión caducado · {{count}} modelo en pausa",
-      signInExpired_many: "Inicio de sesión caducado · {{count}} de modelos en pausa",
-      signInExpired_other: "Inicio de sesión caducado · {{count}} modelos en pausa",
-      signInExpiredBare: "Inicio de sesión caducado",
-      needsKey: "Falta la clave de API",
-      needsKeyPaused_one: "Falta la clave de API · {{count}} modelo en pausa",
-      needsKeyPaused_many: "Falta la clave de API · {{count}} de modelos en pausa",
-      needsKeyPaused_other: "Falta la clave de API · {{count}} modelos en pausa",
-      notSignedIn: "Sin iniciar sesión",
+      keyRejected: "Clave rechazada",
+      signInExpired: "Inicio de sesión caducado",
+      needsKey: "Falta la clave",
+      notSignedIn: "Inicio de sesión necesario",
+      offline: "Sin conexión",
       chooseModels: "Elige modelos"
     },
     status: {
@@ -525,36 +488,21 @@ export const providerPane: SectionCatalogs<typeof en> = {
     list: {
       label: "Fournisseurs",
       allModels: "Tous les modèles",
-      connected: "Connectés",
       add: "Ajouter un fournisseur",
-      inUse: "Actif",
+      selfHosted: "Auto-hébergés",
+      cloud: "Cloud",
       selected: "sélectionné",
       searchProviders: "Rechercher des fournisseurs…"
     },
     kind: {
-      apiKey: "Clé d’API",
-      local: "Sur {{device}}",
-      custom: "Point de terminaison personnalisé",
-      plan: "Abonnement ChatGPT"
+      custom: "Point de terminaison personnalisé"
     },
     line: {
-      models_one: "{{kind}} · {{count}} modèle",
-      models_many: "{{kind}} · {{count}} de modèles",
-      models_other: "{{kind}} · {{count}} modèles",
-      unreachable: "{{kind}} · inaccessible",
-      keyRejected_one: "Clé refusée · {{count}} modèle en pause",
-      keyRejected_many: "Clé refusée · {{count}} de modèles en pause",
-      keyRejected_other: "Clé refusée · {{count}} modèles en pause",
-      keyRejectedBare: "Clé refusée",
-      signInExpired_one: "Connexion expirée · {{count}} modèle en pause",
-      signInExpired_many: "Connexion expirée · {{count}} de modèles en pause",
-      signInExpired_other: "Connexion expirée · {{count}} modèles en pause",
-      signInExpiredBare: "Connexion expirée",
-      needsKey: "Clé d’API requise",
-      needsKeyPaused_one: "Clé d’API requise · {{count}} modèle en pause",
-      needsKeyPaused_many: "Clé d’API requise · {{count}} de modèles en pause",
-      needsKeyPaused_other: "Clé d’API requise · {{count}} modèles en pause",
-      notSignedIn: "Non connecté",
+      keyRejected: "Clé refusée",
+      signInExpired: "Connexion expirée",
+      needsKey: "Clé manquante",
+      notSignedIn: "Connexion requise",
+      offline: "Hors ligne",
       chooseModels: "Choisir des modèles"
     },
     status: {
@@ -708,28 +656,21 @@ export const providerPane: SectionCatalogs<typeof en> = {
     list: {
       label: "プロバイダ",
       allModels: "すべてのモデル",
-      connected: "接続済み",
       add: "プロバイダを追加",
-      inUse: "使用中",
+      selfHosted: "セルフホスト",
+      cloud: "クラウド",
       selected: "選択中",
       searchProviders: "プロバイダを検索…"
     },
     kind: {
-      apiKey: "API キー",
-      local: "ローカル（{{device}}）",
-      custom: "カスタムエンドポイント",
-      plan: "ChatGPT プラン"
+      custom: "カスタムエンドポイント"
     },
     line: {
-      models_other: "{{kind}} · {{count}} 個のモデル",
-      unreachable: "{{kind}} · 応答なし",
-      keyRejected_other: "キーが拒否されました · {{count}} 個のモデルが一時停止中",
-      keyRejectedBare: "キーが拒否されました",
-      signInExpired_other: "サインインの期限切れ · {{count}} 個のモデルが一時停止中",
-      signInExpiredBare: "サインインの期限切れ",
-      needsKey: "API キーが必要",
-      needsKeyPaused_other: "API キーが必要 · {{count}} 個のモデルが一時停止中",
-      notSignedIn: "未サインイン",
+      keyRejected: "キーが拒否されました",
+      signInExpired: "サインインの期限切れ",
+      needsKey: "キーなし",
+      notSignedIn: "サインインが必要",
+      offline: "オフライン",
       chooseModels: "モデルを選択"
     },
     status: {
@@ -859,28 +800,21 @@ export const providerPane: SectionCatalogs<typeof en> = {
     list: {
       label: "提供商",
       allModels: "全部模型",
-      connected: "已连接",
       add: "添加提供商",
-      inUse: "使用中",
+      selfHosted: "自托管",
+      cloud: "云端",
       selected: "已选中",
       searchProviders: "搜索提供商…"
     },
     kind: {
-      apiKey: "API 密钥",
-      local: "在{{device}}上",
-      custom: "自定义端点",
-      plan: "ChatGPT 套餐"
+      custom: "自定义端点"
     },
     line: {
-      models_other: "{{kind}} · {{count}} 个模型",
-      unreachable: "{{kind}} · 无法访问",
-      keyRejected_other: "密钥被拒绝 · {{count}} 个模型已暂停",
-      keyRejectedBare: "密钥被拒绝",
-      signInExpired_other: "登录已过期 · {{count}} 个模型已暂停",
-      signInExpiredBare: "登录已过期",
-      needsKey: "需要 API 密钥",
-      needsKeyPaused_other: "需要 API 密钥 · {{count}} 个模型已暂停",
-      notSignedIn: "未登录",
+      keyRejected: "密钥被拒绝",
+      signInExpired: "登录已过期",
+      needsKey: "缺少密钥",
+      notSignedIn: "需要登录",
+      offline: "离线",
       chooseModels: "选择模型"
     },
     status: {

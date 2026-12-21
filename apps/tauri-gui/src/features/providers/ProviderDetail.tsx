@@ -25,7 +25,11 @@ import {
   type ModelTab
 } from "./provider-model-rows.js";
 import { providerHeaderStatus } from "./provider-pane-rows.js";
-import { reliabilityTierFrom, type EnabledModel } from "./provider-settings-model.js";
+import {
+  autoRefreshModelsOff,
+  reliabilityTierFrom,
+  type EnabledModel
+} from "./provider-settings-model.js";
 import { turnOffPlan } from "./provider-switch-plan.js";
 import type { ProviderCommands } from "./use-provider-actions.js";
 import type { ProviderModelsState } from "./use-provider-models.js";
@@ -88,10 +92,8 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
   const checkedCount = props.checked.filter((model) => model.provider === entry.id).length;
   const shownTab = tab ?? initialModelTab(checkedCount);
   const rows = buildModelRows({ ...base, tab: shownTab });
-  const stale =
-    status && status.state !== "ok" && status.catalogFetchedAt !== null
-      ? relativeOpened(status.catalogFetchedAt)
-      : null;
+  const listAge =
+    status && status.catalogFetchedAt !== null ? relativeOpened(status.catalogFetchedAt) : null;
   const canCheck = row.kind !== "plan" || row.credential !== "missing";
   const keyed = entry.keyedCredentials === true || row.kind === "apiKey";
 
@@ -114,7 +116,7 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
         status={status}
         error={commands.checkError}
         checking={commands.checking}
-        listAge={stale}
+        listAge={status?.state === "unreachable" ? listAge : null}
         onCheck={() => commands.check(entry)}
       />
       <ProviderConnection
@@ -151,7 +153,11 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
         onReload={models.refresh}
         empty={emptyKind(row, catalog.length, checkedCount, models.loading)}
         pausedCount={rows.pausedCount}
-        staleNote={stale ? uiText("providerPane.models.listFrom", { when: stale }) : null}
+        staleNote={
+          listAge && autoRefreshModelsOff(props.settings)
+            ? uiText("providerPane.models.listFrom", { when: listAge })
+            : null
+        }
         providerNote={
           entry.id === "opencodego" ? uiText("providers.settings.opencodegoNotice") : null
         }

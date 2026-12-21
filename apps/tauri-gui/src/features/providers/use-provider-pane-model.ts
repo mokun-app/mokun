@@ -4,14 +4,14 @@
  */
 
 import { useMemo } from "react";
-import { platformCopy, type DesktopPlatform } from "../../domain/capabilities.js";
+import type { DesktopPlatform } from "../../domain/capabilities.js";
 import type { ModelChoiceRef } from "../../domain/unavailable-models.js";
 import {
   providerCatalogRow,
   type ProviderCatalogStatusRow
 } from "../../domain/provider-catalog-status.js";
 import type { ProviderListItem } from "./ProviderList.js";
-import { credentialStoreName, providerLine } from "./provider-pane-rows.js";
+import { credentialStoreName, providerListStatus } from "./provider-pane-rows.js";
 import {
   enabledModelsFrom,
   liveProviderIdFrom,
@@ -55,7 +55,6 @@ export function useProviderPaneModel(input: {
   );
   const liveProvider =
     data.rows.find((row) => row.isLive)?.provider ?? liveProviderIdFrom(data.settings);
-  const device = platformCopy(input.platform).thisDevice;
   return {
     checked,
     nameOf,
@@ -63,11 +62,19 @@ export function useProviderPaneModel(input: {
     liveProvider,
     live: { provider: liveProvider, model: input.activeModel },
     storeName: credentialStoreName(input.platform),
-    items: data.rows.map((row) => ({
-      id: row.provider,
-      name: nameOf(row.provider),
-      line: providerLine(row, providerCatalogRow(catalogStatus, row.provider), { device }),
-      inUse: row.isLive
-    }))
+    items: data.rows.map((row) => {
+      const { line, offline } = providerListStatus(
+        row,
+        providerCatalogRow(catalogStatus, row.provider)
+      );
+      return {
+        id: row.provider,
+        name: nameOf(row.provider),
+        line,
+        offline,
+        selfHosted: row.selfHosted,
+        count: row.enabledModelCount
+      };
+    })
   };
 }

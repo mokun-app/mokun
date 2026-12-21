@@ -4,7 +4,6 @@
  * choose the live model, the ChatGPT plan sign-in).
  */
 
-import type { ProviderCatalogStatusRow } from "../../domain/provider-catalog-status.js";
 import type { ChatgptPlanActions } from "./chatgpt-plan.js";
 import type { LocalServer } from "./local-servers.js";
 import { readProviderEntry, type ProviderEntry } from "./provider-catalog.js";
@@ -28,8 +27,8 @@ export interface ProviderActions {
   getModels: (provider?: string) => Promise<ProviderModelsResult>;
   /** Which model servers answer on this machine (first-run onboarding, Add provider). */
   discoverLocalServers: () => Promise<LocalServer[]>;
-  /** Re-lists the local providers that read as down; at most once per 30 s each. */
-  revalidateLocal?: (rows: ReadonlyArray<ProviderCatalogStatusRow>) => void;
+  /** Asks the runtime to re-list catalogs when a view opens; it decides which and how often. */
+  revalidateCatalogs?: () => void;
   chatgptPlan?: ChatgptPlanActions;
   /** Removes the provider's checked models, custom slot and place in the list (the key is the client's to delete). */
   removeProvider?: (provider: string) => Promise<RemoveProviderResult>;

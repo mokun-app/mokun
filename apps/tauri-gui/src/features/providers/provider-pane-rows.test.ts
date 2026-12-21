@@ -4,14 +4,13 @@ import type { ProviderCatalogStatusRow } from "../../domain/provider-catalog-sta
 import type { ProviderEntry } from "./provider-catalog.js";
 import {
   providerHeaderStatus,
-  providerLine,
+  providerListStatus,
   selectionAfterRemoval,
   splitSetupProviders,
   withPendingProviders
 } from "./provider-pane-rows.js";
 
 const NOW = 1_700_000_000_000;
-const ctx = { device: "this PC", now: NOW, locale: "en" };
 
 function row(patch: Partial<ConnectedProviderRow> = {}): ConnectedProviderRow {
   return {
@@ -21,6 +20,7 @@ function row(patch: Partial<ConnectedProviderRow> = {}): ConnectedProviderRow {
     enabledModelCount: 6,
     credential: "ok",
     isLive: false,
+    selfHosted: false,
     ...patch
   };
 }
@@ -52,54 +52,46 @@ function entry(id: string, patch: Partial<ProviderEntry> = {}): ProviderEntry {
   };
 }
 
-describe("providerLine", () => {
-  it("says kind and model count when all is well", () => {
-    expect(providerLine(row(), status(), ctx)).toEqual({
-      text: "API key · 6 models",
-      tone: "normal",
-      dot: false
+describe("providerListStatus", () => {
+  it("leaves the model count alone when nothing needs doing", () => {
+    expect(providerListStatus(row(), status())).toEqual({ line: null, offline: false });
+    expect(providerListStatus(row({ kind: "local" }), undefined).line).toBeNull();
+  });
+
+  it("shows no signal for a stale or unchecked catalog", () => {
+    const stale = status({ state: "stale", catalogFetchedAt: NOW - 7_200_000 });
+    expect(providerListStatus(row(), stale)).toEqual({ line: null, offline: false });
+    expect(providerListStatus(row(), status({ state: "unchecked" })).line).toBeNull();
+  });
+
+  it("puts a credential problem before Offline, always with a dot and words", () => {
+    const down = status({ state: "unreachable" });
+    expect(providerListStatus(row({ credential: "rejected" }), down)).toEqual({
+      line: { text: "Key rejected", tone: "danger", dot: true },
+      offline: false
     });
-    expect(providerLine(row({ kind: "local", enabledModelCount: 1 }), undefined, ctx).text).toBe(
-      "On this PC · 1 model"
-    );
-  });
-
-  it("puts a credential problem before reachability, always with a dot and words", () => {
-    const rejected = providerLine(
-      row({ credential: "rejected", enabledModelCount: 1 }),
-      status({ state: "unreachable" }),
-      ctx
-    );
-    expect(rejected).toEqual({ text: "Key rejected · 1 model paused", tone: "danger", dot: true });
     expect(
-      providerLine(row({ credential: "missing", enabledModelCount: 0 }), undefined, ctx).text
-    ).toBe("Needs an API key");
-    expect(
-      providerLine(
-        row({ credential: "expired", kind: "plan", enabledModelCount: 2 }),
-        undefined,
-        ctx
-      ).text
-    ).toBe("Sign-in expired · 2 models paused");
-    expect(providerLine(row({ credential: "missing", kind: "plan" }), undefined, ctx).text).toBe(
-      "Not signed in"
-    );
-  });
-
-  it("names an unreachable or out-of-date provider, then 'Choose models' for an empty one", () => {
-    expect(providerLine(row({ kind: "custom" }), status({ state: "unreachable" }), ctx).text).toBe(
-      "Custom endpoint · unreachable"
-    );
-    expect(
-      providerLine(row(), status({ state: "stale", catalogFetchedAt: NOW - 7_200_000 }), ctx)
-    ).toMatchObject({
+      providerListStatus(row({ credential: "expired", kind: "plan" }), undefined).line
+    ).toEqual({ text: "Sign-in expired", tone: "danger", dot: true });
+    expect(providerListStatus(row({ credential: "missing" }), undefined).line).toEqual({
+      text: "Key missing",
       tone: "warning",
       dot: true
     });
-    expect(providerLine(row({ enabledModelCount: 0 }), status(), ctx)).toEqual({
-      text: "Choose models",
-      tone: "accent",
-      dot: true
+    expect(
+      providerListStatus(row({ credential: "missing", kind: "plan" }), undefined).line?.text
+    ).toBe("Sign-in needed");
+  });
+
+  it("names Offline, which dims the row, before 'Choose models'", () => {
+    const down = status({ state: "unreachable" });
+    expect(providerListStatus(row({ kind: "custom", enabledModelCount: 0 }), down)).toEqual({
+      line: { text: "Offline", tone: "danger", dot: true },
+      offline: true
+    });
+    expect(providerListStatus(row({ enabledModelCount: 0 }), status())).toEqual({
+      line: { text: "Choose models", tone: "accent", dot: false },
+      offline: false
     });
   });
 });
@@ -114,6 +106,9 @@ describe("providerHeaderStatus", () => {
     expect(providerHeaderStatus(row({ kind: "local" }), status(), NOW, "en").text).toBe(
       "Reachable · 464 models listed"
     );
+    expect(
+      providerHeaderStatus(row(), status({ state: "stale", modelCount: 3 }), NOW, "en")
+    ).toEqual({ text: "Key works · 3 models listed", tone: "normal", dot: false });
     expect(providerHeaderStatus(row({ credential: "rejected" }), status(), NOW, "en").tone).toBe(
       "danger"
     );
@@ -142,6 +137,7 @@ describe("withPendingProviders", () => {
       ["chatgpt", "missing", "plan"],
       ["custom:a1", "notRequired", "custom"]
     ]);
+    expect(rows.map((r) => r.selfHosted)).toEqual([false, false, false]);
   });
 });
 
