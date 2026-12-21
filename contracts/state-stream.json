@@ -1,0 +1,1374 @@
+{
+  "description": "How a client follows the runtime's state stream, shared by the iPhone Companion (MokunGUIKit StateStreamRevision, CompanionState.apply(patch:)) and the Android client. (1) `gate`: a `statePatch` frame names the baseline revision it was diffed against (`baseRev`), the revision it produces (`rev`) and its chat (`sessionId`). A patch applies only when `baseRev` equals the revision held and its `sessionId` is absent or the current chat; then the held revision becomes `rev` (unchanged when the stamp has none). A frame without `baseRev` applies unless a resync is owed. Otherwise the patch is dropped, a resync is owed until a full frame arrives, and the first such patch (and one again after `resyncRetryInterval` seconds without a full frame) answers `dropAndResync`, the others `drop`. A full frame (`adopt`, with a revision or none) is the new base and clears the debt; `reset` is `adopt` with no revision. `predates` says an HTTP snapshot is older than the revision held (never while a resync is owed, never without both revisions). Steps run in order against one gate; `at` is seconds. (2) `stamp`: the envelope fields `rev`, `baseRev`, `sessionId` as the stamp reads them (absent or non-integer revision = null). (3) `merge`: how a patch's wire keys combine into the held state, a JSON object of wire keys. Keys in `replaceKeys` follow the patch by presence: a present key replaces the value, an explicit `null` clears it (the broadcaster turns `undefined` into `null`), an absent key leaves it. Keys in `replaceWhenSetKeys` replace only with a non-null value. `composerQueue` is a list that reads `null` as the empty list. `streamingTextAppend` and `streamingReasoningAppend` concatenate a non-empty, non-null delta onto the held `streamingText` / `streamingReasoning` (empty when absent or null) after that key's own replace in the same patch. `liveTurnPresentation` is replaced by presence; then a `liveTurnDelta` (`turnId`, `upsertSteps`, `removeStepIds`, `startedAt`, and by presence `collapseSummary`, `groups`, `filesChanged`) applies on top: on the same `turnId` as the held rail the steps are removed by id, then upserted by id (replaced in place, new ones appended) and absent fields keep their value; on another turn (or none) it starts a fresh rail with no groups, summary or files unless the delta carries them, and `startedAt` from the delta. Last, `messagesDelta` (`removeIds`, `upsert`) applies to `messages` (empty when absent): removals first, then each upserted message replaces the one with its id in place, or is inserted before the first message with a greater `order` (a missing `order` counts as the largest), or appended. Every case here carries a `startedAt` so none depends on the clock. A case's `after` lists, per patch, what the state holds once that patch is applied: a key is a dotted path through the state's JSON where a path through a list reads every element (`messages.id` is the list of ids), the value must equal it, and `null` also matches a missing key; keys not listed are not checked. The input shapes are the runtime's wire shapes (a step carries kind, phase, title, summary and icon; a message a role), so a client with typed models decodes them as they are.",
+  "resyncRetryInterval": 2,
+  "header": "X-Mokun-State-Rev",
+  "resyncRequest": "{\"type\":\"resync\"}",
+  "replaceKeys": [
+    "generating",
+    "generationPhase",
+    "generationNotice",
+    "canResumeGeneration",
+    "contextTokens",
+    "contextUsageLevel",
+    "maxContextTokens",
+    "contextWindowSource",
+    "attachments",
+    "toolDiagnostics",
+    "folderIndexProgress",
+    "sessionActivity",
+    "agentsStatus",
+    "todos",
+    "talk",
+    "pendingPermission",
+    "approvalMode",
+    "streamingText",
+    "streamingReasoning",
+    "completionTokens",
+    "isLoading",
+    "activeTool",
+    "activeToolCallId",
+    "liveTurnPresentation"
+  ],
+  "replaceWhenSetKeys": [
+    "messages",
+    "sessionId",
+    "activeModel",
+    "activeProvider",
+    "chatThinkingEffective"
+  ],
+  "gate": [
+    {
+      "name": "patches in step advance the revision",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 5,
+            "baseRev": 4,
+            "sessionId": "s1"
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "apply",
+          "rev": 5
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 6,
+            "baseRev": 5,
+            "sessionId": "s1"
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "apply",
+          "rev": 6
+        }
+      ]
+    },
+    {
+      "name": "a gap drops patches, asks once, repeats after the interval and ends with a full frame",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 6,
+            "baseRev": 5,
+            "sessionId": "s1"
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "dropAndResync",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 7,
+            "baseRev": 6,
+            "sessionId": "s1"
+          },
+          "session": "s1",
+          "at": 1000.05,
+          "expect": "drop",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 7,
+            "baseRev": 6,
+            "sessionId": "s1"
+          },
+          "session": "s1",
+          "at": 1001.99,
+          "expect": "drop",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 7,
+            "baseRev": 6,
+            "sessionId": "s1"
+          },
+          "session": "s1",
+          "at": 1002,
+          "expect": "dropAndResync",
+          "rev": 4
+        },
+        {
+          "op": "adopt",
+          "rev": 8
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 9,
+            "baseRev": 8,
+            "sessionId": "s1"
+          },
+          "session": "s1",
+          "at": 1005,
+          "expect": "apply",
+          "rev": 9
+        }
+      ]
+    },
+    {
+      "name": "an in-step patch is dropped while a resync is owed",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 7,
+            "baseRev": 6
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "dropAndResync",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 5,
+            "baseRev": 4
+          },
+          "session": "s1",
+          "at": 1000.5,
+          "expect": "drop",
+          "rev": 4
+        }
+      ]
+    },
+    {
+      "name": "a patch of another chat is not applied",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 2
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 3,
+            "baseRev": 2,
+            "sessionId": "s2"
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "dropAndResync",
+          "rev": 2
+        }
+      ]
+    },
+    {
+      "name": "a patch without a chat applies in any chat, also with none open",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 2
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 3,
+            "baseRev": 2
+          },
+          "session": null,
+          "at": 1000,
+          "expect": "apply",
+          "rev": 3
+        }
+      ]
+    },
+    {
+      "name": "patches before any versioned full frame are out of step",
+      "steps": [
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 3,
+            "baseRev": 2,
+            "sessionId": "s1"
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "dropAndResync",
+          "rev": null
+        }
+      ]
+    },
+    {
+      "name": "a runtime without revisions keeps applying patches, a stamp without baseRev does not move the revision",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": null
+        },
+        {
+          "op": "judge",
+          "stamp": {},
+          "session": "s1",
+          "at": 1000,
+          "expect": "apply",
+          "rev": null
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 4
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "apply",
+          "rev": null
+        }
+      ]
+    },
+    {
+      "name": "an in-step patch without its own revision keeps the one held",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "baseRev": 4
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "apply",
+          "rev": 4
+        }
+      ]
+    },
+    {
+      "name": "a reset forgets the revision and the debt",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 9,
+            "baseRev": 8
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "dropAndResync",
+          "rev": 4
+        },
+        {
+          "op": "reset"
+        },
+        {
+          "op": "judge",
+          "stamp": {},
+          "session": "s1",
+          "at": 1000.1,
+          "expect": "apply",
+          "rev": null
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 2,
+            "baseRev": 1
+          },
+          "session": "s1",
+          "at": 1000.2,
+          "expect": "dropAndResync",
+          "rev": null
+        }
+      ]
+    },
+    {
+      "name": "without a baseline the stamp-less frame is dropped while a resync is owed",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 9,
+            "baseRev": 8
+          },
+          "session": "s1",
+          "at": 1000,
+          "expect": "dropAndResync",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {},
+          "session": "s1",
+          "at": 1000.1,
+          "expect": "drop",
+          "rev": 4
+        }
+      ]
+    },
+    {
+      "name": "an HTTP snapshot older than the held baseline is stale",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": 4
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 5,
+            "baseRev": 4
+          },
+          "session": null,
+          "at": 1000,
+          "expect": "apply",
+          "rev": 5
+        },
+        {
+          "op": "predates",
+          "fullRev": 4,
+          "expect": true
+        },
+        {
+          "op": "predates",
+          "fullRev": 5,
+          "expect": false
+        },
+        {
+          "op": "predates",
+          "fullRev": 6,
+          "expect": false
+        },
+        {
+          "op": "predates",
+          "fullRev": null,
+          "expect": false
+        },
+        {
+          "op": "judge",
+          "stamp": {
+            "rev": 9,
+            "baseRev": 8
+          },
+          "session": null,
+          "at": 1000,
+          "expect": "dropAndResync",
+          "rev": 5
+        },
+        {
+          "op": "predates",
+          "fullRev": 4,
+          "expect": false
+        }
+      ]
+    },
+    {
+      "name": "a snapshot never predates a baseline without revision",
+      "steps": [
+        {
+          "op": "adopt",
+          "rev": null
+        },
+        {
+          "op": "predates",
+          "fullRev": 3,
+          "expect": false
+        }
+      ]
+    }
+  ],
+  "stamp": [
+    {
+      "name": "the envelope fields",
+      "envelope": {
+        "type": "statePatch",
+        "rev": 7,
+        "baseRev": 6,
+        "sessionId": "s1"
+      },
+      "expect": {
+        "rev": 7,
+        "baseRev": 6,
+        "sessionId": "s1"
+      }
+    },
+    {
+      "name": "no stamp on a runtime without revisions",
+      "envelope": {
+        "type": "statePatch"
+      },
+      "expect": {
+        "rev": null,
+        "baseRev": null,
+        "sessionId": null
+      }
+    },
+    {
+      "name": "a revision that is not an integer is no revision",
+      "envelope": {
+        "type": "statePatch",
+        "rev": "7",
+        "baseRev": 6.5,
+        "sessionId": 3
+      },
+      "expect": {
+        "rev": null,
+        "baseRev": null,
+        "sessionId": null
+      }
+    }
+  ],
+  "merge": [
+    {
+      "name": "streamingTextAppend concatenates, a full key replaces or clears, growth after a clear starts empty",
+      "state": {
+        "streamingText": "Hello"
+      },
+      "patches": [
+        {
+          "streamingTextAppend": " 🌍"
+        },
+        {
+          "streamingTextAppend": "!"
+        },
+        {
+          "streamingTextAppend": ""
+        },
+        {
+          "streamingText": "rewritten"
+        },
+        {
+          "streamingText": null
+        },
+        {
+          "streamingTextAppend": "next"
+        }
+      ],
+      "after": [
+        {
+          "streamingText": "Hello 🌍"
+        },
+        {
+          "streamingText": "Hello 🌍!"
+        },
+        {
+          "streamingText": "Hello 🌍!"
+        },
+        {
+          "streamingText": "rewritten"
+        },
+        {
+          "streamingText": null
+        },
+        {
+          "streamingText": "next"
+        }
+      ]
+    },
+    {
+      "name": "a replace and an append in one patch: the replace first",
+      "state": {
+        "streamingText": "old"
+      },
+      "patches": [
+        {
+          "streamingText": "new",
+          "streamingTextAppend": "er"
+        }
+      ],
+      "after": [
+        {
+          "streamingText": "newer"
+        }
+      ]
+    },
+    {
+      "name": "a null append changes nothing",
+      "state": {
+        "streamingText": "a"
+      },
+      "patches": [
+        {
+          "streamingTextAppend": null
+        }
+      ],
+      "after": [
+        {
+          "streamingText": "a"
+        }
+      ]
+    },
+    {
+      "name": "reasoning appends the same way",
+      "state": {},
+      "patches": [
+        {
+          "streamingReasoningAppend": "Let me"
+        },
+        {
+          "streamingReasoningAppend": " think"
+        },
+        {
+          "streamingReasoning": null
+        }
+      ],
+      "after": [
+        {
+          "streamingReasoning": "Let me"
+        },
+        {
+          "streamingReasoning": "Let me think"
+        },
+        {
+          "streamingReasoning": null
+        }
+      ]
+    },
+    {
+      "name": "context numbers patch and a patch without the key leaves them",
+      "state": {
+        "contextTokens": 10,
+        "maxContextTokens": 100,
+        "contextUsageLevel": "normal",
+        "generationNotice": "Rate limited: slow down"
+      },
+      "patches": [
+        {
+          "contextTokens": 90,
+          "contextUsageLevel": "critical"
+        },
+        {
+          "contextTokens": 91
+        },
+        {
+          "generationPhase": "working",
+          "generationNotice": null
+        }
+      ],
+      "after": [
+        {
+          "contextTokens": 90,
+          "maxContextTokens": 100,
+          "contextUsageLevel": "critical",
+          "generationNotice": "Rate limited: slow down"
+        },
+        {
+          "contextTokens": 91,
+          "contextUsageLevel": "critical"
+        },
+        {
+          "generationPhase": "working",
+          "generationNotice": null,
+          "maxContextTokens": 100
+        }
+      ]
+    },
+    {
+      "name": "context window source and tool diagnostics patch and clear",
+      "state": {
+        "maxContextTokens": 8192,
+        "contextWindowSource": "assumed",
+        "toolDiagnostics": {
+          "chatToolCatalog": [
+            {
+              "id": "files",
+              "label": "Files"
+            }
+          ]
+        }
+      },
+      "patches": [
+        {
+          "maxContextTokens": 32768,
+          "contextWindowSource": "discovered",
+          "toolDiagnostics": {
+            "chatToolCatalog": [
+              {
+                "id": "files",
+                "label": "Files"
+              },
+              {
+                "id": "web",
+                "label": "Web"
+              }
+            ]
+          }
+        },
+        {
+          "contextTokens": 5
+        },
+        {
+          "toolDiagnostics": null,
+          "contextWindowSource": null
+        }
+      ],
+      "after": [
+        {
+          "maxContextTokens": 32768,
+          "contextWindowSource": "discovered",
+          "toolDiagnostics.chatToolCatalog.id": ["files", "web"]
+        },
+        {
+          "maxContextTokens": 32768,
+          "contextTokens": 5,
+          "toolDiagnostics.chatToolCatalog.id": ["files", "web"]
+        },
+        {
+          "toolDiagnostics": null,
+          "contextWindowSource": null,
+          "maxContextTokens": 32768
+        }
+      ]
+    },
+    {
+      "name": "attachments and todos replace as a whole and null clears them",
+      "state": {
+        "attachments": [
+          {
+            "id": "a1",
+            "label": "notes.txt"
+          }
+        ],
+        "todos": [
+          {
+            "id": "t1",
+            "content": "old",
+            "status": "pending"
+          }
+        ],
+        "activeModel": "m"
+      },
+      "patches": [
+        {
+          "attachments": [
+            {
+              "id": "a2",
+              "label": "plan.md"
+            }
+          ]
+        },
+        {
+          "generating": true
+        },
+        {
+          "todos": [
+            {
+              "id": "t1",
+              "content": "old",
+              "status": "completed"
+            },
+            {
+              "id": "t2",
+              "content": "next",
+              "status": "in_progress"
+            }
+          ]
+        },
+        {
+          "attachments": null,
+          "todos": null
+        }
+      ],
+      "after": [
+        {
+          "attachments.id": ["a2"],
+          "todos.id": ["t1"],
+          "activeModel": "m"
+        },
+        {
+          "generating": true,
+          "attachments.id": ["a2"]
+        },
+        {
+          "todos.id": ["t1", "t2"],
+          "todos.status": ["completed", "in_progress"]
+        },
+        {
+          "attachments": null,
+          "todos": null,
+          "generating": true
+        }
+      ]
+    },
+    {
+      "name": "the permission dialog is set by a patch, kept by one without the key, cleared by null",
+      "state": {
+        "generating": true
+      },
+      "patches": [
+        {
+          "pendingPermission": {
+            "toolCallId": "c1",
+            "toolName": "shell_exec",
+            "reason": "rm -rf build"
+          }
+        },
+        {
+          "generating": false
+        },
+        {
+          "pendingPermission": null
+        }
+      ],
+      "after": [
+        {
+          "pendingPermission.toolCallId": "c1"
+        },
+        {
+          "generating": false,
+          "pendingPermission.toolCallId": "c1"
+        },
+        {
+          "generating": false,
+          "pendingPermission": null
+        }
+      ]
+    },
+    {
+      "name": "keys that replace only with a value ignore null",
+      "state": {
+        "sessionId": "s1",
+        "activeModel": "m1",
+        "activeProvider": "p1",
+        "chatThinkingEffective": "high",
+        "messages": [
+          {
+            "id": "m1",
+            "role": "assistant",
+            "order": 1
+          }
+        ]
+      },
+      "patches": [
+        {
+          "sessionId": null,
+          "activeModel": null,
+          "activeProvider": null,
+          "chatThinkingEffective": null,
+          "messages": null
+        },
+        {
+          "sessionId": "s2",
+          "activeModel": "m2",
+          "activeProvider": "p2",
+          "chatThinkingEffective": "low",
+          "messages": []
+        }
+      ],
+      "after": [
+        {
+          "sessionId": "s1",
+          "activeModel": "m1",
+          "activeProvider": "p1",
+          "chatThinkingEffective": "high",
+          "messages.id": ["m1"]
+        },
+        {
+          "sessionId": "s2",
+          "activeModel": "m2",
+          "activeProvider": "p2",
+          "chatThinkingEffective": "low",
+          "messages.id": []
+        }
+      ]
+    },
+    {
+      "name": "the composer queue reads null as empty and a legacy single object as one item",
+      "state": {
+        "composerQueue": [
+          {
+            "id": "q1",
+            "text": "later"
+          }
+        ]
+      },
+      "patches": [
+        {
+          "composerQueue": null
+        },
+        {
+          "composerQueue": [
+            {
+              "id": "q2",
+              "text": "next"
+            }
+          ]
+        },
+        {
+          "composerQueue": {
+            "id": "legacy",
+            "text": "one"
+          }
+        }
+      ],
+      "after": [
+        {
+          "composerQueue.id": []
+        },
+        {
+          "composerQueue.id": ["q2"]
+        },
+        {
+          "composerQueue.text": ["one"]
+        }
+      ]
+    },
+    {
+      "name": "the live rail: same turn upserts and removes by id and keeps what the delta leaves out",
+      "state": {
+        "liveTurnPresentation": {
+          "turnId": "t1",
+          "steps": [
+            {
+              "id": "s1",
+              "kind": "tool",
+              "phase": "running",
+              "title": "T",
+              "summary": "S",
+              "icon": "read"
+            }
+          ],
+          "startedAt": 10,
+          "collapseSummary": "one"
+        }
+      },
+      "patches": [
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [
+              {
+                "id": "s2",
+                "kind": "tool",
+                "phase": "running",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              }
+            ],
+            "removeStepIds": ["s1"]
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [],
+            "collapseSummary": null
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [
+              {
+                "id": "s2",
+                "kind": "tool",
+                "phase": "completed",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              },
+              {
+                "id": "s3",
+                "kind": "tool",
+                "phase": "running",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              }
+            ]
+          }
+        }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation.steps.id": ["s2"],
+          "liveTurnPresentation.startedAt": 10,
+          "liveTurnPresentation.collapseSummary": "one"
+        },
+        {
+          "liveTurnPresentation.steps.id": ["s2"],
+          "liveTurnPresentation.collapseSummary": null
+        },
+        {
+          "liveTurnPresentation.steps.id": ["s2", "s3"],
+          "liveTurnPresentation.steps.phase": ["completed", "running"],
+          "liveTurnPresentation.startedAt": 10
+        }
+      ]
+    },
+    {
+      "name": "a delta carrying a start time moves it, a delta of another turn starts a fresh rail",
+      "state": {
+        "liveTurnPresentation": {
+          "turnId": "t1",
+          "steps": [
+            {
+              "id": "s1",
+              "kind": "tool",
+              "phase": "running",
+              "title": "T",
+              "summary": "S",
+              "icon": "read"
+            }
+          ],
+          "startedAt": 10,
+          "collapseSummary": "one"
+        }
+      },
+      "patches": [
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [],
+            "startedAt": 12
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t2",
+            "upsertSteps": [
+              {
+                "id": "n1",
+                "kind": "tool",
+                "phase": "running",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              }
+            ],
+            "startedAt": 20
+          }
+        }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation.turnId": "t1",
+          "liveTurnPresentation.startedAt": 12,
+          "liveTurnPresentation.collapseSummary": "one"
+        },
+        {
+          "liveTurnPresentation.turnId": "t2",
+          "liveTurnPresentation.steps.id": ["n1"],
+          "liveTurnPresentation.startedAt": 20,
+          "liveTurnPresentation.collapseSummary": null
+        }
+      ]
+    },
+    {
+      "name": "groups and files changed: absent = unchanged, null = cleared, a list replaces, another turn starts with none",
+      "state": {
+        "liveTurnPresentation": {
+          "turnId": "t1",
+          "steps": [
+            {
+              "id": "s1",
+              "kind": "tool",
+              "phase": "running",
+              "title": "T",
+              "summary": "S",
+              "icon": "read"
+            }
+          ],
+          "startedAt": 10,
+          "groups": [
+            {
+              "id": "group_s1",
+              "stepIds": ["s1"],
+              "collapses": false,
+              "chips": []
+            }
+          ],
+          "filesChanged": {
+            "files": [],
+            "totalAdditions": 0,
+            "totalDeletions": 0
+          }
+        }
+      },
+      "patches": [
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": []
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [],
+            "groups": null
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [],
+            "groups": [
+              {
+                "id": "group_s1",
+                "stepIds": ["s1"],
+                "collapses": false,
+                "chips": []
+              }
+            ],
+            "filesChanged": null
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t2",
+            "upsertSteps": [
+              {
+                "id": "n1",
+                "kind": "tool",
+                "phase": "running",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              }
+            ],
+            "startedAt": 30
+          }
+        }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation.groups.id": ["group_s1"],
+          "liveTurnPresentation.filesChanged.totalAdditions": 0
+        },
+        {
+          "liveTurnPresentation.groups": null,
+          "liveTurnPresentation.filesChanged.totalAdditions": 0
+        },
+        {
+          "liveTurnPresentation.groups.id": ["group_s1"],
+          "liveTurnPresentation.filesChanged": null
+        },
+        {
+          "liveTurnPresentation.turnId": "t2",
+          "liveTurnPresentation.groups": null,
+          "liveTurnPresentation.filesChanged": null
+        }
+      ]
+    },
+    {
+      "name": "a delta with no rail held starts one",
+      "state": {},
+      "patches": [
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [
+              {
+                "id": "s1",
+                "kind": "tool",
+                "phase": "running",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              }
+            ],
+            "startedAt": 5
+          }
+        }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation.turnId": "t1",
+          "liveTurnPresentation.steps.id": ["s1"],
+          "liveTurnPresentation.startedAt": 5
+        }
+      ]
+    },
+    {
+      "name": "a full rail and a delta in one patch: the delta lands on the new rail",
+      "state": {
+        "liveTurnPresentation": {
+          "turnId": "t1",
+          "steps": [
+            {
+              "id": "s1",
+              "kind": "tool",
+              "phase": "running",
+              "title": "T",
+              "summary": "S",
+              "icon": "read"
+            }
+          ],
+          "startedAt": 10
+        }
+      },
+      "patches": [
+        {
+          "liveTurnPresentation": {
+            "turnId": "t2",
+            "steps": [
+              {
+                "id": "a",
+                "kind": "tool",
+                "phase": "running",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              }
+            ],
+            "startedAt": 40
+          },
+          "liveTurnDelta": {
+            "turnId": "t2",
+            "upsertSteps": [
+              {
+                "id": "b",
+                "kind": "tool",
+                "phase": "running",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              }
+            ]
+          }
+        }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation.turnId": "t2",
+          "liveTurnPresentation.steps.id": ["a", "b"],
+          "liveTurnPresentation.startedAt": 40
+        }
+      ]
+    },
+    {
+      "name": "a full rail of null clears it",
+      "state": {
+        "liveTurnPresentation": {
+          "turnId": "t1",
+          "steps": [],
+          "startedAt": 10
+        }
+      },
+      "patches": [
+        {
+          "liveTurnPresentation": null
+        }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation": null
+        }
+      ]
+    },
+    {
+      "name": "messages delta: replace in place, insert by order, remove first, append the rest",
+      "state": {
+        "messages": [
+          {
+            "id": "a",
+            "role": "assistant",
+            "order": 1
+          },
+          {
+            "id": "b",
+            "role": "assistant",
+            "order": 3
+          },
+          {
+            "id": "c",
+            "role": "assistant",
+            "order": 5
+          }
+        ]
+      },
+      "patches": [
+        {
+          "messagesDelta": {
+            "upsert": [
+              {
+                "id": "x",
+                "role": "assistant",
+                "order": 2
+              }
+            ]
+          }
+        },
+        {
+          "messagesDelta": {
+            "upsert": [
+              {
+                "id": "b",
+                "role": "assistant",
+                "order": 3,
+                "text": "edited"
+              }
+            ]
+          }
+        },
+        {
+          "messagesDelta": {
+            "removeIds": ["a", "gone"],
+            "upsert": [
+              {
+                "id": "z",
+                "role": "assistant",
+                "order": 9
+              },
+              {
+                "id": "y",
+                "role": "assistant"
+              }
+            ]
+          }
+        },
+        {
+          "messagesDelta": {
+            "upsert": [
+              {
+                "id": "w",
+                "role": "assistant",
+                "order": 0
+              }
+            ]
+          }
+        }
+      ],
+      "after": [
+        {
+          "messages.id": ["a", "x", "b", "c"]
+        },
+        {
+          "messages.id": ["a", "x", "b", "c"],
+          "messages.text": [null, null, "edited", null]
+        },
+        {
+          "messages.id": ["x", "b", "c", "z", "y"]
+        },
+        {
+          "messages.id": ["w", "x", "b", "c", "z", "y"]
+        }
+      ]
+    },
+    {
+      "name": "an unordered message counts as last",
+      "state": {
+        "messages": [
+          {
+            "id": "a",
+            "role": "assistant",
+            "order": 1
+          },
+          {
+            "id": "b",
+            "role": "assistant"
+          }
+        ]
+      },
+      "patches": [
+        {
+          "messagesDelta": {
+            "upsert": [
+              {
+                "id": "c",
+                "role": "assistant",
+                "order": 7
+              }
+            ]
+          }
+        }
+      ],
+      "after": [
+        {
+          "messages.id": ["a", "c", "b"]
+        }
+      ]
+    },
+    {
+      "name": "a messages delta on a state with no messages creates the list",
+      "state": {},
+      "patches": [
+        {
+          "messagesDelta": {
+            "upsert": [
+              {
+                "id": "a",
+                "role": "assistant",
+                "order": 1
+              }
+            ]
+          }
+        },
+        {
+          "messagesDelta": null
+        }
+      ],
+      "after": [
+        {
+          "messages.id": ["a"]
+        },
+        {
+          "messages.id": ["a"]
+        }
+      ]
+    },
+    {
+      "name": "keys the patch does not name are never touched",
+      "state": {
+        "availableModels": ["m1"],
+        "generating": false
+      },
+      "patches": [
+        {
+          "availableModels": ["m2"],
+          "somethingNew": 1
+        }
+      ],
+      "after": [
+        {
+          "availableModels": ["m1"],
+          "generating": false
+        }
+      ]
+    }
+  ]
+}

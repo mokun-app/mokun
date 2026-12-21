@@ -1,25 +1,41 @@
 import XCTest
 @testable import MokunGUIKit
 
+/// The images of a paragraph, run over `media` of `contracts/markdown-blocks.json`.
 final class MarkdownProseMediaTests: XCTestCase {
-    func testParagraphWithoutImageStaysOneTextSegment() {
-        XCTAssertEqual(MarkdownProseMedia.split("Plain [link](a.md) text"), [.text("Plain [link](a.md) text")])
+    private struct Contract: Decodable {
+        struct Segment: Decodable {
+            let type: String
+            let text: String?
+            let alt: String?
+            let url: String?
+
+            var segment: MarkdownProseMedia.Segment {
+                type == "image" ? .image(alt: alt ?? "", url: url ?? "") : .text(text ?? "")
+            }
+        }
+        struct Case: Decodable {
+            let name: String
+            let text: String
+            let segments: [Segment]
+        }
+        let media: [Case]
     }
 
-    func testImagesSplitOutInSourceOrder() {
-        XCTAssertEqual(
-            MarkdownProseMedia.split("Before ![Chart](charts/q3.png \"Q3\") between ![](/tmp/b.jpg) after"),
-            [
-                .text("Before "), .image(alt: "Chart", url: "charts/q3.png"),
-                .text(" between "), .image(alt: "", url: "/tmp/b.jpg"), .text(" after")
-            ]
-        )
+    private func loadContract() throws -> Contract {
+        // MokunGUIKitTests → Tests → MokunGUIKit → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/markdown-blocks.json")
+        return try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url))
     }
 
-    func testLinkedImageKeepsOnlyTheImage() {
-        XCTAssertEqual(
-            MarkdownProseMedia.split("[![Badge](badge.svg)](https://example.com)"),
-            [.image(alt: "Badge", url: "badge.svg")]
-        )
+    func testEveryMediaCaseOfTheContract() throws {
+        let cases = try loadContract().media
+        XCTAssertFalse(cases.isEmpty)
+        for media in cases {
+            XCTAssertEqual(MarkdownProseMedia.split(media.text), media.segments.map(\.segment), media.name)
+        }
     }
 }

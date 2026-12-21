@@ -8,14 +8,14 @@ const ANDROID = path.join(REPO_ROOT, "packages/android-gui");
 const MAX_FILE_LINES = 400;
 const MAX_FUNCTION_LINES = 80;
 
-/** Module -> the project packages its sources may import (besides its own). */
+/** Module -> the project packages its sources may import (besides its own); tests may also use `testing`. */
 const MAY_IMPORT = {
   kit: [],
   design: [],
   client: [],
   speech: [],
   testing: ["client", "speech"],
-  app: ["design", "client", "speech", "testing"]
+  app: ["design", "client", "speech"]
 };
 const MODULE_PACKAGES = ["kit", "design", "client", "speech", "testing", "companion"];
 
@@ -34,6 +34,7 @@ const sources = Object.keys(MAY_IMPORT).flatMap((module) =>
     module,
     file,
     rel: path.relative(REPO_ROOT, file),
+    isTest: /\/src\/(?:test|androidTest)\//.test(file),
     text: readFileSync(file, "utf8")
   }))
 );
@@ -62,7 +63,11 @@ describe("android module boundaries", () => {
         const target = /^app\.mokun\.(\w+)/.exec(name)?.[1];
         if (!target || !MODULE_PACKAGES.includes(target)) continue;
         const own = target === s.module || (target === "companion" && s.module === "app");
-        const allowed = own || target === "kit" || MAY_IMPORT[s.module].includes(target);
+        const allowed =
+          own ||
+          target === "kit" ||
+          MAY_IMPORT[s.module].includes(target) ||
+          (s.isTest && target === "testing");
         expect(allowed, `${s.rel} imports ${name}`).toBe(true);
       }
     }

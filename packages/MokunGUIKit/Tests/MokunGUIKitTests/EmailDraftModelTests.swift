@@ -19,48 +19,167 @@ final class EmailDraftModelTests: XCTestCase {
     private final class SaverSpy {
         var saved: [EmailDraftFields] = []
         var succeeds = true
+        var reason: String? = "offline"
+        var mailtoUrl: String?
+        /// The answer carries the url the contract names; a test of its own gets one derived from the subject.
+        var derivesUrl = true
 
         var saver: EmailDraftModel.Saver {
             { [self] fields in
                 saved.append(fields)
-                guard succeeds else { return EmailDraftSaveResult(success: false, reason: "offline") }
-                return EmailDraftSaveResult(success: true, mailtoUrl: "mailto:?subject=\(fields.subject)")
+                guard succeeds else { return EmailDraftSaveResult(success: false, reason: reason) }
+                return EmailDraftSaveResult(success: true, mailtoUrl: derivesUrl ? "mailto:?subject=\(fields.subject)" : mailtoUrl)
             }
         }
     }
 
-    // MARK: Pure helpers
+    // MARK: Contract: `contracts/composer-merge.json`
 
-    func testRecipientsSplitOnCommaAndSemicolonAndDropEmpties() {
-        XCTAssertEqual(
-            EmailDraftFields.recipients(from: " a@example.com, b@example.com;; Ada <c@example.com> ,"),
-            ["a@example.com", "b@example.com", "Ada <c@example.com>"]
-        )
-        XCTAssertEqual(
-            EmailDraftFields.recipients(from: #""Doe, Jane" <jane@example.com>; Max <max@example.org>"#),
-            [#""Doe, Jane" <jane@example.com>"#, "Max <max@example.org>"]
-        )
-        XCTAssertEqual(EmailDraftFields.recipients(from: "  "), [])
-        XCTAssertEqual(EmailDraftFields.recipientText(["a@example.com", "b@example.com"]), "a@example.com, b@example.com")
+    private struct Contract: Decodable {
+        struct Recipients: Decodable { let name: String; let text: String; let expected: [String] }
+        struct RecipientText: Decodable { let name: String; let addresses: [String]; let expected: String }
+        struct Fields: Decodable, Equatable {
+            let to: [String]
+            let cc: [String]
+            let bcc: [String]
+            let subject: String
+            let body: String
+        }
+        struct Seed: Decodable {
+            let to: [String]
+            let cc: [String]
+            let bcc: [String]
+            let subject: String
+            let body: String
+            let mailtoUrl: String
+        }
+        struct Expect: Decodable {
+            let subject: String?
+            let body: String?
+            let toText: String?
+            let ccText: String?
+            let bccText: String?
+            let mailtoUrl: String?
+            let hasUnsavedEdits: Bool?
+            let saved: [Fields]?
+            let failure: String?
+            let failureIsNil: Bool?
+
+            private enum Key: String, CodingKey {
+                case subject, body, toText, ccText, bccText, mailtoUrl, hasUnsavedEdits, saved, failure
+            }
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: Key.self)
+                subject = try c.decodeIfPresent(String.self, forKey: .subject)
+                body = try c.decodeIfPresent(String.self, forKey: .body)
+                toText = try c.decodeIfPresent(String.self, forKey: .toText)
+                ccText = try c.decodeIfPresent(String.self, forKey: .ccText)
+                bccText = try c.decodeIfPresent(String.self, forKey: .bccText)
+                mailtoUrl = try c.decodeIfPresent(String.self, forKey: .mailtoUrl)
+                hasUnsavedEdits = try c.decodeIfPresent(Bool.self, forKey: .hasUnsavedEdits)
+                saved = try c.decodeIfPresent([Fields].self, forKey: .saved)
+                failure = try c.decodeIfPresent(String.self, forKey: .failure)
+                failureIsNil = c.contains(.failure) && failure == nil ? true : nil
+            }
+        }
+        struct Step: Decodable {
+            let op: String
+            let toText: String?
+            let ccText: String?
+            let bccText: String?
+            let subject: String?
+            let body: String?
+            let incoming: Seed?
+            let succeeds: Bool?
+            let reason: String?
+            let mailtoUrl: String?
+            let flushed: Bool?
+            let expect: Expect?
+        }
+        struct Case: Decodable { let name: String; let seed: Seed; let steps: [Step] }
+        struct Draft: Decodable { let debounceMillis: Int; let cases: [Case] }
+        let recipients: [Recipients]
+        let recipientText: [RecipientText]
+        let emailDraft: Draft
     }
 
-    func testRecipientQuotesEscapeAndNeverSwallowTheRow() {
-        XCTAssertEqual(
-            EmailDraftFields.recipients(from: #""Doe \"J, Jr" <j@example.com>, b@example.com"#),
-            [#""Doe \"J, Jr" <j@example.com>"#, "b@example.com"]
-        )
-        XCTAssertEqual(
-            EmailDraftFields.recipients(from: #"Doe "Jane, <a@example.com>, b@example.com"#),
-            [#"Doe "Jane"#, "<a@example.com>", "b@example.com"]
-        )
+    private func loadContract() throws -> Contract {
+        // MokunGUIKitTests → Tests → MokunGUIKit → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/composer-merge.json")
+        return try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url))
     }
 
-    func testRecipientTextQuotesADisplayNameWithASeparator() {
-        let stored = ["Doe, Jane <j@example.com>", "b@example.com"]
-        let text = EmailDraftFields.recipientText(stored)
-        XCTAssertEqual(text, #""Doe, Jane" <j@example.com>, b@example.com"#)
-        XCTAssertEqual(EmailDraftFields.recipients(from: text).count, 2)
-        XCTAssertEqual(EmailDraftFields.recipientText([#""Doe, Jane" <j@example.com>"#]), #""Doe, Jane" <j@example.com>"#)
+    func testEveryRecipientRowOfTheContract() throws {
+        for item in try loadContract().recipients {
+            XCTAssertEqual(EmailDraftFields.recipients(from: item.text), item.expected, item.name)
+        }
+    }
+
+    func testEveryRecipientTextOfTheContract() throws {
+        for item in try loadContract().recipientText {
+            XCTAssertEqual(EmailDraftFields.recipientText(item.addresses), item.expected, item.name)
+        }
+    }
+
+    private func presentation(_ seed: Contract.Seed) -> EmailDraftPresentation {
+        EmailDraftPresentation(
+            to: seed.to, cc: seed.cc, bcc: seed.bcc, subject: seed.subject, body: seed.body, mailtoUrl: seed.mailtoUrl)
+    }
+
+    func testTheDebounceIsTheContractsOne() throws {
+        XCTAssertEqual(EmailDraftModel.defaultDebounce, .milliseconds(try loadContract().emailDraft.debounceMillis))
+    }
+
+    func testEveryDraftScriptOfTheContract() async throws {
+        for script in try loadContract().emailDraft.cases {
+            let spy = SaverSpy()
+            spy.derivesUrl = false
+            let model = EmailDraftModel(seed: presentation(script.seed), debounce: .seconds(600))
+            model.saver = spy.saver
+            for (index, step) in script.steps.enumerated() {
+                let label = "\(script.name), step \(index + 1)"
+                switch step.op {
+                case "edit":
+                    if let text = step.toText { model.toText = text }
+                    if let text = step.ccText { model.ccText = text }
+                    if let text = step.bccText { model.bccText = text }
+                    if let text = step.subject { model.subject = text }
+                    if let text = step.body { model.body = text }
+                    model.fieldsChanged()
+                case "adopt":
+                    model.adopt(presentation(try XCTUnwrap(step.incoming, label)))
+                case "flush":
+                    spy.succeeds = step.succeeds ?? true
+                    spy.reason = step.reason
+                    spy.mailtoUrl = step.mailtoUrl
+                    let flushed = await model.flush()
+                    XCTAssertEqual(flushed, step.flushed, label)
+                default:
+                    XCTFail("unknown op \(step.op)")
+                }
+                guard let expect = step.expect else { continue }
+                if let v = expect.subject { XCTAssertEqual(model.subject, v, label) }
+                if let v = expect.body { XCTAssertEqual(model.body, v, label) }
+                if let v = expect.toText { XCTAssertEqual(model.toText, v, label) }
+                if let v = expect.ccText { XCTAssertEqual(model.ccText, v, label) }
+                if let v = expect.bccText { XCTAssertEqual(model.bccText, v, label) }
+                if let v = expect.mailtoUrl { XCTAssertEqual(model.mailtoUrl, v, label) }
+                if let v = expect.hasUnsavedEdits { XCTAssertEqual(model.hasUnsavedEdits, v, label) }
+                if expect.failureIsNil == true { XCTAssertNil(model.failure, label) }
+                if let v = expect.failure { XCTAssertEqual(model.failure, v, label) }
+                if let v = expect.saved {
+                    let got = spy.saved.map {
+                        Contract.Fields(to: $0.to, cc: $0.cc, bcc: $0.bcc, subject: $0.subject, body: $0.body)
+                    }
+                    XCTAssertEqual(got, v, label)
+                }
+            }
+            model.cancelPendingWork()
+        }
     }
 
     // MARK: Model
@@ -79,44 +198,6 @@ final class EmailDraftModelTests: XCTestCase {
         XCTAssertEqual(spy.saved.first?.subject, "Capacity estimate v2")
         XCTAssertEqual(model.mailtoUrl, "mailto:?subject=Capacity estimate v2")
         XCTAssertFalse(model.hasUnsavedEdits)
-    }
-
-    func testUpsertDoesNotClobberUnsavedEditsButReplacesACleanCopy() {
-        let model = EmailDraftModel(seed: presentation())
-        model.subject = "My subject"
-        model.adopt(presentation(subject: "Runtime subject"))
-        XCTAssertEqual(model.subject, "My subject")
-
-        let clean = EmailDraftModel(seed: presentation())
-        clean.adopt(presentation(subject: "Runtime subject", url: "mailto:?subject=Runtime"))
-        XCTAssertEqual(clean.subject, "Runtime subject")
-        XCTAssertEqual(clean.mailtoUrl, "mailto:?subject=Runtime")
-    }
-
-    func testFlushSavesPendingEditsBeforeOpeningAndReportsFailure() async {
-        let spy = SaverSpy()
-        let model = EmailDraftModel(seed: presentation(), debounce: .seconds(60))
-        model.saver = spy.saver
-        model.body = "New text"
-        model.fieldsChanged()
-        let saved = await model.flush()
-        XCTAssertTrue(saved)
-        XCTAssertEqual(spy.saved.last?.body, "New text")
-
-        spy.succeeds = false
-        model.body = "Newer text"
-        let failed = await model.flush()
-        XCTAssertFalse(failed)
-        XCTAssertEqual(model.failure, "offline")
-        XCTAssertTrue(model.hasUnsavedEdits)
-
-        spy.succeeds = true
-        model.body = "Newest text"
-        let recovered = await model.flush()
-        XCTAssertTrue(recovered)
-        XCTAssertNil(model.failure)
-        XCTAssertFalse(model.hasUnsavedEdits)
-        XCTAssertEqual(spy.saved.last?.body, "Newest text")
     }
 
     func testLeavingTheScreenStillSavesPendingEdits() async throws {

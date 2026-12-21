@@ -1,0 +1,1627 @@
+{
+  "description": "Which links and images model-authored or runtime-served content may open, load or resolve, shared by MokunGUIKit (ArtifactLinkRule, ArtifactLinkClicks, ArtifactUserActivation, ArtifactEmbeddedNavigation, RemoteImagePolicy, AppOpenURLRoute), the iPhone Companion (ChatFileLink) and the Android client; `contracts/mcp-app-open-link.json` pins the open-link request of an MCP app view on top of `pageOpen`. `externalTarget`: a navigation leaves the page only when the person really activated a link (`trusted`), the navigation is a link activation (not a script, form, reload or history step) and the scheme is http, https or mailto (any case); the address is returned as it was. `clicks`: a trusted click records the address; a navigation consumes it once if it names exactly that address and the click is at most `lifetime` seconds old; at most `capacity` clicks are remembered (the oldest go first), and recording drops the expired ones. `activation`: one trusted pointer or key input authorizes one page-requested open, at most `lifetime` seconds later, and is used up by the first request whether it was honored or not. `mcpOpenLink`: extra edge cases of the open-link decision (host read as a URL parser reads it: percent-decoded, an IDN in ASCII form, full-width digits normalized; whitespace anywhere or a host that does not parse refuses). `pageOpen`: with an activation the open goes ahead, without one the person is asked first. `embeddedNavigation` (a page served by the runtime at `/api/artifacts/<session>/...`): the document itself and a jump within it, and `about:blank` / `about:srcdoc` frames (any case, query or fragment ignored), load; a click on a file under the same artifact folder (same scheme, host and port, path decoded and dot segments resolved, never leaving the folder) in the main frame loads authorized in the view; a trusted link activation of a web or mail link opens outside; everything else is cancelled; with no address everything is cancelled. `remoteImage`: an address is remote when its scheme is http or https (any case); a remote address auto-loads only when the person wrote it, a local one always; `hostLabel` is the decoded host without credentials, port, path or query (IPv6 without brackets), empty when there is none. `openRoute`: `file` reveals the file, `mokun` goes to the agent, a scheme in `externalSchemes` goes to the system, anything else, a missing scheme included, is refused. `chatFile`: a file a chat names becomes a ref the runtime's artifact route serves. `refFor` (a link, after URL parsing): a `file:` link becomes `@fs` plus its standardized decoded path (line anchors, queries and fragments dropped; the empty path gives none); a link without a scheme resolves its decoded path like `refPath`; any other scheme gives none. `refPath`: trimmed; empty gives none; an absolute path becomes `@fs` plus its standardized path (dot segments and doubled slashes removed); a relative path resolves against `base` segment by segment (`.` skipped, `..` pops), never above the root, and never above `@fs` when the base is inside it; a result that is only the root gives none. `refAddress` (markdown): a `file:` address goes through `refFor`; an address with another scheme gives none; otherwise the path is percent-decoded (kept as written when the encoding is broken) and goes through `refPath`, so a query stays part of the name. `namesMacPath`: the first path segment is exactly `@fs`. `folder`: the ref without its last component (trailing slashes ignored; none left gives an empty string, the root stays `/`). `chatBase`: a code chat with a non-blank working folder resolves in `@fs` plus that folder, any other chat in its own folder (empty). `link`: an absolute path becomes a `file://` address with its path percent-encoded as UTF-8 (letters, digits and ``!$&'()*+,-./:;=@_~`` kept; the name decomposed like the file system does), a relative path the same encoding without ``:`` kept; nothing for an empty path.",
+  "navTypes": [
+    "linkActivated",
+    "formSubmitted",
+    "formResubmitted",
+    "backForward",
+    "reload",
+    "other"
+  ],
+  "externalTarget": [
+    {
+      "name": "a trusted web link opens outside",
+      "url": "https://example.com/a?b=1",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": "https://example.com/a?b=1"
+    },
+    {
+      "name": "a trusted mail link opens outside",
+      "url": "mailto:a@example.com",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": "mailto:a@example.com"
+    },
+    {
+      "name": "an uppercase scheme counts",
+      "url": "HTTPS://example.com/x",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": "HTTPS://example.com/x"
+    },
+    {
+      "name": "a script click opens nothing",
+      "url": "https://example.com/a?b=1",
+      "navType": "linkActivated",
+      "trusted": false,
+      "expected": null
+    },
+    {
+      "name": "a script navigation opens nothing",
+      "url": "https://example.com/a?b=1",
+      "navType": "other",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a form opens nothing",
+      "url": "https://example.com/a?b=1",
+      "navType": "formSubmitted",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a resubmitted form opens nothing",
+      "url": "https://example.com/a?b=1",
+      "navType": "formResubmitted",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "going back opens nothing",
+      "url": "https://example.com/a?b=1",
+      "navType": "backForward",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a reload opens nothing",
+      "url": "https://example.com/a?b=1",
+      "navType": "reload",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a trusted link of a scheme that is no web or mail link: javascript",
+      "url": "javascript:alert(1)",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a trusted link of a scheme that is no web or mail link: data",
+      "url": "data:text/html,hi",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a trusted link of a scheme that is no web or mail link: file",
+      "url": "file:///etc/passwd",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a trusted link of a scheme that is no web or mail link: mokun",
+      "url": "mokun://open",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a trusted link of a scheme that is no web or mail link: wss",
+      "url": "wss://evil.example/",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a trusted link of a scheme that is no web or mail link: tel",
+      "url": "tel:+4912345",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a trusted link of a scheme that is no web or mail link: ftp",
+      "url": "ftp://example.com/a",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "a trusted link of a scheme that is no web or mail link: about",
+      "url": "about:blank",
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    },
+    {
+      "name": "no address at all",
+      "url": null,
+      "navType": "linkActivated",
+      "trusted": true,
+      "expected": null
+    }
+  ],
+  "clicks": {
+    "lifetime": 2,
+    "capacity": 4,
+    "scripts": [
+      {
+        "name": "a click authorizes exactly its address once, and briefly",
+        "steps": [
+          {
+            "op": "record",
+            "href": "https://example.com/docs",
+            "at": 100
+          },
+          {
+            "op": "consume",
+            "url": "https://evil.example/c?d=secret",
+            "at": 100.1,
+            "expect": false
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 100.1,
+            "expect": true
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 100.2,
+            "expect": false
+          },
+          {
+            "op": "record",
+            "href": "https://example.com/docs",
+            "at": 200
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 202.1,
+            "expect": false
+          }
+        ]
+      },
+      {
+        "name": "a click is still good at the end of its lifetime",
+        "steps": [
+          {
+            "op": "record",
+            "href": "https://example.com/docs",
+            "at": 10
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 12,
+            "expect": true
+          }
+        ]
+      },
+      {
+        "name": "a click one tick older is gone",
+        "steps": [
+          {
+            "op": "record",
+            "href": "https://example.com/docs",
+            "at": 10
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 12.001,
+            "expect": false
+          }
+        ]
+      },
+      {
+        "name": "only the latest four clicks are kept",
+        "steps": [
+          {
+            "op": "record",
+            "href": "https://example.com/0",
+            "at": 1
+          },
+          {
+            "op": "record",
+            "href": "https://example.com/1",
+            "at": 1
+          },
+          {
+            "op": "record",
+            "href": "https://example.com/2",
+            "at": 1
+          },
+          {
+            "op": "record",
+            "href": "https://example.com/3",
+            "at": 1
+          },
+          {
+            "op": "record",
+            "href": "https://example.com/4",
+            "at": 1
+          },
+          {
+            "op": "record",
+            "href": "https://example.com/5",
+            "at": 1
+          },
+          {
+            "op": "count",
+            "expect": 4
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/0",
+            "at": 1.1,
+            "expect": false
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/1",
+            "at": 1.1,
+            "expect": false
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/2",
+            "at": 1.1,
+            "expect": true
+          },
+          {
+            "op": "count",
+            "expect": 3
+          }
+        ]
+      },
+      {
+        "name": "old clicks are dropped when a new one is recorded",
+        "steps": [
+          {
+            "op": "record",
+            "href": "https://example.com/docs",
+            "at": 1
+          },
+          {
+            "op": "record",
+            "href": "https://evil.example/c?d=secret",
+            "at": 3.5
+          },
+          {
+            "op": "count",
+            "expect": 1
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 3.6,
+            "expect": false
+          },
+          {
+            "op": "consume",
+            "url": "https://evil.example/c?d=secret",
+            "at": 3.6,
+            "expect": true
+          },
+          {
+            "op": "count",
+            "expect": 0
+          }
+        ]
+      },
+      {
+        "name": "two clicks on the same address authorize two navigations",
+        "steps": [
+          {
+            "op": "record",
+            "href": "https://example.com/docs",
+            "at": 5
+          },
+          {
+            "op": "record",
+            "href": "https://example.com/docs",
+            "at": 5.1
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 5.2,
+            "expect": true
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 5.3,
+            "expect": true
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 5.4,
+            "expect": false
+          }
+        ]
+      },
+      {
+        "name": "an address is compared exactly",
+        "steps": [
+          {
+            "op": "record",
+            "href": "https://example.com/docs",
+            "at": 5
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs/",
+            "at": 5.1,
+            "expect": false
+          },
+          {
+            "op": "consume",
+            "url": "HTTPS://example.com/docs",
+            "at": 5.1,
+            "expect": false
+          },
+          {
+            "op": "consume",
+            "url": "https://example.com/docs",
+            "at": 5.1,
+            "expect": true
+          }
+        ]
+      }
+    ]
+  },
+  "activation": {
+    "lifetime": 2,
+    "scripts": [
+      {
+        "name": "no input at all",
+        "steps": [
+          {
+            "op": "consume",
+            "at": 5,
+            "expect": false
+          }
+        ]
+      },
+      {
+        "name": "an input authorizes one request, briefly",
+        "steps": [
+          {
+            "op": "record",
+            "at": 10
+          },
+          {
+            "op": "consume",
+            "at": 10.1,
+            "expect": true
+          },
+          {
+            "op": "consume",
+            "at": 10.2,
+            "expect": false
+          },
+          {
+            "op": "record",
+            "at": 20
+          },
+          {
+            "op": "consume",
+            "at": 22.1,
+            "expect": false
+          }
+        ]
+      },
+      {
+        "name": "pointer-down and click are one gesture",
+        "steps": [
+          {
+            "op": "record",
+            "at": 30
+          },
+          {
+            "op": "record",
+            "at": 31
+          },
+          {
+            "op": "consume",
+            "at": 31.5,
+            "expect": true
+          },
+          {
+            "op": "consume",
+            "at": 31.6,
+            "expect": false
+          }
+        ]
+      },
+      {
+        "name": "a late request is refused and still uses the input up",
+        "steps": [
+          {
+            "op": "record",
+            "at": 40
+          },
+          {
+            "op": "consume",
+            "at": 43,
+            "expect": false
+          },
+          {
+            "op": "consume",
+            "at": 43.1,
+            "expect": false
+          }
+        ]
+      },
+      {
+        "name": "the lifetime is inclusive",
+        "steps": [
+          {
+            "op": "record",
+            "at": 50
+          },
+          {
+            "op": "consume",
+            "at": 52,
+            "expect": true
+          }
+        ]
+      }
+    ]
+  },
+  "pageOpen": [
+    {
+      "name": "after the person's own input it opens",
+      "url": "https://example.com/a?b=1",
+      "activated": true,
+      "expected": "open"
+    },
+    {
+      "name": "without input the person is asked",
+      "url": "https://example.com/a?b=1",
+      "activated": false,
+      "expected": "confirm"
+    }
+  ],
+  "mcpOpenLink": [
+    {
+      "name": "a percent-encoded host is decoded first",
+      "url": "http://%6c%6f%63%61%6c%68%6f%73%74/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "an encoded trailing dot of an address",
+      "url": "http://127.0.0.1%2e/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "an encoded trailing dot of a name",
+      "url": "http://localhost%2e/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "credentials do not hide the host",
+      "url": "http://user@localhost/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "credentials on a public host",
+      "url": "http://user:pw@example.com/x",
+      "activated": true,
+      "expected": "open"
+    },
+    {
+      "name": "a space in the host is no address",
+      "url": "http://exa mple.com/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "an unclosed bracket",
+      "url": "http://[::1/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "no host",
+      "url": "http:///x",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "one slash only",
+      "url": "http:/example.com",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "no slashes",
+      "url": "http:example.com",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "a port that is no number",
+      "url": "http://example.com:abc/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "a port that is out of range still has a public host",
+      "url": "http://example.com:99999/",
+      "activated": false,
+      "expected": "confirm"
+    },
+    {
+      "name": "an empty port",
+      "url": "http://localhost:/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "five dotted numbers are a name",
+      "url": "http://1.2.3.4.5/",
+      "activated": true,
+      "expected": "open"
+    },
+    {
+      "name": "an IPv4-mapped address in hex",
+      "url": "http://[::ffff:7f00:1]/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "an octal address",
+      "url": "http://0177.0.0.1/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "a single hex number",
+      "url": "http://0x7f000001/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "an encoded letter in a public name",
+      "url": "http://ex%41mple.com/",
+      "activated": false,
+      "expected": "confirm"
+    },
+    {
+      "name": "a public name with a non-ASCII letter",
+      "url": "http://exämple.com/",
+      "activated": true,
+      "expected": "open"
+    },
+    {
+      "name": "full-width digits read as the address they look like",
+      "url": "http://１２７.0.0.1/",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "an uppercase scheme and host",
+      "url": "HTTP://EXAMPLE.COM",
+      "activated": true,
+      "expected": "open"
+    },
+    {
+      "name": "a leading space",
+      "url": "  http://example.com",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "a trailing newline",
+      "url": "http://example.com\n",
+      "activated": true,
+      "expected": "refuse"
+    },
+    {
+      "name": "a name that merely contains an address",
+      "url": "http://169.254.169.254.nip.io/",
+      "activated": true,
+      "expected": "open"
+    },
+    {
+      "name": "a zone id in an address",
+      "url": "http://[fe80::1%25en0]/",
+      "activated": true,
+      "expected": "refuse"
+    }
+  ],
+  "embeddedNavigation": [
+    {
+      "name": "the page itself loads",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "allow"
+    },
+    {
+      "name": "a jump within the page loads",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/index.html#pricing",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "allow"
+    },
+    {
+      "name": "a blank frame loads",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": "about:blank",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "allow"
+    },
+    {
+      "name": "an unknown address is cancelled",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": "https://evil.example/c?d=secret",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "a scripted click is cancelled",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": "https://evil.example/c?d=secret",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "a trusted form is cancelled",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": "https://evil.example/c?d=secret",
+      "navType": "formSubmitted",
+      "trusted": true,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "a trusted click on the web opens outside",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": "https://evil.example/c?d=secret",
+      "navType": "linkActivated",
+      "trusted": true,
+      "isMainFrame": true,
+      "expected": "openExternally"
+    },
+    {
+      "name": "a script to a sibling file is cancelled",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/other.html",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "no address is cancelled",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/index.html",
+      "url": null,
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "a srcdoc frame",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "about:srcdoc",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": false,
+      "expected": "allow"
+    },
+    {
+      "name": "a blank frame",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "about:blank",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": false,
+      "expected": "allow"
+    },
+    {
+      "name": "a srcdoc frame with a fragment",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "about:srcdoc#x",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": false,
+      "expected": "allow"
+    },
+    {
+      "name": "an uppercase blank frame with a query",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "ABOUT:BLANK?x",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": false,
+      "expected": "allow"
+    },
+    {
+      "name": "a click on a sibling file",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/site/about.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "loadAuthorized"
+    },
+    {
+      "name": "a click on a file of another folder of the artifact",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/other/page.html?x=1#top",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "loadAuthorized"
+    },
+    {
+      "name": "a click on a file with an encoded space",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/img/a%20b.png",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "loadAuthorized"
+    },
+    {
+      "name": "a script does not navigate on its own",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/site/about.html",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "a frame navigation would carry no token",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/site/about.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": false,
+      "expected": "cancel"
+    },
+    {
+      "name": "dot segments that stay inside the folder",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/img/../site/about.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "loadAuthorized"
+    },
+    {
+      "name": "another artifact",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s2/index.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "climbing to another artifact",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/../s2/index.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "climbing to another artifact, encoded",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/%2e%2e/s2/index.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "the runtime's state route",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/state",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "another port",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:9999/api/artifacts/s1/site/about.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "another host",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://evil.example:8787/api/artifacts/s1/site/about.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "another scheme",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "https://100.64.0.1:8787/api/artifacts/s1/site/about.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "a path in another case",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "HTTP://100.64.0.1:8787/API/artifacts/s1/x.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "the folder itself, whose path loses its trailing slash",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "the folder without its trailing slash",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "a link that ends on a double dot",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/site/..",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "an untrusted click on the web goes nowhere",
+      "document": "http://100.64.0.1:8787/api/artifacts/s1/site/index.html",
+      "url": "https://example.com/docs",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "a document that is no artifact folder keeps nothing in the view",
+      "document": "http://100.64.0.1:8787/health",
+      "url": "http://100.64.0.1:8787/api/artifacts/s1/a.html",
+      "navType": "linkActivated",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "cancel"
+    },
+    {
+      "name": "no document: an about page still loads",
+      "document": null,
+      "url": "about:blank",
+      "navType": "other",
+      "trusted": false,
+      "isMainFrame": true,
+      "expected": "allow"
+    },
+    {
+      "name": "no document: a trusted click opens outside",
+      "document": null,
+      "url": "https://evil.example/c?d=secret",
+      "navType": "linkActivated",
+      "trusted": true,
+      "isMainFrame": true,
+      "expected": "openExternally"
+    }
+  ],
+  "remoteImage": [
+    {
+      "name": "a web image",
+      "raw": "https://example.com/a.png",
+      "isRemote": true,
+      "autoModel": false,
+      "autoPerson": true,
+      "hostLabel": "example.com"
+    },
+    {
+      "name": "an uppercase scheme",
+      "raw": "HTTP://example.com/a.png",
+      "isRemote": true,
+      "autoModel": false,
+      "autoPerson": true,
+      "hostLabel": "example.com"
+    },
+    {
+      "name": "a local path",
+      "raw": "charts/a.png",
+      "isRemote": false,
+      "autoModel": true,
+      "autoPerson": true,
+      "hostLabel": ""
+    },
+    {
+      "name": "a file address",
+      "raw": "file:///tmp/a.png",
+      "isRemote": false,
+      "autoModel": true,
+      "autoPerson": true,
+      "hostLabel": ""
+    },
+    {
+      "name": "a data address",
+      "raw": "data:image/png;base64,AAAA",
+      "isRemote": false,
+      "autoModel": true,
+      "autoPerson": true,
+      "hostLabel": ""
+    },
+    {
+      "name": "credentials and a query are not shown",
+      "raw": "https://user:pw@cdn.example.com:8443/a.png?token=secret#x",
+      "isRemote": true,
+      "autoModel": false,
+      "autoPerson": true,
+      "hostLabel": "cdn.example.com"
+    },
+    {
+      "name": "an IPv6 host",
+      "raw": "http://[2001:db8::1]:8080/a.png",
+      "isRemote": true,
+      "autoModel": false,
+      "autoPerson": true,
+      "hostLabel": "2001:db8::1"
+    },
+    {
+      "name": "an empty address",
+      "raw": "",
+      "isRemote": false,
+      "autoModel": true,
+      "autoPerson": true,
+      "hostLabel": ""
+    },
+    {
+      "name": "a scheme-relative address",
+      "raw": "//cdn.example.com/a.png",
+      "isRemote": false,
+      "autoModel": true,
+      "autoPerson": true,
+      "hostLabel": "cdn.example.com"
+    },
+    {
+      "name": "an encoded host",
+      "raw": "https://caf%C3%A9.example/a.png",
+      "isRemote": true,
+      "autoModel": false,
+      "autoPerson": true,
+      "hostLabel": "café.example"
+    },
+    {
+      "name": "an uppercase host keeps its case",
+      "raw": "https://CDN.Example.com/a.png",
+      "isRemote": true,
+      "autoModel": false,
+      "autoPerson": true,
+      "hostLabel": "CDN.Example.com"
+    },
+    {
+      "name": "a mokun link",
+      "raw": "mokun://agent/run",
+      "isRemote": false,
+      "autoModel": true,
+      "autoPerson": true,
+      "hostLabel": "agent"
+    },
+    {
+      "name": "a path with a colon later on",
+      "raw": "docs/a:b.png",
+      "isRemote": false,
+      "autoModel": true,
+      "autoPerson": true,
+      "hostLabel": ""
+    }
+  ],
+  "openRoute": [
+    {
+      "name": "a web link",
+      "url": "https://example.com/a",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "system"
+    },
+    {
+      "name": "a mail link",
+      "url": "mailto:a@example.com",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "system"
+    },
+    {
+      "name": "an uppercase scheme",
+      "url": "HTTPS://example.com",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "system"
+    },
+    {
+      "name": "a file link reveals",
+      "url": "file:///Users/ada/a.md",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "revealFile"
+    },
+    {
+      "name": "an uppercase file scheme",
+      "url": "FILE:///Users/ada/a.md",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "revealFile"
+    },
+    {
+      "name": "an agent link",
+      "url": "mokun://agent/run?name=x",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "agentLink"
+    },
+    {
+      "name": "a script link is refused",
+      "url": "javascript:alert(1)",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "refuse"
+    },
+    {
+      "name": "a tel link is refused",
+      "url": "tel:+4912345",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "refuse"
+    },
+    {
+      "name": "no scheme is refused",
+      "url": "docs/a.md",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "refuse"
+    },
+    {
+      "name": "a data link is refused",
+      "url": "data:text/html,hi",
+      "externalSchemes": ["http", "https", "mailto"],
+      "expected": "refuse"
+    },
+    {
+      "name": "an app scheme in the list",
+      "url": "zoommtg://x",
+      "externalSchemes": ["http", "https", "mailto", "zoommtg"],
+      "expected": "system"
+    }
+  ],
+  "chatFile": {
+    "refFor": [
+      {
+        "name": "a file link drops its line anchor",
+        "url": "file:///Users/ada/work/src/app.ts#L12",
+        "base": "",
+        "expected": "@fs/Users/ada/work/src/app.ts"
+      },
+      {
+        "name": "a file link with an encoded space",
+        "url": "file:///Users/ada/My%20Docs/a%20b.md",
+        "base": "",
+        "expected": "@fs/Users/ada/My Docs/a b.md"
+      },
+      {
+        "name": "a file link with an uppercase scheme",
+        "url": "FILE:///Users/ada/x.md",
+        "base": "",
+        "expected": "@fs/Users/ada/x.md"
+      },
+      {
+        "name": "a file link without a path",
+        "url": "file:///",
+        "base": "",
+        "expected": "@fs/"
+      },
+      {
+        "name": "a file link with dot segments",
+        "url": "file:///Users/ada/work/../other/./x.md",
+        "base": "",
+        "expected": "@fs/Users/ada/other/x.md"
+      },
+      {
+        "name": "a file link with doubled slashes",
+        "url": "file:///Users//ada///x.md",
+        "base": "",
+        "expected": "@fs/Users/ada/x.md"
+      },
+      {
+        "name": "a file link with a trailing slash",
+        "url": "file:///Users/ada/work/",
+        "base": "",
+        "expected": "@fs/Users/ada/work"
+      },
+      {
+        "name": "a file link into the private tmp folder",
+        "url": "file:///private/tmp/plot.png",
+        "base": "",
+        "expected": "@fs/private/tmp/plot.png"
+      },
+      {
+        "name": "a file link into the private var folder",
+        "url": "file:///private/var/folders/x/plot.png",
+        "base": "",
+        "expected": "@fs/private/var/folders/x/plot.png"
+      },
+      {
+        "name": "a relative link under the base",
+        "url": "charts/q3.png",
+        "base": "artifacts",
+        "expected": "artifacts/charts/q3.png"
+      },
+      {
+        "name": "a link that climbs one folder",
+        "url": "../notes.md",
+        "base": "artifacts/reports",
+        "expected": "artifacts/notes.md"
+      },
+      {
+        "name": "an encoded space and a dot segment",
+        "url": "./a%20b.md",
+        "base": "",
+        "expected": "a b.md"
+      },
+      {
+        "name": "a relative link under a Mac folder",
+        "url": "src/main.swift",
+        "base": "@fs/Users/ada/work",
+        "expected": "@fs/Users/ada/work/src/main.swift"
+      },
+      {
+        "name": "a link that climbs out of the base",
+        "url": "../../x.md",
+        "base": "artifacts",
+        "expected": null
+      },
+      {
+        "name": "a link that climbs out of a Mac folder",
+        "url": "../../../x",
+        "base": "@fs/Users",
+        "expected": null
+      },
+      {
+        "name": "a link that climbs to the Mac area's floor",
+        "url": "../x",
+        "base": "@fs/Users",
+        "expected": "@fs/x"
+      },
+      {
+        "name": "an https link stays with the system",
+        "url": "https://example.com/a.md",
+        "base": "",
+        "expected": null
+      },
+      {
+        "name": "a mail link stays with the system",
+        "url": "mailto:ada@example.com",
+        "base": "",
+        "expected": null
+      },
+      {
+        "name": "a bare anchor is no file",
+        "url": "#section",
+        "base": "artifacts",
+        "expected": null
+      },
+      {
+        "name": "a query on a relative link is not part of the file",
+        "url": "a/b.md?x=1#f",
+        "base": "docs",
+        "expected": "docs/a/b.md"
+      },
+      {
+        "name": "an absolute path without a scheme",
+        "url": "/tmp/plot.png",
+        "base": "artifacts",
+        "expected": "@fs/tmp/plot.png"
+      },
+      {
+        "name": "a scheme-relative address reads as its path",
+        "url": "//host/share/a.md",
+        "base": "",
+        "expected": "@fs/share/a.md"
+      },
+      {
+        "name": "dot segments inside a relative link",
+        "url": "a/./b/../c.md",
+        "base": "d",
+        "expected": "d/a/c.md"
+      },
+      {
+        "name": "a trailing slash",
+        "url": "x/",
+        "base": "d",
+        "expected": "d/x"
+      },
+      {
+        "name": "the base alone is not a file",
+        "url": "..",
+        "base": "d/e",
+        "expected": "d"
+      },
+      {
+        "name": "an unknown scheme stays with the system",
+        "url": "mokun://open",
+        "base": "",
+        "expected": null
+      }
+    ],
+    "refPath": [
+      {
+        "name": "a path with surrounding whitespace",
+        "path": "  notes.md \n",
+        "base": "artifacts",
+        "expected": "artifacts/notes.md"
+      },
+      {
+        "name": "an empty path",
+        "path": "",
+        "base": "",
+        "expected": null
+      },
+      {
+        "name": "a blank path",
+        "path": "   ",
+        "base": "",
+        "expected": null
+      },
+      {
+        "name": "the root",
+        "path": "/",
+        "base": "",
+        "expected": "@fs/"
+      },
+      {
+        "name": "an absolute path ignores the base",
+        "path": "/Users/ada/a.md",
+        "base": "artifacts",
+        "expected": "@fs/Users/ada/a.md"
+      },
+      {
+        "name": "an absolute path with dot segments",
+        "path": "/a/../../b.md",
+        "base": "",
+        "expected": "@fs/b.md"
+      },
+      {
+        "name": "an absolute path with doubled slashes",
+        "path": "/a//b.md",
+        "base": "",
+        "expected": "@fs/a/b.md"
+      },
+      {
+        "name": "a dot only",
+        "path": ".",
+        "base": "d",
+        "expected": "d"
+      },
+      {
+        "name": "a dot-dot only climbs one folder",
+        "path": "..",
+        "base": "d/e",
+        "expected": "d"
+      },
+      {
+        "name": "a path that cancels itself out",
+        "path": "a/..",
+        "base": "d",
+        "expected": "d"
+      },
+      {
+        "name": "a doubled slash in a relative path",
+        "path": "a//b",
+        "base": "d",
+        "expected": "d/a/b"
+      },
+      {
+        "name": "climbing out of the root",
+        "path": "../a",
+        "base": "",
+        "expected": null
+      },
+      {
+        "name": "climbing to the Mac floor",
+        "path": "../../x",
+        "base": "@fs/Users",
+        "expected": null
+      },
+      {
+        "name": "the Mac area alone as a base",
+        "path": "a.md",
+        "base": "@fs",
+        "expected": "@fs/a.md"
+      },
+      {
+        "name": "a path with an encoded sequence is not decoded",
+        "path": "a%20b.md",
+        "base": "d",
+        "expected": "d/a%20b.md"
+      },
+      {
+        "name": "non-ASCII names",
+        "path": "Übersicht/日本語.md",
+        "base": "d",
+        "expected": "d/Übersicht/日本語.md"
+      }
+    ],
+    "refAddress": [
+      {
+        "name": "a path with a space, not encoded",
+        "address": "charts/Q3 chart.png",
+        "base": "artifacts",
+        "expected": "artifacts/charts/Q3 chart.png"
+      },
+      {
+        "name": "a path with an encoded space",
+        "address": "charts/Q3%20chart.png",
+        "base": "artifacts",
+        "expected": "artifacts/charts/Q3 chart.png"
+      },
+      {
+        "name": "a file address",
+        "address": "file:///tmp/plot.png",
+        "base": "",
+        "expected": "@fs/tmp/plot.png"
+      },
+      {
+        "name": "a file address with an uppercase scheme",
+        "address": "FILE:///tmp/plot.png",
+        "base": "",
+        "expected": "@fs/tmp/plot.png"
+      },
+      {
+        "name": "an absolute path",
+        "address": "/tmp/plot.png",
+        "base": "artifacts",
+        "expected": "@fs/tmp/plot.png"
+      },
+      {
+        "name": "a web address",
+        "address": "https://example.com/p.png",
+        "base": "",
+        "expected": null
+      },
+      {
+        "name": "a data address",
+        "address": "data:image/png;base64,AAAA",
+        "base": "",
+        "expected": null
+      },
+      {
+        "name": "an encoding that is broken keeps the text",
+        "address": "100%.png",
+        "base": "d",
+        "expected": "d/100%.png"
+      },
+      {
+        "name": "a half-broken encoding keeps the text",
+        "address": "%41%zz.png",
+        "base": "d",
+        "expected": "d/%41%zz.png"
+      },
+      {
+        "name": "a windows path reads as a scheme",
+        "address": "C:/x/y.png",
+        "base": "d",
+        "expected": null
+      },
+      {
+        "name": "an empty address",
+        "address": "",
+        "base": "",
+        "expected": null
+      },
+      {
+        "name": "a query is kept in a path address",
+        "address": "a.png?x=1",
+        "base": "d",
+        "expected": "d/a.png?x=1"
+      }
+    ],
+    "namesMacPath": [
+      {
+        "name": "a Mac path",
+        "ref": "@fs/Users/ada/work/notes.md",
+        "expected": true
+      },
+      {
+        "name": "a chat folder file",
+        "ref": "docs/tracker/notes.md",
+        "expected": false
+      },
+      {
+        "name": "an artifact",
+        "ref": "artifacts/report.md",
+        "expected": false
+      },
+      {
+        "name": "a folder that only starts like the area",
+        "ref": "@fsnotes/plan.md",
+        "expected": false
+      },
+      {
+        "name": "the area alone",
+        "ref": "@fs",
+        "expected": true
+      },
+      {
+        "name": "empty",
+        "ref": "",
+        "expected": false
+      }
+    ],
+    "folder": [
+      {
+        "name": "a file in a folder",
+        "ref": "artifacts/report.md",
+        "expected": "artifacts"
+      },
+      {
+        "name": "a file at the top",
+        "ref": "notes.md",
+        "expected": ""
+      },
+      {
+        "name": "a file in a Mac folder",
+        "ref": "@fs/Users/ada/work/docs/a.md",
+        "expected": "@fs/Users/ada/work/docs"
+      },
+      {
+        "name": "a file directly in the Mac area",
+        "ref": "@fs/a.md",
+        "expected": "@fs"
+      },
+      {
+        "name": "a trailing slash",
+        "ref": "a/b/",
+        "expected": "a"
+      },
+      {
+        "name": "the root",
+        "ref": "/",
+        "expected": "/"
+      },
+      {
+        "name": "empty",
+        "ref": "",
+        "expected": ""
+      },
+      {
+        "name": "an absolute path",
+        "ref": "/a/b.md",
+        "expected": "/a"
+      },
+      {
+        "name": "a doubled slash",
+        "ref": "a//b.md",
+        "expected": "a"
+      }
+    ],
+    "chatBase": [
+      {
+        "name": "a chat resolves in its own folder",
+        "isCode": false,
+        "workspaceRoot": "/Users/ada/work",
+        "expected": ""
+      },
+      {
+        "name": "a code chat resolves in its repo",
+        "isCode": true,
+        "workspaceRoot": "/Users/ada/work",
+        "expected": "@fs/Users/ada/work"
+      },
+      {
+        "name": "a code chat without a repo",
+        "isCode": true,
+        "workspaceRoot": null,
+        "expected": ""
+      },
+      {
+        "name": "a blank repo",
+        "isCode": true,
+        "workspaceRoot": "  ",
+        "expected": ""
+      },
+      {
+        "name": "a repo with surrounding whitespace",
+        "isCode": true,
+        "workspaceRoot": " /Users/ada/work \n",
+        "expected": "@fs/Users/ada/work"
+      },
+      {
+        "name": "a repo with a trailing slash",
+        "isCode": true,
+        "workspaceRoot": "/Users/ada/work/",
+        "expected": "@fs/Users/ada/work"
+      },
+      {
+        "name": "a repo with dot segments",
+        "isCode": true,
+        "workspaceRoot": "/Users/ada/work/../play",
+        "expected": "@fs/Users/ada/play"
+      }
+    ],
+    "link": [
+      {
+        "name": "an absolute path becomes a file link",
+        "path": "/Users/ada/work/README.md",
+        "expected": "file:///Users/ada/work/README.md"
+      },
+      {
+        "name": "a relative path is encoded",
+        "path": "src/my view.swift",
+        "expected": "src/my%20view.swift"
+      },
+      {
+        "name": "a plain relative path",
+        "path": "uploads/photo-1-1.jpg",
+        "expected": "uploads/photo-1-1.jpg"
+      },
+      {
+        "name": "non-ASCII names",
+        "path": "/Users/ada/Übersicht/日本語 1.md",
+        "expected": "file:///Users/ada/U%CC%88bersicht/%E6%97%A5%E6%9C%AC%E8%AA%9E%201.md"
+      },
+      {
+        "name": "a hash and a question mark in a relative path",
+        "path": "a#b?c.md",
+        "expected": "a%23b%3Fc.md"
+      },
+      {
+        "name": "reserved characters stay",
+        "path": "a+b,c;d=e:f@g",
+        "expected": "a+b,c;d=e%3Af@g"
+      },
+      {
+        "name": "a percent sign is encoded",
+        "path": "100%.md",
+        "expected": "100%25.md"
+      },
+      {
+        "name": "an empty path",
+        "path": "",
+        "expected": null
+      },
+      {
+        "name": "non-ASCII names in a relative path",
+        "path": "Übersicht/日本語 1.md",
+        "expected": "%C3%9Cbersicht/%E6%97%A5%E6%9C%AC%E8%AA%9E%201.md"
+      },
+      {
+        "name": "a colon in an absolute path",
+        "path": "/Users/ada/a:b.md",
+        "expected": "file:///Users/ada/a:b.md"
+      }
+    ]
+  }
+}

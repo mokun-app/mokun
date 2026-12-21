@@ -1,0 +1,836 @@
+{
+  "description": "Text that has to be combined with other text, and the e-mail draft card's edit rules, shared by the iPhone Companion (ComposerTextMerge, DictationMerge, RecognizerLocale) and MokunGUIKit (EmailDraftFields, EmailDraftModel) and the Android client. `restored`: a rejected send's text goes back first; an empty or blank current text gives the rejected text back as it was; a blank rejected text or the same text (compared trimmed, whitespace and newlines) leaves the current text as it was; anything else is `rejected + newline + current`. `editReplacesDraft`: loading a sent message for editing would lose a draft when no edit is open and the composer holds anything but whitespace and newlines. `dictation`: a merge starts from the typed base; each step gets the cumulative transcript and the composer text now; when the composer differs from what the merge wrote last, the composer text becomes the base and the transcript heard so far counts as consumed; the result is base, a space, and the unconsumed transcript with leading and trailing spaces and tabs (not newlines) trimmed; an empty tail or base leaves out the space; a transcript that does not continue the consumed one is taken whole. `recognizerLocale`: the first preferred tag with an exact match (case-insensitive, `_` read as `-`), else the first supported tag of the same language, is returned in the supported list's spelling with `-`; null for none. `recipients`: a recipient row is split on commas and semicolons outside double quotes and angle brackets, trimmed of whitespace and newlines, empties dropped; a backslash escapes the next character inside quotes; a quote that never closes is a plain character (the row is split again without quote handling); an angle bracket that never closes swallows the rest. `recipientText`: addresses joined with a comma and a space; a display name that would split (its address reads as more than one recipient) is wrapped in quotes, with backslashes and quotes escaped; a name already quoted or empty is left. `emailDraft`: scripts over the draft model; `edit` sets the named rows (texts as typed), `adopt` is a runtime upsert, `flush` saves what is pending through a saver that answers `succeeds`/`reason`/`mailtoUrl` and reports whether the runtime holds the current fields; `expect` is checked after the step: `saved` lists every field set the saver received so far. An upsert replaces the local copy only when nothing is unsaved and its fields differ from the last saved ones; a failed save keeps the reason in `failure` until a save or an adopted upsert succeeds; a save answer without a url keeps the old one. The 600 ms debounce and the in-flight save are timing and stay with each platform's own tests.",
+  "restored": [
+    {
+      "name": "a rejected send comes back to an empty composer",
+      "rejected": "Plan the trip",
+      "current": "",
+      "expected": "Plan the trip"
+    },
+    {
+      "name": "a blank composer counts as empty",
+      "rejected": "Plan the trip",
+      "current": "  \n ",
+      "expected": "Plan the trip"
+    },
+    {
+      "name": "what was typed since follows on its own line",
+      "rejected": "Plan the trip",
+      "current": "Also hotels",
+      "expected": "Plan the trip\nAlso hotels"
+    },
+    {
+      "name": "the same text again is not doubled",
+      "rejected": "Plan the trip",
+      "current": "Plan the trip",
+      "expected": "Plan the trip"
+    },
+    {
+      "name": "the same text with other spacing is not doubled, the current text wins",
+      "rejected": "Plan the trip",
+      "current": " Plan the trip\n",
+      "expected": " Plan the trip\n"
+    },
+    {
+      "name": "a blank rejected text leaves the current one",
+      "rejected": "  ",
+      "current": "Also hotels",
+      "expected": "Also hotels"
+    },
+    {
+      "name": "both blank gives the rejected text back",
+      "rejected": "  ",
+      "current": "",
+      "expected": "  "
+    },
+    {
+      "name": "an empty rejected text leaves the current one",
+      "rejected": "",
+      "current": "typed",
+      "expected": "typed"
+    },
+    {
+      "name": "the rejected text keeps its trailing newline in front of the new line",
+      "rejected": "Plan\n",
+      "current": "Also",
+      "expected": "Plan\n\nAlso"
+    },
+    {
+      "name": "a different text with the same start is not the same",
+      "rejected": "Plan",
+      "current": "Plan more",
+      "expected": "Plan\nPlan more"
+    }
+  ],
+  "editReplacesDraft": [
+    {
+      "name": "a half-written thought would be lost",
+      "text": "half a thought",
+      "editing": false,
+      "expected": true
+    },
+    {
+      "name": "a blank composer loses nothing",
+      "text": "  ",
+      "editing": false,
+      "expected": false
+    },
+    {
+      "name": "an edit in progress is not a draft",
+      "text": "edit in progress",
+      "editing": true,
+      "expected": false
+    },
+    {
+      "name": "an empty composer",
+      "text": "",
+      "editing": false,
+      "expected": false
+    },
+    {
+      "name": "newlines only",
+      "text": "\n\n",
+      "editing": false,
+      "expected": false
+    },
+    {
+      "name": "a no-break space is blank",
+      "text": " ",
+      "editing": false,
+      "expected": false
+    },
+    {
+      "name": "an open edit and an empty composer",
+      "text": "",
+      "editing": true,
+      "expected": false
+    }
+  ],
+  "dictation": [
+    {
+      "name": "text is appended to the typed base",
+      "base": "Dear Ana,",
+      "steps": [
+        {
+          "current": "Dear Ana,",
+          "expected": "Dear Ana, hello",
+          "transcript": "hello"
+        },
+        {
+          "current": "Dear Ana, hello",
+          "expected": "Dear Ana, hello there",
+          "transcript": "hello there"
+        }
+      ]
+    },
+    {
+      "name": "text typed while dictating is kept",
+      "base": "",
+      "steps": [
+        {
+          "current": "",
+          "expected": "see you",
+          "transcript": "see you"
+        },
+        {
+          "current": "see you soon",
+          "expected": "see you soon tomorrow",
+          "transcript": "see you tomorrow"
+        },
+        {
+          "current": "see you soon tomorrow",
+          "expected": "see you soon tomorrow at nine",
+          "transcript": "see you tomorrow at nine"
+        }
+      ]
+    },
+    {
+      "name": "an empty base takes the transcript as it is",
+      "base": "",
+      "steps": [
+        {
+          "current": "",
+          "expected": "hi",
+          "transcript": "hi"
+        },
+        {
+          "current": "hi",
+          "expected": "hi there",
+          "transcript": "hi there"
+        }
+      ]
+    },
+    {
+      "name": "a transcript that restarts shorter is taken whole",
+      "base": "Note:",
+      "steps": [
+        {
+          "current": "Note:",
+          "expected": "Note: one two three",
+          "transcript": "one two three"
+        },
+        {
+          "current": "Note: one two three",
+          "expected": "Note: four",
+          "transcript": "four"
+        }
+      ]
+    },
+    {
+      "name": "a blank transcript leaves the base",
+      "base": "base",
+      "steps": [
+        {
+          "current": "base",
+          "expected": "base",
+          "transcript": ""
+        },
+        {
+          "current": "base",
+          "expected": "base",
+          "transcript": "   "
+        }
+      ]
+    },
+    {
+      "name": "leading spaces of a transcript are dropped, newlines kept",
+      "base": "b",
+      "steps": [
+        {
+          "current": "b",
+          "expected": "b \n hello",
+          "transcript": " \n hello"
+        }
+      ]
+    },
+    {
+      "name": "deleting the text while dictating",
+      "base": "start",
+      "steps": [
+        {
+          "current": "start",
+          "expected": "start one",
+          "transcript": "one"
+        },
+        {
+          "current": "",
+          "expected": "two",
+          "transcript": "one two"
+        }
+      ]
+    }
+  ],
+  "recognizerLocale": [
+    {
+      "name": "a preferred regional variant maps to the supported one of its language",
+      "preferred": ["de-AT", "en-US"],
+      "supported": ["en_US", "de_DE", "fr_FR"],
+      "expected": "de-DE"
+    },
+    {
+      "name": "an exact match keeps the supported spelling",
+      "preferred": ["fr-FR"],
+      "supported": ["en_US", "de_DE", "fr_FR"],
+      "expected": "fr-FR"
+    },
+    {
+      "name": "no supported language gives none",
+      "preferred": ["ja-JP"],
+      "supported": ["en_US", "de_DE", "fr_FR"],
+      "expected": null
+    },
+    {
+      "name": "the first preferred language that can be recognized wins",
+      "preferred": ["ja-JP", "fr-CA", "de-DE"],
+      "supported": ["en_US", "de_DE", "fr_FR"],
+      "expected": "fr-FR"
+    },
+    {
+      "name": "an exact match beats the first of the same language",
+      "preferred": ["en-GB"],
+      "supported": ["en_US", "en_GB"],
+      "expected": "en-GB"
+    },
+    {
+      "name": "case is ignored for an exact match",
+      "preferred": ["EN-gb"],
+      "supported": ["en_US", "en_GB"],
+      "expected": "en-GB"
+    },
+    {
+      "name": "underscores in the preferred tag are read as dashes",
+      "preferred": ["de_AT"],
+      "supported": ["de_DE"],
+      "expected": "de-DE"
+    },
+    {
+      "name": "a bare language code matches its first supported variant",
+      "preferred": ["de"],
+      "supported": ["en_US", "de_DE", "de_AT"],
+      "expected": "de-DE"
+    },
+    {
+      "name": "nothing preferred",
+      "preferred": [],
+      "supported": ["en_US"],
+      "expected": null
+    },
+    {
+      "name": "nothing supported",
+      "preferred": ["de-DE"],
+      "supported": [],
+      "expected": null
+    },
+    {
+      "name": "script and region tags match by language",
+      "preferred": ["zh-Hans-CN"],
+      "supported": ["zh_TW", "en_US"],
+      "expected": "zh-TW"
+    }
+  ],
+  "recipients": [
+    {
+      "name": "commas, semicolons and empties",
+      "text": " a@example.com, b@example.com;; Ada <c@example.com> ,",
+      "expected": ["a@example.com", "b@example.com", "Ada <c@example.com>"]
+    },
+    {
+      "name": "a quoted name with a comma is one address",
+      "text": "\"Doe, Jane\" <jane@example.com>; Max <max@example.org>",
+      "expected": ["\"Doe, Jane\" <jane@example.com>", "Max <max@example.org>"]
+    },
+    {
+      "name": "blank",
+      "text": "  ",
+      "expected": []
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "expected": []
+    },
+    {
+      "name": "an escaped quote inside quotes",
+      "text": "\"Doe \\\"J, Jr\" <j@example.com>, b@example.com",
+      "expected": ["\"Doe \\\"J, Jr\" <j@example.com>", "b@example.com"]
+    },
+    {
+      "name": "a quote that never closes is a plain character",
+      "text": "Doe \"Jane, <a@example.com>, b@example.com",
+      "expected": ["Doe \"Jane", "<a@example.com>", "b@example.com"]
+    },
+    {
+      "name": "a separator inside angle brackets stays",
+      "text": "Ada <a,b@example.com>, c@example.com",
+      "expected": ["Ada <a,b@example.com>", "c@example.com"]
+    },
+    {
+      "name": "a separator inside quotes stays without angle brackets",
+      "text": "\"a,b\" , c",
+      "expected": ["\"a,b\"", "c"]
+    },
+    {
+      "name": "a backslash outside quotes is a plain character",
+      "text": "a\\,b",
+      "expected": ["a\\", "b"]
+    },
+    {
+      "name": "an unclosed angle bracket swallows the rest",
+      "text": "Ada <a@example.com, b@example.com",
+      "expected": ["Ada <a@example.com, b@example.com"]
+    },
+    {
+      "name": "a stray closing angle bracket",
+      "text": "a>, b",
+      "expected": ["a>", "b"]
+    },
+    {
+      "name": "newlines are trimmed",
+      "text": " a@example.com \n, b@example.com\n",
+      "expected": ["a@example.com", "b@example.com"]
+    },
+    {
+      "name": "semicolons only",
+      "text": ";;;",
+      "expected": []
+    },
+    {
+      "name": "a quoted name holding an angle bracket",
+      "text": "\"a<b\" <c@example.com>, d@example.com",
+      "expected": ["\"a<b\" <c@example.com>", "d@example.com"]
+    },
+    {
+      "name": "an escaped backslash before the closing quote",
+      "text": "\"a\\\\\" <b@example.com>, c@example.com",
+      "expected": ["\"a\\\\\" <b@example.com>", "c@example.com"]
+    }
+  ],
+  "recipientText": [
+    {
+      "name": "plain addresses",
+      "addresses": ["a@example.com", "b@example.com"],
+      "expected": "a@example.com, b@example.com"
+    },
+    {
+      "name": "a name with a comma is quoted",
+      "addresses": ["Doe, Jane <j@example.com>", "b@example.com"],
+      "expected": "\"Doe, Jane\" <j@example.com>, b@example.com"
+    },
+    {
+      "name": "an already quoted name stays",
+      "addresses": ["\"Doe, Jane\" <j@example.com>"],
+      "expected": "\"Doe, Jane\" <j@example.com>"
+    },
+    {
+      "name": "a name with a semicolon is quoted",
+      "addresses": ["Doe; Jane <j@example.com>"],
+      "expected": "\"Doe; Jane\" <j@example.com>"
+    },
+    {
+      "name": "a name with a quote and a comma is escaped",
+      "addresses": ["Doe \"J\", Jr <j@example.com>"],
+      "expected": "\"Doe \\\"J\\\", Jr\" <j@example.com>"
+    },
+    {
+      "name": "a name with a backslash and a comma is escaped",
+      "addresses": ["Doe\\, Jr <j@example.com>"],
+      "expected": "\"Doe\\\\, Jr\" <j@example.com>"
+    },
+    {
+      "name": "no angle brackets, nothing to quote",
+      "addresses": ["a,b"],
+      "expected": "a,b"
+    },
+    {
+      "name": "an empty list",
+      "addresses": [],
+      "expected": ""
+    },
+    {
+      "name": "a name that is empty",
+      "addresses": [", <j@example.com>"],
+      "expected": ", <j@example.com>"
+    }
+  ],
+  "emailDraft": {
+    "debounceMillis": 600,
+    "cases": [
+      {
+        "name": "edits are saved once, with normalized recipients",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "edit",
+            "toText": "legal@example.com; ops@example.com,",
+            "subject": "Capacity estimate v2",
+            "expect": {
+              "hasUnsavedEdits": true,
+              "saved": []
+            }
+          },
+          {
+            "op": "flush",
+            "succeeds": true,
+            "reason": null,
+            "mailtoUrl": "mailto:saved-1",
+            "flushed": true,
+            "expect": {
+              "saved": [
+                {
+                  "to": ["legal@example.com", "ops@example.com"],
+                  "cc": [],
+                  "bcc": [],
+                  "subject": "Capacity estimate v2",
+                  "body": "Hello team,\n\nplease review."
+                }
+              ],
+              "hasUnsavedEdits": false,
+              "mailtoUrl": "mailto:saved-1",
+              "failure": null
+            }
+          }
+        ]
+      },
+      {
+        "name": "a runtime upsert never clobbers unsaved edits",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "edit",
+            "subject": "My subject",
+            "expect": {
+              "hasUnsavedEdits": true
+            }
+          },
+          {
+            "op": "adopt",
+            "incoming": {
+              "to": ["legal@example.com"],
+              "cc": [],
+              "bcc": [],
+              "subject": "Runtime subject",
+              "body": "Hello team,\n\nplease review.",
+              "mailtoUrl": "mailto:runtime"
+            },
+            "expect": {
+              "subject": "My subject",
+              "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate",
+              "hasUnsavedEdits": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "a runtime upsert replaces a clean copy, its url and a failure",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "adopt",
+            "incoming": {
+              "to": ["legal@example.com"],
+              "cc": [],
+              "bcc": [],
+              "subject": "Runtime subject",
+              "body": "Hello team,\n\nplease review.",
+              "mailtoUrl": "mailto:runtime"
+            },
+            "expect": {
+              "subject": "Runtime subject",
+              "mailtoUrl": "mailto:runtime",
+              "hasUnsavedEdits": false,
+              "failure": null
+            }
+          }
+        ]
+      },
+      {
+        "name": "an upsert of the same fields changes nothing, not even the url",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "adopt",
+            "incoming": {
+              "to": ["legal@example.com"],
+              "cc": [],
+              "bcc": [],
+              "subject": "Capacity estimate",
+              "body": "Hello team,\n\nplease review.",
+              "mailtoUrl": "mailto:other"
+            },
+            "expect": {
+              "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate",
+              "hasUnsavedEdits": false
+            }
+          }
+        ]
+      },
+      {
+        "name": "an upsert replaces every row, recipient rows in their quoted form",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "adopt",
+            "incoming": {
+              "to": ["Doe, Jane <j@example.com>", "b@example.com"],
+              "cc": ["c@example.com"],
+              "bcc": ["d@example.com"],
+              "subject": "Capacity estimate",
+              "body": "Runtime body",
+              "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+            },
+            "expect": {
+              "toText": "\"Doe, Jane\" <j@example.com>, b@example.com",
+              "ccText": "c@example.com",
+              "bccText": "d@example.com",
+              "body": "Runtime body"
+            }
+          }
+        ]
+      },
+      {
+        "name": "a failed flush keeps the edit and the reason, a later one recovers",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "edit",
+            "body": "New text"
+          },
+          {
+            "op": "flush",
+            "succeeds": false,
+            "reason": "offline",
+            "mailtoUrl": null,
+            "flushed": false,
+            "expect": {
+              "saved": [
+                {
+                  "to": ["legal@example.com"],
+                  "cc": [],
+                  "bcc": [],
+                  "subject": "Capacity estimate",
+                  "body": "New text"
+                }
+              ],
+              "failure": "offline",
+              "hasUnsavedEdits": true,
+              "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+            }
+          },
+          {
+            "op": "edit",
+            "body": "Newest text"
+          },
+          {
+            "op": "flush",
+            "succeeds": true,
+            "reason": null,
+            "mailtoUrl": "mailto:saved-2",
+            "flushed": true,
+            "expect": {
+              "saved": [
+                {
+                  "to": ["legal@example.com"],
+                  "cc": [],
+                  "bcc": [],
+                  "subject": "Capacity estimate",
+                  "body": "New text"
+                },
+                {
+                  "to": ["legal@example.com"],
+                  "cc": [],
+                  "bcc": [],
+                  "subject": "Capacity estimate",
+                  "body": "Newest text"
+                }
+              ],
+              "failure": null,
+              "hasUnsavedEdits": false,
+              "mailtoUrl": "mailto:saved-2"
+            }
+          }
+        ]
+      },
+      {
+        "name": "nothing to save is saved nowhere and reports success",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "flush",
+            "succeeds": true,
+            "reason": null,
+            "mailtoUrl": null,
+            "flushed": true,
+            "expect": {
+              "saved": [],
+              "hasUnsavedEdits": false,
+              "failure": null
+            }
+          }
+        ]
+      },
+      {
+        "name": "a save without a url keeps the url the runtime built before",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "edit",
+            "subject": "Changed"
+          },
+          {
+            "op": "flush",
+            "succeeds": true,
+            "reason": null,
+            "mailtoUrl": null,
+            "flushed": true,
+            "expect": {
+              "saved": [
+                {
+                  "to": ["legal@example.com"],
+                  "cc": [],
+                  "bcc": [],
+                  "subject": "Changed",
+                  "body": "Hello team,\n\nplease review."
+                }
+              ],
+              "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+            }
+          },
+          {
+            "op": "edit",
+            "subject": "Changed again"
+          },
+          {
+            "op": "flush",
+            "succeeds": true,
+            "reason": null,
+            "mailtoUrl": "",
+            "flushed": true,
+            "expect": {
+              "saved": [
+                {
+                  "to": ["legal@example.com"],
+                  "cc": [],
+                  "bcc": [],
+                  "subject": "Changed",
+                  "body": "Hello team,\n\nplease review."
+                },
+                {
+                  "to": ["legal@example.com"],
+                  "cc": [],
+                  "bcc": [],
+                  "subject": "Changed again",
+                  "body": "Hello team,\n\nplease review."
+                }
+              ],
+              "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+            }
+          }
+        ]
+      },
+      {
+        "name": "editing back to the saved text leaves nothing unsaved, so an upsert is adopted",
+        "seed": {
+          "to": ["legal@example.com"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "edit",
+            "subject": "Changed"
+          },
+          {
+            "op": "flush",
+            "succeeds": false,
+            "reason": "offline",
+            "mailtoUrl": null,
+            "flushed": false,
+            "expect": {
+              "failure": "offline"
+            }
+          },
+          {
+            "op": "edit",
+            "subject": "Capacity estimate",
+            "expect": {
+              "hasUnsavedEdits": false
+            }
+          },
+          {
+            "op": "adopt",
+            "incoming": {
+              "to": ["legal@example.com"],
+              "cc": [],
+              "bcc": [],
+              "subject": "Runtime subject",
+              "body": "Hello team,\n\nplease review.",
+              "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+            },
+            "expect": {
+              "subject": "Runtime subject",
+              "failure": null
+            }
+          }
+        ]
+      },
+      {
+        "name": "a stored display name with a comma reads back quoted, which counts as an edit that a flush saves",
+        "seed": {
+          "to": ["Doe, Jane <j@example.com>"],
+          "cc": [],
+          "bcc": [],
+          "subject": "Capacity estimate",
+          "body": "Hello team,\n\nplease review.",
+          "mailtoUrl": "mailto:legal@example.com?subject=Capacity%20estimate"
+        },
+        "steps": [
+          {
+            "op": "edit",
+            "expect": {
+              "toText": "\"Doe, Jane\" <j@example.com>",
+              "hasUnsavedEdits": true
+            }
+          },
+          {
+            "op": "flush",
+            "succeeds": true,
+            "reason": null,
+            "mailtoUrl": "mailto:saved-1",
+            "flushed": true,
+            "expect": {
+              "saved": [
+                {
+                  "to": ["\"Doe, Jane\" <j@example.com>"],
+                  "cc": [],
+                  "bcc": [],
+                  "subject": "Capacity estimate",
+                  "body": "Hello team,\n\nplease review."
+                }
+              ],
+              "hasUnsavedEdits": false
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

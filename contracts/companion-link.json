@@ -1,0 +1,1536 @@
+{
+  "description": "How the phone finds, wakes and keeps its connection to a computer, shared by the iPhone Companion (CompanionEndpoints, CodeWakeMachine, ReconnectBackoff, PairingPayload, PairingFacts, CompanionDeepLink; MokunGUIKit LocalNetworkHost) and the Android client. `backoff`: the pause before reconnect attempt n (1 = first retry) is min(`ceiling`, 2^min(max(n,1),8)) seconds times (1 + `jitterFraction` * (2u - 1)) for a random u in 0...1 (u is clamped). `endpoints`: `origin` = `https://host[:port]` with the scheme lowercased, nothing but an optional lone slash after the authority, no query or fragment (even an empty one), the host kept as written (IPv6 in brackets), credentials kept; null for any other scheme or shape. `alternates` = the valid origins of the list in order, duplicates and the primary (as an origin) left out. `learned` = alternates(listed + the known origins whose host is a DNS name, primary): an address belongs to one network and goes stale with it, a name does not; a host is an address when it reads as IPv4 in any inet_aton form (one to four parts, decimal, 0x hex or leading-0 octal, each in range) or as IPv6 (eight groups at most, `::` once, an IPv4 tail allowed). `candidates` = last working, the paired origin, the alternates, no duplicates. `health` = the `endpoints` list of /health, null when absent, not a list or holding a non-string. `race`: all origins are probed at once, each with a budget of `probeTimeout` seconds, and the first origin that answers (any HTTP response) wins and the rest are cancelled; null when none answers; a lone origin is not raced. `pairing`: `mokun-companion://pair?url=&code=&fp=&exp=&alt=...` with the scheme and host exactly so (after trimming whitespace); `url` must start with `https://`, `code` is non-empty, `fp` (lowercased) is 64 hex digits, `exp` a number of milliseconds since the epoch; query values are percent-decoded, a plus stays a plus, the first of a repeated name wins (`alt` collects all); `alternateURLs` = alternates of the `alt` values excluding `url`; the link is expired when `exp` <= now. `facts` (the sheet before the person trusts a link) = the host with its port, and the first 16 hex digits of the pin in capitals, in groups of four; null when the link is no pairing link. `deepLink`: `mokun-companion://share?text=&batch=` is a share with the first `text` (empty when absent) and the first `batch` if it is a UUID (written in capitals; any other value is dropped); with no text and no batch nothing is left and the link is ignored; `pair` with a valid pairing link routes to the Add Mac flow carrying the link as given; every other scheme or host is ignored. `refusal`: the proxy in front of a code runtime answers 403 `code_chats_disabled` or 503 `runtime_not_running` / `runtime_unhealthy` in the body's `error`; any other status or error is `other` with its status; the two 503 ones are startable. `wakeAnswer`: a 200 whose `result.status` is `live`, `waking`, `disabled` or `unknown`; anything else, no answer included, is `unsupported`. `wake`: a refusal that is `runtimeNotRunning` or `runtimeUnhealthy` counts an attempt; up to `maxAttempts` the answer is the pause min(max(attempt,1),5) seconds, as `wake` (ask the computer to start the runtime, then retry after the pause) when attempt mod `rewakeEvery` is 1, else `retry`; past it `finish` with `couldNotStart`; `codeChatsDisabled` finishes `disabled` and any other refusal `unreachable` without counting; after a wake request `disabled` ends the wait as `disabled`, `unknown` and `unsupported` as `couldNotStart`, `live` and `waking` keep waiting (null). `localHosts`: whether a page-requested open never reaches a host (a GET at a local service is a CSRF): loopback, private, link-local, ULA, CGNAT, unspecified, dotless, `.local`, `.localhost`, `.lan`, `.home.arpa`, `.internal`, `.intranet`, `.corp`, `.private`, an IPv6 that does not parse and the empty host; an IPv4-mapped or NAT64 IPv6 is judged by the IPv4 inside; trailing dots and brackets are ignored, case too. `contracts/mcp-app-open-link.json` pins the same rule for whole URLs.",
+  "backoff": {
+    "ceiling": 20,
+    "jitterFraction": 0.2,
+    "cases": [
+      {
+        "attempt": -3,
+        "unit": 0.5,
+        "expected": 2
+      },
+      {
+        "attempt": 0,
+        "unit": 0.5,
+        "expected": 2
+      },
+      {
+        "attempt": 1,
+        "unit": 0.5,
+        "expected": 2
+      },
+      {
+        "attempt": 2,
+        "unit": 0.5,
+        "expected": 4
+      },
+      {
+        "attempt": 3,
+        "unit": 0.5,
+        "expected": 8
+      },
+      {
+        "attempt": 4,
+        "unit": 0.5,
+        "expected": 16
+      },
+      {
+        "attempt": 5,
+        "unit": 0.5,
+        "expected": 20
+      },
+      {
+        "attempt": 6,
+        "unit": 0.5,
+        "expected": 20
+      },
+      {
+        "attempt": 7,
+        "unit": 0.5,
+        "expected": 20
+      },
+      {
+        "attempt": 8,
+        "unit": 0.5,
+        "expected": 20
+      },
+      {
+        "attempt": 9,
+        "unit": 0.5,
+        "expected": 20
+      },
+      {
+        "attempt": 10000,
+        "unit": 0.5,
+        "expected": 20
+      },
+      {
+        "attempt": 2,
+        "unit": 0,
+        "expected": 3.2
+      },
+      {
+        "attempt": 5,
+        "unit": 0,
+        "expected": 16
+      },
+      {
+        "attempt": 2,
+        "unit": 0.25,
+        "expected": 3.6
+      },
+      {
+        "attempt": 5,
+        "unit": 0.25,
+        "expected": 18
+      },
+      {
+        "attempt": 2,
+        "unit": 1,
+        "expected": 4.8
+      },
+      {
+        "attempt": 5,
+        "unit": 1,
+        "expected": 24
+      },
+      {
+        "attempt": 2,
+        "unit": -1,
+        "expected": 3.2
+      },
+      {
+        "attempt": 5,
+        "unit": -1,
+        "expected": 16
+      },
+      {
+        "attempt": 2,
+        "unit": 7,
+        "expected": 4.8
+      },
+      {
+        "attempt": 5,
+        "unit": 7,
+        "expected": 24
+      }
+    ]
+  },
+  "endpoints": {
+    "probeTimeout": 4,
+    "origin": [
+      {
+        "name": "an address with a port",
+        "raw": "https://192.168.1.20:8790",
+        "expected": "https://192.168.1.20:8790"
+      },
+      {
+        "name": "the scheme is lowercased, a lone slash dropped, the host kept as written",
+        "raw": "HTTPS://Host.Example:8790/",
+        "expected": "https://Host.Example:8790"
+      },
+      {
+        "name": "a name without a port",
+        "raw": "https://host.example",
+        "expected": "https://host.example"
+      },
+      {
+        "name": "a trailing slash",
+        "raw": "https://host.example/",
+        "expected": "https://host.example"
+      },
+      {
+        "name": "a path",
+        "raw": "https://host.example/api",
+        "expected": null
+      },
+      {
+        "name": "a query",
+        "raw": "https://host.example/?x=1",
+        "expected": null
+      },
+      {
+        "name": "a fragment",
+        "raw": "https://host.example/#f",
+        "expected": null
+      },
+      {
+        "name": "cleartext",
+        "raw": "http://host.example:8790",
+        "expected": null
+      },
+      {
+        "name": "no host",
+        "raw": "https://",
+        "expected": null
+      },
+      {
+        "name": "an IPv6 address with a port keeps its brackets",
+        "raw": "https://[fe80::1]:8790",
+        "expected": "https://[fe80::1]:8790"
+      },
+      {
+        "name": "an IPv6 address without a port",
+        "raw": "https://[fe80::1]",
+        "expected": "https://[fe80::1]"
+      },
+      {
+        "name": "surrounding whitespace",
+        "raw": "  https://10.0.0.5:8790  ",
+        "expected": "https://10.0.0.5:8790"
+      },
+      {
+        "name": "another scheme",
+        "raw": "ftp://x.example",
+        "expected": null
+      },
+      {
+        "name": "not a url",
+        "raw": "not a url",
+        "expected": null
+      },
+      {
+        "name": "credentials stay as written",
+        "raw": "https://user:pw@host.example:8790",
+        "expected": "https://user:pw@host.example:8790"
+      },
+      {
+        "name": "two slashes",
+        "raw": "https://host.example:8790//",
+        "expected": null
+      },
+      {
+        "name": "empty",
+        "raw": "",
+        "expected": null
+      },
+      {
+        "name": "a health path",
+        "raw": "https://100.100.1.10:8790/health",
+        "expected": null
+      },
+      {
+        "name": "a mixed-case tailnet name keeps its case",
+        "raw": "https://Studio-Mac.example-tailnet.ts.net:8790",
+        "expected": "https://Studio-Mac.example-tailnet.ts.net:8790"
+      },
+      {
+        "name": "a port that is no number",
+        "raw": "https://host.example:abc",
+        "expected": null
+      },
+      {
+        "name": "an empty query",
+        "raw": "https://host.example?",
+        "expected": null
+      },
+      {
+        "name": "an empty fragment",
+        "raw": "https://host.example#",
+        "expected": null
+      },
+      {
+        "name": "a space in the host",
+        "raw": "https://ho st.example",
+        "expected": null
+      },
+      {
+        "name": "an unclosed bracket",
+        "raw": "https://[::1",
+        "expected": null
+      },
+      {
+        "name": "one slash",
+        "raw": "https:/host.example",
+        "expected": null
+      },
+      {
+        "name": "two ports",
+        "raw": "https://host.example:8790:1",
+        "expected": null
+      },
+      {
+        "name": "an IPv6 documentation address",
+        "raw": "https://[2001:db8::1]:8790",
+        "expected": "https://[2001:db8::1]:8790"
+      },
+      {
+        "name": "a mapped IPv4 address",
+        "raw": "https://[::ffff:1.2.3.4]",
+        "expected": "https://[::ffff:1.2.3.4]"
+      }
+    ],
+    "alternates": [
+      {
+        "name": "nothing else",
+        "raw": [],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "the primary and duplicates and invalid origins drop out",
+        "raw": [
+          "https://192.168.1.20:8790",
+          "https://100.100.1.10:8790",
+          "https://100.100.1.10:8790/",
+          "http://100.100.1.11:8790",
+          "not a url",
+          "https://100.100.1.12:8790/api",
+          "https://100.100.1.10:8790"
+        ],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://100.100.1.10:8790"]
+      },
+      {
+        "name": "the primary is compared as an origin",
+        "raw": ["https://192.168.1.20:8790", "https://10.0.0.5:8790"],
+        "primary": "https://192.168.1.20:8790/",
+        "expected": ["https://10.0.0.5:8790"]
+      },
+      {
+        "name": "order is kept",
+        "raw": ["https://b.example", "https://a.example"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://b.example", "https://a.example"]
+      }
+    ],
+    "learned": [
+      {
+        "name": "the list plus the known names, the primary out, an address of another network forgotten",
+        "listed": ["https://192.168.1.20:8790", "https://100.100.1.10:8790"],
+        "known": ["https://studio-mac.example-tailnet.ts.net:8790", "https://10.0.0.5:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://100.100.1.10:8790", "https://studio-mac.example-tailnet.ts.net:8790"]
+      },
+      {
+        "name": "known names stay when the Mac lists none",
+        "listed": [],
+        "known": ["https://mac.example:8790", "https://192.168.9.9:8790", "https://[fe80::1]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://mac.example:8790"]
+      },
+      {
+        "name": "a listed name is kept once",
+        "listed": ["https://mac.example:8790"],
+        "known": ["https://mac.example:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://mac.example:8790"]
+      },
+      {
+        "name": "an IPv6 address is an address, not a name",
+        "listed": [],
+        "known": ["https://[2001:db8::1]:8790", "https://[::1]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a numeric-looking dotted host is an address",
+        "listed": [],
+        "known": ["https://1.2.3.4:8790", "https://300.1.1.1:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://300.1.1.1:8790"]
+      },
+      {
+        "name": "a known host 1.2.3.4 is dropped as an address",
+        "listed": [],
+        "known": ["https://1.2.3.4:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host 127.1 is dropped as an address",
+        "listed": [],
+        "known": ["https://127.1:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host 0x7f.0.0.1 is dropped as an address",
+        "listed": [],
+        "known": ["https://0x7f.0.0.1:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host 01.2.3.4 is dropped as an address",
+        "listed": [],
+        "known": ["https://01.2.3.4:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host 1.2.3.4.5 is kept as a name",
+        "listed": [],
+        "known": ["https://1.2.3.4.5:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://1.2.3.4.5:8790"]
+      },
+      {
+        "name": "a known host 256.1.1.1 is kept as a name",
+        "listed": [],
+        "known": ["https://256.1.1.1:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://256.1.1.1:8790"]
+      },
+      {
+        "name": "a known host 1.2.3 is dropped as an address",
+        "listed": [],
+        "known": ["https://1.2.3:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host localhost is kept as a name",
+        "listed": [],
+        "known": ["https://localhost:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://localhost:8790"]
+      },
+      {
+        "name": "a known host a.b.c.d is kept as a name",
+        "listed": [],
+        "known": ["https://a.b.c.d:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://a.b.c.d:8790"]
+      },
+      {
+        "name": "a known host 1e3.example is kept as a name",
+        "listed": [],
+        "known": ["https://1e3.example:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://1e3.example:8790"]
+      },
+      {
+        "name": "a known host [::1] is dropped as an address",
+        "listed": [],
+        "known": ["https://[::1]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host [fe80::1] is dropped as an address",
+        "listed": [],
+        "known": ["https://[fe80::1]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host [::ffff:1.2.3.4] is dropped as an address",
+        "listed": [],
+        "known": ["https://[::ffff:1.2.3.4]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host [2001:db8::1] is dropped as an address",
+        "listed": [],
+        "known": ["https://[2001:db8::1]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host [zz::1] is kept as a name",
+        "listed": [],
+        "known": ["https://[zz::1]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://[zz::1]:8790"]
+      },
+      {
+        "name": "a known host [1:2:3:4:5:6:7:8] is dropped as an address",
+        "listed": [],
+        "known": ["https://[1:2:3:4:5:6:7:8]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      },
+      {
+        "name": "a known host [1:2:3:4:5:6:7:8:9] is kept as a name",
+        "listed": [],
+        "known": ["https://[1:2:3:4:5:6:7:8:9]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": ["https://[1:2:3:4:5:6:7:8:9]:8790"]
+      },
+      {
+        "name": "a known host [::] is dropped as an address",
+        "listed": [],
+        "known": ["https://[::]:8790"],
+        "primary": "https://192.168.1.20:8790",
+        "expected": []
+      }
+    ],
+    "candidates": [
+      {
+        "name": "last working first, the paired next",
+        "baseURL": "https://192.168.1.20:8790",
+        "alternates": ["https://100.100.1.10:8790"],
+        "lastWorking": null,
+        "expected": ["https://192.168.1.20:8790", "https://100.100.1.10:8790"]
+      },
+      {
+        "name": "the last working one moves ahead of the paired one",
+        "baseURL": "https://192.168.1.20:8790",
+        "alternates": ["https://100.100.1.10:8790", "https://192.168.1.20:8790"],
+        "lastWorking": "https://100.100.1.10:8790",
+        "expected": ["https://100.100.1.10:8790", "https://192.168.1.20:8790"]
+      },
+      {
+        "name": "one origin stays one",
+        "baseURL": "https://192.168.1.20:8790",
+        "alternates": [],
+        "lastWorking": "https://192.168.1.20:8790",
+        "expected": ["https://192.168.1.20:8790"]
+      },
+      {
+        "name": "order: last working, paired, alternates, no duplicates",
+        "baseURL": "https://192.168.1.20:8790",
+        "alternates": ["https://a.example", "https://b.example", "https://a.example"],
+        "lastWorking": "https://b.example",
+        "expected": ["https://b.example", "https://192.168.1.20:8790", "https://a.example"]
+      }
+    ],
+    "health": [
+      {
+        "name": "endpoints listed",
+        "body": "{\"ok\": true, \"host\": \"mac\", \"endpoints\": [\"https://192.168.1.20:8790\", \"https://100.100.1.10:8790\"]}",
+        "expected": ["https://192.168.1.20:8790", "https://100.100.1.10:8790"]
+      },
+      {
+        "name": "no endpoints key is an older Mac",
+        "body": "{\"ok\":true}",
+        "expected": null
+      },
+      {
+        "name": "an empty list is a list",
+        "body": "{\"endpoints\":[]}",
+        "expected": []
+      },
+      {
+        "name": "not a list",
+        "body": "{\"endpoints\":\"x\"}",
+        "expected": null
+      },
+      {
+        "name": "not json",
+        "body": "garbage",
+        "expected": null
+      },
+      {
+        "name": "a list with a non-string",
+        "body": "{\"endpoints\":[\"a\",1]}",
+        "expected": null
+      }
+    ],
+    "race": [
+      {
+        "name": "the first origin that answers wins, a faster failure does not",
+        "probes": [
+          {
+            "origin": "https://192.168.1.20:8790",
+            "delayMs": 5,
+            "answers": false
+          },
+          {
+            "origin": "https://100.100.1.10:8790",
+            "delayMs": 40,
+            "answers": true
+          },
+          {
+            "origin": "https://mac.example:8790",
+            "delayMs": 120,
+            "answers": true
+          }
+        ],
+        "expected": "https://100.100.1.10:8790"
+      },
+      {
+        "name": "none answering is no winner",
+        "probes": [
+          {
+            "origin": "https://192.168.1.20:8790",
+            "delayMs": 5,
+            "answers": false
+          },
+          {
+            "origin": "https://100.100.1.10:8790",
+            "delayMs": 20,
+            "answers": false
+          }
+        ],
+        "expected": null
+      },
+      {
+        "name": "a slow first origin loses to a quick second one",
+        "probes": [
+          {
+            "origin": "https://192.168.1.20:8790",
+            "delayMs": 200,
+            "answers": true
+          },
+          {
+            "origin": "https://100.100.1.10:8790",
+            "delayMs": 10,
+            "answers": true
+          }
+        ],
+        "expected": "https://100.100.1.10:8790"
+      },
+      {
+        "name": "no origins is no winner",
+        "probes": [],
+        "expected": null
+      }
+    ]
+  },
+  "pairing": [
+    {
+      "name": "a link with pin and expiry",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": {
+        "alternateURLs": [],
+        "code": "one-time-code",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "alternates are repeated alt items",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000&alt=https%3A%2F%2F100.100.1.10%3A8790&alt=https%3A%2F%2F10.0.0.5%3A8790",
+      "expected": {
+        "alternateURLs": ["https://100.100.1.10:8790", "https://10.0.0.5:8790"],
+        "code": "one-time-code",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "duplicates of the url and invalid alternates drop out",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000&alt=https%3A%2F%2F192.168.1.20%3A8790&alt=https%3A%2F%2F100.100.1.10%3A8790&alt=https%3A%2F%2F100.100.1.10%3A8790%2F&alt=http%3A%2F%2F100.100.1.11%3A8790&alt=not%20a%20url&alt=https%3A%2F%2F100.100.1.12%3A8790%2Fapi",
+      "expected": {
+        "alternateURLs": ["https://100.100.1.10:8790"],
+        "code": "one-time-code",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "surrounding whitespace is trimmed",
+      "link": "  mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000\n",
+      "expected": {
+        "alternateURLs": [],
+        "code": "one-time-code",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "a cleartext address is refused",
+      "link": "mokun-companion://pair?url=http%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "an uppercase scheme of the url is refused",
+      "link": "mokun-companion://pair?url=HTTPS%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "a short pin is refused",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abcd&exp=1700000300000",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "a pin that is not hex is refused",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz&exp=1700000300000",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "an uppercase pin is lowercased",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB&exp=1700000300000",
+      "expected": {
+        "alternateURLs": [],
+        "code": "one-time-code",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "an empty code is refused",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "a missing code is refused",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&fp=abababababababababababababababababababababababababababababababab&exp=1",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "an old token link is refused",
+      "link": "mokun-companion://pair?url=https://mac.local:8790&token=old-shared-token",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "a non-numeric expiry is refused",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=soon",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "a fractional and an exponent expiry are numbers",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1.7e12",
+      "expected": {
+        "alternateURLs": [],
+        "code": "one-time-code",
+        "expiresAtMs": 1700000000000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "another scheme is refused",
+      "link": "https://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "another host is refused",
+      "link": "mokun-companion://other?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "an uppercase scheme is refused",
+      "link": "Mokun-Companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": null,
+      "facts": null
+    },
+    {
+      "name": "an unencoded query reads the same",
+      "link": "mokun-companion://pair?url=https://192.168.1.20:8790&code=abc&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": {
+        "alternateURLs": [],
+        "code": "abc",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "an address without a port",
+      "link": "mokun-companion://pair?url=https%3A%2F%2Fmac.example&code=one-time-code&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": {
+        "alternateURLs": [],
+        "code": "one-time-code",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://mac.example"
+      },
+      "facts": {
+        "address": "mac.example",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "a code with reserved characters",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=a%20b%2Bc%26d%3De%25&fp=abababababababababababababababababababababababababababababababab&exp=1700000300000",
+      "expected": {
+        "alternateURLs": [],
+        "code": "a b+c&d=e%",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "a plus in the query stays a plus",
+      "link": "mokun-companion://pair?url=https://192.168.1.20:8790&code=a+b&fp=abababababababababababababababababababababababababababababababab&exp=1",
+      "expected": {
+        "alternateURLs": [],
+        "code": "a+b",
+        "expiresAtMs": 1,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "the first of a repeated url wins",
+      "link": "mokun-companion://pair?url=https://one.example:1&url=https://two.example:2&code=c&fp=abababababababababababababababababababababababababababababababab&exp=1",
+      "expected": {
+        "alternateURLs": [],
+        "code": "c",
+        "expiresAtMs": 1,
+        "fingerprint": "abababababababababababababababababababababababababababababababab",
+        "url": "https://one.example:1"
+      },
+      "facts": {
+        "address": "one.example:1",
+        "fingerprint": "ABAB ABAB ABAB ABAB"
+      }
+    },
+    {
+      "name": "a pin of 16 digits groups in fours",
+      "link": "mokun-companion://pair?url=https%3A%2F%2F192.168.1.20%3A8790&code=one-time-code&fp=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&exp=1700000300000",
+      "expected": {
+        "alternateURLs": [],
+        "code": "one-time-code",
+        "expiresAtMs": 1700000300000,
+        "fingerprint": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "url": "https://192.168.1.20:8790"
+      },
+      "facts": {
+        "address": "192.168.1.20:8790",
+        "fingerprint": "0123 4567 89AB CDEF"
+      }
+    }
+  ],
+  "deepLink": [
+    {
+      "name": "a share carries its text",
+      "url": "mokun-companion://share?text=hello%20there",
+      "expected": {
+        "batch": null,
+        "route": "share",
+        "text": "hello there"
+      }
+    },
+    {
+      "name": "an empty share is ignored",
+      "url": "mokun-companion://share?text=",
+      "expected": null
+    },
+    {
+      "name": "a share without a query is ignored",
+      "url": "mokun-companion://share",
+      "expected": null
+    },
+    {
+      "name": "a file batch alone",
+      "url": "mokun-companion://share?batch=3F2504E0-4F89-11D3-9A0C-0305E82C3301",
+      "expected": {
+        "batch": "3F2504E0-4F89-11D3-9A0C-0305E82C3301",
+        "route": "share",
+        "text": ""
+      }
+    },
+    {
+      "name": "a file batch with text, the id uppercased",
+      "url": "mokun-companion://share?text=Look&batch=3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+      "expected": {
+        "batch": "3F2504E0-4F89-11D3-9A0C-0305E82C3301",
+        "route": "share",
+        "text": "Look"
+      }
+    },
+    {
+      "name": "a batch that is no UUID is dropped, and with no text nothing is left",
+      "url": "mokun-companion://share?batch=..%2F..%2FDocuments",
+      "expected": null
+    },
+    {
+      "name": "a bad batch beside a text leaves the text",
+      "url": "mokun-companion://share?text=Hi&batch=..%2Fx",
+      "expected": {
+        "batch": null,
+        "route": "share",
+        "text": "Hi"
+      }
+    },
+    {
+      "name": "a plus in a text stays a plus",
+      "url": "mokun-companion://share?text=a+b",
+      "expected": {
+        "batch": null,
+        "route": "share",
+        "text": "a+b"
+      }
+    },
+    {
+      "name": "the first text wins",
+      "url": "mokun-companion://share?text=one&text=two",
+      "expected": {
+        "batch": null,
+        "route": "share",
+        "text": "one"
+      }
+    },
+    {
+      "name": "a pairing link routes to the Add Mac flow",
+      "url": "mokun-companion://pair?url=https://10.0.0.5:8790&code=abc&fp=cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd&exp=1700000300000",
+      "expected": {
+        "link": "mokun-companion://pair?url=https://10.0.0.5:8790&code=abc&fp=cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd&exp=1700000300000",
+        "route": "pair"
+      }
+    },
+    {
+      "name": "a malformed pairing link is ignored",
+      "url": "mokun-companion://pair?url=http://x&code=a",
+      "expected": null
+    },
+    {
+      "name": "another scheme is ignored",
+      "url": "https://example.com/pair",
+      "expected": null
+    },
+    {
+      "name": "another host is ignored",
+      "url": "mokun-companion://other",
+      "expected": null
+    },
+    {
+      "name": "no host is ignored",
+      "url": "mokun-companion:///share?text=x",
+      "expected": null
+    }
+  ],
+  "refusal": [
+    {
+      "name": "a disabled code chat",
+      "status": 403,
+      "body": "{\"error\":\"code_chats_disabled\"}",
+      "expected": "codeChatsDisabled",
+      "startable": false
+    },
+    {
+      "name": "the runtime is not running",
+      "status": 503,
+      "body": "{\"error\":\"runtime_not_running\",\"projectId\":\"p\"}",
+      "expected": "runtimeNotRunning",
+      "startable": true
+    },
+    {
+      "name": "the runtime is unhealthy",
+      "status": 503,
+      "body": "{\"error\":\"runtime_unhealthy\",\"projectId\":\"p\"}",
+      "expected": "runtimeUnhealthy",
+      "startable": true
+    },
+    {
+      "name": "an unknown 503",
+      "status": 503,
+      "body": "nonsense",
+      "expected": "other:503",
+      "startable": false
+    },
+    {
+      "name": "an unknown 403",
+      "status": 403,
+      "body": "{\"error\":\"other\"}",
+      "expected": "other:403",
+      "startable": false
+    },
+    {
+      "name": "the right code with the wrong status",
+      "status": 503,
+      "body": "{\"error\":\"code_chats_disabled\"}",
+      "expected": "other:503",
+      "startable": false
+    },
+    {
+      "name": "the right code with the wrong status, other way",
+      "status": 403,
+      "body": "{\"error\":\"runtime_not_running\"}",
+      "expected": "other:403",
+      "startable": false
+    },
+    {
+      "name": "a gateway error",
+      "status": 502,
+      "body": "{\"error\":\"runtime_not_running\"}",
+      "expected": "other:502",
+      "startable": false
+    },
+    {
+      "name": "an empty body",
+      "status": 503,
+      "body": "",
+      "expected": "other:503",
+      "startable": false
+    },
+    {
+      "name": "an error that is not a string",
+      "status": 503,
+      "body": "{\"error\":5}",
+      "expected": "other:503",
+      "startable": false
+    }
+  ],
+  "wakeAnswer": [
+    {
+      "name": "waking",
+      "status": 200,
+      "body": "{\"result\":{\"status\":\"waking\"}}",
+      "expected": "waking"
+    },
+    {
+      "name": "live",
+      "status": 200,
+      "body": "{\"result\":{\"status\":\"live\"}}",
+      "expected": "live"
+    },
+    {
+      "name": "disabled",
+      "status": 200,
+      "body": "{\"result\":{\"status\":\"disabled\"}}",
+      "expected": "disabled"
+    },
+    {
+      "name": "unknown",
+      "status": 200,
+      "body": "{\"result\":{\"status\":\"unknown\"}}",
+      "expected": "unknown"
+    },
+    {
+      "name": "an older Mac refuses the method",
+      "status": 403,
+      "body": "{\"error\":{\"message\":\"Method not allowed\"}}",
+      "expected": "unsupported"
+    },
+    {
+      "name": "no answer at all",
+      "status": null,
+      "body": null,
+      "expected": "unsupported"
+    },
+    {
+      "name": "a status the phone does not know",
+      "status": 200,
+      "body": "{\"result\":{\"status\":\"hibernating\"}}",
+      "expected": "unsupported"
+    },
+    {
+      "name": "no result",
+      "status": 200,
+      "body": "{}",
+      "expected": "unsupported"
+    },
+    {
+      "name": "a 200 with an error",
+      "status": 200,
+      "body": "{\"error\":{\"message\":\"x\"}}",
+      "expected": "unsupported"
+    },
+    {
+      "name": "a non-200 with a good body",
+      "status": 500,
+      "body": "{\"result\":{\"status\":\"live\"}}",
+      "expected": "unsupported"
+    }
+  ],
+  "wake": {
+    "maxAttempts": 15,
+    "rewakeEvery": 5,
+    "machine": [
+      {
+        "name": "asks once, retries with growing pauses, asks again every fifth try and gives up after fifteen",
+        "steps": [
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "wake",
+              "retryAfter": 1
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 2
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeUnhealthy",
+            "expect": {
+              "step": "retry",
+              "after": 3
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 4
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "wake",
+              "retryAfter": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeUnhealthy",
+            "expect": {
+              "step": "wake",
+              "retryAfter": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 5
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "finish",
+              "phase": "couldNotStart"
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "finish",
+              "phase": "couldNotStart"
+            }
+          }
+        ]
+      },
+      {
+        "name": "a disabled setting and any other refusal end at once and use no attempt",
+        "steps": [
+          {
+            "op": "refusal",
+            "kind": "codeChatsDisabled",
+            "expect": {
+              "step": "finish",
+              "phase": "disabled"
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "other",
+            "expect": {
+              "step": "finish",
+              "phase": "unreachable"
+            }
+          },
+          {
+            "op": "attempts",
+            "expect": 0
+          }
+        ]
+      },
+      {
+        "name": "what the wake request answered",
+        "steps": [
+          {
+            "op": "afterWake",
+            "answer": "disabled",
+            "expect": "disabled"
+          },
+          {
+            "op": "afterWake",
+            "answer": "unknown",
+            "expect": "couldNotStart"
+          },
+          {
+            "op": "afterWake",
+            "answer": "unsupported",
+            "expect": "couldNotStart"
+          },
+          {
+            "op": "afterWake",
+            "answer": "waking",
+            "expect": null
+          },
+          {
+            "op": "afterWake",
+            "answer": "live",
+            "expect": null
+          },
+          {
+            "op": "attempts",
+            "expect": 0
+          }
+        ]
+      },
+      {
+        "name": "a reset starts the count over",
+        "steps": [
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "wake",
+              "retryAfter": 1
+            }
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "retry",
+              "after": 2
+            }
+          },
+          {
+            "op": "attempts",
+            "expect": 2
+          },
+          {
+            "op": "reset"
+          },
+          {
+            "op": "attempts",
+            "expect": 0
+          },
+          {
+            "op": "refusal",
+            "kind": "runtimeNotRunning",
+            "expect": {
+              "step": "wake",
+              "retryAfter": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "localHosts": [
+    {
+      "host": "localhost",
+      "local": true
+    },
+    {
+      "host": "LOCALHOST",
+      "local": true
+    },
+    {
+      "host": "localhost.",
+      "local": true
+    },
+    {
+      "host": "app.localhost",
+      "local": true
+    },
+    {
+      "host": "printer.local",
+      "local": true
+    },
+    {
+      "host": "router",
+      "local": true
+    },
+    {
+      "host": "nas",
+      "local": true
+    },
+    {
+      "host": "nas.lan",
+      "local": true
+    },
+    {
+      "host": "printer.home.arpa",
+      "local": true
+    },
+    {
+      "host": "wiki.internal",
+      "local": true
+    },
+    {
+      "host": "x.intranet",
+      "local": true
+    },
+    {
+      "host": "x.corp",
+      "local": true
+    },
+    {
+      "host": "x.private",
+      "local": true
+    },
+    {
+      "host": "",
+      "local": true
+    },
+    {
+      "host": "example.com",
+      "local": false
+    },
+    {
+      "host": "8.8.8.8",
+      "local": false
+    },
+    {
+      "host": "100.63.0.1",
+      "local": false
+    },
+    {
+      "host": "100.64.0.1",
+      "local": true
+    },
+    {
+      "host": "100.127.255.255",
+      "local": true
+    },
+    {
+      "host": "100.128.0.1",
+      "local": false
+    },
+    {
+      "host": "172.15.255.255",
+      "local": false
+    },
+    {
+      "host": "172.16.0.1",
+      "local": true
+    },
+    {
+      "host": "172.31.255.255",
+      "local": true
+    },
+    {
+      "host": "172.32.0.1",
+      "local": false
+    },
+    {
+      "host": "192.168.0.1",
+      "local": true
+    },
+    {
+      "host": "192.167.255.255",
+      "local": false
+    },
+    {
+      "host": "169.254.1.1",
+      "local": true
+    },
+    {
+      "host": "169.255.0.1",
+      "local": false
+    },
+    {
+      "host": "10.0.0.1",
+      "local": true
+    },
+    {
+      "host": "127.0.0.1",
+      "local": true
+    },
+    {
+      "host": "127.1",
+      "local": true
+    },
+    {
+      "host": "2130706433",
+      "local": true
+    },
+    {
+      "host": "0x7f.0.0.1",
+      "local": true
+    },
+    {
+      "host": "0177.0.0.1",
+      "local": true
+    },
+    {
+      "host": "0.0.0.0",
+      "local": true
+    },
+    {
+      "host": "1.2.3.4.5",
+      "local": false
+    },
+    {
+      "host": "999.1.1.1",
+      "local": false
+    },
+    {
+      "host": "[::1]",
+      "local": true
+    },
+    {
+      "host": "::1",
+      "local": true
+    },
+    {
+      "host": "::",
+      "local": true
+    },
+    {
+      "host": "fe80::1",
+      "local": true
+    },
+    {
+      "host": "febf::1",
+      "local": true
+    },
+    {
+      "host": "fec0::1",
+      "local": false
+    },
+    {
+      "host": "fc00::1",
+      "local": true
+    },
+    {
+      "host": "fdff::1",
+      "local": true
+    },
+    {
+      "host": "fe00::1",
+      "local": false
+    },
+    {
+      "host": "2606:4700::1111",
+      "local": false
+    },
+    {
+      "host": "::ffff:127.0.0.1",
+      "local": true
+    },
+    {
+      "host": "::ffff:8.8.8.8",
+      "local": false
+    },
+    {
+      "host": "64:ff9b::7f00:1",
+      "local": true
+    },
+    {
+      "host": "64:ff9b::808:808",
+      "local": false
+    },
+    {
+      "host": "::2",
+      "local": false
+    },
+    {
+      "host": "1:2:3:4:5:6:7:8:9",
+      "local": true
+    },
+    {
+      "host": "zz::1",
+      "local": true
+    },
+    {
+      "host": "a.b",
+      "local": false
+    },
+    {
+      "host": "sub.example.co.uk.",
+      "local": false
+    }
+  ]
+}

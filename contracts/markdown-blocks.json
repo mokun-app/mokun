@@ -1,0 +1,2309 @@
+{
+  "description": "The block grammar of a chat answer and the rules around it, shared by the iPhone Companion (`MarkdownParser`, `MarkdownProseMedia`, `CitationMarkers`, `MarkdownTableLayout`) and the Android client. `parse`: the text is split into lines after CRLF becomes LF (a lone CR is no line break); every line is trimmed of spaces and tabs for recognition; the first rule that matches decides. In order: a line starting with three backticks opens a fence (language = the rest, trimmed, lowercased) that runs to the next line starting with three backticks (that line may carry more text), and a fence that never closes is code to the end of the text; a closed fence is a `mermaid` block for the language `mermaid`, a `math` block for `math`, `latex` or `tex`, else `code` (lines kept as written, joined by LF). A line starting with `$$` is display math: `$$ x $$` on one line (trimmed), or lines up to the first line ending in `$$` (text before the closing `$$` on that line counts, text after the opening `$$` counts); unclosed it is a `code` block with an empty language holding the opener and its lines. A line of exactly `---`, `***` or `___` is a rule. `#` to `######` followed by a space and more text is a heading (more than six, no space or no text is prose). A line holding a pipe whose next line is a table separator (only dashes, pipes, colons and spaces, with a dash, and a pipe or a leading dash) starts a table: the header cells, then every following line that holds a pipe as a row; cells split on the pipe after one leading and one trailing pipe are dropped, trimmed, ragged rows kept as written. A bullet (`- `, `* `, `+ `) or an ordered marker (digits, then `. ` or `) `) starts a list that takes every following marker line and every following non-empty line indented by at least two columns (a tab is four) that does not start a fence or display math, as a continuation of the last item (joined by LF); depth is the number of open indentation levels, a shallower line pops levels deeper than its own; an ordered item keeps its source number (null for a bullet). A line starting with `>` starts a blockquote of every following `>` line, the marker and one run of spaces removed, joined by LF. A blank line ends prose. Any other line is prose, consecutive ones joined by LF and trimmed at both ends; images are then split out of the prose (see `media`) and each text or image segment is its own block (an empty text segment is dropped). `startLines`: for each block the index of the line it starts at in the normalized text (the images of one paragraph share the paragraph's first line). Blocks are `heading` (level, text), `prose` (text), `list` (items of depth, number, text), `code` (lang, code), `mermaid` (code), `math` (code), `blockquote` (text), `rule`, `table` (headers, rows), `image` (alt, url). `stream`: a view keeps the last parse and, when the text only grew, re-parses from the start line of the block before its last one; for every prefix of a `stream` text (by Unicode code point) the result equals a full parse of that prefix. Streaming all prefixes costs one full parse; the same text again costs none; a text that is not an extension costs one more. `media`: `![alt](src \"title\")` with a source free of whitespace and parentheses (the title in double quotes, optional), also wrapped in a link `[![alt](src)](href)`, is an image segment; the text around stays text, in source order; a text without an image is one text segment. `citations`: a marker `[n]` or `[Sn]` (n from 1 to 99) that is not directly after a word character (Unicode) or an opening bracket and not directly before a `(`, whose source `n` has an address (`urls[n-1]`, null = none), becomes `[n](<url>)`; lines inside a fence that starts with three backticks or three tildes after leading spaces, and the parts of a line between backticks, are left as written. `table`: column widths from the cell text alone. A cell's text is stripped of inline markers (a link keeps its label; the characters `* _ ` [ ] ( )` go; then trimmed) before it is measured or classified; a column is a path column when at least half of its non-empty cells are path-like; a path-like text with a slash needs a letter, no ` / `, and either a root marker (`/`, `~`, `./`, `../`), three segments or two segments ending in a file extension of one to eight ASCII letters or digits; one without a slash has no space, three to 96 characters, a name of ASCII letters, digits, `_` and `-`, then one dot and such an extension. Per column: `perChar` = max(7.2, fontSize*0.54) for a path column, else max(6.8, fontSize*0.48); the width of a text is `measure` (a drawn width, here characters times `measurePerChar`) or characters times `perChar`; headroom is 0 for a path column, else 6 when estimated and 2 when measured; `natural` = the widest cell + cellPadding + headroom clamped to the column kind's range; `minimum` of a path column is its natural width, else min(natural, max(range.lower, min(widest word + cellPadding + headroom, range.upper / 2))). `fitted(container)`: none for a non-positive container or no columns; with usable = container - 2: when the natural total fits, the spare width goes to the prose columns in proportion to their natural width (`resolved`); else when even the minimums do not fit none (the table scrolls sideways), else every column shrinks from natural toward its minimum by the same share of its slack. `needsScroll` = container > 0 and natural total > usable. Widths are compared to 0.001.",
+  "parse": [
+    {
+      "name": "an empty text has no blocks",
+      "input": "",
+      "blocks": [],
+      "startLines": []
+    },
+    {
+      "name": "only blank lines have no blocks",
+      "input": " \n\n  \n",
+      "blocks": [],
+      "startLines": []
+    },
+    {
+      "name": "a paragraph keeps its inner line breaks",
+      "input": "Intro line one\nintro line two",
+      "blocks": [
+        {
+          "text": "Intro line one\nintro line two",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a blank line splits paragraphs",
+      "input": "first\n\nsecond",
+      "blocks": [
+        {
+          "text": "first",
+          "type": "prose"
+        },
+        {
+          "text": "second",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 2]
+    },
+    {
+      "name": "trailing spaces inside a paragraph stay, the paragraph's ends are trimmed",
+      "input": "  hello  \nworld  ",
+      "blocks": [
+        {
+          "text": "hello  \nworld",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "CRLF line breaks are line breaks",
+      "input": "a\r\nb\r\n\r\nc",
+      "blocks": [
+        {
+          "text": "a\nb",
+          "type": "prose"
+        },
+        {
+          "text": "c",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 3]
+    },
+    {
+      "name": "a lone CR is no line break",
+      "input": "a\rb",
+      "blocks": [
+        {
+          "text": "a\rb",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "headings of six levels",
+      "input": "# One\n## Two\n### Three\n#### Four\n##### Five\n###### Six",
+      "blocks": [
+        {
+          "level": 1,
+          "text": "One",
+          "type": "heading"
+        },
+        {
+          "level": 2,
+          "text": "Two",
+          "type": "heading"
+        },
+        {
+          "level": 3,
+          "text": "Three",
+          "type": "heading"
+        },
+        {
+          "level": 4,
+          "text": "Four",
+          "type": "heading"
+        },
+        {
+          "level": 5,
+          "text": "Five",
+          "type": "heading"
+        },
+        {
+          "level": 6,
+          "text": "Six",
+          "type": "heading"
+        }
+      ],
+      "startLines": [0, 1, 2, 3, 4, 5]
+    },
+    {
+      "name": "seven hashes, a missing space and a lone hash are no heading",
+      "input": "####### Seven\n\n#nospace\n\n#",
+      "blocks": [
+        {
+          "text": "####### Seven",
+          "type": "prose"
+        },
+        {
+          "text": "#nospace",
+          "type": "prose"
+        },
+        {
+          "text": "#",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 2, 4]
+    },
+    {
+      "name": "a heading may be indented and a heading with only spaces after the marker is empty text",
+      "input": "   ## Indented\n#  ",
+      "blocks": [
+        {
+          "level": 2,
+          "text": "Indented",
+          "type": "heading"
+        },
+        {
+          "text": "#",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 1]
+    },
+    {
+      "name": "rules of three kinds",
+      "input": "---\n***\n___",
+      "blocks": [
+        {
+          "type": "rule"
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "rule"
+        }
+      ],
+      "startLines": [0, 1, 2]
+    },
+    {
+      "name": "a rule needs the whole line and breaks a paragraph",
+      "input": "text\n---\nmore\n-- -\n----",
+      "blocks": [
+        {
+          "text": "text",
+          "type": "prose"
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "text": "more\n-- -\n----",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 1, 2]
+    },
+    {
+      "name": "a spaced dash rule is a list item",
+      "input": "- - -",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "- -"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "bullets with the three markers",
+      "input": "- a\n* b\n+ c",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            },
+            {
+              "depth": 0,
+              "number": null,
+              "text": "b"
+            },
+            {
+              "depth": 0,
+              "number": null,
+              "text": "c"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a bullet needs a space after its marker",
+      "input": "-a\n\n*b",
+      "blocks": [
+        {
+          "text": "-a",
+          "type": "prose"
+        },
+        {
+          "text": "*b",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 2]
+    },
+    {
+      "name": "nested bullets keep their depth",
+      "input": "- a\n  - b\n    - c\n- d",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            },
+            {
+              "depth": 1,
+              "number": null,
+              "text": "b"
+            },
+            {
+              "depth": 2,
+              "number": null,
+              "text": "c"
+            },
+            {
+              "depth": 0,
+              "number": null,
+              "text": "d"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "tab indent nests",
+      "input": "- a\n\t- b\n\t\t- c",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            },
+            {
+              "depth": 1,
+              "number": null,
+              "text": "b"
+            },
+            {
+              "depth": 2,
+              "number": null,
+              "text": "c"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "an indent between two levels joins the nearest shallower one",
+      "input": "- a\n    - b\n  - c",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            },
+            {
+              "depth": 1,
+              "number": null,
+              "text": "b"
+            },
+            {
+              "depth": 1,
+              "number": null,
+              "text": "c"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a list may start indented and later items go shallower than the first",
+      "input": "    - deep\n  - mid\n- top",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "deep"
+            },
+            {
+              "depth": 0,
+              "number": null,
+              "text": "mid"
+            },
+            {
+              "depth": 0,
+              "number": null,
+              "text": "top"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "ordered items keep their numbers and nested bullets",
+      "input": "1. one\n   - inner\n2. two",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": 1,
+              "text": "one"
+            },
+            {
+              "depth": 1,
+              "number": null,
+              "text": "inner"
+            },
+            {
+              "depth": 0,
+              "number": 2,
+              "text": "two"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "ordered markers with a parenthesis and large or odd numbers",
+      "input": "3) three\n10. ten\n007. bond",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": 3,
+              "text": "three"
+            },
+            {
+              "depth": 0,
+              "number": 10,
+              "text": "ten"
+            },
+            {
+              "depth": 0,
+              "number": 7,
+              "text": "bond"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a number without its dot and a decimal are prose",
+      "input": "1 apple\n\n1.5 apples\n\n2.x",
+      "blocks": [
+        {
+          "text": "1 apple",
+          "type": "prose"
+        },
+        {
+          "text": "1.5 apples",
+          "type": "prose"
+        },
+        {
+          "text": "2.x",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 2, 4]
+    },
+    {
+      "name": "an indented line continues its item",
+      "input": "1. first\n   more of first\n2. second",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": 1,
+              "text": "first\nmore of first"
+            },
+            {
+              "depth": 0,
+              "number": 2,
+              "text": "second"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a one-space line does not continue and ends the list",
+      "input": "- a\n b",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            }
+          ],
+          "type": "list"
+        },
+        {
+          "text": "b",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 1]
+    },
+    {
+      "name": "an unindented line ends the list",
+      "input": "- a\n- b\nplain text",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            },
+            {
+              "depth": 0,
+              "number": null,
+              "text": "b"
+            }
+          ],
+          "type": "list"
+        },
+        {
+          "text": "plain text",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 2]
+    },
+    {
+      "name": "a blank line ends a list and the next item starts another",
+      "input": "- a\n- b\n\n- c",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            },
+            {
+              "depth": 0,
+              "number": null,
+              "text": "b"
+            }
+          ],
+          "type": "list"
+        },
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "c"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0, 3]
+    },
+    {
+      "name": "a fence or display math under an item is not a continuation",
+      "input": "- a\n  ```\n  code\n  ```\n  $$x$$",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            }
+          ],
+          "type": "list"
+        },
+        {
+          "code": "  code",
+          "lang": "",
+          "type": "code"
+        },
+        {
+          "code": "x",
+          "type": "math"
+        }
+      ],
+      "startLines": [0, 1, 4]
+    },
+    {
+      "name": "a code fence with a language and a body",
+      "input": "```swift\nlet x = 1\n```",
+      "blocks": [
+        {
+          "code": "let x = 1",
+          "lang": "swift",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "the language is lowercased and trimmed",
+      "input": "```  SwiFt \nx\n```",
+      "blocks": [
+        {
+          "code": "x",
+          "lang": "swift",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a fence without a language",
+      "input": "```\nplain\n```",
+      "blocks": [
+        {
+          "code": "plain",
+          "lang": "",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "an unfinished fence is code to the end",
+      "input": "```python\nprint(1)\n\nprint(2)",
+      "blocks": [
+        {
+          "code": "print(1)\n\nprint(2)",
+          "lang": "python",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "an unfinished diagram fence shows as code",
+      "input": "```mermaid\nflowchart TD\nA-->B",
+      "blocks": [
+        {
+          "code": "flowchart TD\nA-->B",
+          "lang": "mermaid",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a finished diagram fence is a diagram",
+      "input": "```mermaid\nflowchart TD\nA-->B\n```",
+      "blocks": [
+        {
+          "code": "flowchart TD\nA-->B",
+          "type": "mermaid"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a finished math fence in three spellings",
+      "input": "```math\na\n```\n\n```latex\nb\n```\n\n```tex\nc\n```",
+      "blocks": [
+        {
+          "code": "a",
+          "type": "math"
+        },
+        {
+          "code": "b",
+          "type": "math"
+        },
+        {
+          "code": "c",
+          "type": "math"
+        }
+      ],
+      "startLines": [0, 4, 8]
+    },
+    {
+      "name": "an unfinished math fence stays code",
+      "input": "```latex\nx^2",
+      "blocks": [
+        {
+          "code": "x^2",
+          "lang": "latex",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a closing fence may carry text and an inner line starting with backticks closes it",
+      "input": "```js\none\n```two\nthree",
+      "blocks": [
+        {
+          "code": "one",
+          "lang": "js",
+          "type": "code"
+        },
+        {
+          "text": "three",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 3]
+    },
+    {
+      "name": "a fence line keeps its inner indentation and blank lines",
+      "input": "```\n  a\n\n    b\n```",
+      "blocks": [
+        {
+          "code": "  a\n\n    b",
+          "lang": "",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "the fence closes at the first line starting with three backticks, also an opening-looking one",
+      "input": "```a\nx\n```b\ny\n```",
+      "blocks": [
+        {
+          "code": "x",
+          "lang": "a",
+          "type": "code"
+        },
+        {
+          "text": "y",
+          "type": "prose"
+        },
+        {
+          "code": "",
+          "lang": "",
+          "type": "code"
+        }
+      ],
+      "startLines": [0, 3, 4]
+    },
+    {
+      "name": "a tilde fence is not a fence",
+      "input": "~~~\ncode\n~~~",
+      "blocks": [
+        {
+          "text": "~~~\ncode\n~~~",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "an indented fence still opens",
+      "input": "   ```js\nx\n   ```",
+      "blocks": [
+        {
+          "code": "x",
+          "lang": "js",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a fence breaks a paragraph",
+      "input": "text\n```\ncode\n```\nafter",
+      "blocks": [
+        {
+          "text": "text",
+          "type": "prose"
+        },
+        {
+          "code": "code",
+          "lang": "",
+          "type": "code"
+        },
+        {
+          "text": "after",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 1, 4]
+    },
+    {
+      "name": "display math on one line",
+      "input": "$$x^2 + y^2$$",
+      "blocks": [
+        {
+          "code": "x^2 + y^2",
+          "type": "math"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "display math on one line, trimmed",
+      "input": "$$  a  $$",
+      "blocks": [
+        {
+          "code": "a",
+          "type": "math"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "display math over several lines",
+      "input": "$$\nx^2\n$$",
+      "blocks": [
+        {
+          "code": "x^2",
+          "type": "math"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "display math with text on the opening and closing lines",
+      "input": "$$ a\nb\nc $$",
+      "blocks": [
+        {
+          "code": "a\nb\nc",
+          "type": "math"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "empty display math on one line",
+      "input": "$$$$",
+      "blocks": [
+        {
+          "code": "",
+          "type": "math"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "an unfinished display math is code with its opener",
+      "input": "$$\nx^2",
+      "blocks": [
+        {
+          "code": "$$\nx^2",
+          "lang": "",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "display math inside a paragraph run breaks it",
+      "input": "before\n$$a$$\nafter",
+      "blocks": [
+        {
+          "text": "before",
+          "type": "prose"
+        },
+        {
+          "code": "a",
+          "type": "math"
+        },
+        {
+          "text": "after",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 1, 2]
+    },
+    {
+      "name": "a table with edges",
+      "input": "| h1 | h2 |\n|----|----|\n| 1  | 2  |\n| 3  | 4  |",
+      "blocks": [
+        {
+          "headers": ["h1", "h2"],
+          "rows": [
+            ["1", "2"],
+            ["3", "4"]
+          ],
+          "type": "table"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a table without edge pipes and with alignment colons",
+      "input": "h1 | h2\n:--|--:\na | b",
+      "blocks": [
+        {
+          "headers": ["h1", "h2"],
+          "rows": [["a", "b"]],
+          "type": "table"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "ragged rows are kept as written",
+      "input": "| a | b | c |\n|---|---|---|\n| 1 |\n| 1 | 2 | 3 | 4 |",
+      "blocks": [
+        {
+          "headers": ["a", "b", "c"],
+          "rows": [["1"], ["1", "2", "3", "4"]],
+          "type": "table"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a row without a pipe ends the table",
+      "input": "| a | b |\n|---|---|\n| 1 | 2 |\nplain line\n| 3 | 4 |",
+      "blocks": [
+        {
+          "headers": ["a", "b"],
+          "rows": [["1", "2"]],
+          "type": "table"
+        },
+        {
+          "text": "plain line\n| 3 | 4 |",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 3]
+    },
+    {
+      "name": "a table row may be indented and blank cells stay blank",
+      "input": "| a | b |\n|---|---|\n  |  | x |",
+      "blocks": [
+        {
+          "headers": ["a", "b"],
+          "rows": [["", "x"]],
+          "type": "table"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a bare dash line under a piped line is a table",
+      "input": "x | y\n---\n1 | 2",
+      "blocks": [
+        {
+          "headers": ["x", "y"],
+          "rows": [["1", "2"]],
+          "type": "table"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a piped line without a separator is prose",
+      "input": "a | b\nc | d",
+      "blocks": [
+        {
+          "text": "a | b\nc | d",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a separator needs a dash",
+      "input": "| a | b |\n|:|:|\n| 1 | 2 |",
+      "blocks": [
+        {
+          "text": "| a | b |\n|:|:|\n| 1 | 2 |",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a table directly after a paragraph line stays part of the paragraph's line",
+      "input": "intro\n| a | b |\n|---|---|\n| 1 | 2 |",
+      "blocks": [
+        {
+          "text": "intro",
+          "type": "prose"
+        },
+        {
+          "headers": ["a", "b"],
+          "rows": [["1", "2"]],
+          "type": "table"
+        }
+      ],
+      "startLines": [0, 1]
+    },
+    {
+      "name": "a table at the end of the text",
+      "input": "| a |\n|---|",
+      "blocks": [
+        {
+          "headers": ["a"],
+          "rows": [],
+          "type": "table"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a blockquote of several lines",
+      "input": "> one\n> two",
+      "blocks": [
+        {
+          "text": "one\ntwo",
+          "type": "blockquote"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a blockquote without the space after the marker and with an empty line",
+      "input": "> one\n>\n>two",
+      "blocks": [
+        {
+          "text": "one\n\ntwo",
+          "type": "blockquote"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a blockquote stops at the next line",
+      "input": "> quoted\nplain",
+      "blocks": [
+        {
+          "text": "quoted",
+          "type": "blockquote"
+        },
+        {
+          "text": "plain",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 1]
+    },
+    {
+      "name": "an image is its own block between prose",
+      "input": "Results:\n![Revenue](charts/rev.png)\nas shown.",
+      "blocks": [
+        {
+          "text": "Results:",
+          "type": "prose"
+        },
+        {
+          "alt": "Revenue",
+          "type": "image",
+          "url": "charts/rev.png"
+        },
+        {
+          "text": "as shown.",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 0, 0]
+    },
+    {
+      "name": "an image alone",
+      "input": "![Chart](a.png)",
+      "blocks": [
+        {
+          "alt": "Chart",
+          "type": "image",
+          "url": "a.png"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a linked image keeps only the image",
+      "input": "[![Badge](badge.svg)](https://example.com)",
+      "blocks": [
+        {
+          "alt": "Badge",
+          "type": "image",
+          "url": "badge.svg"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "an image with a title and an empty alt",
+      "input": "![](/tmp/b.jpg \"Title here\")",
+      "blocks": [
+        {
+          "alt": "",
+          "type": "image",
+          "url": "/tmp/b.jpg"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "two images in one paragraph",
+      "input": "![a](1.png) ![b](2.png)",
+      "blocks": [
+        {
+          "alt": "a",
+          "type": "image",
+          "url": "1.png"
+        },
+        {
+          "alt": "b",
+          "type": "image",
+          "url": "2.png"
+        }
+      ],
+      "startLines": [0, 0]
+    },
+    {
+      "name": "a link is no image",
+      "input": "[text](a.md) and ![not closed](x.png",
+      "blocks": [
+        {
+          "text": "[text](a.md) and ![not closed](x.png",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "an image inside a list item stays in the item",
+      "input": "- ![a](x.png)",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "![a](x.png)"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "heading, paragraph, list, table, code, math and list again",
+      "input": "# Title\n\nIntro line one\nintro line two\n\n- a\n  - b\n    continued\n\n| h1 | h2 |\n|----|----|\n| 1  | 2  |\n\n```swift\nlet x = 1\n```\n\n$$\nx^2\n$$\n\n1. one\n2. two",
+      "blocks": [
+        {
+          "level": 1,
+          "text": "Title",
+          "type": "heading"
+        },
+        {
+          "text": "Intro line one\nintro line two",
+          "type": "prose"
+        },
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            },
+            {
+              "depth": 1,
+              "number": null,
+              "text": "b\ncontinued"
+            }
+          ],
+          "type": "list"
+        },
+        {
+          "headers": ["h1", "h2"],
+          "rows": [["1", "2"]],
+          "type": "table"
+        },
+        {
+          "code": "let x = 1",
+          "lang": "swift",
+          "type": "code"
+        },
+        {
+          "code": "x^2",
+          "type": "math"
+        },
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": 1,
+              "text": "one"
+            },
+            {
+              "depth": 0,
+              "number": 2,
+              "text": "two"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0, 2, 5, 9, 13, 17, 21]
+    },
+    {
+      "name": "a heading directly after a paragraph line",
+      "input": "text\n# Head\nmore",
+      "blocks": [
+        {
+          "text": "text",
+          "type": "prose"
+        },
+        {
+          "level": 1,
+          "text": "Head",
+          "type": "heading"
+        },
+        {
+          "text": "more",
+          "type": "prose"
+        }
+      ],
+      "startLines": [0, 1, 2]
+    },
+    {
+      "name": "a list directly after a paragraph line",
+      "input": "text\n- a\n- b",
+      "blocks": [
+        {
+          "text": "text",
+          "type": "prose"
+        },
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            },
+            {
+              "depth": 0,
+              "number": null,
+              "text": "b"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0, 1]
+    },
+    {
+      "name": "unicode text keeps its characters",
+      "input": "Größe 🌍 日本語\n\n- Ünï\n  - ✓ done",
+      "blocks": [
+        {
+          "text": "Größe 🌍 日本語",
+          "type": "prose"
+        },
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "Ünï"
+            },
+            {
+              "depth": 1,
+              "number": null,
+              "text": "✓ done"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0, 2]
+    },
+    {
+      "name": "a code block with a line starting with the opener of math",
+      "input": "```\n$$\nnot math\n```",
+      "blocks": [
+        {
+          "code": "$$\nnot math",
+          "lang": "",
+          "type": "code"
+        }
+      ],
+      "startLines": [0]
+    },
+    {
+      "name": "a quote line inside a list is not a continuation",
+      "input": "- a\n> q",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "a"
+            }
+          ],
+          "type": "list"
+        },
+        {
+          "text": "q",
+          "type": "blockquote"
+        }
+      ],
+      "startLines": [0, 1]
+    },
+    {
+      "name": "an item without text",
+      "input": "- \n- b",
+      "blocks": [
+        {
+          "text": "-",
+          "type": "prose"
+        },
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "b"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0, 1]
+    },
+    {
+      "name": "only a marker with spaces",
+      "input": "-   spaced text  ",
+      "blocks": [
+        {
+          "items": [
+            {
+              "depth": 0,
+              "number": null,
+              "text": "spaced text"
+            }
+          ],
+          "type": "list"
+        }
+      ],
+      "startLines": [0]
+    }
+  ],
+  "stream": {
+    "fullParsesAfterAllPrefixes": 1,
+    "fullParsesAfterSameText": 1,
+    "fullParsesAfterOtherText": 2,
+    "otherText": "different",
+    "texts": [
+      {
+        "name": "every kind of block",
+        "text": "# Title\n\nIntro line one\nintro line two\n\n- a\n  - b\n    continued\n\n| h1 | h2 |\n|----|----|\n| 1  | 2  |\n\n```swift\nlet x = 1\n```\n\n$$\nx^2\n$$\n\n1. one\n2. two"
+      },
+      {
+        "name": "a list that grows an item and a quote",
+        "text": "Steps:\n1. one\n2\n3. three\n\n> quoted\n> more\n\n![chart](c.png)\n\nend"
+      }
+    ]
+  },
+  "media": [
+    {
+      "name": "a paragraph without an image stays one text segment",
+      "text": "Plain [link](a.md) text",
+      "segments": [
+        {
+          "text": "Plain [link](a.md) text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "images split out in source order",
+      "text": "Before ![Chart](charts/q3.png \"Q3\") between ![](/tmp/b.jpg) after",
+      "segments": [
+        {
+          "text": "Before ",
+          "type": "text"
+        },
+        {
+          "alt": "Chart",
+          "type": "image",
+          "url": "charts/q3.png"
+        },
+        {
+          "text": " between ",
+          "type": "text"
+        },
+        {
+          "alt": "",
+          "type": "image",
+          "url": "/tmp/b.jpg"
+        },
+        {
+          "text": " after",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "a linked image keeps only the image",
+      "text": "[![Badge](badge.svg)](https://example.com)",
+      "segments": [
+        {
+          "alt": "Badge",
+          "type": "image",
+          "url": "badge.svg"
+        }
+      ]
+    },
+    {
+      "name": "an image at the very start and end",
+      "text": "![a](1.png)middle![b](2.png)",
+      "segments": [
+        {
+          "alt": "a",
+          "type": "image",
+          "url": "1.png"
+        },
+        {
+          "text": "middle",
+          "type": "text"
+        },
+        {
+          "alt": "b",
+          "type": "image",
+          "url": "2.png"
+        }
+      ]
+    },
+    {
+      "name": "a url with whitespace is no image",
+      "text": "![a](my file.png)",
+      "segments": [
+        {
+          "text": "![a](my file.png)",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "an alt may hold spaces and an empty url is no image",
+      "text": "![a long alt text](x.png) and ![x]()",
+      "segments": [
+        {
+          "alt": "a long alt text",
+          "type": "image",
+          "url": "x.png"
+        },
+        {
+          "text": " and ![x]()",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "a title with single quotes is not consumed",
+      "text": "![a](x.png 'title')",
+      "segments": [
+        {
+          "text": "![a](x.png 'title')",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "a bracket alt is not matched across a closing bracket",
+      "text": "![a]b](x.png)",
+      "segments": [
+        {
+          "text": "![a]b](x.png)",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "an exclamation without an image",
+      "text": "Wow! [x](y)",
+      "segments": [
+        {
+          "text": "Wow! [x](y)",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "citations": {
+    "pattern": "(?<![\\w\\[])\\[(?:S)?([1-9][0-9]?)\\](?!\\()",
+    "cases": [
+      {
+        "name": "markers become links to their source",
+        "text": "Costs fell [1], demand rose [S3].",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "Costs fell [1](<https://one.example/a>), demand rose [3](<https://three.example/c>)."
+      },
+      {
+        "name": "markers without an openable source stay as written",
+        "text": "Local file [2], unknown [9], index x[1], nested [[1]], link [1](https://x.example).",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "Local file [2], unknown [9], index x[1], nested [[1]], link [1](https://x.example)."
+      },
+      {
+        "name": "no urls leave the text",
+        "text": "Fact [1].",
+        "urls": [],
+        "expected": "Fact [1]."
+      },
+      {
+        "name": "markers past eight resolve",
+        "text": "Late [12]",
+        "urls": [
+          "https://s1.example",
+          "https://s2.example",
+          "https://s3.example",
+          "https://s4.example",
+          "https://s5.example",
+          "https://s6.example",
+          "https://s7.example",
+          "https://s8.example",
+          "https://s9.example",
+          "https://s10.example",
+          "https://s11.example",
+          "https://s12.example"
+        ],
+        "expected": "Late [12](<https://s12.example>)"
+      },
+      {
+        "name": "code keeps its markers",
+        "text": "See `a[1]` and [1].\n```\nlet x = [1]\n```",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "See `a[1]` and [1](<https://one.example/a>).\n```\nlet x = [1]\n```"
+      },
+      {
+        "name": "a tilde fence keeps its markers",
+        "text": "~~~\n[1]\n~~~\n[3]",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "~~~\n[1]\n~~~\n[3](<https://three.example/c>)"
+      },
+      {
+        "name": "an indented fence keeps its markers and a fence text closes it",
+        "text": "  ```\n[1]\n```\n[1]",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "  ```\n[1]\n```\n[1](<https://one.example/a>)"
+      },
+      {
+        "name": "an unclosed fence keeps the rest",
+        "text": "[1]\n```\n[1]\n[3]",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "[1](<https://one.example/a>)\n```\n[1]\n[3]"
+      },
+      {
+        "name": "zero and three-digit numbers are no markers",
+        "text": "[0] [100] [10]",
+        "urls": [
+          "https://s1.example",
+          "https://s2.example",
+          "https://s3.example",
+          "https://s4.example",
+          "https://s5.example",
+          "https://s6.example",
+          "https://s7.example",
+          "https://s8.example",
+          "https://s9.example",
+          "https://s10.example",
+          "https://s11.example"
+        ],
+        "expected": "[0] [100] [10](<https://s10.example>)"
+      },
+      {
+        "name": "a marker after a word character or a bracket is not one",
+        "text": "a[1] [[1]] ([1]) _[1]",
+        "urls": ["https://one.example/a"],
+        "expected": "a[1] [[1]] ([1](<https://one.example/a>)) _[1]"
+      },
+      {
+        "name": "the S prefix and repeated markers",
+        "text": "[S1][1] [S1]",
+        "urls": ["https://one.example/a"],
+        "expected": "[1](<https://one.example/a>)[1](<https://one.example/a>) [1](<https://one.example/a>)"
+      },
+      {
+        "name": "text without a bracket is returned as it is",
+        "text": "No marker here",
+        "urls": ["https://one.example/a", null, "https://three.example/c"],
+        "expected": "No marker here"
+      },
+      {
+        "name": "a marker after a non-ASCII letter is not one",
+        "text": "Café[1] 日本[1] [1]",
+        "urls": ["https://one.example/a"],
+        "expected": "Café[1] 日本[1] [1](<https://one.example/a>)"
+      }
+    ]
+  },
+  "tableBounds": {
+    "wide": {
+      "prose": [128, 420],
+      "path": [220, 560],
+      "cellPadding": 28
+    },
+    "narrow": {
+      "prose": [84, 240],
+      "path": [140, 280],
+      "cellPadding": 24
+    }
+  },
+  "tableLayouts": [
+    {
+      "name": "a long cell is capped by the narrow bounds",
+      "headers": ["Model", "Price", "Battery"],
+      "rows": [
+        ["Laptop 13", "1.199 €", "18 h video, 15 h web in the maker's own test"],
+        ["Laptop 15", "1.499 €", "18 h"]
+      ],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 3,
+      "pathColumns": [false, false, false],
+      "naturalWidths": [99.12, 84, 240],
+      "naturalTotal": 423.12,
+      "minimumWidths": [84, 84, 84],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": true,
+          "fitted": [93.366, 84, 180.634],
+          "resolved": [99.12, 84, 240]
+        }
+      ]
+    },
+    {
+      "name": "the same table on the wide bounds",
+      "headers": ["Model", "Price", "Battery"],
+      "rows": [
+        ["Laptop 13", "1.199 €", "18 h video, 15 h web in the maker's own test"],
+        ["Laptop 15", "1.499 €", "18 h"]
+      ],
+      "fontSize": 16,
+      "bounds": "wide",
+      "measurePerChar": null,
+      "colCount": 3,
+      "pathColumns": [false, false, false],
+      "naturalWidths": [128, 128, 371.92],
+      "naturalTotal": 627.92,
+      "minimumWidths": [128, 128, 128],
+      "containers": [
+        {
+          "width": 800,
+          "needsScroll": false,
+          "fitted": [162.67, 162.67, 472.659],
+          "resolved": [162.67, 162.67, 472.659]
+        },
+        {
+          "width": 500,
+          "needsScroll": true,
+          "fitted": [128, 128, 242],
+          "resolved": [128, 128, 371.92]
+        }
+      ]
+    },
+    {
+      "name": "a table that fits shares the spare width over its prose columns",
+      "headers": ["A", "B"],
+      "rows": [["x", "y"]],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 2,
+      "pathColumns": [false, false],
+      "naturalWidths": [84, 84],
+      "naturalTotal": 168,
+      "minimumWidths": [84, 84],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": false,
+          "fitted": [179, 179],
+          "resolved": [179, 179]
+        }
+      ]
+    },
+    {
+      "name": "a wide table scrolls at its natural widths",
+      "headers": ["Model", "Price", "Battery"],
+      "rows": [
+        ["Laptop 13", "1.199 €", "18 h video, 15 h web in the maker's own test"],
+        ["Laptop 15", "1.499 €", "18 h"]
+      ],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 3,
+      "pathColumns": [false, false, false],
+      "naturalWidths": [99.12, 84, 240],
+      "naturalTotal": 423.12,
+      "minimumWidths": [84, 84, 84],
+      "containers": [
+        {
+          "width": 300,
+          "needsScroll": true,
+          "fitted": [88.065, 84, 125.935],
+          "resolved": [99.12, 84, 240]
+        }
+      ]
+    },
+    {
+      "name": "ragged rows count their widest row",
+      "headers": ["A"],
+      "rows": [["x", "y", "z"]],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 3,
+      "pathColumns": [false, false, false],
+      "naturalWidths": [84, 84, 84],
+      "naturalTotal": 252,
+      "minimumWidths": [84, 84, 84],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": false,
+          "fitted": [119.333, 119.333, 119.333],
+          "resolved": [119.333, 119.333, 119.333]
+        }
+      ]
+    },
+    {
+      "name": "a column of paths is a path column and keeps its width",
+      "headers": ["File", "Note"],
+      "rows": [
+        ["src/app/main.swift", "entry"],
+        ["config.json", "settings"]
+      ],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 2,
+      "pathColumns": [true, false],
+      "naturalWidths": [179.52, 91.44],
+      "naturalTotal": 270.96,
+      "minimumWidths": [179.52, 91.44],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": false,
+          "fitted": [179.52, 178.48],
+          "resolved": [179.52, 178.48]
+        },
+        {
+          "width": 600,
+          "needsScroll": false,
+          "fitted": [179.52, 418.48],
+          "resolved": [179.52, 418.48]
+        }
+      ]
+    },
+    {
+      "name": "a table slightly too wide shrinks its long column",
+      "headers": ["Model", "Price", "Battery"],
+      "rows": [
+        ["Laptop 13", "1.199 €", "18 h video, 15 h web in the maker's own test"],
+        ["Laptop 15", "1.499 €", "18 h"]
+      ],
+      "fontSize": 15,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 3,
+      "pathColumns": [false, false, false],
+      "naturalWidths": [94.8, 84, 240],
+      "naturalTotal": 418.8,
+      "minimumWidths": [84, 84, 84],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": true,
+          "fitted": [90.863, 84, 183.137],
+          "resolved": [94.8, 84, 240]
+        }
+      ]
+    },
+    {
+      "name": "too many columns still scroll",
+      "headers": [
+        "Somewhat longer heading",
+        "Somewhat longer heading",
+        "Somewhat longer heading",
+        "Somewhat longer heading",
+        "Somewhat longer heading",
+        "Somewhat longer heading"
+      ],
+      "rows": [
+        [
+          "Somewhat longer heading",
+          "Somewhat longer heading",
+          "Somewhat longer heading",
+          "Somewhat longer heading",
+          "Somewhat longer heading",
+          "Somewhat longer heading"
+        ]
+      ],
+      "fontSize": 15,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 6,
+      "pathColumns": [false, false, false, false, false, false],
+      "naturalWidths": [195.6, 195.6, 195.6, 195.6, 195.6, 195.6],
+      "naturalTotal": 1173.6,
+      "minimumWidths": [87.6, 87.6, 87.6, 87.6, 87.6, 87.6],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": true,
+          "fitted": null,
+          "resolved": [195.6, 195.6, 195.6, 195.6, 195.6, 195.6]
+        }
+      ]
+    },
+    {
+      "name": "a long word sets the floor of its column",
+      "headers": ["Term", "Note"],
+      "rows": [["Akkulaufzeit", "a much longer note about the battery"]],
+      "fontSize": 15,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 2,
+      "pathColumns": [false, false],
+      "naturalWidths": [116.4, 240],
+      "naturalTotal": 356.4,
+      "minimumWidths": [116.4, 84],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": false,
+          "fitted": [116.923, 241.077],
+          "resolved": [116.923, 241.077]
+        }
+      ]
+    },
+    {
+      "name": "a measured word is never cut below its drawn width",
+      "headers": ["Model", "Note"],
+      "rows": [["MacBook Pro", "a long note about the battery life"]],
+      "fontSize": 15,
+      "bounds": "narrow",
+      "measurePerChar": 10,
+      "colCount": 2,
+      "pathColumns": [false, false],
+      "naturalWidths": [136, 240],
+      "naturalTotal": 376,
+      "minimumWidths": [96, 96],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": true,
+          "fitted": [132.087, 225.913],
+          "resolved": [136, 240]
+        }
+      ]
+    },
+    {
+      "name": "a very long word does not force the table to scroll",
+      "headers": ["Model", "Price", "Battery"],
+      "rows": [
+        ["Laptop 13", "1.199 €", "Akkulaufzeitmessungsverfahrensbeschreibung and more words here"]
+      ],
+      "fontSize": 15,
+      "bounds": "narrow",
+      "measurePerChar": 8.5,
+      "colCount": 3,
+      "pathColumns": [false, false, false],
+      "naturalWidths": [102.5, 85.5, 240],
+      "naturalTotal": 428,
+      "minimumWidths": [84, 84, 120],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": true,
+          "fitted": [93.25, 84.75, 180],
+          "resolved": [102.5, 85.5, 240]
+        }
+      ]
+    },
+    {
+      "name": "no rows and no headers have no columns",
+      "headers": [],
+      "rows": [],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 0,
+      "pathColumns": [],
+      "naturalWidths": [],
+      "naturalTotal": 0,
+      "minimumWidths": [],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": false,
+          "fitted": null,
+          "resolved": []
+        }
+      ]
+    },
+    {
+      "name": "empty cells and empty container",
+      "headers": ["A", "B"],
+      "rows": [["", ""]],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 2,
+      "pathColumns": [false, false],
+      "naturalWidths": [84, 84],
+      "naturalTotal": 168,
+      "minimumWidths": [84, 84],
+      "containers": [
+        {
+          "width": 0,
+          "needsScroll": false,
+          "fitted": null,
+          "resolved": [84, 84]
+        },
+        {
+          "width": -5,
+          "needsScroll": false,
+          "fitted": null,
+          "resolved": [84, 84]
+        },
+        {
+          "width": 100,
+          "needsScroll": true,
+          "fitted": null,
+          "resolved": [84, 84]
+        }
+      ]
+    },
+    {
+      "name": "links count only their label",
+      "headers": ["Source"],
+      "rows": [["[a long label here](https://example.com/very/long/address/that/is/not/drawn)"]],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 1,
+      "pathColumns": [false],
+      "naturalWidths": [160.56],
+      "naturalTotal": 160.56,
+      "minimumWidths": [84],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": false,
+          "fitted": [358],
+          "resolved": [358]
+        }
+      ]
+    },
+    {
+      "name": "a mixed column is a path column when half of its cells are paths",
+      "headers": ["Ref"],
+      "rows": [["a/b/c.ts"], ["plain words"], ["x.md"], ["more words"]],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 1,
+      "pathColumns": [false],
+      "naturalWidths": [114.48],
+      "naturalTotal": 114.48,
+      "minimumWidths": [91.44],
+      "containers": [
+        {
+          "width": 360,
+          "needsScroll": false,
+          "fitted": [358],
+          "resolved": [358]
+        }
+      ]
+    },
+    {
+      "name": "a larger font widens the estimate",
+      "headers": ["Model", "Price", "Battery"],
+      "rows": [
+        ["Laptop 13", "1.199 €", "18 h video, 15 h web in the maker's own test"],
+        ["Laptop 15", "1.499 €", "18 h"]
+      ],
+      "fontSize": 22,
+      "bounds": "wide",
+      "measurePerChar": null,
+      "colCount": 3,
+      "pathColumns": [false, false, false],
+      "naturalWidths": [129.04, 128, 420],
+      "naturalTotal": 677.04,
+      "minimumWidths": [128, 128, 128],
+      "containers": [
+        {
+          "width": 800,
+          "needsScroll": false,
+          "fitted": [152.094, 150.868, 495.037],
+          "resolved": [152.094, 150.868, 495.037]
+        }
+      ]
+    },
+    {
+      "name": "a table that fits exactly",
+      "headers": ["A"],
+      "rows": [["x"]],
+      "fontSize": 16,
+      "bounds": "narrow",
+      "measurePerChar": null,
+      "colCount": 1,
+      "pathColumns": [false],
+      "naturalWidths": [84],
+      "naturalTotal": 84,
+      "minimumWidths": [84],
+      "containers": [
+        {
+          "width": 100,
+          "needsScroll": false,
+          "fitted": [98],
+          "resolved": [98]
+        },
+        {
+          "width": 118,
+          "needsScroll": false,
+          "fitted": [116],
+          "resolved": [116]
+        },
+        {
+          "width": 119,
+          "needsScroll": false,
+          "fitted": [117],
+          "resolved": [117]
+        },
+        {
+          "width": 120,
+          "needsScroll": false,
+          "fitted": [118],
+          "resolved": [118]
+        }
+      ]
+    }
+  ],
+  "tableText": [
+    {
+      "text": "plain words",
+      "stripped": "plain words",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "**bold** text",
+      "stripped": "bold text",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "`code` and _it_",
+      "stripped": "code and it",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "[label](https://example.com)",
+      "stripped": "label",
+      "pathLike": false,
+      "containsLink": true
+    },
+    {
+      "text": "see [one](a) and [two](b)",
+      "stripped": "see one and two",
+      "pathLike": false,
+      "containsLink": true
+    },
+    {
+      "text": "[empty]()",
+      "stripped": "empty",
+      "pathLike": false,
+      "containsLink": true
+    },
+    {
+      "text": "[unclosed](x",
+      "stripped": "unclosedx",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a(b)c",
+      "stripped": "abc",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "  spaced  ",
+      "stripped": "spaced",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "\ttabbed\n",
+      "stripped": "tabbed",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "",
+      "stripped": "",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "src/app/main.swift",
+      "stripped": "src/app/main.swift",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "/Users/ada/notes.md",
+      "stripped": "/Users/ada/notes.md",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "~/notes",
+      "stripped": "~/notes",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "./a",
+      "stripped": "./a",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "../a/b",
+      "stripped": "../a/b",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "a/b/c",
+      "stripped": "a/b/c",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "and/or",
+      "stripped": "and/or",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "24/7",
+      "stripped": "24/7",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "N/A",
+      "stripped": "N/A",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a / b",
+      "stripped": "a / b",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "docs/readme.md",
+      "stripped": "docs/readme.md",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "docs/x",
+      "stripped": "docs/x",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a.b/c.ts",
+      "stripped": "a.b/c.ts",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "C:\\Users\\x",
+      "stripped": "C:\\Users\\x",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "dir\\file.txt",
+      "stripped": "dir\\file.txt",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "/",
+      "stripped": "/",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "//",
+      "stripped": "//",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "/ /",
+      "stripped": "/ /",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "1/2/3",
+      "stripped": "1/2/3",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "config.json",
+      "stripped": "config.json",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "main.swift",
+      "stripped": "main.swift",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "a.b",
+      "stripped": "a.b",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "abc",
+      "stripped": "abc",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a.verylongext1",
+      "stripped": "a.verylongext1",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a..b",
+      "stripped": "a..b",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a.b.c",
+      "stripped": "a.b.c",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "Makefile",
+      "stripped": "Makefile",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "résumé.pdf",
+      "stripped": "résumé.pdf",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "my file.txt",
+      "stripped": "my file.txt",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "file name.md",
+      "stripped": "file name.md",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "file-name_1.tar",
+      "stripped": "file-name1.tar",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.md",
+      "stripped": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.md",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "abcd.md",
+      "stripped": "abcd.md",
+      "pathLike": true,
+      "containsLink": false
+    },
+    {
+      "text": ".hidden",
+      "stripped": ".hidden",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": ".md",
+      "stripped": ".md",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a.md.",
+      "stripped": "a.md.",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a.m d",
+      "stripped": "a.m d",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a/b.verylongext",
+      "stripped": "a/b.verylongext",
+      "pathLike": false,
+      "containsLink": false
+    },
+    {
+      "text": "a/b.tx",
+      "stripped": "a/b.tx",
+      "pathLike": true,
+      "containsLink": false
+    }
+  ]
+}

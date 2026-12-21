@@ -1,32 +1,40 @@
 import XCTest
 @testable import MokunGUIKit
 
+/// An answer's citation markers as links, run over `citations` of `contracts/markdown-blocks.json`.
 final class CitationMarkersTests: XCTestCase {
-    private let urls: [String?] = ["https://one.example/a", nil, "https://three.example/c"]
-
-    func testMarkersBecomeLinksToTheirSource() {
-        XCTAssertEqual(
-            CitationMarkers.linked("Costs fell [1], demand rose [S3].", urls: urls),
-            "Costs fell [1](<https://one.example/a>), demand rose [3](<https://three.example/c>)."
-        )
+    private struct Contract: Decodable {
+        struct Case: Decodable {
+            let name: String
+            let text: String
+            let urls: [String?]
+            let expected: String
+        }
+        struct Citations: Decodable {
+            let pattern: String
+            let cases: [Case]
+        }
+        let citations: Citations
     }
 
-    func testMarkersWithoutAnOpenableSourceStayAsWritten() {
-        let text = "Local file [2], unknown [9], index x[1], nested [[1]], link [1](https://x.example)."
-        XCTAssertEqual(CitationMarkers.linked(text, urls: urls), text)
-        XCTAssertEqual(CitationMarkers.linked("Fact [1].", urls: []), "Fact [1].")
+    private func loadContract() throws -> Contract {
+        // MokunGUIKitTests → Tests → MokunGUIKit → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/markdown-blocks.json")
+        return try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url))
     }
 
-    func testMarkersPastEightResolve() {
-        let many: [String?] = (1...12).map { "https://s\($0).example" }
-        XCTAssertEqual(CitationMarkers.linked("Late [12]", urls: many), "Late [12](<https://s12.example>)")
+    func testThePatternIsTheContractsOne() throws {
+        XCTAssertEqual(CitationMarkers.pattern, try loadContract().citations.pattern)
     }
 
-    func testCodeKeepsItsMarkers() {
-        let text = "See `a[1]` and [1].\n```\nlet x = [1]\n```"
-        XCTAssertEqual(
-            CitationMarkers.linked(text, urls: urls),
-            "See `a[1]` and [1](<https://one.example/a>).\n```\nlet x = [1]\n```"
-        )
+    func testEveryCitationCaseOfTheContract() throws {
+        let cases = try loadContract().citations.cases
+        XCTAssertFalse(cases.isEmpty)
+        for citation in cases {
+            XCTAssertEqual(CitationMarkers.linked(citation.text, urls: citation.urls), citation.expected, citation.name)
+        }
     }
 }

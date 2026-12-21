@@ -4,7 +4,7 @@ Subordinate to the repo-root `AGENTS.md`. The Kotlin / Jetpack Compose client of
 
 ## Modules (dependencies point down only)
 
-- `app` Activity, navigation, feature packages, manifest. May import `design`, `client`, `speech`, `testing`.
+- `app` Activity, navigation, feature packages, manifest. May import `design`, `client`, `speech`; only its tests import `testing`.
 - `design` generated tokens, theme, type, icons; no protocol. Imports nothing from `client` or `speech`.
 - `client` transport, pairing, state stream, offline store. `speech` audio routes and recognition. Both import `kit` only.
 - `kit` pure JVM rules (`app.mokun.kit`), no `android.*` / `androidx.*`. Its tests read `contracts/` and `packages/ios-gui/Fixtures` through the `mokun.contracts` / `mokun.fixtures` system properties (`contractJson(name)`, `fixtureJson(name)` in `ContractFiles.kt`).
