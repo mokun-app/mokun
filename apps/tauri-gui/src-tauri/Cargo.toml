@@ -94,7 +94,7 @@ windows = { version = "=0.62.2", features = ["Win32_Foundation", "Win32_Graphics
 # The WebKitGTK handle `with_webview` hands out (design_preview.rs registers
 # the `mokun-design` scheme as CORS-enabled; `media_permission.rs` switches media capture
 # on); the version tauri/wry already use. `v2_8`: the audio / video split of a user-media request.
-webkit2gtk = { version = "=3.0.0", features = ["v2_8"] }
+webkit2gtk = { version = "=3.1.0", features = ["v2_8"] }
 # Tray module: StatusNotifierWatcher / Host detection and the XDG Background
 # portal over the session bus. Same version keyring's secret-service store
 # already resolves; blocking API only, no extra executor.
