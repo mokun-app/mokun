@@ -73,18 +73,41 @@ export function isOutlineTool(toolName: string | undefined): boolean {
   return toolName === "mark_chapter" || toolName === "suggest_side_task";
 }
 
-/** Presentation fields the outline tools add to their step (empty for every other tool). */
+/**
+ * Whether a step is an outline row. A frontdoor call (`session action=suggest`) is judged by the
+ * handler its arguments resolve to, which the presentation builder stamps as `outline`; the raw
+ * name alone covers steps stored before the stamp.
+ */
+export function isOutlineStep(step: { toolName?: string; outline?: boolean }): boolean {
+  return step.outline === true || isOutlineTool(step.toolName);
+}
+
+/** The `outline` stamp a step takes from the presentation it was built from. */
+export function outlineStamp(
+  presentation:
+    | { outline?: boolean; chapter?: ChapterPresentation; sideTask?: SideTaskPresentation }
+    | undefined
+): { outline?: true } {
+  return presentation?.outline || presentation?.chapter || presentation?.sideTask
+    ? { outline: true }
+    : {};
+}
+
+/**
+ * Presentation fields the outline tools add to their step (empty for every other tool).
+ * `toolName` is the effective handler, so a frontdoor action and its legacy name present alike.
+ */
 export function outlineToolPresentationFields(
   toolName: string,
   args: Record<string, unknown>
-): { chapter?: ChapterPresentation; sideTask?: SideTaskPresentation } {
+): { outline?: true; chapter?: ChapterPresentation; sideTask?: SideTaskPresentation } {
   if (toolName === "mark_chapter") {
     const chapter = chapterFromArgs(args);
-    return chapter ? { chapter } : {};
+    return { outline: true, ...(chapter ? { chapter } : {}) };
   }
   if (toolName === "suggest_side_task") {
     const sideTask = sideTaskFromArgs(args);
-    return sideTask ? { sideTask } : {};
+    return { outline: true, ...(sideTask ? { sideTask } : {}) };
   }
   return {};
 }

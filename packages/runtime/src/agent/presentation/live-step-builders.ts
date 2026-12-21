@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { buildAnswerPresentation } from "./build-thinking-presentation.js";
+import { outlineStamp } from "./conversation-outline.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { phrasesOf } from "./live-step-fields.js";
 import type { LiveTurnSeedEntry } from "./live-turn-seed.js";
@@ -33,6 +34,7 @@ export function seededToolStep(
     icon: tool.presentation?.icon ?? built.icon,
     toolCallId: tool.toolCallId,
     toolName: tool.toolName,
+    ...outlineStamp(tool.presentation),
     startedAt,
     completedAt: tool.completedAt ?? Date.now(),
     ...(built.mcpServer ? { mcpServer: built.mcpServer } : {}),

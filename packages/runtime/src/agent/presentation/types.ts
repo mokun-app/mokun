@@ -236,6 +236,8 @@ export interface MessagePresentation {
    * Display data only: never model history, never the KV prefix.
    */
   detail?: StepDetail;
+  /** An outline row (chapter, suggested side task) by the handler the call ran, not its raw name. */
+  outline?: true;
   /** `mark_chapter`: clients draw a chapter divider; the outline lists it. */
   chapter?: import("./conversation-outline.js").ChapterPresentation;
   /** `suggest_side_task`: a chip offering to start the task in a new session. */
@@ -416,6 +418,8 @@ export interface TurnStepSnapshot {
   reasoning?: string;
   toolCallId?: string;
   toolName?: string;
+  /** An outline row (`MessagePresentation.outline`): a timeline row that no turn group holds or counts. */
+  outline?: true;
   /**
    * `answer` steps: the transcript message whose prose this step paints. The rail draws it, so
    * clients leave that row out — they never match step text against message text.

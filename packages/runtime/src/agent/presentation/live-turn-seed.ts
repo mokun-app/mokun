@@ -12,6 +12,7 @@ export type LiveTurnSeedEntry =
       toolName: string;
       isError?: boolean;
       presentation?: {
+        outline?: true;
         title?: string;
         summary?: string;
         subtitle?: string;

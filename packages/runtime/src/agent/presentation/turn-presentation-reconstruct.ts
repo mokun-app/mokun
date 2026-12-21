@@ -9,6 +9,7 @@ import {
   buildThinkingPresentation
 } from "./build-thinking-presentation.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
+import { outlineStamp } from "./conversation-outline.js";
 import { coalesceTurnSteps } from "./build-turn-collapse-summary.js";
 import { stepPhrasesOf } from "./live-step-fields.js";
 import type { MessagePresentation, TurnStepSnapshot } from "./types.js";
@@ -160,6 +161,7 @@ function reconstructToolStep(message: StoreMessage): TurnStepSnapshot | null {
     icon: mp.icon,
     ...(message.toolCallId ? { toolCallId: message.toolCallId } : {}),
     ...(message.toolName ? { toolName: message.toolName } : {}),
+    ...outlineStamp(mp),
     ...(mp.argsPreview ? { argsPreview: mp.argsPreview } : {}),
     ...(mp.targetPath ? { targetPath: mp.targetPath } : {}),
     ...(mp.mcpServer ? { mcpServer: mp.mcpServer } : {}),

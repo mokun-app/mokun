@@ -90,7 +90,9 @@ describe("outline tool presentation", () => {
   it("adds fields only for the outline tools", () => {
     expect(outlineToolPresentationFields("workspace_read", { title: "x" })).toEqual({});
     expect(outlineToolPresentationFields("mark_chapter", { title: "Tests" })).toEqual({
+      outline: true,
       chapter: { title: "Tests" }
     });
+    expect(outlineToolPresentationFields("suggest_side_task", {})).toEqual({ outline: true });
   });
 });

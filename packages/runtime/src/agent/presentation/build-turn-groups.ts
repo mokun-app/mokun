@@ -1,5 +1,5 @@
 import { phrase, renderBasePhrase, textPhrase } from "./display-catalog/render-phrase.js";
-import { isOutlineTool } from "./conversation-outline.js";
+import { isOutlineStep } from "./conversation-outline.js";
 import { buildTurnRuns, type TurnRunsAnalysis } from "./build-turn-runs.js";
 import { mcpServerLabel } from "./mcp-step-phrases.js";
 import { canonicalTargetPath } from "./tool-display-target.js";
@@ -262,7 +262,7 @@ export function buildTurnGroups(steps: readonly TurnStepSnapshot[]): TurnGroup[]
   };
   for (const step of steps) {
     if (step.kind === "answer") flush();
-    else if (!isOutlineTool(step.toolName)) {
+    else if (!isOutlineStep(step)) {
       if (run.length > 0 && todoId(run[0]!) !== todoId(step)) flush();
       run.push(step);
     }

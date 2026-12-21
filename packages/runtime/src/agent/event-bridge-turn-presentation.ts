@@ -4,6 +4,7 @@
  * splitting it at a steer, seeding it from the transcript and cancelling its
  * in-flight rows. Each function takes the store / tracker it works on.
  */
+import { outlineStamp } from "./presentation/conversation-outline.js";
 import type { AgentStore } from "./agent-store.js";
 import type { StoreMessage } from "./agent-store-types.js";
 import { buildDeliverableFiles, openTurnMessages } from "./presentation/build-deliverable-files.js";
@@ -200,6 +201,7 @@ export function openTurnTranscriptSeed(store: AgentStore): LiveTurnSeedEntry[] {
       ...(mp
         ? {
             presentation: {
+              ...outlineStamp(mp),
               title: mp.title,
               summary: mp.summary,
               ...(mp.subtitle ? { subtitle: mp.subtitle } : {}),

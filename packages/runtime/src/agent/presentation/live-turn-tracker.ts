@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { buildThinkingPresentation } from "./build-thinking-presentation.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
+import { outlineStamp } from "./conversation-outline.js";
 import type { DisplayPhrase } from "./types.js";
 import type { StepTarget } from "./resolve-step-target.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
@@ -298,6 +299,7 @@ export class LiveTurnTracker {
           command: _priorCommand,
           program: _priorProgram,
           argsPreview: _priorArgs,
+          outline: _priorOutline,
           ...base
         } = current;
         this.steps[index] = {
@@ -306,6 +308,7 @@ export class LiveTurnTracker {
           summary: presentation.summary,
           ...phrasesOf(presentation),
           phase: "running",
+          ...outlineStamp(presentation),
           ...browser,
           ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
           ...(presentation.targetPath ? { targetPath: presentation.targetPath } : {}),
@@ -333,6 +336,7 @@ export class LiveTurnTracker {
       toolCallId: input.toolCallId,
       toolName: input.toolName,
       startedAt: Date.now(),
+      ...outlineStamp(presentation),
       ...browser,
       ...this.todoStamp(),
       ...(presentation.mcpServer ? { mcpServer: presentation.mcpServer } : {}),
