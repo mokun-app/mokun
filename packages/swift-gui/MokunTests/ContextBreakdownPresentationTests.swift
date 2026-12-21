@@ -99,9 +99,17 @@ final class ContextBreakdownPresentationTests: XCTestCase {
 
 /// Opens the real context popover from its ring and expands parts while the count moves, as during a run.
 /// The popover sizes its window to its content; an animated height change there looped AppKit's
-/// constraint passes until it aborted the app.
+/// constraint passes until it aborted the app. Opt-in (`TEST_RUNNER_MOKUN_WINDOW_TESTS=1`): it needs a
+/// logged-in window server, which the CI runner's test host does not give a popover.
 @MainActor
 final class ComposerContextPopoverExpandTests: XCTestCase {
+    override func setUpWithError() throws {
+        try XCTSkipUnless(
+            ProcessInfo.processInfo.environment["MOKUN_WINDOW_TESTS"] == "1",
+            "Set TEST_RUNNER_MOKUN_WINDOW_TESTS=1 to open real windows and popovers"
+        )
+    }
+
     private func spin(_ seconds: Double) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
@@ -133,8 +141,9 @@ final class ComposerContextPopoverExpandTests: XCTestCase {
             ]),
             .init(kind: "conversation", tokens: 26, items: [.init(key: "user", tokens: 26, count: 1)])
         ])
+        let previousState = api.currentState
         api.currentState = state
-        defer { api.currentState = nil }
+        defer { api.currentState = previousState }
 
         let root = VStack {
             Spacer()
@@ -152,7 +161,8 @@ final class ComposerContextPopoverExpandTests: XCTestCase {
         defer { window.close() }
         spin(1)
 
-        press(try XCTUnwrap(buttons(in: host).first { label($0) == "Context" }))
+        let ring = try XCTUnwrap(buttons(in: host).first { label($0) == "Context" })
+        press(ring)
         spin(1)
         let popover = try XCTUnwrap(NSApp.windows.first { String(describing: type(of: $0)).contains("Popover") && $0.isVisible })
 
@@ -166,5 +176,7 @@ final class ComposerContextPopoverExpandTests: XCTestCase {
             spin(round.isMultiple(of: 3) ? 0.05 : 0.4)
         }
         XCTAssertTrue(popover.isVisible)
+        press(ring)
+        spin(0.5)
     }
 }
