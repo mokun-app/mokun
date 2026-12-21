@@ -23,6 +23,14 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // The release's code under the debug key, to try on a phone before there is a store release. It must be
+        // removed before the store version can be installed: Android refuses an update under another key.
+        create("preview") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            versionNameSuffix = "-preview"
+            matchingFallbacks += "release"
+        }
     }
 
     compileOptions {
@@ -36,8 +44,6 @@ android {
         unitTests.all { it.useJUnitPlatform() }
     }
 }
-
-apply(from = "notices.gradle.kts")
 
 // The two method tables and the protocol number are rules of `contracts/`; the app reads the files at run
 // time instead of keeping a copy.
@@ -113,11 +119,43 @@ val stageTranscriptAssets = tasks.register<StageTranscriptAssets>("stageTranscri
     assetsDir.set(layout.buildDirectory.dir("generated/mokun-transcript/assets"))
 }
 
+// The open-source list the settings show: every library the release build ships, one line each.
+abstract class WriteNotices : DefaultTask() {
+    @get:Input
+    abstract val libraries: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val assetsDir: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val dir = assetsDir.get().asFile.resolve("notices").also { it.deleteRecursively(); it.mkdirs() }
+        val text = buildString {
+            appendLine("Mokun Companion uses these open-source libraries.")
+            appendLine()
+            libraries.get().sorted().forEach { appendLine(it) }
+        }
+        dir.resolve("third-party.txt").writeText(text)
+    }
+}
+
+val writeNotices = tasks.register<WriteNotices>("writeNotices") {
+    libraries.set(
+        provider {
+            configurations.getByName("releaseRuntimeClasspath").incoming.resolutionResult.allComponents
+                .mapNotNull { it.moduleVersion }
+                .map { "${it.group}:${it.name}:${it.version}" }
+                .distinct()
+        },
+    )
+    assetsDir.set(layout.buildDirectory.dir("generated/mokun-notices/assets"))
+}
+
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(stageContracts, StageContracts::assetsDir)
         variant.sources.assets?.addGeneratedSourceDirectory(stageTranscriptAssets, StageTranscriptAssets::assetsDir)
-        variant.sources.assets?.addStaticSourceDirectory(layout.buildDirectory.dir("generated/mokun-notices/assets").get().asFile.path)
+        variant.sources.assets?.addGeneratedSourceDirectory(writeNotices, WriteNotices::assetsDir)
     }
 }
 

@@ -163,6 +163,33 @@ describe("android app shell contract", () => {
     expect(listed.sort()).toEqual([...contract.locales].sort());
   });
 
+  it("carries every text in every language, as the same kind and with the same placeholders", () => {
+    const res = path.join(app, "res");
+    const texts = (dir) => {
+      const found = {};
+      for (const file of readdirSync(path.join(res, dir)).filter((f) => f.startsWith("strings"))) {
+        const xml = readFileSync(path.join(res, dir, file), "utf8");
+        for (const [, kind, name, attrs, body] of xml.matchAll(
+          /<(string|plurals)\s+name="([^"]+)"([^>]*)>([\s\S]*?)<\/\1>/g
+        )) {
+          if (attrs.includes('translatable="false"')) continue;
+          const slots = [...new Set(body.match(/%\d+\$[a-z]/g) ?? [])].sort().join(" ");
+          found[`${kind} ${name}`] = slots;
+        }
+      }
+      return found;
+    };
+    const english = texts("values");
+    expect(Object.keys(english).length).toBeGreaterThan(0);
+    const locales = readdirSync(res).filter(
+      (d) =>
+        d.startsWith("values-") &&
+        readdirSync(path.join(res, d)).some((f) => f.startsWith("strings"))
+    );
+    expect(locales.length).toBe(5);
+    for (const dir of locales) expect(texts(dir), dir).toEqual(english);
+  });
+
   it("pins the Gradle distribution by checksum", () => {
     const props = readFileSync(
       path.join(ANDROID, "gradle/wrapper/gradle-wrapper.properties"),

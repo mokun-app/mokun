@@ -28,6 +28,7 @@ import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
+import app.mokun.design.tokens.Opacity
 import app.mokun.design.tokens.Radius
 import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TouchTarget
@@ -61,12 +62,12 @@ internal fun InfoSlotRow(slots: List<InfoSlot>, selected: InfoSlot, running: Map
             val runningText = if (count > 0) stringResource(R.string.info_running_count, count) else null
             Box(
                 Modifier.size(TouchTarget).testTag("InfoSlot-${slot.name}")
-                    .background(if (on) colors.panelBackground else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(Radius.control))
+                    .background(if (on) colors.ink.copy(alpha = Opacity.hoverFill) else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(Radius.control))
                     .selectable(on, role = Role.Tab) { onSelect(slot) }
                     .semantics { contentDescription = label; runningText?.let { stateDescription = it } },
                 contentAlignment = Alignment.Center,
             ) {
-                MokunIcon(slot.glyph(), null, size = IconSize.large, tint = if (on) colors.ink else colors.inkSecondary)
+                MokunIcon(slot.glyph(), null, size = IconSize.large, tint = if (on) colors.ink else colors.inkMuted)
                 if (count > 0) Badge(count, Modifier.align(Alignment.TopEnd).padding(Space.s4))
             }
         }

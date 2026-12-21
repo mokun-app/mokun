@@ -37,7 +37,10 @@
     <string name="info_task">Auftrag</string>
     <string name="info_report">Bericht</string>
     <string name="info_steps">Schritte</string>
-    <string name="info_tokens">%1$d Token</string>
+    <plurals name="info_tokens">
+        <item quantity="one">%1$d Token</item>
+        <item quantity="other">%1$d Token</item>
+    </plurals>
     <string name="info_tools_builtin_note">In diesem Chat immer verfügbar – nichts zu aktivieren.</string>
     <string name="info_connectors">Connectors</string>
     <string name="info_connectors_enabled_for">Aktiviert für %1$s</string>
