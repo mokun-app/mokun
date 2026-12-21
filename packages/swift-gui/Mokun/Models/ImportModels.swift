@@ -41,6 +41,23 @@ enum ImportApp: String, Codable, CaseIterable, Sendable {
         switch self {
         case .chatgpt: return URL(string: "https://help.openai.com/articles/7260999")
         case .claude: return URL(string: "https://support.claude.com/articles/9450526")
+        case .gemini: return URL(string: "https://support.google.com/gemini/answer/16920332")
+        case .openWebui: return URL(string: "https://docs.openwebui.com/features/chat/files-import-export")
+        case .librechat: return URL(string: "https://www.librechat.ai/docs/features/import_convos")
+        case .lmstudio: return URL(string: "https://lmstudio.ai/docs/app/basics/chat")
+        default: return nil
+        }
+    }
+
+    /// The `provider-<id>` brand mark in the asset catalog.
+    var markId: String? {
+        switch self {
+        case .chatgpt: return "chatgpt"
+        case .claude: return "anthropic"
+        case .gemini: return "gemini"
+        case .openWebui: return "openwebui"
+        case .librechat: return "librechat"
+        case .lmstudio: return "lmstudio"
         default: return nil
         }
     }

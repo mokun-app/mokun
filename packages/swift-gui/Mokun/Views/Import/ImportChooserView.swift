@@ -118,14 +118,10 @@ struct ImportChooserView: View {
                 .font(MokunType.chrome(MokunType.caption))
                 .foregroundStyle(MokunTheme.inkMuted)
                 .padding(.trailing, 4)
-            ForEach(Self.guides, id: \.name) { guide in
-                if let url = guide.url {
-                    Link(destination: url) {
-                        guideChip(guide, opensSite: true)
-                    }
-                    .help(guide.detail)
-                } else {
-                    guideChip(guide, opensSite: false).help(guide.detail)
+            ForEach(Self.guides, id: \.app) { guide in
+                if let url = guide.app.exportGuide {
+                    Link(destination: url) { guideChip(guide) }
+                        .help(guide.detail)
                 }
             }
             Spacer(minLength: 0)
@@ -133,37 +129,33 @@ struct ImportChooserView: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func guideChip(_ guide: ExportGuide, opensSite: Bool) -> some View {
+    private func guideChip(_ guide: ExportGuide) -> some View {
         MokunChip {
             HStack(spacing: 4) {
-                if let providerId = guide.providerId {
-                    ProviderIconView(icon: ProviderIcon.resolve(providerId: providerId), size: MokunIconSize.caption, isActive: false, monoTint: MokunTheme.inkSecondary)
+                if let markId = guide.app.markId {
+                    ProviderIconView(icon: ProviderIcon.resolve(providerId: markId), size: MokunIconSize.caption, isActive: true, monoTint: MokunTheme.inkSecondary)
                 }
-                Text(verbatim: guide.name)
-                if opensSite {
-                    MokunSymbolImage(name: "arrow.up.right", pointSize: MokunIconSize.chevron, weight: .semibold)
-                }
+                Text(verbatim: guide.app.displayName)
+                MokunSymbolImage(name: "arrow.up.right", pointSize: MokunIconSize.chevron, weight: .semibold)
             }
         }
-        .accessibilityLabel(Text(verbatim: opensSite ? "\(guide.name): \(String(localized: "How to export"))" : guide.name))
+        .accessibilityLabel(Text(verbatim: "\(guide.app.displayName): \(String(localized: "How to export"))"))
     }
 
     private struct ExportGuide {
-        let name: String
+        let app: ImportApp
         let detail: String
-        var providerId: String? = nil
-        var url: URL? = nil
     }
 
-    /// The tooltip says what the source lets you take along; a guide link opens the source's own export page.
+    /// The tooltip says what the source lets you take along; the chip opens the source's own export page.
     private static var guides: [ExportGuide] {
         [
-            ExportGuide(name: "ChatGPT", detail: String(localized: "Memories by prompt · chats as export (by email, up to 7 days)"), providerId: "chatgpt", url: ImportApp.chatgpt.exportGuide),
-            ExportGuide(name: "Claude", detail: String(localized: "Chats, projects and memories as export (valid 24 h). If Claude gives you a file with links, open each one and choose the ZIP files here."), providerId: "anthropic", url: ImportApp.claude.exportGuide),
-            ExportGuide(name: "Gemini", detail: String(localized: "Memories by prompt · chats via Google Takeout")),
-            ExportGuide(name: "Open WebUI", detail: String(localized: "Chats: Settings › Data Controls › Export")),
-            ExportGuide(name: "LibreChat", detail: String(localized: "Chats: conversations JSON export")),
-            ExportGuide(name: "LM Studio", detail: String(localized: "Chats: read straight from its folder"))
+            ExportGuide(app: .chatgpt, detail: String(localized: "Memories by prompt · chats as export (by email, up to 7 days)")),
+            ExportGuide(app: .claude, detail: String(localized: "Chats, projects and memories as export (valid 24 h). If Claude gives you a file with links, open each one and choose the ZIP files here.")),
+            ExportGuide(app: .gemini, detail: String(localized: "Memories by prompt · chats via Google Takeout")),
+            ExportGuide(app: .openWebui, detail: String(localized: "Chats: Settings › Data Controls › Export")),
+            ExportGuide(app: .librechat, detail: String(localized: "Chats: conversations JSON export")),
+            ExportGuide(app: .lmstudio, detail: String(localized: "Chats: read straight from its folder"))
         ]
     }
 }
