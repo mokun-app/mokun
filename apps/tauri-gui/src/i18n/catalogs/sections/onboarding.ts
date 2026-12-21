@@ -157,7 +157,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       cup: "Die Mokun-Tasse"
     },
     model: {
-      title: "Wähle, wer das Denken übernimmt",
+      title: "Wähle dein Modell",
       subtitle:
         "Privat auf {{device}} oder schneller in der Cloud. Du kannst jederzeit im Eingabefeld wechseln.",
       local: "Auf {{device}}",
@@ -174,7 +174,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       },
       checkAgain: "Erneut prüfen",
       howToInstall: "Installieren",
-      inUse: "In Verwendung",
+      inUse: "Aktiv",
       custom: {
         name: "OpenAI-kompatibler Server",
         detail: "Lokal, im Netzwerk oder gehostet",
@@ -193,8 +193,8 @@ export const onboarding: SectionCatalogs<typeof en> = {
         getKey: "API-Schlüssel besorgen",
         fetch: "Modelle abrufen",
         fetching: "Modelle werden abgerufen…",
-        noModels: "Mit diesem Schlüssel wurden keine Modelle zurückgegeben.",
-        modelsTitle: "Zu verwendende Modelle",
+        noModels: "Für diesen Schlüssel wurden keine Modelle gefunden.",
+        modelsTitle: "Verfügbare Modelle",
         filter: "Modelle filtern",
         save: "Speichern",
         saving: "Wird gespeichert…",
@@ -217,7 +217,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
     },
     ready: {
       title: "Alles bereit",
-      subtitle: "Das wird Mokun verwenden.",
+      subtitle: "Mit diesen Einstellungen startest du.",
       model: "Modell",
       toolsOff_one: "{{count}} großes Tool aus",
       toolsOff_other: "{{count}} große Tools aus",
@@ -228,11 +228,11 @@ export const onboarding: SectionCatalogs<typeof en> = {
       connectorsNone: "Noch keine",
       connectorsMore: "{{names}} +{{extra}}",
       change: "Ändern",
-      tryTitle: "Probiere eins zum Start aus",
+      tryTitle: "Probiere direkt etwas aus",
       tryCode: "Öffne ein Projekt und erkläre, wie es aufgebaut ist",
       tryChat: "Plane einen Wochenendtrip nach Lissabon mit grobem Budget",
       tryDesign: "Eine Landingpage für mein Nebenprojekt, in drei Varianten",
-      brought: "Mitgebracht",
+      brought: "Übernommen",
       broughtText: "{{items}} aus {{app}}",
       broughtLearning_one: "lernt noch aus {{count}} Chat",
       broughtLearning_other: "lernt noch aus {{count}} Chats",
@@ -253,7 +253,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       apps: "Apps",
       tools: "Große Tools",
       toolsNote:
-        "Aus lässt jede Antwort früher beginnen. Braucht ein Chat ein Tool zum ersten Mal, holt er es trotzdem.",
+        "Sind sie aus, starten Antworten schneller. Braucht ein Chat eins davon, lädt er es bei Bedarf nach.",
       addCustom: "Eigenen Connector hinzufügen",
       hint: "Beides änderst du später in den Einstellungen."
     },
@@ -261,14 +261,14 @@ export const onboarding: SectionCatalogs<typeof en> = {
       label: "Einrichtungsschritte",
       welcome: "Willkommen",
       model: "Modell",
-      bring: "Mitbringen",
+      bring: "Übernehmen",
       connect: "Verbinden",
       you: "Du",
       ready: "Fertig"
     },
-    bring: { hint: "Wird auf {{device}} gelesen. Nichts bleibt, bevor du es geprüft hast." },
+    bring: { hint: "Wird auf {{device}} eingelesen. Nichts wird gespeichert, bevor du es geprüft hast." },
     you: {
-      title: "Mach Mokun zu deinem",
+      title: "Passe Mokun an dich an",
       subtitle: "Alles optional. Das ergänzt Mokuns eigene Anweisungen und ersetzt sie nie.",
       hint: "Wird auf {{device}} gespeichert. Ein Cloud-Modell erhält es mit deinen Nachrichten."
     }
@@ -290,7 +290,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       cup: "La taza de Mokun"
     },
     model: {
-      title: "Elige quién se encarga de pensar",
+      title: "Elige tu modelo",
       subtitle:
         "Privado en {{device}} o más rápido en la nube. Puedes cambiar cuando quieras desde el campo de mensaje.",
       local: "En {{device}}",
@@ -299,7 +299,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       loadFailed: "No se pudieron cargar los proveedores.",
       keyStore: "Las claves se guardan en {{store}}, nunca en un archivo.",
       status: {
-        checking: "Comprobando…",
+        checking: "Buscando servidores de modelos…",
         running: "En ejecución",
         context: "{{count}}k de contexto",
         loadModel: "En ejecución, carga un modelo en {{name}}",
@@ -350,7 +350,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
     },
     ready: {
       title: "Todo listo",
-      subtitle: "Esto es lo que usará Mokun.",
+      subtitle: "Así queda configurado Mokun.",
       model: "Modelo",
       toolsOff_one: "{{count}} herramienta grande desactivada",
       toolsOff_other: "{{count}} herramientas grandes desactivadas",
@@ -388,7 +388,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       apps: "Apps",
       tools: "Herramientas grandes",
       toolsNote:
-        "Desactivadas, cada respuesta empieza antes. Un chat sigue trayendo una herramienta la primera vez que la necesita.",
+        "Desactivadas, las respuestas empiezan más rápido. Si un chat necesita una, la carga en ese momento.",
       addCustom: "Añadir un conector personalizado",
       hint: "Puedes cambiar ambas cosas más tarde en Ajustes."
     },
@@ -401,16 +401,16 @@ export const onboarding: SectionCatalogs<typeof en> = {
       you: "Tú",
       ready: "Listo"
     },
-    bring: { hint: "Se lee en {{device}}. No se guarda nada hasta que lo hayas revisado." },
+    bring: { hint: "Se lee en {{device}}. No se guarda nada hasta que lo revises." },
     you: {
-      title: "Haz Mokun tuyo",
+      title: "Adapta Mokun a ti",
       subtitle:
         "Todo es opcional. Esto se suma a las instrucciones propias de Mokun y nunca las sustituye.",
       hint: "Se guarda en {{device}}. Un modelo en la nube lo recibe junto con tus mensajes."
     }
   },
   fr: {
-    starting: "Mokun démarre — cela prend un instant.",
+    starting: "Mokun démarre, cela prend un instant.",
     startFailed:
       "Mokun n’a pas pu démarrer. Vous pourrez le configurer plus tard dans les Paramètres.",
     retry: "Réessayer",
@@ -421,13 +421,13 @@ export const onboarding: SectionCatalogs<typeof en> = {
     welcome: {
       title: "Bienvenue dans Mokun",
       subtitle:
-        "Un compagnon pour le code, le chat et le design, qui fonctionne sur {{device}}. Deux minutes de configuration — chaque étape peut attendre.",
+        "Un compagnon pour le code, le chat et le design, qui fonctionne sur {{device}}. Deux minutes de configuration : chaque étape peut attendre.",
       getStarted: "Commencer",
       privacy: "Vos chats, fichiers et souvenirs restent sur {{device}}.",
       cup: "La tasse de Mokun"
     },
     model: {
-      title: "Choisissez qui réfléchit",
+      title: "Choisissez votre modèle",
       subtitle:
         "Privé sur {{device}} ou plus rapide dans le cloud. Vous pouvez changer à tout moment depuis le champ de saisie.",
       local: "Sur {{device}}",
@@ -436,7 +436,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       loadFailed: "Les fournisseurs n’ont pas pu être chargés.",
       keyStore: "Les clés sont enregistrées dans {{store}}, jamais dans un fichier.",
       status: {
-        checking: "Vérification…",
+        checking: "Recherche de serveurs de modèles…",
         running: "En cours d’exécution",
         context: "{{count}}k de contexte",
         loadModel: "En cours d’exécution, chargez un modèle dans {{name}}",
@@ -487,7 +487,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
     },
     ready: {
       title: "Tout est prêt",
-      subtitle: "Voici ce que Mokun va utiliser.",
+      subtitle: "Voici votre configuration.",
       model: "Modèle",
       toolsOff_one: "{{count}} outil volumineux désactivé",
       toolsOff_other: "{{count}} outils volumineux désactivés",
@@ -501,7 +501,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       change: "Modifier",
       tryTitle: "Essayez-en un pour commencer",
       tryCode: "Ouvrez un projet et expliquez comment il est construit",
-      tryChat: "Planifie un week-end à Lisbonne avec un budget approximatif",
+      tryChat: "Planifiez un week-end à Lisbonne avec un budget approximatif",
       tryDesign: "Une landing page pour mon projet perso, en trois variantes",
       brought: "Importé",
       broughtText: "{{items}} depuis {{app}}",
@@ -525,7 +525,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       apps: "Apps",
       tools: "Outils volumineux",
       toolsNote:
-        "Désactivés, les outils font démarrer chaque réponse plus vite. Un chat en charge un dès qu’il en a besoin pour la première fois.",
+        "Désactivés, les réponses démarrent plus vite. Si un chat a besoin d’un outil, il le charge au moment voulu.",
       addCustom: "Ajouter un connecteur personnalisé",
       hint: "Modifiez les deux plus tard dans les Paramètres."
     },
@@ -563,7 +563,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       cup: "Mokun のカップ"
     },
     model: {
-      title: "考える役を選ぶ",
+      title: "使うモデルを選ぶ",
       subtitle:
         "{{device}}上で非公開に使うことも、クラウドで高速に使うこともできます。入力欄からいつでも切り替えられます。",
       local: "{{device}}上",
@@ -572,7 +572,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       loadFailed: "プロバイダを読み込めませんでした。",
       keyStore: "キーは{{store}}に保存され、ファイルには保存されません。",
       status: {
-        checking: "確認中…",
+        checking: "モデルサーバを探しています…",
         running: "実行中",
         context: "コンテキスト {{count}}k",
         loadModel: "実行中です。{{name}} でモデルを読み込んでください",
@@ -607,8 +607,8 @@ export const onboarding: SectionCatalogs<typeof en> = {
         cancel: "キャンセル"
       },
       found: "{{device}}上で見つかりました",
-      useServer: "{{name}}を使う",
-      alsoLocal: "{{device}}上のその他",
+      useServer: "{{name}} を使う",
+      alsoLocal: "{{device}}上のその他のサーバ",
       allCount: "{{count}} 件のプロバイダすべて"
     },
     tools: {
@@ -623,7 +623,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
     },
     ready: {
       title: "準備完了",
-      subtitle: "Mokun はこの内容を使います。",
+      subtitle: "この設定で Mokun を開始します。",
       model: "モデル",
       toolsOff_other: "大きなツールを {{count}} 件オフ",
       modelNone: "モデルがまだありません。追加して始めましょう",
@@ -657,7 +657,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       apps: "アプリ",
       tools: "大きなツール",
       toolsNote:
-        "オフにすると、どの回答も早く始まります。チャットで初めて必要になったときは、そのつど取り込まれます。",
+        "オフにしておくと応答の立ち上がりが速くなります。必要になったツールは、その場で自動的に読み込まれます。",
       addCustom: "カスタムコネクタを追加",
       hint: "どちらも後から設定で変更できます。"
     },
@@ -679,7 +679,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
   },
   "zh-Hans": {
     starting: "Mokun 正在启动，请稍候。",
-    startFailed: "Mokun 无法启动。你可以稍后在“设置”中进行配置。",
+    startFailed: "Mokun 无法启动。你可以稍后在“设置”中配置。",
     retry: "重试",
     skipSetup: "跳过设置",
     skipStep: "暂时跳过",
@@ -688,21 +688,21 @@ export const onboarding: SectionCatalogs<typeof en> = {
     welcome: {
       title: "欢迎使用 Mokun",
       subtitle:
-        "一个在{{device}}上运行的编程、聊天和设计助手。两分钟即可设置好，每一步都可以以后再做。",
+        "运行在{{device}}上的编程、聊天与设计伙伴。两分钟即可完成设置，每一步也都能稍后再配。",
       getStarted: "开始",
       privacy: "你的聊天、文件和记忆都保存在{{device}}上。",
       cup: "Mokun 的杯子"
     },
     model: {
-      title: "选择由谁来思考",
-      subtitle: "在{{device}}上私密运行，或在云端获得更快的速度。你随时可以在输入框中切换。",
+      title: "选择你的模型",
+      subtitle: "在{{device}}上私密运行，或在云端获得更快的速度。随时可以在输入框里切换。",
       local: "在{{device}}上",
       cloud: "云端",
       showFewer: "显示更少",
       loadFailed: "无法加载提供商。",
       keyStore: "密钥保存在{{store}}中，绝不会写入文件。",
       status: {
-        checking: "正在检查…",
+        checking: "正在查找模型服务器…",
         running: "运行中",
         context: "{{count}}k 上下文",
         loadModel: "正在运行，请在 {{name}} 中加载模型",
@@ -729,7 +729,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
         getKey: "获取密钥",
         fetch: "获取模型",
         fetching: "正在获取模型…",
-        noModels: "此密钥没有返回任何模型。",
+        noModels: "这个密钥没有返回可用模型。",
         modelsTitle: "要使用的模型",
         filter: "筛选模型",
         save: "保存",
@@ -738,7 +738,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       },
       found: "在{{device}}上找到",
       useServer: "使用 {{name}}",
-      alsoLocal: "{{device}}上的其他",
+      alsoLocal: "{{device}}上的其他服务",
       allCount: "全部 {{count}} 个提供商"
     },
     tools: {
@@ -753,7 +753,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
     },
     ready: {
       title: "一切就绪",
-      subtitle: "这是 Mokun 将要使用的设置。",
+      subtitle: "以下是 Mokun 的当前配置。",
       model: "模型",
       toolsOff_other: "{{count}} 个大型工具已关闭",
       modelNone: "还没有模型，添加一个即可开始",
@@ -766,7 +766,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       tryCode: "打开一个项目，并说明它是怎么搭建的",
       tryChat: "规划一次里斯本周末旅行，并给出大致预算",
       tryDesign: "为我的个人项目做一个落地页，给出三个版本",
-      brought: "已带来",
+      brought: "已导入",
       broughtText: "来自 {{app}} 的{{items}}",
       broughtLearning_other: "仍在从 {{count}} 个聊天中学习",
       open: "打开 Mokun",
@@ -777,7 +777,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
     },
     connect: {
       search: "搜索连接器",
-      none: "没有与你的搜索匹配的连接器。",
+      none: "没有找到匹配的连接器。",
       loading: "正在加载连接器…",
       loadFailed: "无法加载连接器。",
       title: "连接你的应用和工具",
@@ -785,7 +785,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
         "Mokun 只会获得你在各个应用自己的登录页面中批准的权限，并且在做出任何更改前都会先询问。",
       apps: "应用",
       tools: "大型工具",
-      toolsNote: "关闭后，每次回答都会更快开始。聊天第一次需要某个工具时，仍会取回它。",
+      toolsNote: "关闭后，回复响应会更快。聊天首次需要某个工具时，会自动按需加载。",
       addCustom: "添加自定义连接器",
       hint: "两者之后都可以在设置中更改。"
     },
@@ -793,16 +793,16 @@ export const onboarding: SectionCatalogs<typeof en> = {
       label: "设置步骤",
       welcome: "欢迎",
       model: "模型",
-      bring: "带来",
+      bring: "导入",
       connect: "连接",
       you: "你",
       ready: "完成"
     },
-    bring: { hint: "在{{device}}上读取。你检查之前不会保存任何内容。" },
+    bring: { hint: "在{{device}}上读取。在你确认之前不会保存任何内容。" },
     you: {
       title: "让 Mokun 更懂你",
       subtitle: "全部可选。这些内容会补充 Mokun 自带的指令，绝不会取代它们。",
-      hint: "保存在{{device}}上。云端模型会随你的消息一起收到。"
+      hint: "保存在{{device}}上。使用云端模型时会随你的消息一起发送。"
     }
   }
 };

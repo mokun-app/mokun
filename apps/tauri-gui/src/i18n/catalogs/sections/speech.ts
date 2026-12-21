@@ -60,7 +60,7 @@ export const speech: SectionCatalogs<typeof en> = {
       startFailed: "Der Sprachmodus konnte nicht gestartet werden.",
       speechUnavailable: "Die Stimmen sind gerade nicht verfügbar.",
       recognitionUnavailable: "Die Spracherkennung ist in dieser Version nicht installiert.",
-      tooManyStreams: "Zu viele Sprachgespräche sind offen. Schließe eines und versuche es erneut.",
+      tooManyStreams: "Es sind zu viele Sprachgespräche gleichzeitig geöffnet. Schließe eines und versuche es erneut.",
       noChat: "Öffne einen Chat, um zu sprechen.",
       connectionLost: "Die Sprachverbindung wurde unterbrochen.",
       endedIdle: "Der Sprachmodus wurde nach langer Stille beendet.",
@@ -70,7 +70,7 @@ export const speech: SectionCatalogs<typeof en> = {
     },
     notice: {
       halfDuplex:
-        "Die Echounterdrückung funktioniert mit diesem Mikrofon nicht, deshalb hört Mokun nicht zu, während es spricht."
+        "Die Echounterdrückung funktioniert mit diesem Mikrofon nicht, deshalb hört Mokun beim Sprechen nicht gleichzeitig zu."
     },
     availability: {
       noNativeShell: "Der Sprachmodus braucht die Mokun-App für den Desktop.",
@@ -82,7 +82,7 @@ export const speech: SectionCatalogs<typeof en> = {
       title: "Diktat",
       stop: "Diktat beenden",
       transcribing: "Wird transkribiert…",
-      noSpeech: "Es war keine Sprache zu hören.",
+      noSpeech: "Es wurde keine Sprache erkannt.",
       failed: "Das Diktieren ist fehlgeschlagen. Versuche es erneut."
     }
   },
@@ -179,7 +179,7 @@ export const speech: SectionCatalogs<typeof en> = {
       noChat: "请打开一个聊天后再说话。",
       connectionLost: "语音连接已断开。",
       endedIdle: "长时间无声后，语音模式已结束。",
-      endedOverflow: "语音跟不上，因此语音模式已结束。",
+      endedOverflow: "语音处理来不及跟上，语音模式已自动结束。",
       endedUnexpected: "语音模式意外结束。",
       readAloudFailed: "朗读失败。"
     },
@@ -196,7 +196,7 @@ export const speech: SectionCatalogs<typeof en> = {
       title: "听写",
       stop: "停止听写",
       transcribing: "正在转写…",
-      noSpeech: "没有听到语音。",
+      noSpeech: "未检测到说话声音。",
       failed: "听写失败，请重试。"
     }
   },

@@ -139,7 +139,7 @@ export const personalization: SectionCatalogs<typeof en> = {
     instructions: {
       label: "Wie soll Mokun antworten?",
       placeholder:
-        "z. B. Komm ohne Vorrede zum Punkt. Zeig Code, bevor du ihn erklärst. Frag nach, bevor du groß umbaust."
+        "z. B. Komm ohne Vorrede zum Punkt. Zeige Code, bevor du ihn erklärst. Frage nach, bevor du groß umbaust."
     },
     counter: "{{used}} / {{limit}}",
     chips: {
@@ -148,8 +148,8 @@ export const personalization: SectionCatalogs<typeof en> = {
       tools: { label: "+ Meine Tools", line: "Die Tools, die ich am meisten nutze: " },
       languages: { label: "+ Sprachen", line: "Ich schreibe auf " },
       skipPreamble: { label: "+ Ohne Vorrede", line: "Komm ohne Vorrede zum Punkt." },
-      codeFirst: { label: "+ Erst Code", line: "Zeig Code, bevor du ihn erklärst." },
-      askFirst: { label: "+ Erst fragen", line: "Frag nach, bevor du groß umbaust." }
+      codeFirst: { label: "+ Erst Code", line: "Zeige Code, bevor du ihn erklärst." },
+      askFirst: { label: "+ Erst fragen", line: "Frage nach, bevor du groß umbaust." }
     },
     privacy:
       "Gespeichert auf {{device}}. Mit einem Cloud-Modell wird es zusammen mit deinen Nachrichten gesendet.",
@@ -197,9 +197,9 @@ export const personalization: SectionCatalogs<typeof en> = {
       balanced:
         "Prepara una carbonara sencilla.\n\nCuece la pasta y reserva una taza del agua de cocción. Bate dos huevos con un puñado de queso rallado.\n\nRetira la sartén del fuego, mezcla la pasta caliente con los huevos y un chorrito del agua hasta que quede cremosa, y termina con pimienta negra.",
       thorough:
-        "Una carbonara rápida, lista en unos 15 minutos.\n\n### Ingredientes\n- 200 g de pasta\n- 2 huevos y un puñado de queso rallado\n- Pimienta negra y sal para el agua\n\n### Pasos\n- Cuece la pasta en agua con sal y reserva una taza del agua de cocción.\n- Bate los huevos con el queso.\n- Fuera del fuego, mezcla la pasta caliente con los huevos y un chorrito de agua hasta que quede cremosa.\n\n### Consejos\n- Mantén la sartén fuera del fuego o los huevos se cuajarán.\n- ¿Tienes beicon o champiñones? Fríelos antes y añádelos.",
+        "Una carbonara rápida, lista en unos 15 minutos.\n\n### Ingredientes\n- 200 g de pasta\n- 2 huevos y un puñado de queso rallado\n- Pimienta negra y sal para el agua\n\n### Pasos\n- Cuece la pasta en agua con sal y reserva una taza del agua de cocción.\n- Bate los huevos con el queso.\n- Fuera del fuego, mezcla la pasta caliente con los huevos y un chorrito de agua hasta que quede cremosa.\n\n### Consejos\n- Mantén la sartén fuera del fuego o los huevos se cuajarán.\n- ¿Tienes tocino o champiñones? Fríelos antes y añádelos.",
       thoroughPlain:
-        "Una carbonara rápida, lista en unos 15 minutos. Necesitas 200 g de pasta, dos huevos, un puñado de queso rallado, pimienta negra y sal para el agua.\n\nCuece la pasta en agua con sal y reserva una taza del agua de cocción. Bate los huevos con el queso, retira la sartén del fuego y mezcla la pasta caliente con los huevos y un chorrito de agua hasta que quede cremosa.\n\nMantén la sartén fuera del fuego o los huevos se cuajarán. Si tienes beicon o champiñones, fríelos antes y añádelos."
+        "Una carbonara rápida, lista en unos 15 minutos. Necesitas 200 g de pasta, dos huevos, un puñado de queso rallado, pimienta negra y sal para el agua.\n\nCuece la pasta en agua con sal y reserva una taza del agua de cocción. Bate los huevos con el queso, retira la sartén del fuego y mezcla la pasta caliente con los huevos y un chorrito de agua hasta que quede cremosa.\n\nMantén la sartén fuera del fuego o los huevos se cuajarán. Si tienes tocino o champiñones, fríelos antes y añádelos."
     },
     aboutCard: "Sobre ti",
     preferredName: {
@@ -307,7 +307,7 @@ export const personalization: SectionCatalogs<typeof en> = {
     privacy:
       "Enregistré sur {{device}}. Avec un modèle dans le cloud, il est envoyé avec vos messages.",
     unsupported: "Cette version du runtime Mokun ne gère pas encore la personnalisation.",
-    loadFailed: "Vos réglages n’ont pas pu être chargés.",
+    loadFailed: "Vos paramètres n’ont pas pu être chargés.",
     saveFailed: "Votre modification n’a pas pu être enregistrée."
   },
   "zh-Hans": {
@@ -360,11 +360,11 @@ export const personalization: SectionCatalogs<typeof en> = {
       placeholder: "例如：小明"
     },
     aboutUser: {
-      label: "Mokun 应该了解你的什么？",
+      label: "希望 Mokun 了解你哪些信息？",
       placeholder: "例如：我是海德堡的产品设计师，主要用 React 做网页原型，用德语和英语写作。"
     },
     instructions: {
-      label: "Mokun 应该怎样回答？",
+      label: "希望 Mokun 怎么回答？",
       placeholder: "例如：不要铺垫，直接说重点。先给代码再解释。大幅重构前先问我。"
     },
     counter: "{{used}} / {{limit}}",

@@ -538,7 +538,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stimme wird geladen: %@ von %@"
+            "value" : "Stimme wird heruntergeladen: %@ von %@"
           }
         },
         "es" : {
@@ -606,31 +606,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ich bin da. Sprich einfach."
+            "value" : "Ich höre zu – sprich einfach los."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí estoy. Empieza a hablar."
+            "value" : "Aquí estoy, puedes empezar a hablar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je vous écoute. Parlez simplement."
+            "value" : "Je vous écoute, vous pouvez parler."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ここにいます。話しかけてください。"
+            "value" : "準備できています。いつでも話しかけてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我在。直接说话就行。"
+            "value" : "我在听，直接说就好。"
           }
         }
       }
@@ -856,7 +856,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun Companion se connecte à l’app Mokun sur votre ordinateur. Activez-le là-bas : Mokun → Réglages → App compagnon iOS."
+            "value" : "Mokun Companion se connecte à l’app Mokun sur votre ordinateur. Activez l’option sur votre ordinateur : Mokun → Réglages → App compagnon iOS."
           }
         },
         "ja" : {
@@ -1119,7 +1119,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geladene Stimmen entfernen?"
+            "value" : "Heruntergeladene Stimmen entfernen?"
           }
         },
         "es" : {
@@ -1292,7 +1292,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spricht die Stimme auf diesem iPhone."
+            "value" : "Spielt die Stimme direkt auf diesem iPhone ab."
           }
         },
         "es" : {
@@ -1304,7 +1304,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fait parler la voix sur cet iPhone."
+            "value" : "Lit la voix directement sur cet iPhone."
           }
         },
         "ja" : {
@@ -1700,7 +1700,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Stimme konnte diese Nachricht nicht sprechen."
+            "value" : "Diese Nachricht konnte nicht vorgelesen werden."
           }
         },
         "es" : {
@@ -1786,13 +1786,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声は合成音声です。音声モデルには利用規約があり、使用すると適用されます。"
+            "value" : "これは合成音声です。使用すると、音声モデルの利用条件が適用されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "语音是合成的。其语音模型附带使用条款，使用时即适用。"
+            "value" : "这是合成语音。使用时会适用随附语音模型的使用条款。"
           }
         }
       }
@@ -1972,7 +1972,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu viele Sprachgespräche sind offen. Schließe eines und versuche es erneut."
+            "value" : "Es sind zu viele Sprachgespräche gleichzeitig geöffnet. Schließe eines und versuche es erneut."
           }
         },
         "es" : {
@@ -2195,7 +2195,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@作業 · %2$@"
+            "value" : "%1$@ 作業 · %2$@"
           }
         },
         "zh-Hans" : {
@@ -2217,7 +2217,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Has dicho: %@"
+            "value" : "Dijiste: %@"
           }
         },
         "fr" : {
@@ -2245,31 +2245,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine letzten Worte warten auf die Antwort."
+            "value" : "Dein letzter Satz wartet, bis die Antwort fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus últimas palabras esperan a la respuesta."
+            "value" : "Lo que acabas de decir se procesará al terminar esta respuesta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos derniers mots attendent la réponse."
+            "value" : "Ce que vous venez de dire sera traité dès la fin de cette réponse."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直前の発言は回答を待っています。"
+            "value" : "直前の発言は、この回答が終わってから処理されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你刚才说的话在等待回答结束。"
+            "value" : "你刚才说的内容会在这条回答结束后处理。"
           }
         }
       }
@@ -2573,7 +2573,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ active"
+            "value" : "%@ actif"
           }
         },
         "ja" : {
@@ -2885,7 +2885,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@からのメッセージ"
+            "value" : "%@ からのメッセージ"
           }
         },
         "zh-Hans" : {
@@ -2901,7 +2901,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ Tokens · %2$lld %%"
+            "value" : "%1$@ Token · %2$lld %%"
           }
         },
         "en" : {
@@ -3397,7 +3397,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pt"
+            "value" : "%lld pt"
           }
         },
         "ja" : {
@@ -3899,21 +3899,9 @@
     "%lld tokens" : {
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Token"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Tokens"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Token"
           }
         },
         "en" : {
@@ -5054,7 +5042,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの%@で回答済みです。"
+            "value" : "お使いの %@ で回答済みです。"
           }
         },
         "zh-Hans" : {
@@ -5586,7 +5574,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frag Mokun irgendwas"
+            "value" : "Frage Mokun einfach drauflos"
           }
         },
         "es" : {
@@ -5724,7 +5712,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto"
+            "value" : "Automatisch"
           }
         },
         "es" : {
@@ -5736,7 +5724,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto"
+            "value" : "Automatique"
           }
         },
         "ja" : {
@@ -5804,7 +5792,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Précédent"
+            "value" : "Retour"
           }
         },
         "ja" : {
@@ -5816,7 +5804,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "后退"
+            "value" : "返回"
           }
         }
       }
@@ -6617,7 +6605,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prüfe, ob dein %@ aktiv und verbunden ist, und versuch es dann noch einmal."
+            "value" : "Prüfe, ob dein %@ aktiv und verbunden ist, und versuche es dann noch einmal."
           }
         },
         "es" : {
@@ -6635,7 +6623,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの%@がスリープしておらず接続されていることを確認して、もう一度お試しください。"
+            "value" : "お使いの %@ がスリープしておらず接続されていることを確認して、もう一度お試しください。"
           }
         },
         "zh-Hans" : {
@@ -6942,7 +6930,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードチャットはお使いの%@でオフになっています。"
+            "value" : "コードチャットはお使いの %@ でオフになっています。"
           }
         },
         "zh-Hans" : {
@@ -9655,7 +9643,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diktieren abgebrochen: %@"
+            "value" : "Diktat gestoppt: %@"
           }
         },
         "es" : {
@@ -9667,13 +9655,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dictée interrompue : %@"
+            "value" : "Dictée arrêtée : %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声入力が停止しました：%@"
+            "value" : "音声入力を停止しました：%@"
           }
         },
         "zh-Hans" : {
@@ -10108,7 +10096,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar un mensaje reemplaza el texto que has escrito."
+            "value" : "Editar un mensaje reemplaza el texto que escribiste."
           }
         },
         "fr" : {
@@ -10733,7 +10721,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ファイル操作"
+            "value" : "ファイルの操作"
           }
         },
         "zh-Hans" : {
@@ -11944,7 +11932,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Image indisponible — vérifiez votre connexion réseau."
+            "value" : "Image indisponible : vérifiez votre connexion réseau."
           }
         },
         "ja" : {
@@ -12495,7 +12483,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの%@で実行されます。"
+            "value" : "お使いの %@ で実行されます。"
           }
         },
         "zh-Hans" : {
@@ -12545,7 +12533,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Neuesten springen"
+            "value" : "Zum Neuesten"
           }
         },
         "es" : {
@@ -12563,7 +12551,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最新へジャンプ"
+            "value" : "最新へ移動"
           }
         },
         "zh-Hans" : {
@@ -13524,7 +13512,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@で新規チャット"
+            "value" : "%@ に新規チャット"
           }
         },
         "zh-Hans" : {
@@ -15023,7 +15011,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの%2$@の Mokun で %1$@ を開き、もう一度お試しください。"
+            "value" : "お使いの %2$@ の Mokun で %1$@ を開き、もう一度お試しください。"
           }
         },
         "zh-Hans" : {
@@ -16918,7 +16906,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を削除しますか？"
+            "value" : "%@ を削除しますか？"
           }
         },
         "zh-Hans" : {
@@ -17412,13 +17400,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weiter"
+            "value" : "Fortsetzen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuar"
+            "value" : "Reanudar"
           }
         },
         "fr" : {
@@ -17430,7 +17418,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "続ける"
+            "value" : "再開"
           }
         },
         "zh-Hans" : {
@@ -17836,7 +17824,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En cours"
+            "value" : "En cours d’exécution"
           }
         },
         "ja" : {
@@ -17876,7 +17864,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actif dans ce chat"
+            "value" : "En cours dans ce chat"
           }
         },
         "ja" : {
@@ -18241,7 +18229,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suche nicht verfügbar"
+            "value" : "Die Suche ist nicht verfügbar"
           }
         },
         "es" : {
@@ -18253,19 +18241,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recherche indisponible"
+            "value" : "La recherche n’est pas disponible"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "検索は利用できません"
+            "value" : "検索を利用できません"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "搜索不可用"
+            "value" : "搜索暂时不可用"
           }
         }
       }
@@ -18709,7 +18697,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "共享 %@"
+            "value" : "分享 %@"
           }
         }
       }
@@ -19282,7 +19270,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@にサインイン"
+            "value" : "%@ にサインイン"
           }
         },
         "zh-Hans" : {
@@ -19974,7 +19962,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に開始"
+            "value" : "%@ に開始"
           }
         },
         "zh-Hans" : {
@@ -20008,7 +19996,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの%@で起動中…"
+            "value" : "お使いの %@ で起動中…"
           }
         },
         "zh-Hans" : {
@@ -20178,7 +20166,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ステップ %lld/%lld"
+            "value" : "ステップ %lld / %lld"
           }
         },
         "zh-Hans" : {
@@ -20229,7 +20217,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stopp"
+            "value" : "Stoppen"
           }
         },
         "es" : {
@@ -20384,7 +20372,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "停止済み"
+            "value" : "停止しました"
           }
         },
         "zh-Hans" : {
@@ -20536,7 +20524,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wische über einen Computer, um ihn zu entfernen. Tokens werden im iOS-Schlüsselbund gespeichert."
+            "value" : "Wische über einen Computer, um ihn zu entfernen. Token werden im iOS-Schlüsselbund gespeichert."
           }
         },
         "es" : {
@@ -21855,7 +21843,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La page n’a pas pu être ouverte."
+            "value" : "Impossible d’ouvrir la page."
           }
         },
         "ja" : {
@@ -21895,13 +21883,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ページは回答を受け付けませんでした。"
+            "value" : "ページが回答を受け付けませんでした。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "页面没有接受该回答。"
+            "value" : "页面未接受该回答。"
           }
         }
       }
@@ -22099,7 +22087,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の実行はここで終了します。"
+            "value" : "%@ の実行はここで終了します。"
           }
         },
         "zh-Hans" : {
@@ -22235,7 +22223,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの%@で実行されます。"
+            "value" : "お使いの %@ で実行されます。"
           }
         },
         "zh-Hans" : {
@@ -22365,19 +22353,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela ne peut pas être mémorisé : la question sera posée à chaque fois."
+            "value" : "Ce choix ne peut pas être mémorisé : la question vous sera posée à chaque fois."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これは覚えておけません。毎回確認します。"
+            "value" : "この選択は覚えられません。毎回確認されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法记住此选择，每次都会询问。"
+            "value" : "此选择无法记住——每次都会询问你。"
           }
         }
       }
@@ -23189,7 +23177,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう一度試す"
+            "value" : "再試行"
           }
         },
         "zh-Hans" : {
@@ -23223,7 +23211,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの%@の「設定 › iOS コンパニオン」で「iPhone からのコードチャットを許可」をオンにしてください。"
+            "value" : "お使いの %@ の「設定 › iOS コンパニオン」で「iPhone からのコードチャットを許可」をオンにしてください。"
           }
         },
         "zh-Hans" : {
@@ -24441,7 +24429,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの%@で起動できませんでした"
+            "value" : "お使いの %@ で起動できませんでした"
           }
         },
         "zh-Hans" : {
@@ -24509,7 +24497,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答が%@に届きませんでした。もう一度お試しください。"
+            "value" : "回答が %@ に届きませんでした。もう一度お試しください。"
           }
         },
         "zh-Hans" : {

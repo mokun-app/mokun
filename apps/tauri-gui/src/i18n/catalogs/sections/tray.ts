@@ -108,9 +108,9 @@ export const tray: SectionCatalogs<typeof en> = {
       "Las automatizaciones siguen ejecutándose en segundo plano. Abre Mokun de nuevo desde el lanzador de aplicaciones para recuperar la ventana.",
     autostartLabel: "Iniciar Mokun al iniciar sesión",
     statusTray:
-      "Al cerrar la ventana, Mokun permanece en la bandeja del sistema mientras una automatización tenga un horario o un desencadenador de carpeta.",
+      "Al cerrar la ventana, Mokun permanece en la bandeja del sistema mientras una automatización tenga un horario o un disparador de carpeta.",
     statusMinimize:
-      "No se encontró ninguna bandeja del sistema en este escritorio. Al cerrar la ventana se minimiza mientras una automatización tenga un horario o un desencadenador de carpeta.",
+      "No se encontró ninguna bandeja del sistema en este escritorio. Al cerrar la ventana se minimiza mientras una automatización tenga un horario o un disparador de carpeta.",
     autostartFailed: "No se pudo cambiar el ajuste de inicio de sesión: {{message}}",
     autostartDenied: "El sistema no permitió iniciar Mokun al iniciar sesión."
   },
@@ -123,12 +123,12 @@ export const tray: SectionCatalogs<typeof en> = {
     agentDidNotRun: "{{title}} · {{line}}",
     agentCheck: "Vérifier…",
     tooltip: "Mokun",
-    tooltipWaiting: "Mokun – vous attend : {{count}}",
+    tooltipWaiting: "Mokun – vous attend : {{count}}",
     open: "Ouvrir Mokun",
     quit: "Quitter Mokun",
     exit: "Quitter Mokun",
     waitingHeader: "En attente de votre réponse",
-    waitingItem: "{{title}} – ouvrir la discussion",
+    waitingItem: "{{title}} – ouvrir le chat",
     waitingRow: "{{title}} – {{label}}",
     agentsHeader: "Automatisations",
     agentRow: "{{title}} · prochaine exécution {{when}}",
@@ -149,7 +149,7 @@ export const tray: SectionCatalogs<typeof en> = {
       "Fermer la fenêtre laisse Mokun dans la zone de notification tant qu’une automatisation a un planning ou un déclencheur de dossier.",
     statusMinimize:
       "Aucune zone de notification n’a été trouvée sur ce bureau. Fermer la fenêtre la réduit tant qu’une automatisation a un planning ou un déclencheur de dossier.",
-    autostartFailed: "Impossible de modifier le réglage de connexion : {{message}}",
+    autostartFailed: "Impossible de modifier le paramètre de connexion : {{message}}",
     autostartDenied: "Le système n’a pas autorisé le lancement de Mokun à l’ouverture de session."
   },
   "zh-Hans": {
@@ -165,7 +165,7 @@ export const tray: SectionCatalogs<typeof en> = {
     quit: "退出 Mokun",
     exit: "退出 Mokun",
     waitingHeader: "等待你处理",
-    waitingItem: "{{title}} – 打开对话",
+    waitingItem: "{{title}} – 打开聊天",
     waitingRow: "{{title}} – {{label}}",
     agentsHeader: "自动化",
     agentRow: "{{title}} · 下次运行 {{when}}",
@@ -179,9 +179,9 @@ export const tray: SectionCatalogs<typeof en> = {
     noticeTitle: "Mokun 仍在运行",
     noticeBody: "自动化会在后台继续运行。从应用启动器再次打开 Mokun 即可找回窗口。",
     autostartLabel: "登录时启动 Mokun",
-    statusTray: "只要有自动化设置了计划或文件夹触发器，关闭窗口后 Mokun 会保留在系统托盘中。",
+    statusTray: "只要有自动化设置了计划或文件夹触发条件，关闭窗口后 Mokun 会保留在系统托盘中。",
     statusMinimize:
-      "在此桌面上未找到系统托盘。只要有自动化设置了计划或文件夹触发器，关闭窗口会将其最小化。",
+      "在此桌面上未找到系统托盘。只要有自动化设置了计划或文件夹触发条件，关闭窗口会将其最小化。",
     autostartFailed: "无法更改登录设置：{{message}}",
     autostartDenied: "系统不允许在登录时启动 Mokun。"
   },

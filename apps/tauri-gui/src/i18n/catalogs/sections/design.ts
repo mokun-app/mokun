@@ -2166,7 +2166,7 @@ export const design: SectionCatalogs<typeof en> = {
     },
     bar: {
       label: "设计预览",
-      pageMode: "ページのモード",
+      pageMode: "页面模式",
       variant: "变体：{{name}}",
       device: "设备：{{name}}",
       newVersion: "新版本已就绪 · 查看",
@@ -2436,7 +2436,7 @@ export const design: SectionCatalogs<typeof en> = {
       presentAll: "すべてのバリエーションをプレゼン",
       presentPage: "このページをプレゼン",
       openBoard: "ボードを開く",
-      blendWith: "表示中のページをブレンド:",
+      blendWith: "表示中のページをブレンド：",
       device: {
         fit: "ウインドウに合わせる",
         phone: "スマートフォン",
@@ -2633,7 +2633,7 @@ export const design: SectionCatalogs<typeof en> = {
     },
     bar: {
       label: "デザインのプレビュー",
-      pageMode: "页面模式",
+      pageMode: "ページのモード",
       variant: "バリエーション：{{name}}",
       device: "デバイス：{{name}}",
       newVersion: "新しいバージョンがあります · 表示",

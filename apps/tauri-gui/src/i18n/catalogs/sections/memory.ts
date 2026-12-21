@@ -130,7 +130,7 @@ export const memory: SectionCatalogs<typeof en> = {
       noResults: "Keine Ergebnisse",
       empty: "Noch keine Erinnerungen",
       emptyHint:
-        "Der Agent legt hier beim Arbeiten Fakten, Entscheidungen und Konventionen ab. Sag ihm „Merke dir das“, um loszulegen.",
+        "Der Agent legt hier beim Arbeiten Fakten, Entscheidungen und Konventionen ab. Sage ihm „Merke dir das“, um loszulegen.",
       listLabel: "Erinnerungen"
     },
     row: {
@@ -247,8 +247,8 @@ export const memory: SectionCatalogs<typeof en> = {
     relative: {
       now: "maintenant",
       minutes: "{{value}} min",
-      hours: "{{value}} h",
-      days: "{{value}} j"
+      hours: "{{value}} h",
+      days: "{{value}} j"
     },
     header: {
       offInChat: "Désactivée dans les chats généraux",
@@ -307,7 +307,7 @@ export const memory: SectionCatalogs<typeof en> = {
       delete: "Supprimer le souvenir {{name}}",
       deleteTitle: "Supprimer ce souvenir",
       deleteConfirmTitle: "Supprimer ce souvenir ?",
-      deleteConfirmMessage: "« {{topic}} » sera retiré des souvenirs de l’agent.",
+      deleteConfirmMessage: "« {{topic}} » sera retiré des souvenirs de l’agent.",
       deleteConfirmButton: "Supprimer"
     }
   },
@@ -408,7 +408,7 @@ export const memory: SectionCatalogs<typeof en> = {
       infoRetrieval:
         "エージェントは作業中に事実、決定事項、規約を保存します。各メッセージの前に、関連性の高いメモリが取得され（キーワード検索＋デバイス上のセマンティック検索）、プロンプトに追加されます。コンテキストを手動で管理する必要はありません。",
       infoSummaries:
-        "要約カード（例:「convention-summary」）は自動的に作成される圧縮版です。Mokun は関連するメモリを定期的に統合し、検索の精度を保ちます。",
+        "要約カード（例：「convention-summary」）は自動的に作成される圧縮版です。Mokun は関連するメモリを定期的に統合し、検索の精度を保ちます。",
       maintenance: "メンテナンス（このセッション）",
       retrieved: "取得",
       written: "書き込み",

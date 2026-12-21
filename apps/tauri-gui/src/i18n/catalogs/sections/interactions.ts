@@ -83,13 +83,13 @@ export const interactions: SectionCatalogs<typeof en> = {
     dismissError: "Fehler ausblenden",
     mcpTrust: {
       explanationReserved:
-        "Dieses Projekt definiert einen Connector mit dem Namen eines in Mokun eingebauten Connectors. Ein Projekt kann einen eingebauten Connector nicht ersetzen, daher startet Mokun ihn nicht. Benenne ihn im Repository um oder blockiere ihn für dieses Projekt.",
+        "Dieses Projekt definiert einen Connector mit dem Namen eines integrierten Mokun-Connectors. Ein Projekt kann einen integrierten Connector nicht ersetzen, daher startet Mokun ihn nicht. Benenne ihn im Repository um oder blockiere ihn für dieses Projekt.",
       explanationReplacesGlobal:
         "Dieses Projekt definiert einen Connector mit demselben Namen wie einer, den du für alle Chats eingerichtet hast, der aber anders gestartet wird. Mokun verwendet weiter deinen, bis du diesem Connector vertraust. Das Vertrauen gilt für dieses Projekt und genau diesen Startbefehl; jede Änderung wird erneut abgefragt.",
       explanationDefault:
         "Dieses Projekt definiert einen eigenen Connector (MCP-Server), den Mokun erst startet, wenn du ihm vertraust. Das Vertrauen gilt für dieses Projekt und genau diesen Startbefehl; jede Änderung wird erneut abgefragt.",
       transportLocal: "Lokal (stdio)",
-      transportRemote: "Remote (HTTP)",
+      transportRemote: "Entfernt (HTTP)",
       transportUnknown: "Unbekannter Transport",
       detailsUnavailable: "Keine Details verfügbar",
       sourceFragment: "Konfigurationsfragment",
@@ -178,7 +178,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       trust: "Confiar en el conector",
       titleChanged: "¿Permitir las herramientas modificadas del conector?",
       explanationChanged:
-        "Este conector ha cambiado estas herramientas desde que lo permitiste. Mokun las mantiene desactivadas hasta que apruebes las versiones nuevas. La aprobación vale para exactamente estas declaraciones; cualquier otro cambio vuelve a preguntar.",
+        "Este conector cambió estas herramientas desde que lo permitiste. Mokun las mantiene desactivadas hasta que apruebes las versiones nuevas. La aprobación vale para exactamente estas declaraciones; cualquier otro cambio vuelve a preguntar.",
       changedTools: "Herramientas modificadas",
       trustChanged: "Permitir herramientas modificadas",
       dialogLabelChanged: "Revisar las herramientas modificadas del conector {{name}}",
@@ -279,7 +279,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       deny: "Refuser",
       refusedFootnote: "Mokun n’exécutera pas ceci.",
       unrememberableFootnote:
-        "Ce choix ne peut pas être mémorisé — la question vous sera posée à chaque fois."
+        "Ce choix ne peut pas être mémorisé : la question vous sera posée à chaque fois."
     },
     userInput: {
       cardLabel: "Répondre à la question",
@@ -292,11 +292,11 @@ export const interactions: SectionCatalogs<typeof en> = {
       placeholder: "Saisissez votre réponse…",
       send: "Envoyer la réponse",
       fallbackTree:
-        "Les sélecteurs arborescents ne sont pas disponibles dans cette version — saisissez la valeur choisie.",
+        "Les sélecteurs arborescents ne sont pas disponibles dans cette version : saisissez la valeur choisie.",
       fallbackFile:
-        "Les sélecteurs de fichiers ne sont pas disponibles dans cette version — saisissez un chemin relatif au projet.",
+        "Les sélecteurs de fichiers ne sont pas disponibles dans cette version : saisissez un chemin relatif au projet.",
       fallbackForm:
-        "La mise en page de formulaire n’est pas disponible dans cette version — saisissez les réponses sous forme de lignes key=value.",
+        "La mise en page de formulaire n’est pas disponible dans cette version : saisissez les réponses sous forme de lignes key=value.",
       previous: "Question précédente",
       next: "Question suivante",
       sendAll: "Envoyer toutes les réponses"
@@ -330,7 +330,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       sourceFragment: "配置片段",
       sourceProjectConfig: "项目配置",
       unknownLocation: "未知位置",
-      title: "信任项目的连接器？",
+      title: "要信任这个项目的连接器吗？",
       block: "在项目中屏蔽",
       notNow: "以后再说",
       trust: "信任连接器",
@@ -419,7 +419,7 @@ export const interactions: SectionCatalogs<typeof en> = {
       securityNote:
         "カスタムコネクタは、ユーザ権限でサブプロセスの実行、ファイルの読み取り、ネットワークサービスの呼び出しができます。信頼できる提供元のコネクタだけを使用してください。ブロックすると、現在のプロジェクトでこのコネクタが非表示になります。",
       acknowledge:
-        "このコネクタが {{device}} 上でコマンドを実行し、データにアクセスできることを理解しました"
+        "このコネクタが{{device}}上でコマンドを実行し、データにアクセスできることを理解しました"
     },
     permission: {
       label: "{{tool}} の許可",

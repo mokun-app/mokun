@@ -1202,7 +1202,7 @@ export const settings: SectionCatalogs<typeof en> = {
           "Findet Erinnerungen und Dokumentpassagen mit derselben Bedeutung, nicht nur mit gleichen Wörtern, und prüft Suchen in Arbeitsordnern zusätzlich nach. Schalte es aus, um bis zu etwa 3 GB Arbeitsspeicher zu sparen; die Suche vergleicht dann nur noch Wörter."
       },
       saveTokens: {
-        title: "Tokens sparen",
+        title: "Token sparen",
         subtitle:
           "Experimentell. Sendet tabellenartige Tool-Ergebnisse in einem kompakten Format: günstiger und schneller bei kleinen Kontextfenstern.",
         terse: "Knappe Antworten",
@@ -1217,7 +1217,7 @@ export const settings: SectionCatalogs<typeof en> = {
         compactInfo: "Kompakte Tool-Daten (TOON)",
         whatItDoes: "Was es bewirkt",
         compactBody:
-          "Tool-Ergebnisse, die wie Tabellen aussehen, gehen in einem kompakten Textformat statt als JSON ans Modell – das braucht weniger Tokens.",
+          "Tool-Ergebnisse, die wie Tabellen aussehen, gehen in einem kompakten Textformat statt als JSON ans Modell – das braucht weniger Token.",
         separator: "Spaltentrenner",
         comma: "Komma",
         tab: "Tab",
@@ -1259,11 +1259,11 @@ export const settings: SectionCatalogs<typeof en> = {
         whenAvailable: "Wenn verfügbar",
         network: "Internetzugriff erlauben",
         networkDetail:
-          "Aus hält die Sandbox außerhalb der eingebauten Registry-Liste offline – private npm-Registries, Fonts, CDNs und brew brauchen das (oder eine Freigabe pro Befehl). npm-, pip- und cargo-Installationen funktionieren bereits; riskante Befehle fragen weiterhin. Dienste auf {{device}} (localhost) bleiben erreichbar, auch Datenbanken und HTTP-Proxys – außer SOCKS-/Tor-Proxys, dem Docker-TCP-Port (solange der Docker-Zugriff aus ist) und den Ports dieser App und deiner konfigurierten Modellserver.",
+          "Ist die Option aus, bleibt die Sandbox außerhalb der integrierten Registry-Liste offline – private npm-Registries, Fonts, CDNs und brew brauchen das (oder eine Freigabe pro Befehl). npm-, pip- und cargo-Installationen funktionieren bereits; riskante Befehle fragen weiterhin. Dienste auf {{device}} (localhost) bleiben erreichbar, auch Datenbanken und HTTP-Proxys – außer SOCKS-/Tor-Proxys, dem Docker-TCP-Port (solange der Docker-Zugriff aus ist) und den Ports dieser App und deiner konfigurierten Modellserver.",
         networkDetailLinux:
-          "Aus hält die Sandbox außerhalb der eingebauten Registry-Liste offline – private npm-Registries, Fonts, CDNs und brew brauchen das (oder eine Freigabe pro Befehl). npm-, pip- und cargo-Installationen funktionieren bereits; riskante Befehle fragen weiterhin. Dienste auf {{device}} (localhost) sind aus der Sandbox nicht erreichbar, solange das aus ist.",
+          "Ist die Option aus, bleibt die Sandbox außerhalb der integrierten Registry-Liste offline – private npm-Registries, Fonts, CDNs und brew brauchen das (oder eine Freigabe pro Befehl). npm-, pip- und cargo-Installationen funktionieren bereits; riskante Befehle fragen weiterhin. Dienste auf {{device}} (localhost) sind aus der Sandbox nicht erreichbar, solange das aus ist.",
         networkDetailWindows:
-          "Aus hält die Sandbox komplett offline – unter Windows gibt es keine Registry-Liste, daher brauchen npm-, pip- und cargo-Installationen, private Registries, Fonts und CDNs das (oder eine Freigabe pro Befehl). Riskante Befehle fragen weiterhin.",
+          "Ist die Option aus, bleibt die Sandbox komplett offline – unter Windows gibt es keine Registry-Liste, daher brauchen npm-, pip- und cargo-Installationen, private Registries, Fonts und CDNs das (oder eine Freigabe pro Befehl). Riskante Befehle fragen weiterhin.",
         localServers: "Lokale Server erlauben",
         localServersDetail:
           "Erlaubt Befehlen in der Sandbox, einen Dev-Server zu starten, den der Agent im Browser-Bereich öffnen kann. Ein Server, der auf allen Schnittstellen lauscht, ist aus deinem Netzwerk erreichbar – wie einer, den du selbst startest.",
@@ -1360,7 +1360,7 @@ export const settings: SectionCatalogs<typeof en> = {
       dataImport: {
         label: "Daten importieren",
         description:
-          "Hol Erinnerungen, Chats und Projekte aus ChatGPT, Claude und anderen Assistenten zu Mokun."
+          "Übernehme Erinnerungen, Chats und Projekte aus ChatGPT, Claude und anderen Assistenten in Mokun."
       },
       backup: {
         label: "Backup",
@@ -1665,7 +1665,7 @@ export const settings: SectionCatalogs<typeof en> = {
       title: "Aufgabenbudget",
       subtitle:
         "Token und Zeit der letzten Anfrage, wie vom Anbieter gemeldet. Kosten erscheinen, wenn der Anbieter sie mitschickt; gehostete Endpunkte zeigen eventuell eine Schätzung nach Listenpreis (≈).",
-      thisSubmit: "Diese Anfrage (vom Anbieter gemeldete Tokens)",
+      thisSubmit: "Diese Anfrage (vom Anbieter gemeldete Token)",
       tokenSplit: "{{total}} ({{prompt}} Prompt + {{completion}} Antwort)",
       turns: "Durchgänge",
       workTime: "Arbeitszeit",
@@ -1965,9 +1965,9 @@ export const settings: SectionCatalogs<typeof en> = {
     activeTools: {
       sentWithEveryChat: "Mit jedem Chat gesendet",
       tokensOfTotal: "{{on}} von {{all}}",
-      thousandsOfTokens: "{{value}}k Tokens",
+      thousandsOfTokens: "{{value}}k Token",
       tokens_one: "{{count}} Token",
-      tokens_other: "{{count}} Tokens",
+      tokens_other: "{{count}} Token",
       loading: "Tools werden geladen…",
       groups: {
         files: "Dateien",
@@ -2112,7 +2112,7 @@ export const settings: SectionCatalogs<typeof en> = {
       title: "Setup teilen",
       row: "Skills, Befehle, Sub-Agenten und Connectors",
       rowDetail:
-        "Gib sie weiter – ohne deine Schlüssel. Vor dem Schreiben der Datei wird nach Secrets gesucht: Connector-Schlüssel und -Tokens reisen nie mit, über alles andere, was geheim aussieht, entscheidest du. Importierte Hooks und Connectors bleiben aus, bis du sie freigibst.",
+        "Gib sie weiter – ohne deine Schlüssel. Vor dem Schreiben der Datei wird nach Secrets gesucht: Connector-Schlüssel und -Token reisen nie mit, über alles andere, was geheim aussieht, entscheidest du. Importierte Hooks und Connectors bleiben aus, bis du sie freigibst.",
       export: "Setup exportieren…",
       import: "Setup importieren…",
       working: "Wird ausgeführt…",
@@ -2962,7 +2962,7 @@ export const settings: SectionCatalogs<typeof en> = {
       pairTitle: "Vincula tu iPhone",
       qrScan: "Escanea con la app complementaria de Mokun",
       codeExpiresIn: "El código sirve una sola vez y caduca en {{time}}.",
-      codeExpired: "El código ha caducado. Crea uno nuevo para vincular un teléfono.",
+      codeExpired: "El código venció. Crea uno nuevo para vincular un teléfono.",
       newCode: "Código nuevo",
       copyLink: "Copiar enlace de vinculación",
       recentDetail: "Qué teléfono se conectó y cuál aprobó una solicitud.",
@@ -2972,7 +2972,7 @@ export const settings: SectionCatalogs<typeof en> = {
           "Al revocar un teléfono se desconecta al instante; deberá vincularse de nuevo con un código nuevo.",
         none: "Aún no hay ningún teléfono vinculado.",
         lastSeen: "Visto por última vez {{when}}",
-        neverConnected: "Nunca se ha conectado",
+        neverConnected: "Nunca se conectó",
         revoke: "Revocar",
         revokeAll: "Revocar todos los dispositivos",
         revokeAllHint: "Todos los teléfonos vinculados se desconectan y deben vincularse de nuevo."
@@ -3171,9 +3171,9 @@ export const settings: SectionCatalogs<typeof en> = {
     },
     hooks: {
       noteUntrusted:
-        "Sin aprobar: estos hooks no se ejecutan. Revisa los comandos y pulsa Guardar para aprobarlos.",
+        "Sin aprobar: estos hooks no se ejecutan. Revisa los comandos y haz clic en Guardar para aprobarlos.",
       noteChanged:
-        "Cambió desde que lo aprobaste: los hooks están desactivados. Revisa los comandos y pulsa Guardar para aprobar.",
+        "Cambió desde que lo aprobaste: los hooks están desactivados. Revisa los comandos y haz clic en Guardar para aprobar.",
       savedApproved: "Hooks guardados y aprobados.",
       saved: "Hooks guardados.",
       importedApproved: "Hooks importados aprobados.",
@@ -3552,8 +3552,8 @@ export const settings: SectionCatalogs<typeof en> = {
         enableDetail:
           "Mokun détecte les bibliothèques et versions utilisées par ce projet et télécharge leur documentation, pour que l’agent consulte la bonne documentation au lieu de deviner de mémoire."
       },
-      ownNote: "Ce projet utilise son propre réglage.",
-      useAppSetting: "Utiliser le réglage de l’app"
+      ownNote: "Ce projet utilise son propre paramètre.",
+      useAppSetting: "Utiliser le paramètre de l’app"
     },
     categories: {
       providers: {
@@ -3929,13 +3929,13 @@ export const settings: SectionCatalogs<typeof en> = {
         "Conserve vos fournisseurs et clés d’API. Tout le reste — y compris les commandes autorisées — revient aux valeurs d’origine de Mokun.",
       resetting: "Réinitialisation…",
       resetButton: "Rétablir les paramètres par défaut",
-      resetConfirmTitle: "Réinitialiser les réglages ?",
+      resetConfirmTitle: "Réinitialiser les paramètres ?",
       resetConfirmMessage:
         "Rétablit les préférences par défaut. Les clés d’API et les URL des fournisseurs sont conservées. Les modèles attribués aux rôles sont effacés.",
       resetConfirmButton: "Réinitialiser",
-      importConfirmTitle: "Importer ces réglages ?",
+      importConfirmTitle: "Importer ces paramètres ?",
       importConfirmMessage:
-        "Le fichier remplace vos commandes shell autorisées et tous les autres réglages qu’il contient. Vos clés d’API enregistrées sont conservées.",
+        "Le fichier remplace vos commandes shell autorisées et tous les autres paramètres qu’il contient. Vos clés d’API enregistrées sont conservées.",
       importConfirmButton: "Importer"
     },
     allowedCommands: {
@@ -3983,7 +3983,7 @@ export const settings: SectionCatalogs<typeof en> = {
     backup: {
       title: "Sauvegarde locale",
       subtitle:
-        "Enregistre tous les chats, projets, souvenirs et réglages de {{device}} dans un seul fichier.",
+        "Enregistre tous les chats, projets, souvenirs et paramètres de {{device}} dans un seul fichier.",
       includeLogs: "Inclure les journaux de l’app",
       includeTraces: "Inclure les traces de débogage",
       row: "Sauvegarder et restaurer",
@@ -4008,7 +4008,7 @@ export const settings: SectionCatalogs<typeof en> = {
       passwordMismatch: "Les mots de passe ne correspondent pas.",
       passwordShort: "Utilisez au moins 8 caractères.",
       scopeNote:
-        "Inclus : chats, pièces jointes, souvenirs, réglages et plans de travail de vos projets. Non inclus : clés d’API, checkpoints (trop volumineux) et index de connaissances (reconstruit à la demande).",
+        "Inclus : chats, pièces jointes, souvenirs, paramètres et plans de travail de vos projets. Non inclus : clés d’API, checkpoints (trop volumineux) et index de connaissances (reconstruit à la demande).",
       importPassword: "Mot de passe de cette sauvegarde",
       importPasswordNeeded:
         "Cette sauvegarde est protégée par mot de passe. Saisissez-le, puis importez de nouveau.",
@@ -4108,7 +4108,7 @@ export const settings: SectionCatalogs<typeof en> = {
     projectGroup: {
       group: "Ce projet · {{project}}",
       scopeThis: "Ce projet",
-      empty: "Ouvrez un projet pour voir ses réglages.",
+      empty: "Ouvrez un projet pour voir ses paramètres.",
       place: "Ce projet › {{pane}}",
       scopeProject: "Uniquement pour {{project}}.",
       scopeOpen: "Uniquement pour le projet ouvert.",
@@ -4333,8 +4333,8 @@ export const settings: SectionCatalogs<typeof en> = {
       searchLabel: "Rechercher dans les paramètres",
       search: "Rechercher",
       clearSearch: "Effacer la recherche",
-      noMatching: "Aucun réglage correspondant",
-      matching_one: "{{count}} réglage correspondant",
+      noMatching: "Aucun paramètre correspondant",
+      matching_one: "{{count}} paramètre correspondant",
       matching_other: "{{count}} paramètres correspondants",
       matching_many: "{{count}} de paramètres correspondants",
       showingFirst: "Affichage des {{shown}} premiers résultats sur {{total}}",
@@ -4344,7 +4344,7 @@ export const settings: SectionCatalogs<typeof en> = {
       results: "Résultats de recherche",
       open: "Ouvrir {{category}}",
       noMatches:
-        "Essayez un autre mot-clé — la recherche porte sur les noms et catégories des réglages.",
+        "Essayez un autre mot-clé : la recherche porte sur les noms et catégories des paramètres.",
       noMatchesTitle: "Aucun résultat"
     },
     share: {
@@ -4448,7 +4448,7 @@ export const settings: SectionCatalogs<typeof en> = {
       title: "Bienvenue",
       replay: "Afficher à nouveau l’accueil",
       onboarding: "Onboarding",
-      replayDetail: "Rejoue la présentation du premier lancement. Ne modifie aucun réglage.",
+      replayDetail: "Rejoue la présentation du premier lancement. Ne modifie aucun paramètre.",
       show: "Afficher"
     }
   },
@@ -4489,9 +4489,9 @@ export const settings: SectionCatalogs<typeof en> = {
         notificationsHelp: "重要：聊天需要你处理，或运行失败、提前停止。全部：回复就绪时也通知。",
         important: "重要",
         all: "全部",
-        designEverywhere: "すべてのチャットでデザイン品質を保つ",
+        designEverywhere: "每个聊天都保持设计品质",
         designEverywhereDetail:
-          "クラウドモデルを使うチャットで作るスライド、ドキュメント、ページは、デザインタブのガイダンスに沿って仕上がります。ローカルモデルは軽いガイダンスのままです（計測上、同じ品質でより高速）。",
+          "使用云端模型的聊天中制作的演示文稿、文档和页面，都会遵循“设计”标签页的规范。本地模型则保留更轻量的指引——实测质量相同且速度更快。",
         loginItem: "登录时打开 Mokun",
         loginItemDetail: "让计划中的自动化在系统托盘中持续运行"
       },
@@ -4699,9 +4699,8 @@ export const settings: SectionCatalogs<typeof en> = {
         description: "让 Mokun 拥有与你的编辑器相同的代码理解能力。"
       },
       dataImport: {
-        label: "データを読み込む",
-        description:
-          "ChatGPT、Claude などのアシスタントからメモリ、チャット、プロジェクトを引き継ぎます。"
+        label: "导入数据",
+        description: "从 ChatGPT、Claude 等助手导入记忆、聊天和项目。"
       },
       backup: {
         label: "备份",
@@ -4727,7 +4726,7 @@ export const settings: SectionCatalogs<typeof en> = {
       memory: {
         label: "记忆与搜索",
         description:
-          "Mokun 在你的通用聊天之间记住的内容，以及它可以搜索的文档。每个项目各自保留自己的。"
+          "Mokun 在你的通用聊天之间记住的内容，以及它可以搜索的文档。每个项目各有自己的记忆与文档。"
       },
       general: {
         label: "通用",
@@ -4812,7 +4811,7 @@ export const settings: SectionCatalogs<typeof en> = {
           subtitle: "关闭、重要或全部"
         },
         designEverywhere: {
-          title: "すべてのチャットでデザイン品質を保つ"
+          title: "每个聊天都保持设计品质"
         },
         defaultDesignSystem: {
           title: "默认设计系统"
@@ -5251,7 +5250,7 @@ export const settings: SectionCatalogs<typeof en> = {
       whatIsThis: "这是什么？",
       whereFrom: "来源",
       whereFromBody:
-        "如果你的项目在 node_modules 中有自己的服务器，Mokun 会使用它——其版本与项目一致。否则 Mokun 会使用为你安装的副本。不会进行全局安装，也不会打包进应用，因此服务器绝不会过时或与你的工具链冲突。",
+        "如果你的项目在 node_modules 中有自己的服务器，Mokun 会使用它——其版本与项目一致。否则 Mokun 会使用为你安装的副本。既不会全局安装，也不会打包进应用，因此服务器绝不会过时或与你的工具链冲突。",
       explainer:
         "语言服务器是真正理解某种语言的后台程序——VS Code 中“转到定义”就是靠它实现的。安装后，Mokun 能找到函数的每个真实调用者，而不是靠文本搜索猜测，并能在编辑后立即发现类型错误。这是可选的——没有它时，Mokun 会退回到文本搜索并告诉你。你只需要安装实际使用的语言。",
       ready: "就绪",
@@ -5550,9 +5549,9 @@ export const settings: SectionCatalogs<typeof en> = {
           "重要：チャットが対応を求めているとき、または実行が失敗したり途中で停止したりしたとき。すべて：回答の準備ができたときにも通知します。",
         important: "重要",
         all: "すべて",
-        designEverywhere: "每个聊天都有设计品质",
+        designEverywhere: "すべてのチャットでデザイン品質を保つ",
         designEverywhereDetail:
-          "使用云端模型的聊天中制作的演示文稿、文档和页面，会遵循“设计”标签页的指引。本地模型保留更轻量的指引——经测量质量相同且更快。",
+          "クラウドモデルを使うチャットで作るスライド、ドキュメント、ページは、デザインタブのガイダンスに沿って仕上がります。ローカルモデルは軽いガイダンスのままです（計測上、同じ品質でより高速）。",
         loginItem: "ログイン時に Mokun を開く",
         loginItemDetail: "スケジュール付きオートメーションをシステムトレイで実行し続けます"
       },
@@ -5772,8 +5771,9 @@ export const settings: SectionCatalogs<typeof en> = {
         description: "エディタと同じコード理解を Mokun にも。"
       },
       dataImport: {
-        label: "导入数据",
-        description: "从 ChatGPT、Claude 和其他助手带来记忆、聊天和项目。"
+        label: "データを読み込む",
+        description:
+          "ChatGPT、Claude などのアシスタントからメモリ、チャット、プロジェクトを引き継ぎます。"
       },
       backup: {
         label: "バックアップ",
@@ -5886,7 +5886,7 @@ export const settings: SectionCatalogs<typeof en> = {
           subtitle: "オフ、重要のみ、すべて"
         },
         designEverywhere: {
-          title: "每个聊天都有设计品质"
+          title: "すべてのチャットでデザイン品質を保つ"
         },
         defaultDesignSystem: {
           title: "デフォルトのデザインシステム"

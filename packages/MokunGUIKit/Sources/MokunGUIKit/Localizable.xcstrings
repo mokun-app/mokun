@@ -648,31 +648,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitten in der Nacht? Zu dieser Stunde entstehen Legenden."
+            "value" : "Mitten in der Nacht? Genau dann entstehen Legenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿En plena noche? A esta hora nacen las leyendas."
+            "value" : "¿A estas horas de la madrugada? Así nacen las leyendas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pleine nuit ? C’est à cette heure-ci que naissent les légendes."
+            "value" : "Au cœur de la nuit ? C’est à cette heure que naissent les légendes."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "真夜中？伝説はこの時間に生まれます。"
+            "value" : "真夜中ですね。伝説はたいていこの時間に生まれます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "深夜了？传奇就在此刻诞生。"
+            "value" : "凌晨还在奋战？传奇往往就在这时诞生。"
           }
         }
       }
@@ -683,7 +683,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein ruhiger Start in einen frischen Tag."
+            "value" : "Ein ruhiger Start in einen neuen Tag."
           }
         },
         "es" : {
@@ -695,7 +695,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un début tranquille pour une journée toute neuve."
+            "value" : "Un début en douceur pour une nouvelle journée."
           }
         },
         "ja" : {
@@ -707,7 +707,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从容地开启崭新的一天。"
+            "value" : "从容开启崭新的一天。"
           }
         }
       }
@@ -718,7 +718,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein frischer Start wartet."
+            "value" : "Ein frischer Start wartet auf dich."
           }
         },
         "es" : {
@@ -736,13 +736,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいスタートが待っています。"
+            "value" : "まっさらな一日の始まりです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "崭新的开始在等着你。"
+            "value" : "崭新的一天正等着你。"
           }
         }
       }
@@ -753,31 +753,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine gemütliche Sonntags-Session wartet."
+            "value" : "Ein entspannter Sonntag wartet auf dich."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te espera una sesión de domingo tranquila."
+            "value" : "Te espera un rato tranquilo de domingo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une douce séance dominicale vous attend."
+            "value" : "Un doux moment dominical vous attend."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "穏やかな日曜日のセッションが待っています。"
+            "value" : "穏やかな日曜日のひとときを。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一段轻松的周日时光在等你。"
+            "value" : "一段轻松惬意的周日时光。"
           }
         }
       }
@@ -794,25 +794,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buen momento para abordar la parte difícil."
+            "value" : "Buen momento para resolver la parte difícil."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un bon moment pour s’attaquer à la partie délicate."
+            "value" : "C’est le bon moment pour s’attaquer au point délicat."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "難しいところに取りかかるなら、今がちょうどいい頃合い。"
+            "value" : "難しいところに取りかかるなら、今がちょうどいい頃合いです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "现在正适合啃下最棘手的部分。"
+            "value" : "现在正适合攻克最棘手的部分。"
           }
         }
       }
@@ -823,25 +823,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine neue Woche, eine leere Seite."
+            "value" : "Neue Woche, leeres Blatt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una semana nueva, una página en blanco."
+            "value" : "Semana nueva, página en blanco."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une nouvelle semaine, une page blanche."
+            "value" : "Nouvelle semaine, page blanche."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい週、まっさらなページ。"
+            "value" : "新しい週、まっさらなページから。"
           }
         },
         "zh-Hans" : {
@@ -858,31 +858,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein ruhiger Abend ist eine gute Zeit für gute Ideen."
+            "value" : "Ein ruhiger Abend ist die beste Zeit für gute Gedanken."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una noche tranquila es buen momento para las buenas ideas."
+            "value" : "Una noche tranquila invita a las buenas ideas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une soirée calme fait de la place aux bonnes idées."
+            "value" : "Une soirée calme laisse place aux bonnes idées."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静かな夜は、いいアイデアが生まれる時間。"
+            "value" : "静かな夜は、いいアイデアが浮かびやすい時間です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安静的夜晚，最适合好点子。"
+            "value" : "安静的夜晚，最容易冒出好点子。"
           }
         }
       }
@@ -899,19 +899,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un domingo tranquilo es ideal para las grandes ideas."
+            "value" : "Un domingo sin prisas es ideal para pensar en grande."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un dimanche tranquille se prête aux grandes idées."
+            "value" : "Un dimanche paisible se prête aux grandes idées."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "のんびりした日曜日は、大きなアイデアにぴったり。"
+            "value" : "のんびりした日曜日は、大きなアイデアを温めるのにぴったりです。"
           }
         },
         "zh-Hans" : {
@@ -928,31 +928,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurzer Nachmittagscheck – wie kann ich helfen?"
+            "value" : "Hallo am Nachmittag – wobei kann ich dir helfen?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repaso de la tarde: ¿en qué te ayudo?"
+            "value" : "Buenas tardes. ¿En qué te ayudo ahora?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Point de l’après-midi — comment puis-je vous aider ?"
+            "value" : "Bon après-midi. Comment puis-je vous aider ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "午後のチェックインです。何をお手伝いしましょうか？"
+            "value" : "こんにちは。午後は何をお手伝いしましょうか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下午问候——有什么可以帮你的？"
+            "value" : "下午好，有什么可以帮你的？"
           }
         }
       }
@@ -963,31 +963,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachmittagsstimmung. Bringen wir etwas Großartiges zu Ende."
+            "value" : "Nachmittagsruhe – bringen wir heute noch etwas Schönes zu Ende."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ambiente de tarde. Terminemos algo genial."
+            "value" : "Buen ritmo de tarde. Terminemos algo que valga la pena."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ambiance d’après-midi. Terminons quelque chose de génial."
+            "value" : "Belle fin de journée en vue. Terminons quelque chose de bien."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "午後のひととき。素晴らしいものを仕上げましょう。"
+            "value" : "午後のひととき。納得のいく形に仕上げましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下午的好时光，一起完成点了不起的东西。"
+            "value" : "午后时光，一起把这件事漂亮收尾。"
           }
         }
       }
@@ -1032,31 +1032,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fast Wochenende. Lass uns mit einem Highlight abschließen."
+            "value" : "Fast Wochenende – beenden wir die Woche richtig gut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Casi fin de semana. Terminemos por todo lo alto."
+            "value" : "Casi fin de semana. Cerremos la semana con broche de oro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bientôt le week-end. Finissons en beauté."
+            "value" : "Bientôt le week-end. Finissons cette semaine en beauté."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もうすぐ週末。いい形で締めくくりましょう。"
+            "value" : "もうすぐ週末。気持ちよく一週間を締めくくりましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "快到周末了，漂亮收尾吧。"
+            "value" : "马上就周末了，漂亮收个尾吧。"
           }
         }
       }
@@ -1066,7 +1066,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frag einfach"
+            "value" : "Frage einfach drauflos"
           }
         },
         "es" : {
@@ -1078,7 +1078,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demandez ce que vous voulez"
+            "value" : "Posez votre question"
           }
         },
         "ja" : {
@@ -1090,7 +1090,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "随便问"
+            "value" : "随便问点什么"
           }
         }
       }
@@ -1100,13 +1100,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lass Mokun dieses Projekt untersuchen, bearbeiten oder erklären"
+            "value" : "Frage Mokun, dieses Projekt zu prüfen, zu ändern oder zu erklären"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pide a Mokun que inspeccione, edite o explique este proyecto"
+            "value" : "Pídele a Mokun que revise, edite o explique este proyecto"
           }
         },
         "fr" : {
@@ -1118,13 +1118,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このプロジェクトの調査、編集、説明を Mokun に頼んでください"
+            "value" : "このプロジェクトの確認、編集、説明を Mokun に依頼"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让 Mokun 检查、编辑或解释这个项目"
+            "value" : "让 Mokun 检查、修改或讲解这个项目"
           }
         }
       }
@@ -1134,7 +1134,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frag nach einem gründlichen Durchgang"
+            "value" : "Bitte um einen gründlichen Blick drauf"
           }
         },
         "es" : {
@@ -1146,19 +1146,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demandez une passe minutieuse"
+            "value" : "Demandez une relecture attentive"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "丁寧な見直しを頼んでください"
+            "value" : "じっくり見直しを依頼"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要求仔细过一遍"
+            "value" : "让我仔细把把关"
           }
         }
       }
@@ -1168,31 +1168,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frag nach dem langweilig-zuverlässigen Fix"
+            "value" : "Frage nach der schlichten, verlässlichen Lösung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pide la corrección aburrida y fiable"
+            "value" : "Pide la solución sencilla y confiable"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demandez le correctif ennuyeux mais fiable"
+            "value" : "Demandez la solution simple et fiable"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "地味でも確実な修正をどうぞ"
+            "value" : "堅実で確実な修正を依頼"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要一个朴素可靠的修复"
+            "value" : "来个朴素但靠谱的修法"
           }
         }
       }
@@ -1202,31 +1202,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frag nach der ruhigeren Version"
+            "value" : "Bitte um eine ruhigere Variante"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pide la versión más tranquila"
+            "value" : "Pide una versión más serena"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demandez la version plus sobre"
+            "value" : "Demandez une version plus épurée"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "落ち着いた版をどうぞ"
+            "value" : "もう少し落ち着いた案を依頼"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要一个更沉稳的版本"
+            "value" : "换一个更克制清爽的版本"
           }
         }
       }
@@ -1236,31 +1236,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frag nach dem kleinen, präzisen Fix"
+            "value" : "Frage nach dem gezielten, sauberen Fix"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pide la corrección pequeña y precisa"
+            "value" : "Pide una corrección puntual y precisa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demandez le petit correctif précis"
+            "value" : "Demandez une correction ciblée et précise"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小さくて的確な修正をどうぞ"
+            "value" : "ピンポイントな修正を依頼"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "来个小而精准的修复"
+            "value" : "来个精准利落的小修复"
           }
         }
       }
@@ -1270,31 +1270,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frag nach der Version mit Quellen"
+            "value" : "Frage nach der Fassung mit Quellen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pide la versión con fuentes"
+            "value" : "Pide la respuesta con fuentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demandez la version sourcée"
+            "value" : "Demandez une réponse appuyée par des sources"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "出典付きの版をどうぞ"
+            "value" : "出典つきの回答を依頼"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要一个附带来源的版本"
+            "value" : "要一份附带出处的版本"
           }
         }
       }
@@ -1304,31 +1304,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frag nach der brauchbaren Version"
+            "value" : "Frage nach der praxisnahen Fassung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pide la versión útil"
+            "value" : "Pide la versión directa y práctica"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demandez la version utile"
+            "value" : "Demandez la version la plus concrète"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "役に立つ版をどうぞ"
+            "value" : "すぐ使える形にまとめてと依頼"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要一个实用的版本"
+            "value" : "让我整理成直接能用的版本"
           }
         }
       }
@@ -1339,31 +1339,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bevor sich das Postfach füllt, erschaffen wir."
+            "value" : "Bevor das Postfach überläuft, legen wir los."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antes de que se llene la bandeja de entrada, creamos."
+            "value" : "Antes de que se llene el correo, avancemos en lo importante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avant que la boîte de réception ne déborde, on crée."
+            "value" : "Avant que la boîte de réception ne déborde, place aux idées."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "受信箱が埋まる前に、作りましょう。"
+            "value" : "受信箱が埋まる前に、自分の時間を進めましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "趁收件箱还没塞满，先创造点什么。"
+            "value" : "趁消息还没涌进来，先专心做点自己的事。"
           }
         }
       }
@@ -1373,31 +1373,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bring mir eine wirre Idee"
+            "value" : "Wirf eine unsortierte Idee rein"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tráeme una idea desordenada"
+            "value" : "Trae una idea desordenada y la ordenamos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apportez-moi une idée brouillonne"
+            "value" : "Apportez une idée en vrac, on la clarifie ensemble"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "散らかったアイデアをどうぞ"
+            "value" : "散らかったアイデアをそのままどうぞ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "给我一个乱糟糟的想法"
+            "value" : "把零散想法丢给我一起理清"
           }
         }
       }
@@ -1407,31 +1407,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bring mir die Frage samt Belegen"
+            "value" : "Stelle die Frage – ich liefere die Belege dazu"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tráeme la pregunta con pruebas"
+            "value" : "Haz la pregunta y lo respaldo con pruebas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apportez la question avec les preuves"
+            "value" : "Posez votre question, je rassemble les preuves"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "根拠を添えて質問してください"
+            "value" : "根拠までしっかり知りたい疑問をどうぞ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "带着证据来提问"
+            "value" : "提出问题，我把依据一并找齐"
           }
         }
       }
@@ -1442,31 +1442,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachtschicht mit Stil."
+            "value" : "Späte Stunde, angenehme Ruhe."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quemando las pestañas con estilo."
+            "value" : "Trasnochando, pero con buena compañía."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veiller tard, avec style."
+            "value" : "Veiller tard, avec élégance."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スタイリッシュに夜なべ中。"
+            "value" : "静かな夜ふかしも、悪くありませんね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "优雅地挑灯夜战。"
+            "value" : "夜深了，从容熬个安静的夜。"
           }
         }
       }
@@ -1477,31 +1477,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kannst du nicht schlafen? Dann nutzen wir die Zeit."
+            "value" : "Kannst du nicht schlafen? Machen wir was Sinnvolles aus der Zeit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿No puedes dormir? Aprovechemos el tiempo."
+            "value" : "¿Sin sueño? Aprovechemos este rato."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas sommeil ? Mettons ce temps à profit."
+            "value" : "Impossible de dormir ? Mettons ce moment à profit."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "眠れませんか。この時間を有効に使いましょう。"
+            "value" : "眠れませんか？この時間をうまく使いましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡不着？那就把时间用起来。"
+            "value" : "睡不着？那就把这段时间好好用起来。"
           }
         }
       }
@@ -1512,31 +1512,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kerzen an, Editor offen, los geht’s."
+            "value" : "Warmes Licht an, Editor offen – kann losgehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Velas encendidas, editor abierto, vamos allá."
+            "value" : "Luz cálida, editor abierto y a programar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bougies allumées, éditeur ouvert, c’est parti."
+            "value" : "Lumière douce, éditeur ouvert, c’est parti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キャンドルを灯して、エディタを開いて、始めましょう。"
+            "value" : "明かりを落として、エディタを開いて。さあ始めましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点上蜡烛，打开编辑器，开始吧。"
+            "value" : "亮起暖灯，打开编辑器，开工。"
           }
         }
       }
@@ -1547,31 +1547,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entspannte Samstags-Session."
+            "value" : "Ganz entspannt am Samstag etwas ausprobieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sesión creativa de sábado, sin prisas."
+            "value" : "Sábado tranquilo para crear a tu ritmo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Séance de création décontractée du samedi."
+            "value" : "Un samedi tranquille pour créer à votre rythme."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "気楽な土曜日の創作タイム。"
+            "value" : "気楽に楽しむ土曜日のひととき。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻松的周六创作时光。"
+            "value" : "轻松自在的周六时光。"
           }
         }
       }
@@ -1652,13 +1652,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klarer Himmel, klarer Kopf, klarer Code."
+            "value" : "Klarer Himmel, klarer Kopf, sauberer Code."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cielo despejado, mente despejada, código limpio."
+            "value" : "Cielo despejado, mente clara, código limpio."
           }
         },
         "fr" : {
@@ -1670,13 +1670,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "晴れた空、澄んだ頭、きれいなコード。"
+            "value" : "澄んだ空、冴えた頭、きれいなコード。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "晴朗的天空，清醒的头脑，清爽的代码。"
+            "value" : "天清气爽，头脑清醒，代码干净。"
           }
         }
       }
@@ -1693,7 +1693,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primero café, luego magia."
+            "value" : "Primero el café, después la magia."
           }
         },
         "fr" : {
@@ -1705,13 +1705,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まずはコーヒー、それから魔法を。"
+            "value" : "まずはコーヒーを一杯。そこから始めましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先来杯咖啡，再施展魔法。"
+            "value" : "先来杯咖啡，灵感马上到。"
           }
         }
       }
@@ -1756,31 +1756,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgendämmerung – lass uns etwas Ruhiges und Gutes bauen."
+            "value" : "Frühschicht – bauen wir in Ruhe etwas richtig Gutes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turno del alba: construyamos algo tranquilo y bueno."
+            "value" : "A primera hora del alba: construyamos algo sereno y sólido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patrouille de l’aube — construisons quelque chose de calme et de beau."
+            "value" : "Aux premières lueurs : construisons quelque chose de calme et de soigné."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜明けの時間。静かに良いものを作りましょう。"
+            "value" : "夜明けの静かな時間に、よいものをじっくり作りましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黎明时分——一起安静地做点好东西吧。"
+            "value" : "趁着晨光正好，静下心来打磨点好东西。"
           }
         }
       }
@@ -1824,31 +1824,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lege eine Datei, eine Ahnung oder einen Bug ab"
+            "value" : "Wirf eine Datei, einen Verdacht oder einen Bug rein"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suelta un archivo, una corazonada o un bug"
+            "value" : "Comparte un archivo, una sospecha o un error"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déposez un fichier, une intuition ou un bug"
+            "value" : "Déposez un fichier, une piste ou un bug"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ファイルでも、勘でも、バグでもどうぞ"
+            "value" : "ファイルや手がかり、不具合をそのままどうぞ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "丢进来一个文件、一个直觉或一个 bug"
+            "value" : "丢个文件、猜想或 Bug 过来"
           }
         }
       }
@@ -1858,13 +1858,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stell die Frage, um die du ständig kreist"
+            "value" : "Stelle die Frage, die dir schon länger im Kopf herumgeht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lanza la pregunta que no te quitas de la cabeza"
+            "value" : "Suelta esa pregunta a la que le das vueltas"
           }
         },
         "fr" : {
@@ -1876,13 +1876,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ずっと気になっている質問をどうぞ"
+            "value" : "ずっと気になっている疑問をどうぞ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "抛出你一直在琢磨的问题"
+            "value" : "把脑海里盘旋的问题直接说出来"
           }
         }
       }
@@ -1893,31 +1893,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beende die Woche mit Schwung."
+            "value" : "Runden wir die Woche mit Schwung ab."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cierra la semana con estilo."
+            "value" : "Despidamos la semana con buen ritmo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminez la semaine en beauté."
+            "value" : "Terminez la semaine sur une belle note."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "華やかに一週間を締めくくりましょう。"
+            "value" : "気持ちよく一週間を締めくくりましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "给这一周来个漂亮的收尾。"
+            "value" : "给这一周画个漂亮的句号。"
           }
         }
       }
@@ -1928,31 +1928,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abendmodus: gemütlich und produktiv."
+            "value" : "Abendstimmung: entspannt und trotzdem im Flow."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo noche: acogedor y productivo."
+            "value" : "Plan de noche: tranquilo pero productivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode soirée : douillet et productif."
+            "value" : "Ambiance du soir : calme et efficace."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜モード：くつろぎつつ、はかどります。"
+            "value" : "夜のモードは、くつろぎながらしっかり進めるスタイルで。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "晚间模式：惬意又高效。"
+            "value" : "晚间节奏：松弛又高效。"
           }
         }
       }
@@ -1963,31 +1963,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abendsitzung freigeschaltet."
+            "value" : "Abend-Session eröffnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sesión de noche desbloqueada."
+            "value" : "Sesión nocturna en marcha."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Session du soir débloquée."
+            "value" : "C’est parti pour la session du soir."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜のセッション、解禁です。"
+            "value" : "夜の作業タイム、スタートです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "晚间时段已解锁。"
+            "value" : "晚间编码时光，正式开启。"
           }
         }
       }
@@ -1998,31 +1998,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abend. Zeit, in der Nebenprojekte aufblühen."
+            "value" : "Abends erwachen die besten Nebenprojekte zum Leben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noche. Cuando los proyectos personales cobran vida."
+            "value" : "Por la noche es cuando los proyectos personales cobran vida."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le soir. Quand les projets perso prennent vie."
+            "value" : "Le soir, c’est l’heure où les projets perso prennent vie."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜。サイドプロジェクトが動き出す時間です。"
+            "value" : "夜になると、個人プロジェクトが俄然楽しくなりますね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜晚，正是业余项目焕发生机的时候。"
+            "value" : "到了晚上，正是个人小项目大放异彩的时候。"
           }
         }
       }
@@ -2033,31 +2033,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle anderen träumen. Du machst."
+            "value" : "Alle anderen schlafen – du schaffst Fakten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los demás sueñan. Tú haces."
+            "value" : "El resto duerme; tú estás creando."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde rêve. Vous, vous agissez."
+            "value" : "Les autres dorment, vous avancez."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "みんなが夢を見ている間に、手を動かしている人がいます。"
+            "value" : "みんなが夢の中にある間に、着々と進んでいますね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "别人还在做梦，你已经在行动。"
+            "value" : "别人都在梦乡里，你已经在行动。"
           }
         }
       }
@@ -2137,31 +2137,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erledige, was wichtig ist, und genieß dann dein Wochenende."
+            "value" : "Das Wichtigste noch fertigmachen, und dann ab ins Wochenende."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termina lo importante y disfruta del fin de semana."
+            "value" : "Termina lo importante y disfruta tu fin de semana."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminez l’essentiel, puis profitez de votre week-end."
+            "value" : "Terminez l’essentiel, puis profitez bien de votre week-end."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大事なことを終えて、週末を楽しみましょう。"
+            "value" : "大事なことを片付けて、よい週末を迎えましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先做完要紧的事，再好好享受周末。"
+            "value" : "先忙完要紧事，再安心享受周末。"
           }
         }
       }
@@ -2172,7 +2172,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erster Tag der Woche – der erste von vielen Commits."
+            "value" : "Montag – Zeit für den ersten Commit der Woche."
           }
         },
         "es" : {
@@ -2184,19 +2184,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premier jour de la semaine — premier commit d’une longue série."
+            "value" : "Premier jour de la semaine : le premier commit d’une belle série."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "週の始まり。たくさんのコミットの最初の一つです。"
+            "value" : "週の始まり。今週最初のコミットからいきましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一周的第一天——许多提交中的第一个。"
+            "value" : "新周第一天，先来本周的第一个 commit。"
           }
         }
       }
@@ -2207,7 +2207,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstes Licht, erste Idee."
+            "value" : "Erstes Licht, erste gute Idee."
           }
         },
         "es" : {
@@ -2231,7 +2231,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "晨光初现，灵感乍起。"
+            "value" : "晨光初现，灵光一闪。"
           }
         }
       }
@@ -2276,7 +2276,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frischer Kaffee, frische Seite."
+            "value" : "Frischer Kaffee, leeres Blatt."
           }
         },
         "es" : {
@@ -2288,7 +2288,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Café frais, page blanche."
+            "value" : "Café tout chaud, page blanche."
           }
         },
         "ja" : {
@@ -2300,7 +2300,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一杯热咖啡，一页新篇章。"
+            "value" : "一杯热咖啡，翻开新一页。"
           }
         }
       }
@@ -2317,13 +2317,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mañana fresca, ideas frescas."
+            "value" : "Mañana fresca, ideas nuevas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matin frais, idées fraîches."
+            "value" : "Matin frais, idées neuves."
           }
         },
         "ja" : {
@@ -2335,7 +2335,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清新的早晨，清新的想法。"
+            "value" : "清晨正好，思路也清新。"
           }
         }
       }
@@ -2346,31 +2346,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freitags deployen? Mutig. Respekt."
+            "value" : "Freitags deployen? Mutig – meinen Respekt hast du."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Desplegar un viernes? Valiente. Lo respeto."
+            "value" : "¿Desplegar en viernes? Qué valentía, mis respetos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déployer un vendredi ? Courageux. Respect."
+            "value" : "Déployer un vendredi ? Courageux. Chapeau."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金曜にデプロイ？勇気ありますね。尊敬します。"
+            "value" : "金曜日のデプロイですか？度胸がありますね、応援します。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周五部署？真勇敢，佩服。"
+            "value" : "周五敢部署上线？佩服这份底气。"
           }
         }
       }
@@ -2381,31 +2381,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freitagsgefühl: optimistisch und koffeiniert."
+            "value" : "Freitagslaune: optimistisch und bestens versorgt mit Kaffee."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sensación de viernes: optimista y con cafeína."
+            "value" : "Ánimo de viernes: optimista y con café en mano."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ambiance vendredi : optimiste et caféiné."
+            "value" : "Humeur du vendredi : optimiste et bien réveillé."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金曜の気分：前向きで、カフェインたっぷり。"
+            "value" : "金曜日の気分は、前向きに、コーヒー片手に。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周五心情：乐观，还有咖啡因加持。"
+            "value" : "周五好心情：乐观在线，咖啡续满。"
           }
         }
       }
@@ -2416,31 +2416,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freitagsmodus: schnell ausliefern, nichts kaputt machen."
+            "value" : "Freitagsregel: zügig releasen, nichts kaputtmachen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo viernes: publicar rápido, no romper nada."
+            "value" : "Regla de viernes: lanzar ágil y sin romper nada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode vendredi : livrer vite, sans rien casser."
+            "value" : "Règle du vendredi : livrer vite, sans rien casser."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金曜モード：素早くリリース、何も壊さない。"
+            "value" : "金曜の鉄則：素早くリリース、でも何も壊さない。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周五模式：快速发布，什么都别弄坏。"
+            "value" : "周五准则：利落发布，零事故下班。"
           }
         }
       }
@@ -2451,31 +2451,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freitag! Ausliefern und das Wochenende genießen."
+            "value" : "Freitag! Raus damit und ab ins Wochenende."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Viernes! Publícalo y disfruta del fin de semana."
+            "value" : "¡Viernes! A lanzar y a disfrutar el fin de semana."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vendredi ! Livrez et profitez du week-end."
+            "value" : "Vendredi ! On livre et on profite du week-end."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金曜日！リリースして週末を楽しみましょう。"
+            "value" : "金曜日！仕上げてリリースしたら、週末を楽しみましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周五啦！发布上线，享受周末。"
+            "value" : "周五啦！顺利上线，安心过周末。"
           }
         }
       }
@@ -2486,31 +2486,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goldene Stunde für goldenen Code."
+            "value" : "Goldene Stunde für sauberen Code."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hora dorada para código de oro."
+            "value" : "Hora dorada para escribir código de oro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’heure dorée pour du code en or."
+            "value" : "L’heure dorée pour du code aux petits oignons."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ゴールデンアワーに、極上のコードを。"
+            "value" : "夕暮れのゴールデンアワーに、納得のいくコードを。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黄金时刻，写黄金代码。"
+            "value" : "黄金时段，写点优雅的好代码。"
           }
         }
       }
@@ -2521,31 +2521,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guten Abend! Feierabend oder erst richtig loslegen?"
+            "value" : "Guten Abend! Ruhig ausklingen lassen oder erst richtig loslegen?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Buenas noches! ¿Bajando el ritmo o calentando motores?"
+            "value" : "¡Buenas noches! ¿Cerrando el día o apenas entrando en calor?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonsoir ! On ralentit ou on s’échauffe ?"
+            "value" : "Bonsoir ! Fin de journée tranquille ou nouveau départ ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "こんばんは！ひと息つきますか、それともこれからですか？"
+            "value" : "こんばんは。ゆっくり過ごしますか、それともこれからひと頑張りですか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "晚上好！准备收工，还是刚要开工？"
+            "value" : "晚上好！准备放松收尾，还是刚进入状态？"
           }
         }
       }
@@ -2574,13 +2574,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "おはようございます！今日は何を作りましょう？"
+            "value" : "おはようございます！今日は何を作りましょうか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早上好！今天我们做点什么？"
+            "value" : "早上好！今天打算做点什么？"
           }
         }
       }
@@ -2591,31 +2591,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der halbe Tag ist geschafft, unendlich viel Potenzial bleibt."
+            "value" : "Der halbe Tag ist geschafft – und noch jede Menge möglich."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Medio día hecho, potencial infinito por delante."
+            "value" : "Medio día avanzado y aún queda mucho por lograr."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La moitié de la journée est passée, le potentiel reste infini."
+            "value" : "La moitié de la journée est passée, il reste encore plein de possibilités."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一日の半分が終わり、可能性はまだ無限大。"
+            "value" : "一日の半分が過ぎました。まだまだこれからです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一天过半，潜力无限。"
+            "value" : "一天才过半，精彩还在后头。"
           }
         }
       }
@@ -2626,7 +2626,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halbzeit – wie läuft's?"
+            "value" : "Halbzeit – wie läuft’s bisher?"
           }
         },
         "es" : {
@@ -2638,19 +2638,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La journée est à moitié écoulée — comment ça se passe ?"
+            "value" : "Déjà la mi-journée. Comment ça se passe ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一日の折り返し。調子はどうですか。"
+            "value" : "一日の折り返しですね。進み具合はいかがですか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一天过半了，进展如何？"
+            "value" : "一天过半了，进展还顺利吗？"
           }
         }
       }
@@ -2660,31 +2660,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib mir den chaotischen Teil"
+            "value" : "Gib mir den kniffligen Teil"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pásame la parte complicada"
+            "value" : "Pásame la parte enredada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confiez-moi la partie embrouillée"
+            "value" : "Confiez-moi la partie la plus délicate"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ややこしい部分はお任せください"
+            "value" : "ややこしい部分をお任せください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把乱糟糟的部分交给我"
+            "value" : "把最乱的那块交给我"
           }
         }
       }
@@ -2832,31 +2832,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es ist sehr spät. Sicher? Na dann los."
+            "value" : "Ganz schön spät – sicher? Na gut, ich bin bereit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es muy tarde. ¿Seguro? Pues vamos."
+            "value" : "Es tardísimo. ¿En serio seguimos? Vamos, pues."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il est très tard. Vraiment ? Alors allons-y."
+            "value" : "Il est vraiment tard. Vous y tenez ? Alors allons-y."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もうかなり遅い時間です。本当に？では、始めましょう。"
+            "value" : "ずいぶん遅い時間ですね。続けますか？では、ご一緒に。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已经很晚了。确定吗？那就开始吧。"
+            "value" : "已经很晚了，确定还要继续？那我陪你。"
           }
         }
       }
@@ -2867,31 +2867,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spätnachmittags-Magie im Anflug."
+            "value" : "Am späten Nachmittag klappt oft mehr, als man denkt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se acerca la magia de última hora de la tarde."
+            "value" : "El final de la tarde trae buenas sorpresas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La magie de fin d’après-midi arrive."
+            "value" : "La fin d’après-midi réserve souvent de belles trouvailles."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夕方の魔法がもうすぐやってきます。"
+            "value" : "夕方のひとときに、いいひらめきが生まれそうです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "傍晚的魔法即将上线。"
+            "value" : "临近傍晚，说不定灵感就来了。"
           }
         }
       }
@@ -2902,31 +2902,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spät geworden? Der Code urteilt nicht."
+            "value" : "Spät geworden? Dem Code ist die Uhrzeit egal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Trasnochando? El código no juzga."
+            "value" : "¿Trasnochando? El código no mira el reloj."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tard dans la nuit ? Le code ne juge pas."
+            "value" : "Tard dans la nuit ? Le code ne regarde pas l’heure."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜遅くですか？コードは何も言いません。"
+            "value" : "夜更けですね。コードは時間を気にしません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "熬夜了？代码不会评判你。"
+            "value" : "这么晚还在写？代码可不挑时间。"
           }
         }
       }
@@ -2937,31 +2937,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lange Nächte bauen großartige Dinge."
+            "value" : "In langen Nächten entsteht oft etwas richtig Starkes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las noches largas construyen grandes cosas."
+            "value" : "De las noches largas suelen salir grandes cosas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les longues nuits font les grandes choses."
+            "value" : "Les longues nuits font naître de beaux projets."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "長い夜が素晴らしいものを生み出します。"
+            "value" : "長い夜にこそ、心に残るものが生まれます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "漫漫长夜，成就伟大。"
+            "value" : "多少了不起的作品，都是在深夜诞生的。"
           }
         }
       }
@@ -2972,31 +2972,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spät, sehr spät. Ich bin dabei."
+            "value" : "Ganz schön spät – ich bin noch wach."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muy, muy de noche. Me apunto."
+            "value" : "Madrugada profunda. Aquí estoy contigo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Très, très tard. Je suis de la partie."
+            "value" : "Nuit très avancée. Je reste avec vous."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "真夜中も真夜中。お付き合いします。"
+            "value" : "すっかり深夜ですね。お付き合いしますよ。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜深了，我陪你。"
+            "value" : "夜深了，我一直都在。"
           }
         }
       }
@@ -3007,31 +3007,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fauler Sonntag mit einer Prise Produktivität."
+            "value" : "Entspannter Sonntag – mit genau der richtigen Prise Tatendrang."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domingo perezoso con una pizca de productividad."
+            "value" : "Domingo tranquilo con una pizca de productividad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimanche paresseux avec une pincée de productivité."
+            "value" : "Un dimanche tranquille avec un soupçon d’élan."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "のんびり日曜日に、少しだけ生産性を。"
+            "value" : "のんびりした日曜日に、ほんの少しだけ前進を。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "慵懒的周日，加一点点效率。"
+            "value" : "慵懒的周日，配一点点恰到好处的充实。"
           }
         }
       }
@@ -3041,31 +3041,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lass uns das sortieren"
+            "value" : "Bringen wir gemeinsam Ordnung rein"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pongamos orden"
+            "value" : "Vamos a ponerle orden juntos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettons de l’ordre là-dedans"
+            "value" : "Mettons tout cela au clair ensemble"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一緒に整理しましょう"
+            "value" : "一緒に整理していきましょう"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们来理一理"
+            "value" : "一起把思路理顺"
           }
         }
       }
@@ -3076,31 +3076,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holen wir das Beste aus diesen Stunden heraus."
+            "value" : "Nutzen wir den Nachmittag gut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aprovechemos al máximo estas horas."
+            "value" : "Aprovechemos bien estas horas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profitons au maximum de ces heures."
+            "value" : "Tirons le meilleur de cet après-midi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この時間を最大限に活かしましょう。"
+            "value" : "この午後の時間を大切に使いましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "好好利用这几个小时吧。"
+            "value" : "好好把握这几个小时吧。"
           }
         }
       }
@@ -3111,31 +3111,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Machen wir aus diesem Montag einen gefühlten Freitag."
+            "value" : "Machen wir diesen Montag so angenehm wie einen Freitag."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hagamos que este lunes parezca un viernes."
+            "value" : "Hagamos que este lunes se sienta tan ligero como un viernes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faisons de ce lundi un vendredi."
+            "value" : "Rendons ce lundi aussi léger qu’un vendredi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この月曜日を金曜日みたいな気分にしましょう。"
+            "value" : "この月曜日を、金曜日のような軽やかな気分で。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让这个周一过得像周五一样轻松。"
+            "value" : "把周一过出周五的好心情。"
           }
         }
       }
@@ -3146,31 +3146,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Machen wir den Tag produktiv und unterhaltsam."
+            "value" : "Machen wir heute richtig was weiter – und haben Spaß dabei."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hagamos que hoy sea productivo y divertido."
+            "value" : "Que hoy sea un día productivo y ameno."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rendons cette journée productive et agréable."
+            "value" : "Faisons de cette journée un moment aussi efficace qu’agréable."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日を生産的で楽しい一日にしましょう。"
+            "value" : "今日を実り多く、楽しい一日にしましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让今天既高效又有趣。"
+            "value" : "愿今天高效又愉快。"
           }
         }
       }
@@ -3181,13 +3181,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lass uns gemeinsam durch den Nachmittag powern."
+            "value" : "Packen wir den Nachmittag gemeinsam an."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Superemos la tarde juntos."
+            "value" : "Encaremos juntos la tarde."
           }
         },
         "fr" : {
@@ -3199,13 +3199,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "午後も一緒に乗り切りましょう。"
+            "value" : "午後も一緒に進めていきましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一起冲过这个下午吧。"
+            "value" : "下午我们一起稳步推进。"
           }
         }
       }
@@ -3216,31 +3216,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holen wir noch eine großartige Sache aus dem Tag heraus."
+            "value" : "Machen wir heute Abend noch eine gute Sache rund."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saquémosle una cosa genial más al día."
+            "value" : "Saquémosle algo más de provecho al día de hoy."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tirons encore une belle chose de cette journée."
+            "value" : "Tirons encore une belle avancée de cette journée."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日のうちに、もうひとつ素晴らしいものを。"
+            "value" : "今日のうちに、もうひとつ気持ちよく片付けましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让今天再多成就一件好事吧。"
+            "value" : "趁今天还没结束，再漂亮完成一件事。"
           }
         }
       }
@@ -3251,31 +3251,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Machen wir aus der heutigen To-do-Liste eine Erledigt-Liste."
+            "value" : "Haken wir heute eins nach dem anderen ab."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Convirtamos la lista de tareas de hoy en tareas hechas."
+            "value" : "Vayamos tachando la lista de hoy poco a poco."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transformons la liste de choses à faire du jour en choses faites."
+            "value" : "Faisons avancer la liste du jour, une chose après l’autre."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日のやることリストを、ひとつずつ片付けましょう。"
+            "value" : "今日のやることを、ひとつずつ片付けましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把今天的待办清单，一项项变成已完成。"
+            "value" : "把今天的待办事项，一件件变成已完成。"
           }
         }
       }
@@ -3321,31 +3321,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mittagsenergie. Weiter ausliefern."
+            "value" : "Frisch gestärkt aus der Mittagspause – weiter geht’s ans Release."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energía de la hora de comer. Sigamos publicando."
+            "value" : "Energía tras el almuerzo. Sigamos lanzando."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’énergie de midi. Continuons à livrer."
+            "value" : "De retour de déjeuner. Continuons à livrer."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ランチタイムのエネルギーで、リリースを続けましょう。"
+            "value" : "ランチで充電完了。午後のリリースへ進みましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "午餐时间的能量，继续交付吧。"
+            "value" : "午饭充好电，继续稳步上线。"
           }
         }
       }
@@ -3356,31 +3356,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Mittag ist für die großen Würfe."
+            "value" : "Mittags ist der beste Moment für die großen Brocken."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El mediodía es para las grandes apuestas."
+            "value" : "El mediodía es ideal para los retos grandes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midi, c’est l’heure des grands projets."
+            "value" : "Midi, c’est le bon moment pour les grands chantiers."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お昼は大きな挑戦にぴったりです。"
+            "value" : "お昼は大きな課題に挑む絶好のタイミングです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中午适合放手干大事。"
+            "value" : "午间精力足，正适合攻坚大难题。"
           }
         }
       }
@@ -3391,31 +3391,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mittagscheck – noch voll in Fahrt?"
+            "value" : "Kurzer Mittagscheck – läuft’s noch rund?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control de mediodía: ¿sigues con energía?"
+            "value" : "Pausa de mediodía: ¿cómo va el ritmo?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Point de mi-journée — toujours en pleine forme ?"
+            "value" : "Petit point de mi-journée : toujours en forme ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お昼のチェックです。まだまだ絶好調ですか？"
+            "value" : "お昼のひと息。ここまでの調子はいかがですか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "午间状态检查——还精力充沛吗？"
+            "value" : "午间小歇——状态还在线吗？"
           }
         }
       }
@@ -3426,31 +3426,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Montag hat gegen uns keine Chance."
+            "value" : "Diesen Montag stecken wir locker weg."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El lunes no tiene nada que hacer contra nosotros."
+            "value" : "A este lunes le ganamos fácil."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le lundi n’a aucune chance contre nous."
+            "value" : "Ce lundi ne nous résistera pas."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月曜日なんて、私たちの敵ではありません。"
+            "value" : "月曜日も、軽やかに乗り切りましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周一可不是我们的对手。"
+            "value" : "这个周一，我们轻松拿下。"
           }
         }
       }
@@ -3461,31 +3461,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montagsmotivation: Du bist da. Das ist schon die halbe Miete."
+            "value" : "Montagsmotivation: Du bist da – das ist schon die halbe Miete."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Motivación de lunes: has venido. Eso ya es media batalla."
+            "value" : "Motivación de lunes: ya empezaste, y eso es medio camino."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Motivation du lundi : vous êtes là. C’est déjà la moitié du chemin."
+            "value" : "Motivation du lundi : vous êtes là, c’est déjà la moitié du chemin."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月曜日のモチベーション：来ただけで半分は勝ったようなものです。"
+            "value" : "月曜日は、まずは一歩踏み出せただけで上出来です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周一动力：你来了，就已经成功了一半。"
+            "value" : "周一的小鼓励：能坐下来开始，就已经成功一半了。"
           }
         }
       }
@@ -3496,31 +3496,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montag! Neues Spiel, neue Energie."
+            "value" : "Montag – frischer Start, neue Energie."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Lunes! Borrón y cuenta nueva, energía nueva."
+            "value" : "¡Lunes! Semana nueva, energía nueva."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lundi ! Page blanche, énergie neuve."
+            "value" : "Lundi ! Nouvelle semaine, nouvel élan."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月曜日！まっさらな気持ちで、新しいエネルギーを。"
+            "value" : "月曜日ですね。気持ちを新たに始めましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周一！全新开始，满满能量。"
+            "value" : "周一好！新的一周，元气满满。"
           }
         }
       }
@@ -3531,31 +3531,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montage sind für mutige Anfänge."
+            "value" : "Montage sind wie gemacht für gute Anfänge."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los lunes son para comienzos audaces."
+            "value" : "Los lunes están hechos para empezar con ganas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le lundi, c’est fait pour les départs audacieux."
+            "value" : "Le lundi est fait pour les beaux départs."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月曜日は大胆なスタートのためにあります。"
+            "value" : "月曜日は、新しい一歩を踏み出すのにぴったりです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周一属于大胆的开始。"
+            "value" : "周一，最适合开启新的尝试。"
           }
         }
       }
@@ -3566,31 +3566,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgendliche Klarheit ist eine Superkraft."
+            "value" : "Ein klarer Kopf am Morgen ist Gold wert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La claridad de la mañana es un superpoder."
+            "value" : "La claridad de la mañana vale oro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clarté du matin est un super-pouvoir."
+            "value" : "Avoir l’esprit clair le matin, c’est précieux."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "朝の冴えた頭はスーパーパワーです。"
+            "value" : "朝の澄んだ頭ほど頼もしいものはありません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清晨的清醒是一种超能力。"
+            "value" : "清晨头脑最清醒，效率事半功倍。"
           }
         }
       }
@@ -3601,31 +3601,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgendlicher Schwung – lass ihn uns nutzen."
+            "value" : "Guter Schwung am Morgen – nehmen wir ihn mit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impulso matutino: aprovechémoslo."
+            "value" : "Buen ritmo de mañana: aprovechémoslo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’élan du matin — profitons-en."
+            "value" : "Bel élan ce matin : profitons-en."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "朝の勢いに乗っていきましょう。"
+            "value" : "朝のいい流れに乗っていきましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早晨的劲头——趁热打铁吧。"
+            "value" : "趁着早上的好状态，顺势推进吧。"
           }
         }
       }
@@ -3636,31 +3636,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgen! Zeit, Ideen Wirklichkeit werden zu lassen."
+            "value" : "Guten Morgen! Zeit, aus Ideen etwas Greifbares zu machen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Buenos días! Hora de convertir ideas en realidad."
+            "value" : "¡Buenos días! Hora de dar forma a tus ideas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonjour ! C’est l’heure de concrétiser vos idées."
+            "value" : "Bonjour ! C’est le moment de concrétiser vos idées."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "おはようございます！アイデアを形にする時間です。"
+            "value" : "おはようございます！アイデアを形にしていきましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早！是时候把想法变成现实了。"
+            "value" : "早上好！把想法一步步落地吧。"
           }
         }
       }
@@ -3671,31 +3671,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neuer Tag, neue Features zum Erträumen."
+            "value" : "Neuer Tag, neue Ideen für starke Features."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuevo día, nuevas funciones por imaginar."
+            "value" : "Nuevo día, nuevas funciones por diseñar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveau jour, nouvelles fonctionnalités à imaginer."
+            "value" : "Nouvelle journée, nouvelles fonctionnalités à imaginer."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい一日、新しい機能を思い描きましょう。"
+            "value" : "新しい一日、新しい機能を形にしましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新的一天，新的功能等你构想。"
+            "value" : "新的一天，构思几个亮眼的新功能。"
           }
         }
       }
@@ -3706,31 +3706,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neue Woche, neue Erfolge."
+            "value" : "Neue Woche, neue Ziele."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nueva semana, nuevos logros por conseguir."
+            "value" : "Nueva semana, nuevos logros por delante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouvelle semaine, nouvelles victoires à décrocher."
+            "value" : "Nouvelle semaine, nouveaux objectifs."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい一週間、新しい成果を目指しましょう。"
+            "value" : "新しい一週間、いい成果を積み重ねましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新的一周，新的目标。"
+            "value" : "新的一周，迎接新的收获。"
           }
         }
       }
@@ -3741,31 +3741,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachteulen-Modus aktiviert."
+            "value" : "Nachteulen-Schicht eröffnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo búho nocturno activado."
+            "value" : "Turno de trasnochadores en marcha."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode oiseau de nuit activé."
+            "value" : "Place aux oiseaux de nuit."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜ふかしモード、起動。"
+            "value" : "夜ふかしタイム、スタートです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜猫子模式已开启。"
+            "value" : "夜猫子专场，正式开张。"
           }
         }
       }
@@ -3776,31 +3776,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachtschicht-Energie – leise und kraftvoll."
+            "value" : "Späte Ruhe, voller Fokus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energía del turno de noche: silenciosa y potente."
+            "value" : "La calma de la noche da una concentración especial."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’énergie du service de nuit — calme et puissante."
+            "value" : "Le calme de la nuit aide à y voir plus clair."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜勤のエネルギー。静かで力強い。"
+            "value" : "夜の静けさには、不思議な集中力があります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜班能量——安静而强大。"
+            "value" : "深夜的安静，自带一种专注的力量。"
           }
         }
       }
@@ -3811,31 +3811,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Ablenkung, keine Meetings, nur Flow."
+            "value" : "Keine Termine, keine Ablenkung – einfach ungestört im Flow."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin distracciones, sin reuniones, solo flow."
+            "value" : "Sin reuniones ni interrupciones, pura concentración."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de distractions, pas de réunions, juste le flow."
+            "value" : "Aucune réunion, aucune distraction, juste le bon rythme."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "邪魔もなく、会議もなく、ただフローだけ。"
+            "value" : "会議も通知もない時間。思う存分、集中できますね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有干扰，没有会议，只有心流。"
+            "value" : "没有会议，没有打扰，纯粹的专注时光。"
           }
         }
       }
@@ -3846,13 +3846,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute keine Eile. Worauf bist du neugierig?"
+            "value" : "Heute ohne Eile. Worauf bist du neugierig?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoy sin prisas. ¿Qué te da curiosidad?"
+            "value" : "Hoy sin prisas. ¿Qué te despierta curiosidad?"
           }
         },
         "fr" : {
@@ -3864,13 +3864,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日は急ぐ必要はありません。気になることは何ですか。"
+            "value" : "今日は急ぐ必要はありません。何か気になることはありますか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天不用赶。你对什么好奇？"
+            "value" : "今天不用赶，对什么感兴趣？"
           }
         }
       }
@@ -3881,31 +3881,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Standups, keine Sprints – einfach bauen."
+            "value" : "Keine Standups, keine Sprints – einfach frei drauf losbauen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin dailies, sin sprints: solo construir."
+            "value" : "Sin reuniones ni sprints: solo construir a gusto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de stand-up, pas de sprint — juste construire."
+            "value" : "Pas de réunions, pas de sprints, juste le plaisir de construire."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "朝会もスプリントもなし。ただ作るだけ。"
+            "value" : "朝会もスプリントもなし。思うままに作れますね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有站会，没有冲刺——只管创造。"
+            "value" : "没有站会，没有排期，纯粹地写点喜欢的。"
           }
         }
       }
@@ -3916,31 +3916,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nächtliches Coden ist eine Kunstform."
+            "value" : "Nächtliches Coden ist eine Kunst für sich."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programar de noche es todo un arte."
+            "value" : "Programar de madrugada tiene algo de arte."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coder la nuit est un art."
+            "value" : "Coder la nuit est un art à part entière."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜のコーディングはひとつの芸術です。"
+            "value" : "深夜のコーディングには、独特の美学がありますね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜间编程是一门艺术。"
+            "value" : "深夜写代码，本身就是一门艺术。"
           }
         }
       }
@@ -3951,13 +3951,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schon Mittag? Die Zeit vergeht schnell, wenn man baut."
+            "value" : "Schon Mittag? Beim Entwickeln fliegt die Zeit einfach."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Ya es mediodía? El tiempo vuela cuando construyes."
+            "value" : "¿Ya es mediodía? El tiempo vuela cuando estás construyendo."
           }
         },
         "fr" : {
@@ -3969,13 +3969,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もうお昼？ものづくりをしていると時間が経つのは早いですね。"
+            "value" : "もうお昼ですか？開発に夢中だと早いですね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已经中午了？埋头创造时，时间过得真快。"
+            "value" : "转眼就中午了？沉浸写代码时时间过得真快。"
           }
         }
       }
@@ -3986,31 +3986,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichts geht über einen Commit bei Sonnenaufgang."
+            "value" : "Nichts geht über den ersten Commit bei Sonnenaufgang."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay nada como un commit al amanecer."
+            "value" : "Nada como un buen commit al amanecer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien ne vaut un commit au lever du soleil."
+            "value" : "Rien ne vaut un premier commit au lever du jour."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "朝日の中のコミットは格別です。"
+            "value" : "朝焼けを眺めながらのコミットは格別です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有什么比日出时的提交更惬意。"
+            "value" : "迎着朝阳提交第一行代码，格外惬意。"
           }
         }
       }
@@ -4021,31 +4021,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eins nach dem anderen. Was kommt als Nächstes?"
+            "value" : "Eins nach dem anderen. Was steht als Nächstes an?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una cosa a la vez. ¿Qué sigue?"
+            "value" : "Una cosa a la vez. ¿Qué toca ahora?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une chose à la fois. Et ensuite ?"
+            "value" : "Une chose à la fois. Quelle est la suite ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ひとつずつ進めましょう。次は何にしますか。"
+            "value" : "ひとつずつ進めましょう。次は何に取りかかりますか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一件一件来。下一件是什么？"
+            "value" : "一件一件来，下一项做什么？"
           }
         }
       }
@@ -4124,31 +4124,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volles Tageslicht, volle Produktivität."
+            "value" : "Mittagshoch – beste Zeit, etwas voranzubringen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pleno día, plena productividad."
+            "value" : "Pleno mediodía, plena concentración."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plein jour, pleine productivité."
+            "value" : "En plein cœur de la journée, au sommet de la concentration."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日差しも生産性もピークです。"
+            "value" : "日差しも高く、作業がはかどる時間です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "阳光正好，效率正高。"
+            "value" : "阳光正好，效率正当时。"
           }
         }
       }
@@ -4159,31 +4159,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perfekte Zeit für eine konzentrierte Session."
+            "value" : "Genau die richtige Zeit für ungestörtes Arbeiten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Momento perfecto para una sesión de concentración profunda."
+            "value" : "Buen momento para concentrarse a fondo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le moment idéal pour une séance de concentration."
+            "value" : "Le moment idéal pour avancer sans distraction."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "じっくり集中するには最適な時間です。"
+            "value" : "腰を据えて集中するにはちょうどいい時間です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正是深度专注的好时候。"
+            "value" : "正是静下心来深度专注的好时候。"
           }
         }
       }
@@ -4194,31 +4194,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Tag hat noch viel zu bieten. Wo fangen wir an?"
+            "value" : "Der Tag hat noch viel vor sich. Wo fangen wir an?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún queda mucho día. ¿Por dónde empezamos?"
+            "value" : "Queda mucho día por delante. ¿Por dónde empezamos?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il reste beaucoup de journée. Par où commençons-nous ?"
+            "value" : "La journée est encore longue. Par où commençons-nous ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一日はまだ始まったばかり。どこから始めましょうか。"
+            "value" : "一日はまだこれから。どこから始めましょうか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天还很长，从哪里开始呢？"
+            "value" : "今天时间还充裕，从哪儿开始？"
           }
         }
       }
@@ -4228,31 +4228,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig mir die unschöne Stelle"
+            "value" : "Zeige mir, wo es noch hakt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Señálame la parte torpe"
+            "value" : "Señálame la parte que no termina de encajar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montrez-moi le passage maladroit"
+            "value" : "Montrez-moi ce qui accroche encore"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ぎこちない箇所を教えてください"
+            "value" : "違和感がある箇所を教えてください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "指给我看别扭的地方"
+            "value" : "告诉我哪里看着别扭"
           }
         }
       }
@@ -4262,31 +4262,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig mir den fehlschlagenden Pfad"
+            "value" : "Zeige mir, wo es schiefläuft"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Señálame la ruta que falla"
+            "value" : "Indícame el flujo donde falla"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montrez-moi le chemin qui échoue"
+            "value" : "Montrez-moi le scénario qui échoue"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "失敗する経路を教えてください"
+            "value" : "失敗する手順や箇所を教えてください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "指给我看出错的路径"
+            "value" : "指给我看哪条路径报错了"
           }
         }
       }
@@ -4296,31 +4296,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig mir die seltsame Stelle"
+            "value" : "Zeige mir die seltsame Stelle"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Señálame la parte rara"
+            "value" : "Señálame la parte que se comporta raro"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montrez-moi le passage bizarre"
+            "value" : "Montrez-moi ce qui vous semble étrange"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "おかしな箇所を教えてください"
+            "value" : "気になる箇所を教えてください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "指给我看那个奇怪的地方"
+            "value" : "指给我看哪里不对劲"
           }
         }
       }
@@ -4331,31 +4331,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach dem Mittagessen? Nutzen wir die Energie."
+            "value" : "Frisch nach dem Mittagessen? Nutzen wir den Schwung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Después de comer? Canalicemos esa energía."
+            "value" : "¿Después de almorzar? Aprovechemos ese impulso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après le déjeuner ? Canalisons cette énergie."
+            "value" : "De retour du déjeuner ? Mettons cette énergie à profit."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お昼ごはんの後ですか？そのエネルギーを活かしましょう。"
+            "value" : "ランチの後ですね。ここからまた気持ちを切り替えていきましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刚吃完午饭？把这股劲用起来。"
+            "value" : "刚吃过午饭？把精力收回来继续干。"
           }
         }
       }
@@ -4424,7 +4424,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜深人静，头脑清醒。"
+            "value" : "夜深人静，头脑格外清醒。"
           }
         }
       }
@@ -4435,31 +4435,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruhig, dunkel und konzentriert."
+            "value" : "Still, dunkel, glasklarer Fokus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silencio, oscuridad y concentración."
+            "value" : "Silencio, noche y calma para concentrarse."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calme, obscurité et concentration."
+            "value" : "Calme, silence et concentration."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静かで、暗くて、集中できる時間。"
+            "value" : "静かで、暗くて、集中できる時間です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安静、昏暗，最适合专注。"
+            "value" : "安静、沉静，最适合专注。"
           }
         }
       }
@@ -4540,31 +4540,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auftanken und nachdenken. Oder wild coden. Du entscheidest."
+            "value" : "Auftanken und durchatmen – oder einfach drauflos coden. Ganz wie du magst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recarga y reflexiona. O programa a lo loco. Tú decides."
+            "value" : "Descansa y reflexiona, o programa sin freno. Tú decides."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechargez et réfléchissez. Ou codez à fond. À vous de voir."
+            "value" : "Soufflez un peu, ou codez à fond. À vous de choisir."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "充電して振り返るもよし、思い切りコードを書くもよし。お任せします。"
+            "value" : "ゆっくり充電するもよし、思いきりコードを書くもよし。気分次第ですね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "充电、反思，或者放飞自我写代码。你来决定。"
+            "value" : "放空充电，或者畅快写代码，全听你的。"
           }
         }
       }
@@ -4609,31 +4609,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coden am Ruhetag fühlt sich anders an."
+            "value" : "Am Sonntag ohne Druck coden fühlt sich einfach anders an."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programar en día de descanso se siente distinto."
+            "value" : "Programar un domingo sin presión tiene otro sabor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coder un jour de repos, ça a une autre saveur."
+            "value" : "Coder un dimanche sans pression a une tout autre saveur."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休日のコーディングはひと味違います。"
+            "value" : "休日のリラックスしたコーディングは、ひと味違いますね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息日写代码，感觉就是不一样。"
+            "value" : "周日毫无压力地写代码，感觉就是不一样。"
           }
         }
       }
@@ -4644,31 +4644,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufstehen, strecken, ausliefern."
+            "value" : "Aufstehen, strecken, releasen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Levántate, estírate, publica."
+            "value" : "Despierta, estírate y a lanzar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debout, on s’étire, on livre."
+            "value" : "Debout, on s’étire, et on livre."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "起きて、伸びをして、リリース。"
+            "value" : "起きて、伸びをして、リリースへ。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "起床，伸个懒腰，发布上线。"
+            "value" : "起床、伸个懒腰，准备上线。"
           }
         }
       }
@@ -4679,31 +4679,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Samstags coden? Du liebst das wirklich."
+            "value" : "Samstags coden? Du machst das wirklich aus Leidenschaft."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Programando en sábado? Esto te encanta de verdad."
+            "value" : "¿Programando en sábado? Se nota que te apasiona."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coder un samedi ? Vous devez vraiment aimer ça."
+            "value" : "Coder un samedi ? On voit que vous aimez vraiment ça."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "土曜日にコーディング？本当に好きなんですね。"
+            "value" : "土曜日にコーディングですか。本当に好きなんですね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周六还在写代码？你是真的热爱。"
+            "value" : "周六还在写代码？你是真爱这行。"
           }
         }
       }
@@ -4714,31 +4714,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Samstag ist für das, was du schon lange vor dir herschiebst."
+            "value" : "Samstag ist perfekt für die Dinge, die sonst liegen bleiben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El sábado es para lo que has ido aplazando."
+            "value" : "El sábado es ideal para eso que venías dejando para después."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le samedi, on s’occupe de ce qu’on remet à plus tard."
+            "value" : "Le samedi, on avance sur ce qu’on remettait à plus tard."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "土曜日は、先延ばしにしていたことのための日。"
+            "value" : "土曜日は、後回しにしていたことに向き合うのにちょうどいい日です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周六，留给那些一直拖着没做的事。"
+            "value" : "周六，正好用来处理那些一直想做却拖着的事。"
           }
         }
       }
@@ -4749,31 +4749,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Samstagsstimmung: keine Deadlines, nur Leidenschaft."
+            "value" : "Samstagsgefühl: kein Zeitdruck, nur Lust am Machen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ambiente de sábado: sin plazos, solo pasión."
+            "value" : "Ritmo de sábado: sin prisas ni plazos, solo ganas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ambiance samedi : pas de délais, que de la passion."
+            "value" : "Esprit du samedi : aucune échéance, juste l’envie."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "土曜日の気分：締め切りなし、情熱だけ。"
+            "value" : "土曜日は締め切りを忘れて、好きなペースで。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周六氛围：没有截止日期，只有热情。"
+            "value" : "周六氛围：没有截止日期，只有热爱。"
           }
         }
       }
@@ -4784,31 +4784,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Samstag: der Tag, an dem du baust, was du wirklich willst."
+            "value" : "Samstag – endlich Zeit für das, was du wirklich bauen willst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sábado: el día en que construyes lo que de verdad quieres."
+            "value" : "Sábado: el día para construir lo que de verdad te ilusiona."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Samedi : le jour où vous construisez ce que vous voulez vraiment."
+            "value" : "Samedi : le jour où l’on construit ce dont on a vraiment envie."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "土曜日は、本当に作りたいものを作る日です。"
+            "value" : "土曜日は、本当に作りたいものに向き合える日です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周六：做你真正想做的东西的日子。"
+            "value" : "周六，专门留给你真正想做的东西。"
           }
         }
       }
@@ -4854,31 +4854,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mach es dir bequem – wir haben den ganzen Abend."
+            "value" : "Mach es dir bequem – wir haben den ganzen Abend Zeit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acomódate, tenemos toda la velada."
+            "value" : "Ponte cómodo: tenemos toda la noche por delante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installez-vous, nous avons toute la soirée."
+            "value" : "Installez-vous tranquillement, la soirée est devant nous."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ゆっくりどうぞ。夜はまだ長いです。"
+            "value" : "どうぞゆっくり。今夜はまだまだ時間があります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "坐下来慢慢聊，今晚时间充裕。"
+            "value" : "放轻松坐下来，今晚时间还很充裕。"
           }
         }
       }
@@ -4958,7 +4958,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst. Jetzt sind nur noch wir und der Compiler wach."
+            "value" : "Psst – jetzt sind nur noch wir und der Compiler wach."
           }
         },
         "es" : {
@@ -4976,13 +4976,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "しーっ。今はもう、私たちとコンパイラだけです。"
+            "value" : "しーっ。今起きているのは、私たちとコンパイラだけです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "嘘，现在只剩我们和编译器了。"
+            "value" : "嘘，现在只剩我们和编译器还醒着。"
           }
         }
       }
@@ -4999,25 +4999,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empieza poco a poco, termina con fuerza."
+            "value" : "Empieza con algo pequeño, termina con fuerza."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencez petit, terminez en force."
+            "value" : "Commencez simplement, terminez en beauté."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小さく始めて、力強く締めくくる。"
+            "value" : "小さく始めて、しっかり仕上げましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从小处着手，漂亮收尾。"
+            "value" : "从小处着手，稳稳收官。"
           }
         }
       }
@@ -5027,31 +5027,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fang mit dem halbfertigen Gedanken an"
+            "value" : "Fange einfach mit der ersten vagen Idee an"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empieza por la idea a medio formar"
+            "value" : "Empieza con esa idea aún a medio formar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencez par l’idée encore floue"
+            "value" : "Partez d’une idée, même encore floue"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まとまりきらない考えから始めましょう"
+            "value" : "まとまりきっていない考えからでも大丈夫です"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从一个半成型的想法开始"
+            "value" : "哪怕只有一个模糊念头，也可以从这儿聊起"
           }
         }
       }
@@ -5062,31 +5062,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch hell, noch Zeit zum Ausliefern."
+            "value" : "Noch ist es hell – reicht locker noch für ein Release."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún hay luz, aún hay tiempo para publicar."
+            "value" : "Aún hay luz de sobra para publicar hoy."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il fait encore jour, il est encore temps de livrer."
+            "value" : "Il fait encore jour, il reste largement de quoi livrer."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ明るいうちに、リリースの時間はあります。"
+            "value" : "まだ明るいうちに、もう一押しリリースできますね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "天还亮着，还来得及发布。"
+            "value" : "天还没黑，还来得及再发一版。"
           }
         }
       }
@@ -5097,7 +5097,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es bleibt noch genug Zeit, um etwas zu schaffen."
+            "value" : "Es bleibt noch genug Zeit, etwas Gutes fertigzubekommen."
           }
         },
         "es" : {
@@ -5109,19 +5109,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il reste largement le temps d’avancer."
+            "value" : "Il reste largement le temps d’avancer sur l’essentiel."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何かを終わらせる時間は、まだたっぷりあります。"
+            "value" : "まだまだ何かひとつ仕上げる時間はたっぷりあります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还有足够的时间做成点什么。"
+            "value" : "时间还充裕，足够把一件要紧事办妥。"
           }
         }
       }
@@ -5132,19 +5132,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch wach? Dann machen wir was Gutes daraus."
+            "value" : "Noch wach? Dann machen wir was Gutes draus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Todavía por aquí? Hagamos que valga la pena."
+            "value" : "¿Todavía por aquí? Aprovechemos el rato."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encore debout ? Profitons-en bien."
+            "value" : "Encore debout ? Faisons-en un bon moment."
           }
         },
         "ja" : {
@@ -5156,7 +5156,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还没睡？那就好好利用这段时间。"
+            "value" : "还没睡？那我们好好利用这段时光。"
           }
         }
       }
@@ -5201,31 +5201,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorbereitung am Sonntagabend oder Spielerei am Sonntagmorgen?"
+            "value" : "Wochenstart vorbereiten oder einfach entspannt stöbern?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Preparativos de domingo por la noche o juego de domingo por la mañana?"
+            "value" : "¿Preparando la semana o simplemente explorando con calma?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Préparation du dimanche soir ou jeu du dimanche matin ?"
+            "value" : "On prépare la semaine ou on explore tranquillement ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日曜の夜の準備？それとも日曜の朝のお楽しみ？"
+            "value" : "明日の準備ですか？それとも気ままに試してみますか？"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周日晚上做准备，还是周日早上随便玩玩？"
+            "value" : "是在准备下周，还是随手逛逛找点灵感？"
           }
         }
       }
@@ -5236,31 +5236,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonntagsruhe trifft auf kreativen Funken."
+            "value" : "Sonntagsruhe und ein guter Gedanke – beste Mischung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La calma del domingo se encuentra con la chispa creativa."
+            "value" : "Calma de domingo y buenas ideas: gran combinación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sérénité du dimanche rencontre l’étincelle créative."
+            "value" : "La sérénité du dimanche et une étincelle d’inspiration."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日曜日の静けさと、創造の火花。"
+            "value" : "日曜日の穏やかさと、ふと湧くひらめきと。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周日的宁静遇上创意的火花。"
+            "value" : "周日的宁静，最容易撞出灵感的火花。"
           }
         }
       }
@@ -5271,31 +5271,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonntag – der Tag für durchdachtes Erschaffen."
+            "value" : "Sonntag – Zeit, in Ruhe etwas Durchdachtes zu entwickeln."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domingo: el día para crear con calma."
+            "value" : "Domingo: el día ideal para crear con calma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimanche — le jour de la création réfléchie."
+            "value" : "Dimanche : la journée parfaite pour penser à tête reposée."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日曜日は、じっくり考えて作る日です。"
+            "value" : "日曜日は、じっくり考えを深めるのにちょうどいい日です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周日——用心创造的日子。"
+            "value" : "周日，最适合静下心来好好构思。"
           }
         }
       }
@@ -5306,13 +5306,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonntag: perfekt, um neue Ideen zu erkunden."
+            "value" : "Sonntag – wie gemacht, um neue Ideen zu entdecken."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domingo: perfecto para explorar ideas nuevas."
+            "value" : "Domingo: ideal para explorar ideas nuevas."
           }
         },
         "fr" : {
@@ -5324,13 +5324,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日曜日は新しいアイデアを探るのにぴったりです。"
+            "value" : "日曜日は、新しいアイデアを気ままに探るのにぴったりです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周日：最适合探索新想法。"
+            "value" : "周日，最适合慢慢探索新想法。"
           }
         }
       }
@@ -5341,31 +5341,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coden bei Sonnenuntergang – das hat etwas Poetisches."
+            "value" : "Coden zum Sonnenuntergang – das hat was."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programar al atardecer tiene algo de poético."
+            "value" : "Programar al atardecer tiene su encanto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coder au coucher du soleil — il y a quelque chose de poétique."
+            "value" : "Coder au coucher du soleil a quelque chose de poétique."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夕暮れのコーディングには、どこか詩的なものがあります。"
+            "value" : "夕暮れのコーディングには、どこか心地よい余韻があります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "伴着日落写代码——颇有几分诗意。"
+            "value" : "伴着晚霞敲代码，别有一番意境。"
           }
         }
       }
@@ -5376,7 +5376,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atme durch. Der Tag gehört dir."
+            "value" : "Kurz durchatmen – der Tag gehört dir."
           }
         },
         "es" : {
@@ -5394,13 +5394,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ひと息ついて。今日という一日は、これから始まります。"
+            "value" : "ひと息ついて。今日も自分のペースでいきましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "深吸一口气，今天由你做主。"
+            "value" : "深吸一口气，今天由你掌控。"
           }
         }
       }
@@ -5411,31 +5411,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurz durchatmen, dann geht's weiter."
+            "value" : "Kurz durchatmen, dann machen wir weiter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tómate un respiro y retoma después."
+            "value" : "Tómate un respiro y seguimos cuando quieras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites une pause, puis reprenez."
+            "value" : "Prenez un instant pour souffler, puis reprenons."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ひと休みして、また続きから。"
+            "value" : "ひと休みしてから、また続きを進めましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先歇口气，再接着来。"
+            "value" : "先歇口气，回头接着来。"
           }
         }
       }
@@ -5446,19 +5446,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lass es ruhig angehen. Wir können mit etwas Kleinem anfangen."
+            "value" : "Ganz entspannt – wir können auch mit etwas Kleinem anfangen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con calma. Podemos empezar por algo pequeño."
+            "value" : "Sin apuro. Podemos empezar por algo pequeño."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez votre temps. Nous pouvons commencer par quelque chose de simple."
+            "value" : "Prenez votre temps. Commençons par quelque chose de simple."
           }
         },
         "ja" : {
@@ -5470,7 +5470,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放轻松，我们可以从小事开始。"
+            "value" : "放轻松，我们先从小事开始就好。"
           }
         }
       }
@@ -5549,31 +5549,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teezeit ist Tippzeit."
+            "value" : "Kaffee oder Tee daneben – und rein in die Tasten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hora del té, hora de teclear."
+            "value" : "Un café a mano y a picar código."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’heure du thé, l’heure de taper."
+            "value" : "Pause thé, session clavier."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ティータイムはタイピングタイム。"
+            "value" : "お茶を片手に、コードを書き進めましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下午茶时间，也是敲代码时间。"
+            "value" : "喝口下午茶，顺手敲几行代码。"
           }
         }
       }
@@ -5583,31 +5583,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beschreibe mir das Symptom"
+            "value" : "Beschreibe kurz, was passiert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuéntame el síntoma"
+            "value" : "Cuéntame qué está pasando exactamente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Décrivez-moi le symptôme"
+            "value" : "Décrivez ce que vous observez"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "症状を教えてください"
+            "value" : "起きている症状を教えてください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "告诉我症状"
+            "value" : "说说具体出现了什么现象"
           }
         }
       }
@@ -5617,31 +5617,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag es mir in einfachen Worten"
+            "value" : "Beschreibe es einfach in eigenen Worten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuéntamelo con palabras sencillas"
+            "value" : "Cuéntamelo con tus propias palabras"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites-le-moi simplement"
+            "value" : "Expliquez-le simplement avec vos mots"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "わかりやすい言葉で教えてください"
+            "value" : "思いついた言葉のままで教えてください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用大白话告诉我"
+            "value" : "用大白话直接说就好"
           }
         }
       }
@@ -5651,13 +5651,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag mir, was sich flüssiger anfühlen soll"
+            "value" : "Sage mir, was sich runder anfühlen soll"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dime qué debería ir más fluido"
+            "value" : "Cuéntame qué debería sentirse más fluido"
           }
         },
         "fr" : {
@@ -5669,13 +5669,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もっとなめらかにしたい所を教えてください"
+            "value" : "もっとスムーズにしたいところを教えてください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "告诉我哪里应该更顺畅"
+            "value" : "说说哪里还能更顺手"
           }
         }
       }
@@ -5685,31 +5685,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag mir, was sich noch falsch anfühlt"
+            "value" : "Sage mir, was sich noch nicht stimmig anfühlt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dime qué sigue sin encajar"
+            "value" : "Dime qué todavía no te convence"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites-moi ce qui cloche encore"
+            "value" : "Dites-moi ce qui ne sonne pas encore juste"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだしっくりこない所を教えてください"
+            "value" : "まだしっくりこない点を教えてください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "告诉我哪里还不对劲"
+            "value" : "说说哪里还差点意思"
           }
         }
       }
@@ -5719,31 +5719,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag mir, was ich nachschlagen soll"
+            "value" : "Sage mir, was ich nachschlagen soll"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dime qué buscar"
+            "value" : "Dime qué quieres que investigue"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites-moi quoi chercher"
+            "value" : "Dites-moi ce qu’il faut rechercher"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調べることを教えてください"
+            "value" : "調べたいことを教えてください"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "告诉我要查什么"
+            "value" : "告诉我需要查些什么"
           }
         }
       }
@@ -5754,31 +5754,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endlich Freitag – ein letzter Schub vor der Pause."
+            "value" : "Endlich Freitag – noch ein letzter Push vorm Wochenende."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Por fin viernes! Un último empujón antes de descansar."
+            "value" : "¡Por fin viernes! Un último push antes de descansar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enfin vendredi — un dernier effort avant le repos."
+            "value" : "Enfin vendredi : un dernier push avant le repos."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "やっと金曜日。休む前にもうひと頑張り。"
+            "value" : "やっと金曜日。休む前にもうひとプッシュ。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "终于周五了——休息前再冲一把。"
+            "value" : "终于周五了，收工前再稳稳推一波。"
           }
         }
       }
@@ -5789,31 +5789,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Nachmittag eignet sich gut, um zu Ende zu bringen, was du begonnen hast."
+            "value" : "Der Nachmittag ist ideal, um Angefangenes rund zu machen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tarde es buen momento para terminar lo que empezaste."
+            "value" : "La tarde es perfecta para terminar lo que empezaste."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’après-midi est idéal pour terminer ce que vous avez commencé."
+            "value" : "L’après-midi est idéal pour mener à bien ce que vous avez commencé."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "午後は、始めたことを仕上げるのにぴったりの時間。"
+            "value" : "午後は、始めたことを仕上げるのにぴったりの時間です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下午正适合把开了头的事做完。"
+            "value" : "下午正适合把开了头的事好好收尾。"
           }
         }
       }
@@ -5824,31 +5824,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Nachmittag ist heimlich die kreativste Zeit."
+            "value" : "Am Nachmittag kommen oft die besten Ideen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tarde es, en secreto, el momento más creativo."
+            "value" : "La tarde suele ser, sin hacer ruido, el momento más creativo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’après-midi est en secret le moment le plus créatif."
+            "value" : "L’après-midi réserve souvent les meilleures idées."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実は午後がいちばんクリエイティブな時間です。"
+            "value" : "実は午後がいちばんいい発想が浮かぶ時間かもしれません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下午其实是最有创造力的时候。"
+            "value" : "其实下午往往最容易冒出好点子。"
           }
         }
       }
@@ -5859,31 +5859,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Nachmittag – deine zweite Luft wartet."
+            "value" : "Nachmittagstief? Gleich kommt der zweite Schwung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El tramo de la tarde: te espera un segundo aire."
+            "value" : "En la recta de la tarde suele llegar el segundo impulso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le creux de l’après-midi — votre second souffle vous attend."
+            "value" : "En plein après-midi, le second souffle n’est jamais loin."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "午後のひと踏ん張り。セカンドウィンドが待っています。"
+            "value" : "午後のひと踏ん張り。もうひと伸びできますよ。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下午这段路——你的第二股劲儿就要来了。"
+            "value" : "午后略感疲惫？歇一歇，第二股劲儿很快上来。"
           }
         }
       }
@@ -5900,25 +5900,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las mejores funciones se escriben después de cenar."
+            "value" : "Las mejores funciones suelen nacer después de cenar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les meilleures fonctionnalités s’écrivent après le dîner."
+            "value" : "Les meilleures fonctionnalités s’écrivent souvent après le dîner."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最高の機能は夕食の後に書かれるものです。"
+            "value" : "名機能はたいてい夕食のあとに生まれるものです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最好的功能都是晚饭后写出来的。"
+            "value" : "最棒的功能，往往都是晚饭后写出来的。"
           }
         }
       }
@@ -5929,31 +5929,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Tag kommt zur Ruhe, aber Ideen schlafen nie."
+            "value" : "Der Tag wird ruhiger – die guten Gedanken kommen jetzt erst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El día se calma, pero las ideas nunca duermen."
+            "value" : "El día se apaga, pero las buenas ideas siguen despiertas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La journée s’apaise, mais les idées ne dorment jamais."
+            "value" : "La journée s’apaise, mais les bonnes idées ne dorment jamais."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一日は落ち着いても、アイデアは眠りません。"
+            "value" : "一日は落ち着いてきましたが、アイデアはまだ冴えていますね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一天渐渐安静下来，但想法从不休息。"
+            "value" : "白天的喧嚣散去，好想法却正活跃。"
           }
         }
       }
@@ -5964,31 +5964,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Tag ist jung und voller Möglichkeiten."
+            "value" : "Der Tag liegt noch ganz vor uns – alles ist drin."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El día es joven y está lleno de posibilidades."
+            "value" : "El día recién empieza y está lleno de posibilidades."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La journée commence et tout est possible."
+            "value" : "La journée commence à peine et tout reste ouvert."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一日は始まったばかり。可能性に満ちています。"
+            "value" : "一日は始まったばかり。できることはたくさんあります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新的一天才刚开始，充满可能。"
+            "value" : "新的一天才刚开始，一切皆有可能。"
           }
         }
       }
@@ -5999,31 +5999,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Tag ist geschafft. Gibt es noch etwas zu entdecken?"
+            "value" : "Der Tag ist geschafft. Worüber möchtest du noch nachdenken?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El trabajo del día está hecho. ¿Algo más que explorar?"
+            "value" : "Terminó la jornada. ¿Algo más que quieras explorar?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La journée de travail est terminée. Encore quelque chose à explorer ?"
+            "value" : "La journée est faite. Envie d’explorer autre chose ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の仕事はひと段落。まだ試したいことはありますか。"
+            "value" : "今日の用事はひと段落ですね。まだ気になることはありますか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天的活儿忙完了，还有什么想探索的吗？"
+            "value" : "忙完一天了，还有什么想随便聊聊或探索的吗？"
           }
         }
       }
@@ -6034,31 +6034,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die tiefsten Stunden bringen den kühnsten Code."
+            "value" : "Zu später Stunde entsteht oft der mutigste Code."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las horas más profundas dan el código más audaz."
+            "value" : "De las horas más tardías nace el código más audaz."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les heures les plus profondes donnent le code le plus audacieux."
+            "value" : "Les heures les plus tardives inspirent le code le plus audacieux."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最も深い時間が、最も大胆なコードを生みます。"
+            "value" : "深い夜ほど、大胆なコードが生まれるものです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最深的夜，写出最大胆的代码。"
+            "value" : "越到深夜，越容易写出大胆的妙代码。"
           }
         }
       }
@@ -6103,13 +6103,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der frühe Vogel schreibt den besten Code."
+            "value" : "Morgenstund hat sauberen Code im Mund."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al que madruga, el mejor código."
+            "value" : "Al que madruga, el código le ayuda."
           }
         },
         "fr" : {
@@ -6121,13 +6121,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早起きは最高のコードの徳。"
+            "value" : "早起きは三文の得、最高のコードの得。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早起的鸟儿写出最好的代码。"
+            "value" : "早起写代码，思路格外顺。"
           }
         }
       }
@@ -6138,31 +6138,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Im Haus ist es still. Nutzen wir das."
+            "value" : "Alles ist still – nutzen wir die Ruhe."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La casa está en silencio. Aprovechémoslo."
+            "value" : "Todo está en silencio. Aprovechemos esta calma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La maison est silencieuse. Profitons-en."
+            "value" : "Tout est silencieux. Profitons de ce calme."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家の中は静か。この時間を大切に使いましょう。"
+            "value" : "まわりもすっかり静かですね。この時間を大切に使いましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "四下安静，正好好好用上。"
+            "value" : "四下寂静，正好安心做点事。"
           }
         }
       }
@@ -6173,31 +6173,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Mond ist beeindruckt von deinem Einsatz."
+            "value" : "Sogar der Mond staunt über deine Ausdauer."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La luna aprueba tu dedicación."
+            "value" : "Hasta la luna admira tu constancia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La lune salue votre dévouement."
+            "value" : "Même la lune salue votre persévérance."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月もその熱意を認めています。"
+            "value" : "夜空の月も、その頑張りを見守っています。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月亮也为你的投入点赞。"
+            "value" : "连月亮都佩服你的这份投入。"
           }
         }
       }
@@ -6208,31 +6208,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Nacht ist am dunkelsten vor dem Deploy."
+            "value" : "Am dunkelsten ist die Nacht immer kurz vorm Deploy."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La noche es más oscura justo antes del deploy."
+            "value" : "La noche siempre es más oscura justo antes del deploy."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est toujours plus sombre juste avant le déploiement."
+            "value" : "La nuit est toujours plus sombre juste avant le déploiement."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デプロイ前の夜がいちばん暗いのです。"
+            "value" : "デプロイ直前の夜がいちばん暗いものです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "部署前的夜最黑暗。"
+            "value" : "上线前的黎明前夜，总是最静也最亮。"
           }
         }
       }
@@ -6243,7 +6243,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die ruhigen Stunden sind die besten zum Erschaffen."
+            "value" : "In den ruhigen Abendstunden entstehen oft die besten Ideen."
           }
         },
         "es" : {
@@ -6255,19 +6255,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les heures calmes sont les meilleures pour créer."
+            "value" : "Les heures calmes sont les plus propices à la réflexion."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静かな時間こそ、創作に最適です。"
+            "value" : "静かな夜こそ、じっくり考えるのにぴったりです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安静的时光最适合创造。"
+            "value" : "安静的夜晚，最适合静心创作。"
           }
         }
       }
@@ -6312,31 +6312,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Stunden nach Mitternacht gehören dir."
+            "value" : "Die ruhigen Stunden nach Mitternacht gehören ganz dir."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las altas horas de la noche son tuyas."
+            "value" : "La calma de la madrugada es toda tuya."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les petites heures sont à vous."
+            "value" : "Le cœur de la nuit vous appartient."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "真夜中の時間は、自分だけのもの。"
+            "value" : "深夜のひとときは、誰にも邪魔されない時間です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "深夜的时光，全属于你。"
+            "value" : "凌晨的静谧时光，完全属于你。"
           }
         }
       }
@@ -6347,31 +6347,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Sterne sind draußen. Deine Kreativität auch."
+            "value" : "Draußen funkeln die Sterne – und drinnen die Ideen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Han salido las estrellas. Y tu creatividad también."
+            "value" : "Salieron las estrellas, y con ellas tus ideas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les étoiles sont sorties. Votre créativité aussi."
+            "value" : "Les étoiles sont sorties, et votre inspiration aussi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "星が出ています。創造力も。"
+            "value" : "星がきれいな時間ですね。発想も冴えてきそうです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "星星出来了，你的创造力也来了。"
+            "value" : "夜色正好，灵感也跟着亮了起来。"
           }
         }
       }
@@ -6382,31 +6382,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Sonne steht hoch, die Stimmung auch."
+            "value" : "Die Sonne steht hoch – und die Stimmung passt dazu."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El sol está alto, y la moral también."
+            "value" : "El sol está alto y el ánimo también."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le soleil est haut, le moral aussi."
+            "value" : "Le soleil est au zénith, et l’élan aussi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "太陽も士気も高いですね。"
+            "value" : "日も高くなり、いいリズムに乗れてきましたね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "太阳高照，士气高涨。"
+            "value" : "艳阳高照，干劲满满。"
           }
         }
       }
@@ -6417,31 +6417,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Sonne ist auf – und wir auch."
+            "value" : "Die Sonne ist da – los geht’s."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El sol ya salió, y nosotros también."
+            "value" : "Ya salió el sol, y aquí estamos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le soleil est levé, et nous aussi."
+            "value" : "Le soleil est levé, et nous voilà prêts."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "太陽が昇りました。私たちも始めましょう。"
+            "value" : "太陽も昇りました。そろそろ始めましょうか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "太阳升起来了，我们也起来了。"
+            "value" : "太阳升起来了，新的一天开工。"
           }
         }
       }
@@ -6526,25 +6526,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La semana casi termina. ¿Qué queda pendiente?"
+            "value" : "La semana ya casi termina. ¿Qué queda pendiente?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La semaine est presque finie — que reste-t-il à faire ?"
+            "value" : "La semaine touche à sa fin. Que reste-t-il à boucler ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今週もあと少し。やり残しはありますか。"
+            "value" : "今週もあと少し。やり残していることはありますか。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这周快结束了，还剩什么没做？"
+            "value" : "这周快收尾了，还剩什么要处理？"
           }
         }
       }
@@ -6555,31 +6555,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Woche beginnt jetzt. Geben wir den Ton an."
+            "value" : "Die Woche startet jetzt – legen wir gut vor."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La semana empieza ahora. Marquemos el ritmo."
+            "value" : "Empieza la semana. Marquemos un buen ritmo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La semaine commence maintenant. Donnons le ton."
+            "value" : "La semaine commence maintenant. Donnons le bon ton."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一週間の始まりです。いい流れを作りましょう。"
+            "value" : "一週間の始まりです。いいペースを作っていきましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一周从现在开始，先定个基调。"
+            "value" : "新的一周开始了，先开个好头。"
           }
         }
       }
@@ -6590,13 +6590,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Wochenende gehört den Nebenprojekten."
+            "value" : "Das Wochenende gehört den Herzensprojekten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El fin de semana es para los proyectos personales."
+            "value" : "El fin de semana pertenece a los proyectos personales."
           }
         },
         "fr" : {
@@ -6608,13 +6608,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "週末はサイドプロジェクトのためにあります。"
+            "value" : "週末は、自分のサイドプロジェクトを進める時間です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周末属于业余项目。"
+            "value" : "周末，属于自己的个人小项目。"
           }
         }
       }
@@ -6625,31 +6625,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Welt schläft noch. Perfekte Zeit zum Fokussieren."
+            "value" : "Draußen schläft noch alles – perfekt, um in Ruhe zu denken."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El mundo aún duerme. Momento perfecto para concentrarse."
+            "value" : "El mundo aún duerme. El mejor momento para concentrarse."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le monde dort encore. Le moment idéal pour se concentrer."
+            "value" : "Le monde dort encore. Le moment idéal pour avancer au calme."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "世界はまだ眠っています。集中するには最高の時間です。"
+            "value" : "あたりはまだ静か。落ち着いて集中できる時間です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "世界还在沉睡，正是专注的好时光。"
+            "value" : "四周还很安静，正是专心思考的好时光。"
           }
         }
       }
@@ -6913,31 +6913,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einen wunderschönen guten Morgen dir und deiner Codebasis."
+            "value" : "Guten Morgen an dich und dein Projekt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muy buenos días a ti y a tu código."
+            "value" : "Muy buenos días para ti y tu código."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le bonjour à vous et à votre code."
+            "value" : "Bonjour à vous et à votre base de code."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コードベースともども、素敵な朝を。"
+            "value" : "おはようございます。コードベースも準備万端ですね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "向你和你的代码库道声早安。"
+            "value" : "早安，祝你和你的代码库今天都顺顺利利。"
           }
         }
       }
@@ -6982,31 +6982,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "So spät noch wach? Muss wichtig sein. Ziehen wir’s durch."
+            "value" : "So spät noch wach? Dann ist es wichtig – bringen wir’s über die Bühne."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Aún en pie a estas horas? Será importante. Vamos con todo."
+            "value" : "¿Sin dormir a estas horas? Debe ser importante. Vamos con ello."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encore debout à cette heure ? Ça doit être important. Allons-y à fond."
+            "value" : "Encore debout à cette heure ? Ce doit être important. Allons-y."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "こんな時間まで起きているなんて、きっと大事なことですね。やり遂げましょう。"
+            "value" : "こんな時間まで起きているなんて、きっと大切なことですね。しっかり進めましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这么晚还没睡？一定很重要。一起搞定它。"
+            "value" : "这么晚还没歇，一定很重要。我们一起搞定它。"
           }
         }
       }
@@ -7051,31 +7051,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeit fürs Wochenendprojekt – die schöne Sorte."
+            "value" : "Zeit für ein Wochenendprojekt – eins, das wirklich Spaß macht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hora del proyecto de fin de semana, del divertido."
+            "value" : "Tiempo de fin de semana para algo que de verdad disfrutes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est l’heure du projet du week-end — le plus amusant."
+            "value" : "Place aux envies du week-end, celles qui font plaisir."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "週末プロジェクトの時間です。楽しいほうの。"
+            "value" : "週末ならではの、楽しいことに取り組みましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周末项目时间——好玩的那种。"
+            "value" : "周末时光，做点真正让自己开心的事。"
           }
         }
       }
@@ -7086,31 +7086,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wochenendkrieger-Modus aktiviert."
+            "value" : "Wochenend-Projektmodus: voll im Element."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo guerrero de fin de semana activado."
+            "value" : "Fin de semana creativo a pleno rendimiento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode guerrier du week-end enclenché."
+            "value" : "Cap sur le week-end créatif."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "週末の戦士モード、始動。"
+            "value" : "週末の創作エンジン、全開ですね。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周末战士模式已启动。"
+            "value" : "周末折腾模式，全速开启。"
           }
         }
       }
@@ -7120,31 +7120,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was entwirren wir?"
+            "value" : "Welchen Knoten lösen wir?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué vamos a desenredar?"
+            "value" : "¿Qué vamos a desenredar hoy?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’est-ce qu’on démêle ?"
+            "value" : "Qu’allons-nous démêler ensemble ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何を解きほぐしましょうか？"
+            "value" : "何から紐解きましょうか？"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们要理清什么？"
+            "value" : "今天先理清哪件事？"
           }
         }
       }
@@ -7154,31 +7154,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was soll ausgefeilter wirken?"
+            "value" : "Was soll noch runder wirken?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué debería verse más pulido?"
+            "value" : "¿Qué te gustaría pulir un poco más?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’est-ce qui devrait être plus soigné ?"
+            "value" : "Qu’est-ce qui mérite d’être peaufiné ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どこをもっと洗練させますか？"
+            "value" : "どこをさらに洗練させましょうか？"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "哪里应该更精致？"
+            "value" : "哪儿还想再打磨一下？"
           }
         }
       }
@@ -7194,25 +7194,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué debería verificar ahora?"
+            "value" : "¿Qué verificamos a continuación?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que dois-je vérifier ensuite ?"
+            "value" : "Que souhaitez-vous vérifier ensuite ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次に何を確認しましょうか？"
+            "value" : "次に何を確かめましょうか？"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下来我该核实什么？"
+            "value" : "接下来要核实什么？"
           }
         }
       }
@@ -7223,31 +7223,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn die Welt schläft, träumen die Macher mit offenen Augen."
+            "value" : "Wenn alle schlafen, entstehen die kühnsten Projekte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando el mundo duerme, los creadores sueñan despiertos."
+            "value" : "Mientras todos duermen, quienes crean siguen imaginando."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand le monde dort, les bâtisseurs rêvent éveillés."
+            "value" : "Quand le monde dort, les esprits créatifs veillent encore."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "世界が眠るとき、作り手は目を開けたまま夢を見ます。"
+            "value" : "みんなが眠る頃、作り手の発想は静かに広がります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "世界入睡时，创造者醒着做梦。"
+            "value" : "当世界沉睡，创造者的灵感正清醒。"
           }
         }
       }
@@ -7257,31 +7257,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wo verhält es sich nicht wie erwartet?"
+            "value" : "Wo verhält es sich unerwartet?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Dónde falla?"
+            "value" : "¿Dónde falla o hace algo raro?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Où est-ce que ça déraille ?"
+            "value" : "Où le comportement pose-t-il problème ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どこでおかしな動きをしますか？"
+            "value" : "どこで想定外の動きをしていますか？"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "哪里出了问题？"
+            "value" : "哪里表现异常？"
           }
         }
       }
@@ -7292,31 +7292,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feierabend in Sicht? Oder Anlauf für einen Sprint?"
+            "value" : "Langsam Feierabend – oder noch Anlauf für einen Sprint?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Bajando el ritmo? ¿O tomando impulso para un sprint?"
+            "value" : "¿Cerrando el día o tomando impulso para un último sprint?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On ralentit ? Ou on prend son élan pour un sprint ?"
+            "value" : "On lève le pied ? Ou on se lance dans un dernier sprint ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "そろそろ一息？それともスプリントに向けて加速？"
+            "value" : "そろそろひと段落？それとも最後にもうひとスプリント？"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "准备收工？还是准备冲刺？"
+            "value" : "准备收工，还是再冲一波迭代？"
           }
         }
       }
@@ -7327,31 +7327,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schließ es schön ab – du hast dir das Wochenende verdient."
+            "value" : "Bringen wir’s sauber zu Ende – das Wochenende hast du dir verdient."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remátalo con estilo: te has ganado el fin de semana."
+            "value" : "Ciérralo bien: te ganaste el fin de semana."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bouclez tout en beauté — vous avez mérité le week-end."
+            "value" : "Bouclez tout tranquillement, vous avez bien mérité votre week-end."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "きれいに仕上げましょう。週末を楽しむ資格は十分です。"
+            "value" : "きれいに片付けて、思いきり週末を楽しみましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完美收官——这个周末是你应得的。"
+            "value" : "把收尾做好，这个周末是你应得的。"
           }
         }
       }
@@ -7362,31 +7362,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist früh dran. Lass es uns nutzen."
+            "value" : "Schon so früh wach? Machen wir was Gutes draus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Has madrugado. Que valga la pena."
+            "value" : "Madrugaste hoy. Que valga la pena."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debout de bonne heure ? Profitons-en."
+            "value" : "Debout de bonne heure ? Profitons-en bien."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早起きですね。有意義な時間にしましょう。"
+            "value" : "早起きですね。いい一日のスタートにしましょう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你起得真早。让这一天物有所值吧。"
+            "value" : "起得真早，趁这股劲儿开启今天吧。"
           }
         }
       }

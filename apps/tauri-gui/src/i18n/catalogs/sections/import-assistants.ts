@@ -201,7 +201,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       chats_other: "{{count, number}} Chats"
     },
     chooser: {
-      title: "Bring mit, was andere Assistenten wissen",
+      title: "Nimm mit, was andere Assistenten schon wissen",
       subtitle: "Starte dort, wo du aufgehört hast, mit ChatGPT, Claude oder Gemini.",
       memories: {
         title: "Erinnerungen",
@@ -237,7 +237,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       dropRejected: "Lege einen ZIP- oder JSON-Export oder einen Ordner ab."
     },
     paste: {
-      title: "Frag deinen alten Assistenten, was er weiß",
+      title: "Frage deinen alten Assistenten, was er weiß",
       step1: "Diesen Prompt kopieren",
       prompt:
         "Ich wechsle zu einem neuen Assistenten. Liste alles auf, woran du dich über mich erinnerst, und jede dauerhafte Anweisung, die ich dir gegeben habe, ein Eintrag pro Zeile, mit dem Datum, an dem du es erfahren hast, falls du es weißt. Nimm meine Arbeit, Projekte, Vorlieben und die Art auf, wie ich Antworten mag. Antworte nur mit der Liste, in einem einzigen Codeblock.",
@@ -249,7 +249,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       openNote:
         "Öffnet sich in deinem Browser, wo du angemeldet bist. Nimm einen Chat, in dem sein Gedächtnis eingeschaltet ist, damit er aus dem Gespeicherten antwortet.",
       incomplete:
-        "Die Antwort ist oft unvollständig: Assistenten fassen zusammen, was sie gespeichert haben. Frag noch einmal („noch etwas?“) und füge beide Antworten ein.",
+        "Die Antwort ist oft unvollständig: Assistenten fassen zusammen, was sie gespeichert haben. Frage noch einmal („noch etwas?“) und füge beide Antworten ein.",
       step3: "Antwort hier einfügen",
       answerLabel: "Antwort deines alten Assistenten",
       lines_one: "{{count, number}} Zeile",
@@ -289,7 +289,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       keepLabel: "Diese Erinnerung behalten",
       editLabel: "Erinnerung bearbeiten",
       flagSecret:
-        "Sieht nach einem Geheimnis aus. Mokun behält keine Schlüssel in den Erinnerungen.",
+        "Sieht nach Zugangsdaten aus. Mokun speichert keine Schlüssel in den Erinnerungen.",
       flagPast: "Dieses Datum ist vorbei: wird als vergangenes Ereignis behalten",
       flagSuperseded: "Eine neuere Zeile ersetzt diese",
       remember: "Auch neue Dinge aus allgemeinen Chats merken",
@@ -335,7 +335,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       where_other: "Wohin sollen die anderen {{count, number}} Chats?",
       sidebar:
         "In die Seitenleiste, in einen Ordner namens „Importiert“. Schreibgeschützt und mit {{app}} markiert; jeden davon kannst du als neuen Chat fortsetzen.",
-      searchable: "Nur durchsuchbar. Außer Sicht; Mokun schlägt darin nach, wenn du fragst.",
+      searchable: "Nur durchsuchbar – nicht in der Seitenleiste, aber Mokun findet Inhalte, wenn du danach fragst.",
       leave: "Weglassen",
       learn: "Aus diesen Chats etwas über dich lernen?",
       learnHint: "Mokun liest sie im Hintergrund und schlägt dir Erinnerungen zur Durchsicht vor.",
@@ -364,7 +364,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       batch: "{{app}} · {{date}}",
       undo: "Import rückgängig machen",
       confirmTitle: "Diesen Import rückgängig machen?",
-      confirmText: "Mokun entfernt {{items}}, die es mitgebracht hat. Deine eigenen Chats bleiben.",
+      confirmText: "Mokun entfernt die importierten Daten ({{items}}). Deine eigenen Chats bleiben.",
       undone: "Import rückgängig gemacht.",
       undoFailed: "Mokun konnte diesen Import nicht rückgängig machen.",
       learning: "Lernt aus deinen Chats: {{done}} von {{total}}",
@@ -536,7 +536,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       where_other: "¿Dónde deben ir los otros {{count, number}} chats?",
       sidebar:
         "En la barra lateral, en una carpeta llamada Importados. Solo lectura y marcados como {{app}}; puedes continuar cualquiera como un chat nuevo.",
-      searchable: "Solo con búsqueda. Fuera de la vista; Mokun los consulta cuando se lo pides.",
+      searchable: "Solo para búsqueda, ocultos en la barra lateral; Mokun los consulta cuando se lo pides.",
       leave: "Dejarlos fuera",
       learn: "¿Aprender sobre ti a partir de estos chats?",
       learnHint: "Mokun los lee en segundo plano y te propone recuerdos para que los revises.",
@@ -617,10 +617,10 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       gridTitle: "Comment obtenir un export :",
       exportGuide: "Comment exporter",
       grid: {
-        chatgpt: "Souvenirs par invite · chats en export (par e-mail, jusqu’à 7 jours)",
+        chatgpt: "Souvenirs par prompt · chats en export (par e-mail, jusqu’à 7 jours)",
         claude:
           "Chats, projets et souvenirs en export (valable 24 h). Si vous recevez un fichier de liens, ouvrez chacun d’eux et choisissez ici les fichiers ZIP.",
-        gemini: "Souvenirs par invite · chats via Google Takeout",
+        gemini: "Souvenirs par prompt · chats via Google Takeout",
         openWebui: "Chats : Paramètres › Contrôles des données › Exporter",
         libreChat: "Chats : export JSON des conversations",
         lmStudio: "Chats : lus directement dans son dossier"
@@ -630,13 +630,13 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     },
     paste: {
       title: "Demandez à votre ancien assistant ce qu’il sait",
-      step1: "Copiez cette invite",
+      step1: "Copiez ce prompt",
       prompt:
         "Je passe à un nouvel assistant. Listez tout ce dont vous vous souvenez à mon sujet et chaque instruction permanente que je vous ai donnée, un élément par ligne, avec la date à laquelle vous l’avez appris si vous la connaissez. Incluez mon travail, mes projets, mes préférences et la façon dont j’aime les réponses. Répondez uniquement avec la liste, dans un seul bloc de code.",
-      copy: "Copier l’invite",
+      copy: "Copier le prompt",
       copied: "Copié",
       remove: "Retirez ce que vous préférez ne pas apporter avant de l’envoyer.",
-      step2: "Collez-la dans un chat de là-bas",
+      step2: "Collez-le dans un chat de cet assistant",
       open: "Ouvrir {{app}} ↗",
       openNote:
         "S’ouvre dans votre navigateur, où vous êtes connecté. Utilisez un chat dont la mémoire est activée, pour qu’il réponde à partir de ce qu’il a enregistré.",
@@ -681,7 +681,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       none: "Aucun souvenir trouvé.",
       keepLabel: "Conserver ce souvenir",
       editLabel: "Modifier le souvenir",
-      flagSecret: "Ressemble à un secret. Mokun ne conserve jamais de clés en mémoire.",
+      flagSecret: "Ressemble à une clé ou un identifiant. Mokun n’enregistre jamais de clés en mémoire.",
       flagPast: "Cette date est passée : conservé comme un événement passé",
       flagSuperseded: "Une ligne plus récente remplace celle-ci",
       remember: "Retenir aussi les nouveautés des chats généraux",
@@ -739,7 +739,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       sidebar:
         "Dans la barre latérale, dans un dossier nommé Importés. En lecture seule, marqués {{app}} ; vous pouvez poursuivre n’importe lequel comme un nouveau chat.",
       searchable:
-        "Seulement disponibles dans la recherche. Hors de vue ; Mokun y cherche quand vous le demandez.",
+        "Uniquement disponibles dans la recherche. Masqués de la barre latérale ; Mokun y puise dès que vous posez une question.",
       leave: "Les laisser de côté",
       learn: "Apprendre à vous connaître grâce à ces chats ?",
       learnHint: "Mokun les lit en arrière-plan et vous propose des souvenirs à examiner.",
@@ -769,7 +769,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       batch: "{{app}} · {{date}}",
       undo: "Annuler l’import",
       confirmTitle: "Annuler cet import ?",
-      confirmText: "Mokun supprime {{items}} qu’il a apportés. Vos propres chats restent.",
+      confirmText: "Mokun supprime les éléments importés ({{items}}). Vos propres chats restent intacts.",
       undone: "Import annulé.",
       undoFailed: "Mokun n’a pas pu annuler cet import.",
       learning: "Apprentissage à partir de vos chats : {{done}} sur {{total}}",
@@ -811,7 +811,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
         more: "Open WebUI・LibreChat",
         drop: ".zip またはフォルダをここにドロップ"
       },
-      gridTitle: "書き出しファイルの入手方法:",
+      gridTitle: "書き出しファイルの入手方法：",
       exportGuide: "書き出し方法",
       grid: {
         chatgpt: "メモリはプロンプトで · チャットは書き出し（メールで届く、最大 7 日）",
@@ -961,7 +961,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       chats_other: "{{count, number}} 个聊天"
     },
     chooser: {
-      title: "带上其他助手了解的内容",
+      title: "从其他助手迁移已有内容",
       subtitle: "从你在 ChatGPT、Claude 或 Gemini 停下的地方继续。",
       memories: {
         title: "记忆",
@@ -1020,7 +1020,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
     review: {
       title: "Mokun 将保留这些内容",
       subtitle:
-        "一份每次聊天都会读取的简短资料，以及只在相关时才查阅的记忆。取消勾选不想要的内容，或点击进行编辑。",
+        "一份每次聊天都会读取的简短资料，以及只在相关时才查阅的记忆。取消勾选不想要的内容，或点击直接编辑。",
       unsorted: "尚未整理：没有模型回应。Mokun 会按原样保留这些行。",
       profile: "你的资料",
       profileHint: "每次聊天都会读取",
@@ -1104,7 +1104,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       batch: "{{app}} · {{date}}",
       undo: "撤销导入",
       confirmTitle: "要撤销这次导入吗？",
-      confirmText: "Mokun 会移除它带来的{{items}}。你自己的聊天会保留。",
+      confirmText: "Mokun 会移除此次导入的{{items}}。你自己的聊天不受影响。",
       undone: "已撤销导入。",
       undoFailed: "Mokun 无法撤销这次导入。",
       learning: "正在从你的聊天中学习：{{done}} / {{total}}",

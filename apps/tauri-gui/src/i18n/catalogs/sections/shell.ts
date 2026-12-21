@@ -137,7 +137,7 @@ export const shell: SectionCatalogs<typeof en> = {
       label: "Bereich",
       codeHelp: "In einem Projekt arbeiten",
       chatHelp: "Chatten, ohne ein Projekt zu wählen",
-      designHelp: "Gestalte alles mit Live-Vorschau"
+      designHelp: "Alles mit Live-Vorschau gestalten"
     },
     chrome: {
       editor: "Editor",
@@ -309,7 +309,7 @@ export const shell: SectionCatalogs<typeof en> = {
       main: "Zone principale",
       resizeSidebar: "Redimensionner la barre latérale",
       resizeInspector: "Redimensionner l’inspecteur",
-      resizeHelp: "{{label}} — double-cliquez pour réinitialiser"
+      resizeHelp: "{{label}} : double-cliquez pour réinitialiser"
     },
     incognito: {
       chip: "Incognito · supprimé à la sortie",
@@ -334,7 +334,7 @@ export const shell: SectionCatalogs<typeof en> = {
       label: "Surface",
       codeHelp: "Travailler dans un projet",
       chatHelp: "Discuter sans choisir de projet",
-      designHelp: "Concevez tout avec un aperçu en direct"
+      designHelp: "Tout concevoir avec un aperçu en direct"
     },
     chrome: {
       editor: "Éditeur",

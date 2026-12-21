@@ -72,9 +72,9 @@ export const talk: SectionCatalogs<typeof en> = {
       awaiting: "Wartet auf deine Antwort",
       speaking: "Spricht",
       interrupted: "Unterbrochen · hört zu",
-      welcome: "Ich bin da. Sprich einfach.",
+      welcome: "Ich höre zu – sprich einfach los.",
       youSaid: "Du hast gesagt: {{words}}",
-      queued: "Deine letzten Worte warten auf die Antwort.",
+      queued: "Dein letzter Satz wartet, bis die Antwort fertig ist.",
       jump: "Zum aktuellen Satz springen",
       interrupt: "Zum Unterbrechen klicken"
     },
@@ -120,9 +120,9 @@ export const talk: SectionCatalogs<typeof en> = {
       awaiting: "Esperando tu respuesta",
       speaking: "Hablando",
       interrupted: "Interrumpido · escuchando",
-      welcome: "Aquí estoy. Empieza a hablar.",
-      youSaid: "Has dicho: {{words}}",
-      queued: "Tus últimas palabras esperan a la respuesta.",
+      welcome: "Aquí estoy, puedes empezar a hablar.",
+      youSaid: "Dijiste: {{words}}",
+      queued: "Lo que acabas de decir se procesará al terminar esta respuesta.",
       jump: "Ir a la frase actual",
       interrupt: "Haz clic para interrumpir"
     },
@@ -168,9 +168,9 @@ export const talk: SectionCatalogs<typeof en> = {
       awaiting: "En attente de votre réponse",
       speaking: "Parle",
       interrupted: "Interrompu · à l’écoute",
-      welcome: "Je vous écoute. Parlez simplement.",
-      youSaid: "Vous avez dit : {{words}}",
-      queued: "Vos derniers mots attendent la réponse.",
+      welcome: "Je vous écoute, vous pouvez parler.",
+      youSaid: "Vous avez dit : {{words}}",
+      queued: "Ce que vous venez de dire sera traité dès la fin de cette réponse.",
       jump: "Aller à la phrase en cours",
       interrupt: "Cliquez pour interrompre"
     },
@@ -216,9 +216,9 @@ export const talk: SectionCatalogs<typeof en> = {
       awaiting: "正在等待你的回答",
       speaking: "正在说话",
       interrupted: "已打断 · 正在聆听",
-      welcome: "我在。直接说话就行。",
+      welcome: "我在听，直接说就好。",
       youSaid: "你说的是：{{words}}",
-      queued: "你刚才说的话在等待回答结束。",
+      queued: "你刚才说的内容会在这条回答结束后处理。",
       jump: "跳到当前句子",
       interrupt: "点击以打断"
     },
@@ -240,7 +240,7 @@ export const talk: SectionCatalogs<typeof en> = {
       help: "与 Mokun 语音对话"
     },
     consent: {
-      lead: "语音是合成的。其语音模型附带使用条款，使用时即适用。",
+      lead: "这是合成语音。使用时会适用随附语音模型的使用条款。",
       readTerms: "阅读条款",
       understood: "知道了"
     },
@@ -264,9 +264,9 @@ export const talk: SectionCatalogs<typeof en> = {
       awaiting: "回答を待っています",
       speaking: "話しています",
       interrupted: "中断 · 聞いています",
-      welcome: "ここにいます。話しかけてください。",
+      welcome: "準備できています。いつでも話しかけてください。",
       youSaid: "発言：{{words}}",
-      queued: "直前の発言は回答を待っています。",
+      queued: "直前の発言は、この回答が終わってから処理されます。",
       jump: "現在の文へ移動",
       interrupt: "クリックして中断"
     },
@@ -288,7 +288,7 @@ export const talk: SectionCatalogs<typeof en> = {
       help: "Mokun と声で会話する"
     },
     consent: {
-      lead: "音声は合成音声です。音声モデルには利用規約があり、使用すると適用されます。",
+      lead: "これは合成音声です。使用すると、音声モデルの利用条件が適用されます。",
       readTerms: "利用条件を読む",
       understood: "了解"
     },

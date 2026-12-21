@@ -101,7 +101,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     },
     edit: "Bearbeiten",
     noInstructions:
-      "Sag Mokun, wie es in diesem Projekt arbeiten soll: Ton, Formate, was es vermeiden soll.",
+      "Sage Mokun, wie es in diesem Projekt arbeiten soll: Ton, Formate, was es vermeiden soll.",
     context: "Kontext",
     addInstructions: "Anweisungen hinzufügen",
     addWorkingFolder: "Arbeitsordner festlegen",
@@ -143,7 +143,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     code: {
       ready: "Bereit",
       opening: "{{name}} wird geöffnet…",
-      startHint: "Starte es, um zu sehen und zu ändern, was zu diesem Projekt gehört.",
+      startHint: "Starte das Projekt, um seine Dateien und Einstellungen anzuzeigen.",
       start: "Starten",
       instructionsHint:
         "Mokun liest AGENTS.md, CLAUDE.md, .cursorrules oder mokun.md aus dem Projektordner – die erste Datei, die es findet.",
@@ -263,7 +263,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     memory: "Mémoire",
     index: "Index",
     linkedFolders: "Dossiers liés",
-    searchSettings: "Rechercher dans les réglages",
+    searchSettings: "Rechercher dans les paramètres",
     indexOff: "La recherche dans les documents est désactivée",
     memoryOff: "« Mémoriser automatiquement » est désactivé pour ce projet.",
     openMemorySearch: "Ouvrir Mémoire et recherche",
@@ -288,7 +288,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     },
     folderOrigin: {
       useAnother: "Utiliser un autre dossier pour ce chat",
-      openSettings: "Ouvrir les réglages du projet"
+      openSettings: "Ouvrir les paramètres du projet"
     },
     startIn: "Démarrer un chat dans {{name}}",
     code: {
@@ -314,7 +314,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       instructions: "指示",
       sources: "ソース",
       memories: "メモリ",
-      general: "汎用",
+      general: "一般",
       mcp: "コネクタ",
       skills: "スキル",
       memorySearch: "メモリと検索",
@@ -363,10 +363,10 @@ export const projectHome: SectionCatalogs<typeof en> = {
       useAnother: "このチャットでは別のフォルダを使う",
       openSettings: "プロジェクト設定を開く"
     },
-    startIn: "{{name}}でチャットを開始",
+    startIn: "{{name}} でチャットを開始",
     code: {
       ready: "準備完了",
-      opening: "{{name}}を開いています…",
+      opening: "{{name}} を開いています…",
       startHint: "開始すると、このプロジェクトに属するものを表示・変更できます。",
       start: "開始",
       instructionsHint:
@@ -438,7 +438,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     code: {
       ready: "就绪",
       opening: "正在打开 {{name}}…",
-      startHint: "启动后即可查看和更改属于此项目的内容。",
+      startHint: "启动后即可查看和修改此项目的相关内容。",
       start: "启动",
       instructionsHint:
         "Mokun 会读取项目文件夹中的 AGENTS.md、CLAUDE.md、.cursorrules 或 mokun.md，以找到的第一个为准。",

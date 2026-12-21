@@ -688,7 +688,7 @@ export const chat: SectionCatalogs<typeof en> = {
     emptyState: {
       chat: {
         thinkTitle: "Durchdenken",
-        thinkCopy: "Mach aus einer halbgaren Idee etwas, das sich lohnt.",
+        thinkCopy: "Mache aus einer ersten Idee etwas, das sich lohnt.",
         readTitle: "Datei lesen…",
         makeTitle: "Seite erstellen",
         makeCopy: "Entwirf eine kleine Datei – HTML, Text, eine saubere Tabelle."
@@ -700,15 +700,15 @@ export const chat: SectionCatalogs<typeof en> = {
         notRememberedCopy: "Mokun legt keine Erinnerungen an und lernt nicht aus diesem Chat.",
         goneTitle: "Danach weg",
         goneCopy: "Uploads und erstellte Dateien werden mit ihm gelöscht.",
-        heroTitle: "Inkognito. Nichts bleibt hängen."
+        heroTitle: "Inkognito. Hier bleibt nichts gespeichert."
       },
       code: {
         reviewTitle: "Prüfen",
-        reviewCopy: "Finde die scharfen Kanten in diesem Projekt.",
+        reviewCopy: "Finde Schwachstellen und Risiken in diesem Projekt.",
         fixTitle: "Bug beheben",
         fixCopy: "Erkläre diesen Bug und behebe ihn.",
         shipTitle: "Idee umsetzen",
-        shipCopy: "Mach aus dieser groben Idee Code."
+        shipCopy: "Mache aus dieser ersten Idee Code."
       }
     },
     timeline: {
@@ -850,7 +850,7 @@ export const chat: SectionCatalogs<typeof en> = {
     context: {
       assumedNote:
         "Der Server hat sein Kontextfenster nicht gemeldet, deshalb wird diese Größe angenommen. Stelle sie unter Einstellungen › Erweitert › Kontext ein, falls sie nicht stimmt.",
-      meter: "Kontext {{used}} / {{max}} Tokens ({{pct}} %)",
+      meter: "Kontext {{used}} / {{max}} Token ({{pct}} %)",
       meterAssumed: "{{label}} – {{note}}"
     },
     mention: {
@@ -1138,42 +1138,42 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     placeholders: {
       code: {
-        sharpFix: "Frag nach dem kleinen, präzisen Fix",
-        weirdBit: "Zeig mir die seltsame Stelle",
-        smoother: "Sag mir, was sich flüssiger anfühlen soll",
-        hunch: "Lege eine Datei, eine Ahnung oder einen Bug ab",
-        carefulPass: "Frag nach einem gründlichen Durchgang",
-        messyPart: "Gib mir den chaotischen Teil"
+        sharpFix: "Frage nach dem gezielten, sauberen Fix",
+        weirdBit: "Zeige mir die seltsame Stelle",
+        smoother: "Sage mir, was sich runder anfühlen soll",
+        hunch: "Wirf eine Datei, einen Verdacht oder einen Bug rein",
+        carefulPass: "Bitte um einen gründlichen Blick drauf",
+        messyPart: "Gib mir den kniffligen Teil"
       },
       chat: {
-        askAnything: "Frag einfach",
-        halfFormed: "Fang mit dem halbfertigen Gedanken an",
-        circling: "Stell die Frage, um die du ständig kreist",
-        plainWords: "Sag es mir in einfachen Worten",
-        usefulVersion: "Frag nach der brauchbaren Version",
-        messyIdea: "Bring mir eine wirre Idee",
-        makeSense: "Lass uns das sortieren",
-        untangling: "Was entwirren wir?"
+        askAnything: "Frage einfach drauflos",
+        halfFormed: "Fange einfach mit der ersten vagen Idee an",
+        circling: "Stelle die Frage, die dir schon länger im Kopf herumgeht",
+        plainWords: "Beschreibe es einfach in eigenen Worten",
+        usefulVersion: "Frage nach der praxisnahen Fassung",
+        messyIdea: "Wirf eine unsortierte Idee rein",
+        makeSense: "Bringen wir gemeinsam Ordnung rein",
+        untangling: "Welchen Knoten lösen wir?"
       },
-      codeFallback: "Lass Mokun dieses Projekt untersuchen, bearbeiten oder erklären",
+      codeFallback: "Frage Mokun, dieses Projekt zu prüfen, zu ändern oder zu erklären",
       design: {
-        polished: "Was soll ausgefeilter wirken?",
-        awkward: "Zeig mir die unschöne Stelle",
-        calmer: "Frag nach der ruhigeren Version",
-        feelsOff: "Sag mir, was sich noch falsch anfühlt",
-        describeChange: "Beschreibe eine Änderung…"
+        polished: "Was soll noch runder wirken?",
+        awkward: "Zeige mir, wo es noch hakt",
+        calmer: "Bitte um eine ruhigere Variante",
+        feelsOff: "Sage mir, was sich noch nicht stimmig anfühlt",
+        describeChange: "Änderung beschreiben…"
       },
       research: {
         verifyNext: "Was soll ich als Nächstes prüfen?",
-        sourced: "Frag nach der Version mit Quellen",
-        lookUp: "Sag mir, was ich nachschlagen soll",
-        receipts: "Bring mir die Frage samt Belegen"
+        sourced: "Frage nach der Fassung mit Quellen",
+        lookUp: "Sage mir, was ich nachschlagen soll",
+        receipts: "Stelle die Frage – ich liefere die Belege dazu"
       },
       bug: {
-        misbehave: "Wo verhält es sich nicht wie erwartet?",
-        symptom: "Beschreibe mir das Symptom",
-        failingPath: "Zeig mir den fehlschlagenden Pfad",
-        reliableFix: "Frag nach dem langweilig-zuverlässigen Fix"
+        misbehave: "Wo verhält es sich unerwartet?",
+        symptom: "Beschreibe kurz, was passiert",
+        failingPath: "Zeige mir, wo es schiefläuft",
+        reliableFix: "Frage nach der schlichten, verlässlichen Lösung"
       }
     },
     whiteboard: {
@@ -1285,7 +1285,7 @@ export const chat: SectionCatalogs<typeof en> = {
     emptyState: {
       chat: {
         thinkTitle: "Pensarlo bien",
-        thinkCopy: "Convierte una idea a medio cocinar en algo que valga la pena.",
+        thinkCopy: "Convierte una idea a medio formar en algo que valga la pena.",
         readTitle: "Leer un archivo…",
         makeTitle: "Crear una página",
         makeCopy: "Crea un archivo pequeño: HTML, texto, una tabla limpia."
@@ -1295,7 +1295,7 @@ export const chat: SectionCatalogs<typeof en> = {
         notSavedCopy: "Nunca aparece en la barra lateral, la búsqueda ni las copias de seguridad.",
         notRememberedTitle: "No se recuerda",
         notRememberedCopy: "Mokun no añadirá recuerdos ni aprenderá de este chat.",
-        goneTitle: "Después, nada",
+        goneTitle: "Se borra al salir",
         goneCopy: "Los archivos subidos y los que haya creado se eliminan con él.",
         heroTitle: "Incógnito. No queda nada."
       },
@@ -1747,42 +1747,42 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     placeholders: {
       code: {
-        sharpFix: "Pide la corrección pequeña y precisa",
-        weirdBit: "Señálame la parte rara",
-        smoother: "Dime qué debería ir más fluido",
-        hunch: "Suelta un archivo, una corazonada o un bug",
+        sharpFix: "Pide una corrección puntual y precisa",
+        weirdBit: "Señálame la parte que se comporta raro",
+        smoother: "Cuéntame qué debería sentirse más fluido",
+        hunch: "Comparte un archivo, una sospecha o un error",
         carefulPass: "Pide una revisión cuidadosa",
-        messyPart: "Pásame la parte complicada"
+        messyPart: "Pásame la parte enredada"
       },
       chat: {
         askAnything: "Pregunta lo que quieras",
-        halfFormed: "Empieza por la idea a medio formar",
-        circling: "Lanza la pregunta que no te quitas de la cabeza",
-        plainWords: "Cuéntamelo con palabras sencillas",
-        usefulVersion: "Pide la versión útil",
-        messyIdea: "Tráeme una idea desordenada",
-        makeSense: "Pongamos orden",
-        untangling: "¿Qué vamos a desenredar?"
+        halfFormed: "Empieza con esa idea aún a medio formar",
+        circling: "Suelta esa pregunta a la que le das vueltas",
+        plainWords: "Cuéntamelo con tus propias palabras",
+        usefulVersion: "Pide la versión directa y práctica",
+        messyIdea: "Trae una idea desordenada y la ordenamos",
+        makeSense: "Vamos a ponerle orden juntos",
+        untangling: "¿Qué vamos a desenredar hoy?"
       },
-      codeFallback: "Pide a Mokun que inspeccione, edite o explique este proyecto",
+      codeFallback: "Pídele a Mokun que revise, edite o explique este proyecto",
       design: {
-        polished: "¿Qué debería verse más pulido?",
-        awkward: "Señálame la parte torpe",
-        calmer: "Pide la versión más tranquila",
-        feelsOff: "Dime qué sigue sin encajar",
+        polished: "¿Qué te gustaría pulir un poco más?",
+        awkward: "Señálame la parte que no termina de encajar",
+        calmer: "Pide una versión más serena",
+        feelsOff: "Dime qué todavía no te convence",
         describeChange: "Describe un cambio…"
       },
       research: {
-        verifyNext: "¿Qué debería verificar ahora?",
-        sourced: "Pide la versión con fuentes",
-        lookUp: "Dime qué buscar",
-        receipts: "Tráeme la pregunta con pruebas"
+        verifyNext: "¿Qué verificamos a continuación?",
+        sourced: "Pide la respuesta con fuentes",
+        lookUp: "Dime qué quieres que investigue",
+        receipts: "Haz la pregunta y lo respaldo con pruebas"
       },
       bug: {
-        misbehave: "¿Dónde falla?",
-        symptom: "Cuéntame el síntoma",
-        failingPath: "Señálame la ruta que falla",
-        reliableFix: "Pide la corrección aburrida y fiable"
+        misbehave: "¿Dónde falla o hace algo raro?",
+        symptom: "Cuéntame qué está pasando exactamente",
+        failingPath: "Indícame el flujo donde falla",
+        reliableFix: "Pide la solución sencilla y confiable"
       }
     },
     whiteboard: {
@@ -1898,7 +1898,7 @@ export const chat: SectionCatalogs<typeof en> = {
           "Transformez une idée à peine ébauchée en quelque chose qui vaut la peine d’être gardé.",
         readTitle: "Lire un fichier…",
         makeTitle: "Créer une page",
-        makeCopy: "Rédigez un petit fichier — HTML, texte, un tableau net."
+        makeCopy: "Rédigez un petit fichier : HTML, texte ou tableau soigné."
       },
       incognito: {
         notSavedTitle: "Non enregistré",
@@ -2357,42 +2357,42 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     placeholders: {
       code: {
-        sharpFix: "Demandez le petit correctif précis",
-        weirdBit: "Montrez-moi le passage bizarre",
+        sharpFix: "Demandez une correction ciblée et précise",
+        weirdBit: "Montrez-moi ce qui vous semble étrange",
         smoother: "Dites-moi ce qui devrait être plus fluide",
-        hunch: "Déposez un fichier, une intuition ou un bug",
-        carefulPass: "Demandez une passe minutieuse",
-        messyPart: "Confiez-moi la partie embrouillée"
+        hunch: "Déposez un fichier, une piste ou un bug",
+        carefulPass: "Demandez une relecture attentive",
+        messyPart: "Confiez-moi la partie la plus délicate"
       },
       chat: {
-        askAnything: "Demandez ce que vous voulez",
-        halfFormed: "Commencez par l’idée encore floue",
+        askAnything: "Posez votre question",
+        halfFormed: "Partez d’une idée, même encore floue",
         circling: "Posez la question qui vous trotte dans la tête",
-        plainWords: "Dites-le-moi simplement",
-        usefulVersion: "Demandez la version utile",
-        messyIdea: "Apportez-moi une idée brouillonne",
-        makeSense: "Mettons de l’ordre là-dedans",
-        untangling: "Qu’est-ce qu’on démêle ?"
+        plainWords: "Expliquez-le simplement avec vos mots",
+        usefulVersion: "Demandez la version la plus concrète",
+        messyIdea: "Apportez une idée en vrac, on la clarifie ensemble",
+        makeSense: "Mettons tout cela au clair ensemble",
+        untangling: "Qu’allons-nous démêler ensemble ?"
       },
       codeFallback: "Demandez à Mokun d’examiner, de modifier ou d’expliquer ce projet",
       design: {
-        polished: "Qu’est-ce qui devrait être plus soigné ?",
-        awkward: "Montrez-moi le passage maladroit",
-        calmer: "Demandez la version plus sobre",
-        feelsOff: "Dites-moi ce qui cloche encore",
+        polished: "Qu’est-ce qui mérite d’être peaufiné ?",
+        awkward: "Montrez-moi ce qui accroche encore",
+        calmer: "Demandez une version plus épurée",
+        feelsOff: "Dites-moi ce qui ne sonne pas encore juste",
         describeChange: "Décrivez une modification…"
       },
       research: {
-        verifyNext: "Que dois-je vérifier ensuite ?",
-        sourced: "Demandez la version sourcée",
-        lookUp: "Dites-moi quoi chercher",
-        receipts: "Apportez la question avec les preuves"
+        verifyNext: "Que souhaitez-vous vérifier ensuite ?",
+        sourced: "Demandez une réponse appuyée par des sources",
+        lookUp: "Dites-moi ce qu’il faut rechercher",
+        receipts: "Posez votre question, je rassemble les preuves"
       },
       bug: {
-        misbehave: "Où est-ce que ça déraille ?",
-        symptom: "Décrivez-moi le symptôme",
-        failingPath: "Montrez-moi le chemin qui échoue",
-        reliableFix: "Demandez le correctif ennuyeux mais fiable"
+        misbehave: "Où le comportement pose-t-il problème ?",
+        symptom: "Décrivez ce que vous observez",
+        failingPath: "Montrez-moi le scénario qui échoue",
+        reliableFix: "Demandez la solution simple et fiable"
       }
     },
     whiteboard: {
@@ -2493,17 +2493,17 @@ export const chat: SectionCatalogs<typeof en> = {
       emptyText: "打开此聊天中的文件，即可在对话旁查看。",
       markdown: "Markdown",
       table: "表格",
-      switchCanvas: "Canvas を切り替え",
-      more: "その他",
-      goneTitle: "ファイルがありません",
-      goneText: "{{name}} はディスク上にありません。このチャットの別のファイルを開いてください。",
-      missingFile: "ファイルが見つかりません",
+      switchCanvas: "切换 Canvas",
+      more: "更多",
+      goneTitle: "文件已不存在",
+      goneText: "{{name}} 已不在磁盘上。请打开此聊天中的其他文件。",
+      missingFile: "文件缺失",
       position: "{{kind}} · {{index}}/{{total}}"
     },
     emptyState: {
       chat: {
         thinkTitle: "想清楚",
-        thinkCopy: "把一个半成型的想法变成值得留下的东西。",
+        thinkCopy: "把初步的想法打磨成值得留下的成果。",
         readTitle: "读取文件…",
         makeTitle: "做一个页面",
         makeCopy: "起草一个小文件——HTML、文字或一张整洁的表格。"
@@ -2933,42 +2933,42 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     placeholders: {
       code: {
-        sharpFix: "来个小而精准的修复",
-        weirdBit: "指给我看那个奇怪的地方",
-        smoother: "告诉我哪里应该更顺畅",
-        hunch: "丢进来一个文件、一个直觉或一个 bug",
-        carefulPass: "要求仔细过一遍",
-        messyPart: "把乱糟糟的部分交给我"
+        sharpFix: "来个精准利落的小修复",
+        weirdBit: "指给我看哪里不对劲",
+        smoother: "说说哪里还能更顺手",
+        hunch: "丢个文件、猜想或 Bug 过来",
+        carefulPass: "让我仔细把把关",
+        messyPart: "把最乱的那块交给我"
       },
       chat: {
-        askAnything: "随便问",
-        halfFormed: "从一个半成型的想法开始",
-        circling: "抛出你一直在琢磨的问题",
-        plainWords: "用大白话告诉我",
-        usefulVersion: "要一个实用的版本",
-        messyIdea: "给我一个乱糟糟的想法",
-        makeSense: "我们来理一理",
-        untangling: "我们要理清什么？"
+        askAnything: "随便问点什么",
+        halfFormed: "哪怕只有一个模糊念头，也可以从这儿聊起",
+        circling: "把脑海里盘旋的问题直接说出来",
+        plainWords: "用大白话直接说就好",
+        usefulVersion: "让我整理成直接能用的版本",
+        messyIdea: "把零散想法丢给我一起理清",
+        makeSense: "一起把思路理顺",
+        untangling: "今天先理清哪件事？"
       },
-      codeFallback: "让 Mokun 检查、编辑或解释这个项目",
+      codeFallback: "让 Mokun 检查、修改或讲解这个项目",
       design: {
-        polished: "哪里应该更精致？",
-        awkward: "指给我看别扭的地方",
-        calmer: "要一个更沉稳的版本",
-        feelsOff: "告诉我哪里还不对劲",
-        describeChange: "描述一项更改…"
+        polished: "哪儿还想再打磨一下？",
+        awkward: "告诉我哪里看着别扭",
+        calmer: "换一个更克制清爽的版本",
+        feelsOff: "说说哪里还差点意思",
+        describeChange: "描述要做的修改…"
       },
       research: {
-        verifyNext: "接下来我该核实什么？",
-        sourced: "要一个附带来源的版本",
-        lookUp: "告诉我要查什么",
-        receipts: "带着证据来提问"
+        verifyNext: "接下来要核实什么？",
+        sourced: "要一份附带出处的版本",
+        lookUp: "告诉我需要查些什么",
+        receipts: "提出问题，我把依据一并找齐"
       },
       bug: {
-        misbehave: "哪里出了问题？",
-        symptom: "告诉我症状",
-        failingPath: "指给我看出错的路径",
-        reliableFix: "要一个朴素可靠的修复"
+        misbehave: "哪里表现异常？",
+        symptom: "说说具体出现了什么现象",
+        failingPath: "指给我看哪条路径报错了",
+        reliableFix: "来个朴素但靠谱的修法"
       }
     },
     whiteboard: {
@@ -3070,17 +3070,17 @@ export const chat: SectionCatalogs<typeof en> = {
       emptyText: "このチャットのファイルを開くと、会話の横に表示されます。",
       markdown: "Markdown",
       table: "表",
-      switchCanvas: "切换 Canvas",
-      more: "更多",
-      goneTitle: "文件已不存在",
-      goneText: "{{name}} 已不在磁盘上。请打开此聊天中的其他文件。",
-      missingFile: "文件缺失",
+      switchCanvas: "Canvas を切り替え",
+      more: "その他",
+      goneTitle: "ファイルがありません",
+      goneText: "{{name}} はディスク上にありません。このチャットの別のファイルを開いてください。",
+      missingFile: "ファイルが見つかりません",
       position: "{{kind}} · {{index}}/{{total}}"
     },
     emptyState: {
       chat: {
         thinkTitle: "考え抜く",
-        thinkCopy: "生煮えのアイデアを、残す価値のあるものに仕上げてください。",
+        thinkCopy: "まだ漠然としたアイデアを、形にしてみましょう。",
         readTitle: "ファイルを読む…",
         makeTitle: "ページを作る",
         makeCopy: "小さなファイルを作成：HTML、文章、すっきりした表。"
@@ -3096,7 +3096,7 @@ export const chat: SectionCatalogs<typeof en> = {
       },
       code: {
         reviewTitle: "レビュー",
-        reviewCopy: "このプロジェクトの危うい箇所を見つけてください。",
+        reviewCopy: "このプロジェクトで問題になりそうな箇所を見つけてください。",
         fixTitle: "バグを修正",
         fixCopy: "このバグを説明して修正してください。",
         shipTitle: "アイデアを形にする",
@@ -3516,42 +3516,42 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     placeholders: {
       code: {
-        sharpFix: "小さくて的確な修正をどうぞ",
-        weirdBit: "おかしな箇所を教えてください",
-        smoother: "もっとなめらかにしたい所を教えてください",
-        hunch: "ファイルでも、勘でも、バグでもどうぞ",
-        carefulPass: "丁寧な見直しを頼んでください",
-        messyPart: "ややこしい部分はお任せください"
+        sharpFix: "ピンポイントな修正を依頼",
+        weirdBit: "気になる箇所を教えてください",
+        smoother: "もっとスムーズにしたいところを教えてください",
+        hunch: "ファイルや手がかり、不具合をそのままどうぞ",
+        carefulPass: "じっくり見直しを依頼",
+        messyPart: "ややこしい部分をお任せください"
       },
       chat: {
         askAnything: "何でも聞いてください",
-        halfFormed: "まとまりきらない考えから始めましょう",
-        circling: "ずっと気になっている質問をどうぞ",
-        plainWords: "わかりやすい言葉で教えてください",
-        usefulVersion: "役に立つ版をどうぞ",
-        messyIdea: "散らかったアイデアをどうぞ",
-        makeSense: "一緒に整理しましょう",
-        untangling: "何を解きほぐしましょうか？"
+        halfFormed: "まとまりきっていない考えからでも大丈夫です",
+        circling: "ずっと気になっている疑問をどうぞ",
+        plainWords: "思いついた言葉のままで教えてください",
+        usefulVersion: "すぐ使える形にまとめてと依頼",
+        messyIdea: "散らかったアイデアをそのままどうぞ",
+        makeSense: "一緒に整理していきましょう",
+        untangling: "何から紐解きましょうか？"
       },
-      codeFallback: "このプロジェクトの調査、編集、説明を Mokun に頼んでください",
+      codeFallback: "このプロジェクトの確認、編集、説明を Mokun に依頼",
       design: {
-        polished: "どこをもっと洗練させますか？",
-        awkward: "ぎこちない箇所を教えてください",
-        calmer: "落ち着いた版をどうぞ",
-        feelsOff: "まだしっくりこない所を教えてください",
+        polished: "どこをさらに洗練させましょうか？",
+        awkward: "違和感がある箇所を教えてください",
+        calmer: "もう少し落ち着いた案を依頼",
+        feelsOff: "まだしっくりこない点を教えてください",
         describeChange: "変更内容を入力…"
       },
       research: {
-        verifyNext: "次に何を確認しましょうか？",
-        sourced: "出典付きの版をどうぞ",
-        lookUp: "調べることを教えてください",
-        receipts: "根拠を添えて質問してください"
+        verifyNext: "次に何を確かめましょうか？",
+        sourced: "出典つきの回答を依頼",
+        lookUp: "調べたいことを教えてください",
+        receipts: "根拠までしっかり知りたい疑問をどうぞ"
       },
       bug: {
-        misbehave: "どこでおかしな動きをしますか？",
-        symptom: "症状を教えてください",
-        failingPath: "失敗する経路を教えてください",
-        reliableFix: "地味でも確実な修正をどうぞ"
+        misbehave: "どこで想定外の動きをしていますか？",
+        symptom: "起きている症状を教えてください",
+        failingPath: "失敗する手順や箇所を教えてください",
+        reliableFix: "堅実で確実な修正を依頼"
       }
     },
     whiteboard: {

@@ -171,7 +171,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun 需要使用麦克风，以便在聊天中进行语音听写，并与 Mokun 进行语音对话。"
+            "value" : "Mokun 需要使用麦克风，以便你在聊天中语音输入，并与 Mokun 语音对话。"
           }
         }
       }

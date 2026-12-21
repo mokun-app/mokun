@@ -176,7 +176,7 @@ export const designRefine: SectionCatalogs<typeof en> = {
   },
   ja: {
     job: {
-      working: "Mokun が{{name}}を変更中…",
+      working: "Mokun が {{name}} を変更中…",
       changed: "Mokun が変更しました",
       viewBefore: "変更前を表示"
     },

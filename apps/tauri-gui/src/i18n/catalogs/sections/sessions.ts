@@ -94,7 +94,7 @@ export const sessions: SectionCatalogs<typeof en> = {
     },
     row: {
       untitled: "Unbenannter Chat",
-      titleLabel: "Sitzungstitel",
+      titleLabel: "Chattitel",
       renamePlaceholder: "Umbenennen…",
       saveTitle: "Titel speichern",
       label: "{{title}}, {{date}}",
@@ -207,11 +207,11 @@ export const sessions: SectionCatalogs<typeof en> = {
   fr: {
     errors: {
       renameUnsaved:
-        "Impossible de renommer le chat — enregistrez d’abord un message dans ce chat, puis réessayez.",
-      rename: "Impossible de renommer le chat — {{reason}}",
-      create: "Impossible de créer le chat — {{reason}}",
-      delete: "Impossible de supprimer le chat — {{reason}}",
-      update: "Impossible de mettre à jour le chat — {{reason}}"
+        "Impossible de renommer le chat : enregistrez d’abord un message dans ce chat, puis réessayez.",
+      rename: "Impossible de renommer le chat : {{reason}}",
+      create: "Impossible de créer le chat : {{reason}}",
+      delete: "Impossible de supprimer le chat : {{reason}}",
+      update: "Impossible de mettre à jour le chat : {{reason}}"
     },
     date: {
       today: "Aujourd’hui",
@@ -249,7 +249,7 @@ export const sessions: SectionCatalogs<typeof en> = {
         "Le chat travaille dans un worktree Git séparé sur une nouvelle branche : ses modifications restent hors de votre checkout.",
       branchName: "Nom de la branche (facultatif)",
       create: "Créer",
-      createdWithout: "Chat créé sans worktree — {{error}}",
+      createdWithout: "Chat créé sans worktree : {{error}}",
       discard: "Abandonner le worktree",
       runningFirst: "Arrêtez d’abord le tour en cours.",
       confirmTitle: "Abandonner le worktree de ce chat ?",
@@ -269,9 +269,9 @@ export const sessions: SectionCatalogs<typeof en> = {
       unmergedMessage_other:
         "{{count}} commits de cette branche ne sont pas dans la branche du dossier du projet. Supprimer la branche les perdra.",
       unmergedButton: "Supprimer la branche quand même",
-      failed: "Impossible d’abandonner le worktree — {{detail}}",
+      failed: "Impossible d’abandonner le worktree : {{detail}}",
       branchStayed:
-        "Worktree abandonné, mais la branche {{branch}} n’a pas pu être supprimée — {{error}}"
+        "Worktree abandonné, mais la branche {{branch}} n’a pas pu être supprimée : {{error}}"
     }
   },
   "zh-Hans": {
@@ -319,7 +319,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       create: "创建",
       createdWithout: "已创建聊天，但未使用工作树：{{error}}",
       discard: "放弃工作树",
-      runningFirst: "请先停止正在运行的本轮。",
+      runningFirst: "请先停止当前正在进行的回复。",
       confirmTitle: "放弃此聊天的工作树？",
       confirmMessage:
         "它的文件夹会被移除，开发服务器也会停止。聊天会保留并在项目文件夹中继续，所以之后的修改会落在那里。",
@@ -361,7 +361,7 @@ export const sessions: SectionCatalogs<typeof en> = {
     },
     row: {
       untitled: "名称未設定のチャット",
-      titleLabel: "セッションのタイトル",
+      titleLabel: "チャットのタイトル",
       renamePlaceholder: "名前を変更…",
       saveTitle: "タイトルを保存",
       label: "{{title}}、{{date}}",

@@ -983,7 +983,7 @@ export const agents: SectionCatalogs<typeof en> = {
       review: "Prüfen",
       openChat: "Ganzen Lauf anzeigen",
       banner:
-        "Simulation von {{agent}} · eingebaute Schreibzugriffe wurden nur aufgelistet · Tools verbundener Apps liefen nur dort, wo du „Echt ausführen“ gewählt hast",
+        "Simulation von {{agent}} · integrierte Schreibzugriffe wurden nur aufgelistet · Tools verbundener Apps liefen nur dort, wo du „Echt ausführen“ gewählt hast",
       testBanner: "Testlauf von {{agent}}",
       backToEditor: "Zurück zum Editor",
       safe: "Sicher",
@@ -1462,7 +1462,7 @@ export const agents: SectionCatalogs<typeof en> = {
         "Una ejecución de prueba usa tus aprobaciones habituales, no crea avisos y no cuenta como última ejecución. Sus efectos ocurren de verdad.",
       testStart: "Iniciar ejecución de prueba",
       discardTitle: "¿Descartar los cambios?",
-      discardMessage: "Esta automatización tiene cambios que no has guardado.",
+      discardMessage: "Esta automatización tiene cambios que no guardaste.",
       keepEditing: "Seguir editando",
       discard: "Descartar cambios",
       runPanel: "Probar",
@@ -1749,7 +1749,7 @@ export const agents: SectionCatalogs<typeof en> = {
       none: "Aún no hay ejecuciones."
     },
     check: {
-      title: "¿Listo para ejecutarse solo?",
+      title: "¿Listo para ejecutarse automáticamente?",
       note: "Comprueba el modelo, las conexiones y las carpetas sin iniciar una ejecución.",
       now: "Comprobar ahora",
       checking: "Comprobando…",
@@ -1818,7 +1818,7 @@ export const agents: SectionCatalogs<typeof en> = {
       revoke: "Revocar el permiso de enlaces",
       trustTitle: "«{{agent}}» necesita antes tu confianza",
       trustMessage:
-        "Un enlace no puede iniciar una automatización cuyos permisos no has revisado. Revísalos, confía en la automatización y abre el enlace de nuevo.",
+        "Un enlace no puede iniciar una automatización cuyos permisos no revisaste. Revísalos, confía en la automatización y abre el enlace de nuevo.",
       review: "Revisar y confiar"
     },
     trust: {
@@ -2255,7 +2255,7 @@ export const agents: SectionCatalogs<typeof en> = {
           "Une autorisation pour quelque chose d’indisponible ici a été écartée : {{subject}}",
         grant_needs_explicit: "{{subject}} demande un choix délibéré et a donc été écarté.",
         notify_invalid:
-          "Le réglage des notifications n’était pas utilisable ; la valeur par défaut s’applique."
+          "Le paramètre de notifications n’était pas utilisable ; la valeur par défaut s’applique."
       },
       createAndSimulate: "Créer et simuler"
     },
@@ -2732,16 +2732,16 @@ export const agents: SectionCatalogs<typeof en> = {
       connect: "接続",
       notConnected:
         "現在は接続されていません。接続すると、オートメーションに許可する操作を選べます。",
-      tools: "{{name}}のツールを表示",
-      levelFor: "{{name}}へのアクセス",
+      tools: "{{name}} のツールを表示",
+      levelFor: "{{name}} へのアクセス",
       allTools: "すべてのツール",
       toolCount_other: "{{count}} 個のツール",
-      allToolsSwitch: "{{name}}のすべてのツール（今後追加されるものも含む）",
+      allToolsSwitch: "{{name}} のすべてのツール（今後追加されるものも含む）",
       toolHint: {
         reads: "コネクタによると、読み取りのみを行います。",
         destructive: "コネクタによると、削除または上書きを行います。"
       },
-      removeConnection: "{{name}}へのアクセスをすべて削除",
+      removeConnection: "{{name}} へのアクセスをすべて削除",
       removeFolder: "フォルダ {{path}} を削除",
       folder: {
         read: "読み取り",
@@ -2775,10 +2775,10 @@ export const agents: SectionCatalogs<typeof en> = {
       new: "新規",
       never: "未使用",
       lastUsed: "最終使用：{{when}}",
-      unusedFor: "{{days}}日間使われていません",
+      unusedFor: "{{days}} 日間使われていません",
       suggest: {
-        domains: "「{{label}}」を許可（{{count}}サイトを個別に承認済み）",
-        folder: "「{{label}}」を許可（{{count}}件のファイルを個別に承認済み）"
+        domains: "「{{label}}」を許可（{{count}} サイトを個別に承認済み）",
+        folder: "「{{label}}」を許可（{{count}} 件のファイルを個別に承認済み）"
       },
       everythingElse: "それ以外は実行を一時停止して確認します。",
       more: "コマンドとルール…",
@@ -2822,7 +2822,7 @@ export const agents: SectionCatalogs<typeof en> = {
       note: "オートメーションを一度、見守れるチャットとして実行します。組み込みの書き込みは一覧に表示されるだけで、接続したアプリのツールは実行前に確認します。",
       title: "シミュレーション",
       running: "実行中… ツールについて確認されたら、ここまたはそのチャットで答えてください。",
-      wouldDo: "実行されていた操作:",
+      wouldDo: "実行されていた操作：",
       wouldCall: "{{label}} を呼び出す予定",
       nothing: "組み込みの変更はありませんでした。",
       ended: "シミュレーションは途中で終了しました。",
@@ -2873,7 +2873,7 @@ export const agents: SectionCatalogs<typeof en> = {
         "スケジュールとフォルダのトリガーは、Mokun が起動している間だけ動作します。",
       failed: "スケジュール済みのオートメーションがあるプロジェクトを確認できませんでした。",
       limit:
-        "Mokun がバックグラウンドで動かし続けるコードプロジェクトは数件までです。スケジュール済みオートメーションがある残り{{count}}件は、開いている間だけ実行されます。",
+        "Mokun がバックグラウンドで動かし続けるコードプロジェクトは数件までです。スケジュール済みオートメーションがある残り {{count}} 件は、開いている間だけ実行されます。",
       crashed:
         "クラッシュを繰り返したバックグラウンドのランタイムは、Mokun が再起動をやめました（プロジェクト数：{{count}}）。そのスケジュール付きオートメーションは、プロジェクトを開いている間だけ動きます。"
     },

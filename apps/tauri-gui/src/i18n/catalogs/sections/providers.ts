@@ -382,7 +382,7 @@ export const providers: SectionCatalogs<typeof en> = {
       automatic: "Automatique",
       sameAsPlaceholder: "p. ex. gpt-5.4",
       note: "Vide : utilise ce qu’indiquent le serveur et le catalogue de modèles. Une fenêtre plus petite chargée par le serveur reste prioritaire.",
-      useAutomatic: "Utiliser le réglage automatique",
+      useAutomatic: "Utiliser le paramètre automatique",
       save: "Enregistrer les limites"
     },
     overview: {
