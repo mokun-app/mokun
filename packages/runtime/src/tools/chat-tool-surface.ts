@@ -162,16 +162,13 @@ export function isChatToolDeferrable(toolName: string): boolean {
 }
 
 /**
- * Chat builtins kept off the wire this request: the ones the user switched off,
- * minus the ones this conversation already loaded by calling them. A deferred
- * tool stays executable — `search_mcp_tools` finds it, `call_mcp_tool` or a
- * direct call runs it (`capability-call-admission.ts`), and the call loads it.
+ * Chat builtins kept off the wire: the ones the user switched off. A deferred
+ * tool stays executable for the whole session — `search_mcp_tools` finds it,
+ * `call_mcp_tool` or a direct call runs it (`capability-call-admission.ts`) —
+ * and running it never changes the tool block.
  */
-export function resolveChatDeferredToolNames(
-  switchedOff: readonly string[],
-  loaded: ReadonlySet<string>
-): Set<string> {
-  return new Set(switchedOff.filter((name) => isChatToolDeferrable(name) && !loaded.has(name)));
+export function resolveChatDeferredToolNames(switchedOff: readonly string[]): Set<string> {
+  return new Set(switchedOff.filter(isChatToolDeferrable));
 }
 
 /** One-line capability summary per catalog group — GUI hint copy, never model-facing. */

@@ -56,7 +56,7 @@ struct AppSettings: Codable {
     var designEverywhere: Bool = true
     /// The design system every design and (with `designEverywhere`) every plain chat starts from — a catalog id; absent = none.
     var defaultDesignSystem: String? = nil
-    /// Chat builtins switched off in Settings › Active tools: off the chat's tool block, loaded when a chat calls one.
+    /// Chat builtins switched off in Settings › Active tools: never on the chat's tool block; a chat finds and runs them through search_mcp_tools / call_mcp_tool.
     var chatDisabledTools: [String] = []
     var allowedCommands: [String]
     var shellAutoApprove: Bool

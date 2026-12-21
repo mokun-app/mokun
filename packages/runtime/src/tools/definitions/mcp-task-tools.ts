@@ -159,7 +159,7 @@ export function withDeferredChatToolNotice<T extends ProviderToolDefinition>(
     .join("; ");
   const notice =
     ` Mokun tools the user switched off until needed are found here too: ${listed}.` +
-    " Run one with `call_mcp_tool` and its bare name; from the next request on it is offered directly.";
+    " Run one with `call_mcp_tool` (pass its bare name and arguments matching inputSchema).";
   return tools.map((tool) =>
     tool.function.name === "search_mcp_tools"
       ? {

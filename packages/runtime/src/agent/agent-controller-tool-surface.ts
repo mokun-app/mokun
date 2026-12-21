@@ -99,15 +99,9 @@ export class ControllerToolSurface {
    */
   private sessionBrowserDeveloperMode: boolean | undefined;
   /**
-   * Switched-off chat builtins this conversation ran (through `call_mcp_tool`
-   * or by name): pinned from the next prepare on, appended at the end of the
-   * block like any mid-session growth. Cleared on session switch.
-   */
-  loadedChatTools = new Set<string>();
-  /**
-   * Chat builtins the user switched off, as the last prepare's pool holds them —
-   * loaded or not. Search and capability-call admission reach them by name, so
-   * `call_mcp_tool` keeps working after a tool joined the wire.
+   * Chat builtins the user switched off, as the last prepare's pool holds them.
+   * Search and capability-call admission reach them by name; running one never
+   * changes the tool block.
    */
   switchedOffChatTools: readonly ToolDescriptor[] = [];
   /**
@@ -328,7 +322,6 @@ export class ControllerToolSurface {
     this.sessionComposerMcpPins.clear();
     this.autoSurfaceUseWatermark = 0;
     this.taskEnabledMcpServers.clear();
-    this.loadedChatTools.clear();
     this.switchedOffChatTools = [];
     this.sessionDeferredToolNotice = undefined;
     this.sessionToolProfile = undefined;
@@ -363,7 +356,7 @@ export class ControllerToolSurface {
       this.sessionBrowserChromeEngine = await this.deps.getBrowserChromeEngine();
     }
     const switchedOff = this.deps.getChatDisabledTools?.() ?? [];
-    const chatDeferredToolNames = resolveChatDeferredToolNames(switchedOff, this.loadedChatTools);
+    const chatDeferredToolNames = resolveChatDeferredToolNames(switchedOff);
     this.sessionDeferredToolNotice ??= [...chatDeferredToolNames].sort();
     const result = prepareControllerTools({
       query: input.query,
@@ -387,9 +380,8 @@ export class ControllerToolSurface {
       chatDeferredToolNotice: this.sessionDeferredToolNotice
     });
     this.toolDiagnostics = result.toolDiagnostics;
-    const switchedOffNames = resolveChatDeferredToolNames(switchedOff, new Set());
     this.switchedOffChatTools = result.subAgentTools.filter((tool) =>
-      switchedOffNames.has(tool.name)
+      chatDeferredToolNames.has(tool.name)
     );
     this.sessionExposedToolNames = result.exposedToolNames;
     for (const tool of result.routerTools) {

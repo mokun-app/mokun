@@ -175,8 +175,8 @@ export interface AppSettings {
   designEverywhere?: boolean;
   /**
    * Chat builtins the user switched off (Settings › Active tools): kept off the
-   * chat tool block, still found by `search_mcp_tools` and loaded by their
-   * first call (`resolveChatDeferredToolNames`). Code mode ignores it.
+   * chat tool block, still found by `search_mcp_tools` and run through
+   * `call_mcp_tool` (`resolveChatDeferredToolNames`). Code mode ignores it.
    */
   chatDisabledTools?: string[];
   /**

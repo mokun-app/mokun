@@ -6,9 +6,8 @@
  * - search → `searchMcpCapabilities` over the bridge's tool list + connector catalog;
  * - call admission (orchestrator rewrite, `capability-call-admission.ts`) →
  *   `resolveMcpCapabilityCall`, the inner tool runs as `mcp_<server>_<tool>`;
- *   a switched-off chat builtin runs as itself — through `call_mcp_tool` also
- *   once loaded, by name while it is off the wire — and running it loads it
- *   for the rest of the conversation;
+ *   a switched-off chat builtin runs as itself, through `call_mcp_tool` or by
+ *   name, and stays off the wire for the whole conversation;
  * - call handler (not admitted) → the structured reason, or the connector
  *   consent through the runtime→GUI question channel (`parkUserInput` →
  *   `pendingUserInput`, a plain `choice` step every client already renders),
@@ -59,10 +58,6 @@ export type McpCapabilityStateHost = Pick<
   | "resolveMcpUnavailableServers"
   | "getSwitchedOffChatTools"
 >;
-
-/** What admission adds: the conversation's loaded-builtin set. */
-export type McpCapabilityAdmissionHost = McpCapabilityStateHost &
-  Pick<SendComposerHost, "getLoadedChatTools">;
 
 export function buildMcpCapabilityState(host: McpCapabilityStateHost): McpCapabilityState {
   const { deps } = host;
@@ -126,16 +121,9 @@ export function searchMcpToolsForTask(
   });
 }
 
-/** The deferred builtin as admitted: running it (past every guard) loads it. */
-function loadingOnRun(host: McpCapabilityAdmissionHost, tool: AdmittedTool): AdmittedTool {
-  return {
-    ...tool,
-    readOnly: OBSERVE_ONLY_BUILTIN_TOOLS.has(tool.name),
-    execute: (args) => {
-      host.getLoadedChatTools().add(tool.name);
-      return tool.execute(args);
-    }
-  };
+/** The deferred builtin as admitted: read-only by its effect class, never promoted to the wire. */
+function admittedBuiltin(tool: AdmittedTool): AdmittedTool {
+  return { ...tool, readOnly: OBSERVE_ONLY_BUILTIN_TOOLS.has(tool.name) };
 }
 
 /**
@@ -144,14 +132,14 @@ function loadingOnRun(host: McpCapabilityAdmissionHost, tool: AdmittedTool): Adm
  * admitted as itself. Undefined = not admissible → the handler answers.
  */
 export function admitMcpCapabilityCall(
-  host: McpCapabilityAdmissionHost,
+  host: McpCapabilityStateHost,
   call: ProviderToolCall
 ): CapabilityCallAdmission | undefined {
   if (call.function.name !== "call_mcp_tool") {
     const name = call.function.name;
     if (host.getToolDiagnostics().visibleToolNames.includes(name)) return undefined;
     const deferred = host.getSwitchedOffChatTools().find((tool) => tool.name === name);
-    return deferred ? { call, tool: loadingOnRun(host, deferred) } : undefined;
+    return deferred ? { call, tool: admittedBuiltin(deferred) } : undefined;
   }
   const args = parseNormalizedToolArguments(call.function.arguments ?? "", {
     toolName: "call_mcp_tool"
@@ -164,7 +152,7 @@ export function admitMcpCapabilityCall(
       ...call,
       function: { name: tool.name, arguments: verdict.argumentsJson }
     },
-    tool: verdict.resolved.builtin ? loadingOnRun(host, tool) : tool
+    tool: verdict.resolved.builtin ? admittedBuiltin(tool) : tool
   };
 }
 

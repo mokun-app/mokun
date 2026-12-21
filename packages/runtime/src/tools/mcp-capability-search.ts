@@ -241,8 +241,8 @@ interface Candidate {
 function toolHint(entry: ResolvedMcpTool, state: McpCapabilityState): string {
   if (entry.builtin) {
     return state.wireToolNames.has(entry.tool.name)
-      ? `A Mokun tool loaded in this chat: call \`${entry.tool.name}\` directly (call_mcp_tool with this name works too).`
-      : `A Mokun tool switched off for chats until needed. Call call_mcp_tool with name "${entry.qualifiedName}" and arguments matching inputSchema; from then on it is offered directly.`;
+      ? `A Mokun tool offered in this chat: call \`${entry.tool.name}\` directly (call_mcp_tool with this name works too).`
+      : `A Mokun tool switched off for chats until needed. Call call_mcp_tool with name "${entry.qualifiedName}" and arguments matching inputSchema.`;
   }
   if (state.unavailableServerIds.has(entry.serverId)) {
     return `Server ${entry.serverId} is unreachable right now; tell the user.`;

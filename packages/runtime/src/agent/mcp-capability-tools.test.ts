@@ -9,7 +9,7 @@ import {
   MCP_CONNECT_APPROVE_OPTION,
   MCP_CONNECT_DENY_OPTION,
   admitMcpCapabilityCall,
-  type McpCapabilityAdmissionHost
+  type McpCapabilityStateHost
 } from "./mcp-capability-tools.js";
 
 let workspaceRoot: string;
@@ -155,7 +155,7 @@ describe("search_mcp_tools / call_mcp_tool host", () => {
     const wire = await offeredTools(target);
     expect(wire).not.toContain("mcp_docs_query_docs");
     const host = (
-      target as unknown as { sendComposerHost(): McpCapabilityAdmissionHost }
+      target as unknown as { sendComposerHost(): McpCapabilityStateHost }
     ).sendComposerHost();
     const admission = admitMcpCapabilityCall(host, {
       id: "call_docs",
@@ -223,7 +223,7 @@ describe("search_mcp_tools / call_mcp_tool host", () => {
 });
 
 describe("chat tools the user switched off", () => {
-  type AdmissionTarget = { sendComposerHost(): McpCapabilityAdmissionHost };
+  type AdmissionTarget = { sendComposerHost(): McpCapabilityStateHost };
   const admit = (target: AgentController, name: string, args: string) =>
     admitMcpCapabilityCall((target as unknown as AdmissionTarget).sendComposerHost(), {
       id: "call_1",
@@ -285,37 +285,64 @@ describe("chat tools the user switched off", () => {
     expect(String(search.matches[0]?.description).endsWith("…")).toBe(false);
   });
 
-  it("runs it through call_mcp_tool as itself and pins it from the next prepare on", async () => {
+  it("runs it through call_mcp_tool as itself and never puts it on the wire", async () => {
     const executed: string[] = [];
     const target = switchedOff(executed);
     await offeredTools(target);
-    const admission = admit(
-      target,
-      "call_mcp_tool",
-      JSON.stringify({ name: "web_fetch", arguments: { url: "https://example.com/menu" } })
-    );
+    const args = JSON.stringify({
+      name: "web_fetch",
+      arguments: { url: "https://example.com/menu" }
+    });
+    const admission = admit(target, "call_mcp_tool", args);
     expect(admission?.call).toMatchObject({
       id: "call_1",
       function: { name: "web_fetch", arguments: '{"url":"https://example.com/menu"}' }
     });
-    expect(await offeredTools(target)).not.toContain("web_fetch");
     await admission?.tool.execute(admission.call.function.arguments);
     expect(executed).toEqual(["web_fetch"]);
-    expect((await offeredTools(target)).at(-1)).toBe("web_fetch");
-    // Loaded and on the wire, the name still runs through call_mcp_tool…
-    const again = admit(
-      target,
-      "call_mcp_tool",
-      JSON.stringify({ name: "web_fetch", arguments: { url: "https://example.com/menu" } })
-    );
-    expect(again?.call.function.name).toBe("web_fetch");
-    // …and search says it is loaded.
+    const wire = await offeredTools(target);
+    expect(wire).not.toContain("web_fetch");
+    expect(admit(target, "call_mcp_tool", args)?.call.function.name).toBe("web_fetch");
+    expect(admit(target, "web_fetch", "{}")?.call.function.name).toBe("web_fetch");
     const search = JSON.parse(await target.searchMcpTools({ query: "fetch web page" })) as {
       matches: Array<{ name: string; hint: string }>;
     };
     expect(search.matches.find((match) => match.name === "web_fetch")?.hint).toContain(
-      "loaded in this chat"
+      "call_mcp_tool"
     );
+  });
+
+  it("serves byte-identical tool blocks over five turns of search, call and direct call", async () => {
+    const executed: string[] = [];
+    const target = switchedOff(executed);
+    const block = async () =>
+      JSON.stringify(
+        (
+          await (
+            target as unknown as {
+              prepareTools(query: string): Promise<{ routerTools: unknown[] }>;
+            }
+          ).prepareTools("hi")
+        ).routerTools
+      );
+    const blocks = [await block()];
+    await target.searchMcpTools({ query: "fetch web page" });
+    blocks.push(await block());
+    const viaCall = admit(
+      target,
+      "call_mcp_tool",
+      JSON.stringify({ name: "web_fetch", arguments: { url: "https://example.com/a" } })
+    );
+    await viaCall?.tool.execute(viaCall.call.function.arguments);
+    blocks.push(await block());
+    const direct = admit(target, "web_fetch", '{"url":"https://example.com/b"}');
+    await direct?.tool.execute(direct.call.function.arguments);
+    blocks.push(await block());
+    const deck = admit(target, "call_mcp_tool", JSON.stringify({ name: "create_presentation" }));
+    await deck?.tool.execute(deck.call.function.arguments);
+    blocks.push(await block());
+    expect(executed).toEqual(["web_fetch", "web_fetch", "create_presentation"]);
+    expect(new Set(blocks).size).toBe(1);
   });
 
   it("admits a call naming it directly, read-only as the effects plane declares", async () => {
