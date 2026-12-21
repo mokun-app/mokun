@@ -14,6 +14,7 @@ import {
   type ImportedConversation
 } from "./import-bundle.js";
 import { readImportPaths } from "./import-source.js";
+import { readGeminiTakeout } from "./gemini-takeout.js";
 import { readLibrechatExport } from "./librechat-export.js";
 import { readLmstudioFolder } from "./lmstudio-folder.js";
 import { readOpenWebuiExport } from "./open-webui-export.js";
@@ -64,7 +65,8 @@ export function readImport(source: ImportSource): ImportBundle {
     claude: readClaudeExport,
     "open-webui": readOpenWebuiExport,
     librechat: readLibrechatExport,
-    lmstudio: readLmstudioFolder
+    lmstudio: readLmstudioFolder,
+    gemini: readGeminiTakeout
   };
   const read = detected.app ? readers[detected.app] : undefined;
   if (!read) {

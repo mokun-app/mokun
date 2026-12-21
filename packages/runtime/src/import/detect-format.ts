@@ -5,6 +5,7 @@
  */
 import { asRecord } from "../utils/unknown-record.js";
 import type { ImportApp } from "./import-bundle.js";
+import { looksLikeGeminiActivity } from "./gemini-takeout.js";
 import { parseJsonFile, type ImportFile } from "./import-source.js";
 
 export interface SniffedFile {
@@ -26,7 +27,8 @@ const APP_ORDER: readonly ImportApp[] = [
   "claude",
   "open-webui",
   "librechat",
-  "lmstudio"
+  "lmstudio",
+  "gemini"
 ];
 
 function isConversationRecord(record: Record<string, unknown>): ImportApp | undefined {
@@ -58,7 +60,8 @@ export function sniffJsonApp(value: unknown): ImportApp | undefined {
     ? (value as unknown[]).find((item) => asRecord(item))
     : value;
   const record = asRecord(first);
-  return record ? isConversationRecord(record) : undefined;
+  const app = record ? isConversationRecord(record) : undefined;
+  return app ?? (looksLikeGeminiActivity(value) ? "gemini" : undefined);
 }
 
 /**
