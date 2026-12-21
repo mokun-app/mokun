@@ -23,6 +23,7 @@ import {
   CHAT_PROJECT_HISTORY_SENTINEL,
   CHAT_PROJECT_MANIFEST_SENTINEL,
   INITIAL_RERANK_REASON,
+  type ChatProjectFacts,
   type PrepareControllerToolsContext,
   type PrepareToolsResult
 } from "./prepare-tools-shared.js";
@@ -34,6 +35,7 @@ export {
   summarizeMcpServers
 } from "./prepare-tools-shared.js";
 export type {
+  ChatProjectFacts,
   ToolDiagnostics,
   PrepareControllerToolsContext,
   PrepareToolsResult
@@ -49,12 +51,6 @@ const CHAT_PROJECT_TOOL_FACT: Readonly<Record<string, keyof ChatProjectFacts>> =
   save_project_document: "hasManifest",
   update_project_instructions: "hasManifest"
 };
-
-/** What the chat workspace summary declares about the project the chat belongs to. */
-export interface ChatProjectFacts {
-  hasHistory: boolean;
-  hasManifest: boolean;
-}
 
 /** The chat builtins, minus the project tools whose backing fact (memory, manifest) the chat lacks. */
 export function selectChatModeBuiltinTools<T extends { function: { name: string } }>(
@@ -151,22 +147,19 @@ function selectSurfaceBuiltinTools(
   });
 }
 
+/** Reads the project facts a chat workspace summary declares; a session latches the first reading. */
+export function readChatProjectFacts(workspaceSummary: string): ChatProjectFacts {
+  return {
+    hasHistory: workspaceSummary.includes(CHAT_PROJECT_HISTORY_SENTINEL),
+    hasManifest: workspaceSummary.includes(CHAT_PROJECT_MANIFEST_SENTINEL)
+  };
+}
+
 export function prepareControllerTools(ctx: PrepareControllerToolsContext): PrepareToolsResult {
   const { query, rerankReason = INITIAL_RERANK_REASON, workspaceSummary, mcpTools } = ctx;
 
   const isChatSurface = workspaceSummary.includes(CHAT_SURFACE_SENTINEL);
-  // A session keeps the project tools it has offered: a manifest that appears or
-  // vanishes mid-session must not drop or re-append a schema in the prefix.
-  const project: ChatProjectFacts = {
-    hasHistory: workspaceSummary.includes(CHAT_PROJECT_HISTORY_SENTINEL),
-    hasManifest:
-      workspaceSummary.includes(CHAT_PROJECT_MANIFEST_SENTINEL) ||
-      Object.keys(CHAT_PROJECT_TOOL_FACT).some(
-        (name) =>
-          CHAT_PROJECT_TOOL_FACT[name] === "hasManifest" &&
-          ctx.sessionExposedToolNames?.includes(name)
-      )
-  };
+  const project = ctx.chatProjectFacts ?? readChatProjectFacts(workspaceSummary);
 
   const surfaceBuiltinTools = selectSurfaceBuiltinTools(ctx, isChatSurface, project);
 

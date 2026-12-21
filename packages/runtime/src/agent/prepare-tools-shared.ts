@@ -110,6 +110,17 @@ export interface PrepareControllerToolsContext {
    * first prepare (`withDeferredChatToolNotice`). Chat surface only.
    */
   chatDeferredToolNotice?: readonly string[] | undefined;
+  /**
+   * The project facts latched at the session's first prepare; without it they
+   * are read from `workspaceSummary` (eval, tests).
+   */
+  chatProjectFacts?: ChatProjectFacts | undefined;
+}
+
+/** What the chat workspace summary declares about the project the chat belongs to. */
+export interface ChatProjectFacts {
+  hasHistory: boolean;
+  hasManifest: boolean;
 }
 
 export interface PrepareToolsResult {

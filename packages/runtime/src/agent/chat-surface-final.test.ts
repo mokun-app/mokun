@@ -292,15 +292,16 @@ describe("final offered Chat surface (fixed)", () => {
     expect(manifestOnly.has("list_project_chats")).toBe(false);
   });
 
-  it("keeps project tools a session already offered when the manifest sentinel disappears", async () => {
-    const result = await prepareControllerTools(
-      baseContext({
-        sessionExposedToolNames: ["update_project_instructions", "save_project_document"]
-      })
-    );
-    const names = result.routerTools.map((tool) => tool.name);
-    expect(names).toContain("update_project_instructions");
-    expect(names).toContain("save_project_document");
+  it("takes the project facts from the context when a session latched them", async () => {
+    const wire = async (overrides: Partial<PrepareControllerToolsContext>) =>
+      (await prepareControllerTools(baseContext(overrides))).routerTools.map((tool) => tool.name);
+    const latched = await wire({
+      workspaceSummary: PROJECT_SUMMARY,
+      chatProjectFacts: { hasHistory: false, hasManifest: false }
+    });
+    expect(latched).toEqual(await wire({ workspaceSummary: CHAT_SUMMARY }));
+    expect(latched).not.toContain("save_project_document");
+    expect(latched).not.toContain("list_project_chats");
   });
 
   it("is byte-identical for any user wording (the tool block never follows the query)", async () => {

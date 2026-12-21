@@ -99,6 +99,76 @@ describe("AgentController design project tool profile", () => {
   });
 });
 
+describe("AgentController project tool facts", () => {
+  const SHARED = "[MOKUN_CHAT_MODE]";
+  const PROJECT = `${SHARED}\n[MOKUN_CHAT_PROJECT_HISTORY]\n[MOKUN_CHAT_PROJECT_MANIFEST]`;
+  const DOCS = ["list_project_documents", "save_project_document", "update_project_instructions"];
+  const CHATS = ["list_project_chats", "read_project_chat"];
+
+  function build(initial: string, switchedOff: string[] = []) {
+    const state = { summary: initial };
+    const controller = new AgentController(new AgentStore({ activeModel: "test" }), {
+      gateway: {} as any,
+      selectionStore: {} as any,
+      workspaceRoot: testWorkspaceRoot,
+      getWorkspaceSummary: () => state.summary,
+      getChatDisabledTools: () => switchedOff,
+      docsyncManager: {} as any,
+      executeBuiltinTool: async () => ""
+    });
+    const wire = async (): Promise<string[]> =>
+      (await (controller as any).prepareTools("hi")).routerTools.map(
+        (t: { name: string }) => t.name
+      );
+    return { state, controller, wire };
+  }
+
+  it("keeps the wire unchanged when memory or a manifest appears mid-session", async () => {
+    const { state, wire } = build(SHARED);
+    const cold = await wire();
+    state.summary = PROJECT;
+    expect(await wire()).toEqual(cold);
+    expect(cold).not.toContain("list_project_chats");
+  });
+
+  it("keeps the wire unchanged when the sentinels vanish mid-session", async () => {
+    const { state, wire } = build(PROJECT);
+    const cold = await wire();
+    expect(cold).toEqual(expect.arrayContaining([...DOCS, ...CHATS]));
+    state.summary = SHARED;
+    expect(await wire()).toEqual(cold);
+  });
+
+  it("reads the facts again in a new session", async () => {
+    const { state, controller, wire } = build(SHARED);
+    await wire();
+    state.summary = PROJECT;
+    (controller as any).toolSurface.resetForSession();
+    expect(await wire()).toEqual(expect.arrayContaining(DOCS));
+  });
+
+  it("does not add the other manifest tools when one is switched off in a shared chat", async () => {
+    const { state, wire } = build(SHARED, ["save_project_document"]);
+    const cold = await wire();
+    state.summary = PROJECT;
+    const warm = await wire();
+    expect(warm).toEqual(cold);
+    for (const name of DOCS) expect(warm).not.toContain(name);
+  });
+
+  it("keeps switched-off project tools in the deferred pool on a warm prepare", async () => {
+    const { state, controller, wire } = build(PROJECT, DOCS);
+    await wire();
+    const deferred = (): string[] =>
+      (controller as any).toolSurface.switchedOffChatTools.map((t: { name: string }) => t.name);
+    expect(deferred()).toEqual(expect.arrayContaining(DOCS));
+    state.summary = SHARED;
+    const warm = await wire();
+    for (const name of DOCS) expect(warm).not.toContain(name);
+    expect(deferred()).toEqual(expect.arrayContaining(DOCS));
+  });
+});
+
 describe("AgentController chat tool profile", () => {
   it("records a repeated cross-session write conflict as one durable notice", async () => {
     const controller = createController("root: /tmp/mokun-test\nproject: code");

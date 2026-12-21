@@ -23,7 +23,9 @@ import {
 } from "../tools/mcp-tool-policy.js";
 import {
   prepareControllerTools,
+  readChatProjectFacts,
   summarizeMcpServers,
+  type ChatProjectFacts,
   type ToolDiagnostics
 } from "./prepare-tools.js";
 import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
@@ -113,6 +115,8 @@ export class ControllerToolSurface {
    * block. Cleared on session switch.
    */
   private sessionDeferredToolNotice: readonly string[] | undefined;
+  /** Memory / manifest facts read at the session's first prepare: the project tools never follow a later switch. */
+  private sessionChatProjectFacts: ChatProjectFacts | undefined;
   private sessionBrowserChromeEngine: boolean | undefined;
 
   constructor(
@@ -328,6 +332,7 @@ export class ControllerToolSurface {
     this.switchedOffChatTools = [];
     this.deferredWireParameters.clear();
     this.sessionDeferredToolNotice = undefined;
+    this.sessionChatProjectFacts = undefined;
     this.sessionToolProfile = undefined;
     this.sessionBrowserDeveloperMode = undefined;
     this.sessionBrowserChromeEngine = undefined;
@@ -374,6 +379,7 @@ export class ControllerToolSurface {
     this.lastPrepareQuery = input.query;
     const workspaceSummary = this.deps.getWorkspaceSummary();
     this.sessionToolProfile ??= resolveChatClientProfile(workspaceSummary);
+    this.sessionChatProjectFacts ??= readChatProjectFacts(workspaceSummary);
     if (this.sessionBrowserDeveloperMode === undefined && this.deps.getBrowserDeveloperMode) {
       this.sessionBrowserDeveloperMode = this.deps.getBrowserDeveloperMode();
     }
@@ -402,7 +408,8 @@ export class ControllerToolSurface {
       resolveMcpUnavailableServers: () => this.resolveMcpUnavailableServers(),
       sessionExposedToolNames: this.sessionExposedToolNames,
       chatDeferredToolNames,
-      chatDeferredToolNotice: this.sessionDeferredToolNotice
+      chatDeferredToolNotice: this.sessionDeferredToolNotice,
+      chatProjectFacts: this.sessionChatProjectFacts
     });
     this.toolDiagnostics = result.toolDiagnostics;
     this.switchedOffChatTools = result.subAgentTools
