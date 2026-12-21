@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -7,7 +7,8 @@ import { BROWSER_PANE_FRAME_PATH } from "./browser-pane-frame-route.js";
 import {
   IPC_COMPANION_METHODS,
   IPC_HTTP_ROUTE_TIER_DECISIONS,
-  assertIpcMethodAuthorized
+  assertIpcMethodAuthorized,
+  companionMethodsFor
 } from "./method-risk-map.js";
 import { projectIpcResultForTier } from "./companion-projection.js";
 import { IPC_COMPANION_SCRUBBED_METHODS } from "./companion-path-scrub.js";
@@ -137,6 +138,9 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "chooseInlineWidgetReply.messageId": OWN_ID,
   "chooseInlineWidgetReply.item": FLAG,
   "chooseInlineWidgetReply.reply": FLAG,
+  "updateEmailDraft.messageId": OWN_ID,
+  "updateEmailDraft.draft":
+    "address, subject and body text of the card; the runtime normalizes it and sends nothing",
   "listProjectArtifacts.projectId": OWN_ID,
   "listProjectArtifacts.scope": "an enum",
   "listChatArtifactPreviews.sessionId": OWN_ID,
@@ -225,6 +229,10 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "setAgentsPaused.paused": FLAG,
   "speechStatus.locale": "a UI language tag; picks the language of the terms text",
   "speechAcceptTerms.version": FLAG,
+  "speechSetPreferences.voiceId":
+    "a catalog voice id or null; the runtime falls back to the default for an unknown one",
+  "speechSetPreferences.speed": "a number; clamped to the synthesizer's range",
+  "speechCancel.streamId": OWN_ID,
   "speechSynthesize.text": TEXT,
   "speechSynthesize.messageId": OWN_ID,
   "speechSynthesize.lang": "a language tag of the text",
@@ -283,6 +291,34 @@ describe("companion params", () => {
         id
       ).toThrow();
     }
+  });
+});
+
+/**
+ * IPC method names the iPhone app writes as string literals. `CompanionSessionScope.swift`
+ * mirrors the session-scoped contract, desktop-only methods included, so it is not a call site.
+ */
+function iosCalledMethods(): string[] {
+  const root = fileURLToPath(new URL("../../../ios-gui/", import.meta.url));
+  const called = new Set<string>();
+  for (const folder of ["MokunCompanion", "MokunShare"]) {
+    for (const name of readdirSync(`${root}${folder}`, { recursive: true, encoding: "utf8" })) {
+      if (!name.endsWith(".swift") || name.endsWith("CompanionSessionScope.swift")) continue;
+      const code = readFileSync(`${root}${folder}/${name}`, "utf8").replace(/^\s*\/\/.*$/gm, "");
+      for (const [, literal = ""] of code.matchAll(/"([a-z][A-Za-z]*)"/g)) {
+        if (Object.hasOwn(IPC_PARAM_SHAPES, literal)) called.add(literal);
+      }
+    }
+  }
+  return [...called].sort();
+}
+
+describe("companion methods the iPhone app calls", () => {
+  it("are all on the allowlist of a surface", () => {
+    const called = iosCalledMethods();
+    expect(called).toEqual(expect.arrayContaining(["sendMessage", "readWorkspaceFile"]));
+    const allowed = new Set([...companionMethodsFor("chat"), ...companionMethodsFor("code")]);
+    expect(called.filter((method) => !allowed.has(method))).toEqual([]);
   });
 });
 
@@ -528,6 +564,7 @@ const UNPROJECTED_RESULTS: readonly string[] = [
   "resolvePermission",
   "resolveUserInput",
   "chooseInlineWidgetReply",
+  "updateEmailDraft",
   "getDesignPageThumbnail",
   "listArtifactComments",
   "updateArtifactComments",
@@ -549,7 +586,9 @@ const UNPROJECTED_RESULTS: readonly string[] = [
   "setAgentsPaused",
   "speechStatus",
   "speechAcceptTerms",
+  "speechSetPreferences",
   "speechSynthesize",
+  "speechCancel",
   "talkStart",
   "talkStop",
   "talkSubmit",

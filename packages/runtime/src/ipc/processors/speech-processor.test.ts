@@ -153,7 +153,9 @@ describe("speech processor", () => {
       code: "invalid"
     });
     expect(() => assertIpcMethodParams("speechSetPreferences", { voiceId: "x" })).toThrow();
-    expect(() => assertIpcMethodAuthorized("speechSetPreferences", "companion", {})).toThrow();
+    expect(() =>
+      assertIpcMethodAuthorized("speechSetPreferences", "companion", { speed: 1.5 })
+    ).not.toThrow();
   });
 
   it("resets the voice to automatic with a null voiceId and keeps it when none is sent", async () => {

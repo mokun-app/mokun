@@ -61,6 +61,8 @@ export const IPC_COMPANION_METHODS: ReadonlySet<string> = new Set<string>([
   "resolvePermission",
   "resolveUserInput",
   "chooseInlineWidgetReply",
+  // The user's edit of an e-mail card: text on the message, nothing is sent.
+  "updateEmailDraft",
   // The Library: every project's files as records (`projectLibraryListing` drops the Mac paths); a file
   // opens through the artifacts route of a chat of its project. Keep, delete and In context stay local.
   "listProjectArtifacts",
@@ -96,9 +98,12 @@ export const IPC_COMPANION_METHODS: ReadonlySet<string> = new Set<string>([
   // Talk mode: the phone recognizes and speaks on its own device (`output: "text"`), the Mac
   // runs the answer. Consent to the model terms is stored here, as the settings route does.
   // Read-aloud is the same: `speechSynthesize` streams the speakable chunks (`output: "text"`
-  // only) and the phone speaks them itself.
+  // only) and the phone speaks them itself. Voice and pace are two bounded
+  // values every client shares, written on their own route.
   "speechStatus",
+  "speechSetPreferences",
   "speechSynthesize",
+  "speechCancel",
   "speechAcceptTerms",
   "talkStart",
   "talkStop",
