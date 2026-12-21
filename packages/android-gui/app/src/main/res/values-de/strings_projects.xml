@@ -3,6 +3,7 @@
     <string name="project_actions">Projektaktionen</string>
     <string name="project_edit">Projekt bearbeiten</string>
     <string name="project_new">Neues Projekt</string>
+    <string name="project_create">Erstellen</string>
     <string name="project_name">Projektname</string>
     <string name="project_color">Farbe</string>
     <string name="project_icon">Symbol</string>

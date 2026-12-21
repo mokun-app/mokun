@@ -1,5 +1,7 @@
 package app.mokun.companion.chat.asks
 
+import app.mokun.companion.chat.composer.ChatLink
+import app.mokun.client.wire.CompanionState
 import app.mokun.companion.chat.composer.ChatRig
 import app.mokun.companion.chat.composer.blocking
 import app.mokun.companion.chat.composer.eventually
@@ -238,6 +240,21 @@ class AsksModelTest {
             assertEquals(JsonPrimitive(false), params["cancelled"])
             eventually("not stuck") { !model.ui.value.busy }
             assertEquals(AsksNotice.InputNotReached, model.ui.value.notice)
+        }
+    }
+
+    @Test
+    fun `an answer that went through is not called lost while the stream still shows the question`() = blocking {
+        ChatRig().use { rig ->
+            rig.gateway.onAction("resolveUserInput") { ok() }
+            rig.withPending(null, buildJsonObject { put("id", "q-1"); put("question", "Pick") })
+            val link = ChatLink.fixed(rig.link.actions, rig.link.state, refresh = { CompanionState(sessionId = "chat-1") })
+            val model = AsksModel(rig.scope, link)
+            eventually("question shown") { model.ui.value.input != null }
+            model.answerInput(UserInputSubmission("Red", optionId = "r"), null)
+            eventually("sent") { rig.gateway.actionsNamed("resolveUserInput").isNotEmpty() }
+            eventually("done") { !model.ui.value.busy }
+            assertNull(model.ui.value.notice)
         }
     }
 

@@ -2,6 +2,7 @@ package app.mokun.companion.chat.composer
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import app.mokun.client.wire.ApprovalMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -36,6 +37,10 @@ internal class ComposerState {
 
     /** The chat a draft's first send created. */
     val createdSessionId = MutableStateFlow<String?>(null)
+
+    /** The model and the approval mode picked for a draft; its first send sets them on the chat it creates. */
+    val draftModel = MutableStateFlow<ModelRow?>(null)
+    val draftMode = MutableStateFlow<ApprovalMode?>(null)
 
     /** The text now; the field is the one truth, [textFlow] follows it. */
     fun text(): String = field.text.toString()

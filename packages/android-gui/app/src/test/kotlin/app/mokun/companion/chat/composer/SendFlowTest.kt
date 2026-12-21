@@ -1,5 +1,6 @@
 package app.mokun.companion.chat.composer
 
+import app.mokun.client.wire.ApprovalMode
 import app.mokun.client.api.SendResult
 import app.mokun.client.wire.SessionSummary
 import app.mokun.testing.GatewayReply
@@ -101,6 +102,25 @@ class SendFlowTest {
             model.stop()
             eventually("the stop arrived") { rig.gateway.actionsNamed("cancel").isNotEmpty() }
             assertEquals("chat-1", rig.gateway.actionsNamed("cancel").single().sessionId)
+        }
+    }
+
+    @Test
+    fun `the model and mode picked on a draft are set on its chat before the message is sent`() = blocking {
+        ChatRig(sessionId = null, draft = DraftSpec()).use { rig ->
+            rig.gateway.onAction("createSession") { GatewayReply.Ok(buildJsonObject { put("sessionId", "made-1") }) }
+            for (method in listOf("setModel", "setApprovalMode", "sendMessage")) rig.gateway.onAction(method) { GatewayReply.Ok(buildJsonObject { put("success", true) }) }
+            val model = rig.composer()
+            model.setModel(ModelRow("p-small", "local", "small", active = false, pause = null))
+            model.setMode(ApprovalMode.Plan)
+            eventually("shown") { model.plus.value.modelLabel == "small" && model.plus.value.approvalMode == ApprovalMode.Plan }
+            assertTrue(rig.gateway.actionsNamed("setModel").isEmpty())
+            model.state.setText("start here")
+            model.submit()
+            eventually("sent") { rig.gateway.actionsNamed("sendMessage").isNotEmpty() }
+            val order = rig.gateway.actions.filter { it.method in setOf("createSession", "setModel", "setApprovalMode", "sendMessage") }
+            assertEquals(listOf("createSession", "setModel", "setApprovalMode", "sendMessage"), order.map { it.method })
+            assertEquals(listOf("made-1", "made-1", "made-1"), order.drop(1).map { it.sessionId })
         }
     }
 

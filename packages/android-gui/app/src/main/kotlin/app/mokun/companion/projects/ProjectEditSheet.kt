@@ -1,5 +1,8 @@
 package app.mokun.companion.projects
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,38 +59,54 @@ fun ProjectEditSheet(editor: ProjectEditor, onDismiss: () -> Unit, onSaved: (Str
     val ui by editor.ui.collectAsState()
     LaunchedEffect(ui.savedId) { ui.savedId?.let(onSaved) }
     MokunSheet(onDismiss) {
-        Column(
-            Modifier.fillMaxWidth().heightIn(max = SHEET_MAX_HEIGHT).verticalScroll(rememberScrollState()).padding(horizontal = Space.s20, vertical = Space.s8).testTag("ProjectEditSheet"),
-            verticalArrangement = Arrangement.spacedBy(Space.s12),
-        ) {
-            SheetTitle(ui)
-            MokunTextField(ui.name, editor::setName, stringResource(R.string.project_name), Modifier.fillMaxWidth())
-            SectionHeader(stringResource(R.string.project_color), horizontalPadding = Space.s0)
-            ColorPicker(ui.color, editor::setColor)
-            SectionHeader(stringResource(R.string.project_icon), horizontalPadding = Space.s0)
-            IconPicker(ui.icon, ui.color, editor::setIcon)
-            SectionHeader(stringResource(R.string.project_instructions_field), horizontalPadding = Space.s0)
-            InstructionsField(ui, editor)
-            ui.failure?.let { Text(failureText(it, creating = ui.creating), style = MokunText.chrome(TypeSize.label, color = MokunTheme.colors.danger)) }
-            MokunButton(stringResource(R.string.action_save), editor::save, Modifier.fillMaxWidth().testTag("ProjectSave"), enabled = ui.canSave)
+        Column(Modifier.fillMaxWidth().heightIn(max = SHEET_MAX_HEIGHT).padding(horizontal = Space.s20).testTag("ProjectEditSheet")) {
+            SheetHead(ui, editor::save)
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = Space.s12),
+                verticalArrangement = Arrangement.spacedBy(Space.s12),
+            ) {
+                ui.failure?.let { Text(failureText(it, creating = ui.creating), style = MokunText.chrome(TypeSize.label, color = MokunTheme.colors.danger)) }
+                NameField(ui, editor)
+                SectionHeader(stringResource(R.string.project_color), horizontalPadding = Space.s0)
+                ColorPicker(ui.color, editor::setColor)
+                SectionHeader(stringResource(R.string.project_icon), horizontalPadding = Space.s0)
+                IconPicker(ui.icon, ui.color, editor::setIcon)
+                SectionHeader(stringResource(R.string.project_instructions_field), horizontalPadding = Space.s0)
+                InstructionsField(ui, editor)
+            }
         }
     }
 }
 
+/** The title and the one action, above the scrolling fields so the action is always in reach. */
 @Composable
-private fun SheetTitle(ui: EditorUi) {
-    Text(
-        stringResource(if (ui.creating) R.string.project_new else R.string.project_edit),
-        Modifier.semantics { heading() },
-        style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold),
-    )
+private fun SheetHead(ui: EditorUi, onSave: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s12)) {
+        Text(
+            stringResource(if (ui.creating) R.string.project_new else R.string.project_edit),
+            Modifier.weight(1f).semantics { heading() },
+            style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold),
+        )
+        MokunButton(stringResource(if (ui.creating) R.string.project_create else R.string.action_save), onSave, Modifier.testTag("ProjectSave"), enabled = ui.canSave)
+    }
+}
+
+/** A new project starts with its name; an existing one opens to be read first. */
+@Composable
+private fun NameField(ui: EditorUi, editor: ProjectEditor) {
+    val focus = remember { FocusRequester() }
+    MokunTextField(ui.name, editor::setName, stringResource(R.string.project_name), Modifier.fillMaxWidth().focusRequester(focus))
+    LaunchedEffect(ui.creating) { if (ui.creating) focus.requestFocus() }
 }
 
 @Composable
 private fun InstructionsField(ui: EditorUi, editor: ProjectEditor) {
     when (ui.instructionsState) {
         InstructionsState.Loading -> Text(stringResource(R.string.project_instructions_loading), style = MokunText.chrome(TypeSize.label, color = MokunTheme.colors.inkMuted))
-        else -> MokunTextField(ui.instructions, editor::setInstructions, stringResource(R.string.project_instructions_field), Modifier.fillMaxWidth(), singleLine = false)
+        else -> {
+            val label = stringResource(R.string.project_instructions_field)
+            MokunTextField(ui.instructions, editor::setInstructions, "", Modifier.fillMaxWidth().semantics { contentDescription = label }, singleLine = false)
+        }
     }
     if (ui.instructionsState == InstructionsState.Failed) {
         Text(stringResource(R.string.project_instructions_failed), style = MokunText.chrome(TypeSize.label, color = MokunTheme.colors.inkSecondary))

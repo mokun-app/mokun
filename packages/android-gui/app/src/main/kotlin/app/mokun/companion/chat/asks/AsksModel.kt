@@ -153,7 +153,7 @@ internal class AsksModel(private val scope: CoroutineScope, private val link: Ch
         scope.launch {
             try {
                 link.actions.call("resolveUserInput", inputParams(request.id, submission, move, back, cancelled), sessionId)
-                val after = PendingInput.of(link.runState(link.state.value)?.pendingUserInput)
+                val after = PendingInput.of(link.runState(link.refresh())?.pendingUserInput)
                 if (PendingInput.didNotGoThrough(request, after)) {
                     haptics.tryEmit(Haptic.Warning)
                     notice.value = AsksNotice.InputNotReached

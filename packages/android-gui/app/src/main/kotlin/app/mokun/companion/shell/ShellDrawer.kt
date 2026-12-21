@@ -139,7 +139,8 @@ private fun pageTitle(route: DrawerRoute, ui: app.mokun.companion.drawer.DrawerU
     DrawerRoute.Projects -> stringResource(R.string.drawer_projects)
     DrawerRoute.ArchivedProjects -> stringResource(R.string.drawer_archived_projects)
     DrawerRoute.Code -> stringResource(R.string.drawer_code)
-    is DrawerRoute.Project -> (ui.projects + ui.archivedProjects).firstOrNull { it.id == route.id }?.name ?: stringResource(R.string.drawer_projects)
+    // The project's own page opens with its name.
+    is DrawerRoute.Project -> ""
     is DrawerRoute.CodeProject -> ui.repos.firstOrNull { it.projectId == route.id }?.name ?: stringResource(R.string.drawer_code)
 }
 

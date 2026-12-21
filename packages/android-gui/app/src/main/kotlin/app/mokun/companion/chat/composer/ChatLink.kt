@@ -45,6 +45,8 @@ internal class ChatLink(
     val hostKind: StateFlow<HostKind>,
     /** Tells the connection which chat is on screen (the envelope names it for scoped calls). */
     val display: (String) -> Unit = {},
+    /** Reads the computer's state anew and gives it back: what an answer changed, without waiting for the stream. */
+    val refresh: suspend () -> CompanionState = { state.value },
 ) {
     val isConnected: Boolean get() = connection.value is ConnectionState.Connected
 
@@ -57,7 +59,7 @@ internal class ChatLink(
 
     /** The same chat once the first send created it. */
     fun created(session: SessionSummary): ChatLink = ChatLink(
-        chatKey, hostId, session.id, null, projectId, projectName, workspaceRoot, isCode, actions, state, connection, hostKind, display,
+        chatKey, hostId, session.id, null, projectId, projectName, workspaceRoot, isCode, actions, state, connection, hostKind, display, refresh,
     )
 
     companion object {
@@ -80,6 +82,10 @@ internal class ChatLink(
                 connection = connection.state,
                 hostKind = connection.hostKind,
                 display = { connection.displayedChat = it },
+                refresh = {
+                    connection.refreshState()
+                    connection.store.current()
+                },
             )
         }
 
@@ -92,9 +98,10 @@ internal class ChatLink(
             draft: DraftSpec? = null,
             chatKey: String = sessionId ?: "draft-1",
             hostId: String = "host-1",
+            refresh: suspend () -> CompanionState = { state.value },
         ): ChatLink = ChatLink(
             chatKey, hostId, sessionId, draft, SessionSummary.GENERIC_PROJECT_ID, null, null, false, actions, state, connection,
-            MutableStateFlow(HostKind.Mac),
+            MutableStateFlow(HostKind.Mac), refresh = refresh,
         )
     }
 }

@@ -44,10 +44,13 @@ internal class PlusFlow(
 
     /** Re-reads the broadcast values: called when the sheet opens and whenever the state changes under it. */
     fun refreshFromState() {
-        val run = link.runState(link.state.value)
+        // A draft has no run of its own yet: the models on offer are the computer's, whatever chat it has open.
+        val run = link.runState(link.state.value) ?: link.state.value.takeIf { link.draft != null }
+        val picked = composer.draftModel.value
+        val model = picked?.model ?: run?.activeModel
         val caps = run?.chatThinkingCapabilities
         val shown = ThinkingChoices.effective(stored.value, caps, run?.chatThinkingEffective)
-        val groups = ModelChoices.groups(run?.modelChoices, run?.availableModels.orEmpty(), run?.activeProvider, run?.activeModel)
+        val groups = ModelChoices.groups(run?.modelChoices, run?.availableModels.orEmpty(), picked?.provider ?: run?.activeProvider, model)
         data.update {
             it.copy(
                 thinking = ThinkingChoices.choices(caps),
@@ -55,10 +58,10 @@ internal class PlusFlow(
                 thinkingLabel = ThinkingChoices.currentLabel(stored.value, caps, run?.chatThinkingEffective),
                 thinkingControllable = caps?.isControllable ?: true,
                 modelGroups = groups,
-                modelLabel = run?.activeModel,
+                modelLabel = model,
                 enabledServers = enabled.value,
                 catalog = run?.toolDiagnostics?.chatToolCatalog.orEmpty(),
-                approvalMode = run?.approvalMode ?: ApprovalMode.AcceptEdits,
+                approvalMode = if (link.draft != null) composer.draftMode.value ?: ApprovalMode.AcceptEdits else run?.approvalMode ?: ApprovalMode.AcceptEdits,
                 projectName = link.projectName,
                 hostKind = link.hostKind.value,
             )
@@ -78,16 +81,20 @@ internal class PlusFlow(
     }
 
     fun setModel(row: ModelRow) {
-        val sessionId = link.sessionId ?: return
         if (row.pause != null) return
         haptics.tryEmit(Haptic.Selection)
+        val sessionId = link.sessionId
+        if (sessionId == null) {
+            composer.draftModel.value = row
+            return refreshFromState()
+        }
         scope.launch { link.calls.setModel(sessionId, row.model, row.provider)?.let { composer.post(ComposerNotice.Refused(it)) } }
     }
 
     /** Full auto asks once per computer first; [confirmed] is the answer to that question. */
     fun setMode(mode: ApprovalMode, confirmed: Boolean) {
-        val sessionId = link.sessionId ?: return
-        val current = link.runState(link.state.value)?.approvalMode
+        val sessionId = link.sessionId
+        val current = if (sessionId == null) composer.draftMode.value else link.runState(link.state.value)?.approvalMode
         scope.launch {
             val seen = settings.fullAutoAcknowledged(link.hostId)
             if (!confirmed && FullAutoConsent.needsConfirmation(mode, current, seen)) {
@@ -97,6 +104,10 @@ internal class PlusFlow(
             if (mode == ApprovalMode.FullAuto && !seen) settings.acknowledgeFullAuto(link.hostId)
             data.update { it.copy(confirmFullAuto = false) }
             haptics.tryEmit(Haptic.Selection)
+            if (sessionId == null) {
+                composer.draftMode.value = mode
+                return@launch refreshFromState()
+            }
             link.calls.setApprovalMode(sessionId, mode)?.let { composer.post(ComposerNotice.ApprovalModeRefused(it)) }
         }
     }

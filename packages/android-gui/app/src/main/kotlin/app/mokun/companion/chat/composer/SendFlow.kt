@@ -75,6 +75,13 @@ internal class SendFlow(
         }
     }
 
+    /** Sets what was picked before the chat existed; a refusal holds the message rather than sending it to another model or mode. */
+    private suspend fun applyDraftChoices(sessionId: String): ComposerNotice? {
+        state.draftModel.value?.let { row -> link.calls.setModel(sessionId, row.model, row.provider)?.let { return ComposerNotice.Refused(it) } }
+        state.draftMode.value?.let { mode -> link.calls.setApprovalMode(sessionId, mode)?.let { return ComposerNotice.ApprovalModeRefused(it) } }
+        return null
+    }
+
     suspend fun deliverDraft(plan: SendPlan) {
         try {
             val draft = link.draft ?: return
@@ -82,6 +89,7 @@ internal class SendFlow(
             if (sessionId == null) return restoreDraft(plan, ComposerNotice.DraftNotCreated)
             state.createdSessionId.value = sessionId
             link.display(sessionId)
+            applyDraftChoices(sessionId)?.let { return restoreDraft(plan, it) }
             val ids = when (val up = attachments.uploadHeld(sessionId)) {
                 is UploadResult.Failed -> return restoreDraft(plan, up.notice)
                 is UploadResult.Uploaded -> up.ids

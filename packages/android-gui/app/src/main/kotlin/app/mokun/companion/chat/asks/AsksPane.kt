@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -96,13 +97,13 @@ internal fun AsksContent(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    Column(modifier.testTag("AsksPane"), verticalArrangement = Arrangement.spacedBy(Space.s8)) {
+    Column(modifier.padding(horizontal = Space.s16).testTag("AsksPane"), verticalArrangement = Arrangement.spacedBy(Space.s8)) {
         ui.permission?.let { ApprovalCard(it, ui.busy, ui.connected, ui.hostKind, onDecide) }
         ui.notice?.let { notice ->
             Text(
                 notice.text(context, ui.hostKind),
                 style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.inkSecondary),
-                modifier = Modifier.heightIn(min = TouchTarget).clickable(onClick = onDismissNotice).padding(horizontal = Space.s4),
+                modifier = Modifier.heightIn(min = TouchTarget).clickable(onClick = onDismissNotice).wrapContentHeight(),
             )
         }
     }

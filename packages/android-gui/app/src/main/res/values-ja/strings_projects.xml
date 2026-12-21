@@ -3,6 +3,7 @@
     <string name="project_actions">プロジェクトの操作</string>
     <string name="project_edit">プロジェクトを編集</string>
     <string name="project_new">新規プロジェクト</string>
+    <string name="project_create">作成</string>
     <string name="project_name">プロジェクト名</string>
     <string name="project_color">色</string>
     <string name="project_icon">アイコン</string>
