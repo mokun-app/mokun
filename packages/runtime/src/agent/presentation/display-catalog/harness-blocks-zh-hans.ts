@@ -45,7 +45,8 @@ export const HARNESS_BLOCKS_ZH_HANS: HarnessBlockCatalog = {
       withCount(
         a,
         "attempts",
-        (n) => `经过 ${n} 次尝试后验证仍未通过，暂未标记为完成。如需继续修复，请在下一条消息中告知。`
+        (n) =>
+          `经过 ${n} 次尝试后验证仍未通过，暂未标记为完成。如需继续修复，请在下一条消息中告知。`
       ),
     deliverable_partial: (a) =>
       withCount(
@@ -75,7 +76,11 @@ export const HARNESS_BLOCKS_ZH_HANS: HarnessBlockCatalog = {
     empty_responses: (a) =>
       withCount(a, "count", (n) => `Mokun 连续收到 ${n} 次空响应后已暂停。如需重试，请继续。`),
     guard_rejections: (a) =>
-      withCount(a, "limit", (n) => `由于连续 ${n} 批工具调用未通过安全或范围检查，Mokun 已暂停。${AGAIN}`),
+      withCount(
+        a,
+        "limit",
+        (n) => `由于连续 ${n} 批工具调用未通过安全或范围检查，Mokun 已暂停。${AGAIN}`
+      ),
     tool_failures: (a) =>
       withCounts(
         a,

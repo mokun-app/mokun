@@ -58,8 +58,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "chatgpt.signin.plan_usage_disabled":
     "本次登录未授权使用 ChatGPT 订阅额度。请打开“提供商”，选择 ChatGPT 并重新登录以开启授权。",
   "chatgpt.signin.client": "OpenAI 拒绝了 Mokun 的 ChatGPT 客户端注册。请先退出登录，再重新登录。",
-  "chatgpt.signin.unavailable":
-    "无法连接 OpenAI 登录服务，未能续期 ChatGPT 会话。请稍后重试。",
+  "chatgpt.signin.unavailable": "无法连接 OpenAI 登录服务，未能续期 ChatGPT 会话。请稍后重试。",
   "chatgpt.signin.declined": "登录请求已在浏览器中取消或拒绝。",
   "chatgpt.signin.not_finished": "登录未完成（{reason}）。",
   "chatgpt.signin.timed_out": "登录超时",
@@ -103,8 +102,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
     "Mokun 无法登录提供商。请在“设置 › 提供商”中检查你的 API 密钥或连接设置。",
   "error.detail.provider_keys_pending":
     "Mokun 尚未从钥匙串获取到提供商密钥。请允许 Mokun 访问钥匙串后再重新发送。",
-  "error.detail.unreachable":
-    "Mokun 无法连接所选提供商。请检查网络连接，或确认本地服务已启动。",
+  "error.detail.unreachable": "Mokun 无法连接所选提供商。请检查网络连接，或确认本地服务已启动。",
   "error.detail.unreachable_local":
     "{host} 上无服务监听，本地模型服务器尚未启动。请先启动服务后再继续。",
   "error.detail.unreachable_host":
@@ -203,7 +201,8 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "design.error.choose_code_folder": "请选择一个代码文件夹。",
   "design.error.code_folder_missing": "所选的代码文件夹不存在。",
   "design.error.code_folder_not_a_folder": "所选路径不是文件夹。",
-  "design.error.code_folder_reserved": "此文件夹存放了 Mokun 自身的数据，请选择你自己的代码文件夹。",
+  "design.error.code_folder_reserved":
+    "此文件夹存放了 Mokun 自身的数据，请选择你自己的代码文件夹。",
   "design.error.render_failed": "无法生成预览。",
   "design.error.stale": "你打开此页面后，页面内容已发生变化。请重新加载后再试。",
   "design.error.page_not_found": "找不到此页面。",
@@ -289,7 +288,8 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
     "无法编译 Tailwind 样式，组件将仅保留自身的 CSS：{detail}。",
   "design.warning.native_components_no_picture":
     "共 {total} 个 SwiftUI 组件，其中 {count} 个已有网页复刻，但缺少原生组件的参考图：{detail}。",
-  "design.warning.vector_pictures": "EMF/WMF 矢量图片将作为资源保留，但无法在 HTML 页面中直接显示。",
+  "design.warning.vector_pictures":
+    "EMF/WMF 矢量图片将作为资源保留，但无法在 HTML 页面中直接显示。",
   "design.warning.font_embedding_restricted":
     "该包内嵌了 {family}，但该字体许可不允许从文档安装，因此未导出其字体文件。",
   "design.warning.font_embedding_unsupported":

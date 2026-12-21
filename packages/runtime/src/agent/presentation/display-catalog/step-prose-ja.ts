@@ -295,8 +295,7 @@ const STEP_LABEL_PROSE_JA: StepLabelProseTable = {
   "collapse.edited_files": (a) => `${a.count} 件のファイルを編集`,
   "collapse.read_files": (a) =>
     a.count === 1 ? "1 件のファイルを読み取り" : `${a.count} 件のファイルを調査`,
-  "collapse.searched_web": (a) =>
-    a.count === 1 ? "Web を検索" : `Web を ${a.count} 回検索`,
+  "collapse.searched_web": (a) => (a.count === 1 ? "Web を検索" : `Web を ${a.count} 回検索`),
   "collapse.searched_workspace": (a) =>
     a.count === 1 ? "プロジェクトを検索" : `プロジェクトを ${a.count} 回検索`,
   "collapse.browser_actions": (a) => `ブラウザ操作 ${a.count} 件`,

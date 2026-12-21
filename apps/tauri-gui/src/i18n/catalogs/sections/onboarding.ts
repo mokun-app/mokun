@@ -266,7 +266,9 @@ export const onboarding: SectionCatalogs<typeof en> = {
       you: "Du",
       ready: "Fertig"
     },
-    bring: { hint: "Wird auf {{device}} eingelesen. Nichts wird gespeichert, bevor du es geprüft hast." },
+    bring: {
+      hint: "Wird auf {{device}} eingelesen. Nichts wird gespeichert, bevor du es geprüft hast."
+    },
     you: {
       title: "Passe Mokun an dich an",
       subtitle: "Alles optional. Das ergänzt Mokuns eigene Anweisungen und ersetzt sie nie.",

@@ -3,7 +3,8 @@ import type { AgentGrantWords } from "./agent-grant-text-types.js";
 /** The grant summary words in the catalog language "es". */
 export const AGENT_GRANT_TEXT_ES: AgentGrantWords = {
   none: "Sin permisos, la automatización pregunta antes de cada acción.",
-  frame: "Sin preguntarte, esta automatización puede {clauses}. Para todo lo demás, pregunta primero.",
+  frame:
+    "Sin preguntarte, esta automatización puede {clauses}. Para todo lo demás, pregunta primero.",
   separator: ", ",
   lastSeparator: " y ",
   readAny: "leer cualquier archivo",

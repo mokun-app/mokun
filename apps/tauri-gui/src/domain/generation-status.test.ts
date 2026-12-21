@@ -34,7 +34,11 @@ describe("generation-status", () => {
     );
     expect([...debug].some((phrase) => general.has(phrase))).toBe(false);
     expect([...debug].some((phrase) => /stack trace/i.test(phrase))).toBe(false);
-    expect([...general].some((phrase) => /inference|tokens|meta-cognition|loading curiosity/i.test(phrase))).toBe(false);
+    expect(
+      [...general].some((phrase) =>
+        /inference|tokens|meta-cognition|loading curiosity/i.test(phrase)
+      )
+    ).toBe(false);
   });
 
   it("resolves prefill, tool, idle, and hidden states", () => {

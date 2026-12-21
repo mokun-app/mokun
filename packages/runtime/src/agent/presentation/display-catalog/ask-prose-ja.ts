@@ -251,8 +251,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.safety_reason.pipe_to_shell": "ダウンロードした内容のシェルへのパイプ実行",
   "ask.safety_reason.shell_substitution": "シェル置換によるダウンロード内容の実行",
   "ask.safety_reason.process_substitution": "プロセス置換によるダウンロード内容の実行",
-  "ask.safety_reason.secret_into_file":
-    "API キーやトークンとみられる値をファイルに書き込みます",
+  "ask.safety_reason.secret_into_file": "API キーやトークンとみられる値をファイルに書き込みます",
   "ask.safety_reason.dumps_env": "環境変数を出力します",
   "ask.safety_reason.prints_credential_var": "認証情報を含む環境変数を出力します",
   "ask.safety_reason.reads_credentials_file": "認証情報ファイルを読み取ります",

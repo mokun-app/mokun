@@ -119,8 +119,7 @@ export const AGENT_TEMPLATE_TEXT_FR: AgentTemplateText = {
   },
   "reply-draft": {
     title: "Brouillon de réponse",
-    description:
-      "Collez un message pour obtenir une réponse prête à envoyer, fidèle à votre ton.",
+    description: "Collez un message pour obtenir une réponse prête à envoyer, fidèle à votre ton.",
     instruction:
       "Rédigez une réponse au message que je colle. Adaptez-vous au ton du message et à mon style habituel, répondez à chaque question et restez concis. Si une décision de ma part est requise, signalez-la en une phrase à la fin."
   },

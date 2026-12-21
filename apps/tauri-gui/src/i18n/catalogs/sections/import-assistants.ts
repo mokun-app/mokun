@@ -335,7 +335,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       where_other: "Wohin sollen die anderen {{count, number}} Chats?",
       sidebar:
         "In die Seitenleiste, in einen Ordner namens „Importiert“. Schreibgeschützt und mit {{app}} markiert; jeden davon kannst du als neuen Chat fortsetzen.",
-      searchable: "Nur durchsuchbar – nicht in der Seitenleiste, aber Mokun findet Inhalte, wenn du danach fragst.",
+      searchable:
+        "Nur durchsuchbar – nicht in der Seitenleiste, aber Mokun findet Inhalte, wenn du danach fragst.",
       leave: "Weglassen",
       learn: "Aus diesen Chats etwas über dich lernen?",
       learnHint: "Mokun liest sie im Hintergrund und schlägt dir Erinnerungen zur Durchsicht vor.",
@@ -364,7 +365,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       batch: "{{app}} · {{date}}",
       undo: "Import rückgängig machen",
       confirmTitle: "Diesen Import rückgängig machen?",
-      confirmText: "Mokun entfernt die importierten Daten ({{items}}). Deine eigenen Chats bleiben.",
+      confirmText:
+        "Mokun entfernt die importierten Daten ({{items}}). Deine eigenen Chats bleiben.",
       undone: "Import rückgängig gemacht.",
       undoFailed: "Mokun konnte diesen Import nicht rückgängig machen.",
       learning: "Lernt aus deinen Chats: {{done}} von {{total}}",
@@ -536,7 +538,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       where_other: "¿Dónde deben ir los otros {{count, number}} chats?",
       sidebar:
         "En la barra lateral, en una carpeta llamada Importados. Solo lectura y marcados como {{app}}; puedes continuar cualquiera como un chat nuevo.",
-      searchable: "Solo para búsqueda, ocultos en la barra lateral; Mokun los consulta cuando se lo pides.",
+      searchable:
+        "Solo para búsqueda, ocultos en la barra lateral; Mokun los consulta cuando se lo pides.",
       leave: "Dejarlos fuera",
       learn: "¿Aprender sobre ti a partir de estos chats?",
       learnHint: "Mokun los lee en segundo plano y te propone recuerdos para que los revises.",
@@ -681,7 +684,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       none: "Aucun souvenir trouvé.",
       keepLabel: "Conserver ce souvenir",
       editLabel: "Modifier le souvenir",
-      flagSecret: "Ressemble à une clé ou un identifiant. Mokun n’enregistre jamais de clés en mémoire.",
+      flagSecret:
+        "Ressemble à une clé ou un identifiant. Mokun n’enregistre jamais de clés en mémoire.",
       flagPast: "Cette date est passée : conservé comme un événement passé",
       flagSuperseded: "Une ligne plus récente remplace celle-ci",
       remember: "Retenir aussi les nouveautés des chats généraux",
@@ -769,7 +773,8 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       batch: "{{app}} · {{date}}",
       undo: "Annuler l’import",
       confirmTitle: "Annuler cet import ?",
-      confirmText: "Mokun supprime les éléments importés ({{items}}). Vos propres chats restent intacts.",
+      confirmText:
+        "Mokun supprime les éléments importés ({{items}}). Vos propres chats restent intacts.",
       undone: "Import annulé.",
       undoFailed: "Mokun n’a pas pu annuler cet import.",
       learning: "Apprentissage à partir de vos chats : {{done}} sur {{total}}",

@@ -41,8 +41,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
     "连接器未标明此工具的具体作用，它可能会发送、发布或修改内容。这需要你的批准。",
   "ask.permission.publish_mcp_open_world":
     "连接器说明此工具会访问本机之外的服务，并可能在外部发送、发布或修改内容。这需要你的批准。",
-  "ask.permission.publish_mcp_destructive":
-    "连接器说明此工具可以删除或覆盖数据。这需要你的批准。",
+  "ask.permission.publish_mcp_destructive": "连接器说明此工具可以删除或覆盖数据。这需要你的批准。",
   "ask.permission.consent_config_write":
     "`{tool}` 想修改 `{path}`，其中配置了 Mokun 将在你的完整环境中运行的命令。批准后将写入该文件，但其中的钩子仍保持关闭，直到你在 Mokun 的“项目钩子”设置中单独批准。",
   "ask.permission.browser_control_grant":
@@ -197,7 +196,8 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.safety.secret_write_inside": "注意：此命令{reason}（项目内）。",
   "ask.safety.secret_write_outside": "注意：此命令{reason}（项目文件夹外）。",
   "ask.safety.secret_exposure": "注意：此命令{reason}，相关内容将会进入模型上下文。",
-  "ask.safety.secret_exposure_inside": "注意：此命令{reason}（项目内），相关内容将会进入模型上下文。",
+  "ask.safety.secret_exposure_inside":
+    "注意：此命令{reason}（项目内），相关内容将会进入模型上下文。",
   "ask.safety.secret_exposure_outside":
     "注意：此命令{reason}（项目文件夹外），相关内容将会进入模型上下文。",
   "ask.safety.destructive": "破坏性操作：{reason}，且无法撤销。",

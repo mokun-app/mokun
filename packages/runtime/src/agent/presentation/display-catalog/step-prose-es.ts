@@ -302,8 +302,7 @@ const STEP_LABEL_PROSE_ES: StepLabelProseTable = {
     a.count === 1 ? "1 archivo editado" : `${a.count} archivos editados`,
   "collapse.read_files": (a) =>
     a.count === 1 ? "1 archivo leído" : `${a.count} archivos explorados`,
-  "collapse.searched_web": (a) =>
-    a.count === 1 ? "Búsqueda web" : `${a.count} búsquedas web`,
+  "collapse.searched_web": (a) => (a.count === 1 ? "Búsqueda web" : `${a.count} búsquedas web`),
   "collapse.searched_workspace": (a) =>
     a.count === 1 ? "Búsqueda en el proyecto" : `${a.count} búsquedas en el proyecto`,
   "collapse.browser_actions": (a) =>

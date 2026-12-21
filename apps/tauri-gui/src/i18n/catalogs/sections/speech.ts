@@ -60,7 +60,8 @@ export const speech: SectionCatalogs<typeof en> = {
       startFailed: "Der Sprachmodus konnte nicht gestartet werden.",
       speechUnavailable: "Die Stimmen sind gerade nicht verfügbar.",
       recognitionUnavailable: "Die Spracherkennung ist in dieser Version nicht installiert.",
-      tooManyStreams: "Es sind zu viele Sprachgespräche gleichzeitig geöffnet. Schließe eines und versuche es erneut.",
+      tooManyStreams:
+        "Es sind zu viele Sprachgespräche gleichzeitig geöffnet. Schließe eines und versuche es erneut.",
       noChat: "Öffne einen Chat, um zu sprechen.",
       connectionLost: "Die Sprachverbindung wurde unterbrochen.",
       endedIdle: "Der Sprachmodus wurde nach langer Stille beendet.",

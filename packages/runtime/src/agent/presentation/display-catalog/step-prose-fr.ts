@@ -237,7 +237,8 @@ const STEP_LABEL_PROSE_FR: StepLabelProseTable = {
   "label.saving_page_as_pdf": "enregistrement de la page en PDF",
   "label.clicking": (a) => `clic${a.target !== undefined ? ` sur «\u202f${a.target}\u202f»` : ""}`,
   "label.hovering": (a) => `survol${a.target !== undefined ? ` de «\u202f${a.target}\u202f»` : ""}`,
-  "label.dragging": (a) => `glissement${a.target !== undefined ? ` de «\u202f${a.target}\u202f»` : ""}`,
+  "label.dragging": (a) =>
+    `glissement${a.target !== undefined ? ` de «\u202f${a.target}\u202f»` : ""}`,
   "label.setting_a_value": (a) =>
     `définition de ${a.target !== undefined ? `«\u202f${a.target}\u202f»` : "la valeur d’un champ"}`,
   "label.finding_elements": "recherche d’un élément sur la page",

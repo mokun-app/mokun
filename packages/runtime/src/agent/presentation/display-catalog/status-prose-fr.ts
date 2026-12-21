@@ -51,7 +51,8 @@ export const STATUS_PROSE_FR: StatusProseTable = {
     "Le fournisseur a cessé de transmettre la réponse en cours de route. Continuez pour réessayer.",
   "error.detail.provider_crashed":
     "Le serveur qui héberge le modèle s’est arrêté pendant la requête. Relancez-le, puis continuez.",
-  "error.detail.model_unloaded": "Chargez le modèle sélectionné chez le fournisseur, puis réessayez.",
+  "error.detail.model_unloaded":
+    "Chargez le modèle sélectionné chez le fournisseur, puis réessayez.",
   "error.detail.context_window_too_small":
     "Ce modèle est chargé avec un contexte de {window} tokens\u202f; Mokun en demande au moins {needed} pour un chat. Rechargez-le avec un contexte plus grand (LM Studio\u00a0: Context Length) ou choisissez un autre modèle.",
   "error.detail.deployment_not_found":
@@ -185,7 +186,8 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "resume.pick_provider": "Choisissez un fournisseur dans les réglages avant de continuer.",
   "resume.fix_azure": "Corrigez le nom du déploiement Azure avant de continuer.",
   "resume.invalid_request": "Le fournisseur a jugé la requête invalide.",
-  "resume.fix_request": "Corrigez les paramètres de la requête au fournisseur ou au modèle avant de continuer.",
+  "resume.fix_request":
+    "Corrigez les paramètres de la requête au fournisseur ou au modèle avant de continuer.",
   "advisory.inline": "{title}\u00a0: {detail}",
   "advisory.kv_title":
     "La réutilisation du cache KV n’est que de {percent}\u00a0%\u202f; l’historique est recalculé à chaque tour",

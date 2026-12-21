@@ -109,6 +109,5 @@ export const CATALOG_COPY_ES: CatalogCopy = {
     apify: "Actors, scraping web y conjuntos de datos",
     mapbox: "Mapas, geocodificación e indicaciones"
   },
-  sharedChatSummary:
-    "Un chat general para preguntas, archivos y tareas auxiliares."
+  sharedChatSummary: "Un chat general para preguntas, archivos y tareas auxiliares."
 };

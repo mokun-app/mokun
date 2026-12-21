@@ -93,8 +93,7 @@ export const RESULT_PROSE_ES: ResultProseTable = {
     ` · ${a.count} ${a.count === 1 ? "sugerencia" : "sugerencias"} de diseño`,
   "result.workspace.edited": "✓ Editado: {path}{stats}{batch}",
   "result.workspace.n_files": (a) => `${a.count} ${a.count === 1 ? "archivo" : "archivos"}`,
-  "result.workspace.edit_batch": (a) =>
-    ` · ${a.count} ${a.count === 1 ? "edición" : "ediciones"}`,
+  "result.workspace.edit_batch": (a) => ` · ${a.count} ${a.count === 1 ? "edición" : "ediciones"}`,
   "result.workspace.edit_failed": "Falló la edición",
   "result.workspace.wrote": "[✓] Escrito: {size}{path}",
   "result.workspace.edited_lines": "[✓] Editado: {path} ({from} → {to} líneas)",

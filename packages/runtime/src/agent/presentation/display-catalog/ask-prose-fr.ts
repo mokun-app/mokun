@@ -155,13 +155,16 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.browser.replacing": "{action}, en remplaçant son contenu",
   "ask.browser.then_enter": "{action}, puis appuyer sur Entrée",
   "ask.browser.press": "Appuyer sur {key}",
-  "ask.browser.press_no_key": "Appuyer sur une touche (aucune touche indiquée\u202f; l’appel échouera)",
+  "ask.browser.press_no_key":
+    "Appuyer sur une touche (aucune touche indiquée\u202f; l’appel échouera)",
   "ask.browser.scroll_to": "Faire défiler vers {target}",
   "ask.browser.scroll_screen": "Faire défiler d’un écran vers le bas",
   "ask.browser.scroll_up": "Faire défiler de {px}\u00a0px vers le haut",
   "ask.browser.scroll_down": "Faire défiler de {px}\u00a0px vers le bas",
-  "ask.browser.scroll_up_at": "Faire défiler de {px}\u00a0px vers le haut (position\u00a0: {target})",
-  "ask.browser.scroll_down_at": "Faire défiler de {px}\u00a0px vers le bas (position\u00a0: {target})",
+  "ask.browser.scroll_up_at":
+    "Faire défiler de {px}\u00a0px vers le haut (position\u00a0: {target})",
+  "ask.browser.scroll_down_at":
+    "Faire défiler de {px}\u00a0px vers le bas (position\u00a0: {target})",
   "ask.browser.switch_tab": "Passer à l’onglet {tab}",
   "ask.browser.close_tab": "Fermer l’onglet {tab}",
   "ask.browser.switch_tab_none": "Changer d’onglet (aucun onglet indiqué)",
@@ -182,7 +185,8 @@ export const ASK_PROSE_FR: AskProseTable = {
     "Démarrer l’enregistrement d’un parcours (aucun nom indiqué\u202f; l’appel échouera)",
   "ask.browser.record_stop": "Enregistrer le parcours capturé",
   "ask.browser.run_workflow": "Exécuter le parcours «\u202f{workflow}\u202f»",
-  "ask.browser.run_workflow_no_name": "Exécuter un parcours (aucun nom indiqué\u202f; l’appel échouera)",
+  "ask.browser.run_workflow_no_name":
+    "Exécuter un parcours (aucun nom indiqué\u202f; l’appel échouera)",
   "ask.browser.run_workflow_steps":
     "Exécuter le parcours «\u202f{workflow}\u202f» ({count} étapes dans l’ordre)\u00a0:\n{steps}",
   "ask.browser.list_workflows": "Lister les parcours enregistrés",
@@ -193,17 +197,20 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.browser.evaluate_no_code":
     "Exécuter du code dans la page (aucune expression indiquée\u202f; l’appel échouera)",
   "ask.browser.tabs": "Lister les onglets ouverts",
-  "ask.browser.dialog_accept": "Accepter la boîte de dialogue de la page\u00a0: «\u202f{message}\u202f»",
+  "ask.browser.dialog_accept":
+    "Accepter la boîte de dialogue de la page\u00a0: «\u202f{message}\u202f»",
   "ask.browser.dialog_accept_text":
     "Accepter la boîte de dialogue de la page «\u202f{message}\u202f» et répondre «\u202f{text}\u202f»",
-  "ask.browser.dialog_dismiss": "Refuser la boîte de dialogue de la page\u00a0: «\u202f{message}\u202f»",
+  "ask.browser.dialog_dismiss":
+    "Refuser la boîte de dialogue de la page\u00a0: «\u202f{message}\u202f»",
   "ask.browser.dialog_none":
     "Répondre à une boîte de dialogue de la page (aucune n’est ouverte\u202f; l’appel échouera)",
   "ask.browser.dialog_no_answer":
     "Répondre à une boîte de dialogue de la page (ni acceptation ni refus indiqué\u202f; l’appel échouera)",
   "ask.browser.upload": "Envoyer {files} sur la page",
   "ask.browser.upload_into": "Envoyer {files} dans {target}",
-  "ask.browser.upload_no_files": "Envoyer des fichiers (aucun fichier indiqué\u202f; l’appel échouera)",
+  "ask.browser.upload_no_files":
+    "Envoyer des fichiers (aucun fichier indiqué\u202f; l’appel échouera)",
   "ask.browser.downloads": "Lister les fichiers téléchargés",
   "ask.browser.pdf": "Enregistrer la page en PDF",
   "ask.browser.on_page": "{action}\nsur {location}",

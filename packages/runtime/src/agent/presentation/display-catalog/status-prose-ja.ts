@@ -93,8 +93,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
     "同じ内容の繰り返しを検出したため応答を中断し、このターンを再試行します。",
   "discard.write_path":
     "許可されていないパスへの書き込みを応答の途中で検出し停止しました。別の方法に切り替えます。",
-  "discard.fabricated_result":
-    "モデルがツール結果を独自に捏造し始めたため、ターンを中断しました。",
+  "discard.fabricated_result": "モデルがツール結果を独自に捏造し始めたため、ターンを中断しました。",
   "discard.malformed_retry": (a) =>
     a.tools === undefined
       ? "ツール呼び出しが不完全または不正でした。再試行します。"
@@ -152,8 +151,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "progress.loading_page": "{page} を読み込み中",
   "progress.running_checks_on": (a) => `${a.page} で ${a.count} 件のチェックを実行中`,
   "progress.taking_screenshot": "スクリーンショットを撮影中",
-  "progress.reading_scanned_pages":
-    "スキャンページ {range}/{total} を読み取り中（OCR）· {file}",
+  "progress.reading_scanned_pages": "スキャンページ {range}/{total} を読み取り中（OCR）· {file}",
   "progress.transcribing": "{file} を文字起こし中",
   "progress.converting_for_transcription": "文字起こし用に {file} を変換中",
   "progress.transcribing_percent": "{file} を文字起こし中 · {percent}%",
@@ -179,7 +177,8 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "resume.pick_provider": "続行する前に、設定でプロバイダを選んでください。",
   "resume.fix_azure": "続行する前に、Azure のデプロイ名を修正してください。",
   "resume.invalid_request": "プロバイダがリクエストを無効として拒否しました。",
-  "resume.fix_request": "続行する前に、プロバイダまたはモデルへのリクエスト設定を修正してください。",
+  "resume.fix_request":
+    "続行する前に、プロバイダまたはモデルへのリクエスト設定を修正してください。",
   "advisory.inline": "{title}：{detail}",
   "advisory.kv_title":
     "KV キャッシュの再利用率が {percent}% にとどまっています。毎ターン履歴が再プリフィルされています",
@@ -267,7 +266,8 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "design.error.import_source_missing": "選択した項目はもう存在しません。",
   "design.error.import_unsupported":
     "フォルダ、.zip アーカイブ、Markdown ファイル、Figma の .fig ファイル、または PowerPoint テンプレート（.pptx、.potx）を選んでください。",
-  "design.error.import_too_many_files": "フォルダ内のファイル数が上限（{count} 件）を超えています。",
+  "design.error.import_too_many_files":
+    "フォルダ内のファイル数が上限（{count} 件）を超えています。",
   "design.error.folder_too_large": "フォルダがサイズ上限を超えています。",
   "design.error.archive_too_large": "アーカイブがサイズ上限を超えています。",
   "design.error.file_too_large": "{file} がサイズ上限を超えています。",
@@ -309,8 +309,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "design.error.nothing_to_send": "送信できるコメントがありません。",
   "design.warning.layout_pictures_partial":
     "{total} 件のレイアウトのうち、画像化できたのは {count} 件のみです。",
-  "design.warning.layout_pictures_failed":
-    "レイアウトの画像を作成できませんでした（{detail}）。",
+  "design.warning.layout_pictures_failed": "レイアウトの画像を作成できませんでした（{detail}）。",
   "design.warning.icons_unsafe":
     "Web ページで安全に扱えないスクリプト、外部参照、スタイル、または要素が含まれていたため、{count} 件の小さな SVG 画像をアイコンセットから除外しました。",
   "design.warning.components_capped":

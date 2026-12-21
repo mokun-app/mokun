@@ -56,8 +56,7 @@ export const HARNESS_BLOCKS_DE: HarnessBlockCatalog = {
         (n) =>
           `Mokun hat gestoppt, ohne die Aufgabe als erledigt zu melden, weil ein Ergebnis nach ${n} ${pl(n, "Wiederholung", "Wiederholungen")} unvollständig blieb.`
       ),
-    project_hook: () =>
-      "Mokun hat gestoppt, weil ein Projekt-Hook das Fortfahren blockiert hat.",
+    project_hook: () => "Mokun hat gestoppt, weil ein Projekt-Hook das Fortfahren blockiert hat.",
     max_turns: (a) =>
       withCount(
         a,

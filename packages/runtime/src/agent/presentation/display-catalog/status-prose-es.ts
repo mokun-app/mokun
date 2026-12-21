@@ -91,7 +91,8 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "discard.empty_response": "El modelo devolvió una respuesta vacía. Mokun está reintentando.",
   "discard.repetition_stopped":
     "Mokun se detuvo tras una salida idéntica repetida. Prueba con una instrucción más corta o cambia de modelo.",
-  "discard.repetition_retry": "Mokun detuvo una respuesta repetitiva y está reintentando este turno.",
+  "discard.repetition_retry":
+    "Mokun detuvo una respuesta repetitiva y está reintentando este turno.",
   "discard.write_path":
     "Mokun detuvo una ruta de escritura no permitida a mitad de la respuesta y redirige el turno.",
   "discard.fabricated_result":
