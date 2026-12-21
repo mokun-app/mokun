@@ -37,6 +37,8 @@ final class CompanionAPI: ObservableObject {
     /// The network path as the monitor last saw it; prefetch checks it for Low Data Mode and metered links.
     var currentPath: NWPath?
     var prefetchTask: Task<Void, Never>?
+    /// True while iOS runs an app refresh (`OfflineBackgroundRefresh`): the prefetch may run out of sight.
+    var inRefreshWindow = false
     @Published var state = CompanionState() {
         didSet { heldTranscript = HeldTranscript.after(state, shown: displayedSessionId, current: heldTranscript) }
     }
@@ -388,10 +390,13 @@ final class CompanionAPI: ObservableObject {
     }
 
     func peekSession(_ id: String) async -> [ChatMessage] {
-        if let result: PeekResult = await action("peekSession", params: ["id": id]) {
-            return result.messages ?? []
-        }
-        return []
+        guard let reply = await rawAction("peekSession", params: ["id": id]) else { return [] }
+        return Self.peekedMessages(fromReply: reply.data)
+    }
+
+    /// The transcript a `peekSession` reply carries inside its action envelope; empty when it carries none.
+    nonisolated static func peekedMessages(fromReply data: Data) -> [ChatMessage] {
+        (try? JSONDecoder().decode(ActionEnvelope<PeekResult>.self, from: data))?.result?.messages ?? []
     }
 
     /// The whole `text` of a user / assistant message the open snapshot cut to a

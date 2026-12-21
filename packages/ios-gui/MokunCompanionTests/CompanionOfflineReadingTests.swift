@@ -9,22 +9,37 @@ final class CompanionOfflineReadingTests: XCTestCase {
             workspaceRoot: nil, kind: kind, projectIcon: nil, projectColor: nil, projectPinned: nil)
     }
 
-    func testPrefetchWaitsForAnUnmeteredForegroundConnection() {
-        XCTAssertTrue(OfflinePrefetchPolicy.allows(isConstrained: false, isExpensive: false, isActive: true, isConnected: true))
-        XCTAssertFalse(OfflinePrefetchPolicy.allows(isConstrained: true, isExpensive: false, isActive: true, isConnected: true))
-        XCTAssertFalse(OfflinePrefetchPolicy.allows(isConstrained: false, isExpensive: true, isActive: true, isConnected: true))
-        XCTAssertFalse(OfflinePrefetchPolicy.allows(isConstrained: false, isExpensive: false, isActive: false, isConnected: true))
-        XCTAssertFalse(OfflinePrefetchPolicy.allows(isConstrained: false, isExpensive: false, isActive: true, isConnected: false))
+    func testPrefetchWaitsForAnUnmeteredConnectionInAWindow() {
+        XCTAssertTrue(OfflinePrefetchPolicy.allows(isConstrained: false, isExpensive: false, inWindow: true, isConnected: true))
+        XCTAssertFalse(OfflinePrefetchPolicy.allows(isConstrained: true, isExpensive: false, inWindow: true, isConnected: true))
+        XCTAssertFalse(OfflinePrefetchPolicy.allows(isConstrained: false, isExpensive: true, inWindow: true, isConnected: true))
+        XCTAssertFalse(OfflinePrefetchPolicy.allows(isConstrained: false, isExpensive: false, inWindow: false, isConnected: true))
+        XCTAssertFalse(OfflinePrefetchPolicy.allows(isConstrained: false, isExpensive: false, inWindow: true, isConnected: false))
     }
 
     func testPrefetchTakesTheNewestChatsWithoutAFreshCopy() {
-        let sessions = (0..<12).map { summary("c\($0)", updated: Double($0) * 1000) }
-            + [summary("code", updated: 99_000, kind: "code")]
-        let fresh = Date(timeIntervalSince1970: 100)
-        let targets = OfflinePrefetchPolicy.targets(sessions: sessions) { id in id == "c11" ? fresh : nil }
-        XCTAssertEqual(targets.count, OfflinePrefetchPolicy.recentChats - 1, "c11 is already current")
-        XCTAssertFalse(targets.contains { $0.id == "code" })
-        XCTAssertEqual(targets.first?.id, "c10")
+        let count = OfflinePrefetchPolicy.recentChats + 4
+        let sessions = (0..<count).map { summary("c\($0)", updated: Double($0) * 1000) }
+        let newest = "c\(count - 1)"
+        let fresh = Date(timeIntervalSince1970: Double(count))
+        let targets = OfflinePrefetchPolicy.targets(sessions: sessions) { id in id == newest ? fresh : nil }
+        XCTAssertEqual(targets.count, OfflinePrefetchPolicy.recentChats - 1, "the newest is already current")
+        XCTAssertEqual(targets.first?.id, "c\(count - 2)")
+        XCTAssertFalse(targets.contains { $0.id == "c0" }, "older than the newest recentChats")
+    }
+
+    func testPrefetchKeepsCodeChatsAndLeavesDesignsAndArchivedOnes() throws {
+        func row(_ json: String) throws -> SessionSummary {
+            try JSONDecoder().decode(SessionSummary.self, from: Data(json.utf8))
+        }
+        let sessions = [
+            summary("chat", updated: 1000),
+            summary("code", updated: 2000, kind: "code"),
+            try row(#"{"id":"design","title":"d","messageCount":1,"updatedAt":3000,"projectDesign":true}"#),
+            try row(#"{"id":"old","title":"o","messageCount":1,"updatedAt":4000,"archivedAt":5}"#)
+        ]
+        let targets = OfflinePrefetchPolicy.targets(sessions: sessions) { _ in nil }
+        XCTAssertEqual(targets.map(\.id), ["code", "chat"])
     }
 
     func testPrefetchedDetailsAreTheNewestLightTurnsAndCutTexts() throws {

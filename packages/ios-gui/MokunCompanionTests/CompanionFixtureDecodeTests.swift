@@ -103,6 +103,9 @@ final class CompanionFixtureDecodeTests: XCTestCase {
         let peek = try XCTUnwrap(envelope.result)
         XCTAssertEqual(peek.success, true)
         XCTAssertGreaterThan(try XCTUnwrap(peek.messages).count, 0)
+        // What the offline prefetch reads: the envelope's transcript, not a bare top-level one.
+        XCTAssertEqual(CompanionAPI.peekedMessages(fromReply: data), peek.messages)
+        XCTAssertEqual(CompanionAPI.peekedMessages(fromReply: Data(#"{"messages":[]}"#.utf8)), [])
     }
 
     func testRuntimeGroupsDecodeOnTheTurnPresentationAndLayTheRailOut() throws {

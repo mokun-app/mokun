@@ -27,7 +27,10 @@ struct CompanionApp: App {
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { api.flushChatCache() }
-                if phase == .background { api.notifier.beginBackgroundWindow() }
+                if phase == .background {
+                    api.notifier.beginBackgroundWindow()
+                    OfflineBackgroundRefresh.schedule()
+                }
                 if phase == .active { api.notifier.endBackgroundWindow() }
             }
             .onOpenURL { url in
@@ -37,6 +40,9 @@ struct CompanionApp: App {
                 case nil: break
                 }
             }
+        }
+        .backgroundTask(.appRefresh(OfflineBackgroundRefresh.identifier)) { [api, hostStore] in
+            await OfflineBackgroundRefresh.run(api: api, hostStore: hostStore)
         }
     }
 }

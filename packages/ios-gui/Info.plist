@@ -13,6 +13,15 @@
 			</array>
 		</dict>
 	</array>
+	<!-- App refresh keeps the offline copy of recent chats current (OfflineBackgroundRefresh.swift). -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>app.mokun.companion.offline-refresh</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 	<!-- Only iOS's own TLS (with the Mac's certificate pinned): exempt from export documentation. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>

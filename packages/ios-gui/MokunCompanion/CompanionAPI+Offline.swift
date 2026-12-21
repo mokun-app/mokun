@@ -5,9 +5,14 @@ import UIKit
 
 /// What the phone fetches before it is asked, so the latest chats read without the Mac.
 enum OfflinePrefetchPolicy {
-    /// Most recent chats kept readable offline without having been opened.
+    /// Most recent chats, code chats included, kept readable offline without having been opened.
     /// @provenance design
-    static let recentChats = 8
+    static let recentChats = 30
+
+    /// Of those, the newest whose step bodies and long texts are fetched too: the ones most likely read
+    /// in depth, while the first sync of all `recentChats` stays a few dozen requests.
+    /// @provenance design
+    static let detailedChats = 8
 
     /// Step bodies and long message texts fetched per chat, newest first: the ones a person opens
     /// from the activity sheet or the "show more" of the last answers.
@@ -18,17 +23,17 @@ enum OfflinePrefetchPolicy {
     /// @provenance design
     static let maxCachedImageBytes = 4 * 1_048_576
 
-    /// Prefetch only while it costs the person nothing: in front, connected, and on a network that
-    /// is neither metered nor in Low Data Mode.
-    static func allows(isConstrained: Bool, isExpensive: Bool, isActive: Bool, isConnected: Bool) -> Bool {
-        isActive && isConnected && !isConstrained && !isExpensive
+    /// Prefetch only while it costs the person nothing: in front or in a refresh window iOS granted,
+    /// connected, and on a network that is neither metered nor in Low Data Mode.
+    static func allows(isConstrained: Bool, isExpensive: Bool, inWindow: Bool, isConnected: Bool) -> Bool {
+        inWindow && isConnected && !isConstrained && !isExpensive
     }
 
     /// The chats to fetch: the newest ones the phone holds no fresh copy of. `transcriptAge` is when
     /// the phone's copy was written; a copy at least as new as the chat's last change is skipped.
     static func targets(sessions: [SessionSummary], transcriptAge: (String) -> Date?) -> [SessionSummary] {
         let candidates = sessions
-            .filter { !$0.isCode && !$0.isDesignProject && !$0.isArchived }
+            .filter { !$0.isDesignProject && !$0.isArchived }
             .sorted { ($0.updatedAt ?? 0) > ($1.updatedAt ?? 0) }
             .prefix(recentChats)
         return candidates.filter { session in
@@ -97,19 +102,24 @@ extension CompanionAPI {
     private var mayPrefetch: Bool {
         OfflinePrefetchPolicy.allows(
             isConstrained: currentPath?.isConstrained ?? false, isExpensive: currentPath?.isExpensive ?? false,
-            isActive: UIApplication.shared.applicationState == .active, isConnected: status == .connected)
+            inWindow: UIApplication.shared.applicationState == .active || inRefreshWindow,
+            isConnected: status == .connected)
     }
 
+    /// The chat surface fetches for every chat, code chats included: the Mac serves their transcripts
+    /// without waking their repo.
     func prefetchRecent() async {
         guard !surface.isCode else { return }
-        for session in OfflinePrefetchPolicy.targets(sessions: sessions, transcriptAge: ChatCache.transcriptAge) {
+        let targets = OfflinePrefetchPolicy.targets(sessions: sessions, transcriptAge: ChatCache.transcriptAge)
+        for (rank, session) in targets.enumerated() {
             guard mayPrefetch, !Task.isCancelled else { return }
             // The open chat is written from the live stream.
-            guard session.id != displayedSessionId else { continue }
+            guard session.id != onScreenSessionId else { continue }
             let messages = await peekSession(session.id)
             guard !messages.isEmpty else { continue }
             let todos = ChatCache.loadTranscript(for: session.id)?.todos
             ChatCache.saveInBackground(ChatCacheSnapshot(messages: messages, sessionId: session.id, todos: todos))
+            guard rank < OfflinePrefetchPolicy.detailedChats else { continue }
             let details = OfflinePrefetchPolicy.details(in: messages)
             for turnId in details.turnIds where mayPrefetch && !Task.isCancelled {
                 _ = await fetchTurnSteps(sessionId: session.id, turnId: turnId)
