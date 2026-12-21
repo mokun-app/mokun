@@ -349,10 +349,7 @@ export class ControllerToolSurface {
         ],
         { intentTracing: false, chatSurface: true }
       );
-      this.deferredWireParameters.set(
-        tool.name,
-        wire?.function.parameters as Record<string, unknown> | undefined
-      );
+      this.deferredWireParameters.set(tool.name, wire?.function.parameters);
     }
     return this.deferredWireParameters.get(tool.name);
   }
