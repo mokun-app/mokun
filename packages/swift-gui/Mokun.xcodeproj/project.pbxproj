@@ -1041,6 +1041,7 @@
 		TURNRETRY01 /* TurnRetryLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNRETRY11 /* TurnRetryLine.swift */; };
 		TURNBEATCH01 /* TurnBeatChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNBEATCH11 /* TurnBeatChip.swift */; };
 		TURNBEATTH01 /* TurnBeatThought.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNBEATTH11 /* TurnBeatThought.swift */; };
+		TURNHDRSLD01 /* TurnHeaderSlide.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNHDRSLD11 /* TurnHeaderSlide.swift */; };
 		TURNBEATRL01 /* TurnBeatRail.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNBEATRL11 /* TurnBeatRail.swift */; };
 		TURNMEMBR01 /* TurnMemberBodies.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNMEMBR11 /* TurnMemberBodies.swift */; };
 		TURNSTDET01 /* TurnToolStepDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNSTDET11 /* TurnToolStepDetailViews.swift */; };
@@ -2234,6 +2235,7 @@
 		TURNRETRY11 /* TurnRetryLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnRetryLine.swift; sourceTree = "<group>"; };
 		TURNBEATCH11 /* TurnBeatChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnBeatChip.swift; sourceTree = "<group>"; };
 		TURNBEATTH11 /* TurnBeatThought.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnBeatThought.swift; sourceTree = "<group>"; };
+		TURNHDRSLD11 /* TurnHeaderSlide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnHeaderSlide.swift; sourceTree = "<group>"; };
 		TURNBEATRL11 /* TurnBeatRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnBeatRail.swift; sourceTree = "<group>"; };
 		TURNMEMBR11 /* TurnMemberBodies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnMemberBodies.swift; sourceTree = "<group>"; };
 		TURNSTDET11 /* TurnToolStepDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnToolStepDetailViews.swift; sourceTree = "<group>"; };
@@ -2904,6 +2906,7 @@
 				TURNRETRY11 /* TurnRetryLine.swift */,
 				TURNBEATCH11 /* TurnBeatChip.swift */,
 				TURNBEATTH11 /* TurnBeatThought.swift */,
+				TURNHDRSLD11 /* TurnHeaderSlide.swift */,
 				TURNBEATRL11 /* TurnBeatRail.swift */,
 				TURNMEMBR11 /* TurnMemberBodies.swift */,
 				TURNSTDET11 /* TurnToolStepDetailViews.swift */,
@@ -4452,6 +4455,7 @@
 				TURNRETRY01 /* TurnRetryLine.swift in Sources */,
 				TURNBEATCH01 /* TurnBeatChip.swift in Sources */,
 				TURNBEATTH01 /* TurnBeatThought.swift in Sources */,
+				TURNHDRSLD01 /* TurnHeaderSlide.swift in Sources */,
 				TURNBEATRL01 /* TurnBeatRail.swift in Sources */,
 				TURNMEMBR01 /* TurnMemberBodies.swift in Sources */,
 				TURNSTDET01 /* TurnToolStepDetailViews.swift in Sources */,

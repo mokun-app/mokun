@@ -212,17 +212,16 @@ struct TurnCollapsedExploreGroup: View {
             } content: {
                 // One line: the summary truncates; the cluster (diff, trailing text) never wraps.
                 HStack(alignment: .center, spacing: 8) {
-                    if let liveLine {
-                        ActivityShimmeringText(
-                            text: liveLine, font: MokunType.chatUi(fontSize, weight: .medium),
-                            active: !reduceMotion, truncates: true
-                        )
-                        .lineLimit(1)
-                    } else {
-                        ExploreCollapseSummaryText(parts: parts, fontSize: fontSize, style: .title)
-                            .contentTransition(.opacity)
-                            .animation(MokunMotion.quick, value: parts.map(\.text).joined(separator: "|"))
-                    }
+                    RailHeaderTitle(
+                        line: liveLine == nil && parts.contains(where: \.isFailed)
+                            ? .failed(parts)
+                            : .plain(
+                                text: liveLine ?? parts.map(\.text).joined(separator: ", "),
+                                isLive: liveLine != nil,
+                                shimmers: liveLine != nil && !reduceMotion
+                            ),
+                        fontSize: fontSize
+                    )
                     Spacer(minLength: 0)
                     headerCluster(headerSourceSteps, trailing: trailing, showsDiff: shipped.showsDiff)
                 }
@@ -240,24 +239,15 @@ struct TurnCollapsedExploreGroup: View {
     }
 
     private func headerGlyph(_ headerSourceSteps: [TurnStepSnapshot]) -> some View {
-        Group {
-            if group?.todo != nil, isLiveTrailingGroup {
-                MokunPulseDot(tint: MokunTheme.todoProgress, size: TurnActivityMetrics.iconSize * 0.6, style: .breathing)
-            } else {
-                MokunSymbolImage(
-                    name: summaryIconName(for: headerSourceSteps),
-                    pointSize: TurnActivityMetrics.iconSize - 1,
-                    weight: .medium
-                )
-                .foregroundStyle(MokunTheme.railInk)
-            }
-        }
-        .frame(width: TurnActivityMetrics.iconSize, height: TurnActivityMetrics.iconSize)
+        RailHeaderGlyph(
+            face: group?.todo != nil && isLiveTrailingGroup
+                ? .progressDot : .symbol(summaryIconName(for: headerSourceSteps))
+        )
     }
 
     /// The header's trailing cluster: the summed diff (only while rows hide, else each row says its own),
     /// then the time chip. The digits grow leftwards, so only a truncated title reflows; the time fades
-    /// in and out in `standard`, its digits change in `quick`.
+    /// in and out in `standard`, its changed digits slide.
     private func headerCluster(
         _ headerSourceSteps: [TurnStepSnapshot], trailing: String?, showsDiff: Bool
     ) -> some View {
@@ -270,18 +260,17 @@ struct TurnCollapsedExploreGroup: View {
                     .animation(MokunMotion.standard, value: "\(diffs.additions)|\(diffs.deletions)")
             }
             if let trailing {
-                Text(trailing)
-                    .font(MokunType.chatCaption(fontSize))
-                    .monospacedDigit()
-                    .foregroundStyle(MokunTheme.railInk)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .contentTransition(.numericText())
-                    .transition(.opacity)
+                SlideMorphText(trailing) { piece in
+                    Text(piece)
+                        .font(MokunType.chatCaption(fontSize))
+                        .monospacedDigit()
+                        .foregroundStyle(MokunTheme.railInk)
+                }
+                .fixedSize()
+                .transition(.opacity)
             }
         }
         .animation(MokunMotion.standard, value: trailing == nil)
-        .animation(MokunMotion.quick, value: trailing)
         .layoutPriority(1)
         .animation(MokunMotion.quick, value: showsDiff)
     }

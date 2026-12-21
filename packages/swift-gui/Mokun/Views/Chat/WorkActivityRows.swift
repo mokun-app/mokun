@@ -12,7 +12,6 @@ struct ActivityShimmeringText: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let cycleDuration: TimeInterval = 1.7
     private var shouldAnimate: Bool { active && scenePhase == .active && !reduceMotion }
 
     var body: some View {
@@ -43,18 +42,8 @@ struct ActivityShimmeringText: View {
         // same text (not darker ink, not blown-out paper white).
         baseText(color: baseColor)
             .overlay {
-                MokunShimmerSweep(
-                    stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: Color.white.opacity(MokunOpacity.tint), location: 0.38),
-                        .init(color: Color.white.opacity(MokunOpacity.faint), location: 0.5),
-                        .init(color: Color.white.opacity(MokunOpacity.tint), location: 0.62),
-                        .init(color: .clear, location: 1)
-                    ],
-                    cycleDuration: cycleDuration,
-                    reversed: layoutDirection == .rightToLeft
-                )
-                .mask {
+                ActivityShimmerBand(reversed: layoutDirection == .rightToLeft)
+                    .mask {
                     Text(text)
                         .font(font)
                         .lineLimit(1)
@@ -63,6 +52,25 @@ struct ActivityShimmeringText: View {
                 }
             }
             .allowsHitTesting(false)
+    }
+}
+
+/// The lighter band both shimmering lines sweep over their letterforms.
+struct ActivityShimmerBand: View {
+    var reversed: Bool
+
+    var body: some View {
+        MokunShimmerSweep(
+            stops: [
+                .init(color: .clear, location: 0),
+                .init(color: Color.white.opacity(MokunOpacity.tint), location: 0.38),
+                .init(color: Color.white.opacity(MokunOpacity.faint), location: 0.5),
+                .init(color: Color.white.opacity(MokunOpacity.tint), location: 0.62),
+                .init(color: .clear, location: 1)
+            ],
+            cycleDuration: 1.7,
+            reversed: reversed
+        )
     }
 }
 
