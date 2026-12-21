@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T13:32:15.471Z",
+  "generatedAt": "2026-12-21T07:44:41.228Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.15.0",
@@ -88,8 +88,8 @@
       "tier": "B"
     },
     "@upstash/context7-mcp": {
-      "version": "4.9.10",
-      "integrity": "sha512-x9Rmkm+KpEorLz1nOa6/c7lOolcFwJXuxclrt/cVU8O0b4mx+sd0VFcLLFz0wccNKSwuN3TPKL7pLo3zxs72DQ==",
+      "version": "4.9.14",
+      "integrity": "sha512-V2rC90bLUgcRCcgy7W6QLlAFypsKIY/LMzu3amKKHecqZnVSdn+VViiNSJhA48EnX57RJCZ6VDryH0v8RtF/0g==",
       "tier": "B"
     },
     "ajv": {
@@ -118,8 +118,8 @@
       "tier": "C"
     },
     "docx": {
-      "version": "9.16.2",
-      "integrity": "sha512-fAfSwHxuZMad4f3c8A58mATZIv9SV4bm2rDBoFHvUaGdeT06SvJpLY0Q+eJAvCNCnIISQr1Hmu740y83WJa77w==",
+      "version": "9.17.0",
+      "integrity": "sha512-6gA5h8NpwIShFgnCafdDkAgK6/emB1lszoo0UhvrPawyFl74hHPRz/680PjXhPbo0FAVBeAe/FVUII2xVml1/g==",
       "tier": "B"
     },
     "epub2": {
@@ -173,8 +173,8 @@
       "tier": "A"
     },
     "officeparser": {
-      "version": "8.9.0",
-      "integrity": "sha512-xev/YU26lCoynqatHl50DVVyVz6KFBfkP0cP7p+VXSVzZUOnDgY24os7p8zPmnHpCHqRZgmIyHCuOd3j6OHW5w==",
+      "version": "8.9.1",
+      "integrity": "sha512-hkNIL7vMFfvQ0pC2VmH+jJYoLc3n79/+omNNu0vvRHk88b/8jyNpv8JxwfY5ZpQuAoT9ntNQjAQFkD/3Y+1YjQ==",
       "tier": "A"
     },
     "onnxruntime-node": {
@@ -248,8 +248,8 @@
       "tier": "A"
     },
     "tldts": {
-      "version": "7.6.8",
-      "integrity": "sha512-ThrKz/7EJkhuYCHG89H9uWdrC22NGdmCVe741AiKpOTqVak56tpcx5U6GZGVS91tpOeuyNkrmlbuV5PumPgNdg==",
+      "version": "7.6.9",
+      "integrity": "sha512-+fZ1JHVP1v8QVngQV2sh6E3gajCG6xB3rw8gteAud/JzE7zQn8THIA44Dtgz5maH7sjXpc6MHa5d7Q3QWBlCiQ==",
       "tier": "A"
     },
     "tree-sitter-wasms": {
@@ -283,8 +283,8 @@
       "tier": "B"
     },
     "ws": {
-      "version": "8.23.2",
-      "integrity": "sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==",
+      "version": "8.23.3",
+      "integrity": "sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==",
       "tier": "A"
     }
   }

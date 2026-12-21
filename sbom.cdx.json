@@ -15324,11 +15324,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/tauri-plugin-window-state@2.5.0",
+      "bom-ref": "pkg:cargo/tauri-plugin-window-state@2.5.1",
       "name": "tauri-plugin-window-state",
-      "version": "2.5.0",
+      "version": "2.5.1",
       "scope": "required",
-      "purl": "pkg:cargo/tauri-plugin-window-state@2.5.0",
+      "purl": "pkg:cargo/tauri-plugin-window-state@2.5.1",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -17893,41 +17893,6 @@
         {
           "type": "website",
           "url": "https://github.com/daxpedda/web-time"
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "cargo"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:cargo/webkit2gtk@3.0.0",
-      "name": "webkit2gtk",
-      "version": "3.0.0",
-      "scope": "required",
-      "purl": "pkg:cargo/webkit2gtk@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/tauri-apps/webkit2gtk-rs"
         }
       ],
       "properties": [
@@ -29735,11 +29700,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40upstash/context7-mcp@4.9.10",
+      "bom-ref": "pkg:npm/%40upstash/context7-mcp@4.9.14",
       "name": "@upstash/context7-mcp",
-      "version": "4.9.10",
+      "version": "4.9.14",
       "scope": "required",
-      "purl": "pkg:npm/%40upstash/context7-mcp@4.9.10",
+      "purl": "pkg:npm/%40upstash/context7-mcp@4.9.14",
       "licenses": [
         {
           "license": {
@@ -33215,11 +33180,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/docx@9.16.2",
+      "bom-ref": "pkg:npm/docx@9.17.0",
       "name": "docx",
-      "version": "9.16.2",
+      "version": "9.17.0",
       "scope": "required",
-      "purl": "pkg:npm/docx@9.16.2",
+      "purl": "pkg:npm/docx@9.17.0",
       "licenses": [
         {
           "license": {
@@ -35708,6 +35673,35 @@
       "version": "2.3.0",
       "scope": "required",
       "purl": "pkg:npm/image-size@2.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "mac,tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/image-size@2.4.0",
+      "name": "image-size",
+      "version": "2.4.0",
+      "scope": "required",
+      "purl": "pkg:npm/image-size@2.4.0",
       "licenses": [
         {
           "license": {
@@ -39353,11 +39347,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/officeparser@8.9.0",
+      "bom-ref": "pkg:npm/officeparser@8.9.1",
       "name": "officeparser",
-      "version": "8.9.0",
+      "version": "8.9.1",
       "scope": "required",
-      "purl": "pkg:npm/officeparser@8.9.0",
+      "purl": "pkg:npm/officeparser@8.9.1",
       "licenses": [
         {
           "license": {
@@ -42657,11 +42651,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts@7.6.8",
+      "bom-ref": "pkg:npm/tldts@7.6.9",
       "name": "tldts",
-      "version": "7.6.8",
+      "version": "7.6.9",
       "scope": "required",
-      "purl": "pkg:npm/tldts@7.6.8",
+      "purl": "pkg:npm/tldts@7.6.9",
       "licenses": [
         {
           "license": {
@@ -42686,11 +42680,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts-core@7.6.8",
+      "bom-ref": "pkg:npm/tldts-core@7.6.10",
       "name": "tldts-core",
-      "version": "7.6.8",
+      "version": "7.6.10",
       "scope": "required",
-      "purl": "pkg:npm/tldts-core@7.6.8",
+      "purl": "pkg:npm/tldts-core@7.6.10",
       "licenses": [
         {
           "license": {
@@ -44188,11 +44182,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/ws@8.23.2",
+      "bom-ref": "pkg:npm/ws@8.23.3",
       "name": "ws",
-      "version": "8.23.2",
+      "version": "8.23.3",
       "scope": "required",
-      "purl": "pkg:npm/ws@8.23.2",
+      "purl": "pkg:npm/ws@8.23.3",
       "licenses": [
         {
           "license": {
