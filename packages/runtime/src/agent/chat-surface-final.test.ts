@@ -25,26 +25,26 @@ type WireFingerprint = { count: number; bytes: number; hash: string };
 const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   default: {
     "intent-off": {
-      count: 59,
-      bytes: 80207,
-      hash: "a4110a649fcc0250a7e48cec164df05c85cc62132d440a69c1a924929954dcf5"
+      count: 56,
+      bytes: 78776,
+      hash: "08493c2897a18bd12dd417727d8260faada7d2376a299a3a977e102acadf7b17"
     },
     "intent-on": {
-      count: 59,
-      bytes: 81480,
-      hash: "9e9d35e505e2b629e9039ed42b9216ec3df05383224f32c0c17ab4292974e4a0"
+      count: 56,
+      bytes: 79983,
+      hash: "d4830e5effb355b29c10967cba64a163ff305b3e7e2e7cfee2ce54fa4e77f987"
     }
   },
   project: {
     "intent-off": {
-      count: 61,
-      bytes: 81364,
-      hash: "626fac370c7a2e3263af8ff28139ed4b623dc5771c149a4b9e6e9a5ab02633ce"
+      count: 58,
+      bytes: 79933,
+      hash: "7ab2dc8de2543db5a804764120e8418dc6ade28390549cedc97c4707be44460a"
     },
     "intent-on": {
-      count: 61,
-      bytes: 82681,
-      hash: "f69091dd986b3ba4527b508cb98a89ee47807ebf6b69d5cf7f3b9888dd1bd9dc"
+      count: 58,
+      bytes: 81184,
+      hash: "87fb4e4e75b80e2dbbe69e0cdbdcf4c19d69f8e131b40ac0cf24639d97cdf739"
     }
   },
   "design-website": {

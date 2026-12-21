@@ -65,11 +65,8 @@ export const CHAT_FILES_BASE = [
   "synthesize_skill",
   "request_user_input",
   "request_run_goal",
-  "list_sessions",
-  "read_session",
-  "send_session_message",
+  "session",
   "mark_chapter",
-  "suggest_side_task",
   "draft_email",
   "suggest_followups",
   "show_places"

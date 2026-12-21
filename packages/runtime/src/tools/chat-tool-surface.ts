@@ -210,9 +210,7 @@ const CATALOG_NON_CAPABILITY_TOOLS: ReadonlySet<string> = new Set([
   "synthesize_skill",
   "request_user_input",
   "request_run_goal",
-  "list_sessions",
-  "read_session",
-  "send_session_message",
+  "session",
   "draft_email",
   "suggest_followups",
   "show_places"
