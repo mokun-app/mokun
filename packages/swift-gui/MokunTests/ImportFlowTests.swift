@@ -59,8 +59,10 @@ final class ImportModelsTests: XCTestCase {
         XCTAssertFalse(ImportCountText.projectLine(project(0, 3)).contains("0"))
     }
 
-    func testOnlyAssistantsWithAnArticleHaveAnExportGuide() {
-        XCTAssertEqual(ImportApp.allCases.filter { $0.exportGuide != nil }, [.chatgpt, .claude])
+    func testEveryExportSourceHasAGuideAndAMark() {
+        let sources: [ImportApp] = [.chatgpt, .claude, .gemini, .openWebui, .librechat, .lmstudio]
+        XCTAssertEqual(ImportApp.allCases.filter { $0.exportGuide != nil }, sources)
+        XCTAssertEqual(ImportApp.allCases.filter { $0.markId != nil }, sources)
     }
 
     func testAnAppFromANewerRuntimeReadsAsOther() throws {
