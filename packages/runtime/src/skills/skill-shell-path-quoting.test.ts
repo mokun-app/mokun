@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HARNESS_PATH_VARIABLES, quoteHarnessPathVariables } from "./skill-shell-path-quoting.js";
 import { wrapShellCommandForActiveSkills } from "./skill-shell-cwd.js";
 
-const ROOT = "/Users/example/Library/Application Support/app/Chat Workspace/chats/abc";
+const ROOT = "/Users/test/Library/Application Support/app/Chat Workspace/chats/abc";
 
 describe("quoteHarnessPathVariables", () => {
   it("quotes an unquoted variable and keeps the path tail outside the quotes", () => {
@@ -74,7 +74,7 @@ describe("harness path variables", () => {
   it("covers every variable the shell wrapper exports", () => {
     const wrap = wrapShellCommandForActiveSkills(
       "ls",
-      [{ id: "deck", sourceDir: "/Users/example/Library/Application Support/app/skills/deck" }],
+      [{ id: "deck", sourceDir: "/Users/test/Library/Application Support/app/skills/deck" }],
       ROOT
     );
     const exported = [...(wrap.envPrefix ?? "").matchAll(/export ([A-Z_]+)=/g)].map((m) => m[1]);
