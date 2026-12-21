@@ -174,4 +174,21 @@ describe("mcp capability search", () => {
     expect(searchMcpCapabilities(state(), "zzzz-qqqq")).toEqual([]);
     expect(searchMcpCapabilities(state(), "   ")).toEqual([]);
   });
+
+  it("digests a deferred builtin over the inputSchema it returns", () => {
+    const parameters = { type: "object", properties: { path: { type: "string" } } };
+    const builtin: McpCapabilityTool = {
+      name: "edit_document",
+      description: "Edit a Word document",
+      parameters,
+      execute: run
+    };
+    const [match] = searchMcpCapabilities(
+      state({ switchedOffBuiltins: [builtin] }),
+      "edit document",
+      3
+    );
+    expect(match?.inputSchema).toEqual(parameters);
+    expect(match?.schemaDigest).toBe(mcpSchemaDigest(match?.inputSchema));
+  });
 });

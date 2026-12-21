@@ -217,4 +217,30 @@ describe("resolveMcpCapabilityCall", () => {
       ).toMatchObject({ kind: "reject", result: { code: "unknown_tool" } });
     });
   });
+
+  it("validates a deferred builtin against the schema search returned", () => {
+    const shaped = { type: "object", properties: { path: { type: "string" } }, required: ["path"] };
+    const builtin: McpCapabilityTool = {
+      name: "edit_document",
+      description: "Edit a Word document",
+      parameters: shaped,
+      execute: async () => "ok"
+    };
+    const live = state({ switchedOffBuiltins: [builtin] });
+    const digest = mcpSchemaDigest(shaped);
+    const ok = resolveMcpCapabilityCall(live, {
+      name: "edit_document",
+      arguments: { path: "a.docx" },
+      schemaDigest: digest
+    });
+    expect(ok.kind).toBe("admit");
+    const stale = resolveMcpCapabilityCall(live, {
+      name: "edit_document",
+      arguments: { path: "a.docx" },
+      schemaDigest: "0000000000000000"
+    });
+    expect(stale).toMatchObject({ kind: "reject", result: { code: "schema_changed" } });
+    const missing = resolveMcpCapabilityCall(live, { name: "edit_document", arguments: {} });
+    expect(missing).toMatchObject({ kind: "reject", result: { code: "invalid_arguments" } });
+  });
 });

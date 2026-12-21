@@ -1,3 +1,6 @@
+import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
+import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
+import { mcpSchemaDigest } from "../tools/mcp-capability-search.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
@@ -343,6 +346,46 @@ describe("chat tools the user switched off", () => {
     blocks.push(await block());
     expect(executed).toEqual(["web_fetch", "web_fetch", "create_presentation"]);
     expect(new Set(blocks).size).toBe(1);
+  });
+
+  it("returns the wire-rendered schema, digests it, and admits what that schema produces", async () => {
+    const wireParameters = (name: string) => {
+      const raw = BUILTIN_TOOLS.find((tool) => tool.function.name === name)!;
+      const [wire] = buildFrozenWireToolSpecs([raw], { intentTracing: false, chatSurface: true });
+      return { raw: raw.function.parameters, wire: wire!.function.parameters };
+    };
+    const target = controller({
+      getChatDisabledTools: () => [
+        "create_presentation",
+        "edit_document",
+        "workspace_browser_verify"
+      ]
+    });
+    await offeredTools(target);
+    const calls: Record<string, Record<string, unknown>> = {
+      create_presentation: { mode: "create", title: "Q3", slides: [{ title: "Intro" }] },
+      edit_document: { path: "report.docx", ops: [{ op: "replace_text", find: "a", text: "b" }] },
+      workspace_browser_verify: { mode: "verify", html_path: "index.html" }
+    };
+    for (const [name, args] of Object.entries(calls)) {
+      const { raw, wire } = wireParameters(name);
+      const search = JSON.parse(await target.searchMcpTools({ query: name })) as {
+        matches: Array<{ name: string; inputSchema: unknown; schemaDigest: string }>;
+      };
+      const match = search.matches.find((entry) => entry.name === name)!;
+      expect(match.inputSchema).toEqual(wire);
+      expect(match.schemaDigest).toBe(mcpSchemaDigest(wire));
+      const rawBytes = JSON.stringify(raw).length;
+      const wireBytes = JSON.stringify(wire).length;
+      expect(wireBytes).toBeLessThanOrEqual(rawBytes);
+      if (name !== "edit_document") expect(wireBytes).toBeLessThan(rawBytes * 0.7);
+      const admission = admit(
+        target,
+        "call_mcp_tool",
+        JSON.stringify({ name, arguments: args, schemaDigest: match.schemaDigest })
+      );
+      expect(admission?.call.function.name).toBe(name);
+    }
   });
 
   it("admits a call naming it directly, read-only as the effects plane declares", async () => {

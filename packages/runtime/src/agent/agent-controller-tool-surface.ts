@@ -26,6 +26,7 @@ import {
   summarizeMcpServers,
   type ToolDiagnostics
 } from "./prepare-tools.js";
+import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
 import { matchDeclaredMcpServersToPool } from "../skills/skill-tool-vocabulary.js";
 
 function emptyToolDiagnostics(): ToolDiagnostics {
@@ -104,6 +105,8 @@ export class ControllerToolSurface {
    * changes the tool block.
    */
   switchedOffChatTools: readonly ToolDescriptor[] = [];
+  /** Wire-rendered parameters of a switched-off builtin, built once per name (the schema `search_mcp_tools` returns). */
+  private readonly deferredWireParameters = new Map<string, Record<string, unknown> | undefined>();
   /**
    * The deferred names `search_mcp_tools` announces, latched at the session's
    * first prepare like the browser mode: its description is part of the tool
@@ -323,10 +326,35 @@ export class ControllerToolSurface {
     this.autoSurfaceUseWatermark = 0;
     this.taskEnabledMcpServers.clear();
     this.switchedOffChatTools = [];
+    this.deferredWireParameters.clear();
     this.sessionDeferredToolNotice = undefined;
     this.sessionToolProfile = undefined;
     this.sessionBrowserDeveloperMode = undefined;
     this.sessionBrowserChromeEngine = undefined;
+  }
+
+  /** The parameters the tool would carry on the chat wire (compaction, shapes, overlays; no intent field). */
+  private deferredWireParametersOf(tool: ToolDescriptor): Record<string, unknown> | undefined {
+    if (!this.deferredWireParameters.has(tool.name)) {
+      const [wire] = buildFrozenWireToolSpecs(
+        [
+          {
+            type: "function",
+            function: {
+              name: tool.name,
+              ...(tool.description !== undefined ? { description: tool.description } : {}),
+              ...(tool.parameters ? { parameters: tool.parameters } : {})
+            }
+          }
+        ],
+        { intentTracing: false, chatSurface: true }
+      );
+      this.deferredWireParameters.set(
+        tool.name,
+        wire?.function.parameters as Record<string, unknown> | undefined
+      );
+    }
+    return this.deferredWireParameters.get(tool.name);
   }
 
   private withPinnedMcpDescriptions(
@@ -380,9 +408,13 @@ export class ControllerToolSurface {
       chatDeferredToolNotice: this.sessionDeferredToolNotice
     });
     this.toolDiagnostics = result.toolDiagnostics;
-    this.switchedOffChatTools = result.subAgentTools.filter((tool) =>
-      chatDeferredToolNames.has(tool.name)
-    );
+    this.switchedOffChatTools = result.subAgentTools
+      .filter((tool) => chatDeferredToolNames.has(tool.name))
+      .map((tool) => {
+        const parameters = this.deferredWireParametersOf(tool);
+        const { parameters: _raw, ...rest } = tool;
+        return parameters ? { ...rest, parameters } : rest;
+      });
     this.sessionExposedToolNames = result.exposedToolNames;
     for (const tool of result.routerTools) {
       if (parseMcpServerId(tool.name) && !this.mcpDescriptionPins.has(tool.name)) {
