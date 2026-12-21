@@ -49,7 +49,9 @@ class PairingViewModel(
     private val deviceName: String,
     private val replacing: String?,
     private val nowMillis: () -> Double = { System.currentTimeMillis().toDouble() },
-    initialLink: String? = null,
+    private val initialLink: String? = null,
+    /** Told which opened link has done its work, so it is not taken for a new request later. */
+    private val onLinkUsed: (String) -> Unit = {},
 ) : ViewModel() {
     private val _step = MutableStateFlow<PairingStep>(PairingStep.Entry())
     val step: StateFlow<PairingStep> = _step.asStateFlow()
@@ -108,7 +110,9 @@ class PairingViewModel(
         val got = result.pairing
         val name = payload?.let { runCatching { URI(it.url).host }.getOrNull() } ?: got.origin
         val outcome = store.add(name, got.origin, got.fingerprint, got.token, alternateUrls = got.alternateUrls, replacing = replacing)
-        return if (outcome is AddOutcome.Saved) PairingStep.Done else PairingStep.KeystoreRefused
+        if (outcome !is AddOutcome.Saved) return PairingStep.KeystoreRefused
+        initialLink?.let(onLinkUsed)
+        return PairingStep.Done
     }
 
     private fun needsLocalNetwork(link: PairingPayload): Boolean =

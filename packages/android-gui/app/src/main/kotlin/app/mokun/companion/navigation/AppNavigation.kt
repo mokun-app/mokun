@@ -33,6 +33,7 @@ import app.mokun.companion.hosts.WelcomeScreen
 import app.mokun.companion.library.LibraryPage
 import app.mokun.companion.pairing.PairingScreen
 import app.mokun.companion.pairing.PairingViewModel
+import app.mokun.companion.pairing.UsedPairingLink
 import app.mokun.companion.pairing.openAppSettings
 import app.mokun.companion.seam.HostHandle
 import app.mokun.companion.seam.ShellActions
@@ -138,8 +139,9 @@ private fun ComputersEntry(nav: AppNavigator, home: HomeViewModel) {
 @Composable
 private fun AddComputerEntry(dest: Dest.AddComputer, nav: AppNavigator) {
     val graph = LocalAppGraph.current
+    val context = LocalContext.current
     val vm: PairingViewModel = viewModel(key = "pair-${dest.link}-${dest.replacing}", factory = viewModelFactory {
-        initializer { PairingViewModel(graph.pairing, graph.hostStore, graph.permission, android.os.Build.MODEL, dest.replacing, initialLink = dest.link) }
+        initializer { PairingViewModel(graph.pairing, graph.hostStore, graph.permission, android.os.Build.MODEL, dest.replacing, initialLink = dest.link, onLinkUsed = UsedPairingLink(context)::mark) }
     })
     PageFrame(stringResource(R.string.pair_title), onBack = { nav.pop() }) {
         PairingScreen(vm, scanFirst = dest.scan, onClose = { nav.pop() }, onDone = { nav.popToHome() })

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import app.mokun.companion.graph.LocalAppGraph
 import app.mokun.companion.navigation.AppNavigation
 import app.mokun.companion.navigation.PendingLink
+import app.mokun.companion.pairing.UsedPairingLink
 import app.mokun.companion.settings.rememberAppPrefs
 import app.mokun.design.motion.LocalReducedMotion
 import app.mokun.design.motion.rememberReducedMotion
@@ -42,9 +43,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(transparentBars { it.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES })
         super.onCreate(savedInstanceState)
-        // Reopened from Recents, the task still carries the link that once started it: a used pairing code.
-        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (savedInstanceState == null && !fromRecents) take(intent)
+        if (savedInstanceState == null) take(intent)
         val graph = (application as MokunApplication).graph
         setContent {
             val prefs = rememberAppPrefs()
@@ -78,7 +77,7 @@ class MainActivity : ComponentActivity() {
     /** A pairing link opened from outside waits for the navigation to take it; a share link is the composer's. */
     private fun take(intent: Intent?) {
         val url = intent?.dataString ?: return
-        if (CompanionDeepLink.route(url) is CompanionDeepLink.Pair) pending.link.value = url
+        if (CompanionDeepLink.route(url) is CompanionDeepLink.Pair && !UsedPairingLink(this).isUsed(url)) pending.link.value = url
     }
 }
 
