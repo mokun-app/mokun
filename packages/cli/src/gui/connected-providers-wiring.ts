@@ -32,5 +32,7 @@ export function connectedProvidersFor(
   ctx: GuiRuntimeContext,
   settings: AppSettings = ctx.settings
 ): ConnectedProviderRow[] {
-  return buildConnectedProviders(settings, credentialEvidence(ctx, settings));
+  return buildConnectedProviders(settings, credentialEvidence(ctx, settings), (provider) =>
+    ctx.modelDiscovery.endpointOf(provider)
+  );
 }

@@ -208,6 +208,8 @@ export interface IpcServerDeps
    */
   getAvailableModels: () => string[];
   discoverProviderModels?: (provider: string) => Promise<ProviderModel[]>;
+  /** A client opened the Providers page or the model picker: start the due catalog re-lists; never awaited. */
+  revalidateProviderCatalogs?: () => void;
   getWorkspaceSummary: () => string;
   /**
    * Chat mode: candidate project roots of a session, canonical first — its

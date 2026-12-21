@@ -53,6 +53,7 @@ export const SETTINGS_PARAM_SHAPES: ParamShapes<IpcSettingsMethods> = {
   listProviders: null,
   testConnection: { "provider?": "string" },
   getModels: { "provider?": "string" },
+  revalidateProviderCatalogs: null,
   discoverLocalServers: null,
   getChatgptPlanStatus: null,
   startChatgptPlanSignIn: { "openBrowser?": "boolean" },

@@ -20,6 +20,7 @@ import {
   LEGACY_CUSTOM_SLOT_ID,
   resolveCustomSlot
 } from "../utils/global-provider-settings.js";
+import { isSelfHostedProviderUrl } from "../provider/provider-url-utils.js";
 import { defaultProviderId } from "./role-provider-policy.js";
 
 export type ConnectedProviderKind = "local" | "apiKey" | "plan" | "custom";
@@ -39,6 +40,8 @@ export interface ConnectedProviderRow {
   credential: ProviderCredential;
   /** The provider chats run on; at most one row has it. */
   isLive: boolean;
+  /** Served from this machine, the LAN or a tailnet rather than a hosted API. */
+  selfHosted: boolean;
 }
 
 /** The ChatGPT plan sign-in as the credential sees it; `unknown` until the session file was read. */
@@ -203,6 +206,12 @@ export function providerLabelOf(settings: AppSettings, provider: string): string
   return isRegistered(provider) ? PROVIDER_REGISTRY[provider].name : provider;
 }
 
+/** A local server always; any other provider by the endpoint it is pointed at. */
+export function isSelfHostedProvider(provider: string, endpoint: string): boolean {
+  if (providerKindOf(provider) === "local") return true;
+  return endpoint.trim().length > 0 && isSelfHostedProviderUrl(endpoint);
+}
+
 /**
  * The rows of the Providers list. The persisted `providerOrder` leads; a
  * provider that is set up but not yet in it follows, so a list is never
@@ -210,7 +219,8 @@ export function providerLabelOf(settings: AppSettings, provider: string): string
  */
 export function buildConnectedProviders(
   settings: AppSettings,
-  evidence: CredentialEvidence
+  evidence: CredentialEvidence,
+  endpointOf: (provider: string) => string
 ): ConnectedProviderRow[] {
   const configured = configuredProviders(settings, evidence);
   const order = reconcileProviderOrder(settings, {
@@ -229,6 +239,7 @@ export function buildConnectedProviders(
     kind: providerKindOf(provider),
     enabledModelCount: counts.get(provider) ?? 0,
     credential: providerCredential(provider, evidence),
-    isLive: provider === live
+    isLive: provider === live,
+    selfHosted: isSelfHostedProvider(provider, endpointOf(provider))
   }));
 }

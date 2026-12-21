@@ -946,6 +946,17 @@ describe("IPC processors", () => {
     ).toHaveLength(2);
   });
 
+  it("revalidateProviderCatalogs starts the host's refreshes and answers at once", async () => {
+    const revalidateProviderCatalogs = vi.fn();
+    const deps: Pick<IpcServerDeps, "revalidateProviderCatalogs"> = { revalidateProviderCatalogs };
+    const result = await handleProviderAction(
+      { deps: deps as IpcServerDeps },
+      "revalidateProviderCatalogs"
+    );
+    expect(revalidateProviderCatalogs).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ handled: true, result: { ok: true } });
+  });
+
   it("falls back to configured models when provider discovery fails", async () => {
     const result = await handleProviderAction(
       {

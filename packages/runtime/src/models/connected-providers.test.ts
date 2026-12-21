@@ -4,6 +4,7 @@ import { defaultSettings, type AppSettings } from "../agent/theme.js";
 import {
   buildConnectedProviders,
   configuredProviders,
+  isSelfHostedProvider,
   pauseOf,
   providerCredential,
   reconcileProviderOrder,
@@ -12,6 +13,10 @@ import {
 
 function settings(overrides: Partial<AppSettings> = {}): AppSettings {
   return { ...defaultSettings, ...overrides };
+}
+
+function endpoints(byProvider: Record<string, string> = {}): (provider: string) => string {
+  return (provider) => byProvider[provider] ?? "";
 }
 
 function evidence(
@@ -126,7 +131,9 @@ describe("an untouched legacy custom slot", () => {
   const ev = evidence({ keys: { opencodego: "key-test" } });
 
   it("is not listed as connected, however often the client echoes the order", () => {
-    expect(buildConnectedProviders(fresh, ev).map((row) => row.provider)).toEqual(["opencodego"]);
+    expect(buildConnectedProviders(fresh, ev, endpoints()).map((row) => row.provider)).toEqual([
+      "opencodego"
+    ]);
     const saved = reconcileProviderOrder(fresh, {
       previous: ["custom", "opencodego"],
       requested: ["custom", "opencodego"],
@@ -147,7 +154,7 @@ describe("an untouched legacy custom slot", () => {
       ...fresh,
       customProviders: [{ id: "default", name: "Custom", baseUrl: "http://10.0.0.5/v1" }]
     };
-    expect(buildConnectedProviders(typed, ev).map((row) => row.provider)).toEqual([
+    expect(buildConnectedProviders(typed, ev, endpoints()).map((row) => row.provider)).toEqual([
       "custom",
       "opencodego"
     ]);
@@ -159,7 +166,7 @@ describe("an untouched legacy custom slot", () => {
       customProviders: [...fresh.customProviders!, { id: "box", name: "Box", baseUrl: "" }],
       providerOrder: ["custom", "opencodego", "custom:box"]
     };
-    expect(buildConnectedProviders(added, ev).map((row) => row.provider)).toEqual([
+    expect(buildConnectedProviders(added, ev, endpoints()).map((row) => row.provider)).toEqual([
       "opencodego",
       "custom:box"
     ]);
@@ -203,14 +210,20 @@ describe("buildConnectedProviders", () => {
   });
 
   it("returns rows in the persisted order with kind, count, credential and the live flag", () => {
-    expect(buildConnectedProviders(configured, evidence({ keys: { openai: "sk-test" } }))).toEqual([
+    const rows = buildConnectedProviders(
+      configured,
+      evidence({ keys: { openai: "sk-test" } }),
+      endpoints({ openai: "https://api.openai.com/v1", "custom:studio": "http://10.0.0.5:8080/v1" })
+    );
+    expect(rows).toEqual([
       {
         provider: "openai",
         label: "OpenAI",
         kind: "apiKey",
         enabledModelCount: 1,
         credential: "ok",
-        isLive: false
+        isLive: false,
+        selfHosted: false
       },
       {
         provider: "custom:studio",
@@ -218,7 +231,8 @@ describe("buildConnectedProviders", () => {
         kind: "custom",
         enabledModelCount: 2,
         credential: "notRequired",
-        isLive: true
+        isLive: true,
+        selfHosted: true
       },
       {
         provider: "ollama",
@@ -226,7 +240,8 @@ describe("buildConnectedProviders", () => {
         kind: "local",
         enabledModelCount: 1,
         credential: "notRequired",
-        isLive: false
+        isLive: false,
+        selfHosted: true
       }
     ]);
   });
@@ -234,7 +249,8 @@ describe("buildConnectedProviders", () => {
   it("shows a rejected key on its row and appends a set-up provider missing from the order", () => {
     const rows = buildConnectedProviders(
       { ...configured, providerOrder: ["custom:studio"] },
-      evidence({ keys: { openai: "sk-bad" }, rejected: ["openai"] })
+      evidence({ keys: { openai: "sk-bad" }, rejected: ["openai"] }),
+      endpoints()
     );
     expect(rows.map((row) => [row.provider, row.credential])).toEqual([
       ["custom:studio", "notRequired"],
@@ -246,8 +262,23 @@ describe("buildConnectedProviders", () => {
   it("has no live row when no provider is chosen", () => {
     const rows = buildConnectedProviders(
       { ...configured, provider: "", defaultModel: "" },
-      evidence({ keys: { openai: "sk-test" } })
+      evidence({ keys: { openai: "sk-test" } }),
+      endpoints()
     );
     expect(rows.some((row) => row.isLive)).toBe(false);
+  });
+});
+
+describe("isSelfHostedProvider", () => {
+  it("counts a local server as self-hosted before it has an endpoint", () => {
+    expect(isSelfHostedProvider("lmstudio", "")).toBe(true);
+  });
+
+  it("decides any other provider by its endpoint", () => {
+    expect(isSelfHostedProvider("custom:box", "http://192.168.1.20:8080/v1")).toBe(true);
+    expect(isSelfHostedProvider("custom:box", "http://100.80.1.2:8080/v1")).toBe(true);
+    expect(isSelfHostedProvider("custom:box", "https://inference.example.com/v1")).toBe(false);
+    expect(isSelfHostedProvider("openai", "https://api.openai.com/v1")).toBe(false);
+    expect(isSelfHostedProvider("openai", "")).toBe(false);
   });
 });

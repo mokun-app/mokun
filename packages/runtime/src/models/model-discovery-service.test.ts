@@ -539,6 +539,51 @@ describe("ModelDiscoveryService", () => {
     });
   });
 
+  describe("a client view opening", () => {
+    it("re-lists a self-hosted server that is down past its backoff, at most every 30 s", async () => {
+      const local = new FakeGateway(LOCAL_URL).script(
+        fail("connection refused"),
+        fail("connection refused"),
+        live("qwen-local")
+      );
+      const service = serviceFor({ main: local });
+      await service.refresh("main", "automatic");
+      await service.revalidateOnOpen(["main"], { automatic: true });
+      expect(local.calls).toBe(2);
+
+      clock.t += 10_000;
+      await service.revalidateOnOpen(["main"], { automatic: true });
+      expect(local.calls).toBe(2);
+
+      clock.t += 30_000;
+      await service.revalidateOnOpen(["main"], { automatic: false });
+      expect(local.calls).toBe(3);
+      expect(service.statusRows().find((row) => row.provider === "main")?.state).toBe("ok");
+    });
+
+    it("revalidates a hosted catalog only past its TTL and with automatic refreshes on", async () => {
+      const hosted = new FakeGateway(HOSTED_URL).script(live("model-a"), live("model-b"));
+      const service = serviceFor({ main: hosted });
+      await service.discover();
+      await service.revalidateOnOpen(["main"], { automatic: true });
+      expect(hosted.calls).toBe(1);
+
+      clock.t += 7 * HOUR;
+      await service.revalidateOnOpen(["main"], { automatic: false });
+      expect(hosted.calls).toBe(1);
+      await service.revalidateOnOpen(["main"], { automatic: true });
+      expect(hosted.calls).toBe(2);
+    });
+
+    it("leaves a hosted provider that is down to its backoff", async () => {
+      const hosted = new FakeGateway(HOSTED_URL).script(fail("timeout"));
+      const service = serviceFor({ main: hosted });
+      await service.refresh("main", "automatic");
+      await service.revalidateOnOpen(["main"], { automatic: true });
+      expect(hosted.calls).toBe(1);
+    });
+  });
+
   describe("status rows", () => {
     it("always lists the default provider first, unchecked until something is known", () => {
       const service = serviceFor({ main: new FakeGateway(LOCAL_URL) });

@@ -1,5 +1,8 @@
 import type { ProviderModel } from "../provider/openai-compatible-gateway.js";
-import { isLocalServingProviderUrl } from "../provider/provider-url-utils.js";
+import {
+  isLocalServingProviderUrl,
+  isSelfHostedProviderUrl
+} from "../provider/provider-url-utils.js";
 import type { ProviderGateway } from "../provider/provider-types.js";
 import { ProviderNotSelectedError } from "../provider/unselected-provider-gateway.js";
 import { truncate } from "../utils/text-utils.js";
@@ -96,6 +99,14 @@ interface InFlightAttempt {
  */
 const ERROR_SUMMARY_CHARS = 240;
 
+/**
+ * Least time between two re-lists of one self-hosted provider that a client
+ * view's opening asks for; reopening the Providers page or the model picker
+ * faster than this reuses the last answer.
+ * @provenance design
+ */
+const OPEN_RELIST_INTERVAL_MS = 30_000;
+
 function emptyEntry(baseUrl: string): CatalogEntry {
   return {
     baseUrl,
@@ -155,6 +166,7 @@ export class ModelDiscoveryService {
   private readonly listeners = new Set<() => void>();
   private readonly liveListeners = new Set<(baseUrl: string) => void>();
   private lastSignature = "";
+  private readonly openRelistAt = new Map<string, number>();
 
   constructor(private readonly deps: ModelDiscoveryDeps) {}
 
@@ -260,6 +272,11 @@ export class ModelDiscoveryService {
     return catalogNeedsRevalidation(factsOf(entry), catalogTtlMs(id, baseUrl), this.now());
   }
 
+  /** The base URL the provider's catalog is listed from; empty when it has none. */
+  endpointOf(provider: string): string {
+    return this.entryFor(provider)?.baseUrl ?? this.gatewayOf(provider)?.getEndpointUrl?.() ?? "";
+  }
+
   /**
    * Stale-while-revalidate for the settings provider: its cached catalog now,
    * and — when `revalidate` is set and it needs one — a background fetch.
@@ -295,6 +312,44 @@ export class ModelDiscoveryService {
       );
     }
     return Promise.all(started).then(() => undefined);
+  }
+
+  /**
+   * A client opened a view of these catalogs (the Providers page, the model
+   * picker). A self-hosted server that is down or unchecked is asked again
+   * past its backoff, since the user may just have started it, at most once
+   * per `OPEN_RELIST_INTERVAL_MS`; every other provider revalidates as due,
+   * and only when `automatic` refreshes are on.
+   */
+  revalidateOnOpen(providers: Iterable<string>, options: { automatic: boolean }): Promise<void> {
+    const now = this.now();
+    const started: Promise<unknown>[] = [];
+    for (const provider of new Set(providers)) {
+      if (provider === "") continue;
+      const trigger = this.openTrigger(provider, now, options.automatic);
+      if (!trigger) continue;
+      if (trigger === "explicit") this.openRelistAt.set(provider, now);
+      started.push(
+        this.refresh(provider, trigger).catch((error: unknown) => {
+          noteSuppressedError("model-discovery.revalidateOnOpen", error, "best-effort");
+        })
+      );
+    }
+    return Promise.all(started).then(() => undefined);
+  }
+
+  private openTrigger(provider: string, now: number, automatic: boolean): CatalogTrigger | null {
+    const entry = this.entryFor(provider);
+    const down = entry === undefined || entry.lastError !== null || entry.fetchedAt === null;
+    const asked = this.openRelistAt.get(provider);
+    if (
+      down &&
+      isSelfHostedProviderUrl(this.endpointOf(provider)) &&
+      (asked === undefined || now - asked >= OPEN_RELIST_INTERVAL_MS)
+    ) {
+      return "explicit";
+    }
+    return automatic && this.needsRevalidation(provider) ? "automatic" : null;
   }
 
   /**

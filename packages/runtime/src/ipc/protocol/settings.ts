@@ -195,6 +195,12 @@ export interface IpcSettingsMethods {
     params: { provider?: string } | undefined;
     result: { models: string[]; error?: string };
   };
+  /**
+   * Re-lists the Providers list's catalogs that are due, in the background, and
+   * returns at once (`ModelDiscoveryService.revalidateOnOpen`). Sent when the
+   * Providers page or the model picker opens.
+   */
+  revalidateProviderCatalogs: { params: undefined; result: { ok: true } };
   /** Model servers answering on this machine (`provider/local-server-discovery.ts`). */
   discoverLocalServers: { params: undefined; result: { servers: LocalServerInfo[] } };
   /** The ChatGPT plan sign-in: where it stands (`provider/chatgpt-plan/chatgpt-plan-session.ts`). */

@@ -136,6 +136,7 @@ export const IPC_PROVIDER_METHODS = new Set<IpcMethod>([
   "listProviders",
   "testConnection",
   "getModels",
+  "revalidateProviderCatalogs",
   "discoverLocalServers",
   "getChatgptPlanStatus",
   "startChatgptPlanSignIn",

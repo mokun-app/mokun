@@ -60,6 +60,10 @@ export async function handleProviderAction(
         result: deps.listProviders ? deps.listProviders() : { providers: [] }
       };
 
+    case "revalidateProviderCatalogs":
+      deps.revalidateProviderCatalogs?.();
+      return { handled: true, result: { ok: true } };
+
     case "discoverLocalServers":
       return {
         handled: true,

@@ -20,6 +20,7 @@ import { permissionRulesIpcDeps } from "./permission-settings-wiring.js";
 import { setupShareIpcDeps } from "./setup-share-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { clearSwitchOverrides } from "./app-switches.js";
+import { connectedProvidersFor } from "./connected-providers-wiring.js";
 import {
   projectSettingsFor,
   projectSettingsRoot,
@@ -104,6 +105,7 @@ export function settingsIpcDeps(
   | "removeProvider"
   | "gatewayForProvider"
   | "discoverProviderModels"
+  | "revalidateProviderCatalogs"
   | "getProjectHooks"
   | "listCommandFiles"
   | "updateProjectHooks"
@@ -176,6 +178,12 @@ export function settingsIpcDeps(
     gatewayForProvider: (provider: string) => ctx.roleGateways.gatewayForProvider(provider),
     discoverProviderModels: async (provider: string) =>
       (await ctx.modelDiscovery.discover({ provider, trigger: "explicit" })).models,
+    revalidateProviderCatalogs: () => {
+      void ctx.modelDiscovery.revalidateOnOpen(
+        connectedProvidersFor(ctx).map((row) => row.provider),
+        { automatic: ctx.settings.autoRefreshModels !== false }
+      );
+    },
     getProjectHooks: () => describeProjectHooks(ctx.configDir, ctx.workspaceRoot),
     ...permissionRulesIpcDeps(ctx),
     ...setupShareIpcDeps(ctx),
