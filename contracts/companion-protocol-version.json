@@ -1,0 +1,26 @@
+{
+  "$comment": "Which host a phone app may talk to. `/health` of the companion host reports `protocolVersion`, one whole number that rises only on a breaking change of the phone protocol (the same number as IPC_PROTOCOL_VERSION in packages/runtime/src/ipc/ipc-server.ts). The app compares it with the one it speaks: equal connects; a higher host number means the app is the old side (outcome `updateApp`, the message tells the user to update the app); a lower one means the computer is the old side (`updateHost`, update Mokun on the computer). A value the app cannot read as a positive whole number never blocks (`connect`): the version is advice, the token is the gate. App stores ship on their own pace, so a gap is normal and must read as an instruction, not as a failure. The phone apps implement the rule and read the cases.",
+  "protocolVersion": 1,
+  "outcomes": ["connect", "updateApp", "updateHost"],
+  "cases": [
+    { "name": "same number connects", "app": 1, "host": 1, "outcome": "connect" },
+    { "name": "newer host asks for an app update", "app": 1, "host": 2, "outcome": "updateApp" },
+    {
+      "name": "a far newer host asks for an app update",
+      "app": 2,
+      "host": 9,
+      "outcome": "updateApp"
+    },
+    {
+      "name": "older host asks for a computer update",
+      "app": 2,
+      "host": 1,
+      "outcome": "updateHost"
+    },
+    { "name": "missing number connects", "app": 1, "host": null, "outcome": "connect" },
+    { "name": "zero is not a version and connects", "app": 1, "host": 0, "outcome": "connect" },
+    { "name": "a negative number connects", "app": 1, "host": -3, "outcome": "connect" },
+    { "name": "a fraction connects", "app": 1, "host": 1.5, "outcome": "connect" },
+    { "name": "text connects", "app": 1, "host": "2", "outcome": "connect" }
+  ]
+}
