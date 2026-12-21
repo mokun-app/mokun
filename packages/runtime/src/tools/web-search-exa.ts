@@ -52,14 +52,24 @@ export async function searchExa(
       if (!line.startsWith("data: ")) continue;
       try {
         const data = JSON.parse(line.substring(6)) as {
-          result?: { content?: Array<{ type: string; text: string }> };
+          result?: {
+            content?: Array<{ type: string; text: string }>;
+            isError?: boolean;
+            _meta?: Record<string, unknown>;
+          };
         };
+        // A rate limit or tool error is a text payload that parses to no hits;
+        // it is a backend that did not answer, not a search that found nothing.
+        if (data?.result?.isError === true || data?.result?._meta?.["ai.exa/rateLimited"]) {
+          return null;
+        }
         const content = data?.result?.content?.[0]?.text;
         if (content) {
-          // Unrecognized payload → [] so the backend failover chain takes
-          // over with real, citable results (a fabricated single-blob result
-          // would block the fallback and carries no usable URL).
-          return parseExaResults(content, maxResults);
+          const parsed = parseExaResults(content, maxResults);
+          // Neither JSON nor Title:/URL: blocks: a payload this parser does not
+          // know is "did not answer", so the failover chain takes over (a
+          // fabricated single-blob result would carry no usable URL).
+          return parsed.length === 0 && !/^\s*[[{]/.test(content) ? null : parsed;
         }
       } catch (error) {
         noteSuppressedError("web-search-exa.searchExa", error, "probe");

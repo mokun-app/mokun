@@ -1,9 +1,10 @@
 /**
  * Text web search backends (DuckDuckGo HTML scrape, Brave API, SearXNG API).
  * Each returns `null` when the backend could not answer (transport error,
- * non-2xx, unreadable body) and `[]` when it answered with no hits, so the
- * caller's failover chain (WebSearch.backendChain in web-search.ts) moves on
- * either way but can tell "nothing found" from "nothing reachable".
+ * non-2xx, unreadable body, a challenge or rate-limit page where a result list
+ * should be) and `[]` only when it answered with no hits, so the caller's
+ * failover chain (WebSearch.backendChain in web-search.ts) moves on either way
+ * but can tell "nothing found" from "nothing reachable".
  */
 
 import type { SearchRecency, SearchResult } from "./web-search-types.js";
@@ -92,7 +93,9 @@ export async function searchDuckDuckGo(
           "Accept-Language": acceptLanguageForQuery(query)
         }
       },
-      (response) => response.text()
+      // 202 is DuckDuckGo's anomaly challenge: a page with no result list that
+      // still reads as success to `response.ok`.
+      async (response) => (response.status === 200 ? await response.text() : undefined)
     );
     if (html === undefined) return null;
 
@@ -123,6 +126,9 @@ export async function searchDuckDuckGo(
       results.push({ title: title || "(no title)", url, snippet, source: "web" });
     }
 
+    // Zero anchors answer "nothing found" only on DuckDuckGo's own empty page;
+    // any other page without a result list is a block, consent or error page.
+    if (results.length === 0 && !html.includes('class="no-results"')) return null;
     return results;
   } catch (error) {
     noteSuppressedError("web-search-backends.searchDuckDuckGo", error, "probe");

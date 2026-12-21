@@ -55,6 +55,8 @@ export interface WebSearchResult {
   error?: string;
   /** Set when a filter matched none of the results and was relaxed. */
   filterNote?: string;
+  /** Set on an empty answer: whether the engines found nothing or could not be reached. */
+  emptyNote?: string;
 }
 
 /** Cached search result entry. */

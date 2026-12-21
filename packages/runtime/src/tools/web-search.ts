@@ -60,6 +60,7 @@ import {
 } from "../utils/unknown-error.js";
 import { openHarnessOwnedDirSync } from "./workspace-write/harness-fs.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
+import { logRuntimeEvent } from "../utils/runtime-log.js";
 
 import { truncate } from "../utils/text-utils.js";
 export type {
@@ -102,6 +103,24 @@ export { createWebSearchToolDefinitions } from "./web-search-tool-definitions.js
  * @provenance cap
  */
 const MEMORY_CACHE_MAX_ENTRIES = 64;
+
+/** How many engines of one search answered with a result list, and how many did not answer at all. */
+interface EngineTally {
+  answered: number;
+  failed: number;
+}
+
+/**
+ * What an empty answer tells the model: whether the engines found nothing or
+ * could not be reached, so a rate-limited engine never reads as "no such page".
+ */
+function emptySearchNote({ answered, failed }: EngineTally): string {
+  if (failed === 0) {
+    return "No engine found a result for this query. Try other keywords or a narrower question.";
+  }
+  const total = answered + failed;
+  return `${failed} of ${total} search engines did not answer (rate-limited or blocked) and ${answered} found nothing. This does not show the web has nothing: retry with other keywords, or fetch a page you already know.`;
+}
 
 /**
  * Pause before the second and third attempt of a page fetch: doubling from a quarter second
@@ -242,6 +261,7 @@ export class WebSearch {
   ): Promise<WebSearchResult> {
     let results: SearchResult[] = [];
     let unreachable = false;
+    let tally: EngineTally = { answered: 0, failed: 0 };
     const notes: string[] = [];
     const recency = options.recency;
     const maxResults = resolveSearchMaxResults(options.maxResults, this.maxResults);
@@ -258,11 +278,12 @@ export class WebSearch {
         results = await searchDuckDuckGoImages(query, maxResults);
       }
     } else {
-      const answered = await this.webResults(query, maxResults, recency, page);
-      unreachable = answered === null;
-      results = answered ?? [];
+      const searched = await this.webResults(query, maxResults, recency, page);
+      tally = searched.tally;
+      unreachable = searched.results === null;
+      results = searched.results ?? [];
       if (results.length === 0 && recency && !unreachable) {
-        results = (await this.webResults(query, maxResults, undefined, page)) ?? [];
+        results = (await this.webResults(query, maxResults, undefined, page)).results ?? [];
         if (results.length > 0) {
           notes.push(
             `recency "${recency}" found nothing in that window, so these results are not limited to it`
@@ -313,30 +334,47 @@ export class WebSearch {
           "Web search failed: no search backend answered (offline, rate-limited or blocked). This says nothing about whether results exist."
       };
     }
-    return { success: true, results, totalResults: results.length, query };
+    return {
+      success: true,
+      results,
+      totalResults: 0,
+      query,
+      emptyNote: emptySearchNote(tally)
+    };
   }
 
   /**
    * The web backends in order until one answers; the donsetch consensus search
-   * leads when opted in. `null` = every backend tried failed to answer, as
-   * opposed to `[]` = a backend answered with no hits.
+   * leads when opted in. `results: null` = every backend tried failed to
+   * answer, as opposed to `[]` = a backend answered with no hits.
    */
   private async webResults(
     query: string,
     maxResults: number,
     recency: SearchRecency | undefined,
     page: number
-  ): Promise<SearchResult[] | null> {
+  ): Promise<{ results: SearchResult[] | null; tally: EngineTally }> {
+    const tally: EngineTally = { answered: 0, failed: 0 };
+    let results: SearchResult[] | null = null;
+    const take = (engine: string, answered: SearchResult[] | null): void => {
+      if (answered === null) {
+        tally.failed += 1;
+        logRuntimeEvent("web-search", "engine did not answer", { engine });
+        return;
+      }
+      tally.answered += 1;
+      if (answered.length === 0) logRuntimeEvent("web-search", "engine found nothing", { engine });
+      results = answered;
+    };
     // donsetch runs first when opted in (settings.donsetchSearch): keyless
     // multi-engine consensus + local semantic rerank. Empty/null falls
     // through to the standard keyless chain below — never a dead end.
-    let results = this.donsetchFirst ? await runDonsetchSearch(query, maxResults) : null;
+    if (this.donsetchFirst) take("donsetch", await runDonsetchSearch(query, maxResults));
     for (const backend of this.backendChain()) {
-      if (results && results.length > 0) break;
-      const answered = await this.runBackend(backend, query, maxResults, recency, page);
-      if (answered) results = answered;
+      if (results !== null && (results as SearchResult[]).length > 0) break;
+      take(backend, await this.runBackend(backend, query, maxResults, recency, page));
     }
-    return results;
+    return { results, tally };
   }
 
   /**

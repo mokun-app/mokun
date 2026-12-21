@@ -17,12 +17,10 @@ import {
   createResearchPlanner,
   createWebContentDigester,
   executeBuiltinTool,
-  formatToon,
   getLocalEmbeddingProvider,
   isSemanticMemoryEnabled,
   allowedPathEntriesForProject,
   loadAllowedPathEntries,
-  padToonRows,
   parkUserInputAsk,
   prepareShellSandboxForWorkspace,
   PROJECT_DESIGN_SYSTEM_DIR,
@@ -59,6 +57,7 @@ import { synthesizedSkillInstaller } from "./skill-install-wiring.js";
 import { attachToolImage } from "./attachment-wiring.js";
 import { appStatusFor } from "./app-status-wiring.js";
 import { applyEffectiveShellSandbox } from "./shell-sandbox-wiring.js";
+import { webSearchResultText } from "./web-search-result-text.js";
 import {
   chatProjectRootFor,
   getEffectiveWorkspaceRoot,
@@ -331,15 +330,8 @@ export function createBoundExecuteBuiltinTool(
         webSearch: {
           search: async (query: string, searchOptions?: SearchCallOptions) => {
             const result = await searchFor(ctx, scope, query, searchOptions);
-            if (!result.success || !result.results) return JSON.stringify(result);
-            // TOON's tabular form cuts the token cost of uniform result
-            // arrays roughly in half versus JSON in the model context. Optional
-            // fields (date, image/thumbnail URLs) are padded so a partly filled
-            // column never demotes the list from the tabular form.
-            if ((ctx.settings.toonOutput ?? "off") === "on") {
-              return formatToon(padToonRows(result.results), ctx.toonDelimiterChar());
-            }
-            return JSON.stringify(result.results);
+            const toon = (ctx.settings.toonOutput ?? "off") === "on";
+            return webSearchResultText(result, toon ? ctx.toonDelimiterChar() : undefined);
           },
           fetchUrl: async (url: string) => {
             const result = await ctx.webSearchInstance.fetchUrl(url);
