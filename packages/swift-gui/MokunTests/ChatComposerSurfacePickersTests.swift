@@ -302,20 +302,6 @@ final class ChatComposerSurfacePickersTests: XCTestCase {
         XCTAssertEqual(ChatThinkingPickerChrome.chipLabel(mode: mode, levels: caps.levels, controllable: true), "On")
     }
 
-    func testLocalProvidersThatReadAsDownAreRelistedOncePerInterval() {
-        func row(_ id: String, _ state: ProviderCatalogStatusRow.State) -> ProviderCatalogStatusRow {
-            ProviderCatalogStatusRow(
-                provider: id, isDefault: false, state: state, modelCount: 0, catalogFetchedAt: nil,
-                lastCheckedAt: nil, lastError: nil, nextRetryAt: nil)
-        }
-        var gate = LocalCatalogRefreshGate()
-        let rows = [row("lmstudio", .unreachable), row("openrouter", .unreachable), row("ollama", .ok), row("custom:abc", .unchecked)]
-        let start = Date(timeIntervalSince1970: 1_000)
-        XCTAssertEqual(gate.due(rows, now: start), ["lmstudio", "custom:abc"])
-        XCTAssertEqual(gate.due(rows, now: start.addingTimeInterval(5)), [])
-        XCTAssertEqual(gate.due(rows, now: start.addingTimeInterval(31)), ["lmstudio", "custom:abc"])
-    }
-
     func testModelChoiceFactsDecodeAndComposeTheRow() throws {
         let json = #"""
         [{"provider":"alpha","providerLabel":"Alpha","model":"loaded-model","displayName":"Loaded Model 7B",

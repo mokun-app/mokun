@@ -67,7 +67,7 @@ struct ComposerModelThinkingChip: View {
             .accessibilityLabel(help)
             .popover(isPresented: $isOpen, arrowEdge: .top) { popover }
             .onChange(of: appState.modelPickerRequest) { _, _ in isOpen = true }
-            .onChange(of: isOpen) { _, open in if open { apiService.revalidateLocalProviders() } }
+            .onChange(of: isOpen) { _, open in if open { apiService.revalidateProviderCatalogs() } }
     }
 
     /// A chat with no provider has no model: the chip says so rather than reading blank.

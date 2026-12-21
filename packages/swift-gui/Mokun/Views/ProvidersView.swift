@@ -70,7 +70,7 @@ struct ProvidersView: View {
         }
         .task {
             vm.loadSettings(apiService: apiService)
-            apiService.revalidateLocalProviders()
+            apiService.revalidateProviderCatalogs()
             vm.listLocalModels(apiService: apiService)
         }
         .onChange(of: vm.editingProviderId) { _, _ in vm.listLocalModels(apiService: apiService) }

@@ -15,8 +15,7 @@ enum ProviderCatalogPresentation {
 
     static func tint(_ state: ProviderCatalogStatusRow.State) -> Color {
         switch state {
-        case .ok: return MokunTheme.inkSecondary
-        case .stale: return MokunTheme.warning
+        case .ok, .stale: return MokunTheme.inkSecondary
         case .unreachable: return MokunTheme.danger
         case .unchecked: return MokunTheme.inkMuted
         }
@@ -24,30 +23,21 @@ enum ProviderCatalogPresentation {
 
     static func tone(_ state: ProviderCatalogStatusRow.State) -> MokunChipTone {
         switch state {
-        case .ok, .unchecked: return .neutral
-        case .stale: return .warning
+        case .ok, .stale, .unchecked: return .neutral
         case .unreachable: return .danger
         }
     }
 
     static func chipText(_ row: ProviderCatalogStatusRow, now: Date = Date()) -> String {
         switch row.state {
-        case .ok:
+        case .ok, .stale:
             return String(localized: "Reachable", comment: "Provider model catalog status")
-        case .stale:
-            guard let fetched = row.catalogFetchedDate else {
-                return String(localized: "Out of date", comment: "Provider model catalog status")
-            }
-            return String(
-                localized: "Out of date since \(relative(fetched, now: now))",
-                comment: "Provider model catalog status; the argument is a relative time such as '2 hours ago'"
-            )
         case .unreachable:
             guard let fetched = row.catalogFetchedDate else {
-                return String(localized: "Unreachable", comment: "Provider model catalog status")
+                return String(localized: "Offline", comment: "Provider model catalog status")
             }
             return String(
-                localized: "Unreachable · list from \(relative(fetched, now: now))",
+                localized: "Offline · list from \(relative(fetched, now: now))",
                 comment: "Provider model catalog status; the argument is a relative time such as '2 hours ago'"
             )
         case .unchecked:
@@ -56,7 +46,7 @@ enum ProviderCatalogPresentation {
     }
 
     static func warningTitle(providerName: String) -> String {
-        String(localized: "Default provider \(providerName) is unreachable")
+        String(localized: "Default provider \(providerName) is offline")
     }
 
     /// Tooltip of the composer's model pill: the banner's title and the runtime's last error.

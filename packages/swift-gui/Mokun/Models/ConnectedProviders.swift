@@ -36,8 +36,31 @@ struct ConnectedProviderRow: Codable, Hashable, Identifiable {
     let enabledModelCount: Int
     let credential: Credential
     let isLive: Bool
+    /// A local server, or an endpoint on loopback, the LAN or the tailnet. A runtime without the key sends false.
+    let selfHosted: Bool
 
     var id: String { provider }
+
+    init(provider: String, label: String, kind: Kind, enabledModelCount: Int, credential: Credential, isLive: Bool, selfHosted: Bool = false) {
+        self.provider = provider
+        self.label = label
+        self.kind = kind
+        self.enabledModelCount = enabledModelCount
+        self.credential = credential
+        self.isLive = isLive
+        self.selfHosted = selfHosted
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        provider = try container.decode(String.self, forKey: .provider)
+        label = try container.decode(String.self, forKey: .label)
+        kind = try container.decode(Kind.self, forKey: .kind)
+        enabledModelCount = try container.decode(Int.self, forKey: .enabledModelCount)
+        credential = try container.decode(Credential.self, forKey: .credential)
+        isLive = try container.decode(Bool.self, forKey: .isLive)
+        selfHosted = try container.decodeIfPresent(Bool.self, forKey: .selfHosted) ?? false
+    }
 }
 
 /// One row of the Providers source list, whichever side it came from.
@@ -49,8 +72,14 @@ struct ProviderSourceRow: Identifiable, Hashable {
     let credential: ConnectedProviderRow.Credential
     let isLive: Bool
     let catalog: ProviderCatalogStatusRow?
+    var selfHosted = false
 
     var pausedCount: Int { credential.pausesModels ? modelCount : 0 }
+}
+
+struct ProviderSourceGroup: Equatable {
+    let title: String
+    let rows: [ProviderSourceRow]
 }
 
 enum ProviderSourceRows {
@@ -66,7 +95,7 @@ enum ProviderSourceRows {
         var rows = connected.map { row in
             ProviderSourceRow(
                 id: row.provider, name: row.label, kind: row.kind, modelCount: row.enabledModelCount,
-                credential: row.credential, isLive: row.isLive, catalog: statusById[row.provider]
+                credential: row.credential, isLive: row.isLive, catalog: statusById[row.provider], selfHosted: row.selfHosted
             )
         }
         for id in pending where !rows.contains(where: { $0.id == id }) {
@@ -77,10 +106,19 @@ enum ProviderSourceRows {
                 name: ProviderLabels.label(for: id, slots: settings?.customProviders ?? [], catalog: catalog),
                 kind: kind, modelCount: 0,
                 credential: kind == .apiKey || kind == .plan ? .missing : .notRequired,
-                isLive: false, catalog: statusById[id]
+                isLive: false, catalog: statusById[id], selfHosted: kind == .local
             ))
         }
         return rows
+    }
+
+    /// The source list's groups in display order: self-hosted first, then cloud; an empty group is left out and
+    /// the rows keep the runtime's order within a group.
+    static func groups(_ rows: [ProviderSourceRow]) -> [ProviderSourceGroup] {
+        [
+            ProviderSourceGroup(title: String(localized: "Self-hosted", comment: "Providers list group: servers on this Mac or your network"), rows: rows.filter(\.selfHosted)),
+            ProviderSourceGroup(title: String(localized: "Cloud", comment: "Providers list group: hosted services"), rows: rows.filter { !$0.selfHosted })
+        ].filter { !$0.rows.isEmpty }
     }
 
     static func kind(of id: String, info: ProviderInfo?) -> ConnectedProviderRow.Kind {

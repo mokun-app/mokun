@@ -1,5 +1,5 @@
 // Views/Providers/ProviderStatusText.swift
-// The state words of a provider: the source list's second line, the detail header's status and the
+// The state words of a provider: the source list's trailing word, the detail header's status and the
 // VoiceOver summary. Colour only ever comes with these words (A3).
 
 import SwiftUI
@@ -33,51 +33,26 @@ enum ProviderStatusText {
         String(localized: "\(count) models paused", comment: "Provider row: checked models waiting for a working key")
     }
 
-    static func kindWord(_ row: ProviderSourceRow) -> String {
-        switch row.kind {
-        case .local: return String(localized: "On this Mac", comment: "Provider kind: a model server on this computer")
-        case .apiKey: return String(localized: "API key")
-        case .plan: return String(localized: "\(row.name) plan", comment: "Provider kind: the sign-in uses a subscription, e.g. ChatGPT plan")
-        case .custom: return String(localized: "Custom endpoint")
-        }
+    /// Whether the source list shows the provider as offline: its catalog is unreachable and no credential
+    /// problem outranks that.
+    static func isOffline(_ row: ProviderSourceRow) -> Bool {
+        !row.credential.pausesModels && row.catalog?.state == .unreachable
     }
 
-    /// Second line of a source-list row. A credential problem outranks a reachability one; a provider with
-    /// nothing checked yet asks for models before it reads as ready.
-    static func line(_ row: ProviderSourceRow, now: Date = Date()) -> ProviderStatusLine {
+    /// What replaces the model count at the end of a source-list row, or nil while nothing needs doing. A
+    /// credential problem outranks Offline, Offline outranks a provider with no models checked yet.
+    static func trailing(_ row: ProviderSourceRow) -> ProviderStatusLine? {
         switch row.credential {
-        case .rejected:
-            return ProviderStatusLine(text: joined(String(localized: "Key rejected"), paused(row)), tone: .danger)
-        case .expired:
-            return ProviderStatusLine(text: joined(String(localized: "Sign-in expired"), paused(row)), tone: .danger)
+        case .rejected: return ProviderStatusLine(text: String(localized: "Key rejected"), tone: .danger)
+        case .expired: return ProviderStatusLine(text: String(localized: "Sign-in expired"), tone: .danger)
         case .missing:
-            let word = row.kind == .plan ? String(localized: "Sign-in needed") : String(localized: "Needs an API key")
-            return ProviderStatusLine(text: joined(word, paused(row)), tone: .warning)
-        case .ok, .notRequired:
-            break
+            let word = row.kind == .plan ? String(localized: "Sign-in needed") : String(localized: "Key missing")
+            return ProviderStatusLine(text: word, tone: .warning)
+        case .ok, .notRequired: break
         }
-        if let catalog = row.catalog {
-            switch catalog.state {
-            case .unreachable:
-                return ProviderStatusLine(text: joined(kindWord(row), String(localized: "unreachable", comment: "Provider row state, lowercase after the kind")), tone: .danger)
-            case .stale:
-                return ProviderStatusLine(text: ProviderCatalogPresentation.chipText(catalog, now: now), tone: .warning)
-            case .ok, .unchecked:
-                break
-            }
-        }
-        if row.modelCount == 0 {
-            return ProviderStatusLine(text: String(localized: "Choose models"), tone: .accent)
-        }
-        return ProviderStatusLine(text: joined(kindWord(row), modelCount(row.modelCount)), tone: .neutral)
-    }
-
-    private static func paused(_ row: ProviderSourceRow) -> String? {
-        row.pausedCount > 0 ? pausedCount(row.pausedCount) : nil
-    }
-
-    private static func joined(_ parts: String?...) -> String {
-        parts.compactMap { $0 }.joined(separator: " · ")
+        if isOffline(row) { return ProviderStatusLine(text: String(localized: "Offline", comment: "Provider model catalog status"), tone: .danger) }
+        if row.modelCount == 0 { return ProviderStatusLine(text: String(localized: "Choose models"), tone: .accent) }
+        return nil
     }
 
     /// The composer's warning when the provider chats run on has no working credential.
@@ -89,11 +64,9 @@ enum ProviderStatusText {
         }
     }
 
-    /// "Splash, Custom endpoint · 5 models, in use" — what VoiceOver reads for a row (selection is its trait).
+    /// "Splash, 5 models" — what VoiceOver reads for a row (selection is its trait).
     static func spoken(_ row: ProviderSourceRow) -> String {
-        var parts = [row.name, line(row).text]
-        if row.isLive { parts.append(String(localized: "In use")) }
-        return parts.joined(separator: ", ")
+        "\(row.name), \(trailing(row)?.text ?? modelCount(row.modelCount))"
     }
 
     /// Detail header status: the one sentence under the name, with the listing facts when they are known.
@@ -108,13 +81,13 @@ enum ProviderStatusText {
             return ProviderStatusLine(text: word, tone: row.modelCount == 0 ? .neutral : .warning)
         case .ok, .notRequired: break
         }
-        if let catalog = row.catalog, catalog.state == .unreachable || catalog.state == .stale {
-            return ProviderStatusLine(text: ProviderCatalogPresentation.chipText(catalog, now: now), tone: catalog.state == .stale ? .warning : .danger)
+        if let catalog = row.catalog, catalog.state == .unreachable {
+            return ProviderStatusLine(text: ProviderCatalogPresentation.chipText(catalog, now: now), tone: .danger)
         }
         if row.kind == .apiKey, listed > 0 {
             return ProviderStatusLine(text: String(localized: "Key works · \(listed) models listed"), tone: .neutral)
         }
-        if let catalog = row.catalog, catalog.state == .ok {
+        if let catalog = row.catalog, catalog.state == .ok || catalog.state == .stale {
             return ProviderStatusLine(text: ProviderCatalogPresentation.chipText(catalog, now: now), tone: .neutral)
         }
         return ProviderStatusLine(text: String(localized: "Connected"), tone: .neutral)

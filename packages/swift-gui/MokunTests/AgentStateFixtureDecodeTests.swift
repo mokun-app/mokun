@@ -122,11 +122,15 @@ final class AgentStateFixtureDecodeTests: XCTestCase {
         let twoHoursAgo = relative.localizedString(for: Date(timeIntervalSince1970: 1_700_000_000), relativeTo: now)
         XCTAssertEqual(
             ProviderCatalogPresentation.chipText(row(.stale, fetched: 1_700_000_000_000), now: now),
-            String(localized: "Out of date since \(twoHoursAgo)")
+            String(localized: "Reachable")
+        )
+        XCTAssertEqual(
+            ProviderCatalogPresentation.chipText(row(.unreachable, fetched: 1_700_000_000_000), now: now),
+            String(localized: "Offline · list from \(twoHoursAgo)")
         )
         XCTAssertEqual(
             ProviderCatalogPresentation.chipText(row(.unreachable, fetched: nil), now: now),
-            String(localized: "Unreachable")
+            String(localized: "Offline")
         )
         XCTAssertEqual(
             ProviderCatalogPresentation.chipText(row(.unchecked, fetched: nil), now: now),

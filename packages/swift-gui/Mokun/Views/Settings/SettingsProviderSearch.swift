@@ -25,13 +25,13 @@ enum ProviderSearch {
     static func all(rows: [ProviderSourceRow]) -> [ProviderSearchHit] {
         let providers = String(localized: "Providers")
         var hits: [ProviderSearchHit] = rows.map { row in
-            let status = ProviderStatusText.line(row)
+            let status = ProviderStatusText.trailing(row)
             let isKey = row.kind == .apiKey || row.kind == .custom
             return ProviderSearchHit(
                 id: "provider.\(row.id)",
                 title: isKey ? String(localized: "\(row.name) · API key") : row.name,
                 place: "\(providers) › \(row.name)",
-                subtitle: status.tone.isProblem ? status.text : nil,
+                subtitle: status.flatMap { $0.tone.isProblem ? $0.text : nil },
                 target: .provider(row.id)
             )
         }

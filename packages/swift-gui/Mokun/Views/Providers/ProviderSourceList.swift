@@ -1,7 +1,7 @@
 // Views/Providers/ProviderSourceList.swift
-// The left column of Settings › Providers: "All models", then the connected providers in the order they were
-// added, then "Add provider". One Tab stop; the arrows, Home, End and typing a name move the selection, Return
-// or → enters the detail, ⌫ asks to remove the selected provider.
+// The left column of Settings › Providers: "All models", then the connected providers, self-hosted before cloud
+// and each group in the order they were added, then "Add provider". One Tab stop; the arrows, Home, End and typing
+// a name move the selection, Return or → enters the detail, ⌫ asks to remove the selected provider.
 
 import SwiftUI
 
@@ -30,22 +30,25 @@ struct ProviderSourceList: View {
     @State private var typeAhead = ""
     @State private var typedAt = Date.distantPast
 
-    private var order: [ProviderSelection] { [.allModels] + rows.map { .provider($0.id) } }
+    private var groups: [ProviderSourceGroup] { ProviderSourceRows.groups(rows) }
+    private var order: [ProviderSelection] { [.allModels] + groups.flatMap(\.rows).map { .provider($0.id) } }
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
                     allModelsRow
-                    Text("Connected")
-                        .mokunTier(.group)
-                        .padding(.horizontal, 10)
-                        .padding(.top, 14)
-                        .padding(.bottom, 4)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(rows) { row in
-                        ProviderSourceRowView(row: row, isSelected: selection == .provider(row.id), listHasFocus: isFocused.wrappedValue) {
-                            onSelect(.provider(row.id))
+                    ForEach(groups, id: \.title) { group in
+                        Text(group.title)
+                            .mokunTier(.group)
+                            .padding(.horizontal, 10)
+                            .padding(.top, 14)
+                            .padding(.bottom, 4)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(group.rows) { row in
+                            ProviderSourceRowView(row: row, isSelected: selection == .provider(row.id), listHasFocus: isFocused.wrappedValue) {
+                                onSelect(.provider(row.id))
+                            }
                         }
                     }
                 }
@@ -124,7 +127,7 @@ struct ProviderSourceList: View {
         let now = Date()
         typeAhead = now.timeIntervalSince(typedAt) > 1 ? characters : typeAhead + characters
         typedAt = now
-        guard let match = rows.first(where: { $0.name.localizedStandardRange(of: typeAhead, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil })
+        guard let match = groups.flatMap(\.rows).first(where: { $0.name.localizedStandardRange(of: typeAhead, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil })
         else { return .handled }
         select(.provider(match.id))
         return .handled
@@ -154,45 +157,47 @@ private struct ProviderSourceRowView: View {
     let onTap: () -> Void
 
     var body: some View {
-        let line = ProviderStatusText.line(row)
-        HStack(alignment: .top, spacing: 10) {
+        let status = ProviderStatusText.trailing(row)
+        let offline = ProviderStatusText.isOffline(row)
+        HStack(spacing: 10) {
             ProviderIconView(icon: ProviderIcon.resolve(providerId: row.id), size: MokunIconSize.title, isActive: true, monoTint: MokunTheme.ink)
                 .frame(width: ProviderListMetrics.iconSize, height: ProviderListMetrics.iconSize)
-                .padding(.top, 1)
+                .opacity(offline ? MokunOpacity.dimmed : 1)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(row.name)
-                    .font(MokunType.chrome(MokunType.body, weight: isSelected ? .semibold : .medium))
-                    .foregroundStyle(MokunTheme.ink)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if line.tone.isProblem {
-                        MokunStatusDot(kind: line.tone == .danger ? .failed : .warning, tint: line.tone.color)
-                    }
-                    Text(line.text)
-                        .font(MokunType.chrome(MokunType.caption))
-                        .foregroundStyle(line.tone == .neutral ? MokunTheme.inkMuted : line.tone.color)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            Text(row.name)
+                .font(MokunType.chrome(MokunType.body, weight: isSelected ? .semibold : .medium))
+                .foregroundStyle(offline ? MokunTheme.inkSecondary : MokunTheme.ink)
+                .lineLimit(1)
+                .truncationMode(.tail)
             Spacer(minLength: 4)
-            if row.isLive {
-                Text("In use")
-                    .font(MokunType.chrome(MokunType.badge, weight: .semibold))
-                    .foregroundStyle(MokunTheme.accent)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 1)
-                    .background(MokunTheme.accent.opacity(MokunOpacity.tint), in: RoundedRectangle(cornerRadius: MokunRadius.badge, style: .continuous))
-            }
+            trailing(status)
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .frame(minHeight: MokunControlSize.compactIcon)
         .providerRowFill(isSelected: isSelected, hasFocus: listHasFocus)
         .mokunTapAction(takesFocus: false, perform: onTap)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: ProviderStatusText.spoken(row)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func trailing(_ status: ProviderStatusLine?) -> some View {
+        if let status {
+            HStack(spacing: 6) {
+                if status.tone.isProblem {
+                    MokunStatusDot(kind: status.tone == .danger ? .failed : .warning, tint: status.tone.color)
+                }
+                Text(status.text)
+                    .font(MokunType.chrome(MokunType.caption))
+                    .foregroundStyle(status.tone.color)
+                    .lineLimit(1)
+            }
+        } else {
+            Text(row.modelCount, format: .number)
+                .font(MokunType.chrome(MokunType.caption))
+                .monospacedDigit()
+                .foregroundStyle(MokunTheme.inkMuted)
+        }
     }
 }

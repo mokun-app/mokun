@@ -35,27 +35,56 @@ final class ProviderSourceListTests: XCTestCase {
     func testPendingKeyProviderNeedsAKey() {
         let row = rows([connected("a")], pending: ["openai"], catalog: [info("openai", name: "OpenAI")]).last
         XCTAssertEqual(row?.credential, .missing)
-        XCTAssertEqual(ProviderStatusText.line(try XCTUnwrap(row)).text, "Needs an API key")
+        XCTAssertEqual(ProviderStatusText.trailing(try XCTUnwrap(row))?.text, "Key missing")
     }
 
-    func testStateWordsFollowTheRulesOfTheSourceList() throws {
-        func line(_ row: ConnectedProviderRow, catalog: ProviderCatalogStatusRow? = nil) -> ProviderStatusLine {
-            let source = ProviderSourceRow(
-                id: row.provider, name: row.label, kind: row.kind, modelCount: row.enabledModelCount,
-                credential: row.credential, isLive: row.isLive, catalog: catalog
-            )
-            return ProviderStatusText.line(source)
+    func testTrailingStatusFollowsTheRulesOfTheSourceList() throws {
+        func source(_ row: ConnectedProviderRow, state: ProviderCatalogStatusRow.State? = nil) -> ProviderSourceRow {
+            let catalog = state.map {
+                ProviderCatalogStatusRow(provider: row.provider, isDefault: false, state: $0, modelCount: 3, catalogFetchedAt: nil, lastCheckedAt: nil, lastError: nil, nextRetryAt: nil)
+            }
+            return ProviderSourceRows.rows(connected: [row], pending: [], settings: nil, catalog: [], status: catalog.map { [$0] } ?? []).first!
         }
-        XCTAssertEqual(line(connected("a", count: 6)), ProviderStatusLine(text: "API key · 6 models", tone: .neutral))
-        XCTAssertEqual(line(connected("a", kind: .local, count: 1)).text, "On this Mac · 1 model")
-        XCTAssertEqual(line(connected("a", count: 0)), ProviderStatusLine(text: "Choose models", tone: .accent))
-        XCTAssertEqual(line(connected("a", count: 1, credential: .rejected)), ProviderStatusLine(text: "Key rejected · 1 model paused", tone: .danger))
-        XCTAssertEqual(line(connected("a", count: 2, credential: .expired)).text, "Sign-in expired · 2 models paused")
-        let down = ProviderCatalogStatusRow(provider: "a", isDefault: false, state: .unreachable, modelCount: 3, catalogFetchedAt: nil, lastCheckedAt: nil, lastError: nil, nextRetryAt: nil)
-        XCTAssertEqual(line(connected("a", kind: .custom, count: 4), catalog: down), ProviderStatusLine(text: "Custom endpoint · unreachable", tone: .danger))
-        let rejectedAndDown = line(connected("a", count: 1, credential: .rejected), catalog: down)
-        XCTAssertEqual(rejectedAndDown.tone, .danger)
-        XCTAssertTrue(rejectedAndDown.text.hasPrefix("Key rejected"), "a credential problem outranks a reachability one")
+        XCTAssertNil(ProviderStatusText.trailing(source(connected("a", count: 6))))
+        XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", count: 0))), ProviderStatusLine(text: "Choose models", tone: .accent))
+        XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", count: 1, credential: .rejected))), ProviderStatusLine(text: "Key rejected", tone: .danger))
+        XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", credential: .expired)))?.text, "Sign-in expired")
+        XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", credential: .missing)))?.tone, .warning)
+        XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", kind: .plan, credential: .missing)))?.text, "Sign-in needed")
+        XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", kind: .custom, count: 4), state: .unreachable)), ProviderStatusLine(text: "Offline", tone: .danger))
+        XCTAssertEqual(ProviderStatusText.trailing(source(connected("a", count: 0), state: .unreachable))?.text, "Offline", "offline outranks choose models")
+        let rejectedAndDown = source(connected("a", count: 1, credential: .rejected), state: .unreachable)
+        XCTAssertEqual(ProviderStatusText.trailing(rejectedAndDown)?.text, "Key rejected", "a credential problem outranks a reachability one")
+        XCTAssertFalse(ProviderStatusText.isOffline(rejectedAndDown))
+        XCTAssertNil(ProviderStatusText.trailing(source(connected("a"), state: .stale)), "stale shows the count")
+        XCTAssertNil(ProviderStatusText.trailing(source(connected("a"), state: .unchecked)))
+    }
+
+    func testSpokenLabelNamesTheStatusOrTheCountAndNeverInUse() {
+        let ok = rows([connected("alpha", count: 5, live: true)])[0]
+        XCTAssertEqual(ProviderStatusText.spoken(ok), "Alpha, 5 models")
+        let rejected = rows([connected("beta", credential: .rejected)])[0]
+        XCTAssertEqual(ProviderStatusText.spoken(rejected), "Beta, Key rejected")
+    }
+
+    func testGroupsListSelfHostedFirstAndKeepRuntimeOrder() {
+        let list = rows([
+            ConnectedProviderRow(provider: "z", label: "Z", kind: .apiKey, enabledModelCount: 1, credential: .ok, isLive: false),
+            ConnectedProviderRow(provider: "y", label: "Y", kind: .custom, enabledModelCount: 1, credential: .notRequired, isLive: false, selfHosted: true),
+            ConnectedProviderRow(provider: "x", label: "X", kind: .apiKey, enabledModelCount: 1, credential: .ok, isLive: false),
+            ConnectedProviderRow(provider: "w", label: "W", kind: .local, enabledModelCount: 1, credential: .notRequired, isLive: false, selfHosted: true)
+        ])
+        let groups = ProviderSourceRows.groups(list)
+        XCTAssertEqual(groups.map(\.title), ["Self-hosted", "Cloud"])
+        XCTAssertEqual(groups.map { $0.rows.map(\.id) }, [["y", "w"], ["z", "x"]])
+        XCTAssertEqual(ProviderSourceRows.groups(Array(list.filter { !$0.selfHosted })).map(\.title), ["Cloud"], "an empty group has no header")
+    }
+
+    func testSelfHostedDecodesAndAMissingKeyReadsAsCloud() throws {
+        let with = #"{"provider":"x","label":"X","kind":"custom","enabledModelCount":1,"credential":"ok","isLive":false,"selfHosted":true}"#
+        let without = #"{"provider":"x","label":"X","kind":"custom","enabledModelCount":1,"credential":"ok","isLive":false}"#
+        XCTAssertTrue(try JSONDecoder().decode(ConnectedProviderRow.self, from: Data(with.utf8)).selfHosted)
+        XCTAssertFalse(try JSONDecoder().decode(ConnectedProviderRow.self, from: Data(without.utf8)).selfHosted)
     }
 
     func testUnknownWireValuesReadAsTheSafeDefault() throws {

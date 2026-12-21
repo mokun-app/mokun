@@ -473,34 +473,10 @@ extension MokunAPIService {
     }
 }
 
-/// Which providers an opened Providers page or model picker re-lists: a local or self-hosted server the runtime
-/// last found unreachable (or unchecked), so one that came up shows as reachable without "Fetch models". A provider
-/// is asked at most once per `minInterval`; only an open triggers it, never a status change, so there is no loop.
-struct LocalCatalogRefreshGate {
-    var minInterval: TimeInterval = 30
-    private var last: [String: Date] = [:]
-
-    mutating func due(_ rows: [ProviderCatalogStatusRow], now: Date = Date()) -> [String] {
-        let ids = rows.filter { row in
-            (AppSettings.isLocalServingProvider(row.provider) || row.provider.hasPrefix("custom"))
-                && row.state != .ok
-        }.map(\.provider).filter { id in
-            last[id].map { now.timeIntervalSince($0) >= minInterval } ?? true
-        }
-        for id in ids { last[id] = now }
-        return ids
-    }
-}
-
 extension MokunAPIService {
-    private static var localRefreshGate = LocalCatalogRefreshGate()
-
-    /// Explicit catalog re-list for the local providers that read as down; the runtime's status broadcast updates the row.
-    func revalidateLocalProviders() {
-        let due = Self.localRefreshGate.due(chromeState?.providerCatalogStatus ?? [])
-        for provider in due {
-            Task { _ = try? await getModelsForProvider(provider) }
-        }
+    /// Asks the runtime to re-list stale or unreachable catalogs when a view opens; the status broadcast updates the rows.
+    func revalidateProviderCatalogs() {
+        Task { _ = try? await performActionRaw(method: "revalidateProviderCatalogs", params: [:]) }
     }
 }
 
