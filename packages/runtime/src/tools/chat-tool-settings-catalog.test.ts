@@ -26,6 +26,27 @@ describe("buildChatToolSettingsCatalog", () => {
     expect(catalog.flatMap((group) => group.tools).every((tool) => tool.tokens > 0)).toBe(true);
   });
 
+  it("carries each tool's default and effective state", () => {
+    const state = (overrides: Parameters<typeof buildChatToolSettingsCatalog>[1]) =>
+      new Map(
+        buildChatToolSettingsCatalog(BUILTIN_TOOLS, overrides).groups.flatMap((group) =>
+          group.tools.map((tool) => [tool.name, tool] as const)
+        )
+      );
+    const fresh = state(undefined);
+    expect(fresh.get("create_presentation")).toMatchObject({
+      defaultDeferred: true,
+      active: false
+    });
+    expect(fresh.get("web_fetch")).toMatchObject({ defaultDeferred: false, active: true });
+    const changed = state({ switchedOff: ["web_fetch"], pinnedOn: ["create_presentation"] });
+    expect(changed.get("create_presentation")).toMatchObject({
+      defaultDeferred: true,
+      active: true
+    });
+    expect(changed.get("web_fetch")).toMatchObject({ defaultDeferred: false, active: false });
+  });
+
   it("skips a surface tool without a definition", () => {
     const withoutFetch = BUILTIN_TOOLS.filter((tool) => tool.function.name !== "web_fetch");
     const listed = buildChatToolSettingsCatalog(withoutFetch).groups.flatMap((group) =>

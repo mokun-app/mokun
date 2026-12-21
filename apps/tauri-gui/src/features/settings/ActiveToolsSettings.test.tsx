@@ -8,11 +8,20 @@ const GROUPS = [
     id: "files",
     label: "Files",
     tools: [
-      { name: "read_notes", tokens: 1000 },
-      { name: "write_notes", tokens: 1500 }
+      { name: "read_notes", tokens: 1000, defaultDeferred: false },
+      { name: "write_notes", tokens: 1500, defaultDeferred: false }
     ]
   },
-  { id: "tasks", label: "Tasks", tools: [{ name: "plan_steps", tokens: 1 }] }
+  {
+    id: "tasks",
+    label: "Tasks",
+    tools: [{ name: "plan_steps", tokens: 1, defaultDeferred: false }]
+  },
+  {
+    id: "extra",
+    label: "Extra",
+    tools: [{ name: "make_chart", tokens: 2000, defaultDeferred: true }]
+  }
 ];
 
 afterEach(cleanup);
@@ -33,15 +42,41 @@ describe("ActiveToolsSettings", () => {
     expect(await screen.findByText("read_notes")).toBeDefined();
     expect(screen.getByText("1000 tokens")).toBeDefined();
     expect(screen.getByText("1 token")).toBeDefined();
-    expect(screen.getByTestId("active-tools-total").textContent).toBe("2.5k tokens of 2.5k tokens");
+    expect(screen.getByTestId("active-tools-total").textContent).toBe("2.5k tokens of 4.5k tokens");
 
     fireEvent.click(screen.getByRole("switch", { name: "read_notes" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save).toHaveBeenCalledWith({
       theme: "dark",
-      chatDisabledTools: ["plan_steps", "read_notes"]
+      chatDisabledTools: ["plan_steps", "read_notes"],
+      chatEnabledTools: []
     });
-    expect(screen.getByTestId("active-tools-total").textContent).toBe("1.5k tokens of 2.5k tokens");
+    expect(screen.getByTestId("active-tools-total").textContent).toBe("1.5k tokens of 4.5k tokens");
+  });
+
+  it("pins a default-deferred tool on and writes no entry when it goes back to default", async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ActiveToolsSettings
+        mode="light"
+        actions={{
+          loadCatalog: vi.fn().mockResolvedValue({ groups: GROUPS }),
+          load: vi.fn().mockResolvedValue({}),
+          save
+        }}
+      />
+    );
+    const chart = await screen.findByRole("switch", { name: "make_chart" });
+    expect(chart.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(chart);
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save).toHaveBeenLastCalledWith({
+      chatDisabledTools: [],
+      chatEnabledTools: ["make_chart"]
+    });
+    fireEvent.click(screen.getByRole("switch", { name: "make_chart" }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save).toHaveBeenLastCalledWith({ chatDisabledTools: [], chatEnabledTools: [] });
   });
 
   it("shows the failure instead of the list", async () => {

@@ -2,8 +2,26 @@ import MokunGUIKit
 import Foundation
 import Observation
 
+/// The two lists a user's choices against the runtime's default deferred pool are stored in.
+struct ActiveToolSwitches: Equatable, Sendable {
+    /// Switched off: deferred whatever the default says.
+    var disabled: [String] = []
+    /// Switched on: on the tool block whatever the default says.
+    var enabled: [String] = []
+}
+
+extension AppSettings {
+    var activeToolSwitches: ActiveToolSwitches {
+        get { ActiveToolSwitches(disabled: chatDisabledTools, enabled: chatEnabledTools) }
+        set {
+            chatDisabledTools = newValue.disabled
+            chatEnabledTools = newValue.enabled
+        }
+    }
+}
+
 /// Settings › Active tools: the runtime's list of chat builtins the user may
-/// switch off. The switches themselves live in `AppSettings.chatDisabledTools`.
+/// switch off. The switches live in `AppSettings.chatDisabledTools` and `chatEnabledTools`.
 @MainActor
 @Observable
 final class ActiveToolsSettingsModel {
@@ -28,21 +46,31 @@ final class ActiveToolsSettingsModel {
 
     func cancelPendingWork() { reads.cancel() }
 
-    /// The switched-off list after one switch, sorted so a save is byte-stable.
-    nonisolated static func switching(_ name: String, on: Bool, in disabled: [String]) -> [String] {
-        var next = Set(disabled)
-        if on { next.remove(name) } else { next.insert(name) }
-        return next.sorted()
+    /// A tool is on unless it is deferred: (default pool ∪ switched off) − switched on.
+    nonisolated static func isOn(_ tool: ActiveTool, switches: ActiveToolSwitches) -> Bool {
+        if switches.enabled.contains(tool.name) { return true }
+        return !tool.defaultDeferred && !switches.disabled.contains(tool.name)
     }
 
-    /// A group or choice counts as on while none of its tools is switched off.
-    nonisolated static func isGroupOn(_ group: ActiveToolGroup, disabled: [String]) -> Bool {
-        let off = Set(disabled)
-        return group.tools.allSatisfy { !off.contains($0.name) }
+    /// The lists after one switch, sorted so a save is byte-stable. A tool put back to
+    /// its default leaves no entry in either list.
+    nonisolated static func switching(_ tool: ActiveTool, on: Bool, in switches: ActiveToolSwitches) -> ActiveToolSwitches {
+        var disabled = Set(switches.disabled)
+        var enabled = Set(switches.enabled)
+        disabled.remove(tool.name)
+        enabled.remove(tool.name)
+        if on && tool.defaultDeferred { enabled.insert(tool.name) }
+        if !on && !tool.defaultDeferred { disabled.insert(tool.name) }
+        return ActiveToolSwitches(disabled: disabled.sorted(), enabled: enabled.sorted())
     }
 
-    nonisolated static func switchingGroup(_ group: ActiveToolGroup, on: Bool, in disabled: [String]) -> [String] {
-        group.tools.reduce(disabled) { switching($1.name, on: on, in: $0) }
+    /// A group or choice counts as on while all of its tools are on.
+    nonisolated static func isGroupOn(_ group: ActiveToolGroup, switches: ActiveToolSwitches) -> Bool {
+        group.tools.allSatisfy { isOn($0, switches: switches) }
+    }
+
+    nonisolated static func switchingGroup(_ group: ActiveToolGroup, on: Bool, in switches: ActiveToolSwitches) -> ActiveToolSwitches {
+        group.tools.reduce(switches) { switching($1, on: on, in: $0) }
     }
 
     /// What an onboarding choice lets Mokun do, in everyday words.
@@ -59,11 +87,10 @@ final class ActiveToolsSettingsModel {
     }
 
     /// Schema tokens of the tools still on, and of all listed tools.
-    nonisolated static func tokenTotals(_ groups: [ActiveToolGroup], disabled: [String]) -> (on: Int, all: Int) {
-        let off = Set(disabled)
+    nonisolated static func tokenTotals(_ groups: [ActiveToolGroup], switches: ActiveToolSwitches) -> (on: Int, all: Int) {
         let tools = groups.flatMap(\.tools)
         return (
-            tools.filter { !off.contains($0.name) }.reduce(0) { $0 + $1.tokens },
+            tools.filter { isOn($0, switches: switches) }.reduce(0) { $0 + $1.tokens },
             tools.reduce(0) { $0 + $1.tokens }
         )
     }

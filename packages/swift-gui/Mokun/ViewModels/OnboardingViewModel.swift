@@ -31,9 +31,9 @@ final class OnboardingViewModel {
     let activeTools = ActiveToolsSettingsModel()
     /// The "bring what other assistants know" step; the Settings sheet runs the same model.
     let importFlow = ImportFlowModel()
-    /// `AppSettings.chatDisabledTools` as the connect step edits it.
-    private(set) var disabledTools: [String] = []
-    private var loadedDisabledTools: [String] = []
+    /// `AppSettings.chatDisabledTools` and `chatEnabledTools` as the connect step edits them.
+    private(set) var toolSwitches = ActiveToolSwitches()
+    private var loadedToolSwitches = ActiveToolSwitches()
 
     /// Why the last settings save did not go through; the step that saved shows it.
     private(set) var saveFailure: String?
@@ -94,8 +94,8 @@ final class OnboardingViewModel {
         guard let settings else { return }
         didLoadPersonalization = true
         personalization = PersonalizationValues(settings: settings)
-        disabledTools = settings.chatDisabledTools
-        loadedDisabledTools = disabledTools
+        toolSwitches = settings.activeToolSwitches
+        loadedToolSwitches = toolSwitches
     }
 
     // MARK: - Import
@@ -112,7 +112,7 @@ final class OnboardingViewModel {
 
     /// A switch writes at once: there is no typing to wait for.
     func switchToolGroup(_ group: ActiveToolGroup, on: Bool, apiService: MokunAPIService) {
-        disabledTools = ActiveToolsSettingsModel.switchingGroup(group, on: on, in: disabledTools)
+        toolSwitches = ActiveToolsSettingsModel.switchingGroup(group, on: on, in: toolSwitches)
         saveTask?.cancel()
         saveTask = Task { [weak self] in await self?.persist(apiService: apiService) }
     }
@@ -139,7 +139,7 @@ final class OnboardingViewModel {
     private func persist(apiService: MokunAPIService) async {
         guard didLoadPersonalization, var settings = apiService.cachedSettings else { return }
         personalization.apply(to: &settings)
-        settings.chatDisabledTools = disabledTools
+        settings.activeToolSwitches = toolSwitches
         do {
             _ = try await apiService.updateSettings(settings)
             saveFailure = nil
@@ -155,9 +155,16 @@ final class OnboardingViewModel {
             hasModel: apiService.cachedSettings?.hasSelectedProvider == true,
             imported: imported != nil,
             connectedAnApp: !connectedTitles.isEmpty,
-            changedLargeTools: Set(disabledTools) != Set(loadedDisabledTools),
+            changedLargeTools: toolSwitches != loadedToolSwitches,
             values: personalization
         )
+    }
+
+    /// The onboarding choices' tools that are off for the current switches.
+    private var offLargeTools: [String] {
+        (activeTools.catalog?.onboarding ?? []).flatMap(\.tools)
+            .filter { !ActiveToolsSettingsModel.isOn($0, switches: toolSwitches) }
+            .map(\.name)
     }
 
     private var connectedTitles: [String] {
@@ -175,7 +182,7 @@ final class OnboardingViewModel {
             settings: settings,
             providerName: providerName,
             connectorTitles: connectedTitles,
-            disabledTools: disabledTools,
+            disabledTools: offLargeTools,
             values: personalization,
             imported: imported
         )

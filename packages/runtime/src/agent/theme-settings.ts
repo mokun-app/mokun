@@ -180,6 +180,11 @@ export interface AppSettings {
    */
   chatDisabledTools?: string[];
   /**
+   * Chat builtins the user pinned on against the default deferred pool: they
+   * stay on the tool block (`resolveChatDeferredToolNames`). Code mode ignores it.
+   */
+  chatEnabledTools?: string[];
+  /**
    * Global pause of agent triggers: no schedule or folder start while true.
    * `@`, Run now and test runs still work. Set through `setAgentsPaused`.
    */
@@ -441,6 +446,7 @@ export const defaultSettings: AppSettings = {
   browserSearchEngineCustomUrl: "",
   designEverywhere: true,
   chatDisabledTools: [],
+  chatEnabledTools: [],
   exaEnabled: false,
   autoMemoryEnabled: true,
   chatSpaceMemoryEnabled: false,

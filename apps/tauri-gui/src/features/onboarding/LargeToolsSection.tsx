@@ -29,7 +29,7 @@ export function LargeToolsSection({
   tools: LargeTools;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const { groups, disabled, failure, saveError, switchGroup } = tools;
+  const { groups, switches, failure, saveError, switchGroup } = tools;
   return (
     <section style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
       <h2 style={{ margin: 0, ...sizeStyle("bodySmall", "semibold"), color: palette.inkSecondary }}>
@@ -88,8 +88,8 @@ export function LargeToolsSection({
                     mode={mode}
                     size="small"
                     label={label}
-                    checked={isGroupOn(group, disabled)}
-                    onToggle={() => switchGroup(group, !isGroupOn(group, disabled))}
+                    checked={isGroupOn(group, switches)}
+                    onToggle={() => switchGroup(group, !isGroupOn(group, switches))}
                   />
                 </li>
               );

@@ -4,42 +4,65 @@ import {
   groupSummary,
   isGroupOn,
   readChatToolCatalog,
-  readDisabledTools,
+  isToolOn,
+  readToolSwitches,
   switchingGroup,
   switchingTool,
   thousandsOfTokens,
-  tokenTotals
+  tokenTotals,
+  withToolSwitches
 } from "./active-tools.js";
 
+const READ = { name: "read_notes", tokens: 400, defaultDeferred: false };
+const WRITE = { name: "write_notes", tokens: 600, defaultDeferred: false };
+const CHART = { name: "make_chart", tokens: 1500, defaultDeferred: true };
 const GROUPS = [
-  {
-    id: "files",
-    label: "Files",
-    tools: [
-      { name: "read_notes", tokens: 400 },
-      { name: "write_notes", tokens: 600 }
-    ]
-  },
-  { id: "extra", label: "Extra things", tools: [{ name: "make_chart", tokens: 1500 }] }
+  { id: "files", label: "Files", tools: [READ, WRITE] },
+  { id: "extra", label: "Extra things", tools: [CHART] }
 ];
+const NONE = { disabled: [], enabled: [] };
+
+describe("isToolOn", () => {
+  it("is on unless the default or the user defers it, and a pin wins", () => {
+    expect(isToolOn(READ, NONE)).toBe(true);
+    expect(isToolOn(CHART, NONE)).toBe(false);
+    expect(isToolOn(READ, { disabled: ["read_notes"], enabled: [] })).toBe(false);
+    expect(isToolOn(CHART, { disabled: [], enabled: ["make_chart"] })).toBe(true);
+    expect(isToolOn(READ, { disabled: ["read_notes"], enabled: ["read_notes"] })).toBe(true);
+  });
+});
 
 describe("switchingTool", () => {
   it("adds, sorts and de-duplicates the switched-off list", () => {
-    expect(switchingTool("zeta", false, ["alpha"])).toEqual(["alpha", "zeta"]);
-    expect(switchingTool("alpha", false, ["alpha", "zeta"])).toEqual(["alpha", "zeta"]);
-    expect(switchingTool("beta", false, ["zeta", "alpha"])).toEqual(["alpha", "beta", "zeta"]);
+    const zeta = { ...READ, name: "zeta" };
+    const off = switchingTool(zeta, false, { disabled: ["alpha"], enabled: [] });
+    expect(off.disabled).toEqual(["alpha", "zeta"]);
+    expect(switchingTool(zeta, false, off)).toEqual(off);
   });
 
   it("removes a tool that is switched on again", () => {
-    expect(switchingTool("alpha", true, ["zeta", "alpha"])).toEqual(["zeta"]);
-    expect(switchingTool("missing", true, ["alpha"])).toEqual(["alpha"]);
+    expect(switchingTool(READ, true, { disabled: ["zeta", "read_notes"], enabled: [] })).toEqual({
+      disabled: ["zeta"],
+      enabled: []
+    });
+  });
+
+  it("pins a default-deferred tool on and leaves no entry when it goes back to default", () => {
+    const pinned = switchingTool(CHART, true, NONE);
+    expect(pinned).toEqual({ disabled: [], enabled: ["make_chart"] });
+    expect(switchingTool(CHART, false, pinned)).toEqual(NONE);
   });
 });
 
 describe("tokenTotals", () => {
   it("counts the tools still on against all listed tools", () => {
-    expect(tokenTotals(GROUPS, [])).toEqual({ on: 2500, all: 2500 });
-    expect(tokenTotals(GROUPS, ["write_notes", "unknown_tool"])).toEqual({ on: 1900, all: 2500 });
+    expect(tokenTotals(GROUPS, NONE)).toEqual({ on: 1000, all: 2500 });
+    expect(
+      tokenTotals(GROUPS, { disabled: ["write_notes", "unknown_tool"], enabled: ["make_chart"] })
+    ).toEqual({
+      on: 1900,
+      all: 2500
+    });
   });
 });
 
@@ -70,7 +93,7 @@ describe("readChatToolCatalog", () => {
     const choice = {
       id: "whiteboards",
       label: "Whiteboards",
-      tools: [{ name: "draw_board", tokens: 90 }]
+      tools: [{ name: "draw_board", tokens: 90, defaultDeferred: true }]
     };
     expect(readChatToolCatalog({ groups: [], onboarding: [choice] })).toEqual({
       groups: [],
@@ -92,7 +115,11 @@ describe("readChatToolCatalog", () => {
       ]
     });
     expect(read?.groups).toEqual([
-      { id: "web", label: "Web", tools: [{ name: "fetch_page", tokens: 120 }] }
+      {
+        id: "web",
+        label: "Web",
+        tools: [{ name: "fetch_page", tokens: 120, defaultDeferred: false }]
+      }
     ]);
   });
 
@@ -102,11 +129,21 @@ describe("readChatToolCatalog", () => {
   });
 });
 
-describe("readDisabledTools", () => {
-  it("reads string entries only", () => {
-    expect(readDisabledTools({ chatDisabledTools: ["a", 3, "b"] })).toEqual(["a", "b"]);
-    expect(readDisabledTools({})).toEqual([]);
-    expect(readDisabledTools(null)).toEqual([]);
+describe("readToolSwitches / withToolSwitches", () => {
+  it("reads string entries only and writes both lists", () => {
+    expect(readToolSwitches({ chatDisabledTools: ["a", 3, "b"], chatEnabledTools: ["c"] })).toEqual(
+      {
+        disabled: ["a", "b"],
+        enabled: ["c"]
+      }
+    );
+    expect(readToolSwitches({})).toEqual(NONE);
+    expect(readToolSwitches(null)).toEqual(NONE);
+    expect(withToolSwitches({ theme: "dark" }, { disabled: ["a"], enabled: ["c"] })).toEqual({
+      theme: "dark",
+      chatDisabledTools: ["a"],
+      chatEnabledTools: ["c"]
+    });
   });
 });
 
@@ -115,20 +152,24 @@ describe("onboarding groups", () => {
     id: "web",
     label: "Web",
     tools: [
-      { name: "fetch_page", tokens: 10 },
-      { name: "find_pages", tokens: 20 }
+      { name: "fetch_page", tokens: 10, defaultDeferred: false },
+      { name: "find_pages", tokens: 20, defaultDeferred: true }
     ]
   };
 
-  it("is on only while none of its tools is off", () => {
-    expect(isGroupOn(web, ["other_tool"])).toBe(true);
-    expect(isGroupOn(web, ["find_pages"])).toBe(false);
+  it("is on only while all of its tools are on", () => {
+    expect(isGroupOn(web, { disabled: [], enabled: ["find_pages"] })).toBe(true);
+    expect(isGroupOn(web, NONE)).toBe(false);
+    expect(isGroupOn(web, { disabled: ["fetch_page"], enabled: ["find_pages"] })).toBe(false);
   });
 
   it("switches every tool of a group at once, sorted", () => {
-    const off = switchingGroup(web, false, ["zz_tool"]);
-    expect(off).toEqual(["fetch_page", "find_pages", "zz_tool"]);
-    expect(switchingGroup(web, true, off)).toEqual(["zz_tool"]);
+    const off = switchingGroup(web, false, { disabled: ["zz_tool"], enabled: ["find_pages"] });
+    expect(off).toEqual({ disabled: ["fetch_page", "zz_tool"], enabled: [] });
+    expect(switchingGroup(web, true, off)).toEqual({
+      disabled: ["zz_tool"],
+      enabled: ["find_pages"]
+    });
   });
 
   it("summarizes known groups and none else", () => {

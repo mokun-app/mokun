@@ -71,12 +71,13 @@ export interface AgentControllerDeps {
   /** The model catalog (read once per scope, as listed in the spawn description) and the hands to serve a spawn on one. */
   subAgentModels?: import("./sub-agent/sub-agent-model-pick.js").SubAgentModelServing;
   /**
-   * Live read of the chat builtins the user switched off (Settings › Active
-   * tools). Read at every prepare: a tool switched on joins the wire at the
-   * end, one switched off leaves only a cold surface (the tool block never
-   * shrinks mid-session).
+   * Live read of what the user changed against the default chat tool pool
+   * (Settings › Active tools); absent or undefined means no deferral (code
+   * mode). A session latches the first reading: the tool block never changes
+   * mid-session, a change reaches the next conversation.
    */
-  getChatDisabledTools?: () => readonly string[];
+  getChatToolOverrides?: () =>
+    import("../tools/chat-tool-surface.js").ChatToolOverrides | undefined;
   /**
    * The live endpoint's serving class, resolved by the host from the
    * provider facts (the controller never classifies serving itself).

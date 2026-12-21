@@ -120,7 +120,7 @@ describe("AgentController project tool facts", () => {
       selectionStore: {} as any,
       workspaceRoot: testWorkspaceRoot,
       getWorkspaceSummary: () => state.summary,
-      getChatDisabledTools: () => switchedOff,
+      getChatToolOverrides: () => ({ switchedOff }),
       docsyncManager: {} as any,
       executeBuiltinTool: async () => ""
     });
@@ -172,6 +172,52 @@ describe("AgentController project tool facts", () => {
     const warm = await wire();
     for (const name of DOCS) expect(warm).not.toContain(name);
     expect(deferred()).toEqual(expect.arrayContaining(DOCS));
+  });
+});
+
+describe("AgentController default deferred chat tools", () => {
+  function build(initial: { switchedOff?: string[]; pinnedOn?: string[] } = {}) {
+    const state = { overrides: initial };
+    const controller = new AgentController(new AgentStore({ activeModel: "test" }), {
+      gateway: {} as any,
+      selectionStore: {} as any,
+      workspaceRoot: testWorkspaceRoot,
+      getWorkspaceSummary: () => "[MOKUN_CHAT_MODE]",
+      getChatToolOverrides: () => state.overrides,
+      docsyncManager: {} as any,
+      executeBuiltinTool: async () => ""
+    });
+    const wire = async (): Promise<string[]> =>
+      (await internalsOf(controller).prepareTools("hi")).routerTools.map((t) => t.name);
+    return { state, controller, wire };
+  }
+
+  it("keeps the default long tail off the wire and the proactive UI tools on it", async () => {
+    const { controller, wire } = build();
+    const names = await wire();
+    for (const name of ["create_document", "create_presentation", "deep_research", "web_monitor"]) {
+      expect(names, name).not.toContain(name);
+    }
+    expect(names).toEqual(expect.arrayContaining(["mark_chapter", "suggest_followups"]));
+    expect(internalsOf(controller).toolSurface.switchedOffChatTools.map((t) => t.name)).toContain(
+      "create_presentation"
+    );
+  });
+
+  it("puts a pinned tool on the wire from the first prepare", async () => {
+    const { wire } = build({ pinnedOn: ["create_presentation"] });
+    expect(await wire()).toContain("create_presentation");
+  });
+
+  it("leaves the wire unchanged when Settings change mid-session, and reads them in a new session", async () => {
+    const { state, controller, wire } = build();
+    const cold = await wire();
+    state.overrides = { switchedOff: ["web_fetch"], pinnedOn: ["create_presentation"] };
+    expect(await wire()).toEqual(cold);
+    internalsOf(controller).toolSurface.resetForSession();
+    const next = await wire();
+    expect(next).toContain("create_presentation");
+    expect(next).not.toContain("web_fetch");
   });
 });
 

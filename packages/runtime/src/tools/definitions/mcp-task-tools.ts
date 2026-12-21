@@ -1,5 +1,6 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 
+import { buildFrozenWireToolSpecs } from "../../agent/wire-tool-specs.js";
 import { latinEquivalentCutIndex, segmentSentences } from "../../utils/text-segmentation.js";
 import { toolIcons } from "./tool-icons.js";
 /**
@@ -140,17 +141,25 @@ function deferredPurpose(description: string | undefined): string {
 }
 
 /**
- * A chat whose user switched builtins off names them on `search_mcp_tools`,
- * each with its purpose, so the model knows they exist and what for. The list
- * is the session's latched one: the tool block never changes mid-session, and
- * a chat with nothing switched off keeps the plain bytes.
+ * A chat that keeps builtins off the wire (the default long tail, or what the
+ * user switched off) names them on `search_mcp_tools`, each with its purpose,
+ * so the model knows they exist and what for. The list is the session's
+ * latched one: the tool block never changes mid-session, and a chat with
+ * nothing deferred keeps the plain bytes.
  */
 export function withDeferredChatToolNotice<T extends ProviderToolDefinition>(
   tools: T[],
   deferredNames: readonly string[] | undefined
 ): Array<T | ProviderToolDefinition> {
   if (!deferredNames || deferredNames.length === 0) return tools;
-  const byName = new Map(tools.map((tool) => [tool.function.name, tool]));
+  // The purpose comes from the card the model would get on the wire (compacted,
+  // chat overlays), never from the raw definition that may name code-only tools.
+  const byName = new Map(
+    buildFrozenWireToolSpecs(tools, { intentTracing: false, chatSurface: true }).map((tool) => [
+      tool.function.name,
+      tool
+    ])
+  );
   const listed = deferredNames
     .map((name) => {
       const purpose = deferredPurpose(byName.get(name)?.function.description);
@@ -158,8 +167,9 @@ export function withDeferredChatToolNotice<T extends ProviderToolDefinition>(
     })
     .join("; ");
   const notice =
-    ` Mokun tools the user switched off until needed are found here too: ${listed}.` +
-    " Run one with `call_mcp_tool` (pass its bare name and arguments matching inputSchema).";
+    ` Mokun tools kept off the tool list until needed are found here too: ${listed}.` +
+    " Run one with `call_mcp_tool` (pass its bare name and arguments matching inputSchema)." +
+    " Prefer them over rebuilding their output with code in the shell.";
   return tools.map((tool) =>
     tool.function.name === "search_mcp_tools"
       ? {

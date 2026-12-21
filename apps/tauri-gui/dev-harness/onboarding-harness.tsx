@@ -164,7 +164,7 @@ const mcp = {
   probe: undefined
 } as unknown as McpActions;
 
-const tool = (name: string) => ({ name, tokens: 900 });
+const tool = (name: string) => ({ name, tokens: 900, defaultDeferred: false });
 const catalog: ActiveToolCatalogView = {
   groups: [],
   onboarding: [

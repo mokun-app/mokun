@@ -5,8 +5,25 @@ struct ActiveTool: Decodable, Equatable, Sendable, Identifiable {
     let name: String
     /// Approximate tokens its schema costs in every chat request.
     let tokens: Int
+    /// A default chat keeps this tool off the tool block until the user switches it on.
+    let defaultDeferred: Bool
 
     var id: String { name }
+
+    init(name: String, tokens: Int, defaultDeferred: Bool = false) {
+        self.name = name
+        self.tokens = tokens
+        self.defaultDeferred = defaultDeferred
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        tokens = try c.decode(Int.self, forKey: .tokens)
+        defaultDeferred = (try? c.decodeIfPresent(Bool.self, forKey: .defaultDeferred)) ?? false
+    }
+
+    private enum CodingKeys: String, CodingKey { case name, tokens, defaultDeferred }
 }
 
 /// A catalog group or an onboarding choice: tools switched together. `id` is the

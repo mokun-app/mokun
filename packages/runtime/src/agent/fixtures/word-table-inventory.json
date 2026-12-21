@@ -191,6 +191,11 @@
       "kind": "code-or-enum",
       "note": "ARIA role tokens of the Playwright aria snapshot — reviewed 2026-10-31"
     },
+    "tools/chat-tool-surface.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "the default deferred chat tool names, reviewed as tool identifiers"
+    },
     "tools/deck-table-script.ts": {
       "count": 1,
       "kind": "code-or-enum",

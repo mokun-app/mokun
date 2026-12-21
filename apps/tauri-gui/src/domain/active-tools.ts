@@ -1,7 +1,7 @@
 /**
  * Settings › Active tools: tolerant reader for the runtime's chat tool catalog
  * (`listChatToolCatalog`) and the pure helpers over it (Swift
- * `ActiveToolsSettingsModel`). The switches live in `AppSettings.chatDisabledTools`.
+ * `ActiveToolsSettingsModel`). The switches live in `AppSettings.chatDisabledTools` and `chatEnabledTools`.
  */
 import { isRecord } from "./is-record.js";
 import { formatLocale } from "./ui-locale.js";
@@ -10,6 +10,8 @@ import { uiText } from "../i18n/ui-text.js";
 export interface ActiveToolView {
   name: string;
   tokens: number;
+  /** A default chat keeps this tool off the wire until the user switches it on. */
+  defaultDeferred: boolean;
 }
 
 export interface ActiveToolGroupView {
@@ -23,7 +25,11 @@ function readTool(value: unknown): ActiveToolView | null {
   if (!isRecord(value) || typeof value.name !== "string" || value.name.length === 0) return null;
   const tokens =
     typeof value.tokens === "number" && Number.isFinite(value.tokens) ? value.tokens : 0;
-  return { name: value.name, tokens: Math.max(0, Math.round(tokens)) };
+  return {
+    name: value.name,
+    tokens: Math.max(0, Math.round(tokens)),
+    defaultDeferred: value.defaultDeferred === true
+  };
 }
 
 /** A `listChatToolCatalog` result: every switchable tool by group, and the runtime's onboarding choices. */
@@ -56,33 +62,74 @@ export function readChatToolCatalog(value: unknown): ActiveToolCatalogView | nul
   return { groups: readGroups(value.groups), onboarding: readGroups(value.onboarding) };
 }
 
-/** The `chatDisabledTools` of a settings record. */
-export function readDisabledTools(settings: Record<string, unknown> | null): string[] {
-  const value = settings?.chatDisabledTools;
+/** The two lists a user's choices against the runtime's default pool are stored in. */
+export interface ToolSwitches {
+  /** Switched off: deferred whatever the default says. */
+  disabled: readonly string[];
+  /** Switched on: on the wire whatever the default says. */
+  enabled: readonly string[];
+}
+
+function readStrings(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter((entry): entry is string => typeof entry === "string")
     : [];
 }
 
-/** The switched-off list after one switch, sorted and de-duplicated so a save is byte-stable. */
-export function switchingTool(name: string, on: boolean, disabled: readonly string[]): string[] {
-  const next = new Set(disabled);
-  if (on) next.delete(name);
-  else next.add(name);
-  return [...next].sort();
+/** The `chatDisabledTools` and `chatEnabledTools` of a settings record. */
+export function readToolSwitches(settings: Record<string, unknown> | null): ToolSwitches {
+  return {
+    disabled: readStrings(settings?.chatDisabledTools),
+    enabled: readStrings(settings?.chatEnabledTools)
+  };
+}
+
+/** The settings record with both lists replaced. */
+export function withToolSwitches(
+  settings: Record<string, unknown>,
+  switches: ToolSwitches
+): Record<string, unknown> {
+  return {
+    ...settings,
+    chatDisabledTools: [...switches.disabled],
+    chatEnabledTools: [...switches.enabled]
+  };
+}
+
+/** A tool is on unless it is deferred: (default pool ∪ switched off) − switched on. */
+export function isToolOn(tool: ActiveToolView, switches: ToolSwitches): boolean {
+  if (switches.enabled.includes(tool.name)) return true;
+  return !tool.defaultDeferred && !switches.disabled.includes(tool.name);
+}
+
+/**
+ * The lists after one switch, sorted and de-duplicated so a save is byte-stable.
+ * Putting a tool back to its default leaves no entry in either list.
+ */
+export function switchingTool(
+  tool: ActiveToolView,
+  on: boolean,
+  switches: ToolSwitches
+): ToolSwitches {
+  const disabled = new Set(switches.disabled);
+  const enabled = new Set(switches.enabled);
+  disabled.delete(tool.name);
+  enabled.delete(tool.name);
+  if (on && tool.defaultDeferred) enabled.add(tool.name);
+  if (!on && !tool.defaultDeferred) disabled.add(tool.name);
+  return { disabled: [...disabled].sort(), enabled: [...enabled].sort() };
 }
 
 /** Schema tokens of the tools still on, and of all listed tools. */
 export function tokenTotals(
   groups: readonly ActiveToolGroupView[],
-  disabled: readonly string[]
+  switches: ToolSwitches
 ): { on: number; all: number } {
-  const off = new Set(disabled);
   let on = 0;
   let all = 0;
   for (const tool of groups.flatMap((group) => group.tools)) {
     all += tool.tokens;
-    if (!off.has(tool.name)) on += tool.tokens;
+    if (isToolOn(tool, switches)) on += tool.tokens;
   }
   return { on, all };
 }
@@ -130,19 +177,18 @@ export function activeToolGroupTitle(group: ActiveToolGroupView): string {
   }
 }
 
-/** A group counts as on while none of its tools is switched off. */
-export function isGroupOn(group: ActiveToolGroupView, disabled: readonly string[]): boolean {
-  const off = new Set(disabled);
-  return group.tools.every((tool) => !off.has(tool.name));
+/** A group counts as on while all of its tools are on. */
+export function isGroupOn(group: ActiveToolGroupView, switches: ToolSwitches): boolean {
+  return group.tools.every((tool) => isToolOn(tool, switches));
 }
 
-/** The switched-off list after switching every tool of a group at once. */
+/** The lists after switching every tool of a group at once. */
 export function switchingGroup(
   group: ActiveToolGroupView,
   on: boolean,
-  disabled: readonly string[]
-): string[] {
-  return group.tools.reduce((list, tool) => switchingTool(tool.name, on, list), [...disabled]);
+  switches: ToolSwitches
+): ToolSwitches {
+  return group.tools.reduce((list, tool) => switchingTool(tool, on, list), switches);
 }
 
 /** What an onboarding choice lets Mokun do, in everyday words; null for an id this build does not know. */

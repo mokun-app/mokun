@@ -5,9 +5,9 @@ extension SettingsView {
 
     @ViewBuilder
     func activeToolsSection(_ s: AppSettings) -> some View {
-        ActiveToolsSettingsSections(disabled: s.chatDisabledTools) { name, on in
+        ActiveToolsSettingsSections(switches: s.activeToolSwitches) { tool, on in
             updateSettings { current in
-                current.chatDisabledTools = ActiveToolsSettingsModel.switching(name, on: on, in: current.chatDisabledTools)
+                current.activeToolSwitches = ActiveToolsSettingsModel.switching(tool, on: on, in: current.activeToolSwitches)
             }
         }
     }
@@ -16,15 +16,15 @@ extension SettingsView {
 /// Settings › Active tools: the token total in a headerless card (titled like the
 /// pane), then one card per catalog group with a switch per chat tool.
 struct ActiveToolsSettingsSections: View {
-    let disabled: [String]
-    let onSwitch: (String, Bool) -> Void
+    let switches: ActiveToolSwitches
+    let onSwitch: (ActiveTool, Bool) -> Void
     @Environment(MokunAPIService.self) private var api
     @State private var model = ActiveToolsSettingsModel()
 
     var body: some View {
         Group {
             if let groups = model.groups {
-                let totals = ActiveToolsSettingsModel.tokenTotals(groups, disabled: disabled)
+                let totals = ActiveToolsSettingsModel.tokenTotals(groups, switches: switches)
                 settingsSection(SettingsCategory.activeTools.title) {
                     SettingsRow(
                         title: String(localized: "Sent with every chat", comment: "Settings › Active tools: schema tokens of the tools that are on")
@@ -42,8 +42,8 @@ struct ActiveToolsSettingsSections: View {
                                 title: tool.name,
                                 detail: String(localized: "\(tool.tokens) tokens"),
                                 isOn: Binding(
-                                    get: { !disabled.contains(tool.name) },
-                                    set: { onSwitch(tool.name, $0) }
+                                    get: { ActiveToolsSettingsModel.isOn(tool, switches: switches) },
+                                    set: { onSwitch(tool, $0) }
                                 )
                             )
                         }

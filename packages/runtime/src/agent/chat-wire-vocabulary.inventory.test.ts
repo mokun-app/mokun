@@ -8,6 +8,10 @@ import { describe, expect, it } from "vitest";
 import { designProjectSentinel } from "../chat/chat-workspace-summary.js";
 import { DESIGN_OUTPUT_TYPES, type DesignOutputType } from "../design/design-project.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
+import {
+  resolveChatClientProfile,
+  resolveChatDeferredToolNames
+} from "../tools/chat-tool-surface.js";
 import { handleGetArtifactCraft } from "../tools/definitions/handlers/artifact-template-handlers.js";
 import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "./artifact-tool-names.js";
 import { CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS } from "./code-surface-policy.js";
@@ -28,7 +32,9 @@ import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
  * AGENTS.md: model-facing text names only offered tools. The code surface has
  * `code-wire-vocabulary.inventory.test.ts`; this is the chat counterpart. The
  * chat builtin surface is fixed per client profile, so the offered set is
- * derived from the real prepare path — never a second hand-kept list.
+ * derived from the real prepare path — never a second hand-kept list. A tool
+ * the default pool defers is reachable, not offered: text may name it because
+ * `search_mcp_tools` announces it, and each test checks that it does.
  */
 const CHAT_SUMMARY = `${CHAT_SURFACE_SENTINEL}\nroot: /tmp/mokun-chat-vocab`;
 const PROJECT_SUMMARY = `${CHAT_SURFACE_SENTINEL}\n${CHAT_PROJECT_HISTORY_SENTINEL}\n${CHAT_PROJECT_MANIFEST_SENTINEL}\nroot: /tmp/mokun-chat-vocab`;
@@ -107,6 +113,25 @@ function unofferedReferences(
   });
 }
 
+/** The default deferral a fresh chat of this workspace kind carries, as the controller latches it. */
+async function prepareDefault(overrides: Partial<PrepareControllerToolsContext>) {
+  const deferred = resolveChatDeferredToolNames(
+    {},
+    resolveChatClientProfile(overrides.workspaceSummary ?? CHAT_SUMMARY)
+  );
+  const result = await prepareControllerTools(
+    context({
+      ...overrides,
+      chatDeferredToolNames: deferred,
+      chatDeferredToolNotice: [...deferred].sort()
+    })
+  );
+  const notice =
+    result.routerTools.find((tool) => tool.name === "search_mcp_tools")?.description ?? "";
+  for (const name of deferred) expect(notice, name).toContain(`\`${name}\``);
+  return { result, reachable: new Set([...result.exposedToolNames, ...deferred]) };
+}
+
 const surfaces: Array<{ key: string; overrides: Partial<PrepareControllerToolsContext> }> = [
   { key: "default", overrides: {} },
   { key: "default+mcp", overrides: { mcpTools: MCP_TOOLS } },
@@ -120,8 +145,7 @@ const surfaces: Array<{ key: string; overrides: Partial<PrepareControllerToolsCo
 describe("chat wire vocabulary inventory", () => {
   for (const surface of surfaces) {
     it(`${surface.key}: frozen tool descriptions name only offered tools`, async () => {
-      const result = await prepareControllerTools(context(surface.overrides));
-      const offered = new Set(result.exposedToolNames);
+      const { result, reachable: offered } = await prepareDefault(surface.overrides);
       const frozen = buildFrozenWireToolSpecs(
         result.routerTools.map((tool) => ({
           type: "function" as const,
@@ -154,8 +178,7 @@ describe("chat wire vocabulary inventory", () => {
     });
 
     it(`${surface.key}: chat system prompt and tail name only offered tools`, async () => {
-      const result = await prepareControllerTools(context(surface.overrides));
-      const offered = new Set(result.exposedToolNames);
+      const { result, reachable: offered } = await prepareDefault(surface.overrides);
       const summary = surface.overrides.workspaceSummary ?? CHAT_SUMMARY;
       const texts = [
         buildSystemPrompt({ workspaceSummary: summary, cavemanLevel: "off" }),

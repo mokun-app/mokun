@@ -58,6 +58,8 @@ struct AppSettings: Codable {
     var defaultDesignSystem: String? = nil
     /// Chat builtins switched off in Settings › Active tools: never on the chat's tool block; a chat finds and runs them through search_mcp_tools / call_mcp_tool.
     var chatDisabledTools: [String] = []
+    /// Chat builtins switched on against the runtime's default deferred pool: they stay on the chat's tool block.
+    var chatEnabledTools: [String] = []
     var allowedCommands: [String]
     var shellAutoApprove: Bool
     var shellOsSandboxMode: String
@@ -119,7 +121,7 @@ struct AppSettings: Codable {
         case chatThinkingMode, chatStreamRevealMode, chatMcpServers, exaEnabled, exaApiKey
         case companionPetEnabled, mapLookupOnline, notificationLevel
         case autoMemoryEnabled, chatSpaceMemoryEnabled, semanticMemoryEnabled
-        case searchBackend, braveApiKey, searxngBaseUrl, webFetchEngine, donsetchSearch, browserDeveloperMode, browserSearchEngine, browserSearchEngineCustomUrl, designEverywhere, defaultDesignSystem, chatDisabledTools
+        case searchBackend, braveApiKey, searxngBaseUrl, webFetchEngine, donsetchSearch, browserDeveloperMode, browserSearchEngine, browserSearchEngineCustomUrl, designEverywhere, defaultDesignSystem, chatDisabledTools, chatEnabledTools
         case projectKnowledgeEnabled
         case projectRerankerEnabled
         case npmIgnoreScripts
@@ -185,6 +187,7 @@ struct AppSettings: Codable {
         designEverywhere    = (try? c.decode(Bool.self,     forKey: .designEverywhere)) ?? true
         defaultDesignSystem = try? c.decodeIfPresent(String.self, forKey: .defaultDesignSystem)
         chatDisabledTools   = c.decodeLossy(String.self, forKey: .chatDisabledTools)
+        chatEnabledTools    = c.decodeLossy(String.self, forKey: .chatEnabledTools)
         projectKnowledgeEnabled = (try? c.decode(Bool.self, forKey: .projectKnowledgeEnabled)) ?? true
         projectRerankerEnabled = (try? c.decode(Bool.self, forKey: .projectRerankerEnabled)) ?? false
         npmIgnoreScripts    = (try? c.decode(Bool.self,     forKey: .npmIgnoreScripts)) ?? false

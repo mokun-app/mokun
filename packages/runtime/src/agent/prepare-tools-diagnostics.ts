@@ -40,6 +40,8 @@ export function buildToolDiagnostics(
     isChatSurface: boolean;
     rerankReason: string;
     visibleToolNames: string[];
+    /** Chat builtins kept off the wire that the surface still reaches (search, then `call_mcp_tool`). */
+    deferredToolNames: string[];
     alwaysOn: AlwaysOnPins;
     mcpAlwaysOnNames: Set<string>;
     availableCodeNames: Set<string>;
@@ -105,6 +107,8 @@ export function buildToolDiagnostics(
       { excludeServerIds: disabledMcp, pinnedToolNames: args.pinnedMcp }
     ),
     lastToolRerankReason: args.rerankReason,
-    ...(isChatSurface ? { chatToolCatalog: buildChatToolCatalog(visibleToolNames) } : {})
+    ...(isChatSurface
+      ? { chatToolCatalog: buildChatToolCatalog([...visibleToolNames, ...args.deferredToolNames]) }
+      : {})
   };
 }

@@ -185,7 +185,7 @@ struct OnboardingConnectStep: View {
                     Toggle(
                         ActiveToolsSettingsModel.groupTitle(group),
                         isOn: Binding(
-                            get: { ActiveToolsSettingsModel.isGroupOn(group, disabled: model.disabledTools) },
+                            get: { ActiveToolsSettingsModel.isGroupOn(group, switches: model.toolSwitches) },
                             set: { model.switchToolGroup(group, on: $0, apiService: apiService) }
                         )
                     )

@@ -173,7 +173,13 @@ const SETTINGS_ACTIONS: Record<string, SettingsAction> = {
   },
   getOsSandboxStatus: ({ deps }, params) => getOsSandboxStatus(deps, params),
   setupOsSandbox: ({ deps }) => setupOsSandboxAction(deps),
-  listChatToolCatalog: () => buildChatToolSettingsCatalog(BUILTIN_TOOLS),
+  listChatToolCatalog: ({ deps }) => {
+    const settings = deps.getSettings?.();
+    return buildChatToolSettingsCatalog(BUILTIN_TOOLS, {
+      switchedOff: settings?.chatDisabledTools,
+      pinnedOn: settings?.chatEnabledTools
+    });
+  },
   getOfficeRenderingPack: () => officePackRouteStatus(),
   installOfficeRenderingPack: () => startOfficePackInstall(),
   removeOfficeRenderingPack: () => removeOfficePackRoute(),

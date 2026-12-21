@@ -67,7 +67,7 @@ export interface SendComposerHost {
   incrementEpoch(): number;
 
   getTaskEnabledMcpServers(): Set<string>;
-  /** Chat builtins the user switched off (`ControllerToolSurface.switchedOffChatTools`). */
+  /** Chat builtins kept off the wire (`ControllerToolSurface.switchedOffChatTools`). */
   getSwitchedOffChatTools(): readonly ToolDescriptor[];
   /** Session-scoped composer MCP pins (not the settings pool). */
   getSessionComposerMcpPins(): Set<string>;

@@ -43,6 +43,17 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertFalse(try JSONDecoder().decode(AppSettings.self, from: encoded).designEverywhere)
     }
 
+    func testChatToolSwitchesDefaultEmptyAndSurviveASave() throws {
+        var settings = try sampleSettings()
+        XCTAssertEqual(settings.activeToolSwitches, ActiveToolSwitches())
+        settings.activeToolSwitches = ActiveToolSwitches(disabled: ["web_fetch"], enabled: ["create_presentation"])
+        let encoded = try JSONEncoder().encode(settings)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        XCTAssertEqual(object["chatDisabledTools"] as? [String], ["web_fetch"])
+        XCTAssertEqual(object["chatEnabledTools"] as? [String], ["create_presentation"])
+        XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: encoded).activeToolSwitches, settings.activeToolSwitches)
+    }
+
     func testDefaultDesignSystemSurvivesASave() throws {
         let defaults = try sampleSettings()
         XCTAssertNil(defaults.defaultDesignSystem)

@@ -213,6 +213,9 @@ export function prepareControllerTools(ctx: PrepareControllerToolsContext): Prep
     isChatSurface,
     rerankReason,
     visibleToolNames,
+    deferredToolNames: [...(ctx.chatDeferredToolNames ?? [])].filter((name) =>
+      availableCodeNames.has(name)
+    ),
     alwaysOn,
     mcpAlwaysOnNames,
     availableCodeNames,

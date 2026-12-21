@@ -543,7 +543,7 @@ final class OnboardingSnapshotTests: XCTestCase {
         api.cachedSettings = configured
             ? try settings(
                 provider: "lmstudio", model: "harbor-35b-a3b",
-                extra: #","answerLength":"balanced","answerTone":"warm","aboutUser":"I run a small bakery.","chatDisabledTools":["office_edit_a","office_edit_b"]"#
+                extra: #","answerLength":"balanced","answerTone":"warm","aboutUser":"I run a small bakery.","chatDisabledTools":["word_tool","office_edits_tool"]"#
             )
             : try settings(provider: "")
         model.localServers.apply(try JSONDecoder().decode(LocalServerDiscovery.self, from: Data(Self.discoveryJSON.utf8)))

@@ -362,6 +362,7 @@ export const GLOBAL_PROVIDER_SETTING_KEYS = [
   "designEverywhere",
   // Which chat tools sit on the wire: one choice for every chat
   "chatDisabledTools",
+  "chatEnabledTools",
   // One switch for every agent trigger of the app
   "agentsPaused",
   // The default design system is one pick for the whole app
@@ -397,6 +398,7 @@ export const GLOBAL_SEEDABLE_KEYS = [
   "semanticMemoryEnabled",
   "designEverywhere",
   "chatDisabledTools",
+  "chatEnabledTools",
   "agentsPaused",
   "defaultDesignSystem",
   "requestTimeoutMs",

@@ -15,7 +15,7 @@ const catalog: ActiveToolCatalogView = {
     {
       id: "web",
       label: "Web",
-      tools: [{ name: "web_search", tokens: 500 }]
+      tools: [{ name: "web_search", tokens: 500, defaultDeferred: false }]
     }
   ],
   onboarding: [
@@ -23,8 +23,8 @@ const catalog: ActiveToolCatalogView = {
       id: "presentations",
       label: "PowerPoint",
       tools: [
-        { name: "make_slides", tokens: 1800 },
-        { name: "edit_slides", tokens: 600 }
+        { name: "make_slides", tokens: 1800, defaultDeferred: false },
+        { name: "edit_slides", tokens: 600, defaultDeferred: false }
       ]
     }
   ]
@@ -63,13 +63,45 @@ describe("LargeToolsSection", () => {
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save).toHaveBeenCalledWith({
       themeId: "system",
-      chatDisabledTools: ["edit_slides", "make_slides"]
+      chatDisabledTools: ["edit_slides", "make_slides"],
+      chatEnabledTools: []
     });
     expect(screen.getByRole("switch", { name: "PowerPoint" }).getAttribute("aria-checked")).toBe(
       "false"
     );
     expect(screen.getByLabelText("off").textContent).toBe("1");
     expect(screen.getByLabelText("changed").textContent).toBe("true");
+  });
+
+  it("starts a default-deferred choice off, pins it on, and leaves no entry when it goes back", async () => {
+    const deferred: ActiveToolCatalogView = {
+      groups: [],
+      onboarding: [
+        {
+          id: "presentations",
+          label: "PowerPoint",
+          tools: [{ name: "make_slides", tokens: 1800, defaultDeferred: true }]
+        }
+      ]
+    };
+    const save = vi.fn(async () => undefined);
+    const deps = {
+      loadToolCatalog: async () => deferred,
+      settings: { load: async () => ({}), save }
+    } as unknown as OnboardingDeps;
+    render(<Harness deps={deps} />);
+    const toggle = await screen.findByRole("switch", { name: "PowerPoint" });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByLabelText("off").textContent).toBe("1");
+    fireEvent.click(toggle);
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save).toHaveBeenLastCalledWith({
+      chatDisabledTools: [],
+      chatEnabledTools: ["make_slides"]
+    });
+    fireEvent.click(screen.getByRole("switch", { name: "PowerPoint" }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save).toHaveBeenLastCalledWith({ chatDisabledTools: [], chatEnabledTools: [] });
   });
 
   it("puts the switch back and says why when the save fails", async () => {

@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import { mcpDescriptionPrefix } from "../mcp/types.js";
 import type { McpConnectorCatalogEntry } from "../mcp/connector-catalog.js";
 import { canonicalJson } from "../utils/canonical-json.js";
+import { chatToolGroupLabels } from "./chat-tool-groups.js";
 import {
   foldForMatch,
   latinEquivalentCutIndex,
@@ -66,7 +67,7 @@ export interface McpCapabilityState {
   connectors: readonly McpConnectorCatalogEntry[];
   /** Configured servers that broke on their own, with the last connect error (already redacted). */
   failedServers?: ReadonlyArray<{ server: string; error: string }>;
-  /** Chat builtins the user switched off, loaded into this chat or not (Settings › Active tools). */
+  /** Chat builtins kept off the wire: the default pool and what the user switched off (Settings › Active tools). */
   switchedOffBuiltins?: readonly McpCapabilityTool[];
 }
 
@@ -244,7 +245,7 @@ function toolHint(entry: ResolvedMcpTool, state: McpCapabilityState): string {
   if (entry.builtin) {
     return state.wireToolNames.has(entry.tool.name)
       ? `A Mokun tool offered in this chat: call \`${entry.tool.name}\` directly (call_mcp_tool with this name works too).`
-      : `A Mokun tool switched off for chats until needed. Call call_mcp_tool with name "${entry.qualifiedName}" and arguments matching inputSchema.`;
+      : `A Mokun tool kept off the tool list until needed. Call call_mcp_tool with name "${entry.qualifiedName}" and arguments matching inputSchema.`;
   }
   if (state.unavailableServerIds.has(entry.serverId)) {
     return `Server ${entry.serverId} is unreachable right now; tell the user.`;
@@ -292,6 +293,16 @@ function buildCandidates(state: McpCapabilityState): Candidate[] {
       fields: [
         { tokens: tokenizeCapabilityText(entry.rawName), weight: 3 },
         { tokens: tokenizeCapabilityText(entry.serverId), weight: 2 },
+        // A deferred builtin is also found by its capability's product name: the
+        // wire card says `.pptx`, the user and the model say PowerPoint.
+        ...(entry.builtin
+          ? [
+              {
+                tokens: tokenizeCapabilityText(chatToolGroupLabels(entry.rawName).join(" ")),
+                weight: 2
+              }
+            ]
+          : []),
         { tokens: tokenizeCapabilityText(description), weight: 1 }
       ]
     };

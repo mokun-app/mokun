@@ -4,7 +4,11 @@ import { designProjectSentinel } from "../chat/chat-workspace-summary.js";
 import type { DesignOutputType } from "../design/design-project.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { CHAT_TOOL_GROUP_MEMBERS } from "../tools/chat-tool-groups.js";
-import { DESIGN_PROJECT_TOOL_NAMES } from "../tools/chat-tool-surface.js";
+import {
+  DESIGN_PROJECT_TOOL_NAMES,
+  resolveChatClientProfile,
+  resolveChatDeferredToolNames
+} from "../tools/chat-tool-surface.js";
 import {
   CHAT_SURFACE_SENTINEL,
   prepareControllerTools,
@@ -21,33 +25,34 @@ type WireFingerprint = { count: number; bytes: number; hash: string };
 
 /**
  * The chat builtin surface is FIXED per client profile / workspace kind. These
- * fingerprints commit its exact frozen membership/order/bytes; the names come
- * from BUILTIN_TOOLS and the real prepareControllerTools path below. A change
- * here is a deliberate one-time cold-prefill change for every chat.
+ * fingerprints commit its exact frozen membership/order/bytes for a chat with
+ * the default deferred pool and no user changes; the names come from
+ * BUILTIN_TOOLS and the real prepareControllerTools path below. A change here
+ * is a deliberate one-time cold-prefill change for every chat.
  */
 const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   default: {
     "intent-off": {
-      count: 53,
-      bytes: 73189,
-      hash: "8ac5ee2fc3fcf289a27d913b136e18f5e9ddef58660ca4e5aa6a2148b910f2fd"
+      count: 37,
+      bytes: 46717,
+      hash: "b61868deb81519ff65ffbd27eba849f638b73bdb52bdf20c0ace643d5c63dfbb"
     },
     "intent-on": {
-      count: 53,
-      bytes: 74331,
-      hash: "cc04d8c3d04a5cca9bcd8d72a9f55f650b3847435af46f8a92153114668a607f"
+      count: 37,
+      bytes: 47508,
+      hash: "68924c969500c5898aa3b1b534aa9f30d9001686ce4e5a8d00db8fa06d2d211a"
     }
   },
   project: {
     "intent-off": {
-      count: 58,
-      bytes: 76265,
-      hash: "7d4ac23fb4bf54a99075716a8dcb3868d82e30c2062ddb024b4988876501e879"
+      count: 42,
+      bytes: 49793,
+      hash: "d71ef7433e62f2c27c978e6da084d525f34e8d5cbca4da25bbe11e00364f1c07"
     },
     "intent-on": {
-      count: 58,
-      bytes: 77516,
-      hash: "f78fc8e7e8a66931800945fca2657dbc7b4e4904ea45566a63fb28a5fa5bb461"
+      count: 42,
+      bytes: 50693,
+      hash: "2f89b30a259c0c189c839f7a4d4b9f922378bf336591db04e7d284dc0e833930"
     }
   },
   "design-website": {
@@ -190,6 +195,12 @@ function baseContext(
   };
 }
 
+/** What a fresh chat of this workspace kind defers: the default pool, announced on `search_mcp_tools`. */
+function defaultDeferral(workspaceSummary: string): Partial<PrepareControllerToolsContext> {
+  const deferred = resolveChatDeferredToolNames({}, resolveChatClientProfile(workspaceSummary));
+  return { chatDeferredToolNames: deferred, chatDeferredToolNotice: [...deferred].sort() };
+}
+
 const DEMO_MCP_TOOLS = [
   {
     name: "mcp_demo_lookup",
@@ -220,7 +231,12 @@ describe("final offered Chat surface (fixed)", () => {
   it("pins frozen wire order/bytes/hash per client profile and workspace kind", async () => {
     const builtinNames = new Set(BUILTIN_TOOLS.map((tool) => tool.function.name));
     for (const scenario of scenarios) {
-      const result = await prepareControllerTools(baseContext(scenario.overrides));
+      const result = await prepareControllerTools(
+        baseContext({
+          ...scenario.overrides,
+          ...defaultDeferral(scenario.overrides.workspaceSummary ?? CHAT_SUMMARY)
+        })
+      );
       expect(result.exposedToolNames).toEqual(result.routerTools.map((tool) => tool.name));
       expect(
         result.routerTools.every((tool) => builtinNames.has(tool.name)),

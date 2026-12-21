@@ -237,6 +237,37 @@ describe("search_mcp_tools / call_mcp_tool host", () => {
   });
 });
 
+describe("chat tools the default pool defers", () => {
+  it("finds an Office renderer, admits it through call_mcp_tool and never grows the wire", async () => {
+    const executed: string[] = [];
+    const target = controller({
+      getChatToolOverrides: () => ({}),
+      executeBuiltinTool: async (call) => {
+        executed.push(call.function.name);
+        return "deck written";
+      }
+    });
+    const wire = await offeredTools(target);
+    expect(wire).not.toContain("create_presentation");
+    const search = JSON.parse(await target.searchMcpTools({ query: "create a PowerPoint" })) as {
+      matches: Array<{ name: string; route: string }>;
+    };
+    expect(search.matches[0]).toMatchObject({ name: "create_presentation", route: "call" });
+    type Host = { sendComposerHost(): McpCapabilityStateHost };
+    const admission = admitMcpCapabilityCall((target as unknown as Host).sendComposerHost(), {
+      id: "call_1",
+      type: "function",
+      function: {
+        name: "call_mcp_tool",
+        arguments: JSON.stringify({ name: "create_presentation", arguments: {} })
+      }
+    });
+    await admission?.tool.execute(admission.call.function.arguments);
+    expect(executed).toEqual(["create_presentation"]);
+    expect(await offeredTools(target)).toEqual(wire);
+  });
+});
+
 describe("chat tools the user switched off", () => {
   type AdmissionTarget = { sendComposerHost(): McpCapabilityStateHost };
   const admit = (target: AgentController, name: string, args: string) =>
@@ -248,12 +279,9 @@ describe("chat tools the user switched off", () => {
 
   function switchedOff(executed: string[]): AgentController {
     return controller({
-      getChatDisabledTools: () => [
-        "create_presentation",
-        "web_fetch",
-        "web_search",
-        "call_mcp_tool"
-      ],
+      getChatToolOverrides: () => ({
+        switchedOff: ["create_presentation", "web_fetch", "web_search", "call_mcp_tool"]
+      }),
       executeBuiltinTool: async (call) => {
         executed.push(call.function.name);
         return "deck written";
@@ -278,9 +306,9 @@ describe("chat tools the user switched off", () => {
     const target = switchedOff([]);
     const first = await prepare(target);
     expect(first).toContain("`create_presentation` (");
-    expect(first).toMatch(/`web_search` \([^)]+\)\./);
+    expect(first).toMatch(/`web_search` \([^)]+\);/);
     expect(await prepare(target)).toBe(first);
-    expect(await prepare(controller())).not.toContain("switched off");
+    expect(await prepare(controller())).not.toContain("kept off the tool list");
   });
 
   it("finds it under its bare name with its own schema", async () => {
@@ -305,7 +333,9 @@ describe("chat tools the user switched off", () => {
 
   it("returns the compacted wire description of every switched-off builtin, overlays included", async () => {
     const target = controller({
-      getChatDisabledTools: () => ["run_analysis", "create_presentation", "web_fetch"]
+      getChatToolOverrides: () => ({
+        switchedOff: ["run_analysis", "create_presentation", "web_fetch"]
+      })
     });
     await offeredTools(target);
     const search = async (query: string, name: string) =>
@@ -402,11 +432,9 @@ describe("chat tools the user switched off", () => {
       return { raw: raw.function.parameters, wire: wire!.function.parameters };
     };
     const target = controller({
-      getChatDisabledTools: () => [
-        "create_presentation",
-        "edit_document",
-        "workspace_browser_verify"
-      ]
+      getChatToolOverrides: () => ({
+        switchedOff: ["create_presentation", "edit_document", "workspace_browser_verify"]
+      })
     });
     await offeredTools(target);
     const calls: Record<string, Record<string, unknown>> = {

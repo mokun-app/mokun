@@ -2,18 +2,21 @@
  * Settings › Active tools: the chat tools every request sends to the model
  * (Swift `ActiveToolsSettingsSections`). The token total sits in a card titled
  * like the pane, so it has no header; then one card per catalog group with a
- * switch per tool; a switched-off tool stays reachable, the runtime loads it
- * when a chat needs it. The switches are `AppSettings.chatDisabledTools`.
+ * switch per tool; a tool that is off stays reachable, a chat finds it by
+ * search. The switches are `AppSettings.chatDisabledTools` and `chatEnabledTools`.
  */
 
 import { useCallback, useEffect, useState, type JSX } from "react";
 import {
   activeToolGroupTitle,
-  readDisabledTools,
+  isToolOn,
+  readToolSwitches,
   switchingTool,
   thousandsOfTokens,
   tokenTotals,
-  type ActiveToolGroupView
+  withToolSwitches,
+  type ActiveToolGroupView,
+  type ActiveToolView
 } from "../../domain/active-tools.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -60,12 +63,12 @@ export function ActiveToolsSettings({
     };
   }, [loadCatalog, load]);
 
-  const disabled = readDisabledTools(settings);
+  const switches = readToolSwitches(settings);
   const onSwitch = useCallback(
-    (name: string, on: boolean): void => {
+    (tool: ActiveToolView, on: boolean): void => {
       if (!settings) return;
       const previous = settings;
-      const next = { ...settings, chatDisabledTools: switchingTool(name, on, disabled) };
+      const next = withToolSwitches(settings, switchingTool(tool, on, readToolSwitches(settings)));
       setSettings(next);
       setSaveError(null);
       void save(next).catch((err: unknown) => {
@@ -73,11 +76,11 @@ export function ActiveToolsSettings({
         setSaveError(unknownErrorMessage(err));
       });
     },
-    [settings, disabled, save]
+    [settings, save]
   );
 
   if (groups && settings) {
-    const totals = tokenTotals(groups, disabled);
+    const totals = tokenTotals(groups, switches);
     return (
       <>
         {saveError ? <InlineError mode={mode}>{saveError}</InlineError> : null}
@@ -106,8 +109,8 @@ export function ActiveToolsSettings({
                 mode={mode}
                 label={tool.name}
                 detail={uiText("settings.activeTools.tokens", { count: tool.tokens })}
-                checked={!disabled.includes(tool.name)}
-                onChange={(on) => onSwitch(tool.name, on)}
+                checked={isToolOn(tool, switches)}
+                onChange={(on) => onSwitch(tool, on)}
               />
             ))}
           </SettingsPaneCard>

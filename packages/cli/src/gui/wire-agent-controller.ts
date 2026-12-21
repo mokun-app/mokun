@@ -142,7 +142,13 @@ export function buildSessionController(
     embedTextsForToolRerank: foregroundEmbedOf(ctx),
     getMaxTurns: () => DEFAULT_AGENT_MAX_TURNS,
     // Chat runtimes only: the code surface keeps its whole pool.
-    getChatDisabledTools: () => (ctx.isChatMode ? (ctx.settings.chatDisabledTools ?? []) : []),
+    getChatToolOverrides: () =>
+      ctx.isChatMode
+        ? {
+            switchedOff: ctx.settings.chatDisabledTools ?? [],
+            pinnedOn: ctx.settings.chatEnabledTools ?? []
+          }
+        : undefined,
     getCavemanLevel: () => ctx.settings.cavemanLevel ?? "off",
     getPersonalization: () => personalizationOf(ctx.settings),
     getChatThinkingMode: (model) => appThinkingModeForModel(ctx.settings, model),

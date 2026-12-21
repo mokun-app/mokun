@@ -219,3 +219,10 @@ export const CHAT_TOOL_GROUP_MEMBERS: Record<ChatToolGroupId, readonly string[]>
   code: CHAT_CODE_GROUP,
   integrations: CHAT_INTEGRATIONS_GROUP
 };
+
+/** Labels of the catalog groups that name a tool ("PowerPoint" for `create_presentation`), for search. */
+export function chatToolGroupLabels(toolName: string): string[] {
+  return CHAT_TOOL_GROUP_ORDER.filter((id) => CHAT_TOOL_GROUP_MEMBERS[id].includes(toolName)).map(
+    (id) => CHAT_TOOL_GROUP_LABELS[id]
+  );
+}

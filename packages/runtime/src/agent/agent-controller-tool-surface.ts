@@ -105,22 +105,23 @@ export class ControllerToolSurface {
    */
   private sessionBrowserDeveloperMode: boolean | undefined;
   /**
-   * Chat builtins the user switched off, as the last prepare's pool holds them.
+   * Chat builtins kept off the wire (default pool and user switches), as the last prepare's pool holds them.
    * Search and capability-call admission reach them by name; running one never
    * changes the tool block.
    */
   switchedOffChatTools: readonly ToolDescriptor[] = [];
-  /** Wire-rendered card of a switched-off builtin, built once per name (what `search_mcp_tools` returns). */
+  /** Wire-rendered card of a deferred builtin, built once per name (what `search_mcp_tools` returns). */
   private readonly deferredWireCards = new Map<
     string,
     { description?: string; parameters?: Record<string, unknown> }
   >();
   /**
-   * The deferred names `search_mcp_tools` announces, latched at the session's
-   * first prepare like the browser mode: its description is part of the tool
-   * block. Cleared on session switch.
+   * The chat builtins kept off the wire, latched at the session's first
+   * prepare like the browser mode: the tool block and the names
+   * `search_mcp_tools` announces both follow it, so a Settings change reaches
+   * the next conversation only. Cleared on session switch.
    */
-  private sessionDeferredToolNotice: readonly string[] | undefined;
+  private sessionChatDeferred: ReadonlySet<string> | undefined;
   /** Memory / manifest facts read at the session's first prepare: the project tools never follow a later switch. */
   private sessionChatProjectFacts: ChatProjectFacts | undefined;
   private sessionBrowserChromeEngine: boolean | undefined;
@@ -337,7 +338,7 @@ export class ControllerToolSurface {
     this.taskEnabledMcpServers.clear();
     this.switchedOffChatTools = [];
     this.deferredWireCards.clear();
-    this.sessionDeferredToolNotice = undefined;
+    this.sessionChatDeferred = undefined;
     this.sessionChatProjectFacts = undefined;
     this.sessionToolProfile = undefined;
     this.sessionBrowserDeveloperMode = undefined;
@@ -404,9 +405,11 @@ export class ControllerToolSurface {
     if (this.sessionBrowserChromeEngine === undefined && this.deps.getBrowserChromeEngine) {
       this.sessionBrowserChromeEngine = await this.deps.getBrowserChromeEngine();
     }
-    const switchedOff = this.deps.getChatDisabledTools?.() ?? [];
-    const chatDeferredToolNames = resolveChatDeferredToolNames(switchedOff);
-    this.sessionDeferredToolNotice ??= [...chatDeferredToolNames].sort();
+    const overrides = this.deps.getChatToolOverrides?.();
+    this.sessionChatDeferred ??= overrides
+      ? resolveChatDeferredToolNames(overrides, this.sessionToolProfile)
+      : new Set<string>();
+    const chatDeferredToolNames = this.sessionChatDeferred;
     const result = prepareControllerTools({
       query: input.query,
       rerankReason: input.rerankReason,
@@ -426,7 +429,7 @@ export class ControllerToolSurface {
       resolveMcpUnavailableServers: () => this.resolveMcpUnavailableServers(),
       sessionExposedToolNames: this.sessionExposedToolNames,
       chatDeferredToolNames,
-      chatDeferredToolNotice: this.sessionDeferredToolNotice,
+      chatDeferredToolNotice: [...chatDeferredToolNames].sort(),
       chatProjectFacts: this.sessionChatProjectFacts
     });
     this.toolDiagnostics = result.toolDiagnostics;

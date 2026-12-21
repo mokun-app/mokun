@@ -4,6 +4,7 @@ import { withSessionThinkingState } from "../../agent/agent-store-session-reduce
 import type { AppSettings } from "../../agent/theme.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { handleSettingsAction } from "./settings-processor.js";
+import type { ChatToolSettingsCatalog } from "../../tools/chat-tool-settings-catalog.js";
 import { hostKeyHandoff } from "../../provider/host-key-handoff.js";
 
 describe("setChatThinkingMode", () => {
@@ -97,5 +98,32 @@ describe("provider key hand-over", () => {
     });
     expect(received).toHaveBeenCalledTimes(1);
     received.mockRestore();
+  });
+});
+
+describe("listChatToolCatalog", () => {
+  const catalog = async (settings: Partial<AppSettings>) => {
+    const deps = { getSettings: () => settings as AppSettings } as unknown as IpcServerDeps;
+    const outcome = await handleSettingsAction(
+      { deps, broadcastState: vi.fn() },
+      "listChatToolCatalog",
+      undefined
+    );
+    const result = (outcome as { result: ChatToolSettingsCatalog }).result;
+    return new Map(
+      result.groups.flatMap((group) => group.tools.map((tool) => [tool.name, tool] as const))
+    );
+  };
+
+  it("reports each tool's default and its state under the user's two lists", async () => {
+    const fresh = await catalog({});
+    expect(fresh.get("create_document")).toMatchObject({ defaultDeferred: true, active: false });
+    expect(fresh.get("web_fetch")).toMatchObject({ defaultDeferred: false, active: true });
+    const changed = await catalog({
+      chatDisabledTools: ["web_fetch"],
+      chatEnabledTools: ["create_document"]
+    });
+    expect(changed.get("create_document")).toMatchObject({ defaultDeferred: true, active: true });
+    expect(changed.get("web_fetch")).toMatchObject({ defaultDeferred: false, active: false });
   });
 });

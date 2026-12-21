@@ -11,6 +11,12 @@ import {
   resolveChatClientProfile,
   resolveChatToolSurface
 } from "./chat-tool-profiles.js";
+import {
+  CHAT_DEFAULT_DEFERRED_TOOLS,
+  isChatToolDeferrable,
+  isChatToolDeferredByDefault,
+  resolveChatDeferredToolNames
+} from "./chat-tool-surface.js";
 
 describe("resolveChatToolSurface (fixed chat builtins)", () => {
   it("offers every catalog group member plus memory, once, with no loader tool", () => {
@@ -122,5 +128,58 @@ describe("memory-off chat space", () => {
 
   it("keeps memory off the design surface, which never has any", () => {
     expect(resolveChatToolSurface("design-project:website")).not.toContain("recall_memories");
+  });
+});
+
+describe("resolveChatDeferredToolNames (default pool, switches, pins)", () => {
+  it("defers only deferrable tools the chat surface offers", () => {
+    const surface = new Set(resolveChatToolSurface("default"));
+    for (const name of CHAT_DEFAULT_DEFERRED_TOOLS) {
+      expect(isChatToolDeferrable(name), name).toBe(true);
+      expect(surface.has(name), name).toBe(true);
+    }
+    expect(new Set(CHAT_DEFAULT_DEFERRED_TOOLS).size).toBe(CHAT_DEFAULT_DEFERRED_TOOLS.length);
+  });
+
+  it("keeps the proactive UI tools on the wire", () => {
+    for (const name of ["mark_chapter", "suggest_followups"]) {
+      expect(isChatToolDeferredByDefault(name), name).toBe(false);
+      expect(resolveChatDeferredToolNames().has(name), name).toBe(false);
+    }
+  });
+
+  it("defers the default pool when the user changed nothing", () => {
+    expect([...resolveChatDeferredToolNames()].sort()).toEqual(
+      [...CHAT_DEFAULT_DEFERRED_TOOLS].sort()
+    );
+  });
+
+  it("adds what the user switched off, and never the Integrations door", () => {
+    const deferred = resolveChatDeferredToolNames({
+      switchedOff: ["web_fetch", "call_mcp_tool", "not_a_tool"]
+    });
+    expect(deferred.has("web_fetch")).toBe(true);
+    expect(deferred.has("call_mcp_tool")).toBe(false);
+    expect(deferred.has("not_a_tool")).toBe(false);
+    expect(deferred.has("create_document")).toBe(true);
+  });
+
+  it("lets a pin win over the default pool and over a switch", () => {
+    const deferred = resolveChatDeferredToolNames({
+      switchedOff: ["web_fetch"],
+      pinnedOn: ["create_document", "web_fetch"]
+    });
+    expect(deferred.has("create_document")).toBe(false);
+    expect(deferred.has("web_fetch")).toBe(false);
+    expect(deferred.has("create_presentation")).toBe(true);
+  });
+
+  it("applies the default pool to the general chat only, a switch to every profile", () => {
+    expect(resolveChatDeferredToolNames({}, "design-project:website").size).toBe(0);
+    const switched = resolveChatDeferredToolNames(
+      { switchedOff: ["workspace_browser_verify"] },
+      "design-project:website"
+    );
+    expect([...switched]).toEqual(["workspace_browser_verify"]);
   });
 });

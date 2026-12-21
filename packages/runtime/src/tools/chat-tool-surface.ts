@@ -162,13 +162,63 @@ export function isChatToolDeferrable(toolName: string): boolean {
 }
 
 /**
- * Chat builtins kept off the wire: the ones the user switched off. A deferred
- * tool stays executable for the whole session — `search_mcp_tools` finds it,
- * `call_mcp_tool` or a direct call runs it (`capability-call-admission.ts`) —
- * and running it never changes the tool block.
+ * The long tail a default chat keeps off the wire: Office renderers and editor,
+ * and the large or rare specialists, reachable through `search_mcp_tools` /
+ * `call_mcp_tool`. `mark_chapter` and `suggest_followups` stay on the wire on
+ * purpose: they are proactive UI tools the model never searches for, so
+ * deferring them would silently drop chapter dividers and follow-up chips.
+ * Design projects keep their own surface (`DESIGN_PROJECT_TOOL_NAMES`).
  */
-export function resolveChatDeferredToolNames(switchedOff: readonly string[]): Set<string> {
-  return new Set(switchedOff.filter(isChatToolDeferrable));
+export const CHAT_DEFAULT_DEFERRED_TOOLS: readonly string[] = [
+  "create_document",
+  "create_presentation",
+  "create_spreadsheet",
+  "edit_document",
+  "workspace_browser_verify",
+  "create_whiteboard_artifact",
+  "deep_research",
+  "create_inline_widget",
+  "download_file",
+  "workspace_edit_anchored",
+  "workspace_search_structural",
+  "show_places",
+  "draft_email",
+  "synthesize_skill",
+  "mokun_app_status",
+  "web_monitor"
+];
+
+/** What the user changed against the default pool (Settings › Active tools). */
+export interface ChatToolOverrides {
+  /** Tools switched off: deferred whatever the default says. */
+  switchedOff?: readonly string[] | undefined;
+  /** Tools pinned on: on the wire whatever the default says. */
+  pinnedOn?: readonly string[] | undefined;
+}
+
+/** True when a default chat defers this tool before the user changes anything. */
+export function isChatToolDeferredByDefault(toolName: string): boolean {
+  return CHAT_DEFAULT_DEFERRED_TOOLS.includes(toolName) && isChatToolDeferrable(toolName);
+}
+
+/**
+ * Chat builtins kept off the wire: (default pool ∪ switched off) − pinned on.
+ * A deferred tool stays executable for the whole session — `search_mcp_tools`
+ * finds it, `call_mcp_tool` or a direct call runs it
+ * (`capability-call-admission.ts`) — and running it never changes the tool
+ * block. The default pool applies to the general chat surface only; a switch
+ * the user made applies to every profile.
+ */
+export function resolveChatDeferredToolNames(
+  overrides: ChatToolOverrides = {},
+  profile: ChatClientProfile = "default"
+): Set<string> {
+  const pinned = new Set(overrides.pinnedOn ?? []);
+  const deferred = [
+    ...(profile === "default" ? CHAT_DEFAULT_DEFERRED_TOOLS : []),
+    ...(overrides.switchedOff ?? [])
+  ];
+  return new Set(deferred.filter((name) => isChatToolDeferrable(name) && !pinned.has(name)));
 }
 
 /** One-line capability summary per catalog group — GUI hint copy, never model-facing. */
