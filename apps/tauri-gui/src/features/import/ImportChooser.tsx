@@ -20,20 +20,47 @@ import { StepHeading } from "../onboarding/StepHeading.js";
 import type { ImportDropPort } from "./import-deps.js";
 import { ImportDropZone } from "./ImportDropZone.js";
 
-/** The assistants' own help articles on exporting; without a language in the address they open in the reader's. */
-export const EXPORT_GUIDES = {
-  ChatGPT: "https://help.openai.com/articles/7260999",
-  Claude: "https://support.claude.com/articles/9450526"
-} as const;
-
-/** Chips under the cards: a guide link, or the app's name with its one-line detail as tooltip. */
-const EXPORT_CHIPS = [
-  { name: "ChatGPT", detail: "chatgpt", icon: "chatgpt" },
-  { name: "Claude", detail: "claude", icon: "anthropic" },
-  { name: "Gemini", detail: "gemini" },
-  { name: "Open WebUI", detail: "openWebui" },
-  { name: "LibreChat", detail: "libreChat" },
-  { name: "LM Studio", detail: "lmStudio" }
+/**
+ * Chips under the cards: each app's name, icon, one-line detail (tooltip) and the help article
+ * on exporting from it; without a language in the address the article opens in the reader's.
+ */
+export const EXPORT_CHIPS = [
+  {
+    name: "ChatGPT",
+    detail: "chatgpt",
+    icon: "chatgpt",
+    url: "https://help.openai.com/articles/7260999"
+  },
+  {
+    name: "Claude",
+    detail: "claude",
+    icon: "anthropic",
+    url: "https://support.claude.com/articles/9450526"
+  },
+  {
+    name: "Gemini",
+    detail: "gemini",
+    icon: "gemini",
+    url: "https://support.google.com/gemini/answer/16920332"
+  },
+  {
+    name: "Open WebUI",
+    detail: "openWebui",
+    icon: "openwebui",
+    url: "https://docs.openwebui.com/features/chat/files-import-export"
+  },
+  {
+    name: "LibreChat",
+    detail: "libreChat",
+    icon: "librechat",
+    url: "https://www.librechat.ai/docs/features/import_convos"
+  },
+  {
+    name: "LM Studio",
+    detail: "lmStudio",
+    icon: "lmstudio",
+    url: "https://lmstudio.ai/docs/app/basics/chat"
+  }
 ] as const;
 
 function Mark({ mode, id }: { mode: ThemeMode; id: string }): JSX.Element {
@@ -260,35 +287,23 @@ export function ImportChooser({
         >
           {uiText("importAssistants.chooser.gridTitle")}
         </h3>
-        {EXPORT_CHIPS.map((chip) => {
-          const guide = chip.name in EXPORT_GUIDES ? chip.name : null;
-          const label = (
-            <>
-              {chip.name}
-              {guide ? <PhosphorGlyph id="arrow-square-out" size={iconSizes.chevron} /> : null}
-            </>
-          );
-          const title = uiText(`importAssistants.chooser.grid.${chip.detail}`);
-          return guide ? (
-            <Chip
-              key={chip.name}
-              mode={mode}
-              title={title}
-              onClick={() => onOpenUrl(EXPORT_GUIDES[guide as keyof typeof EXPORT_GUIDES])}
+        {EXPORT_CHIPS.map((chip) => (
+          <Chip
+            key={chip.name}
+            mode={mode}
+            title={uiText(`importAssistants.chooser.grid.${chip.detail}`)}
+            onClick={() => onOpenUrl(chip.url)}
+          >
+            <span
+              aria-label={`${chip.name}: ${uiText("importAssistants.chooser.exportGuide")}`}
+              style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
             >
-              <span
-                aria-label={`${chip.name}: ${uiText("importAssistants.chooser.exportGuide")}`}
-                style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
-              >
-                {label}
-              </span>
-            </Chip>
-          ) : (
-            <Chip key={chip.name} mode={mode} title={title}>
-              {label}
-            </Chip>
-          );
-        })}
+              <Mark mode={mode} id={chip.icon} />
+              {chip.name}
+              <PhosphorGlyph id="arrow-square-out" size={iconSizes.chevron} />
+            </span>
+          </Chip>
+        ))}
       </section>
     </>
   );

@@ -15,6 +15,8 @@ interface ProviderVisual {
 /** Which provider ids have a monochrome vs full-color brand mark. */
 const PROVIDER_VISUALS: Record<string, ProviderVisual> = {
   lmstudio: { color: false },
+  openwebui: { color: false },
+  librechat: { color: false },
   ollama: { color: false },
   llamacpp: { color: false },
   anthropic: { color: false },
