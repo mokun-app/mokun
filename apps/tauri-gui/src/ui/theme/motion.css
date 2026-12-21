@@ -5,6 +5,9 @@
    - appear  `.cx-row-in`: a row that arrives on a quiet surface fades in with a rise
              (`data-arrive="send"`: the user's own message, on the send spring).
    - swap    `.cx-fade-in` / `.cx-xfade-in`: content replaced in place cross-fades.
+   - slide   a line of text replaced in place (`CrossFade.tsx`, `slide-motion.ts`): the room around the
+             words holds the leaving lift and the arriving drop; the live highlight is a mask, so
+             the words' own animations stay visible, and it dims out when the line settles.
    - alive   the running dot's breath and the caret's blink.
    Reduced motion: opacity only, no transform, no breathing (end of file). */
 
@@ -56,6 +59,62 @@ button.cx-rail-line {
   animation: cx-fade-in var(--cx-xfade, var(--mokun-swap-duration) var(--mokun-swap-ease)) both;
 }
 
+@property --cx-lo {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+.cx-slide-line {
+  --cx-room-y: calc(var(--mokun-slide-drop) + var(--mokun-slide-in-blur));
+  --cx-room-x: calc(var(--mokun-slide-in-blur) * 2);
+  position: relative;
+  padding: var(--cx-room-y) var(--cx-room-x);
+  margin: calc(var(--cx-room-y) * -1) calc(var(--cx-room-x) * -1);
+}
+.cx-slide-tok {
+  display: inline-block;
+  white-space: pre;
+}
+.cx-slide-line[data-shimmer] {
+  --cx-lo: 0.62;
+  --cx-lo-black: color-mix(in srgb, black calc(var(--cx-lo) * 100%), transparent);
+  transition:
+    --cx-lo var(--mokun-motion-standard),
+    color var(--mokun-motion-standard);
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    var(--cx-lo-black) 0%,
+    var(--cx-lo-black) 40%,
+    black 50%,
+    var(--cx-lo-black) 60%,
+    var(--cx-lo-black) 100%
+  );
+  mask-image: linear-gradient(
+    100deg,
+    var(--cx-lo-black) 0%,
+    var(--cx-lo-black) 40%,
+    black 50%,
+    var(--cx-lo-black) 60%,
+    var(--cx-lo-black) 100%
+  );
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  animation: cx-slide-sweep var(--mokun-cycle-shimmer) linear infinite;
+}
+.cx-slide-line[data-shimmer="fade"] {
+  --cx-lo: 1;
+}
+@keyframes cx-slide-sweep {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
 @keyframes cx-breathe-dot {
   0%,
   100% {
@@ -93,5 +152,12 @@ button.cx-rail-line {
   .cx-fade-in,
   .cx-xfade-in {
     animation: none !important;
+  }
+  .cx-slide-line[data-shimmer] {
+    color: var(--cx-shimmer-base) !important;
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    transition: none;
   }
 }

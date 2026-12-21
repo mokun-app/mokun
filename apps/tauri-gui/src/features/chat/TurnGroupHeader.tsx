@@ -6,7 +6,7 @@
  */
 
 import type { CSSProperties, JSX, KeyboardEvent, MouseEvent } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../ui/icons/Icon.js";
 import { ContextMenu } from "../../ui/primitives/Menu.js";
 import {
@@ -127,18 +127,21 @@ export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
             flexShrink: 0,
             display: "inline-flex",
             justifyContent: "center",
+            position: "relative",
             color: plan && live ? palette.accentFill : palette.railInk
           }}
           aria-hidden="true"
         >
-          {plan ? (
-            <TodoStatusGlyph
-              status={plan === "done" ? "completed" : "in_progress"}
-              size={turnActivityMetrics.iconSize - 1}
-            />
-          ) : (
-            <Icon id={icon} size={turnActivityMetrics.iconSize - 1} />
-          )}
+          <CrossFade motion="slide" glyph id={plan ? `plan-${plan}` : `icon-${icon}`}>
+            {plan ? (
+              <TodoStatusGlyph
+                status={plan === "done" ? "completed" : "in_progress"}
+                size={turnActivityMetrics.iconSize - 1}
+              />
+            ) : (
+              <Icon id={icon} size={turnActivityMetrics.iconSize - 1} />
+            )}
+          </CrossFade>
         </span>
         <GroupHeaderTitle
           header={header}
@@ -190,12 +193,11 @@ export function GroupHeaderButton(props: GroupHeaderProps): JSX.Element {
               }}
             >
               <CrossFade
-                id="time"
-                duration="standard"
-                ghostStyle={{ inset: "0 0 0 auto", textAlign: "end" }}
-              >
-                {header.trailing}
-              </CrossFade>
+                motion="slide-text"
+                keep
+                segments={[{ text: header.trailing }]}
+                style={{ display: "inline-block" }}
+              />
             </span>
           ) : null}
         </span>
@@ -221,39 +223,36 @@ function GroupHeaderTitle({
   shimmer: boolean;
   label: string;
 }): JSX.Element {
-  const text = header.title.map((part) => part.text).join(", ") || label;
-  // Digits change in place; only other words swap.
-  const swapId = text.replace(/\d+/g, "#");
+  const segments =
+    header.title.length === 0
+      ? [{ text: label }]
+      : header.title.map((part, index) => ({
+          text: `${index > 0 ? ", " : ""}${part.text}`,
+          ...(part.failed ? { color: danger } : {})
+        }));
+  const wasLive = useRef(shimmer);
+  useEffect(() => {
+    wasLive.current = shimmer;
+  });
   return (
-    <span
-      {...(shimmer ? { className: "cx-shimmer-text" } : {})}
+    <CrossFade
+      motion="slide-text"
+      dataRole="turn-title"
+      segments={segments}
+      keep={wasLive.current === shimmer}
+      live={shimmer}
+      holdWidth
+      chips
       style={{
-        ...(shimmer
-          ? ({ "--cx-shimmer-base": ink, "--cx-shimmer-peak": peak } as CSSProperties)
-          : {}),
-        position: "relative",
+        ...({ "--cx-shimmer-base": ink } as CSSProperties),
+        color: shimmer ? peak : ink,
         flex: "0 1 auto",
         minWidth: 0,
         overflow: "hidden",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap",
-        fontWeight: weights.medium,
-        color: ink
+        fontWeight: weights.medium
       }}
-    >
-      <CrossFade id={swapId} ghostStyle={{ overflow: "hidden", textOverflow: "ellipsis" }}>
-        {header.title.map((part, index) => (
-          <span
-            key={index}
-            data-role={part.failed ? "turn-chip-failed" : "turn-chip"}
-            style={part.failed ? { color: danger } : undefined}
-          >
-            {index > 0 ? ", " : ""}
-            {part.text}
-          </span>
-        ))}
-        {header.title.length === 0 ? label : null}
-      </CrossFade>
-    </span>
+    />
   );
 }
