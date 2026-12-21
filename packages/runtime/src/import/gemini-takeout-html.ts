@@ -146,7 +146,7 @@ function readCell(chunk: string): Cell | undefined {
 
 /** The turns of one Gemini activity HTML file, and how many cells could not be read. */
 export function readGeminiHtml(text: string): { turns: Turn[]; skipped: number } {
-  const starts = Array.from(text.matchAll(new RegExp(CELL_START, "g")), (m) => m.index as number);
+  const starts = Array.from(text.matchAll(new RegExp(CELL_START, "g")), (m) => m.index);
   const cells: Cell[] = [];
   let skipped = 0;
   starts.forEach((start, i) => {

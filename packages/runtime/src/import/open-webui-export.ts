@@ -31,7 +31,8 @@ const TRANSCRIPT_BLOCK = /<details\s+type="[^"]*"[^>]*>[\s\S]*?<\/details>/g;
 function attachmentCounts(message: Record<string, unknown>): { images: number; files: number } {
   const counts = { images: 0, files: 0 };
   for (const file of recordsOf(message.files)) {
-    const isImage = file.type === "image" || String(file.content_type ?? "").startsWith("image/");
+    const contentType = typeof file.content_type === "string" ? file.content_type : "";
+    const isImage = file.type === "image" || contentType.startsWith("image/");
     counts[isImage ? "images" : "files"]++;
   }
   return counts;
