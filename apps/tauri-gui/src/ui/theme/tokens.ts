@@ -346,15 +346,13 @@ export const controlSizes = {
   menuRow: 36,
   treeRow: 32,
   segment: 32,
-  /** Menus, text fields and the segmented track of a settings row (Swift `SettingsControlMetrics.height`). */
-  settingsControl: 32
+  settingsControl: 32 // A settings row's menus, fields, segmented track (Swift `SettingsControlMetrics.height`)
 } as const;
 
 /** Text-field heights by size: Swift `mokunTextFieldChrome(height:)`; large is `MokunControlSize.textField`. */
 export const fieldHeights = {
   compact: 28,
   regular: 32,
-  /** A settings row's field: the row's control height at the body size. */
   settings: controlSizes.settingsControl,
   large: controlSizes.textFieldHeight
 } as const;

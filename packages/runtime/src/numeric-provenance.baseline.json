@@ -93,7 +93,6 @@
   "apps/tauri-gui/src/infrastructure/tauri/ready-line.ts#READY_LINE_TIMEOUT_MS",
   "apps/tauri-gui/src/ui/primitives/HorizontalStrip.tsx#STRIP_FADE_WIDTH",
   "apps/tauri-gui/src/ui/primitives/HorizontalStrip.tsx#STRIP_LINE_STEP",
-  "apps/tauri-gui/src/ui/primitives/SettingsPaneCard.tsx#ROW_VERTICAL_INSET",
   "apps/tauri-gui/src/ui/primitives/SettingsPaneCard.tsx#SETTINGS_ROW_INSET",
   "packages/cli/src/gui/incognito-session-wiring.ts#SETTLE_PURGE_GRACE_MS",
   "packages/cli/src/gui/incognito-session-wiring.ts#SETTLE_PURGE_TIMEOUT_MS",
