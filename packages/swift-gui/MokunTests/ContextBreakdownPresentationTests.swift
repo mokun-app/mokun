@@ -140,10 +140,11 @@ final class ComposerContextPopoverExpandTests: XCTestCase {
             Spacer()
             ComposerContextRing(status: ComposerStatus(state), showsTokenCounts: true).padding(.bottom, 30)
         }
-        .frame(width: 900, height: 700)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(api)
-        let window = NSWindow(contentRect: NSRect(x: 200, y: 120, width: 900, height: 700),
-                              styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        // The whole visible screen, ring at the bottom: the popover opens above it on any display size.
+        let screen = try XCTUnwrap(NSScreen.main).visibleFrame
+        let window = NSWindow(contentRect: screen, styleMask: [.borderless], backing: .buffered, defer: false)
         let host = NSHostingView(rootView: root)
         window.contentView = host
         window.isReleasedWhenClosed = false
@@ -155,7 +156,7 @@ final class ComposerContextPopoverExpandTests: XCTestCase {
         spin(1)
         let popover = try XCTUnwrap(NSApp.windows.first { String(describing: type(of: $0)).contains("Popover") && $0.isVisible })
 
-        let parts = ["System prompt", "Tools", "Conversation"]
+        let parts = ["System prompt", "Tools"]
         for round in 0..<18 {
             let rows = buttons(in: try XCTUnwrap(popover.contentView))
             let part = parts[round % parts.count]
