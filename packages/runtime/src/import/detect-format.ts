@@ -33,7 +33,10 @@ function isConversationRecord(record: Record<string, unknown>): ImportApp | unde
   if (asRecord(record.mapping)) return "chatgpt";
   if (Array.isArray(record.chat_messages)) return "claude";
   if (asRecord(record.chat)) return "open-webui";
-  if (typeof record.conversationId === "string" && Array.isArray(record.messages)) {
+  if (
+    typeof record.conversationId === "string" &&
+    (Array.isArray(record.messages) || Array.isArray(record.messagesTree))
+  ) {
     return "librechat";
   }
   if (Array.isArray(record.messages) && record.messages.some(hasVersions)) return "lmstudio";

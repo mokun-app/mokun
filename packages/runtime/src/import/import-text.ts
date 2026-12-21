@@ -69,7 +69,9 @@ export function textOfContent(value: unknown): string {
   if (typeof type === "string" && !TEXT_PIECES.has(type)) return "";
   if (Array.isArray(record.parts)) return textOfContent(record.parts);
   if (Array.isArray(record.content)) return textOfContent(record.content);
-  return typeof record.text === "string" ? record.text : "";
+  if (typeof record.text === "string") return record.text;
+  const wrapped = asRecord(record.text)?.value;
+  return typeof wrapped === "string" ? wrapped : "";
 }
 
 /** What a turn shows: its words, or the names of its files when it was only files, so an answer keeps its question. */

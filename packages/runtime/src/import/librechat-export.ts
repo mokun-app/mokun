@@ -1,8 +1,10 @@
 /**
  * LibreChat conversation export: one conversation object per file (or an
- * array of them) with a flat `messages` list. `isCreatedByUser` (or `sender`)
- * names the author; `parentMessageId` links form a tree, of which the branch
- * ending in the newest message is kept.
+ * array of them) with a flat `messages` list, or a `messagesTree` of nested
+ * `children` when exported recursively. `isCreatedByUser` (or `sender`) names
+ * the author; `parentMessageId` links form a tree, of which the branch ending
+ * in the newest message is kept. Agent turns keep their words in `content`
+ * parts and leave `text` empty.
  */
 import { asRecord } from "../utils/unknown-record.js";
 import type { SniffedFile } from "./detect-format.js";
@@ -23,6 +25,23 @@ function roleOf(message: Raw): "user" | "assistant" | undefined {
   if (message.isCreatedByUser === false) return "assistant";
   const sender = typeof message.sender === "string" ? message.sender.toLowerCase() : "";
   return sender === "user" ? "user" : sender ? "assistant" : undefined;
+}
+
+/** A recursive export's nested roots as the flat list the other variant has, parents before children. */
+function flattenTree(nodes: unknown, parentId?: unknown, into: Raw[] = [], depth = 0): Raw[] {
+  if (!Array.isArray(nodes) || depth > 10_000) return into;
+  for (const node of nodes) {
+    const record = asRecord(node);
+    if (!record) continue;
+    const { children, ...message } = record;
+    into.push(
+      parentId !== undefined && message.parentMessageId === undefined
+        ? { ...message, parentMessageId: parentId }
+        : message
+    );
+    flattenTree(children, message.messageId, into, depth + 1);
+  }
+  return into;
 }
 
 /** The chain from the newest message up its parents, root first; a list without links stays as is. */
@@ -47,14 +66,18 @@ function activeChain(messages: Raw[]): Raw[] {
 
 function readConversation(raw: Raw, index: number): ImportedConversation {
   const createdAt = toEpochMs(raw.createdAt) ?? 0;
-  const source = (Array.isArray(raw.messages) ? raw.messages : []).flatMap((m) => {
-    const record = asRecord(m);
-    return record ? [record] : [];
-  });
+  const source = Array.isArray(raw.messagesTree)
+    ? flattenTree(raw.messagesTree)
+    : (Array.isArray(raw.messages) ? raw.messages : []).flatMap((m) => {
+        const record = asRecord(m);
+        return record ? [record] : [];
+      });
   const messages: ImportedMessage[] = [];
   for (const message of activeChain(source)) {
     const role = roleOf(message);
-    const text = cleanAndMask(textOfContent(message.text ?? message.content)).text.trim();
+    const text = cleanAndMask(
+      textOfContent(message.text) || textOfContent(message.content)
+    ).text.trim();
     if (role && text) {
       messages.push({
         role,
