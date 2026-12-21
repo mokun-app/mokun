@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T07:44:41.228Z",
+  "generatedAt": "2026-12-21T07:52:55.396Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.15.0",
@@ -123,8 +123,8 @@
       "tier": "B"
     },
     "epub2": {
-      "version": "3.0.2",
-      "integrity": "sha512-rhvpt27CV5MZfRetfNtdNwi3XcNg1Am0TwfveJkK8YWeHItHepQ8Js9J06v8XRIjuTrCW/NSGYMTy55Of7BfNQ==",
+      "version": "4.0.0",
+      "integrity": "sha512-8KiD7XteEKYuf/5ec7cjn5GZ1biHyA0Ze0LvUUadRe1v9mrgB2lydJXgXcVmwVZrsYGtmBwpMeNDmaZUidvIIg==",
       "tier": "A"
     },
     "esbuild": {

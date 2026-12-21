@@ -83,24 +83,6 @@
     },
     {
       "file": "packages/runtime/package.json",
-      "group": "optionalDependencies",
-      "name": "epub2",
-      "version": "^3.0.2"
-    },
-    {
-      "file": "packages/runtime/package.json",
-      "group": "optionalDependencies",
-      "name": "epub2",
-      "version": "^3.0.2"
-    },
-    {
-      "file": "packages/runtime/package.json",
-      "group": "optionalDependencies",
-      "name": "epub2",
-      "version": "^3.0.2"
-    },
-    {
-      "file": "packages/runtime/package.json",
       "group": "dependencies",
       "name": "jsonrepair",
       "version": "^3.15.0"
@@ -153,9 +135,6 @@
     "packages/runtime/package.json::optionalDependencies::@sourcegraph/scip-typescript",
     "packages/runtime/package.json::optionalDependencies::@sourcegraph/scip-typescript",
     "packages/runtime/package.json::optionalDependencies::@sourcegraph/scip-typescript",
-    "packages/runtime/package.json::optionalDependencies::epub2",
-    "packages/runtime/package.json::optionalDependencies::epub2",
-    "packages/runtime/package.json::optionalDependencies::epub2",
     "packages/runtime/package.json::optionalDependencies::wikipedia-mcp",
     "packages/runtime/package.json::optionalDependencies::wikipedia-mcp",
     "packages/runtime/package.json::optionalDependencies::wikipedia-mcp"
