@@ -12,7 +12,7 @@ export const OUTCOME_PROSE_ZH_HANS: OutcomeProseTable = {
   "outcome.findings": (a) => `${a.count} 项发现`,
   "outcome.records": (a) => `${a.count} 条记录`,
   "outcome.pages": (a) => `${a.count} 个页面`,
-  "outcome.checks_passed": "{total} 项中 {passed} 项通过",
-  "outcome.checks_all_passed": "{total} 项全部通过",
+  "outcome.checks_passed": "{passed}/{total} 项通过",
+  "outcome.checks_all_passed": "全部 {total} 项通过",
   "outcome.exit_code": "退出码 {code}"
 };

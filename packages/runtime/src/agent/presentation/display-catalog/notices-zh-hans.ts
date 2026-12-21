@@ -25,16 +25,16 @@ import { renderStepPhrase } from "./step-phrases.js";
 
 const START_FAILED: StartFailedTitles = {
   stream: "消息未能启动",
-  queued_message: "排队的消息未能启动",
-  session_message: "来自其他会话的消息未能启动",
-  side_task: "建议的任务未能启动",
-  brief: "设计需求尚未发送",
-  brief_files: "未附加到设计需求"
+  queued_message: "排队消息未能启动",
+  session_message: "跨会话消息未能启动",
+  side_task: "建议任务未能启动",
+  brief: "设计需求暂未发送",
+  brief_files: "未能附加到设计需求"
 };
 
 export const NOTICES_ZH_HANS: NoticeCatalog = {
   hook_not_run: (a) =>
-    withTexts(a, ["hooks"], ({ hooks }) => `钩子未能运行——其检查没有执行\n${hooks}`),
+    withTexts(a, ["hooks"], ({ hooks }) => `钩子未能运行，相应检查未执行\n${hooks}`),
   hook_blocked_prompt: (a) =>
     withTexts(a, ["reason"], ({ reason }) => `项目钩子拦截了该消息：${reason}`) ??
     "项目钩子拦截了该消息。",
@@ -47,11 +47,11 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     if (!p) return undefined;
     const why =
       p.reason === "changed"
-        ? "提问展示该软件包之后，软件包发生了变化"
+        ? "在确认提示展示后，软件包已发生变化"
         : p.reason === "unpinnable"
-          ? `Mokun 无法固定该软件包（${p.detail}）`
+          ? `Mokun 无法锁定该软件包（${p.detail}）`
           : `Mokun 无法复制该软件包（${p.detail}）`;
-    return `技能“${displayInline(p.skill, 120)}”：其钩子保持关闭——${displayInline(why, 400)}。未批准任何内容；下次激活该技能时 Mokun 会再次询问。`;
+    return `技能“${displayInline(p.skill, 120)}”的钩子保持关闭：${displayInline(why, 400)}。未批准任何权限，下次启用该技能时 Mokun 会再次询问。`;
   },
   start_failed: (a) => {
     const p = startFailedParts(a);
@@ -66,27 +66,27 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
       const lead = {
         stream_dropped: "与提供商的连接已中断",
         rate_limited: "已达到提供商的请求频率上限",
-        not_serving: "提供商没有响应"
+        not_serving: "提供商暂无响应"
       }[p.failure];
       return `${lead}。Mokun 将在 ${p.seconds} 秒后重试（第 ${p.attempt}/${p.limit} 次）。`;
     }
     if (p.variant === "provider_wait_too_long") {
-      return `提供商要求在下一次请求前等待 ${p.seconds} 秒，超过了 Mokun 最多等待的 ${p.maxSeconds} 秒。`;
+      return `提供商要求在下次请求前等待 ${p.seconds} 秒，超出了 Mokun 最长 ${p.maxSeconds} 秒的等待上限。`;
     }
-    if (p.variant === "retrying") return `Mokun 正在重试本轮——${p.code}。`;
+    if (p.variant === "retrying") return `Mokun 正在重试本轮（${p.code}）。`;
     return p.code === undefined
-      ? "Mokun 撤回了已完成的回答，并正在重试本轮。"
-      : `Mokun 撤回了已完成的回答（${p.code}），并正在重试本轮。`;
+      ? "Mokun 已撤回刚才的回答，正在重试本轮。"
+      : `Mokun 已撤回刚才的回答（${p.code}），正在重试本轮。`;
   },
   resuming: () => "↻ 正在继续任务…",
   run_interrupted: () =>
-    "⚠ 上一次会话被中断（进程崩溃或被强制退出）。上一条回答的部分内容可能缺失。",
-  compaction_no_history: () => "暂无可压缩的会话历史。请继续对话，然后再次运行 /compact。",
-  compaction_busy: () => "本轮运行期间无法压缩。请停止或等待其完成，然后运行 /compact。",
+    "⚠ 上次会话意外中断（进程崩溃或强制退出），上一条回答可能不完整。",
+  compaction_no_history: () => "暂无可压缩的会话历史。请继续对话后再运行 /compact。",
+  compaction_busy: () => "本轮正在运行，暂无法压缩。请先停止或等待其完成后再运行 /compact。",
   compaction_done: (a) =>
     a.compacted === true
-      ? "上下文已压缩。较早的轮次已汇总为上下文摘要。最近的轮次已保留；如需早先的确切内容，请重新读取文件。"
-      : "没有可压缩的内容——除最近保留的部分外，没有足够的早期上下文。",
+      ? "上下文已压缩：较早的轮次已整理为摘要，最近的轮次已保留。如需查看早先的完整内容，请重新读取相关文件。"
+      : "暂无可压缩的内容——除近期保留的部分外，早期上下文还不够多。",
   compaction_failed: (a) => withTexts(a, ["error"], ({ error }) => `压缩失败：${error}`),
   context_compacted: (a) => {
     if (a.status === "running") return "正在压缩上下文…";
@@ -102,27 +102,27 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
       p &&
       (
         {
-          completed: "它的运行已结束",
-          blocked: "它的运行被阻止",
-          failed: "它的运行失败了",
-          cancelled: "它的运行已被停止",
-          ended: "它的运行已结束"
+          completed: "对方已结束运行",
+          blocked: "对方运行受阻",
+          failed: "对方运行失败",
+          cancelled: "对方已停止运行",
+          ended: "对方已结束运行"
         } as Record<string, string | undefined>
       )[p.reason];
     if (!p || how === undefined) return undefined;
     const chat = `“${displayInline(p.chat, 120)}”`;
-    return `${chat}没有回复你的请求：${how}。`;
+    return `${chat}未回复你的请求（${how}）。`;
   },
   session_request_waiting: (a) => {
     const p = sessionRequestParts(a);
     const what =
       p &&
-      ({ permission: "一个权限请求", answer: "一个问题" } as Record<string, string | undefined>)[
+      ({ permission: "一项权限请求", answer: "一个问题" } as Record<string, string | undefined>)[
         p.reason
       ];
     if (!p || what === undefined) return undefined;
     const chat = `“${displayInline(p.chat, 120)}”`;
-    return `${chat}卡在你的请求上：它在等你回答${what}。`;
+    return `${chat}正在等待你处理${what}，暂无法继续你的请求。`;
   },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
@@ -136,10 +136,10 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ 已恢复检查点——撤销了 ${p.runs} 次运行中的 ${p.filesChanged} 处文件更改` +
-      (p.rewound ? "，对话已回退" : "") +
-      (p.files !== undefined ? `。⚠️ 未恢复：${p.files}` : "。") +
-      (p.shellRan ? " ⚠️ 撤销的运行中还执行了 Shell 命令——它们所做的文件更改未被撤销。" : "")
+      `⏪ 已恢复检查点：撤销了 ${p.runs} 次运行中的 ${p.filesChanged} 处文件更改` +
+      (p.rewound ? "，并回退了对话" : "") +
+      (p.files !== undefined ? `。⚠️ 未能恢复：${p.files}` : "。") +
+      (p.shellRan ? " ⚠️ 所撤销的运行中执行过 Shell 命令，它们造成的文件变动未一并撤销。" : "")
     );
   },
   command_unavailable: (a) =>
@@ -156,7 +156,7 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     const p = portBusyParts(a);
     return (
       p &&
-      `MCP 服务器 ${p.server}：端口 ${p.port} 已被占用，登录将改用其他端口。如果服务器只接受一个重定向 URI，请关闭占用端口 ${p.port} 的应用，或修改 callbackPort。`
+      `MCP 服务器 ${p.server}：端口 ${p.port} 已被占用，登录将改用其他端口。若该服务器仅接受单一重定向 URI，请先关闭占用端口 ${p.port} 的应用，或修改 callbackPort。`
     );
   },
   mcp_sign_in_required: (a) => {
@@ -164,29 +164,29 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     return (
       p &&
       (p.reason === "key_store_locked"
-        ? `连接器 ${p.server} 无法使用已保存的登录信息，因为系统的安全存储不可用。已保存的登录信息会保留；如果一直如此，请在“连接器”页面重新登录。`
-        : `连接器 ${p.server} 需要重新登录。Mokun 没有打开浏览器，请在“连接器”页面登录。`)
+        ? `由于系统安全存储不可用，连接器 ${p.server} 无法读取已保存的登录信息。原有登录信息仍会保留；若问题持续，请前往“连接器”页面重新登录。`
+        : `连接器 ${p.server} 需要重新登录。Mokun 未自动打开浏览器，请前往“连接器”页面登录。`)
     );
   },
   database_set_aside: (a) => {
     const p = setAsideParts(a);
     return (
       p &&
-      `${p.database} 已损坏，已移至 ${p.movedTo}（原样保留）。${p.recovered ? "Mokun 已将可读取的内容恢复到新文件中。" : "Mokun 已创建一个新的空文件。"}`
+      `${p.database} 已损坏，已原样移至 ${p.movedTo} 保留。${p.recovered ? "Mokun 已将可读取的内容恢复至新文件。" : "Mokun 已新建空文件。"}`
     );
   },
   database_newer: (a) => {
     const p = newerDatabaseParts(a);
     return (
       p &&
-      `${p.database} 来自较新的 Mokun（架构 ${p.found}；此版本最高支持 ${p.supported}）。它将以只读方式打开，不会被修改。请更新 Mokun 以完整使用。`
+      `${p.database} 来自较新版本的 Mokun（架构版本 ${p.found}，当前版本最高支持 ${p.supported}），将以只读方式打开且不做修改。请更新 Mokun 以完整使用。`
     );
   },
   database_migration_failed: (a) => {
     const p = migrationFailedParts(a);
     return (
       p &&
-      `更新 ${p.database} 失败：${p.error}。${p.backup ? `更新前的副本位于 ${p.backup}。` : "无法创建副本。"}数据未被修改；Mokun 将在下次启动时重试。`
+      `更新 ${p.database} 失败：${p.error}。${p.backup ? `更新前的备份已保存至 ${p.backup}。` : "未能创建备份。"}原有数据未受改动，Mokun 将在下次启动时重试。`
     );
   }
 };

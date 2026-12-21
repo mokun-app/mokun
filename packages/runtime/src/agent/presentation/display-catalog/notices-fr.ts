@@ -30,12 +30,12 @@ import { renderStepPhrase } from "./step-phrases.js";
 const plural = (count: number, one: string, other: string): string => (count <= 1 ? one : other);
 
 const START_FAILED: StartFailedTitles = {
-  stream: "Le message n’a pas pu démarrer",
-  queued_message: "Le message en file d’attente n’a pas démarré",
-  session_message: "Message d’une autre session non démarré",
-  side_task: "La tâche suggérée n’a pas démarré",
-  brief: "Le brief de design n’a pas encore été envoyé",
-  brief_files: "Non joint au brief de design"
+  stream: "Impossible de démarrer la réponse",
+  queued_message: "Échec du message en file d’attente",
+  session_message: "Échec du message d’une autre session",
+  side_task: "La tâche suggérée n’a pas pu démarrer",
+  brief: "Impossible d’envoyer le brief",
+  brief_files: "Non joint au brief"
 };
 
 export const NOTICES_FR: NoticeCatalog = {
@@ -43,21 +43,21 @@ export const NOTICES_FR: NoticeCatalog = {
     withTexts(
       a,
       ["hooks"],
-      ({ hooks }) => `Le hook n’a pas pu s’exécuter — sa vérification n’a pas eu lieu\n${hooks}`
+      ({ hooks }) => `Le hook n’a pas pu s’exécuter (sa vérification n’a pas eu lieu)\n${hooks}`
     ),
   hook_blocked_prompt: (a) =>
     withTexts(
       a,
       ["reason"],
-      ({ reason }) => `Un hook du projet a bloqué le message\u00a0: ${reason}`
-    ) ?? "Un hook du projet a bloqué le message.",
+      ({ reason }) => `Un hook du projet a bloqué votre message\u00a0: ${reason}`
+    ) ?? "Un hook du projet a bloqué votre message.",
   hook_blocked_steer: (a) =>
     withTexts(
       a,
       ["reason"],
       ({ reason }) =>
-        `Un hook du projet a bloqué le message envoyé pendant l’exécution\u00a0: ${reason}`
-    ) ?? "Un hook du projet a bloqué le message envoyé pendant l’exécution.",
+        `Un hook du projet a bloqué le message envoyé en cours d’exécution\u00a0: ${reason}`
+    ) ?? "Un hook du projet a bloqué le message envoyé en cours d’exécution.",
   hook_message: (a) =>
     withTexts(a, ["message"], ({ message }) => `Hook du projet\u00a0: ${message}`),
   skill_hook_consent: (a) => {
@@ -65,11 +65,11 @@ export const NOTICES_FR: NoticeCatalog = {
     if (!p) return undefined;
     const why =
       p.reason === "changed"
-        ? "le paquet a changé après que la question l’a affiché"
+        ? "le paquet a changé après son affichage dans la demande"
         : p.reason === "unpinnable"
-          ? `Mokun n’a pas pu épingler le paquet (${p.detail})`
+          ? `Mokun n’a pas pu figer le paquet (${p.detail})`
           : `Mokun n’a pas pu copier le paquet (${p.detail})`;
-    return `Skill «\u202f${displayInline(p.skill, 120)}\u202f»\u00a0: ses hooks restent désactivés — ${displayInline(why, 400)}. Rien n’a été approuvé\u202f; Mokun redemandera à la prochaine activation du skill.`;
+    return `Skill «\u202f${displayInline(p.skill, 120)}\u202f»\u00a0: ses hooks restent désactivés (${displayInline(why, 400)}). Rien n’a été approuvé\u202f; Mokun vous redemandera lors de la prochaine activation du skill.`;
   },
   start_failed: (a) => {
     const p = startFailedParts(a);
@@ -83,30 +83,30 @@ export const NOTICES_FR: NoticeCatalog = {
     if (p.variant === "provider_retry") {
       const lead = {
         stream_dropped: "La connexion au fournisseur a été interrompue",
-        rate_limited: "La limite de requêtes du fournisseur est atteinte",
+        rate_limited: "Limite de débit du fournisseur atteinte",
         not_serving: "Le fournisseur ne répond pas"
       }[p.failure];
-      return `${lead}. Mokun réessaie dans ${p.seconds}\u202fs (tentative ${p.attempt}/${p.limit}).`;
+      return `${lead}. Nouvelle tentative dans ${p.seconds}\u00a0s (essai ${p.attempt}/${p.limit}).`;
     }
     if (p.variant === "provider_wait_too_long") {
-      return `Le fournisseur demande d’attendre ${p.seconds}\u202fs avant la prochaine requête, soit plus que les ${p.maxSeconds}\u202fs que Mokun attend.`;
+      return `Le fournisseur demande d’attendre ${p.seconds}\u00a0s avant la prochaine requête, ce qui dépasse le délai maximal de ${p.maxSeconds}\u00a0s de Mokun.`;
     }
-    if (p.variant === "retrying") return `Mokun relance ce tour — ${p.code}.`;
+    if (p.variant === "retrying") return `Mokun relance ce tour (${p.code}).`;
     return p.code === undefined
-      ? "Mokun a retiré la réponse terminée et relance ce tour."
-      : `Mokun a retiré la réponse terminée — ${p.code} — et relance ce tour.`;
+      ? "Mokun a retiré la réponse précédente et relance ce tour."
+      : `Mokun a retiré la réponse précédente (${p.code}) et relance ce tour.`;
   },
   resuming: () => "↻ Reprise de la tâche…",
   run_interrupted: () =>
-    "⚠ La session précédente a été interrompue (le processus a planté ou a été fermé de force). Une partie de la dernière réponse peut manquer.",
+    "⚠ La session précédente a été interrompue (arrêt inattendu ou fermeture forcée). Une partie de la dernière réponse peut manquer.",
   compaction_no_history: () =>
-    "Pas encore d’historique à compacter. Poursuivez la conversation, puis relancez /compact.",
+    "Aucun historique à compacter pour le moment. Poursuivez la conversation, puis relancez /compact.",
   compaction_busy: () =>
-    "Impossible de compacter pendant qu’une étape est en cours. Arrêtez-la ou attendez qu’elle se termine, puis lancez /compact.",
+    "Impossible de compacter pendant qu’un tour est en cours. Arrêtez-le ou attendez la fin de la réponse, puis lancez /compact.",
   compaction_done: (a) =>
     a.compacted === true
-      ? "Contexte compacté. Les étapes plus anciennes ont été condensées dans un résumé de contexte. Les étapes récentes ont été conservées\u202f; relisez les fichiers si vous avez besoin de leur contenu exact antérieur."
-      : "Rien à compacter — il n’y a pas assez de contexte ancien au-delà de la partie récente conservée.",
+      ? "Contexte compacté. Les tours précédents ont été condensés dans un résumé, tandis que les échanges récents sont conservés\u202f; relisez les fichiers si vous avez besoin de leur contenu exact antérieur."
+      : "Rien à compacter\u00a0: il n’y a pas assez d’historique ancien au-delà de la partie récente conservée.",
   compaction_failed: (a) =>
     withTexts(a, ["error"], ({ error }) => `Échec du compactage\u00a0: ${error}`),
   context_compacted: (a) => {
@@ -133,12 +133,12 @@ export const NOTICES_FR: NoticeCatalog = {
           blocked: "son exécution a été bloquée",
           failed: "son exécution a échoué",
           cancelled: "son exécution a été arrêtée",
-          ended: "son exécution s’est terminée"
+          ended: "son exécution s’est achevée"
         } as Record<string, string | undefined>
       )[p.reason];
     if (!p || how === undefined) return undefined;
     const chat = `«\u202f${displayInline(p.chat, 120)}\u202f»`;
-    return `${chat} n’a pas répondu à votre demande\u202f: ${how}.`;
+    return `${chat} n’a pas répondu à votre demande\u00a0: ${how}.`;
   },
   session_request_waiting: (a) => {
     const p = sessionRequestParts(a);
@@ -152,7 +152,7 @@ export const NOTICES_FR: NoticeCatalog = {
       )[p.reason];
     if (!p || what === undefined) return undefined;
     const chat = `«\u202f${displayInline(p.chat, 120)}\u202f»`;
-    return `${chat} est bloquée sur votre demande\u202f: elle attend que vous répondiez à ${what}.`;
+    return `${chat} est en attente sur votre demande\u00a0: il attend votre réponse à ${what}.`;
   },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
@@ -171,11 +171,11 @@ export const NOTICES_FR: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ Point de contrôle restauré — ${p.filesChanged} ${plural(p.filesChanged, "modification de fichier annulée", "modifications de fichiers annulées")} sur ${p.runs} ${plural(p.runs, "exécution", "exécutions")}` +
-      (p.rewound ? ", conversation rembobinée" : "") +
+      `⏪ Point de contrôle restauré\u00a0: ${p.filesChanged} ${plural(p.filesChanged, "modification de fichier annulée", "modifications de fichiers annulées")} sur ${p.runs} ${plural(p.runs, "exécution", "exécutions")}` +
+      (p.rewound ? ", conversation rétablie à ce point" : "") +
       (p.files !== undefined ? `. ⚠️ Non restauré\u00a0: ${p.files}` : ".") +
       (p.shellRan
-        ? " ⚠️ Des commandes shell ont aussi été exécutées dans les exécutions annulées — les modifications de fichiers qu’elles ont faites n’ont PAS été annulées."
+        ? " ⚠️ Des commandes shell ont également tourné pendant les exécutions annulées\u202f; les modifications de fichiers qu’elles ont effectuées n’ont PAS été annulées."
         : "")
     );
   },
@@ -197,7 +197,7 @@ export const NOTICES_FR: NoticeCatalog = {
     const p = portBusyParts(a);
     return (
       p &&
-      `Serveur MCP ${p.server}\u00a0: le port ${p.port} est occupé, la connexion utilise donc un autre port. Si le serveur n’accepte qu’un seul URI de redirection, fermez l’app qui utilise le port ${p.port} ou modifiez callbackPort.`
+      `Serveur MCP ${p.server}\u00a0: le port ${p.port} est déjà occupé, la connexion utilise donc un autre port. Si le serveur n’accepte qu’un seul URI de redirection, fermez l’application qui utilise le port ${p.port} ou modifiez callbackPort.`
     );
   },
   mcp_sign_in_required: (a) => {
@@ -205,29 +205,29 @@ export const NOTICES_FR: NoticeCatalog = {
     return (
       p &&
       (p.reason === "key_store_locked"
-        ? `Le connecteur ${p.server} n’a pas pu utiliser sa connexion enregistrée, car le stockage sécurisé du système n’était pas disponible. La connexion enregistrée est conservée\u202f; si le problème persiste, reconnectez-vous depuis la page des connecteurs.`
-        : `Le connecteur ${p.server} nécessite une nouvelle connexion. Mokun n’a ouvert aucun navigateur\u202f; reconnectez-vous depuis la page des connecteurs.`)
+        ? `Le connecteur ${p.server} n’a pas pu accéder à sa connexion enregistrée, car le stockage sécurisé du système était indisponible. Vos identifiants restent conservés\u202f; si le problème persiste, reconnectez-vous depuis la page des connecteurs.`
+        : `Le connecteur ${p.server} nécessite une nouvelle connexion. Mokun n’a pas ouvert de navigateur\u202f; reconnectez-vous depuis la page des connecteurs.`)
     );
   },
   database_set_aside: (a) => {
     const p = setAsideParts(a);
     return (
       p &&
-      `${p.database} était endommagé et a été déplacé vers ${p.movedTo} (conservé tel quel). ${p.recovered ? "Mokun a récupéré ce qui était lisible dans un nouveau fichier." : "Mokun a créé un nouveau fichier vide."}`
+      `${p.database} était endommagé et a été déplacé vers ${p.movedTo} (conservé intact). ${p.recovered ? "Mokun a récupéré les données lisibles dans un nouveau fichier." : "Mokun a créé un nouveau fichier vide."}`
     );
   },
   database_newer: (a) => {
     const p = newerDatabaseParts(a);
     return (
       p &&
-      `${p.database} provient d’une version plus récente de Mokun (schéma ${p.found}\u00a0; cette version comprend jusqu’à ${p.supported}). Il est ouvert en lecture seule et n’est pas modifié. Mettez Mokun à jour pour l’utiliser pleinement.`
+      `${p.database} provient d’une version plus récente de Mokun (schéma ${p.found}\u202f; cette version prend en charge jusqu’au schéma ${p.supported}). Il est ouvert en lecture seule et reste inchangé. Mettez Mokun à jour pour l’utiliser pleinement.`
     );
   },
   database_migration_failed: (a) => {
     const p = migrationFailedParts(a);
     return (
       p &&
-      `La mise à jour de ${p.database} a échoué\u00a0: ${p.error}. ${p.backup ? `Une copie d’avant la mise à jour se trouve dans ${p.backup}.` : "Aucune copie n’a pu être créée."} Les données n’ont pas été modifiées\u00a0; Mokun réessaiera au prochain démarrage.`
+      `La mise à jour de ${p.database} a échoué\u00a0: ${p.error}. ${p.backup ? `Une copie antérieure à la mise à jour a été enregistrée dans ${p.backup}.` : "Aucune copie de sauvegarde n’a pu être créée."} Vos données n’ont pas été modifiées\u202f; Mokun réessaiera au prochain démarrage.`
     );
   }
 };

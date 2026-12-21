@@ -26,10 +26,10 @@ import { renderStepPhrase } from "./step-phrases.js";
 const START_FAILED: StartFailedTitles = {
   stream: "Nachricht konnte nicht gestartet werden",
   queued_message: "Wartende Nachricht nicht gestartet",
-  session_message: "Nachricht aus anderer Sitzung nicht gestartet",
+  session_message: "Nachricht aus anderem Chat nicht gestartet",
   side_task: "Vorgeschlagene Aufgabe nicht gestartet",
-  brief: "Design-Briefing noch nicht gesendet",
-  brief_files: "Nicht ans Design-Briefing angehängt"
+  brief: "Briefing noch nicht gesendet",
+  brief_files: "Nicht ans Briefing angehängt"
 };
 
 export const NOTICES_DE: NoticeCatalog = {
@@ -37,7 +37,8 @@ export const NOTICES_DE: NoticeCatalog = {
     withTexts(
       a,
       ["hooks"],
-      ({ hooks }) => `Hook konnte nicht laufen – seine Prüfung hat nicht stattgefunden\n${hooks}`
+      ({ hooks }) =>
+        `Hook konnte nicht ausgeführt werden – die Prüfung hat nicht stattgefunden\n${hooks}`
     ),
   hook_blocked_prompt: (a) =>
     withTexts(
@@ -57,11 +58,11 @@ export const NOTICES_DE: NoticeCatalog = {
     if (!p) return undefined;
     const why =
       p.reason === "changed"
-        ? "das Paket hat sich geändert, nachdem die Frage es gezeigt hat"
+        ? "das Paket hat sich nach der Anzeige der Rückfrage geändert"
         : p.reason === "unpinnable"
           ? `Mokun konnte das Paket nicht festschreiben (${p.detail})`
           : `Mokun konnte das Paket nicht kopieren (${p.detail})`;
-    return `Skill „${displayInline(p.skill, 120)}“: seine Hooks bleiben aus – ${displayInline(why, 400)}. Es wurde nichts freigegeben; Mokun fragt erneut, wenn der Skill das nächste Mal aktiviert wird.`;
+    return `Skill „${displayInline(p.skill, 120)}“: Hooks bleiben deaktiviert – ${displayInline(why, 400)}. Es wurde nichts freigegeben; Mokun fragt erneut nach, sobald der Skill wieder aktiviert wird.`;
   },
   start_failed: (a) => {
     const p = startFailedParts(a);
@@ -86,19 +87,19 @@ export const NOTICES_DE: NoticeCatalog = {
     if (p.variant === "retrying") return `Mokun wiederholt diesen Durchgang – ${p.code}.`;
     return p.code === undefined
       ? "Mokun hat die fertige Antwort zurückgezogen und wiederholt diesen Durchgang."
-      : `Mokun hat die fertige Antwort zurückgezogen – ${p.code} – und wiederholt diesen Durchgang.`;
+      : `Mokun hat die fertige Antwort zurückgezogen (${p.code}) und wiederholt diesen Durchgang.`;
   },
   resuming: () => "↻ Aufgabe wird fortgesetzt…",
   run_interrupted: () =>
     "⚠ Die vorherige Sitzung wurde unterbrochen (Prozess abgestürzt oder beendet). Teile der letzten Antwort können fehlen.",
   compaction_no_history: () =>
-    "Noch kein Verlauf zum Komprimieren. Führe den Chat fort und rufe dann erneut /compact auf.",
+    "Es gibt noch keinen Verlauf zum Komprimieren. Führe den Chat zuerst weiter und rufe danach erneut /compact auf.",
   compaction_busy: () =>
-    "Komprimieren geht nicht, solange ein Durchgang läuft. Stoppe ihn oder warte, bis er fertig ist, und rufe dann /compact auf.",
+    "Komprimieren ist nicht möglich, solange eine Antwort läuft. Stoppe sie oder warte, bis sie fertig ist, und rufe dann /compact auf.",
   compaction_done: (a) =>
     a.compacted === true
-      ? "Kontext komprimiert. Ältere Durchgänge wurden in einer Kontextzusammenfassung gebündelt. Die letzten Durchgänge bleiben erhalten; lies Dateien erneut, wenn du ihren genauen früheren Inhalt brauchst."
-      : "Nichts zu komprimieren – über das behaltene letzte Stück hinaus gibt es nicht genug älteren Kontext.",
+      ? "Kontext komprimiert. Ältere Durchgänge wurden zusammengefasst; die letzten bleiben vollständig erhalten. Lies Dateien erneut ein, falls du ihren genauen früheren Inhalt brauchst."
+      : "Nichts zu komprimieren – abgesehen vom aktuellen Verlauf gibt es noch nicht genug älteren Kontext.",
   compaction_failed: (a) =>
     withTexts(a, ["error"], ({ error }) => `Komprimierung fehlgeschlagen: ${error}`),
   context_compacted: (a) => {
@@ -121,7 +122,7 @@ export const NOTICES_DE: NoticeCatalog = {
           blocked: "der Lauf wurde blockiert",
           failed: "der Lauf ist fehlgeschlagen",
           cancelled: "der Lauf wurde gestoppt",
-          ended: "der Lauf ist zu Ende"
+          ended: "der Lauf wurde beendet"
         } as Record<string, string | undefined>
       )[p.reason];
     if (!p || how === undefined) return undefined;
@@ -133,14 +134,14 @@ export const NOTICES_DE: NoticeCatalog = {
     const what =
       p &&
       (
-        { permission: "eine Freigabe-Frage", answer: "eine Rückfrage" } as Record<
+        { permission: "eine Freigabe", answer: "eine Rückfrage" } as Record<
           string,
           string | undefined
         >
       )[p.reason];
     if (!p || what === undefined) return undefined;
     const chat = `„${displayInline(p.chat, 120)}“`;
-    return `${chat} hängt an deiner Anfrage: Dort wartet ${what} auf deine Antwort.`;
+    return `${chat} wartet bei deiner Anfrage auf dich: Dort steht ${what} aus.`;
   },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
@@ -158,10 +159,10 @@ export const NOTICES_DE: NoticeCatalog = {
     if (!p) return undefined;
     return (
       `⏪ Checkpoint wiederhergestellt – ${p.filesChanged} ${p.filesChanged === 1 ? "Dateiänderung" : "Dateiänderungen"} in ${p.runs} ${p.runs === 1 ? "Lauf" : "Läufen"} rückgängig gemacht` +
-      (p.rewound ? ", Chat zurückgespult" : "") +
+      (p.rewound ? ", Chat zurückgesetzt" : "") +
       (p.files !== undefined ? `. ⚠️ Nicht wiederhergestellt: ${p.files}` : ".") +
       (p.shellRan
-        ? " ⚠️ In den rückgängig gemachten Läufen liefen auch Shell-Befehle – ihre Dateiänderungen wurden NICHT rückgängig gemacht."
+        ? " ⚠️ In den rückgängig gemachten Läufen liefen auch Shell-Befehle – deren Dateiänderungen wurden NICHT rückgängig gemacht."
         : "")
     );
   },
@@ -179,7 +180,7 @@ export const NOTICES_DE: NoticeCatalog = {
     const p = portBusyParts(a);
     return (
       p &&
-      `MCP-Server ${p.server}: Port ${p.port} ist belegt, die Anmeldung nutzt deshalb einen anderen Port. Akzeptiert der Server nur eine Weiterleitungs-URI, schließe die App, die Port ${p.port} verwendet, oder ändere callbackPort.`
+      `MCP-Server ${p.server}: Port ${p.port} ist belegt, daher nutzt die Anmeldung einen anderen Port. Falls der Server nur eine feste Weiterleitungs-URI akzeptiert, schließe die App auf Port ${p.port} oder ändere callbackPort.`
     );
   },
   mcp_sign_in_required: (a) => {
@@ -187,8 +188,8 @@ export const NOTICES_DE: NoticeCatalog = {
     return (
       p &&
       (p.reason === "key_store_locked"
-        ? `Der Connector ${p.server} konnte seine gespeicherte Anmeldung nicht nutzen, weil der sichere Speicher des Systems nicht verfügbar war. Die gespeicherte Anmeldung bleibt erhalten – melde dich auf der Seite „Connectors“ neu an, falls das so bleibt.`
-        : `Der Connector ${p.server} braucht eine neue Anmeldung. Mokun hat keinen Browser geöffnet – melde dich auf der Seite „Connectors“ an.`)
+        ? `Der Connector ${p.server} konnte die gespeicherte Anmeldung nicht abrufen, weil der sichere Systemspeicher nicht verfügbar war. Sie bleibt erhalten – falls das Problem bestehen bleibt, melde dich auf der Seite „Connectors“ neu an.`
+        : `Für den Connector ${p.server} ist eine erneute Anmeldung nötig. Mokun hat keinen Browser geöffnet – melde dich auf der Seite „Connectors“ an.`)
     );
   },
   database_set_aside: (a) => {
@@ -202,14 +203,14 @@ export const NOTICES_DE: NoticeCatalog = {
     const p = newerDatabaseParts(a);
     return (
       p &&
-      `${p.database} stammt von einem neueren Mokun (Schema ${p.found}; diese Version versteht bis ${p.supported}). Sie wird nur lesend geöffnet und nicht verändert. Aktualisiere Mokun, um sie voll zu nutzen.`
+      `${p.database} stammt aus einer neueren Mokun-Version (Schema ${p.found}; diese Version unterstützt bis Schema ${p.supported}). Die Datei wird schreibgeschützt geöffnet und nicht verändert. Aktualisiere Mokun, um sie vollständig zu nutzen.`
     );
   },
   database_migration_failed: (a) => {
     const p = migrationFailedParts(a);
     return (
       p &&
-      `Die Aktualisierung von ${p.database} ist fehlgeschlagen: ${p.error}. ${p.backup ? `Eine Kopie von vor der Aktualisierung liegt unter ${p.backup}.` : "Es konnte keine Kopie angelegt werden."} Die Daten wurden nicht verändert; Mokun versucht es beim nächsten Start erneut.`
+      `Die Aktualisierung von ${p.database} ist fehlgeschlagen: ${p.error}. ${p.backup ? `Eine Sicherungskopie liegt unter ${p.backup}.` : "Es konnte keine Sicherungskopie angelegt werden."} Die Daten blieben unverändert; Mokun versucht es beim nächsten Start erneut.`
     );
   }
 };

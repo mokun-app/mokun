@@ -5,23 +5,23 @@ import type { SpeechTermsText } from "./speech-terms-en.js";
 export const SPEECH_TERMS_DE: SpeechTermsText = {
   title: "Bedingungen für mitgelieferte Modelle",
   intro:
-    "Die Stimme in Mokun ist synthetisch. Sie läuft auf Sprachmodellen, die mit der App geliefert werden: Supertonic 3 (Lizenz BigScience OpenRAIL-M) und für Chinesisch Kokoro (Apache-2.0). Mit Vorlesen und Sprachmodus stimmst du zu, die Modelle und das, was sie sprechen, nicht zu verwenden:",
+    "Die Stimme in Mokun ist synthetisch. Sie basiert auf mitgelieferten Sprachmodellen: Supertonic 3 (Lizenz BigScience OpenRAIL-M) und – für Chinesisch – Kokoro (Apache-2.0). Wenn du Vorlesen oder den Sprachmodus nutzt, stimmst du zu, die Modelle und ihre Sprachausgaben nicht zu verwenden:",
   restrictionsHeading: "Nicht erlaubt:",
   restrictions: [
     "auf eine Weise, die gegen ein Gesetz oder eine Vorschrift verstößt;",
-    "um Minderjährige auszunutzen oder ihnen zu schaden, oder es zu versuchen;",
+    "um Minderjährige auszunutzen oder ihnen zu schaden – auch nicht versuchsweise;",
     "um falsche Informationen zu erzeugen oder zu verbreiten, die anderen schaden sollen;",
-    "um personenbezogene Daten zu erzeugen oder zu verbreiten, mit denen man einer Person schaden kann;",
-    "um Sprache oder Text als von Menschen gemacht auszugeben: Weise überall, wo er geteilt oder veröffentlicht wird, darauf hin, dass er maschinell erzeugt ist;",
+    "um personenbezogene Daten zu erzeugen oder zu verbreiten, mit denen einer Person geschadet werden kann;",
+    "um Sprache oder Text als menschlichen Ursprungs auszugeben – kennzeichne überall, wo solche Inhalte geteilt oder veröffentlicht werden, dass sie maschinell erzeugt sind;",
     "um andere zu verleumden, herabzusetzen oder zu belästigen;",
-    "um andere ohne ihre Einwilligung nachzuahmen, zum Beispiel durch Deepfakes;",
-    "für vollautomatische Entscheidungen, die die Rechte einer Person nachteilig berühren oder eine verbindliche Verpflichtung begründen;",
-    "um Menschen oder Gruppen wegen ihres Verhaltens online oder offline oder wegen bekannter oder vorhergesagter persönlicher Merkmale zu benachteiligen oder ihnen zu schaden;",
-    "um die Schwächen einer Personengruppe auszunutzen, etwa wegen Alter oder sozialer, körperlicher oder geistiger Merkmale, wenn dadurch Schaden wahrscheinlich ist;",
-    "um Menschen oder Gruppen wegen gesetzlich geschützter Merkmale zu benachteiligen;",
+    "um andere Personen ohne ihre Einwilligung nachzuahmen, etwa durch Deepfakes;",
+    "für vollautomatisierte Entscheidungen, die die Rechte einer Person beeinträchtigen oder eine verbindliche Verpflichtung begründen;",
+    "um Menschen oder Gruppen aufgrund ihres Online- oder Offline-Verhaltens oder bekannter beziehungsweise vorhergesagter persönlicher Merkmale zu benachteiligen oder ihnen zu schaden;",
+    "um die Schutzbedürftigkeit einer Personengruppe auszunutzen – etwa aufgrund von Alter oder sozialen, körperlichen oder geistigen Merkmalen –, wenn dadurch ein Schaden wahrscheinlich ist;",
+    "um Menschen oder Gruppen aufgrund gesetzlich geschützter Merkmale zu diskriminieren;",
     "um medizinischen Rat zu geben oder medizinische Befunde zu deuten;",
-    "in der Rechtspflege, bei Strafverfolgung, Einwanderungs- oder Asylverfahren, zum Beispiel um vorherzusagen, dass jemand Betrug oder eine Straftat begeht."
+    "in der Rechtspflege, Strafverfolgung sowie in Einwanderungs- oder Asylverfahren, etwa um vorherzusagen, ob jemand Betrug oder eine Straftat begehen wird."
   ],
   closing:
-    "Maßgeblich ist der englische Text; die Übersetzungen sind eine Hilfe. Die vollständigen Lizenzen stehen in den Lizenzhinweisen der App."
+    "Maßgeblich ist der englische Originaltext; die Übersetzungen dienen lediglich zur Orientierung. Die vollständigen Lizenztexte findest du in den Lizenzhinweisen der App."
 };

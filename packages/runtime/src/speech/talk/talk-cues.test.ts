@@ -13,9 +13,9 @@ describe("talk cues", () => {
   });
 
   it("follows the talk locale, with the base language for an unknown one", () => {
-    expect(statusCue("de-DE", "read")).toBe("Ich lese die Datei.");
-    expect(statusCue("zh-CN", "web")).toBe("我正在上网查一下。");
-    expect(fillerCue("fr")).toBe("Un instant.");
-    expect(fillerCue("sv")).toBe("One moment.");
+    expect(statusCue("de-DE", "read")).toBe(TALK_PHRASES.de.status.read);
+    expect(statusCue("zh-CN", "web")).toBe(TALK_PHRASES["zh-Hans"].status.web);
+    expect(fillerCue("fr")).toBe(TALK_PHRASES.fr.filler);
+    expect(fillerCue("sv")).toBe(TALK_PHRASES.en.filler);
   });
 });

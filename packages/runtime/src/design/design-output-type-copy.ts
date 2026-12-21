@@ -34,7 +34,7 @@ const DE: OutputTypeCopyTable = {
   },
   document: {
     title: "Dokument",
-    description: "Eine gestaltete Langform-Seite oder ein Bericht, der sauber gedruckt wird."
+    description: "Ein gestaltetes Dokument oder ein Bericht, der sich sauber drucken lässt."
   },
   dashboard: {
     title: "Dashboard",
@@ -192,7 +192,7 @@ const FR: OutputTypeCopyTable = {
   },
   color_type: {
     title: "Couleurs et typographie",
-    description: "Une palette et un duo typographique présentés sur une planche."
+    description: "Une palette et un duo typographique présentés sur une fiche d’aperçu."
   },
   design_system: {
     title: "Système de design",
@@ -255,7 +255,7 @@ const JA: OutputTypeCopyTable = {
   },
   document: {
     title: "ドキュメント",
-    description: "きれいに印刷できる、デザインされた長文ページやレポート。"
+    description: "読みやすく整えられ、きれいに印刷できる長文ページやレポート。"
   },
   dashboard: {
     title: "ダッシュボード",

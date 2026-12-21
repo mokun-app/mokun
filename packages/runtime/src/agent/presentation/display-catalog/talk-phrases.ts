@@ -36,18 +36,18 @@ export const TALK_PHRASES: { readonly [L in DisplayLocale]: TalkPhrases } = {
   },
   de: {
     status: {
-      read: "Ich lese die Datei.",
+      read: "Ich lese kurz die Datei.",
       document: "Ich schaue mir das Dokument an.",
-      write: "Ich schreibe das auf.",
+      write: "Ich halte das kurz fest.",
       terminal: "Ich führe das kurz aus.",
       web: "Ich schaue kurz im Netz nach.",
-      search: "Ich suche danach.",
-      git: "Ich schaue in den Verlauf.",
-      browser: "Ich öffne die Seite.",
+      search: "Ich suche kurz danach.",
+      git: "Ich schaue kurz in den Verlauf.",
+      browser: "Ich öffne kurz die Seite.",
       memory: "Ich schaue in meine Notizen.",
-      mcp: "Ich frage einen verbundenen Dienst.",
-      image: "Ich sehe mir das Bild an.",
-      tool: "Ich arbeite daran."
+      mcp: "Ich frage kurz den verbundenen Dienst.",
+      image: "Ich schaue mir das Bild an.",
+      tool: "Ich kümmere mich darum."
     },
     filler: "Einen Moment."
   },
@@ -87,35 +87,35 @@ export const TALK_PHRASES: { readonly [L in DisplayLocale]: TalkPhrases } = {
   },
   "zh-Hans": {
     status: {
-      read: "我正在读取文件。",
-      document: "我正在查看文档。",
-      write: "我正在记录。",
-      terminal: "我正在运行。",
-      web: "我正在上网查一下。",
-      search: "我正在搜索。",
-      git: "我正在查看历史记录。",
-      browser: "我正在打开网页。",
-      memory: "我正在查看我的笔记。",
-      mcp: "我正在询问已连接的服务。",
-      image: "我正在查看图片。",
-      tool: "我正在处理。"
+      read: "我看一下文件。",
+      document: "我看一下这份文档。",
+      write: "我把这记下来。",
+      terminal: "我跑一下看看。",
+      web: "我上网查一下。",
+      search: "我搜一下。",
+      git: "我看一下历史记录。",
+      browser: "我打开网页看看。",
+      memory: "我翻一下笔记。",
+      mcp: "我问一下已连接的服务。",
+      image: "我看一下这张图片。",
+      tool: "我这就处理。"
     },
-    filler: "请稍等。"
+    filler: "稍等一下。"
   },
   ja: {
     status: {
-      read: "ファイルを読んでいます。",
-      document: "ドキュメントを見ています。",
+      read: "ファイルを確認しています。",
+      document: "ドキュメントを確認しています。",
       write: "書き留めています。",
       terminal: "実行しています。",
-      web: "ネットで調べています。",
-      search: "検索しています。",
-      git: "履歴を見ています。",
+      web: "Web で調べています。",
+      search: "探しています。",
+      git: "履歴を確認しています。",
       browser: "ページを開いています。",
       memory: "メモを確認しています。",
-      mcp: "接続したサービスに聞いています。",
-      image: "画像を見ています。",
-      tool: "対応しています。"
+      mcp: "連携中のサービスに確認しています。",
+      image: "画像を確認しています。",
+      tool: "進めています。"
     },
     filler: "少々お待ちください。"
   }

@@ -4,7 +4,7 @@ import type { ExploreProseTable } from "./explore-prose-en.js";
 
 export const EXPLORE_PROSE_JA: ExploreProseTable = {
   "explore.read": (a) => `${a.count} 件のファイルを調査`,
-  "explore.searches": (a) => `検索 ${a.count} 件`,
+  "explore.searches": (a) => `検索 ${a.count} 回`,
   "explore.edited": (a) => `${a.count} 件のファイルを編集`,
   "explore.commands": (a) => `コマンド ${a.count} 件`,
   "explore.history": (a) => `プロジェクト履歴 ${a.count} ステップ`,

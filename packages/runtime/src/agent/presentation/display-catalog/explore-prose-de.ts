@@ -11,8 +11,8 @@ export const EXPLORE_PROSE_DE: ExploreProseTable = {
   "explore.commands": (a) => (a.count === 1 ? `${a.count} Befehl` : `${a.count} Befehle`),
   "explore.history": (a) =>
     a.count === 1
-      ? `${a.count} Schritt in der Projekthistorie`
-      : `${a.count} Schritte in der Projekthistorie`,
+      ? `${a.count} Schritt im Projektverlauf`
+      : `${a.count} Schritte im Projektverlauf`,
   "explore.files": (a) => (a.count === 1 ? `${a.count} Datei` : `${a.count} Dateien`),
   "explore.knowledge": (a) =>
     a.count === 1 ? `${a.count} Wissensabruf` : `${a.count} Wissensabrufe`,

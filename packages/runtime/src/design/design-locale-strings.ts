@@ -21,7 +21,7 @@ export interface DesignStrings {
 /** Columns follow `DesignStrings` in declaration order, one "|"-separated row per language. */
 const ROWS: Record<string, string> = {
   en: "Improve this design: find what holds it back most and fix it.|Blend these two designs into a new variant that keeps the best of both.|Get started|Update my pages to the design's changed styles.",
-  de: "Verbessere dieses Design: finde, was es am meisten zurückhält, und behebe es.|Kombiniere diese beiden Designs zu einer neuen Variante, die das Beste aus beiden behält.|Loslegen|Passe meine Seiten an die geänderten Stile des Designs an.",
+  de: "Verbessere dieses Design: Finde die größte Schwachstelle und behebe sie.|Kombiniere diese beiden Designs zu einer neuen Variante, die das Beste aus beiden vereint.|Loslegen|Passe meine Seiten an die geänderten Stile des Designs an.",
   fr: "Améliorez ce design\u00a0: trouvez ce qui le freine le plus et corrigez-le.|Fusionnez ces deux designs en une nouvelle variante qui garde le meilleur des deux.|Commencer|Adaptez mes pages aux styles modifiés du design.",
   es: "Mejora este diseño: encuentra lo que más lo frena y corrígelo.|Combina estos dos diseños en una nueva variante que conserve lo mejor de ambos.|Empezar|Adapta mis páginas a los estilos modificados del diseño.",
   it: "Migliora questo design: trova ciò che lo frena di più e correggilo.|Unisci questi due design in una nuova variante che conservi il meglio di entrambi.|Inizia|Adatta le mie pagine agli stili modificati del design.",
@@ -49,7 +49,7 @@ const ROWS: Record<string, string> = {
   hi: "इस डिज़ाइन को बेहतर बनाएँ: पता लगाएँ कि इसे सबसे ज़्यादा क्या पीछे रखता है और उसे ठीक करें।|इन दोनों डिज़ाइनों को एक नए संस्करण में मिलाएँ जो दोनों की सबसे अच्छी बातें रखे।|शुरू करें|मेरे पृष्ठों को डिज़ाइन की बदली हुई शैलियों के अनुरूप अपडेट करें।",
   bn: "এই ডিজাইনটি উন্নত করুন: একে সবচেয়ে বেশি কী পিছিয়ে রাখে তা খুঁজে ঠিক করুন।|এই দুটি ডিজাইনকে একটি নতুন সংস্করণে মেলান যা দুটিরই সেরাটুকু রাখে।|শুরু করুন|আমার পৃষ্ঠাগুলোকে ডিজাইনের বদলে যাওয়া স্টাইল অনুযায়ী হালনাগাদ করুন।",
   ja: "このデザインを改善してください。最も足を引っ張っている点を見つけて直してください。|この 2 つのデザインを、両方の良いところを残した新しいバリエーションに統合してください。|はじめる|デザインで変更されたスタイルに合わせて、ページを更新してください。",
-  zh: "改进这个设计：找出最拖后腿的地方并修复它。|将这两个设计融合成一个新变体，保留两者的优点。|开始使用|请按设计中已更改的样式更新我的页面。",
+  zh: "改进这个设计：找出最影响效果的地方并加以优化。|将这两个设计融合成一个新变体，保留两者的优点。|开始使用|请按设计中已更改的样式更新我的页面。",
   "zh-Hant":
     "改進這個設計：找出最拖後腿的地方並修正它。|將這兩個設計融合成一個新變體，保留兩者的優點。|開始使用|請依設計中已變更的樣式更新我的頁面。",
   ko: "이 디자인을 개선해 주세요. 가장 발목을 잡는 부분을 찾아 고쳐 주세요.|이 두 디자인을 두 디자인의 장점을 살린 새 변형으로 합쳐 주세요.|시작하기|디자인에서 바뀐 스타일에 맞게 내 페이지를 업데이트해 주세요.",

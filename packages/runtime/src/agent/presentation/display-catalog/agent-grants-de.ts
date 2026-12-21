@@ -3,7 +3,7 @@ import type { AgentGrantWords } from "./agent-grant-text-types.js";
 /** The grant summary words in the catalog language "de". */
 export const AGENT_GRANT_TEXT_DE: AgentGrantWords = {
   none: "Ohne Berechtigungen fragt die Automation vor jeder Aktion nach.",
-  frame: "Ohne dich zu fragen darf diese Automation {clauses}. Alles andere fragt zuerst nach.",
+  frame: "Ohne Rückfrage darf diese Automation {clauses}. Bei allem anderen fragt sie zuerst nach.",
   separator: ", ",
   lastSeparator: " und ",
   readAny: "jede Datei lesen",
@@ -26,8 +26,8 @@ export const AGENT_GRANT_TEXT_DE: AgentGrantWords = {
   kindDelete: "Dateien löschen",
   kindSearch: "Im Web suchen",
   kindFetch: "Webseiten öffnen",
-  kindBrowser: "Den Browser nutzen",
-  kindShell: "Einen Befehl ausführen",
+  kindBrowser: "Browser nutzen",
+  kindShell: "Befehl ausführen",
   kindServer: "{names} nutzen",
-  kindOther: "Ein Tool nutzen"
+  kindOther: "Tool nutzen"
 };

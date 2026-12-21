@@ -24,12 +24,12 @@ import {
 import { renderStepPhrase } from "./step-phrases.js";
 
 const START_FAILED: StartFailedTitles = {
-  stream: "メッセージを開始できませんでした",
-  queued_message: "キュー内のメッセージを開始できませんでした",
+  stream: "応答を開始できませんでした",
+  queued_message: "送信待ちのメッセージを開始できませんでした",
   session_message: "別のセッションからのメッセージを開始できませんでした",
   side_task: "提案されたタスクを開始できませんでした",
-  brief: "デザインの依頼はまだ送信されていません",
-  brief_files: "デザインの依頼に添付されなかったもの"
+  brief: "依頼内容をまだ送信できませんでした",
+  brief_files: "依頼内容に添付できなかったファイル"
 };
 
 export const NOTICES_JA: NoticeCatalog = {
@@ -37,7 +37,7 @@ export const NOTICES_JA: NoticeCatalog = {
     withTexts(
       a,
       ["hooks"],
-      ({ hooks }) => `フックを実行できませんでした。そのチェックは行われていません\n${hooks}`
+      ({ hooks }) => `フックを実行できなかったため、チェックは行われていません。\n${hooks}`
     ),
   hook_blocked_prompt: (a) =>
     withTexts(
@@ -59,11 +59,11 @@ export const NOTICES_JA: NoticeCatalog = {
     if (!p) return undefined;
     const why =
       p.reason === "changed"
-        ? "質問で表示した後にパッケージが変更されました"
+        ? "確認の表示後にパッケージが変更されました"
         : p.reason === "unpinnable"
-          ? `Mokun はパッケージを固定できませんでした（${p.detail}）`
-          : `Mokun はパッケージをコピーできませんでした（${p.detail}）`;
-    return `スキル「${displayInline(p.skill, 120)}」：フックはオフのままです：${displayInline(why, 400)}。何も承認されていません。次にスキルが有効になったときに Mokun が再度確認します。`;
+          ? `パッケージを固定できませんでした（${p.detail}）`
+          : `パッケージをコピーできませんでした（${p.detail}）`;
+    return `スキル「${displayInline(p.skill, 120)}」のフックはオフのままです（${displayInline(why, 400)}）。承認は行われていません。次にスキルが有効になった際に再度確認します。`;
   },
   start_failed: (a) => {
     const p = startFailedParts(a);
@@ -80,27 +80,27 @@ export const NOTICES_JA: NoticeCatalog = {
         rate_limited: "プロバイダのレート制限に達しました",
         not_serving: "プロバイダが応答していません"
       }[p.failure];
-      return `${lead}。Mokun は ${p.seconds} 秒後に再試行します（${p.attempt}/${p.limit} 回目）。`;
+      return `${lead}。${p.seconds} 秒後に再試行します（${p.attempt}/${p.limit} 回目）。`;
     }
     if (p.variant === "provider_wait_too_long") {
-      return `プロバイダは次のリクエストまで ${p.seconds} 秒の待機を求めていますが、Mokun が待つのは最大 ${p.maxSeconds} 秒です。`;
+      return `プロバイダから次のリクエストまで ${p.seconds} 秒の待機を求められましたが、Mokun の最大待機時間は ${p.maxSeconds} 秒です。`;
     }
-    if (p.variant === "retrying") return `Mokun はこのターンを再試行しています（${p.code}）。`;
+    if (p.variant === "retrying") return `このターンを再試行しています（${p.code}）。`;
     return p.code === undefined
-      ? "Mokun は完了した回答を取り下げ、このターンを再試行しています。"
-      : `Mokun は完了した回答を取り下げ（${p.code}）、このターンを再試行しています。`;
+      ? "完了した回答を取り下げ、このターンを再試行しています。"
+      : `完了した回答を取り下げ（${p.code}）、このターンを再試行しています。`;
   },
   resuming: () => "↻ タスクを再開しています…",
   run_interrupted: () =>
-    "⚠ 前回のセッションは中断されました（プロセスのクラッシュまたは強制終了）。直前の回答の一部が欠けている可能性があります。",
+    "⚠ 前回のセッションが中断されました（プロセスのクラッシュまたは強制終了）。直前の回答の一部が欠けている可能性があります。",
   compaction_no_history: () =>
-    "圧縮できるセッション履歴はまだありません。会話を続けてから、もう一度 /compact を実行してください。",
+    "圧縮できるセッション履歴がまだありません。会話を続けてから、もう一度 /compact を実行してください。",
   compaction_busy: () =>
     "ターンの実行中は圧縮できません。停止するか完了を待ってから /compact を実行してください。",
   compaction_done: (a) =>
     a.compacted === true
-      ? "コンテキストを圧縮しました。古いターンはコンテキストの要約にまとめられました。直近のターンは保持されています。以前の正確な内容が必要な場合はファイルを読み直してください。"
-      : "圧縮するものはありません。直近の保持範囲を超える古いコンテキストが十分にありません。",
+      ? "コンテキストを圧縮しました。古いターンは要約にまとめられ、直近のターンはそのまま保持されています。以前の正確な内容が必要な場合は、ファイルを読み直してください。"
+      : "圧縮する対象がありません。直近の保持範囲を超える古いコンテキストが十分にありません。",
   compaction_failed: (a) => withTexts(a, ["error"], ({ error }) => `圧縮に失敗しました：${error}`),
   context_compacted: (a) => {
     if (a.status === "running") return "コンテキストを圧縮しています…";
@@ -120,16 +120,16 @@ export const NOTICES_JA: NoticeCatalog = {
       p &&
       (
         {
-          completed: "実行は完了しました",
-          blocked: "実行はブロックされました",
-          failed: "実行は失敗しました",
-          cancelled: "実行は停止されました",
-          ended: "実行は終了しました"
+          completed: "実行が完了しました",
+          blocked: "実行がブロックされました",
+          failed: "実行に失敗しました",
+          cancelled: "実行が停止されました",
+          ended: "実行が終了しました"
         } as Record<string, string | undefined>
       )[p.reason];
     if (!p || how === undefined) return undefined;
     const chat = `「${displayInline(p.chat, 120)}」`;
-    return `${chat}はリクエストに返信しませんでした：${how}。`;
+    return `${chat}からリクエストへの返信がありませんでした（${how}）。`;
   },
   session_request_waiting: (a) => {
     const p = sessionRequestParts(a);
@@ -140,7 +140,7 @@ export const NOTICES_JA: NoticeCatalog = {
       ];
     if (!p || what === undefined) return undefined;
     const chat = `「${displayInline(p.chat, 120)}」`;
-    return `${chat}はリクエストで止まっています：${what}への回答を待っています。`;
+    return `${chat}はリクエストの処理で待機中です（${what}への回答を待っています）。`;
   },
   agent_script_result: (a) => {
     const p = scriptResultParts(a);
@@ -157,11 +157,11 @@ export const NOTICES_JA: NoticeCatalog = {
     const p = checkpointParts(a);
     if (!p) return undefined;
     return (
-      `⏪ チェックポイントを復元しました：${p.runs} 回の実行で ${p.filesChanged} 件のファイル変更を元に戻しました` +
-      (p.rewound ? "、会話を巻き戻しました" : "") +
-      (p.files !== undefined ? `。⚠️ 復元できなかったもの：${p.files}` : "。") +
+      `⏪ チェックポイントを復元しました：${p.runs} 回の実行による ${p.filesChanged} 件のファイル変更を元に戻しました` +
+      (p.rewound ? "（会話も巻き戻しました）" : "") +
+      (p.files !== undefined ? `。⚠️ 復元できなかったファイル：${p.files}` : "。") +
       (p.shellRan
-        ? " ⚠️ 元に戻した実行ではシェルコマンドも実行されました。それらによるファイル変更は元に戻されていません。"
+        ? " ⚠️ 元に戻した実行ではシェルコマンドも実行されていますが、コマンドによるファイル変更は元に戻されていません。"
         : "")
     );
   },
@@ -183,7 +183,7 @@ export const NOTICES_JA: NoticeCatalog = {
     const p = portBusyParts(a);
     return (
       p &&
-      `MCP サーバ ${p.server}：ポート ${p.port} が使用中のため、サインインには別のポートを使います。サーバがリダイレクト URI を 1 つしか受け付けない場合は、ポート ${p.port} を使っているアプリを閉じるか、callbackPort を変更してください。`
+      `MCP サーバ ${p.server}：ポート ${p.port} が使用中のため、サインインには別のポートを使用します。サーバがリダイレクト URI を 1 つしか受け付けない場合は、ポート ${p.port} を使用しているアプリを閉じるか、callbackPort を変更してください。`
     );
   },
   mcp_sign_in_required: (a) => {
@@ -191,29 +191,29 @@ export const NOTICES_JA: NoticeCatalog = {
     return (
       p &&
       (p.reason === "key_store_locked"
-        ? `コネクタ ${p.server} は、システムのセキュアストレージを使用できなかったため、保存済みのサインインを利用できませんでした。保存済みのサインインはそのまま残っています。この状態が続く場合は、コネクタのページからサインインし直してください。`
-        : `コネクタ ${p.server} は再度のサインインが必要です。ブラウザは開いていません。コネクタのページからサインインしてください。`)
+        ? `コネクタ ${p.server} は、システムのセキュアストレージにアクセスできなかったため、保存済みのサインイン情報を使用できませんでした。サインイン情報は保持されていますが、状態が続く場合はコネクタ画面からサインインし直してください。`
+        : `コネクタ ${p.server} は再度サインインが必要です。ブラウザは自動で開いていないため、コネクタ画面からサインインしてください。`)
     );
   },
   database_set_aside: (a) => {
     const p = setAsideParts(a);
     return (
       p &&
-      `${p.database} が破損していたため、${p.movedTo} へ移動しました（変更せずに保管しています）。${p.recovered ? "読み取れた内容は新しいファイルに復元しました。" : "新しい空のファイルを作成しました。"}`
+      `${p.database} が破損していたため、元のファイルは変更せず ${p.movedTo} へ退避しました。${p.recovered ? "読み取れた内容は新しいファイルに復元しました。" : "新しい空のファイルを作成しました。"}`
     );
   },
   database_newer: (a) => {
     const p = newerDatabaseParts(a);
     return (
       p &&
-      `${p.database} は新しい Mokun のもの（スキーマ ${p.found}、このバージョンは ${p.supported} まで対応）です。読み取り専用で開き、変更しません。完全に使うには Mokun を更新してください。`
+      `${p.database} は新しいバージョンの Mokun で作成されています（スキーマ ${p.found}、現在のバージョンは ${p.supported} まで対応）。変更せず読み取り専用で開きます。すべての機能を使うには Mokun をアップデートしてください。`
     );
   },
   database_migration_failed: (a) => {
     const p = migrationFailedParts(a);
     return (
       p &&
-      `${p.database} の更新に失敗しました：${p.error}。${p.backup ? `更新前のコピーは ${p.backup} にあります。` : "コピーを作成できませんでした。"}データは変更されていません。次回の起動時に Mokun が再試行します。`
+      `${p.database} の更新に失敗しました：${p.error}。${p.backup ? `更新前のバックアップは ${p.backup} に保存されています。` : "バックアップを作成できませんでした。"}データは変更されていません。次回の起動時に再試行します。`
     );
   }
 };

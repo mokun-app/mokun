@@ -2,9 +2,9 @@ import type { AgentTriggerWords } from "./agent-trigger-text-types.js";
 
 /** The trigger phrases in the catalog language "de". */
 export const AGENT_TRIGGER_TEXT_DE: AgentTriggerWords = {
-  everyHour: "Jede Stunde",
+  everyHour: "Stündlich",
   everyHours: "Alle {n} Stunden",
-  everyHoursRestart: "Alle {n} Stunden ab {time}, jeden Tag neu beginnend",
+  everyHoursRestart: "Alle {n} Stunden ab {time}, startet jeden Tag neu",
   everyMinutes: "Alle {n} Minuten",
   daily: "Täglich um {time}",
   weekdays: "Werktags um {time}",

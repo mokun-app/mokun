@@ -19,6 +19,6 @@ export const OUTCOME_PROSE_FR: OutcomeProseTable = {
     one(a.count) ? `${a.count} enregistrement` : `${a.count} enregistrements`,
   "outcome.pages": (a) => (one(a.count) ? `${a.count} page` : `${a.count} pages`),
   "outcome.checks_passed": "{passed} sur {total} réussies",
-  "outcome.checks_all_passed": "les {total} réussies",
-  "outcome.exit_code": "sortie {code}"
+  "outcome.checks_all_passed": "toutes réussies ({total})",
+  "outcome.exit_code": "code de sortie {code}"
 };

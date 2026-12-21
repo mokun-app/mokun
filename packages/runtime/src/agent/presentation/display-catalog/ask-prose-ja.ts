@@ -4,16 +4,16 @@ import type { AskProseTable } from "./ask-prose-en.js";
 
 export const ASK_PROSE_JA: AskProseTable = {
   "ask.mcp_connect.question":
-    "{title} に接続しますか？\n\nアシスタントが {title}（{subtitle}）を使おうとしています。接続するとコネクタに追加され、{vendor} にサインインするためにブラウザが開きます。",
+    "{title} に接続しますか？\n\nアシスタントが {title}（{subtitle}）を使用しようとしています。接続するとコネクタに追加され、{vendor} にサインインするためのブラウザが開きます。",
   "ask.mcp_connect.approve": "接続",
   "ask.mcp_connect.deny": "今はしない",
   "ask.memory_offer.question": "一般チャットのメモリをオンにしますか？",
   "ask.memory_offer.reason":
-    "オンにすると、Mokun はプロジェクト外のチャットをまたいで、長く役立つ事実や好みを覚えられます。設定でいつでも変更できます。",
+    "オンにすると、プロジェクト外のチャットをまたいで、継続的に役立つ情報や好みを Mokun が覚えられるようになります。設定からいつでも変更できます。",
   "ask.memory_offer.approve": "オンにする",
   "ask.memory_offer.deny": "今はしない",
   "ask.mcp.from_server": "[MCP サーバ：{server}] {message}",
-  "ask.mcp.needs_decision": "この MCP サーバは、続行する前に判断を必要としています。",
+  "ask.mcp.needs_decision": "続行するには、この MCP サーバからの確認に回答する必要があります。",
   "ask.mcp.required": "{title}（必須）",
   "ask.mcp.continue": "続行",
   "ask.mcp.decline": "拒否",
@@ -27,27 +27,27 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.permission.read_credential":
     "`{tool}` が認証情報ファイルを読み取ろうとしています（{paths}）。内容がモデルに渡されます。確認が必要です。",
   "ask.permission.egress_signed_in":
-    "`{tool}` がサインイン済みのブラウザ状態で {url} を開こうとしています。確認が必要です。",
+    "`{tool}` がサインイン済みのブラウザセッションで {url} を開こうとしています。確認が必要です。",
   "ask.permission.egress_probe":
-    "`{tool}` が Mokun 自身からサンドボックスの外で {url} に接続しようとしています。確認が必要です。",
+    "`{tool}` がサンドボックスの外で Mokun から直接 {url} に接続しようとしています。確認が必要です。",
   "ask.permission.unsandboxed_code":
-    "`{tool}` がこのマシン上でコードを実行しようとしていますが、OS のサンドボックスが有効でないため、実行を制限するものがありません。確認が必要です。",
+    "`{tool}` がこのコンピュータ上でコードを実行しようとしていますが、OS サンドボックスが有効ではないため実行が制限されません。確認が必要です。",
   "ask.permission.save_project_document":
-    "`{tool}` が「{name}」（{file}）をプロジェクトドキュメントとして保存しようとしています。コンテキスト内に保持され、このプロジェクトのすべてのチャットから見つけて開けます。以降、Mokun は読み取りのみで、変更はできません。確認が必要です。",
+    "`{tool}` が「{name}」（{file}）をプロジェクトドキュメントとして保存しようとしています。コンテキストに保持され、このプロジェクトのすべてのチャットから検索して開けるようになります。保存後、Mokun は読み取り専用となり変更はできません。確認が必要です。",
   "ask.permission.git_control_changed":
-    "`{tool}` が git を実行しようとしていますが、リポジトリの git 制御ファイルが前回の承認以降に変更されています（{changes}）。フック、フィルター、設定内のコマンドは、お使いのマシン上でプログラムを実行します。確認が必要です。",
+    "`{tool}` が git を実行しようとしていますが、前回の承認以降にリポジトリの git 制御ファイルが変更されています（{changes}）。フック、フィルタ、設定内のコマンドはお使いのコンピュータ上でプログラムを実行します。確認が必要です。",
   "ask.permission.publish_git_push":
     "`{tool}` がブランチ {branch} を {remote} にプッシュしようとしています。このコンピュータの外に公開されるため、確認が必要です。",
   "ask.permission.publish_git_pr":
     "`{tool}` がホスティングサービスでプルリクエスト「{title}」を作成しようとしています。このコンピュータの外に公開されるため、確認が必要です。",
   "ask.permission.publish_mcp_write":
-    "コネクタはこのツールの動作を示していません。送信、投稿、変更が行われる可能性があります。承認が必要です。",
+    "このツールの動作はコネクタから明示されていません。データの送信、投稿、変更が行われる可能性があります。承認が必要です。",
   "ask.permission.publish_mcp_open_world":
-    "コネクタによると、このツールはこのコンピュータの外で動作し、そこで送信、投稿、変更を行うことがあります。承認が必要です。",
+    "コネクタの宣言によると、このツールは外部サービスと通信し、データの送信、投稿、変更を行う場合があります。承認が必要です。",
   "ask.permission.publish_mcp_destructive":
-    "コネクタによると、このツールはデータを削除または上書きできます。承認が必要です。",
+    "コネクタの宣言によると、このツールはデータを削除または上書きする可能性があります。承認が必要です。",
   "ask.permission.consent_config_write":
-    "`{tool}` が `{path}` を変更しようとしています。このファイルは、Mokun が環境全体を使って実行するコマンドを設定します。承認するとファイルが書き込まれます。フックは Mokun のプロジェクトフック設定で承認するまで無効のままです。",
+    "`{tool}` が `{path}` を変更しようとしています。このファイルには、Mokun が現在の環境全体で実行するコマンドが設定されます。承認するとファイルが書き込まれますが、フックは Mokun のプロジェクトフック設定で承認するまで無効のままになります。",
   "ask.permission.browser_control_grant":
     "このサイトで「常に」を選ぶと、エージェントは {host} でクリック、入力、スクリプトの実行もできるようになります。",
   "ask.permission.browser_chat_grant":
@@ -56,47 +56,47 @@ export const ASK_PROSE_JA: AskProseTable = {
     "ローカルネットワーク上のデバイス（{hosts}）にアクセス：{detail}",
   "ask.permission.leave_sandbox": "OS サンドボックスの外で実行：{detail}",
   "ask.permission.sandbox_widening_grant":
-    "このプログラムの以前の実行は、サンドボックスが {what} を閉じているため失敗しました。許可すると、このプロジェクトで {what} だけが開き（以降のチャットでも有効）、サンドボックスは有効なままです。",
+    "前回の実行は、サンドボックスで {what} へのアクセスが制限されていたため失敗しました。許可すると、このプロジェクト（以降のチャットを含む）で {what} のみが開放され、サンドボックス自体は有効なまま維持されます。",
   "ask.permission.shell_file_access":
     "シェル経由のファイルアクセス（通常は workspace_read / workspace_search を使います）：{detail}",
   "ask.permission.untrusted_destination":
-    "このサイトへのアクセスをこのチャットの間許可します。指定されたサイトではなく、これまでの結果にも含まれていません：{detail}",
+    "このチャット中にこのサイトへアクセスすることを許可します（指定されたサイトではなく、これまでの結果にも登場していません）：{detail}",
   "ask.permission.untrusted_data_flow":
-    "信頼できない内容があっても実行。この操作は Web／ツール結果のテキストを再利用します：{detail}",
+    "信頼できない内容を含みますが実行します（Web やツールの結果から取得したテキストを再利用します）：{detail}",
   "ask.permission.untrusted_shell_host":
-    "実行。このコマンドは {host} にアクセスします。このホストは Web／ツール結果にしか現れず、指定されたものではありません：{detail}",
+    "コマンドを実行します（指定されていないホスト {host} にアクセスします。このホストは Web やツールの結果にのみ含まれていました）：{detail}",
   "ask.permission.untrusted_shell_download_run":
-    "実行。このコマンドは Web／ツール結果からダウンロードしたファイルを実行します：{detail}",
+    "コマンドを実行します（Web やツールの結果からダウンロードしたファイルを実行します）：{detail}",
   "ask.permission.untrusted_shell_install":
-    "実行。このコマンドはパッケージをインストールします。このチャットには Web／ツール結果があり、そこで指定された可能性があります：{detail}",
+    "コマンドを実行します（パッケージをインストールします。チャット内の Web やツールの結果によって指定された可能性があります）：{detail}",
   "ask.permission.untrusted_host_grant":
-    "「はい」を選ぶと、このチャットで同じホストにアクセスする以降のコマンドにも適用されます。ダウンロードしたファイルの実行、パッケージのインストール、常設ファイルについては引き続き確認します。",
+    "「はい」を選ぶと、このチャット内で同じホストにアクセスする以降のコマンドも許可されます。ダウンロードしたファイルの実行、パッケージのインストール、常設ファイルへの操作については引き続き確認します。",
   "ask.permission.untrusted_reuse_grant":
-    "「はい」を選ぶと、このチャットで{source}からこのファイルへ取り込む以降のテキストにも適用されます。",
+    "「はい」を選ぶと、このチャット内で{source}からこのファイルへ取り込む以降のテキストも許可されます。",
   "ask.permission.untrusted_shell_reuse_grant":
-    "「はい」を選ぶと、このチャットでサンドボックス内で同じ内容を再利用する以降のコマンドにも適用されます。ただし、ネットワークツールを起動せず、ダウンロードしたファイルを実行せず、指示や常設ファイルを指定しない場合に限ります。",
+    "「はい」を選ぶと、このチャット内で同じ内容をサンドボックス内で再利用する以降のコマンドも許可されます（ネットワークツールの起動、ダウンロードしたファイルの実行、指示ファイルや常設ファイルの指定を含まない場合に限ります）。",
   "ask.permission.untrusted_upload":
-    "信頼できない内容があってもファイルを送信。このチャットには Web／ツール結果があり、ページがそれを収集する可能性があります：{detail}",
+    "信頼できない内容を含みますがファイルを送信します（チャット内に Web やツールの結果が含まれており、ページ側がそれを収集する可能性があります）：{detail}",
   "ask.permission.untrusted_standing_instruction":
-    "保存する。テキストは{source}から取り込まれており、今後のチャットを左右します：{detail}",
+    "保存します（テキストは{source}から取り込まれており、今後のチャットに影響します）：{detail}",
   "ask.permission.untrusted_write_instruction":
-    "`{path}` を書き込む。テキストにコマンドが含まれ、{source}から取り込まれています",
+    "`{path}` に書き込みます（{source}から取り込まれたテキストにコマンドが含まれています）",
   "ask.permission.untrusted_write_ci":
-    "`{path}` を書き込む。このファイルはプッシュのたびに自動で実行され、テキストは{source}から取り込まれています",
+    "`{path}` に書き込みます（このファイルはプッシュのたびに自動実行されます。テキストは{source}から取り込まれています）",
   "ask.permission.untrusted_write_hook":
-    "`{path}` を書き込む。このファイルはコミットやプッシュなどの Git 操作で自動実行され、テキストは{source}から取り込まれています",
+    "`{path}` に書き込みます（このファイルはコミットやプッシュなどの Git 操作時に自動実行されます。テキストは{source}から取り込まれています）",
   "ask.permission.untrusted_write_manifest":
-    "`{path}` を書き込む。このファイル内のスクリプトはインストール時に自動実行され、テキストは{source}から取り込まれています",
+    "`{path}` に書き込みます（このファイル内のスクリプトはインストール時に自動実行されます。テキストは{source}から取り込まれています）",
   "ask.permission.untrusted_write_host":
-    "`{path}` を書き込む。テキストは指定されていないサイト {host} を指しており、{source}から取り込まれています",
+    "`{path}` に書き込みます（{source}から取り込まれたテキストに、指定されていないサイト {host} が含まれています）",
   "ask.permission.untrusted_write_publish":
-    "公開する。テキストは{source}から取り込まれています：{detail}",
+    "公開します（テキストは{source}から取り込まれています）：{detail}",
   "ask.permission.project_instructions": "このプロジェクトの常設指示を変更：{detail}",
   "ask.permission.project_instructions_replaces":
-    "このプロジェクトの常設指示を変更（{count}文字を置き換え）：{detail}",
+    "このプロジェクトの常設指示を変更（{count} 文字を置き換え）：{detail}",
   "ask.permission.subjects_one": "{tool}：{path}",
-  "ask.permission.subjects_many": "{tool}（{count}件）：\n{paths}",
-  "ask.permission.subjects_more": "ほか{count}件",
+  "ask.permission.subjects_many": "{tool}（{count} 件）：\n{paths}",
+  "ask.permission.subjects_more": "ほか {count} 件",
   "ask.permission.subjects_recursive": "{detail}\nフォルダは中身ごと削除されます。",
   "ask.permission.git_commit_paths": "「{message}」をコミット：\n{paths}",
   "ask.permission.git_commit_all": "すべての変更をコミット：「{message}」",
@@ -114,11 +114,11 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.browser.unknown_action": "不明なブラウザ操作「{action}」",
   "ask.browser.no_action": "操作名のないブラウザ操作",
   "ask.browser.open": "{url} を開く",
-  "ask.browser.open_no_url": "ページを開く（URL が指定されていません。呼び出しは失敗します）",
+  "ask.browser.open_no_url": "ページを開く（URL が指定されていません。この操作は失敗します）",
   "ask.browser.open_new_tab": "新しいタブで {url} を開く",
   "ask.browser.new_empty_tab": "新しい空のタブを開く",
   "ask.browser.click": "{target}をクリック",
-  "ask.browser.click_no_target": "クリック（使用できる対象がありません。呼び出しは失敗します）",
+  "ask.browser.click_no_target": "クリック（使用できる対象がありません。この操作は失敗します）",
   "ask.browser.click_right": "{target}を右クリック",
   "ask.browser.click_middle": "{target}を中クリック",
   "ask.browser.click_double": "{target}をダブルクリック",
@@ -127,32 +127,32 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.browser.click_holding": "{action}（{keys} を押しながら）",
   "ask.browser.hover": "{target}にカーソルを合わせる",
   "ask.browser.hover_no_target":
-    "カーソルを合わせる（使用できる対象がありません。呼び出しは失敗します）",
+    "カーソルを合わせる（使用できる対象がありません。この操作は失敗します）",
   "ask.browser.drag": "{from}を{to}へドラッグ",
   "ask.browser.drag_no_target":
-    "ドラッグ（開始位置と終了位置の対象が必要です。呼び出しは失敗します）",
+    "ドラッグ（開始位置と終了位置の対象が必要です。この操作は失敗します）",
   "ask.browser.set_value": "{target}を「{text}」に設定",
   "ask.browser.set_on": "{target}をオンにする",
   "ask.browser.set_off": "{target}をオフにする",
   "ask.browser.select_options": "{target}で{options}を選択",
   "ask.browser.set_value_none":
-    "フィールドの値を設定（使用できるフィールドまたは値がありません。呼び出しは失敗します）",
+    "フィールドの値を設定（使用できるフィールドまたは値がありません。この操作は失敗します）",
   "ask.browser.find": "ページ上の要素を探す",
   "ask.browser.viewport": "ページの表示サイズを変更：{details}",
   "ask.browser.viewport_none":
-    "ページの表示サイズを変更（変更内容が指定されていません。呼び出しは失敗します）",
-  "ask.browser.batch": "ブラウザの {count} 個の手順を順に実行：\n{steps}",
+    "ページの表示サイズを変更（変更内容が指定されていません。この操作は失敗します）",
+  "ask.browser.batch": "ブラウザで {count} 件の手順を順に実行：\n{steps}",
   "ask.browser.batch_step": "{n}. {action}",
   "ask.browser.batch_none":
-    "ブラウザの手順を実行（手順が指定されていません。呼び出しは失敗します）",
-  "ask.browser.type_no_text": "入力（テキストが指定されていません。呼び出しは失敗します）",
+    "ブラウザの手順を実行（手順が指定されていません。この操作は失敗します）",
+  "ask.browser.type_no_text": "入力（テキストが指定されていません。この操作は失敗します）",
   "ask.browser.type_into": "{target}に「{text}」と入力",
   "ask.browser.focused_field": "フォーカス中のフィールド",
-  "ask.browser.unusable_target": "使用できない対象（呼び出しは失敗します）",
+  "ask.browser.unusable_target": "使用できない対象（この操作は失敗します）",
   "ask.browser.replacing": "{action}（既存の内容を置き換え）",
   "ask.browser.then_enter": "{action}、その後 Enter を押す",
   "ask.browser.press": "{key} を押す",
-  "ask.browser.press_no_key": "キーを押す（指定されていません。呼び出しは失敗します）",
+  "ask.browser.press_no_key": "キーを押す（キーが指定されていません。この操作は失敗します）",
   "ask.browser.scroll_to": "{target}までスクロール",
   "ask.browser.scroll_screen": "1 画面分下にスクロール",
   "ask.browser.scroll_up": "{px} px 上にスクロール",
@@ -176,30 +176,32 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.browser.read_page": "ページを読み取る",
   "ask.browser.record_start": "フロー「{workflow}」の記録を開始",
   "ask.browser.record_start_no_name":
-    "フローの記録を開始（名前がありません。呼び出しは失敗します）",
+    "フローの記録を開始（名前が指定されていません。この操作は失敗します）",
   "ask.browser.record_stop": "記録したフローを保存",
   "ask.browser.run_workflow": "フロー「{workflow}」を実行",
-  "ask.browser.run_workflow_no_name": "フローを実行（名前がありません。呼び出しは失敗します）",
+  "ask.browser.run_workflow_no_name":
+    "フローを実行（名前が指定されていません。この操作は失敗します）",
   "ask.browser.run_workflow_steps":
-    "フロー「{workflow}」を実行（{count} 個の手順を順に）：\n{steps}",
+    "フロー「{workflow}」を実行（{count} 件の手順を順に）：\n{steps}",
   "ask.browser.list_workflows": "保存済みフローを一覧表示",
-  "ask.browser.screenshot": "スクリーンショットを撮る",
+  "ask.browser.screenshot": "スクリーンショットを撮影",
   "ask.browser.console": "ページのコンソールを読み取る",
   "ask.browser.network": "ページのネットワークリクエストを読み取る",
   "ask.browser.evaluate": "ページコードを実行：{code}",
-  "ask.browser.evaluate_no_code": "ページコードを実行（式がありません。呼び出しは失敗します）",
+  "ask.browser.evaluate_no_code":
+    "ページコードを実行（式が指定されていません。この操作は失敗します）",
   "ask.browser.tabs": "開いているタブを一覧表示",
   "ask.browser.dialog_accept": "ページのダイアログを承認：「{message}」",
   "ask.browser.dialog_accept_text": "ページのダイアログ「{message}」を承認し、「{text}」と回答",
   "ask.browser.dialog_dismiss": "ページのダイアログをキャンセル：「{message}」",
   "ask.browser.dialog_none":
-    "ページのダイアログに応答（開いているものがありません。呼び出しは失敗します）",
+    "ページのダイアログに応答（開いているものがありません。この操作は失敗します）",
   "ask.browser.dialog_no_answer":
-    "ページのダイアログに応答（承認もキャンセルも指定されていません。呼び出しは失敗します）",
+    "ページのダイアログに応答（承認もキャンセルも指定されていません。この操作は失敗します）",
   "ask.browser.upload": "{files}をページにアップロード",
   "ask.browser.upload_into": "{files}を{target}にアップロード",
   "ask.browser.upload_no_files":
-    "ファイルをアップロード（ファイルがありません。呼び出しは失敗します）",
+    "ファイルをアップロード（ファイルが指定されていません。この操作は失敗します）",
   "ask.browser.downloads": "ダウンロード済みファイルを一覧表示",
   "ask.browser.pdf": "ページを PDF として保存",
   "ask.browser.on_page": "{action}\nページ：{location}",
@@ -223,7 +225,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.safety.destructive_inside": "破壊的操作：プロジェクト内での{reason}。元に戻せません。",
   "ask.safety.destructive_outside":
     "破壊的操作：プロジェクトフォルダの外での{reason}。元に戻せません。",
-  "ask.safety_reason.rm_recursive_or_forced": "再帰的/強制的な削除",
+  "ask.safety_reason.rm_recursive_or_forced": "再帰的または強制的な削除",
   "ask.safety_reason.rm_recursive_forced": "再帰的な強制削除",
   "ask.safety_reason.raw_disk_write": "ディスクへの直接書き込み",
   "ask.safety_reason.filesystem_format": "ファイルシステムのフォーマット",
@@ -246,10 +248,11 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.safety_reason.sql_drop_database": "DROP DATABASE / SCHEMA によるデータベース全体の削除",
   "ask.safety_reason.helm_uninstall": "Helm リリースのアンインストール",
   "ask.safety_reason.redis_flush": "FLUSHALL / FLUSHDB による Redis データの消去",
-  "ask.safety_reason.pipe_to_shell": "ダウンロードした内容のシェルへのパイプ",
+  "ask.safety_reason.pipe_to_shell": "ダウンロードした内容のシェルへのパイプ実行",
   "ask.safety_reason.shell_substitution": "シェル置換によるダウンロード内容の実行",
   "ask.safety_reason.process_substitution": "プロセス置換によるダウンロード内容の実行",
-  "ask.safety_reason.secret_into_file": "API キーやトークンのような値をファイルに書き込みます",
+  "ask.safety_reason.secret_into_file":
+    "API キーやトークンとみられる値をファイルに書き込みます",
   "ask.safety_reason.dumps_env": "環境変数を出力します",
   "ask.safety_reason.prints_credential_var": "認証情報を含む環境変数を出力します",
   "ask.safety_reason.reads_credentials_file": "認証情報ファイルを読み取ります",
@@ -266,20 +269,20 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.layout.list": "{first}、{rest}",
   "ask.layout.code_block": "```\n{body}\n```",
   "ask.skill_hook.intro":
-    "スキル「{skill}」はフックを宣言しています：スキルが有効な間、Mokun がこのコンピュータで実行するシェルコマンドです。{containment}",
+    "スキル「{skill}」にはフックが定義されています。スキルが有効な間、Mokun がこのコンピュータ上で実行するシェルコマンドです。{containment}",
   "ask.skill_hook.containment.sandboxed":
-    "これらはエージェントのシェルコマンドと同じサンドボックス内で実行されます：書き込めるのはそれらと同じ場所（プロジェクト、一時・ツールチェーンのキャッシュ、スキルの状態フォルダ）だけで、Mokun のパッケージのコピーには決して書き込めず、ネットワークアクセスと環境も同じです。",
+    "エージェントのシェルコマンドと同じサンドボックス内で実行されます。書き込み先はプロジェクト、一時フォルダ、ツールチェーンのキャッシュ、スキルの状態フォルダに限定され、Mokun が保持するパッケージのコピーには一切書き込めません。ネットワークアクセスと環境も同一です。",
   "ask.skill_hook.containment.sandboxed_session_policy":
-    "これらはエージェントのシェルコマンドと同じサンドボックス内で実行されます。Windows ではこのサンドボックス（srt-win）はセッションポリシーのみを適用します。コマンドごとの書き込み制限も、Mokun 自身のファイルのコマンドごとの非表示もありません。",
+    "エージェントのシェルコマンドと同じサンドボックス内で実行されます。Windows では、このサンドボックス（srt-win）はセッションポリシーのみを適用するため、コマンド単位の書き込み制限や Mokun 自身のファイルの非表示は行われません。",
   "ask.skill_hook.containment.sandbox_off":
-    "Mokun の設定でシェルサンドボックスがオフになっているため、エージェントのシェルコマンドと同様に、サンドボックスなしでユーザ権限で実行されます。",
+    "Mokun の設定でシェルサンドボックスがオフになっているため、エージェントのシェルコマンドと同様に、サンドボックスなしで現在のユーザ権限のまま実行されます。",
   "ask.skill_hook.containment.no_sandbox_helper":
-    "このコンピュータでは OS サンドボックスを利用できないため、エージェントのシェルコマンドと同様に、サンドボックスなしでユーザ権限で実行されます。",
+    "このコンピュータでは OS サンドボックスを利用できないため、エージェントのシェルコマンドと同様に、サンドボックスなしで現在のユーザ権限のまま実行されます。",
   "ask.skill_hook.containment.sandbox_required_unavailable":
-    "シェルサンドボックスが必須ですが、このコンピュータでは利用できないため、これらは実行されません（エージェントのシェルコマンドも同様です）。",
+    "シェルサンドボックスが必須に設定されていますが、このコンピュータでは利用できないため、フックは実行されません（エージェントのシェルコマンドも同様です）。",
   "ask.skill_hook.package": "スキルパッケージ：{dir}",
   "ask.skill_hook.would_run":
-    "実行されるもの（各コマンドは宣言どおり、プロジェクトフォルダを作業ディレクトリとして実行）：",
+    "実行されるコマンド（宣言どおり、プロジェクトフォルダを作業ディレクトリとして実行）：",
   "ask.skill_hook.hook": "フック {n}（{trigger}）：",
   "ask.skill_hook.trigger_matcher": "{event}、マッチャー {matcher}",
   "ask.skill_hook.trigger_tools": "{event}、マッチャー {matcher} → {tools}",
@@ -287,19 +290,19 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.skill_hook.mcp_prefix": "MCP サーバ {server} の {prefix} で始まるツール",
   "ask.skill_hook.mcp_server": "MCP サーバ {server} のすべてのツール",
   "ask.skill_hook.placeholders":
-    "Mokun はパスのプレースホルダー `$CLAUDE_SKILL_DIR` / `$CLAUDE_PLUGIN_ROOT`（許可したときに作られるこのパッケージの非公開コピー）、`$CLAUDE_PROJECT_DIR`（このプロジェクト）、`$CLAUDE_PLUGIN_DATA`（スキルの状態フォルダ）をそれぞれのパスに置き換えます。`$MOKUN_SKILL_ROOT` はコピーを指します。",
+    "Mokun はパス用のプレースホルダ `$CLAUDE_SKILL_DIR` / `$CLAUDE_PLUGIN_ROOT`（許可時に作成されるパッケージの専用コピー）、`$CLAUDE_PROJECT_DIR`（このプロジェクト）、`$CLAUDE_PLUGIN_DATA`（スキルの状態フォルダ）を実際のパスに展開します。`$MOKUN_SKILL_ROOT` はそのコピーを指します。",
   "ask.skill_hook.placeholders_shown":
-    "Mokun はコマンド内のこれらのパスのプレースホルダーを、表示されたパス（シェル用に引用符付き）に置き換えます。`$MOKUN_SKILL_ROOT` はコピーを指します：",
+    "Mokun はコマンド内のパス用プレースホルダを以下のパス（シェル用にクォート済み）に展開します。`$MOKUN_SKILL_ROOT` はコピーを指します：",
   "ask.skill_hook.placeholder_skill_dir":
-    "- `$CLAUDE_SKILL_DIR`、`$CLAUDE_PLUGIN_ROOT` → 許可したときに Mokun が作るこのパッケージの非公開コピー：{path}",
+    "- `$CLAUDE_SKILL_DIR`、`$CLAUDE_PLUGIN_ROOT` → 許可時に Mokun が作成するパッケージの専用コピー：{path}",
   "ask.skill_hook.placeholder_project": "- `$CLAUDE_PROJECT_DIR` → このプロジェクト：{path}",
   "ask.skill_hook.placeholder_data": "- `$CLAUDE_PLUGIN_DATA` → スキルの状態フォルダ：{path}",
   "ask.skill_hook.never_header": "非対応（実行されません。短縮して表示）：\n{block}",
-  "ask.skill_hook.never_more": "…ほか、実行されないもの {n} 件",
+  "ask.skill_hook.never_more": "…ほか実行されない項目 {n} 件",
   "ask.skill_hook.approving":
-    "承認で固定されるのはこのパッケージそのものであり、そのコマンドがパッケージの外で触れるものではありません。プロジェクト内で実行されるコマンドは、エージェントが変更できるコードを実行できます：git フックと git 設定（`core.hooksPath`、`core.fsmonitor`）、`make`、`npx`、テストランナー、リンターとその設定ファイル、プロジェクト内の任意のファイル、またはスキルの状態フォルダ。サンドボックス内では、そのコードはエージェント自身のシェルコマンド以上のことはできません。サンドボックスがない場合は、ユーザ権限で実行されます。このスキルとこれらのコマンドを信頼できる場合にのみ許可してください。",
+    "承認によって固定されるのはこのパッケージ本体のみであり、コマンドがパッケージ外で参照するファイルは対象外です。プロジェクト内で実行されるコマンドは、エージェントが変更可能なコード（git フックや git 設定（`core.hooksPath`、`core.fsmonitor`）、`make`、`npx`、テストランナー、リンターとその設定ファイル、プロジェクト内の任意のファイル、スキルの状態フォルダ）を実行できます。サンドボックス内であればエージェント自身のシェルコマンドと同等の制限下にとどまりますが、サンドボックスがない場合は現在のユーザ権限で実行されます。このスキルとコマンドを信頼できる場合にのみ許可してください。",
   "ask.skill_hook.ask_again":
-    "パッケージが変更されると再度確認します。拒否した場合、フックは無効のままで、Mokun は再起動後に再度確認します。",
+    "パッケージが変更されると再度確認します。拒否した場合、フックは無効のままで、Mokun の再起動後に再度確認します。",
   "ask.skill_hook.approve": "これらのフックを許可",
   "ask.skill_hook.deny": "実行しない",
   "ask.card.title_blocked": "この操作はブロックされています",
@@ -312,7 +315,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.title_command": "このコマンドを実行しますか？",
   "ask.card.title_dry_run": "シミュレーション：{tool} を実際に実行しますか？",
   "ask.card.dry_run_explain":
-    "接続したアプリのツールです。何を変更するかは Mokun には分かりません。",
+    "外部アプリのツールのため、何が変更されるか Mokun 側では判別できません。",
   "ask.card.sub_agent": "サブエージェント {name} · {detail}",
   "ask.card.sub_agent_only": "サブエージェント {name}",
   "ask.card.shell_stdin": "シェルタスク · stdin",
@@ -327,12 +330,12 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.always_mode": "このチャットで編集を許可",
   "ask.card.help_path": "{folder} への書き込みを常に許可",
   "ask.card.help_chat":
-    "このチャットでのみ {label} を許可します。何も保存されず、チャットとともに終了します。",
+    "このチャットでのみ {label} を許可します。設定は保存されず、チャット終了とともに無効になります。",
   "ask.card.help_on": "{label} で常に許可",
   "ask.card.help_browser":
-    "{label} でのこのようなブラウザ操作を常に許可します。「設定 › 許可するコマンド › 権限ルール」で削除できます。",
+    "{label} での同種のブラウザ操作を常に許可します。「設定 › 許可するコマンド › 権限ルール」から削除できます。",
   "ask.card.help_browser_control":
-    "{label} でのクリック、文字入力、スクリプトを常に許可します。「設定 › 許可するコマンド › 権限ルール」で削除できます。",
+    "{label} でのクリック、文字入力、スクリプトの実行を常に許可します。「設定 › 許可するコマンド › 権限ルール」から削除できます。",
   "ask.card.help_prefix": "常に許可：{commands}",
   "ask.card.help_mcp_tool": "この MCP ツールを常に許可",
   "ask.card.help_mode": "このチャットを「編集を許可」に切り替えます",

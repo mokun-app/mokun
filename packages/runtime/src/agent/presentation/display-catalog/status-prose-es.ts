@@ -16,7 +16,7 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "error.title.malformed_sse": "La respuesta llegó dañada",
   "error.title.stream_stalled": "La respuesta dejó de llegar",
   "error.title.provider_crashed": "El modelo se detuvo de forma inesperada",
-  "error.title.model_unloaded": "Modelo descargado",
+  "error.title.model_unloaded": "Modelo sin cargar",
   "error.title.context_window_too_small": "Contexto del modelo demasiado pequeño",
   "error.title.deployment_not_found": "Despliegue de Azure no encontrado",
   "error.title.model_not_found": "Modelo no disponible",
@@ -26,7 +26,7 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "error.title.timeout": "La respuesta tarda demasiado",
   "error.title.auth_failed": "Error de autenticación del proveedor",
   "error.title.unreachable": "Proveedor inaccesible",
-  "error.title.request_failed": "La solicitud falló",
+  "error.title.request_failed": "Falló la solicitud",
   "error.title.request_preparation": "No se pudo preparar la solicitud",
   "error.detail.out_of_credits":
     "El proveedor seleccionado no tiene saldo de tokens. Recarga la cuenta y continúa.",
@@ -43,99 +43,99 @@ export const STATUS_PROSE_ES: StatusProseTable = {
     "Mokun se detuvo antes de enviar una solicitud que incumple el contrato del proveedor.",
   "error.detail.model_output_rejected":
     "El proveedor rechazó la salida del modelo por no ser válida: {reason} Continúa para reintentarlo.",
-  "error.detail.no_detail": "no se dieron detalles.",
+  "error.detail.no_detail": "no se proporcionaron detalles.",
   "error.detail.cancelled": "La solicitud al proveedor se canceló antes de completarse.",
   "error.detail.malformed_sse":
     "El proveedor envió datos que Mokun no pudo leer. Continúa para reintentarlo.",
   "error.detail.stream_stalled":
-    "El proveedor dejó de enviar la respuesta a mitad. Continúa para reintentarlo.",
+    "El proveedor dejó de enviar la respuesta a mitad de camino. Continúa para reintentarlo.",
   "error.detail.provider_crashed":
-    "El programa que sirve el modelo se detuvo durante la solicitud. Reinícialo y continúa.",
+    "El programa que ejecuta el modelo se detuvo durante la solicitud. Reinícialo y continúa.",
   "error.detail.model_unloaded":
     "Carga el modelo seleccionado en el proveedor y vuelve a intentarlo.",
   "error.detail.context_window_too_small":
     "Este modelo está cargado con un contexto de {window} tokens; Mokun necesita al menos {needed} para un chat. Vuelve a cargarlo con un contexto mayor (LM Studio: Context Length) o elige otro modelo.",
   "error.detail.deployment_not_found":
-    "Usa el nombre de tu despliegue de Azure como id del modelo (Proveedores → Azure → Despliegues), no el nombre del catálogo.",
+    "Usa el nombre de tu despliegue de Azure como ID del modelo (Proveedores → Azure → Despliegues), no el nombre del catálogo.",
   "error.detail.model_not_found":
-    "El proveedor no ofrece el modelo seleccionado; puede que se haya renombrado o retirado. Elige otro modelo en el selector y vuelve a enviar.",
+    "El proveedor no ofrece el modelo seleccionado; es posible que se haya renombrado o retirado. Elige otro modelo en el selector y vuelve a enviar.",
   "error.detail.chatgpt_signin":
-    "Abre Proveedores, elige ChatGPT y pulsa «Continue with ChatGPT»; luego vuelve a enviar.",
+    "Abre Proveedores, elige ChatGPT y selecciona «Continue with ChatGPT»; luego vuelve a enviar.",
   "error.detail.chatgpt_usage_limit":
     "Revisa el límite de tu plan de ChatGPT o el definido para Mokun en «Uso», dentro de los ajustes de ChatGPT (chatgpt.com/settings/usage), y vuelve a enviar.",
   "chatgpt.signin.signed_out":
-    "No has iniciado sesión en ChatGPT. Abre Proveedores, elige ChatGPT y pulsa «Continue with ChatGPT».",
+    "No iniciaste sesión en ChatGPT. Abre Proveedores, elige ChatGPT y selecciona «Continue with ChatGPT».",
   "chatgpt.signin.needs_reauth":
     "La sesión de ChatGPT caducó. Abre Proveedores, elige ChatGPT e inicia sesión de nuevo.",
   "chatgpt.signin.plan_usage_disabled":
-    "El uso del plan de ChatGPT no está activado para este inicio de sesión. Abre Proveedores, elige ChatGPT e inicia sesión de nuevo para permitirlo.",
+    "El uso del plan de ChatGPT no está activado para esta sesión. Abre Proveedores, elige ChatGPT y vuelve a iniciar sesión para permitirlo.",
   "chatgpt.signin.client":
-    "OpenAI rechazó el registro de Mokun en ChatGPT. Cierra sesión y vuelve a iniciarla.",
+    "OpenAI rechazó el registro de Mokun en ChatGPT. Cierra sesión y vuelve a iniciar sesión.",
   "chatgpt.signin.unavailable":
     "No se pudo conectar con el servicio de inicio de sesión de OpenAI para renovar la sesión de ChatGPT. Inténtalo de nuevo en un momento.",
   "chatgpt.signin.declined": "Se rechazó el inicio de sesión en el navegador.",
   "chatgpt.signin.not_finished": "El inicio de sesión no se completó ({reason}).",
-  "chatgpt.signin.timed_out": "Se agotó el tiempo del inicio de sesión",
+  "chatgpt.signin.timed_out": "Se agotó el tiempo de espera del inicio de sesión",
   "chatgpt.signin.cancelled": "Se canceló el inicio de sesión",
   "chatgpt.signin.no_client": "OpenAI no emitió un cliente para este registro.",
   "chatgpt.signin.other_registration":
     "OpenAI respondió para otro registro. Inicia sesión de nuevo.",
   "chatgpt.signin.no_id_token": "OpenAI no devolvió un token de ID.",
   "chatgpt.signin.other_account":
-    "Es otra cuenta de ChatGPT. Cierra sesión primero para cambiar de cuenta.",
+    "Esa es otra cuenta de ChatGPT. Cierra sesión primero para cambiar de cuenta.",
   "chatgpt.signin.exchange_refused":
-    "Se rechazó el inicio de sesión ({detail}). OpenAI no emitió tokens para este inicio de sesión; puede que el plan o el espacio de trabajo de la cuenta no permita usar ChatGPT en otras apps.",
+    "Se rechazó el inicio de sesión ({detail}). OpenAI no emitió tokens para este inicio de sesión; es posible que el plan o el equipo de la cuenta no permita usar ChatGPT en otras apps.",
   "chatgpt.signin.failed": "Error al iniciar sesión: {detail}",
   "discard.steering_echo":
-    "El asistente repitió texto de control de Mokun. Se reintenta sin esa repetición.",
-  "discard.empty_response": "El modelo devolvió una respuesta vacía. Mokun lo reintenta.",
+    "El asistente repitió texto de control de Mokun. Reintentando sin esa repetición.",
+  "discard.empty_response": "El modelo devolvió una respuesta vacía. Mokun está reintentando.",
   "discard.repetition_stopped":
     "Mokun se detuvo tras una salida idéntica repetida. Prueba con una instrucción más corta o cambia de modelo.",
-  "discard.repetition_retry": "Mokun detuvo una respuesta repetitiva y reintenta este turno.",
+  "discard.repetition_retry": "Mokun detuvo una respuesta repetitiva y está reintentando este turno.",
   "discard.write_path":
-    "Mokun detuvo una ruta de escritura no permitida a mitad de la respuesta y redirige.",
+    "Mokun detuvo una ruta de escritura no permitida a mitad de la respuesta y redirige el turno.",
   "discard.fabricated_result":
     "Mokun detuvo el turno: el modelo empezó a escribir su propio resultado de herramienta.",
   "discard.malformed_retry": (a) =>
     a.tools === undefined
-      ? "La llamada a la herramienta estaba incompleta o mal formada. Se reintenta."
-      : `La llamada a la herramienta estaba incompleta o mal formada (${a.tools}). Se reintenta.`,
+      ? "La llamada a la herramienta estaba incompleta o mal formada. Reintentando."
+      : `La llamada a la herramienta estaba incompleta o mal formada (${a.tools}). Reintentando.`,
   "discard.malformed_inband": (a) =>
     a.tools === undefined
-      ? "La llamada a la herramienta estaba incompleta o mal formada. Se reintenta con la sintaxis de herramientas en el texto."
-      : `La llamada a la herramienta estaba incompleta o mal formada (${a.tools}). Se reintenta con la sintaxis de herramientas en el texto.`,
+      ? "La llamada a la herramienta estaba incompleta o mal formada. Reintentando con la sintaxis de herramientas en el texto."
+      : `La llamada a la herramienta estaba incompleta o mal formada (${a.tools}). Reintentando con la sintaxis de herramientas en el texto.`,
   "discard.malformed_structured": (a) =>
     a.tools === undefined
-      ? "La llamada a la herramienta estaba incompleta o mal formada. Se reintenta con salida estructurada de herramientas."
-      : `La llamada a la herramienta estaba incompleta o mal formada (${a.tools}). Se reintenta con salida estructurada de herramientas.`,
+      ? "La llamada a la herramienta estaba incompleta o mal formada. Reintentando con salida estructurada de herramientas."
+      : `La llamada a la herramienta estaba incompleta o mal formada (${a.tools}). Reintentando con salida estructurada de herramientas.`,
   "discard.cut_call":
-    "La llamada a {tool} se cortó antes de completarse y no se ejecutó. Se reintenta.",
+    "La llamada a {tool} se cortó antes de completarse y no se ejecutó. Reintentando.",
   "discard.write_limit_artifact":
-    "La escritura del archivo alcanzó el límite de tokens: se reintenta con la herramienta de archivos.",
+    "La escritura del archivo alcanzó el límite de tokens: reintentando con la herramienta de archivos.",
   "discard.write_limit_data":
-    "La escritura del archivo alcanzó el límite de tokens: se reintenta por la vía de datos estructurados.",
+    "La escritura del archivo alcanzó el límite de tokens: reintentando por la vía de datos estructurados.",
   "discard.write_limit_replace":
-    "La escritura del archivo alcanzó el límite de tokens: se reintenta leyendo y reemplazando en la ruta existente.",
+    "La escritura del archivo alcanzó el límite de tokens: reintentando leyendo y reemplazando en la ruta existente.",
   "discard.write_limit_chunked":
-    "La escritura del archivo alcanzó el límite de tokens: se reintenta por partes con {tools}.",
+    "La escritura del archivo alcanzó el límite de tokens: reintentando por partes con {tools}.",
   "discard.stopped_mid_stream":
-    "Detenido a mitad de la respuesta: se reintenta con un enfoque corregido.",
+    "Detenido a mitad de la respuesta: reintentando con un enfoque corregido.",
   "discard.rejected_output": (a) =>
-    `${a.tools === undefined ? "El proveedor rechazó la salida del modelo por no ser válida." : `El proveedor rechazó la llamada a la herramienta (${a.tools}) por ser una salida de modelo no válida.`}${a.inband === undefined ? " Se reintenta." : " Se reintenta con la sintaxis de herramientas en el texto."}`,
-  "error.detail.provider_unselected": "Añade un modelo para obtener respuestas.",
+    `${a.tools === undefined ? "El proveedor rechazó la salida del modelo por no ser válida." : `El proveedor rechazó la llamada a la herramienta (${a.tools}) por ser una salida de modelo no válida.`}${a.inband === undefined ? " Reintentando." : " Reintentando con la sintaxis de herramientas en el texto."}`,
+  "error.detail.provider_unselected": "Agrega un modelo para obtener respuestas.",
   "error.detail.timeout": "El proveedor tardó demasiado en responder. Continúa para reintentarlo.",
   "error.detail.auth_failed":
     "Mokun no pudo iniciar sesión en el proveedor. Revisa tu clave de API o la conexión en Ajustes › Proveedores.",
   "error.detail.provider_keys_pending":
-    "Mokun aún no ha recibido las claves del proveedor desde el llavero. Permite que Mokun use el llavero y vuelve a enviar.",
+    "Mokun aún no recibió las claves del proveedor desde el llavero. Permite que Mokun use el llavero y vuelve a enviar.",
   "error.detail.unreachable":
-    "Mokun no pudo conectar con el proveedor seleccionado. Revisa tu conexión a internet o que tu servidor local esté en marcha.",
+    "Mokun no pudo conectarse con el proveedor seleccionado. Revisa tu conexión a internet o comprueba que tu servidor local esté en ejecución.",
   "error.detail.unreachable_local":
-    "No hay nada escuchando en {host}: el servidor de modelos local no está en marcha. Inícialo y continúa.",
+    "No hay nada escuchando en {host}: el servidor de modelos local no está en ejecución. Inícialo y continúa.",
   "error.detail.unreachable_host":
-    "Mokun no pudo conectar con {host}. Revisa tu conexión a internet y que el proveedor esté disponible; luego continúa.",
-  "error.detail.request_failed": "La solicitud al proveedor falló. Continúa para reintentarlo.",
-  "error.detail.request_preparation": "Mokun no pudo construir la solicitud: {reason}",
+    "Mokun no pudo conectarse con {host}. Revisa tu conexión a internet y comprueba que el proveedor esté disponible; luego continúa.",
+  "error.detail.request_failed": "Falló la solicitud al proveedor. Continúa para reintentarlo.",
+  "error.detail.request_preparation": "Mokun no pudo preparar la solicitud: {reason}",
   "progress.filming_frame": "Grabando el fotograma {index} de {count}",
   "progress.encoding_gif_frame": "Codificando el fotograma GIF {index} de {count}",
   "progress.encoding_video_frame": "Codificando el fotograma de video {index} de {count}",
@@ -155,14 +155,14 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "progress.loading_page": "Cargando {page}",
   "progress.running_checks_on": (a) =>
     `Ejecutando ${a.count} ${a.count === 1 ? "comprobación" : "comprobaciones"} en ${a.page}`,
-  "progress.taking_screenshot": "Haciendo captura de pantalla",
+  "progress.taking_screenshot": "Tomando captura de pantalla",
   "progress.reading_scanned_pages": "Leyendo páginas escaneadas {range} de {total} (OCR) · {file}",
   "progress.transcribing": "Transcribiendo {file}",
   "progress.converting_for_transcription": "Convirtiendo {file} para transcribir",
-  "progress.transcribing_percent": "Transcribiendo {file} · {percent} %",
+  "progress.transcribing_percent": "Transcribiendo {file} · {percent}\u00A0%",
   "progress.summarizing": "Resumiendo {host}",
   "progress.read_pages": "Leídas {done} de {total} páginas · {host}",
-  "progress.rendering_in_browser": "Renderizando {host} en un navegador",
+  "progress.rendering_in_browser": "Renderizando {host} en el navegador",
   "progress.loading_host": "Cargando {host}",
   "progress.collecting_page": "Recopilando la página {index} de {count} · {host}",
   "progress.crawling_page":
@@ -186,13 +186,13 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "resume.fix_request": "Corrige la solicitud al proveedor/modelo antes de continuar.",
   "advisory.inline": "{title}: {detail}",
   "advisory.kv_title":
-    "La reutilización de la caché KV es solo del {percent} %: el historial se vuelve a precargar en cada paso",
+    "La reutilización de la caché KV es solo del {percent}\u00A0%: el historial se vuelve a precargar en cada turno",
   "advisory.kv_detail":
-    "En llama-server suele deberse a más de un slot: la caché KV se reparte entre `--parallel N` y los pasos consecutivos caen en slots distintos. Sirve una sola conversación con `--parallel 1`. Si el archivo del modelo está en un volumen de red o externo, añade también `--no-mmap`: paginar los pesos por la red frena la precarga.",
+    "En llama-server suele deberse a tener más de un slot: la caché KV se reparte entre `--parallel N` y los turnos consecutivos caen en slots distintos. Atiende una sola conversación con `--parallel 1`. Si el archivo del modelo está en un volumen de red o externo, agrega también `--no-mmap`: paginar los pesos por la red frena la precarga.",
   "advisory.envelope_title":
     "El contexto del modelo es demasiado pequeño para los ajustes de Mokun: {over} tokens por encima de los {window} servidos ({prompt} + {completion})",
   "advisory.envelope_detail":
-    "Empieza un chat nuevo, elige un modelo con más contexto o reduce el tamaño del contexto en Ajustes › Avanzado › Contexto. Mientras tanto, cada paso de herramienta pide al servidor más espacio del que tiene, así que desplaza o rechaza la solicitud y se descarta la caché KV.",
+    "Empieza un chat nuevo, elige un modelo con más contexto o reduce el tamaño del contexto en Ajustes › Avanzado › Contexto. Mientras tanto, cada turno con herramientas pide al servidor más espacio del que tiene, así que desplaza o rechaza la solicitud y se descarta la caché KV.",
   "advisory.overshoot_title":
     "El contexto del modelo es demasiado pequeño para los ajustes de Mokun: {prompt} tokens previstos, {window} servidos",
   "advisory.overshoot_detail_lmstudio":
@@ -205,24 +205,24 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "advisory.spec_title": "{model} admite decodificación especulativa; ahora está desactivada",
   "advisory.identity_title": "El servidor no informa del modelo solicitado {model}",
   "advisory.identity_detail":
-    "El único modelo {source} activo es {observed}. Mokun no supondrá que esos ids son alias. Selecciona el id de modelo informado o añade una referencia explícita al modelo antes de depender de comportamientos específicos del catálogo.",
+    "El único modelo {source} activo es {observed}. Mokun no asumirá que esos ID son alias. Selecciona el ID de modelo informado o agrega una referencia explícita al modelo antes de depender de comportamientos específicos del catálogo.",
   "advisory.degraded_title": "{model} funciona con limitaciones en este endpoint",
   "advisory.degraded_detail":
-    "{reasons}. Mokun sigue funcionando sin ello, pero forzar herramientas o el razonamiento pueden ser más débiles. Revisa los ajustes del proveedor/ruta o elige una ruta que lo admita.",
+    "{reasons}. Mokun sigue funcionando sin eso, pero el uso forzado de herramientas o el razonamiento pueden ser más débiles. Revisa los ajustes del proveedor o la ruta, o elige una ruta compatible.",
   "harness.rolled_back": "El harness revirtió trabajo ({subject}): {cause}",
   "harness.demoted_block": "El harness rebajó un bloqueo no verificable ({guard})",
   "error.detail.model_not_in_list":
     "«{model}» no está en la lista de modelos actual de {provider}. Elige otro modelo en el selector y vuelve a enviar.",
-  "plan.refused.decision": "Elige Aprobar o Solicitar cambios.",
+  "plan.refused.decision": "Elige Aprobar o Pedir cambios.",
   "plan.refused.not_plan_mode": "Este chat ya no está en modo plan.",
   "plan.refused.generating": "Espera a que termine la respuesta actual.",
   "plan.refused.no_plan": "No hay ningún plan esperando aprobación.",
   "plan.refused.stale": "Un plan más reciente sustituyó a este.",
   "plan.refused.feedback_required": "Describe primero los cambios que quieres.",
   "plan.refused.not_sent": "No se pudo responder al plan. Inténtalo de nuevo.",
-  "plan.refused.answered": "Este plan ya se respondió.",
+  "plan.refused.answered": "Este plan ya recibió una respuesta.",
   "import.error.unreadable": "No se pudieron leer los archivos seleccionados.",
-  "import.error.unrecognized": "Mokun no puede leer esta exportación.",
+  "import.error.unrecognized": "Mokun no puede leer este archivo de exportación.",
   "import.error.download_list":
     "Este archivo no contiene chats, solo los enlaces de descarga de Claude. Abre los enlaces en el navegador donde iniciaste sesión en Claude y luego elige aquí los archivos ZIP descargados. Los enlaces funcionan durante 24 horas.",
   "design.error.project_not_found": "No se encontró este diseño.",
@@ -248,24 +248,24 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "design.error.source_gone": "La página de la que se copió esta ya no existe.",
   "design.error.save_failed": "No se pudo guardar el cambio.",
   "design.error.duplicate_failed": "No se pudo copiar el diseño.",
-  "design.error.name_required": "Introduce un nombre.",
+  "design.error.name_required": "Escribe un nombre.",
   "design.error.edit_no_text": "Elige un elemento con texto para cambiar.",
   "design.error.edit_not_styleable": "Este elemento no admite cambios de estilo aquí.",
-  "design.error.edit_property_refused": "El modo de edición no cambia «{property}».",
+  "design.error.edit_property_refused": "El modo de edición no puede cambiar «{property}».",
   "design.error.edit_value_refused":
     "«{value}» no es un valor que el modo de edición pueda escribir.",
   "design.error.edit_not_a_token": "«{name}» no es un token de diseño.",
   "design.error.edit_tweak_unknown": "«{id}» no es un ajuste de esta página.",
   "design.error.edit_tweak_value": "El valor no corresponde al ajuste «{id}».",
   "design.error.edit_text_split":
-    "Este texto lo genera la página o lo divide el marcado; pide a Mokun que lo cambie.",
+    "Este texto lo genera la página o está dividido por el marcado; pídele a Mokun que lo cambie.",
   "design.error.edit_text_changed":
-    "Este texto cambió desde que lo elegiste; vuelve a elegir el elemento.",
+    "Este texto cambió desde que lo seleccionaste; vuelve a seleccionar el elemento.",
   "design.error.edit_text_ambiguous":
-    "Este texto aparece {count} veces en la página; pide a Mokun que cambie el que quieres.",
+    "Este texto aparece {count} veces en la página; pídele a Mokun que cambie el que quieres.",
   "design.error.system_folder_required":
     "Guarda el sistema de diseño en su propia carpeta dentro de artifacts/.",
-  "design.error.add_system_failed": "No se pudo añadir el sistema de diseño.",
+  "design.error.add_system_failed": "No se pudo agregar el sistema de diseño.",
   "design.error.import_failed": "No se pudo importar el sistema de diseño: {detail}",
   "design.error.import_source_missing": "El elemento seleccionado ya no existe.",
   "design.error.import_unsupported":
@@ -291,7 +291,7 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "design.error.too_many_brief_files": "Un mensaje admite como máximo {count} archivos.",
   "design.error.attach_failed": "No se pudo adjuntar el archivo: {detail}",
   "design.error.edit_target_missing":
-    "Este elemento no está en el código de la página (lo crea un script o está dentro de una parte incrustada); pide a Mokun que lo cambie.",
+    "Este elemento no está en el código de la página (lo genera un script o está dentro de una parte incrustada); pídele a Mokun que lo cambie.",
   "design.error.edit_not_an_image": "Elige una imagen para cambiar.",
   "design.error.edit_image_refused":
     "Ese archivo no es una imagen que una página pueda mostrar (PNG, JPEG, WebP, GIF o AVIF).",
@@ -300,9 +300,9 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "design.error.deck_slide_not_found":
     "Esa diapositiva ya no está en la página; recarga la presentación e inténtalo de nuevo.",
   "design.error.edit_reorder_unplaceable":
-    "Este elemento no se puede colocar junto al elegido sin cambiar el diseño de la página; pide a Mokun que lo mueva.",
+    "Este elemento no se puede colocar junto al seleccionado sin cambiar el diseño de la página; pídele a Mokun que lo mueva.",
   "design.error.edit_align_unplaceable":
-    "La selección no se puede alinear aquí (hace falta un elemento padre flex o grid con una dirección adecuada); pide a Mokun que la alinee.",
+    "La selección no se puede alinear aquí (necesita un elemento padre flex o grid con una dirección adecuada); pídele a Mokun que la alinee.",
   "design.error.comment_no_anchor": "El comentario no tiene ningún elemento al que anclarse.",
   "design.error.comments_full":
     "Esta página ya tiene {count} comentarios; resuelve o elimina algunos primero.",
@@ -311,9 +311,9 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "design.error.send_failed": "No se pudo enviar la solicitud.",
   "design.error.nothing_to_send": "No hay comentarios que enviar.",
   "design.warning.layout_pictures_partial":
-    "Solo {count} de {total} disposiciones se pudieron convertir en imágenes.",
+    "Solo se pudieron convertir en imágenes {count} de {total} diseños.",
   "design.warning.layout_pictures_failed":
-    "Las disposiciones no tienen imágenes: no se pudieron generar ({detail}).",
+    "Los diseños no tienen imágenes: no se pudieron generar ({detail}).",
   "design.warning.icons_unsafe": (a) =>
     a.count === 1
       ? "Se omitió 1 imagen SVG pequeña del conjunto de iconos: su archivo contiene scripts, referencias externas, estilos o elementos que no se pueden hacer seguros para una página web."
@@ -329,11 +329,11 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "design.warning.code_components_capped":
     "Solo se incluyeron los primeros {count} de {total} componentes encontrados en el código.",
   "design.warning.code_components_described":
-    "{count} de {total} componentes se describen a partir de su código fuente y no se representaron: {detail}.",
+    "{count} de {total} componentes se describieron a partir de su código fuente y no se renderizaron: {detail}.",
   "design.warning.code_components_dropped":
-    "{count} de {total} componentes se omitieron: no se representaron ni tienen marcado que describir ({detail}).",
+    "{count} de {total} componentes se omitieron: no se renderizaron ni tienen marcado para describir ({detail}).",
   "design.warning.code_components_tailwind_config":
-    "No se pudo leer por completo el tema de Tailwind (se omitió una configuración, un plugin o una hoja de v3), por lo que pueden faltar colores o utilidades propios.",
+    "No se pudo leer por completo el tema de Tailwind (se omitió una configuración, un plugin o una hoja de v3), por lo que podrían faltar colores o utilidades personalizados.",
   "design.warning.code_components_tailwind_failed":
     "No se pudieron compilar los estilos de Tailwind, por lo que los componentes conservan solo su propio CSS: {detail}.",
   "design.warning.native_components_no_picture":
@@ -341,13 +341,13 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "design.warning.vector_pictures":
     "Las imágenes vectoriales EMF/WMF se conservan como recursos, pero no se pueden mostrar en una página HTML.",
   "design.warning.font_embedding_restricted":
-    "El paquete incrusta {family}, pero la licencia de la propia fuente no permite instalarla desde un documento: no se escribió ningún archivo de fuente para ella.",
+    "El paquete incrusta {family}, pero la licencia de la fuente no permite instalarla desde un documento: no se generó ningún archivo de fuente para ella.",
   "design.warning.font_embedding_unsupported":
-    "El paquete incrusta {family}, pero los datos de la fuente están comprimidos o en un formato que Mokun no puede leer: no se escribió ningún archivo de fuente para ella.",
+    "El paquete incrusta {family}, pero los datos de la fuente están comprimidos o en un formato que Mokun no puede leer: no se generó ningún archivo de fuente para ella.",
   "design.warning.figma_no_colors":
-    "El archivo de Figma no declara estilos ni variables de color; los colores se leyeron a partir de cómo los usan sus capas.",
+    "El archivo de Figma no declara estilos ni variables de color; los colores se tomaron de cómo los usan sus capas.",
   "design.warning.figma_fonts_missing":
-    "Un archivo .fig no contiene fuentes: añade los archivos de fuente de {families} para cargarlas.",
+    "Un archivo .fig no incluye fuentes: agrega los archivos de fuente de {families} para cargarlas.",
   "design.warning.icon_sheet_failed":
     "Algunos iconos no tienen imagen en las hojas de iconos: no se pudieron generar ({detail})."
 };

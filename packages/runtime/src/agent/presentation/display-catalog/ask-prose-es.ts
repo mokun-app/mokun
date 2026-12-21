@@ -4,12 +4,12 @@ import type { AskProseTable } from "./ask-prose-en.js";
 
 export const ASK_PROSE_ES: AskProseTable = {
   "ask.mcp_connect.question":
-    "¿Conectar {title}?\n\nEl asistente quiere usar {title} ({subtitle}). Al conectarlo se añade a tus conectores y se abre el navegador para iniciar sesión en {vendor}.",
+    "¿Conectar {title}?\n\nEl asistente quiere usar {title} ({subtitle}). Al conectarlo se agrega a tus conectores y se abre el navegador para iniciar sesión en {vendor}.",
   "ask.mcp_connect.approve": "Conectar",
   "ask.mcp_connect.deny": "Ahora no",
   "ask.memory_offer.question": "¿Activar la memoria para tus chats generales?",
   "ask.memory_offer.reason":
-    "Mokun podrá recordar datos y preferencias duraderos entre los chats que no están en un proyecto. Puedes cambiarlo en Ajustes.",
+    "Mokun podrá recordar datos y preferencias a largo plazo entre los chats que no están en un proyecto. Puedes cambiarlo en Ajustes.",
   "ask.memory_offer.approve": "Activar",
   "ask.memory_offer.deny": "Ahora no",
   "ask.mcp.from_server": "[Servidor MCP: {server}] {message}",
@@ -25,74 +25,74 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.permission.read_outside":
     "`{tool}` quiere leer fuera de la carpeta del proyecto ({paths}). Necesita tu confirmación.",
   "ask.permission.read_credential":
-    "`{tool}` quiere leer un archivo de credenciales ({paths}). Su contenido llegaría al modelo. Necesita tu confirmación.",
+    "`{tool}` quiere leer un archivo de credenciales ({paths}). Su contenido se enviaría al modelo. Necesita tu confirmación.",
   "ask.permission.egress_signed_in":
-    "`{tool}` quiere abrir {url} con el estado de sesión de tu navegador. Necesita tu confirmación.",
+    "`{tool}` quiere abrir {url} usando tu sesión abierta en el navegador. Necesita tu confirmación.",
   "ask.permission.egress_probe":
-    "`{tool}` quiere contactar con {url} desde el propio Mokun, fuera de la sandbox. Necesita tu confirmación.",
+    "`{tool}` quiere conectarse a {url} directamente desde Mokun, fuera de la sandbox. Necesita tu confirmación.",
   "ask.permission.unsandboxed_code":
-    "`{tool}` quiere ejecutar código en tu equipo, pero aquí no hay ninguna sandbox del sistema operativo activa, así que nada lo contiene. Necesita tu confirmación.",
+    "`{tool}` quiere ejecutar código en tu equipo, pero no hay ninguna sandbox del sistema operativo activa aquí, así que nada lo aísla. Necesita tu confirmación.",
   "ask.permission.save_project_document":
-    "`{tool}` quiere guardar «{name}» ({file}) como documento del proyecto. Se mantiene En el contexto, así que todos los chats de este proyecto pueden encontrarlo y abrirlo, y después Mokun solo podrá leerlo, no modificarlo. Necesita tu confirmación.",
+    "`{tool}` quiere guardar «{name}» ({file}) como documento del proyecto. Se mantiene en «En el contexto», así que todos los chats de este proyecto pueden encontrarlo y abrirlo, y después Mokun solo podrá leerlo, no modificarlo. Necesita tu confirmación.",
   "ask.permission.git_control_changed":
-    "`{tool}` quiere ejecutar git, pero los archivos de control de git del repositorio han cambiado desde tu última aprobación ({changes}). Los hooks, los filtros y los comandos de la configuración ejecutan programas en tu equipo. Necesita tu confirmación.",
+    "`{tool}` quiere ejecutar git, pero los archivos de control de git del repositorio cambiaron desde tu última aprobación ({changes}). Los hooks, los filtros y los comandos de configuración ejecutan programas en tu equipo. Necesita tu confirmación.",
   "ask.permission.publish_git_push":
-    "`{tool}` quiere hacer push de la rama {branch} a {remote}. Esto publica fuera de este equipo y necesita tu confirmación.",
+    "`{tool}` quiere hacer push de la rama {branch} a {remote}. Esto publica cambios fuera de este equipo y necesita tu confirmación.",
   "ask.permission.publish_git_pr":
-    "`{tool}` quiere abrir una pull request «{title}» en el servicio de alojamiento. Esto publica fuera de este equipo y necesita tu confirmación.",
+    "`{tool}` quiere abrir el pull request «{title}» en el servicio de alojamiento. Esto publica cambios fuera de este equipo y necesita tu confirmación.",
   "ask.permission.publish_mcp_write":
-    "El conector no dice qué hace esta herramienta: puede enviar, publicar o cambiar algo. Necesita tu aprobación.",
+    "El conector no indica qué hace esta herramienta: puede enviar, publicar o modificar datos. Necesita tu aprobación.",
   "ask.permission.publish_mcp_open_world":
-    "Según su conector, esta herramienta actúa más allá de este equipo: puede enviar, publicar o cambiar algo allí. Necesita tu aprobación.",
+    "Según su conector, esta herramienta actúa fuera de este equipo: puede enviar, publicar o modificar algo allí. Necesita tu aprobación.",
   "ask.permission.publish_mcp_destructive":
     "Según su conector, esta herramienta puede eliminar o sobrescribir datos. Necesita tu aprobación.",
   "ask.permission.consent_config_write":
-    "`{tool}` quiere cambiar `{path}`, que configura comandos que Mokun ejecuta con todo tu entorno. Si lo apruebas, el archivo se escribe; sus hooks siguen desactivados hasta que los apruebes en los ajustes de hooks del proyecto de Mokun.",
+    "`{tool}` quiere modificar `{path}`, que configura comandos que Mokun ejecuta con tu entorno completo. Si lo apruebas, el archivo se escribirá, pero sus hooks seguirán desactivados hasta que los apruebes en los ajustes de hooks del proyecto.",
   "ask.permission.browser_control_grant":
     "«Siempre» en este sitio también permite al agente hacer clic, escribir y ejecutar scripts en {host}.",
   "ask.permission.browser_chat_grant":
-    "«Permitir» vale para {hosts} durante el resto de este chat.",
+    "«Permitir» se aplica a {hosts} durante el resto de este chat.",
   "ask.permission.private_network": "acceder a un dispositivo de tu red local ({hosts}): {detail}",
   "ask.permission.leave_sandbox": "salir de la sandbox del sistema: {detail}",
   "ask.permission.sandbox_widening_grant":
-    "Una ejecución anterior de este programa falló porque la sandbox mantiene cerrado {what}. Permitirlo solo abre {what} para este proyecto, también en chats posteriores, y la sandbox sigue activa.",
+    "Una ejecución anterior de este programa falló porque la sandbox mantiene bloqueado {what}. Permitirlo solo abre {what} para este proyecto, incluso en chats posteriores, mientras la sandbox sigue activa.",
   "ask.permission.shell_file_access":
-    "acceso a archivos vía shell (workspace_read / workspace_search son las herramientas habituales): {detail}",
+    "acceso a archivos por shell (workspace_read y workspace_search son las herramientas habituales): {detail}",
   "ask.permission.untrusted_destination":
-    "permitir acceder a este sitio durante este chat: no lo has indicado tú y no apareció en resultados anteriores: {detail}",
+    "permitir acceder a este sitio durante este chat: no lo indicaste tú ni apareció en resultados anteriores: {detail}",
   "ask.permission.untrusted_data_flow":
-    "ejecutar a pesar del contenido no fiable (la acción reutiliza texto de la web o de resultados de herramientas): {detail}",
+    "ejecutar a pesar del contenido no confiable (la acción reutiliza texto de la web o de resultados de herramientas): {detail}",
   "ask.permission.untrusted_shell_host":
     "ejecutar (el comando accede a {host}, que solo apareció en resultados de la web o de herramientas y que tú no indicaste): {detail}",
   "ask.permission.untrusted_shell_download_run":
     "ejecutar (el comando ejecuta un archivo descargado a partir de resultados de la web o de herramientas): {detail}",
   "ask.permission.untrusted_shell_install":
-    "ejecutar (el comando instala paquetes mientras hay resultados de la web o de herramientas en este chat que pueden haberlos indicado): {detail}",
+    "ejecutar (el comando instala paquetes mientras hay resultados de la web o de herramientas en este chat que podrían haberlos indicado): {detail}",
   "ask.permission.untrusted_host_grant":
-    "Un sí también cubre los comandos posteriores de este chat que accedan al mismo host. Para ejecutar archivos descargados, instalar paquetes y archivos permanentes se sigue preguntando.",
+    "Si aceptas, también cubrirá los comandos posteriores de este chat que accedan al mismo host. Se seguirá preguntando para ejecutar archivos descargados, instalar paquetes o modificar archivos permanentes.",
   "ask.permission.untrusted_reuse_grant":
-    "Un sí vale en este chat para más contenido tomado de {source} en este archivo.",
+    "Si aceptas, en este chat también se permitirá reutilizar más texto tomado de {source} en este archivo.",
   "ask.permission.untrusted_shell_reuse_grant":
-    "Un sí también cubre los comandos posteriores de este chat que reutilicen el mismo contenido dentro de la sandbox, siempre que no inicien ninguna herramienta de red, no ejecuten un archivo descargado y no mencionen instrucciones ni archivos permanentes.",
+    "Si aceptas, también cubrirá los comandos posteriores de este chat que reutilicen el mismo contenido dentro de la sandbox, siempre que no inicien ninguna herramienta de red, no ejecuten archivos descargados ni mencionen instrucciones o archivos permanentes.",
   "ask.permission.untrusted_upload":
-    "enviar los archivos a pesar del contenido no fiable (hay resultados de la web o de herramientas en este chat y la página podría recogerlos): {detail}",
+    "enviar los archivos a pesar del contenido no confiable (hay resultados de la web o de herramientas en este chat y la página podría recopilarlos): {detail}",
   "ask.permission.untrusted_standing_instruction":
-    "guardar (el texto procede de {source} y orientaría chats futuros): {detail}",
+    "guardar (el texto proviene de {source} y orientaría chats futuros): {detail}",
   "ask.permission.untrusted_write_instruction":
-    "escribir `{path}`: el texto contiene comandos y procede de {source}",
+    "escribir `{path}`: el texto contiene comandos y proviene de {source}",
   "ask.permission.untrusted_write_ci":
-    "escribir `{path}`: este archivo se ejecuta automáticamente en cada push y el texto procede de {source}",
+    "escribir `{path}`: este archivo se ejecuta automáticamente en cada push y el texto proviene de {source}",
   "ask.permission.untrusted_write_hook":
-    "escribir `{path}`: este archivo se ejecuta automáticamente con acciones de Git como commit o push y el texto procede de {source}",
+    "escribir `{path}`: este archivo se ejecuta automáticamente con acciones de Git como commit o push y el texto proviene de {source}",
   "ask.permission.untrusted_write_manifest":
-    "escribir `{path}`: los scripts de este archivo se ejecutan automáticamente al instalar y el texto procede de {source}",
+    "escribir `{path}`: los scripts de este archivo se ejecutan automáticamente al instalar y el texto proviene de {source}",
   "ask.permission.untrusted_write_host":
-    "escribir `{path}`: el texto apunta a {host}, un sitio que tú no indicaste, y procede de {source}",
-  "ask.permission.untrusted_write_publish": "publicar (el texto procede de {source}): {detail}",
+    "escribir `{path}`: el texto apunta a {host}, un sitio que tú no indicaste, y proviene de {source}",
+  "ask.permission.untrusted_write_publish": "publicar (el texto proviene de {source}): {detail}",
   "ask.permission.project_instructions":
     "cambiar las instrucciones permanentes de este proyecto: {detail}",
   "ask.permission.project_instructions_replaces":
-    "cambiar las instrucciones permanentes de este proyecto (sustituye {count} caracteres): {detail}",
+    "cambiar las instrucciones permanentes de este proyecto (reemplaza {count} caracteres): {detail}",
   "ask.permission.subjects_one": "{tool}: {path}",
   "ask.permission.subjects_many": "{tool} ({count}):\n{paths}",
   "ask.permission.subjects_more": "y {count} más",
@@ -102,10 +102,10 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.permission.git_commit_staged": "hacer commit de los cambios preparados: «{message}»",
   "ask.permission.git_push_branch": "enviar {branch} a {remote}",
   "ask.permission.git_push_current": "enviar la rama actual a {remote}",
-  "ask.permission.git_pr_create": "abrir una pull request: «{title}»",
+  "ask.permission.git_pr_create": "abrir un pull request: «{title}»",
   "ask.permission.move": "mover {from} a {to}",
   "ask.permission.stdin_label": "tarea de shell {action} · {task} · {effects}",
-  "ask.permission.appends_newline": "añade salto de línea",
+  "ask.permission.appends_newline": "agrega salto de línea",
   "ask.permission.no_newline": "sin salto de línea",
   "ask.permission.closes_stdin": "{effect}, cierra stdin",
   "ask.permission.stdin_input": "{label}: {input}",
@@ -117,15 +117,15 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.browser.open_new_tab": "Abrir {url} en una pestaña nueva",
   "ask.browser.new_empty_tab": "Abrir una pestaña nueva vacía",
   "ask.browser.click": "Hacer clic en {target}",
-  "ask.browser.click_no_target": "Hacer clic (sin destino utilizable: la llamada fallará)",
+  "ask.browser.click_no_target": "Hacer clic (sin destino válido: la llamada fallará)",
   "ask.browser.click_right": "Hacer clic derecho en {target}",
   "ask.browser.click_middle": "Hacer clic central en {target}",
   "ask.browser.click_double": "Hacer doble clic en {target}",
   "ask.browser.click_triple": "Hacer triple clic en {target}",
   "ask.browser.click_times": "{action} ({count} veces)",
-  "ask.browser.click_holding": "{action}, manteniendo pulsado {keys}",
+  "ask.browser.click_holding": "{action}, manteniendo presionado {keys}",
   "ask.browser.hover": "Pasar el cursor por {target}",
-  "ask.browser.hover_no_target": "Pasar el cursor (sin destino utilizable: la llamada fallará)",
+  "ask.browser.hover_no_target": "Pasar el cursor (sin destino válido: la llamada fallará)",
   "ask.browser.drag": "Arrastrar {from} hasta {to}",
   "ask.browser.drag_no_target":
     "Arrastrar (hacen falta un origen y un destino: la llamada fallará)",
@@ -134,22 +134,22 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.browser.set_off": "Desactivar {target}",
   "ask.browser.select_options": "Seleccionar {options} en {target}",
   "ask.browser.set_value_none":
-    "Establecer el valor de un campo (sin campo o valor utilizable: la llamada fallará)",
+    "Establecer el valor de un campo (sin campo ni valor válidos: la llamada fallará)",
   "ask.browser.find": "Buscar elementos en la página",
-  "ask.browser.viewport": "Cambiar el tamaño de vista de la página: {details}",
+  "ask.browser.viewport": "Cambiar el tamaño de la vista de la página: {details}",
   "ask.browser.viewport_none":
-    "Cambiar el tamaño de vista de la página (no se indicó nada que cambiar: la llamada fallará)",
+    "Cambiar el tamaño de la vista de la página (no se indicó qué cambiar: la llamada fallará)",
   "ask.browser.batch": "Ejecutar {count} pasos del navegador en orden:\n{steps}",
   "ask.browser.batch_step": "{n}. {action}",
   "ask.browser.batch_none": "Ejecutar pasos del navegador (sin pasos: la llamada fallará)",
   "ask.browser.type_no_text": "Escribir (sin texto: la llamada fallará)",
   "ask.browser.type_into": "Escribir «{text}» en {target}",
   "ask.browser.focused_field": "el campo activo",
-  "ask.browser.unusable_target": "un destino no utilizable (la llamada fallará)",
+  "ask.browser.unusable_target": "un destino no válido (la llamada fallará)",
   "ask.browser.replacing": "{action}, reemplazando su contenido",
-  "ask.browser.then_enter": "{action} y luego pulsar Intro",
-  "ask.browser.press": "Pulsar {key}",
-  "ask.browser.press_no_key": "Pulsar una tecla (no se indicó ninguna: la llamada fallará)",
+  "ask.browser.then_enter": "{action} y luego presionar Intro",
+  "ask.browser.press": "Presionar {key}",
+  "ask.browser.press_no_key": "Presionar una tecla (no se indicó ninguna: la llamada fallará)",
   "ask.browser.scroll_to": "Desplazarse hasta {target}",
   "ask.browser.scroll_screen": "Desplazarse una pantalla hacia abajo",
   "ask.browser.scroll_up": "Desplazarse {px} px hacia arriba",
@@ -164,12 +164,12 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.browser.close_tab_missing": "Cerrar la pestaña «{ref}» (no existe)",
   "ask.browser.tab_titled": "«{title}» ({location})",
   "ask.browser.tab_untitled": "sin título ({location})",
-  "ask.browser.back": "Volver atrás",
+  "ask.browser.back": "Ir atrás",
   "ask.browser.forward": "Avanzar",
   "ask.browser.reload": "Recargar la página",
   "ask.browser.close": "Cerrar el navegador",
-  "ask.browser.wait_for": "Esperar a «{text}»",
-  "ask.browser.wait_page": "Esperar a la página",
+  "ask.browser.wait_for": "Esperar a que aparezca «{text}»",
+  "ask.browser.wait_page": "Esperar a que cargue la página",
   "ask.browser.read_page": "Leer la página",
   "ask.browser.record_start": "Iniciar la grabación del flujo «{workflow}»",
   "ask.browser.record_start_no_name":
@@ -180,13 +180,13 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.browser.run_workflow_steps":
     "Ejecutar el flujo «{workflow}» ({count} pasos, en orden):\n{steps}",
   "ask.browser.list_workflows": "Listar los flujos guardados",
-  "ask.browser.screenshot": "Hacer una captura de pantalla",
+  "ask.browser.screenshot": "Tomar una captura de pantalla",
   "ask.browser.console": "Leer la consola de la página",
-  "ask.browser.network": "Leer las peticiones de red de la página",
-  "ask.browser.evaluate": "Ejecutar código de la página: {code}",
+  "ask.browser.network": "Leer las solicitudes de red de la página",
+  "ask.browser.evaluate": "Ejecutar código en la página: {code}",
   "ask.browser.evaluate_no_code":
-    "Ejecutar código de la página (sin expresión: la llamada fallará)",
-  "ask.browser.tabs": "Enumerar las pestañas abiertas",
+    "Ejecutar código en la página (sin expresión: la llamada fallará)",
+  "ask.browser.tabs": "Listar las pestañas abiertas",
   "ask.browser.dialog_accept": "Aceptar el diálogo de la página: «{message}»",
   "ask.browser.dialog_accept_text":
     "Aceptar el diálogo de la página «{message}» y responder «{text}»",
@@ -198,7 +198,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.browser.upload": "Subir {files} a la página",
   "ask.browser.upload_into": "Subir {files} en {target}",
   "ask.browser.upload_no_files": "Subir archivos (sin archivos: la llamada fallará)",
-  "ask.browser.downloads": "Enumerar los archivos descargados",
+  "ask.browser.downloads": "Listar los archivos descargados",
   "ask.browser.pdf": "Guardar la página como PDF",
   "ask.browser.on_page": "{action}\nen {location}",
   "ask.browser.no_page": "{action}\n(todavía no hay ninguna página abierta)",
@@ -213,11 +213,11 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.safety.secret_write_outside":
     "Cuidado: este comando {reason} (FUERA de la carpeta del proyecto).",
   "ask.safety.secret_exposure":
-    "Cuidado: este comando {reason}. El valor acabaría en el contexto del modelo.",
+    "Cuidado: este comando {reason}. El valor terminaría en el contexto del modelo.",
   "ask.safety.secret_exposure_inside":
-    "Cuidado: este comando {reason} (dentro del proyecto). El valor acabaría en el contexto del modelo.",
+    "Cuidado: este comando {reason} (dentro del proyecto). El valor terminaría en el contexto del modelo.",
   "ask.safety.secret_exposure_outside":
-    "Cuidado: este comando {reason} (FUERA de la carpeta del proyecto). El valor acabaría en el contexto del modelo.",
+    "Cuidado: este comando {reason} (FUERA de la carpeta del proyecto). El valor terminaría en el contexto del modelo.",
   "ask.safety.destructive": "DESTRUCTIVO: {reason}; no se puede deshacer.",
   "ask.safety.destructive_inside":
     "DESTRUCTIVO: {reason} dentro del proyecto; no se puede deshacer.",
@@ -237,9 +237,9 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.safety_reason.no_preserve_root": "desactivación de la protección de la raíz",
   "ask.safety_reason.find_delete": "borrado de archivos con find -delete",
   "ask.safety_reason.docker_volume_rm": "elimina volúmenes de Docker (pérdida de datos)",
-  "ask.safety_reason.docker_system_prune": "poda recursos del sistema Docker",
+  "ask.safety_reason.docker_system_prune": "limpia recursos sin usar del sistema Docker",
   "ask.safety_reason.docker_container_remove":
-    "eliminación forzada o terminación de contenedores Docker",
+    "eliminación forzada o detención de contenedores Docker",
   "ask.safety_reason.docker_compose_down_volumes": "compose down con eliminación de volúmenes",
   "ask.safety_reason.kubectl_delete": "elimina recursos de Kubernetes",
   "ask.safety_reason.sql_drop_table": "DROP TABLE elimina los datos de la tabla",
@@ -275,7 +275,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.skill_hook.containment.sandboxed":
     "Se ejecutan dentro de la misma sandbox que los comandos de shell del agente: solo pueden escribir donde estos pueden (el proyecto, las cachés temporales y de herramientas, la carpeta de estado del skill), nunca en la copia del paquete de Mokun, y tienen el mismo acceso a la red y el mismo entorno.",
   "ask.skill_hook.containment.sandboxed_session_policy":
-    "Se ejecutan dentro de la misma sandbox que los comandos de shell del agente; en Windows esa sandbox (srt-win) solo aplica su política de sesión: sin límites de escritura por comando ni ocultación por comando de los archivos propios de Mokun.",
+    "Se ejecutan dentro de la misma sandbox que los comandos de shell del agente; en Windows esa sandbox (srt-win) solo aplica su política de sesión: sin límites de escritura por comando ni ocultamiento por comando de los archivos propios de Mokun.",
   "ask.skill_hook.containment.sandbox_off":
     "La sandbox de shell está desactivada en los ajustes de Mokun, así que se ejecutan como los comandos de shell del agente: sin sandbox, con los permisos de tu usuario.",
   "ask.skill_hook.containment.no_sandbox_helper":
@@ -284,17 +284,17 @@ export const ASK_PROSE_ES: AskProseTable = {
     "La sandbox de shell es obligatoria pero no está disponible en este equipo, así que no se ejecutan (ni tampoco los comandos de shell del agente).",
   "ask.skill_hook.package": "Paquete del skill: {dir}",
   "ask.skill_hook.would_run":
-    "Ejecutaría (cada comando tal como está declarado, con la carpeta del proyecto como directorio de trabajo):",
+    "Comandos que se ejecutarían (tal como están declarados, con la carpeta del proyecto como directorio de trabajo):",
   "ask.skill_hook.hook": "Hook {n}: {trigger}:",
   "ask.skill_hook.trigger_matcher": "{event} con matcher {matcher}",
   "ask.skill_hook.trigger_tools": "{event} con matcher {matcher} → {tools}",
   "ask.skill_hook.every_tool": "cualquier herramienta",
-  "ask.skill_hook.mcp_prefix": "herramientas del servidor MCP {server} que empiezan por {prefix}",
+  "ask.skill_hook.mcp_prefix": "herramientas del servidor MCP {server} que empiezan con {prefix}",
   "ask.skill_hook.mcp_server": "cualquier herramienta del servidor MCP {server}",
   "ask.skill_hook.placeholders":
-    "Mokun sustituye los marcadores de ruta `$CLAUDE_SKILL_DIR` / `$CLAUDE_PLUGIN_ROOT` (su copia privada de este paquete, tomada cuando lo permites), `$CLAUDE_PROJECT_DIR` (este proyecto) y `$CLAUDE_PLUGIN_DATA` (la carpeta de estado del skill) por esas rutas; `$MOKUN_SKILL_ROOT` apunta a la copia.",
+    "Mokun reemplaza los marcadores de ruta `$CLAUDE_SKILL_DIR` / `$CLAUDE_PLUGIN_ROOT` (su copia privada de este paquete, tomada cuando lo permites), `$CLAUDE_PROJECT_DIR` (este proyecto) y `$CLAUDE_PLUGIN_DATA` (la carpeta de estado del skill) por esas rutas; `$MOKUN_SKILL_ROOT` apunta a la copia.",
   "ask.skill_hook.placeholders_shown":
-    "Mokun sustituye estos marcadores de ruta en los comandos por las rutas mostradas (entrecomilladas para la shell); `$MOKUN_SKILL_ROOT` apunta a la copia:",
+    "Mokun reemplaza estos marcadores de ruta en los comandos por las rutas mostradas (entrecomilladas para la shell); `$MOKUN_SKILL_ROOT` apunta a la copia:",
   "ask.skill_hook.placeholder_skill_dir":
     "- `$CLAUDE_SKILL_DIR`, `$CLAUDE_PLUGIN_ROOT` → la copia privada de Mokun de este paquete, tomada cuando lo permites: {path}",
   "ask.skill_hook.placeholder_project": "- `$CLAUDE_PROJECT_DIR` → este proyecto: {path}",
@@ -304,9 +304,9 @@ export const ASK_PROSE_ES: AskProseTable = {
     "No compatibles (nunca se ejecutan; se muestran acortados):\n{block}",
   "ask.skill_hook.never_more": "… y {n} más que nunca se ejecutan",
   "ask.skill_hook.approving":
-    "Aprobar fija exactamente este paquete, no lo que sus comandos alcanzan fuera de él. Un comando que se ejecuta en el proyecto puede ejecutar código que el agente puede cambiar: hooks y configuración de git (`core.hooksPath`, `core.fsmonitor`), `make`, `npx`, ejecutores de pruebas, linters y sus archivos de configuración, cualquier archivo del proyecto o la carpeta de estado del skill. Dentro de la sandbox ese código no puede hacer más que los propios comandos de shell del agente; sin él, se ejecuta con los permisos de tu usuario. Permítelo solo si confías en este skill y en esos comandos.",
+    "Aprobar fija exactamente este paquete, no lo que sus comandos alcancen fuera de él. Un comando que se ejecuta en el proyecto puede ejecutar código que el agente puede cambiar: hooks y configuración de git (`core.hooksPath`, `core.fsmonitor`), `make`, `npx`, ejecutores de pruebas, linters y sus archivos de configuración, cualquier archivo del proyecto o la carpeta de estado del skill. Dentro de la sandbox ese código no puede hacer más que los propios comandos de shell del agente; sin ella, se ejecuta con los permisos de tu usuario. Permítelo solo si confías en este skill y en esos comandos.",
   "ask.skill_hook.ask_again":
-    "Cualquier cambio en el paquete vuelve a preguntar. Si lo rechazas, los hooks siguen desactivados y Mokun vuelve a preguntar tras reiniciarse.",
+    "Si el paquete cambia, Mokun volverá a preguntar. Si lo rechazas, los hooks seguirán desactivados y Mokun volverá a preguntar tras reiniciarse.",
   "ask.skill_hook.approve": "Permitir estos hooks",
   "ask.skill_hook.deny": "No ejecutarlos",
   "ask.card.title_blocked": "Esta acción está bloqueada",
@@ -328,8 +328,8 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.always_path": "Todo lo que esté dentro de {folder}",
   "ask.card.always_chat": "{label}: solo en este chat",
   "ask.card.always_on": "Siempre en {label}",
-  "ask.card.always_prefix": "Comandos que empiezan por {first}",
-  "ask.card.always_prefix_more": "Comandos que empiezan por {first} y {count} más",
+  "ask.card.always_prefix": "Comandos que empiezan con {first}",
+  "ask.card.always_prefix_more": "Comandos que empiezan con {first} y {count} más",
   "ask.card.always_mcp_tool": "Esta herramienta: {tool}",
   "ask.card.always_mode": "Permitir ediciones en este chat",
   "ask.card.help_path": "Permitir siempre escrituras en {folder}",
@@ -337,9 +337,9 @@ export const ASK_PROSE_ES: AskProseTable = {
     "Permitir {label} solo en este chat. No se guarda nada; termina con el chat.",
   "ask.card.help_on": "Permitir siempre en {label}",
   "ask.card.help_browser":
-    "Permitir siempre acciones del navegador como esta en {label}. Puedes quitarlo en Ajustes › Shell › Reglas de permisos.",
+    "Permitir siempre acciones del navegador como esta en {label}. Puedes quitar esta regla en Ajustes › Shell › Reglas de permisos.",
   "ask.card.help_browser_control":
-    "Permitir siempre clics, escritura y scripts en {label}. Puedes quitarlo en Ajustes › Shell › Reglas de permisos.",
+    "Permitir siempre clics, escritura y scripts en {label}. Puedes quitar esta regla en Ajustes › Shell › Reglas de permisos.",
   "ask.card.help_prefix": "Permitir siempre: {commands}",
   "ask.card.help_mcp_tool": "Permitir siempre esta herramienta MCP",
   "ask.card.help_mode": "Cambia este chat a Aceptar ediciones",
