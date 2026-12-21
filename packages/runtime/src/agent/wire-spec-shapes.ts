@@ -20,13 +20,23 @@ import { isRecord } from "../utils/unknown-record.js";
  * is written once and referenced by its first path.
  */
 export const SHAPE_RENDERED_PARAMETERS: Readonly<Record<string, readonly string[]>> = {
-  create_presentation: ["slides", "theme", "patch"],
-  create_spreadsheet: ["sheets", "patch", "theme"],
-  create_document: ["patch", "theme"]
+  create_presentation: ["slides", "theme", "patch", "sections"],
+  create_spreadsheet: ["sheets", "patch", "theme", "properties"],
+  create_document: ["patch", "theme", "properties", "header", "footer"],
+  workspace_browser_verify: [
+    "evaluate",
+    "seed_evaluate",
+    "click",
+    "fill",
+    "post_click_evaluate",
+    "keyboard"
+  ],
+  workplan: ["steps", "slice", "slices"],
+  create_inline_widget: ["columns", "metrics"]
 };
 
 /** Shorter sub-shapes are cheaper to repeat than to reference. */
-const MIN_REFERENCED_SHAPE_CHARS = 48;
+const MIN_REFERENCED_SHAPE_CHARS = 40;
 
 interface ShapeContext {
   /** Reference-free shape → the path it was first written at. */
@@ -49,6 +59,16 @@ function renderShape(schema: unknown, at: string, ctx: ShapeContext): RenderedSh
   if (Array.isArray(schema.enum)) {
     const values = schema.enum.map((v) => JSON.stringify(v)).join("|");
     return { raw: values, out: values };
+  }
+  if (Array.isArray(schema.oneOf) && schema.oneOf.length > 0) {
+    const raw: string[] = [];
+    const out: string[] = [];
+    for (const [index, branch] of schema.oneOf.entries()) {
+      const rendered = renderShape(branch, `${at}|${index}`, ctx);
+      raw.push(rendered.raw);
+      out.push(rendered.out);
+    }
+    return referenceRepeat({ raw: raw.join(" | "), out: out.join(" | ") }, at, ctx);
   }
   if (schema.type === "array") {
     if (!isRecord(schema.items)) return { raw: "[…]", out: "[…]" };
@@ -74,7 +94,11 @@ function renderShape(schema: unknown, at: string, ctx: ShapeContext): RenderedSh
     raw.push(`${label}${rendered.raw}${description}`);
     out.push(`${label}${rendered.out}${description}`);
   }
-  const shape: RenderedShape = { raw: `{${raw.join(", ")}}`, out: `{${out.join(", ")}}` };
+  return referenceRepeat({ raw: `{${raw.join(", ")}}`, out: `{${out.join(", ")}}` }, at, ctx);
+}
+
+/** The first occurrence of a long shape is written out, later ones name its path. */
+function referenceRepeat(shape: RenderedShape, at: string, ctx: ShapeContext): RenderedShape {
   if (shape.raw.length < MIN_REFERENCED_SHAPE_CHARS) return shape;
   const first = ctx.seen.get(shape.raw);
   if (first) return { raw: shape.raw, out: `<same as ${first}>` };
@@ -89,6 +113,7 @@ function openContainer(
 ): Record<string, unknown> {
   if (schema.type === "array") {
     const items = isRecord(schema.items) ? schema.items : undefined;
+    if (items && Array.isArray(items.oneOf)) return { type: "array", items: {}, description };
     const itemType =
       items &&
       typeof items.type === "string" &&

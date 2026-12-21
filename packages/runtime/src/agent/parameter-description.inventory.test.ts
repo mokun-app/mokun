@@ -41,7 +41,7 @@ describe("shortened parameter descriptions on every builtin wire spec", () => {
   it("stays within the character cap", () => {
     // A shape-rendered spec (`wire-spec-shapes.ts`) is schema, not prose: the cap
     // holds for its lead sentence; its field notes are capped on their own.
-    const prose = (text: string) => text.split(" Shape: ")[0]!;
+    const prose = (text: string) => text.split(/(?:^| )Shape: /)[0]!;
     const offenders = rows.filter(
       ([, text]) => prose(text).length > PARAMETER_DESCRIPTION_MAX_CHARS
     );

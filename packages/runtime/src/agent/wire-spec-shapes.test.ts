@@ -94,6 +94,44 @@ describe("spec shapes on the frozen wire", () => {
     expect(shaped.properties.title).toEqual({ type: "string" });
   });
 
+  it("renders oneOf as alternatives and references a repeated one", () => {
+    const expression = {
+      oneOf: [
+        { type: "string" },
+        {
+          type: "object",
+          required: ["expression"],
+          properties: { expression: { type: "string" }, label: { type: "string" } }
+        }
+      ]
+    };
+    const parameters = {
+      type: "object",
+      properties: {
+        evaluate: { type: "array", items: expression },
+        seed_evaluate: { type: "array", items: expression }
+      }
+    };
+    const shaped = applySpecShapes("workspace_browser_verify", parameters) as {
+      properties: Record<string, Schema>;
+    };
+    expect(shaped.properties.evaluate!.description).toBe(
+      "Shape: [string | {expression: string, label?: string}]"
+    );
+    expect(shaped.properties.seed_evaluate!.description).toBe("Shape: [<same as evaluate[]>]");
+    expect(shaped.properties.evaluate!.items).toEqual({});
+    expect(applySpecShapes("workspace_browser_verify", parameters)).toEqual(shaped);
+  });
+
+  it("dedupes workplan slices[] against slice", () => {
+    expect(wireProperty("workplan", "slices").description).toContain("[<same as slice>]");
+  });
+
+  it("never shapes the grammar-typed edit parameters", () => {
+    expect(SHAPE_RENDERED_PARAMETERS.workspace_replace).toBeUndefined();
+    expect(SHAPE_RENDERED_PARAMETERS.patch_artifact).toBeUndefined();
+  });
+
   it("leaves tools it does not list untouched", () => {
     const parameters = { type: "object", properties: { slides: { type: "array" } } };
     expect(applySpecShapes("workspace_read", parameters)).toBe(parameters);
