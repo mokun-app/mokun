@@ -83,6 +83,12 @@ export function resolveMcpCapabilityCall(
   }
   const resolved = findCapabilityTool(state, name);
   if (!resolved) {
+    if (state.wireToolNames.has(name)) {
+      return reject("call_directly", {
+        name,
+        hint: `${name} is one of your own tools, not an integration: call \`${name}\` directly.`
+      });
+    }
     const connector = findCapabilityConnector(state, name);
     if (!connector) return unknownTool(name);
     const status = connectorStatus(state, connector, listCapabilityTools(state));

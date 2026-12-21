@@ -243,4 +243,16 @@ describe("resolveMcpCapabilityCall", () => {
     const missing = resolveMcpCapabilityCall(live, { name: "edit_document", arguments: {} });
     expect(missing).toMatchObject({ kind: "reject", result: { code: "invalid_arguments" } });
   });
+
+  it("points a call of a tool on the wire at the direct call", () => {
+    const verdict = resolveMcpCapabilityCall(
+      state({ wireToolNames: new Set(["get_artifact_craft"]) }),
+      { name: "get_artifact_craft", arguments: {} }
+    );
+    expect(verdict).toMatchObject({
+      kind: "reject",
+      result: { code: "call_directly", name: "get_artifact_craft" }
+    });
+    expect(JSON.stringify(verdict)).toContain("`get_artifact_craft` directly");
+  });
 });

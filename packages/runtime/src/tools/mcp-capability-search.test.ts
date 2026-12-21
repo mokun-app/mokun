@@ -191,4 +191,31 @@ describe("mcp capability search", () => {
     expect(match?.inputSchema).toEqual(parameters);
     expect(match?.schemaDigest).toBe(mcpSchemaDigest(match?.inputSchema));
   });
+
+  it("returns the inputSchema of the best callable match only", () => {
+    const [best, ...rest] = searchMcpCapabilities(state(), "issue").filter(
+      (match) => match.kind === "tool"
+    );
+    expect(rest.length).toBeGreaterThan(0);
+    expect(best!.inputSchema).toBeDefined();
+    expect(best!.schemaDigest).toBeDefined();
+    for (const match of rest) {
+      expect(match.inputSchema).toBeUndefined();
+      expect(match.schemaDigest).toBeUndefined();
+      expect(match.hint).toContain(`query "${match.name}"`);
+    }
+    // The named follow-up search ranks that tool first, schema included.
+    const [named] = searchMcpCapabilities(state(), rest[0]!.name);
+    expect(named!.name).toBe(rest[0]!.name);
+    expect(named!.inputSchema).toBeDefined();
+  });
+
+  it("returns no inputSchema for a tool that is already on the wire", () => {
+    const [loaded] = searchMcpCapabilities(
+      state({ wireToolNames: new Set(["mcp_docs_query_docs"]) }),
+      "query docs"
+    );
+    expect(loaded!.inputSchema).toBeUndefined();
+    expect(loaded!.hint).toContain("`mcp_docs_query_docs` directly");
+  });
 });

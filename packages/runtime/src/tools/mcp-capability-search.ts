@@ -60,7 +60,7 @@ export interface McpCapabilityState {
   configuredServerIds: ReadonlySet<string>;
   /** Servers pinned onto the wire (`resolvePinnedMcpServerIds`). */
   pinnedServerIds: ReadonlySet<string>;
-  /** Bridged names on the wire this request — picks the native-route hint. */
+  /** Tool names on the wire this request (builtins and bridged MCP tools). */
   wireToolNames: ReadonlySet<string>;
   /** The connector catalog (`MCP_CONNECTOR_CATALOG`). */
   connectors: readonly McpConnectorCatalogEntry[];
@@ -236,6 +236,8 @@ export function connectorStatus(
 interface Candidate {
   match: McpCapabilityMatch;
   fields: Array<{ tokens: string[]; weight: number }>;
+  /** A ready tool reached through `call_mcp_tool`: the model needs its inputSchema to call it. */
+  callable?: true;
 }
 
 function toolHint(entry: ResolvedMcpTool, state: McpCapabilityState): string {
@@ -272,7 +274,9 @@ function buildCandidates(state: McpCapabilityState): Candidate[] {
     const status: McpCapabilityStatus = state.unavailableServerIds.has(entry.serverId)
       ? "unavailable"
       : "ready";
+    const callable = status === "ready" && !state.wireToolNames.has(entry.tool.name);
     return {
+      ...(callable ? { callable: true as const } : {}),
       match: {
         name: entry.qualifiedName,
         kind: "tool",
@@ -400,5 +404,27 @@ export function searchMcpCapabilities(
       a.candidate.match.name.localeCompare(b.candidate.match.name)
   );
   const bounded = Math.max(1, Math.min(SEARCH_MCP_TOOLS_MAX_LIMIT, Math.floor(limit)));
-  return scored.slice(0, bounded).map((entry) => entry.candidate.match);
+  return withSchemaForBestMatch(scored.slice(0, bounded).map((entry) => entry.candidate));
+}
+
+/**
+ * Only the best callable match carries its inputSchema: one schema is the
+ * size of the whole rest of a result, and the model calls one tool. Every
+ * other tool match names and describes itself; a search for its exact name
+ * ranks it first and returns its schema. A tool on the wire or unreachable
+ * needs no schema here at all.
+ */
+function withSchemaForBestMatch(candidates: readonly Candidate[]): McpCapabilityMatch[] {
+  const best = candidates.find((candidate) => candidate.callable);
+  return candidates.map(({ match, callable }) => {
+    if (match.kind !== "tool" || (callable && match === best?.match)) return match;
+    const { inputSchema: _schema, schemaDigest: _digest, ...card } = match;
+    return {
+      ...card,
+      description: capText(card.description),
+      hint: callable
+        ? `Call search_mcp_tools with query "${match.name}" for its inputSchema, then call it.`
+        : card.hint
+    };
+  });
 }
