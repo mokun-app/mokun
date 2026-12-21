@@ -68,7 +68,7 @@
     "epub2": "4.0.0",
     "node-pty": "1.2.0-beta.19",
     "officeparser": "8.9.1",
-    "playwright": "1.66.0",
+    "playwright": "1.66.1",
     "wikipedia-mcp": "^1.0.3"
   },
   "scripts": {
