@@ -325,8 +325,8 @@ struct MokunTabPill<Leading: View>: View {
 
 /// Inspector tab-cluster look: muted rounded track, the selected segment
 /// raised on the panel fill with an ink glyph (or label). `.toolbar` sits in
-/// panel headers; `.settings` is a 40 pt track (32 pt segments) — the height
-/// of the settings text fields and menus beside it. By default the control
+/// panel headers; `.settings` is a track of `SettingsControlMetrics.height` —
+/// the height of the settings text fields and menus beside it. By default the control
 /// hugs its labels; `fillsWidth` instead spans the offered width, the segments
 /// sharing it in proportion to their labels (a long translation takes more
 /// of it, none is clipped).
@@ -372,7 +372,7 @@ struct MokunSegmentedControl<Value: Hashable>: View {
                 segmentButton(segment)
             }
         }
-        .padding(scale == .inline ? 2 : 4)
+        .padding(trackInset)
         .background(
             MokunTheme.panelMuted.opacity(MokunOpacity.dimmed),
             in: RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
@@ -394,7 +394,20 @@ struct MokunSegmentedControl<Value: Hashable>: View {
         }
     }
     private var minWidth: CGFloat { scale == .settings ? 56 : scale == .inline ? 0 : MokunControlSize.segment }
-    private var minHeight: CGFloat { scale == .inline ? MokunControlSize.miniIcon : MokunControlSize.segment }
+    private var trackInset: CGFloat {
+        switch scale {
+        case .toolbar: return 4
+        case .settings: return 3
+        case .inline: return 2
+        }
+    }
+    private var minHeight: CGFloat {
+        switch scale {
+        case .toolbar: return MokunControlSize.segment
+        case .settings: return SettingsControlMetrics.height - trackInset * 2
+        case .inline: return MokunControlSize.miniIcon
+        }
+    }
     /// A filling control hands the slack back to the labels: the width it is
     /// offered is the budget, not the padding around the text.
     private var labelInset: CGFloat { fillsWidth || scale == .inline ? 8 : (scale == .settings ? 16 : 14) }

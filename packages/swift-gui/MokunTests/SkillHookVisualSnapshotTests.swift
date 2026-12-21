@@ -204,6 +204,9 @@ Any change to the package asks again. If you decline, the hooks stay off and Mok
 /// frame (`MOKUN_VISUAL_SNAPSHOT_DIR`, like the class above).
 @MainActor
 final class SettingsPanesVisualSnapshotTests: XCTestCase {
+    /// The settings dialog at its full size, over a large window.
+    private static let dialog = ShellModalMetrics.size(for: .settings, window: CGSize(width: 1600, height: 1000))
+
     private func settings() throws -> AppSettings {
         let json = Data(#"{"themeId":"system","maxContextTokens":32000,"autoRefreshModels":true,"showTokenCounts":true,"requestTimeoutMs":60000,"maxRetries":2,"safetyBufferPercent":10,"maxTurns":40,"maxImageSizeMb":8,"defaultModel":"local","docSyncEnabled":false,"docSyncTech":"","mcpEnabled":true,"cavemanLevel":"off","toonOutput":"off","toonDelimiter":",","sessionAutoSave":true,"sessionPath":"","maxContextMessages":80,"skillsEnabled":true,"allowedCommands":["git show","sleep 2","curl -sS -A \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36\" -o /dev/null -w \"http=%{http_code}\" https://example.test/feed","xcodebuild"]}"#.utf8)
         return try JSONDecoder().decode(AppSettings.self, from: json)
@@ -233,13 +236,16 @@ final class SettingsPanesVisualSnapshotTests: XCTestCase {
             .environment(GitStripStore())
             .environment(ChatFilesStore())
             .environment(McpProjectTrustViewModel())
-            .frame(width: 1180, height: 880)
+            .environment(DesignTabStore(defaults: DesignTestDefaults()))
+            .environment(LoginItemModel())
+            .environment(AppUpdateModel())
+            .frame(width: Self.dialog.width, height: Self.dialog.height)
             .background(MokunTheme.windowBackground)
             .environment(\.colorScheme, scheme)
         let appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
         let host = NSHostingView(rootView: root)
         host.appearance = appearance
-        host.frame = NSRect(x: 0, y: 0, width: 1180, height: 880)
+        host.frame = NSRect(origin: .zero, size: Self.dialog)
         let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = appearance
         window.contentView = host

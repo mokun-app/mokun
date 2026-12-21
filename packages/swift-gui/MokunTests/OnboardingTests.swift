@@ -129,7 +129,6 @@ final class PersonalizationValuesTests: XCTestCase {
         XCTAssertNil(values.structure)
         XCTAssertNil(values.language)
         XCTAssertTrue(values.hasNoFreeText)
-        XCTAssertTrue(values.followsUserLanguage)
     }
 
     func testTheWireFieldsDecode() throws {
@@ -143,7 +142,6 @@ final class PersonalizationValuesTests: XCTestCase {
         XCTAssertEqual(values.structure, true)
         XCTAssertEqual(values.emoji, false)
         XCTAssertEqual(values.language, "de")
-        XCTAssertFalse(values.followsUserLanguage)
         XCTAssertEqual(values.aboutUser, "Designer")
         XCTAssertEqual(values.responseInstructions, "Code first")
     }

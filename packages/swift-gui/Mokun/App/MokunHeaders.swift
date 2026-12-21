@@ -125,6 +125,7 @@ struct MokunPageHeader<Actions: View>: View {
                         .lineLimit(2)
                 }
             }
+            .frame(maxWidth: SettingsMetrics.pageMaxWidth, alignment: .leading)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)

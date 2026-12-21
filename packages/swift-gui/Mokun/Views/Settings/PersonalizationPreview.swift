@@ -96,7 +96,10 @@ enum PersonalizationSample {
 struct PersonalizationPreviewCard: View {
     let values: PersonalizationValues
 
-    @Environment(\.chatFontSize) private var fontSize
+    /// The sample shows how an answer is shaped, not how large chat text is (Appearance
+    /// previews that): one step above the 14 pt rows, so it reads beside them instead
+    /// of towering over them.
+    private let fontSize = Double(MokunType.sectionTitle)
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: MokunRadius.card, style: .continuous)
@@ -109,10 +112,8 @@ struct PersonalizationPreviewCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .animation(MokunMotion.quick, value: PersonalizationSample.answer(values))
-            Text(languageNote)
-                .font(MokunType.chrome(MokunType.caption))
-                .foregroundStyle(MokunTheme.inkMuted)
         }
+        .environment(\.chatFontSize, fontSize)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(shape.fill(MokunTheme.panelBackground))
@@ -139,13 +140,5 @@ struct PersonalizationPreviewCard: View {
                         )
                 )
         }
-    }
-
-    private var languageNote: String {
-        if values.followsUserLanguage {
-            return String(localized: "Replies come in the language you write in.", comment: "Answer-style preview note")
-        }
-        let name = AnswerLanguageCatalog.name(forTag: values.language ?? "")
-        return String(localized: "Replies come in \(name).", comment: "Answer-style preview note; the argument is a language name")
     }
 }

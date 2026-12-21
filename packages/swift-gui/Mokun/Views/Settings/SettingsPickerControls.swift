@@ -7,8 +7,9 @@ import MokunGUIKit
 
 enum SettingsControlMetrics {
     /// Menu buttons, text fields and the segmented track share one height so
-    /// every settings row lines up.
-    static let height: CGFloat = MokunControlSize.textField
+    /// every settings row lines up; compact, so a row stays close to the
+    /// sidebar's row rhythm instead of doubling it.
+    static let height: CGFloat = 32
 }
 
 /// The one themed menu picker for Settings / Customize: raised chrome field,

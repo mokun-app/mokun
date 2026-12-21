@@ -25,7 +25,9 @@ enum SettingsMetrics {
     static let sectionSpacing: CGFloat = 32
     /// Row padding inside a card.
     static let rowInset: CGFloat = 16
-    static let rowVerticalInset: CGFloat = 12
+    /// With the row's 36 pt minimum, every row is 56 pt: one control row and a
+    /// title-over-detail row share the rhythm.
+    static let rowVerticalInset: CGFloat = 10
     /// Text fields sit right of the row label at one width.
     static let fieldWidth: CGFloat = 300
 }
@@ -227,8 +229,9 @@ extension SettingsPaneCard where Accessory == EmptyView {
 }
 
 /// The one section heading of every Settings / Customize page: 15 pt semibold
-/// over an optional one-line subtitle, inset to the card's text edge. A
-/// trailing accessory (Sync, Refresh) sits on the title's line.
+/// over an optional one-line subtitle, flush with the page title and the card
+/// edge so a page has one leading edge. A trailing accessory (Sync, Refresh)
+/// sits on the title's line.
 struct SettingsSectionHeader<Accessory: View>: View {
     let title: String
     var subtitle: String? = nil
@@ -251,7 +254,6 @@ struct SettingsSectionHeader<Accessory: View>: View {
             Spacer(minLength: 0)
             accessory()
         }
-        .padding(.horizontal, 4)
     }
 }
 

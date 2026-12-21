@@ -125,7 +125,7 @@ private struct ShellBackdropHold: ViewModifier {
 
 enum ShellModalMetrics {
     static let cornerRadius: CGFloat = 16
-    static let maximumSize = CGSize(width: 1180, height: 880)
+    static let maximumHeight: CGFloat = 880
     /// Sub-agent details read as a focused sheet, not a settings window.
     static let detailMaximumSize = CGSize(width: 720, height: 680)
     /// The import dialog is a status card, not a window.
@@ -135,13 +135,17 @@ enum ShellModalMetrics {
     static let sidebarWidth: CGFloat = 244
     /// Detail-column inset shared by the header and the pane content.
     static let contentInset: CGFloat = MokunHeaderMetrics.pageInset
+    /// Settings is as wide as its content: sidebar, the reading column and the
+    /// close button's gutter. Wider, the extra width would only be a blank strip.
+    static let settingsMaximumWidth: CGFloat =
+        sidebarWidth + contentInset + SettingsMetrics.pageMaxWidth + MokunHeaderMetrics.pageTrailingInset
 
     static func width(forWindowWidth windowWidth: CGFloat) -> CGFloat {
-        max(0, min(maximumSize.width, windowWidth - horizontalMargin * 2))
+        max(0, windowWidth - horizontalMargin * 2)
     }
 
     static func height(forWindowHeight windowHeight: CGFloat) -> CGFloat {
-        max(0, min(maximumSize.height, windowHeight - verticalMargin * 2))
+        max(0, min(maximumHeight, windowHeight - verticalMargin * 2))
     }
 
     static func size(for modal: ShellModal, window: CGSize) -> CGSize {
@@ -156,12 +160,9 @@ enum ShellModalMetrics {
             return CGSize(width: min(importSize.width, full.width), height: min(importSize.height, full.height))
         case .image:
             // The picture may use the whole window inside the margins.
-            return CGSize(
-                width: max(0, window.width - horizontalMargin * 2),
-                height: max(0, window.height - verticalMargin * 2)
-            )
-        default:
-            return full
+            return CGSize(width: full.width, height: max(0, window.height - verticalMargin * 2))
+        case .settings:
+            return CGSize(width: min(settingsMaximumWidth, full.width), height: full.height)
         }
     }
 }

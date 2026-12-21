@@ -109,3 +109,18 @@ final class SettingsCardLayoutTests: XCTestCase {
         XCTAssertEqual(SettingsCardLayout.blocks([]), [])
     }
 }
+
+final class SettingsDialogSizeTests: XCTestCase {
+    func testSettingsHugsSidebarAndReadingColumnOnAWideWindow() {
+        let size = ShellModalMetrics.size(for: .settings, window: CGSize(width: 2000, height: 1400))
+        let readingRight = ShellModalMetrics.sidebarWidth + ShellModalMetrics.contentInset + SettingsMetrics.pageMaxWidth
+        XCTAssertEqual(size.width - readingRight, MokunHeaderMetrics.pageTrailingInset)
+        XCTAssertEqual(size.height, ShellModalMetrics.maximumHeight)
+    }
+
+    func testSettingsShrinksWithASmallWindow() {
+        let size = ShellModalMetrics.size(for: .settings, window: CGSize(width: 900, height: 600))
+        XCTAssertEqual(size.width, 900 - ShellModalMetrics.horizontalMargin * 2)
+        XCTAssertEqual(size.height, 600 - ShellModalMetrics.verticalMargin * 2)
+    }
+}

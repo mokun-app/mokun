@@ -75,8 +75,6 @@ struct PersonalizationValues: Equatable {
         }
     }
 
-    var followsUserLanguage: Bool { language == nil || language == Self.followUserLanguage }
-
     /// Neither free-text field has content.
     var hasNoFreeText: Bool {
         preferredName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
