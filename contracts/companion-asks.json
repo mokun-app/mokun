@@ -1,0 +1,1171 @@
+{
+  "description": "What the person sees and sends for a question the agent asks and an approval it needs, shared by the iPhone (MokunGUIKit: UserInputStepPresentation, UserInputAnswerComposer; MokunCompanion: ApprovalPolicy) and the Android client. `presentation`: which controls a questionnaire step shows (kind inferred from the options when missing or unknown, a multi-select only on a choice with options, a walked questionnaire when it has more than one step, `fallbackHint` is the key of the typed-answer hint for the kinds without a native picker, `progress` the current/total of a walked questionnaire). `single`, `typed`, `multi`, `stepAnswer`: the submission a client sends (`answer` the readable text, picked labels in OPTION order joined by \", \", then \"; \" and the trimmed typed text; ids the runtime re-checks in `resolveUserInput`; null while nothing is chosen or typed). `toggle`, `restored`: the ticked set and what a walked step shows again. `approvals`: how the card reads and which buttons it offers from the parked ask alone (`secret_write` is refused: no Allow; a non-empty `safetyWarning` flags it: Deny is the emphasised button; `remember` are the scope ids the runtime offered, in its order, `directRemember` the one scope the first tap of \"Always\" grants when exactly one is offered). Sets are written as lists sorted by id.",
+  "presentation": [
+    {
+      "name": "a missing kind with options is a choice",
+      "kind": null,
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": false,
+        "isMultiSelect": false,
+        "showsAnswerRow": false,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "a missing kind without options is text",
+      "kind": null,
+      "hasOptions": false,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "an unknown kind is inferred like a missing one",
+      "kind": "slider",
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": false,
+        "isMultiSelect": false,
+        "showsAnswerRow": false,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "an unknown kind without options is text",
+      "kind": "slider",
+      "hasOptions": false,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "a choice with a free field shows both",
+      "kind": "choice",
+      "hasOptions": true,
+      "allowFreeform": true,
+      "multiSelect": false,
+      "stepIndex": 0,
+      "stepCount": 1,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "a choice without options still reads as a choice",
+      "kind": "choice",
+      "hasOptions": false,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": false,
+        "isMultiSelect": false,
+        "showsAnswerRow": false,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "text always shows its field",
+      "kind": "text",
+      "hasOptions": false,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "text with options shows no options",
+      "kind": "text",
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "tree pickers fall back to a typed answer",
+      "kind": "treeSelect",
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "treeSelect",
+        "usesNativeKindUI": false,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": "treeSelect"
+      }
+    },
+    {
+      "name": "file pickers fall back to a typed answer",
+      "kind": "fileSelect",
+      "hasOptions": false,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "fileSelect",
+        "usesNativeKindUI": false,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": "fileSelect"
+      }
+    },
+    {
+      "name": "forms fall back to a typed answer",
+      "kind": "form",
+      "hasOptions": true,
+      "allowFreeform": true,
+      "multiSelect": true,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "form",
+        "usesNativeKindUI": false,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": "form"
+      }
+    },
+    {
+      "name": "a multi-select choice needs a send button",
+      "kind": "choice",
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": true,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": false,
+        "isMultiSelect": true,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "multi-select with a free field",
+      "kind": "choice",
+      "hasOptions": true,
+      "allowFreeform": true,
+      "multiSelect": true,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": true,
+        "isMultiSelect": true,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "multi-select without options is single",
+      "kind": "choice",
+      "hasOptions": false,
+      "allowFreeform": false,
+      "multiSelect": true,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": false,
+        "isMultiSelect": false,
+        "showsAnswerRow": false,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "multi-select on an inferred kind",
+      "kind": null,
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": true,
+      "stepIndex": null,
+      "stepCount": null,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": false,
+        "isMultiSelect": true,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "the second of three steps",
+      "kind": "text",
+      "hasOptions": false,
+      "allowFreeform": true,
+      "multiSelect": false,
+      "stepIndex": 1,
+      "stepCount": 3,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": true,
+        "isFirstStep": false,
+        "isLastStep": false,
+        "forwardMove": "next",
+        "progress": {
+          "current": 2,
+          "total": 3
+        },
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "the last of three steps sends",
+      "kind": null,
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": 2,
+      "stepCount": 3,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": false,
+        "isMultiSelect": false,
+        "showsAnswerRow": false,
+        "walksSteps": true,
+        "isFirstStep": false,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": {
+          "current": 3,
+          "total": 3
+        },
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "the first of two steps",
+      "kind": "choice",
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": 0,
+      "stepCount": 2,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": false,
+        "isMultiSelect": false,
+        "showsAnswerRow": false,
+        "walksSteps": true,
+        "isFirstStep": true,
+        "isLastStep": false,
+        "forwardMove": "next",
+        "progress": {
+          "current": 1,
+          "total": 2
+        },
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "a single question does not walk",
+      "kind": null,
+      "hasOptions": true,
+      "allowFreeform": false,
+      "multiSelect": false,
+      "stepIndex": 0,
+      "stepCount": 1,
+      "expect": {
+        "kind": "choice",
+        "usesNativeKindUI": true,
+        "showsOptions": true,
+        "showsFreeformField": false,
+        "isMultiSelect": false,
+        "showsAnswerRow": false,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "a step past the end counts as last",
+      "kind": "text",
+      "hasOptions": false,
+      "allowFreeform": true,
+      "multiSelect": false,
+      "stepIndex": 5,
+      "stepCount": 3,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": true,
+        "isFirstStep": false,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": {
+          "current": 6,
+          "total": 3
+        },
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "an index without a count is a single question",
+      "kind": "text",
+      "hasOptions": false,
+      "allowFreeform": true,
+      "multiSelect": false,
+      "stepIndex": 1,
+      "stepCount": null,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": false,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "a count without an index starts at the first",
+      "kind": "text",
+      "hasOptions": false,
+      "allowFreeform": true,
+      "multiSelect": false,
+      "stepIndex": null,
+      "stepCount": 2,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": true,
+        "isFirstStep": true,
+        "isLastStep": false,
+        "forwardMove": "next",
+        "progress": {
+          "current": 1,
+          "total": 2
+        },
+        "fallbackHint": null
+      }
+    },
+    {
+      "name": "a count of zero does not walk",
+      "kind": "text",
+      "hasOptions": false,
+      "allowFreeform": true,
+      "multiSelect": false,
+      "stepIndex": 0,
+      "stepCount": 0,
+      "expect": {
+        "kind": "text",
+        "usesNativeKindUI": true,
+        "showsOptions": false,
+        "showsFreeformField": true,
+        "isMultiSelect": false,
+        "showsAnswerRow": true,
+        "walksSteps": false,
+        "isFirstStep": true,
+        "isLastStep": true,
+        "forwardMove": "submit",
+        "progress": null,
+        "fallbackHint": null
+      }
+    }
+  ],
+  "single": [
+    {
+      "name": "a click answers with label and id",
+      "option": {
+        "id": "b",
+        "label": "Beta"
+      },
+      "expect": {
+        "answer": "Beta",
+        "optionId": "b"
+      }
+    }
+  ],
+  "typed": [
+    {
+      "name": "typed text is trimmed",
+      "text": "  own answer \n",
+      "expect": {
+        "answer": "own answer"
+      }
+    },
+    {
+      "name": "blank text sends nothing",
+      "text": " \n\t",
+      "expect": null
+    },
+    {
+      "name": "empty text sends nothing",
+      "text": "",
+      "expect": null
+    }
+  ],
+  "multi": [
+    {
+      "name": "labels follow option order, then the typed text",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["c", "a"],
+      "text": "  mine ",
+      "expect": {
+        "answer": "Alpha, Gamma; mine",
+        "optionIds": ["a", "c"],
+        "customText": "mine"
+      }
+    },
+    {
+      "name": "no typed text carries no custom text",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["b"],
+      "text": "",
+      "expect": {
+        "answer": "Beta",
+        "optionIds": ["b"]
+      }
+    },
+    {
+      "name": "typed text alone",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": [],
+      "text": " own ",
+      "expect": {
+        "answer": "own"
+      }
+    },
+    {
+      "name": "nothing at all",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": [],
+      "text": "  ",
+      "expect": null
+    },
+    {
+      "name": "an unknown id is ignored",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["zzz"],
+      "text": "typed",
+      "expect": {
+        "answer": "typed"
+      }
+    },
+    {
+      "name": "an unknown id alone sends nothing",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["zzz"],
+      "text": "",
+      "expect": null
+    },
+    {
+      "name": "all three",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["a", "b", "c"],
+      "text": "x",
+      "expect": {
+        "answer": "Alpha, Beta, Gamma; x",
+        "optionIds": ["a", "b", "c"],
+        "customText": "x"
+      }
+    },
+    {
+      "name": "no options",
+      "options": [],
+      "selected": ["a"],
+      "text": "hello",
+      "expect": {
+        "answer": "hello"
+      }
+    }
+  ],
+  "stepAnswer": [
+    {
+      "name": "pick-one sends the chosen option",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        }
+      ],
+      "selected": ["b"],
+      "text": "",
+      "multiSelect": false,
+      "expect": {
+        "answer": "Beta",
+        "optionId": "b"
+      }
+    },
+    {
+      "name": "pick-one with nothing chosen and blank text",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        }
+      ],
+      "selected": [],
+      "text": " ",
+      "multiSelect": false,
+      "expect": null
+    },
+    {
+      "name": "pick-one falls to typed text",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        }
+      ],
+      "selected": [],
+      "text": "  Next week",
+      "multiSelect": false,
+      "expect": {
+        "answer": "Next week"
+      }
+    },
+    {
+      "name": "pick-one with two ticked takes the first in option order",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["c", "b"],
+      "text": "",
+      "multiSelect": false,
+      "expect": {
+        "answer": "Beta",
+        "optionId": "b"
+      }
+    },
+    {
+      "name": "pick-one ignores typed text when an option is chosen",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["a"],
+      "text": "typed",
+      "multiSelect": false,
+      "expect": {
+        "answer": "Alpha",
+        "optionId": "a"
+      }
+    },
+    {
+      "name": "multi sends ticked and typed",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["a", "b"],
+      "text": "and C",
+      "multiSelect": true,
+      "expect": {
+        "answer": "Alpha, Beta; and C",
+        "optionIds": ["a", "b"],
+        "customText": "and C"
+      }
+    },
+    {
+      "name": "multi without anything sends nothing",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": [],
+      "text": "",
+      "multiSelect": true,
+      "expect": null
+    },
+    {
+      "name": "pick-one with an unknown id and no text",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        }
+      ],
+      "selected": ["zzz"],
+      "text": "",
+      "multiSelect": false,
+      "expect": null
+    }
+  ],
+  "toggle": [
+    {
+      "name": "an absent id is added",
+      "selected": [],
+      "id": "a",
+      "expect": ["a"]
+    },
+    {
+      "name": "a present id is removed",
+      "selected": ["a"],
+      "id": "a",
+      "expect": []
+    },
+    {
+      "name": "others stay",
+      "selected": ["a", "b"],
+      "id": "c",
+      "expect": ["a", "b", "c"]
+    },
+    {
+      "name": "removing keeps the rest",
+      "selected": ["a", "b"],
+      "id": "a",
+      "expect": ["b"]
+    }
+  ],
+  "restored": [
+    {
+      "name": "a picked option comes back chosen",
+      "answered": {
+        "answer": "PDF",
+        "optionId": "pdf"
+      },
+      "expect": {
+        "selected": ["pdf"],
+        "text": ""
+      }
+    },
+    {
+      "name": "ticked options and their typed text",
+      "answered": {
+        "answer": "A, B; and C",
+        "optionIds": ["a", "b"],
+        "customText": "and C"
+      },
+      "expect": {
+        "selected": ["a", "b"],
+        "text": "and C"
+      }
+    },
+    {
+      "name": "ticked options without text",
+      "answered": {
+        "answer": "A",
+        "optionIds": ["a"]
+      },
+      "expect": {
+        "selected": ["a"],
+        "text": ""
+      }
+    },
+    {
+      "name": "a typed answer comes back as text",
+      "answered": {
+        "answer": "Next week"
+      },
+      "expect": {
+        "selected": [],
+        "text": "Next week"
+      }
+    },
+    {
+      "name": "an empty id list reads as typed",
+      "answered": {
+        "answer": "Maybe",
+        "optionIds": []
+      },
+      "expect": {
+        "selected": [],
+        "text": "Maybe"
+      }
+    },
+    {
+      "name": "the id list wins over the single id",
+      "answered": {
+        "answer": "B",
+        "optionId": "a",
+        "optionIds": ["b"]
+      },
+      "expect": {
+        "selected": ["b"],
+        "text": ""
+      }
+    }
+  ],
+  "approvals": [
+    {
+      "name": "a plain command may be remembered once",
+      "safetyLevel": null,
+      "dryRun": false,
+      "safetyWarning": null,
+      "alwaysOptionIds": ["prefix-git"],
+      "expect": {
+        "kind": "command",
+        "canAllow": true,
+        "denyIsDefault": false,
+        "remember": ["prefix-git"],
+        "directRemember": "prefix-git"
+      }
+    },
+    {
+      "name": "several scopes open a menu",
+      "safetyLevel": null,
+      "dryRun": false,
+      "safetyWarning": null,
+      "alwaysOptionIds": ["prefix-git", "mode-auto"],
+      "expect": {
+        "kind": "command",
+        "canAllow": true,
+        "denyIsDefault": false,
+        "remember": ["prefix-git", "mode-auto"],
+        "directRemember": null
+      }
+    },
+    {
+      "name": "no scope offered",
+      "safetyLevel": null,
+      "dryRun": false,
+      "safetyWarning": null,
+      "alwaysOptionIds": [],
+      "expect": {
+        "kind": "command",
+        "canAllow": true,
+        "denyIsDefault": false,
+        "remember": [],
+        "directRemember": null
+      }
+    },
+    {
+      "name": "a destructive command flags deny and carries no scope",
+      "safetyLevel": "destructive",
+      "dryRun": false,
+      "safetyWarning": "Deletes files",
+      "alwaysOptionIds": [],
+      "expect": {
+        "kind": "command",
+        "canAllow": true,
+        "denyIsDefault": true,
+        "remember": [],
+        "directRemember": null
+      }
+    },
+    {
+      "name": "a secret exposure is a flagged command",
+      "safetyLevel": "secret_exposure",
+      "dryRun": false,
+      "safetyWarning": "Prints a token",
+      "alwaysOptionIds": [],
+      "expect": {
+        "kind": "command",
+        "canAllow": true,
+        "denyIsDefault": true,
+        "remember": [],
+        "directRemember": null
+      }
+    },
+    {
+      "name": "a secret write is refused and cannot be allowed",
+      "safetyLevel": "secret_write",
+      "dryRun": false,
+      "safetyWarning": "Writes a secret",
+      "alwaysOptionIds": [],
+      "expect": {
+        "kind": "refused",
+        "canAllow": false,
+        "denyIsDefault": true,
+        "remember": [],
+        "directRemember": null
+      }
+    },
+    {
+      "name": "a secret write beats a dry run",
+      "safetyLevel": "secret_write",
+      "dryRun": true,
+      "safetyWarning": null,
+      "alwaysOptionIds": [],
+      "expect": {
+        "kind": "refused",
+        "canAllow": false,
+        "denyIsDefault": false,
+        "remember": [],
+        "directRemember": null
+      }
+    },
+    {
+      "name": "a dry run asks about one tool",
+      "safetyLevel": null,
+      "dryRun": true,
+      "safetyWarning": null,
+      "alwaysOptionIds": [],
+      "expect": {
+        "kind": "dryRun",
+        "canAllow": true,
+        "denyIsDefault": false,
+        "remember": [],
+        "directRemember": null
+      }
+    },
+    {
+      "name": "a blank warning still flags",
+      "safetyLevel": null,
+      "dryRun": false,
+      "safetyWarning": " ",
+      "alwaysOptionIds": [],
+      "expect": {
+        "kind": "command",
+        "canAllow": true,
+        "denyIsDefault": true,
+        "remember": [],
+        "directRemember": null
+      }
+    },
+    {
+      "name": "an empty warning does not flag",
+      "safetyLevel": null,
+      "dryRun": false,
+      "safetyWarning": "",
+      "alwaysOptionIds": ["rule-1"],
+      "expect": {
+        "kind": "command",
+        "canAllow": true,
+        "denyIsDefault": false,
+        "remember": ["rule-1"],
+        "directRemember": "rule-1"
+      }
+    },
+    {
+      "name": "an unknown level is a command",
+      "safetyLevel": "novel",
+      "dryRun": false,
+      "safetyWarning": null,
+      "alwaysOptionIds": ["rule-1"],
+      "expect": {
+        "kind": "command",
+        "canAllow": true,
+        "denyIsDefault": false,
+        "remember": ["rule-1"],
+        "directRemember": "rule-1"
+      }
+    }
+  ]
+}

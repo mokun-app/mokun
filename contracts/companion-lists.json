@@ -1,0 +1,2301 @@
+{
+  "description": "The chat list, its rows, the project catalog, the library filters and the drawer gestures, shared by the iPhone (MokunGUIKit: SessionDateBucket, LibraryCategory, ProjectFilesFilter; MokunCompanion: ChatsListLayout, ChatRowPolicy, ChatRowOrigin, ChatAge, ChatProjectCatalog, ChatShellPolicy, DrawerGesture, ChatDraftPolicy) and the Android client. Times are ms since the epoch. `dateBuckets`: pinned, then local calendar days of the last update (today, yesterday, 2 to 7 days, older; a future time is today), each group keeps the runtime's order of its rows, empty groups are omitted. `chatAge`: the quiet trailing age as a unit and number (now under a minute; minutes, hours, or calendar days up to seven days; else a date, without a year when it is this year) - `english` is what the iPhone prints in en_US. `rowPolicy`: the swipe and menu actions of a row (a code chat is hosted by its repo's runtime and offers none; the full trailing swipe is reversible and delete always asks, see `confirms`). `origin`: the glyph in front of a recents row. `listLayout` and `archivePage`: the drawer's rows. `projectCatalog`: the phone's project list from the Mac's catalog (`reconciled` is null when the case does not test it; `groups` and `archivedGroups` carry the session ids per project). `library`: the type family of a file by path and the chips worth showing. `drawer`: the gesture rules (zone 35 %, travel over 12, ratio 1.5); `shell`: the shell's small decisions (a target is written kind:id).",
+  "dateBuckets": [
+    {
+      "name": "buckets follow calendar days and pinned leads",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "p",
+          "pinned": true,
+          "updatedMs": 1697408000000
+        },
+        {
+          "id": "t",
+          "pinned": false,
+          "updatedMs": 1700000000000
+        },
+        {
+          "id": "y",
+          "pinned": false,
+          "updatedMs": 1699913600000
+        },
+        {
+          "id": "w",
+          "pinned": false,
+          "updatedMs": 1699395200000
+        },
+        {
+          "id": "o",
+          "pinned": false,
+          "updatedMs": 1699308800000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "pinned",
+          "ids": ["p"]
+        },
+        {
+          "bucket": "today",
+          "ids": ["t"]
+        },
+        {
+          "bucket": "yesterday",
+          "ids": ["y"]
+        },
+        {
+          "bucket": "previousWeek",
+          "ids": ["w"]
+        },
+        {
+          "bucket": "older",
+          "ids": ["o"]
+        }
+      ]
+    },
+    {
+      "name": "empty buckets are omitted and the order inside a group is kept",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "b",
+          "pinned": false,
+          "updatedMs": 1700000000000
+        },
+        {
+          "id": "a",
+          "pinned": false,
+          "updatedMs": 1700000000000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "today",
+          "ids": ["b", "a"]
+        }
+      ]
+    },
+    {
+      "name": "no rows",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [],
+      "groups": []
+    },
+    {
+      "name": "a future timestamp counts as today",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "x",
+          "pinned": false,
+          "updatedMs": 1700172800000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "today",
+          "ids": ["x"]
+        }
+      ]
+    },
+    {
+      "name": "a pinned row beats its date",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "a",
+          "pinned": true,
+          "updatedMs": 1700000000000
+        },
+        {
+          "id": "b",
+          "pinned": true,
+          "updatedMs": 1699222400000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "pinned",
+          "ids": ["a", "b"]
+        }
+      ]
+    },
+    {
+      "name": "input order is kept even when it is not newest first",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "old",
+          "pinned": false,
+          "updatedMs": 1700000000000
+        },
+        {
+          "id": "older",
+          "pinned": false,
+          "updatedMs": 1700000000000
+        },
+        {
+          "id": "y2",
+          "pinned": false,
+          "updatedMs": 1699913600000
+        },
+        {
+          "id": "y1",
+          "pinned": false,
+          "updatedMs": 1699913600000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "today",
+          "ids": ["old", "older"]
+        },
+        {
+          "bucket": "yesterday",
+          "ids": ["y2", "y1"]
+        }
+      ]
+    },
+    {
+      "name": "the start of today is today, a second before is yesterday",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "a",
+          "pinned": false,
+          "updatedMs": 1699920000000
+        },
+        {
+          "id": "b",
+          "pinned": false,
+          "updatedMs": 1699919999000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "today",
+          "ids": ["a"]
+        },
+        {
+          "bucket": "yesterday",
+          "ids": ["b"]
+        }
+      ]
+    },
+    {
+      "name": "seven days back is the week, eight is older",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "a",
+          "pinned": false,
+          "updatedMs": 1699401599000
+        },
+        {
+          "id": "b",
+          "pinned": false,
+          "updatedMs": 1699315199000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "previousWeek",
+          "ids": ["a"]
+        },
+        {
+          "bucket": "older",
+          "ids": ["b"]
+        }
+      ]
+    },
+    {
+      "name": "two days back is the week",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "a",
+          "pinned": false,
+          "updatedMs": 1699833599000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "previousWeek",
+          "ids": ["a"]
+        }
+      ]
+    },
+    {
+      "name": "the day follows the time zone: Tokyo is already on the 15th",
+      "timeZone": "Asia/Tokyo",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "a",
+          "pinned": false,
+          "updatedMs": 1699992000000
+        },
+        {
+          "id": "b",
+          "pinned": false,
+          "updatedMs": 1699970400000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "today",
+          "ids": ["a"]
+        },
+        {
+          "bucket": "yesterday",
+          "ids": ["b"]
+        }
+      ]
+    },
+    {
+      "name": "the day follows the time zone: Los Angeles is still on the 14th",
+      "timeZone": "America/Los_Angeles",
+      "nowMs": 1700000000000,
+      "rows": [
+        {
+          "id": "a",
+          "pinned": false,
+          "updatedMs": 1699948800000
+        },
+        {
+          "id": "b",
+          "pinned": false,
+          "updatedMs": 1699948799000
+        }
+      ],
+      "groups": [
+        {
+          "bucket": "today",
+          "ids": ["a"]
+        },
+        {
+          "bucket": "yesterday",
+          "ids": ["b"]
+        }
+      ]
+    }
+  ],
+  "chatAge": [
+    {
+      "name": "ten seconds is now",
+      "secondsAgo": 10,
+      "expect": {
+        "unit": "now"
+      },
+      "english": "now"
+    },
+    {
+      "name": "a future time reads as now",
+      "secondsAgo": -30,
+      "expect": {
+        "unit": "now"
+      }
+    },
+    {
+      "name": "59 seconds is still now",
+      "secondsAgo": 59,
+      "expect": {
+        "unit": "now"
+      }
+    },
+    {
+      "name": "a minute",
+      "secondsAgo": 60,
+      "expect": {
+        "unit": "minutes",
+        "value": 1
+      },
+      "english": "1m"
+    },
+    {
+      "name": "five minutes",
+      "secondsAgo": 300,
+      "expect": {
+        "unit": "minutes",
+        "value": 5
+      },
+      "english": "5m"
+    },
+    {
+      "name": "the last minute of the hour",
+      "secondsAgo": 3599,
+      "expect": {
+        "unit": "minutes",
+        "value": 59
+      }
+    },
+    {
+      "name": "an hour",
+      "secondsAgo": 3600,
+      "expect": {
+        "unit": "hours",
+        "value": 1
+      },
+      "english": "1h"
+    },
+    {
+      "name": "two hours and a little",
+      "secondsAgo": 7210,
+      "expect": {
+        "unit": "hours",
+        "value": 2
+      },
+      "english": "2h"
+    },
+    {
+      "name": "an hour and a half is one hour",
+      "secondsAgo": 5400,
+      "expect": {
+        "unit": "hours",
+        "value": 1
+      }
+    },
+    {
+      "name": "23 hours stays hours",
+      "secondsAgo": 82800,
+      "expect": {
+        "unit": "hours",
+        "value": 23
+      }
+    },
+    {
+      "name": "just under a day stays hours",
+      "secondsAgo": 86399,
+      "expect": {
+        "unit": "hours",
+        "value": 23
+      }
+    },
+    {
+      "name": "a day",
+      "secondsAgo": 86400,
+      "expect": {
+        "unit": "days",
+        "value": 1
+      },
+      "english": "1d"
+    },
+    {
+      "name": "25 hours is one calendar day",
+      "secondsAgo": 90000,
+      "expect": {
+        "unit": "days",
+        "value": 1
+      }
+    },
+    {
+      "name": "three days and ten minutes",
+      "secondsAgo": 259800,
+      "expect": {
+        "unit": "days",
+        "value": 3
+      },
+      "english": "3d"
+    },
+    {
+      "name": "seven calendar days is still days",
+      "secondsAgo": 604800,
+      "expect": {
+        "unit": "days",
+        "value": 7
+      },
+      "english": "7d"
+    },
+    {
+      "name": "eight calendar days is a date",
+      "secondsAgo": 691200,
+      "expect": {
+        "unit": "date",
+        "sameYear": true
+      }
+    },
+    {
+      "name": "twenty days is a date in this year",
+      "secondsAgo": 1728000,
+      "expect": {
+        "unit": "date",
+        "sameYear": true
+      },
+      "englishContains": "Oct"
+    },
+    {
+      "name": "a year and a bit is a date in another year",
+      "secondsAgo": 34560000,
+      "expect": {
+        "unit": "date",
+        "sameYear": false
+      }
+    }
+  ],
+  "rowPolicy": [
+    {
+      "name": "a live chat",
+      "kind": null,
+      "archived": false,
+      "pinned": false,
+      "leading": ["pin"],
+      "trailing": ["archive", "delete"],
+      "contextMenu": ["rename", "pin", "archive", "delete"]
+    },
+    {
+      "name": "a pinned chat",
+      "kind": null,
+      "archived": false,
+      "pinned": true,
+      "leading": ["unpin"],
+      "trailing": ["archive", "delete"],
+      "contextMenu": ["rename", "unpin", "archive", "delete"]
+    },
+    {
+      "name": "an archived chat",
+      "kind": null,
+      "archived": true,
+      "pinned": false,
+      "leading": [],
+      "trailing": ["restore", "delete"],
+      "contextMenu": ["restore", "delete"]
+    },
+    {
+      "name": "an archived pinned chat",
+      "kind": null,
+      "archived": true,
+      "pinned": true,
+      "leading": [],
+      "trailing": ["restore", "delete"],
+      "contextMenu": ["restore", "delete"]
+    },
+    {
+      "name": "a code chat",
+      "kind": "code",
+      "archived": false,
+      "pinned": false,
+      "leading": [],
+      "trailing": [],
+      "contextMenu": []
+    },
+    {
+      "name": "a pinned code chat",
+      "kind": "code",
+      "archived": false,
+      "pinned": true,
+      "leading": [],
+      "trailing": [],
+      "contextMenu": []
+    },
+    {
+      "name": "an archived code chat",
+      "kind": "code",
+      "archived": true,
+      "pinned": false,
+      "leading": [],
+      "trailing": [],
+      "contextMenu": []
+    },
+    {
+      "name": "an explicit chat kind",
+      "kind": "chat",
+      "archived": false,
+      "pinned": false,
+      "leading": ["pin"],
+      "trailing": ["archive", "delete"],
+      "contextMenu": ["rename", "pin", "archive", "delete"]
+    }
+  ],
+  "confirms": {
+    "delete": true,
+    "pin": false,
+    "unpin": false,
+    "archive": false,
+    "restore": false,
+    "rename": false
+  },
+  "origin": [
+    {
+      "name": "no project",
+      "kind": null,
+      "projectId": null,
+      "projectName": null,
+      "projectIcon": null,
+      "projectColor": null,
+      "expect": {
+        "origin": "none"
+      }
+    },
+    {
+      "name": "the shared chat space is no project",
+      "kind": null,
+      "projectId": "default-chat",
+      "projectName": null,
+      "projectIcon": null,
+      "projectColor": null,
+      "expect": {
+        "origin": "none"
+      }
+    },
+    {
+      "name": "a project",
+      "kind": null,
+      "projectId": "p1",
+      "projectName": "Atlas",
+      "projectIcon": "airplane",
+      "projectColor": "green",
+      "expect": {
+        "origin": "project",
+        "name": "Atlas",
+        "icon": "airplane",
+        "color": "green"
+      }
+    },
+    {
+      "name": "a project without a look",
+      "kind": null,
+      "projectId": "p1",
+      "projectName": null,
+      "projectIcon": null,
+      "projectColor": null,
+      "expect": {
+        "origin": "project",
+        "name": null,
+        "icon": null,
+        "color": null
+      }
+    },
+    {
+      "name": "a code chat",
+      "kind": "code",
+      "projectId": "r1",
+      "projectName": null,
+      "projectIcon": null,
+      "projectColor": null,
+      "expect": {
+        "origin": "code"
+      }
+    },
+    {
+      "name": "code beats project",
+      "kind": "code",
+      "projectId": "p1",
+      "projectName": "Atlas",
+      "projectIcon": null,
+      "projectColor": null,
+      "expect": {
+        "origin": "code"
+      }
+    }
+  ],
+  "listLayout": [
+    {
+      "name": "pinned first, then days; archived chats leave the list and are counted",
+      "scope": "recents",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "sessions": [
+        {
+          "id": "pin",
+          "updatedAt": 1696544000000,
+          "pinnedAt": 1
+        },
+        {
+          "id": "today",
+          "updatedAt": 1700000000000
+        },
+        {
+          "id": "yday",
+          "updatedAt": 1699913600000
+        },
+        {
+          "id": "week",
+          "updatedAt": 1699654400000
+        },
+        {
+          "id": "old",
+          "updatedAt": 1698272000000
+        },
+        {
+          "id": "gone",
+          "updatedAt": 1700000000000,
+          "archivedAt": 2
+        }
+      ],
+      "rows": ["pin", "today", "yday", "week", "old"],
+      "archivedCount": 1,
+      "showsArchiveRow": true
+    },
+    {
+      "name": "the recents list holds every project and code chats",
+      "scope": "recents",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "sessions": [
+        {
+          "id": "loose",
+          "updatedAt": 1700000000000
+        },
+        {
+          "id": "shared",
+          "updatedAt": 1700000000000,
+          "projectId": "default-chat"
+        },
+        {
+          "id": "inside",
+          "updatedAt": 1700000000000,
+          "projectId": "p1"
+        },
+        {
+          "id": "code",
+          "updatedAt": 1700000000000,
+          "projectId": "r1",
+          "kind": "code"
+        }
+      ],
+      "rows": ["loose", "shared", "inside", "code"],
+      "archivedCount": 0,
+      "showsArchiveRow": false
+    },
+    {
+      "name": "a project page keeps only that project",
+      "scope": "p1",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "sessions": [
+        {
+          "id": "a",
+          "updatedAt": 1700000000000,
+          "projectId": "p1"
+        },
+        {
+          "id": "b",
+          "updatedAt": 1700000000000
+        },
+        {
+          "id": "c",
+          "updatedAt": 1700000000000,
+          "projectId": "p1",
+          "archivedAt": 3
+        }
+      ],
+      "rows": ["a"],
+      "archivedCount": 1,
+      "showsArchiveRow": true
+    },
+    {
+      "name": "an archived code chat is never counted or listed",
+      "scope": "recents",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "sessions": [
+        {
+          "id": "c1",
+          "updatedAt": 1700000000000,
+          "kind": "code",
+          "archivedAt": 5
+        },
+        {
+          "id": "a",
+          "updatedAt": 1700000000000,
+          "archivedAt": 1
+        },
+        {
+          "id": "b",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "rows": ["b"],
+      "archivedCount": 1,
+      "showsArchiveRow": true
+    },
+    {
+      "name": "a repo's own page lists its code chats",
+      "scope": "r1",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "sessions": [
+        {
+          "id": "c1",
+          "updatedAt": 1700000000000,
+          "projectId": "r1",
+          "kind": "code"
+        },
+        {
+          "id": "c2",
+          "updatedAt": 1699913600000,
+          "projectId": "r1",
+          "kind": "code"
+        },
+        {
+          "id": "x",
+          "updatedAt": 1700000000000,
+          "projectId": "p1"
+        }
+      ],
+      "rows": ["c1", "c2"],
+      "archivedCount": 0,
+      "showsArchiveRow": false
+    },
+    {
+      "name": "the order inside a day is the runtime's",
+      "scope": "recents",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "sessions": [
+        {
+          "id": "late",
+          "updatedAt": 1699913600000
+        },
+        {
+          "id": "early",
+          "updatedAt": 1700000000000
+        },
+        {
+          "id": "later",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "rows": ["early", "later", "late"],
+      "archivedCount": 0,
+      "showsArchiveRow": false
+    },
+    {
+      "name": "a row without a timestamp sorts as the epoch",
+      "scope": "recents",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "sessions": [
+        {
+          "id": "nodate"
+        },
+        {
+          "id": "today",
+          "updatedAt": 1700000000000
+        }
+      ],
+      "rows": ["today", "nodate"],
+      "archivedCount": 0,
+      "showsArchiveRow": false
+    },
+    {
+      "name": "no chats",
+      "scope": "recents",
+      "timeZone": "UTC",
+      "nowMs": 1700000000000,
+      "sessions": [],
+      "rows": [],
+      "archivedCount": 0,
+      "showsArchiveRow": false
+    }
+  ],
+  "archivePage": [
+    {
+      "name": "newest archived first",
+      "sessions": [
+        {
+          "id": "live"
+        },
+        {
+          "id": "first",
+          "archivedAt": 10
+        },
+        {
+          "id": "second",
+          "archivedAt": 30
+        }
+      ],
+      "ids": ["second", "first"]
+    },
+    {
+      "name": "code chats are never on the archive page",
+      "sessions": [
+        {
+          "id": "c",
+          "kind": "code",
+          "archivedAt": 50
+        },
+        {
+          "id": "a",
+          "archivedAt": 10
+        }
+      ],
+      "ids": ["a"]
+    },
+    {
+      "name": "nothing archived",
+      "sessions": [
+        {
+          "id": "a"
+        }
+      ],
+      "ids": []
+    }
+  ],
+  "projectCatalog": [
+    {
+      "name": "chats of a deleted project are not listed and the rest carry the project's look",
+      "sessions": [
+        {
+          "id": "a",
+          "projectId": "trip",
+          "projectName": "Old trip name",
+          "updatedAt": 30
+        },
+        {
+          "id": "b",
+          "projectId": "gone",
+          "projectName": "Deleted",
+          "updatedAt": 50
+        },
+        {
+          "id": "c",
+          "updatedAt": 10
+        },
+        {
+          "id": "d",
+          "projectId": "land",
+          "projectName": "Landing",
+          "projectDesign": true,
+          "updatedAt": 20
+        }
+      ],
+      "catalog": [
+        {
+          "id": "trip",
+          "name": "Trip",
+          "workspaceRoot": "/p/trip",
+          "icon": "airplane",
+          "color": "teal",
+          "pinned": true,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "empty",
+          "name": "Fresh",
+          "workspaceRoot": "/p/empty",
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "land",
+          "name": "Landing",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": true,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "reconciled": [
+        {
+          "id": "a",
+          "projectName": "Trip",
+          "projectIcon": "airplane",
+          "projectColor": "teal",
+          "projectPinned": true
+        },
+        {
+          "id": "c",
+          "projectName": null,
+          "projectIcon": null,
+          "projectColor": null,
+          "projectPinned": null
+        }
+      ],
+      "groups": [
+        {
+          "id": "trip",
+          "name": "Trip",
+          "sessionIds": ["a"],
+          "workspaceRoot": "/p/trip",
+          "icon": "airplane",
+          "color": "teal",
+          "pinned": true,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "empty",
+          "name": "Fresh",
+          "sessionIds": [],
+          "workspaceRoot": "/p/empty",
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "archivedGroups": []
+    },
+    {
+      "name": "without a catalog only design chats drop and groups come from the chats",
+      "sessions": [
+        {
+          "id": "a",
+          "projectId": "trip",
+          "projectName": "Old trip name",
+          "updatedAt": 30
+        },
+        {
+          "id": "b",
+          "projectId": "gone",
+          "projectName": "Deleted",
+          "updatedAt": 50
+        },
+        {
+          "id": "c",
+          "updatedAt": 10
+        },
+        {
+          "id": "d",
+          "projectId": "land",
+          "projectName": "Landing",
+          "projectDesign": true,
+          "updatedAt": 20
+        }
+      ],
+      "catalog": null,
+      "reconciled": [
+        {
+          "id": "a",
+          "projectName": "Old trip name",
+          "projectIcon": null,
+          "projectColor": null,
+          "projectPinned": null
+        },
+        {
+          "id": "b",
+          "projectName": "Deleted",
+          "projectIcon": null,
+          "projectColor": null,
+          "projectPinned": null
+        },
+        {
+          "id": "c",
+          "projectName": null,
+          "projectIcon": null,
+          "projectColor": null,
+          "projectPinned": null
+        }
+      ],
+      "groups": [
+        {
+          "id": "gone",
+          "name": "Deleted",
+          "sessionIds": ["b"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "trip",
+          "name": "Old trip name",
+          "sessionIds": ["a"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "archivedGroups": []
+    },
+    {
+      "name": "pinned projects lead, then the most recent, then by name",
+      "sessions": [
+        {
+          "id": "a",
+          "projectId": "quiet",
+          "updatedAt": 10
+        },
+        {
+          "id": "b",
+          "projectId": "busy",
+          "updatedAt": 90
+        },
+        {
+          "id": "c",
+          "projectId": "fav",
+          "updatedAt": 5
+        },
+        {
+          "id": "d",
+          "projectId": "default-chat",
+          "updatedAt": 99
+        },
+        {
+          "id": "e",
+          "projectId": "beta",
+          "updatedAt": 5
+        },
+        {
+          "id": "f",
+          "projectId": "alpha",
+          "updatedAt": 5
+        }
+      ],
+      "catalog": [
+        {
+          "id": "quiet",
+          "name": "Quiet",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "busy",
+          "name": "Busy",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "fav",
+          "name": "Fav",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": true,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "default-chat",
+          "name": "Chats",
+          "workspaceRoot": "/shared",
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "beta",
+          "name": "Beta",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "alpha",
+          "name": "Alpha",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "reconciled": null,
+      "groups": [
+        {
+          "id": "fav",
+          "name": "Fav",
+          "sessionIds": ["c"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": true,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "busy",
+          "name": "Busy",
+          "sessionIds": ["b"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "quiet",
+          "name": "Quiet",
+          "sessionIds": ["a"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "alpha",
+          "name": "Alpha",
+          "sessionIds": ["f"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "beta",
+          "name": "Beta",
+          "sessionIds": ["e"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "archivedGroups": []
+    },
+    {
+      "name": "archived projects leave the list and are reachable on their own",
+      "sessions": [
+        {
+          "id": "a",
+          "projectId": "old",
+          "updatedAt": 10
+        },
+        {
+          "id": "b",
+          "projectId": "trip",
+          "updatedAt": 5
+        }
+      ],
+      "catalog": [
+        {
+          "id": "trip",
+          "name": "Trip",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "old",
+          "name": "Old",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": true,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "zed",
+          "name": "Zed",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": true,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "reconciled": null,
+      "groups": [
+        {
+          "id": "trip",
+          "name": "Trip",
+          "sessionIds": ["b"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "archivedGroups": [
+        {
+          "id": "old",
+          "name": "Old",
+          "sessionIds": ["a"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": true,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        },
+        {
+          "id": "zed",
+          "name": "Zed",
+          "sessionIds": [],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": true,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ]
+    },
+    {
+      "name": "the shared chat space is never a project",
+      "sessions": [],
+      "catalog": [
+        {
+          "id": "default-chat",
+          "name": "Chats",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": true,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "reconciled": null,
+      "groups": [],
+      "archivedGroups": []
+    },
+    {
+      "name": "a project's purpose, file count and instructions come from the catalog",
+      "sessions": [
+        {
+          "id": "a",
+          "projectId": "p",
+          "updatedAt": 1
+        }
+      ],
+      "catalog": [
+        {
+          "id": "p",
+          "name": "Plan",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "Plan the trip",
+          "fileCount": 3,
+          "hasInstructions": true
+        }
+      ],
+      "reconciled": null,
+      "groups": [
+        {
+          "id": "p",
+          "name": "Plan",
+          "sessionIds": ["a"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "Plan the trip",
+          "fileCount": 3,
+          "hasInstructions": true
+        }
+      ],
+      "archivedGroups": []
+    },
+    {
+      "name": "a code chat is kept and never grouped",
+      "sessions": [
+        {
+          "id": "c",
+          "projectId": "repo",
+          "kind": "code",
+          "updatedAt": 1
+        },
+        {
+          "id": "a",
+          "projectId": "p",
+          "updatedAt": 2
+        }
+      ],
+      "catalog": [
+        {
+          "id": "p",
+          "name": "Plan",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "reconciled": [
+        {
+          "id": "c",
+          "projectName": null,
+          "projectIcon": null,
+          "projectColor": null,
+          "projectPinned": null
+        },
+        {
+          "id": "a",
+          "projectName": "Plan",
+          "projectIcon": null,
+          "projectColor": null,
+          "projectPinned": false
+        }
+      ],
+      "groups": [
+        {
+          "id": "p",
+          "name": "Plan",
+          "sessionIds": ["a"],
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "archivedGroups": []
+    },
+    {
+      "name": "a project without a catalog entry takes the look of its chats",
+      "sessions": [
+        {
+          "id": "a",
+          "projectId": "p",
+          "projectName": "Atlas",
+          "projectIcon": "airplane",
+          "projectColor": "green",
+          "projectPinned": true,
+          "workspaceRoot": "/w/atlas",
+          "updatedAt": 1
+        },
+        {
+          "id": "b",
+          "projectId": "p",
+          "updatedAt": 7
+        }
+      ],
+      "catalog": null,
+      "reconciled": null,
+      "groups": [
+        {
+          "id": "p",
+          "name": "Atlas",
+          "sessionIds": ["a", "b"],
+          "workspaceRoot": "/w/atlas",
+          "icon": "airplane",
+          "color": "green",
+          "pinned": true,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "archivedGroups": []
+    },
+    {
+      "name": "a catalog entry without a look replaces the chats' look with none",
+      "sessions": [
+        {
+          "id": "a",
+          "projectId": "p",
+          "projectIcon": "airplane",
+          "projectColor": "green",
+          "workspaceRoot": "/w/x",
+          "updatedAt": 1
+        }
+      ],
+      "catalog": [
+        {
+          "id": "p",
+          "name": "Plan",
+          "workspaceRoot": null,
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "isDesign": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "reconciled": null,
+      "groups": [
+        {
+          "id": "p",
+          "name": "Plan",
+          "sessionIds": ["a"],
+          "workspaceRoot": "/w/x",
+          "icon": null,
+          "color": null,
+          "pinned": false,
+          "archived": false,
+          "purpose": "",
+          "fileCount": 0,
+          "hasInstructions": false
+        }
+      ],
+      "archivedGroups": []
+    }
+  ],
+  "library": {
+    "category": [
+      {
+        "path": "a.html",
+        "specKind": null,
+        "category": "webPages"
+      },
+      {
+        "path": "a.htm",
+        "specKind": "page",
+        "category": "webPages"
+      },
+      {
+        "path": "board.html",
+        "specKind": "dashboard",
+        "category": "dashboards"
+      },
+      {
+        "path": "board.pdf",
+        "specKind": "dashboard",
+        "category": "documents"
+      },
+      {
+        "path": "a.PNG",
+        "specKind": null,
+        "category": "images"
+      },
+      {
+        "path": "deck.pptx",
+        "specKind": null,
+        "category": "presentations"
+      },
+      {
+        "path": "deck.key",
+        "specKind": null,
+        "category": "presentations"
+      },
+      {
+        "path": "sheet.xlsx",
+        "specKind": null,
+        "category": "spreadsheets"
+      },
+      {
+        "path": "data.csv",
+        "specKind": null,
+        "category": "spreadsheets"
+      },
+      {
+        "path": "doc.docx",
+        "specKind": null,
+        "category": "documents"
+      },
+      {
+        "path": "paper.pdf",
+        "specKind": null,
+        "category": "documents"
+      },
+      {
+        "path": "notes.md",
+        "specKind": null,
+        "category": "documents"
+      },
+      {
+        "path": "log.txt",
+        "specKind": null,
+        "category": "documents"
+      },
+      {
+        "path": "a.zip",
+        "specKind": null,
+        "category": "other"
+      },
+      {
+        "path": "main.swift",
+        "specKind": null,
+        "category": "other"
+      },
+      {
+        "path": "data.json",
+        "specKind": null,
+        "category": "other"
+      },
+      {
+        "path": "noextension",
+        "specKind": null,
+        "category": "other"
+      },
+      {
+        "path": "movie.mp4",
+        "specKind": null,
+        "category": "other"
+      },
+      {
+        "path": "dir.v2/file",
+        "specKind": null,
+        "category": "other"
+      },
+      {
+        "path": "archive.tar.gz",
+        "specKind": null,
+        "category": "other"
+      }
+    ],
+    "present": [
+      {
+        "categories": [],
+        "chips": []
+      },
+      {
+        "categories": ["images", "documents", "other"],
+        "chips": ["documents", "images"]
+      },
+      {
+        "categories": [
+          "webPages",
+          "dashboards",
+          "spreadsheets",
+          "presentations",
+          "documents",
+          "images"
+        ],
+        "chips": ["documents", "presentations", "spreadsheets", "dashboards", "images", "webPages"]
+      },
+      {
+        "categories": ["other", "other"],
+        "chips": []
+      }
+    ],
+    "filterVisible": [
+      {
+        "name": "only All when nothing has files",
+        "counts": {
+          "all": 0,
+          "kept": 0,
+          "fromChats": 0,
+          "inContext": 0
+        },
+        "selected": "all",
+        "visible": ["all"]
+      },
+      {
+        "name": "filters that have files",
+        "counts": {
+          "all": 5,
+          "kept": 2,
+          "fromChats": 0,
+          "inContext": 1
+        },
+        "selected": "all",
+        "visible": ["all", "kept", "inContext"]
+      },
+      {
+        "name": "the selected filter stays even when empty",
+        "counts": {
+          "all": 5,
+          "kept": 0,
+          "fromChats": 0,
+          "inContext": 0
+        },
+        "selected": "fromChats",
+        "visible": ["all", "fromChats"]
+      },
+      {
+        "name": "all four",
+        "counts": {
+          "all": 9,
+          "kept": 1,
+          "fromChats": 1,
+          "inContext": 1
+        },
+        "selected": "kept",
+        "visible": ["all", "kept", "fromChats", "inContext"]
+      }
+    ],
+    "chips": ["documents", "presentations", "spreadsheets", "dashboards", "images", "webPages"]
+  },
+  "drawer": {
+    "constants": {
+      "widthFraction": 0.84,
+      "openZoneFraction": 0.35,
+      "horizontalBias": 1.5,
+      "minimumTravel": 12,
+      "drawerParallax": 0.25,
+      "edgeSlack": 1,
+      "cardRadius": 44
+    },
+    "width": [
+      {
+        "container": 400,
+        "width": 336
+      },
+      {
+        "container": 0,
+        "width": 0
+      }
+    ],
+    "opens": [
+      {
+        "name": "a rightward horizontal drag from the left",
+        "startX": 10,
+        "dx": 60,
+        "dy": 8,
+        "container": 400,
+        "expect": true
+      },
+      {
+        "name": "mostly vertical",
+        "startX": 10,
+        "dx": 60,
+        "dy": 50,
+        "container": 400,
+        "expect": false
+      },
+      {
+        "name": "leftward",
+        "startX": 10,
+        "dx": -60,
+        "dy": 0,
+        "container": 400,
+        "expect": false
+      },
+      {
+        "name": "starts too far right",
+        "startX": 300,
+        "dx": 60,
+        "dy": 0,
+        "container": 400,
+        "expect": false
+      },
+      {
+        "name": "too short",
+        "startX": 10,
+        "dx": 6,
+        "dy": 0,
+        "container": 400,
+        "expect": false
+      },
+      {
+        "name": "exactly the minimum travel is too short",
+        "startX": 10,
+        "dx": 12,
+        "dy": 0,
+        "container": 400,
+        "expect": false
+      },
+      {
+        "name": "just past the minimum travel",
+        "startX": 10,
+        "dx": 12.5,
+        "dy": 0,
+        "container": 400,
+        "expect": true
+      },
+      {
+        "name": "the ratio is strict: 60 across for 40 down",
+        "startX": 10,
+        "dx": 60,
+        "dy": 40,
+        "container": 400,
+        "expect": false
+      },
+      {
+        "name": "the ratio: 60 across for 39 down",
+        "startX": 10,
+        "dx": 60,
+        "dy": 39,
+        "container": 400,
+        "expect": true
+      },
+      {
+        "name": "the zone edge is inside",
+        "startX": 140,
+        "dx": 60,
+        "dy": 0,
+        "container": 400,
+        "expect": true
+      },
+      {
+        "name": "past the zone edge",
+        "startX": 140.5,
+        "dx": 60,
+        "dy": 0,
+        "container": 400,
+        "expect": false
+      },
+      {
+        "name": "an upward drag is not horizontal",
+        "startX": 10,
+        "dx": 60,
+        "dy": -50,
+        "container": 400,
+        "expect": false
+      }
+    ],
+    "closes": [
+      {
+        "name": "leftward horizontal",
+        "dx": -60,
+        "dy": 5,
+        "expect": true
+      },
+      {
+        "name": "mostly vertical scrolls the list",
+        "dx": -60,
+        "dy": 60,
+        "expect": false
+      },
+      {
+        "name": "rightward",
+        "dx": 60,
+        "dy": 5,
+        "expect": false
+      },
+      {
+        "name": "too short",
+        "dx": -12,
+        "dy": 0,
+        "expect": false
+      }
+    ],
+    "owner": [
+      {
+        "name": "under the minimum travel nothing is decided",
+        "open": false,
+        "startX": 10,
+        "dx": 8,
+        "dy": 2,
+        "container": 400,
+        "expect": "undecided"
+      },
+      {
+        "name": "a horizontal drag from the edge is the drawer's",
+        "open": false,
+        "startX": 10,
+        "dx": 14,
+        "dy": 3,
+        "container": 400,
+        "expect": "drawer"
+      },
+      {
+        "name": "a scroll that starts vertical stays the content's",
+        "open": false,
+        "startX": 10,
+        "dx": 5,
+        "dy": 14,
+        "container": 400,
+        "expect": "content"
+      },
+      {
+        "name": "a drag that starts too far right is the content's",
+        "open": false,
+        "startX": 300,
+        "dx": 20,
+        "dy": 0,
+        "container": 400,
+        "expect": "content"
+      },
+      {
+        "name": "an open drawer closes on a leftward drag",
+        "open": true,
+        "startX": 200,
+        "dx": -20,
+        "dy": 4,
+        "container": 400,
+        "expect": "drawer"
+      },
+      {
+        "name": "the open drawer's list scrolls",
+        "open": true,
+        "startX": 200,
+        "dx": -4,
+        "dy": 20,
+        "container": 400,
+        "expect": "content"
+      },
+      {
+        "name": "travel along the vertical axis alone decides",
+        "open": false,
+        "startX": 10,
+        "dx": 0,
+        "dy": 13,
+        "container": 400,
+        "expect": "content"
+      },
+      {
+        "name": "an open drawer ignores a rightward drag",
+        "open": true,
+        "startX": 200,
+        "dx": 30,
+        "dy": 0,
+        "container": 400,
+        "expect": "content"
+      }
+    ],
+    "contentKeepsRightwardDrag": [
+      {
+        "name": "a table scrolled to its middle",
+        "offsetX": 120,
+        "leadingInset": 0,
+        "contentWidth": 900,
+        "viewportWidth": 360,
+        "expect": true
+      },
+      {
+        "name": "at its start the drawer opens",
+        "offsetX": 0,
+        "leadingInset": 0,
+        "contentWidth": 900,
+        "viewportWidth": 360,
+        "expect": false
+      },
+      {
+        "name": "start behind a leading inset",
+        "offsetX": -16,
+        "leadingInset": 16,
+        "contentWidth": 900,
+        "viewportWidth": 328,
+        "expect": false
+      },
+      {
+        "name": "content that fits never scrolls",
+        "offsetX": 40,
+        "leadingInset": 0,
+        "contentWidth": 300,
+        "viewportWidth": 360,
+        "expect": false
+      },
+      {
+        "name": "a sub-point offset is rest",
+        "offsetX": 1,
+        "leadingInset": 0,
+        "contentWidth": 900,
+        "viewportWidth": 360,
+        "expect": false
+      },
+      {
+        "name": "just past the slack is scroll",
+        "offsetX": 1.5,
+        "leadingInset": 0,
+        "contentWidth": 900,
+        "viewportWidth": 360,
+        "expect": true
+      },
+      {
+        "name": "a hair over the viewport is not scrollable",
+        "offsetX": 40,
+        "leadingInset": 0,
+        "contentWidth": 361,
+        "viewportWidth": 360,
+        "expect": false
+      }
+    ],
+    "drawerOffset": [
+      {
+        "name": "open",
+        "progress": 1,
+        "width": 336,
+        "expect": 0
+      },
+      {
+        "name": "closed",
+        "progress": 0,
+        "width": 336,
+        "expect": -84
+      },
+      {
+        "name": "half",
+        "progress": 0.5,
+        "width": 336,
+        "expect": -42
+      }
+    ],
+    "progress": [
+      {
+        "name": "closed, dragged halfway",
+        "open": false,
+        "drag": 168,
+        "width": 336,
+        "expect": 0.5
+      },
+      {
+        "name": "open, dragged back a quarter",
+        "open": true,
+        "drag": -84,
+        "width": 336,
+        "expect": 0.75
+      },
+      {
+        "name": "clamped open",
+        "open": false,
+        "drag": 900,
+        "width": 336,
+        "expect": 1
+      },
+      {
+        "name": "clamped closed",
+        "open": true,
+        "drag": -900,
+        "width": 336,
+        "expect": 0
+      },
+      {
+        "name": "no width",
+        "open": false,
+        "drag": 10,
+        "width": 0,
+        "expect": 0
+      }
+    ],
+    "settlesOpen": [
+      {
+        "name": "closed, far enough",
+        "open": false,
+        "predictedTravel": 200,
+        "width": 336,
+        "expect": true
+      },
+      {
+        "name": "closed, not far enough",
+        "open": false,
+        "predictedTravel": 100,
+        "width": 336,
+        "expect": false
+      },
+      {
+        "name": "open, pushed far shut",
+        "open": true,
+        "predictedTravel": -200,
+        "width": 336,
+        "expect": false
+      },
+      {
+        "name": "open, pushed a little",
+        "open": true,
+        "predictedTravel": -100,
+        "width": 336,
+        "expect": true
+      },
+      {
+        "name": "exactly the middle stays shut",
+        "open": false,
+        "predictedTravel": 168,
+        "width": 336,
+        "expect": false
+      }
+    ]
+  },
+  "shell": {
+    "chatLeftList": [
+      {
+        "name": "deleted",
+        "id": "a",
+        "old": [
+          {
+            "id": "a"
+          }
+        ],
+        "new": [],
+        "expect": true
+      },
+      {
+        "name": "archived",
+        "id": "a",
+        "old": [
+          {
+            "id": "a"
+          }
+        ],
+        "new": [
+          {
+            "id": "a",
+            "archived": true
+          }
+        ],
+        "expect": true
+      },
+      {
+        "name": "still there",
+        "id": "a",
+        "old": [
+          {
+            "id": "a"
+          }
+        ],
+        "new": [
+          {
+            "id": "a"
+          }
+        ],
+        "expect": false
+      },
+      {
+        "name": "it was never listed",
+        "id": "a",
+        "old": [],
+        "new": [],
+        "expect": false
+      },
+      {
+        "name": "another chat left",
+        "id": "a",
+        "old": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b"
+          }
+        ],
+        "new": [
+          {
+            "id": "a"
+          }
+        ],
+        "expect": false
+      }
+    ],
+    "asksBeforeLeaving": [
+      {
+        "name": "an incognito chat to a draft",
+        "current": "chat:a",
+        "next": "draft:1",
+        "incognito": true,
+        "expect": true
+      },
+      {
+        "name": "a normal chat to a draft",
+        "current": "chat:a",
+        "next": "draft:1",
+        "incognito": false,
+        "expect": false
+      },
+      {
+        "name": "staying on the incognito chat",
+        "current": "chat:a",
+        "next": "chat:a",
+        "incognito": true,
+        "expect": false
+      },
+      {
+        "name": "an incognito chat to another chat",
+        "current": "chat:a",
+        "next": "chat:b",
+        "incognito": true,
+        "expect": true
+      }
+    ],
+    "createRequest": [
+      {
+        "name": "no project",
+        "incognito": false,
+        "projectId": null,
+        "expect": {
+          "chatProjectId": null,
+          "incognito": false
+        }
+      },
+      {
+        "name": "a project",
+        "incognito": false,
+        "projectId": "p1",
+        "expect": {
+          "chatProjectId": "p1",
+          "incognito": false
+        }
+      },
+      {
+        "name": "incognito sends no project at all",
+        "incognito": true,
+        "projectId": "p1",
+        "expect": {
+          "chatProjectId": null,
+          "incognito": true
+        }
+      }
+    ],
+    "pickerTitle": [
+      {
+        "name": "a code draft names its repo",
+        "codeName": "mokun",
+        "projectName": "Atlas",
+        "title": "mokun"
+      },
+      {
+        "name": "a chat draft names its project",
+        "codeName": null,
+        "projectName": "Atlas",
+        "title": "Atlas"
+      },
+      {
+        "name": "no project is the generic title",
+        "codeName": null,
+        "projectName": null,
+        "title": null
+      }
+    ],
+    "projectChoices": [
+      {
+        "name": "archived and design projects never qualify",
+        "groups": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b",
+            "archived": true
+          },
+          {
+            "id": "c",
+            "design": true
+          },
+          {
+            "id": "d"
+          }
+        ],
+        "ids": ["a", "d"]
+      }
+    ],
+    "pickerLayout": [
+      {
+        "name": "ten repos fold the last two into More",
+        "enabled": true,
+        "repos": 10,
+        "visible": 8,
+        "more": 2
+      },
+      {
+        "name": "three repos all show",
+        "enabled": true,
+        "repos": 3,
+        "visible": 3,
+        "more": 0
+      },
+      {
+        "name": "code chats off",
+        "enabled": false,
+        "repos": 10,
+        "visible": 0,
+        "more": 0
+      },
+      {
+        "name": "no repos",
+        "enabled": true,
+        "repos": 0,
+        "visible": 0,
+        "more": 0
+      }
+    ],
+    "notificationTarget": [
+      {
+        "name": "a listed chat opens",
+        "sessionId": "a",
+        "sessions": ["a", "b"],
+        "found": true
+      },
+      {
+        "name": "an unlisted chat asks for a refresh",
+        "sessionId": "z",
+        "sessions": ["a"],
+        "found": false
+      }
+    ],
+    "visibleRepos": 8,
+    "genericProjectId": "default-chat"
+  }
+}

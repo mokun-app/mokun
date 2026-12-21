@@ -37,59 +37,77 @@ final class CompanionFilePreviewTests: XCTestCase {
         XCTAssertFalse(ArtifactPreviewKind.quickLook.readsText)
     }
 
-    func testFileLinksBecomeFsRefsWithoutTheirLineAnchor() {
-        let url = URL(string: "file:///Users/ada/work/src/app.ts#L12")!
-        XCTAssertEqual(ChatFileLink.ref(for: url, base: ""), "@fs/Users/ada/work/src/app.ts")
+    // MARK: - Chat file links: `chatFile` of `contracts/content-link-policy.json`
+
+    private struct Contract: Decodable {
+        struct RefFor: Decodable { let name: String; let url: String; let base: String; let expected: String? }
+        struct RefPath: Decodable { let name: String; let path: String; let base: String; let expected: String? }
+        struct RefAddress: Decodable { let name: String; let address: String; let base: String; let expected: String? }
+        struct Named: Decodable { let name: String; let ref: String; let expected: Bool }
+        struct Folder: Decodable { let name: String; let ref: String; let expected: String }
+        struct ChatBase: Decodable { let name: String; let isCode: Bool; let workspaceRoot: String?; let expected: String }
+        struct Link: Decodable { let name: String; let path: String; let expected: String? }
+        struct ChatFile: Decodable {
+            let refFor: [RefFor]
+            let refPath: [RefPath]
+            let refAddress: [RefAddress]
+            let namesMacPath: [Named]
+            let folder: [Folder]
+            let chatBase: [ChatBase]
+            let link: [Link]
+        }
+        let chatFile: ChatFile
     }
 
-    func testRelativeLinksResolveAgainstTheirBase() {
-        XCTAssertEqual(ChatFileLink.ref(for: URL(string: "charts/q3.png")!, base: "artifacts"), "artifacts/charts/q3.png")
-        XCTAssertEqual(ChatFileLink.ref(for: URL(string: "../notes.md")!, base: "artifacts/reports"), "artifacts/notes.md")
-        XCTAssertEqual(ChatFileLink.ref(for: URL(string: "./a%20b.md")!, base: ""), "a b.md")
-        XCTAssertEqual(
-            ChatFileLink.ref(for: URL(string: "src/main.swift")!, base: "@fs/Users/ada/work"),
-            "@fs/Users/ada/work/src/main.swift")
+    private func loadChatFileContract() throws -> Contract.ChatFile {
+        // MokunCompanionTests → ios-gui → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("contracts/content-link-policy.json")
+        return try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url)).chatFile
     }
 
-    func testLinksThatClimbOutOrAreNotFilesStayWithTheSystem() {
-        XCTAssertNil(ChatFileLink.ref(for: URL(string: "../../x.md")!, base: "artifacts"))
-        XCTAssertNil(ChatFileLink.ref(for: URL(string: "../../../x")!, base: "@fs/Users"))
-        XCTAssertNil(ChatFileLink.ref(for: URL(string: "https://example.com/a.md")!, base: ""))
-        XCTAssertNil(ChatFileLink.ref(for: URL(string: "mailto:ada@example.com")!, base: ""))
-        XCTAssertNil(ChatFileLink.ref(for: URL(string: "#section")!, base: "artifacts"))
+    func testEveryLinkRefOfTheContract() throws {
+        for item in try loadChatFileContract().refFor {
+            let url = try XCTUnwrap(URL(string: item.url), item.name)
+            XCTAssertEqual(ChatFileLink.ref(for: url, base: item.base), item.expected, item.name)
+        }
     }
 
-    func testOnlyFsRefsNameAMacPath() {
-        XCTAssertTrue(ChatFileLink.namesMacPath("@fs/Users/ada/work/notes.md"))
-        XCTAssertFalse(ChatFileLink.namesMacPath("docs/tracker/notes.md"))
-        XCTAssertFalse(ChatFileLink.namesMacPath("artifacts/report.md"))
-        XCTAssertFalse(ChatFileLink.namesMacPath("@fsnotes/plan.md"))
+    func testEveryPathRefOfTheContract() throws {
+        for item in try loadChatFileContract().refPath {
+            XCTAssertEqual(ChatFileLink.ref(forPath: item.path, base: item.base), item.expected, item.name)
+        }
     }
 
-    func testMarkdownAddressesResolveWhetherEncodedOrNot() {
-        XCTAssertEqual(ChatFileLink.ref(forAddress: "charts/Q3 chart.png", base: "artifacts"), "artifacts/charts/Q3 chart.png")
-        XCTAssertEqual(ChatFileLink.ref(forAddress: "file:///tmp/plot.png", base: ""), "@fs/tmp/plot.png")
-        XCTAssertEqual(ChatFileLink.ref(forAddress: "/tmp/plot.png", base: "artifacts"), "@fs/tmp/plot.png")
-        XCTAssertNil(ChatFileLink.ref(forAddress: "https://example.com/p.png", base: ""))
+    func testEveryAddressRefOfTheContract() throws {
+        for item in try loadChatFileContract().refAddress {
+            XCTAssertEqual(ChatFileLink.ref(forAddress: item.address, base: item.base), item.expected, item.name)
+        }
     }
 
-    func testAChatsPathsResolveInItsFolderAndACodeChatsInItsRepo() {
-        XCTAssertEqual(ChatFileLink.chatBase(isCode: false, workspaceRoot: "/Users/ada/work"), "")
-        XCTAssertEqual(ChatFileLink.chatBase(isCode: true, workspaceRoot: "/Users/ada/work"), "@fs/Users/ada/work")
-        XCTAssertEqual(ChatFileLink.chatBase(isCode: true, workspaceRoot: nil), "")
+    func testEveryMacPathFolderAndBaseOfTheContract() throws {
+        let contract = try loadChatFileContract()
+        for item in contract.namesMacPath { XCTAssertEqual(ChatFileLink.namesMacPath(item.ref), item.expected, item.name) }
+        for item in contract.folder { XCTAssertEqual(ChatFileLink.folder(of: item.ref), item.expected, item.name) }
+        for item in contract.chatBase {
+            XCTAssertEqual(ChatFileLink.chatBase(isCode: item.isCode, workspaceRoot: item.workspaceRoot), item.expected, item.name)
+        }
     }
 
-    func testAChangedFilesPathRoundTripsThroughTheLinkRoute() throws {
+    func testEveryToolPathLinkOfTheContract() throws {
+        for item in try loadChatFileContract().link {
+            XCTAssertEqual(ChatFileLink.link(forPath: item.path)?.absoluteString, item.expected, item.name)
+        }
+    }
+
+    /// A path a tool reported opens the same file through the link route as through its own ref.
+    func testAToolPathRoundTripsThroughTheLinkRoute() throws {
         let relative = try XCTUnwrap(ChatFileLink.link(forPath: "src/my view.swift"))
         XCTAssertEqual(ChatFileLink.ref(for: relative, base: "@fs/Users/ada/work"), "@fs/Users/ada/work/src/my view.swift")
         let absolute = try XCTUnwrap(ChatFileLink.link(forPath: "/Users/ada/work/README.md"))
         XCTAssertEqual(ChatFileLink.ref(for: absolute, base: ""), "@fs/Users/ada/work/README.md")
-    }
-
-    func testAMarkdownFilesLinksResolveInItsFolder() {
-        XCTAssertEqual(ChatFileLink.folder(of: "artifacts/report.md"), "artifacts")
-        XCTAssertEqual(ChatFileLink.folder(of: "notes.md"), "")
-        XCTAssertEqual(ChatFileLink.folder(of: "@fs/Users/ada/work/docs/a.md"), "@fs/Users/ada/work/docs")
     }
 
     func testAnImageSplitsItsParagraphIntoBlocks() {

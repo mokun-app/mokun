@@ -54,7 +54,8 @@ public struct ContextUsagePresentation: Equatable, Sendable {
         min(1, Double(usedTokens) / Double(limitTokens))
     }
 
-    public var percent: Int { Int((fraction * 100).rounded(.down)) }
+    /// Floored from the token counts: `fraction * 100` can land just under a whole percent (0.29 * 100).
+    public var percent: Int { min(100, Int(Double(usedTokens) * 100 / Double(limitTokens))) }
 
     /// e.g. `12.3k / 122.9k`.
     public var compactLabel: String {

@@ -1,21 +1,43 @@
 import XCTest
 @testable import MokunCompanion
 
-/// The pause between reconnect attempts: doubling, capped, spread by jitter.
+/// The pause between reconnect attempts: doubling, capped, spread by jitter. The cases are `backoff` of
+/// `contracts/companion-link.json`.
 final class CompanionReconnectBackoffTests: XCTestCase {
-    func testDelayDoublesUpToTheCeiling() {
-        let delays = (1...7).map { ReconnectBackoff.delay(attempt: $0, unit: 0.5) }
-        XCTAssertEqual(delays, [2, 4, 8, 16, 20, 20, 20])
+    private struct Contract: Decodable {
+        struct Case: Decodable {
+            let attempt: Int
+            let unit: Double
+            let expected: Double
+        }
+        struct Backoff: Decodable {
+            let ceiling: Double
+            let jitterFraction: Double
+            let cases: [Case]
+        }
+        let backoff: Backoff
     }
 
-    func testJitterStaysWithinItsFractionOfTheBase() {
-        XCTAssertEqual(ReconnectBackoff.delay(attempt: 2, unit: 0), 4 * 0.8, accuracy: 1e-9)
-        XCTAssertEqual(ReconnectBackoff.delay(attempt: 2, unit: 1), 4 * 1.2, accuracy: 1e-9)
+    private func loadContract() throws -> Contract.Backoff {
+        // MokunCompanionTests → ios-gui → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("contracts/companion-link.json")
+        return try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url)).backoff
     }
 
-    func testNonsenseAttemptCountsAreClamped() {
-        XCTAssertEqual(ReconnectBackoff.delay(attempt: 0, unit: 0.5), 2)
-        XCTAssertEqual(ReconnectBackoff.delay(attempt: 10_000, unit: 0.5), 20)
-        XCTAssertEqual(ReconnectBackoff.delay(attempt: 3, unit: 7), 8 * 1.2, accuracy: 1e-9)
+    func testTheConstantsAreTheContractsOnes() throws {
+        let backoff = try loadContract()
+        XCTAssertEqual(ReconnectBackoff.ceiling, backoff.ceiling)
+        XCTAssertEqual(ReconnectBackoff.jitterFraction, backoff.jitterFraction)
+    }
+
+    func testEveryDelayOfTheContract() throws {
+        for item in try loadContract().cases {
+            XCTAssertEqual(
+                ReconnectBackoff.delay(attempt: item.attempt, unit: item.unit), item.expected, accuracy: 1e-9,
+                "attempt \(item.attempt), unit \(item.unit)")
+        }
     }
 }

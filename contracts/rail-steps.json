@@ -1,0 +1,2574 @@
+{
+  "description": "How the turn rail's steps are summarised for a row: merging adjacent thoughts, reading a tool title's base, thinking and step durations, the words of a run round (as keys and counts, never sentences), what counts as a technical dump instead of a sentence, the icon of a tool name, which steps are live or history, the elapsed time of a turn, the prose rows a rail already paints, the live reasoning overlay, the diff total and the one-line detail of a finished tool row. Shared by the iPhone (MokunGUIKit: TurnStepCoalesce, ThinkingDurationFormat, RailStepDuration, RailRunLabels; MokunCompanion: TurnRailLogic, TurnRailHelpers, TranscriptNarration) and the Android client. A step is {id, kind: thinking|tool|answer, phase: pending|running|completed|failed|cancelled, title, summary, subtitle, icon, reasoning, toolName, targetPath, startedAt, completedAt (ms since epoch), thinkingDurationMs, additions, deletions, countsInDiff, messageId}; a missing key is nil. Times are integer milliseconds so no case depends on a float rounding. `english` fields are what the iPhone shows with its English catalog; the Android client builds the text from the typed fields beside them.",
+  "repeatedTitleTemplate": "{title}, {count} times",
+  "minDisplayedMs": 500,
+  "minRunningSeconds": 3,
+  "coalesceThinking": [
+    {
+      "name": "durations add up and an equal text stays once",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 3000,
+          "reasoning": "r",
+          "startedAt": 0,
+          "completedAt": 3000
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 6000,
+          "reasoning": "r",
+          "startedAt": 3000,
+          "completedAt": 9000
+        }
+      ],
+      "expect": [
+        {
+          "id": "a",
+          "phase": "completed",
+          "reasoning": "r",
+          "thinkingDurationMs": 9000,
+          "startedAt": 0,
+          "completedAt": 9000
+        }
+      ]
+    },
+    {
+      "name": "unrelated thoughts are joined by a blank line",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 1000,
+          "reasoning": "plan A"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 1000,
+          "reasoning": "check B"
+        }
+      ],
+      "expect": [
+        {
+          "reasoning": "plan A\n\ncheck B",
+          "thinkingDurationMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "a growing thought keeps the longer text",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": "plan"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": "plan then check"
+        }
+      ],
+      "expect": [
+        {
+          "reasoning": "plan then check"
+        }
+      ]
+    },
+    {
+      "name": "a shorter repeat keeps the first text",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": "plan then check"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": "plan"
+        }
+      ],
+      "expect": [
+        {
+          "reasoning": "plan then check"
+        }
+      ]
+    },
+    {
+      "name": "an empty first text takes the second",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": null
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": "second"
+        }
+      ],
+      "expect": [
+        {
+          "reasoning": "second"
+        }
+      ]
+    },
+    {
+      "name": "two empty texts stay none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": ""
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": ""
+        }
+      ],
+      "expect": [
+        {
+          "reasoning": null
+        }
+      ]
+    },
+    {
+      "name": "a missing second text keeps the first",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "reasoning": "first"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        }
+      ],
+      "expect": [
+        {
+          "reasoning": "first"
+        }
+      ]
+    },
+    {
+      "name": "a running second thought makes the merge run and keeps the first end stamp",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 1000,
+          "startedAt": 0,
+          "completedAt": 1000
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "running",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "startedAt": 5
+        }
+      ],
+      "expect": [
+        {
+          "phase": "running",
+          "thinkingDurationMs": 1000,
+          "startedAt": 0,
+          "completedAt": 1000
+        }
+      ]
+    },
+    {
+      "name": "a running first thought stays running next to a finished one",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "running",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "startedAt": 0
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 2000,
+          "startedAt": 1,
+          "completedAt": 2001
+        }
+      ],
+      "expect": [
+        {
+          "phase": "running",
+          "thinkingDurationMs": 2000,
+          "startedAt": 0,
+          "completedAt": 2001
+        }
+      ]
+    },
+    {
+      "name": "a pending second thought gives its phase when neither runs",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "pending",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        }
+      ],
+      "expect": [
+        {
+          "phase": "pending"
+        }
+      ]
+    },
+    {
+      "name": "the second title, summary, subtitle and icon win when present",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Planning",
+          "summary": "",
+          "icon": "search",
+          "subtitle": "x"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "",
+          "summary": "Done",
+          "icon": "tool"
+        }
+      ],
+      "expect": [
+        {
+          "title": "Planning",
+          "summary": "Done",
+          "subtitle": "x",
+          "icon": "tool"
+        }
+      ]
+    },
+    {
+      "name": "a second subtitle replaces the first",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "subtitle": "x"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "subtitle": "y"
+        }
+      ],
+      "expect": [
+        {
+          "subtitle": "y"
+        }
+      ]
+    },
+    {
+      "name": "no stamped durations give none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        }
+      ],
+      "expect": [
+        {
+          "thinkingDurationMs": null
+        }
+      ]
+    },
+    {
+      "name": "zero durations give none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 0
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 0
+        }
+      ],
+      "expect": [
+        {
+          "thinkingDurationMs": null
+        }
+      ]
+    },
+    {
+      "name": "the first missing start stamp takes the second",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "startedAt": 7
+        }
+      ],
+      "expect": [
+        {
+          "startedAt": 7
+        }
+      ]
+    },
+    {
+      "name": "a tool step between thoughts keeps them apart",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        },
+        {
+          "id": "t",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "t"
+        },
+        {
+          "id": "b"
+        }
+      ]
+    },
+    {
+      "name": "an answer step between thoughts keeps them apart",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        },
+        {
+          "id": "x",
+          "kind": "answer",
+          "phase": "completed",
+          "title": "",
+          "summary": "",
+          "icon": "tool"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "x"
+        },
+        {
+          "id": "b"
+        }
+      ]
+    },
+    {
+      "name": "three thoughts fold into the first",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 1000,
+          "reasoning": "a"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 2000,
+          "reasoning": "b"
+        },
+        {
+          "id": "c",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thinking",
+          "summary": "",
+          "icon": "tool",
+          "thinkingDurationMs": 3000,
+          "reasoning": "c"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a",
+          "reasoning": "a\n\nb\n\nc",
+          "thinkingDurationMs": 6000
+        }
+      ]
+    },
+    {
+      "name": "no steps stay no steps",
+      "steps": [],
+      "expect": []
+    }
+  ],
+  "toolTitleBase": [
+    {
+      "name": "count in parentheses",
+      "title": "Searched web (3)",
+      "base": "Searched web"
+    },
+    {
+      "name": "count in the repeated form",
+      "title": "Searched web, 3 times",
+      "base": "Searched web"
+    },
+    {
+      "name": "a comma that is not the count form",
+      "title": "Opened page, 2 tabs",
+      "base": "Opened page, 2 tabs"
+    },
+    {
+      "name": "a trailing space hides the suffix",
+      "title": "Read file.ts  (12) ",
+      "base": "Read file.ts  (12)"
+    },
+    {
+      "name": "words in parentheses stay",
+      "title": "Ran npm (test)",
+      "base": "Ran npm (test)"
+    },
+    {
+      "name": "empty parentheses stay",
+      "title": "Edited ()",
+      "base": "Edited ()"
+    },
+    {
+      "name": "count zero",
+      "title": "Listed (0)",
+      "base": "Listed"
+    },
+    {
+      "name": "leading space is trimmed",
+      "title": "  Padded (4)",
+      "base": "Padded"
+    },
+    {
+      "name": "a letter in the count stays",
+      "title": "Fetched (a1)",
+      "base": "Fetched (a1)"
+    },
+    {
+      "name": "a non-ASCII digit in parentheses stays",
+      "title": "Fetched (٣)",
+      "base": "Fetched (٣)"
+    },
+    {
+      "name": "a closing parenthesis alone stays",
+      "title": "Done)",
+      "base": "Done)"
+    },
+    {
+      "name": "a zero-padded count does not round-trip",
+      "title": "Searched web, 02 times",
+      "base": "Searched web, 02 times"
+    },
+    {
+      "name": "another language's template does not round-trip",
+      "title": "検索，3 回",
+      "base": "検索，3 回"
+    },
+    {
+      "name": "a title without suffix is trimmed",
+      "title": "Read  ",
+      "base": "Read"
+    },
+    {
+      "name": "two counts: only the suffix counts",
+      "title": "Fetched 2 pages (3)",
+      "base": "Fetched 2 pages"
+    },
+    {
+      "name": "a repeated form with two numbers",
+      "title": "Fetched 2 pages, 3 times",
+      "base": "Fetched 2 pages"
+    }
+  ],
+  "thoughtDuration": [
+    {
+      "ms": -5000,
+      "minutes": null,
+      "seconds": 1,
+      "englishThought": "Thought for 1s",
+      "englishThinking": "Thinking for 1s"
+    },
+    {
+      "ms": 400,
+      "minutes": null,
+      "seconds": 1,
+      "englishThought": "Thought for 1s",
+      "englishThinking": "Thinking for 1s"
+    },
+    {
+      "ms": 0,
+      "minutes": null,
+      "seconds": 1,
+      "englishThought": "Thought for 1s",
+      "englishThinking": "Thinking for 1s"
+    },
+    {
+      "ms": 1499,
+      "minutes": null,
+      "seconds": 1,
+      "englishThought": "Thought for 1s",
+      "englishThinking": "Thinking for 1s"
+    },
+    {
+      "ms": 1500,
+      "minutes": null,
+      "seconds": 2,
+      "englishThought": "Thought for 2s",
+      "englishThinking": "Thinking for 2s"
+    },
+    {
+      "ms": 5000,
+      "minutes": null,
+      "seconds": 5,
+      "englishThought": "Thought for 5s",
+      "englishThinking": "Thinking for 5s"
+    },
+    {
+      "ms": 59499,
+      "minutes": null,
+      "seconds": 59,
+      "englishThought": "Thought for 59s",
+      "englishThinking": "Thinking for 59s"
+    },
+    {
+      "ms": 59500,
+      "minutes": 1,
+      "seconds": 0,
+      "englishThought": "Thought for 1m 0s",
+      "englishThinking": "Thinking for 1m 0s"
+    },
+    {
+      "ms": 125000,
+      "minutes": 2,
+      "seconds": 5,
+      "englishThought": "Thought for 2m 5s",
+      "englishThinking": "Thinking for 2m 5s"
+    },
+    {
+      "ms": 3600000,
+      "minutes": 60,
+      "seconds": 0,
+      "englishThought": "Thought for 60m 0s",
+      "englishThinking": "Thinking for 60m 0s"
+    }
+  ],
+  "thinkingStepMs": [
+    {
+      "name": "a tool step has none",
+      "step": {
+        "kind": "tool",
+        "phase": "running",
+        "startedAt": 1000
+      },
+      "nowMs": 5000,
+      "ms": 0
+    },
+    {
+      "name": "a running thought counts from its start to now",
+      "step": {
+        "kind": "thinking",
+        "phase": "running",
+        "startedAt": 1000
+      },
+      "nowMs": 4500,
+      "ms": 3500
+    },
+    {
+      "name": "a pending thought without end counts too",
+      "step": {
+        "kind": "thinking",
+        "phase": "pending",
+        "startedAt": 1000
+      },
+      "nowMs": 2000,
+      "ms": 1000
+    },
+    {
+      "name": "a running thought without a start has none",
+      "step": {
+        "kind": "thinking",
+        "phase": "running"
+      },
+      "nowMs": 4500,
+      "ms": 0
+    },
+    {
+      "name": "a start in the future clamps to zero",
+      "step": {
+        "kind": "thinking",
+        "phase": "running",
+        "startedAt": 9000
+      },
+      "nowMs": 4500,
+      "ms": 0
+    },
+    {
+      "name": "a running thought that carries an end stamp reads its stamped duration",
+      "step": {
+        "kind": "thinking",
+        "phase": "running",
+        "startedAt": 0,
+        "completedAt": 10,
+        "thinkingDurationMs": 777
+      },
+      "nowMs": 4500,
+      "ms": 777
+    },
+    {
+      "name": "a finished thought reads its stamped duration",
+      "step": {
+        "kind": "thinking",
+        "phase": "completed",
+        "thinkingDurationMs": 2500,
+        "startedAt": 0,
+        "completedAt": 9000
+      },
+      "nowMs": 99999,
+      "ms": 2500
+    },
+    {
+      "name": "a negative stamp clamps to zero",
+      "step": {
+        "kind": "thinking",
+        "phase": "completed",
+        "thinkingDurationMs": -5
+      },
+      "nowMs": 0,
+      "ms": 0
+    },
+    {
+      "name": "an unstamped finished thought reads its stamps",
+      "step": {
+        "kind": "thinking",
+        "phase": "completed",
+        "startedAt": 1000,
+        "completedAt": 3500
+      },
+      "nowMs": 0,
+      "ms": 2500
+    },
+    {
+      "name": "a finished thought with nothing has none",
+      "step": {
+        "kind": "thinking",
+        "phase": "completed"
+      },
+      "nowMs": 0,
+      "ms": 0
+    },
+    {
+      "name": "a failed thought reads its stamps",
+      "step": {
+        "kind": "thinking",
+        "phase": "failed",
+        "startedAt": 10,
+        "completedAt": 40
+      },
+      "nowMs": 0,
+      "ms": 30
+    },
+    {
+      "name": "an answer step has none",
+      "step": {
+        "kind": "answer",
+        "phase": "completed",
+        "thinkingDurationMs": 900
+      },
+      "nowMs": 0,
+      "ms": 0
+    }
+  ],
+  "settledSeconds": [
+    {
+      "name": "one settled step",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1700000000000,
+          "completedAt": 1700000042400
+        }
+      ],
+      "seconds": 42
+    },
+    {
+      "name": "members add up",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1000,
+          "completedAt": 2600
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 9000,
+          "completedAt": 11000
+        }
+      ],
+      "seconds": 4
+    },
+    {
+      "name": "below half a second shows none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1000,
+          "completedAt": 1300
+        }
+      ],
+      "seconds": null
+    },
+    {
+      "name": "exactly half a second shows one second",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1000,
+          "completedAt": 1500
+        }
+      ],
+      "seconds": 1
+    },
+    {
+      "name": "2.5 s rounds up",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 0,
+          "completedAt": 2500
+        }
+      ],
+      "seconds": 3
+    },
+    {
+      "name": "1.4 s rounds down",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 0,
+          "completedAt": 1400
+        }
+      ],
+      "seconds": 1
+    },
+    {
+      "name": "a running step has none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1000
+        }
+      ],
+      "seconds": null
+    },
+    {
+      "name": "a pending step has none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "pending",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1000
+        }
+      ],
+      "seconds": null
+    },
+    {
+      "name": "a missing end stamp has none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1000
+        }
+      ],
+      "seconds": null
+    },
+    {
+      "name": "a missing start stamp has none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "completedAt": 1000
+        }
+      ],
+      "seconds": null
+    },
+    {
+      "name": "no steps has none",
+      "steps": [],
+      "seconds": null
+    },
+    {
+      "name": "an end before its start counts zero",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 5000,
+          "completedAt": 1000
+        }
+      ],
+      "seconds": null
+    },
+    {
+      "name": "one running member voids the sum",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 0,
+          "completedAt": 9000
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 9000
+        }
+      ],
+      "seconds": null
+    },
+    {
+      "name": "cancelled steps with stamps count",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "cancelled",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 0,
+          "completedAt": 3000
+        }
+      ],
+      "seconds": 3
+    }
+  ],
+  "runningSince": [
+    {
+      "name": "the step in flight",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1000,
+          "completedAt": 2000
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1700000000000
+        }
+      ],
+      "startedAt": 1700000000000
+    },
+    {
+      "name": "none in flight",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 1000,
+          "completedAt": 2000
+        }
+      ],
+      "startedAt": null
+    },
+    {
+      "name": "a pending step counts",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "pending",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 5
+        }
+      ],
+      "startedAt": 5
+    },
+    {
+      "name": "the first one in flight wins",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 7
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal",
+          "startedAt": 3
+        }
+      ],
+      "startedAt": 7
+    },
+    {
+      "name": "in flight without a stamp",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "running",
+          "title": "Ran a command",
+          "summary": "",
+          "icon": "terminal"
+        }
+      ],
+      "startedAt": null
+    }
+  ],
+  "roundSummary": [
+    {
+      "name": "edits and searches",
+      "edits": 5,
+      "lookups": 1,
+      "parts": [
+        {
+          "key": "edits",
+          "count": 5
+        },
+        {
+          "key": "searches",
+          "count": 1
+        }
+      ],
+      "english": "5 edits · 1 search"
+    },
+    {
+      "name": "one edit",
+      "edits": 1,
+      "lookups": 0,
+      "parts": [
+        {
+          "key": "edits",
+          "count": 1
+        }
+      ],
+      "english": "1 edit"
+    },
+    {
+      "name": "only searches",
+      "edits": 0,
+      "lookups": 2,
+      "parts": [
+        {
+          "key": "searches",
+          "count": 2
+        }
+      ],
+      "english": "2 searches"
+    },
+    {
+      "name": "nothing",
+      "edits": 0,
+      "lookups": 0,
+      "parts": [],
+      "english": ""
+    }
+  ],
+  "checkLabel": [
+    {
+      "name": "a browser step names the browser",
+      "icons": ["terminal", "browser"],
+      "key": "checkedInBrowser"
+    },
+    {
+      "name": "no browser step is a plain check",
+      "icons": ["terminal", "read"],
+      "key": "checked"
+    },
+    {
+      "name": "no steps is a plain check",
+      "icons": [],
+      "key": "checked"
+    }
+  ],
+  "technicalDump": [
+    {
+      "name": "empty",
+      "text": "",
+      "technical": true
+    },
+    {
+      "name": "blank",
+      "text": "  \n ",
+      "technical": true
+    },
+    {
+      "name": "json object",
+      "text": "{\"path\":\"a.ts\"}",
+      "technical": true
+    },
+    {
+      "name": "json array of objects",
+      "text": "[{\"a\":1}]",
+      "technical": true
+    },
+    {
+      "name": "json array of strings",
+      "text": "[\"x\",\"y\"]",
+      "technical": true
+    },
+    {
+      "name": "a bracketed word is prose",
+      "text": "[note] the file is missing",
+      "technical": false
+    },
+    {
+      "name": "an array of numbers",
+      "text": "[1, 2, 3]",
+      "technical": false
+    },
+    {
+      "name": "a quoted key in prose",
+      "text": "The reply was \"name\": missing",
+      "technical": true
+    },
+    {
+      "name": "a stack trace",
+      "text": "Error\n  at a (x.js:1)\n  at b (x.js:2)\n  at c (x.js:3)",
+      "technical": true
+    },
+    {
+      "name": "three lines with two frames",
+      "text": "Error\n  at a\n  at b",
+      "technical": true
+    },
+    {
+      "name": "one frame is not enough",
+      "text": "Error\n  at a (x.js:1)",
+      "technical": false
+    },
+    {
+      "name": "a long blob without spaces",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "technical": true
+    },
+    {
+      "name": "a long sentence",
+      "text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+      "technical": false
+    },
+    {
+      "name": "a leaked tool name",
+      "text": "workspace_edit failed",
+      "technical": true
+    },
+    {
+      "name": "a prose sentence naming a file",
+      "text": "Cannot read report_builder.py in the folder today",
+      "technical": false
+    },
+    {
+      "name": "a file name with an underscore",
+      "text": "Saved data_export.csv",
+      "technical": false
+    },
+    {
+      "name": "one identifier among many words",
+      "text": "The step workspace_read did not finish before the timeout hit",
+      "technical": false
+    },
+    {
+      "name": "a plain sentence",
+      "text": "The disk is full.",
+      "technical": false
+    },
+    {
+      "name": "identifiers dominate",
+      "text": "shell_run web_search",
+      "technical": true
+    },
+    {
+      "name": "an uppercase name is no identifier",
+      "text": "Workspace_Read failed",
+      "technical": false
+    }
+  ],
+  "failureFallback": [
+    {
+      "name": "the message line",
+      "raw": "Disk is full\nsecond line",
+      "summary": "",
+      "subtitle": null,
+      "line": "Disk is full"
+    },
+    {
+      "name": "leading blank lines are skipped",
+      "raw": "\n\nDisk is full",
+      "summary": "",
+      "subtitle": null,
+      "line": "Disk is full"
+    },
+    {
+      "name": "a dump falls to the summary",
+      "raw": "{\"error\":\"x\"}",
+      "summary": "Could not save",
+      "subtitle": null,
+      "line": "Could not save"
+    },
+    {
+      "name": "then to the subtitle",
+      "raw": null,
+      "summary": "",
+      "subtitle": "notes.md",
+      "line": "notes.md"
+    },
+    {
+      "name": "a dump everywhere has no line",
+      "raw": "workspace_edit failed",
+      "summary": "{}",
+      "subtitle": "shell_run web_fetch",
+      "line": null
+    },
+    {
+      "name": "nothing at all",
+      "raw": null,
+      "summary": "",
+      "subtitle": null,
+      "line": null
+    },
+    {
+      "name": "only the first line counts",
+      "raw": "{bad}\nplain second line",
+      "summary": "",
+      "subtitle": null,
+      "line": null
+    }
+  ],
+  "urlOrHost": [
+    {
+      "name": "https url",
+      "text": "https://example.com/a?b=1",
+      "matches": true
+    },
+    {
+      "name": "http url",
+      "text": "http://example.com",
+      "matches": true
+    },
+    {
+      "name": "host",
+      "text": "example.com",
+      "matches": true
+    },
+    {
+      "name": "host with port and path",
+      "text": "example.com:8080/x/y",
+      "matches": true
+    },
+    {
+      "name": "subdomain",
+      "text": "docs.example.co.uk",
+      "matches": true
+    },
+    {
+      "name": "a file name looks like a host",
+      "text": "notes.md",
+      "matches": true
+    },
+    {
+      "name": "no dot",
+      "text": "localhost",
+      "matches": false
+    },
+    {
+      "name": "a space",
+      "text": "example .com",
+      "matches": false
+    },
+    {
+      "name": "empty",
+      "text": "  ",
+      "matches": false
+    },
+    {
+      "name": "a number is no host",
+      "text": "1.5",
+      "matches": false
+    },
+    {
+      "name": "one-letter top level",
+      "text": "a.b",
+      "matches": false
+    },
+    {
+      "name": "another scheme",
+      "text": "ftp://example.com",
+      "matches": false
+    },
+    {
+      "name": "trimmed",
+      "text": "  example.com  ",
+      "matches": true
+    }
+  ],
+  "toolIcon": [
+    {
+      "toolName": "workspace_read",
+      "icon": "read"
+    },
+    {
+      "toolName": "workspace_pwd",
+      "icon": "read"
+    },
+    {
+      "toolName": "workspace_ls",
+      "icon": "read"
+    },
+    {
+      "toolName": "workspace_write",
+      "icon": "write"
+    },
+    {
+      "toolName": "workspace_create",
+      "icon": "write"
+    },
+    {
+      "toolName": "workspace_edit",
+      "icon": "write"
+    },
+    {
+      "toolName": "workspace_replace",
+      "icon": "write"
+    },
+    {
+      "toolName": "workspace_append",
+      "icon": "write"
+    },
+    {
+      "toolName": "shell_run",
+      "icon": "terminal"
+    },
+    {
+      "toolName": "shell_exec",
+      "icon": "terminal"
+    },
+    {
+      "toolName": "web_search",
+      "icon": "search"
+    },
+    {
+      "toolName": "deep_research",
+      "icon": "search"
+    },
+    {
+      "toolName": "web_fetch",
+      "icon": "web"
+    },
+    {
+      "toolName": "web_collect",
+      "icon": "web"
+    },
+    {
+      "toolName": "download_file",
+      "icon": "web"
+    },
+    {
+      "toolName": "git_status",
+      "icon": "git"
+    },
+    {
+      "toolName": "github_pr",
+      "icon": "git"
+    },
+    {
+      "toolName": "create_document",
+      "icon": "document"
+    },
+    {
+      "toolName": "create_spreadsheet",
+      "icon": "document"
+    },
+    {
+      "toolName": "create_presentation",
+      "icon": "document"
+    },
+    {
+      "toolName": "playwright_click",
+      "icon": "browser"
+    },
+    {
+      "toolName": "browser_navigate",
+      "icon": "browser"
+    },
+    {
+      "toolName": "my_browser",
+      "icon": "browser"
+    },
+    {
+      "toolName": "recall_memories",
+      "icon": "memory"
+    },
+    {
+      "toolName": "extract_memory",
+      "icon": "memory"
+    },
+    {
+      "toolName": "mcp__server__tool",
+      "icon": "mcp"
+    },
+    {
+      "toolName": "mcp_x",
+      "icon": "mcp"
+    },
+    {
+      "toolName": "Workspace_Read",
+      "icon": "read"
+    },
+    {
+      "toolName": "WEB_SEARCH",
+      "icon": "search"
+    },
+    {
+      "toolName": "something_else",
+      "icon": "tool"
+    },
+    {
+      "toolName": null,
+      "icon": "tool"
+    },
+    {
+      "toolName": "",
+      "icon": "tool"
+    },
+    {
+      "toolName": "workspace_readme",
+      "icon": "tool"
+    }
+  ],
+  "liveSteps": [
+    {
+      "name": "a running tool owns the spinner",
+      "steps": [
+        {
+          "id": "t",
+          "kind": "thinking",
+          "phase": "running"
+        },
+        {
+          "id": "c",
+          "kind": "tool",
+          "phase": "running"
+        }
+      ],
+      "live": ["c"],
+      "history": []
+    },
+    {
+      "name": "a pending tool counts as running",
+      "steps": [
+        {
+          "id": "c",
+          "kind": "tool",
+          "phase": "pending"
+        },
+        {
+          "id": "t",
+          "kind": "thinking",
+          "phase": "completed"
+        }
+      ],
+      "live": ["c"],
+      "history": ["t"]
+    },
+    {
+      "name": "a lone running thought is live",
+      "steps": [
+        {
+          "id": "t",
+          "kind": "thinking",
+          "phase": "running"
+        }
+      ],
+      "live": ["t"],
+      "history": []
+    },
+    {
+      "name": "finished steps and answers go to history",
+      "steps": [
+        {
+          "id": "t",
+          "kind": "thinking",
+          "phase": "completed"
+        },
+        {
+          "id": "c",
+          "kind": "tool",
+          "phase": "completed"
+        },
+        {
+          "id": "x",
+          "kind": "answer",
+          "phase": "running"
+        }
+      ],
+      "live": [],
+      "history": ["t", "c", "x"]
+    },
+    {
+      "name": "a failed tool is history",
+      "steps": [
+        {
+          "id": "c",
+          "kind": "tool",
+          "phase": "failed"
+        }
+      ],
+      "live": [],
+      "history": ["c"]
+    },
+    {
+      "name": "no steps",
+      "steps": [],
+      "live": [],
+      "history": []
+    }
+  ],
+  "turnElapsed": [
+    {
+      "name": "no stamp at all",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed"
+        }
+      ],
+      "nowMs": 10000,
+      "ms": null
+    },
+    {
+      "name": "a finished turn spans the first start to the last end",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "startedAt": 1000,
+          "completedAt": 4000
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "completed",
+          "startedAt": 2000,
+          "completedAt": 9000
+        }
+      ],
+      "nowMs": 99999,
+      "ms": 8000
+    },
+    {
+      "name": "a turn in flight runs to now",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "startedAt": 1000,
+          "completedAt": 2000
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "running",
+          "startedAt": 3000
+        }
+      ],
+      "nowMs": 10000,
+      "ms": 9000
+    },
+    {
+      "name": "a step without an end stamp ends where it started",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "startedAt": 5000
+        }
+      ],
+      "nowMs": 99999,
+      "ms": 0
+    },
+    {
+      "name": "a clock behind the start counts zero",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "running",
+          "startedAt": 20000
+        }
+      ],
+      "nowMs": 10000,
+      "ms": 0
+    }
+  ],
+  "elapsedLabel": [
+    {
+      "ms": 0,
+      "hours": 0,
+      "minutes": 0,
+      "seconds": 1,
+      "totalSeconds": 1
+    },
+    {
+      "ms": 400,
+      "hours": 0,
+      "minutes": 0,
+      "seconds": 1,
+      "totalSeconds": 1
+    },
+    {
+      "ms": 500,
+      "hours": 0,
+      "minutes": 0,
+      "seconds": 1,
+      "totalSeconds": 1
+    },
+    {
+      "ms": 1500,
+      "hours": 0,
+      "minutes": 0,
+      "seconds": 2,
+      "totalSeconds": 2
+    },
+    {
+      "ms": 42000,
+      "hours": 0,
+      "minutes": 0,
+      "english": "42s",
+      "seconds": 42,
+      "totalSeconds": 42
+    },
+    {
+      "ms": 185000,
+      "hours": 0,
+      "minutes": 3,
+      "english": "3m 5s",
+      "seconds": 5,
+      "totalSeconds": 185
+    },
+    {
+      "ms": 3720000,
+      "hours": 1,
+      "minutes": 2,
+      "english": "1h 2m",
+      "seconds": 0,
+      "totalSeconds": 3720
+    }
+  ],
+  "summaryCarriesDuration": [
+    {
+      "name": "a thought of 600 ms",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "thinkingDurationMs": 600
+        }
+      ],
+      "carries": true
+    },
+    {
+      "name": "a thought of 499 ms",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "thinkingDurationMs": 499
+        }
+      ],
+      "carries": false
+    },
+    {
+      "name": "two short thoughts add up",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "thinkingDurationMs": 300
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "completed",
+          "thinkingDurationMs": 300
+        }
+      ],
+      "carries": true
+    },
+    {
+      "name": "a tool step carries none",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "thinkingDurationMs": 9000
+        }
+      ],
+      "carries": false
+    },
+    {
+      "name": "no steps",
+      "steps": [],
+      "carries": false
+    }
+  ],
+  "narrationCovered": [
+    {
+      "name": "a live answer step covers its row",
+      "messages": [
+        {
+          "id": "m1"
+        },
+        {
+          "id": "m2"
+        }
+      ],
+      "liveSteps": [
+        {
+          "id": "s",
+          "kind": "answer",
+          "phase": "running",
+          "messageId": "m2"
+        }
+      ],
+      "covered": ["m2"]
+    },
+    {
+      "name": "the row that carries a rail stays, even when its own step names it",
+      "messages": [
+        {
+          "id": "m1"
+        },
+        {
+          "id": "m3",
+          "rail": [
+            {
+              "id": "r1",
+              "kind": "answer",
+              "phase": "completed",
+              "messageId": "m1"
+            },
+            {
+              "id": "r3",
+              "kind": "answer",
+              "phase": "completed",
+              "messageId": "m3"
+            }
+          ]
+        }
+      ],
+      "liveSteps": [],
+      "covered": ["m1"]
+    },
+    {
+      "name": "no rails cover nothing",
+      "messages": [
+        {
+          "id": "m1"
+        }
+      ],
+      "liveSteps": [],
+      "covered": []
+    },
+    {
+      "name": "an answer step without a message id covers nothing",
+      "messages": [
+        {
+          "id": "m1"
+        }
+      ],
+      "liveSteps": [
+        {
+          "id": "s",
+          "kind": "answer",
+          "phase": "running"
+        }
+      ],
+      "covered": []
+    },
+    {
+      "name": "a tool step never covers a row",
+      "messages": [
+        {
+          "id": "m1"
+        }
+      ],
+      "liveSteps": [
+        {
+          "id": "s",
+          "kind": "tool",
+          "phase": "running",
+          "messageId": "m1"
+        }
+      ],
+      "covered": []
+    },
+    {
+      "name": "two rails and a live step",
+      "messages": [
+        {
+          "id": "a",
+          "rail": [
+            {
+              "id": "r",
+              "kind": "answer",
+              "phase": "completed",
+              "messageId": "b"
+            }
+          ]
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "liveSteps": [
+        {
+          "id": "l",
+          "kind": "answer",
+          "phase": "running",
+          "messageId": "c"
+        }
+      ],
+      "covered": ["b", "c"]
+    }
+  ],
+  "narrationOwnSteps": [
+    {
+      "name": "an own answer step is drawn below, not in the rail",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed"
+        },
+        {
+          "id": "b",
+          "kind": "answer",
+          "phase": "completed",
+          "messageId": "m1"
+        },
+        {
+          "id": "c",
+          "kind": "answer",
+          "phase": "completed",
+          "messageId": "m2"
+        },
+        {
+          "id": "d",
+          "kind": "answer",
+          "phase": "completed"
+        }
+      ],
+      "ownId": "m1",
+      "ids": ["a", "c", "d"]
+    },
+    {
+      "name": "nothing own keeps everything",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed"
+        },
+        {
+          "id": "b",
+          "kind": "answer",
+          "phase": "completed",
+          "messageId": "m9"
+        }
+      ],
+      "ownId": "m1",
+      "ids": ["a", "b"]
+    }
+  ],
+  "liveReasoningOverlay": [
+    {
+      "name": "no streaming text changes nothing",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "running",
+          "reasoning": "old"
+        }
+      ],
+      "streaming": null,
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "old"
+        }
+      ]
+    },
+    {
+      "name": "an empty streaming text changes nothing",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "running",
+          "reasoning": "old"
+        }
+      ],
+      "streaming": "  ",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "old"
+        }
+      ]
+    },
+    {
+      "name": "a structured envelope is no prose",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "running",
+          "reasoning": "old"
+        }
+      ],
+      "streaming": "{\"a\":1}",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "old"
+        }
+      ]
+    },
+    {
+      "name": "no thought, no overlay",
+      "steps": [
+        {
+          "id": "t",
+          "kind": "tool",
+          "phase": "running"
+        }
+      ],
+      "streaming": "live",
+      "reasoning": [
+        {
+          "id": "t",
+          "reasoning": null
+        }
+      ]
+    },
+    {
+      "name": "a running thought takes the longer body",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "running",
+          "reasoning": "old"
+        }
+      ],
+      "streaming": "old more text",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "old more text"
+        }
+      ]
+    },
+    {
+      "name": "a running thought takes even a shorter body",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "running",
+          "reasoning": "a long body here"
+        }
+      ],
+      "streaming": "short",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "short"
+        }
+      ]
+    },
+    {
+      "name": "a finished thought takes a longer body",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "reasoning": "full body"
+        }
+      ],
+      "streaming": "full body longer",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "full body longer"
+        }
+      ]
+    },
+    {
+      "name": "a finished thought keeps its longer body",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "reasoning": "full body"
+        }
+      ],
+      "streaming": "short",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "full body"
+        }
+      ]
+    },
+    {
+      "name": "an equal body leaves the original text",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "reasoning": "  x "
+        }
+      ],
+      "streaming": "x",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "  x "
+        }
+      ]
+    },
+    {
+      "name": "only the last thought is overlaid",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "completed",
+          "reasoning": "one"
+        },
+        {
+          "id": "t",
+          "kind": "tool",
+          "phase": "completed"
+        },
+        {
+          "id": "b",
+          "kind": "thinking",
+          "phase": "running",
+          "reasoning": null
+        }
+      ],
+      "streaming": "  live \n",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "one"
+        },
+        {
+          "id": "t",
+          "reasoning": null
+        },
+        {
+          "id": "b",
+          "reasoning": "live"
+        }
+      ]
+    },
+    {
+      "name": "a running thought with an envelope is replaced",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "thinking",
+          "phase": "running",
+          "reasoning": "{\"x\":1}"
+        }
+      ],
+      "streaming": "live",
+      "reasoning": [
+        {
+          "id": "a",
+          "reasoning": "live"
+        }
+      ]
+    }
+  ],
+  "filesChanged": [
+    {
+      "name": "edits of one file add up",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "src/a.ts",
+          "additions": 3,
+          "deletions": 1,
+          "countsInDiff": true
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "src/a.ts",
+          "additions": 2,
+          "deletions": 0,
+          "countsInDiff": true
+        }
+      ],
+      "total": {
+        "additions": 5,
+        "deletions": 1
+      },
+      "files": [
+        {
+          "path": "src/a.ts",
+          "displayName": "a.ts",
+          "additions": 5,
+          "deletions": 1
+        }
+      ]
+    },
+    {
+      "name": "a step the runtime does not count is left out",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "a.ts",
+          "additions": 3,
+          "deletions": 1,
+          "countsInDiff": false
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "b.ts",
+          "additions": 1,
+          "deletions": 1
+        },
+        {
+          "id": "c",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "c.ts",
+          "additions": 2,
+          "deletions": 2,
+          "countsInDiff": true
+        }
+      ],
+      "total": {
+        "additions": 2,
+        "deletions": 2
+      },
+      "files": [
+        {
+          "path": "c.ts",
+          "displayName": "c.ts",
+          "additions": 2,
+          "deletions": 2
+        }
+      ]
+    },
+    {
+      "name": "the subtitle names the file when there is no path",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "subtitle": " docs/readme.md ",
+          "additions": 1,
+          "deletions": 0,
+          "countsInDiff": true
+        }
+      ],
+      "total": {
+        "additions": 1,
+        "deletions": 0
+      },
+      "files": [
+        {
+          "path": "docs/readme.md",
+          "displayName": "readme.md",
+          "additions": 1,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "name": "an empty path does not fall back to the subtitle",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "",
+          "subtitle": "x.ts",
+          "additions": 1,
+          "deletions": 0,
+          "countsInDiff": true
+        }
+      ],
+      "total": {
+        "additions": 1,
+        "deletions": 0
+      },
+      "files": null
+    },
+    {
+      "name": "the total counts a step the file list cannot name",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "additions": 4,
+          "deletions": 0,
+          "countsInDiff": true
+        }
+      ],
+      "total": {
+        "additions": 4,
+        "deletions": 0
+      },
+      "files": null
+    },
+    {
+      "name": "files keep the order of first appearance",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "b.ts",
+          "additions": 1,
+          "countsInDiff": true
+        },
+        {
+          "id": "b",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "a.ts",
+          "deletions": 2,
+          "countsInDiff": true
+        },
+        {
+          "id": "c",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "b.ts",
+          "additions": 1,
+          "countsInDiff": true
+        }
+      ],
+      "total": {
+        "additions": 2,
+        "deletions": 2
+      },
+      "files": [
+        {
+          "path": "b.ts",
+          "displayName": "b.ts",
+          "additions": 2,
+          "deletions": 0
+        },
+        {
+          "path": "a.ts",
+          "displayName": "a.ts",
+          "additions": 0,
+          "deletions": 2
+        }
+      ]
+    },
+    {
+      "name": "a folder path names its last part",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "assets/img/",
+          "additions": 1,
+          "deletions": 0,
+          "countsInDiff": true
+        }
+      ],
+      "total": {
+        "additions": 1,
+        "deletions": 0
+      },
+      "files": [
+        {
+          "path": "assets/img/",
+          "displayName": "img",
+          "additions": 1,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "name": "nothing counted",
+      "steps": [
+        {
+          "id": "a",
+          "kind": "tool",
+          "phase": "completed",
+          "targetPath": "a.ts",
+          "additions": 1
+        }
+      ],
+      "total": {
+        "additions": 0,
+        "deletions": 0
+      },
+      "files": null
+    }
+  ],
+  "finishedDetail": [
+    {
+      "name": "the subtitle first",
+      "step": {
+        "title": "Edited",
+        "subtitle": "a.ts",
+        "summary": "Changed 2 lines"
+      },
+      "detail": "a.ts"
+    },
+    {
+      "name": "a subtitle equal to the title is skipped",
+      "step": {
+        "title": "Read",
+        "subtitle": "Read",
+        "summary": "Opened it"
+      },
+      "detail": "Opened it"
+    },
+    {
+      "name": "a command stays inside the opened body",
+      "step": {
+        "title": "Ran",
+        "subtitle": "$ npm test",
+        "summary": "Passed"
+      },
+      "detail": "Passed"
+    },
+    {
+      "name": "a blank subtitle falls to the summary",
+      "step": {
+        "title": "Ran",
+        "subtitle": "  ",
+        "summary": "Passed"
+      },
+      "detail": "Passed"
+    },
+    {
+      "name": "a dump is never shown",
+      "step": {
+        "title": "Ran",
+        "subtitle": null,
+        "summary": "{\"ok\":true}"
+      },
+      "detail": null
+    },
+    {
+      "name": "nothing to say",
+      "step": {
+        "title": "Ran",
+        "subtitle": null,
+        "summary": ""
+      },
+      "detail": null
+    },
+    {
+      "name": "a title with spaces matches trimmed",
+      "step": {
+        "title": "  Read  ",
+        "subtitle": "Read",
+        "summary": ""
+      },
+      "detail": null
+    }
+  ]
+}

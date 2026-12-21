@@ -24,15 +24,138 @@ final class CompanionCodeModeTests: XCTestCase {
         XCTAssertEqual(RuntimeSurface.code(projectId: "ab12cd").codeProjectId, "ab12cd")
     }
 
-    func testTheProxyRefusalsAreClassified() {
-        func decode(_ status: Int, _ body: String) -> SurfaceRefusal { SurfaceRefusal.decode(status: status, body: Data(body.utf8)) }
-        XCTAssertEqual(decode(403, #"{"error":"code_chats_disabled"}"#), .codeChatsDisabled)
-        XCTAssertEqual(decode(503, #"{"error":"runtime_not_running","projectId":"p"}"#), .runtimeNotRunning)
-        XCTAssertEqual(decode(503, #"{"error":"runtime_unhealthy","projectId":"p"}"#), .runtimeUnhealthy)
-        XCTAssertEqual(decode(503, "nonsense"), .other(status: 503))
-        XCTAssertEqual(decode(403, #"{"error":"other"}"#), .other(status: 403))
-        XCTAssertTrue(SurfaceRefusal.runtimeNotRunning.isStartable)
-        XCTAssertFalse(SurfaceRefusal.codeChatsDisabled.isStartable)
+    // MARK: - Refusals, waking: `contracts/companion-link.json`
+
+    private struct LinkContract: Decodable {
+        struct Refusal: Decodable { let name: String; let status: Int; let body: String; let expected: String; let startable: Bool }
+        struct Answer: Decodable { let name: String; let status: Int?; let body: String?; let expected: String }
+        struct Expect: Decodable {
+            let step: String?
+            let retryAfter: Double?
+            let after: Double?
+            let phase: String?
+        }
+        struct Step: Decodable {
+            let op: String
+            let kind: String?
+            let answer: String?
+            let expect: ExpectValue?
+        }
+        struct Machine: Decodable { let name: String; let steps: [Step] }
+        struct Wake: Decodable { let maxAttempts: Int; let rewakeEvery: Int; let machine: [Machine] }
+        let refusal: [Refusal]
+        let wakeAnswer: [Answer]
+        let wake: Wake
+    }
+
+    /// What a machine step expects: a step, a phase name, a count or nothing.
+    private enum ExpectValue: Decodable, Equatable {
+        case none
+        case count(Int)
+        case phase(String)
+        case step(kind: String, seconds: Double?, phase: String?)
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.singleValueContainer()
+            if c.decodeNil() { self = .none }
+            else if let v = try? c.decode(Int.self) { self = .count(v) }
+            else if let v = try? c.decode(String.self) { self = .phase(v) }
+            else {
+                let e = try c.decode(LinkContract.Expect.self)
+                self = .step(kind: e.step ?? "", seconds: e.retryAfter ?? e.after, phase: e.phase)
+            }
+        }
+    }
+
+    private func loadLinkContract() throws -> LinkContract {
+        // MokunCompanionTests → ios-gui → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("contracts/companion-link.json")
+        return try JSONDecoder().decode(LinkContract.self, from: Data(contentsOf: url))
+    }
+
+    private func phase(_ name: String) throws -> CodeSurfacePhase {
+        switch name {
+        case "disabled": return .disabled
+        case "couldNotStart": return .couldNotStart
+        case "unreachable": return .unreachable
+        default: throw XCTSkip("unknown phase \(name)")
+        }
+    }
+
+    private func refusal(_ kind: String) throws -> SurfaceRefusal {
+        switch kind {
+        case "codeChatsDisabled": return .codeChatsDisabled
+        case "runtimeNotRunning": return .runtimeNotRunning
+        case "runtimeUnhealthy": return .runtimeUnhealthy
+        case "other": return .other(status: 502)
+        default: throw XCTSkip("unknown refusal \(kind)")
+        }
+    }
+
+    func testEveryProxyRefusalOfTheContract() throws {
+        for item in try loadLinkContract().refusal {
+            let decoded = SurfaceRefusal.decode(status: item.status, body: Data(item.body.utf8))
+            let name: String
+            switch decoded {
+            case .codeChatsDisabled: name = "codeChatsDisabled"
+            case .runtimeNotRunning: name = "runtimeNotRunning"
+            case .runtimeUnhealthy: name = "runtimeUnhealthy"
+            case .other(let status): name = "other:\(status)"
+            }
+            XCTAssertEqual(name, item.expected, item.name)
+            XCTAssertEqual(decoded.isStartable, item.startable, item.name)
+        }
+    }
+
+    func testEveryWakeAnswerOfTheContract() throws {
+        for item in try loadLinkContract().wakeAnswer {
+            let answer = WakeAnswer.decode(reply: item.body.map { Data($0.utf8) }, status: item.status)
+            XCTAssertEqual("\(answer)", item.expected, item.name)
+        }
+    }
+
+    func testTheWakeMachineFollowsTheContract() throws {
+        let wake = try loadLinkContract().wake
+        XCTAssertEqual(CodeWakeMachine.maxAttempts, wake.maxAttempts)
+        XCTAssertEqual(CodeWakeMachine.rewakeEvery, wake.rewakeEvery)
+        for script in wake.machine {
+            var machine = CodeWakeMachine()
+            for (index, step) in script.steps.enumerated() {
+                let label = "\(script.name), step \(index + 1)"
+                switch step.op {
+                case "refusal":
+                    let result = machine.onRefusal(try refusal(try XCTUnwrap(step.kind)))
+                    switch (result, step.expect) {
+                    case (.wake(let after), .step("wake", let seconds, _)?): XCTAssertEqual(after, seconds, label)
+                    case (.retry(let after), .step("retry", let seconds, _)?): XCTAssertEqual(after, seconds, label)
+                    case (.finish(let phase), .step("finish", _, let name?)?): XCTAssertEqual(phase, try self.phase(name), label)
+                    default: XCTFail("\(label): got \(result)")
+                    }
+                case "afterWake":
+                    let answer: WakeAnswer
+                    switch try XCTUnwrap(step.answer) {
+                    case "live": answer = .live
+                    case "waking": answer = .waking
+                    case "disabled": answer = .disabled
+                    case "unknown": answer = .unknown
+                    default: answer = .unsupported
+                    }
+                    switch step.expect {
+                    case .phase(let name)?: XCTAssertEqual(machine.afterWake(answer), try phase(name), label)
+                    default: XCTAssertNil(machine.afterWake(answer), label)
+                    }
+                case "attempts":
+                    if case .count(let n)? = step.expect { XCTAssertEqual(machine.attempts, n, label) }
+                case "reset":
+                    machine.reset()
+                default:
+                    XCTFail("unknown op \(step.op)")
+                }
+            }
+        }
     }
 
     // MARK: - Code projects and waking
@@ -47,41 +170,6 @@ final class CompanionCodeModeTests: XCTestCase {
         XCTAssertFalse(CodeProjectsReply.decode(reply: nil).showsInDrawer)
         let off = CodeProjectsReply.decode(reply: Data(#"{"result":{"enabled":false,"projects":[{"projectId":"a1","name":"n","live":true}]}}"#.utf8))
         XCTAssertFalse(off.showsInDrawer)
-    }
-
-    func testTheWakeAnswerDecodes() {
-        func answer(_ body: String, _ status: Int = 200) -> WakeAnswer { WakeAnswer.decode(reply: Data(body.utf8), status: status) }
-        XCTAssertEqual(answer(#"{"result":{"status":"waking"}}"#), .waking)
-        XCTAssertEqual(answer(#"{"result":{"status":"live"}}"#), .live)
-        XCTAssertEqual(answer(#"{"result":{"status":"disabled"}}"#), .disabled)
-        XCTAssertEqual(answer(#"{"result":{"status":"unknown"}}"#), .unknown)
-        XCTAssertEqual(answer(#"{"error":{"message":"Method not allowed"}}"#, 403), .unsupported)
-        XCTAssertEqual(WakeAnswer.decode(reply: nil, status: nil), .unsupported)
-    }
-
-    func testTheWakeMachineAsksOnceThenRetriesWithGrowingPausesAndGivesUp() {
-        var machine = CodeWakeMachine()
-        XCTAssertEqual(machine.onRefusal(.runtimeNotRunning), .wake(retryAfter: 1))
-        XCTAssertEqual(machine.onRefusal(.runtimeNotRunning), .retry(after: 2))
-        XCTAssertEqual(machine.onRefusal(.runtimeUnhealthy), .retry(after: 3))
-        XCTAssertEqual(machine.onRefusal(.runtimeNotRunning), .retry(after: 4))
-        XCTAssertEqual(machine.onRefusal(.runtimeNotRunning), .retry(after: 5))
-        XCTAssertEqual(machine.onRefusal(.runtimeNotRunning), .wake(retryAfter: 5), "asked again after a while")
-        for _ in 7...CodeWakeMachine.maxAttempts { _ = machine.onRefusal(.runtimeNotRunning) }
-        XCTAssertEqual(machine.onRefusal(.runtimeNotRunning), .finish(.couldNotStart))
-    }
-
-    func testTheWakeMachineStopsAtOnceForTheOtherRefusals() {
-        var machine = CodeWakeMachine()
-        XCTAssertEqual(machine.onRefusal(.codeChatsDisabled), .finish(.disabled))
-        XCTAssertEqual(machine.onRefusal(.other(status: 502)), .finish(.unreachable))
-        XCTAssertEqual(machine.afterWake(.disabled), .disabled)
-        XCTAssertEqual(machine.afterWake(.unknown), .couldNotStart)
-        XCTAssertEqual(machine.afterWake(.unsupported), .couldNotStart)
-        XCTAssertNil(machine.afterWake(.waking))
-        XCTAssertNil(machine.afterWake(.live))
-        machine.reset()
-        XCTAssertEqual(machine.attempts, 0)
     }
 
     // MARK: - Rows

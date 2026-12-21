@@ -2,78 +2,12 @@ import MokunGUIKit
 import XCTest
 @testable import MokunCompanion
 
-/// `statePatch` merge semantics — mirrors the Mac `AgentStatePatchPlane`:
-/// `*Append` concatenates a non-empty delta, a full key replaces or clears.
+/// `statePatch` merge semantics — mirrors the Mac `AgentStatePatchPlane`: `*Append` concatenates a
+/// non-empty delta, a full key replaces or clears. The cases are `contracts/state-stream.json`, the table
+/// the Android client's tests read too.
 final class CompanionStatePatchTests: XCTestCase {
     private func decode(_ json: String) throws -> CompanionState {
         try JSONDecoder().decode(CompanionState.self, from: Data(json.utf8))
-    }
-
-    private func step(_ id: String) -> String {
-        #"{"id":"\#(id)","kind":"tool","phase":"running","title":"T","summary":"S","icon":"read"}"#
-    }
-
-    func testStreamingTextAppendConcatenatesAndFullKeyReplacesOrClears() throws {
-        var state = try decode(#"{"streamingText":"Hello"}"#)
-        state.apply(patch: try decode(#"{"streamingTextAppend":" 🌍"}"#))
-        state.apply(patch: try decode(#"{"streamingTextAppend":"!"}"#))
-        XCTAssertEqual(state.streamingText, "Hello 🌍!")
-
-        state.apply(patch: try decode(#"{"streamingTextAppend":""}"#))
-        XCTAssertEqual(state.streamingText, "Hello 🌍!")
-
-        state.apply(patch: try decode(#"{"streamingText":"rewritten"}"#))
-        XCTAssertEqual(state.streamingText, "rewritten")
-
-        state.apply(patch: try decode(#"{"streamingText":null}"#))
-        XCTAssertNil(state.streamingText)
-
-        // Growth after a clear starts from empty, as on the Mac.
-        state.apply(patch: try decode(#"{"streamingTextAppend":"next"}"#))
-        XCTAssertEqual(state.streamingText, "next")
-    }
-
-    func testLiveTurnDeltaUpsertsOnSameTurnAndStartsFreshOnTurnSwitch() throws {
-        var state = try decode(
-            #"{"liveTurnPresentation":{"turnId":"t1","steps":[\#(step("s1"))],"startedAt":10,"collapseSummary":"one"}}"#
-        )
-        state.apply(patch: try decode(
-            #"{"liveTurnDelta":{"turnId":"t1","upsertSteps":[\#(step("s2"))],"removeStepIds":["s1"]}}"#
-        ))
-        XCTAssertEqual(state.liveTurnPresentation?.steps.map(\.id), ["s2"])
-        XCTAssertEqual(state.liveTurnPresentation?.startedAt, 10)
-        XCTAssertEqual(state.liveTurnPresentation?.collapseSummary, "one")
-
-        state.apply(patch: try decode(#"{"liveTurnDelta":{"turnId":"t1","upsertSteps":[],"collapseSummary":null}}"#))
-        XCTAssertNil(state.liveTurnPresentation?.collapseSummary)
-        XCTAssertEqual(state.liveTurnPresentation?.steps.map(\.id), ["s2"])
-
-        state.apply(patch: try decode(
-            #"{"liveTurnDelta":{"turnId":"t2","upsertSteps":[\#(step("n1"))],"startedAt":20}}"#
-        ))
-        XCTAssertEqual(state.liveTurnPresentation?.turnId, "t2")
-        XCTAssertEqual(state.liveTurnPresentation?.steps.map(\.id), ["n1"])
-        XCTAssertEqual(state.liveTurnPresentation?.startedAt, 20)
-    }
-
-    func testLiveTurnDeltaReplacesAndClearsGroupsAndATurnSwitchStartsWithNone() throws {
-        let group = #"{"id":"group_s1","stepIds":["s1"],"collapses":false,"chips":[]}"#
-        var state = try decode(
-            #"{"liveTurnPresentation":{"turnId":"t1","steps":[\#(step("s1"))],"startedAt":10,"groups":[\#(group)]}}"#
-        )
-        XCTAssertEqual(state.liveTurnPresentation?.groups?.map(\.id), ["group_s1"])
-
-        state.apply(patch: try decode(#"{"liveTurnDelta":{"turnId":"t1","upsertSteps":[]}}"#))
-        XCTAssertEqual(state.liveTurnPresentation?.groups?.map(\.id), ["group_s1"], "absent = unchanged")
-
-        state.apply(patch: try decode(#"{"liveTurnDelta":{"turnId":"t1","upsertSteps":[],"groups":null}}"#))
-        XCTAssertNil(state.liveTurnPresentation?.groups)
-
-        state.apply(patch: try decode(
-            #"{"liveTurnDelta":{"turnId":"t1","upsertSteps":[],"groups":[\#(group)]}}"#
-        ))
-        state.apply(patch: try decode(#"{"liveTurnDelta":{"turnId":"t2","upsertSteps":[\#(step("n1"))]}}"#))
-        XCTAssertNil(state.liveTurnPresentation?.groups)
     }
 
     func testContextUsageLevelPatchesWithContextTokens() throws {
@@ -94,83 +28,85 @@ final class CompanionStatePatchTests: XCTestCase {
         XCTAssertEqual(state.streamingText, "ab")
     }
 
-    func testGenerationNoticeAndContextTokensPatchAndClear() throws {
-        var state = try decode(
-            #"{"generationPhase":"failed","generationNotice":"Rate limited: slow down","contextTokens":10,"maxContextTokens":100}"#
-        )
-        state.apply(patch: try decode(#"{"contextTokens":42}"#))
-        XCTAssertEqual(state.contextTokens, 42)
-        XCTAssertEqual(state.maxContextTokens, 100, "a patch without the key must not clear the limit")
-        XCTAssertEqual(state.generationNotice, "Rate limited: slow down")
-
-        // The broadcaster turns `undefined` into an explicit null when it clears.
+    func testAClearedNoticeLeavesNoTerminalNotice() throws {
+        var state = try decode(#"{"generationPhase":"failed","generationNotice":"Rate limited: slow down"}"#)
         state.apply(patch: try decode(#"{"generationPhase":"working","generationNotice":null}"#))
-        XCTAssertNil(state.generationNotice)
         XCTAssertNil(state.terminalNotice)
     }
 
-    func testContextLimitAndToolCatalogPatchAndClear() throws {
-        var state = try decode(
-            #"{"maxContextTokens":8192,"contextWindowSource":"assumed","toolDiagnostics":{"chatToolCatalog":[{"id":"files","label":"Files"}]}}"#
-        )
-        state.apply(patch: try decode(
-            #"{"maxContextTokens":32768,"contextWindowSource":"discovered","toolDiagnostics":{"chatToolCatalog":[{"id":"files","label":"Files"},{"id":"web","label":"Web"}]}}"#
-        ))
-        XCTAssertEqual(state.maxContextTokens, 32768)
-        XCTAssertEqual(state.contextWindowSource, "discovered")
-        XCTAssertEqual(state.toolDiagnostics?.chatToolCatalog?.map(\.id), ["files", "web"])
+    // MARK: - Contract table
 
-        // A patch without the keys leaves them alone; an explicit null clears.
-        state.apply(patch: try decode(#"{"contextTokens":5}"#))
-        XCTAssertEqual(state.maxContextTokens, 32768)
-        state.apply(patch: try decode(#"{"toolDiagnostics":null,"contextWindowSource":null}"#))
-        XCTAssertNil(state.toolDiagnostics)
-        XCTAssertNil(state.contextWindowSource)
+    private enum Json: Codable, Equatable {
+        case null, bool(Bool), number(Double), string(String), array([Json]), object([String: Json])
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.singleValueContainer()
+            if c.decodeNil() { self = .null }
+            else if let v = try? c.decode(Bool.self) { self = .bool(v) }
+            else if let v = try? c.decode(Double.self) { self = .number(v) }
+            else if let v = try? c.decode(String.self) { self = .string(v) }
+            else if let v = try? c.decode([Json].self) { self = .array(v) }
+            else { self = .object(try c.decode([String: Json].self)) }
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.singleValueContainer()
+            switch self {
+            case .null: try c.encodeNil()
+            case .bool(let v): try c.encode(v)
+            case .number(let v): try c.encode(v)
+            case .string(let v): try c.encode(v)
+            case .array(let v): try c.encode(v)
+            case .object(let v): try c.encode(v)
+            }
+        }
+
+        /// The value at a dotted path; a step through a list reads every element, a missing key reads null.
+        func project(_ path: ArraySlice<Substring>) -> Json {
+            guard let key = path.first else { return self }
+            switch self {
+            case .object(let fields): return (fields[String(key)] ?? .null).project(path.dropFirst())
+            case .array(let items): return .array(items.map { $0.project(path) })
+            default: return .null
+            }
+        }
     }
 
-    func testAttachmentsPatchReplacesTheRowsAndNullClearsThem() throws {
-        var state = try decode(#"{"attachments":[{"id":"a1","label":"notes.txt"}]}"#)
-        state.apply(patch: try decode(#"{"attachments":[{"id":"a2","label":"plan.md"}]}"#))
-        XCTAssertEqual(state.attachments?.map(\.id), ["a2"])
-        state.apply(patch: try decode(#"{"generating":true}"#))
-        XCTAssertEqual(state.attachments?.count, 1)
-        state.apply(patch: try decode(#"{"attachments":null}"#))
-        XCTAssertNil(state.attachments)
+    private struct MergeTable: Decodable {
+        struct Case: Decodable {
+            let name: String
+            let state: Json
+            let patches: [Json]
+            let after: [[String: Json]]
+        }
+        let merge: [Case]
     }
 
-    func testTodosPatchReplacesTheListAndNullClearsIt() throws {
-        var state = try decode(#"{"todos":[{"id":"t1","content":"old","status":"pending"}],"activeModel":"m"}"#)
-        state.apply(patch: try decode(
-            #"{"todos":[{"id":"t1","content":"old","status":"completed"},{"id":"t2","content":"next","status":"in_progress","kind":"work"}]}"#
-        ))
-        XCTAssertEqual(state.todos?.map(\.id), ["t1", "t2"])
-        XCTAssertEqual(state.todos?.first?.status, "completed")
-        XCTAssertEqual(state.activeModel, "m")
-
-        // A patch without the key leaves the list alone.
-        state.apply(patch: try decode(#"{"contextTokens":5}"#))
-        XCTAssertEqual(state.todos?.count, 2)
-
-        state.apply(patch: try decode(#"{"todos":null}"#))
-        XCTAssertNil(state.todos)
+    private func loadMergeTable() throws -> MergeTable {
+        // MokunCompanionTests → ios-gui → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("contracts/state-stream.json")
+        return try JSONDecoder().decode(MergeTable.self, from: Data(contentsOf: url))
     }
 
-    func testPendingPermissionPatchSetsAndClearsTheDialog() throws {
-        var state = try decode(#"{"generating":true}"#)
-        XCTAssertNil(state.pendingPermission)
-
-        state.apply(patch: try decode(
-            #"{"pendingPermission":{"toolCallId":"c1","toolName":"shell_exec","reason":"rm -rf build","safetyWarning":"deletes files"}}"#
-        ))
-        XCTAssertEqual(state.pendingPermission?.toolCallId, "c1")
-        XCTAssertEqual(state.pendingPermission?.isSafetyFlagged, true)
-
-        // The broadcaster turns `undefined` into an explicit null when the ask is answered.
-        state.apply(patch: try decode(#"{"generating":false}"#))
-        XCTAssertNotNil(state.pendingPermission, "a patch without the key keeps the dialog")
-        state.apply(patch: try decode(#"{"pendingPermission":null}"#))
-        XCTAssertNil(state.pendingPermission)
-        XCTAssertEqual(state.generating, false)
+    func testEveryMergeCaseOfTheContract() throws {
+        let cases = try loadMergeTable().merge
+        XCTAssertFalse(cases.isEmpty)
+        for mergeCase in cases {
+            var state = try JSONDecoder().decode(CompanionState.self, from: JSONEncoder().encode(mergeCase.state))
+            XCTAssertEqual(mergeCase.patches.count, mergeCase.after.count, mergeCase.name)
+            for (index, patch) in mergeCase.patches.enumerated() {
+                state.apply(patch: try JSONDecoder().decode(CompanionState.self, from: JSONEncoder().encode(patch)))
+                let held = try JSONDecoder().decode(Json.self, from: JSONEncoder().encode(state))
+                for (path, expected) in mergeCase.after[index] {
+                    XCTAssertEqual(
+                        held.project(path.split(separator: ".")[...]), expected,
+                        "\(mergeCase.name), patch \(index + 1), \(path)")
+                }
+            }
+        }
     }
 
     /// Every runtime patch key is either decoded here or deliberately Mac-only.

@@ -1,0 +1,1251 @@
+{
+  "description": "Run-level presentation rules shared by the iPhone (MokunGUIKit: GenerationNoticePresentation, CompactionCheckpointPresentation, TodoProgressPresentation, ContextUsagePresentation, ThinkingLevelClamp) and the Android client. `generationNotice`: the title and detail of the notice after a failed or stopped run (the runtime writes the title in the display language; an empty notice or a long one without a short title takes a stock title named by `titleKey`: responseFailed or stopped; widths count a CJK ideograph, kana, hangul or full-width form as two units and a title must be 4 to 48 units). `splitTitle` and `displayWidth` are its parts. `compaction`: what a compaction divider offers for its checkpoint (`icon` settled|failed). `todo`: the effective status of a plan's items (an in-progress item of an earlier submit reads pending), counts and the active one. `contextUsage` and `compactTokens`: the context meter (no meter until the window is known; the level is the runtime's scale, never a client cut-off; labels use one decimal rounded as C does, ties to even). `thinkingLevel`: the level the composer marks for the active model. Fractions compare within 1e-9.",
+  "minTitleWidth": 4,
+  "maxTitleWidth": 48,
+  "generationNotice": [
+    {
+      "name": "a run still generating shows none",
+      "phase": "failed",
+      "notice": "Boom: x",
+      "generating": true,
+      "expect": null
+    },
+    {
+      "name": "no phase shows none",
+      "phase": null,
+      "notice": "Rate limited: wait",
+      "generating": false,
+      "expect": null
+    },
+    {
+      "name": "a running phase shows none",
+      "phase": "running",
+      "notice": "Rate limited: wait",
+      "generating": false,
+      "expect": null
+    },
+    {
+      "name": "a completed phase shows none",
+      "phase": "completed",
+      "notice": "x",
+      "generating": false,
+      "expect": null
+    },
+    {
+      "name": "failed without a notice",
+      "phase": "failed",
+      "notice": null,
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": null
+      }
+    },
+    {
+      "name": "failed with a blank notice",
+      "phase": "failed",
+      "notice": "  \n ",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": null
+      }
+    },
+    {
+      "name": "a title and its detail",
+      "phase": "failed",
+      "notice": "Rate limited: Wait a moment.",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "Rate limited",
+        "detail": "Wait a moment."
+      }
+    },
+    {
+      "name": "a leading Error: is dropped",
+      "phase": "failed",
+      "notice": "Error: Rate limited: Wait",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "Rate limited",
+        "detail": "Wait"
+      }
+    },
+    {
+      "name": "the drop ignores case and spaces",
+      "phase": "failed",
+      "notice": "error:   Quota used up: top up",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "Quota used up",
+        "detail": "top up"
+      }
+    },
+    {
+      "name": "Error: alone leaves nothing",
+      "phase": "failed",
+      "notice": "Error:",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": null
+      }
+    },
+    {
+      "name": "a French colon with a narrow space",
+      "phase": "failed",
+      "notice": "Limite atteinte : patientez un instant.",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "Limite atteinte",
+        "detail": "patientez un instant."
+      }
+    },
+    {
+      "name": "a full-width colon",
+      "phase": "failed",
+      "notice": "额度已用完：请为账户充值后继续。",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "额度已用完",
+        "detail": "请为账户充值后继续。"
+      }
+    },
+    {
+      "name": "a full-width colon and a space after it",
+      "phase": "failed",
+      "notice": "失敗： 再試行してください",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "失敗",
+        "detail": "再試行してください"
+      }
+    },
+    {
+      "name": "the earliest colon of either kind wins",
+      "phase": "failed",
+      "notice": "失敗：see: more",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "失敗",
+        "detail": "see: more"
+      }
+    },
+    {
+      "name": "the first colon splits, later ones stay",
+      "phase": "failed",
+      "notice": "Out of credits: top up: then continue",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "Out of credits",
+        "detail": "top up: then continue"
+      }
+    },
+    {
+      "name": "an HTTP status is a title",
+      "phase": "failed",
+      "notice": "HTTP 429: Rate limited",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "HTTP 429",
+        "detail": "Rate limited"
+      }
+    },
+    {
+      "name": "a URL before the colon is no title",
+      "phase": "failed",
+      "notice": "https://example.com/x: failed",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": "https://example.com/x: failed"
+      }
+    },
+    {
+      "name": "a JSON body is no title",
+      "phase": "failed",
+      "notice": "Failed: {\"error\":\"x\"}",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": "Failed: {\"error\":\"x\"}"
+      }
+    },
+    {
+      "name": "a title under four units",
+      "phase": "failed",
+      "notice": "Err: too short title",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": "Err: too short title"
+      }
+    },
+    {
+      "name": "a title of 49 units",
+      "phase": "failed",
+      "notice": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: detail",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: detail"
+      }
+    },
+    {
+      "name": "a title of 48 units",
+      "phase": "failed",
+      "notice": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: detail",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": null,
+        "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "detail": "detail"
+      }
+    },
+    {
+      "name": "a title with a line break",
+      "phase": "failed",
+      "notice": "First line\nsecond: detail",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": "First line\nsecond: detail"
+      }
+    },
+    {
+      "name": "no colon at all",
+      "phase": "failed",
+      "notice": "Connection lost",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": "Connection lost"
+      }
+    },
+    {
+      "name": "a colon without a detail",
+      "phase": "failed",
+      "notice": "Quota exceeded:",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": "Quota exceeded:"
+      }
+    },
+    {
+      "name": "an empty title",
+      "phase": "failed",
+      "notice": ": x",
+      "generating": false,
+      "expect": {
+        "kind": "failed",
+        "titleKey": "responseFailed",
+        "title": null,
+        "detail": ": x"
+      }
+    },
+    {
+      "name": "stopped without a notice",
+      "phase": "stopped",
+      "notice": null,
+      "generating": false,
+      "expect": {
+        "kind": "stopped",
+        "titleKey": "stopped",
+        "title": null,
+        "detail": null
+      }
+    },
+    {
+      "name": "a short stop notice is its own title",
+      "phase": "stopped",
+      "notice": "Stopped by user",
+      "generating": false,
+      "expect": {
+        "kind": "stopped",
+        "titleKey": null,
+        "title": "Stopped by user",
+        "detail": null
+      }
+    },
+    {
+      "name": "a short stop notice in German",
+      "phase": "stopped",
+      "notice": "Vom Nutzer gestoppt",
+      "generating": false,
+      "expect": {
+        "kind": "stopped",
+        "titleKey": null,
+        "title": "Vom Nutzer gestoppt",
+        "detail": null
+      }
+    },
+    {
+      "name": "a short stop notice in Japanese",
+      "phase": "stopped",
+      "notice": "ユーザーが停止しました",
+      "generating": false,
+      "expect": {
+        "kind": "stopped",
+        "titleKey": null,
+        "title": "ユーザーが停止しました",
+        "detail": null
+      }
+    },
+    {
+      "name": "a stop notice with a detail splits",
+      "phase": "stopped",
+      "notice": "Cancelled: user pressed stop",
+      "generating": false,
+      "expect": {
+        "kind": "stopped",
+        "titleKey": null,
+        "title": "Cancelled",
+        "detail": "user pressed stop"
+      }
+    },
+    {
+      "name": "a long stop notice stays the detail",
+      "phase": "stopped",
+      "notice": "This run was stopped because the person pressed the stop button twice",
+      "generating": false,
+      "expect": {
+        "kind": "stopped",
+        "titleKey": "stopped",
+        "title": null,
+        "detail": "This run was stopped because the person pressed the stop button twice"
+      }
+    },
+    {
+      "name": "a stop notice of 25 ideographs is too wide",
+      "phase": "stopped",
+      "notice": "停停停停停停停停停停停停停停停停停停停停停停停停停",
+      "generating": false,
+      "expect": {
+        "kind": "stopped",
+        "titleKey": "stopped",
+        "title": null,
+        "detail": "停停停停停停停停停停停停停停停停停停停停停停停停停"
+      }
+    },
+    {
+      "name": "a stop notice of 24 ideographs fits",
+      "phase": "stopped",
+      "notice": "停停停停停停停停停停停停停停停停停停停停停停停停",
+      "generating": false,
+      "expect": {
+        "kind": "stopped",
+        "titleKey": null,
+        "title": "停停停停停停停停停停停停停停停停停停停停停停停停",
+        "detail": null
+      }
+    }
+  ],
+  "splitTitle": [
+    {
+      "text": "Rate limited: Wait a moment.",
+      "title": "Rate limited",
+      "detail": "Wait a moment."
+    },
+    {
+      "text": "Limite atteinte : patientez un instant.",
+      "title": "Limite atteinte",
+      "detail": "patientez un instant."
+    },
+    {
+      "text": "额度已用完：请为账户充值后继续。",
+      "title": "额度已用完",
+      "detail": "请为账户充值后继续。"
+    },
+    {
+      "text": "失敗：再試行してください",
+      "title": "失敗",
+      "detail": "再試行してください"
+    },
+    {
+      "text": "HTTP 429: Rate limited",
+      "title": "HTTP 429",
+      "detail": "Rate limited"
+    },
+    {
+      "text": "HTTP error: upstream closed",
+      "title": "HTTP error",
+      "detail": "upstream closed"
+    },
+    {
+      "text": "https://example.com/x: failed",
+      "title": null,
+      "detail": null
+    },
+    {
+      "text": "https://x.y: link",
+      "title": null,
+      "detail": null
+    },
+    {
+      "text": "Out of credits: top up: then continue",
+      "title": "Out of credits",
+      "detail": "top up: then continue"
+    },
+    {
+      "text": "Err: too short title",
+      "title": null,
+      "detail": null
+    },
+    {
+      "text": "失: x",
+      "title": null,
+      "detail": null
+    },
+    {
+      "text": "Failed: {\"error\":\"x\"}",
+      "title": null,
+      "detail": null
+    },
+    {
+      "text": "Failed: {'error': 'x'}",
+      "title": null,
+      "detail": null
+    },
+    {
+      "text": "Set {x}: done",
+      "title": "Set {x}",
+      "detail": "done"
+    },
+    {
+      "text": "no colon here",
+      "title": null,
+      "detail": null
+    },
+    {
+      "text": "Title:   spaced detail",
+      "title": "Title",
+      "detail": "spaced detail"
+    },
+    {
+      "text": "Title: ",
+      "title": null,
+      "detail": null
+    }
+  ],
+  "displayWidth": [
+    {
+      "text": "",
+      "width": 0
+    },
+    {
+      "text": "abc",
+      "width": 3
+    },
+    {
+      "text": "额度",
+      "width": 4
+    },
+    {
+      "text": "ユーザー",
+      "width": 8
+    },
+    {
+      "text": "한국어",
+      "width": 6
+    },
+    {
+      "text": "ＡＢ",
+      "width": 4
+    },
+    {
+      "text": "é",
+      "width": 1
+    },
+    {
+      "text": "a額",
+      "width": 3
+    },
+    {
+      "text": "😀",
+      "width": 1
+    }
+  ],
+  "compaction": [
+    {
+      "name": "a completed checkpoint exposes its trimmed summary",
+      "checkpoint": {
+        "status": "completed",
+        "trigger": "auto",
+        "summary": "  ## Goal\n- ship\n"
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": false,
+        "isFailed": false,
+        "isExpandable": true,
+        "sections": [],
+        "summary": "## Goal\n- ship"
+      }
+    },
+    {
+      "name": "a blank summary is not expandable",
+      "checkpoint": {
+        "status": "completed",
+        "trigger": "manual",
+        "summary": " \n "
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": false,
+        "isFailed": false,
+        "isExpandable": false,
+        "sections": [],
+        "summary": null
+      }
+    },
+    {
+      "name": "a running checkpoint shows the spinner state",
+      "checkpoint": {
+        "status": "running",
+        "trigger": "manual",
+        "summary": "stale"
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": true,
+        "isFailed": false,
+        "isExpandable": false,
+        "sections": [],
+        "summary": null
+      }
+    },
+    {
+      "name": "a failed checkpoint is flagged and offers nothing",
+      "checkpoint": {
+        "status": "failed",
+        "trigger": "overflow",
+        "summary": "stale"
+      },
+      "expect": {
+        "icon": "failed",
+        "isRunning": false,
+        "isFailed": true,
+        "isExpandable": false,
+        "sections": [],
+        "summary": null
+      }
+    },
+    {
+      "name": "digest sections win over the summary",
+      "checkpoint": {
+        "status": "completed",
+        "trigger": "auto",
+        "summary": "raw",
+        "digest": [
+          {
+            "heading": "Goal",
+            "items": ["ship"]
+          },
+          {
+            "heading": "",
+            "items": ["a.ts"],
+            "code": true
+          },
+          {
+            "heading": "Empty",
+            "items": []
+          }
+        ]
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": false,
+        "isFailed": false,
+        "isExpandable": true,
+        "sections": [
+          {
+            "heading": "Goal",
+            "items": ["ship"],
+            "code": false
+          },
+          {
+            "heading": "",
+            "items": ["a.ts"],
+            "code": true
+          }
+        ],
+        "summary": null
+      }
+    },
+    {
+      "name": "an older runtime falls back to the summary",
+      "checkpoint": {
+        "status": "completed",
+        "trigger": "auto",
+        "summary": "bridge"
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": false,
+        "isFailed": false,
+        "isExpandable": true,
+        "sections": [],
+        "summary": "bridge"
+      }
+    },
+    {
+      "name": "a failed checkpoint drops its digest",
+      "checkpoint": {
+        "status": "failed",
+        "trigger": "auto",
+        "digest": [
+          {
+            "heading": "Goal",
+            "items": ["x"]
+          }
+        ]
+      },
+      "expect": {
+        "icon": "failed",
+        "isRunning": false,
+        "isFailed": true,
+        "isExpandable": false,
+        "sections": [],
+        "summary": null
+      }
+    },
+    {
+      "name": "a digest of empty sections falls back to the summary",
+      "checkpoint": {
+        "status": "completed",
+        "trigger": "auto",
+        "summary": "bridge",
+        "digest": [
+          {
+            "heading": "Empty",
+            "items": []
+          }
+        ]
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": false,
+        "isFailed": false,
+        "isExpandable": true,
+        "sections": [],
+        "summary": "bridge"
+      }
+    },
+    {
+      "name": "a running checkpoint drops its digest",
+      "checkpoint": {
+        "status": "running",
+        "trigger": "auto",
+        "digest": [
+          {
+            "heading": "Goal",
+            "items": ["x"]
+          }
+        ]
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": true,
+        "isFailed": false,
+        "isExpandable": false,
+        "sections": [],
+        "summary": null
+      }
+    },
+    {
+      "name": "an unknown status is settled and offers nothing",
+      "checkpoint": {
+        "status": "paused",
+        "trigger": "auto",
+        "summary": "bridge"
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": false,
+        "isFailed": false,
+        "isExpandable": false,
+        "sections": [],
+        "summary": null
+      }
+    },
+    {
+      "name": "a completed checkpoint with nothing to show",
+      "checkpoint": {
+        "status": "completed",
+        "trigger": "auto"
+      },
+      "expect": {
+        "icon": "settled",
+        "isRunning": false,
+        "isFailed": false,
+        "isExpandable": false,
+        "sections": [],
+        "summary": null
+      }
+    }
+  ],
+  "todo": [
+    {
+      "name": "no items",
+      "statuses": [],
+      "current": null,
+      "expect": {
+        "statuses": [],
+        "completedCount": 0,
+        "totalCount": 0,
+        "activeIndex": null,
+        "allDone": false,
+        "progressLabel": "0/0"
+      }
+    },
+    {
+      "name": "a plan under way",
+      "statuses": ["completed", "completed", "in_progress", "pending", "pending"],
+      "current": null,
+      "expect": {
+        "statuses": ["completed", "completed", "in_progress", "pending", "pending"],
+        "completedCount": 2,
+        "totalCount": 5,
+        "activeIndex": 2,
+        "allDone": false,
+        "progressLabel": "2/5"
+      }
+    },
+    {
+      "name": "all completed",
+      "statuses": ["completed", "completed"],
+      "current": null,
+      "expect": {
+        "statuses": ["completed", "completed"],
+        "completedCount": 2,
+        "totalCount": 2,
+        "activeIndex": null,
+        "allDone": true,
+        "progressLabel": "2/2"
+      }
+    },
+    {
+      "name": "a cancelled item is settled",
+      "statuses": ["completed", "cancelled"],
+      "current": null,
+      "expect": {
+        "statuses": ["completed", "cancelled"],
+        "completedCount": 1,
+        "totalCount": 2,
+        "activeIndex": null,
+        "allDone": true,
+        "progressLabel": "1/2"
+      }
+    },
+    {
+      "name": "an earlier plan's in-progress item is history",
+      "statuses": ["completed", "in_progress"],
+      "current": [true, false],
+      "expect": {
+        "statuses": ["completed", "pending"],
+        "completedCount": 1,
+        "totalCount": 2,
+        "activeIndex": null,
+        "allDone": false,
+        "progressLabel": "1/2"
+      }
+    },
+    {
+      "name": "a short current list reads the rest as current",
+      "statuses": ["in_progress", "in_progress"],
+      "current": [false],
+      "expect": {
+        "statuses": ["pending", "in_progress"],
+        "completedCount": 0,
+        "totalCount": 2,
+        "activeIndex": 1,
+        "allDone": false,
+        "progressLabel": "0/2"
+      }
+    },
+    {
+      "name": "two in-progress items: the first is active",
+      "statuses": ["pending", "in_progress", "in_progress"],
+      "current": null,
+      "expect": {
+        "statuses": ["pending", "in_progress", "in_progress"],
+        "completedCount": 0,
+        "totalCount": 3,
+        "activeIndex": 1,
+        "allDone": false,
+        "progressLabel": "0/3"
+      }
+    },
+    {
+      "name": "an unknown status is not open work",
+      "statuses": ["weird"],
+      "current": null,
+      "expect": {
+        "statuses": ["weird"],
+        "completedCount": 0,
+        "totalCount": 1,
+        "activeIndex": null,
+        "allDone": true,
+        "progressLabel": "0/1"
+      }
+    },
+    {
+      "name": "pending only",
+      "statuses": ["pending", "pending"],
+      "current": null,
+      "expect": {
+        "statuses": ["pending", "pending"],
+        "completedCount": 0,
+        "totalCount": 2,
+        "activeIndex": null,
+        "allDone": false,
+        "progressLabel": "0/2"
+      }
+    },
+    {
+      "name": "all current",
+      "statuses": ["in_progress"],
+      "current": [true],
+      "expect": {
+        "statuses": ["in_progress"],
+        "completedCount": 0,
+        "totalCount": 1,
+        "activeIndex": 0,
+        "allDone": false,
+        "progressLabel": "0/1"
+      }
+    }
+  ],
+  "contextUsage": [
+    {
+      "name": "a usual window",
+      "used": 12300,
+      "limit": 122900,
+      "windowSource": null,
+      "usageLevel": null,
+      "expect": {
+        "usedTokens": 12300,
+        "limitTokens": 122900,
+        "windowAssumed": false,
+        "level": "normal",
+        "fraction": 0.1000813669650122,
+        "percent": 10,
+        "compactLabel": "12.3k / 122.9k"
+      }
+    },
+    {
+      "name": "a whole percent stays whole",
+      "used": 29,
+      "limit": 100,
+      "windowSource": null,
+      "usageLevel": null,
+      "expect": {
+        "usedTokens": 29,
+        "limitTokens": 100,
+        "windowAssumed": false,
+        "level": "normal",
+        "fraction": 0.29,
+        "percent": 29,
+        "compactLabel": "29 / 100"
+      }
+    },
+    {
+      "name": "no limit yet",
+      "used": 100,
+      "limit": null,
+      "windowSource": null,
+      "usageLevel": null,
+      "expect": null
+    },
+    {
+      "name": "a zero limit",
+      "used": 100,
+      "limit": 0,
+      "windowSource": null,
+      "usageLevel": null,
+      "expect": null
+    },
+    {
+      "name": "a negative limit",
+      "used": 100,
+      "limit": -5,
+      "windowSource": null,
+      "usageLevel": null,
+      "expect": null
+    },
+    {
+      "name": "no usage yet",
+      "used": null,
+      "limit": 1000,
+      "windowSource": null,
+      "usageLevel": null,
+      "expect": {
+        "usedTokens": 0,
+        "limitTokens": 1000,
+        "windowAssumed": false,
+        "level": "normal",
+        "fraction": 0.0,
+        "percent": 0,
+        "compactLabel": "0 / 1.0k"
+      }
+    },
+    {
+      "name": "a negative usage reads zero",
+      "used": -50,
+      "limit": 1000,
+      "windowSource": null,
+      "usageLevel": null,
+      "expect": {
+        "usedTokens": 0,
+        "limitTokens": 1000,
+        "windowAssumed": false,
+        "level": "normal",
+        "fraction": 0.0,
+        "percent": 0,
+        "compactLabel": "0 / 1.0k"
+      }
+    },
+    {
+      "name": "over the limit clamps the gauge",
+      "used": 2000,
+      "limit": 1000,
+      "windowSource": null,
+      "usageLevel": null,
+      "expect": {
+        "usedTokens": 2000,
+        "limitTokens": 1000,
+        "windowAssumed": false,
+        "level": "normal",
+        "fraction": 1.0,
+        "percent": 100,
+        "compactLabel": "2.0k / 1.0k"
+      }
+    },
+    {
+      "name": "an assumed window",
+      "used": 500,
+      "limit": 1000,
+      "windowSource": "assumed",
+      "usageLevel": null,
+      "expect": {
+        "usedTokens": 500,
+        "limitTokens": 1000,
+        "windowAssumed": true,
+        "level": "normal",
+        "fraction": 0.5,
+        "percent": 50,
+        "compactLabel": "500 / 1.0k"
+      }
+    },
+    {
+      "name": "a reported window",
+      "used": 500,
+      "limit": 1000,
+      "windowSource": "server",
+      "usageLevel": null,
+      "expect": {
+        "usedTokens": 500,
+        "limitTokens": 1000,
+        "windowAssumed": false,
+        "level": "normal",
+        "fraction": 0.5,
+        "percent": 50,
+        "compactLabel": "500 / 1.0k"
+      }
+    },
+    {
+      "name": "an elevated level",
+      "used": 900,
+      "limit": 1000,
+      "windowSource": null,
+      "usageLevel": "elevated",
+      "expect": {
+        "usedTokens": 900,
+        "limitTokens": 1000,
+        "windowAssumed": false,
+        "level": "elevated",
+        "fraction": 0.9,
+        "percent": 90,
+        "compactLabel": "900 / 1.0k"
+      }
+    },
+    {
+      "name": "a critical level",
+      "used": 990,
+      "limit": 1000,
+      "windowSource": null,
+      "usageLevel": "critical",
+      "expect": {
+        "usedTokens": 990,
+        "limitTokens": 1000,
+        "windowAssumed": false,
+        "level": "critical",
+        "fraction": 0.99,
+        "percent": 99,
+        "compactLabel": "990 / 1.0k"
+      }
+    },
+    {
+      "name": "an unknown level reads normal",
+      "used": 900,
+      "limit": 1000,
+      "windowSource": null,
+      "usageLevel": "bogus",
+      "expect": {
+        "usedTokens": 900,
+        "limitTokens": 1000,
+        "windowAssumed": false,
+        "level": "normal",
+        "fraction": 0.9,
+        "percent": 90,
+        "compactLabel": "900 / 1.0k"
+      }
+    }
+  ],
+  "compactTokens": [
+    {
+      "tokens": 0,
+      "label": "0"
+    },
+    {
+      "tokens": 999,
+      "label": "999"
+    },
+    {
+      "tokens": 1000,
+      "label": "1.0k"
+    },
+    {
+      "tokens": 1049,
+      "label": "1.0k"
+    },
+    {
+      "tokens": 1050,
+      "label": "1.1k"
+    },
+    {
+      "tokens": 1250,
+      "label": "1.2k"
+    },
+    {
+      "tokens": 1350,
+      "label": "1.4k"
+    },
+    {
+      "tokens": 12345,
+      "label": "12.3k"
+    },
+    {
+      "tokens": 122900,
+      "label": "122.9k"
+    },
+    {
+      "tokens": 999949,
+      "label": "999.9k"
+    },
+    {
+      "tokens": 999950,
+      "label": "1.0M"
+    },
+    {
+      "tokens": 1250000,
+      "label": "1.2M"
+    },
+    {
+      "tokens": 2500000,
+      "label": "2.5M"
+    }
+  ],
+  "thinkingLevel": [
+    {
+      "name": "a level the model offers is kept",
+      "stored": "low",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["off", "low", "high", "max"],
+        "defaultLevelId": "high"
+      },
+      "expect": "low"
+    },
+    {
+      "name": "fast maps onto the lowest step",
+      "stored": "fast",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["off", "low", "high", "max"],
+        "defaultLevelId": "high"
+      },
+      "expect": "off"
+    },
+    {
+      "name": "fast prefers off over none",
+      "stored": "fast",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["none", "off", "low"],
+        "defaultLevelId": "low"
+      },
+      "expect": "off"
+    },
+    {
+      "name": "fast takes none when off is missing",
+      "stored": "fast",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["none", "low"],
+        "defaultLevelId": "low"
+      },
+      "expect": "none"
+    },
+    {
+      "name": "deep maps onto the highest step",
+      "stored": "deep",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["off", "low", "high", "max"],
+        "defaultLevelId": "high"
+      },
+      "expect": "max"
+    },
+    {
+      "name": "deep takes high when max is missing",
+      "stored": "deep",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["low", "high"],
+        "defaultLevelId": "low"
+      },
+      "expect": "high"
+    },
+    {
+      "name": "deep takes on when nothing higher exists",
+      "stored": "deep",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["off", "on"],
+        "defaultLevelId": "off"
+      },
+      "expect": "on"
+    },
+    {
+      "name": "deep with no match falls to the default",
+      "stored": "deep",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["low", "medium"],
+        "defaultLevelId": "medium"
+      },
+      "expect": "medium"
+    },
+    {
+      "name": "auto falls to the default",
+      "stored": "auto",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["off", "low", "high", "max"],
+        "defaultLevelId": "high"
+      },
+      "expect": "high"
+    },
+    {
+      "name": "an unknown level falls to the default",
+      "stored": "xhigh",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["off", "low", "high", "max"],
+        "defaultLevelId": "high"
+      },
+      "expect": "high"
+    },
+    {
+      "name": "an empty default reads auto",
+      "stored": "xhigh",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["off", "low", "high", "max"],
+        "defaultLevelId": ""
+      },
+      "expect": "auto"
+    },
+    {
+      "name": "a model without a control shows its default",
+      "stored": "deep",
+      "catalog": {
+        "controllable": false,
+        "levelIds": [],
+        "defaultLevelId": ""
+      },
+      "expect": "auto"
+    },
+    {
+      "name": "a model without a control keeps a named default",
+      "stored": "low",
+      "catalog": {
+        "controllable": false,
+        "levelIds": ["off", "low", "high", "max"],
+        "defaultLevelId": "high"
+      },
+      "expect": "high"
+    },
+    {
+      "name": "a stored level is kept until the levels are named",
+      "stored": "deep",
+      "catalog": {
+        "controllable": true,
+        "levelIds": [],
+        "defaultLevelId": "auto"
+      },
+      "expect": "deep"
+    },
+    {
+      "name": "an offered alias name is kept as it is",
+      "stored": "fast",
+      "catalog": {
+        "controllable": true,
+        "levelIds": ["fast", "slow"],
+        "defaultLevelId": "slow"
+      },
+      "expect": "fast"
+    }
+  ]
+}

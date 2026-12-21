@@ -35,43 +35,61 @@ final class CompanionComposerLogicTests: XCTestCase {
         XCTAssertEqual(height, 480)
     }
 
-    // MARK: - Text merges
+    // MARK: - Text merges and recognizer locale: `contracts/composer-merge.json`
 
-    func testARejectedSendComesBackBeforeWhatWasTypedSince() {
-        XCTAssertEqual(ComposerTextMerge.restored(rejected: "Plan the trip", current: ""), "Plan the trip")
-        XCTAssertEqual(ComposerTextMerge.restored(rejected: "Plan the trip", current: "  "), "Plan the trip")
-        XCTAssertEqual(ComposerTextMerge.restored(rejected: "Plan the trip", current: "Also hotels"), "Plan the trip\nAlso hotels")
-        XCTAssertEqual(ComposerTextMerge.restored(rejected: "Plan the trip", current: "Plan the trip"), "Plan the trip")
+    private struct Contract: Decodable {
+        struct Restored: Decodable { let name: String; let rejected: String; let current: String; let expected: String }
+        struct Edit: Decodable { let name: String; let text: String; let editing: Bool; let expected: Bool }
+        struct Step: Decodable { let transcript: String; let current: String; let expected: String }
+        struct Dictation: Decodable { let name: String; let base: String; let steps: [Step] }
+        struct Locale: Decodable {
+            let name: String
+            let preferred: [String]
+            let supported: [String]
+            let expected: String?
+        }
+        let restored: [Restored]
+        let editReplacesDraft: [Edit]
+        let dictation: [Dictation]
+        let recognizerLocale: [Locale]
     }
 
-    func testEditingAsksOnlyWhenItWouldDropADraft() {
-        XCTAssertTrue(ComposerTextMerge.editReplacesDraft("half a thought", editing: false))
-        XCTAssertFalse(ComposerTextMerge.editReplacesDraft("  ", editing: false))
-        XCTAssertFalse(ComposerTextMerge.editReplacesDraft("edit in progress", editing: true))
+    private func loadContract() throws -> Contract {
+        // MokunCompanionTests → ios-gui → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("contracts/composer-merge.json")
+        return try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url))
     }
 
-    func testDictationAppendsToTheTypedBase() {
-        var merge = DictationMerge(base: "Dear Ana,")
-        XCTAssertEqual(merge.apply(transcript: "hello", currentText: "Dear Ana,"), "Dear Ana, hello")
-        XCTAssertEqual(merge.apply(transcript: "hello there", currentText: "Dear Ana, hello"), "Dear Ana, hello there")
+    func testEveryRestoredCaseOfTheContract() throws {
+        for item in try loadContract().restored {
+            XCTAssertEqual(ComposerTextMerge.restored(rejected: item.rejected, current: item.current), item.expected, item.name)
+        }
     }
 
-    func testTextTypedWhileDictatingIsKept() {
-        var merge = DictationMerge(base: "")
-        XCTAssertEqual(merge.apply(transcript: "see you", currentText: ""), "see you")
-        // The person types a word in the middle of the dictated text; the recognizer's next result still
-        // carries everything it heard so far.
-        XCTAssertEqual(merge.apply(transcript: "see you tomorrow", currentText: "see you soon"), "see you soon tomorrow")
-        XCTAssertEqual(merge.apply(transcript: "see you tomorrow at nine", currentText: "see you soon tomorrow"), "see you soon tomorrow at nine")
+    func testEveryEditCaseOfTheContract() throws {
+        for item in try loadContract().editReplacesDraft {
+            XCTAssertEqual(ComposerTextMerge.editReplacesDraft(item.text, editing: item.editing), item.expected, item.name)
+        }
     }
 
-    // MARK: - Recognizer locale
+    func testEveryDictationScriptOfTheContract() throws {
+        for script in try loadContract().dictation {
+            var merge = DictationMerge(base: script.base)
+            for (index, step) in script.steps.enumerated() {
+                XCTAssertEqual(
+                    merge.apply(transcript: step.transcript, currentText: step.current), step.expected,
+                    "\(script.name), step \(index + 1)")
+            }
+        }
+    }
 
-    func testTheRecognizerFollowsThePreferredLanguage() {
-        let supported = ["en_US", "de_DE", "fr_FR"]
-        XCTAssertEqual(RecognizerLocale.pick(preferred: ["de-AT", "en-US"], supported: supported), "de-DE")
-        XCTAssertEqual(RecognizerLocale.pick(preferred: ["fr-FR"], supported: supported), "fr-FR")
-        XCTAssertNil(RecognizerLocale.pick(preferred: ["ja-JP"], supported: supported))
+    func testEveryRecognizerLocaleOfTheContract() throws {
+        for item in try loadContract().recognizerLocale {
+            XCTAssertEqual(RecognizerLocale.pick(preferred: item.preferred, supported: item.supported), item.expected, item.name)
+        }
     }
 
     // MARK: - Asks

@@ -1,98 +1,113 @@
 import XCTest
 @testable import MokunCompanion
 
-/// The answer renderer's pure parts: the block parser (nesting, continuation lines, unfinished fences),
-/// the streaming parse memo, and how model math text reaches the web page.
+/// The answer renderer's pure parts: the block parser and the streaming parse memo (both run over
+/// `contracts/markdown-blocks.json`, the table the Android client's tests read too), and how model math
+/// text reaches the web page.
 @MainActor
 final class CompanionMarkdownTests: XCTestCase {
-    private func items(_ text: String) -> [MarkdownListItem] {
-        guard case .list(let found)? = MarkdownParser.parse(text).first else {
-            XCTFail("no list in \(text)")
-            return []
+    // MARK: - Contract table
+
+    /// A block as `contracts/markdown-blocks.json` writes it.
+    private struct BlockJSON: Decodable {
+        struct Item: Decodable {
+            let depth: Int
+            let number: Int?
+            let text: String
         }
-        return found
-    }
+        let type: String
+        var level: Int?
+        var text: String?
+        var items: [Item]?
+        var lang: String?
+        var code: String?
+        var headers: [String]?
+        var rows: [[String]]?
+        var alt: String?
+        var url: String?
 
-    func testNestedBulletsKeepTheirDepth() {
-        let found = items("- a\n  - b\n    - c\n- d")
-        XCTAssertEqual(found.map(\.depth), [0, 1, 2, 0])
-        XCTAssertEqual(found.map(\.text), ["a", "b", "c", "d"])
-    }
-
-    func testOrderedItemsKeepTheirNumbersAndNestedBullets() {
-        let found = items("1. one\n   - inner\n2. two")
-        XCTAssertEqual(found.map(\.number), [1, nil, 2])
-        XCTAssertEqual(found.map(\.depth), [0, 1, 0])
-    }
-
-    func testIndentedLineContinuesItsItem() {
-        let found = items("1. first\n   more of first\n2. second")
-        XCTAssertEqual(found.count, 2)
-        XCTAssertEqual(found[0].text, "first\nmore of first")
-    }
-
-    func testUnindentedLineEndsTheList() {
-        let blocks = MarkdownParser.parse("- a\n- b\nplain text")
-        XCTAssertEqual(blocks.count, 2)
-        guard case .prose(let text) = blocks[1] else { return XCTFail("expected prose") }
-        XCTAssertEqual(text, "plain text")
-    }
-
-    func testTabIndentNests() {
-        XCTAssertEqual(items("- a\n\t- b").map(\.depth), [0, 1])
-    }
-
-    func testUnfinishedDiagramFenceShowsAsCodeUntilItCloses() {
-        XCTAssertEqual(MarkdownParser.parse("```mermaid\nflowchart TD\nA-->B"), [.code(lang: "mermaid", code: "flowchart TD\nA-->B")])
-        XCTAssertEqual(MarkdownParser.parse("```mermaid\nflowchart TD\nA-->B\n```"), [.mermaid("flowchart TD\nA-->B")])
-        XCTAssertEqual(MarkdownParser.parse("```latex\nx^2"), [.code(lang: "latex", code: "x^2")])
-    }
-
-    private static let streamed = """
-    # Title
-
-    Intro line one
-    intro line two
-
-    - a
-      - b
-        continued
-
-    | h1 | h2 |
-    |----|----|
-    | 1  | 2  |
-
-    ```swift
-    let x = 1
-    ```
-
-    $$
-    x^2
-    $$
-
-    1. one
-    2. two
-    """
-
-    func testMemoMatchesAFullParseAtEveryPrefix() {
-        let memo = MarkdownParseMemo()
-        let text = Self.streamed
-        for end in text.indices {
-            let prefix = String(text[...end])
-            XCTAssertEqual(memo.blocks(for: prefix), MarkdownParser.parse(prefix), "prefix of \(prefix.count) characters")
+        var block: MarkdownBlock? {
+            switch type {
+            case "heading": return .heading(level: level ?? 0, text: text ?? "")
+            case "prose": return .prose(text ?? "")
+            case "list":
+                return .list((items ?? []).map { MarkdownListItem(depth: $0.depth, number: $0.number, text: $0.text) })
+            case "code": return .code(lang: lang ?? "", code: code ?? "")
+            case "mermaid": return .mermaid(code ?? "")
+            case "math": return .math(code ?? "")
+            case "blockquote": return .blockquote(text ?? "")
+            case "rule": return .rule
+            case "table": return .table(headers: headers ?? [], rows: rows ?? [])
+            case "image": return .image(alt: alt ?? "", url: url ?? "")
+            default: return nil
+            }
         }
     }
 
-    func testStreamingReparsesOnlyTheTailAndSameTextNotAtAll() {
-        let memo = MarkdownParseMemo()
-        let text = Self.streamed
-        for end in text.indices { _ = memo.blocks(for: String(text[...end])) }
-        XCTAssertEqual(memo.fullParses, 1)
-        _ = memo.blocks(for: text)
-        _ = memo.blocks(for: text)
-        XCTAssertEqual(memo.fullParses, 1)
-        _ = memo.blocks(for: "different")
-        XCTAssertEqual(memo.fullParses, 2)
+    private struct Contract: Decodable {
+        struct ParseCase: Decodable {
+            let name: String
+            let input: String
+            let blocks: [BlockJSON]
+            let startLines: [Int]
+        }
+        struct StreamText: Decodable {
+            let name: String
+            let text: String
+        }
+        struct Stream: Decodable {
+            let fullParsesAfterAllPrefixes: Int
+            let fullParsesAfterSameText: Int
+            let fullParsesAfterOtherText: Int
+            let otherText: String
+            let texts: [StreamText]
+        }
+        let parse: [ParseCase]
+        let stream: Stream
+    }
+
+    private func loadContract() throws -> Contract {
+        // MokunCompanionTests → ios-gui → packages → repo root
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("contracts/markdown-blocks.json")
+        return try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url))
+    }
+
+    func testEveryParseCaseOfTheContract() throws {
+        let cases = try loadContract().parse
+        XCTAssertFalse(cases.isEmpty)
+        for item in cases {
+            let parsed = MarkdownParser.parseLines(MarkdownParser.normalize(item.input).components(separatedBy: "\n")[...])
+            XCTAssertEqual(parsed.blocks, item.blocks.compactMap(\.block), item.name)
+            XCTAssertEqual(parsed.startLines, item.startLines, item.name)
+            XCTAssertEqual(MarkdownParser.parse(item.input), parsed.blocks, item.name)
+        }
+    }
+
+    func testMemoMatchesAFullParseAtEveryPrefix() throws {
+        for item in try loadContract().stream.texts {
+            let memo = MarkdownParseMemo()
+            for end in item.text.indices {
+                let prefix = String(item.text[...end])
+                XCTAssertEqual(memo.blocks(for: prefix), MarkdownParser.parse(prefix), "\(item.name): prefix of \(prefix.count) characters")
+            }
+        }
+    }
+
+    func testStreamingReparsesOnlyTheTailAndSameTextNotAtAll() throws {
+        let stream = try loadContract().stream
+        for item in stream.texts {
+            let memo = MarkdownParseMemo()
+            for end in item.text.indices { _ = memo.blocks(for: String(item.text[...end])) }
+            XCTAssertEqual(memo.fullParses, stream.fullParsesAfterAllPrefixes, item.name)
+            _ = memo.blocks(for: item.text)
+            _ = memo.blocks(for: item.text)
+            XCTAssertEqual(memo.fullParses, stream.fullParsesAfterSameText, item.name)
+            _ = memo.blocks(for: stream.otherText)
+            XCTAssertEqual(memo.fullParses, stream.fullParsesAfterOtherText, item.name)
+        }
     }
 
     // MARK: - Math page
