@@ -26,8 +26,13 @@ function depsFor(workingFolder: string | null): IpcServerDeps {
   } as unknown as IpcServerDeps;
 }
 
-async function call(deps: IpcServerDeps, method: string, params: unknown) {
-  const action = await handleWorkspaceExplorerAction(deps, method, params);
+async function call(
+  deps: IpcServerDeps,
+  method: string,
+  params: unknown,
+  options: { denyHidden?: boolean } = {}
+) {
+  const action = await handleWorkspaceExplorerAction(deps, method, params, options);
   expect(action.handled).toBe(true);
   return (action as { result: Record<string, any> }).result;
 }
@@ -118,6 +123,28 @@ describe("explorer calls on the working folder", () => {
     });
     expect(op.success).toBe(false);
     expect(existsSync(path.join(outside, "secret.txt"))).toBe(true);
+  });
+});
+
+describe("a phone reading the workspace", () => {
+  it("reads a repo file but no dot path, also not through a link", async () => {
+    mkdirSync(path.join(workspace, "docs"));
+    writeFileSync(path.join(workspace, "docs", "notes.md"), "# notes\n");
+    writeFileSync(path.join(workspace, ".env"), "TOKEN=invented");
+    mkdirSync(path.join(workspace, ".git"));
+    writeFileSync(path.join(workspace, ".git", "config"), "[core]");
+    symlinkSync(path.join(workspace, ".env"), path.join(workspace, "settings.txt"));
+    const deps = depsFor(null);
+    const phone = { denyHidden: true };
+    const read = await call(deps, "readWorkspaceFile", { path: "docs/notes.md" }, phone);
+    expect(read).toMatchObject({ success: true, content: "# notes\n" });
+    for (const hidden of [".env", ".git/config", "settings.txt", "docs/../.env"]) {
+      const refused = await call(deps, "readWorkspaceFile", { path: hidden }, phone);
+      expect(refused.success, hidden).toBe(false);
+      expect(JSON.stringify(refused), hidden).not.toContain("invented");
+    }
+    const desktop = await call(deps, "readWorkspaceFile", { path: ".env" });
+    expect(desktop).toMatchObject({ success: true, content: "TOKEN=invented" });
   });
 });
 

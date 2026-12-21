@@ -596,7 +596,27 @@ describe("companionMethodsFor", () => {
     ]) {
       expect(code.has(kept), kept).toBe(true);
     }
-    for (const method of code) expect(IPC_COMPANION_METHODS.has(method), method).toBe(true);
+    const codeOnly = [...code].filter((method) => !IPC_COMPANION_METHODS.has(method));
+    expect(codeOnly).toEqual(["readWorkspaceFile"]);
+  });
+
+  it("lets the phone read a code chat's repo files on the code surface only", () => {
+    expect(() =>
+      assertIpcMethodAuthorized("readWorkspaceFile", "companion", { path: "docs/a.md" }, "code")
+    ).not.toThrow();
+    expect(() =>
+      assertIpcMethodAuthorized("readWorkspaceFile", "companion", { path: "docs/a.md" })
+    ).toThrow(/not allowed for companion/);
+    for (const method of [
+      "listWorkspaceFiles",
+      "searchWorkspaceFiles",
+      "writeWorkspaceFile",
+      "workspaceFileOperation"
+    ]) {
+      expect(() => assertIpcMethodAuthorized(method, "companion", {}, "code"), method).toThrow(
+        /not allowed for companion/
+      );
+    }
   });
 
   it("refuses a dropped method on the code surface only", () => {

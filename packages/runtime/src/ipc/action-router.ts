@@ -278,7 +278,7 @@ export function createIpcActionProcessors(context: IpcActionRouterContext): IpcA
     {
       name: "workspaceInspector",
       handle: (method, params, signal) =>
-        handleWorkspaceInspectorAction({ deps: context.deps }, method, params, signal)
+        handleWorkspaceInspectorAction(context, method, params, signal)
     },
     {
       name: "generation",

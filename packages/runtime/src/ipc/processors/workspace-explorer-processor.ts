@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { applyWorkspaceFileOperationForUser } from "../../tools/workspace-user-write.js";
 import type { WorkspaceFileOperationKind } from "../../tools/workspace-user-write.js";
 import {
@@ -7,6 +9,7 @@ import {
   explorerUndoPath,
   resolveExplorerRoot
 } from "../explorer-root.js";
+import { resolveFileInRoots } from "../document-preview.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcActionResult } from "../protocol.js";
 import { searchWorkspaceFiles } from "../workspace-file-search.js";
@@ -25,7 +28,8 @@ function fail(error: string): IpcActionResult {
 export async function handleWorkspaceExplorerAction(
   deps: IpcServerDeps,
   method: string,
-  params: unknown
+  params: unknown,
+  options: { denyHidden?: boolean } = {}
 ): Promise<IpcActionResult> {
   const input = (params ?? {}) as Record<string, unknown>;
   if (method === "workingFolderStatus") {
@@ -66,6 +70,14 @@ export async function handleWorkspaceExplorerAction(
         encoding?: "utf8" | "base64";
       };
       if (!filePath?.trim()) return fail("path is required");
+      if (
+        options.denyHidden &&
+        !resolveFileInRoots(path.join(target.root, filePath.trim()), [target.root], {
+          denyHidden: true
+        }).ok
+      ) {
+        return fail(`File not found: ${filePath.trim()}`);
+      }
       return {
         handled: true,
         result: readWorkspaceFile(target.root, filePath.trim(), maxBytes, encoding)

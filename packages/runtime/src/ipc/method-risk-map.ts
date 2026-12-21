@@ -164,9 +164,18 @@ const COMPANION_CODE_OMITTED: ReadonlySet<string> = new Set([
   "setAgentsPaused"
 ]);
 
-const COMPANION_CODE_METHODS: ReadonlySet<string> = new Set(
-  [...IPC_COMPANION_METHODS].filter((method) => !COMPANION_CODE_OMITTED.has(method))
-);
+/**
+ * What only a code runtime's companion listener adds: reading a file of the code
+ * chat's repo or working folder (a changed file, a link in an answer). Never a
+ * dot path, judged after symlinks (`readWorkspaceFile` for the companion tier);
+ * listing, search and every write stay the desktop's.
+ */
+const COMPANION_CODE_ONLY: ReadonlySet<string> = new Set(["readWorkspaceFile"]);
+
+const COMPANION_CODE_METHODS: ReadonlySet<string> = new Set([
+  ...[...IPC_COMPANION_METHODS].filter((method) => !COMPANION_CODE_OMITTED.has(method)),
+  ...COMPANION_CODE_ONLY
+]);
 
 /** The methods a companion client may call on this surface; the chat surface is `IPC_COMPANION_METHODS`. */
 export function companionMethodsFor(surface: CompanionSurface): ReadonlySet<string> {

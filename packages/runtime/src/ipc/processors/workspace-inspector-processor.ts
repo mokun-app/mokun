@@ -1,4 +1,5 @@
 import type { IpcServerDeps } from "../ipc-server-deps.js";
+import type { IpcClientAuthTier } from "../method-risk-map.js";
 import { handleWorkspaceExplorerAction } from "./workspace-explorer-processor.js";
 import {
   changePreview,
@@ -24,6 +25,8 @@ import {
 
 export interface WorkspaceInspectorProcessorContext {
   deps: IpcServerDeps;
+  /** The caller's tier; a companion (phone) reads no dot path. */
+  clientAuthTier?: IpcClientAuthTier;
 }
 
 type InspectorAction = (deps: IpcServerDeps, params: unknown, signal?: AbortSignal) => unknown;
@@ -60,7 +63,9 @@ export async function handleWorkspaceInspectorAction(
     case "searchWorkspaceFiles":
     case "workspaceFileOperation":
     case "workingFolderStatus":
-      return handleWorkspaceExplorerAction(deps, method, params);
+      return handleWorkspaceExplorerAction(deps, method, params, {
+        denyHidden: context.clientAuthTier === "companion"
+      });
   }
 
   if (!Object.hasOwn(INSPECTOR_ACTIONS, method)) return { handled: false };
