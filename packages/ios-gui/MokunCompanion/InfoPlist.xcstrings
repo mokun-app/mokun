@@ -99,37 +99,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun Companion verbindet sich über dein lokales Netzwerk oder Tailscale mit der Mokun-Runtime auf deinem Mac."
+            "value" : "Mokun Companion verbindet sich über dein lokales Netzwerk mit Mokun auf deinem Mac."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Mokun Companion connects to the Mokun runtime on your Mac over your local network or Tailscale."
+            "value" : "Mokun Companion connects to Mokun on your Mac over your local network."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun Companion se conecta al runtime de Mokun en tu Mac a través de tu red local o de Tailscale."
+            "value" : "Mokun Companion se conecta a Mokun en tu Mac a través de tu red local."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun Companion se connecte au runtime Mokun sur votre Mac via votre réseau local ou Tailscale."
+            "value" : "Mokun Companion se connecte à Mokun sur votre Mac via votre réseau local."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun Companion はローカルネットワークまたは Tailscale 経由で Mac の Mokun ランタイムに接続します。"
+            "value" : "Mokun Companion はローカルネットワーク経由で Mac の Mokun に接続します。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun Companion 通过本地网络或 Tailscale 连接到你 Mac 上的 Mokun 运行时。"
+            "value" : "Mokun Companion 通过本地网络连接到你 Mac 上的 Mokun。"
           }
         }
       }
