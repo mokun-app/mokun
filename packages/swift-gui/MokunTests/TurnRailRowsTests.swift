@@ -648,13 +648,17 @@ final class TurnBeatDotPlacementTests: XCTestCase {
         return rows
     }
 
-    /// The offset of the dot's middle from the middle of the line beside it, in pixels.
-    private func offset(of steps: [TurnStepSnapshot], fontSize: Double) throws -> CGFloat {
-        let beat = try XCTUnwrap(RailBeatsDisplay.project(steps, live: false).beats.first)
-        return try measure(TurnBeatView(beat: beat, windowed: false), fontSize: fontSize)
+    /// The offset of the dot's middle from the middle of the line beside it, in points.
+    private func offset(of steps: [TurnStepSnapshot], fontSize: Double, windowed: Bool = false) throws -> CGFloat {
+        try measure(steps, fontSize: fontSize, windowed: windowed).offset
     }
 
-    private func measure(_ beatView: some View, fontSize: Double) throws -> CGFloat {
+    /// The dot's offset from its line, and the top of that line below the beat's top, in points.
+    private func measure(
+        _ steps: [TurnStepSnapshot], fontSize: Double, windowed: Bool
+    ) throws -> (offset: CGFloat, lineTop: CGFloat) {
+        let beat = try XCTUnwrap(RailBeatsDisplay.project(steps, live: false).beats.first)
+        let beatView = TurnBeatView(beat: beat, windowed: windowed)
         let view = beatView
             .padding(.leading, TurnActivityMetrics.railIndent)
             .frame(width: 480, alignment: .topLeading).padding(.top, 20).padding(.leading, 10)
@@ -680,7 +684,7 @@ final class TurnBeatDotPlacementTests: XCTestCase {
         let text = ink(rep, columns: Int((10 + TurnActivityMetrics.railIndent) * scale)...(rep.pixelsWide - 1), above: 0.2)
         var top = Int(dotMiddle)
         guard text[top] != nil || text[top - 1] != nil || text[top + 1] != nil else {
-            XCTFail("no text beside the dot"); return .infinity
+            XCTFail("no text beside the dot"); return (.infinity, .infinity)
         }
         if text[top] == nil { top += text[top - 1] != nil ? -1 : 1 }
         var bottom = top
@@ -689,13 +693,26 @@ final class TurnBeatDotPlacementTests: XCTestCase {
         let peak = (top...bottom).compactMap { text[$0] }.max() ?? 1
         let baseline = (top...bottom).last { (text[$0] ?? 0) * 4 >= peak } ?? bottom
         let lineMiddle = CGFloat(top + baseline + 1) / 2
-        return (dotMiddle - lineMiddle) / scale
+        // The beat starts 20 pt down (the padding above).
+        return ((dotMiddle - lineMiddle) / scale, CGFloat(top) / scale - 20)
     }
 
     func testDotsStandLevelWithTheirLine() throws {
         for size in [13.0, 16, 19] {
             XCTAssertLessThanOrEqual(abs(try offset(of: [thought("Hold the line here."), read], fontSize: size)), 1, "thought at \(size)")
             XCTAssertLessThanOrEqual(abs(try offset(of: [read], fontSize: size)), 1.5, "call row at \(size)")
+        }
+    }
+
+    /// A thought in its window (streaming, or the newest of a live turn) marks its first line like every
+    /// other beat, however many lines it shows.
+    func testWindowedThoughtDotStandsBesideItsFirstLine() throws {
+        let long = "Measure the beds first, then the paths between them, then write down which corner gets the "
+            + "most sun in the afternoon, because the tomatoes go there and the lettuce wants the shade."
+        for size in [13.0, 16, 19] {
+            let placed = try measure([thought(long), read], fontSize: size, windowed: true)
+            XCTAssertLessThanOrEqual(abs(placed.offset), 1, "offset at \(size)")
+            XCTAssertLessThan(placed.lineTop, size, "the dot's line is the first one at \(size)")
         }
     }
 }

@@ -48,13 +48,6 @@ struct TurnBeatView: View {
         VStack(alignment: .leading, spacing: 6) {
             if showsThought {
                 TurnBeatThought(text: beat.thought, mode: mode, streaming: beat.streaming, toggle: toggleThought)
-                    .overlay(alignment: Alignment(horizontal: .leading, vertical: .lastTextBaseline)) {
-                        if followsNewestLine {
-                            dot
-                                .alignmentGuide(.lastTextBaseline) { _ in dotTopToNewestBaseline }
-                                .padding(.leading, dotLeading)
-                        }
-                    }
             }
             if !chips.isEmpty {
                 FlowLayout(spacing: 14) {
@@ -84,11 +77,9 @@ struct TurnBeatView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .topLeading) {
-            if !followsNewestLine {
-                dot
-                    .padding(.leading, dotLeading)
-                    .padding(.top, RailMarkMetrics.pixelAligned(dotCenter - TurnActivityMetrics.beatDot / 2, scale: displayScale))
-            }
+            dot
+                .padding(.leading, dotLeading)
+                .padding(.top, RailMarkMetrics.pixelAligned(dotCenter - TurnActivityMetrics.beatDot / 2, scale: displayScale))
         }
         .followsRailBodies(
             opening: beat.chips.filter { bodies[$0.id]?.opens ?? false }.map(\.id), into: $open,
@@ -107,7 +98,8 @@ struct TurnBeatView: View {
 
     /// From the beat's top to the middle of its first line's capitals, set in the font that draws that line:
     /// the folded word in the caption face, a whole finished thought in the markdown face (one size under the
-    /// thought), every other thought in the UI face. A call row's dot takes the row's middle.
+    /// thought), every other thought in the UI face. A streaming window's first line is the top line it shows,
+    /// so every beat marks where it starts, like the call rows. A call row's dot takes the row's middle.
     private var dotCenter: CGFloat {
         if !showsThought { return TurnBeatCall.firstLineMiddle(fontSize: fontSize) }
         let caption = NSFont.systemFont(ofSize: MokunType.chatCaptionPoints(fontSize))
@@ -121,11 +113,6 @@ struct TurnBeatView: View {
         case .window, .tail: return top + RailMarkMetrics.capMiddle(ui)
         }
     }
-
-    /// While a thought shows in its window (it streams, or it is the newest of a live turn) the dot stands
-    /// beside the window's newest line, where the words appear, on that line's baseline, which SwiftUI knows
-    /// for the window's text; the window scrolls its first lines away.
-    private var followsNewestLine: Bool { mode == .window && !beat.thought.isEmpty }
 
     /// On the group's hairline, level with the middle of the beat's first line; it breathes in the accent
     /// while the thought streams. Its edges sit on the pixel grid, so it stays sharp.
@@ -148,13 +135,6 @@ struct TurnBeatView: View {
     /// From the beat's leading edge to the dot's: the dot's centre on the group's hairline.
     private var dotLeading: CGFloat {
         TurnActivityMetrics.hairlineInset - TurnActivityMetrics.railIndent - TurnActivityMetrics.beatDot / 2
-    }
-
-    /// From the live dot's top to the newest line's baseline: the dot centred on that line's capitals.
-    private var dotTopToNewestBaseline: CGFloat {
-        RailMarkMetrics.pixelAligned(
-            TurnActivityMetrics.beatDot / 2 + NSFont.systemFont(ofSize: points).capHeight / 2, scale: displayScale, up: true
-        )
     }
 
     private func toggleThought() {

@@ -227,7 +227,7 @@ function RailBeatView({
     windowed: windowed || streaming,
     open: turnGroupExpansion.thoughtOpen(thoughtKey)
   });
-  // In its window (streaming, or the newest thought of a live turn) the dot follows the newest line.
+  // In its window (streaming, or the newest thought of a live turn) the dot holds the window's top line.
   useBeatDot(beatRef, dotRef, mode_ === "window" && text.trim() !== "");
   const shown = view.chips.filter((chip) => !chip.card);
   const withThought = view.thoughtSteps.length > 0 && (mode_ === "hidden" || text.trim() !== "");

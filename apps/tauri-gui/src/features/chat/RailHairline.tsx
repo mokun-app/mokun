@@ -55,53 +55,53 @@ function metricsOf(style: CSSStyleDeclaration): FaceMetrics | null {
 }
 
 /**
- * The middle of the capitals of `root`'s first line that is laid out inside it (its last, with
- * `newest`), in viewport px; null when none is. A streaming window scrolls its first lines out above
- * its top: those are skipped. The glyphs stand on the baseline snapped to the device pixel grid (in
- * normal flow), so the middle is taken from there.
+ * The middle of the capitals of `root`'s first line that is laid out inside it, in viewport px; null
+ * when none is. With `scrolled` (the text a streaming window moves by a transform) the line is the
+ * window's top one wherever the text has scrolled, so the dot holds still while the words pass it.
+ * The glyphs stand on the baseline snapped to the device pixel grid, so the middle is taken from there.
  */
-function lineMiddle(root: HTMLElement, skip: HTMLElement, newest = false): number | null {
+function lineMiddle(root: HTMLElement, skip: HTMLElement, scrolled?: HTMLElement): number | null {
   const bounds = root.getBoundingClientRect();
+  // How far the window's text is moved up: its first line, put back by that much, stands at the top.
+  const shift = scrolled ? bounds.top - scrolled.getBoundingClientRect().top : 0;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let chosen: { line: DOMRect; parent: Element } | null = null;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (skip.contains(node) || !node.textContent?.trim() || !node.parentElement) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
-    const lines = (
+    const line = (
       typeof range.getClientRects === "function" ? [...range.getClientRects()] : []
-    ).filter(
+    ).find(
       (rect) =>
         rect.width > 0 &&
         rect.height > 0 &&
-        rect.top >= bounds.top - 0.5 &&
-        rect.bottom <= bounds.bottom + 0.5
+        rect.top + shift >= bounds.top - 0.5 &&
+        rect.bottom + shift <= bounds.bottom + 0.5
     );
-    const line = newest ? lines[lines.length - 1] : lines[0];
     if (!line) continue;
     chosen = { line, parent: node.parentElement };
-    if (!newest) break;
+    break;
   }
   if (!chosen) return null;
+  const top = chosen.line.top + shift;
   const face = metricsOf(getComputedStyle(chosen.parent));
-  if (!face) return chosen.line.top + chosen.line.height / 2;
-  const baseline = chosen.line.top + face.ascent;
-  // A streaming window moves its text by a transform, which carries the baseline off the pixel grid.
-  if (newest) return baseline - face.cap / 2;
+  if (!face) return top + chosen.line.height / 2;
   const scale = window.devicePixelRatio || 1;
-  return Math.round(baseline * scale) / scale - face.cap / 2;
+  return Math.round((top + face.ascent) * scale) / scale - face.cap / 2;
 }
 
 /**
- * Puts `dot` level with the middle of `beat`'s first line (its newest, while a thought streams), its
- * top on the pixel grid, and tells the column the mark moved. A thought's line is text: the middle of its capitals. A row of calls leads
- * with a glyph taller than its words: the middle of the row, where both are centred.
+ * Puts `dot` level with the middle of `beat`'s first line, its top on the pixel grid, and tells the
+ * column the mark moved. A thought's line is text: the middle of its capitals; in its live window the
+ * window's top line. A row of calls leads with a glyph taller than its words: the middle of the row,
+ * where both are centred.
  */
 export function useBeatDot(
   beat: RefObject<HTMLElement | null>,
   dot: RefObject<HTMLElement | null>,
-  /** The beat's thought shows in its live window: its dot stands beside the newest line. */
-  followsNewest = false
+  /** The beat's thought shows in its live window, which scrolls its text under a still top line. */
+  inWindow = false
 ): void {
   const changed = useContext(RailMarksChanged);
   const place = useEffectEvent(() => {
@@ -113,14 +113,15 @@ export function useBeatDot(
         ':scope > [data-role="beat-dot"] + [data-role="rail-chips"] [data-role="rail-chip"]'
       )
       ?.getBoundingClientRect();
-    const liveWindow = followsNewest
+    const liveWindow = inWindow
       ? box.querySelector<HTMLElement>('[data-role="beat-thought"] [data-role="thinking-body"]')
       : null;
+    const scrolled = liveWindow?.firstElementChild;
     const middle =
       row && row.height > 0
         ? row.top + row.height / 2
-        : liveWindow
-          ? (lineMiddle(liveWindow, mark, true) ?? lineMiddle(box, mark))
+        : liveWindow && scrolled instanceof HTMLElement
+          ? (lineMiddle(liveWindow, mark, scrolled) ?? lineMiddle(box, mark))
           : lineMiddle(box, mark);
     if (middle !== null) {
       const top = box.getBoundingClientRect().top;
