@@ -1,8 +1,14 @@
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getSessionsDir, loadSession, type ChatCompletionRequest } from "@mokun/runtime";
+import {
+  getSessionsDir,
+  listSessions,
+  loadSession,
+  type ChatCompletionRequest
+} from "@mokun/runtime";
 
+import { listFocusedProjectSessions } from "./session-lifecycle.js";
 import {
   createSessionHostFixture,
   GatedGateway,
@@ -98,6 +104,17 @@ describe("incognito chats", { timeout: 60_000 }, () => {
     await ctx.agentController.sendComposer("beta task");
     const userMessage = ctx.store.getState().messages.find((m) => m.role === "user");
     expect(() => ctx.doForkSession(userMessage!.id, chat.sessionId)).toThrow(/incognito/);
+  });
+
+  it("is not in the session list a phone reads, so the list needs no incognito field", async () => {
+    const chat = bootIncognito();
+    await chat.ctx.agentController.sendComposer("alpha task");
+    chat.ctx.saveCurrentSession();
+    for (const audience of ["phone", "host"] as const) {
+      const ids = listFocusedProjectSessions(chat.ctx, audience).map((row) => row.id);
+      expect(ids, audience).not.toContain(chat.sessionId);
+    }
+    expect(listSessions().map((row) => row.id)).not.toContain(chat.sessionId);
   });
 
   it("quitting purges it like leaving", async () => {

@@ -67,6 +67,7 @@ export const SESSIONS_PARAM_SHAPES: ParamShapes<IpcSessionMethods> = {
   listProjects: { "detail?": "boolean", "includeArchivedProjects?": "boolean" },
   listCodeProjects: null,
   wakeCodeProject: { projectId: "string" },
+  revokeOwnDevice: null,
   createDesignFolder: {
     name: "string",
     "icon?": "string",

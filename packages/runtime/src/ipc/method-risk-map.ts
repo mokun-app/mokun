@@ -36,6 +36,7 @@ export const IPC_COMPANION_METHODS: ReadonlySet<string> = new Set<string>([
   "listProjects",
   "listCodeProjects",
   "wakeCodeProject",
+  "revokeOwnDevice",
   "peekSession",
   "loadSession",
   "fetchTurnDetails",
@@ -138,7 +139,8 @@ export type CompanionSurface = "chat" | "code";
  */
 export const COMPANION_GATEWAY_METHODS: ReadonlySet<string> = new Set([
   "listCodeProjects",
-  "wakeCodeProject"
+  "wakeCodeProject",
+  "revokeOwnDevice"
 ]);
 
 /**

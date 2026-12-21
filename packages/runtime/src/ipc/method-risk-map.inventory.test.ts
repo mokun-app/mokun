@@ -539,6 +539,7 @@ const UNPROJECTED_RESULTS: readonly string[] = [
   "markChatProjectViewed",
   "listCodeProjects",
   "wakeCodeProject",
+  "revokeOwnDevice",
   "addAllowedCommands",
   "allowMcpTools",
   "peekSession",

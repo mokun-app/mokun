@@ -465,6 +465,18 @@ describe("chat proxy over HTTP", () => {
     expect(upstream.seen).toHaveLength(0);
   });
 
+  it("answers the phone's own sign-out itself, never at a runtime", async () => {
+    const upstream = await startUpstream();
+    const front = await startFront(upstream.port);
+    const reply = await call(front.port, "/api/action", {
+      method: "POST",
+      body: JSON.stringify({ id: "r1", method: "revokeOwnDevice" }),
+      headers: { "Content-Type": "application/json" }
+    });
+    expect(reply.json.answeredBy).toBe("companion");
+    expect(upstream.seen).toHaveLength(0);
+  });
+
   it("forwards none of the Mac app's calls and leaves it the gateway's health", async () => {
     const upstream = await startUpstream();
     const mac = await startFront(upstream.port, MAC_APP);

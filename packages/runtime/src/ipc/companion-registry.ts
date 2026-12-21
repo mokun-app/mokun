@@ -4,7 +4,12 @@ import path from "node:path";
 
 import { getCompanionTokenPath } from "@mokun/core";
 
-import type { CompanionAccess, CompanionDevice } from "./companion-access.js";
+import {
+  parseCompanionPlatform,
+  type CompanionAccess,
+  type CompanionDevice,
+  type CompanionPlatform
+} from "./companion-access.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 import { companionStateDir, loadOrCreateCompanionTls } from "./companion-tls.js";
@@ -62,7 +67,11 @@ export class CompanionRegistry {
     return { code, expiresAt };
   }
 
-  redeemPairing(code: string, name: string): { device: CompanionDevice; token: string } | null {
+  redeemPairing(
+    code: string,
+    name: string,
+    platform?: CompanionPlatform
+  ): { device: CompanionDevice; token: string } | null {
     const offer = this.offer;
     if (!offer) return null;
     if (offer.expiresAt <= this.now()) {
@@ -75,6 +84,7 @@ export class CompanionRegistry {
     const stored: StoredDevice = {
       id: randomUUID(),
       name,
+      ...(platform ? { platform } : {}),
       createdAt: this.now(),
       lastSeenAt: null,
       tokenHash: sha256(token).toString("hex")
@@ -117,8 +127,9 @@ export class CompanionRegistry {
   }
 }
 
-function toDevice({ id, name, createdAt, lastSeenAt }: StoredDevice): CompanionDevice {
-  return { id, name, createdAt, lastSeenAt };
+function toDevice({ id, name, platform, createdAt, lastSeenAt }: StoredDevice): CompanionDevice {
+  const known = parseCompanionPlatform(platform);
+  return { id, name, ...(known ? { platform: known } : {}), createdAt, lastSeenAt };
 }
 
 /** The Mac-side companion switches, kept beside the device list. */
@@ -268,7 +279,7 @@ export function createCompanionAccess(
     tls: { key: tls.key, cert: tls.cert },
     fingerprint: tls.fingerprint,
     authenticate: (token) => registry.authenticate(token),
-    redeemPairing: (code, name) => registry.redeemPairing(code, name),
+    redeemPairing: (code, name, platform) => registry.redeemPairing(code, name, platform),
     createPairing: () => registry.createPairing(),
     listDevices: () => registry.listDevices(),
     revokeDevice: (id) => registry.revokeDevice(id),

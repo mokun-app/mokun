@@ -35,7 +35,8 @@ import {
 import { HOST_TIME_ZONE_HEADER, noteHostTimeZone } from "../agent/agent-runs/host-time-zone.js";
 import { resolveDisplayLocale, UI_LOCALE_HEADER } from "../agent/presentation/display-locale.js";
 import { localizeActionResult } from "./localized-state.js";
-import type { IpcClientAuthTier } from "./method-risk-map.js";
+import { assertIpcMethodAuthorized, type IpcClientAuthTier } from "./method-risk-map.js";
+import { IpcRequestError } from "./ipc-request-error.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 import type { IpcRouteExtension } from "./route-extension.js";
 import { IpcStateBroadcaster } from "./state-broadcaster.js";
@@ -46,6 +47,7 @@ import { IpcAuthThrottle, isLoopbackPeer } from "./ipc-auth-throttle.js";
 import {
   approvalAuditDetail,
   COMPANION_APPROVAL_METHODS,
+  COMPANION_REVOKE_SELF_METHOD,
   COMPANION_PAIR_PATH,
   handleCompanionAdminRoute,
   COMPANION_HEADERS_TIMEOUT_MS,
@@ -466,6 +468,8 @@ export class IpcServer {
   private actionExecutor(req: IncomingMessage, identity: IpcClientIdentity): IpcActionExecutor {
     const locale = resolveDisplayLocale(req.headers?.[UI_LOCALE_HEADER]);
     return async (method, params, sessionId, signal) => {
+      if (method === COMPANION_REVOKE_SELF_METHOD)
+        return this.revokeOwnDevice(req, identity, params);
       const result = localizeActionResult(
         method,
         await this.actionRouter.execute(method, params, sessionId, signal),
@@ -477,6 +481,38 @@ export class IpcServer {
       }
       return result;
     };
+  }
+
+  /**
+   * The device behind this request's token leaves. The id comes from the identity the token
+   * resolved to; the body is never read for one. Same cut-off as the Mac's revoke; the audit
+   * shows the phone leaving, which the clients already render.
+   */
+  private revokeOwnDevice(
+    req: IncomingMessage,
+    identity: IpcClientIdentity,
+    params: unknown
+  ): { revoked: boolean } {
+    assertIpcMethodAuthorized(
+      COMPANION_REVOKE_SELF_METHOD,
+      this.clientAuthTier,
+      params,
+      this.deps.companionSurface
+    );
+    if (identity.kind !== "device" || !this.companionAccess) {
+      throw new IpcRequestError(403, "Only a paired phone can remove itself");
+    }
+    const revoked = this.companionAccess.revokeDevice(identity.id);
+    if (revoked) {
+      this.deviceSockets.disconnect(identity.id);
+      this.emitAudit(
+        "ws_disconnect",
+        req.socket?.remoteAddress ?? "unknown",
+        "signed out",
+        identity.name
+      );
+    }
+    return { revoked };
   }
 
   private handleGetModels(res: ServerResponse): void {

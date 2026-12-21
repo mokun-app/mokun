@@ -12,9 +12,18 @@ import { graphemeCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 
+/** What a phone says it is; the pairing body's other values are dropped, never stored. */
+export type CompanionPlatform = "ios" | "android";
+
+export function parseCompanionPlatform(raw: unknown): CompanionPlatform | undefined {
+  return raw === "ios" || raw === "android" ? raw : undefined;
+}
+
 export interface CompanionDevice {
   id: string;
   name: string;
+  /** Absent on devices paired before the phone said what it is. */
+  platform?: CompanionPlatform;
   /** Unix ms. */
   createdAt: number;
   /** Unix ms of the last authenticated request; null before the first one. */
@@ -30,7 +39,8 @@ export interface CompanionAccess {
   /** One-time exchange of a pairing code for a device token; null when the code is wrong, spent or expired. */
   redeemPairing(
     code: string,
-    deviceName: string
+    deviceName: string,
+    platform?: CompanionPlatform
   ): { device: CompanionDevice; token: string } | null;
   createPairing(): { code: string; expiresAt: number };
   listDevices(): CompanionDevice[];
@@ -52,6 +62,8 @@ export const COMPANION_DEVICES_PATH = "/api/companion/devices";
 export const COMPANION_REVOKE_PATH = "/api/companion/devices/revoke";
 export const COMPANION_SETTINGS_PATH = "/api/companion/settings";
 export const COMPANION_WAKE_PATH = "/api/companion/wake";
+/** The device behind the token signs itself out; the id is never a parameter. */
+export const COMPANION_REVOKE_SELF_METHOD = "revokeOwnDevice";
 /** The Mac hands this runtime its provider keys; the phone's method gate never lets it reconfigure. */
 
 /**
@@ -69,7 +81,7 @@ const MAX_BODY_BYTES = 4096;
  * @provenance design
  */
 const MAX_DEVICE_NAME_LENGTH = 48;
-const FALLBACK_DEVICE_NAME = "iPhone";
+const FALLBACK_DEVICE_NAME = "Phone";
 
 /** Methods a phone uses to grant the agent more power; each is logged with the device. */
 export const COMPANION_APPROVAL_METHODS: ReadonlySet<string> = new Set([
@@ -174,7 +186,13 @@ export async function handlePairRequest(
   const body = await readJsonBody(req);
   const code = typeof body?.code === "string" ? body.code : "";
   const redeemed =
-    code.length > 0 ? access.redeemPairing(code, sanitizeDeviceName(body?.name)) : null;
+    code.length > 0
+      ? access.redeemPairing(
+          code,
+          sanitizeDeviceName(body?.name),
+          parseCompanionPlatform(body?.platform)
+        )
+      : null;
   const verdict = throttle.check(remote, redeemed !== null);
   if (verdict === "locked_out") {
     answerJson(res, 429, { error: "Too many failed auth attempts" });

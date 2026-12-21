@@ -526,6 +526,8 @@ describe("assertIpcMethodAuthorized", () => {
 
 describe("code chats from the phone", () => {
   it("wakes a code project on the chat surface only", () => {
+    expect(companionMethodsFor("chat").has("revokeOwnDevice")).toBe(true);
+    expect(companionMethodsFor("code").has("revokeOwnDevice")).toBe(false);
     expect(companionMethodsFor("chat").has("wakeCodeProject")).toBe(true);
     expect(companionMethodsFor("code").has("wakeCodeProject")).toBe(false);
     expect(() =>
@@ -582,6 +584,7 @@ describe("companionMethodsFor", () => {
       "listProjects",
       "listCodeProjects",
       "wakeCodeProject",
+      "revokeOwnDevice",
       "listAgents",
       "runAgent",
       "setAgentsPaused"

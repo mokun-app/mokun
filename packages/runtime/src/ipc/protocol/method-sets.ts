@@ -22,6 +22,7 @@ export const IPC_SESSION_METHODS = new Set<IpcMethod>([
   "listProjects",
   "listCodeProjects",
   "wakeCodeProject",
+  "revokeOwnDevice",
   "rebuildChatProjectIndex",
   "attachChatProjectDocument",
   "removeChatProjectDocument",

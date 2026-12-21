@@ -81,6 +81,25 @@ describe("companion registry", () => {
     expect(access.listDevices().map((d) => d.name)).toEqual(["Test iPhone"]);
   });
 
+  it("keeps the platform a phone names, drops anything else, and leaves old entries valid", () => {
+    const { dir, access } = setup();
+    const android = access.redeemPairing(access.createPairing().code, "Pixel", "android")!;
+    const ios = access.redeemPairing(access.createPairing().code, "Phone", "ios")!;
+    const bare = access.redeemPairing(access.createPairing().code, "Old")!;
+    expect(access.listDevices().map((d) => d.platform)).toEqual(["android", "ios", undefined]);
+    expect(bare.device).not.toHaveProperty("platform");
+
+    const file = path.join(companionStateDir(dir), "devices.json");
+    const stored = JSON.parse(readFileSync(file, "utf8")) as { devices: Array<{ id: string }> };
+    const edited = stored.devices.map((d) =>
+      d.id === ios.device.id ? { ...d, platform: "<script>" } : d
+    );
+    writeFileSync(file, JSON.stringify({ version: 1, devices: edited }));
+    const again = createCompanionAccess(dir);
+    expect(again.listDevices().find((d) => d.id === ios.device.id)).not.toHaveProperty("platform");
+    expect(again.authenticate(android.token)?.name).toBe("Pixel");
+  });
+
   it("refuses a wrong or expired code and a revoked device", () => {
     const { access, advance } = setup();
     const offer = access.createPairing();
@@ -159,7 +178,7 @@ describe("pairing link and device names", () => {
 
   it("cleans and caps a device name without splitting an emoji", () => {
     expect(sanitizeDeviceName("  Anna\u0000's iPhone ")).toBe("Anna's iPhone");
-    expect(sanitizeDeviceName(42)).toBe("iPhone");
+    expect(sanitizeDeviceName(42)).toBe("Phone");
     const long = `${"a".repeat(47)}\u{1F600}\u{1F600}`;
     expect(sanitizeDeviceName(long)).toBe("a".repeat(47));
   });
@@ -479,6 +498,61 @@ describe("IpcServer behind the companion door", () => {
         { projectId: "fedcba9876543210", workspace: "/work/atlas", mode: "chat" }
       ]
     });
+  });
+
+  it("stores the platform the pairing body names and nothing else", async () => {
+    const { access, port } = await boot();
+    for (const platform of ["android", "windows", 7, undefined]) {
+      const offer = access.createPairing();
+      const reply = await call(port, access.fingerprint, "POST", "/pair", undefined, {
+        code: offer.code,
+        name: "Phone",
+        platform
+      });
+      expect(reply.status).toBe(200);
+    }
+    expect(access.listDevices().map((d) => d.platform)).toEqual([
+      "android",
+      undefined,
+      undefined,
+      undefined
+    ]);
+    const asMac = await call(
+      port,
+      access.fingerprint,
+      "GET",
+      "/api/companion/devices",
+      "mac-app-token"
+    );
+    expect((asMac.json.devices as Array<{ platform?: string }>)[0]?.platform).toBe("android");
+  });
+
+  it("lets a phone sign out only itself, whatever id its body names", async () => {
+    const { access, port } = await boot();
+    const mine = await pair(port, access, "Pixel");
+    const other = await pair(port, access, "Other");
+    const act = (token: string, params?: unknown) =>
+      call(port, access.fingerprint, "POST", "/api/action", token, {
+        id: "r1",
+        method: "revokeOwnDevice",
+        params
+      });
+    expect((await act("mac-app-token")).status).toBe(403);
+    expect(access.listDevices()).toHaveLength(2);
+
+    const closed = new Promise<number>((resolve) => {
+      const ws = new WebSocket(`wss://127.0.0.1:${port}/`, {
+        rejectUnauthorized: false,
+        headers: { "X-Mokun-Token": mine.token }
+      });
+      ws.on("open", () => void act(mine.token, { id: other.deviceId, deviceId: other.deviceId }));
+      ws.on("close", (code) => resolve(code));
+    });
+    expect(await closed).toBe(4401);
+    expect(access.authenticate(mine.token)).toBeNull();
+    expect(access.authenticate(other.token)?.name).toBe("Other");
+    expect((await call(port, access.fingerprint, "GET", "/health", mine.token)).status).toBe(401);
+    expect((await act(mine.token)).status).toBe(401);
   });
 
   it("logs which phone changed the approval mode", async () => {

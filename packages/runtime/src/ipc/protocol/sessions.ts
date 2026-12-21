@@ -315,6 +315,15 @@ export interface IpcSessionMethods {
     result: { status: "live" | "waking" | "disabled" | "unknown" };
   };
   /**
+   * The calling phone signs itself out: its token stops working and its open sockets close
+   * (companion runtime, chat surface only). The device is the one behind the request's
+   * token; the method takes no parameter that could name another.
+   */
+  revokeOwnDevice: {
+    params: undefined;
+    result: { revoked: boolean };
+  };
+  /**
    * `detail: true` adds the full records (documents, paths, instructions) the Mac edits.
    * `designFolders`: the Design tab's folders (`DesignFolderSummary`), pinned first;
    * a design's `design.folderId` names its folder, absent = loose.
