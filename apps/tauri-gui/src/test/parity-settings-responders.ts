@@ -48,7 +48,7 @@ const PARITY_SETTINGS = {
   exaEnabled: false,
   searchBackend: "duckduckgo",
   webFetchEngine: "auto",
-  donsetchSearch: false,
+  donsetchSearch: true,
   docSyncEnabled: false,
   mcpEnabled: true,
   skillsEnabled: true,

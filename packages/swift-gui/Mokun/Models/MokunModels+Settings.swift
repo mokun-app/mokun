@@ -178,7 +178,7 @@ struct AppSettings: Codable {
         braveApiKey         = (try? c.decode(String.self,   forKey: .braveApiKey)) ?? ""
         searxngBaseUrl      = (try? c.decode(String.self,   forKey: .searxngBaseUrl)) ?? ""
         webFetchEngine      = (try? c.decode(String.self,   forKey: .webFetchEngine)) ?? "auto"
-        donsetchSearch      = (try? c.decode(Bool.self,     forKey: .donsetchSearch)) ?? false
+        donsetchSearch      = (try? c.decode(Bool.self,     forKey: .donsetchSearch)) ?? true
         browserDeveloperMode = (try? c.decode(Bool.self,    forKey: .browserDeveloperMode)) ?? false
         browserSearchEngine = (try? c.decode(String.self,   forKey: .browserSearchEngine)) ?? "duckduckgo"
         browserSearchEngineCustomUrl = (try? c.decode(String.self, forKey: .browserSearchEngineCustomUrl)) ?? ""

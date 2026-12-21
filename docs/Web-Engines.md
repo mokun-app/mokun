@@ -151,10 +151,12 @@ without a restart.
 
 `web_search` can additionally use the same binary as a **keyless
 consensus backend**: multi-engine fanout + cross-engine consensus + local
-semantic reranking, no API key. Opt in via Settings → Web Search → Search
-with → **Built-in multi-search** (`donsetchSearch`).
+semantic reranking, no API key. It is the default; Settings → Web Search →
+Search with picks another backend instead (`donsetchSearch`). A settings file
+from before it was the default that still holds the old default choice
+(DuckDuckGo, Exa off, no Brave key or SearXNG URL) is moved to it once.
 
-- When enabled, donsetch runs **before** the standard backend chain; an empty
+- When on, donsetch runs **before** the standard backend chain; an empty
   result, a missing binary, or any failure falls through to that chain —
   never a dead end.
 - The backend is a plain chain member: filters (domains, recency, source

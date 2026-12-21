@@ -236,8 +236,12 @@ export function migrateProviderCatalog(settings: AppSettings): AppSettings {
 
 export const GLOBAL_PROVIDER_SETTINGS_FILE = "provider-settings.json";
 
-/** Version of the app-wide file; below it, {@link migrateSeededProvider} runs once on load. */
-const GLOBAL_PROVIDER_SCHEMA_VERSION = 2;
+/**
+ * Version of the app-wide file. A file below it runs the migrations of every
+ * later version once on load ({@link migrateGlobalSlice}).
+ * @provenance contract
+ */
+const GLOBAL_PROVIDER_SCHEMA_VERSION = 3;
 
 /**
  * A file that names `provider: "lmstudio"` with no trace of use (no chosen
@@ -251,6 +255,30 @@ export function migrateSeededProvider<T extends Partial<AppSettings>>(settings: 
     (settings.enabledModels?.length ?? 0) > 0 ||
     String(settings.lmStudioBaseUrl ?? "").trim().length > 0;
   return used ? settings : { ...settings, provider: "" };
+}
+
+/**
+ * The web search choice the app shipped with before built-in multi-search
+ * became the default (DuckDuckGo, Exa off, no Brave key or SearXNG URL) moves
+ * to built-in multi-search; any other choice is the user's and stays.
+ */
+export function migrateUntouchedWebSearch<T extends Partial<AppSettings>>(settings: T): T {
+  const untouched =
+    settings.donsetchSearch !== true &&
+    settings.exaEnabled !== true &&
+    (settings.searchBackend ?? "duckduckgo") === "duckduckgo" &&
+    String(settings.braveApiKey ?? "").trim().length === 0 &&
+    String(settings.searxngBaseUrl ?? "").trim().length === 0;
+  return untouched ? { ...settings, donsetchSearch: true } : settings;
+}
+
+/** The migrations a file written at `fromVersion` has not run yet, in version order. */
+export function migrateGlobalSlice<T extends Partial<AppSettings>>(
+  settings: T,
+  fromVersion: number
+): T {
+  const seeded = fromVersion < 2 ? migrateSeededProvider(settings) : settings;
+  return fromVersion < 3 ? migrateUntouchedWebSearch(seeded) : seeded;
 }
 
 /** Fields owned by the app-wide slice — never per workspace. */
@@ -589,13 +617,14 @@ export function resolveSettingsWithGlobalProvider(
   projectSettings: AppSettings
 ): AppSettings {
   if (!hasGlobalProviderSettings(configDir)) {
-    const migrated = migrateProviderCatalog(migrateSeededProvider(projectSettings));
+    const migrated = migrateProviderCatalog(migrateGlobalSlice(projectSettings, 0));
     saveGlobalProviderSettings(configDir, migrated);
     return migrated;
   }
-  const outdated = globalFileSchemaVersion(configDir) < GLOBAL_PROVIDER_SCHEMA_VERSION;
+  const fileVersion = globalFileSchemaVersion(configDir);
+  const outdated = fileVersion < GLOBAL_PROVIDER_SCHEMA_VERSION;
   const loaded = loadGlobalProviderSettings(configDir);
-  const globalSlice = outdated ? migrateSeededProvider(loaded) : loaded;
+  const globalSlice = outdated ? migrateGlobalSlice(loaded, fileVersion) : loaded;
   const missing = GLOBAL_PROVIDER_SETTING_KEYS.some(
     (key) => !Object.prototype.hasOwnProperty.call(globalSlice, key)
   );

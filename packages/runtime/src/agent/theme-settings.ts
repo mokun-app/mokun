@@ -232,7 +232,7 @@ export interface AppSettings {
   searxngBaseUrl: string;
   /** Fetch engine for web_fetch. "auto" = static-first with escalation; "donsetch-first" = Chrome-true fetch without static attempt. */
   webFetchEngine: "auto" | "donsetch-first" | "donsetch" | "crawl4ai" | "static";
-  /** Prefer the bundled donsetch consensus search (keyless, reranked) for web_search. */
+  /** Run the donsetch consensus search (keyless, reranked) first for web_search; on by default. */
   donsetchSearch: boolean;
   /**
    * Document index (Customize › Index): chat project documents and read-only
@@ -450,7 +450,7 @@ export const defaultSettings: AppSettings = {
   braveApiKey: "",
   searxngBaseUrl: "",
   webFetchEngine: "auto",
-  donsetchSearch: false,
+  donsetchSearch: true,
   allowedCommands: [
     "npm",
     "npx",

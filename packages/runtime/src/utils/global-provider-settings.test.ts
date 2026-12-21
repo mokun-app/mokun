@@ -17,6 +17,7 @@ import {
   mergeGlobalProviderSettings,
   migrateProviderCatalog,
   migrateSeededProvider,
+  migrateUntouchedWebSearch,
   parseCustomSlotId,
   pickGlobalProviderSettings,
   resolveCustomSlot,
@@ -78,7 +79,7 @@ describe("global provider settings", () => {
     const raw = JSON.parse(
       await readFile(path.join(configDir, "provider-settings.json"), "utf8")
     ) as Record<string, unknown>;
-    expect(raw.schemaVersion).toBe(2);
+    expect(raw.schemaVersion).toBe(3);
     expect(raw.openRouterApiKey).toBe("");
   });
 
@@ -107,6 +108,57 @@ describe("global provider settings", () => {
     expect(second.autoMemoryEnabled).toBe(false);
   });
 
+  describe("built-in multi-search as the default", () => {
+    it("starts a fresh install on built-in multi-search", async () => {
+      const configDir = await makeTempDir("mokun-global-websearch-fresh-");
+      expect(
+        resolveSettingsWithGlobalProvider(configDir, { ...defaultSettings }).donsetchSearch
+      ).toBe(true);
+    });
+
+    it("moves the old default choice of an older file once, and keeps a later choice", async () => {
+      const configDir = await makeTempDir("mokun-global-websearch-old-");
+      const file = path.join(configDir, "provider-settings.json");
+      await writeFile(
+        file,
+        JSON.stringify({
+          schemaVersion: 2,
+          provider: "openrouter",
+          donsetchSearch: false,
+          exaEnabled: false,
+          searchBackend: "duckduckgo"
+        })
+      );
+      const resolved = resolveSettingsWithGlobalProvider(configDir, { ...defaultSettings });
+      expect(resolved.donsetchSearch).toBe(true);
+      expect(resolved.provider).toBe("openrouter");
+      expect(JSON.parse(await readFile(file, "utf8")).schemaVersion).toBe(3);
+
+      // Turning it off afterwards is a choice the next load keeps.
+      saveGlobalProviderSettings(configDir, { ...resolved, donsetchSearch: false });
+      expect(
+        resolveSettingsWithGlobalProvider(configDir, { ...defaultSettings }).donsetchSearch
+      ).toBe(false);
+    });
+
+    it("keeps any other search choice an older file made", () => {
+      const chosen = [
+        { donsetchSearch: false, exaEnabled: true, searchBackend: "duckduckgo" as const },
+        { donsetchSearch: false, exaEnabled: false, searchBackend: "brave" as const },
+        { donsetchSearch: false, searchBackend: "duckduckgo" as const, braveApiKey: "brave-test" },
+        {
+          donsetchSearch: false,
+          searchBackend: "duckduckgo" as const,
+          searxngBaseUrl: "http://searx.test"
+        }
+      ];
+      for (const settings of chosen) expect(migrateUntouchedWebSearch(settings)).toBe(settings);
+      expect(migrateUntouchedWebSearch({ donsetchSearch: false })).toEqual({
+        donsetchSearch: true
+      });
+    });
+  });
+
   describe("a provider nobody chose", () => {
     it("starts a fresh install with no provider", async () => {
       const configDir = await makeTempDir("mokun-global-provider-fresh-");
@@ -123,7 +175,7 @@ describe("global provider settings", () => {
       expect(resolveSettingsWithGlobalProvider(configDir, { ...defaultSettings }).provider).toBe(
         ""
       );
-      expect(JSON.parse(await readFile(file, "utf8")).schemaVersion).toBe(2);
+      expect(JSON.parse(await readFile(file, "utf8")).schemaVersion).toBe(3);
 
       // A later, deliberate choice of the same provider is kept.
       saveGlobalProviderSettings(configDir, { ...defaultSettings, provider: "lmstudio" });
