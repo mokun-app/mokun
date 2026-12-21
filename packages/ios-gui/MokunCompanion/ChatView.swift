@@ -117,15 +117,12 @@ struct ChatView: View {
     /// chat below stays readable, it's the last received state.
     @ViewBuilder
     private var connectionBanner: some View {
-        switch api.status {
-        case .connecting:
-            ConnectionCapsule(phase: .connecting, lastSyncedAt: api.lastSyncedAt)
-        case .failed:
+        if api.isUnreachable {
             ConnectionCapsule(phase: .unreachable, lastSyncedAt: api.lastSyncedAt) {
                 Task { await api.reconnectIfNeeded() }
             }
-        default:
-            EmptyView()
+        } else if api.status == .connecting {
+            ConnectionCapsule(phase: .connecting, lastSyncedAt: api.lastSyncedAt)
         }
     }
 
@@ -362,7 +359,15 @@ struct ChatView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: CompanionSpace.s10) {
                     if snapshot.messages.isEmpty, (runState?.streamingText ?? "").isEmpty, !isGenerating {
-                        emptyState
+                        if OfflinePrefetchPolicy.lacksCopy(
+                            messageCount: session.messageCount, isConnected: api.status == .connected) {
+                            CompanionEmptyState(
+                                title: Text("Not on this iPhone yet"), systemImage: "icloud.slash",
+                                message: Text("This chat opens once your \(HostKind.current.name) is reachable."))
+                            .padding(.top, CompanionSpace.s64)
+                        } else {
+                            emptyState
+                        }
                     }
                     ForEach(snapshot.items) { row in
                         switch row {

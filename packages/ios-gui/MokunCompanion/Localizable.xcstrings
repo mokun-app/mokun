@@ -975,6 +975,40 @@
         }
       }
     },
+    "Not on this iPhone yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht auf diesem iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no está en este iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore sur cet iPhone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだこの iPhone にはありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未保存到此 iPhone"
+          }
+        }
+      }
+    },
     "ONNX Runtime 1.28.2" : {
       "shouldTranslate" : false
     },
@@ -1895,6 +1929,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此音频输出无法消除回声，因此 Mokun 说话时不会聆听。使用耳机即可打断它。"
+          }
+        }
+      }
+    },
+    "This chat opens once your %@ is reachable." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Chat öffnet sich, sobald dein %@ erreichbar ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este chat se abrirá cuando tu %@ esté accesible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce chat s’ouvrira dès que votre %@ sera joignable."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に接続できるようになると、このチャットを開けます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 %@ 可以连接后，即可打开此聊天。"
           }
         }
       }

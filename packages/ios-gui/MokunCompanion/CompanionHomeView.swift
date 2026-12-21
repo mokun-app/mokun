@@ -19,8 +19,22 @@ struct CompanionRootView: View {
     }
 }
 
-/// A connected Mac: the chat with its drawer. A Mac that is connecting or unreachable shows its state with
-/// the Mac picker.
+/// When the chat shell stands without a live connection.
+enum HomeShellPolicy {
+    /// Once connected, and right away when the phone holds this Mac's chats: an absent Mac then shows as
+    /// the chat's banner over its offline copy. A hard stop (pairing, certificate) keeps its own screen,
+    /// since only acting on it helps.
+    static func showsShell(
+        hasConnected: Bool, status: CompanionAPI.ConnectionStatus, holdsOfflineCopy: Bool
+    ) -> Bool {
+        if hasConnected || status == .connected { return true }
+        if case .failed = status { return false }
+        return holdsOfflineCopy
+    }
+}
+
+/// The chat with its drawer, live or from the phone's copy. A Mac the phone has never synced with shows
+/// its connection state with the Mac picker.
 struct CompanionHomeView: View {
     let host: CompanionHost
     @EnvironmentObject private var hostStore: HostStore
@@ -32,7 +46,9 @@ struct CompanionHomeView: View {
 
     var body: some View {
         Group {
-            if hasConnected || api.status == .connected {
+            if HomeShellPolicy.showsShell(
+                hasConnected: hasConnected, status: api.status,
+                holdsOfflineCopy: !api.sessions.isEmpty || api.lastSyncedAt != nil) {
                 ChatShellView(host: host)
             } else {
                 connectionState

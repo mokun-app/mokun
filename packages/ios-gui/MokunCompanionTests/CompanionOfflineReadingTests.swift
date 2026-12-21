@@ -42,6 +42,22 @@ final class CompanionOfflineReadingTests: XCTestCase {
         XCTAssertEqual(targets.map(\.id), ["code", "chat"])
     }
 
+    func testTheShellOpensOnTheOfflineCopyButNotOverAHardStop() {
+        XCTAssertTrue(HomeShellPolicy.showsShell(hasConnected: false, status: .connecting, holdsOfflineCopy: true))
+        XCTAssertFalse(HomeShellPolicy.showsShell(hasConnected: false, status: .connecting, holdsOfflineCopy: false),
+                       "a Mac never synced with has nothing to show yet")
+        XCTAssertFalse(HomeShellPolicy.showsShell(hasConnected: false, status: .failed("unpaired"), holdsOfflineCopy: true))
+        XCTAssertTrue(HomeShellPolicy.showsShell(hasConnected: false, status: .connected, holdsOfflineCopy: false))
+        XCTAssertTrue(HomeShellPolicy.showsShell(hasConnected: true, status: .failed("unpaired"), holdsOfflineCopy: false))
+    }
+
+    func testAChatWithoutACopySaysSoOnlyWhileTheMacIsAway() {
+        XCTAssertTrue(OfflinePrefetchPolicy.lacksCopy(messageCount: 12, isConnected: false))
+        XCTAssertFalse(OfflinePrefetchPolicy.lacksCopy(messageCount: 12, isConnected: true))
+        XCTAssertFalse(OfflinePrefetchPolicy.lacksCopy(messageCount: 0, isConnected: false), "a new chat greets")
+        XCTAssertFalse(OfflinePrefetchPolicy.lacksCopy(messageCount: nil, isConnected: false))
+    }
+
     func testPrefetchedDetailsAreTheNewestLightTurnsAndCutTexts() throws {
         func message(_ id: String, deferredTurn: String?, textDeferred: Bool) throws -> ChatMessage {
             let turn = deferredTurn.map {

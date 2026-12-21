@@ -42,6 +42,12 @@ enum OfflinePrefetchPolicy {
         }
     }
 
+    /// A chat that has messages on the Mac but none on this phone, read while the Mac is away: it says so
+    /// instead of greeting like a new chat.
+    static func lacksCopy(messageCount: Int?, isConnected: Bool) -> Bool {
+        !isConnected && (messageCount ?? 0) > 0
+    }
+
     struct Details: Equatable {
         var turnIds: [String] = []
         var textMessageIds: [String] = []
@@ -65,6 +71,15 @@ enum OfflinePrefetchPolicy {
 }
 
 extension CompanionAPI {
+    /// The Mac did not answer the last attempt, or refused for good: what the phone holds is all there is.
+    var isUnreachable: Bool {
+        switch status {
+        case .failed: true
+        case .connecting: isRetrying
+        default: false
+        }
+    }
+
     /// Called once the socket is up: queued messages first (the person is waiting on them), then the
     /// quiet prefetch.
     func afterConnect() {

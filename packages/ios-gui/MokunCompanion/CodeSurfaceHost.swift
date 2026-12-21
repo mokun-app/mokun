@@ -43,10 +43,11 @@ private struct CodeSurfaceBody: View {
         }
     }
 
-    /// A chat the phone holds a copy of while the Mac cannot be reached: read it instead of the "not running" state.
+    /// A chat read without the Mac instead of the "starting" state that would never end: its copy while
+    /// the Mac is not connected, and once the Mac fails to answer, a chat the phone holds no copy of too.
     private var offlineChat: SessionSummary? {
         guard parent.status != .connected, case .chat(let session) = target,
-              ChatCache.hasTranscript(for: session.id) else { return nil }
+              parent.isUnreachable || ChatCache.hasTranscript(for: session.id) else { return nil }
         return session
     }
 
