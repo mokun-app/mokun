@@ -10,6 +10,8 @@ import {
 } from "./code-surface-policy.js";
 import {
   assembleProfileFilteredTools,
+  disabledMcpServerIds,
+  enabledMcpTools,
   builtinControllerTools,
   resolveMcpSurfacePolicy
 } from "./prepare-tools-assemble.js";
@@ -106,9 +108,12 @@ const MCP_DEPENDENT_BUILTINS: ReadonlySet<string> = new Set([
 
 function withoutIdleMcpBuiltins<T extends { function: { name: string } }>(
   tools: readonly T[],
-  ctx: Pick<PrepareControllerToolsContext, "mcpTools" | "sessionExposedToolNames">
+  ctx: Pick<
+    PrepareControllerToolsContext,
+    "mcpTools" | "mcpDisabledServerNames" | "sessionExposedToolNames"
+  >
 ): T[] {
-  const hasMcp = (ctx.mcpTools?.length ?? 0) > 0;
+  const hasMcp = enabledMcpTools(ctx.mcpTools, disabledMcpServerIds(ctx)).length > 0;
   return tools.filter(
     (t) =>
       !MCP_DEPENDENT_BUILTINS.has(t.function.name) ||
@@ -125,6 +130,7 @@ function selectSurfaceBuiltinTools(
     | "browserChromeEngine"
     | "chatDeferredToolNotice"
     | "mcpTools"
+    | "mcpDisabledServerNames"
     | "sessionExposedToolNames"
   >,
   isChatSurface: boolean,

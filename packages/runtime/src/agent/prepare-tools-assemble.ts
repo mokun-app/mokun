@@ -61,6 +61,24 @@ export interface McpSurfacePolicy {
   lazyFilteredTools: ControllerTool[];
 }
 
+/** Server ids the project switched off. */
+export function disabledMcpServerIds(
+  ctx: Pick<PrepareControllerToolsContext, "mcpDisabledServerNames">
+): Set<string> {
+  return new Set([...(ctx.mcpDisabledServerNames ?? [])].map((id) => id.trim()).filter(Boolean));
+}
+
+/** The MCP tools left once the project's disabled servers are removed. */
+export function enabledMcpTools<T extends { name: string }>(
+  mcpTools: readonly T[] | undefined,
+  disabled: ReadonlySet<string>
+): T[] {
+  return (mcpTools ?? []).filter((tool) => {
+    const serverId = parseMcpServerId(tool.name);
+    return !serverId || !disabled.has(serverId);
+  });
+}
+
 /** Which MCP tools stay, are pinned, or are deferred behind `enable_mcp_server`. */
 export function resolveMcpSurfacePolicy(
   ctx: Pick<
@@ -74,9 +92,7 @@ export function resolveMcpSurfacePolicy(
   profileFilteredTools: ControllerTool[]
 ): McpSurfacePolicy {
   const { mcpTools, taskEnabledMcpServers } = ctx;
-  const disabledMcp = new Set(
-    [...(ctx.mcpDisabledServerNames ?? [])].map((id) => id.trim()).filter(Boolean)
-  );
+  const disabledMcp = disabledMcpServerIds(ctx);
   const pinnedMcp = new Set(
     (ctx.pinnedMcpToolNames ?? []).filter((name) => {
       const serverId = parseMcpServerId(name);

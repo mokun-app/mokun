@@ -244,6 +244,21 @@ describe("prepareControllerTools — monotonic router surface", () => {
     ]);
   });
 
+  it("keeps the MCP-only builtins off a cold surface whose only server is disabled for the project", async () => {
+    const mcpTools = [{ name: "mcp_github_search", execute: async () => "" }];
+    const idle = ["enable_mcp_server", "run_mcp_script"];
+    const disabled = await prepareControllerTools({
+      ...baseCtx(),
+      mcpTools,
+      mcpDisabledServerNames: ["github"]
+    });
+    const enabled = await prepareControllerTools({ ...baseCtx(), mcpTools });
+    for (const name of idle) {
+      expect(disabled.exposedToolNames).not.toContain(name);
+      expect(enabled.exposedToolNames).toContain(name);
+    }
+  });
+
   it("keeps previously offered write tools when verify pins flood the surface", async () => {
     // Offered-surface fidelity: after the first write, verify pins reorder to the
     // front of the monotonic candidates. Previously offered write tools must
