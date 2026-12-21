@@ -405,8 +405,14 @@
     },
     {
       "id": "short-imperative",
-      "pattern": "(^|[.:!?]\\s+)(Wähl|Beschreib|Füg|Erzähl|Erklär|Merk|Schreib|Zieh) ",
-      "fix": "full imperative: Wähle, Beschreibe, Füge …"
+      "pattern": "(^|[.:!?]\\s+)(Wähl|Beschreib|Füg|Erzähl|Erklär|Merk|Schreib|Zieh|Frag|Zeig|Sag|Hol|Versuch) ",
+      "fix": "full imperative: Wähle, Beschreibe, Füge, Frage, Zeige, Sage, Hole, Versuche …"
+    },
+    {
+      "id": "tokens-plural",
+      "pattern": "(?<!Design-)\\bTokens\\b",
+      "except": "DESIGN\\.md",
+      "fix": "Token (plural is also „Token“; only Design-Tokens keeps -s)"
     },
     {
       "id": "tauri-apple-edit-menu",

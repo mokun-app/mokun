@@ -413,7 +413,7 @@
     },
     {
       "id": "ascii-colon",
-      "pattern": "[\\u3041-\\u3096\\u30a1-\\u30fa\\u30fc\\u4e00-\\u9fff]: ",
+      "pattern": "[\\u3041-\\u3096\\u30a1-\\u30fa\\u30fc\\u4e00-\\u9fff]:(?!//)",
       "fix": "："
     },
     {
@@ -431,6 +431,11 @@
       "id": "ascii-ellipsis",
       "pattern": "\\.\\.\\.",
       "fix": "…"
+    },
+    {
+      "id": "simplified-chinese",
+      "pattern": "[这们么为个还让呢吧吗经现电给动机并应请网节页试览设将对关无进选说时开发，]",
+      "fix": "Japanese only (Simplified Chinese characters or full-width comma detected — check ja/zh-Hans swap)"
     }
   ]
 }

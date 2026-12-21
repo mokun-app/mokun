@@ -433,6 +433,16 @@
       "id": "ascii-ellipsis",
       "pattern": "\\.\\.\\.",
       "fix": "…"
+    },
+    {
+      "id": "japanese-kana",
+      "pattern": "[\\u3040-\\u309F\\u30A0-\\u30FF]",
+      "fix": "Simplified Chinese only (Japanese hiragana/katakana detected — check zh-Hans/ja swap)"
+    },
+    {
+      "id": "japanese-only-kanji",
+      "pattern": "[変適読広検権県険験転伝発辺弁豊薬訳様覧両霊労現関実対設選開時語説]",
+      "fix": "Simplified Chinese only (Japanese/Traditional kanji detected — check zh-Hans/ja swap)"
     }
   ]
 }

@@ -393,9 +393,10 @@
     },
     {
       "id": "tauri-settings",
-      "pattern": "Réglages",
+      "pattern": "réglages",
+      "flags": "i",
       "surfaces": ["tauri"],
-      "fix": "Windows/Linux: Paramètres"
+      "fix": "Windows/Linux: Paramètres / paramètres"
     },
     {
       "id": "tauri-return-key",
