@@ -167,6 +167,9 @@ export function isChatToolDeferrable(toolName: string): boolean {
  * `call_mcp_tool`. `mark_chapter` and `suggest_followups` stay on the wire on
  * purpose: they are proactive UI tools the model never searches for, so
  * deferring them would silently drop chapter dividers and follow-up chips.
+ * `create_whiteboard_artifact` stays too: a whiteboard request also matches
+ * design skills on the wire, and a model that sees a skill but not the tool
+ * loads the skill and hand-writes pages instead of searching.
  * Design projects keep their own surface (`DESIGN_PROJECT_TOOL_NAMES`).
  */
 export const CHAT_DEFAULT_DEFERRED_TOOLS: readonly string[] = [
@@ -175,7 +178,6 @@ export const CHAT_DEFAULT_DEFERRED_TOOLS: readonly string[] = [
   "create_spreadsheet",
   "edit_document",
   "workspace_browser_verify",
-  "create_whiteboard_artifact",
   "deep_research",
   "create_inline_widget",
   "download_file",
