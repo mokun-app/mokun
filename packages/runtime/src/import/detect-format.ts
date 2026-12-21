@@ -5,6 +5,7 @@
  */
 import { asRecord } from "../utils/unknown-record.js";
 import type { ImportApp } from "./import-bundle.js";
+import { looksLikeGeminiHtml } from "./gemini-takeout-html.js";
 import { looksLikeGeminiActivity } from "./gemini-takeout.js";
 import { parseJsonFile, type ImportFile } from "./import-source.js";
 
@@ -73,6 +74,19 @@ export function isDownloadList({ value }: SniffedFile): boolean {
   return Array.isArray(parts) && typeof asRecord(parts[0])?.export_url === "string";
 }
 
+/** The app with the most matching files; ties break by `APP_ORDER`. */
+function mostMatched(sniffed: readonly SniffedFile[]): ImportApp | undefined {
+  const counts = new Map<ImportApp, number>();
+  for (const { app } of sniffed) if (app) counts.set(app, (counts.get(app) ?? 0) + 1);
+  return APP_ORDER.filter((app) => counts.has(app)).sort(
+    (a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0)
+  )[0];
+}
+
+/**
+ * HTML is read only when no JSON names the app: other exports carry large
+ * HTML renderings of the same chats that need not be decoded.
+ */
 export function detectFormat(files: readonly ImportFile[]): DetectedSource {
   const sniffed: SniffedFile[] = files.map((file) => {
     if (!file.base.endsWith(".json")) return { file, value: undefined };
@@ -80,10 +94,12 @@ export function detectFormat(files: readonly ImportFile[]): DetectedSource {
     const app = sniffJsonApp(value);
     return { file, value, ...(app ? { app } : {}) };
   });
-  const counts = new Map<ImportApp, number>();
-  for (const { app } of sniffed) if (app) counts.set(app, (counts.get(app) ?? 0) + 1);
-  const best = APP_ORDER.filter((app) => counts.has(app)).sort(
-    (a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0)
-  )[0];
-  return { app: best, files: sniffed };
+  const fromJson = mostMatched(sniffed);
+  if (fromJson) return { app: fromJson, files: sniffed };
+  const withHtml = sniffed.map((entry) =>
+    entry.file.base.endsWith(".html") && looksLikeGeminiHtml(entry.file.text())
+      ? { ...entry, app: "gemini" as const }
+      : entry
+  );
+  return { app: mostMatched(withHtml), files: withHtml };
 }

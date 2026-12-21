@@ -1,5 +1,6 @@
 /**
- * Google Takeout › My Activity › Gemini Apps, JSON: one array of activity
+ * Google Takeout › My Activity › Gemini Apps, JSON (the HTML flavour is
+ * `gemini-takeout-html.ts`): one array of activity
  * records, newest first. A record is one turn — the prompt inside `title`
  * behind a localized verb, the answer as HTML in `safeHtmlItem` — and names
  * its chat only through a `gemini.google.com/app/<id>` link. Every other
@@ -8,6 +9,8 @@
 import { htmlToMarkdown } from "../tools/html-to-markdown.js";
 import { asRecord } from "../utils/unknown-record.js";
 import type { SniffedFile } from "./detect-format.js";
+import { chatIdOfUrl, type Turn } from "./gemini-link.js";
+import { readGeminiHtml } from "./gemini-takeout-html.js";
 import {
   emptyBundle,
   hasMessages,
@@ -38,18 +41,7 @@ const VERB_WORD_MIN_VOTES = 5;
 /** Longest verb prefix considered, in UTF-16 units. @provenance cap */
 const VERB_MAX_UNITS = 48;
 
-const CHAT_PATH = /^\/(?:u\/\d+\/)?app\/([A-Za-z0-9_-]{6,64})\/?$/;
 const BOUNDARY = /[\s\p{P}]/u;
-
-function chatIdOfUrl(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  try {
-    const url = new URL(value);
-    return url.hostname === "gemini.google.com" ? CHAT_PATH.exec(url.pathname)?.[1] : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /** The distinct chat ids a record links to, in link order. */
 export function geminiChatIds(record: Record<string, unknown>): string[] {
@@ -61,15 +53,6 @@ export function geminiChatIds(record: Record<string, unknown>): string[] {
 export function looksLikeGeminiActivity(value: unknown): boolean {
   if (!Array.isArray(value)) return false;
   return recordsOf(value.slice(0, SNIFF_RECORDS)).some((r) => geminiChatIds(r).length > 0);
-}
-
-interface Turn {
-  time: number;
-  title: string;
-  html: string;
-  files: number;
-  images: number;
-  ids: string[];
 }
 
 function readTurn(record: Record<string, unknown>): Turn | undefined {
@@ -192,8 +175,15 @@ function appendTo<T>(map: Map<string, T[]>, key: string, item: T): void {
 export function readGeminiTakeout(files: readonly SniffedFile[]): ImportBundle {
   const bundle = emptyBundle("gemini");
   const turns = new Map<string, Turn>();
-  for (const { app, value } of files) {
-    if (app !== "gemini" || !Array.isArray(value)) continue;
+  for (const { app, value, file } of files) {
+    if (app !== "gemini") continue;
+    if (file.base.endsWith(".html")) {
+      const html = readItem(bundle, "gemini-takeout.readHtml", () => readGeminiHtml(file.text()));
+      bundle.skipped += html?.skipped ?? 0;
+      for (const turn of html?.turns ?? []) turns.set(`${turn.time}\n${turn.title}`, turn);
+      continue;
+    }
+    if (!Array.isArray(value)) continue;
     for (const item of value as unknown[]) {
       const turn = readItem(bundle, "gemini-takeout.readTurn", () => {
         const record = asRecord(item);
@@ -203,7 +193,7 @@ export function readGeminiTakeout(files: readonly SniffedFile[]): ImportBundle {
       else bundle.skipped++;
     }
   }
-  const all = [...turns.values()];
+  const all = [...turns.values()].reverse();
   const withAnswer = all.filter((turn) => turn.html !== "").map((turn) => turn.title);
   const verb = sharedVerb(withAnswer);
   const prompts = all.filter((turn) => isPrompt(turn, verb));

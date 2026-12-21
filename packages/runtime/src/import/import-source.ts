@@ -1,5 +1,5 @@
 /**
- * Reading what the user picked: one or several .zip files, .json files or
+ * Reading what the user picked: one or several .zip files, .json / .html files or
  * folders become a flat list of named files. Nothing is parsed here; adapters
  * ask for the files whose names they know.
  */
@@ -25,7 +25,7 @@ const MAX_FILES_PER_SOURCE = 5_000;
 /** Folder levels walked below the picked one. @provenance cap */
 const MAX_FOLDER_DEPTH = 3;
 
-const TEXT_EXTENSIONS = new Set([".json", ".md", ".txt"]);
+const TEXT_EXTENSIONS = new Set([".json", ".md", ".txt", ".html"]);
 
 function isTextName(name: string): boolean {
   return TEXT_EXTENSIONS.has(path.extname(name).toLowerCase());

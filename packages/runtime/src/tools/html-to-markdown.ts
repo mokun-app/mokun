@@ -144,6 +144,11 @@ function parseDom(source: string): Dom {
   return (linkedom().parseHTML(source) as unknown as { document: Dom }).document;
 }
 
+/** A parsed document for callers that walk the tree themselves; type it at the call site. */
+export function parseHtmlTree(source: string): unknown {
+  return parseDom(source);
+}
+
 /** Does this text look like an HTML document rather than Markdown or plain text? */
 export function looksLikeHtml(text: string): boolean {
   const head = text.slice(0, 2_000).toLowerCase();
