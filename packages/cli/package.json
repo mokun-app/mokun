@@ -1,6 +1,6 @@
 {
   "name": "@mokun/cli",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -9,9 +9,9 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "dependencies": {
-    "@mokun/codegraph": "1.4.0",
-    "@mokun/core": "1.4.0",
-    "@mokun/runtime": "1.4.0"
+    "@mokun/codegraph": "1.5.0",
+    "@mokun/core": "1.5.0",
+    "@mokun/runtime": "1.5.0"
   },
   "scripts": {
     "build": "tsc -b",
