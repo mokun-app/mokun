@@ -62,6 +62,8 @@ export interface ShellModalHostProps {
    * mouse-down on the panel itself, i.e. beside the children, dismisses.
    */
   variant?: "full" | "detail" | "image";
+  /** The widest a `full` dialog gets: as wide as its content asks, never a blank strip. */
+  maxWidth?: number;
   /** The dialog page: a change fades the new page in (`SurfaceTransition`). */
   pageKey?: string;
   onDismiss: () => void;
@@ -72,6 +74,7 @@ export function ShellModalHost({
   mode,
   label,
   variant = "full",
+  maxWidth,
   pageKey = "",
   onDismiss,
   children
@@ -84,7 +87,7 @@ export function ShellModalHost({
       ? shellModalDetailSize(viewport.width, viewport.height)
       : bare
         ? shellModalImageSize(viewport.width, viewport.height)
-        : shellModalSize(viewport.width, viewport.height);
+        : shellModalSize(viewport.width, viewport.height, maxWidth);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   // Menus and inner dialogs sit higher on the Escape stack and close first.

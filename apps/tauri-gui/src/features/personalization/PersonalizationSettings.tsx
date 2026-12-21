@@ -30,7 +30,7 @@ export function PersonalizationSettings({
         <SettingsNote mode={mode}>{uiText("personalization.unsupported")}</SettingsNote>
       ) : null}
       <AnswerStyleCard mode={mode} model={model} />
-      <AnswerPreview mode={mode} picks={value} language={value.language} />
+      <AnswerPreview mode={mode} picks={value} />
       <AboutYouCard mode={mode} model={model} />
     </div>
   );

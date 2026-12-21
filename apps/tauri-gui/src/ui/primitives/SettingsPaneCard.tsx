@@ -45,7 +45,8 @@ export type SettingsCardTone = "standard" | "danger";
 
 /** Row padding inside a card (Swift `SettingsMetrics.rowInset`). */
 export const SETTINGS_ROW_INSET = 16;
-const ROW_VERTICAL_INSET = 12;
+/** With the row's 36 px minimum, every row is 56 px (Swift `SettingsMetrics.rowVerticalInset`). @provenance design */
+const ROW_VERTICAL_INSET = 10;
 /** @provenance design Vertical row padding of a dense card (rows of chips). */
 const DENSE_ROW_VERTICAL_INSET = 8;
 
@@ -205,7 +206,7 @@ export function SettingsSectionHeader({
 }): JSX.Element {
   const palette = paletteFor(mode);
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 4px" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
         <span
           role="heading"

@@ -99,8 +99,8 @@ export function bezelTriggerStyle(mode: ThemeMode): CSSProperties {
   return {
     display: "inline-flex",
     alignItems: "center",
-    gap: 8, // Field height of the settings rows (Swift `SettingsControlMetrics.height`).
-    height: controlSizes.textFieldHeight,
+    gap: 8,
+    height: controlSizes.settingsControl,
     boxSizing: "border-box",
     padding: "0 12px",
     borderRadius: radii.control,

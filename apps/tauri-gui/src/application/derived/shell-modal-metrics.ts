@@ -6,7 +6,6 @@
 
 export const SHELL_MODAL_METRICS = {
   cornerRadius: 16,
-  maxWidth: 1180,
   maxHeight: 880,
   horizontalMargin: 48,
   verticalMargin: 40,
@@ -25,10 +24,15 @@ export interface ShellModalSize {
   height: number;
 }
 
-export function shellModalSize(windowWidth: number, windowHeight: number): ShellModalSize {
+/** The dialog inside the window margins, no wider than its content asks (`maxWidth`). */
+export function shellModalSize(
+  windowWidth: number,
+  windowHeight: number,
+  maxWidth = Number.POSITIVE_INFINITY
+): ShellModalSize {
   const m = SHELL_MODAL_METRICS;
   return {
-    width: Math.max(0, Math.min(m.maxWidth, windowWidth - m.horizontalMargin * 2)),
+    width: Math.max(0, Math.min(maxWidth, windowWidth - m.horizontalMargin * 2)),
     height: Math.max(0, Math.min(m.maxHeight, windowHeight - m.verticalMargin * 2))
   };
 }

@@ -16,6 +16,7 @@ import {
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { ShellModalHost } from "../features/shell/ShellModal.js";
 import { SettingsView } from "../features/settings/SettingsView.js";
+import { SETTINGS_DIALOG_MAX_WIDTH } from "../features/settings/settings-metrics.js";
 import type { SettingsSurface } from "./use-settings-surface.js";
 import type { CustomizeSurface } from "./use-customize-surface.js";
 import { uiText } from "../i18n/ui-text.js";
@@ -61,6 +62,7 @@ export function AppShellModal({
     <ShellModalHost
       mode={mode}
       label={uiText("app.modal.settings")}
+      maxWidth={SETTINGS_DIALOG_MAX_WIDTH}
       pageKey={modal.kind}
       onDismiss={onDismiss}
     >

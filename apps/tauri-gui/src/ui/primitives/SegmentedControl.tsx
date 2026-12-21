@@ -19,6 +19,11 @@ import {
   weights
 } from "../theme/tokens.js";
 
+/** Settings track padding inside its 1 px border. @provenance design */
+const SETTINGS_TRACK_INSET = 2;
+/** A settings segment fills the track: field height less padding and border on both sides. */
+const SETTINGS_SEGMENT_HEIGHT = controlSizes.settingsControl - (SETTINGS_TRACK_INSET + 1) * 2;
+
 export interface Segment<T extends string> {
   value: T;
   /** Accessible name; also the tooltip unless the visible text already says it. */
@@ -40,8 +45,8 @@ export interface SegmentedControlProps<T extends string> {
   value: T | null;
   onChange: (value: T) => void;
   /**
-   * `settings`: 14 px labels and wider segments — the 40 px track sits beside
-   * settings text fields and menus (Swift `MokunSegmentedControl` `.settings`).
+   * `settings`: 14 px labels and wider segments — the track is as tall as the
+   * settings text fields and menus beside it (Swift `MokunSegmentedControl` `.settings`).
    */
   scale?: "toolbar" | "settings";
   /**
@@ -96,8 +101,8 @@ export function SegmentedControl<T extends string>({
       style={{
         display: fill ? "flex" : "inline-flex",
         gap: 4,
-        // Settings: 3 + 1 px border keeps the track at the 40 px field height.
-        padding: settings ? 3 : 4,
+        // Settings: 2 + 1 px border around the segment keeps the track at the field height.
+        padding: settings ? SETTINGS_TRACK_INSET : 4,
         flexShrink: 0,
         ...(fill ? { width: "100%", boxSizing: "border-box" as const } : {}),
         borderRadius: radii.tile,
@@ -127,7 +132,7 @@ export function SegmentedControl<T extends string>({
               gap: 6,
               minWidth: fill ? "max-content" : settings ? 56 : controlSizes.segment,
               ...(fill ? { flex: "1 1 0" } : {}),
-              height: controlSizes.segment,
+              height: settings ? SETTINGS_SEGMENT_HEIGHT : controlSizes.segment,
               padding: segment.title ? (fill ? "0 6px" : settings ? "0 16px" : "0 14px") : 0,
               borderRadius: radii.segment,
               fontSize: settings ? 14 : 13,

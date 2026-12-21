@@ -61,7 +61,7 @@ export function fieldChromeStyle(
     background: withAlpha(palette.chromeRaised, 0.84),
     color: palette.ink,
     fontFamily: mono ? fontStacks.mono : fontStacks.chrome,
-    fontSize: size === "large" ? typeScale.body : typeScale.bodySmall
+    fontSize: size === "large" || size === "settings" ? typeScale.body : typeScale.bodySmall
   };
 }
 

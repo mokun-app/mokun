@@ -168,7 +168,7 @@ export function SettingsView({
   const searchField = (
     <SearchField
       mode={mode}
-      size="large"
+      size="settings"
       fluid={!showsSidebar}
       aria-label={uiText("settings.view.searchLabel")}
       value={query}
@@ -349,7 +349,12 @@ export function SettingsView({
             {searchField}
           </div>
         )}
-        <PageHeader mode={mode} title={pageTitle} subtitle={pageSubtitle} />
+        <PageHeader
+          mode={mode}
+          title={pageTitle}
+          subtitle={pageSubtitle}
+          textMaxWidth={SETTINGS_PAGE_MAX_WIDTH}
+        />
         {detail}
       </div>
     </div>

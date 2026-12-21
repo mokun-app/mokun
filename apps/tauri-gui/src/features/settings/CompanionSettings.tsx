@@ -143,7 +143,7 @@ function CompanionPortRow({
   return (
     <SettingsRow mode={mode} title={uiText("settings.companion.port")}>
       <TextField
-        size="large"
+        size="settings"
         mode={mode}
         aria-label={uiText("settings.companion.portLabel")}
         inputMode="numeric"

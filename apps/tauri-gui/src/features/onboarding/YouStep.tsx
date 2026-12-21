@@ -12,7 +12,7 @@ import {
 import { uiText } from "../../i18n/ui-text.js";
 import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
 import { TextField } from "../../ui/primitives/TextField.js";
-import { paletteFor, radii, sizeStyle, typeScale, type ThemeMode } from "../../ui/theme/tokens.js";
+import { paletteFor, radii, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { TextBlock } from "../personalization/AboutYouCard.js";
 import { AnswerPreview } from "../personalization/AnswerPreview.js";
 import type { PersonalizationModel } from "../personalization/use-personalization.js";
@@ -146,12 +146,7 @@ export function YouStep({
               boxShadow: `inset 0 0 0 1px ${palette.borderSoft}`
             }}
           >
-            <AnswerPreview
-              mode={mode}
-              picks={value}
-              textSize={typeScale.sectionTitle}
-              framed={false}
-            />
+            <AnswerPreview mode={mode} picks={value} framed={false} />
           </div>
         </div>
       </div>

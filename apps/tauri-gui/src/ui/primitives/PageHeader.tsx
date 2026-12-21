@@ -15,7 +15,8 @@ export function PageHeader({
   subtitle,
   actions,
   framed = true,
-  level = 2
+  level = 2,
+  textMaxWidth
 }: {
   mode: ThemeMode;
   title: string;
@@ -24,6 +25,8 @@ export function PageHeader({
   framed?: boolean;
   /** Heading level: 1 for a page that owns the window's content, 2 inside a dialog. */
   level?: 1 | 2;
+  /** The reading width of the page below, so title and sections share one right edge. */
+  textMaxWidth?: number | undefined;
 }): JSX.Element {
   const Heading = level === 1 ? "h1" : "h2";
   const palette = paletteFor(mode);
@@ -47,7 +50,13 @@ export function PageHeader({
       }}
     >
       <div
-        style={{ display: "flex", flexDirection: "column", gap: m.pageTitleSpacing, minWidth: 0 }}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: m.pageTitleSpacing,
+          minWidth: 0,
+          maxWidth: textMaxWidth
+        }}
       >
         <Heading
           style={{

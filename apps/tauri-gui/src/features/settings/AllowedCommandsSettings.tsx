@@ -194,7 +194,7 @@ export function AllowedCommandsSettings({
       <SettingsNote mode={mode}>{uiText("settings.allowedCommands.note")}</SettingsNote>
       <SettingsRow mode={mode} title={uiText("settings.allowedCommands.addPrefix")}>
         <TextField
-          size="large"
+          size="settings"
           mode={mode}
           aria-label={uiText("settings.allowedCommands.addLabel")}
           placeholder={uiText("settings.allowedCommands.placeholder")}

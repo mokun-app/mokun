@@ -128,7 +128,7 @@ export function SettingsStepperRow({
         </span>
         <div
           style={{
-            height: controlSizes.textFieldHeight,
+            height: controlSizes.settingsControl,
             boxSizing: "border-box",
             padding: 4,
             display: "flex",
@@ -264,7 +264,7 @@ export function SettingsTextFieldRow({
   return (
     <SettingsRow mode={mode} title={label} detail={detail} help={help}>
       <TextField
-        size="large"
+        size="settings"
         mode={mode}
         aria-label={label}
         {...field}

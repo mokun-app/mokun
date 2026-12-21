@@ -34,8 +34,6 @@ const en = {
   },
   preview: {
     label: "Preview",
-    languageAuto: "Replies come in the language you write in.",
-    languageNamed: "Replies come in {{language}}.",
     question: "What can I cook tonight with eggs, pasta and a bit of cheese?",
     emoji: { playful: "🍝", warm: "✨" },
     opener: {
@@ -112,8 +110,6 @@ export const personalization: SectionCatalogs<typeof en> = {
     },
     preview: {
       label: "Vorschau",
-      languageAuto: "Antworten kommen in der Sprache, in der du schreibst.",
-      languageNamed: "Antworten kommen auf {{language}}.",
       question: "Was kann ich heute Abend mit Eiern, Nudeln und etwas Käse kochen?",
       emoji: { playful: "🍝", warm: "✨" },
       opener: {
@@ -189,8 +185,6 @@ export const personalization: SectionCatalogs<typeof en> = {
     },
     preview: {
       label: "Vista previa",
-      languageAuto: "Las respuestas llegan en el idioma en que escribes.",
-      languageNamed: "Las respuestas llegan en {{language}}.",
       question: "¿Qué puedo cocinar esta noche con huevos, pasta y un poco de queso?",
       emoji: { playful: "🍝", warm: "✨" },
       opener: {
@@ -268,8 +262,6 @@ export const personalization: SectionCatalogs<typeof en> = {
     },
     preview: {
       label: "Aperçu",
-      languageAuto: "Les réponses sont rédigées dans la langue de votre message.",
-      languageNamed: "Les réponses sont rédigées en {{language}}.",
       question: "Que puis-je cuisiner ce soir avec des œufs, des pâtes et un peu de fromage ?",
       emoji: { playful: "🍝", warm: "✨" },
       opener: {
@@ -346,8 +338,6 @@ export const personalization: SectionCatalogs<typeof en> = {
     },
     preview: {
       label: "预览",
-      languageAuto: "回复使用你输入的语言。",
-      languageNamed: "回复使用{{language}}。",
       question: "今晚用鸡蛋、意面和一点奶酪，可以做什么？",
       emoji: { playful: "🍝", warm: "✨" },
       opener: {
@@ -420,8 +410,6 @@ export const personalization: SectionCatalogs<typeof en> = {
     },
     preview: {
       label: "プレビュー",
-      languageAuto: "返信は書いた言語で届きます。",
-      languageNamed: "返信は{{language}}で届きます。",
       question: "今夜、卵とパスタと少しのチーズで何が作れますか？",
       emoji: { playful: "🍝", warm: "✨" },
       opener: {

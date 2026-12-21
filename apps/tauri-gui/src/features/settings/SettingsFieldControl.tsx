@@ -178,7 +178,7 @@ export function SettingsFieldControl({
         />
       ) : (
         <TextField
-          size="large"
+          size="settings"
           mode={mode}
           aria-label={field.label}
           title={field.help}
@@ -206,7 +206,7 @@ export function SettingsFieldControl({
       return control.rowLabel ? (
         <SettingsTextFieldRow mode={mode} label={field.label} {...input} />
       ) : (
-        <TextField size="large" mode={mode} aria-label={field.label} {...input} />
+        <TextField size="settings" mode={mode} aria-label={field.label} {...input} />
       );
     }
   }

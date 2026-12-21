@@ -101,7 +101,7 @@ export function PermissionRuleAddRow({
       </SettingsRow>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <TextField
-          size="large"
+          size="settings"
           mode={mode}
           aria-label={uiText("settings.permissions.ruleLabel")}
           placeholder={uiText("settings.permissions.rulePlaceholder")}
