@@ -40,6 +40,14 @@ Fastest evidence first — do not start from the code:
 5. **CodeGraph** (`.codegraph/` index): `codegraph node|callers|callees|impact <Symbol>` and `codegraph explore "<question>"` answer "who calls this / what breaks" faster than grep. If the MCP server is not exposed to your tool list, the CLI gives identical output (in sandboxed shells run it as a background process).
 6. `MOKUN_SESSION_TIMING=1` logs `[session-timing] <op> <ms>ms` for the session open/switch/list pipeline (`utils/session-timing.ts`); the Swift client prints the same prefix under the same flag (`SessionTiming`, `Mokun/RuntimeEnvironment.swift`) so one interactive switch correlates across both halves of the IPC boundary.
 
+## Project conventions file (user workspaces)
+
+AGENTS.md is the instruction owner. `.mokun/conventions.md` is optional: Mokun loads it when present (`agent/project-instructions.ts`) and does **not** auto-create it on send.
+
+## Diagnostics
+
+Whatever Mokun lets a user export or send for support (the diagnostics bundle, any future crash or feedback report) can end up in a public GitHub issue. It is built from an allowlist of technical fields (`support/diagnostic-redaction.ts`): no chat, prompt or model text, tool arguments or results, file or project names, paths, document text, memories, URLs, account names or keys. Free text is dropped, never regex-cleaned into place; a field joins the allowlist only if it is technical, never to make one bug easier to read. Its tests feed invented sensitive data and assert none of it survives — they stay.
+
 ## Schema migrations (SQLite)
 
 `node:sqlite` cannot alter CHECK constraints. Widening one (e.g. a new memory category) requires the table-rebuild dance: create `_migration` table with the new schema → copy → drop old → rename → recreate indexes → **rebuild the external-content FTS index** (rowids may change). See `migrateCategoryConstraint` in `memory/memory-store-db-init.ts` for the reference implementation, and test the migration against a copy of a real database, not just a synthetic one — locally only; that copy never enters the repo.

@@ -28,6 +28,10 @@ Subordinate to the root `AGENTS.md`. Read before adding or changing an agent too
 3. Expose it to code mode as a `checks` entry of the `workspace_verify_project` frontdoor (`tools/definitions/workspace-qa-tool-schemas.ts`) — individual scan tools are legacy frontdoors excluded from the code wire. A standalone tool needs a real reason (like `workspace_browser_verify`).
 4. If it should run after writes, hook it into auto-verify (`harness-auto-verify.ts` / `verification-router.ts`).
 
+## Writes and model-facing text
+
+Tool file writes go through `resolveArtifactPath` / sandbox validation, the chat `deliverableScope` and `checkpointManager.recordBeforeWrite` — skipping one breaks `/rewind` and lets models write outside `artifacts/`. Tool descriptions name only tools offered in that mode.
+
 ## Tool-argument tolerance & spec-driven output
 
 - Local models routinely **JSON-stringify** object/array arguments. One plane retypes argument values: the airlock (`agent/airlock/wire-normalizer.ts`) decodes a string only at a slot the schema types as array/object, converts a number only when it prints back the same (`"2.0"` stays text), runs lenient JSON repair only on JSON syntax (`isRepairableJsonText`: `"[Datum]"` and a CSS selector `[data-ex="x"]` stay text) and reports every rewrite as a normalization note. A string slot is never decoded. The executor and the in-band dialects only parse; a handler that types its own nested fields may still read them with `coerceLooseJsonValue`; free-text keys (`tools/tool-arg-text-keys.ts`, schema-checked) keep even exact numbers as text.
