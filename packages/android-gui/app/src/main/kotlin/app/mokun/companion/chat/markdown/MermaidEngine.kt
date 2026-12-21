@@ -96,20 +96,21 @@ internal class MermaidEngine(private val context: Context) {
         ready = null
     }
 
+    /** The page answers on a thread of the web view's own. The view is never attached to a window, so its own `post` would wait forever. */
     private inner class Bridge {
         @JavascriptInterface
         fun ready() {
-            web?.post { ready?.complete(true) }
+            context.mainExecutor.execute { ready?.complete(true) }
         }
 
         @JavascriptInterface
         fun svg(id: Int, svg: String) {
-            web?.post { if (id == requestId) pending?.complete(DiagramOutcome.Drawn(svg, aspectOf(svg))) }
+            context.mainExecutor.execute { if (id == requestId) pending?.complete(DiagramOutcome.Drawn(svg, aspectOf(svg))) }
         }
 
         @JavascriptInterface
         fun invalid(id: Int, message: String) {
-            web?.post { if (id == requestId) pending?.complete(DiagramOutcome.Invalid(message)) }
+            context.mainExecutor.execute { if (id == requestId) pending?.complete(DiagramOutcome.Invalid(message)) }
         }
     }
 

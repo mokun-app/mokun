@@ -8,6 +8,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         applicationId = "app.mokun.companion"
         minSdk = 31
         targetSdk = 37
@@ -197,6 +198,8 @@ dependencies {
     testImplementation(libs.junit.vintage)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     testRuntimeOnly(libs.junit.platform.launcher)

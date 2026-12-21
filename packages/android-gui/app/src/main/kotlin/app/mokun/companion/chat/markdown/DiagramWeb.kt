@@ -49,6 +49,8 @@ internal object DiagramWeb {
         return object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val url = request.url
+                // The page itself, handed over as text by the app, arrives as the main frame's data URL; null lets it load.
+                if (request.isForMainFrame && url.scheme == "data") return null
                 if (!allows(url.scheme, url.host, url.path)) return refusal()
                 return loader.shouldInterceptRequest(url) ?: refusal()
             }

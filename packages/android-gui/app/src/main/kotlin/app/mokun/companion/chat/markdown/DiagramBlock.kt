@@ -62,7 +62,8 @@ internal fun DiagramBlock(kind: DiagramKind, source: String) {
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun WebBlock(html: String, scripts: Boolean, aspect: Float? = null) {
-    var height by remember(html) { mutableStateOf(DEFAULT_HEIGHT) }
+    // Not keyed by the page: the view outlives a page change and reports into this one state.
+    var height by remember { mutableStateOf(DEFAULT_HEIGHT) }
     AndroidView(
         modifier = if (aspect != null) Modifier.fillMaxWidth().aspectRatio(aspect) else Modifier.fillMaxWidth().height(height),
         factory = { context ->
