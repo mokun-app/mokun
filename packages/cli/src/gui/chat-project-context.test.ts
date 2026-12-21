@@ -265,7 +265,15 @@ describe("buildChatWorkspaceSummary", () => {
     expect(context.memoryWorkspaceHashes.length).toBeGreaterThan(0);
     expect(summaryOf(context)).toContain("Memory: on.");
     expect(summaryOf(context)).toContain("[MOKUN_CHAT_PROJECT_HISTORY]");
+    expect(summaryOf(context)).toContain("[MOKUN_CHAT_PROJECT_MANIFEST]");
     expect(summaryOf(context)).not.toContain("search_project_knowledge first");
+  });
+
+  it("declares no project manifest for a chat folder without one", async () => {
+    const context = await buildChatWorkspaceSummary(makeTempRoot());
+
+    expect(context.hasProjectManifest).toBe(false);
+    expect(summaryOf(context)).not.toContain("[MOKUN_CHAT_PROJECT_MANIFEST]");
   });
 
   it("includes linked project memory scopes from the manifest", async () => {

@@ -17,7 +17,10 @@ import {
   prepareControllerTools,
   type PrepareControllerToolsContext
 } from "./prepare-tools.js";
-import { CHAT_PROJECT_HISTORY_SENTINEL } from "./prepare-tools-shared.js";
+import {
+  CHAT_PROJECT_HISTORY_SENTINEL,
+  CHAT_PROJECT_MANIFEST_SENTINEL
+} from "./prepare-tools-shared.js";
 import { buildSystemPrompt, buildToolContextReminder } from "./prompts/system-prompts.js";
 import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
 
@@ -28,7 +31,7 @@ import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
  * derived from the real prepare path — never a second hand-kept list.
  */
 const CHAT_SUMMARY = `${CHAT_SURFACE_SENTINEL}\nroot: /tmp/mokun-chat-vocab`;
-const PROJECT_SUMMARY = `${CHAT_SURFACE_SENTINEL}\n${CHAT_PROJECT_HISTORY_SENTINEL}\nroot: /tmp/mokun-chat-vocab`;
+const PROJECT_SUMMARY = `${CHAT_SURFACE_SENTINEL}\n${CHAT_PROJECT_HISTORY_SENTINEL}\n${CHAT_PROJECT_MANIFEST_SENTINEL}\nroot: /tmp/mokun-chat-vocab`;
 
 const designSummary = (outputType: DesignOutputType): string =>
   `${PROJECT_SUMMARY}\n${designProjectSentinel(outputType)}`;

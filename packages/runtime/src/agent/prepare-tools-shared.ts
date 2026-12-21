@@ -5,8 +5,10 @@ import { parseMcpServerId, type McpServerCatalogEntry } from "../tools/mcp-tool-
 import type { ToolDescriptor } from "./sub-agent.js";
 
 export const CHAT_SURFACE_SENTINEL = "[MOKUN_CHAT_MODE]";
-/** Present only for dedicated projects; absent in the shared Mokun Chat space. */
+/** Present when persistent memory is on for the chat; absent where it is off. */
 export const CHAT_PROJECT_HISTORY_SENTINEL = "[MOKUN_CHAT_PROJECT_HISTORY]";
+/** Present when the chat's project folder holds a project manifest (documents + instructions can be edited); absent in the shared Mokun Chat space. */
+export const CHAT_PROJECT_MANIFEST_SENTINEL = "[MOKUN_CHAT_PROJECT_MANIFEST]";
 
 /**
  * Rerank reason of the once-per-submit prepare — the only SPECULATIVE call.

@@ -19,6 +19,7 @@ import { selectMonotonicTools } from "./prepare-tools-select.js";
 import {
   CHAT_SURFACE_SENTINEL,
   CHAT_PROJECT_HISTORY_SENTINEL,
+  CHAT_PROJECT_MANIFEST_SENTINEL,
   INITIAL_RERANK_REASON,
   type PrepareControllerToolsContext,
   type PrepareToolsResult
@@ -38,22 +39,30 @@ export type {
 export { ARTIFACT_TOOL_NAMES } from "./artifact-tool-names.js";
 export { CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS } from "./code-surface-policy.js";
 
-/**
- * Chat-project builtins. Combined with
- * `CHAT_SURFACE_ARTIFACT_TOOL_SET` this is the exclusion owner for the code
- * capability pool — tests must derive expected names from these sets, not a
- * second hardcoded 75-name list.
- */
-/** The chat builtins; the project-chat readers exist only in a dedicated chat project. */
+/** What a chat must have for each project tool: memory for the chat readers, a project manifest for documents and instructions. */
+const CHAT_PROJECT_TOOL_FACT: Readonly<Record<string, keyof ChatProjectFacts>> = {
+  list_project_chats: "hasHistory",
+  read_project_chat: "hasHistory",
+  list_project_documents: "hasManifest",
+  save_project_document: "hasManifest",
+  update_project_instructions: "hasManifest"
+};
+
+/** What the chat workspace summary declares about the project the chat belongs to. */
+export interface ChatProjectFacts {
+  hasHistory: boolean;
+  hasManifest: boolean;
+}
+
+/** The chat builtins, minus the project tools whose backing fact (memory, manifest) the chat lacks. */
 export function selectChatModeBuiltinTools<T extends { function: { name: string } }>(
   tools: readonly T[],
-  isDedicatedChatProject: boolean
+  project: ChatProjectFacts
 ): T[] {
-  return tools.filter(
-    (t) =>
-      isDedicatedChatProject ||
-      (t.function.name !== "list_project_chats" && t.function.name !== "read_project_chat")
-  );
+  return tools.filter((t) => {
+    const needs = CHAT_PROJECT_TOOL_FACT[t.function.name];
+    return needs === undefined || project[needs];
+  });
 }
 
 /**
@@ -73,13 +82,15 @@ export function selectCodeModeBuiltinTools<T extends { function: { name: string 
   );
 }
 
-export const CHAT_PROJECT_ONLY_TOOLS = new Set([
-  "list_project_documents",
-  "save_project_document",
-  "update_project_instructions",
-  "list_project_chats",
-  "read_project_chat"
-]);
+/**
+ * Chat-project builtins. Combined with
+ * `CHAT_SURFACE_ARTIFACT_TOOL_SET` this is the exclusion owner for the code
+ * capability pool — tests must derive expected names from these sets, not a
+ * second hardcoded 75-name list.
+ */
+export const CHAT_PROJECT_ONLY_TOOLS: ReadonlySet<string> = new Set(
+  Object.keys(CHAT_PROJECT_TOOL_FACT)
+);
 
 /**
  * Builtins that act only on connected MCP tools: `enable_mcp_server` routes to a
@@ -117,12 +128,12 @@ function selectSurfaceBuiltinTools(
     | "sessionExposedToolNames"
   >,
   isChatSurface: boolean,
-  isDedicatedChatProject: boolean
+  project: ChatProjectFacts
 ): ProviderToolDefinition[] {
   const surfaceToolsForMode = withoutIdleMcpBuiltins(
     isChatSurface
       ? withDeferredChatToolNotice(
-          selectChatModeBuiltinTools(BUILTIN_TOOLS, isDedicatedChatProject),
+          selectChatModeBuiltinTools(BUILTIN_TOOLS, project),
           ctx.chatDeferredToolNotice
         )
       : selectCodeModeBuiltinTools(BUILTIN_TOOLS),
@@ -138,9 +149,20 @@ export function prepareControllerTools(ctx: PrepareControllerToolsContext): Prep
   const { query, rerankReason = INITIAL_RERANK_REASON, workspaceSummary, mcpTools } = ctx;
 
   const isChatSurface = workspaceSummary.includes(CHAT_SURFACE_SENTINEL);
-  const isDedicatedChatProject = workspaceSummary.includes(CHAT_PROJECT_HISTORY_SENTINEL);
+  // A session keeps the project tools it has offered: a manifest that appears or
+  // vanishes mid-session must not drop or re-append a schema in the prefix.
+  const project: ChatProjectFacts = {
+    hasHistory: workspaceSummary.includes(CHAT_PROJECT_HISTORY_SENTINEL),
+    hasManifest:
+      workspaceSummary.includes(CHAT_PROJECT_MANIFEST_SENTINEL) ||
+      Object.keys(CHAT_PROJECT_TOOL_FACT).some(
+        (name) =>
+          CHAT_PROJECT_TOOL_FACT[name] === "hasManifest" &&
+          ctx.sessionExposedToolNames?.includes(name)
+      )
+  };
 
-  const surfaceBuiltinTools = selectSurfaceBuiltinTools(ctx, isChatSurface, isDedicatedChatProject);
+  const surfaceBuiltinTools = selectSurfaceBuiltinTools(ctx, isChatSurface, project);
 
   // A session passes its latched profile; direct callers (eval, tests) get the
   // one their workspace summary declares.

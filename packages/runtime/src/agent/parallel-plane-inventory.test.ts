@@ -377,7 +377,6 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/orchestrator/web-research-policy.ts": 1,
   "agent/orchestrator/write-completion-policy.ts": 1,
   "agent/permission-ask-policy.ts": 1,
-  "agent/prepare-tools.ts": 1,
   "agent/project-layer-renderer.ts": 1,
   "agent/project-map/project-map-guards.ts": 1,
   "agent/provenance/egress-destination-policy.ts": 2,

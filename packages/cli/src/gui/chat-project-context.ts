@@ -79,6 +79,8 @@ export type ChatWorkspaceContext = {
   memoryWorkspaceLabels: Record<string, string>;
   /** False for the generic "Mokun Chat" space — persistent memory is a real-project feature. */
   memoryEnabled: boolean;
+  /** The project folder has a manifest; the generic chat space has none. */
+  hasProjectManifest: boolean;
   linkedProjectNames: string[];
   design: DesignProjectFact | null;
 };
@@ -274,6 +276,7 @@ export function renderChatWorkspaceSummary(
       libraryEntries: listImmediateSubdirs(libraryRoot),
       keptFiles: listKeptFiles(chatSessionRoot(projectRoot, sessionId)),
       memoryEnabled: context.memoryEnabled,
+      hasProjectManifest: context.hasProjectManifest,
       linkedProjectNames: context.linkedProjectNames,
       design: context.design
     }),
@@ -528,6 +531,7 @@ export function buildChatWorkspaceSummary(
     knowledgeSources,
     memoryWorkspaceHashes,
     memoryWorkspaceLabels,
-    memoryEnabled
+    memoryEnabled,
+    hasProjectManifest: manifest !== null
   };
 }

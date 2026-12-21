@@ -44,6 +44,8 @@ export interface ChatWorkspaceSummaryHead {
   /** What this chat kept in the project library: the chat path it used (`artifacts/…`) and the file's absolute place now. */
   keptFiles?: ReadonlyArray<{ from: string; abs: string }>;
   memoryEnabled: boolean;
+  /** The project folder holds a manifest — the fact `update_project_instructions` and `save_project_document` need. */
+  hasProjectManifest?: boolean;
   linkedProjectNames?: ReadonlyArray<string>;
   /** Set for Design tab projects (`design/design-project.ts`). */
   design?: DesignProjectFact | null;
@@ -80,6 +82,7 @@ export function chatWorkspaceSummaryHead(input: ChatWorkspaceSummaryHead): strin
         ]
       : []),
     input.memoryEnabled ? "Memory: on." : "Memory: off.",
+    ...(input.hasProjectManifest ? ["[MOKUN_CHAT_PROJECT_MANIFEST]"] : []),
     ...(input.memoryEnabled ? ["[MOKUN_CHAT_PROJECT_HISTORY]"] : []),
     ...(input.memoryEnabled && linked.length > 0
       ? [`Linked project memories (read-only): ${linked.join(", ")}.`]

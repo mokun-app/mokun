@@ -10,7 +10,10 @@ import {
   prepareControllerTools,
   type PrepareControllerToolsContext
 } from "./prepare-tools.js";
-import { CHAT_PROJECT_HISTORY_SENTINEL } from "./prepare-tools-shared.js";
+import {
+  CHAT_PROJECT_HISTORY_SENTINEL,
+  CHAT_PROJECT_MANIFEST_SENTINEL
+} from "./prepare-tools-shared.js";
 import { buildFrozenWireToolSpecs, fingerprintWireToolSpecs } from "./wire-tool-specs.js";
 
 type WireMode = "intent-off" | "intent-on";
@@ -25,14 +28,14 @@ type WireFingerprint = { count: number; bytes: number; hash: string };
 const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   default: {
     "intent-off": {
-      count: 56,
-      bytes: 78776,
-      hash: "08493c2897a18bd12dd417727d8260faada7d2376a299a3a977e102acadf7b17"
+      count: 53,
+      bytes: 76857,
+      hash: "5c0bc8f7d033fe158fc320edecb238f3cf96429df6f2728262b81872e3dcdcdb"
     },
     "intent-on": {
-      count: 56,
-      bytes: 79983,
-      hash: "d4830e5effb355b29c10967cba64a163ff305b3e7e2e7cfee2ce54fa4e77f987"
+      count: 53,
+      bytes: 77999,
+      hash: "73c260c17a630a70bf56ffd07f85143cf860ef808280c6453a419616ac1e417e"
     }
   },
   project: {
@@ -170,7 +173,7 @@ function frozenChat(
 }
 
 const CHAT_SUMMARY = `${CHAT_SURFACE_SENTINEL}\nroot: /tmp/mokun-chat-surface-test`;
-const PROJECT_SUMMARY = `${CHAT_SURFACE_SENTINEL}\n${CHAT_PROJECT_HISTORY_SENTINEL}\nroot: /tmp/mokun-chat-surface-test`;
+const PROJECT_SUMMARY = `${CHAT_SURFACE_SENTINEL}\n${CHAT_PROJECT_HISTORY_SENTINEL}\n${CHAT_PROJECT_MANIFEST_SENTINEL}\nroot: /tmp/mokun-chat-surface-test`;
 const designSummary = (outputType: DesignOutputType): string =>
   `${PROJECT_SUMMARY}\n${designProjectSentinel(outputType)}`;
 
@@ -250,6 +253,54 @@ describe("final offered Chat surface (fixed)", () => {
     expect(result.toolDiagnostics.chatToolCatalog?.map((group) => group.id)).toEqual(
       Object.keys(CHAT_TOOL_GROUP_MEMBERS)
     );
+  });
+
+  it("hides project documents and instructions in a chat without a project manifest", async () => {
+    const shared = new Set(
+      (await prepareControllerTools(baseContext())).routerTools.map((tool) => tool.name)
+    );
+    const manifestOnly = new Set(
+      (
+        await prepareControllerTools(
+          baseContext({
+            workspaceSummary: `${CHAT_SURFACE_SENTINEL}\n${CHAT_PROJECT_MANIFEST_SENTINEL}`
+          })
+        )
+      ).routerTools.map((tool) => tool.name)
+    );
+    const project = new Set(
+      (
+        await prepareControllerTools(baseContext({ workspaceSummary: PROJECT_SUMMARY }))
+      ).routerTools.map((tool) => tool.name)
+    );
+    const design = new Set(
+      (
+        await prepareControllerTools(baseContext({ workspaceSummary: designSummary("website") }))
+      ).routerTools.map((tool) => tool.name)
+    );
+    const documentTools = [
+      "list_project_documents",
+      "save_project_document",
+      "update_project_instructions"
+    ];
+    for (const name of documentTools) {
+      expect(shared.has(name), `shared ${name}`).toBe(false);
+      expect(manifestOnly.has(name), `manifest ${name}`).toBe(true);
+      expect(project.has(name), `project ${name}`).toBe(true);
+      expect(design.has(name), `design ${name}`).toBe(false);
+    }
+    expect(manifestOnly.has("list_project_chats")).toBe(false);
+  });
+
+  it("keeps project tools a session already offered when the manifest sentinel disappears", async () => {
+    const result = await prepareControllerTools(
+      baseContext({
+        sessionExposedToolNames: ["update_project_instructions", "save_project_document"]
+      })
+    );
+    const names = result.routerTools.map((tool) => tool.name);
+    expect(names).toContain("update_project_instructions");
+    expect(names).toContain("save_project_document");
   });
 
   it("is byte-identical for any user wording (the tool block never follows the query)", async () => {
