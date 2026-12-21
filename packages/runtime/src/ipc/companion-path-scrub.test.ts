@@ -1,3 +1,5 @@
+import { pathToFileURL } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -38,6 +40,20 @@ describe("scrubCompanionValue", () => {
   it("turns a file link into a relative one and the home into ~", () => {
     expect(scrubCompanionValue(`[a](file://${REPO}/src/a.ts#L4)`, scope)).toBe("[a](src/a.ts#L4)");
     expect(scrubCompanionValue(`${HOME}/Downloads/x.pdf`, scope)).toBe("~/Downloads/x.pdf");
+  });
+
+  it("turns a file link into a folder with a blank in its name into a relative one", () => {
+    const link = (file: string) => pathToFileURL(file).href;
+    expect(link(CHAT)).toContain("Chat%20Projects");
+    expect(
+      scrubCompanionValue(
+        `[plan](${link(`${CHAT}/artifacts/my plan.md`)}) ![lake](${link(`${CHAT}/artifacts/lake.png`)})`,
+        scope
+      )
+    ).toBe("[plan](artifacts/my%20plan.md) ![lake](artifacts/lake.png)");
+    expect(scrubCompanionValue(`[folder](${link(CHAT)}-old/a.md)`, scope)).toBe(
+      `[folder](Chat%20Projects/Projects/notes/chats/s1-old/a.md)`
+    );
   });
 
   it("names a path-valued field outside every root by its file name only", () => {

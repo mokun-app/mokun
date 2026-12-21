@@ -1,4 +1,5 @@
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { isRecord } from "../utils/unknown-record.js";
 
@@ -105,13 +106,24 @@ function replaceRoot(text: string, root: string, whole: string, keepSeparator: b
   return out + text.slice(from);
 }
 
+/**
+ * `replaceRoot` for both spellings of a folder: a file link names it percent-encoded
+ * (`Application%20Support`), which the plain path never matches.
+ */
+function replaceFolder(text: string, root: string, whole: string, keepSeparator: boolean): string {
+  const linked = text.includes("file://")
+    ? replaceRoot(text, pathToFileURL(root).href, encodeURI(whole), keepSeparator)
+    : text;
+  return replaceRoot(linked, root, whole, keepSeparator);
+}
+
 /** `text` with every known root as a relative path (the home as `~`). */
 export function scrubPathString(text: string, scope: CompanionPathScope): string {
   let out = text;
   for (const root of scope.roots) {
-    out = replaceRoot(out, root, path.basename(root) || ".", false);
+    out = replaceFolder(out, root, path.basename(root) || ".", false);
   }
-  return scope.home ? replaceRoot(out, scope.home, "~", true) : out;
+  return scope.home ? replaceFolder(out, scope.home, "~", true) : out;
 }
 
 function isAbsoluteLike(value: string): boolean {
