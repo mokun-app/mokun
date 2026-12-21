@@ -5,7 +5,8 @@
     "springs: response is the period of the undamped spring in seconds, damping the damping fraction (1 = no overshoot), the same two numbers as SwiftUI's spring(response:dampingFraction:); the CSS clients get the same spring as a sampled linear() easing. press: a pressed control shrinks to `scale` and springs back. send: the composer's send moment, a little softer than press. Springs are for direct manipulation and these two named moments only (V4).",
     "appear: an element entering on a quiet surface fades from 0 to 1 and rises `rise` points (px) over the `step` it names.",
     "swap: content replaced in place cross-fades over the `step` it names, with no movement.",
-    "alive: the slow breathing of a live indicator (`breathPeriodS`, down to `minOpacity` and back) and the blink of a text caret (`caretPeriodS`)."
+    "alive: the slow breathing of a live indicator (`breathPeriodS`, down to `minOpacity` and back) and the blink of a text caret (`caretPeriodS`).",
+    "slide: a line of text replaced in place (a tool rail's live line, its glyph, its clock). Only what changed moves: equal words at both ends stay put (contracts/text-morph.json). The leaving part lifts `lift` points, blurs to `blur` points and fades over `out`; the arriving part waits `delayMs`, then settles from `drop` points below out of a `blur` point blur over `in`, so the old words are nearly gone before the new ones show. A line that gets shorter keeps its old width until `out` is over, then eases to the new one."
   ],
   "steps": {
     "quick": { "durationMs": 120, "curve": [0, 0, 0.58, 1] },
@@ -19,5 +20,9 @@
   },
   "appear": { "step": "quick", "rise": 4 },
   "swap": { "step": "quick" },
-  "alive": { "breathPeriodS": 2.8, "minOpacity": 0.25, "caretPeriodS": 1.6 }
+  "alive": { "breathPeriodS": 2.8, "minOpacity": 0.25, "caretPeriodS": 1.6 },
+  "slide": {
+    "out": { "durationMs": 200, "curve": [0.4, 0, 1, 1], "lift": 6, "blur": 2 },
+    "in": { "durationMs": 620, "delayMs": 140, "curve": [0.16, 1, 0.3, 1], "drop": 8, "blur": 3 }
+  }
 }

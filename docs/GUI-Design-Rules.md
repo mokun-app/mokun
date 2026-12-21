@@ -237,10 +237,14 @@ canvas, settings) supports the conversation.
   the two named moments `press` and `send`.
   Shell columns (sidebar, inspector, companion) share one motion (Mac
   `ShellMotion.columns`, Tauri `cx-fade-in`).
-  Six shared patterns carry them on both clients: press (shared controls
+  Seven shared patterns carry them on all clients: press (shared controls
   scale down while held), appear (fade with a small rise), swap in place
-  (cross-fade), expand / collapse (height and opacity), send (the new user
-  bubble settles in) and alive (the running indicator breathes).
+  (cross-fade), slide (a line of text replaced in place: equal words stay,
+  the changed part lifts out, the new part settles in), expand / collapse
+  (height and opacity), send (the new user bubble settles in) and alive (the
+  running indicator breathes). Slide is the one longer motion: a whole line
+  swapped under 200 ms reads as a flicker, so its arrival waits for the old
+  words to go and then takes 620 ms.
   Respect `accessibilityReduceMotion` / `prefers-reduced-motion`: no movement,
   scale or breath, a plain fade stays. Don't animate entrances on
   high-frequency surfaces (menus, chips, transcript rows); the exceptions are

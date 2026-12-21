@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Motion generator: `contracts/motion.json` (timed steps, springs, appear, swap, alive) in, the
-// Mac Swift constants and the Tauri TypeScript + CSS variables out.
+// Motion generator: `contracts/motion.json` (timed steps, springs, appear, swap, alive, slide) in, the
+// Mac Swift constants, the shared MokunGUIKit `slide` constants (Mac + Companion) and the Tauri
+// TypeScript + CSS variables out.
 // Run `npm run motion:generate` after editing the contract; `motion-generate.test.mjs` fails on stale output.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,6 +14,7 @@ export const CONTRACT_PATH = path.join(REPO_ROOT, "contracts/motion.json");
 const SWIFT_OUT = "packages/swift-gui/Mokun/App/MokunMotion+Tokens.generated.swift";
 const TS_OUT = "apps/tauri-gui/src/ui/theme/motion.generated.ts";
 const CSS_OUT = "apps/tauri-gui/src/ui/theme/motion.generated.css";
+const KIT_OUT = "packages/MokunGUIKit/Sources/MokunGUIKit/SlideMotion+Tokens.generated.swift";
 const HEADER =
   "GENERATED from contracts/motion.json by scripts/design/generate-motion.mjs — do not edit; run `npm run motion:generate`.";
 
@@ -135,6 +137,42 @@ function swiftOutput(contract) {
   return lines.join("\n");
 }
 
+function kitOutput(contract) {
+  const { out, in: arrive } = contract.slide;
+  const curve = (c) => {
+    const [x1, y1, x2, y2] = c.map(swiftNum);
+    return `SlideMotionCurve(x1: ${x1}, y1: ${y1}, x2: ${x2}, y2: ${y2})`;
+  };
+  return [
+    `// ${HEADER}`,
+    "",
+    "import CoreGraphics",
+    "import Foundation",
+    "",
+    "/// A CSS cubic-bezier as `Animation.timingCurve` takes it.",
+    "public struct SlideMotionCurve: Sendable {",
+    "    public let x1: Double",
+    "    public let y1: Double",
+    "    public let x2: Double",
+    "    public let y2: Double",
+    "}",
+    "",
+    "/// The `slide` numbers of `contracts/motion.json`, shared by the Mac and the Companion.",
+    "public enum SlideMotionTokens {",
+    `    public static let outDuration: TimeInterval = ${swiftNum(out.durationMs / 1000)}`,
+    `    public static let outCurve = ${curve(out.curve)}`,
+    `    public static let lift: CGFloat = ${swiftNum(out.lift)}`,
+    `    public static let outBlur: CGFloat = ${swiftNum(out.blur)}`,
+    `    public static let inDuration: TimeInterval = ${swiftNum(arrive.durationMs / 1000)}`,
+    `    public static let inDelay: TimeInterval = ${swiftNum(arrive.delayMs / 1000)}`,
+    `    public static let inCurve = ${curve(arrive.curve)}`,
+    `    public static let drop: CGFloat = ${swiftNum(arrive.drop)}`,
+    `    public static let inBlur: CGFloat = ${swiftNum(arrive.blur)}`,
+    "}",
+    ""
+  ].join("\n");
+}
+
 function springEntry(s) {
   const fields = [`response: ${num(s.response)}`, `damping: ${num(s.damping)}`];
   if (s.scale !== undefined) fields.push(`scale: ${num(s.scale)}`);
@@ -180,6 +218,17 @@ function tsOutput(contract) {
     `export const MOTION_ALIVE = { breathPeriodS: ${num(contract.alive.breathPeriodS)}, minOpacity: ${num(contract.alive.minOpacity)}, caretPeriodS: ${num(contract.alive.caretPeriodS)} } as const;`,
     ""
   );
+  const { out, in: arrive } = contract.slide;
+  lines.push(
+    "/** A line of text replaced in place: the changed part leaves (lift and blur in px) and the new part arrives after `delayMs` (drop and blur in px). */"
+  );
+  lines.push(
+    "export const MOTION_SLIDE = {",
+    `  out: { durationMs: ${out.durationMs}, curve: [${out.curve.map(num).join(", ")}] as const, lift: ${num(out.lift)}, blur: ${num(out.blur)} },`,
+    `  in: { durationMs: ${arrive.durationMs}, delayMs: ${arrive.delayMs}, curve: [${arrive.curve.map(num).join(", ")}] as const, drop: ${num(arrive.drop)}, blur: ${num(arrive.blur)} }`,
+    "} as const;",
+    ""
+  );
   return lines.join("\n");
 }
 
@@ -201,6 +250,16 @@ function cssOutput(contract) {
   lines.push(`  --mokun-alive-breath: ${num(contract.alive.breathPeriodS)}s;`);
   lines.push(`  --mokun-alive-min-opacity: ${num(contract.alive.minOpacity)};`);
   lines.push(`  --mokun-alive-caret: ${num(contract.alive.caretPeriodS)}s;`);
+  const { out, in: arrive } = contract.slide;
+  lines.push(`  --mokun-slide-out-duration: ${num(out.durationMs / 1000)}s;`);
+  lines.push(`  --mokun-slide-out-ease: ${bezier(out.curve)};`);
+  lines.push(`  --mokun-slide-lift: ${num(out.lift)}px;`);
+  lines.push(`  --mokun-slide-out-blur: ${num(out.blur)}px;`);
+  lines.push(`  --mokun-slide-in-duration: ${num(arrive.durationMs / 1000)}s;`);
+  lines.push(`  --mokun-slide-in-delay: ${num(arrive.delayMs / 1000)}s;`);
+  lines.push(`  --mokun-slide-in-ease: ${bezier(arrive.curve)};`);
+  lines.push(`  --mokun-slide-drop: ${num(arrive.drop)}px;`);
+  lines.push(`  --mokun-slide-in-blur: ${num(arrive.blur)}px;`);
   lines.push("}", "");
   return lines.join("\n");
 }
@@ -211,6 +270,7 @@ export function renderOutputs(contract = loadContract()) {
   outputs.set(SWIFT_OUT, swiftOutput(contract));
   outputs.set(TS_OUT, tsOutput(contract));
   outputs.set(CSS_OUT, cssOutput(contract));
+  outputs.set(KIT_OUT, kitOutput(contract));
   return { outputs };
 }
 

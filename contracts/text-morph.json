@@ -1,0 +1,149 @@
+{
+  "$comment": [
+    "How a line of text replaced in place splits for the `slide` motion (contracts/motion.json): the words equal at both ends stay put, the middle leaves and the new middle arrives.",
+    "Words are runs of non-whitespace; the whitespace runs between them are tokens of their own, so prefix + leaving + suffix is the old text and prefix + entering + suffix the new one, exactly as written. No word lists: a script without spaces is one word and swaps whole.",
+    "keep false swaps the whole line (a live line that settles, or the other way round). MokunGUIKit `TextMorphSplit` and Tauri `splitTextMorph` both assert every case."
+  ],
+  "cases": [
+    {
+      "name": "same verb, new target: only the target moves",
+      "old": "Liest rail-beats.ts",
+      "new": "Liest turn-group-header.ts",
+      "keep": true,
+      "prefix": "Liest ",
+      "leaving": "rail-beats.ts",
+      "entering": "turn-group-header.ts",
+      "suffix": ""
+    },
+    {
+      "name": "a new verb swaps the line",
+      "old": "Liest turn-group-header.ts",
+      "new": "Sucht „CrossFade“",
+      "keep": true,
+      "prefix": "",
+      "leaving": "Liest turn-group-header.ts",
+      "entering": "Sucht „CrossFade“",
+      "suffix": ""
+    },
+    {
+      "name": "the clock's number changes, its unit stays",
+      "old": "9 s",
+      "new": "10 s",
+      "keep": true,
+      "prefix": "",
+      "leaving": "9",
+      "entering": "10",
+      "suffix": " s"
+    },
+    {
+      "name": "a word in the middle changes",
+      "old": "2 Dateien gelesen, 1 Suche",
+      "new": "2 Dateien gelesen, 2 Suchen",
+      "keep": true,
+      "prefix": "2 Dateien gelesen, ",
+      "leaving": "1 Suche",
+      "entering": "2 Suchen",
+      "suffix": ""
+    },
+    {
+      "name": "keep off swaps everything",
+      "old": "Liest a.ts",
+      "new": "Liest b.ts",
+      "keep": false,
+      "prefix": "",
+      "leaving": "Liest a.ts",
+      "entering": "Liest b.ts",
+      "suffix": ""
+    },
+    {
+      "name": "unchanged text moves nothing",
+      "old": "Denkt nach",
+      "new": "Denkt nach",
+      "keep": true,
+      "prefix": "Denkt nach",
+      "leaving": "",
+      "entering": "",
+      "suffix": ""
+    },
+    {
+      "name": "unchanged text with keep off moves nothing either",
+      "old": "Denkt nach",
+      "new": "Denkt nach",
+      "keep": false,
+      "prefix": "Denkt nach",
+      "leaving": "",
+      "entering": "",
+      "suffix": ""
+    },
+    {
+      "name": "from nothing",
+      "old": "",
+      "new": "Denkt nach",
+      "keep": true,
+      "prefix": "",
+      "leaving": "",
+      "entering": "Denkt nach",
+      "suffix": ""
+    },
+    {
+      "name": "to nothing",
+      "old": "10 s",
+      "new": "",
+      "keep": true,
+      "prefix": "",
+      "leaving": "10 s",
+      "entering": "",
+      "suffix": ""
+    },
+    {
+      "name": "the line gets shorter and keeps its verb",
+      "old": "Liest turn-group-header.ts",
+      "new": "Liest",
+      "keep": true,
+      "prefix": "Liest",
+      "leaving": " turn-group-header.ts",
+      "entering": "",
+      "suffix": ""
+    },
+    {
+      "name": "the line gets longer and keeps its verb",
+      "old": "Liest",
+      "new": "Liest rail-beats.ts",
+      "keep": true,
+      "prefix": "Liest",
+      "leaving": "",
+      "entering": " rail-beats.ts",
+      "suffix": ""
+    },
+    {
+      "name": "a whitespace run stays as written",
+      "old": "Liest  a.ts",
+      "new": "Liest  b.ts",
+      "keep": true,
+      "prefix": "Liest  ",
+      "leaving": "a.ts",
+      "entering": "b.ts",
+      "suffix": ""
+    },
+    {
+      "name": "a script without spaces is one word",
+      "old": "正在读取文件",
+      "new": "正在搜索",
+      "keep": true,
+      "prefix": "",
+      "leaving": "正在读取文件",
+      "entering": "正在搜索",
+      "suffix": ""
+    },
+    {
+      "name": "a repeated word is kept once, not twice",
+      "old": "Liest a.ts a.ts",
+      "new": "Liest a.ts",
+      "keep": true,
+      "prefix": "Liest a.ts",
+      "leaving": " a.ts",
+      "entering": "",
+      "suffix": ""
+    }
+  ]
+}

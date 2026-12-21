@@ -301,6 +301,12 @@ Three words come up in every entry:
 - **Owners:** `agent/slice-orchestrator.ts` (`WorkSlice`, `SlicePlanState`), `agent/workplan/slice-view.ts`.
 - **Not to be confused with:** `Array.prototype.slice`, which appears in most TypeScript files and has nothing to do with plans.
 
+## Slide
+
+- **Meaning:** the motion for a line of text replaced in place, above all a tool rail's live line, its glyph and its clock. The words equal at both ends stay put (the _text morph_ split); the changed part lifts, blurs and fades out, and after a short wait the new part settles in from below. Numbers and curves are the `slide` block of `contracts/motion.json`; the split cases are `contracts/text-morph.json`.
+- **Owners:** `scripts/design/generate-motion.mjs` (tokens for all clients), `packages/MokunGUIKit/Sources/MokunGUIKit/TextMorphSplit.swift` and `SlideMorphText.swift` / `SlideSwap.swift` (Mac and Companion), `apps/tauri-gui/src/features/chat/text-morph.ts` and `CrossFade.tsx` (`slide`, `slide-text`).
+- **Not to be confused with:** swap in place (`swap` in the contract), the short cross-fade without movement that other replaced content keeps.
+
 ## Speech plane
 
 - **Meaning:** the runtime module `speech/` that turns assistant text into audio: model resolution (`speech-model-paths.ts`), engine routing by script (`speech-routing.ts`), one serialized synthesizer per engine (`speech-synthesizer.ts` over `sherpa-native.ts`), the streaming sentence chunker (`speech-chunker.ts`), the speakable projection of Markdown (`speakable-text.ts`) and the voice catalog (`speech-voices.ts`). Clients play the PCM it produces; the plane owns nothing about capture or turn taking.

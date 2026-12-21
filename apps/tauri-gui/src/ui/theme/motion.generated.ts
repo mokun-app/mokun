@@ -35,3 +35,9 @@ export const MOTION_SWAP = { step: "quick" } as const;
 
 /** Live indicator breathing and caret blink, in seconds; opacity floor of the breath. */
 export const MOTION_ALIVE = { breathPeriodS: 2.8, minOpacity: 0.25, caretPeriodS: 1.6 } as const;
+
+/** A line of text replaced in place: the changed part leaves (lift and blur in px) and the new part arrives after `delayMs` (drop and blur in px). */
+export const MOTION_SLIDE = {
+  out: { durationMs: 200, curve: [0.4, 0, 1, 1] as const, lift: 6, blur: 2 },
+  in: { durationMs: 620, delayMs: 140, curve: [0.16, 1, 0.3, 1] as const, drop: 8, blur: 3 }
+} as const;

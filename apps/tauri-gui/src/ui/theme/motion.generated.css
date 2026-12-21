@@ -19,4 +19,13 @@
   --mokun-alive-breath: 2.8s;
   --mokun-alive-min-opacity: 0.25;
   --mokun-alive-caret: 1.6s;
+  --mokun-slide-out-duration: 0.2s;
+  --mokun-slide-out-ease: cubic-bezier(0.4, 0, 1, 1);
+  --mokun-slide-lift: 6px;
+  --mokun-slide-out-blur: 2px;
+  --mokun-slide-in-duration: 0.62s;
+  --mokun-slide-in-delay: 0.14s;
+  --mokun-slide-in-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --mokun-slide-drop: 8px;
+  --mokun-slide-in-blur: 3px;
 }
