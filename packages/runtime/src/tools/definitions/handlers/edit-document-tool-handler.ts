@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 
 import { formatIgnoredWarning } from "../../office-dropped.js";
 import { editDocument } from "../../office-edit/edit-document.js";
+import { editOpSignatureHint } from "../../office-edit/edit-op-signatures.js";
 import {
   checkpointSubjectPath,
   displayGrantedPath,
@@ -79,7 +80,14 @@ export async function handleEditDocumentTool(
       path: shown,
       kind: outcome.kind,
       changes: outcome.changes,
-      ...(outcome.failed.length ? { failed: outcome.failed } : {}),
+      ...(outcome.failed.length
+        ? {
+            failed: outcome.failed.map((failure) => ({
+              ...failure,
+              signature: editOpSignatureHint(outcome.kind, failure.op)
+            }))
+          }
+        : {}),
       ...(outcome.ignored?.length ? { ignored: outcome.ignored } : {}),
       ...(outcome.note ? { note: outcome.note } : {}),
       ...(outcome.textLooksLikeFormula

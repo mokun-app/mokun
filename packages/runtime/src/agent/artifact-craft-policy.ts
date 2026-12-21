@@ -15,6 +15,7 @@ import {
   PLANNER_CRAFT_DOCTRINE,
   TRACKER_CRAFT_DOCTRINE
 } from "./artifact-craft-page-doctrine.js";
+import { EDIT_DOCUMENT_CRAFT_DOCTRINE } from "../tools/office-edit/edit-op-signatures.js";
 import { WHITEBOARD_CRAFT_DOCTRINE } from "../tools/whiteboard-craft.js";
 
 const CRAFT_FAMILY_TITLES = {
@@ -25,7 +26,8 @@ const CRAFT_FAMILY_TITLES = {
   html_presentation: "HTML presentation / slides",
   interactive_page: "Interactive page / tool / landing",
   print_page: "Printed page / designed document (HTML)",
-  document: "Word document / paper"
+  document: "Word document / paper",
+  edit_ops: "Op signatures for editing an existing Word / Excel / PowerPoint / PDF file"
 } as const;
 
 export type ArtifactCraftFamily = keyof typeof CRAFT_FAMILY_TITLES;
@@ -73,7 +75,9 @@ const FAMILY_ALIASES: Record<string, ArtifactCraftFamily> = {
   // `resolveCraftFamilyForSurface`.
   word: "document",
   docx: "document",
-  paper: "document"
+  paper: "document",
+  edit_document: "edit_ops",
+  office_edit: "edit_ops"
 };
 
 type SpecRendererFamily = "whiteboard";
@@ -86,6 +90,7 @@ const CRAFT_DOCTRINE: Record<Exclude<ArtifactCraftFamily, SpecRendererFamily>, s
   dashboard: DASHBOARD_CRAFT_DOCTRINE,
   planner: PLANNER_CRAFT_DOCTRINE,
   tracker: TRACKER_CRAFT_DOCTRINE,
+  edit_ops: EDIT_DOCUMENT_CRAFT_DOCTRINE,
 
   html_presentation: `# HTML presentation craft
 
@@ -309,8 +314,11 @@ export function buildArtifactCraftToolResult(
   message: string;
 } {
   const wordRenderer = !surface.unofferedTools?.has("create_document");
+  const editOps = !surface.unofferedTools?.has("edit_document");
   const offered = (entries: Array<{ id: ArtifactCraftFamily; title: string }>) =>
-    wordRenderer ? entries : entries.filter((entry) => entry.id !== "document");
+    entries.filter(
+      (entry) => (wordRenderer || entry.id !== "document") && (editOps || entry.id !== "edit_ops")
+    );
   if (familyInput == null || familyInput === "" || familyInput === "list") {
     const families = offered(listArtifactCraftFamilies());
     return {
@@ -321,7 +329,10 @@ export function buildArtifactCraftToolResult(
     };
   }
   const named = normalizeArtifactCraftFamily(asScalarString(familyInput));
-  const family = named ? resolveCraftFamilyForSurface(named, surface) : null;
+  const family =
+    named && (editOps || named !== "edit_ops")
+      ? resolveCraftFamilyForSurface(named, surface)
+      : null;
   if (!family) {
     return {
       success: false,

@@ -206,11 +206,6 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "tools/definitions/edit-document-tools.ts": {
-      "count": 1,
-      "kind": "code-or-enum",
-      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
-    },
     "tools/definitions/handlers/project-knowledge-tool-handlers.ts": {
       "count": 1,
       "kind": "code-or-enum",

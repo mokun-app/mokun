@@ -23,11 +23,9 @@ function spawnDescription(hasProjectAgents: boolean): string {
     (hasProjectAgents ? "a project agent listed below fits the task; " : "") +
     'or, on your own, for a large read-only investigation that would flood your context (many files or documents, research with several independent angles) — use agent_type "explore" for that. ' +
     "Otherwise do the work yourself: small tasks and work tightly coupled to what you are editing stay here.\n\n" +
-    "How: {prompt, description, agent_type, background}. `prompt` is the full brief: goal, relevant paths and constraints, and what the report must contain — the sub-agent does not see this conversation; it explores the workspace (and any folder granted to this chat) itself. " +
-    '`agent_type`: "explore" (read-only: locate, trace, review, plan) or "general" (can edit, run commands and verify). ' +
+    "The sub-agent does not see this conversation: write the brief for a stranger. It explores the workspace (and any folder granted to this chat) itself. " +
     "Many files: give each explore agent one group of files and ask for every finding with its ref (Licenses.xlsx#Costs!C5, Report.pdf#p=4) so you can cite and check it. " +
     "Research with several independent angles (products to compare, separate sub-questions): spawn one explore agent per angle in the same response, so they run side by side. Each brief is self-contained and asks for a short finding with its source links; synthesize the findings yourself. A single lookup needs no sub-agent. " +
-    "`background: true` returns at once; the report arrives later as a notice. " +
     "The result names an agent id — continue that agent with subagent_task (its context is kept)."
   );
 }
@@ -116,8 +114,8 @@ export function createSubAgentToolDescriptors(
             enum: ["explore", "general", ...definitions.map((definition) => definition.name)],
             description:
               definitions.length > 0
-                ? '"explore" = read-only investigation; "general" = may edit and verify; or a project agent name.'
-                : '"explore" = read-only investigation; "general" = may edit and verify.'
+                ? '"explore" = read-only (locate, trace, review, plan); "general" = may edit, run commands and verify; or a project agent name.'
+                : '"explore" = read-only (locate, trace, review, plan); "general" = may edit, run commands and verify.'
           },
           background: {
             type: "boolean",

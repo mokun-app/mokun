@@ -288,6 +288,7 @@ const SOURCE_AUDIENCE_ALLOWLIST = new Set([
   "tools/workspace-write/structural-validation.ts -> edit_document",
   // The chat overlay appends this sentence only when the tool is in the offered
   // set, and overlays never run on the code surface.
+  "chat/chat-surface-tool-overlays.ts -> get_artifact_craft",
   "chat/chat-surface-tool-overlays.ts -> update_project_instructions",
   // The working-folder pre-localization block runs only in chat with a folder and
   // names the search tool only when `offeredToolNames` has it.

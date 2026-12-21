@@ -33,6 +33,10 @@ const CHAT_OVERLAYS: Record<string, ChatOverlay> = {
     `With a working folder attached the shell starts in it.`,
   download_file: (d) =>
     `${d} CHAT: if \`path\` is omitted, the file is saved under \`artifacts/assets/<basename>\` for images or \`uploads/<basename>\` otherwise.`,
+  edit_document: (d, offered) =>
+    offered.has("get_artifact_craft")
+      ? `${d} Full signatures of every op: get_artifact_craft("edit_ops").`
+      : d,
   extract_memory: (d, offered) =>
     offered.has("update_project_instructions")
       ? `${d} CHAT: standing project rules go to \`update_project_instructions\`.`
