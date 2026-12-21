@@ -8,8 +8,8 @@ import { toolIcons } from "./tool-icons.js";
  * connectors not yet connected) without ever changing the tool block, and
  * `run_mcp_script` chains several of those calls in one sandboxed program. Which
  * route a server takes is `resolveMcpServerRoute` (`mcp-tool-policy.ts`).
- * Search/call descriptions must not name `enable_mcp_server`: they are offered
- * on chat surfaces with no MCP configured, where it is absent.
+ * Search/call descriptions must not name `enable_mcp_server` or `run_mcp_script`:
+ * they are offered with no MCP configured, where both are absent.
  */
 export const MCP_TASK_TOOLS: ProviderToolDefinition[] = [
   {
@@ -47,7 +47,7 @@ export const MCP_TASK_TOOLS: ProviderToolDefinition[] = [
         "Find integration tools (MCP servers and connectors such as GitHub, Linear, Notion, Slack) by keywords. " +
         "Returns ranked matches: `name` (server/tool), description, `inputSchema`, `schemaDigest`, read-only hint, `status` (ready | needs_connection | needs_auth | unavailable) and a `hint` saying how to call it. " +
         "Use it before saying an integration is unavailable; try 2–3 keyword variants. " +
-        "Then call a ready match with `call_mcp_tool` (or chain several in `run_mcp_script`), or follow its hint.",
+        "Then call a ready match with `call_mcp_tool`, or follow its hint.",
       parameters: {
         type: "object",
         properties: {

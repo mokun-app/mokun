@@ -25,122 +25,122 @@ type WireFingerprint = { count: number; bytes: number; hash: string };
 const EXPECTED: Record<string, Record<WireMode, WireFingerprint>> = {
   default: {
     "intent-off": {
-      count: 60,
-      bytes: 81251,
-      hash: "87ecaeddcb3b29adc7cf732a835dcf8b88fdb0436c6dbdd81af6f0df12209f23"
+      count: 59,
+      bytes: 80207,
+      hash: "a4110a649fcc0250a7e48cec164df05c85cc62132d440a69c1a924929954dcf5"
     },
     "intent-on": {
-      count: 60,
-      bytes: 82546,
-      hash: "443b1d77e8bd423e8f38cb7b2ce2caba2452eb510a965992c1ff0670ed40b9b0"
+      count: 59,
+      bytes: 81480,
+      hash: "9e9d35e505e2b629e9039ed42b9216ec3df05383224f32c0c17ab4292974e4a0"
     }
   },
   project: {
     "intent-off": {
-      count: 62,
-      bytes: 82408,
-      hash: "a62bd8c4c41391bb114276afbca8008b69cb97a914343ebf126934fce87f73c9"
+      count: 61,
+      bytes: 81364,
+      hash: "626fac370c7a2e3263af8ff28139ed4b623dc5771c149a4b9e6e9a5ab02633ce"
     },
     "intent-on": {
-      count: 62,
-      bytes: 83747,
-      hash: "cd57b49d0c9b3c5a0cb947b7437ee6f9910a3865876154cb71ed47bc937646ba"
+      count: 61,
+      bytes: 82681,
+      hash: "f69091dd986b3ba4527b508cb98a89ee47807ebf6b69d5cf7f3b9888dd1bd9dc"
     }
   },
   "design-website": {
     "intent-off": {
-      count: 30,
-      bytes: 35669,
-      hash: "0f7a9fa9e1b66cfbedf41e4390cf48b3821ed4ff43c2864912fb948513245d4d"
+      count: 29,
+      bytes: 34625,
+      hash: "b64c67f75d47879731c2c8d1d40cbe3e3f2855d6c4431c5cdafd1a8ee00f7b53"
     },
     "intent-on": {
-      count: 30,
-      bytes: 36305,
-      hash: "14e49983de24c43458045cd0fd6cf3ad13504d7703e96877d93dd3d4410874cf"
+      count: 29,
+      bytes: 35239,
+      hash: "16c461fa6ff33a26e4c27ba883d6aaf9c43ebe8136a2c68a3e7f4a2d644983ff"
     }
   },
   "design-dashboard": {
     "intent-off": {
-      count: 30,
-      bytes: 35669,
-      hash: "0f7a9fa9e1b66cfbedf41e4390cf48b3821ed4ff43c2864912fb948513245d4d"
+      count: 29,
+      bytes: 34625,
+      hash: "b64c67f75d47879731c2c8d1d40cbe3e3f2855d6c4431c5cdafd1a8ee00f7b53"
     },
     "intent-on": {
-      count: 30,
-      bytes: 36305,
-      hash: "14e49983de24c43458045cd0fd6cf3ad13504d7703e96877d93dd3d4410874cf"
+      count: 29,
+      bytes: 35239,
+      hash: "16c461fa6ff33a26e4c27ba883d6aaf9c43ebe8136a2c68a3e7f4a2d644983ff"
     }
   },
   "design-wireframe": {
     "intent-off": {
-      count: 31,
-      bytes: 37773,
-      hash: "5c2da48d070bf8be74702ce216b12186262153cd6cc43442a074154744e69b74"
+      count: 30,
+      bytes: 36729,
+      hash: "15566fadbf13499c46735896e1db59797f428268b2540203e77501ee301a5337"
     },
     "intent-on": {
-      count: 31,
-      bytes: 38431,
-      hash: "877398844720bb0423164127108c94d679cd9758e799f069b4b60e562ad40403"
+      count: 30,
+      bytes: 37365,
+      hash: "4c754f74ffb8b46c0f53b535fe1596184ef0ad90ad2823bfe98408fc01755385"
     }
   },
   "design-deck": {
     "intent-off": {
-      count: 30,
-      bytes: 35669,
-      hash: "0f7a9fa9e1b66cfbedf41e4390cf48b3821ed4ff43c2864912fb948513245d4d"
+      count: 29,
+      bytes: 34625,
+      hash: "b64c67f75d47879731c2c8d1d40cbe3e3f2855d6c4431c5cdafd1a8ee00f7b53"
     },
     "intent-on": {
-      count: 30,
-      bytes: 36305,
-      hash: "14e49983de24c43458045cd0fd6cf3ad13504d7703e96877d93dd3d4410874cf"
+      count: 29,
+      bytes: 35239,
+      hash: "16c461fa6ff33a26e4c27ba883d6aaf9c43ebe8136a2c68a3e7f4a2d644983ff"
     }
   },
   "design-app_mockup": {
     "intent-off": {
-      count: 30,
-      bytes: 35669,
-      hash: "0f7a9fa9e1b66cfbedf41e4390cf48b3821ed4ff43c2864912fb948513245d4d"
+      count: 29,
+      bytes: 34625,
+      hash: "b64c67f75d47879731c2c8d1d40cbe3e3f2855d6c4431c5cdafd1a8ee00f7b53"
     },
     "intent-on": {
-      count: 30,
-      bytes: 36305,
-      hash: "14e49983de24c43458045cd0fd6cf3ad13504d7703e96877d93dd3d4410874cf"
+      count: 29,
+      bytes: 35239,
+      hash: "16c461fa6ff33a26e4c27ba883d6aaf9c43ebe8136a2c68a3e7f4a2d644983ff"
     }
   },
   "design-design_system": {
     "intent-off": {
-      count: 31,
-      bytes: 40059,
-      hash: "f4b309b0cbfe6c03975e562428d1c4b2f8c5707f44ea93c9e8f4adc7e0858478"
+      count: 30,
+      bytes: 39015,
+      hash: "0bcef770043b78f9e415af9851d961f1176bb66e32560f8c41ab9925835d80d2"
     },
     "intent-on": {
-      count: 31,
-      bytes: 40717,
-      hash: "2549480934ca83da927ca1fdb06e40de83bd10ad051183fef7eae1e706a6ccbc"
+      count: 30,
+      bytes: 39651,
+      hash: "902afa769648dc00e85f030054c9505ec838c287c683378c605f4a474175963f"
     }
   },
   "design-research": {
     "intent-off": {
-      count: 31,
-      bytes: 37947,
-      hash: "6eae40f9b12ea0f70391acc775528506db1f067d21381da0ffa3ccd4094c69bf"
+      count: 30,
+      bytes: 36903,
+      hash: "01f2a992fbfb7f97b7f8b9bda31a7182409d0543ebe4c1b8f8608bf9161cba37"
     },
     "intent-on": {
-      count: 31,
-      bytes: 38605,
-      hash: "84e66dc4d7997537a466bb44e9812e9fd29cdb8169d86e19a38206a98de48ee3"
+      count: 30,
+      bytes: 37539,
+      hash: "fdfd4588f2cf9ee6f635d560ce0ceab1373bc2005259ecb205a6c4cde9635f48"
     }
   },
   "design-auto": {
     "intent-off": {
-      count: 33,
-      bytes: 44441,
-      hash: "f456d28bcfa3f10d61e712f784f7497a820893a7fa40863f04e12693c1ff4121"
+      count: 32,
+      bytes: 43397,
+      hash: "af3767dc601b64e0b356c2d451a7ddabcbe1e6e7bb887e99beea7cbcc8f2c651"
     },
     "intent-on": {
-      count: 33,
-      bytes: 45143,
-      hash: "191487c841953a9b178fdd0f70851834199dab37e99a9bbf1adfd0e506663439"
+      count: 32,
+      bytes: 44077,
+      hash: "391eeb140ec942fbc46f0b42ccdfd4bfb7bf9914ac01862cac5a9fb547730560"
     }
   }
 };
@@ -187,6 +187,16 @@ function baseContext(
   };
 }
 
+const DEMO_MCP_TOOLS = [
+  {
+    name: "mcp_demo_lookup",
+    serverId: "demo",
+    description: "Demo lookup",
+    parameters: { type: "object", properties: { query: { type: "string" } } },
+    execute: async () => ""
+  }
+];
+
 const scenarios: Array<{ key: string; overrides: Partial<PrepareControllerToolsContext> }> = [
   { key: "default", overrides: {} },
   { key: "project", overrides: { workspaceSummary: PROJECT_SUMMARY } },
@@ -229,7 +239,9 @@ describe("final offered Chat surface (fixed)", () => {
   it("offers every catalog group member — no per-query activation", async () => {
     // Dedicated chat project: the one workspace kind that offers the
     // project-chat readers, so every catalog member is on the surface.
-    const result = await prepareControllerTools(baseContext({ workspaceSummary: PROJECT_SUMMARY }));
+    const result = await prepareControllerTools(
+      baseContext({ workspaceSummary: PROJECT_SUMMARY, mcpTools: DEMO_MCP_TOOLS })
+    );
     const offered = new Set(result.exposedToolNames);
     for (const [group, members] of Object.entries(CHAT_TOOL_GROUP_MEMBERS)) {
       for (const name of members) expect(offered.has(name), `${group}: ${name}`).toBe(true);
@@ -328,10 +340,44 @@ describe("final offered Chat surface (fixed)", () => {
     const builtins = loaded.exposedToolNames.filter(
       (name) => !name.startsWith("mcp_") && name !== "enable_mcp_server"
     );
-    expect(builtins).toEqual(baseline.exposedToolNames);
+    // The MCP-dependent builtin keeps its canonical slot; nothing else moves.
+    expect(builtins.filter((name) => name !== "run_mcp_script")).toEqual(baseline.exposedToolNames);
     expect(loaded.exposedToolNames.filter((name) => name.startsWith("mcp_"))).toEqual([
       "mcp_demo_lookup"
     ]);
+  });
+
+  it("offers run_mcp_script only with MCP tools and keeps it once a session offered it", async () => {
+    const cold = await prepareControllerTools(baseContext());
+    expect(cold.exposedToolNames).not.toContain("run_mcp_script");
+    expect(cold.exposedToolNames).not.toContain("enable_mcp_server");
+    // The routes that need no connected server stay.
+    expect(cold.exposedToolNames).toContain("search_mcp_tools");
+    expect(cold.exposedToolNames).toContain("call_mcp_tool");
+
+    const warm = await prepareControllerTools(baseContext({ mcpTools: DEMO_MCP_TOOLS }));
+    const warmBuiltins = warm.exposedToolNames.filter((name) => !name.startsWith("mcp_"));
+    expect(warmBuiltins).toContain("run_mcp_script");
+    // Canonical position: a session that starts with MCP sees the same block as
+    // the one-off group order, with only the MCP-dependent pair added.
+    expect(
+      warmBuiltins.filter((name) => name !== "run_mcp_script" && name !== "enable_mcp_server")
+    ).toEqual(cold.exposedToolNames);
+
+    // The server flaps away: the tool block must not shrink (each change re-prefills).
+    const flapped = await prepareControllerTools(
+      baseContext({ mcpTools: [], sessionExposedToolNames: warm.exposedToolNames })
+    );
+    expect(flapped.exposedToolNames).toEqual(warm.exposedToolNames);
+
+    // First server connecting mid-session appends, never reorders.
+    const connected = await prepareControllerTools(
+      baseContext({ mcpTools: DEMO_MCP_TOOLS, sessionExposedToolNames: cold.exposedToolNames })
+    );
+    expect(connected.exposedToolNames.slice(0, cold.exposedToolNames.length)).toEqual(
+      cold.exposedToolNames
+    );
+    expect(connected.exposedToolNames).toContain("run_mcp_script");
   });
 
   it("keeps update_todo_list as the todo frontdoor and workplan a code-planning tool", async () => {

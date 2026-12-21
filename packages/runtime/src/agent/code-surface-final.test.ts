@@ -10,6 +10,7 @@ import { CHAT_PROJECT_ONLY_TOOLS, prepareControllerTools } from "./prepare-tools
 import { buildFrozenWireToolSpecs, fingerprintWireToolSpecs } from "./wire-tool-specs.js";
 import { INTENT_DESCRIPTION } from "./intent-field.js";
 
+const MCP_DEPENDENT = ["enable_mcp_server", "run_mcp_script"];
 const SHELL_FRONTDOOR_FAMILY = ["shell_exec", "shell_start", "shell_task"] as const;
 
 const expectedCodePool = BUILTIN_TOOLS.map((tool) => tool.function.name).filter(
@@ -18,7 +19,7 @@ const expectedCodePool = BUILTIN_TOOLS.map((tool) => tool.function.name).filter(
     !CHAT_SURFACE_ARTIFACT_TOOL_SET.has(name) &&
     !CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS.has(name) &&
     !CODE_MODE_NON_CODING_EXCLUSIONS.has(name) &&
-    name !== "enable_mcp_server"
+    !MCP_DEPENDENT.includes(name)
 );
 
 function baseCtx() {
@@ -59,7 +60,7 @@ describe("final offered code surface", () => {
     // The code-family loader builtin is gone, not merely excluded.
     expect(BUILTIN_TOOLS.map((tool) => tool.function.name)).not.toContain("enable_tool_family");
     expect(result.exposedToolNames).toHaveLength(expectedCodePool.length);
-    expect(result.exposedToolNames.length).toBe(41);
+    expect(result.exposedToolNames.length).toBe(40);
     for (const name of CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS) {
       expect(result.exposedToolNames).not.toContain(name);
     }
@@ -93,11 +94,11 @@ describe("final offered code surface", () => {
     );
     const fingerprint = fingerprintWireToolSpecs(fragile);
     expect(fingerprint.count).toBe(expectedCodePool.length);
-    expect(fingerprint.count).toBe(41);
-    expect(fingerprint.bytes).toBe(58122);
-    expect(fingerprint.estimatedTokens).toBe(14531);
+    expect(fingerprint.count).toBe(40);
+    expect(fingerprint.bytes).toBe(57056);
+    expect(fingerprint.estimatedTokens).toBe(14264);
     expect(fingerprint.hash).toBe(
-      "5bbb1ef1ff46e29db3b6d90f5b2032c4166acdf6e6f3466c0cc9e68720e27c4d"
+      "2c3abc703ed04120e24f85cf4be294dc79f694c315865c7b5079c8075dabe0ea"
     );
     for (const name of CODE_MODE_LEGACY_FRONTDOOR_EXCLUSIONS) {
       expect(fingerprint.names).not.toContain(name);
@@ -185,7 +186,7 @@ describe("final offered code surface", () => {
     });
     expect(withMcp.exposedToolNames).toContain("mcp_playwright_browser_navigate");
     expect(new Set(withMcp.exposedToolNames.filter((name) => !name.startsWith("mcp_")))).toEqual(
-      new Set([...cold.exposedToolNames, "enable_mcp_server"])
+      new Set([...cold.exposedToolNames, ...MCP_DEPENDENT])
     );
 
     const dropped = await prepareControllerTools({
@@ -196,24 +197,27 @@ describe("final offered code surface", () => {
     });
     expect(dropped.exposedToolNames).not.toContain("mcp_playwright_browser_navigate");
     expect(new Set(dropped.exposedToolNames)).toEqual(
-      new Set([...cold.exposedToolNames, "enable_mcp_server"])
+      new Set([...cold.exposedToolNames, ...MCP_DEPENDENT])
     );
   });
 
-  it("offers enable_mcp_server only when MCP tools exist", async () => {
+  it("offers the MCP-dependent builtins only when MCP tools exist", async () => {
     const none = await prepareControllerTools(baseCtx());
-    expect(none.exposedToolNames).not.toContain("enable_mcp_server");
+    for (const name of MCP_DEPENDENT) expect(none.exposedToolNames).not.toContain(name);
+    expect(none.exposedToolNames).toContain("search_mcp_tools");
     const some = await prepareControllerTools({
       ...baseCtx(),
       mcpTools: [{ name: "mcp_playwright_browser_navigate", execute: async () => "" }]
     });
-    expect(some.exposedToolNames).toContain("enable_mcp_server");
+    for (const name of MCP_DEPENDENT) expect(some.exposedToolNames).toContain(name);
     const disconnected = await prepareControllerTools({
       ...baseCtx(),
       mcpTools: [],
       sessionExposedToolNames: some.exposedToolNames
     });
-    expect(disconnected.exposedToolNames).toContain("enable_mcp_server");
+    expect(disconnected.exposedToolNames).toEqual(
+      some.exposedToolNames.filter((name) => !name.startsWith("mcp_"))
+    );
   });
 
   it("does not reshuffle a warm second submit", async () => {

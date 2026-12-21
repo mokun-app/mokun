@@ -82,17 +82,28 @@ export const CHAT_PROJECT_ONLY_TOOLS = new Set([
 ]);
 
 /**
- * `enable_mcp_server` routes to a deferred integration, so without MCP tools it
- * has nothing to enable. Once a session has offered it, it stays: a flapping
- * server must not drop and re-append it, each of which re-prefills.
+ * Builtins that act only on connected MCP tools: `enable_mcp_server` routes to a
+ * deferred integration, and `run_mcp_script` chains MCP calls (Mokun's own
+ * builtins stay outside its program). Without MCP tools they have nothing to
+ * do. Once a session has offered one it stays: a flapping server must not drop
+ * and re-append it, each of which re-prefills.
  */
-function withoutIdleMcpEnabler<T extends { function: { name: string } }>(
+const MCP_DEPENDENT_BUILTINS: ReadonlySet<string> = new Set([
+  "enable_mcp_server",
+  "run_mcp_script"
+]);
+
+function withoutIdleMcpBuiltins<T extends { function: { name: string } }>(
   tools: readonly T[],
   ctx: Pick<PrepareControllerToolsContext, "mcpTools" | "sessionExposedToolNames">
 ): T[] {
-  const keep =
-    (ctx.mcpTools?.length ?? 0) > 0 || ctx.sessionExposedToolNames?.includes("enable_mcp_server");
-  return keep ? [...tools] : tools.filter((t) => t.function.name !== "enable_mcp_server");
+  const hasMcp = (ctx.mcpTools?.length ?? 0) > 0;
+  return tools.filter(
+    (t) =>
+      !MCP_DEPENDENT_BUILTINS.has(t.function.name) ||
+      hasMcp ||
+      ctx.sessionExposedToolNames?.includes(t.function.name)
+  );
 }
 
 /** The surface's builtins: the chat builtins or the code capability pool; no per-query filtering. */
@@ -108,12 +119,15 @@ function selectSurfaceBuiltinTools(
   isChatSurface: boolean,
   isDedicatedChatProject: boolean
 ): ProviderToolDefinition[] {
-  const surfaceToolsForMode = isChatSurface
-    ? withDeferredChatToolNotice(
-        selectChatModeBuiltinTools(BUILTIN_TOOLS, isDedicatedChatProject),
-        ctx.chatDeferredToolNotice
-      )
-    : withoutIdleMcpEnabler(selectCodeModeBuiltinTools(BUILTIN_TOOLS), ctx);
+  const surfaceToolsForMode = withoutIdleMcpBuiltins(
+    isChatSurface
+      ? withDeferredChatToolNotice(
+          selectChatModeBuiltinTools(BUILTIN_TOOLS, isDedicatedChatProject),
+          ctx.chatDeferredToolNotice
+        )
+      : selectCodeModeBuiltinTools(BUILTIN_TOOLS),
+    ctx
+  );
   return withBrowserSurface(surfaceToolsForMode, {
     developerMode: ctx.browserDeveloperMode,
     chromeEngine: ctx.browserChromeEngine
