@@ -90,7 +90,7 @@ function renderShape(schema: unknown, at: string, ctx: ShapeContext): RenderedSh
         ? ` /*${child.description.trim().replace(/\*\//g, "* /")}*/`
         : "";
     const label = `${key}${required.has(key) ? "" : "?"}: `;
-    const rendered = renderShape(child, `${at}.${key}`, ctx);
+    const rendered = renderShape(child, at ? `${at}.${key}` : key, ctx);
     raw.push(`${label}${rendered.raw}${description}`);
     out.push(`${label}${rendered.out}${description}`);
   }
@@ -104,6 +104,18 @@ function referenceRepeat(shape: RenderedShape, at: string, ctx: ShapeContext): R
   if (first) return { raw: shape.raw, out: `<same as ${first}>` };
   ctx.seen.set(shape.raw, at);
   return shape;
+}
+
+/**
+ * A tool's whole parameter object as one shape line, in the same notation —
+ * for a transport that carries the catalog as prose and no schema. Repeats
+ * are referenced by path within this one tool.
+ */
+export function renderParameterShape(parameters: Record<string, unknown>): string {
+  if (!isRecord(parameters.properties) || Object.keys(parameters.properties).length === 0) {
+    return "{}";
+  }
+  return renderShape(parameters, "", { seen: new Map() }).out;
 }
 
 /** The open container that replaces a shape-rendered parameter on the wire. */

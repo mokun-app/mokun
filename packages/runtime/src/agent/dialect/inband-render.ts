@@ -15,6 +15,7 @@ import type {
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import type { Dialect, InbandTool } from "./dialect-types.js";
+import { renderParameterShape } from "../wire-spec-shapes.js";
 import { getDialectDefinition } from "./dialect-registry.js";
 
 export function toInbandTools(specs: readonly ProviderToolDefinition[]): InbandTool[] {
@@ -25,13 +26,17 @@ export function toInbandTools(specs: readonly ProviderToolDefinition[]): InbandT
   }));
 }
 
+/** One line that makes the shape notation self-explanatory to the model. */
+const PARAMETER_NOTATION =
+  "Parameters are shapes: `name?` is optional, `a|b` is a choice, `[T]` a list, `/*…*/` a note, `<same as path>` repeats an earlier shape of that tool.";
+
 /** The tool catalog plus the dialect's call syntax, as one system-prompt block. */
 export function renderInbandToolPrompt(tools: readonly InbandTool[], dialect: Dialect): string {
   const definition = getDialectDefinition(dialect);
   const entries = tools.map((tool) => {
     const lines = [`### ${tool.name}`];
     if (tool.description) lines.push(tool.description);
-    if (tool.parameters) lines.push(`Parameters: ${JSON.stringify(tool.parameters)}`);
+    if (tool.parameters) lines.push(`Parameters: ${renderParameterShape(tool.parameters)}`);
     return lines.join("\n");
   });
   return [
@@ -40,6 +45,8 @@ export function renderInbandToolPrompt(tools: readonly InbandTool[], dialect: Di
     definition.syntaxPrompt,
     "",
     "## Available tools",
+    "",
+    PARAMETER_NOTATION,
     "",
     entries.join("\n\n")
   ].join("\n");
