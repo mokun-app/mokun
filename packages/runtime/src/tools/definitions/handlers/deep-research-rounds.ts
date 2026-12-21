@@ -192,6 +192,7 @@ export async function runSearchRound(
       title: read.title ?? candidate.title,
       site: candidate.site,
       ...(candidate.publishedAt ? { publishedAt: candidate.publishedAt } : {}),
+      ...(read.favicon ? { favicon: read.favicon } : {}),
       excerpt: read.excerpt
     });
     readsPerSite.set(candidate.site, (readsPerSite.get(candidate.site) ?? 0) + 1);

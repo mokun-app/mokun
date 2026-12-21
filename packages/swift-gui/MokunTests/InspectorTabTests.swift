@@ -115,6 +115,22 @@ final class InspectorTabTests: XCTestCase {
         )
     }
 
+    func testOverviewSourcesShowALoadedSitesIconOnEverySourceOfThatSite() throws {
+        let icon = "data:image/png;base64,iVBORw0KGgo="
+        let json = """
+        [
+          {"id": "t1", "order": 1, "role": "tool", "text": "hits", "createdAt": 1, "toolName": "web_search",
+           "citations": [{"url": "https://www.wiki.example/a", "title": "A"}, {"url": "https://shop.example/b", "title": "B"}]},
+          {"id": "t2", "order": 2, "role": "tool", "text": "page", "createdAt": 2, "toolName": "web_fetch",
+           "citations": [{"url": "https://wiki.example/c", "title": "C", "favicon": "\(icon)"}]}
+        ]
+        """
+        let messages = try JSONDecoder().decode([StoreMessage].self, from: Data(json.utf8))
+        let sources = ChatOverviewSources.collect(from: messages)
+        XCTAssertEqual(sources.map(\.url), ["https://wiki.example/c", "https://www.wiki.example/a", "https://shop.example/b"])
+        XCTAssertEqual(sources.map(\.favicon), [icon, icon, nil], "a site only found in search keeps its letter")
+    }
+
     func testChatInspectorOpensOnEvidenceOfWorkOnly() {
         var facts = TranscriptFacts()
         XCTAssertFalse(ChatOverviewSources.hasContent(facts: facts, catalog: .empty), "a fresh chat, even in a working folder")

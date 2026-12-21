@@ -32,6 +32,7 @@ import {
   resolveSearchPage
 } from "./web-search-filters.js";
 import { webFetchPageMeta } from "./web-fetch-result.js";
+import { declaredIconHrefs } from "./page-declared-icons.js";
 import { searchBraveImages, searchDuckDuckGoImages } from "./web-search-images.js";
 import {
   extractPdfResponse,
@@ -449,7 +450,13 @@ export class WebSearch {
     if (thinMarkdown) {
       markdown += `\n\n${formatHtmlSkeleton(html)}`;
     }
-    return { success: true, content: markdown, ...resolvedMeta };
+    const icons = declaredIconHrefs(html, finalUrl);
+    return {
+      success: true,
+      content: markdown,
+      ...resolvedMeta,
+      ...(icons.length > 0 ? { icons } : {})
+    };
   }
 
   private getCachedResult(

@@ -74,6 +74,8 @@ export interface WebFetchResult {
   requestedUrl: string;
   finalUrl: string;
   redirected: boolean;
+  /** Icons the HTML page declares (`web-page-favicon.ts`), absolute, best first. */
+  icons?: string[];
 }
 
 export interface WebSearchOptions {

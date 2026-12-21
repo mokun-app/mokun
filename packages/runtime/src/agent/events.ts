@@ -147,8 +147,8 @@ export interface ToolResultAgentEvent extends AgentEvent {
   displayActions?: string[];
   /** Catalog phrases behind lines of `displayActions`: the wire shows them in the client's language. */
   displayActionPhrases?: import("./presentation/types.js").DisplayPhrase[];
-  /** Local citation sources the tool read (file URL + unit anchor) — GUI only. */
-  sources?: Array<{ url: string; title?: string; snippet?: string }>;
+  /** Citation sources the tool declared (a local file + unit anchor, a loaded page's icon) — GUI only. */
+  sources?: Array<{ url: string; title?: string; snippet?: string; favicon?: string }>;
   /** MCP App view (binding + preserved result) — GUI only, never model history. */
   mcpApp?: import("../mcp/mcp-app-meta.js").McpAppChannel;
   /** Expanded-row body (facts / output / failure / images) — GUI only, never model history. */

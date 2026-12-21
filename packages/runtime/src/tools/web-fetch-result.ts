@@ -23,6 +23,8 @@ export interface WebFetchPageResult {
   engine?: string;
   /** Engine escape-trace (tier, quality) for provenance display. */
   engineDetail?: string;
+  /** Icons the static HTML declared (`web-page-favicon.ts`); absent for engine renders. */
+  icons?: string[];
 }
 
 export function webFetchPageMeta(input: {

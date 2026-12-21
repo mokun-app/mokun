@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The text ladder of a content panel (inspector, project home, library lists): each rung is a text role, a
@@ -221,5 +222,10 @@ extension MokunIconTile {
     /// The neutral tile with a letter (a source's domain).
     static func listRow(letter: String) -> MokunIconTile {
         MokunIconTile(letter: letter, size: MokunTileSize.md, tint: MokunTheme.inkSecondary)
+    }
+
+    /// The neutral tile with a site's icon (a source's favicon).
+    static func listRow(image: NSImage) -> MokunIconTile {
+        MokunIconTile(image: image, size: MokunTileSize.md, tint: MokunTheme.inkSecondary)
     }
 }

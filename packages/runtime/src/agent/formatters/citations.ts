@@ -52,6 +52,29 @@ export function extractWebCitations(
   return [];
 }
 
+/**
+ * The citations of one result: those read from its output, then the sources
+ * the tool declared. A declared source for a URL already found adds its fields
+ * (a loaded page's icon) to that citation instead of repeating it.
+ */
+export function withDeclaredSources(
+  found: readonly MessageCitation[],
+  declared: readonly MessageCitation[]
+): MessageCitation[] {
+  const out = [...found];
+  const at = new Map(out.map((citation, index) => [citation.url, index]));
+  for (const source of declared) {
+    const index = at.get(source.url);
+    if (index === undefined) {
+      at.set(source.url, out.length);
+      out.push(source);
+    } else {
+      out[index] = { ...out[index]!, ...source };
+    }
+  }
+  return out;
+}
+
 /** A page's own title and excerpt as people read them: search backends hand them over with HTML entities. */
 function readable(citation: MessageCitation): MessageCitation {
   return {

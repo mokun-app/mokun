@@ -30,6 +30,8 @@ import { progressHostLabel, reportToolProgress } from "../../tool-progress.js";
 import { phrase } from "../../../agent/presentation/display-catalog/render-phrase.js";
 import { missingTargetError } from "../../tool-arg-targets.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
+import { attachDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
+import { faviconOriginKey } from "../../browser-pane/browser-pane-favicon-image.js";
 
 import { truncate } from "../../../utils/text-utils.js";
 async function maybeRenderJavascript(
@@ -101,6 +103,8 @@ export interface WebPageRead {
   title?: string;
   relevance?: WebPageRelevance;
   page?: WebFetchPageResult;
+  /** The site's icon, for a page that was loaded (`web-page-favicon.ts`). */
+  favicon?: string;
 }
 
 const BLOCKED_EXCERPT_CHARS = 400;
@@ -132,10 +136,15 @@ async function readOnePage(
     if (unread !== undefined) {
       return { ...base, ...(title ? { title } : {}), status: "blocked", excerpt: unread };
     }
-    const processed = await processWebFetchPage(page.content, page.finalUrl, goal, deps);
+    // The page's site answered, so its icon may be asked for while the page is digested.
+    const [processed, favicon] = await Promise.all([
+      processWebFetchPage(page.content, page.finalUrl, goal, deps),
+      deps.webSearch.favicon?.(page) ?? null
+    ]);
     return {
       ...base,
       ...(title ? { title } : {}),
+      ...(favicon ? { favicon } : {}),
       status: processed.relevance === "not_relevant" ? "not_relevant" : "read",
       relevance: processed.relevance,
       excerpt: processed.excerpt
@@ -291,16 +300,40 @@ export async function handleWebFetch(
   ]);
   if (urls.length === 1) {
     const only = rendered.get(urls[0]!) ?? "";
-    return (ledger ? `${only}\n\n[Research notes: ${ledger}]` : only) + notesNote;
+    return withPageIcons(
+      (ledger ? `${only}\n\n[Research notes: ${ledger}]` : only) + notesNote,
+      reads
+    );
   }
   const fetched = urls.map((url) => `=== ${url} ===\n${rendered.get(url) ?? ""}`).join("\n\n");
-  if (!ledger) return fetched + notesNote;
-  return (
+  if (!ledger) return withPageIcons(fetched + notesNote, reads);
+  return withPageIcons(
     `${fetched}\n\n` +
-    `---\nAccumulated research notes: ${ledger} ` +
-    `(workspace_read before synthesizing deliverables; do not refetch these URLs).` +
-    notesNote
+      `---\nAccumulated research notes: ${ledger} ` +
+      `(workspace_read before synthesizing deliverables; do not refetch these URLs).` +
+      notesNote,
+    reads
   );
+}
+
+/**
+ * The icons of the pages that were loaded, as display-only sources: the first
+ * loaded page of each site carries its site's icon, which the clients show on
+ * every source row of that site.
+ */
+export function withPageIcons(
+  output: string,
+  pages: ReadonlyArray<{ url: string; favicon?: string | undefined }>
+): string {
+  const sites = new Set<string>();
+  const sources: Array<{ url: string; favicon: string }> = [];
+  for (const { url, favicon } of pages) {
+    const site = favicon ? faviconOriginKey(url) : null;
+    if (!favicon || site === null || sites.has(site)) continue;
+    sites.add(site);
+    sources.push({ url, favicon });
+  }
+  return sources.length > 0 ? attachDualChannelTrailer(output, { sources }) : output;
 }
 
 /**

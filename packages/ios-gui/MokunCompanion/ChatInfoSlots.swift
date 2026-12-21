@@ -65,10 +65,23 @@ enum ChatInfoFacts {
         runs.filter(\.isRunning) + runs.filter { !$0.isRunning }
     }
 
-    /// Every distinct source behind the chat's answers, in first-cited order.
+    /// Every distinct source behind the chat's answers, in first-cited order. A site's icon, which only
+    /// a loaded page carries, shows on every source of that site.
     static func sources(_ messages: [ChatMessage]) -> [MessageCitation] {
+        let all = messages.flatMap { $0.citations ?? [] }
+        var icons: [String: String] = [:]
+        for citation in all where citation.webURL != nil {
+            if let favicon = citation.favicon, icons[BrowserPaneFavicon.host(of: citation.url)] == nil {
+                icons[BrowserPaneFavicon.host(of: citation.url)] = favicon
+            }
+        }
         var seen = Set<String>()
-        return messages.flatMap { $0.citations ?? [] }.filter { seen.insert($0.url).inserted }
+        return all.filter { seen.insert($0.url).inserted }.map { citation in
+            guard citation.webURL != nil else { return citation }
+            var shown = citation
+            shown.favicon = citation.favicon ?? icons[BrowserPaneFavicon.host(of: citation.url)]
+            return shown
+        }
     }
 
     /// The settled share of the plan, 0...1, for the progress bar.

@@ -58,6 +58,15 @@ reading step (`readWebPages` in `web-fetch-handler.ts` →
   writes there only when the call names the file (`notes_path`,
   `researchLedgerPath` in `web-fetch-digest.ts`); the `/research` command
   names it.
+- A page that loaded (`read` or `not_relevant`) also brings its site's icon
+  for the source rows (`web-page-favicon.ts`): the icons the page declares on
+  its own origin, then `/favicon.ico`, never another host and never a
+  third-party icon service; a redirect off the origin is refused. The read
+  waits at most `ICON_WAIT_MS` for it, one answer per origin is kept for the
+  process, and the icon rides the result's display channel as a source
+  `favicon`. A source that was only a search hit gets no request; clients
+  show a loaded site's icon on every source of that site and a letter
+  otherwise.
 
 ## Deep research
 

@@ -212,13 +212,16 @@ export function PanelTile({
   mode,
   glyph,
   letter,
-  image
+  image,
+  icon
 }: {
   mode: ThemeMode;
   glyph?: string;
   letter?: string;
   /** Replaces the glyph (a file's thumbnail). */
   image?: string | null | undefined;
+  /** A small picture in place of the glyph, at the glyph's place (a source's favicon). */
+  icon?: string | undefined;
 }): JSX.Element {
   const palette = paletteFor(mode);
   return (
@@ -234,7 +237,11 @@ export function PanelTile({
         overflow: "hidden",
         borderRadius: radii.tile,
         color: palette.inkSecondary,
-        background: withAlpha(palette.inkSecondary, opacity.tint)
+        // A site's icon is drawn for a light page: on a dark surface it gets a light ground.
+        background:
+          icon && mode === "dark"
+            ? withAlpha(palette.ink, opacity.nearSolid)
+            : withAlpha(palette.inkSecondary, opacity.tint)
       }}
     >
       {image ? (
@@ -242,6 +249,13 @@ export function PanelTile({
           src={image}
           alt=""
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+        />
+      ) : icon ? (
+        <img
+          src={icon}
+          alt=""
+          draggable={false}
+          style={{ width: iconSizes.toolbar, height: iconSizes.toolbar, display: "block" }}
         />
       ) : letter !== undefined ? (
         <span style={sizeStyle("caption", "semibold")}>{letter}</span>

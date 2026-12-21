@@ -228,6 +228,9 @@ struct MessageCitation: Codable, Hashable {
     let url: String
     var title: String? = nil
     var snippet: String? = nil
+    /// The site's icon as a raster `data:` URL (`BrowserPaneFavicon`) — the runtime sets it only on a
+    /// page it loaded.
+    var favicon: String? = nil
 
     /// http(s) sources open in the browser; `file://` points at a path on the
     /// Mac, which the phone cannot open.

@@ -383,6 +383,7 @@
 		MOKUNALRT001 /* App/MokunAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNALRT002 /* App/MokunAlert.swift */; };
 		MOKUNCHIP001 /* App/MokunChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNCHIP002 /* App/MokunChip.swift */; };
 		MOKUNCTRL001 /* App/MokunControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNCTRL002 /* App/MokunControls.swift */; };
+		MOKUNTILE001 /* App/MokunIconTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNTILE002 /* App/MokunIconTile.swift */; };
 		MOKUNBSPC001 /* App/MokunButtonSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNBSPC002 /* App/MokunButtonSpec.swift */; };
 		MOKUNBSPT001 /* MokunButtonSpecContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNBSPT002 /* MokunButtonSpecContractTests.swift */; };
 		MOKUNCTRL003 /* App/MokunControls+ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNCTRL004 /* App/MokunControls+ButtonStyles.swift */; };
@@ -1577,6 +1578,7 @@
 		MOKUNALRT002 /* App/MokunAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunAlert.swift; sourceTree = "<group>"; };
 		MOKUNCHIP002 /* App/MokunChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunChip.swift; sourceTree = "<group>"; };
 		MOKUNCTRL002 /* App/MokunControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunControls.swift; sourceTree = "<group>"; };
+		MOKUNTILE002 /* App/MokunIconTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunIconTile.swift; sourceTree = "<group>"; };
 		MOKUNBSPC002 /* App/MokunButtonSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunButtonSpec.swift; sourceTree = "<group>"; };
 		MOKUNBSPT002 /* MokunButtonSpecContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunButtonSpecContractTests.swift; sourceTree = "<group>"; };
 		MOKUNCTRL004 /* App/MokunControls+ButtonStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunControls+ButtonStyles.swift"; sourceTree = "<group>"; };
@@ -2432,6 +2434,7 @@
 				MOKUNFONTS002 /* App/MokunFonts.swift */,
 				MOKUNTHEME002 /* App/MokunTheme.swift */,
 				MOKUNCTRL002 /* App/MokunControls.swift */,
+				MOKUNTILE002 /* App/MokunIconTile.swift */,
 				MOKUNNOTICE02 /* App/MokunNoticeCard.swift */,
 				MOKUNACT0002 /* App/MokunActions.swift */,
 				MOKUNBSPC002 /* App/MokunButtonSpec.swift */,
@@ -4058,6 +4061,7 @@
 				MOKUNFONTS001 /* App/MokunFonts.swift in Sources */,
 				MOKUNTHEME001 /* App/MokunTheme.swift in Sources */,
 				MOKUNCTRL001 /* App/MokunControls.swift in Sources */,
+				MOKUNTILE001 /* App/MokunIconTile.swift in Sources */,
 				MOKUNNOTICE01 /* App/MokunNoticeCard.swift in Sources */,
 				MOKUNACT0001 /* App/MokunActions.swift in Sources */,
 				MOKUNBSPC001 /* App/MokunButtonSpec.swift in Sources */,

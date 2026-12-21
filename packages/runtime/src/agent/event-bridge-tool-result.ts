@@ -5,7 +5,7 @@
  * come from `child_added` / `child_finished` (`event-bridge-child-added.ts`).
  */
 import type { AgentEventBridge } from "./agent-event-bridge.js";
-import { extractWebCitations } from "./formatters/citations.js";
+import { extractWebCitations, withDeclaredSources } from "./formatters/citations.js";
 import type { ToolResultAgentEvent } from "./events.js";
 import { normalizeTodoListInput } from "../tools/todo-list-input.js";
 import { parseNormalizedToolArguments } from "../tools/tool-arg-normalize.js";
@@ -144,12 +144,12 @@ function settleToolResult(
   if (resultEvent.toolCallId) bridge.toolCallArgs.delete(resultEvent.toolCallId);
   const body = resolveResultBody(resultEvent, args, summaryOverride);
   const resultSummary = body.text;
-  // Web sources parsed from the output + local document sources the tool
-  // declared through the dual channel (file URL + unit anchor).
-  const citations = [
-    ...extractWebCitations(resultEvent.toolName, resultEvent.output, args),
-    ...(resultEvent.sources ?? [])
-  ];
+  // Web sources parsed from the output + the sources the tool declared
+  // through the dual channel (a file URL + unit anchor, a loaded page's icon).
+  const citations = withDeclaredSources(
+    extractWebCitations(resultEvent.toolName, resultEvent.output, args),
+    resultEvent.sources ?? []
+  );
   const inlineWidget =
     resultEvent.toolName === "create_inline_widget"
       ? extractInlineWidget(resultEvent.output)

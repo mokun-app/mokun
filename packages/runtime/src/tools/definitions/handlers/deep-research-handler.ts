@@ -63,6 +63,7 @@ import {
   type RunState
 } from "./deep-research-rounds.js";
 import type { ResearchSearchSource } from "../../research-search-source.js";
+import { withPageIcons } from "./web-fetch-handler.js";
 import {
   freshQueries,
   parseResearchRoundTargets,
@@ -401,7 +402,7 @@ async function finishRun(
     contextBudgetTokens !== undefined ? { contextBudgetTokens } : {}
   );
   const pool = Math.max(RESULT_FINDINGS_FLOOR_CHARS, limit - head.length - RESULT_SAFETY_CHARS);
-  return `${head}\n${renderSourceFindings(sources, findingsByUrl, pool)}`;
+  return withPageIcons(`${head}\n${renderSourceFindings(sources, findingsByUrl, pool)}`, sources);
 }
 
 export async function runDeepResearch(

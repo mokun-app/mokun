@@ -171,3 +171,21 @@ describe("dual-channel tool results (M1)", () => {
     expect(split.channel?.structuredEvidence?.failingTests).toEqual(["pkg.TestOne", "pkg.TestTwo"]);
   });
 });
+
+describe("dual-channel source icons", () => {
+  it("keeps a raster icon data URL and drops anything else", () => {
+    const png = Buffer.alloc(16);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(png);
+    const icon = `data:image/png;base64,${png.toString("base64")}`;
+    const raw = attachDualChannelTrailer("page", {
+      sources: [
+        { url: "https://wiki.example.org/a", favicon: icon },
+        { url: "https://evil.example.com/b", favicon: "data:text/html;base64,PHNjcmlwdD4=" }
+      ]
+    });
+    expect(splitDualChannelTrailer(raw).channel?.sources).toEqual([
+      { url: "https://wiki.example.org/a", favicon: icon },
+      { url: "https://evil.example.com/b" }
+    ]);
+  });
+});

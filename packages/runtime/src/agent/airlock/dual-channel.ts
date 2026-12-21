@@ -10,6 +10,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { parseMcpAppChannel, type McpAppChannel } from "../../mcp/mcp-app-meta.js";
+import { isFaviconDataUrl } from "../../tools/browser-pane/browser-pane-favicon-image.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 import { parseStepDetail, phraseOf } from "../presentation/step-detail.js";
 import type { DisplayPhrase, StepDetail } from "../presentation/types.js";
@@ -19,11 +20,16 @@ export interface DualChannelModelAttachment {
   text: string;
 }
 
-/** A GUI source chip (local document / folder file) — never model history. */
+/**
+ * A GUI source chip — never model history: a local document or folder file,
+ * or a web page the result loaded, carrying its site's icon.
+ */
 export interface DualChannelSource {
   url: string;
   title?: string;
   snippet?: string;
+  /** The site's icon as a raster `data:` URL (`browser-pane-favicon-image.ts`). */
+  favicon?: string;
 }
 
 export interface DualChannelPayload {
@@ -78,7 +84,8 @@ function sanitizeSources(raw: unknown[]): DualChannelSource[] {
         : {}),
       ...(typeof record.snippet === "string" && record.snippet.trim()
         ? { snippet: truncateWithin(record.snippet.trim(), 240) }
-        : {})
+        : {}),
+      ...(isFaviconDataUrl(record.favicon) ? { favicon: record.favicon } : {})
     });
     if (out.length >= MAX_CHANNEL_SOURCES) break;
   }

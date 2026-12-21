@@ -85,13 +85,20 @@ function snippetFor(
   return clean ? clean.slice(0, SNIPPET_CHARS) : undefined;
 }
 
+/**
+ * One citation per URL, in first-cited order. A later duplicate still lends
+ * its site icon: a page is usually a search hit before it is loaded.
+ */
 function dedupeByUrl(citations: readonly MessageCitation[]): MessageCitation[] {
-  const seen = new Set<string>();
-  return citations.filter((citation) => {
-    if (seen.has(citation.url)) return false;
-    seen.add(citation.url);
-    return true;
-  });
+  const byUrl = new Map<string, MessageCitation>();
+  for (const citation of citations) {
+    const first = byUrl.get(citation.url);
+    if (!first) byUrl.set(citation.url, citation);
+    else if (!first.favicon && citation.favicon) {
+      byUrl.set(citation.url, { ...first, favicon: citation.favicon });
+    }
+  }
+  return [...byUrl.values()];
 }
 
 /**

@@ -56,6 +56,15 @@ final class CompanionChatInfoTests: XCTestCase {
                        ["https://a.example", "https://b.example", "https://c.example"])
     }
 
+    func testALoadedSitesIconShowsOnEverySourceOfThatSite() {
+        let icon = "data:image/png;base64,iVBORw0KGgo="
+        let hits = message("1", role: "tool", urls: ["https://www.wiki.example/a", "https://shop.example/b"])
+        var page = message("2")
+        page.citations = [MessageCitation(url: "https://wiki.example/c", favicon: icon)]
+        XCTAssertEqual(ChatInfoFacts.sources([hits, page]).map(\.favicon), [icon, nil, icon],
+                       "a site only found in search keeps its glyph")
+    }
+
     func testARowOffersWhatTheRuntimeListedAndNothingWhileARunIsInFlight() {
         var row = message("a")
         XCTAssertFalse(row.offers("regenerate", generating: false))

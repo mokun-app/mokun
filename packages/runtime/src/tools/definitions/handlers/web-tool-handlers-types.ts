@@ -24,6 +24,8 @@ export interface WebToolHandlerDeps {
   webSearch: {
     search: (q: string, options?: SearchCallOptions) => Promise<string>;
     fetchUrl: (url: string, extraHeaders?: Record<string, string>) => Promise<WebFetchPageResult>;
+    /** The icon of a page that was read (`web-page-favicon.ts`); absent = sources keep their letter. */
+    favicon?: (page: WebFetchPageResult) => Promise<string | null>;
   };
   summarizeWebContent?: (content: string, goal: string, url: string) => Promise<string | null>;
   /** Local embedder that ranks a page's passages beside the lexical score; absent = lexical only. */

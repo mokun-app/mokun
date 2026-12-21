@@ -154,6 +154,11 @@ async function rasterized(page: FaviconPage, svg: Uint8Array): Promise<string | 
   return null;
 }
 
+/** The icons tried for the page at `url`: the first declared ones, then the origin's `/favicon.ico`. */
+export function faviconCandidates(url: string, declared: readonly string[]): string[] {
+  return [...declared.slice(0, CANDIDATES_MAX - 1), new URL("/favicon.ico", url).href];
+}
+
 /** The data URL for the first declared icon that is acceptable; null when none is. */
 export async function pickFavicon(
   page: FaviconPage,
@@ -203,7 +208,7 @@ export class BrowserPaneFavicons {
     if (origin === null) return;
     try {
       const declared = await page.declared();
-      const hrefs = [...declared.slice(0, CANDIDATES_MAX - 1), new URL("/favicon.ico", url).href];
+      const hrefs = faviconCandidates(url, declared);
       const signature = createHash("sha1").update(hrefs.join("\n")).digest("hex");
       if (this.resolved.get(origin) === signature) return;
       this.resolved.set(origin, signature);

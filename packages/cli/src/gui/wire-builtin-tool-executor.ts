@@ -31,7 +31,8 @@ import {
   type ProviderToolCall,
   type SearchCallOptions,
   type WorkspaceGrant,
-  webFetchErrorPage
+  webFetchErrorPage,
+  pageFavicon
 } from "@mokun/runtime";
 
 import { runReadFolders } from "./agent-runs/agent-run-read-folders.js";
@@ -353,9 +354,11 @@ export function createBoundExecuteBuiltinTool(
               content: result.content || "",
               requestedUrl: result.requestedUrl,
               finalUrl: result.finalUrl,
-              redirected: result.redirected
+              redirected: result.redirected,
+              ...(result.icons ? { icons: result.icons } : {})
             };
-          }
+          },
+          favicon: pageFavicon
         },
         summarizeWebContent: createWebContentDigester(warmSideCalls),
         ...webFetchDeps(ctx),

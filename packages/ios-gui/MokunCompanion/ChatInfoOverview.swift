@@ -8,6 +8,7 @@ struct ChatInfoOverview: View {
     let onShowFiles: () -> Void
     @EnvironmentObject var api: CompanionAPI
     @Environment(\.openURL) private var openURL
+    @Environment(\.colorScheme) private var colorScheme
     @State private var sourcesOpen = false
     /// Starts as one line ("2/4 · current item"); the list is one tap away.
     @State private var planOpen = false
@@ -116,7 +117,11 @@ struct ChatInfoOverview: View {
                         Button {
                             if let url = source.webURL { openURL(url) }
                         } label: {
-                            Label(source.displayTitle, systemImage: source.webURL == nil ? "doc" : "link")
+                            Label {
+                                Text(source.displayTitle)
+                            } icon: {
+                                sourceIcon(source)
+                            }
                                 .companionFont(CompanionTheme.chrome(CompanionType.label))
                                 .foregroundStyle(CompanionTheme.ink)
                                 .lineLimit(1)
@@ -129,6 +134,27 @@ struct ChatInfoOverview: View {
                     }
                 }
             }
+        }
+    }
+
+    /// The site's icon of a loaded page, else the link glyph (a document glyph for a file).
+    @ViewBuilder
+    private func sourceIcon(_ source: MessageCitation) -> some View {
+        if let icon = BrowserPaneFavicon.image(source.favicon) {
+            Image(uiImage: icon)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: CompanionIconSize.toolbar, height: CompanionIconSize.toolbar)
+                .padding(CompanionSpace.s2)
+                // A site's icon is drawn for a light page: on a dark surface it gets a light ground.
+                .background(
+                    colorScheme == .dark ? CompanionTheme.ink.opacity(CompanionOpacity.nearSolid) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: CompanionRadius.badge, style: .continuous)
+                )
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: source.webURL == nil ? "doc" : "link")
         }
     }
 

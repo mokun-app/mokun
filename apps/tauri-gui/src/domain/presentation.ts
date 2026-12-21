@@ -18,6 +18,7 @@
 
 import { readAttachmentReference, type AttachmentReferenceView } from "./attachment-reference.js";
 import { readSubAgentRun, type SubAgentRunView } from "./sub-agents.js";
+import { readFavicon } from "./browser-favicon.js";
 import {
   readCompactionCheckpoint,
   type CompactionCheckpointView
@@ -146,6 +147,8 @@ export interface ChatCitation {
   url: string;
   title?: string;
   snippet?: string;
+  /** The site's icon (`readFavicon`) — the runtime sets it only on a page it loaded. */
+  favicon?: string;
 }
 
 /**
@@ -219,7 +222,8 @@ function readCitation(value: unknown): ChatCitation | null {
   return {
     url: value.url,
     ...(typeof value.title === "string" ? { title: value.title } : {}),
-    ...(typeof value.snippet === "string" ? { snippet: value.snippet } : {})
+    ...(typeof value.snippet === "string" ? { snippet: value.snippet } : {}),
+    ...(readFavicon(value.favicon) ? { favicon: readFavicon(value.favicon)! } : {})
   };
 }
 

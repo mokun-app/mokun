@@ -96,6 +96,8 @@ export interface OverviewSource {
   title: string;
   domain: string;
   target: CitationOpenTarget;
+  /** The site's icon: only a loaded page carries one, and it shows on every source of that site. */
+  favicon?: string;
 }
 
 /**
@@ -112,18 +114,23 @@ export function collectOverviewSources(messages: unknown): OverviewSource[] {
   }
   const seen = new Set<string>();
   const sources: OverviewSource[] = [];
+  const icons = new Map<string, string>();
   for (let index = parsed.length - 1; index >= 0; index -= 1) {
     const message = parsed[index];
     if (message?.role !== "assistant") continue;
     for (const citation of message.citations ?? []) {
-      if (seen.has(citation.url)) continue;
-      seen.add(citation.url);
       const target = citationOpenTarget(citation.url);
       if (!target) continue;
       const domain = citationHostLabel(target);
+      if (citation.favicon && !icons.has(domain)) icons.set(domain, citation.favicon);
+      if (seen.has(citation.url)) continue;
+      seen.add(citation.url);
       const title = citation.title?.trim();
       sources.push({ url: citation.url, title: title || domain, domain, target });
     }
   }
-  return sources;
+  return sources.map((source) => {
+    const favicon = source.target.kind === "managedPath" ? undefined : icons.get(source.domain);
+    return favicon ? { ...source, favicon } : source;
+  });
 }

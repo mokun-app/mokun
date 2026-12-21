@@ -314,6 +314,7 @@ export {
   formatWebFetchRedirectNotice,
   type WebFetchPageResult
 } from "./tools/web-fetch-result.js";
+export { pageFavicon } from "./tools/web-page-favicon.js";
 export {
   buildWarmSideCall,
   looksLikeInBandToolCall,

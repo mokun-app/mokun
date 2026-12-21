@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractWebCitations } from "./citations.js";
+import { extractWebCitations, withDeclaredSources } from "./citations.js";
 import { formatToon } from "./toon-formatters.js";
 
 describe("extractWebCitations — web_search", () => {
@@ -250,6 +250,24 @@ describe("deep_research source lines in adversarial text", () => {
     expect(extractWebCitations("deep_research", output).map((c) => c.url)).toEqual([
       "https://a.example",
       "https://b.example"
+    ]);
+  });
+});
+
+describe("withDeclaredSources", () => {
+  it("adds a declared page's icon to the citation of the same URL instead of repeating it", () => {
+    const found = [
+      { url: "https://wiki.example.org/a", title: "Page A" },
+      { url: "https://other.example.com/b", title: "Page B" }
+    ];
+    const merged = withDeclaredSources(found, [
+      { url: "https://wiki.example.org/a", favicon: "data:image/png;base64,AAAA" },
+      { url: "file:///tmp/notes.md", title: "notes.md" }
+    ]);
+    expect(merged).toEqual([
+      { url: "https://wiki.example.org/a", title: "Page A", favicon: "data:image/png;base64,AAAA" },
+      { url: "https://other.example.com/b", title: "Page B" },
+      { url: "file:///tmp/notes.md", title: "notes.md" }
     ]);
   });
 });

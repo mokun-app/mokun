@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   answerCitationBase,
+  answerSourceList,
   resolveAttachmentCitations,
   turnToolCitations
 } from "./attachment-citations.js";
@@ -139,5 +140,21 @@ describe("answerCitationBase", () => {
   it("leaves labels inside code alone", () => {
     const messages = [{ role: "user", text: "q" }, research, { role: "assistant", text: "A." }];
     expect(answerCitationBase(messages, "Use `[S2]` literally")).toEqual([]);
+  });
+});
+
+describe("answerSourceList", () => {
+  it("keeps a source's first place but the icon its later load brought", () => {
+    const hit = { url: "https://wiki.example.org/a", title: "A (search hit)" };
+    const loaded = {
+      url: "https://wiki.example.org/a",
+      title: "A",
+      favicon: "data:image/png;base64,AAAA"
+    };
+    const other = { url: "https://news.example.com/b", title: "B" };
+    expect(answerSourceList([hit, other, loaded], [])).toEqual([
+      { ...hit, favicon: "data:image/png;base64,AAAA" },
+      other
+    ]);
   });
 });

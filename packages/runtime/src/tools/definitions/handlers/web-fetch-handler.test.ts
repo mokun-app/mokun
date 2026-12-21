@@ -4,6 +4,8 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
+import { splitDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
+import { faviconDataUrl } from "../../browser-pane/browser-pane-favicon-image.js";
 import {
   webFetchErrorPage,
   webFetchPageFromContent,
@@ -179,5 +181,50 @@ describe("handleWebFetch notes_path", () => {
     expect(readFileSync(path.join(root, ".mokun/research/notes.md"), "utf8")).toContain(
       "https://example.test/f"
     );
+  });
+});
+
+describe("handleWebFetch page icons", () => {
+  const png = new Uint8Array(16);
+  png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const icon = faviconDataUrl(png)!;
+
+  it("asks for the icon of loaded pages only and declares one per site", async () => {
+    const root = await makeTempDir("mokun-webfetch-");
+    const asked: string[] = [];
+    const deps = {
+      workspaceRoot: root,
+      webSearch: {
+        search: async () => "[]",
+        fetchUrl: async (url: string) =>
+          url.includes("gone")
+            ? webFetchErrorPage(url, "HTTP 404")
+            : url.includes("wall")
+              ? webFetchPageFromContent("WALL access denied", url)
+              : webFetchPageFromContent(`# Page\n\nText of ${url}`, url),
+        favicon: async (page: WebFetchPageResult) => {
+          asked.push(page.finalUrl);
+          return icon;
+        }
+      }
+    };
+    const urls = [
+      "https://wiki.example.org/a",
+      "https://wiki.example.org/b",
+      "https://gone.example.net/x",
+      "https://wall.example.com/y"
+    ];
+    const output = await handleWebFetch(root, { urls }, deps);
+    expect(asked.sort()).toEqual(["https://wiki.example.org/a", "https://wiki.example.org/b"]);
+    expect(splitDualChannelTrailer(output).channel?.sources).toEqual([
+      { url: "https://wiki.example.org/a", favicon: icon }
+    ]);
+  });
+
+  it("adds no channel when no page has an icon", async () => {
+    const root = await makeTempDir("mokun-webfetch-");
+    const { deps } = makeDeps(root);
+    const output = await handleWebFetch(root, { url: "https://example.org/" }, deps);
+    expect(splitDualChannelTrailer(output).channel).toBeNull();
   });
 });

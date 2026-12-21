@@ -12,46 +12,6 @@ extension LocalizedStringResource {
 // find bar …). Tauri mirrors them in `apps/tauri-gui/src/ui/primitives/`
 // (`ToolbarButton`, `SegmentedControl`, `IconTile`, `EmptyState`).
 
-/// Heading tile: accent glyph on a 12 % accent rounded square (inspector
-/// single-tab heading, canvas header, empty chat).
-struct MokunIconTile: View {
-    private let mark: Mark
-    var size: CGFloat = 30
-    var tint: Color = MokunTheme.accent
-
-    private enum Mark { case symbol(String), letter(String) }
-
-    init(systemImage: String, size: CGFloat = 30, tint: Color = MokunTheme.accent) {
-        mark = .symbol(systemImage)
-        self.size = size
-        self.tint = tint
-    }
-
-    /// A letter in place of the glyph (a source's domain).
-    init(letter: String, size: CGFloat = 30, tint: Color = MokunTheme.accent) {
-        mark = .letter(letter)
-        self.size = size
-        self.tint = tint
-    }
-
-    var body: some View {
-        Group {
-            switch mark {
-            case .symbol(let name):
-                MokunSymbolImage(name: name, pointSize: MokunIconSize.control, weight: .semibold)
-            case .letter(let letter):
-                Text(verbatim: letter).font(MokunType.chrome(MokunType.caption, weight: .semibold))
-            }
-        }
-        .foregroundStyle(tint)
-        .frame(width: size, height: size)
-        .background(
-            RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                .fill(tint.opacity(MokunOpacity.tint))
-        )
-    }
-}
-
 /// Borderless toolbar button (`MokunIconButtonStyle`): hover fill, accent
 /// tint while `isActive`, help text doubling as the accessibility label.
 struct MokunToolbarButton: View {

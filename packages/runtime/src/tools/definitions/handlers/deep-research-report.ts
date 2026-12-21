@@ -20,6 +20,8 @@ export interface ResearchSource {
   site: string;
   publishedAt?: string;
   excerpt: string;
+  /** The site's icon, read with the page (`web-page-favicon.ts`). */
+  favicon?: string;
 }
 
 export type SkipCounts = Record<Exclude<WebPageReadStatus, "read"> | "off_entity", number>;

@@ -329,6 +329,8 @@ struct MessageCitation: Codable, Identifiable, Hashable {
     let title: String?
     let publishedAt: String?
     var snippet: String? = nil
+    /// The site's icon as a raster `data:` URL — the runtime sets it only on a page it loaded.
+    var favicon: String? = nil
 
     var id: String { url }
 

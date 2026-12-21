@@ -19,7 +19,7 @@ const message = (
   id: string,
   order: number,
   role: "user" | "assistant" | "tool",
-  citations?: Array<{ url: string; title?: string }>
+  citations?: Array<{ url: string; title?: string; favicon?: string }>
 ) => ({
   id,
   order,
@@ -93,6 +93,25 @@ describe("collectOverviewSources", () => {
     expect(sources.map((source) => [source.url, source.title, source.domain])).toEqual([
       ["https://docs.rust-lang.org/book", "docs.rust-lang.org", "docs.rust-lang.org"],
       ["https://www.example.com/a", "Example A again", "example.com"]
+    ]);
+  });
+
+  it("shows a loaded site's icon on every source of that site, and only there", () => {
+    const icon = "data:image/png;base64,iVBORw0KGgo=";
+    const sources = collectOverviewSources([
+      message("a1", 1, "assistant", [
+        { url: "https://wiki.example.org/a", title: "A", favicon: icon },
+        { url: "https://shop.example.com/b", title: "B" }
+      ]),
+      message("a2", 2, "assistant", [
+        { url: "https://www.wiki.example.org/c", title: "C" },
+        { url: "https://wiki.example.org/a", title: "A again" }
+      ])
+    ]);
+    expect(sources.map((source) => [source.url, source.favicon])).toEqual([
+      ["https://www.wiki.example.org/c", icon],
+      ["https://wiki.example.org/a", icon],
+      ["https://shop.example.com/b", undefined]
     ]);
   });
 

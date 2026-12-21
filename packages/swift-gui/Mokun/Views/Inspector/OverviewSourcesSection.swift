@@ -32,8 +32,8 @@ struct OverviewSourcesSection: View {
     }
 }
 
-/// One source: a neutral tile with the domain's letter (a document glyph for a file), the title over the
-/// domain. A title that only repeats the domain stands alone.
+/// One source: a neutral tile with the site's icon, else the domain's letter (a document glyph for a file),
+/// the title over the domain. A title that only repeats the domain stands alone.
 struct OverviewSourceRow: View {
     let source: MessageCitation
 
@@ -45,9 +45,15 @@ struct OverviewSourceRow: View {
         if let url = URL(string: source.url) { _ = ChatLinkOpenPolicy.open(url) }
     }
 
+    private var tile: MokunIconTile {
+        if isFile { return .listRow(systemImage: "doc") }
+        if let icon = BrowserFavicon.image(source.favicon) { return .listRow(image: icon) }
+        return .listRow(letter: String(source.domain.prefix(1)).uppercased())
+    }
+
     var body: some View {
         MokunListRow(
-            tile: isFile ? .listRow(systemImage: "doc") : .listRow(letter: String(source.domain.prefix(1)).uppercased()),
+            tile: tile,
             title: title,
             detail: title == source.domain ? nil : source.domain,
             titleTruncation: .tail,
@@ -69,17 +75,26 @@ struct OverviewSourceRow: View {
 enum ChatOverviewSources {
     /// Every cited source in the transcript, newest first, one row per URL.
     /// Web sources ride on the tool results (`web_search` / `web_fetch`) — the
-    /// same set the transcript's answer Sources row pairs with its reply.
+    /// same set the transcript's answer Sources row pairs with its reply. A
+    /// site's icon, which only a loaded page carries, shows on every source of
+    /// that site.
     static func collect(from messages: [StoreMessage]) -> [MessageCitation] {
         var seen = Set<String>()
         var result: [MessageCitation] = []
+        var icons: [String: String] = [:]
         for message in messages.reversed() where message.isTool || message.isAssistant {
-            for citation in message.citations ?? [] where !seen.contains(citation.url) {
-                seen.insert(citation.url)
+            for citation in message.citations ?? [] {
+                if let favicon = citation.favicon, icons[citation.domain] == nil { icons[citation.domain] = favicon }
+                guard seen.insert(citation.url).inserted else { continue }
                 result.append(citation)
             }
         }
-        return result
+        guard !icons.isEmpty else { return result }
+        return result.map { citation in
+            var shown = citation
+            shown.favicon = citation.favicon ?? icons[citation.domain]
+            return shown
+        }
     }
 
     /// Whether the chat inspector has anything to show: evidence of work — plan, this chat's files, sources,

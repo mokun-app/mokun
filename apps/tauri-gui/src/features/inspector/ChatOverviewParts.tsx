@@ -132,7 +132,7 @@ export function OverviewTodoRow({
   );
 }
 
-/** One cited source: the domain's letter (a document for a file) over the title, the domain as detail unless it is the title. */
+/** One cited source: the site's icon, else the domain's letter (a document for a file), over the title, the domain as detail unless it is the title. */
 export function OverviewSourceRow({
   mode,
   source
@@ -150,6 +150,8 @@ export function OverviewSourceRow({
       tile={
         isFile ? (
           <PanelTile mode={mode} glyph="file-text" />
+        ) : source.favicon ? (
+          <PanelTile mode={mode} icon={source.favicon} />
         ) : (
           <PanelTile mode={mode} letter={source.domain.slice(0, 1).toUpperCase()} />
         )
