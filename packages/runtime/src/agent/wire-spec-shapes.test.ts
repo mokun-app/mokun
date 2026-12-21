@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { compactToolDefinitions } from "./compact-tool-schemas.js";
-import { SHAPE_RENDERED_PARAMETERS, applySpecShapes } from "./wire-spec-shapes.js";
+import {
+  SHAPE_RENDERED_PARAMETERS,
+  applySpecShapes,
+  renderParameterShape
+} from "./wire-spec-shapes.js";
+import { buildFrozenWireToolSpecs } from "./wire-tool-specs.js";
 
 type Schema = {
   type?: string;
@@ -135,5 +140,66 @@ describe("spec shapes on the frozen wire", () => {
   it("leaves tools it does not list untouched", () => {
     const parameters = { type: "object", properties: { slides: { type: "array" } } };
     expect(applySpecShapes("workspace_read", parameters)).toBe(parameters);
+  });
+
+  it("writes ASCII-only shapes into the frozen native descriptions", () => {
+    const frozen = buildFrozenWireToolSpecs(BUILTIN_TOOLS, { intentTracing: false });
+    for (const [tool, params] of Object.entries(SHAPE_RENDERED_PARAMETERS)) {
+      const spec = frozen.find((entry) => entry.function.name === tool);
+      const properties = (spec?.function.parameters as Schema | undefined)?.properties ?? {};
+      for (const param of params) {
+        const description = properties[param]?.description ?? "";
+        expect(description, `${tool}.${param}`).toContain("Shape: ");
+        expect(description, `${tool}.${param}`).toMatch(/^[\x00-\x7F]*$/);
+      }
+    }
+  });
+});
+
+describe("renderParameterShape", () => {
+  it("renders anyOf like oneOf", () => {
+    const shape = renderParameterShape({
+      type: "object",
+      properties: { target: { anyOf: [{ type: "string" }, { type: "integer" }] } }
+    });
+    expect(shape).toBe("{target?: string | number}");
+  });
+
+  it("renders a type array as alternatives instead of any", () => {
+    const shape = renderParameterShape({
+      type: "object",
+      properties: {
+        label: { type: ["string", "null"] },
+        ids: { type: ["array", "null"], items: { type: "string" } }
+      }
+    });
+    expect(shape).toBe("{label?: string|null, ids?: [string]|null}");
+  });
+
+  it("reads an already shaped description as the type and keeps only the lead as the note", () => {
+    const shaped = applySpecShapes("create_presentation", {
+      type: "object",
+      properties: {
+        slides: {
+          type: "array",
+          description: "Slides to render.",
+          items: {
+            type: "object",
+            properties: { title: { type: "string", description: "Heading." } }
+          }
+        }
+      }
+    });
+    const shape = renderParameterShape(shaped);
+    expect(shape).toBe("{slides?: [{title?: string /*Heading.*/}] /*Slides to render.*/}");
+    expect(shape.match(/\/\*/g)).toHaveLength(2);
+  });
+
+  it("never lets a description close its comment early", () => {
+    const shape = renderParameterShape({
+      type: "object",
+      properties: { note: { type: "string", description: "ends */ here" } }
+    });
+    expect(shape).toBe("{note?: string /*ends * / here*/}");
   });
 });

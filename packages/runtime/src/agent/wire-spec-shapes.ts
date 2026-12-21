@@ -37,12 +37,17 @@ export const SHAPE_RENDERED_PARAMETERS: Readonly<Record<string, readonly string[
   browser: ["target", "to", "region", "viewport", "options", "steps"]
 };
 
+/** Written between a parameter's lead prose and its rendered shape. */
+const SHAPE_MARKER = "Shape: ";
+
 /** Shorter sub-shapes are cheaper to repeat than to reference. */
 const MIN_REFERENCED_SHAPE_CHARS = 40;
 
 interface ShapeContext {
   /** Reference-free shape → the path it was first written at. */
   seen: Map<string, string>;
+  /** Read a description that already carries its shape as the type, not as a note. */
+  readShaped: boolean;
 }
 
 /** `raw` is the full shape (the identity), `out` the text with repeats referenced. */
@@ -56,21 +61,48 @@ function scalarShape(schema: Record<string, unknown>): string {
   return typeof schema.type === "string" ? schema.type : "any";
 }
 
+/** Lead prose and shape of a description written by `applySpecShapes`. */
+function splitShapedDescription(description: string): { lead: string; shape: string } | undefined {
+  const marker = description.match(/(?:^|\s)Shape: /);
+  if (marker?.index === undefined) return undefined;
+  const shape = description.slice(marker.index + marker[0].length).trim();
+  return shape ? { lead: description.slice(0, marker.index).trim(), shape } : undefined;
+}
+
+function renderAlternatives(
+  branches: readonly unknown[],
+  separator: string,
+  at: string,
+  ctx: ShapeContext
+): RenderedShape {
+  const raw: string[] = [];
+  const out: string[] = [];
+  for (const [index, branch] of branches.entries()) {
+    const rendered = renderShape(branch, `${at}|${index}`, ctx);
+    raw.push(rendered.raw);
+    out.push(rendered.out);
+  }
+  return referenceRepeat({ raw: raw.join(separator), out: out.join(separator) }, at, ctx);
+}
+
 function renderShape(schema: unknown, at: string, ctx: ShapeContext): RenderedShape {
   if (!isRecord(schema)) return { raw: "any", out: "any" };
   if (Array.isArray(schema.enum)) {
     const values = schema.enum.map((v) => JSON.stringify(v)).join("|");
     return { raw: values, out: values };
   }
-  if (Array.isArray(schema.oneOf) && schema.oneOf.length > 0) {
-    const raw: string[] = [];
-    const out: string[] = [];
-    for (const [index, branch] of schema.oneOf.entries()) {
-      const rendered = renderShape(branch, `${at}|${index}`, ctx);
-      raw.push(rendered.raw);
-      out.push(rendered.out);
-    }
-    return referenceRepeat({ raw: raw.join(" | "), out: out.join(" | ") }, at, ctx);
+  const alternatives = [schema.oneOf, schema.anyOf].find(
+    (branches): branches is unknown[] => Array.isArray(branches) && branches.length > 0
+  );
+  if (alternatives) return renderAlternatives(alternatives, " | ", at, ctx);
+  if (Array.isArray(schema.type) && schema.type.length > 0) {
+    const { type: types, ...rest } = schema;
+    return renderAlternatives(
+      (types as unknown[]).map((type) => ({ ...rest, type })),
+      "|",
+      at,
+      ctx
+    );
   }
   if (schema.type === "array") {
     if (!isRecord(schema.items)) return { raw: "[…]", out: "[…]" };
@@ -87,12 +119,14 @@ function renderShape(schema: unknown, at: string, ctx: ShapeContext): RenderedSh
   const raw: string[] = [];
   const out: string[] = [];
   for (const [key, child] of properties) {
-    const description =
-      isRecord(child) && typeof child.description === "string" && child.description.trim()
-        ? ` /*${child.description.trim().replace(/\*\//g, "* /")}*/`
-        : "";
+    const text = isRecord(child) && typeof child.description === "string" ? child.description : "";
+    const shaped = ctx.readShaped ? splitShapedDescription(text) : undefined;
+    const note = (shaped ? shaped.lead : text).trim();
+    const description = note ? ` /*${note.replace(/\*\//g, "* /")}*/` : "";
     const label = `${key}${required.has(key) ? "" : "?"}: `;
-    const rendered = renderShape(child, at ? `${at}.${key}` : key, ctx);
+    const rendered = shaped
+      ? { raw: shaped.shape, out: shaped.shape }
+      : renderShape(child, at ? `${at}.${key}` : key, ctx);
     raw.push(`${label}${rendered.raw}${description}`);
     out.push(`${label}${rendered.out}${description}`);
   }
@@ -117,7 +151,7 @@ export function renderParameterShape(parameters: Record<string, unknown>): strin
   if (!isRecord(parameters.properties) || Object.keys(parameters.properties).length === 0) {
     return "{}";
   }
-  return renderShape(parameters, "", { seen: new Map() }).out;
+  return renderShape(parameters, "", { seen: new Map(), readShaped: true }).out;
 }
 
 /** The open container that replaces a shape-rendered parameter on the wire. */
@@ -151,7 +185,7 @@ export function applySpecShapes(
   const listed = SHAPE_RENDERED_PARAMETERS[toolName];
   const properties = isRecord(parameters.properties) ? parameters.properties : undefined;
   if (!listed || !properties) return parameters;
-  const ctx: ShapeContext = { seen: new Map() };
+  const ctx: ShapeContext = { seen: new Map(), readShaped: false };
   const next: Record<string, unknown> = {};
   for (const [key, child] of Object.entries(properties)) {
     if (!listed.includes(key) || !isRecord(child)) {
@@ -160,7 +194,7 @@ export function applySpecShapes(
     }
     const shape = renderShape(child, key, ctx).out;
     const lead = typeof child.description === "string" ? child.description.trim() : "";
-    next[key] = openContainer(child, `${lead ? `${lead} ` : ""}Shape: ${shape}`);
+    next[key] = openContainer(child, `${lead ? `${lead} ` : ""}${SHAPE_MARKER}${shape}`);
   }
   return { ...parameters, properties: next };
 }

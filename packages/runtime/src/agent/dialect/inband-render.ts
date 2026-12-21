@@ -16,6 +16,7 @@ import { messageContentText } from "../../provider/openai-provider-types.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import type { Dialect, InbandTool } from "./dialect-types.js";
 import { renderParameterShape } from "../wire-spec-shapes.js";
+import { canonicalizeSchemaText } from "../wire-tool-specs.js";
 import { getDialectDefinition } from "./dialect-registry.js";
 
 export function toInbandTools(specs: readonly ProviderToolDefinition[]): InbandTool[] {
@@ -30,7 +31,11 @@ export function toInbandTools(specs: readonly ProviderToolDefinition[]): InbandT
 const PARAMETER_NOTATION =
   "Parameters are shapes: `name?` is optional, `a|b` is a choice, `[T]` a list, `/*…*/` a note, `<same as path>` repeats an earlier shape of that tool.";
 
-/** The tool catalog plus the dialect's call syntax, as one system-prompt block. */
+/**
+ * The tool catalog plus the dialect's call syntax, as one system-prompt block.
+ * It leads the first system message, so it gets the native wire's ASCII
+ * canonicalization.
+ */
 export function renderInbandToolPrompt(tools: readonly InbandTool[], dialect: Dialect): string {
   const definition = getDialectDefinition(dialect);
   const entries = tools.map((tool) => {
@@ -39,7 +44,7 @@ export function renderInbandToolPrompt(tools: readonly InbandTool[], dialect: Di
     if (tool.parameters) lines.push(`Parameters: ${renderParameterShape(tool.parameters)}`);
     return lines.join("\n");
   });
-  return [
+  const catalog = [
     "# Tools",
     "",
     definition.syntaxPrompt,
@@ -50,6 +55,7 @@ export function renderInbandToolPrompt(tools: readonly InbandTool[], dialect: Di
     "",
     entries.join("\n\n")
   ].join("\n");
+  return canonicalizeSchemaText(catalog);
 }
 
 /**
