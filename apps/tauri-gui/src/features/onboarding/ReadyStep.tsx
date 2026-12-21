@@ -223,7 +223,7 @@ function TryCards({
                 flexDirection: "column",
                 alignItems: "flex-start",
                 gap: 8,
-                padding: 16,
+                padding: 14,
                 textAlign: "start",
                 borderRadius: radii.panel,
                 border: "none",
@@ -290,19 +290,18 @@ export function ReadyStep({
   return (
     <div
       style={{
-        flex: 1,
-        minHeight: 0,
         width: "100%",
         maxWidth: READY_COLUMN,
-        alignSelf: "center",
+        // Auto margins centre the column in a tall window and, unlike
+        // `justify-content: center`, never push its top out of the scroll area.
+        margin: "auto",
         display: "flex",
         flexDirection: "column",
-        justifyContent: "center",
-        gap: 20
+        gap: 16
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
-        <RisoCup mode={mode} size={64} />
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+        <RisoCup mode={mode} size={48} />
         <StepHeading
           mode={mode}
           centered
