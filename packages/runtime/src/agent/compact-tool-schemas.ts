@@ -55,8 +55,6 @@ const COMPACT_SCHEMA_TOOLS = new Set([
   "workspace_verify_project",
   "workspace_perf_scan",
   "workspace_package_security_check",
-  "validate_artifact",
-  "get_artifact_craft",
   "download_file"
 ]);
 
@@ -152,10 +150,6 @@ const COMPACT_ROUTING_DESCRIPTION: Record<string, string> = {
     "Search the web. Prefer queries[]; source_kind/similar_to/allowed_domains filter; page for later results.",
   web_fetch:
     "Fetch URL(s) as markdown. Every call needs url or urls[] — no other argument names a page. mode fetch|collect|scrape selects normal fetch, persisted collection, or one-page structured scrape; goal says which facts you need (long pages are digested or cut to it); notes_path (.md under .mokun/research/) appends each page's excerpt there; crawl_depth for a small graph; headers for allowlisted auth.",
-  validate_artifact:
-    'Job: deterministic static QA on an artifact, without reading or rewriting the whole file. How: {path, at_seconds?}. HTML pages: shell, viewport, emoji used as icons, localStorage when the page takes input, responsive CSS, accessibility, reduced motion, duplicate IDs, malformed closing tags, horizontal-overflow risks, dead placeholder controls such as href="#". .docx/.xlsx/.pptx/.pdf (artifacts or working folder): re-opens the file against its spec — missing tables/pictures/charts/slides, formulas without cached values, empty slides/pages. Animation or 3D page: also the film (empty first frame, frozen stretches, text cut off or overlapping, a picture that differs after scrubbing back, layout properties animated, clock/random in the source); at_seconds attaches one labelled contact sheet. Use after creating an artifact or Office file, before a repair. Not a page run: it never clicks or executes the page.',
-  get_artifact_craft:
-    "Job: the craft guide for what you are about to build; call it before a non-trivial page, deck, document, dashboard or other designed output. How: {medium} = deck, document, website, app_mockup, research, resume, html_email, animation, object_3d, color_type, wireframe, dashboard or blank — chosen from what will exist when you are done and how it is used (slide by slide, an app screen, a page to scroll, a page to print or read, a chart-led overview, an email, a moving piece, boxes and arrows), not from single words in the brief; state the choice in one line, and ask one short question only if two media fit equally and the choice changes the result. A medium with a design skill returns that skill (instructions, files, templates, page marker); otherwise {family} returns the abstract craft doctrine: dashboard, planner, tracker, whiteboard, html_presentation, interactive_page, print_page, document (Word), edit_ops (op signatures for editing an existing Office file or PDF). Same call, same guide; omit medium or pass list to list families. Not an HTML template.",
   download_file:
     "Job: save a binary or other non-text asset from a URL into the workspace (images PNG/JPG/SVG/GIF/WebP, fonts, zip archives). How: {url, path?}. Not web_fetch, which is text-only. A suspiciously small file (an HTML error page): inspect the redirect chain with shell_exec `curl -sLI <url>` (inside the sandbox retry with escalate=true after a denial), or web_fetch the asset page for direct links; some sites chain 2-3 redirects or build download links with JavaScript.",
   shell_start:
