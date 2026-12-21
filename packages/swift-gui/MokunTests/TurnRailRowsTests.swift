@@ -618,7 +618,8 @@ final class TurnRailVisualSnapshotTests: XCTestCase {
 }
 
 /// Renders beats and finds the dot and its line in the bitmap: the dot stands level with the middle of the
-/// line beside it (capital top to baseline), whatever leads the beat.
+/// words beside it (capital top to baseline), whatever leads the beat. A call row's glyph is left out: its
+/// ink reaches above the capitals, and the dot follows the words.
 @MainActor
 final class TurnBeatDotPlacementTests: XCTestCase {
     private func thought(_ text: String) -> TurnStepSnapshot {
@@ -648,7 +649,19 @@ final class TurnBeatDotPlacementTests: XCTestCase {
         return rows
     }
 
-    /// The offset of the dot's middle from the middle of the line beside it, in points.
+    /// The first blank column after the first inked one from `start`: where a row's words begin behind its glyph.
+    private func columnAfterGlyph(_ rep: NSBitmapImageRep, from start: Int) throws -> Int {
+        func inked(_ x: Int) -> Bool {
+            (0..<rep.pixelsHigh).contains { y in
+                guard let color = rep.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
+                return 0.3 * color.redComponent + 0.59 * color.greenComponent + 0.11 * color.blueComponent < 0.8
+            }
+        }
+        let glyph = try XCTUnwrap((start..<rep.pixelsWide).first(where: inked), "no glyph")
+        return try XCTUnwrap((glyph..<rep.pixelsWide).first { !inked($0) }, "no gap after the glyph")
+    }
+
+    /// The offset of the dot's middle from the middle of the words beside it, in points.
     private func offset(of steps: [TurnStepSnapshot], fontSize: Double, windowed: Bool = false) throws -> CGFloat {
         try measure(steps, fontSize: fontSize, windowed: windowed).offset
     }
@@ -659,6 +672,7 @@ final class TurnBeatDotPlacementTests: XCTestCase {
     ) throws -> (offset: CGFloat, lineTop: CGFloat) {
         let beat = try XCTUnwrap(RailBeatsDisplay.project(steps, live: false).beats.first)
         let beatView = TurnBeatView(beat: beat, windowed: windowed)
+        let leadsWithGlyph = beat.thought.isEmpty
         let view = beatView
             .padding(.leading, TurnActivityMetrics.railIndent)
             .frame(width: 480, alignment: .topLeading).padding(.top, 20).padding(.leading, 10)
@@ -681,7 +695,9 @@ final class TurnBeatDotPlacementTests: XCTestCase {
         let dot = dotRows.prefix { $0 - first < Int(8 * scale) }
         let dotMiddle = CGFloat(dot.first! + dot.last! + 1) / 2
         // The line beside the dot: its contiguous rows of ink, the baseline being the last dense row.
-        let text = ink(rep, columns: Int((10 + TurnActivityMetrics.railIndent) * scale)...(rep.pixelsWide - 1), above: 0.2)
+        let start = Int((10 + TurnActivityMetrics.railIndent) * scale)
+        let wordsStart = leadsWithGlyph ? try columnAfterGlyph(rep, from: start) : start
+        let text = ink(rep, columns: wordsStart...(rep.pixelsWide - 1), above: 0.2)
         var top = Int(dotMiddle)
         guard text[top] != nil || text[top - 1] != nil || text[top + 1] != nil else {
             XCTFail("no text beside the dot"); return (.infinity, .infinity)
@@ -700,7 +716,7 @@ final class TurnBeatDotPlacementTests: XCTestCase {
     func testDotsStandLevelWithTheirLine() throws {
         for size in [13.0, 16, 19] {
             XCTAssertLessThanOrEqual(abs(try offset(of: [thought("Hold the line here."), read], fontSize: size)), 1, "thought at \(size)")
-            XCTAssertLessThanOrEqual(abs(try offset(of: [read], fontSize: size)), 1.5, "call row at \(size)")
+            XCTAssertLessThanOrEqual(abs(try offset(of: [read], fontSize: size)), 1, "call row at \(size)")
         }
     }
 

@@ -289,10 +289,9 @@ enum RailMarkMetrics {
         NSLayoutManager().defaultBaselineOffset(for: font) - font.capHeight / 2
     }
 
-
     /// On the pixel grid, rounded toward the line's top: an optical centre sits a hair above the geometric one.
-    static func pixelAligned(_ value: CGFloat, scale: CGFloat, up: Bool = false) -> CGFloat {
+    static func pixelAligned(_ value: CGFloat, scale: CGFloat) -> CGFloat {
         guard scale > 0 else { return value }
-        return (value * scale).rounded(up ? .up : .down) / scale
+        return (value * scale).rounded(.down) / scale
     }
 }
