@@ -265,18 +265,9 @@ struct TurnCursorStepLine: View {
 
     @ViewBuilder
     private func verbText(expandable: Bool) -> some View {
-        if isRunning {
-            ActivityShimmeringText(
-                text: verb,
-                font: MokunType.railTitle,
-                active: !reduceMotion
-            )
-        } else {
-            Text(verb)
-                .companionFont(MokunType.railTitle)
-                .foregroundStyle(verbColor(expandable: expandable))
-                .lineLimit(1)
-        }
+        ActivityShimmeringText(
+            text: verb, font: MokunType.railTitle, active: isRunning && !reduceMotion,
+            baseColor: verbColor(expandable: expandable))
     }
 
     var body: some View {

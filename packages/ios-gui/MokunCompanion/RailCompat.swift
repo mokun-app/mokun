@@ -1,4 +1,5 @@
 import Combine
+import MokunGUIKit
 import SwiftUI
 import UIKit
 
@@ -291,11 +292,16 @@ extension View {
     func railRowMinHeight() -> some View { modifier(RailRowMinHeight()) }
 }
 
+/// One rail line whose words are replaced in place with the shared `slide` motion; while `active` a
+/// shimmer band lies over the whole line. The band is masked by a second copy of the line, so both get a
+/// change at the same moment and the band never restarts; when the line stops being live it fades out.
 struct ActivityShimmeringText: View {
     let text: String
     let font: CompanionFont
     var active: Bool
     var baseColor: Color = CompanionTheme.inkSecondary
+    /// A change of kind replaces the whole line; the same kind moves only the words that differ.
+    var kind: AnyHashable = 0
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -306,21 +312,24 @@ struct ActivityShimmeringText: View {
     private var shouldAnimate: Bool { active && scenePhase == .active && !reduceMotion && !lowPower }
 
     var body: some View {
-        Group {
-            if shouldAnimate {
-                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: false)) { context in
-                    shimmeringText(phase: phase(for: context.date))
+        line(color: baseColor)
+            .layoutPriority(1)
+            .overlay {
+                if shouldAnimate {
+                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: false)) { context in
+                        band(phase: phase(for: context.date))
+                            .mask(alignment: .leading) { line(color: .white) }
+                    }
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
                 }
-            } else {
-                baseText(color: baseColor)
             }
-        }
-        .accessibilityLabel(text)
-        .onReceive(
-            NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
-        ) { _ in
-            lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-        }
+            .animation(CompanionMotion.standard, value: shouldAnimate)
+            .onReceive(
+                NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
+            ) { _ in
+                lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+            }
     }
 
     private func phase(for date: Date) -> CGFloat {
@@ -331,46 +340,32 @@ struct ActivityShimmeringText: View {
 
     /// Truncates like any rail title: a fixed-size label wider than the screen widens its whole group, and
     /// every sibling row is laid out past the edge.
-    private func baseText(color: Color) -> some View {
-        Text(text)
-            .companionFont(font)
-            .foregroundStyle(color)
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .layoutPriority(1)
+    private func line(color: Color) -> some View {
+        SlideMorphText(text, kind: kind) { piece in
+            Text(piece).companionFont(font).foregroundStyle(color)
+        }
     }
 
-    private func shimmeringText(phase: CGFloat) -> some View {
-        baseText(color: baseColor)
-            .overlay {
-                GeometryReader { proxy in
-                    let width = max(proxy.size.width, 1)
-                    let height = proxy.size.height
-                    let band = max(24, width * 0.55)
-                    let x = (width + band) * phase - band
-                    LinearGradient(
-                        stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: Color.white.opacity(0.14), location: 0.38),
-                            .init(color: Color.white.opacity(0.36), location: 0.5),
-                            .init(color: Color.white.opacity(0.14), location: 0.62),
-                            .init(color: .clear, location: 1)
-                        ],
-                        startPoint: .leading, endPoint: .trailing
-                    )
-                    .frame(width: band, height: height)
-                    .offset(x: x)
-                    .frame(width: width, height: height, alignment: .leading)
-                }
-                .mask {
-                    // Offered the base text's own size, so it truncates exactly as the base does.
-                    Text(text)
-                        .companionFont(font)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                }
-            }
-            .allowsHitTesting(false)
+    private func band(phase: CGFloat) -> some View {
+        GeometryReader { proxy in
+            let width = max(proxy.size.width, 1)
+            let height = proxy.size.height
+            let band = max(24, width * 0.55)
+            let x = (width + band) * phase - band
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: Color.white.opacity(0.14), location: 0.38),
+                    .init(color: Color.white.opacity(0.36), location: 0.5),
+                    .init(color: Color.white.opacity(0.14), location: 0.62),
+                    .init(color: .clear, location: 1)
+                ],
+                startPoint: .leading, endPoint: .trailing
+            )
+            .frame(width: band, height: height)
+            .offset(x: x)
+            .frame(width: width, height: height, alignment: .leading)
+        }
     }
 }
 

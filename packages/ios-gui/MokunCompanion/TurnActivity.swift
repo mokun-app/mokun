@@ -178,27 +178,8 @@ struct TurnLiveActivityLine: View {
     var plan: TurnLivePlanItem? = nil
     var mode: MokunSurfaceMode = .chat
     let open: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let metrics = RailMetrics()
     private var dotDiameter: CGFloat { metrics(TurnActivityMetrics.iconSize) * TurnRunningDot.diameterRatio }
-
-    /// The tool in flight, if any.
-    private var runningTool: TurnStepSnapshot? {
-        steps.last { $0.kind == .tool && ($0.phase == .running || $0.phase == .pending) }
-    }
-
-    /// The thought in flight: the line says how long it has run, never what it says.
-    private var runningThought: TurnStepSnapshot? {
-        steps.last { $0.kind == .thinking && ($0.phase == .running || $0.phase == .pending) }
-    }
-
-    /// A wait for the person outranks what runs: the card below says what to decide.
-    private var waitStatus: ChatGenerationStatusKind? {
-        switch liveStatus {
-        case .awaitingPermission, .awaitingInput: liveStatus
-        default: nil
-        }
-    }
 
     var body: some View {
         Button {
@@ -211,15 +192,17 @@ struct TurnLiveActivityLine: View {
                         tint: CompanionTheme.accent, diameter: dotDiameter, label: String(localized: "In progress")
                     )
                 } content: {
-                    words
+                    TurnLiveWordsView(words: TurnLiveWords(steps: steps, liveStatus: liveStatus, plan: plan), mode: mode)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 } trailing: {
                     if let ms = turnElapsedMs(steps, now: context.date), ms >= 1000 {
-                        Text(formatTurnElapsed(ms))
-                            .companionFont(MokunType.railDetail)
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                            .foregroundStyle(MokunTheme.inkSecondary)
-                            .fixedSize()
+                        SlideMorphText(formatTurnElapsed(ms)) { piece in
+                            Text(piece)
+                                .companionFont(MokunType.railDetail)
+                                .monospacedDigit()
+                                .foregroundStyle(MokunTheme.inkSecondary)
+                        }
+                        .fixedSize()
                     }
                 }
                 .contentShape(Rectangle())
@@ -227,54 +210,6 @@ struct TurnLiveActivityLine: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text("Shows the steps"))
-    }
-
-    @ViewBuilder
-    private var words: some View {
-        Group { wordsBody }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private var wordsBody: some View {
-        if let waitStatus {
-            TurnLiveStatusBare(status: waitStatus, mode: mode)
-        } else if let plan {
-            HStack(spacing: CompanionSpace.s8) {
-                Text(plan.position)
-                    .companionFont(CompanionTheme.chrome(MokunType.railDetailSize, weight: .semibold).followingChatText())
-                    .monospacedDigit()
-                    .foregroundStyle(MokunTheme.inkSecondary)
-                    .padding(.horizontal, CompanionSpace.s6)
-                    .padding(.vertical, CompanionSpace.s2)
-                    .background(RoundedRectangle(cornerRadius: CompanionRadius.segment, style: .continuous)
-                        .fill(CompanionTheme.panelMuted))
-                    .fixedSize()
-                ActivityShimmeringText(text: plan.content, font: MokunType.railTitle, active: !reduceMotion)
-                    .lineLimit(1)
-            }
-        } else if let runningTool {
-            HStack(spacing: CompanionSpace.s6) {
-                ActivityShimmeringText(text: runningTool.displayTitle, font: MokunType.railTitle, active: !reduceMotion)
-                    .lineLimit(1)
-                    .fixedSize()
-                if let target = runningTool.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines), !target.isEmpty,
-                   !looksLikeTechnicalDump(target) {
-                    Text(target)
-                        .companionFont(MokunType.railMono)
-                        .foregroundStyle(MokunTheme.inkSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-            }
-        } else if let runningThought {
-            TurnThinkingClock(step: runningThought)
-        } else if let liveStatus, !liveStatus.isIdlePlaceholder {
-            TurnLiveStatusBare(status: liveStatus, mode: mode)
-        } else {
-            Text("Working")
-                .companionFont(MokunType.railTitle)
-                .foregroundStyle(CompanionTheme.ink)
-        }
     }
 }
 

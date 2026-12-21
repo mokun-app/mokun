@@ -51,12 +51,14 @@ struct TurnRunRailRow: View {
 
     private var headerLine: some View {
         TurnAlignedRow(disclosure: TurnDisclosure(expanded: expanded)) {
-            if isRunning {
-                TurnRunningDot()
-            } else {
-                Image(systemName: presentationSymbolName(.write))
-                    .companionFont(MokunType.railGlyph)
-                    .foregroundStyle(MokunTheme.inkMuted)
+            SlideSwap(isRunning) { running in
+                if running {
+                    TurnRunningDot()
+                } else {
+                    Image(systemName: presentationSymbolName(.write))
+                        .companionFont(MokunType.railGlyph)
+                        .foregroundStyle(MokunTheme.inkMuted)
+                }
             }
         } content: {
             HStack(alignment: .center, spacing: CompanionSpace.s8) {
@@ -83,14 +85,7 @@ struct TurnRunRailRow: View {
     @ViewBuilder
     private var title: some View {
         let text = run?.title ?? members.last?.displayTitle ?? ""
-        if isRunning {
-            ActivityShimmeringText(text: text, font: MokunType.railTitle, active: !reduceMotion)
-        } else {
-            Text(text)
-                .companionFont(MokunType.railTitle)
-                .foregroundStyle(MokunTheme.inkSecondary)
-                .lineLimit(1)
-        }
+        ActivityShimmeringText(text: text, font: MokunType.railTitle, active: isRunning && !reduceMotion)
     }
 }
 

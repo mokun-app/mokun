@@ -157,10 +157,12 @@ struct TurnThinkingClock: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            Text(Self.label(startedAt: step?.startedAt, now: context.date))
-                .companionFont(MokunType.railDetail)
-                .monospacedDigit()
-                .foregroundStyle(MokunTheme.inkSecondary)
+            SlideMorphText(Self.label(startedAt: step?.startedAt, now: context.date)) { piece in
+                Text(piece)
+                    .companionFont(MokunType.railDetail)
+                    .monospacedDigit()
+                    .foregroundStyle(MokunTheme.inkSecondary)
+            }
         }
     }
 
