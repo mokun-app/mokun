@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Motion generator: `contracts/motion.json` (timed steps, springs, appear, swap, alive, slide) in, the
-// Mac Swift constants, the shared MokunGUIKit `slide` constants (Mac + Companion) and the Tauri
-// TypeScript + CSS variables out.
+// Mac Swift constants, the shared MokunGUIKit `slide` constants (Mac + Companion), the Android Kotlin
+// tokens and the Tauri TypeScript + CSS variables out.
 // Run `npm run motion:generate` after editing the contract; `motion-generate.test.mjs` fails on stale output.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -15,6 +15,8 @@ const SWIFT_OUT = "packages/swift-gui/Mokun/App/MokunMotion+Tokens.generated.swi
 const TS_OUT = "apps/tauri-gui/src/ui/theme/motion.generated.ts";
 const CSS_OUT = "apps/tauri-gui/src/ui/theme/motion.generated.css";
 const KIT_OUT = "packages/MokunGUIKit/Sources/MokunGUIKit/SlideMotion+Tokens.generated.swift";
+const KOTLIN_OUT =
+  "packages/android-gui/design/src/main/kotlin/app/mokun/design/tokens/MotionTokens.generated.kt";
 const HEADER =
   "GENERATED from contracts/motion.json by scripts/design/generate-motion.mjs — do not edit; run `npm run motion:generate`.";
 
@@ -173,6 +175,65 @@ function kitOutput(contract) {
   ].join("\n");
 }
 
+const kotlinFloat = (n) => `${Number.isInteger(n) ? `${n}.0` : num(n)}f`;
+
+function kotlinOutput(contract) {
+  const { steps, springs } = computeMotion(contract);
+  const curve = (c) => c.map(kotlinFloat).join(", ");
+  const { out, in: arrive } = contract.slide;
+  const lines = [
+    `// ${HEADER}`,
+    "",
+    "package app.mokun.design.tokens",
+    "",
+    "/** A timed step: length in ms and a CSS cubic-bezier (x1, y1, x2, y2). */",
+    "public data class TimedStep(val durationMs: Int, val x1: Float, val y1: Float, val x2: Float, val y2: Float)",
+    "",
+    "/** A spring: SwiftUI response (s) and damping fraction; `stiffness` is the Compose value, (2π / response)². */",
+    "public data class SpringTokens(val response: Float, val damping: Float, val stiffness: Float, val settleMs: Int)",
+    "",
+    "/** The slide of a line of text replaced in place; blur and offsets in dp. */",
+    "public data class SlidePhase(val durationMs: Int, val delayMs: Int, val x1: Float, val y1: Float, val x2: Float, val y2: Float, val offset: Float, val blur: Float)",
+    "",
+    "/** The numbers of `contracts/motion.json`. */",
+    "public object MotionTokens {"
+  ];
+  for (const s of steps) {
+    const [x1, y1, x2, y2] = s.curve;
+    lines.push(
+      `    public val ${s.name}: TimedStep = TimedStep(${s.durationMs}, ${curve([x1, y1, x2, y2])})`
+    );
+  }
+  for (const s of springs) {
+    const stiffness = ((2 * Math.PI) / s.response) ** 2;
+    lines.push(
+      `    public val ${s.name}Spring: SpringTokens = SpringTokens(${kotlinFloat(s.response)}, ${kotlinFloat(s.damping)}, ${kotlinFloat(Number(stiffness.toFixed(3)))}, ${s.settleMs})`
+    );
+  }
+  lines.push(
+    `    public const val PressScale: Float = ${kotlinFloat(contract.springs.press.scale)}`
+  );
+  lines.push(`    public const val AppearRise: Float = ${kotlinFloat(contract.appear.rise)}`);
+  lines.push(`    public val AppearStep: TimedStep = ${contract.appear.step}`);
+  lines.push(`    public val SwapStep: TimedStep = ${contract.swap.step}`);
+  lines.push(
+    `    public const val AliveBreathPeriodS: Float = ${kotlinFloat(contract.alive.breathPeriodS)}`
+  );
+  lines.push(
+    `    public const val AliveMinOpacity: Float = ${kotlinFloat(contract.alive.minOpacity)}`
+  );
+  lines.push(
+    `    public const val AliveCaretPeriodS: Float = ${kotlinFloat(contract.alive.caretPeriodS)}`
+  );
+  lines.push(
+    `    public val SlideOut: SlidePhase = SlidePhase(${out.durationMs}, 0, ${curve(out.curve)}, ${kotlinFloat(out.lift)}, ${kotlinFloat(out.blur)})`,
+    `    public val SlideIn: SlidePhase = SlidePhase(${arrive.durationMs}, ${arrive.delayMs}, ${curve(arrive.curve)}, ${kotlinFloat(arrive.drop)}, ${kotlinFloat(arrive.blur)})`,
+    "}",
+    ""
+  );
+  return lines.join("\n");
+}
+
 function springEntry(s) {
   const fields = [`response: ${num(s.response)}`, `damping: ${num(s.damping)}`];
   if (s.scale !== undefined) fields.push(`scale: ${num(s.scale)}`);
@@ -271,6 +332,7 @@ export function renderOutputs(contract = loadContract()) {
   outputs.set(TS_OUT, tsOutput(contract));
   outputs.set(CSS_OUT, cssOutput(contract));
   outputs.set(KIT_OUT, kitOutput(contract));
+  outputs.set(KOTLIN_OUT, kotlinOutput(contract));
   return { outputs };
 }
 

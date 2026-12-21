@@ -71,6 +71,28 @@ describe("motion generator output", () => {
     expect(css).toContain(`--mokun-alive-min-opacity: ${contract.alive.minOpacity};`);
   });
 
+  it("carries the same numbers in Kotlin", () => {
+    const kotlin = read(find("MotionTokens.generated.kt"));
+    const f = (n) => `${Number.isInteger(n) ? `${n}.0` : n}f`;
+    for (const [name, step] of Object.entries(contract.steps)) {
+      expect(kotlin).toContain(
+        `val ${name}: TimedStep = TimedStep(${step.durationMs}, ${step.curve.map(f).join(", ")})`
+      );
+    }
+    for (const { name, response, damping, settleMs } of computeMotion(contract).springs) {
+      const stiffness = Number(((2 * Math.PI) / response) ** 2).toFixed(3);
+      expect(kotlin).toContain(
+        `val ${name}Spring: SpringTokens = SpringTokens(${f(response)}, ${f(damping)}, ${f(Number(stiffness))}, ${settleMs})`
+      );
+    }
+    expect(kotlin).toContain(`PressScale: Float = ${f(contract.springs.press.scale)}`);
+    expect(kotlin).toContain(`AppearStep: TimedStep = ${contract.appear.step}`);
+    expect(kotlin).toContain(`AliveBreathPeriodS: Float = ${f(contract.alive.breathPeriodS)}`);
+    expect(kotlin).toContain(
+      `${contract.slide.in.delayMs}, ${contract.slide.in.curve.map(f).join(", ")}`
+    );
+  });
+
   it("keeps today's step values", () => {
     expect(
       Object.fromEntries(Object.entries(contract.steps).map(([k, v]) => [k, v.durationMs]))

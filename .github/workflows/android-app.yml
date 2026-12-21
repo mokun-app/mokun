@@ -1,0 +1,92 @@
+# Builds and tests the Android Companion: the pure-JVM rules in :kit against contracts/, the Compose
+# modules, the debug and release APK, and the generator and boundary checks that need no SDK.
+
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/android-gui/**"
+      - "contracts/**"
+      - "packages/ios-gui/Fixtures/**"
+      - "apps/tauri-gui/src/ui/theme/fonts/**"
+      - "scripts/design/**"
+      - "scripts/lib/android-icon-vector.mjs"
+      - "scripts/lib/kotlin-source-scan.mjs"
+      - "scripts/android-*.test.mjs"
+      - ".github/workflows/android-app.yml"
+  pull_request:
+    paths:
+      - "packages/android-gui/**"
+      - "contracts/**"
+      - "packages/ios-gui/Fixtures/**"
+      - "apps/tauri-gui/src/ui/theme/fonts/**"
+      - "scripts/design/**"
+      - "scripts/lib/android-icon-vector.mjs"
+      - "scripts/lib/kotlin-source-scan.mjs"
+      - "scripts/android-*.test.mjs"
+      - ".github/workflows/android-app.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Rules, modules, APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # The generators and the boundary scan need no Android SDK: they run first and fail fast.
+      - name: Install root dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Generator and boundary checks
+        run: npx vitest run scripts/palette-generate.test.mjs scripts/motion-generate.test.mjs scripts/android-glyphs-generate.test.mjs scripts/android-icon-vector.test.mjs scripts/android-boundary.test.mjs
+
+      # The JDK is the build's toolchain (jvmToolchain(25) in every module), not the runner's default.
+      - name: Setup JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Cache Gradle
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('packages/android-gui/gradle/**', 'packages/android-gui/**/*.gradle.kts') }}
+          restore-keys: gradle-
+
+      - name: Build and test
+        working-directory: packages/android-gui
+        run: ./gradlew --no-daemon :kit:test :design:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mokun-companion-debug-apk
+          path: packages/android-gui/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

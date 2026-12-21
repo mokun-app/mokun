@@ -116,6 +116,17 @@ packages/swift-gui/Mokun/Resources/tools/
 packages/swift-gui/Mokun/Resources/web-preview/
 packages/ios-gui/MokunCompanion/WebAssets/
 
+# === Android client (Gradle output, SDK location, signing material) ===
+packages/android-gui/.gradle/
+packages/android-gui/.kotlin/
+packages/android-gui/**/build/
+packages/android-gui/local.properties
+packages/android-gui/**/*.jks
+packages/android-gui/**/*.keystore
+packages/android-gui/.idea/
+packages/android-gui/**/*.iml
+packages/android-gui/captures/
+
 # === Local tool state ===
 Mokun.zip
 .codegraph/

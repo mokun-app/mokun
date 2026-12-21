@@ -3,6 +3,7 @@
 // (the Riso cup on its apricot tile), with Playwright's Chromium:
 //   - macOS: the AppIcon set at each size, drawn at that size, rounded tile with alpha
 //   - iPhone: one opaque full-bleed 1024 square (iOS masks the corners; the App Store rejects alpha)
+//   - Android: the adaptive icon layers, monochrome layer and notification icon as vector drawables
 //   - Windows / Linux: the Tauri icon set through `tauri icon`, from a 1024 render
 //   - browser extension: 16–128 px
 // Tray and menu-bar icons and the in-app figures are separate drawings and stay as they are.
@@ -17,6 +18,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeAndroidIcons } from "./lib/android-icon-vector.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const at = (relative) => path.join(ROOT, relative);
@@ -38,6 +40,7 @@ const MAC_SIZES = [
 const IPHONE_ICON = at(
   "packages/ios-gui/MokunCompanion/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 );
+const ANDROID_RES = at("packages/android-gui/app/src/main/res");
 const TAURI_ICONS = at("apps/tauri-gui/src-tauri/icons");
 const EXTENSION_ICONS = at("apps/browser-extension/public/icons");
 const EXTENSION_SIZES = [16, 32, 48, 128];
@@ -73,6 +76,9 @@ try {
 
   writeFileSync(IPHONE_ICON, await render(square, 1024, true));
   console.log(`iPhone    ${path.relative(ROOT, IPHONE_ICON)}`);
+
+  writeAndroidIcons(tile, ANDROID_RES);
+  console.log(`Android   ${path.relative(ROOT, ANDROID_RES)}`);
 
   for (const size of EXTENSION_SIZES) {
     writeFileSync(path.join(EXTENSION_ICONS, `icon-${size}.png`), await render(tile, size));

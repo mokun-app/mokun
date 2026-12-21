@@ -1,0 +1,160 @@
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { REPO_ROOT } from "./design/generate-palette.mjs";
+import { functionLengths, importsOf } from "./lib/kotlin-source-scan.mjs";
+
+const ANDROID = path.join(REPO_ROOT, "packages/android-gui");
+const MAX_FILE_LINES = 400;
+const MAX_FUNCTION_LINES = 80;
+
+/** Module -> the project packages its sources may import (besides its own). */
+const MAY_IMPORT = {
+  kit: [],
+  design: [],
+  client: [],
+  speech: [],
+  testing: ["client", "speech"],
+  app: ["design", "client", "speech", "testing"]
+};
+const MODULE_PACKAGES = ["kit", "design", "client", "speech", "testing", "companion"];
+
+function kotlinFiles(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    const abs = path.join(dir, name);
+    if (statSync(abs).isDirectory()) kotlinFiles(abs, out);
+    else if (name.endsWith(".kt")) out.push(abs);
+  }
+  return out;
+}
+
+const sources = Object.keys(MAY_IMPORT).flatMap((module) =>
+  kotlinFiles(path.join(ANDROID, module, "src")).map((file) => ({
+    module,
+    file,
+    rel: path.relative(REPO_ROOT, file),
+    text: readFileSync(file, "utf8")
+  }))
+);
+const handWritten = sources.filter((s) => !s.file.endsWith(".generated.kt"));
+
+describe("android module boundaries", () => {
+  it("finds the sources it guards", () => {
+    expect(sources.some((s) => s.module === "kit")).toBe(true);
+    expect(sources.some((s) => s.module === "design")).toBe(true);
+  });
+
+  it("keeps :kit free of Android and of every other module", () => {
+    for (const s of sources.filter((x) => x.module === "kit")) {
+      for (const name of importsOf(s.text)) {
+        expect(name, `${s.rel} imports ${name}`).not.toMatch(
+          /^(android|androidx|com\.google\.android)\./
+        );
+        expect(name, `${s.rel} imports ${name}`).not.toMatch(/^app\.mokun\.(?!kit\b)/);
+      }
+    }
+  });
+
+  it("lets each module import only the modules below it", () => {
+    for (const s of sources) {
+      for (const name of importsOf(s.text)) {
+        const target = /^app\.mokun\.(\w+)/.exec(name)?.[1];
+        if (!target || !MODULE_PACKAGES.includes(target)) continue;
+        const own = target === s.module || (target === "companion" && s.module === "app");
+        const allowed = own || target === "kit" || MAY_IMPORT[s.module].includes(target);
+        expect(allowed, `${s.rel} imports ${name}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe("android size limits", () => {
+  it("keeps hand-written files within the line limit", () => {
+    for (const s of handWritten) {
+      expect(s.text.split("\n").length, s.rel).toBeLessThanOrEqual(MAX_FILE_LINES);
+    }
+  });
+
+  it("keeps hand-written functions within the line limit", () => {
+    for (const s of handWritten) {
+      for (const fn of functionLengths(s.text)) {
+        expect(fn.length, `${s.rel}:${fn.line} ${fn.name}`).toBeLessThanOrEqual(MAX_FUNCTION_LINES);
+      }
+    }
+  });
+});
+
+describe("kotlin source scan", () => {
+  it("reads imports and ignores a name inside a comment or string", () => {
+    const text =
+      'import android.os.Bundle\nimport app.mokun.kit.Rule\n// import androidx.fake.Nope\nval s = "import x.y"\n';
+    expect(importsOf(text)).toEqual(["android.os.Bundle", "app.mokun.kit.Rule"]);
+  });
+
+  it("measures block and expression bodies and skips braces in strings", () => {
+    const text = [
+      "class A {",
+      "    fun block(): Int {",
+      '        val s = "}"',
+      "        return 1",
+      "    }",
+      "",
+      "    fun expr(x: Int) =",
+      "        x + 1",
+      "",
+      "    fun one() = 2",
+      "}"
+    ].join("\n");
+    const found = Object.fromEntries(functionLengths(text).map((f) => [f.name, f.length]));
+    expect(found).toEqual({ block: 4, expr: 2, one: 1 });
+  });
+});
+
+describe("android app shell contract", () => {
+  const app = path.join(ANDROID, "app/src/main");
+  const read = (rel) => readFileSync(path.join(app, rel), "utf8");
+
+  it("forbids backup, cleartext and a missing locale list", () => {
+    const manifest = read("AndroidManifest.xml");
+    expect(manifest).toContain('android:allowBackup="false"');
+    expect(manifest).toContain("@xml/data_extraction_rules");
+    expect(manifest).toContain("@xml/network_security_config");
+    expect(manifest).toContain("@xml/locales_config");
+    expect(read("res/xml/network_security_config.xml")).toContain(
+      'cleartextTrafficPermitted="false"'
+    );
+    expect(read("res/xml/network_security_config.xml")).not.toContain(
+      'cleartextTrafficPermitted="true"'
+    );
+  });
+
+  it("excludes every data domain from cloud backup and device transfer", () => {
+    const rules = read("res/xml/data_extraction_rules.xml");
+    for (const section of ["cloud-backup", "device-transfer"]) {
+      const body = new RegExp(`<${section}>([\\s\\S]*?)</${section}>`).exec(rules)?.[1] ?? "";
+      for (const domain of ["root", "file", "database", "sharedpref", "external"]) {
+        expect(body, `${section} ${domain}`).toContain(`<exclude domain="${domain}" />`);
+      }
+      expect(body).not.toContain("<include");
+    }
+  });
+
+  it("lists exactly the languages of the UI locale contract", () => {
+    const contract = JSON.parse(
+      readFileSync(path.join(REPO_ROOT, "contracts/ui-locale.json"), "utf8")
+    );
+    const listed = [...read("res/xml/locales_config.xml").matchAll(/android:name="([^"]+)"/g)].map(
+      (m) => m[1]
+    );
+    expect(listed.sort()).toEqual([...contract.locales].sort());
+  });
+
+  it("pins the Gradle distribution by checksum", () => {
+    const props = readFileSync(
+      path.join(ANDROID, "gradle/wrapper/gradle-wrapper.properties"),
+      "utf8"
+    );
+    expect(props).toMatch(/^distributionSha256Sum=[0-9a-f]{64}$/m);
+  });
+});

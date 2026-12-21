@@ -57,6 +57,53 @@ describe("palette generator output", () => {
   });
 });
 
+describe("Android Kotlin tokens", () => {
+  const { outputs, palettes } = renderOutputs();
+  const kotlin = outputs.get(
+    "packages/android-gui/design/src/main/kotlin/app/mokun/design/tokens/PaletteTokens.generated.kt"
+  );
+
+  it("carries every role of both modes as its own ARGB value", () => {
+    const argb = (hex) => `0xFF${hex.slice(1).toUpperCase()}`;
+    for (const [mode, name] of [
+      ["light", "LightPalette"],
+      ["dark", "DarkPalette"]
+    ]) {
+      const block = new RegExp(
+        `val ${name}: PaletteRoles = PaletteRoles\\(([\\s\\S]*?)\\n\\)`
+      ).exec(kotlin)?.[1];
+      expect(block, name).toBeTruthy();
+      for (const [role, color] of Object.entries(palettes[mode])) {
+        if (color.alpha !== 1) continue;
+        expect(block, `${mode} ${role}`).toContain(`${role} = ${argb(color.hex)},`);
+      }
+    }
+  });
+
+  it("aliases exactly the Increase Contrast roles", () => {
+    const contract = loadContract();
+    for (const mode of ["Light", "Dark"]) {
+      const block = new RegExp(
+        `val ${mode}IncreasedContrastPalette[^(]*\\(([\\s\\S]*?)\\n\\)`
+      ).exec(kotlin)?.[1];
+      const rows = [...(block ?? "").matchAll(/(\w+) = (\w+)\.(\w+),/g)];
+      expect(rows.map((m) => [m[1], m[3]]).sort()).toEqual(
+        Object.entries(contract.increasedContrast).sort()
+      );
+      for (const m of rows) expect(m[2]).toBe(`${mode}Palette`);
+    }
+  });
+
+  it("bakes an interaction layer's alpha into its colour", () => {
+    const hover = renderOutputs().interaction.light.hoverFill;
+    const a = Math.round(hover.alpha * 255)
+      .toString(16)
+      .toUpperCase()
+      .padStart(2, "0");
+    expect(kotlin).toContain(`hoverFill = 0x${a}${hover.hex.slice(1).toUpperCase()},`);
+  });
+});
+
 describe("OKLCH math", () => {
   it("round-trips sRGB through OKLCH", () => {
     for (const hex of [

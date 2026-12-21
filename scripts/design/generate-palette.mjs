@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Palette generator: `contracts/palette.json` (knobs, role table, interaction layers) in, every
 // client's colors out — Tauri TypeScript + CSS variables, Mac and iOS Companion asset-catalog
-// colorsets, the runtime's own HTML pages, a DTCG token file.
+// colorsets, the Android Kotlin tokens (palette-kotlin.mjs), the runtime's own HTML pages, a DTCG token file.
 // Run `npm run palette:generate` after editing the contract; `palette-generate.test.mjs` fails on stale output.
 
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { hexToRgb, oklchToHex } from "./oklch.mjs";
+import { kotlinPaletteOutputs } from "./palette-kotlin.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const CONTRACT_PATH = path.join(REPO_ROOT, "contracts/palette.json");
@@ -557,6 +558,8 @@ export function renderOutputs(contract = loadContract()) {
     ],
     [DTCG_PATH, dtcg(contract, palettes, interaction, elevation, fixed)]
   ]);
+  for (const [rel, text] of kotlinPaletteOutputs(contract, palettes, interaction))
+    outputs.set(rel, text);
   const sets = colorsets(contract, palettes, increased, fixed);
   for (const folder of COLORSET_FOLDERS) {
     for (const [file, text] of sets) outputs.set(`${folder}/${file}`, text);
