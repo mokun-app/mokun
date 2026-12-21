@@ -9,12 +9,15 @@
 
 import {
   attachMcpToolInventory,
+  DEFAULT_APPROVAL_MODE,
   isSelfHostedProviderUrl,
   type AppConnectorState,
   type AppStatusSnapshot
 } from "@mokun/runtime";
 
 import { projectDisabled } from "./app-switches.js";
+import { ensurePermissionSettings } from "./permission-settings-wiring.js";
+import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { McpServerListEntry } from "./mcp-server-manager.js";
 import { memoryEnabledFor, projectOf, projectRootOf } from "./project-context.js";
@@ -64,15 +67,23 @@ export function appStatusFor(ctx: GuiRuntimeContext, scope: SessionScope): AppSt
   const pick = mainPickOf(ctx, scope.store);
   const turnedOff = projectDisabled(ctx, root);
   const thinking = pick.model ? settings.chatThinkingModeByModel?.[pick.model] : undefined;
-  const approvalMode = scope.store.getState().approvalMode;
+  // A chat that never picked a mode runs the permission settings' default, else the app's.
+  const approvalMode =
+    scope.store.getState().approvalMode ??
+    ensurePermissionSettings(ctx, getEffectiveWorkspaceRoot(ctx, scope))?.defaultMode ??
+    DEFAULT_APPROVAL_MODE;
+  const providers = [...new Set((settings.enabledModels ?? []).map((entry) => entry.provider))]
+    .filter((provider) => provider.length > 0)
+    .sort();
   const local = isSelfHostedProviderUrl(
     mainConnectionOf(ctx, scope.store, { redact: true }).baseUrl
   );
   return {
     surface: ctx.isChatMode ? "chat" : "code",
     ...(pick.model ? { model: { id: pick.model, provider: pick.provider, local } } : {}),
+    providers,
     ...(thinking ? { thinking } : {}),
-    ...(approvalMode ? { approvalMode } : {}),
+    approvalMode,
     ...(settings.shellOsSandboxMode ? { sandbox: settings.shellOsSandboxMode } : {}),
     ...(settings.writeReviewMode ? { writeReview: settings.writeReviewMode } : {}),
     memory: memoryEnabledFor(ctx, projectOf(ctx, scope)),

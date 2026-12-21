@@ -11,10 +11,10 @@ Mokun is newer than your training data. Answer questions about it from the topic
 ## How to answer
 
 1. Pick the one or two topics that cover the question from the list below and read them with `read_skill_file`, using the path as listed. Read another only when those do not answer it.
-2. When the answer depends on how this user's app is set up (which model or provider is in use, whether memory or the sandbox is on, whether a connector is signed in), check it with `mokun_app_status` instead of asking or assuming.
+2. When the answer depends on how this user's app is set up (which model or provider is in use, whether memory or the sandbox is on, whether a connector is signed in), check it with `mokun_app_status` instead of asking or assuming. The defaults in the manual describe a new install, not this user's app: say what the user has set only from `mokun_app_status`.
 3. Answer in the user's language with the exact place, written as the app writes it (Settings › Providers, then the control). Write a Settings page as a link the user can click to open it, for example `[Providers](mokun://settings/providers)`. Only the pages listed below have a link.
 4. When the manual does not cover something, say so plainly and say where you would look; never invent a menu path, a setting or a shortcut.
-5. Keep Mokun's internals (source files, harness terms) out of the answer unless the user asks how Mokun works inside.
+5. Keep Mokun's internals (source files, setting keys, harness terms) out of the answer unless the user asks how Mokun works inside.
 
 ## Settings pages and their links
 

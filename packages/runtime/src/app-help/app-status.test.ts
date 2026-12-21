@@ -7,6 +7,7 @@ import { renderAppStatus, type AppStatusSnapshot } from "./app-status.js";
 const SNAPSHOT: AppStatusSnapshot = {
   surface: "code",
   model: { id: "sample-coder-14b", provider: "lmstudio", local: true },
+  providers: ["lmstudio", "opencodego"],
   thinking: "high",
   approvalMode: "accept-edits",
   sandbox: "prefer",

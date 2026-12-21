@@ -9,7 +9,7 @@ export const APP_STATUS_TOOLS: ProviderToolDefinition[] = [
     function: {
       name: "mokun_app_status",
       description:
-        "Read how this user's Mokun is set up right now: release and computer, surface, the model and provider in use, " +
+        "Read how this user's Mokun is set up right now: release and computer, surface, the model and provider in use, the providers set up in the composer, " +
         "thinking level, approval mode, shell sandbox, write review, memory, skills, connectors and whether each is connected, " +
         "notifications. Use it when an answer about Mokun depends on the user's own settings. Never returns keys, tokens, addresses or paths.",
       parameters: { type: "object", properties: {} }

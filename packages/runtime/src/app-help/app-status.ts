@@ -15,6 +15,8 @@ export type AppConnectorState = "connected" | "needs_sign_in" | "failed" | "star
 export interface AppStatusSnapshot {
   surface: "chat" | "code";
   model?: { id: string; provider?: string; local: boolean };
+  /** Providers that have at least one model in the composer (provider ids, sorted). */
+  providers?: string[];
   thinking?: string;
   approvalMode?: string;
   /** The OS sandbox for shell commands in this project. */
@@ -49,6 +51,7 @@ export function renderAppStatus(
           }
         }
       : {}),
+    ...(snapshot.providers ? { providers: [...snapshot.providers] } : {}),
     ...(snapshot.thinking ? { thinking: snapshot.thinking } : {}),
     ...(snapshot.approvalMode ? { approvalMode: snapshot.approvalMode } : {}),
     ...(snapshot.sandbox ? { sandbox: snapshot.sandbox } : {}),
