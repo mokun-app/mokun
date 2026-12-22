@@ -6,24 +6,22 @@ import app.mokun.client.wire.TurnStepSnapshot
 import app.mokun.client.wire.Wire
 import app.mokun.kit.rail.StepDetail
 
-/** What a finished tool row opens to: the runtime's read result, a diff, or the verbatim text. */
+/** What a finished tool row opens to: the result as the runtime read it, or a diff. Raw tool text is written for the model and never shown. */
 @Immutable
 internal data class StepBody(
     val detail: StepDetail?,
     val diff: String?,
-    val output: String?,
     /** The tool message whose full output `fetchMessageDetails` can deliver; null when none. */
     val messageId: String?,
 ) {
-    val isEmpty: Boolean get() = (detail == null || !detail.hasBody) && diff.isNullOrBlank() && output.isNullOrBlank()
+    val isEmpty: Boolean get() = (detail == null || !detail.hasBody) && diff.isNullOrBlank()
 
     companion object {
         /** Null when the step has nothing to open: a row says its facts once, so it then opens nothing. */
         fun of(step: TurnStepSnapshot, tool: ChatMessage?): StepBody? {
             val detail = tool?.presentation?.detail?.let { Wire.row(StepDetail.serializer(), it) }
             val diff = (step.diff ?: tool?.presentation?.diff)?.takeIf { it.isNotBlank() }
-            val output = if (detail?.output == null && detail?.hasFailure != true) tool?.text?.takeIf { it.isNotBlank() } else null
-            return StepBody(detail, diff, output, tool?.id).takeUnless { it.isEmpty }
+            return StepBody(detail, diff, tool?.id).takeUnless { it.isEmpty }
         }
     }
 }

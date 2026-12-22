@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.ChatMessage
@@ -39,6 +38,7 @@ import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TouchTarget
 import app.mokun.design.tokens.TypeSize
 import app.mokun.kit.rail.StepDetail
+import app.mokun.kit.rail.StepDetailOutput
 
 /** One call opened: what the runtime read out of its result, then the verbatim parts behind controls. */
 @Composable
@@ -52,7 +52,6 @@ internal fun StepPage(step: TurnStepSnapshot, tool: ChatMessage?, actions: RailA
         val detail = body.detail
         detail?.blocks?.forEach { block -> DetailBlock(block, detail, body, actions) }
         body.diff?.let { DiffView(it) }
-        if (detail?.output == null) body.output?.let { RawOutput(it, null, body, actions) }
     }
 }
 
@@ -84,7 +83,7 @@ private fun DetailBlock(block: StepDetail.Block, detail: StepDetail, body: StepB
             Column(verticalArrangement = Arrangement.spacedBy(Space.s8)) {
                 list.records.forEach { record ->
                     Column {
-                        val open = record.url?.let { url -> Modifier.clickable { actions.env.onLink(url) }.semantics { role = Role.Button } } ?: Modifier
+                        val open = record.url?.let { url -> Modifier.clickable(role = Role.Button) { actions.env.onLink(url) } } ?: Modifier
                         Text(record.title, style = MokunText.chrome(TypeSize.label, FontWeight.Medium, if (record.url != null) colors.accent else colors.ink), modifier = open.heightIn(min = if (record.url != null) TouchTarget else 0.dp))
                         record.site?.let { Muted(it) }
                         record.fields.orEmpty().forEach { Muted("${it.label}: ${it.value}") }
@@ -93,7 +92,7 @@ private fun DetailBlock(block: StepDetail.Block, detail: StepDetail, body: StepB
                 list.moreLabel?.let { Muted(it) }
             }
         }
-        StepDetail.Block.OUTPUT -> detail.output?.let { RawOutput(it.preview, detail, body, actions, it.truncated) }
+        StepDetail.Block.OUTPUT -> detail.output?.let { RawOutput(it, detail, body, actions) }
         StepDetail.Block.IMAGES -> Column(verticalArrangement = Arrangement.spacedBy(Space.s8)) {
             detail.images.orEmpty().forEach { ref -> app.mokun.companion.chat.markdown.ImageBlock("", ref, actions.env) }
         }
@@ -102,8 +101,8 @@ private fun DetailBlock(block: StepDetail.Block, detail: StepDetail, body: StepB
 
 /** Verbatim output: its preview, or behind a control of its own when the detail says so; whole text on request. */
 @Composable
-private fun RawOutput(preview: String, detail: StepDetail?, body: StepBody, actions: RailActions, truncated: Boolean = false) {
-    val label = detail?.rawControlLabel
+private fun RawOutput(output: StepDetailOutput, detail: StepDetail, body: StepBody, actions: RailActions) {
+    val label = detail.rawControlLabel
     var shown by remember { mutableStateOf(label == null) }
     var whole by remember { mutableStateOf<String?>(null) }
     var wanted by remember { mutableStateOf(false) }
@@ -112,15 +111,15 @@ private fun RawOutput(preview: String, detail: StepDetail?, body: StepBody, acti
     }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s6)) {
         if (!shown && label != null) {
-            Text(label, style = MokunText.chrome(TypeSize.label, FontWeight.Medium, MokunTheme.colors.accent), modifier = Modifier.heightIn(min = TouchTarget).clickable { shown = true }.semantics { role = Role.Button }.padding(vertical = Space.s12))
+            Text(label, style = MokunText.chrome(TypeSize.label, FontWeight.Medium, MokunTheme.colors.accent), modifier = Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button) { shown = true }.padding(vertical = Space.s12))
         } else {
-            detail?.output?.command?.let { Text(it, style = MokunText.mono(TypeSize.caption, MokunTheme.colors.inkSecondary)) }
+            output.command?.let { Text(it, style = MokunText.mono(TypeSize.caption, MokunTheme.colors.inkSecondary)) }
             Column(Modifier.heightIn(max = OUTPUT_HEIGHT).verticalScroll(rememberScrollState())) {
-                CodeBlock("", whole ?: preview, embedded = true)
+                CodeBlock("", whole ?: output.preview, embedded = true)
             }
-            detail?.output?.exitCode?.let { Muted(stringResource(R.string.tr_exit_code, it)) }
-            if (truncated && whole == null && body.messageId != null) {
-                Text(stringResource(R.string.tr_show_full_output), style = MokunText.chrome(TypeSize.label, FontWeight.Medium, MokunTheme.colors.accent), modifier = Modifier.heightIn(min = TouchTarget).clickable { wanted = true }.semantics { role = Role.Button }.padding(vertical = Space.s12))
+            output.exitCode?.let { Muted(stringResource(R.string.tr_exit_code, it)) }
+            if (output.truncated && whole == null && body.messageId != null) {
+                Text(stringResource(R.string.tr_show_full_output), style = MokunText.chrome(TypeSize.label, FontWeight.Medium, MokunTheme.colors.accent), modifier = Modifier.heightIn(min = TouchTarget).clickable(role = Role.Button) { wanted = true }.padding(vertical = Space.s12))
             }
         }
     }
