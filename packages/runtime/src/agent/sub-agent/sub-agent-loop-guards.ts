@@ -18,7 +18,7 @@ import type {
 import { isWorkAffectingTool } from "../../tools/tool-effects.js";
 import type { ServingClass } from "../task-harness-types.js";
 import { buildRecoveryModeMessageForServing } from "../orchestrator/recovery-mode.js";
-import { WRITE_COMPLETION_TOOLS } from "../orchestrator/write-completion-policy.js";
+import { isWriteCompletionCall } from "../orchestrator/write-completion-policy.js";
 import { buildCutToolCallRecovery } from "../orchestrator/cut-tool-call-recovery.js";
 import { extractWritePathLenient } from "../orchestrator/truncated-write-gate.js";
 import type { ProviderUsageReport } from "../orchestrator/usage-ledger.js";
@@ -136,7 +136,7 @@ export function dropCutToolCall(
   const toolName = cut?.function.name.trim();
   const runaway = acc.serverRunaway;
   // A runaway cut drops a write too: its prefix is degenerate, not a first chunk.
-  if (!cut || !toolName || (WRITE_COMPLETION_TOOLS.has(toolName) && runaway === undefined)) {
+  if (!cut || !toolName || (isWriteCompletionCall(cut) && runaway === undefined)) {
     return { toolCalls };
   }
   const recovery = buildCutToolCallRecovery({

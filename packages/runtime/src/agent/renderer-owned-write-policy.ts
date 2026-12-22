@@ -24,22 +24,22 @@ const RENDERER_OWNERS: Array<{ pattern: RegExp; tool: string; how: string }> = [
   {
     pattern: /(?:^|\/)\.mokun\/specs\/[^/]+\.whiteboard\.json$/i,
     tool: "create_whiteboard_artifact",
-    how: "ops on the ids read_artifact lists"
+    how: "ops on the ids artifact action=read lists"
   },
   {
     pattern: /\.docx(?:\.office\.json)?$/i,
     tool: "create_document",
-    how: 'mode "patch" on the inventory read_artifact lists'
+    how: 'mode "patch" on the inventory artifact action=read lists'
   },
   {
     pattern: /\.xlsx(?:\.office\.json)?$/i,
     tool: "create_spreadsheet",
-    how: 'mode "patch" on the inventory read_artifact lists'
+    how: 'mode "patch" on the inventory artifact action=read lists'
   },
   {
     pattern: /\.pptx(?:\.office\.json)?$/i,
     tool: "create_presentation",
-    how: 'mode "patch" on the inventory read_artifact lists'
+    how: 'mode "patch" on the inventory artifact action=read lists'
   }
 ];
 

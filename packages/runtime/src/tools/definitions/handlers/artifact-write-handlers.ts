@@ -117,8 +117,8 @@ function artifactPatchRemedies(
     nextAction:
       suggestedOldString !== undefined ? "paste_suggested_old_string" : "targeted_workspace_read",
     alternateActions: [
-      "read_artifact for the exact current text, then patch only the small changed span",
-      "update_artifact only for an intentional full rewrite"
+      "artifact action=read for the exact current text, then patch only the small changed span",
+      "artifact action=update only for an intentional full rewrite"
     ]
   };
 }
@@ -164,7 +164,7 @@ export async function handlePatchArtifact(
       ...(plan.strategies[index] !== "simple" ? { matched: plan.strategies[index] } : {})
     })),
     message: saved.quality
-      ? "Patch applied. Review the returned quality report for static QA; avoid full update_artifact for additional small fixes."
+      ? "Patch applied. Review the returned quality report for static QA; avoid a full artifact action=update for additional small fixes."
       : "Patch applied."
   });
 }

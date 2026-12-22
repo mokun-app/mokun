@@ -54,6 +54,7 @@ export const DEFAULT_TOOL_RISK_MAP: Record<string, RiskTier> = {
   // for every page would make the artifact flow unusable. `download_file`
   // lands bytes in-workspace (handler fail-closes on escape) — same class as
   // web_fetch plus a workspace write, not a click-prompt per font/image.
+  artifact: "low",
   create_artifact: "low",
   update_artifact: "low",
   patch_artifact: "low",

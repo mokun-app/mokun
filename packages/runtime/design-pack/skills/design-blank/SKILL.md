@@ -60,7 +60,7 @@ building; never ask in prose and never ask twice.
    other assumptions: a responsive page, a fixed canvas (for example 1080×1350 for a social
    post, centred and scaled to the window) or a printable page (`@page` size and margins).
 2. Write to `artifacts/<short-name>/<short-name>.html` — one self-contained file. Short pages go
-   in one `create_artifact` call; longer ones start with `workspace_create` (head, styles, first
+   in one `artifact action=create` call; longer ones start with `workspace_create` (head, styles, first
    section) and grow with `workspace_append`.
 3. Use the design system as `references/page-tokens.md` says (or your own role defaults without
    one) and nothing else. At most two
@@ -78,7 +78,7 @@ artifact folder** as the first draft (`artifacts/<short-name>/<direction>.html`)
 
 ## Edit
 
-A comment or a picked element names one picked element: change it with `patch_artifact` or `workspace_replace`.
+A comment or a picked element names one picked element: change it with `artifact action=patch` or `workspace_replace`.
 
 ## Check before you finish
 

@@ -16,6 +16,7 @@ import {
   skillOutputRelPath
 } from "./skill-output-paths.js";
 import { CHAT_ARTIFACT_GROUP, CHAT_DOCUMENT_GROUP } from "../tools/chat-tool-groups.js";
+import { resolveEffectiveArtifactToolName } from "../tools/artifact-actions.js";
 import { skillDeclaredToolMatches } from "./skill-tool-vocabulary.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { SkillDeniedOutput } from "./skill-output-policy.js";
@@ -56,13 +57,11 @@ export function buildSkillWorkspacePolicy(
  * inspection and the inline widget (it also renders web image galleries).
  */
 const SKILL_SUPPRESSED_OUTPUT_TOOLS: ReadonlySet<string> = new Set(
-  [...CHAT_ARTIFACT_GROUP, ...CHAT_DOCUMENT_GROUP].filter(
-    (name) =>
-      !name.startsWith("workspace_") &&
-      name !== "list_artifacts" &&
-      name !== "read_artifact" &&
-      name !== "create_inline_widget"
-  )
+  [
+    ...CHAT_ARTIFACT_GROUP,
+    ...CHAT_DOCUMENT_GROUP,
+    ...["create_artifact", "update_artifact", "patch_artifact", "validate_artifact"]
+  ].filter((name) => !name.startsWith("workspace_") && name !== "create_inline_widget")
 );
 
 export interface SkillToolRefusal {
@@ -97,7 +96,10 @@ export function resolveSkillToolRefusal(
       }
     };
   }
-  if (policy.suppressArtifactTools && SKILL_SUPPRESSED_OUTPUT_TOOLS.has(toolName)) {
+  if (
+    policy.suppressArtifactTools &&
+    SKILL_SUPPRESSED_OUTPUT_TOOLS.has(resolveEffectiveArtifactToolName(toolName, args ?? {}))
+  ) {
     return { guardId: "skill_artifact_scope", refusal: buildSkillArtifactRefusal(policy) };
   }
   return null;

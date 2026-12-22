@@ -87,7 +87,7 @@ describe("AgentController design project tool profile", () => {
     const exposed = (): string[] => (controller as any).toolSurface.sessionExposedToolNames;
 
     await prepareTools(controller, "a landing page for a note app");
-    expect(exposed()).toContain("create_artifact");
+    expect(exposed()).toContain("artifact");
     expect(exposed()).not.toContain("create_presentation");
 
     // The summary changing mid-session never reshapes the warm tool block.
@@ -386,7 +386,7 @@ describe("AgentController chat tool profile", () => {
     expect(diagnostics.profile).toBe("chat");
     for (const name of [
       "create_presentation",
-      "create_artifact",
+      "artifact",
       "create_whiteboard_artifact",
       "web_search",
       "run_analysis",
@@ -1064,6 +1064,7 @@ describe("AgentController code tool profile", () => {
     const capability = new Set(result.subAgentTools.map((tool: { name: string }) => tool.name));
     expect(capability.has("validate_artifact")).toBe(false);
     expect(capability.has("create_artifact")).toBe(false);
+    expect(capability.has("artifact")).toBe(false);
     expect(capability.has("create_whiteboard_artifact")).toBe(false);
     expect(capability.has("create_presentation")).toBe(false);
     expect(capability.has("create_document")).toBe(false);

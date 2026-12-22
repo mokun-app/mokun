@@ -82,7 +82,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
     preferredTool: "get_artifact_craft",
     artifactType: "dashboard",
     instruction:
-      'Create an analytical dashboard page for KPI, ranking, operational, or business data. Call get_artifact_craft with family "dashboard" first and follow what it returns, then write the page with create_artifact (a long page: workspace_create + workspace_append) and check it with workspace_browser_verify. Use real data from the request, choose a domain-specific signature element, and avoid planner/tracker layouts unless the user asks for them. When the request is a researched product/option comparison, compile findings into a dense page (feature matrix table, pricing/criteria, tradeoffs, fit scenarios, dated sources).'
+      'Create an analytical dashboard page for KPI, ranking, operational, or business data. Call get_artifact_craft with family "dashboard" first and follow what it returns, then write the page with artifact action=create (a long page: workspace_create + workspace_append) and check it with workspace_browser_verify. Use real data from the request, choose a domain-specific signature element, and avoid planner/tracker layouts unless the user asks for them. When the request is a researched product/option comparison, compile findings into a dense page (feature matrix table, pricing/criteria, tradeoffs, fit scenarios, dated sources).'
   },
   {
     id: "planner",
@@ -92,7 +92,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
     preferredTool: "get_artifact_craft",
     artifactType: "planner",
     instruction:
-      'Create a planning page for travel, schedules, routes, day plans, meal plans, or step-by-step programs. Call get_artifact_craft with family "planner" first and follow what it returns, then write the page with create_artifact (a long page: workspace_create + workspace_append) and check it with workspace_browser_verify. Prioritize itinerary structure, map/list ergonomics, decision support, and editable local state over analytics cards.'
+      'Create a planning page for travel, schedules, routes, day plans, meal plans, or step-by-step programs. Call get_artifact_craft with family "planner" first and follow what it returns, then write the page with artifact action=create (a long page: workspace_create + workspace_append) and check it with workspace_browser_verify. Prioritize itinerary structure, map/list ergonomics, decision support, and editable local state over analytics cards.'
   },
   {
     id: "tracker",
@@ -102,7 +102,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
     preferredTool: "get_artifact_craft",
     artifactType: "tracker",
     instruction:
-      'Create a repeated-use tracker or personal workbench page for habits, fitness, health, routines, collections, notes, progress, or goals. Call get_artifact_craft with family "tracker" first and follow what it returns, then write the page with create_artifact (a long page: workspace_create + workspace_append) and check it with workspace_browser_verify. Make controls actually persist and avoid fake analytics-only controls.'
+      'Create a repeated-use tracker or personal workbench page for habits, fitness, health, routines, collections, notes, progress, or goals. Call get_artifact_craft with family "tracker" first and follow what it returns, then write the page with artifact action=create (a long page: workspace_create + workspace_append) and check it with workspace_browser_verify. Make controls actually persist and avoid fake analytics-only controls.'
   },
   {
     id: "whiteboard",
@@ -139,7 +139,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
     label: "HTML Artifact",
     category: "Create",
     detail: "General standalone app, page, prototype, or document",
-    preferredTool: "create_artifact",
+    preferredTool: "artifact",
     artifactType: "html",
     instruction:
       "Create a standalone HTML artifact when the requested output is an app, page, interactive visual, prototype, or reusable document. For a dashboard, tracker or planner call get_artifact_craft with that family first."
@@ -274,7 +274,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
     label: "Prototype",
     category: "Create",
     detail: "Usable interaction prototype or design demo",
-    preferredTool: "create_artifact",
+    preferredTool: "artifact",
     artifactType: "prototype",
     instruction:
       "Create a usable prototype or design demo. Pick the artifact type that fits the task, include real interactions instead of dead controls, and verify layout/functionality when possible."

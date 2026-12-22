@@ -22,7 +22,11 @@ import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { historyIncludesWebCollectionExecution } from "../web-collection-policy.js";
 import { setStructuredRunControl } from "../run-controls.js";
 import { buildOrchestratorArtifactRecoveryOptions } from "../orchestrator-facade-helpers.js";
-import { MAX_TRUNCATED_WRITE_RETRIES, WRITE_COMPLETION_TOOLS } from "../write-completion-policy.js";
+import {
+  isWriteCompletionCall,
+  MAX_TRUNCATED_WRITE_RETRIES,
+  writeCompletionToolName
+} from "../write-completion-policy.js";
 import { buildCutToolCallRecovery } from "../cut-tool-call-recovery.js";
 import {
   buildWriteCompletionRecoveryMode,
@@ -91,7 +95,7 @@ export function handleCutToolCall(
   const toolName = cut.function.name.trim();
   const runaway = host.acc.serverRunaway;
   // Unnamed fragments carry no attempt; cut text writes keep their first chunk.
-  if (!toolName || (WRITE_COMPLETION_TOOLS.has(toolName) && runaway === undefined)) return null;
+  if (!toolName || (isWriteCompletionCall(cut) && runaway === undefined)) return null;
   const recovery = buildCutToolCallRecovery({
     toolName,
     path: extractWritePathLenient(cut.function.arguments),
@@ -156,10 +160,10 @@ function decideTruncatedWrite(
   state: StreamTurnGateMutableState
 ): ReturnType<typeof resolveTruncatedWriteGate> {
   const { loopCtx } = tctx;
-  const rawWrites = host.acc.toolCalls.filter((tc) => WRITE_COMPLETION_TOOLS.has(tc.function.name));
-  const validWrites = state.toolCalls.filter((tc) => WRITE_COMPLETION_TOOLS.has(tc.function.name));
+  const rawWrites = host.acc.toolCalls.filter(isWriteCompletionCall);
+  const validWrites = state.toolCalls.filter(isWriteCompletionCall);
   const usesArtifactTool = [...rawWrites, ...validWrites].some((tc) =>
-    ["create_artifact", "update_artifact"].includes(tc.function.name)
+    ["create_artifact", "update_artifact"].includes(writeCompletionToolName(tc))
   );
   const truncatedPaths = [...rawWrites, ...validWrites].map(
     (tc) => extractWritePathLenient(tc.function.arguments) ?? ""
@@ -233,7 +237,7 @@ export function handleTruncatedWrites(
       },
       { oneShot: true }
     );
-    state.toolCalls = state.toolCalls.filter((tc) => !WRITE_COMPLETION_TOOLS.has(tc.function.name));
+    state.toolCalls = state.toolCalls.filter((tc) => !isWriteCompletionCall(tc));
     if (state.toolCalls.length === 0) {
       return retryDiscardedTurn(host, truncatedRecovery, {
         reason: writeCompletionDiscardReason(decision.strategy),

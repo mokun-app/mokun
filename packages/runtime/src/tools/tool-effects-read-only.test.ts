@@ -395,6 +395,7 @@ describe("handler path reads match the judged keys", () => {
  * the call writes: sources, templates, data inputs, checkpoint subsets.
  */
 const WRITER_NON_DESTINATION_ARGUMENTS: Readonly<Record<string, readonly string[]>> = {
+  artifact: ["template"],
   create_artifact: ["template"],
   update_artifact: ["template"],
   create_document: ["template"],

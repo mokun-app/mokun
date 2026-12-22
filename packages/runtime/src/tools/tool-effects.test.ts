@@ -238,6 +238,10 @@ const HANDLER_WRITE_FIXTURES: Record<
     args?: Record<string, unknown>;
   }
 > = {
+  artifact: {
+    writtenPaths: ["artifacts/board.html"],
+    args: { action: "patch", path: "artifacts/board.html" }
+  },
   create_artifact: { writtenPaths: ["artifacts/board.html"] },
   edit_document: { writtenPaths: ["/Users/me/Projekt/Bericht.docx"] },
   update_artifact: { writtenPaths: ["artifacts/board.html"] },

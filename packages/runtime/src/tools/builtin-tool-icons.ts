@@ -1,6 +1,7 @@
 import type { PresentationIcon } from "../agent/presentation/types.js";
 import { ANALYSIS_TOOLS_ICONS } from "./definitions/analysis-tools.js";
 import { ARTIFACT_CREATE_TOOL_SCHEMAS_ICONS } from "./definitions/artifact-create-tool-schemas.js";
+import { ARTIFACT_FRONTDOOR_TOOL_SCHEMAS_ICONS } from "./definitions/artifact-frontdoor-tool-schemas.js";
 import { ARTIFACT_INSPECT_TOOL_SCHEMAS_ICONS } from "./definitions/artifact-inspect-tool-schemas.js";
 import { ARTIFACT_MANAGE_TOOL_SCHEMAS_ICONS } from "./definitions/artifact-manage-tool-schemas.js";
 import { BOOTSTRAP_STACK_TOOLS_ICONS } from "./definitions/bootstrap-stack-tools.js";
@@ -44,6 +45,7 @@ export const BUILTIN_TOOL_ICONS: Readonly<Record<string, PresentationIcon>> = {
   ...ARTIFACT_CREATE_TOOL_SCHEMAS_ICONS,
   ...ARTIFACT_INSPECT_TOOL_SCHEMAS_ICONS,
   ...ARTIFACT_MANAGE_TOOL_SCHEMAS_ICONS,
+  ...ARTIFACT_FRONTDOOR_TOOL_SCHEMAS_ICONS,
   ...BOOTSTRAP_STACK_TOOLS_ICONS,
   ...BROWSER_PANE_TOOLS_ICONS,
   ...CHAT_CARD_TOOLS_ICONS,

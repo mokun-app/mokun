@@ -7,6 +7,7 @@
 import { CHAT_DOCUMENT_GROUP } from "../tools/chat-tool-groups.js";
 
 export const ARTIFACT_TOOL_NAMES = new Set([
+  "artifact",
   "create_inline_widget",
   "list_artifacts",
   "read_artifact",
@@ -30,6 +31,7 @@ export const ARTIFACT_TOOL_NAMES = new Set([
  * `workspace_browser_verify`. Word/Excel/PPT stay on chat groups.
  */
 export const CHAT_SURFACE_ARTIFACT_TOOLS = [
+  "artifact",
   "create_inline_widget",
   "list_artifacts",
   "read_artifact",

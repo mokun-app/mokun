@@ -180,7 +180,7 @@ export async function handleReadArtifact(
     ...(shouldSummarize
       ? {
           message:
-            'Large HTML artifact returned as a compact summary to avoid prompt bloat. Use read_artifact with mode:"full" only for exact patch spans.'
+            'Large HTML artifact returned as a compact summary to avoid prompt bloat. Use artifact action=read with mode:"full" only for exact patch spans.'
         }
       : {})
   });
@@ -297,7 +297,7 @@ export async function handleValidateArtifact(
       quality,
       message:
         type === "html"
-          ? "Static artifact QA complete. Use patch_artifact for targeted fixes; avoid full update_artifact unless the file is fundamentally wrong."
+          ? "Static artifact QA complete. Use artifact action=patch for targeted fixes; avoid a full artifact action=update unless the file is fundamentally wrong."
           : "No specialized static QA is configured for this artifact type."
     },
     page,

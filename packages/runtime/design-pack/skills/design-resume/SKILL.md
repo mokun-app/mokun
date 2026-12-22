@@ -61,7 +61,7 @@ answers them goes straight to building; never ask in prose and never ask twice.
    experience (most recent first, each role with 2–5 result-led bullets), then skills,
    education, and optional sections (projects, languages, publications).
 2. Write to `artifacts/<short-name>/<short-name>.html` with `workspace_create` (or one
-   `create_artifact` call).
+   `artifact action=create` call).
 3. Layout: a single column, or a narrow side column for contact, skills and languages. Dates
    align on one edge; job title, company and dates are distinguishable at a glance. One accent
    color at most, used for headings or rules — never for body text.
@@ -83,7 +83,7 @@ layout. Never start a new folder for a variant.
 
 ## Edit
 
-A comment or a picked element names one line or section: change it with `patch_artifact` or `workspace_replace`;
+A comment or a picked element names one line or section: change it with `artifact action=patch` or `workspace_replace`;
 re-check that the page count still holds.
 
 ## Check before you finish

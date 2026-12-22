@@ -23,6 +23,7 @@ import {
   shellArgv0Brief,
   shellStepSummary
 } from "./shell-step-presentation.js";
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { sessionStepPhrases } from "./session-message-result.js";
 import { resolveStepDescription } from "./step-description.js";
@@ -339,10 +340,13 @@ interface ToolPresentationInput {
   intermediateFiles?: readonly string[];
 }
 
-/** The `session` frontdoor presents as the handler its action runs. */
+/** The `session` and `artifact` frontdoors present as the handler their action runs. */
 export function buildToolPresentation(input: ToolPresentationInput): MessagePresentation {
   const name = input.toolName.toLowerCase();
-  const handler = resolveEffectiveSessionToolName(name, input.args ?? {});
+  const handler = resolveEffectiveArtifactToolName(
+    resolveEffectiveSessionToolName(name, input.args ?? {}),
+    input.args ?? {}
+  );
   return buildToolStepPresentation(handler === name ? input : { ...input, toolName: handler });
 }
 

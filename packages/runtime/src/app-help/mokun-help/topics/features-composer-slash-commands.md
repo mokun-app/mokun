@@ -13,7 +13,7 @@ Type `/` in the composer. Built-in commands (from `packages/runtime/src/agent/co
 | `/widget`     | Create   | Compact inline table/cards/checklist in chat             |
 | `/table`      | Analyze  | Structured comparison table (inline widget)              |
 | `/artifact`   | Create   | General HTML app                                         |
-| `/prototype`  | Create   | Interactive prototype / design demo (`create_artifact`)  |
+| `/prototype`  | Create   | Interactive prototype / design demo (`artifact`)         |
 | `/report`     | Create   | Designed report page (researched or from your text)      |
 | `/research`   | Analyze  | Web research + synthesis (a report ends as a page)       |
 | `/compare`    | Analyze  | Criteria / tradeoffs                                     |

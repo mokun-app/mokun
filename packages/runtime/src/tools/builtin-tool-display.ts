@@ -1,5 +1,6 @@
 import { ANALYSIS_TOOLS_DISPLAY } from "./definitions/analysis-tools.display.js";
 import { ARTIFACT_CREATE_TOOL_SCHEMAS_DISPLAY } from "./definitions/artifact-create-tool-schemas.display.js";
+import { ARTIFACT_FRONTDOOR_TOOL_SCHEMAS_DISPLAY } from "./definitions/artifact-frontdoor-tool-schemas.display.js";
 import { ARTIFACT_INSPECT_TOOL_SCHEMAS_DISPLAY } from "./definitions/artifact-inspect-tool-schemas.display.js";
 import { ARTIFACT_MANAGE_TOOL_SCHEMAS_DISPLAY } from "./definitions/artifact-manage-tool-schemas.display.js";
 import { BOOTSTRAP_STACK_TOOLS_DISPLAY } from "./definitions/bootstrap-stack-tools.display.js";
@@ -40,6 +41,7 @@ export const BUILTIN_TOOL_DISPLAY: Readonly<Record<string, ToolDisplayCard>> = {
   ...ARTIFACT_CREATE_TOOL_SCHEMAS_DISPLAY,
   ...ARTIFACT_INSPECT_TOOL_SCHEMAS_DISPLAY,
   ...ARTIFACT_MANAGE_TOOL_SCHEMAS_DISPLAY,
+  ...ARTIFACT_FRONTDOOR_TOOL_SCHEMAS_DISPLAY,
   ...BOOTSTRAP_STACK_TOOLS_DISPLAY,
   ...BROWSER_PANE_TOOLS_DISPLAY,
   ...CHAT_CARD_TOOLS_DISPLAY,

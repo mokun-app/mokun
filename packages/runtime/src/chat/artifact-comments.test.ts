@@ -159,13 +159,13 @@ describe("artifact comment pins", () => {
     expect(chat.pins[0]!.markdown).toContain(
       'HTML in the page file:\n```html\n<button class="cta">Start</button>\n```'
     );
-    expect(chat.pins[0]!.markdown).toContain("`patch_artifact`");
+    expect(chat.pins[0]!.markdown).toContain("`artifact` (action=patch)");
     const code = artifactCommentsSend(target, added.file, undefined, {
       surface: "code-viewer",
       pageHtml
     })!;
     expect(code.pins[0]!.markdown).toContain("`workspace_replace`");
-    expect(code.pins[0]!.markdown).not.toContain("patch_artifact");
+    expect(code.pins[0]!.markdown).not.toContain("`artifact`");
   });
 
   it("sends only the pins a per-pin Send names", () => {

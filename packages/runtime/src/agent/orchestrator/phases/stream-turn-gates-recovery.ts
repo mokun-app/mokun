@@ -19,7 +19,7 @@ import {
   writesDeclaredKeysOutOfOrder
 } from "../../airlock/wire-normalizer.js";
 import { isLocalServingProviderUrl } from "../../../provider/provider-url-utils.js";
-import { WRITE_COMPLETION_TOOLS } from "../write-completion-policy.js";
+import { isWriteCompletionCall } from "../write-completion-policy.js";
 import { STREAM_REPETITION_ABSOLUTE_LIMIT } from "../orchestrator-facade-helpers.js";
 import { completeTurn } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
@@ -382,10 +382,7 @@ function turnHasUnrepairedToolCall(
   }
   // Truncated write args are write-completion's job (commit parseable / salvage /
   // budget identical dumps). Dialect retry of the same oversized JSON is the stall.
-  return !(
-    host.acc.isTruncated &&
-    host.acc.toolCalls.some((tc) => WRITE_COMPLETION_TOOLS.has(tc.function.name))
-  );
+  return !(host.acc.isTruncated && host.acc.toolCalls.some(isWriteCompletionCall));
 }
 
 /** The discard audit of a malformed call, with the call itself for the trace. */

@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { resolveEffectiveArtifactToolName } from "../tools/artifact-actions.js";
 import { normalizeArtifactRequestedPath } from "../tools/definitions/handlers/artifact-path-utils.js";
 import { peekClosedPathFromPartialArgs } from "../agent/orchestrator/stream-write-path-policy.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -247,7 +248,8 @@ export class DesignPageDraft {
     rawArgs: string,
     root?: string
   ): DesignDraftStep | undefined {
-    const mode = DRAFT_TOOL_MODES[toolName];
+    const handler = resolveEffectiveArtifactToolName(toolName, streamedArguments(rawArgs) ?? {});
+    const mode = DRAFT_TOOL_MODES[handler];
     if (!mode) return undefined;
     let entry = this.entries.get(callId);
     if (!entry) {
@@ -269,7 +271,7 @@ export class DesignPageDraft {
       return entry.published ?? undefined;
     }
     entry.lastAttemptAt = now;
-    this.refresh(entry, toolName, rawArgs, now);
+    this.refresh(entry, handler, rawArgs, now);
     return entry.published ?? undefined;
   }
 

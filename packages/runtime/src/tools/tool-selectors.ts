@@ -195,17 +195,39 @@ export function resolveNavigateCall(
   return handler ? { mode, handler } : undefined;
 }
 
+// ── artifact ──────────────────────────────────────────────────────────────
+
+/** Canonical `artifact` actions and the handlers that implement them (chat keeps those names behind the frontdoor). */
+export const ARTIFACT_ACTION_HANDLERS: Readonly<Record<string, string>> = {
+  create: "create_artifact",
+  read: "read_artifact",
+  list: "list_artifacts",
+  update: "update_artifact",
+  patch: "patch_artifact",
+  validate: "validate_artifact"
+};
+
+export const ARTIFACT_FRONTDOOR: FrontdoorSelector = {
+  tool: "artifact",
+  keys: ["action"],
+  handlers: ARTIFACT_ACTION_HANDLERS
+};
+
 /**
  * Policy view of a frontdoor call: the legacy handler it runs as, so guards,
  * budgets and labels that classify by tool name treat `workspace_navigate
- * mode=structural` exactly like `workspace_search_structural`. Any other name
- * is returned unchanged.
+ * mode=structural` exactly like `workspace_search_structural`, and `artifact
+ * action=patch` like `patch_artifact`. Any other name is returned unchanged.
  */
 export function delegatedToolName(
   name: string,
   args: string | Record<string, unknown> | undefined
 ): string {
-  return resolveFrontdoorName(NAVIGATE_FRONTDOOR, name, args);
+  return resolveFrontdoorName(
+    ARTIFACT_FRONTDOOR,
+    resolveFrontdoorName(NAVIGATE_FRONTDOOR, name, args),
+    args
+  );
 }
 
 /**

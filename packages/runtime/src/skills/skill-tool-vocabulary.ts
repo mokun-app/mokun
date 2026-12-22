@@ -17,6 +17,7 @@
  */
 
 import { findLibreOffice } from "../tools/document/office-render.js";
+import { resolveEffectiveArtifactToolName } from "../tools/artifact-actions.js";
 import { parseMcpServerId } from "../tools/mcp-tool-policy.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import {
@@ -454,6 +455,11 @@ export function skillDeclaredToolMatches(
   const c = normalizeDeclaredToolName(calledToolName);
   if (!d || !c) return false;
   if (d === c || codeFrontdoorForLegacyTool(d) === c || codeFrontdoorForLegacyTool(c) === d) {
+    return true;
+  }
+  if (
+    normalizeDeclaredToolName(resolveEffectiveArtifactToolName(calledToolName, args ?? {})) === d
+  ) {
     return true;
   }
   const capability = DECLARED_TOOL_CAPABILITY.get(d);

@@ -315,7 +315,7 @@ describe("admitDesignElementReference", () => {
       });
       for (const { markdown } of references) {
         expect(markdown).toContain("Scope of an edit:");
-        expect(markdown).toContain("`patch_artifact` or `workspace_replace`");
+        expect(markdown).toContain("`artifact` (action=patch) or `workspace_replace`");
         expect(markdown).toContain("only the selected element and what is inside it");
         expect(markdown).toContain("byte-identical");
       }

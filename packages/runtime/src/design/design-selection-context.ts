@@ -175,16 +175,21 @@ export function budgetSelection(
 
 /**
  * Tools that change a page by a narrow edit, per surface: a chat (Design tab
- * and Canvas) offers `patch_artifact` and `workspace_replace`; a code session
+ * and Canvas) offers `artifact` (action patch) and `workspace_replace`; a code session
  * only `workspace_replace` (its HTML artifact tools are chat-only). None for a
  * surface that is not a design viewer.
  */
 const NARROW_EDIT_TOOLS: Readonly<Record<PickedElementSurface, readonly string[]>> = {
   "browser-pane": [],
-  "design-preview": ["patch_artifact", "workspace_replace"],
-  canvas: ["patch_artifact", "workspace_replace"],
+  "design-preview": ["artifact", "workspace_replace"],
+  canvas: ["artifact", "workspace_replace"],
   "code-viewer": ["workspace_replace"]
 };
+
+/** How a narrow-edit tool is named: the artifact frontdoor needs its action. */
+function narrowEditCall(name: string): string {
+  return name === "artifact" ? "`artifact` (action=patch)" : `\`${name}\``;
+}
 
 /** The scope paragraph of a selection's reference; undefined on a surface without a page file to patch. */
 export function selectionScope(
@@ -199,7 +204,7 @@ export function selectionScope(
       : "the selected element and what is inside it";
   return [
     "Scope of an edit:",
-    `- If this request changes the page, change only ${subject}: a narrow edit with ${tools.map((name) => `\`${name}\``).join(" or ")} on the markup above, and keep the rest of the page file byte-identical. Do not rewrite the page for this.`,
+    `- If this request changes the page, change only ${subject}: a narrow edit with ${tools.map(narrowEditCall).join(" or ")} on the markup above, and keep the rest of the page file byte-identical. Do not rewrite the page for this.`,
     "- If the markup above is an excerpt, read the page file around the element first."
   ].join("\n");
 }

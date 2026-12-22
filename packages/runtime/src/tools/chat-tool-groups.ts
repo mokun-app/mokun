@@ -129,14 +129,13 @@ export const CHAT_WEB_LOOKUP_GROUP = ["web_search", "web_fetch"] as const;
 
 // ─── Artifacts group ─────────────────────────────────────────────────────────
 // Create vs manage slices document membership.
-// Single-HTML fix loops: read + replace/anchored beside patch/update_artifact.
+// Single-HTML fix loops: read + replace/anchored beside artifact patch/update.
 
 /** Create new artifacts — templates, creators, validation, file writers. */
 export const CHAT_ARTIFACT_CREATE = [
   "get_artifact_craft",
-  "create_artifact",
+  "artifact",
   "create_inline_widget",
-  "validate_artifact",
   "workspace_create",
   "workspace_append",
   "create_whiteboard_artifact"
@@ -144,12 +143,8 @@ export const CHAT_ARTIFACT_CREATE = [
 
 /** Inspect & modify existing artifacts — membership slice of CHAT_ARTIFACT_GROUP. */
 export const CHAT_ARTIFACT_MANAGE = [
-  "list_artifacts",
-  "read_artifact",
-  // Freestyle HTML under artifacts/ often uses workspace_read, not read_artifact.
+  // Freestyle HTML under artifacts/ often uses workspace_read, not artifact action=read.
   "workspace_read",
-  "update_artifact",
-  "patch_artifact",
   "workspace_replace",
   "workspace_edit_anchored"
 ] as const;

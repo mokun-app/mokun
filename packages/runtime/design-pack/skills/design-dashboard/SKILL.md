@@ -42,7 +42,7 @@ building; never ask in prose and never ask twice.
    the user's language) near the title and your reply says so. Never present sample values as
    real figures.
 3. Write to `artifacts/<short-name>/<short-name>.html`: structure and styles with
-   `workspace_create`, further sections with `workspace_append` (or one `create_artifact` call
+   `workspace_create`, further sections with `workspace_append` (or one `artifact action=create` call
    when the page is short). Charts are inline SVG drawn from the data or a pinned chart library;
    tables are real `<table>`s with header cells.
 4. Lead with the few numbers that answer the user's question; group the rest by the question it
@@ -108,7 +108,7 @@ folder for a variant.
 
 ## Edit
 
-A comment or a picked element names one picked element: change it with `patch_artifact` or
+A comment or a picked element names one picked element: change it with `artifact action=patch` or
 `workspace_replace`; never rewrite the whole page for a one-figure change.
 
 ## Check before you finish

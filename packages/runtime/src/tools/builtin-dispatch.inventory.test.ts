@@ -112,6 +112,7 @@ const PINNED_ICONS: Record<string, string[]> = {
   write: [
     "workspace_replace_symbol",
     "workspace_rename_symbol",
+    "artifact",
     "create_artifact",
     "create_whiteboard_artifact",
     "update_artifact",

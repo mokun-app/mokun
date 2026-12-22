@@ -29,7 +29,7 @@ Send only what changes; ops apply to the board as saved, including the user's ed
 - \`{op: "update_board", title?, color?}\`
 - \`{op: "connect", from: "el_…", to: "el_…", label?, shape?: "curved"|"elbow"|"straight", style?: "arrow"|"both"|"line", dash?, width?}\` (follows both items; curved by default, elbow for tidy flowcharts; \`fromSide\`/\`toSide\` top|right|bottom|left pin an end; an end may be a free board point \`{x, y}\`; \`labels: [{text, at: 0..1}]\` for several labels, \`waypoints: [{x, y}]\` to bend the path; \`connect\` again with its \`id\` (or the same from/to) changes only the fields you send — relabel or re-point without losing bends) · \`{op: "disconnect", id}\`
 - \`{op: "comment", on: "el_…", text}\` (your note on an item) · \`{op: "resolve_comment", id: "cm_…"}\`
-Ids are readable (\`el_offline_mode\`, made from the words) and come from the \`board\` outline in every result, or read_artifact on the board; an op may also name an item by its exact words. Re-sending an item with the same words updates it in place — never a duplicate. Nothing you leave out is deleted.
+Ids are readable (\`el_offline_mode\`, made from the words) and come from the \`board\` outline in every result, or artifact action=read on the board; an op may also name an item by its exact words. Re-sending an item with the same words updates it in place — never a duplicate. Nothing you leave out is deleted.
 
 ## Hierarchy (optional polish)
 1. **Board** — one page, one \`board.color\`. Look: \`font\` editorial|sans|serif|mono, \`radius\`, \`shadow\` hairline|soft|none; omit for the editorial default.
@@ -47,7 +47,7 @@ Ids are readable (\`el_offline_mode\`, made from the words) and come from the \`
 - Hand-placing boxes for a mind map or tree — one \`{mindmap}\` item is laid out without overlaps
 - Guessing ids by pattern — copy them from the outline, or name the item by its words
 - Style attributes, HTML, or CSS — the renderer emits all markup
-- Landing pages or multi-page sites on this tool (those stay on create_artifact)
+- Landing pages or multi-page sites on this tool (those stay on artifact action=create)
 - Treating layout \`hints\` as blockers — each ends with the op that fixes it; send it only if it matters
 - Recreating the whole board after \`errors\` — the rest is saved; resend only the failed items, fixed, as ops
 

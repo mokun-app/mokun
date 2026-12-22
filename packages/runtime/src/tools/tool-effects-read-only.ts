@@ -14,6 +14,7 @@
  */
 
 import { parseDocumentRef } from "./document/ref.js";
+import { resolveEffectiveArtifactToolName } from "./artifact-actions.js";
 import { normalizeSelector } from "./tool-selectors.js";
 import {
   extractWritePathsFromArgs,
@@ -383,6 +384,7 @@ export const PATH_NAMED_NON_PATH_ARGUMENTS: Readonly<Record<string, readonly str
   search_project_knowledge: ["scope"],
   workspace_navigate: ["scope"],
   // An artifact template is a category name (dashboard, report, ...).
+  artifact: ["template"],
   create_artifact: ["template"],
   update_artifact: ["template"],
   web_search: ["similar_to"],
@@ -404,15 +406,16 @@ export function permissionPathArgumentKeys(
   args: Record<string, unknown>
 ): ReadonlySet<string> {
   const effects = resolveToolCallEffects(toolName, args);
+  const handler = resolveEffectiveArtifactToolName(toolName, args);
   return new Set([
     ...GENERIC_PERMISSION_PATH_KEYS,
     ...(TOOL_PERMISSION_PATH_ARGUMENTS[toolName] ?? []),
-    ...(READ_TARGET_ARGUMENTS[toolName] ?? []),
+    ...(READ_TARGET_ARGUMENTS[handler] ?? []),
     ...(EXTERNAL_READ_ARGUMENTS[toolName] ?? []),
     ...(effects?.externalReadArguments ?? []),
     ...(effects?.writeScopeArguments ?? []),
     ...(effects?.pathArguments.map((spec) => spec.key) ?? []),
-    ...(PATH_NAMED_NON_PATH_ARGUMENTS[toolName] ?? [])
+    ...(PATH_NAMED_NON_PATH_ARGUMENTS[handler] ?? [])
   ]);
 }
 
@@ -464,8 +467,9 @@ export const READ_WINDOW_ARGUMENTS: Readonly<Record<string, readonly string[]>> 
  * the tool is not a read or names no target.
  */
 export function readIdentity(toolName: string, args: Record<string, unknown>): string | undefined {
+  const handler = resolveEffectiveArtifactToolName(toolName, args);
   const targets = new Set<string>();
-  for (const key of READ_TARGET_ARGUMENTS[toolName] ?? []) {
+  for (const key of READ_TARGET_ARGUMENTS[handler] ?? []) {
     const value = args[key];
     for (const candidate of Array.isArray(value) ? value : [value]) {
       if (typeof candidate !== "string") continue;
@@ -474,7 +478,7 @@ export function readIdentity(toolName: string, args: Record<string, unknown>): s
     }
   }
   if (targets.size === 0) return undefined;
-  const window = (READ_WINDOW_ARGUMENTS[toolName] ?? [])
+  const window = (READ_WINDOW_ARGUMENTS[handler] ?? [])
     .filter((key) => args[key] !== undefined && args[key] !== null)
     .map((key) => [key, args[key]]);
   return JSON.stringify([[...targets].sort(), window]);
@@ -503,12 +507,18 @@ export function extractReadPathsFromArgs(
   toolName: string,
   args: Record<string, unknown>
 ): string[] {
-  return filesNamedByKeys(READ_TARGET_ARGUMENTS[toolName] ?? [], args);
+  return filesNamedByKeys(
+    READ_TARGET_ARGUMENTS[resolveEffectiveArtifactToolName(toolName, args)] ?? [],
+    args
+  );
 }
 
 /** Files whose content a call's output carries, from its arguments. */
 export function extractContentReadPaths(toolName: string, args: Record<string, unknown>): string[] {
-  return filesNamedByKeys(CONTENT_READ_ARGUMENTS[toolName] ?? [], args);
+  return filesNamedByKeys(
+    CONTENT_READ_ARGUMENTS[resolveEffectiveArtifactToolName(toolName, args)] ?? [],
+    args
+  );
 }
 
 /** Files a call reads or writes by name — the write registry's subjects, else the read declaration's. */

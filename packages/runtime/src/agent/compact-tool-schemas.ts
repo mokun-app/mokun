@@ -27,6 +27,7 @@ const COMPACT_SCHEMA_TOOLS = new Set([
   // Deliverable schemas — large nested specs; compact on every surface.
   "create_presentation",
   "create_artifact",
+  "artifact",
   "create_document",
   "create_spreadsheet",
   "create_whiteboard_artifact",
@@ -89,6 +90,8 @@ const COMPACT_ROUTING_DESCRIPTION: Record<string, string> = {
     "Create a .pptx from a compact JSON slide spec (not pptxgenjs, LibreOffice, or pip). One layout per slide; keys of another layout are ignored. Mode append or patch with inventory[].index.",
   create_artifact:
     "Create a compact artifact under artifacts/. For HTML icons use Phosphor `ph ph-NAME` (invalid names auto-correct). For a dashboard / tracker / planner page call get_artifact_craft with that family first, then write the page. Before a designed page (deck, document, website, app mockup, …), call get_artifact_craft with its `medium` first and follow what it returns.",
+  artifact:
+    "Files under artifacts/; action picks: create (compact pages, longer ones via workspace_create + workspace_append; HTML icons are Phosphor `ph ph-NAME`; for a dashboard / tracker / planner or any designed page call get_artifact_craft first), list, read, update (full rewrite only), patch (exact replacements, preferred for small repairs), validate (static QA).",
   create_document:
     "Create a .docx (or format pdf: print PDF) from typed JSON blocks (not LibreOffice, python-docx, or pip); chart blocks are host-drawn. " +
     `${DOCUMENT_BLOCK_SHAPES} ` +

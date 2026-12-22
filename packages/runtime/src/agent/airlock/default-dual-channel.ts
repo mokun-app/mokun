@@ -10,6 +10,7 @@
  * and keeps `modelContent` on the body (+ modelAttachments).
  */
 
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
 import { formatToolResultBody } from "../formatters/tool-results.js";
 import { parseToonTables } from "../formatters/toon-formatters.js";
 import type { DualChannelPayload } from "./dual-channel.js";
@@ -186,6 +187,7 @@ export function deriveDisplayActions(
   args?: Record<string, unknown>
 ): string[] {
   if (!body.trim()) return [];
+  toolName = resolveEffectiveArtifactToolName(toolName, args ?? {});
 
   if (toolName === "workspace_search") {
     return lineActions(body, 8);

@@ -64,7 +64,7 @@ tabs labelled by their titles; elsewhere they are sibling pages of that folder.
 
 A comment (or an element the user picked in the preview) arrives as a reference to one picked element (selector, text, size) plus the request.
 Change that element and what the request needs — nothing else. Prefer a narrow edit
-(`patch_artifact` or `workspace_replace`) over rewriting the file.
+(`artifact action=patch` or `workspace_replace`) over rewriting the file.
 
 ## Delivery
 

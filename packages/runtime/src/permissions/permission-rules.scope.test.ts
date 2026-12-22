@@ -174,7 +174,8 @@ describe("rules that name a family decide on the call, not on a static tool list
     web_fetch: { url: "https://example.com", mode: "collect", path: "locked/out" },
     read_skill_file: { skill: "s", path: "x", to: "locked/y" },
     workspace_bootstrap_stack: { action: "bootstrap", path: "locked" },
-    run_analysis: { code: "1", output_file: "locked/o" }
+    run_analysis: { code: "1", output_file: "locked/o" },
+    artifact: { action: "patch", path: "locked/a.html", replacements: [] }
   };
   /** Rows that resolve per call and never write files (they act elsewhere). */
   const NEVER_WRITING = ["git", "shell_task", "browser", "session"];

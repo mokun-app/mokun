@@ -125,7 +125,7 @@ describe("selection context", () => {
       for (const tool of tools) expect(offered[surface]!(tool), `${surface} ${tool}`).toBe(true);
     }
     expect(named("code-viewer")).toEqual(["workspace_replace"]);
-    expect(named("canvas")).toEqual(["patch_artifact", "workspace_replace"]);
+    expect(named("canvas")).toEqual(["artifact", "workspace_replace"]);
     expect(selectionScope("browser-pane", 1)).toBeUndefined();
   });
 });

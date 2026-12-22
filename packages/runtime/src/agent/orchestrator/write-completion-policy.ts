@@ -11,6 +11,8 @@
  * in `create-on-existing-policy.ts`.
  */
 
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
+
 /** Tools whose free-form payload can hit the generation token ceiling. */
 export const WRITE_COMPLETION_TOOLS = new Set([
   "workspace_create",
@@ -19,6 +21,24 @@ export const WRITE_COMPLETION_TOOLS = new Set([
   "create_artifact",
   "update_artifact"
 ]);
+
+/**
+ * The write handler a call runs: an `artifact` frontdoor call resolves through
+ * its `action`, which the declared key order writes first, so a cut call still
+ * names it.
+ */
+export function writeCompletionToolName(call: {
+  function: { name: string; arguments?: string };
+}): string {
+  return resolveEffectiveArtifactToolName(call.function.name, call.function.arguments ?? "");
+}
+
+/** The call is a write whose payload can hit the generation token ceiling. */
+export function isWriteCompletionCall(call: {
+  function: { name: string; arguments?: string };
+}): boolean {
+  return WRITE_COMPLETION_TOOLS.has(writeCompletionToolName(call));
+}
 
 /**
  * Identical unparseable truncated writes of the same path — one retry with

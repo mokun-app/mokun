@@ -82,7 +82,7 @@ ask in prose and never ask twice.
    the user asks for an overview board of the screens.
 2. Write to `artifacts/<short-name>/<short-name>.html`: copy the template's example or the shell
    starter byte for byte (`read_skill_file` with `to`), then change the screens with
-   `patch_artifact` / `workspace_replace`. A page from scratch: the seed's frame and styles first
+   `artifact action=patch` / `workspace_replace`. A page from scratch: the seed's frame and styles first
    with `workspace_create`, then the screen content with `workspace_append`.
 3. Use the design system as `references/page-tokens.md` says: the seed's defaults yield to the
    linked stylesheet, never rebind them. One accent color, used sparingly.
@@ -106,7 +106,7 @@ artifact folder** as the first draft (`artifacts/<short-name>/<direction>.html`)
 
 ## Edit
 
-A comment or a picked element names one picked element: change it with `patch_artifact` or `workspace_replace`;
+A comment or a picked element names one picked element: change it with `artifact action=patch` or `workspace_replace`;
 keep the frame untouched.
 
 ## Check before you finish

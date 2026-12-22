@@ -95,7 +95,7 @@ function countActivity(
       continue;
     }
     const kind = classifyTool(step);
-    const file = FILE_KINDS.has(kind) ? fileKey(step) : undefined;
+    const file = isFileKind(kind) ? fileKey(step) : undefined;
     if (file !== undefined) {
       if (seenFiles.has(`${kind}:${file}`)) continue;
       seenFiles.add(`${kind}:${file}`);
@@ -106,7 +106,9 @@ function countActivity(
 }
 
 /** Kinds whose chip counts files ("Edited 2 files"): a file touched again is not counted again. */
-const FILE_KINDS: ReadonlySet<ActivityKind> = new Set(["read", "write", "artifact"]);
+function isFileKind(kind: ActivityKind): boolean {
+  return kind === "read" || kind === "write" || kind === "artifact";
+}
 
 function fileKey(step: TurnStepSnapshot): string | undefined {
   const path = step.targetPath?.trim();

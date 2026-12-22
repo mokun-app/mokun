@@ -12,8 +12,9 @@ import { parseJsonLenient } from "../../tools/json-repair.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {
+  isWriteCompletionCall,
   resolveWriteCompletionStrategy,
-  WRITE_COMPLETION_TOOLS,
+  writeCompletionToolName,
   type WriteCompletionStrategy
 } from "./write-completion-policy.js";
 
@@ -96,13 +97,14 @@ export function isExecutableWritePayload(toolName: string, args: Record<string, 
  * Truncated CSS/HTML that jsonrepair can close is a first chunk, not a drop.
  */
 export function isExecutableWriteToolCall(toolName: string, argumentsJson: string): boolean {
-  if (!WRITE_COMPLETION_TOOLS.has(toolName)) return false;
+  const call = { function: { name: toolName, arguments: argumentsJson } };
+  if (!isWriteCompletionCall(call)) return false;
   const repaired = parseJsonLenient(argumentsJson, {
     extractFromProse: true,
     expectRoot: "object"
   });
   if (!repaired.ok || !isRecord(repaired.value)) return false;
-  return isExecutableWritePayload(toolName, repaired.value);
+  return isExecutableWritePayload(writeCompletionToolName(call), repaired.value);
 }
 
 /** True when `relative` names a file inside `workspaceRoot` that exists on disk. */
@@ -179,10 +181,8 @@ export function resolveTruncatedWriteGate(input: {
   hasDataAnalysisPath: boolean;
   artifactRecovery?: { skillOwnsOutput?: boolean; workspaceRoot?: string };
 }): TruncatedWriteGateDecision {
-  const rawWrites = input.rawToolCalls.filter((tc) => WRITE_COMPLETION_TOOLS.has(tc.function.name));
-  const validWrites = input.validToolCalls.filter((tc) =>
-    WRITE_COMPLETION_TOOLS.has(tc.function.name)
-  );
+  const rawWrites = input.rawToolCalls.filter(isWriteCompletionCall);
+  const validWrites = input.validToolCalls.filter(isWriteCompletionCall);
   if (rawWrites.length === 0 && validWrites.length === 0) {
     return { action: "none" };
   }
@@ -200,16 +200,14 @@ export function resolveTruncatedWriteGate(input: {
     return raw ? !writeArgsParseNatively(raw.function.arguments) : false;
   };
   const heldBack = [...executableFromValid, ...salvagedFromRaw].filter(
-    (tc) => isCut(tc) && cutPrefixReplacesExisting(tc.function.name, existsFor(tc))
+    (tc) => isCut(tc) && cutPrefixReplacesExisting(writeCompletionToolName(tc), existsFor(tc))
   );
   const executable = [...executableFromValid, ...salvagedFromRaw].filter(
     (tc) => !heldBack.includes(tc)
   );
   const executableIds = new Set(executable.map((tc) => tc.id));
   const toolCallsToKeep = [
-    ...input.validToolCalls.filter(
-      (tc) => !WRITE_COMPLETION_TOOLS.has(tc.function.name) || executableIds.has(tc.id)
-    ),
+    ...input.validToolCalls.filter((tc) => !isWriteCompletionCall(tc) || executableIds.has(tc.id)),
     ...salvagedFromRaw.filter((tc) => executableIds.has(tc.id))
   ];
 
@@ -222,7 +220,7 @@ export function resolveTruncatedWriteGate(input: {
     usesArtifactTool: input.usesArtifactTool,
     hasDataAnalysisPath: input.hasDataAnalysisPath,
     ...(primaryPath ? { path: primaryPath } : {}),
-    ...(primary.function.name ? { toolName: primary.function.name } : {}),
+    ...(primary.function.name ? { toolName: writeCompletionToolName(primary) } : {}),
     ...(input.usesArtifactTool ? (input.artifactRecovery ?? {}) : {})
   });
 

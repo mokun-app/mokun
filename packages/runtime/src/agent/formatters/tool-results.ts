@@ -6,6 +6,7 @@
  * rendering, the wire shows it in the client's language.
  */
 
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { truncate, sanitizeTerminalOutput } from "../../utils/text-utils.js";
 import { formatGitResult } from "./git-formatters.js";
@@ -176,7 +177,7 @@ export function formatToolResultPhrase(config: FormatResultConfig): DisplayPhras
     formatInlineWidgetResult(toolName, rawOutput) ??
     formatUserInputResult(toolName, rawOutput, args) ??
     formatSessionMessageResult(resolveEffectiveSessionToolName(toolName, args), rawOutput) ??
-    formatArtifactResult(toolName, rawOutput) ??
+    formatArtifactResult(resolveEffectiveArtifactToolName(toolName, args), rawOutput) ??
     formatWorkspaceWriteResult(toolName, rawOutput) ??
     formatWebFetchResult(config, rawOutput, args) ??
     formatWorkspaceListingResult(toolName, rawOutput, args);

@@ -10,6 +10,7 @@
  * sessions. Display data only — never model history.
  */
 
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
 import { toolDisplayCard } from "../../tools/builtin-tool-display.js";
 import type { ToolDisplayCard } from "../../tools/tool-display-card.js";
 import type { StepDetail } from "../presentation/types.js";
@@ -118,9 +119,11 @@ function successDetail(
  * `previewChars` bounds `output.preview`; pass `Infinity` for the whole output.
  */
 export function deriveStepDetail(
-  input: StepDetailInput,
+  given: StepDetailInput,
   previewChars: number = STEP_DETAIL_PREVIEW_CHARS
 ): StepDetail | undefined {
+  const toolName = resolveEffectiveArtifactToolName(given.toolName, given.args ?? {});
+  const input = toolName === given.toolName ? given : { ...given, toolName };
   const result = readStepResult(input.output);
   if (!result) return undefined;
   const { body, record, refs } = result;

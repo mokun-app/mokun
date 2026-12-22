@@ -87,7 +87,7 @@ a new folder for a variant.
 ## Edit
 
 Follow-ups that need new facts research them first, then change the affected section with
-`patch_artifact` or `workspace_replace` and update the sources list in the same change.
+`artifact action=patch` or `workspace_replace` and update the sources list in the same change.
 
 ## Check before you finish
 

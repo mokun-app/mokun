@@ -108,7 +108,7 @@ export function compactHtmlArtifactContent(
     head,
     tail ? "\n## Excerpt: Tail" : "",
     tail,
-    '\nFull HTML omitted in auto mode. Call read_artifact with mode:"full" only when you need exact old_string spans for patch_artifact.'
+    '\nFull HTML omitted in auto mode. Call artifact action=read with mode:"full" only when you need exact old_string spans for artifact action=patch.'
   ]
     .filter(Boolean)
     .join("\n");
@@ -280,7 +280,7 @@ export function htmlQualityReport(
     "malformed-tags",
     "Malformed closing tags",
     MALFORMED_CLOSING_TAG_RE.test(content) ? "warn" : "pass",
-    `Closing tags should not contain attributes; fix malformed tags with patch_artifact.${whereFound(content, MALFORMED_CLOSING_TAG_RE)}`
+    `Closing tags should not contain attributes; fix malformed tags with artifact action=patch.${whereFound(content, MALFORMED_CLOSING_TAG_RE)}`
   );
   add(...overflowGuardCheck(content));
   add(

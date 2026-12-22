@@ -12,6 +12,7 @@ import {
   resolveWebFetchMode
 } from "./tool-selectors.js";
 import { batchStepActions } from "./browser-pane/browser-pane-batch.js";
+import { resolveArtifactHandlerName } from "./artifact-actions.js";
 import { resolveSessionHandlerName } from "./session-actions.js";
 import { resolveShellTaskHandlerName } from "./shell-task-actions.js";
 
@@ -271,6 +272,19 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffectSpec>> = {
   // work" check, and the write guards see them — before this they were
   // invisible to every plane, and a turn that produced a dashboard counted as
   // no progress at all.
+  // Artifact frontdoor: read, list and validate only look; every other call,
+  // an unknown action included, is judged as the writer it may be.
+  artifact: {
+    ...DELIVERABLE_PATH_WRITE,
+    resolveCall: (args) => {
+      const handler = resolveArtifactHandlerName(args.action);
+      return handler === "read_artifact" ||
+        handler === "list_artifacts" ||
+        handler === "validate_artifact"
+        ? READ_ONLY
+        : DELIVERABLE_PATH_WRITE;
+    }
+  },
   create_artifact: DELIVERABLE_PATH_WRITE,
   update_artifact: DELIVERABLE_PATH_WRITE,
   patch_artifact: DELIVERABLE_PATH_WRITE,

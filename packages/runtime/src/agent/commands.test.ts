@@ -77,7 +77,7 @@ describe("agent commands", () => {
         id: "planner",
         source: "builtin",
         instruction: "STALE CLIENT INSTRUCTION",
-        preferredTool: "create_artifact"
+        preferredTool: "artifact"
       },
       "chat"
     );

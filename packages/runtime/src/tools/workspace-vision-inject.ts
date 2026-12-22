@@ -20,6 +20,12 @@ export interface WorkspaceVisionInjectResult {
   skippedForTextOnlyServing?: boolean;
 }
 
+/** Only a validation of an animation page attaches a picture, so the frontdoor shares the legacy heading. */
+const FILM_HEADING = {
+  tag: "[Workspace vision]",
+  line: "The film contact sheet from the artifact validation is attached below for visual inspection:"
+};
+
 /** Tools whose MOKUN_TOOL_VISION markers become an image turn, with its heading. */
 const VISION_TOOL_HEADINGS: Readonly<Record<string, { tag: string; line: string }>> = {
   workspace_read: {
@@ -30,10 +36,8 @@ const VISION_TOOL_HEADINGS: Readonly<Record<string, { tag: string; line: string 
     tag: "[Browser verify vision]",
     line: "Screenshots from workspace_browser_verify are attached below for visual inspection:"
   },
-  validate_artifact: {
-    tag: "[Workspace vision]",
-    line: "The film contact sheet from validate_artifact is attached below for visual inspection:"
-  },
+  validate_artifact: FILM_HEADING,
+  artifact: FILM_HEADING,
   browser: {
     tag: "[Browser vision]",
     line: "Screenshots from the browser are attached below for visual inspection:"
@@ -52,7 +56,7 @@ function visionHeading(toolName: string): { tag: string; line: string } | undefi
 }
 
 /**
- * After workspace_read / workspace_browser_verify / validate_artifact / browser / an MCP tool returns MOKUN_TOOL_VISION
+ * After workspace_read / workspace_browser_verify / artifact (validate) / browser / an MCP tool returns MOKUN_TOOL_VISION
  * markers, inject a synthetic user turn with embedded images so the next
  * provider request can see them.
  */

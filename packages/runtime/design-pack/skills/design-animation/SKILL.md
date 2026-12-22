@@ -156,7 +156,7 @@ pacing. Never start a new folder for a variant.
 
 ## Edit
 
-A comment or a picked element names one element or beat: change its keyframes or timing with `patch_artifact` or
+A comment or a picked element names one element or beat: change its keyframes or timing with `artifact action=patch` or
 `workspace_replace`; keep the rest of the timeline as it is.
 
 ## Check before you finish
@@ -166,7 +166,7 @@ fix that first; its `film:` part names what a machine caught (empty first frame,
 text cut off or overlapping, a picture that differs after scrubbing back, layout properties animated, clock or random in the source). When the
 motion depends on clicks or timing, `workspace_browser_verify` can click play and check the state
 after a delay. Run `references/critique.md` (function and craft first: does the motion explain or
-delight, is it smooth). For a film, also look at it: `validate_artifact` with
+delight, is it smooth). For a film, also look at it: `artifact action=validate` with
 `at_seconds` (the hook, the hero, the densest moment, the end — up to 8) returns one image of the
 page at those times, each tile labelled; fix what you see, then write the three notes a demanding director would give
 (`references/motion-director.md`, last section) and fix them before replying. Reply briefly: length, beats, how to

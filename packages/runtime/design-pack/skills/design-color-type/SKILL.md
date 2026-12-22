@@ -44,7 +44,7 @@ to ignore.
    usual font CDN, each with a fallback stack. Name why they pair (contrast of structure, shared
    proportions, era).
 3. Write `artifacts/<short-name>/<short-name>.html` with `workspace_create` (or one
-   `create_artifact` call): every value as a custom property on `:root` first, the board built
+   `artifact action=create` call): every value as a custom property on `:root` first, the board built
    only from those properties.
 4. The board shows:
    - each swatch large, with its role, hex value (`#RRGGBB`), and the `oklch()` value;

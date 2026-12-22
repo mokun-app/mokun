@@ -94,13 +94,13 @@ start a new folder for a variant.
 
 ## Edit
 
-A comment or a picked element names one part (a material, a light, the camera): change it with `patch_artifact` or
+A comment or a picked element names one part (a material, a light, the camera): change it with `artifact action=patch` or
 `workspace_replace`; keep the rest of the scene as it is.
 
 ## Check before you finish
 
 Read the render check line in the conversation: a script error means a blank canvas — fix that
-first; its `film:` part names what a machine caught. `validate_artifact` with `at_seconds`
+first; its `film:` part names what a machine caught. `artifact action=validate` with `at_seconds`
 returns one image of the scene at those times (a turntable at 0, 2, 4 s) — look before you reply.
 `workspace_browser_verify` can drag and check the console stays clean. Run
 `references/critique.md` (craft and function first: the object reads instantly and turns

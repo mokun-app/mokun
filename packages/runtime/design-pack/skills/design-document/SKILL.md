@@ -95,7 +95,7 @@ artifact folder** as the first draft (`artifacts/<short-name>/<direction>.html`)
 
 ## Edit
 
-Comments, picked elements and follow-ups change one section or element: use `patch_artifact` or
+Comments, picked elements and follow-ups change one section or element: use `artifact action=patch` or
 `workspace_replace` with a unique snippet of it. Rewrite the whole file only for a new direction.
 
 ## Check before you finish

@@ -153,7 +153,7 @@ function settleToolResult(
   const inlineWidget =
     resultEvent.toolName === "create_inline_widget"
       ? extractInlineWidget(resultEvent.output)
-      : extractArtifactQualityWidget(resultEvent.output, resultEvent.toolName);
+      : extractArtifactQualityWidget(resultEvent.output, resultEvent.toolName, args);
   const cancelled = declaresCancelledResult(resultEvent.output);
   const failed =
     !cancelled &&

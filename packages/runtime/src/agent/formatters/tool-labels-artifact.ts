@@ -3,6 +3,7 @@
  * family; `undefined` means "not a tool of this family".
  */
 
+import { resolveEffectiveArtifactToolName } from "../../tools/artifact-actions.js";
 import { truncate } from "../../utils/text-utils.js";
 import type { DisplayPhrase } from "../presentation/types.js";
 import { phrase } from "../presentation/display-catalog/render-phrase.js";
@@ -12,7 +13,7 @@ export function artifactToolLabelPhrase(
   toolName: string,
   parsedArgs: Record<string, unknown>
 ): DisplayPhrase | undefined {
-  switch (toolName) {
+  switch (resolveEffectiveArtifactToolName(toolName, parsedArgs)) {
     case "list_artifacts": {
       const path = extractPath(parsedArgs);
       return path

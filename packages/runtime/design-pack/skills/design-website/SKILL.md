@@ -60,7 +60,7 @@ ask in prose and never ask twice.
 1. With a template, read its guide and its example or seed. Decide the page's one goal and its main action; the
    first screen must say what this is and what to do.
 2. Write to `artifacts/<short-name>/<short-name>.html`: structure and styles with
-   `workspace_create`, further sections with `workspace_append` (or one `create_artifact` call
+   `workspace_create`, further sections with `workspace_append` (or one `artifact action=create` call
    when the page is short).
 3. Mobile first: the layout must work at 390 px and at 1280 px without horizontal scrolling;
    use fluid type (`clamp()`) and the design system's spacing scale.
@@ -76,7 +76,7 @@ artifact folder** as the first draft (`artifacts/<short-name>/<direction>.html`)
 
 ## Edit
 
-A comment or a picked element names one picked element: change it with `patch_artifact` or `workspace_replace`.
+A comment or a picked element names one picked element: change it with `artifact action=patch` or `workspace_replace`.
 
 ## Check before you finish
 

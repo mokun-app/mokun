@@ -3,6 +3,7 @@
  * Pure functions — no bridge state — split out to keep the bridge coordinating,
  * not parsing tool output shapes.
  */
+import { resolveEffectiveArtifactToolName } from "../tools/artifact-actions.js";
 import { asScalarString } from "../utils/unknown-record.js";
 import type { InlineWidget } from "./agent-store.js";
 import { normalizeChartSpec } from "../tools/chart/chart-spec.js";
@@ -37,7 +38,8 @@ export function extractInlineWidget(output: string): InlineWidget | undefined {
 
 export function extractArtifactQualityWidget(
   output: string,
-  toolName: string
+  toolName: string,
+  args?: Record<string, unknown>
 ): InlineWidget | undefined {
   if (
     ![
@@ -45,7 +47,7 @@ export function extractArtifactQualityWidget(
       "update_artifact",
       "create_whiteboard_artifact",
       "validate_artifact"
-    ].includes(toolName)
+    ].includes(resolveEffectiveArtifactToolName(toolName, args ?? {}))
   ) {
     return undefined;
   }

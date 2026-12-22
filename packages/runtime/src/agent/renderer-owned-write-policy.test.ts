@@ -48,7 +48,7 @@ describe("renderer-owned write policy", () => {
         "renderer_owned_write"
       ]);
       expect(messages[0]!.message).toContain(
-        "Change it with create_whiteboard_artifact — ops on the ids read_artifact lists"
+        "Change it with create_whiteboard_artifact — ops on the ids artifact action=read lists"
       );
       expect(messages[1]!.message).toContain('create_document — mode "patch"');
     });

@@ -145,7 +145,7 @@ artifact folder** as the first draft (`artifacts/<short-name>/<direction>.html`)
 
 ## Edit
 
-Comments, picked elements and follow-ups change one slide or one element: use `patch_artifact` or
+Comments, picked elements and follow-ups change one slide or one element: use `artifact action=patch` or
 `workspace_replace` with a unique snippet of that slide. Rewrite the whole file only when the user
 asks for a new direction. Never edit the stage blocks.
 

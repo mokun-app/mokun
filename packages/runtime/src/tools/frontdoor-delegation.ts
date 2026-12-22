@@ -16,15 +16,21 @@
  */
 
 import { isToolResultFailure } from "../agent/tool-result-outcome.js";
+import { ARTIFACT_FRONTDOOR } from "./artifact-actions.js";
 import { SESSION_FRONTDOOR } from "./session-actions.js";
 import { SHELL_TASK_FRONTDOOR } from "./shell-task-actions.js";
 import { NAVIGATE_FRONTDOOR } from "./tool-selectors.js";
 import { escapeRegExp } from "../utils/literal-string.js";
 
 /** The frontdoors whose selector argument picks a legacy handler; each resolves through `resolveFrontdoorName`. */
-export const FRONTDOOR_SELECTORS = [SHELL_TASK_FRONTDOOR, SESSION_FRONTDOOR, NAVIGATE_FRONTDOOR];
+export const FRONTDOOR_SELECTORS = [
+  SHELL_TASK_FRONTDOOR,
+  SESSION_FRONTDOOR,
+  NAVIGATE_FRONTDOOR,
+  ARTIFACT_FRONTDOOR
+];
 
-/** Legacy handler → the frontdoor call shape that delegates to it on the code wire. */
+/** Legacy handler → the frontdoor call shape that delegates to it. */
 export const FRONTDOOR_DELEGATES: Readonly<Record<string, string>> = {
   ...Object.fromEntries(
     FRONTDOOR_SELECTORS.flatMap((front) =>

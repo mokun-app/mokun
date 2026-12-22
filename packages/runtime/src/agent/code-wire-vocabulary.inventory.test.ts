@@ -99,6 +99,12 @@ const offeredArgumentLiterals = new Set(
 const ARGUMENT_VALUE_PREFIX = /(?:[=:]\s*\[?\s*|["'])$/u;
 
 /**
+ * A name that is also an ordinary word (`artifact`): bare it is prose, so only
+ * a backticked name or a call shape (`name action=…`) counts as a tool mention.
+ */
+const WORD_LIKE_TOOL_NAME = /^[a-z]+$/u;
+
+/**
  * Any mention of an unreachable tool name — backticked, bare, or in a slash
  * list (`web_search/web_fetch/web_collect`) — except as an argument value of
  * an offered tool. Snake-case names are distinctive enough to match bare.
@@ -106,7 +112,10 @@ const ARGUMENT_VALUE_PREFIX = /(?:[=:]\s*\[?\s*|["'])$/u;
 function unreachableReferences(text: string): string[] {
   return excludedNames.filter((name) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    for (const match of text.matchAll(new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`, "gu"))) {
+    const pattern = WORD_LIKE_TOOL_NAME.test(name)
+      ? `(?:\`${escaped}\`|(?<![\\w-])${escaped}(?= \\w+=))`
+      : `(?<![\\w-])${escaped}(?![\\w-])`;
+    for (const match of text.matchAll(new RegExp(pattern, "gu"))) {
       const before = text.slice(0, match.index);
       if (offeredArgumentLiterals.has(name) && ARGUMENT_VALUE_PREFIX.test(before)) continue;
       return true;
@@ -293,9 +302,6 @@ const SOURCE_AUDIENCE_ALLOWLIST = new Set([
   // The working-folder pre-localization block runs only in chat with a folder and
   // names the search tool only when `offeredToolNames` has it.
   "agent/code-localization.ts -> search_project_knowledge",
-  // The vision heading is looked up by the name of the tool that just returned
-  // the image marker, so it is written only after a call to an offered tool.
-  "tools/workspace-vision-inject.ts -> validate_artifact",
   // The design medium entry is the result of `get_artifact_craft` itself and
   // is wired in chat only; the reader's hint appears only when it is wired.
   "design/design-medium-entry.ts -> get_artifact_craft",
@@ -303,6 +309,9 @@ const SOURCE_AUDIENCE_ALLOWLIST = new Set([
   // A Design preview request (improve, blend) is sent only into a chat or Design
   // session, whose page reference names the tool; the code surface has no preview bar.
   "design/design-requests.ts -> get_artifact_craft",
+  // The narrow-edit scope names the artifact frontdoor only for the Design preview and
+  // Canvas surfaces (chat); the code viewer's scope names workspace_replace alone.
+  "design/design-selection-context.ts -> artifact",
   // The chat cards of the session tools name their chat siblings; code offers all four
   // only through `session`, whose own description names the actions instead.
   "tools/definitions/session-message-tools.ts -> list_sessions",
@@ -450,7 +459,11 @@ describe("code wire vocabulary inventory", () => {
         const hits = excludedNames.filter(
           (name) =>
             !acceptedLiterals.has(name) &&
-            descriptions(tool.function).some((description) => description.includes(name))
+            descriptions(tool.function).some((description) =>
+              WORD_LIKE_TOOL_NAME.test(name)
+                ? unreachableReferences(description).includes(name)
+                : description.includes(name)
+            )
         );
         return hits.map((name) => `${stage}: ${tool.function.name} -> ${name}`);
       })

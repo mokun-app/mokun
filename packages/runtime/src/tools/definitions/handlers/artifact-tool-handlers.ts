@@ -9,10 +9,13 @@ import type { DesignMediumEntryDeps } from "../../../design/design-medium-entry.
 import { handleCreateOrUpdateArtifact, handlePatchArtifact } from "./artifact-write-handlers.js";
 import type { WorkspaceGrant } from "./sandbox-roots.js";
 import type { FilmEvidenceDeps } from "./artifact-film-handlers.js";
+import { resolveArtifactHandlerName } from "../../artifact-actions.js";
+import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 
 export { resolveArtifactPath } from "./artifact-resolve.js";
 
 const ARTIFACT_TOOL_NAMES = new Set([
+  "artifact",
   "list_artifacts",
   "read_artifact",
   "get_artifact_craft",
@@ -41,6 +44,19 @@ export async function handleArtifactTool(
   } = {}
 ): Promise<string | null> {
   if (!ARTIFACT_TOOL_NAMES.has(name)) return null;
+  if (name === "artifact") {
+    const legacyName = resolveArtifactHandlerName(args.action);
+    if (!legacyName) {
+      return JSON.stringify({
+        success: false,
+        error: "artifact requires action create|read|list|update|patch|validate"
+      });
+    }
+    const { action: _action, ...forwarded } = args;
+    return runFrontdoorDelegate(legacyName, () =>
+      handleArtifactTool(legacyName, workspaceRoot, forwarded, options)
+    );
+  }
   const readOnlyRoots = options.readOnlyRoots;
   const roots = { grants: options.grants ?? [] };
 
