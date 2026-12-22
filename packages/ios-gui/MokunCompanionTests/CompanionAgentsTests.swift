@@ -248,4 +248,17 @@ final class CompanionAgentsTests: XCTestCase {
             CompanionAgentsReply<CompanionAgentInboxResult>.self, from: Data(inbox.utf8)).result?.runs?.first)
         XCTAssertEqual(run.skipCount, 12)
     }
+
+    func testAFailedRunSaysWhyFromTheCodesAPhoneGets() throws {
+        let run = try JSONDecoder().decode(CompanionAgentInboxRun.self, from: Data(#"""
+        {"sessionId":"r","agent":"digest","title":"Daily digest","status":"blocked","problem":true,"endedAt":1000,
+         "reasonCodes":["model_unreachable","folder_missing"]}
+        """#.utf8))
+        let words = CompanionAgentProblemText.humanize(try XCTUnwrap(run.reason))
+        XCTAssertEqual(words, ["model_unreachable", "folder_missing"].map(CompanionAgentProblemText.sentence(code:)).joined(separator: " "))
+        let notice = CompanionNotificationPlanner.agentRunNotices(
+            runs: [run], notified: [], since: 0, level: .all, appIsActive: false, displayedSessionId: nil).first
+        XCTAssertEqual(notice?.body.contains("model_unreachable"), false)
+        XCTAssertEqual(notice?.body.hasPrefix(CompanionAgentProblemText.sentence(code: "model_unreachable")), true)
+    }
 }

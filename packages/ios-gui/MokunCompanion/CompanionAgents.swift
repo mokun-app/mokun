@@ -332,7 +332,7 @@ struct CompanionAgentInboxRun: Decodable, Equatable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case sessionId, agent, title, projectId, status, startedAt, endedAt
-        case unread, problem, reason, quiet, notifyMode, skipCount, hasChat
+        case unread, problem, reason, reasonCodes, quiet, notifyMode, skipCount, hasChat
     }
 
     init(sessionId: String, agent: String = "", title: String = "", projectId: String = "",
@@ -366,7 +366,8 @@ struct CompanionAgentInboxRun: Decodable, Equatable, Identifiable {
         endedAt = c.lenient(Double.self, .endedAt)
         unread = c.lenient(Bool.self, .unread) ?? false
         problem = c.lenient(Bool.self, .problem) ?? false
-        reason = c.lenient(String.self, .reason)
+        // The Mac sends a phone codes instead of free text; `CompanionAgentProblemText` puts them into words.
+        reason = c.lenient(String.self, .reason) ?? c.lenient([String].self, .reasonCodes)?.joined(separator: "; ")
         quiet = c.lenient(Bool.self, .quiet) ?? false
         notifyMode = c.lenient(String.self, .notifyMode)
         skipCount = c.lenient(Int.self, .skipCount)

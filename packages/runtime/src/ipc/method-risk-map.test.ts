@@ -471,6 +471,21 @@ describe("assertIpcMethodAuthorized", () => {
       problems: [{ code: "folder_missing", subject: "" }],
       reasonCodes: ["folder_missing"]
     });
+    const unplanned = projectIpcResultForTier("listAgentInbox", "companion", {
+      runs: [
+        { sessionId: "a", status: "skipped", reason: "missed:agent_busy" },
+        { sessionId: "b", status: "skipped", reason: "Folder /Users/me/in is gone" },
+        { sessionId: "c", status: "failed", reason: "timeout" }
+      ]
+    });
+    // A skipped occurrence has a code as its reason; free text and a failure's error stay home.
+    expect(unplanned).toEqual({
+      runs: [
+        { sessionId: "a", status: "skipped", reasonCodes: ["missed"] },
+        { sessionId: "b", status: "skipped" },
+        { sessionId: "c", status: "failed" }
+      ]
+    });
     const listed = projectIpcResultForTier("listAgents", "companion", {
       agents: [],
       diagnostics: [

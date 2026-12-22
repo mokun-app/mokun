@@ -101,6 +101,13 @@ function withoutGrantRules(
   };
 }
 
+/** The code of a skipped occurrence: its reason is always `code` or `code:detail`, never free text. */
+function skipCode(status: unknown, reason: unknown): string[] {
+  if (status !== "skipped" || typeof reason !== "string") return [];
+  const code = reason.split(":", 1)[0]!;
+  return /^[a-z_]+$/.test(code) ? [code] : [];
+}
+
 /** A run without what a dry run planned and the rules it used (commands, files, grants). */
 function withoutRunDetails(run: unknown): unknown {
   if (!isRecord(run)) return run;
@@ -108,7 +115,7 @@ function withoutRunDetails(run: unknown): unknown {
     wouldDo: _wouldDo,
     neededGrants: _needed,
     usedGrants: _used,
-    reason: _reason,
+    reason,
     deliveryError: _delivery,
     ...rest
   } = run;
@@ -117,7 +124,7 @@ function withoutRunDetails(run: unknown): unknown {
     ? rest.problems.flatMap((problem: unknown) =>
         isRecord(problem) && typeof problem.code === "string" ? [problem.code] : []
       )
-    : [];
+    : skipCode(rest.status, reason);
   const withCodes = { ...rest, ...(codes.length > 0 ? { reasonCodes: [...new Set(codes)] } : {}) };
   return "problems" in withCodes
     ? { ...withCodes, problems: withoutDiagnosticPaths(withCodes.problems) }

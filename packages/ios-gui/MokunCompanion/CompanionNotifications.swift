@@ -210,7 +210,7 @@ enum CompanionNotificationPlanner {
             let title = run.title.isEmpty ? run.agent : run.title
             let body = event == .runCompleted
                 ? String(localized: "Response ready.")
-                : truncate(run.reason?.nilIfEmpty ?? String(localized: "The run failed."))
+                : truncate(run.reason?.nilIfEmpty.map(CompanionAgentProblemText.humanize) ?? String(localized: "The run failed."))
             notices.append(CompanionNotice(
                 id: runIdentifier(run.sessionId), title: title, body: body,
                 sessionId: run.hasChat ? run.sessionId : nil))
