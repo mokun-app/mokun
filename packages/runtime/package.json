@@ -1,6 +1,6 @@
 {
   "name": "@mokun/runtime",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "main": "dist/index.js",
@@ -24,7 +24,7 @@
     "@kenjiuno/msgreader": "1.29.0",
     "@modelcontextprotocol/client": "2.5.0",
     "@modelcontextprotocol/server": "2.5.0",
-    "@mokun/core": "1.5.1",
+    "@mokun/core": "1.6.0",
     "@mozilla/readability": "0.6.0",
     "ajv": "8.20.0",
     "chardet": "2.2.0",

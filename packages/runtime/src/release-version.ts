@@ -4,4 +4,4 @@
  * `node scripts/release/version.mjs set …`; `version.inventory.test.mjs`
  * fails when it drifts.
  */
-export const RELEASE_VERSION = "1.5.1";
+export const RELEASE_VERSION = "1.6.0";
