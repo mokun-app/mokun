@@ -1,6 +1,7 @@
 import { type MemoryService } from "./memory-service.js";
 import { DEFAULT_INJECTION_MIN_CONFIDENCE } from "./types.js";
 import { normalizeWorkspaceHashes } from "./workspace-scope.js";
+import type { MemoryIndex } from "./memory-index.js";
 
 /** Configuration for memory injection into context. */
 export interface MemoryInjectionConfig {
@@ -46,6 +47,8 @@ export interface MemoryInjectionResult {
   memoryCount: number;
   tokenEstimate: number;
   categoriesIncluded: string[];
+  /** Topics of everything the workspace stores, when it stores more than a request shows. */
+  index?: MemoryIndex;
   error?: string;
 }
 

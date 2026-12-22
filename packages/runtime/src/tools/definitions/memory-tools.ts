@@ -57,7 +57,7 @@ export const MEMORY_TOOLS: ProviderToolDefinition[] = [
     function: {
       name: "recall_memories",
       description:
-        "Search and retrieve stored memories from previous sessions. A memory that replaced an earlier one shows it under `replaced`.",
+        "Search and retrieve stored memories from previous sessions. A memory that replaced an earlier one shows it under `replaced`. Any topic of the project knowledge index can be recalled by its name.",
       parameters: {
         type: "object",
         properties: {

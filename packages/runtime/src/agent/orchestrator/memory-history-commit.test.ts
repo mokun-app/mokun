@@ -15,9 +15,12 @@ function mockInjector(overrides: Partial<MemoryContextInjector> = {}): MemoryCon
       systemMessage: "[MEMORY] user prefers tabs"
     })),
     getPreparedQuery: vi.fn(() => "continue\nwhat about the other one?"),
+    indexNotice: vi.fn(() => undefined),
     ...overrides
   } as unknown as MemoryContextInjector;
 }
+
+const hasSystemNotice = (): boolean => false;
 
 describe("memory-history-commit (R7)", () => {
   it("commits a prepared snapshot via addSystemNoticeOnce without retrieving", async () => {
@@ -26,7 +29,8 @@ describe("memory-history-commit (R7)", () => {
 
     const committed = await commitPreparedMemoryInjectionToHistory({
       memoryInjector,
-      addSystemNoticeOnce
+      addSystemNoticeOnce,
+      hasSystemNotice
     });
 
     expect(committed).toBe(true);
@@ -49,7 +53,8 @@ describe("memory-history-commit (R7)", () => {
     expect(
       await commitPreparedMemoryInjectionToHistory({
         memoryInjector,
-        addSystemNoticeOnce
+        addSystemNoticeOnce,
+        hasSystemNotice
       })
     ).toBe(false);
     expect(addSystemNoticeOnce).not.toHaveBeenCalled();
@@ -64,7 +69,8 @@ describe("memory-history-commit (R7)", () => {
     expect(
       await commitPreparedMemoryInjectionToHistory({
         memoryInjector,
-        addSystemNoticeOnce
+        addSystemNoticeOnce,
+        hasSystemNotice
       })
     ).toBe(false);
     expect(memoryInjector.prepareSubmit).not.toHaveBeenCalled();
@@ -75,8 +81,16 @@ describe("memory-history-commit (R7)", () => {
     const addSystemNoticeOnce = vi.fn(() => true);
     const memoryInjector = mockInjector();
 
-    await commitPreparedMemoryInjectionToHistory({ memoryInjector, addSystemNoticeOnce });
-    await commitPreparedMemoryInjectionToHistory({ memoryInjector, addSystemNoticeOnce });
+    await commitPreparedMemoryInjectionToHistory({
+      memoryInjector,
+      addSystemNoticeOnce,
+      hasSystemNotice
+    });
+    await commitPreparedMemoryInjectionToHistory({
+      memoryInjector,
+      addSystemNoticeOnce,
+      hasSystemNotice
+    });
 
     expect(memoryInjector.prepareSubmit).not.toHaveBeenCalled();
     expect(memoryInjector.buildInjectionMessage).toHaveBeenCalledTimes(2);

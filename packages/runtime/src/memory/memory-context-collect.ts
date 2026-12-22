@@ -7,6 +7,12 @@ import { describeCut, opClass } from "../utils/learned-deadline.js";
 import { EMBED_OVERLAY_DEADLINE_MS } from "../embeddings/embedding-policy.js";
 import { sortByRrf } from "../retrieval/hybrid-fusion.js";
 import { formatMemorySearchResults } from "./memory-record-format.js";
+import {
+  MAX_INDEXED_MEMORIES,
+  MEMORY_INDEX_BUDGET_SHARE,
+  buildMemoryIndex,
+  type MemoryIndex
+} from "./memory-index.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import type {
   MemoryInjectionResult,
@@ -156,6 +162,24 @@ export function searchInjectionMemories(
       error: `Memory search failed: ${msg}`
     };
   }
+}
+
+/**
+ * The topic index of the conversation's own workspace, or undefined while a
+ * request can show everything it stores: an index of what is already shown
+ * would say it twice.
+ */
+export function collectMemoryIndex(
+  config: ResolvedMemoryInjectionConfig,
+  maxTokens: number
+): MemoryIndex | undefined {
+  const stored = config.memoryService.list({
+    workspaceHash: config.workspaceHash,
+    minConfidence: config.minConfidence,
+    maxResults: MAX_INDEXED_MEMORIES
+  }).results;
+  if (stored.length <= config.maxMemories) return undefined;
+  return buildMemoryIndex(stored, Math.floor(maxTokens * MEMORY_INDEX_BUDGET_SHARE));
 }
 
 /**

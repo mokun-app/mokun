@@ -221,6 +221,7 @@ export class HistoryManager {
       commitPreparedMemoryInjectionToHistory({
         memoryInjector: this.memoryInjector,
         addSystemNoticeOnce: (content) => this.addSystemNoticeOnce(content, { origin: "memory" }),
+        hasSystemNotice: (content) => this.hasSystemNotice(content),
         promptBudgetTokens
       })
     );

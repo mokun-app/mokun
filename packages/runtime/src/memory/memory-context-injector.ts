@@ -23,9 +23,11 @@ import {
 } from "./memory-injection-config.js";
 import {
   collectContextMemories,
+  collectMemoryIndex,
   searchInjectionMemories,
   semanticSubmitScores
 } from "./memory-context-collect.js";
+import { renderMemoryIndexDelta, type MemoryIndexEntry } from "./memory-index.js";
 
 export type {
   MemoryInjectionConfig,
@@ -102,6 +104,14 @@ export class MemoryContextInjector {
   private preparedSubmitVersion = 0;
   /** This conversation's project scope; wins over the shared one (`setProjectScope`). */
   private projectScope: MemoryProjectScope | null = null;
+  /**
+   * The index this conversation has in its history: the notice that carries
+   * it whole (`anchor`) and what index and deltas together list by now.
+   */
+  private announcedIndex: {
+    anchor: string;
+    entries: ReadonlyMap<string, MemoryIndexEntry>;
+  } | null = null;
 
   constructor(config: MemoryInjectionConfig | SharedMemoryInjection) {
     this.shared =
@@ -301,13 +311,11 @@ export class MemoryContextInjector {
       return this.cachedInjection;
     }
     try {
-      const memories = collectContextMemories(
-        this.config,
-        this.retrievalInputs(),
+      const maxTokens =
         promptBudgetTokens === undefined
           ? this.config.maxTokens
-          : scaleToolBudget(this.config.maxTokens, promptBudgetTokens)
-      );
+          : scaleToolBudget(this.config.maxTokens, promptBudgetTokens);
+      const memories = collectContextMemories(this.config, this.retrievalInputs(), maxTokens);
 
       // Observability: a per-submit retrieval just completed.
       this.config.memoryService.noteRetrieval(memories.memories.length, this.pendingQuery);
@@ -324,13 +332,15 @@ export class MemoryContextInjector {
         formatMemoryOriginTag(workspaceHash, this.config.workspaceHash, this.config.workspaceLabels)
       );
       const categoriesIncluded = [...new Set(memories.memories.map((m) => m.category))];
+      const index = collectMemoryIndex(this.config, maxTokens);
 
       this.cachedInjection = {
         success: true,
         systemMessage: message,
         memoryCount: memories.memories.length,
         tokenEstimate: Math.max(16, countTokens(message)),
-        categoriesIncluded
+        categoriesIncluded,
+        ...(index ? { index } : {})
       };
       return this.cachedInjection;
     } catch (error) {
@@ -343,6 +353,24 @@ export class MemoryContextInjector {
         error: `Memory injection failed: ${msg}`
       };
     }
+  }
+
+  /**
+   * The index notice this submit owes the conversation, or undefined when its
+   * history is current. The whole index is written while history does not hold
+   * one (`isInHistory`: the first submit, or after a compaction folded it
+   * away); afterwards only what the store gained or lost since.
+   */
+  indexNotice(isInHistory: (notice: string) => boolean): string | undefined {
+    const index = this.cachedInjection?.index;
+    if (!index) return undefined;
+    if (!this.announcedIndex || !isInHistory(this.announcedIndex.anchor)) {
+      this.announcedIndex = { anchor: index.text, entries: index.entries };
+      return index.text;
+    }
+    const delta = renderMemoryIndexDelta(this.announcedIndex.entries, index.entries);
+    this.announcedIndex = { anchor: this.announcedIndex.anchor, entries: index.entries };
+    return delta;
   }
 
   /**

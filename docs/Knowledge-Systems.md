@@ -35,6 +35,8 @@ Cross-session knowledge with quality gates (deduplication, contradiction detecti
 
 **Context injection is query-aware and KV-cache-safe.** Once per user message, `MemoryContextInjector.prepareSubmit()` ranks memories against your actual request and freezes the snapshot for the whole run. The snapshot is committed **append-only into history** as a system notice (`agent/orchestrator/memory-history-commit.ts`), never re-served from the request tail, so the provider's prefix cache survives every tool-loop turn.
 
+**Topic index.** A request shows at most ten memories in full. When the conversation's own workspace stores more than that, the submit also commits an index of every stored topic, one line per category (`memory/memory-index.ts`), so the model knows what it can ask `recall_memories` for. The index is a derived block in history: its order depends on the stored topics alone, it is written once, ahead of the request's snapshot, and a later submit writes only a delta that names what was saved or is gone since (`MemoryContextInjector.indexNotice`). After a compaction folded the index away it is written whole again. It takes at most a quarter of the injection's token budget; over that, what a person wrote stays first, then the more confident and newer memories, and the rest is counted in a closing line.
+
 ### Single-slot memory protocol
 
 The local serving constraint is one provider slot with a prefix cache: the bytes sent are both the cache key and the model input. Memory therefore runs in three lanes instead of making a live database mutation appear in the already-running prompt:
