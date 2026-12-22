@@ -2,6 +2,7 @@ package app.mokun.design.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -28,7 +29,7 @@ import app.mokun.design.tokens.Space
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MokunSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null, full: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+fun MokunSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null, full: Boolean = false, arrangement: Arrangement.Vertical = Arrangement.Top, content: @Composable ColumnScope.() -> Unit) {
     val colors = MokunTheme.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -41,7 +42,7 @@ fun MokunSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, onBack: (()
     ) {
         // Inside the sheet, because its window has the back handling; one registered outside is never asked.
         BackHandler(enabled = onBack != null) { onBack?.invoke() }
-        Column(Modifier.heightIn(min = LocalWindowInfo.current.containerDpSize.height / 2 - HANDLE_HEIGHT), content = content)
+        Column(Modifier.heightIn(min = LocalWindowInfo.current.containerDpSize.height / 2 - HANDLE_HEIGHT), verticalArrangement = arrangement, content = content)
     }
 }
 

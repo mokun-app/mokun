@@ -93,7 +93,7 @@ private fun RunRowView(row: RunRow, now: Long, onOpen: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = TouchTarget)
             .let { if (row.opensChat) it.clickable(role = Role.Button, onClick = onOpen) else it }
-            .padding(horizontal = Space.s16, vertical = Space.s10)
+            .padding(horizontal = Space.s16, vertical = Space.s14)
             .semantics(mergeDescendants = true) { if (row.unread) stateDescription = unread }
             .testTag("Run-${row.id}"),
         horizontalArrangement = Arrangement.spacedBy(Space.s10),

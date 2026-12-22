@@ -63,4 +63,5 @@ object AppGlyphs {
     const val PencilLine = 0xEBC6
     const val Alert = 0xE4E2
     const val PauseCircle = 0xE3A0
+    const val ArrowUp = 0xE08E
 }

@@ -3,6 +3,7 @@ package app.mokun.companion.drawer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -62,7 +63,7 @@ private fun AccentPlus() {
     val roles = MokunTheme.colors.roles
     Box(
         Modifier
-            .size(DrawerMetrics.primaryGlyph)
+            .requiredSize(DrawerMetrics.primaryGlyph)
             .background(Brush.verticalGradient(listOf(Color(roles.accentFillTop), Color(roles.accentFillBottom))), CircleShape),
         contentAlignment = Alignment.Center,
     ) { MokunIcon(AppGlyphs.Plus, null, size = IconSize.toolbar, tint = Color(roles.onAccent)) }

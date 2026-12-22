@@ -3,6 +3,7 @@ package app.mokun.companion.automations
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
 import app.mokun.companion.navigation.PageBarSlot
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.seam.HostHandle
 import app.mokun.companion.seam.ShellActions
 import app.mokun.design.components.ButtonLook
@@ -67,7 +69,7 @@ fun AutomationsPage(host: HostHandle, shell: ShellActions, onBack: () -> Unit, m
 internal fun AutomationsContent(ui: AutomationsUi, model: AutomationsViewModel, shell: ShellActions, modifier: Modifier = Modifier, bar: PageBarSlot? = null) {
     val open = { id: String, title: String? -> shell.openChat(SessionSummary(id = id, title = title, kind = "chat")) }
     PullToRefreshBox(isRefreshing = ui.refreshing, onRefresh = model::refresh, modifier = modifier.fillMaxSize().testTag("AutomationsPage")) {
-        LazyColumn(Modifier.fillMaxSize().testTag("AutomationsList"), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = Space.s8, bottom = Space.s32)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("AutomationsList"), contentPadding = PaddingValues(top = Space.s8, bottom = pageEnd(Space.s32))) {
             if (ui.canPauseAll && bar == null) item(key = "menu") { Row(Modifier.fillMaxWidth().padding(horizontal = Space.s16), horizontalArrangement = Arrangement.End) { AllMenu(ui, model) } }
             if (ui.paused) groupItem("paused") { PausedBanner(ui, model) }
             waitingSection(ui, model, open)

@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.sp
 import app.mokun.companion.R
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.design.components.GroupCard
 import app.mokun.design.components.GroupDivider
 import app.mokun.design.components.GroupFooter
@@ -47,7 +48,7 @@ internal fun TextSizePage(size: Int, onChange: (Int) -> Unit, modifier: Modifier
     val colors = MokunTheme.colors
     val label = stringResource(R.string.settings_text_size)
     val value = stringResource(R.string.settings_text_size_value, size)
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsTextSizePage").padding(top = Space.s8, bottom = Space.s24)) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsTextSizePage").padding(top = Space.s8, bottom = pageEnd())) {
         GroupCard {
             Text(
                 stringResource(R.string.settings_text_size_sample),
@@ -82,7 +83,7 @@ internal fun VoicePage(modifier: Modifier = Modifier) {
     var facts by remember { mutableStateOf<VoiceFacts?>(null) }
     LaunchedEffect(Unit) { facts = VoiceFacts.load(context) }
     val loaded = facts
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsVoicePage").padding(top = Space.s8, bottom = Space.s24)) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsVoicePage").padding(top = Space.s8, bottom = pageEnd())) {
         if (loaded != null) {
             GroupHeader(stringResource(R.string.voice_dictation))
             LanguageCard(loaded.dictation, unavailable = !loaded.dictationAvailable)

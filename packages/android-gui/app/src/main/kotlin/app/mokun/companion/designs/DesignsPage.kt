@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.mokun.companion.R
 import app.mokun.companion.hosts.hostNoun
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.projects.HostLine
 import app.mokun.companion.seam.HostHandle
 import app.mokun.companion.seam.ShellActions
@@ -78,7 +80,7 @@ internal fun DesignsContent(ui: DesignsUi, model: DesignsViewModel, hostName: St
                 action = { MokunButton(stringResource(R.string.action_retry), model::refresh, look = ButtonLook.Bordered) },
             )
             ui.designs.isEmpty() -> EmptyState(stringResource(R.string.designs_empty), AppGlyphs.Designs, Modifier.align(Alignment.Center), stringResource(R.string.designs_empty_message, hostName))
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = Space.s8)) {
+            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = Space.s8, bottom = pageEnd())) {
                 itemsIndexed(ui.designs, key = { _, design -> design.id }) { index, design ->
                     GroupPart(index == 0, index == ui.designs.lastIndex, dividerStart = ThumbnailTextInset) { DesignRow(design, ui, model, onOpen) }
                 }
@@ -98,7 +100,7 @@ internal fun DesignsContent(ui: DesignsUi, model: DesignsViewModel, hostName: St
 private fun DesignRow(design: DesignSummary, ui: DesignsUi, model: DesignsViewModel, onOpen: (DesignSummary) -> Unit) {
     LaunchedEffect(design.id) { model.load(design) }
     val first = ui.pages(design).firstOrNull()
-    MokunRow(onClick = { onOpen(design) }, Modifier.testTag("DesignRow"), horizontalPadding = Space.s20, verticalPadding = Space.s10, spacing = Space.s12) {
+    MokunRow(onClick = { onOpen(design) }, Modifier.testTag("DesignRow"), horizontalPadding = Space.s20, verticalPadding = Space.s14, spacing = Space.s12) {
         Thumbnail(first, model)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
             Text(design.name, style = MokunText.chrome(TypeSize.body, FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -3,25 +3,25 @@ package app.mokun.companion.drawer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
@@ -54,7 +54,7 @@ fun DrawerProjectsList(
 ) {
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize()) {
-            item(key = "new") { DrawerNavRow(stringResource(R.string.project_new), AppGlyphs.Plus, onNew, bottomGap = Space.s8) }
+            item(key = "new") { DrawerNavRow(stringResource(R.string.project_new), AppGlyphs.Plus, onNew) }
             items(ui.projects, key = { it.id }) { project -> ProjectRow(project, showsChevron = true, trailing = null) { onOpen(project.id) } }
             if (ui.archivedProjects.isNotEmpty()) {
                 item(key = "archived") { DrawerFootRow(stringResource(R.string.drawer_archived_projects), onArchived) }

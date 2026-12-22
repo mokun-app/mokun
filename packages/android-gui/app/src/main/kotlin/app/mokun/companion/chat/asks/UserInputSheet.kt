@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +45,7 @@ import app.mokun.companion.chat.composer.ComposerGlyphs
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.MokunButton
 import app.mokun.design.components.MokunTextField
+import app.mokun.design.components.SendCircle
 import app.mokun.design.icons.AppGlyphs
 import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
@@ -82,7 +82,8 @@ internal fun UserInputSheet(request: PendingInput, busy: Boolean, notice: AsksNo
     ModalBottomSheet(
         onDismissRequest = {},
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden }),
-        containerColor = colors.panelBackground,
+        shape = RoundedCornerShape(topStart = Radius.sheet, topEnd = Radius.sheet),
+        containerColor = colors.windowBackground,
         scrimColor = colors.scrim,
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
     ) {
@@ -152,7 +153,7 @@ internal fun UserInputContent(request: PendingInput, busy: Boolean, notice: Asks
                 if (presentation.showsFreeformField) {
                     AnswerField(request, text, { text = it }, busy, ImeAction.Send, Modifier.weight(1f)) { pending?.let { actions.onSubmit(it, null) } }
                 }
-                MokunButton(
+                SendCircle(
                     stringResource(R.string.asks_input_send_answer),
                     onClick = { pending?.let { if (!busy) actions.onSubmit(it, null) } },
                     enabled = pending != null && !busy,

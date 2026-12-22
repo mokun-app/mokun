@@ -29,10 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mokun.companion.R
-import app.mokun.design.components.ChromeButton
 import app.mokun.design.components.MokunSheet
 import app.mokun.design.components.MokunTextField
-import app.mokun.design.icons.AppGlyphs
+import app.mokun.design.components.SendCircle
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
@@ -44,8 +43,8 @@ import app.mokun.design.tokens.TypeSize
 @Composable
 internal fun DesignCommentsSheet(state: CommentsUi, model: DesignCommentsModel, onDismiss: () -> Unit) {
     var draft by remember { mutableStateOf("") }
-    MokunSheet(onDismiss) {
-        Column(Modifier.imePadding().navigationBarsPadding().testTag("DesignCommentsSheet")) {
+    MokunSheet(onDismiss, arrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.testTag("DesignCommentsSheet")) {
             Text(stringResource(R.string.designs_comments), Modifier.padding(horizontal = Space.s20, vertical = Space.s8), style = MokunText.chrome(TypeSize.heading, FontWeight.SemiBold))
             val open = state.comments.open
             if (open.isEmpty()) {
@@ -62,20 +61,20 @@ internal fun DesignCommentsSheet(state: CommentsUi, model: DesignCommentsModel, 
                     style = MokunText.chrome(TypeSize.caption, color = MokunTheme.colors.danger),
                 )
             }
-            Composer(draft, { draft = it }, state.sending) { model.submit(draft) { draft = "" } }
         }
+        Composer(draft, { draft = it }, state.sending) { model.submit(draft) { draft = "" } }
     }
 }
 
 @Composable
 private fun Composer(draft: String, onChange: (String) -> Unit, sending: Boolean, onSend: () -> Unit) {
     val canSend = draft.isNotBlank() && !sending
-    Row(Modifier.fillMaxWidth().padding(horizontal = Space.s16, vertical = Space.s8), horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(horizontal = Space.s16, vertical = Space.s8), horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.Bottom) {
         MokunTextField(draft, onChange, stringResource(R.string.designs_comment_hint), Modifier.weight(1f).testTag("DesignCommentField"), singleLine = false)
         if (sending) {
             CircularProgressIndicator(Modifier.padding(Space.s12).size(IconSize.large), strokeWidth = Space.s2, color = MokunTheme.colors.inkMuted)
-        } else if (canSend) {
-            ChromeButton(AppGlyphs.CaretRight, stringResource(R.string.designs_send_to_mokun), onSend, Modifier.testTag("DesignCommentSend"))
+        } else {
+            SendCircle(stringResource(R.string.designs_send_to_mokun), onSend, Modifier.testTag("DesignCommentSend"), enabled = canSend)
         }
     }
 }

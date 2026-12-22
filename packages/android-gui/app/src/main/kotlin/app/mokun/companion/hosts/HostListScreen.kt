@@ -39,6 +39,7 @@ import app.mokun.client.store.SavedHost
 import app.mokun.companion.R
 import app.mokun.companion.graph.HostSession
 import app.mokun.companion.graph.LocalAppGraph
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.settings.ConnectionStatusLine
 import app.mokun.companion.settings.LinkStatus
 import app.mokun.companion.settings.link
@@ -94,7 +95,7 @@ internal fun HostListContent(
 ) {
     var dialog by remember { mutableStateOf<HostDialog?>(null) }
     val ordered = rows.sortedByDescending { it.selected }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("HostList").padding(top = Space.s8, bottom = Space.s24)) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("HostList").padding(top = Space.s8, bottom = pageEnd())) {
         GroupCard {
             ordered.forEach { row ->
                 key(row.host.id) {

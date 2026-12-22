@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.HostKind
 import app.mokun.companion.hosts.HostNames
 import app.mokun.companion.navigation.PageFrame
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.design.components.ChromePill
 import app.mokun.design.components.GroupCard
 import app.mokun.design.components.GroupDivider
@@ -93,7 +95,7 @@ fun PairingScreen(vm: PairingViewModel, scanFirst: Boolean, onClose: () -> Unit,
 
 @Composable
 private fun Steps(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxSize().padding(Space.s24), verticalArrangement = Arrangement.spacedBy(Space.s16), content = content)
+    Column(Modifier.fillMaxSize().navigationBarsPadding().padding(Space.s24), verticalArrangement = Arrangement.spacedBy(Space.s16), content = content)
 
 @Composable
 private fun Title(text: String) = Text(text, style = MokunText.prose(TypeSize.panelTitle, FontWeight.SemiBold, MokunTheme.colors.ink))
@@ -104,7 +106,7 @@ private fun Body(text: String, modifier: Modifier = Modifier) =
 
 @Composable
 private fun ScanStep(onText: (String) -> Unit, onTypeInstead: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = Space.s24).padding(bottom = Space.s16), verticalArrangement = Arrangement.spacedBy(Space.s16)) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = Space.s24).padding(bottom = Space.s16), verticalArrangement = Arrangement.spacedBy(Space.s16)) {
         Body(stringResource(R.string.pair_scan_hint))
         QrScanner(onText, onTypeInstead, Modifier.weight(1f))
         MokunButton(stringResource(R.string.pair_type_instead), onTypeInstead, look = ButtonLook.Quiet)
@@ -122,7 +124,7 @@ internal fun FormStep(
     onScan: () -> Unit,
 ) {
     val colors = MokunTheme.colors
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("PairForm").padding(top = Space.s8, bottom = Space.s24)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("PairForm").padding(top = Space.s8, bottom = pageEnd())) {
         GroupCard { GroupRow(stringResource(R.string.pair_scan_qr), Modifier.testTag("PairScan"), AppGlyphs.Camera, onClick = onScan) }
         GroupHeader(stringResource(R.string.settings_computer))
         MokunTextField(

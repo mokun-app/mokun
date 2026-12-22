@@ -2,7 +2,6 @@ package app.mokun.companion.drawer
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +33,6 @@ import app.mokun.design.icons.MokunIcon
 import app.mokun.design.theme.MokunText
 import app.mokun.design.theme.MokunTheme
 import app.mokun.design.tokens.IconSize
-import app.mokun.design.tokens.Space
 import app.mokun.design.tokens.TypeSize
 import java.time.ZoneId
 
@@ -115,7 +113,6 @@ private fun OriginSlot(session: SessionSummary, showsOrigin: Boolean, reservesGl
         showsOrigin && origin is ChatRowOrigin.Project ->
             ProjectGlyph(session.projectIcon, session.projectColor, size = DrawerMetrics.glyph)
         reservesGlyph -> Spacer(Modifier.size(DrawerMetrics.glyph))
-        else -> Spacer(Modifier.width(Space.s0))
     }
 }
 

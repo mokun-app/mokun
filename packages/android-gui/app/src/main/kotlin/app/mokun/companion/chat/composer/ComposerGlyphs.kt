@@ -2,7 +2,6 @@ package app.mokun.companion.chat.composer
 
 /** Phosphor codepoints the composer and the asks need that the shared glyph set does not hold. */
 internal object ComposerGlyphs {
-    const val ArrowUp = 0xE08E
     const val Stop = 0xE46C
     const val Paperclip = 0xE39A
     const val Image = 0xE2CA

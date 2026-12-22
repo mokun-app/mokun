@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -192,11 +192,11 @@ class AsksUiTest {
     @Test
     fun `a multiple choice is ticked and sent with its button`() {
         val sent = input(question("options" to options("A", "B", "C"), "multiSelect" to true, "allowFreeform" to true))
-        compose.onNodeWithText("Send answer").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Send answer").assertIsNotEnabled()
         compose.onNodeWithText("A").performClick()
         compose.onNodeWithText("C").performClick()
-        compose.onNodeWithText("Send answer").assertIsEnabled()
-        compose.onNodeWithText("Send answer").performClick()
+        compose.onNodeWithContentDescription("Send answer").assertIsEnabled()
+        compose.onNodeWithContentDescription("Send answer").performClick()
         assertEquals(1, sent.size)
         assertEquals(listOf("o0", "o2"), sent[0].first?.optionIds)
         assertEquals("A, C", sent[0].first?.answer)
@@ -205,9 +205,9 @@ class AsksUiTest {
     @Test
     fun `a text question sends what was typed and nothing while it is blank`() {
         val sent = input(question("kind" to "text"))
-        compose.onNodeWithText("Send answer").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Send answer").assertIsNotEnabled()
         compose.onNodeWithText("Type your answer…").performTextInput("my words")
-        compose.onNodeWithText("Send answer").performClick()
+        compose.onNodeWithContentDescription("Send answer").performClick()
         assertEquals("my words", sent.single().first?.answer)
     }
 

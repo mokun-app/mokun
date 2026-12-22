@@ -3,7 +3,9 @@ package app.mokun.companion.settings
 import android.content.Context
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,8 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -22,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +38,7 @@ import app.mokun.companion.R
 import app.mokun.companion.hosts.HostNames
 import app.mokun.companion.navigation.PageFrame
 import app.mokun.companion.navigation.PageHead
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.notify.LocalNotifyHub
 import app.mokun.companion.notify.NotifySettingsHost
 import app.mokun.companion.seam.HostHandle
@@ -105,7 +106,7 @@ internal fun SettingsContent(
     notifications: @Composable () -> Unit = {},
 ) {
     var showNotices by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsScreen").padding(top = Space.s8, bottom = Space.s24)) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("SettingsScreen").padding(top = Space.s8, bottom = pageEnd())) {
         GroupCard { ComputerSummary(ui, onComputers) }
         Spacer(Modifier.height(Space.s20))
         notifications()

@@ -1,6 +1,7 @@
 package app.mokun.companion.drawer
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,6 +25,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.mokun.client.wire.SessionSummary
 import app.mokun.companion.R
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.chats.ChatListLayout
 import app.mokun.companion.chats.ChatListRepository
 import app.mokun.companion.chats.ChatRowAction
@@ -100,7 +102,7 @@ fun ArchivePage(host: HostHandle, shell: ShellActions, onBack: () -> Unit, modif
                 EmptyState(stringResource(R.string.archive_empty), AppGlyphs.Archive, message = stringResource(R.string.archive_empty_message))
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = pageEnd())) {
                 items(rows, key = { it.id }) { session -> ChatRowView(session, shell.currentSessionId == session.id, null, callbacks) }
             }
         }

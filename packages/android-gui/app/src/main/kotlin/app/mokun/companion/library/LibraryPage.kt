@@ -42,11 +42,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.mokun.companion.R
-import app.mokun.companion.hosts.hostNoun
 import app.mokun.companion.automations.RunAge
 import app.mokun.companion.chat.info.FileOrigin
 import app.mokun.companion.files.ChatFileViewer
 import app.mokun.companion.files.rememberChatFiles
+import app.mokun.companion.hosts.hostNoun
+import app.mokun.companion.navigation.pageEnd
 import app.mokun.companion.projects.HostLine
 import app.mokun.companion.projects.ProjectGlyph
 import app.mokun.companion.seam.HostHandle
@@ -142,7 +143,7 @@ private fun Body(ui: LibraryUi, model: LibraryViewModel, hostName: String, onOpe
         )
         !ui.hasFiles -> EmptyState(stringResource(R.string.library_empty), AppGlyphs.Books, Modifier.fillMaxSize(), stringResource(R.string.library_empty_message))
         ui.rows.isEmpty() -> EmptyState(stringResource(R.string.library_no_match), AppGlyphs.Search, Modifier.fillMaxSize())
-        else -> LazyColumn(Modifier.fillMaxSize().testTag("LibraryList"), contentPadding = PaddingValues(top = Space.s8)) {
+        else -> LazyColumn(Modifier.fillMaxSize().testTag("LibraryList"), contentPadding = PaddingValues(top = Space.s8, bottom = pageEnd())) {
             itemsIndexed(ui.rows, key = { _, row -> row.entry.id }) { index, row ->
                 GroupPart(index == 0, index == ui.rows.lastIndex) { FileRow(row, ui, hostName, onOpen) }
             }
@@ -213,7 +214,7 @@ private fun FileRow(row: LibraryRowUi, ui: LibraryUi, hostName: String, onOpen: 
     val subtitle = if (opens) subtitle(row, showProject = ui.projectId == null) else stringResource(R.string.library_open_on_host, hostName)
     val base = Modifier.fillMaxWidth().defaultMinSize(minHeight = GroupRowHeight)
     Row(
-        (if (opens) base.clickable(role = Role.Button) { onOpen(row) } else base).padding(horizontal = Space.s20, vertical = Space.s10).testTag("LibraryRow"),
+        (if (opens) base.clickable(role = Role.Button) { onOpen(row) } else base).padding(horizontal = Space.s20, vertical = Space.s16).testTag("LibraryRow"),
         horizontalArrangement = Arrangement.spacedBy(Space.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
