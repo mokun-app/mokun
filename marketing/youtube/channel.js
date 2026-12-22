@@ -17,13 +17,13 @@ el(stage, "ground ground--apricot");
 if (query.has("avatar")) {
   stage.style.width = stage.style.height = "800px";
   cup(stage)({
-    x: 366,
-    y: 636,
-    size: 8.2,
+    x: 372,
+    y: 716,
+    size: 7.9,
     time: 0,
     blink: 0,
-    steam: 0,
-    heart: 0,
+    steam: 1,
+    heart: 1,
     print: C.white,
     look: [0, 0],
     squash: 0,
