@@ -72,11 +72,10 @@ async function drawDiagram(code: string, mode: ThemeMode): Promise<RenderedDiagr
       startOnLoad: false,
       securityLevel: "strict",
       suppressErrorRendering: true,
-      // Labels as SVG text: `sanitizeSvg` drops `foreignObject`, and SVG text
-      // also keeps a PNG export from tainting its canvas.
-      htmlLabels: false,
-      flowchart: { htmlLabels: false },
-      // Mermaid 12 defaults to the ELK layout and the `neo` look (shadows, gradient
+      // Labels stay SVG text because the html-labels plugin is never loaded:
+      // `sanitizeSvg` drops `foreignObject`, and SVG text also keeps a PNG
+      // export from tainting its canvas.
+      // Mermaid defaults to the ELK layout and the `neo` look (shadows, gradient
       // strokes, a different mind-map and sequence layout). The shared role mapping
       // in `diagramTheme` is designed for the classic look, and ELK is a 1.4 MB chunk.
       look: "classic",

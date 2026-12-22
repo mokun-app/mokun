@@ -4,13 +4,16 @@
  * collapses to the 300 px replaced-element fallback. The rendered size is
  * therefore taken from the viewBox and the root is rewritten: sized by the
  * wrapper (`100%` of a pixel-sized box) for display, or pinned to the natural
- * pixel size for export.
+ * pixel size for export. Only the box declarations of the root's inline style
+ * go: the rest carries the custom properties every fill and stroke reads.
  */
 
 import type { Size } from "./diagram-layout.js";
 
 const ROOT_TAG = /<svg\b(?:"[^"]*"|'[^']*'|[^'">])*>/i;
 const SIZING_ATTRS = /\s(?:width|height|style)\s*=\s*(?:"[^"]*"|'[^']*')/gi;
+/** A box declaration at the start of the style or after a `;`, up to the next `;`. */
+const BOX_DECLARATION = /(?:^|;)\s*(?:(?:max-|min-)?(?:width|height)|display)\s*:[^;]*/gi;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 function attribute(tag: string, name: string): string | null {
@@ -43,16 +46,27 @@ export function naturalSize(svg: string): Size | null {
   return width !== null && height !== null ? { width, height } : null;
 }
 
-function rewriteRoot(svg: string, extra: string): string {
+/** The root's inline style without its box declarations; empty when nothing is left. */
+function keptStyle(tag: string): string {
+  const style = attribute(tag, "style") ?? "";
+  return style
+    .replace(BOX_DECLARATION, "")
+    .replace(/^[\s;]+|[\s;]+$/g, "")
+    .replace(/"/g, "&quot;");
+}
+
+function rewriteRoot(svg: string, extra: string, boxStyle = ""): string {
   return svg.replace(ROOT_TAG, (tag) => {
+    const style = [boxStyle, keptStyle(tag)].filter(Boolean).join(";");
+    const attrs = style ? `${extra} style="${style}"` : extra;
     const bare = tag.replace(SIZING_ATTRS, "");
-    return bare.replace(/\s*\/?>$/, (end) => ` ${extra}${end.trimStart()}`);
+    return bare.replace(/\s*\/?>$/, (end) => ` ${attrs}${end.trimStart()}`);
   });
 }
 
 /** Display form: fills whatever pixel-sized box the caller puts it in. */
 export function displaySvg(svg: string): string {
-  return rewriteRoot(svg, 'width="100%" height="100%" style="display:block"');
+  return rewriteRoot(svg, 'width="100%" height="100%"', "display:block");
 }
 
 /** Standalone file form: natural pixel size and an explicit namespace. */

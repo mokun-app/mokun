@@ -21765,35 +21765,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40antfu/install-pkg@2.1.0",
-      "name": "@antfu/install-pkg",
-      "version": "2.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40antfu/install-pkg@2.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40anthropic-ai/sandbox-runtime@0.0.84",
       "name": "@anthropic-ai/sandbox-runtime",
       "version": "0.0.84",
@@ -21968,35 +21939,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40braintree/sanitize-url@7.1.2",
-      "name": "@braintree/sanitize-url",
-      "version": "7.1.2",
-      "scope": "required",
-      "purl": "pkg:npm/%40braintree/sanitize-url@7.1.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40bufbuild/protobuf@2.17.0",
       "name": "@bufbuild/protobuf",
       "version": "2.17.0",
@@ -22044,151 +21986,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40chevrotain/cst-dts-gen@13.2.0",
-      "name": "@chevrotain/cst-dts-gen",
-      "version": "13.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40chevrotain/cst-dts-gen@13.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40chevrotain/gast@13.2.0",
-      "name": "@chevrotain/gast",
-      "version": "13.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40chevrotain/gast@13.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40chevrotain/regexp-to-ast@13.2.0",
-      "name": "@chevrotain/regexp-to-ast",
-      "version": "13.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40chevrotain/regexp-to-ast@13.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40chevrotain/types@13.2.0",
-      "name": "@chevrotain/types",
-      "version": "13.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40chevrotain/types@13.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40chevrotain/utils@13.2.0",
-      "name": "@chevrotain/utils",
-      "version": "13.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40chevrotain/utils@13.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -24315,64 +24112,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40iconify/types@2.0.0",
-      "name": "@iconify/types",
-      "version": "2.0.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40iconify/types@2.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40iconify/utils@3.1.7",
-      "name": "@iconify/utils",
-      "version": "3.1.7",
-      "scope": "required",
-      "purl": "pkg:npm/%40iconify/utils@3.1.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40img/colour@1.1.0",
       "name": "@img/colour",
       "version": "1.1.0",
@@ -26132,11 +25871,1055 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40mermaid-js/parser@2.0.1",
-      "name": "@mermaid-js/parser",
-      "version": "2.0.1",
+      "bom-ref": "pkg:npm/%40mermaid-js/core@13.0.0",
+      "name": "@mermaid-js/core",
+      "version": "13.0.0",
       "scope": "required",
-      "purl": "pkg:npm/%40mermaid-js/parser@2.0.1",
+      "purl": "pkg:npm/%40mermaid-js/core@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-agentflow@13.0.0",
+      "name": "@mermaid-js/diagram-agentflow",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-agentflow@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-architecture@13.0.0",
+      "name": "@mermaid-js/diagram-architecture",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-architecture@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-block@13.0.0",
+      "name": "@mermaid-js/diagram-block",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-block@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-c4@13.0.0",
+      "name": "@mermaid-js/diagram-c4",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-c4@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-class@13.0.0",
+      "name": "@mermaid-js/diagram-class",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-class@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-cynefin@13.0.0",
+      "name": "@mermaid-js/diagram-cynefin",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-cynefin@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-er@13.0.0",
+      "name": "@mermaid-js/diagram-er",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-er@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-eventmodeling@13.0.0",
+      "name": "@mermaid-js/diagram-eventmodeling",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-eventmodeling@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-flowchart@13.0.0",
+      "name": "@mermaid-js/diagram-flowchart",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-flowchart@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-gantt@13.0.0",
+      "name": "@mermaid-js/diagram-gantt",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-gantt@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-gitgraph@13.0.0",
+      "name": "@mermaid-js/diagram-gitgraph",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-gitgraph@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-info@13.0.0",
+      "name": "@mermaid-js/diagram-info",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-info@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-ishikawa@13.0.0",
+      "name": "@mermaid-js/diagram-ishikawa",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-ishikawa@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-journey@13.0.0",
+      "name": "@mermaid-js/diagram-journey",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-journey@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-json@13.0.0",
+      "name": "@mermaid-js/diagram-json",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-json@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-kanban@13.0.0",
+      "name": "@mermaid-js/diagram-kanban",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-kanban@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-mindmap@13.0.0",
+      "name": "@mermaid-js/diagram-mindmap",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-mindmap@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-packet@13.0.0",
+      "name": "@mermaid-js/diagram-packet",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-packet@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-pie@13.0.0",
+      "name": "@mermaid-js/diagram-pie",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-pie@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-quadrant@13.0.0",
+      "name": "@mermaid-js/diagram-quadrant",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-quadrant@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-radar@13.0.0",
+      "name": "@mermaid-js/diagram-radar",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-radar@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-railroad@13.0.0",
+      "name": "@mermaid-js/diagram-railroad",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-railroad@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-requirement@13.0.0",
+      "name": "@mermaid-js/diagram-requirement",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-requirement@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-sankey@13.0.0",
+      "name": "@mermaid-js/diagram-sankey",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-sankey@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-sequence@13.0.0",
+      "name": "@mermaid-js/diagram-sequence",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-sequence@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-state@13.0.0",
+      "name": "@mermaid-js/diagram-state",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-state@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-timeline@13.0.0",
+      "name": "@mermaid-js/diagram-timeline",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-timeline@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-treemap@13.0.0",
+      "name": "@mermaid-js/diagram-treemap",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-treemap@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-treeview@13.0.0",
+      "name": "@mermaid-js/diagram-treeview",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-treeview@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-usecase@13.0.0",
+      "name": "@mermaid-js/diagram-usecase",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-usecase@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-venn@13.0.0",
+      "name": "@mermaid-js/diagram-venn",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-venn@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-wardley@13.0.0",
+      "name": "@mermaid-js/diagram-wardley",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-wardley@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-xychart@13.0.0",
+      "name": "@mermaid-js/diagram-xychart",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-xychart@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/diagram-zenuml@13.0.0",
+      "name": "@mermaid-js/diagram-zenuml",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/diagram-zenuml@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/mermaid-base@13.0.0",
+      "name": "@mermaid-js/mermaid-base",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/mermaid-base@13.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mermaid-js/shared@13.0.0",
+      "name": "@mermaid-js/shared",
+      "version": "13.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40mermaid-js/shared@13.0.0",
       "licenses": [
         {
           "license": {
@@ -27897,905 +28680,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3@7.4.3",
-      "name": "@types/d3",
-      "version": "7.4.3",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3@7.4.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-array@3.2.2",
-      "name": "@types/d3-array",
-      "version": "3.2.2",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-array@3.2.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-axis@3.0.6",
-      "name": "@types/d3-axis",
-      "version": "3.0.6",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-axis@3.0.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-brush@3.0.6",
-      "name": "@types/d3-brush",
-      "version": "3.0.6",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-brush@3.0.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-chord@3.0.6",
-      "name": "@types/d3-chord",
-      "version": "3.0.6",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-chord@3.0.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-color@3.1.3",
-      "name": "@types/d3-color",
-      "version": "3.1.3",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-color@3.1.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-contour@3.0.6",
-      "name": "@types/d3-contour",
-      "version": "3.0.6",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-contour@3.0.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-delaunay@6.0.4",
-      "name": "@types/d3-delaunay",
-      "version": "6.0.4",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-delaunay@6.0.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-dispatch@3.0.7",
-      "name": "@types/d3-dispatch",
-      "version": "3.0.7",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-dispatch@3.0.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-drag@3.0.7",
-      "name": "@types/d3-drag",
-      "version": "3.0.7",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-drag@3.0.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-dsv@3.0.7",
-      "name": "@types/d3-dsv",
-      "version": "3.0.7",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-dsv@3.0.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-ease@3.0.2",
-      "name": "@types/d3-ease",
-      "version": "3.0.2",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-ease@3.0.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-fetch@3.0.7",
-      "name": "@types/d3-fetch",
-      "version": "3.0.7",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-fetch@3.0.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-force@3.0.10",
-      "name": "@types/d3-force",
-      "version": "3.0.10",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-force@3.0.10",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-format@3.0.4",
-      "name": "@types/d3-format",
-      "version": "3.0.4",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-format@3.0.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-geo@3.1.1",
-      "name": "@types/d3-geo",
-      "version": "3.1.1",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-geo@3.1.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-hierarchy@3.1.7",
-      "name": "@types/d3-hierarchy",
-      "version": "3.1.7",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-hierarchy@3.1.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-interpolate@3.0.4",
-      "name": "@types/d3-interpolate",
-      "version": "3.0.4",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-interpolate@3.0.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-path@3.1.1",
-      "name": "@types/d3-path",
-      "version": "3.1.1",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-path@3.1.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-polygon@3.0.2",
-      "name": "@types/d3-polygon",
-      "version": "3.0.2",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-polygon@3.0.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-quadtree@3.0.6",
-      "name": "@types/d3-quadtree",
-      "version": "3.0.6",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-quadtree@3.0.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-random@3.0.4",
-      "name": "@types/d3-random",
-      "version": "3.0.4",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-random@3.0.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-scale@4.0.9",
-      "name": "@types/d3-scale",
-      "version": "4.0.9",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-scale@4.0.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-scale-chromatic@3.1.0",
-      "name": "@types/d3-scale-chromatic",
-      "version": "3.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-scale-chromatic@3.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-selection@3.0.11",
-      "name": "@types/d3-selection",
-      "version": "3.0.11",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-selection@3.0.11",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-shape@3.2.0",
-      "name": "@types/d3-shape",
-      "version": "3.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-shape@3.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-time@3.0.4",
-      "name": "@types/d3-time",
-      "version": "3.0.4",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-time@3.0.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-time-format@4.0.3",
-      "name": "@types/d3-time-format",
-      "version": "4.0.3",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-time-format@4.0.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-timer@3.0.2",
-      "name": "@types/d3-timer",
-      "version": "3.0.2",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-timer@3.0.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-transition@3.0.9",
-      "name": "@types/d3-transition",
-      "version": "3.0.9",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-transition@3.0.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/d3-zoom@3.0.8",
-      "name": "@types/d3-zoom",
-      "version": "3.0.8",
-      "scope": "required",
-      "purl": "pkg:npm/%40types/d3-zoom@3.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40types/debug@4.1.13",
       "name": "@types/debug",
       "version": "4.1.13",
@@ -29385,35 +29269,6 @@
         {
           "license": {
             "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40upsetjs/venn.js@2.0.0",
-      "name": "@upsetjs/venn.js",
-      "version": "2.0.0",
-      "scope": "required",
-      "purl": "pkg:npm/%40upsetjs/venn.js@2.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
           }
         }
       ],
@@ -30507,35 +30362,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/chevrotain@13.2.0",
-      "name": "chevrotain",
-      "version": "13.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/chevrotain@13.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/chokidar@4.0.3",
       "name": "chokidar",
       "version": "4.0.3",
@@ -30826,35 +30652,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/commander@7.2.0",
-      "name": "commander",
-      "version": "7.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/commander@7.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/content-disposition@2.0.1",
       "name": "content-disposition",
       "version": "2.0.1",
@@ -31049,64 +30846,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/cose-base@1.0.3",
-      "name": "cose-base",
-      "version": "1.0.3",
-      "scope": "required",
-      "purl": "pkg:npm/cose-base@1.0.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/cose-base@2.2.0",
-      "name": "cose-base",
-      "version": "2.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/cose-base@2.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -31377,1137 +31116,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/cytoscape@3.34.3",
-      "name": "cytoscape",
-      "version": "3.34.3",
-      "scope": "required",
-      "purl": "pkg:npm/cytoscape@3.34.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/cytoscape-cose-bilkent@4.1.0",
-      "name": "cytoscape-cose-bilkent",
-      "version": "4.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/cytoscape-cose-bilkent@4.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/cytoscape-fcose@2.2.0",
-      "name": "cytoscape-fcose",
-      "version": "2.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/cytoscape-fcose@2.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3@7.9.0",
-      "name": "d3",
-      "version": "7.9.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3@7.9.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-array@2.12.1",
-      "name": "d3-array",
-      "version": "2.12.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-array@2.12.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-array@3.2.4",
-      "name": "d3-array",
-      "version": "3.2.4",
-      "scope": "required",
-      "purl": "pkg:npm/d3-array@3.2.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-axis@3.0.0",
-      "name": "d3-axis",
-      "version": "3.0.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-axis@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-brush@3.0.0",
-      "name": "d3-brush",
-      "version": "3.0.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-brush@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-chord@3.0.1",
-      "name": "d3-chord",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-chord@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-color@3.1.0",
-      "name": "d3-color",
-      "version": "3.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-color@3.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-contour@4.0.2",
-      "name": "d3-contour",
-      "version": "4.0.2",
-      "scope": "required",
-      "purl": "pkg:npm/d3-contour@4.0.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-delaunay@6.0.4",
-      "name": "d3-delaunay",
-      "version": "6.0.4",
-      "scope": "required",
-      "purl": "pkg:npm/d3-delaunay@6.0.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-dispatch@3.0.1",
-      "name": "d3-dispatch",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-dispatch@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-drag@3.0.0",
-      "name": "d3-drag",
-      "version": "3.0.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-drag@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-dsv@3.0.1",
-      "name": "d3-dsv",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-dsv@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-ease@3.0.1",
-      "name": "d3-ease",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-ease@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-fetch@3.0.1",
-      "name": "d3-fetch",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-fetch@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-force@3.0.0",
-      "name": "d3-force",
-      "version": "3.0.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-force@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-format@3.1.2",
-      "name": "d3-format",
-      "version": "3.1.2",
-      "scope": "required",
-      "purl": "pkg:npm/d3-format@3.1.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-geo@3.1.1",
-      "name": "d3-geo",
-      "version": "3.1.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-geo@3.1.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-hierarchy@3.1.2",
-      "name": "d3-hierarchy",
-      "version": "3.1.2",
-      "scope": "required",
-      "purl": "pkg:npm/d3-hierarchy@3.1.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-interpolate@3.0.1",
-      "name": "d3-interpolate",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-interpolate@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-path@1.0.9",
-      "name": "d3-path",
-      "version": "1.0.9",
-      "scope": "required",
-      "purl": "pkg:npm/d3-path@1.0.9",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-path@3.1.0",
-      "name": "d3-path",
-      "version": "3.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-path@3.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-polygon@3.0.1",
-      "name": "d3-polygon",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-polygon@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-quadtree@3.0.1",
-      "name": "d3-quadtree",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-quadtree@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-random@3.0.1",
-      "name": "d3-random",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-random@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-sankey@0.12.3",
-      "name": "d3-sankey",
-      "version": "0.12.3",
-      "scope": "required",
-      "purl": "pkg:npm/d3-sankey@0.12.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-scale@4.0.2",
-      "name": "d3-scale",
-      "version": "4.0.2",
-      "scope": "required",
-      "purl": "pkg:npm/d3-scale@4.0.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-scale-chromatic@3.1.0",
-      "name": "d3-scale-chromatic",
-      "version": "3.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-scale-chromatic@3.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-selection@3.0.0",
-      "name": "d3-selection",
-      "version": "3.0.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-selection@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-shape@1.3.7",
-      "name": "d3-shape",
-      "version": "1.3.7",
-      "scope": "required",
-      "purl": "pkg:npm/d3-shape@1.3.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-shape@3.2.0",
-      "name": "d3-shape",
-      "version": "3.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-shape@3.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-time@3.1.0",
-      "name": "d3-time",
-      "version": "3.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-time@3.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-time-format@4.1.0",
-      "name": "d3-time-format",
-      "version": "4.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-time-format@4.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-timer@3.0.1",
-      "name": "d3-timer",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-timer@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-transition@3.0.1",
-      "name": "d3-transition",
-      "version": "3.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/d3-transition@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/d3-zoom@3.0.0",
-      "name": "d3-zoom",
-      "version": "3.0.0",
-      "scope": "required",
-      "purl": "pkg:npm/d3-zoom@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/dagre-d3-es@7.0.14",
-      "name": "dagre-d3-es",
-      "version": "7.0.14",
-      "scope": "required",
-      "purl": "pkg:npm/dagre-d3-es@7.0.14",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/dayjs@1.11.23",
       "name": "dayjs",
       "version": "1.11.23",
@@ -32702,35 +31310,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/delaunator@5.1.0",
-      "name": "delaunator",
-      "version": "5.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/delaunator@5.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -33289,33 +31868,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/elkjs@0.12.2",
-      "name": "elkjs",
-      "version": "0.12.2",
-      "scope": "required",
-      "purl": "pkg:npm/elkjs@0.12.2",
-      "licenses": [
-        {
-          "expression": "EPL-2.0 OR GPL-3.0-or-later"
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/encodeurl@2.0.0",
       "name": "encodeurl",
       "version": "2.0.0",
@@ -33595,35 +32147,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/es-toolkit@1.52.0",
-      "name": "es-toolkit",
-      "version": "1.52.0",
-      "scope": "required",
-      "purl": "pkg:npm/es-toolkit@1.52.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -34764,35 +33287,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/hachure-fill@0.5.2",
-      "name": "hachure-fill",
-      "version": "0.5.2",
-      "scope": "required",
-      "purl": "pkg:npm/hachure-fill@0.5.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/harfbuzzjs@1.6.4",
       "name": "harfbuzzjs",
       "version": "1.6.4",
@@ -35518,35 +34012,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/import-meta-resolve@4.2.0",
-      "name": "import-meta-resolve",
-      "version": "4.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/import-meta-resolve@4.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/inherits@2.0.4",
       "name": "inherits",
       "version": "2.0.4",
@@ -35585,64 +34050,6 @@
         {
           "license": {
             "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/internmap@1.0.1",
-      "name": "internmap",
-      "version": "1.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/internmap@1.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/internmap@2.0.3",
-      "name": "internmap",
-      "version": "2.0.3",
-      "scope": "required",
-      "purl": "pkg:npm/internmap@2.0.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
           }
         }
       ],
@@ -36444,35 +34851,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/katex@0.18.10",
-      "name": "katex",
-      "version": "0.18.10",
-      "scope": "required",
-      "purl": "pkg:npm/katex@0.18.10",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/katex@0.19.1",
       "name": "katex",
       "version": "0.19.1",
@@ -36511,93 +34889,6 @@
         {
           "license": {
             "id": "ISC"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/khroma@2.1.0",
-      "name": "khroma",
-      "version": "2.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/khroma@2.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/layout-base@1.0.2",
-      "name": "layout-base",
-      "version": "1.0.2",
-      "scope": "required",
-      "purl": "pkg:npm/layout-base@1.0.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/layout-base@2.0.1",
-      "name": "layout-base",
-      "version": "2.0.1",
-      "scope": "required",
-      "purl": "pkg:npm/layout-base@2.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
           }
         }
       ],
@@ -36725,35 +35016,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/lodash-es@4.18.1",
-      "name": "lodash-es",
-      "version": "4.18.1",
-      "scope": "required",
-      "purl": "pkg:npm/lodash-es@4.18.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -37000,35 +35262,6 @@
       "version": "3.0.4",
       "scope": "required",
       "purl": "pkg:npm/markdown-table@3.0.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/marked@16.4.2",
-      "name": "marked",
-      "version": "16.4.2",
-      "scope": "required",
-      "purl": "pkg:npm/marked@16.4.2",
       "licenses": [
         {
           "license": {
@@ -37633,11 +35866,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/mermaid@12.4.1",
+      "bom-ref": "pkg:npm/mermaid@13.0.0",
       "name": "mermaid",
-      "version": "12.4.1",
+      "version": "13.0.0",
       "scope": "required",
-      "purl": "pkg:npm/mermaid@12.4.1",
+      "purl": "pkg:npm/mermaid@13.0.0",
       "licenses": [
         {
           "license": {
@@ -39371,35 +37604,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/package-manager-detector@1.9.0",
-      "name": "package-manager-detector",
-      "version": "1.9.0",
-      "scope": "required",
-      "purl": "pkg:npm/package-manager-detector@1.9.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/pako@1.0.11",
       "name": "pako",
       "version": "1.0.11",
@@ -39505,35 +37709,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/path-data-parser@0.1.0",
-      "name": "path-data-parser",
-      "version": "0.1.0",
-      "scope": "required",
-      "purl": "pkg:npm/path-data-parser@0.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -39853,64 +38028,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/points-on-curve@0.2.0",
-      "name": "points-on-curve",
-      "version": "0.2.0",
-      "scope": "required",
-      "purl": "pkg:npm/points-on-curve@0.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/points-on-path@0.2.1",
-      "name": "points-on-path",
-      "version": "0.2.1",
-      "scope": "required",
-      "purl": "pkg:npm/points-on-path@0.2.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -40761,64 +38878,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/robust-predicates@3.0.3",
-      "name": "robust-predicates",
-      "version": "3.0.3",
-      "scope": "required",
-      "purl": "pkg:npm/robust-predicates@3.0.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "Unlicense"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/roughjs@4.6.6",
-      "name": "roughjs",
-      "version": "4.6.6",
-      "scope": "required",
-      "purl": "pkg:npm/roughjs@4.6.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/router@2.2.0",
       "name": "router",
       "version": "2.2.0",
@@ -40868,35 +38927,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/rw@1.3.3",
-      "name": "rw",
-      "version": "1.3.3",
-      "scope": "required",
-      "purl": "pkg:npm/rw@1.3.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -42066,35 +40096,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/stylis@4.4.0",
-      "name": "stylis",
-      "version": "4.4.0",
-      "scope": "required",
-      "purl": "pkg:npm/stylis@4.4.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/subset-font@2.10.0",
       "name": "subset-font",
       "version": "2.10.0",
@@ -42318,35 +40319,6 @@
         {
           "name": "mokun:ships",
           "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/tinyexec@1.3.1",
-      "name": "tinyexec",
-      "version": "1.3.1",
-      "scope": "required",
-      "purl": "pkg:npm/tinyexec@1.3.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
         },
         {
           "name": "mokun:license-text",
@@ -42651,35 +40623,6 @@
       "version": "2.2.0",
       "scope": "required",
       "purl": "pkg:npm/trough@2.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/ts-dedent@2.3.0",
-      "name": "ts-dedent",
-      "version": "2.3.0",
-      "scope": "required",
-      "purl": "pkg:npm/ts-dedent@2.3.0",
       "licenses": [
         {
           "license": {
