@@ -62,6 +62,8 @@ Version 1.0.0 went out on 15 December. By 21 December it was at 1.5.0, ten relea
 - Connectors install in one step and keep their keys in the system keychain instead of a plain text file.
 - Mokun knows its own settings now and can explain them.
 
+As I'm writing this, the next one is on its way. In 1.6.0 a new chat sends 33 tools instead of more than 50, so a local model has a lot less to read before its first answer, and web search finally answers reliably.
+
 ## What's next
 
 A lot is already on the roadmap. The Android app is the furthest along: an early version is already built. After that come deeper automations that start from outside, like a webhook, a new GitHub issue or a message, plus A2A, so other agents can hand work to Mokun and the other way round, and computer use, so Mokun can work in your other desktop apps and not only in the browser. The whole list is on the [roadmap](https://mokun.app/roadmap.html).
