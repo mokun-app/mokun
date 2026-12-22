@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T07:52:55.396Z",
+  "generatedAt": "2026-12-22T14:21:22.660Z",
   "note": "Extend embedding-model-pin pattern. Regenerate via: npm run bundle:sync-pin",
   "node": {
     "version": "v26.15.0",
@@ -33,8 +33,8 @@
   },
   "packages": {
     "@anthropic-ai/sandbox-runtime": {
-      "version": "0.0.83",
-      "integrity": "sha512-yEusORnVJrNseF/9fvjVYyk6tr79/aFbIB3T/X8p2puLZdaaiGNeYN50v0CE+1DT70v7XuzKOAnTivh1f5cksA==",
+      "version": "0.0.84",
+      "integrity": "sha512-uwaZWMpoaZ8mqIsbCRwtsTMFi1eXcuKSZryjijvej63jb8y934KE3B9VMIAUZkpQOV2YECVjeJWNJccd5yz0Og==",
       "tier": "A"
     },
     "@cantoo/pdf-lib": {
@@ -68,13 +68,13 @@
       "tier": "A"
     },
     "@modelcontextprotocol/client": {
-      "version": "2.5.0",
-      "integrity": "sha512-timRBD/kfCcYsLoo8IVonaNJmMx5HHBe74gpdCqShZwykkW9XyhUXbvO6M6Fq1KYrs3bOnJ8VKw36hji8lSscQ==",
+      "version": "2.6.0",
+      "integrity": "sha512-I7lOxh0EitQQ8NkzuA7uQ5iF2adnJerxi0TVoLm5ARl7SnlrzpxeO6oH5QjedITWgndGT/j1gJJeUDLbqPOY3A==",
       "tier": "A"
     },
     "@modelcontextprotocol/server": {
-      "version": "2.5.0",
-      "integrity": "sha512-+dFfxiExDbgLF9rvHgEHbgXUwtl2aGjHNcnPZpnlakm8CSqGj6a47tOJhHAvyk2dwiwZurvtszEtmfrfn3iI5g==",
+      "version": "2.6.0",
+      "integrity": "sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==",
       "tier": "A"
     },
     "@mozilla/readability": {
@@ -88,8 +88,8 @@
       "tier": "B"
     },
     "@upstash/context7-mcp": {
-      "version": "4.9.14",
-      "integrity": "sha512-V2rC90bLUgcRCcgy7W6QLlAFypsKIY/LMzu3amKKHecqZnVSdn+VViiNSJhA48EnX57RJCZ6VDryH0v8RtF/0g==",
+      "version": "4.9.15",
+      "integrity": "sha512-xRKsqgxQS2BAOXj4kD5rQUqnTYy9BzvdTHGF6umRQrabQGNHFLaKl5cbOumt/MoCQJUmTb5c9yChHb9mIOyEvQ==",
       "tier": "B"
     },
     "ajv": {
@@ -118,8 +118,8 @@
       "tier": "C"
     },
     "docx": {
-      "version": "9.17.0",
-      "integrity": "sha512-6gA5h8NpwIShFgnCafdDkAgK6/emB1lszoo0UhvrPawyFl74hHPRz/680PjXhPbo0FAVBeAe/FVUII2xVml1/g==",
+      "version": "9.18.0",
+      "integrity": "sha512-lApU3iQTEJhn1smZ7hKN5Jny4t6DXe55NOlociREr2qcBEHidUk0Z/nIi97yJqT1aUYpPpq1MFzwoFKNASd5Gg==",
       "tier": "B"
     },
     "epub2": {
@@ -268,8 +268,8 @@
       "tier": "A"
     },
     "vue": {
-      "version": "3.5.47",
-      "integrity": "sha512-eb2WX28Y895u9wSVVDXr5pvipHb3U8wSvYqoT5UUqG5idmNjT169BDnhigOfkEP+zI6nDVnhHqZgrERpJ90M0w==",
+      "version": "3.5.48",
+      "integrity": "sha512-gKZNTRN5XnjUZsCxzP8FmJPh2CjeyQhigwnmCFugna0DrXhPFm6MQJvq2VBaE5sFcargITTOkpExdhUXzn6SOQ==",
       "tier": "A"
     },
     "web-tree-sitter": {
@@ -283,8 +283,8 @@
       "tier": "B"
     },
     "ws": {
-      "version": "8.23.3",
-      "integrity": "sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==",
+      "version": "8.23.4",
+      "integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==",
       "tier": "A"
     }
   }
