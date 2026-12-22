@@ -1,5 +1,7 @@
+import AppKit
 import Foundation
 import Observation
+import UniformTypeIdentifiers
 
 /// Owns memory list load/search debounce and edit/delete/clear flights for `MemoryView`.
 @MainActor
@@ -133,20 +135,58 @@ final class MemoryViewModel {
         totalCount = loaded?.total ?? records.count
     }
 
+    /// Store a memory the user wrote, then reload so the list and the category counts include it.
+    func addMemory(_ draft: MemoryDraft, apiService: MokunAPIService, appState: MokunAppState) async {
+        do {
+            _ = try await apiService.createMemory(
+                category: draft.category,
+                topic: draft.topic,
+                content: draft.content,
+                tags: draft.tags,
+                workspaceRoot: apiService.projectDataRoot
+            )
+            apiService.invalidateMemoriesCache()
+            loadMemories(apiService: apiService, appState: appState, force: true)
+        } catch {
+            appState.showToast(String(localized: "Could not save memory — \(error.localizedDescription)"), isError: true)
+        }
+    }
+
+    /// The project's memories as Markdown, written where the user picks.
+    func exportMarkdown(apiService: MokunAPIService, appState: MokunAppState) {
+        let root = apiService.projectDataRoot
+        let name = root.map { URL(fileURLWithPath: $0).lastPathComponent } ?? ""
+        let title = name.isEmpty ? String(localized: "Memory") : name
+        Task { @MainActor in
+            do {
+                let markdown = try await apiService.exportMemories(title: title, workspaceRoot: root)
+                let panel = NSSavePanel()
+                panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
+                panel.nameFieldStringValue = "\(title).md"
+                guard panel.runModal() == .OK, let url = panel.url else { return }
+                try Data(markdown.utf8).write(to: url, options: .atomic)
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } catch {
+                appState.showToast(
+                    String(localized: "Could not export memories — \(error.localizedDescription)"),
+                    isError: true
+                )
+            }
+        }
+    }
+
     func saveEdit(
         _ memory: MokunAPIService.MemoryRecord,
-        topic: String,
-        content: String,
-        tags: [String],
+        _ draft: MemoryDraft,
         apiService: MokunAPIService,
         appState: MokunAppState
     ) async {
         do {
             if let updated = try await apiService.updateMemory(
                 id: memory.id,
-                topic: topic,
-                content: content,
-                tags: tags,
+                topic: draft.topic,
+                content: draft.content,
+                tags: draft.tags,
                 workspaceRoot: apiService.projectDataRoot
             ), let idx = memories.firstIndex(where: { $0.id == memory.id }) {
                 memories[idx] = updated

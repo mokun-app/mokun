@@ -86,6 +86,40 @@ extension MokunAPIService {
         return try? IpcJSON.decode(mem, decoder: decoder) as MemoryRecord
     }
 
+    /// Store a memory the user wrote by hand. Returns the new record.
+    func createMemory(
+        category: String,
+        topic: String,
+        content: String,
+        tags: [String],
+        workspaceRoot: String? = nil
+    ) async throws -> MemoryRecord? {
+        let params: [String: Any] = ["category": category, "topic": topic, "content": content, "tags": tags]
+        guard let raw = try await performActionRaw(
+            method: "createMemory", params: Self.params(params, projectRoot: workspaceRoot)
+        ) as? [String: Any] else {
+            return nil
+        }
+        if (raw["success"] as? Bool) != true {
+            let message = (raw["error"] as? String) ?? String(localized: "Save failed")
+            throw NSError(domain: "Mokun.Memory", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
+        }
+        guard let mem = raw["memory"] as? [String: Any] else { return nil }
+        return try? IpcJSON.decode(mem, decoder: decoder) as MemoryRecord
+    }
+
+    /// The project's memories as one Markdown document, titled `title`.
+    func exportMemories(title: String, workspaceRoot: String? = nil) async throws -> String {
+        let raw = try await performActionRaw(
+            method: "exportMemories", params: Self.params(["title": title], projectRoot: workspaceRoot)
+        ) as? [String: Any]
+        guard (raw?["success"] as? Bool) == true, let markdown = raw?["markdown"] as? String else {
+            let message = (raw?["error"] as? String) ?? String(localized: "Export failed")
+            throw NSError(domain: "Mokun.Memory", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
+        }
+        return markdown
+    }
+
     /// Clear all memories for a workspace (soft by default). Returns how many were cleared.
     @discardableResult
     func clearMemories(workspaceRoot: String? = nil, hard: Bool = false) async throws -> Int {

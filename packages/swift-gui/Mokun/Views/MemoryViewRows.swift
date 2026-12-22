@@ -17,6 +17,17 @@ func categoryColor(_ category: String) -> Color {
     }
 }
 
+/// The categories a memory can be saved under, in the order the add sheet offers them.
+let memoryCategories = ["fact", "decision", "convention", "preference", "context", "project-structure"]
+
+/// What the memory sheet hands back: a new memory, or the edited fields of an existing one.
+struct MemoryDraft {
+    let category: String
+    let topic: String
+    let content: String
+    let tags: [String]
+}
+
 /// Display name of a memory category; unknown ids fall back to the id itself.
 func memoryCategoryLabel(_ category: String) -> String {
     switch category {
@@ -145,22 +156,24 @@ struct MemoryRowView: View {
 // MARK: - Edit Sheet
 
 struct MemoryEditSheet: View {
-    let memory: MokunAPIService.MemoryRecord
-    let onSave: (_ topic: String, _ content: String, _ tags: [String]) async -> Void
+    /// The memory being edited; nil while the user adds one.
+    let memory: MokunAPIService.MemoryRecord?
+    let onSave: (MemoryDraft) async -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @State private var category: String
     @State private var topic: String
     @State private var content: String
     @State private var tagsText: String
     @State private var isSaving = false
 
-    init(memory: MokunAPIService.MemoryRecord,
-         onSave: @escaping (_ topic: String, _ content: String, _ tags: [String]) async -> Void) {
+    init(memory: MokunAPIService.MemoryRecord? = nil, onSave: @escaping (MemoryDraft) async -> Void) {
         self.memory = memory
         self.onSave = onSave
-        _topic = State(initialValue: memory.topic)
-        _content = State(initialValue: memory.content)
-        _tagsText = State(initialValue: memory.tags.joined(separator: ", "))
+        _category = State(initialValue: memory?.category ?? "fact")
+        _topic = State(initialValue: memory?.topic ?? "")
+        _content = State(initialValue: memory?.content ?? "")
+        _tagsText = State(initialValue: memory?.tags.joined(separator: ", ") ?? "")
     }
 
     private var parsedTags: [String] { MemoryTagParsing.parse(tagsText) }
@@ -172,22 +185,34 @@ struct MemoryEditSheet: View {
 
     var body: some View {
         SettingsSheetScaffold(
-            systemImage: MokunSymbol.edit,
-            title: String(localized: "Edit memory"),
-            subtitle: memory.topic,
+            systemImage: memory == nil ? "plus" : MokunSymbol.edit,
+            title: memory == nil ? String(localized: "Add memory") : String(localized: "Edit memory"),
+            subtitle: memory?.topic,
             minWidth: 460,
             minHeight: 380
         ) {
-            Text(memoryCategoryLabel(memory.category))
-                .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-                .foregroundStyle(categoryColor(memory.category))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(
-                    categoryColor(memory.category).opacity(MokunOpacity.tint),
-                    in: RoundedRectangle(cornerRadius: MokunRadius.segment, style: .continuous)
-                )
+            if let memory {
+                Text(memoryCategoryLabel(memory.category))
+                    .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
+                    .foregroundStyle(categoryColor(memory.category))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        categoryColor(memory.category).opacity(MokunOpacity.tint),
+                        in: RoundedRectangle(cornerRadius: MokunRadius.segment, style: .continuous)
+                    )
+            }
         } content: {
+            if memory == nil {
+                field(String(localized: "Category")) {
+                    SettingsMenuButton(
+                        label: String(localized: "Category"),
+                        selection: $category,
+                        options: memoryCategories.map { SettingsSegmentOption(value: $0, label: memoryCategoryLabel($0)) }
+                    )
+                }
+            }
+
             field(String(localized: "Topic")) {
                 TextField("Topic", text: $topic)
                     .settingsTextFieldChrome()
@@ -222,9 +247,12 @@ struct MemoryEditSheet: View {
             Button {
                 isSaving = true
                 Task {
-                    await onSave(topic.trimmingCharacters(in: .whitespacesAndNewlines),
-                                 content.trimmingCharacters(in: .whitespacesAndNewlines),
-                                 parsedTags)
+                    await onSave(MemoryDraft(
+                        category: category,
+                        topic: topic.trimmingCharacters(in: .whitespacesAndNewlines),
+                        content: content.trimmingCharacters(in: .whitespacesAndNewlines),
+                        tags: parsedTags
+                    ))
                     isSaving = false
                     dismiss()
                 }

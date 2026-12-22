@@ -14,6 +14,7 @@ struct MemoryView: View {
     }
 
     @State private var editing: MokunAPIService.MemoryRecord? = nil
+    @State private var isAdding = false
     @State private var deleteCandidate: MokunAPIService.MemoryRecord? = nil
     @State private var showClearConfirm = false
     @State private var showInfo = false
@@ -58,8 +59,13 @@ struct MemoryView: View {
         }
         .onDisappear { vm.cancelPendingWork() }
         .mokunSheet(item: $editing) { memory in
-            MemoryEditSheet(memory: memory) { topic, content, tags in
-                await vm.saveEdit(memory, topic: topic, content: content, tags: tags, apiService: apiService, appState: appState)
+            MemoryEditSheet(memory: memory) { draft in
+                await vm.saveEdit(memory, draft, apiService: apiService, appState: appState)
+            }
+        }
+        .mokunSheet(isPresented: $isAdding) {
+            MemoryEditSheet { draft in
+                await vm.addMemory(draft, apiService: apiService, appState: appState)
             }
         }
         .mokunAlert(
@@ -101,6 +107,13 @@ struct MemoryView: View {
         } actions: {
             if !memoryDisabled {
                 infoButton
+                MokunToolbarButton(systemImage: "plus", help: "Add memory") {
+                    isAdding = true
+                }
+                MokunToolbarButton(systemImage: "square.and.arrow.up", help: "Export memories as Markdown") {
+                    vm.exportMarkdown(apiService: apiService, appState: appState)
+                }
+                .disabled(vm.isLoading || vm.totalCount == 0)
                 MokunToolbarButton(systemImage: "arrow.clockwise", help: "Refresh memories") {
                     vm.loadMemories(apiService: apiService, appState: appState, force: true)
                 }
